@@ -17,7 +17,7 @@ import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 
 class FakeTaskProgressController extends TaskProgressController {
-  FakeTaskProgressController(this._fakeState);
+  new(this._fakeState);
 
   final TaskProgressState? _fakeState;
 

@@ -21,7 +21,7 @@ const _maxThumbnailDecodeDimension = 4096;
 /// Displays a grid of images linked to a task and allows the user to
 /// select up to [maxImages] images as visual references.
 class ReferenceImageSelectionWidget extends ConsumerStatefulWidget {
-  const ReferenceImageSelectionWidget({
+  const new({
     required this.taskId,
     required this.onContinue,
     required this.onSkip,
@@ -228,7 +228,7 @@ class _ReferenceImageSelectionWidgetState
 }
 
 class _ImageGridTile extends StatelessWidget {
-  const _ImageGridTile({
+  const new({
     required this.image,
     required this.isSelected,
     required this.canSelect,
@@ -360,7 +360,7 @@ class _ImageGridTile extends StatelessWidget {
 /// the full-size image in Flutter's image cache.
 @immutable
 class CoverResizeImage extends ImageProvider<CoverResizeImageKey> {
-  const CoverResizeImage(
+  const new(
     this.imageProvider, {
     required this.width,
     required this.height,
@@ -439,7 +439,7 @@ class CoverResizeImage extends ImageProvider<CoverResizeImageKey> {
 /// Cache key for [CoverResizeImage].
 @immutable
 class CoverResizeImageKey {
-  const CoverResizeImageKey({
+  const new({
     required this.providerCacheKey,
     required this.width,
     required this.height,

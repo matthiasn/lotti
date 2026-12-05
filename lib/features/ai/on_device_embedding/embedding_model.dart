@@ -4,7 +4,7 @@ import 'package:lotti/features/ai/on_device_embedding/gemma_embedder.dart';
 /// The on-device embedding model: where its files come from, pinned to the
 /// revision ADR 0144 measured, and the terms it is offered under.
 class EmbeddingModel implements PinnedModel {
-  const EmbeddingModel({
+  const new({
     required this.id,
     required this.name,
     required this.repository,

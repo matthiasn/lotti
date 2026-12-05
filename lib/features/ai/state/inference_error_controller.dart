@@ -26,7 +26,7 @@ inferenceErrorControllerProvider = NotifierProvider.autoDispose
     );
 
 class InferenceErrorController extends Notifier<String?> {
-  InferenceErrorController(
+  new(
     ({String id, AiResponseType aiResponseType}) _,
   );
 

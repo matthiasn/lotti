@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 /// Modern styled generate cover art action item.
 /// Shows only for audio entries that are linked to a task.
 class ModernGenerateCoverArtItem extends ConsumerWidget {
-  const ModernGenerateCoverArtItem({
+  const new({
     required this.entryId,
     required this.linkedFromId,
     super.key,
@@ -91,7 +91,7 @@ class ModernGenerateCoverArtItem extends ConsumerWidget {
 /// Modern styled set cover art action item.
 /// Shows only for image entries that are linked to a task.
 class ModernSetCoverArtItem extends ConsumerWidget {
-  const ModernSetCoverArtItem({
+  const new({
     required this.entryId,
     required this.linkedFromId,
     super.key,
@@ -128,7 +128,7 @@ class ModernSetCoverArtItem extends ConsumerWidget {
 /// Makes the image on the clipboard the task's cover art. The menu lists it
 /// only on a task, and only while the clipboard holds an image.
 class ModernPasteCoverArtItem extends ConsumerWidget {
-  const ModernPasteCoverArtItem({required this.taskId, super.key});
+  const new({required this.taskId, super.key});
 
   final String taskId;
 
@@ -159,7 +159,7 @@ class ModernPasteCoverArtItem extends ConsumerWidget {
 
 /// Modern styled link from action item
 class ModernLinkFromItem extends StatelessWidget {
-  const ModernLinkFromItem({
+  const new({
     required this.entryId,
     super.key,
   });
@@ -182,7 +182,7 @@ class ModernLinkFromItem extends StatelessWidget {
 
 /// Modern styled link to action item
 class ModernLinkToItem extends StatelessWidget {
-  const ModernLinkToItem({
+  const new({
     required this.entryId,
     super.key,
   });
@@ -207,7 +207,7 @@ class ModernLinkToItem extends StatelessWidget {
 /// Shows "Rate Session" or "View Rating" depending on whether
 /// a rating already exists for this time entry.
 class ModernRateSessionItem extends ConsumerWidget {
-  const ModernRateSessionItem({
+  const new({
     required this.entryId,
     super.key,
   });

@@ -47,7 +47,7 @@ abstract final class SlowQueryLoggingGate {
 
 /// Structured metadata for a slow query observed through drift.
 class SlowQueryLogEntry {
-  const SlowQueryLogEntry({
+  const new({
     required this.databaseName,
     required this.operation,
     required this.statement,
@@ -124,7 +124,7 @@ class SlowQueryLogEntry {
 /// are gated behind [SlowQueryLoggingGate] so slow-query logging can stay off
 /// by default and be enabled from advanced logging settings.
 class SlowQueryInterceptor extends QueryInterceptor {
-  SlowQueryInterceptor({
+  new({
     required this.databaseName,
     required this.threshold,
     required this.reporter,
@@ -556,7 +556,7 @@ class SlowQueryInterceptor extends QueryInterceptor {
 }
 
 class _ObservedTransaction {
-  _ObservedTransaction({
+  new({
     required this.id,
     required this.parentId,
     this.callerStack,
@@ -572,7 +572,7 @@ class _ObservedTransaction {
 }
 
 class _SlowQueryFileSink {
-  _SlowQueryFileSink._();
+  new _();
 
   static final _SlowQueryFileSink instance = _SlowQueryFileSink._();
 

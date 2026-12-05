@@ -34,7 +34,7 @@ import 'package:lotti/features/agents/projection/canonical_order.dart';
 /// reads through here. UI and service reads stay on the raw cache
 /// (`AgentRepository.getAgentState`), which is eventual and self-healing.
 class DerivedAgentState extends Equatable {
-  const DerivedAgentState({
+  const new({
     required this.projection,
     required this.activeTaskId,
     required this.activeProjectId,

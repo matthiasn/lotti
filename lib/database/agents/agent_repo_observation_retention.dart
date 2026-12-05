@@ -6,14 +6,12 @@ import 'package:lotti/database/agents/observation_prune_plan.dart';
 
 /// One agent's worth of pruning, and what it removed.
 class ObservationSweepResult {
-  const ObservationSweepResult({
+  const new({
     required this.messageIds,
     required this.linkIds,
   });
 
-  const ObservationSweepResult.empty()
-    : messageIds = const [],
-      linkIds = const [];
+  const new empty() : messageIds = const [], linkIds = const [];
 
   /// Message rows deleted — returned so the caller can reclaim their JSON
   /// sidecars, which the database row is only half of.
@@ -49,7 +47,7 @@ class ObservationSweepResult {
 /// may reference, so deleting it with one of them destroys material the user
 /// still has elsewhere. Only the pruned message's own edge to it is removed.
 class AgentRepoObservationRetention {
-  AgentRepoObservationRetention(this._db);
+  new(this._db);
 
   final AgentDatabase _db;
 

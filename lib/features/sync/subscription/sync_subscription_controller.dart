@@ -13,49 +13,49 @@ import 'package:lotti/features/sync/sync_service.dart';
 
 /// Where the subscribe flow stands.
 sealed class SyncSubscribeState {
-  const SyncSubscribeState();
+  const new();
 }
 
 /// Nothing in flight: the plan choice is shown.
 class SyncSubscribeIdle extends SyncSubscribeState {
-  const SyncSubscribeIdle();
+  const new();
 }
 
 /// Creating the entitlement and checkout session, opening the browser.
 class SyncSubscribeOpening extends SyncSubscribeState {
-  const SyncSubscribeOpening();
+  const new();
 }
 
 /// The checkout is open in the browser; the session is polled until paid.
 /// [checkoutUrl] is null after a restart, when only the session id survived.
 class SyncSubscribeAwaitingPayment extends SyncSubscribeState {
-  const SyncSubscribeAwaitingPayment(this.checkoutUrl);
+  const new(this.checkoutUrl);
 
   final Uri? checkoutUrl;
 }
 
 /// The checkout session timed out unpaid.
 class SyncSubscribeCheckoutExpired extends SyncSubscribeState {
-  const SyncSubscribeCheckoutExpired();
+  const new();
 }
 
 /// Paid; fetching the account's provisioning bundle.
 class SyncSubscribeClaiming extends SyncSubscribeState {
-  const SyncSubscribeClaiming();
+  const new();
 }
 
 /// Handed to the provisioning flow, which narrates on the connect page.
 class SyncSubscribeConnecting extends SyncSubscribeState {
-  const SyncSubscribeConnecting();
+  const new();
 }
 
 /// Connected and confirmed with the service.
 class SyncSubscribeDone extends SyncSubscribeState {
-  const SyncSubscribeDone();
+  const new();
 }
 
 class SyncSubscribeFailed extends SyncSubscribeState {
-  const SyncSubscribeFailed(this.failure);
+  const new(this.failure);
 
   final SyncSubscribeFailure failure;
 }
@@ -401,7 +401,7 @@ class SyncSubscriptionController extends Notifier<SyncSubscribeState> {
 /// nothing without a pending proof, and keeps the proof on any failure so the
 /// next call retries.
 class RotationConfirmer {
-  const RotationConfirmer({
+  const new({
     required this._api,
     required this._store,
     required this._matrixService,

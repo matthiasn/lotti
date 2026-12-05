@@ -38,7 +38,7 @@ const subjectAgentLinkTypes = <String>[
 /// kind, which is how a spoken check-in on a relationship would transcribe
 /// with no profile and wake nothing.
 class SubjectAgentResolver {
-  const SubjectAgentResolver(this._repository, this._agentService);
+  const new(this._repository, this._agentService);
 
   final AgentRepository _repository;
   final AgentService _agentService;

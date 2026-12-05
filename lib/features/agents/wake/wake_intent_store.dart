@@ -8,7 +8,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// A wake that is owed to an agent: a queued job, or the run it started,
 /// that has not settled yet.
 class WakeIntent {
-  WakeIntent({
+  new({
     required this.runKey,
     required this.agentId,
     required this.workspaceKey,
@@ -20,7 +20,7 @@ class WakeIntent {
   }) : tokens = {...tokens},
        windows = {...windows};
 
-  factory WakeIntent.fromJson(Map<String, dynamic> json) => WakeIntent(
+  factory fromJson(Map<String, dynamic> json) => WakeIntent(
     runKey: json['runKey'] as String,
     agentId: json['agentId'] as String,
     workspaceKey: json['workspaceKey'] as String?,
@@ -78,7 +78,7 @@ class WakeIntent {
 /// throttle deadline. Writes are coalesced: a burst of triggers costs one or
 /// two writes, not one per trigger.
 class WakeIntentStore {
-  WakeIntentStore({
+  new({
     required this._settingsDb,
     this._domainLogger,
   });

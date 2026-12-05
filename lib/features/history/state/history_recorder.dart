@@ -27,7 +27,7 @@ import 'package:lotti/services/nav_service.dart';
 /// tab is mounted at once, and a background tab can move on its own (the
 /// logbook's auto-selection) without the user having looked at anything.
 class HistoryRecorder {
-  HistoryRecorder({
+  new({
     required NavService navService,
     required this._service,
     required this._logger,

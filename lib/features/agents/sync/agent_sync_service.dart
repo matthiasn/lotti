@@ -62,7 +62,7 @@ const Symbol _txKey = #AgentSyncService_txKey;
 ///
 /// Read operations are delegated to [repository] directly.
 class AgentSyncService {
-  AgentSyncService({
+  new({
     required this._repository,
     required this._outboxService,
     required this._vectorClockService,

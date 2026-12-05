@@ -590,14 +590,13 @@ void main() {
   group('imagePathSupportsTools', () {
     AiConfigInferenceProvider provider(InferenceProviderType type) =>
         AiConfig.inferenceProvider(
-              id: 'p',
-              baseUrl: 'https://example.test',
-              name: 'p',
-              apiKey: 'k',
-              createdAt: DateTime(2026),
-              inferenceProviderType: type,
-            )
-            as AiConfigInferenceProvider;
+          id: 'p',
+          baseUrl: 'https://example.test',
+          name: 'p',
+          apiKey: 'k',
+          createdAt: DateTime(2026),
+          inferenceProviderType: type,
+        ) as AiConfigInferenceProvider;
 
     test(
       'false for Ollama — its image client has no tool parameters, so a '

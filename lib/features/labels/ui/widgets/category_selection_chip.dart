@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// calls [onRemove]. The ✕ carries [removeTooltip] as its hover / long-press
 /// affordance.
 class CategorySelectionChip extends StatelessWidget {
-  const CategorySelectionChip({
+  const new({
     required this.name,
     required this.color,
     required this.onRemove,

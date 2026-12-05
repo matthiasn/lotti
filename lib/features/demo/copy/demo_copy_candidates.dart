@@ -30,7 +30,7 @@ const List<String> _candidateRootTypes = [
 /// SEEDED task has an inbound link and is not offered — edits and additions
 /// to seeded entities do not copy.
 class DemoCopyCandidates {
-  const DemoCopyCandidates({
+  const new({
     required this.tasks,
     required this.entries,
     required this.aiProviders,

@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// Saving is no longer here: the save action lives in the editor toolbar
 /// (always present while editing), so the footer carries only read-only chrome.
 class EntryDetailFooter extends ConsumerWidget {
-  const EntryDetailFooter({
+  const new({
     required this.entryId,
     required this.linkedFrom,
     super.key,

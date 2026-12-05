@@ -14,7 +14,7 @@ BootstrapPageInfo _pageInfo({int pageIndex = 0}) => BootstrapPageInfo(
 /// Configurable inner [BootstrapSink] that records each [onPage] call and
 /// replays scripted accepted-counts / continue-flags.
 class _FakeInnerSink implements BootstrapSink {
-  _FakeInnerSink({
+  new({
     this.acceptedPerPage,
     this.continueResult = true,
   });

@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// closes the sheet and opens the document editor. The task's Documents
 /// section appears with the first document, so this row is the way to it.
 class NewDocumentItem extends StatelessWidget {
-  const NewDocumentItem(this.taskId, {super.key});
+  const new(this.taskId, {super.key});
 
   final String taskId;
 

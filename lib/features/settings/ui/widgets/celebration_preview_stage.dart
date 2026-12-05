@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// on the real surfaces before committing. Greyed and inert when [enabled] is
 /// false (the master switch is off).
 class CelebrationPreviewStage extends ConsumerWidget {
-  const CelebrationPreviewStage({this.enabled = true, super.key});
+  const new({this.enabled = true, super.key});
 
   final bool enabled;
 
@@ -65,7 +65,7 @@ class CelebrationPreviewStage extends ConsumerWidget {
 /// content type's [selection] (resolving Random / Combine fresh each tap), so
 /// the preview behaves exactly like the live surfaces.
 class _PreviewTrigger extends StatefulWidget {
-  const _PreviewTrigger({
+  const new({
     required this.selection,
     required this.paramsFor,
     required this.child,
@@ -141,7 +141,7 @@ class _PreviewTriggerState extends State<_PreviewTrigger>
 
 /// A dummy "Done" status pill.
 class _DonePill extends StatelessWidget {
-  const _DonePill({required this.label});
+  const new({required this.label});
 
   final String label;
 
@@ -181,7 +181,7 @@ class _DonePill extends StatelessWidget {
 
 /// A dummy checklist item: a checked box and a label.
 class _ChecklistDummy extends StatelessWidget {
-  const _ChecklistDummy({required this.label});
+  const new({required this.label});
 
   final String label;
 
@@ -219,7 +219,7 @@ class _ChecklistDummy extends StatelessWidget {
 
 /// A dummy habit complete button: a label with a trailing "+" disc.
 class _HabitDummy extends StatelessWidget {
-  const _HabitDummy({required this.label});
+  const new({required this.label});
 
   final String label;
 

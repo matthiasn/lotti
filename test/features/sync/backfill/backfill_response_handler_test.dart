@@ -83,7 +83,7 @@ enum _GeneratedLocalPayloadShape {
 }
 
 class _GeneratedBackfillResponseScenario {
-  const _GeneratedBackfillResponseScenario({
+  const new({
     required this.payloadType,
     required this.requestHost,
     required this.logEntryShape,
@@ -182,7 +182,7 @@ class _GeneratedBackfillResponseScenario {
 }
 
 class _GeneratedBackfillBatchScenario {
-  const _GeneratedBackfillBatchScenario({
+  const new({
     required this.payloadType,
     required this.sharedRequestHost,
     required this.sharedHighFirst,
@@ -408,7 +408,7 @@ class _GeneratedBackfillBatchScenario {
 }
 
 class _GeneratedHandleBackfillResponseScenario {
-  const _GeneratedHandleBackfillResponseScenario({
+  const new({
     required this.explicitPayloadType,
     required this.omitPayloadType,
     required this.responseKind,
@@ -520,7 +520,7 @@ class _GeneratedHandleBackfillResponseScenario {
 }
 
 class _ExpectedBatchOutcome {
-  const _ExpectedBatchOutcome({
+  const new({
     required this.messages,
     required this.cooldownKeys,
     required this.markedOwnUnresolvable,
@@ -537,7 +537,7 @@ class _ExpectedBatchOutcome {
 }
 
 class _ExpectedBatchMessage {
-  const _ExpectedBatchMessage._({
+  const new _({
     required this.kind,
     required this.hostId,
     required this.counter,
@@ -545,7 +545,7 @@ class _ExpectedBatchMessage {
     required this.payloadId,
   });
 
-  const _ExpectedBatchMessage.payload({
+  const new payload({
     required SyncSequencePayloadType payloadType,
     required String payloadId,
   }) : this._(
@@ -556,7 +556,7 @@ class _ExpectedBatchMessage {
          payloadId: payloadId,
        );
 
-  const _ExpectedBatchMessage.hint({
+  const new hint({
     required String hostId,
     required int counter,
     required SyncSequencePayloadType payloadType,
@@ -569,7 +569,7 @@ class _ExpectedBatchMessage {
          payloadId: payloadId,
        );
 
-  const _ExpectedBatchMessage.unresolvable({
+  const new unresolvable({
     required String hostId,
     required int counter,
     required SyncSequencePayloadType? payloadType,
@@ -589,7 +589,7 @@ class _ExpectedBatchMessage {
 }
 
 class _GeneratedBackfillResponseBench {
-  _GeneratedBackfillResponseBench._({
+  new _({
     required this.journalDb,
     required this.sequenceService,
     required this.outboxService,
@@ -601,7 +601,7 @@ class _GeneratedBackfillResponseBench {
     required this.handler,
   });
 
-  factory _GeneratedBackfillResponseBench.create({
+  factory create({
     required String ownHostId,
   }) {
     SharedPreferences.setMockInitialValues({'backfill_enabled': true});
@@ -6039,10 +6039,12 @@ void main() {
 
     List<SyncBackfillResponse> answersFor(int counter, {String host = bob}) => [
       for (final message in sent)
-        if (message case SyncBackfillResponse(
-          hostId: final h,
-          counter: final c,
-        ) when h == host && c == counter)
+        if (message
+            case SyncBackfillResponse(
+              hostId: final h,
+              counter: final c,
+            )
+            when h == host && c == counter)
           message,
     ];
 

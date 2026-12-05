@@ -22,7 +22,7 @@ abstract final class DailyOsSidebarSectionKeys {
 /// surface instead of letting the active destination expand into unrelated
 /// floating controls.
 class DailyOsSidebarSection extends StatelessWidget {
-  const DailyOsSidebarSection({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +55,7 @@ class DailyOsSidebarSection extends StatelessWidget {
 /// so it only exists while Daily OS is the active tab — the already
 /// visible Daily OS surface reacts to the selection directly.
 class DailyOsSidebarCalendar extends ConsumerStatefulWidget {
-  const DailyOsSidebarCalendar({
+  const new({
     this.padding,
     super.key,
   });

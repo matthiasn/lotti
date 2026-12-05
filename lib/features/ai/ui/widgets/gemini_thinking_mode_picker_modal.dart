@@ -29,7 +29,7 @@ abstract final class GeminiThinkingModePickerModal {
 }
 
 class GeminiThinkingModePickerContent extends StatelessWidget {
-  const GeminiThinkingModePickerContent({
+  const new({
     required this.selectedMode,
     required this.onChanged,
     super.key,

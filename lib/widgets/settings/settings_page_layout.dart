@@ -40,7 +40,7 @@ abstract final class SettingsPageLayout {
 /// actual pane width via [SliverLayoutBuilder] (not the screen width, which
 /// would be wrong inside the desktop split pane).
 class SettingsContentSliver extends StatelessWidget {
-  const SettingsContentSliver({required this.sliver, super.key});
+  const new({required this.sliver, super.key});
 
   final Widget sliver;
 
@@ -66,7 +66,7 @@ class SettingsContentSliver extends StatelessWidget {
 /// Box-world counterpart of [SettingsContentSliver] — used by the sticky
 /// glass action bar so its buttons share the content column's edges.
 class SettingsContentArea extends StatelessWidget {
-  const SettingsContentArea({required this.child, super.key});
+  const new({required this.child, super.key});
 
   final Widget child;
 

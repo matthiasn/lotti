@@ -18,7 +18,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// - Placeholder heuristic classifier for observation text (to be replaced
 ///   by LLM classification in Phase 4)
 class FeedbackExtractionService {
-  FeedbackExtractionService({
+  new({
     required this.agentRepository,
     required this.templateService,
     required this._domainLogger,

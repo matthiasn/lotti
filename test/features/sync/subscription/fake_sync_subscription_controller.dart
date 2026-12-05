@@ -4,7 +4,7 @@ import 'package:lotti/features/sync/subscription/sync_subscription_controller.da
 /// Lets a widget test set the subscribe flow's state directly and records
 /// what the UI asks of it, without any network or keystore behind it.
 class FakeSyncSubscriptionController extends SyncSubscriptionController {
-  FakeSyncSubscriptionController([this._initial = const SyncSubscribeIdle()]);
+  new([this._initial = const SyncSubscribeIdle()]);
 
   final SyncSubscribeState _initial;
   final calls = <String>[];

@@ -81,9 +81,8 @@ void main() {
     final start = scenario.facts.indexOf(prefix);
     final end = scenario.facts.lastIndexOf('\n```');
     return jsonDecode(
-          scenario.facts.substring(start + prefix.length, end),
-        )
-        as Map<String, dynamic>;
+      scenario.facts.substring(start + prefix.length, end),
+    ) as Map<String, dynamic>;
   }
 
   group('fixture arithmetic matches the real evaluator', () {

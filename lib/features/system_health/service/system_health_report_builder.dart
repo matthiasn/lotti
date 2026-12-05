@@ -18,7 +18,7 @@ typedef RenderedSystemHealthReport = ({
 /// digest, collapsed under a `<details>` block, so a reader can check the
 /// findings against the evidence they were drawn from.
 class SystemHealthReportBuilder {
-  const SystemHealthReportBuilder({this.maxDigestChars = 24000});
+  const new({this.maxDigestChars = 24000});
 
   final int maxDigestChars;
 

@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// It watches the playback itself, so the progress ring repaints this button
 /// rather than whatever hosts it.
 class TtsSourcePlayButton extends ConsumerWidget {
-  const TtsSourcePlayButton({
+  const new({
     required this.sourceId,
     required this.onPlay,
     this.playLabel,

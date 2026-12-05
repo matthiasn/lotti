@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// - **Pinch / scroll wheel**: zoom
 /// - **Drag**: pan when zoomed in
 class ZoomPanWrapper extends StatefulWidget {
-  const ZoomPanWrapper({required this.child, super.key});
+  const new({required this.child, super.key});
   final Widget? child;
 
   @override

@@ -48,7 +48,7 @@ SliverWoltModalSheetPage bundleImportPage({
 }
 
 class BundleImportWidget extends ConsumerStatefulWidget {
-  const BundleImportWidget({
+  const new({
     required this.pageIndexNotifier,
     super.key,
     this.onSignInWithAccount,
@@ -318,7 +318,7 @@ class _BundleImportWidgetState extends ConsumerState<BundleImportWidget> {
 
 /// The imperative that owns each screen, at the rank the sheet's chrome uses.
 class _StepTitle extends StatelessWidget {
-  const _StepTitle(this.label);
+  const new(this.label);
 
   final String label;
 
@@ -334,7 +334,7 @@ class _StepTitle extends StatelessWidget {
 
 /// The one supporting sentence directly under the step title.
 class _SupportLine extends StatelessWidget {
-  const _SupportLine(this.text);
+  const new(this.text);
 
   final String text;
 
@@ -354,7 +354,7 @@ class _SupportLine extends StatelessWidget {
 /// The account-takeover caveat, rendered *inside* the credential frame so the
 /// warning physically touches the thing it warns about.
 class _OnlyOwnCodeWarning extends StatelessWidget {
-  const _OnlyOwnCodeWarning();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -399,7 +399,7 @@ const String _kFirstDeviceGuidePath = 'sync-and-data/first-device';
 /// room itself. The hint says so, because "your first code comes from the
 /// provisioning tool" stops being the whole truth there.
 class _FirstDeviceCard extends ConsumerWidget {
-  const _FirstDeviceCard({this.onSignInWithAccount});
+  const new({this.onSignInWithAccount});
 
   final VoidCallback? onSignInWithAccount;
 
@@ -479,7 +479,7 @@ class _FirstDeviceCard extends ConsumerWidget {
 Widget Function(BuildContext context, double side)? scannerPreviewOverride;
 
 class _ScannerView extends StatelessWidget {
-  const _ScannerView({
+  const new({
     required this.onDetect,
     required this.onEnterManually,
     required this.onRetryCamera,
@@ -586,7 +586,7 @@ class _ScannerView extends StatelessWidget {
 
 /// Accent corner brackets and a center scan line over the camera square.
 class _ViewfinderBrackets extends StatelessWidget {
-  const _ViewfinderBrackets();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -612,7 +612,7 @@ class _ViewfinderBrackets extends StatelessWidget {
 /// a `const` overlay, so no widget test can ever hand it a new delegate.
 @visibleForTesting
 class ViewfinderBracketsPainter extends CustomPainter {
-  ViewfinderBracketsPainter({
+  new({
     required this.color,
     required this.cornerLength,
     required this.cornerRadius,
@@ -688,7 +688,7 @@ class ViewfinderBracketsPainter extends CustomPainter {
 /// Shown in place of the viewfinder when the camera cannot start — most often
 /// a denied permission, which otherwise leaves a silent black rectangle.
 class _CameraUnavailable extends StatelessWidget {
-  const _CameraUnavailable({required this.message, required this.onRetry});
+  const new({required this.message, required this.onRetry});
 
   final String message;
   final VoidCallback onRetry;
@@ -734,7 +734,7 @@ class _CameraUnavailable extends StatelessWidget {
 }
 
 class _ManualEntry extends StatelessWidget {
-  const _ManualEntry({
+  const new({
     required this.controller,
     required this.onChanged,
     required this.onImport,
@@ -840,7 +840,7 @@ class _ManualEntry extends StatelessWidget {
 }
 
 class _DecodedView extends StatelessWidget {
-  const _DecodedView({
+  const new({
     required this.bundle,
     required this.onConnect,
     required this.onDiscard,
@@ -945,7 +945,7 @@ class _DecodedView extends StatelessWidget {
 /// One context row under the check code: what account and server this code
 /// would join. Mono values — identifiers, not prose.
 class _ContextRow extends StatelessWidget {
-  const _ContextRow({required this.label, required this.value});
+  const new({required this.label, required this.value});
 
   final String label;
   final String value;

@@ -444,16 +444,16 @@ abstract class _$EditorDb extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM editor_drafts WHERE status = \'DRAFT\' ORDER BY created_at DESC',
       variables: [],
-      readsFrom: {editorDrafts},
-    ).asyncMap(editorDrafts.mapFromRow);
+      readsFrom: {this.editorDrafts},
+    ).asyncMap(this.editorDrafts.mapFromRow);
   }
 
   Selectable<EditorDraftState> latestDraft(String entryId, DateTime lastSaved) {
     return customSelect(
       'SELECT * FROM editor_drafts WHERE entry_id = ?1 AND last_saved = ?2 AND status = \'DRAFT\' ORDER BY created_at DESC LIMIT 1',
       variables: [Variable<String>(entryId), Variable<DateTime>(lastSaved)],
-      readsFrom: {editorDrafts},
-    ).asyncMap(editorDrafts.mapFromRow);
+      readsFrom: {this.editorDrafts},
+    ).asyncMap(this.editorDrafts.mapFromRow);
   }
 
   @override
@@ -470,26 +470,24 @@ abstract class _$EditorDb extends GeneratedDatabase {
   ];
 }
 
-typedef $EditorDraftsCreateCompanionBuilder =
-    EditorDraftsCompanion Function({
-      required String id,
-      required String entryId,
-      required String status,
-      required DateTime createdAt,
-      required DateTime lastSaved,
-      required String delta,
-      Value<int> rowid,
-    });
-typedef $EditorDraftsUpdateCompanionBuilder =
-    EditorDraftsCompanion Function({
-      Value<String> id,
-      Value<String> entryId,
-      Value<String> status,
-      Value<DateTime> createdAt,
-      Value<DateTime> lastSaved,
-      Value<String> delta,
-      Value<int> rowid,
-    });
+typedef $EditorDraftsCreateCompanionBuilder = EditorDraftsCompanion Function({
+  required String id,
+  required String entryId,
+  required String status,
+  required DateTime createdAt,
+  required DateTime lastSaved,
+  required String delta,
+  Value<int> rowid,
+});
+typedef $EditorDraftsUpdateCompanionBuilder = EditorDraftsCompanion Function({
+  Value<String> id,
+  Value<String> entryId,
+  Value<String> status,
+  Value<DateTime> createdAt,
+  Value<DateTime> lastSaved,
+  Value<String> delta,
+  Value<int> rowid,
+});
 
 class $EditorDraftsFilterComposer extends Composer<_$EditorDb, EditorDrafts> {
   $EditorDraftsFilterComposer({
@@ -663,7 +661,16 @@ class $EditorDraftsTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<EditorDrafts, EditorDraftState>(table),
+                  BaseReferences<_$EditorDb, EditorDrafts, EditorDraftState>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),

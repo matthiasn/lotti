@@ -4,7 +4,7 @@ import 'package:lotti/features/agents/wake/run_key_factory.dart';
 import 'wake_orchestrator_test_harness.dart';
 
 class _AcquisitionGatedWakeRunner extends WakeRunner {
-  _AcquisitionGatedWakeRunner({
+  new({
     required this.gatedAgentId,
     required this.gate,
   });

@@ -13,7 +13,7 @@ enum GeneratedAutoCompleteRuleKind {
 }
 
 class GeneratedChecklistCorrectionExample {
-  const GeneratedChecklistCorrectionExample({
+  const new({
     required this.before,
     required this.after,
     required this.capturedAtSlot,
@@ -47,7 +47,7 @@ class GeneratedChecklistCorrectionExample {
 }
 
 class GeneratedAutoCompleteRule {
-  const GeneratedAutoCompleteRule({
+  const new({
     required this.kind,
     required this.dataSlot,
     required this.minimumSlot,
@@ -257,7 +257,7 @@ enum GeneratedEntityDefinitionKind {
 }
 
 class GeneratedDashboardItem {
-  const GeneratedDashboardItem({
+  const new({
     required this.kind,
     required this.idSlot,
     required this.colorSlot,
@@ -313,7 +313,7 @@ class GeneratedDashboardItem {
 }
 
 class GeneratedEntityDefinition {
-  const GeneratedEntityDefinition({
+  const new({
     required this.kind,
     required this.idSlot,
     required this.dateSlot,

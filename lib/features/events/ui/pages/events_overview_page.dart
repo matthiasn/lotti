@@ -50,7 +50,7 @@ MobileNavDockAction eventsTabDockAction(BuildContext context) =>
 /// offers every active category (not just the loaded page), so it is stable
 /// and complete however far the user has scrolled.
 class EventsOverviewPage extends ConsumerWidget {
-  const EventsOverviewPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

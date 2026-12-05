@@ -44,7 +44,7 @@ enum TaskLinkDirection { outgoing, incoming }
 /// plus enough context to render and to unlink precisely.
 @immutable
 class TaskLinkEntry {
-  const TaskLinkEntry({
+  const new({
     required this.linkId,
     required this.task,
     required this.kind,
@@ -74,7 +74,7 @@ class TaskLinkEntry {
 /// can group/label them without re-deriving link semantics.
 @immutable
 class TaskLinkGroups {
-  const TaskLinkGroups({required this.flat, required this.typed});
+  const new({required this.flat, required this.typed});
 
   static const empty = TaskLinkGroups(flat: [], typed: []);
 
@@ -110,7 +110,7 @@ taskLinkGroupsControllerProvider = AsyncNotifierProvider.autoDispose
     );
 
 class TaskLinkGroupsController extends AsyncNotifier<TaskLinkGroups> {
-  TaskLinkGroupsController([this.taskId = '']);
+  new([this.taskId = '']);
 
   final String taskId;
 

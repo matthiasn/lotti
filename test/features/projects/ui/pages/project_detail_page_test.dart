@@ -33,7 +33,7 @@ import '../../test_utils.dart';
 const _projectId = 'test-project-id';
 
 class _TestProjectDetailController extends ProjectDetailController {
-  _TestProjectDetailController(this._initialState) : super(_projectId);
+  new(this._initialState) : super(_projectId);
 
   final ProjectDetailState _initialState;
   late ProjectDetailState _state;

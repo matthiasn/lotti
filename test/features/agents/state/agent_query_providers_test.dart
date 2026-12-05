@@ -58,21 +58,19 @@ extension _AnyAggregateScenario on glados.Any {
           int? output,
           int? thoughts,
           int? cached,
-        ) =>
-            AgentDomainEntity.wakeTokenUsage(
-                  id: 'id',
-                  agentId: 'agent-1',
-                  runKey: 'rk-1',
-                  threadId: 'thread-1',
-                  modelId: model,
-                  createdAt: DateTime(2024, 3, 15),
-                  vectorClock: null,
-                  inputTokens: input,
-                  outputTokens: output,
-                  thoughtsTokens: thoughts,
-                  cachedInputTokens: cached,
-                )
-                as WakeTokenUsageEntity,
+        ) => AgentDomainEntity.wakeTokenUsage(
+          id: 'id',
+          agentId: 'agent-1',
+          runKey: 'rk-1',
+          threadId: 'thread-1',
+          modelId: model,
+          createdAt: DateTime(2024, 3, 15),
+          vectorClock: null,
+          inputTokens: input,
+          outputTokens: output,
+          thoughtsTokens: thoughts,
+          cachedInputTokens: cached,
+        ) as WakeTokenUsageEntity,
       );
 
   /// Generates a list of [WakeTokenUsageEntity] records (0–10 elements).
@@ -113,20 +111,18 @@ void main() {
     });
 
     test('produces a single entry for a single record', () {
-      final record =
-          AgentDomainEntity.wakeTokenUsage(
-                id: 'u-1',
-                agentId: 'a-1',
-                runKey: 'rk-1',
-                threadId: 'th-1',
-                modelId: 'models/flash',
-                createdAt: DateTime(2024, 3, 15),
-                vectorClock: null,
-                inputTokens: 100,
-                outputTokens: 60,
-                thoughtsTokens: 40,
-              )
-              as WakeTokenUsageEntity;
+      final record = AgentDomainEntity.wakeTokenUsage(
+        id: 'u-1',
+        agentId: 'a-1',
+        runKey: 'rk-1',
+        threadId: 'th-1',
+        modelId: 'models/flash',
+        createdAt: DateTime(2024, 3, 15),
+        vectorClock: null,
+        inputTokens: 100,
+        outputTokens: 60,
+        thoughtsTokens: 40,
+      ) as WakeTokenUsageEntity;
 
       final result = aggregateByModel([record]);
 
@@ -143,18 +139,17 @@ void main() {
     test('accumulates tokens for the same modelId across two records', () {
       WakeTokenUsageEntity makeRecord(int input, int output) =>
           AgentDomainEntity.wakeTokenUsage(
-                id: 'u-$input',
-                agentId: 'a-1',
-                runKey: 'rk-$input',
-                threadId: 'th-1',
-                modelId: 'models/pro',
-                createdAt: DateTime(2024, 3, 15),
-                vectorClock: null,
-                inputTokens: input,
-                outputTokens: output,
-                thoughtsTokens: 0,
-              )
-              as WakeTokenUsageEntity;
+            id: 'u-$input',
+            agentId: 'a-1',
+            runKey: 'rk-$input',
+            threadId: 'th-1',
+            modelId: 'models/pro',
+            createdAt: DateTime(2024, 3, 15),
+            vectorClock: null,
+            inputTokens: input,
+            outputTokens: output,
+            thoughtsTokens: 0,
+          ) as WakeTokenUsageEntity;
 
       final result = aggregateByModel([
         makeRecord(100, 50),
@@ -173,18 +168,17 @@ void main() {
     test('produces separate entries for two distinct modelIds', () {
       WakeTokenUsageEntity makeRecord(String modelId, int input) =>
           AgentDomainEntity.wakeTokenUsage(
-                id: 'u-$modelId',
-                agentId: 'a-1',
-                runKey: 'rk-$modelId',
-                threadId: 'th-1',
-                modelId: modelId,
-                createdAt: DateTime(2024, 3, 15),
-                vectorClock: null,
-                inputTokens: input,
-                outputTokens: 0,
-                thoughtsTokens: 0,
-              )
-              as WakeTokenUsageEntity;
+            id: 'u-$modelId',
+            agentId: 'a-1',
+            runKey: 'rk-$modelId',
+            threadId: 'th-1',
+            modelId: modelId,
+            createdAt: DateTime(2024, 3, 15),
+            vectorClock: null,
+            inputTokens: input,
+            outputTokens: 0,
+            thoughtsTokens: 0,
+          ) as WakeTokenUsageEntity;
 
       final result = aggregateByModel([
         makeRecord('models/alpha', 300),
@@ -200,18 +194,16 @@ void main() {
     });
 
     test('null token fields are treated as 0', () {
-      final record =
-          AgentDomainEntity.wakeTokenUsage(
-                id: 'u-null',
-                agentId: 'a-1',
-                runKey: 'rk-1',
-                threadId: 'th-1',
-                modelId: 'models/tiny',
-                createdAt: DateTime(2024, 3, 15),
-                vectorClock: null,
-                // All token fields deliberately null.
-              )
-              as WakeTokenUsageEntity;
+      final record = AgentDomainEntity.wakeTokenUsage(
+        id: 'u-null',
+        agentId: 'a-1',
+        runKey: 'rk-1',
+        threadId: 'th-1',
+        modelId: 'models/tiny',
+        createdAt: DateTime(2024, 3, 15),
+        vectorClock: null,
+        // All token fields deliberately null.
+      ) as WakeTokenUsageEntity;
 
       final result = aggregateByModel([record]);
 
@@ -226,18 +218,17 @@ void main() {
     test('result is sorted descending by totalTokens', () {
       WakeTokenUsageEntity makeRecord(String modelId, int tokens) =>
           AgentDomainEntity.wakeTokenUsage(
-                id: 'u-$modelId',
-                agentId: 'a-1',
-                runKey: 'rk-$modelId',
-                threadId: 'th-1',
-                modelId: modelId,
-                createdAt: DateTime(2024, 3, 15),
-                vectorClock: null,
-                inputTokens: tokens,
-                outputTokens: 0,
-                thoughtsTokens: 0,
-              )
-              as WakeTokenUsageEntity;
+            id: 'u-$modelId',
+            agentId: 'a-1',
+            runKey: 'rk-$modelId',
+            threadId: 'th-1',
+            modelId: modelId,
+            createdAt: DateTime(2024, 3, 15),
+            vectorClock: null,
+            inputTokens: tokens,
+            outputTokens: 0,
+            thoughtsTokens: 0,
+          ) as WakeTokenUsageEntity;
 
       final result = aggregateByModel([
         makeRecord('m-low', 50),
@@ -254,18 +245,16 @@ void main() {
     test('wakeCount equals the number of records for a modelId', () {
       final records = List.generate(
         5,
-        (i) =>
-            AgentDomainEntity.wakeTokenUsage(
-                  id: 'u-$i',
-                  agentId: 'a-1',
-                  runKey: 'rk-$i',
-                  threadId: 'th-1',
-                  modelId: 'models/only',
-                  createdAt: DateTime(2024, 3, 15),
-                  vectorClock: null,
-                  inputTokens: 10,
-                )
-                as WakeTokenUsageEntity,
+        (i) => AgentDomainEntity.wakeTokenUsage(
+          id: 'u-$i',
+          agentId: 'a-1',
+          runKey: 'rk-$i',
+          threadId: 'th-1',
+          modelId: 'models/only',
+          createdAt: DateTime(2024, 3, 15),
+          vectorClock: null,
+          inputTokens: 10,
+        ) as WakeTokenUsageEntity,
       );
 
       final result = aggregateByModel(records);
@@ -429,17 +418,15 @@ void main() {
     group('projectNextUpdateProvider', () {
       test('is the earliest pending slot, in local time, or null', () async {
         final cadence = MockProjectUpdateCadence();
-        final slot =
-            AgentDomainEntity.scheduledWake(
-                  id: 'slot-1',
-                  agentId: 'project-agent',
-                  scheduledAt: DateTime.utc(2026, 10, 2, 11),
-                  status: ScheduledWakeStatus.pending,
-                  reason: 'scheduled',
-                  updatedAt: DateTime(2026, 10, 2, 10),
-                  vectorClock: null,
-                )
-                as ScheduledWakeEntity;
+        final slot = AgentDomainEntity.scheduledWake(
+          id: 'slot-1',
+          agentId: 'project-agent',
+          scheduledAt: DateTime.utc(2026, 10, 2, 11),
+          status: ScheduledWakeStatus.pending,
+          reason: 'scheduled',
+          updatedAt: DateTime(2026, 10, 2, 10),
+          vectorClock: null,
+        ) as ScheduledWakeEntity;
         when(
           () => cadence.pendingSlots('project-agent'),
         ).thenAnswer((_) async => [slot]);

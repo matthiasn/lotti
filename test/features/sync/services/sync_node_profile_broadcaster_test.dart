@@ -12,7 +12,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../mocks/mocks.dart';
 
 class _FakeProbe {
-  _FakeProbe({required this.platform, required this.capabilities});
+  new({required this.platform, required this.capabilities});
 
   String platform;
   List<NodeCapability> capabilities;
@@ -379,7 +379,7 @@ void main() {
 /// One probed snapshot used by the diff-invariant Glados property: the
 /// dimensions the broadcaster actually diffs on in these runs.
 class _ProbeShape {
-  const _ProbeShape({required this.platform, required this.capabilities});
+  const new({required this.platform, required this.capabilities});
 
   final String platform;
   final List<NodeCapability> capabilities;

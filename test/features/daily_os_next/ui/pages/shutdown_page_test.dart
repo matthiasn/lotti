@@ -61,7 +61,7 @@ MockDayAgent _fastAgent() => MockDayAgent(
 
 /// Agent whose tomorrow note is fully controlled by the test.
 class _TomorrowNoteAgent extends MockDayAgent {
-  _TomorrowNoteAgent(this.note)
+  new(this.note)
     : super(
         parseLatency: Duration.zero,
         pendingLatency: Duration.zero,
@@ -79,7 +79,7 @@ class _TomorrowNoteAgent extends MockDayAgent {
 }
 
 class _LongCarryoverCategoryAgent extends MockDayAgent {
-  _LongCarryoverCategoryAgent()
+  new()
     : super(
         parseLatency: Duration.zero,
         pendingLatency: Duration.zero,
@@ -124,7 +124,7 @@ class _LongCarryoverCategoryAgent extends MockDayAgent {
 
 /// Agent whose day has nothing recorded and nothing left open.
 class _EmptyDayAgent extends MockDayAgent {
-  _EmptyDayAgent()
+  new()
     : super(
         parseLatency: Duration.zero,
         pendingLatency: Duration.zero,
@@ -154,7 +154,7 @@ class _EmptyDayAgent extends MockDayAgent {
 
 /// Agent whose carryover writes fail.
 class _FailingCarryoverAgent extends MockDayAgent {
-  _FailingCarryoverAgent()
+  new()
     : super(
         parseLatency: Duration.zero,
         pendingLatency: Duration.zero,

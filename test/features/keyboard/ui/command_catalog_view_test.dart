@@ -584,7 +584,7 @@ void main() {
 }
 
 class _Snapshot implements AppCommandContextSnapshot {
-  _Snapshot(this.available);
+  new(this.available);
 
   final Set<AppCommandId> available;
   final List<AppCommandId> invoked = [];

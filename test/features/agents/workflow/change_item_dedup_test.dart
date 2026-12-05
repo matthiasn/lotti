@@ -542,7 +542,7 @@ void main() {
 }
 
 class _DedupScenario {
-  const _DedupScenario({required this.existing, required this.proposed});
+  const new({required this.existing, required this.proposed});
 
   final List<ChangeItem> existing;
   final List<ChangeItem> proposed;

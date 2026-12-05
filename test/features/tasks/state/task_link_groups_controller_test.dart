@@ -63,7 +63,7 @@ void main() {
 
   tearDown(() async {
     await updateStreamController.close();
-    getIt.unregister<UpdateNotifications>();
+    await getIt.unregister<UpdateNotifications>();
   });
 
   ProviderContainer buildContainer() => ProviderContainer(

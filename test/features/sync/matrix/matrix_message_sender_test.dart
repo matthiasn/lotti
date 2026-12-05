@@ -71,7 +71,7 @@ enum _GeneratedBundlePathKind { absent, safe, unsafe }
 enum _GeneratedBundleUploadKind { succeeds, returnsNull }
 
 class _GeneratedSendScenario {
-  const _GeneratedSendScenario({
+  const new({
     required this.messageKind,
     required this.contextKind,
     required this.textSendKind,
@@ -192,7 +192,7 @@ class _GeneratedSendScenario {
 }
 
 class _GeneratedBundleChild {
-  const _GeneratedBundleChild({
+  const new({
     required this.kind,
     required this.coveredClockKind,
     required this.slot,
@@ -309,7 +309,7 @@ class _GeneratedBundleChild {
 }
 
 class _GeneratedBundleScenario {
-  const _GeneratedBundleScenario({
+  const new({
     required this.children,
     required this.pathKind,
     required this.uploadKind,
@@ -776,9 +776,9 @@ void main() {
       }
 
       expect(localRegistry.consume(scenario.eventId), isTrue);
-      final decodedPayload =
-          json.decode(utf8.decode(base64.decode(capturedPayload)))
-              as Map<String, dynamic>;
+      final decodedPayload = json.decode(
+        utf8.decode(base64.decode(capturedPayload)),
+      ) as Map<String, dynamic>;
       final roundTripped = SyncMessage.fromJson(decodedPayload);
       expect(roundTripped, sentMessages.single);
 
@@ -845,11 +845,9 @@ void main() {
     );
 
     expect(result, isTrue);
-    final decoded =
-        json.decode(
-              utf8.decode(base64.decode(capturedPayload)),
-            )
-            as Map<String, dynamic>;
+    final decoded = json.decode(
+      utf8.decode(base64.decode(capturedPayload)),
+    ) as Map<String, dynamic>;
     expect(decoded['originatingHostId'], 'host-A');
   });
 
@@ -1124,12 +1122,10 @@ void main() {
         );
 
         expect(result, isTrue);
-        final outbound =
-            SyncMessage.fromJson(
-                  jsonDecode(utf8.decode(base64.decode(capturedText!)))
-                      as Map<String, dynamic>,
-                )
-                as SyncEmbeddingVectors;
+        final outbound = SyncMessage.fromJson(
+          jsonDecode(utf8.decode(base64.decode(capturedText!)))
+              as Map<String, dynamic>,
+        ) as SyncEmbeddingVectors;
         expect(outbound.attachmentEventId, r'$vectors-file');
         expect(outbound.jsonPath, jsonPath);
         expect(file.existsSync(), isFalse);
@@ -1247,9 +1243,9 @@ void main() {
       verify(
         () => journalDb.journalEntityMapForIdsIncludingDeleted(['checklist-1']),
       ).called(1);
-      final decoded =
-          json.decode(utf8.decode(base64.decode(capturedPayload)))
-              as Map<String, dynamic>;
+      final decoded = json.decode(
+        utf8.decode(base64.decode(capturedPayload)),
+      ) as Map<String, dynamic>;
       expect(decoded['vectorClock'], {'hostA': 425});
       verifyNever(
         () => loggingService.log(
@@ -1341,18 +1337,14 @@ void main() {
 
       expect(result, isTrue);
       expect(capturedFile, isNotNull);
-      final decodedPayload =
-          json.decode(
-                utf8.decode(base64.decode(capturedPayload)),
-              )
-              as Map<String, dynamic>;
+      final decodedPayload = json.decode(
+        utf8.decode(base64.decode(capturedPayload)),
+      ) as Map<String, dynamic>;
       expect(decodedPayload['vectorClock'], equals({'hostA': 1}));
 
-      final uploadedJson =
-          json.decode(
-                utf8.decode(gzip.decode(capturedFile!.bytes)),
-              )
-              as Map<String, dynamic>;
+      final uploadedJson = json.decode(
+        utf8.decode(gzip.decode(capturedFile!.bytes)),
+      ) as Map<String, dynamic>;
       expect(
         (uploadedJson['meta'] as Map<String, dynamic>)['vectorClock'],
         equals({'hostA': 1}),
@@ -1423,11 +1415,9 @@ void main() {
           subDomain: 'send.adoptJson',
         ),
       ).called(1);
-      final decoded =
-          json.decode(
-                utf8.decode(base64.decode(capturedPayload)),
-              )
-              as Map<String, dynamic>;
+      final decoded = json.decode(
+        utf8.decode(base64.decode(capturedPayload)),
+      ) as Map<String, dynamic>;
       expect(decoded['vectorClock'], meta.vectorClock?.vclock);
     },
   );
@@ -1489,11 +1479,9 @@ void main() {
         subDomain: 'sendMatrixMsg.vclockAdjusted',
       ),
     );
-    final decoded =
-        json.decode(
-              utf8.decode(base64.decode(capturedPayload)),
-            )
-            as Map<String, dynamic>;
+    final decoded = json.decode(
+      utf8.decode(base64.decode(capturedPayload)),
+    ) as Map<String, dynamic>;
     expect(decoded['vectorClock'], clock.vclock);
   });
 
@@ -1563,11 +1551,9 @@ void main() {
           subDomain: 'send.adoptJson',
         ),
       ).called(1);
-      final decoded =
-          json.decode(
-                utf8.decode(base64.decode(capturedPayload)),
-              )
-              as Map<String, dynamic>;
+      final decoded = json.decode(
+        utf8.decode(base64.decode(capturedPayload)),
+      ) as Map<String, dynamic>;
       expect(decoded['vectorClock'], jsonClock.vclock);
     },
   );
@@ -1630,11 +1616,9 @@ void main() {
           subDomain: 'sendMatrixMsg.vclockAdjusted',
         ),
       );
-      final decoded =
-          json.decode(
-                utf8.decode(base64.decode(capturedPayload)),
-              )
-              as Map<String, dynamic>;
+      final decoded = json.decode(
+        utf8.decode(base64.decode(capturedPayload)),
+      ) as Map<String, dynamic>;
       expect(decoded['vectorClock'], isNull);
     },
   );
@@ -2336,14 +2320,12 @@ void main() {
       () async {
         // The message points to a path that has no file on disk.
         // File.readAsBytes() throws, hitting the catch block at line 417.
-        final message =
-            SyncMessage.journalEntity(
-                  id: 'missing-entry',
-                  jsonPath: '/journal/2026-01-02/missing-entry.entry.json',
-                  vectorClock: const VectorClock({'hostA': 1}),
-                  status: SyncEntryStatus.update,
-                )
-                as SyncJournalEntity;
+        final message = SyncMessage.journalEntity(
+          id: 'missing-entry',
+          jsonPath: '/journal/2026-01-02/missing-entry.entry.json',
+          vectorClock: const VectorClock({'hostA': 1}),
+          status: SyncEntryStatus.update,
+        ) as SyncJournalEntity;
 
         final result = await sender.sendJournalEntityPayloadForTesting(
           room: room,
@@ -2411,14 +2393,12 @@ void main() {
         ..createSync(recursive: true)
         ..writeAsBytesSync(List<int>.filled(10, 42));
 
-      final message =
-          SyncMessage.journalEntity(
-                id: 'entry',
-                jsonPath: jsonPath,
-                vectorClock: VectorClock({'device': 1}),
-                status: SyncEntryStatus.initial,
-              )
-              as SyncJournalEntity;
+      final message = SyncMessage.journalEntity(
+        id: 'entry',
+        jsonPath: jsonPath,
+        vectorClock: VectorClock({'device': 1}),
+        status: SyncEntryStatus.initial,
+      ) as SyncJournalEntity;
 
       final result = await sender.sendJournalEntityPayloadForTesting(
         room: room,
@@ -2439,14 +2419,12 @@ void main() {
       'returns null and logs when the JSON payload file is unreadable',
       () async {
         // No file is created at the path: the readAsBytes try/catch fires.
-        final message =
-            SyncMessage.journalEntity(
-                  id: 'entry-missing',
-                  jsonPath: '/entries/does-not-exist.json',
-                  vectorClock: VectorClock({'device': 1}),
-                  status: SyncEntryStatus.initial,
-                )
-                as SyncJournalEntity;
+        final message = SyncMessage.journalEntity(
+          id: 'entry-missing',
+          jsonPath: '/entries/does-not-exist.json',
+          vectorClock: VectorClock({'device': 1}),
+          status: SyncEntryStatus.initial,
+        ) as SyncJournalEntity;
 
         final result = await sender.sendJournalEntityPayloadForTesting(
           room: room,
@@ -2514,14 +2492,12 @@ void main() {
         ..createSync(recursive: true)
         ..writeAsBytesSync(List<int>.filled(10, 42));
 
-      final message =
-          SyncMessage.journalEntity(
-                id: 'entry',
-                jsonPath: jsonPath,
-                vectorClock: VectorClock({'device': 1}),
-                status: SyncEntryStatus.initial,
-              )
-              as SyncJournalEntity;
+      final message = SyncMessage.journalEntity(
+        id: 'entry',
+        jsonPath: jsonPath,
+        vectorClock: VectorClock({'device': 1}),
+        status: SyncEntryStatus.initial,
+      ) as SyncJournalEntity;
 
       final result = await sender.sendJournalEntityPayloadForTesting(
         room: room,
@@ -2577,14 +2553,12 @@ void main() {
         ..createSync(recursive: true)
         ..writeAsBytesSync(List<int>.filled(10, 7));
 
-      final message =
-          SyncMessage.journalEntity(
-                id: 'audio-entry',
-                jsonPath: jsonPath,
-                vectorClock: VectorClock({'device': 1}),
-                status: SyncEntryStatus.initial,
-              )
-              as SyncJournalEntity;
+      final message = SyncMessage.journalEntity(
+        id: 'audio-entry',
+        jsonPath: jsonPath,
+        vectorClock: VectorClock({'device': 1}),
+        status: SyncEntryStatus.initial,
+      ) as SyncJournalEntity;
 
       final result = await sender.sendJournalEntityPayloadForTesting(
         room: room,
@@ -2899,11 +2873,9 @@ void main() {
       ).called(1);
 
       // Text event strips inline entity (file-only for large payloads)
-      final decoded =
-          json.decode(
-                utf8.decode(base64.decode(capturedPayload)),
-              )
-              as Map<String, dynamic>;
+      final decoded = json.decode(
+        utf8.decode(base64.decode(capturedPayload)),
+      ) as Map<String, dynamic>;
       expect(decoded['agentEntity'], isNull);
       expect(decoded['jsonPath'], '/agent_entities/legacy-agent.json');
       expect(decoded['attachmentEventId'], 'file-id');
@@ -3044,11 +3016,9 @@ void main() {
         ),
       ).called(1);
 
-      final decoded =
-          json.decode(
-                utf8.decode(base64.decode(capturedPayload)),
-              )
-              as Map<String, dynamic>;
+      final decoded = json.decode(
+        utf8.decode(base64.decode(capturedPayload)),
+      ) as Map<String, dynamic>;
       expect(decoded['agentLink'], isNotNull);
       expect(decoded['jsonPath'], '/agent_links/legacy-link.json');
     });
@@ -3588,9 +3558,9 @@ void main() {
         );
 
         expect(result, isTrue);
-        final decoded =
-            json.decode(utf8.decode(base64.decode(payload!)))
-                as Map<String, dynamic>;
+        final decoded = json.decode(
+          utf8.decode(base64.decode(payload!)),
+        ) as Map<String, dynamic>;
         expect(decoded['runtimeType'], 'deepBackfillInventory');
         expect(decoded['attachmentEventId'], r'$inventory-file-id');
         expect(decoded['jsonPath'], startsWith('/deep_backfill/'));
@@ -3692,11 +3662,9 @@ void main() {
 
         // The text event no longer carries inline children — they live in
         // the manifest referenced by jsonPath.
-        final decoded =
-            json.decode(
-                  utf8.decode(base64.decode(capturedPayload!)),
-                )
-                as Map<String, dynamic>;
+        final decoded = json.decode(
+          utf8.decode(base64.decode(capturedPayload!)),
+        ) as Map<String, dynamic>;
         expect(decoded['runtimeType'], 'outboxBundle');
         expect(decoded['jsonPath'], startsWith('/outbox_bundles/'));
         expect(decoded['jsonPath'], endsWith('.json'));
@@ -3872,9 +3840,9 @@ void main() {
         );
 
         expect(stripped, isNotNull);
-        final manifest =
-            json.decode(utf8.decode(gzip.decode(capturedFile!.bytes)))
-                as Map<String, dynamic>;
+        final manifest = json.decode(
+          utf8.decode(gzip.decode(capturedFile!.bytes)),
+        ) as Map<String, dynamic>;
         final entries = manifest['entries'] as List;
         final reconstructed = entries
             .map(
@@ -4141,9 +4109,9 @@ void main() {
         );
 
         expect(stripped, isNotNull);
-        final manifest =
-            json.decode(utf8.decode(gzip.decode(capturedFile!.bytes)))
-                as Map<String, dynamic>;
+        final manifest = json.decode(
+          utf8.decode(gzip.decode(capturedFile!.bytes)),
+        ) as Map<String, dynamic>;
         final entries = manifest['entries'] as List;
         final reconstructed = SyncMessage.fromJson(
           (entries.single as Map<String, dynamic>)['envelope']
@@ -4385,9 +4353,9 @@ void main() {
         );
 
         expect(stripped, isNotNull);
-        final manifest =
-            json.decode(utf8.decode(gzip.decode(capturedFile!.bytes)))
-                as Map<String, dynamic>;
+        final manifest = json.decode(
+          utf8.decode(gzip.decode(capturedFile!.bytes)),
+        ) as Map<String, dynamic>;
         final entries = manifest['entries'] as List;
         final reconstructed = SyncMessage.fromJson(
           (entries.single as Map<String, dynamic>)['envelope']
@@ -4406,14 +4374,12 @@ void main() {
       () async {
         final result = await sender.sendNotificationPayloadForTesting(
           room: room,
-          message:
-              const SyncMessage.notification(
-                    id: 'missing-json',
-                    jsonPath: '/notifications/missing-json.json',
-                    vectorClock: VectorClock({'hostA': 1}),
-                    originatingHostId: 'origin',
-                  )
-                  as SyncNotification,
+          message: const SyncMessage.notification(
+            id: 'missing-json',
+            jsonPath: '/notifications/missing-json.json',
+            vectorClock: VectorClock({'hostA': 1}),
+            originatingHostId: 'origin',
+          ) as SyncNotification,
         );
 
         expect(result, isNull);
@@ -4445,14 +4411,12 @@ void main() {
 
         final result = await sender.sendNotificationPayloadForTesting(
           room: room,
-          message:
-              const SyncMessage.notification(
-                    id: 'bad-json',
-                    jsonPath: '/notifications/bad-json.json',
-                    vectorClock: VectorClock({'hostA': 1}),
-                    originatingHostId: 'origin',
-                  )
-                  as SyncNotification,
+          message: const SyncMessage.notification(
+            id: 'bad-json',
+            jsonPath: '/notifications/bad-json.json',
+            vectorClock: VectorClock({'hostA': 1}),
+            originatingHostId: 'origin',
+          ) as SyncNotification,
         );
 
         expect(result, isNull);
@@ -4612,9 +4576,9 @@ void main() {
         expect(stripped, isNotNull);
         expect(capturedFile, isNotNull);
 
-        final manifest =
-            json.decode(utf8.decode(gzip.decode(capturedFile!.bytes)))
-                as Map<String, dynamic>;
+        final manifest = json.decode(
+          utf8.decode(gzip.decode(capturedFile!.bytes)),
+        ) as Map<String, dynamic>;
         final entries = manifest['entries'] as List;
         expect(entries, hasLength(1));
         final record = entries.single as Map<String, dynamic>;
@@ -4701,9 +4665,9 @@ void main() {
         expect(stripped, isNotNull);
         expect(capturedFile, isNotNull);
 
-        final manifest =
-            json.decode(utf8.decode(gzip.decode(capturedFile!.bytes)))
-                as Map<String, dynamic>;
+        final manifest = json.decode(
+          utf8.decode(gzip.decode(capturedFile!.bytes)),
+        ) as Map<String, dynamic>;
         final entries = manifest['entries'] as List;
         expect(entries, hasLength(1));
         final record = entries.single as Map<String, dynamic>;

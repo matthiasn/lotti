@@ -135,10 +135,10 @@ void main() {
 
     tearDown(() async {
       if (getIt.isRegistered<JournalDb>()) {
-        getIt.unregister<JournalDb>();
+        await getIt.unregister<JournalDb>();
       }
       if (getIt.isRegistered<NavService>()) {
-        getIt.unregister<NavService>();
+        await getIt.unregister<NavService>();
       }
     });
 
@@ -2446,7 +2446,7 @@ void main() {
 /// the stack mount without the AI settings dependency graph (Riverpod
 /// controllers, `SettingsDb`, design tokens) behind it.
 class _RoutingOnlySettingsLocation extends SettingsLocation {
-  _RoutingOnlySettingsLocation(super.routeInformation);
+  new(super.routeInformation);
 
   @override
   List<BeamPage> buildPages(BuildContext context, BeamState state) {

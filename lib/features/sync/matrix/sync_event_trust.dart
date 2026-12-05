@@ -50,7 +50,7 @@ enum SyncEventTrustVerdict {
 /// device that has since logged out — and that the SDK therefore no longer
 /// lists — still counts for the history it sent while it was trusted.
 class SyncEventTrust {
-  SyncEventTrust({
+  new({
     required this._syncDb,
     required this._logging,
   });

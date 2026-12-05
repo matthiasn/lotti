@@ -9,7 +9,7 @@ import 'package:lotti/features/relationships/util/contact_channel_uri.dart';
 /// [canLaunch] also requires the channel to map to a URI, as the real
 /// launcher does, so a number like "ask Bob" offers nothing.
 class FakeContactLauncher implements ContactLauncher {
-  FakeContactLauncher({
+  new({
     this.launchable = const {
       ContactAction.call,
       ContactAction.message,

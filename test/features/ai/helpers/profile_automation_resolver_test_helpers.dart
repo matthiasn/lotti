@@ -15,7 +15,7 @@ enum GeneratedTaskProfileOutcome {
 }
 
 class GeneratedAutomationResolutionScenario {
-  const GeneratedAutomationResolutionScenario({
+  const new({
     required this.agentOutcome,
     required this.taskOutcome,
   });

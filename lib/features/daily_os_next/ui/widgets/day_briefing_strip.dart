@@ -40,7 +40,7 @@ import 'package:material_ui/material_ui.dart';
 /// and stops it while she speaks. Otherwise there is no button and nothing
 /// on the strip is tappable.
 class DayBriefingStrip extends ConsumerStatefulWidget {
-  const DayBriefingStrip({
+  const new({
     required this.draft,
     required this.hasPlan,
     this.actualBlocks = const [],
@@ -360,7 +360,7 @@ bool _legendFolds(BuildContext context, List<DayCategoryTotal> totals) =>
 /// on the bar is named: all of them on a wide pane, the largest two and
 /// "+N more" with their time together on a phone.
 class _CapacityLegend extends StatelessWidget {
-  const _CapacityLegend({required this.totals});
+  const new({required this.totals});
 
   final List<DayCategoryTotal> totals;
 

@@ -19,7 +19,7 @@ typedef CategoryMove = ({String? categoryId});
 /// Records never sync: each device finishes the moves it began, and their
 /// writes reach the others as usual.
 class CategoryMoveIntents {
-  CategoryMoveIntents({required this._settingsDb});
+  new({required this._settingsDb});
 
   final SettingsDb _settingsDb;
 

@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// action (e.g. a filter button) beside the search box. The live Projects tab
 /// renders its own tab-section header instead and suppresses this one.
 class ProjectsHeader extends StatelessWidget {
-  const ProjectsHeader({
+  const new({
     required this.title,
     this.query = '',
     this.searchEnabled = true,

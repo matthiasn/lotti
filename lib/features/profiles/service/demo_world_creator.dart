@@ -7,7 +7,7 @@ import 'package:lotti/features/profiles/service/world_handle.dart';
 /// database handles) before the live documents layer is re-pointed at it —
 /// the "migration" is the hot switch itself, not a data move.
 class DemoWorldCreator {
-  const DemoWorldCreator({
+  const new({
     required this.registry,
     required this.activate,
   });

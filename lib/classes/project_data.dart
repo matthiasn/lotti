@@ -6,7 +6,7 @@ part 'project_data.g.dart';
 
 @freezed
 sealed class ProjectStatus with _$ProjectStatus {
-  const factory ProjectStatus.open({
+  const factory open({
     required String id,
     required DateTime createdAt,
     required int utcOffset,
@@ -14,7 +14,7 @@ sealed class ProjectStatus with _$ProjectStatus {
     Geolocation? geolocation,
   }) = ProjectOpen;
 
-  const factory ProjectStatus.active({
+  const factory active({
     required String id,
     required DateTime createdAt,
     required int utcOffset,
@@ -25,7 +25,7 @@ sealed class ProjectStatus with _$ProjectStatus {
   /// Project that is not closed, but has no time actively scheduled for it.
   /// Monitored projects are only touched when something comes up before they
   /// can be declared done — they are excluded from day planning.
-  const factory ProjectStatus.monitoring({
+  const factory monitoring({
     required String id,
     required DateTime createdAt,
     required int utcOffset,
@@ -33,7 +33,7 @@ sealed class ProjectStatus with _$ProjectStatus {
     Geolocation? geolocation,
   }) = ProjectMonitoring;
 
-  const factory ProjectStatus.onHold({
+  const factory onHold({
     required String id,
     required DateTime createdAt,
     required int utcOffset,
@@ -42,7 +42,7 @@ sealed class ProjectStatus with _$ProjectStatus {
     Geolocation? geolocation,
   }) = ProjectOnHold;
 
-  const factory ProjectStatus.completed({
+  const factory completed({
     required String id,
     required DateTime createdAt,
     required int utcOffset,
@@ -50,7 +50,7 @@ sealed class ProjectStatus with _$ProjectStatus {
     Geolocation? geolocation,
   }) = ProjectCompleted;
 
-  const factory ProjectStatus.archived({
+  const factory archived({
     required String id,
     required DateTime createdAt,
     required int utcOffset,
@@ -58,13 +58,12 @@ sealed class ProjectStatus with _$ProjectStatus {
     Geolocation? geolocation,
   }) = ProjectArchived;
 
-  factory ProjectStatus.fromJson(Map<String, dynamic> json) =>
-      _$ProjectStatusFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$ProjectStatusFromJson(json);
 }
 
 @freezed
 abstract class ProjectData with _$ProjectData {
-  const factory ProjectData({
+  const factory({
     required String title,
     required ProjectStatus status,
     required DateTime dateFrom,
@@ -82,8 +81,7 @@ abstract class ProjectData with _$ProjectData {
     @Default(0.5) double coverArtCropX,
   }) = _ProjectData;
 
-  factory ProjectData.fromJson(Map<String, dynamic> json) =>
-      _$ProjectDataFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$ProjectDataFromJson(json);
 }
 
 extension ProjectStatusExtension on ProjectStatus {

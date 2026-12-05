@@ -29,7 +29,7 @@ import '../../companion/companion_overrides.dart';
 
 /// The composer, mid-send or settled as the test says.
 class _Composer extends FrontChatController {
-  _Composer({required this.sending});
+  new({required this.sending});
 
   final bool sending;
 
@@ -39,7 +39,7 @@ class _Composer extends FrontChatController {
 
 /// The voice, speaking [_source] or silent.
 class _Voice extends TtsPlaybackController {
-  _Voice(this._source);
+  new(this._source);
 
   final String? _source;
 

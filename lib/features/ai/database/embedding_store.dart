@@ -10,7 +10,7 @@ const int kEmbeddingDimensions = GemmaEmbedder.dimensions;
 /// One hit from an [EmbeddingStore.search]: the matched entity (and chunk)
 /// plus its [distance] to the query vector (smaller = more similar).
 class EmbeddingSearchResult {
-  const EmbeddingSearchResult({
+  const new({
     required this.entityId,
     required this.distance,
     required this.entityType,

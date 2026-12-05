@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 /// With [onRatingChanged] null the stars are a read-only display with no
 /// targets at all.
 class EventStarRating extends StatelessWidget {
-  const EventStarRating({
+  const new({
     required this.rating,
     this.onRatingChanged,
     this.size = IconSizes.m,
@@ -63,7 +63,7 @@ class EventStarRating extends StatelessWidget {
 enum StarFill { empty, half, full }
 
 class _Star extends StatelessWidget {
-  const _Star({
+  const new({
     required this.index,
     required this.fill,
     required this.size,
@@ -125,7 +125,7 @@ class _Star extends StatelessWidget {
 /// since the filled font has no half glyph — the outline with the filled
 /// silhouette clipped to its leading half.
 class _StarGlyph extends StatelessWidget {
-  const _StarGlyph({required this.fill, required this.size});
+  const new({required this.fill, required this.size});
 
   final StarFill fill;
   final double size;

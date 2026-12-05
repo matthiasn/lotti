@@ -6,12 +6,11 @@ import 'package:lotti/features/agents/workflow/prompt_record.dart';
 ///
 /// One renderer per [PromptRecord.wrap] kind. The signature is deliberately
 /// named-only so a renderer cannot silently transpose [head] and [tail].
-typedef PromptLogWrapRenderer =
-    String Function({
-      required String head,
-      required String log,
-      required String tail,
-    });
+typedef PromptLogWrapRenderer = String Function({
+  required String head,
+  required String log,
+  required String tail,
+});
 
 /// The [promptRecordWrapPlain] renderer: verbatim splice.
 ///

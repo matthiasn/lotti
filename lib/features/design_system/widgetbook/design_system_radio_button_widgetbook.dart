@@ -16,7 +16,7 @@ WidgetbookComponent buildDesignSystemRadioButtonWidgetbookComponent() {
 }
 
 class _RadioButtonOverviewPage extends StatelessWidget {
-  const _RadioButtonOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +40,7 @@ class _RadioButtonOverviewPage extends StatelessWidget {
 }
 
 class _RadioButtonSection extends StatelessWidget {
-  const _RadioButtonSection({
+  const new({
     required this.title,
     required this.child,
   });
@@ -65,7 +65,7 @@ class _RadioButtonSection extends StatelessWidget {
 }
 
 class _RadioButtonSizeScale extends StatelessWidget {
-  const _RadioButtonSizeScale();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -114,7 +114,7 @@ class _RadioButtonSizeScale extends StatelessWidget {
 }
 
 class _RadioButtonStateMatrix extends StatelessWidget {
-  const _RadioButtonStateMatrix();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -158,7 +158,7 @@ class _RadioButtonStateMatrix extends StatelessWidget {
 }
 
 class _RadioButtonMatrixRow extends StatelessWidget {
-  const _RadioButtonMatrixRow({
+  const new({
     required this.label,
     required this.children,
   });
@@ -191,7 +191,7 @@ class _RadioButtonMatrixRow extends StatelessWidget {
 }
 
 class _RadioButtonPreviewConfig {
-  const _RadioButtonPreviewConfig({
+  const new({
     required this.size,
     required this.selected,
     this.label,
@@ -300,7 +300,7 @@ List<_RadioButtonPreviewConfig> _radioButtonMatrixConfigs(
 }
 
 class _RadioButtonPreviewTile extends StatelessWidget {
-  const _RadioButtonPreviewTile({
+  const new({
     required this.config,
   });
 
@@ -323,7 +323,7 @@ class _RadioButtonPreviewTile extends StatelessWidget {
 }
 
 class _InteractiveRadioButtonPreviewGroup extends StatefulWidget {
-  const _InteractiveRadioButtonPreviewGroup({
+  const new({
     required this.configs,
   });
 

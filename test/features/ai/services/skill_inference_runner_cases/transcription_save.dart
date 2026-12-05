@@ -291,16 +291,14 @@ extension _TranscriptionSaveCases on _SkillInferenceTestSetup {
         'model lookup takes',
         () async {
           await stubRun(first: makeAudioEntity(), writeLands: (_) => true);
-          final overrideProvider =
-              AiConfig.inferenceProvider(
-                    id: 'p-override',
-                    baseUrl: 'https://override.example.com',
-                    name: 'Override Provider',
-                    inferenceProviderType: InferenceProviderType.openAi,
-                    apiKey: 'override-key',
-                    createdAt: DateTime(2024),
-                  )
-                  as AiConfigInferenceProvider;
+          final overrideProvider = AiConfig.inferenceProvider(
+            id: 'p-override',
+            baseUrl: 'https://override.example.com',
+            name: 'Override Provider',
+            inferenceProviderType: InferenceProviderType.openAi,
+            apiKey: 'override-key',
+            createdAt: DateTime(2024),
+          ) as AiConfigInferenceProvider;
           final lookup = Completer<AiConfig?>();
           when(
             () => mockAiConfigRepo.getConfigById('override-model-id'),

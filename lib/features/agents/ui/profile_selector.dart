@@ -45,7 +45,7 @@ Future<void> _showProfilePicker({
 /// Filters out `desktopOnly` profiles on non-desktop platforms.
 /// Pre-selects the given [selectedProfileId] if provided.
 class ProfileSelector extends StatelessWidget {
-  const ProfileSelector({
+  const new({
     required this.selectedProfileId,
     required this.onProfileSelected,
     this.hintText,
@@ -75,7 +75,7 @@ class ProfileSelector extends StatelessWidget {
 /// around it. With no profiles available the field stays inert (tapping
 /// does nothing).
 class SettingsProfilePickerField extends ConsumerWidget {
-  const SettingsProfilePickerField({
+  const new({
     required this.selectedProfileId,
     required this.onProfileSelected,
     this.hintText,

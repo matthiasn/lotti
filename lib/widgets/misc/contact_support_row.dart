@@ -43,7 +43,7 @@ const contactSupportDiscordKey = Key('contact-support-discord');
 /// Email is the first glyph, followed by the Manual, the repository, and the
 /// community invite. All four use the same icon-button treatment.
 class ContactSupportRow extends ConsumerWidget {
-  const ContactSupportRow({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -134,7 +134,7 @@ void _reportLaunchFailure(Uri uri, Object error, [StackTrace? stackTrace]) {
 /// constructs these, so a glyph resolved eagerly at construction would miss it
 /// and fall back.
 class _BrandGlyph extends StatelessWidget {
-  const _BrandGlyph({required this.asset});
+  const new({required this.asset});
 
   final String asset;
 

@@ -21,7 +21,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// user had taken it off since it was read) or `write_failed`.
 /// [toStructuredJson] renders this for return to the model.
 class LabelAssignmentResult {
-  LabelAssignmentResult({
+  new({
     required this.assigned,
     required this.invalid,
     required this.skipped,
@@ -76,7 +76,7 @@ class LabelAssignmentResult {
 /// summarized via [LabelAssignmentResult.toStructuredJson] for return to the
 /// model.
 class LabelAssignmentProcessor {
-  LabelAssignmentProcessor({
+  new({
     JournalDb? db,
     LabelsRepository? repository,
     DomainLogger? logging,

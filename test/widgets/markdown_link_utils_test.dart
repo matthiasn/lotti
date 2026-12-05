@@ -428,7 +428,7 @@ enum _GeneratedMarkdownQueryValue {
 }
 
 class _GeneratedInternalMarkdownRoute {
-  const _GeneratedInternalMarkdownRoute({
+  const new({
     required this.root,
     required this.shape,
     required this.segments,

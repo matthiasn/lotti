@@ -39,7 +39,7 @@ enum GeneratedWakeTemplateShape { target, other, none }
 enum GeneratedTemplateSlot { target, other }
 
 class GeneratedIntervalEntitySpec {
-  const GeneratedIntervalEntitySpec({
+  const new({
     required this.kind,
     required this.offsetDays,
     required this.deleted,
@@ -72,7 +72,7 @@ class GeneratedIntervalEntitySpec {
 }
 
 class GeneratedIntervalQueryScenario {
-  const GeneratedIntervalQueryScenario({
+  const new({
     required this.specs,
     required this.pageSize,
   });
@@ -108,7 +108,7 @@ const String generatedReportTargetScope = AgentReportScopes.current;
 const String generatedReportOtherScope = 'generated-report-other-scope';
 
 class GeneratedReportSpec {
-  const GeneratedReportSpec({
+  const new({
     required this.agentSlot,
     required this.scopeSlot,
     required this.deleted,
@@ -156,7 +156,7 @@ class GeneratedReportSpec {
 }
 
 class GeneratedReportHeadSpec {
-  const GeneratedReportHeadSpec({
+  const new({
     required this.agentSlot,
     required this.scopeSlot,
     required this.pointsToExisting,
@@ -222,7 +222,7 @@ class GeneratedReportHeadSpec {
 }
 
 class GeneratedReportResolutionScenario {
-  const GeneratedReportResolutionScenario({
+  const new({
     required this.reports,
     required this.heads,
   });
@@ -340,7 +340,7 @@ String generatedPrimaryAgentId(int agentSlot) {
 }
 
 class GeneratedPrimaryReportSpec {
-  const GeneratedPrimaryReportSpec({
+  const new({
     required this.agentSlot,
     required this.scopeSlot,
     required this.state,
@@ -424,7 +424,7 @@ class GeneratedPrimaryReportSpec {
 }
 
 class GeneratedPrimaryProjectLinkSpec {
-  const GeneratedPrimaryProjectLinkSpec({
+  const new({
     required this.projectSlot,
     required this.agentSlot,
     required this.deleted,
@@ -466,7 +466,7 @@ class GeneratedPrimaryProjectLinkSpec {
 }
 
 class GeneratedPrimaryTaskLinkSpec {
-  const GeneratedPrimaryTaskLinkSpec({
+  const new({
     required this.taskSlot,
     required this.agentSlot,
     required this.deleted,
@@ -507,7 +507,7 @@ class GeneratedPrimaryTaskLinkSpec {
 }
 
 class GeneratedPrimaryLinkSelectionScenario {
-  const GeneratedPrimaryLinkSelectionScenario({
+  const new({
     required this.reports,
     required this.projectLinks,
     required this.taskLinks,
@@ -628,7 +628,7 @@ String generatedBatchRequestedTaskId(
 }
 
 class GeneratedBatchTaskLinkSpec {
-  const GeneratedBatchTaskLinkSpec({
+  const new({
     required this.kind,
     required this.taskSlot,
     required this.agentSlot,
@@ -671,7 +671,7 @@ class GeneratedBatchTaskLinkSpec {
 }
 
 class GeneratedBatchTaskLinkQueryScenario {
-  const GeneratedBatchTaskLinkQueryScenario({
+  const new({
     required this.links,
     required this.requestedTaskSlots,
   });
@@ -732,7 +732,7 @@ String generatedInstanceAgentId(int agentSlot) {
 }
 
 class GeneratedTemplateInstanceAssignmentSpec {
-  const GeneratedTemplateInstanceAssignmentSpec({
+  const new({
     required this.slot,
     required this.agentSlot,
     required this.deleted,
@@ -772,7 +772,7 @@ class GeneratedTemplateInstanceAssignmentSpec {
 }
 
 class GeneratedTemplateInstanceTokenUsageSpec {
-  const GeneratedTemplateInstanceTokenUsageSpec({
+  const new({
     required this.agentSlot,
     required this.deleted,
     required this.createdMinuteOffset,
@@ -819,7 +819,7 @@ class GeneratedTemplateInstanceTokenUsageSpec {
 }
 
 class GeneratedTemplateInstanceReportSpec {
-  const GeneratedTemplateInstanceReportSpec({
+  const new({
     required this.agentSlot,
     required this.scopeSlot,
     required this.deleted,
@@ -863,7 +863,7 @@ class GeneratedTemplateInstanceReportSpec {
 }
 
 class GeneratedTemplateInstanceQueryScenario {
-  const GeneratedTemplateInstanceQueryScenario({
+  const new({
     required this.assignments,
     required this.tokenUsages,
     required this.reports,
@@ -976,7 +976,7 @@ const generatedTemplateTargetId = 'generated-template-target';
 const generatedTemplateOtherId = 'generated-template-other';
 
 class GeneratedWakeLifecycleSpec {
-  const GeneratedWakeLifecycleSpec({
+  const new({
     required this.status,
     required this.templateShape,
     required this.agentSlot,
@@ -1090,7 +1090,7 @@ class GeneratedWakeLifecycleSpec {
 }
 
 class GeneratedWakeLifecycleScenario {
-  const GeneratedWakeLifecycleScenario({
+  const new({
     required this.specs,
     required this.templateLimit,
   });
@@ -1201,7 +1201,7 @@ class GeneratedWakeLifecycleScenario {
 }
 
 class GeneratedTemplateVersionSpec {
-  const GeneratedTemplateVersionSpec({
+  const new({
     required this.slot,
     required this.version,
     required this.status,
@@ -1239,7 +1239,7 @@ class GeneratedTemplateVersionSpec {
 }
 
 class GeneratedTemplateHeadSpec {
-  const GeneratedTemplateHeadSpec({
+  const new({
     required this.slot,
     required this.pointsToExisting,
     required this.versionOrdinal,
@@ -1293,7 +1293,7 @@ class GeneratedTemplateHeadSpec {
 }
 
 class GeneratedTemplateAssignmentSpec {
-  const GeneratedTemplateAssignmentSpec({
+  const new({
     required this.slot,
     required this.agentSlot,
     required this.deleted,
@@ -1330,7 +1330,7 @@ class GeneratedTemplateAssignmentSpec {
 }
 
 class GeneratedTemplateResolutionScenario {
-  const GeneratedTemplateResolutionScenario({
+  const new({
     required this.versions,
     required this.heads,
     required this.assignments,

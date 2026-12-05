@@ -11,8 +11,9 @@ import 'package:material_ui/material_ui.dart';
 /// Lives here rather than on a page so the search filter, the Config Flags
 /// list and the Sections list all read the same labels — a flag that moves
 /// between those surfaces keeps its wording without a second edit.
-typedef FlagLabelResolver =
-    ({String title, String subtitle}) Function(ConfigFlag flag);
+typedef FlagLabelResolver = ({String title, String subtitle}) Function(
+  ConfigFlag flag,
+);
 
 /// The presentation catalog for config flags: one glyph, one localized title
 /// and one localized description per flag name.

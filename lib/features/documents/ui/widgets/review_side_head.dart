@@ -12,11 +12,11 @@ import 'package:material_ui/material_ui.dart';
 /// Neutral ink on both sides. The agent's version is told by its spark
 /// alone, before "After" ([byAgent]) — violet stays on the spark.
 class ReviewSideHead extends StatelessWidget {
-  const ReviewSideHead.before({required this.number, super.key})
+  const new before({required this.number, super.key})
     : after = false,
       byAgent = false;
 
-  const ReviewSideHead.after({
+  const new after({
     required int this.number,
     this.byAgent = false,
     super.key,

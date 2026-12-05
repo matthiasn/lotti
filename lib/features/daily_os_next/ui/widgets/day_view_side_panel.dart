@@ -37,7 +37,7 @@ const kDayViewSidePanelComparisonBreakpoint = 560.0;
 /// button to bring it back. Visibility and width live in
 /// `paneWidthControllerProvider` so both survive app restarts.
 class DayViewSidePanel extends ConsumerStatefulWidget {
-  const DayViewSidePanel({required this.onToggleHidden, super.key});
+  const new({required this.onToggleHidden, super.key});
 
   /// Hides the panel (wired to `PaneWidthController.toggleDayViewPanelHidden`
   /// by the shell).
@@ -189,7 +189,7 @@ class _DayViewSidePanelState extends ConsumerState<DayViewSidePanel> {
 /// (instead of removing the column entirely) means the toggle stays in the
 /// same corner in both states.
 class DayViewSidePanelRail extends StatelessWidget {
-  const DayViewSidePanelRail({required this.onToggleHidden, super.key});
+  const new({required this.onToggleHidden, super.key});
 
   /// Shows the panel again.
   final VoidCallback onToggleHidden;

@@ -17,7 +17,7 @@ import 'package:material_ui/material_ui.dart';
 /// avoids both a one-frame displacement and a delayed jump when the hold ends.
 class ViewportStableScrollController extends ScrollController
     implements CooperativeScrollStabilizer {
-  ViewportStableScrollController({
+  new({
     super.initialScrollOffset,
     super.keepScrollOffset,
     super.debugLabel,
@@ -219,7 +219,7 @@ class ViewportStableScrollController extends ScrollController
 }
 
 class _ViewportStableScrollPosition extends ScrollPositionWithSingleContext {
-  _ViewportStableScrollPosition({
+  new({
     required this.controller,
     required super.physics,
     required super.context,
@@ -331,7 +331,7 @@ class _ViewportStableScrollPosition extends ScrollPositionWithSingleContext {
 /// Enables viewport-stable dynamic-size animation for descendants of the task
 /// details scroll view.
 class TaskScrollStabilityScope extends InheritedWidget {
-  const TaskScrollStabilityScope({
+  const new({
     required this.controller,
     required super.child,
     super.key,
@@ -372,7 +372,7 @@ class TaskScrollStabilityScope extends InheritedWidget {
 /// accumulate into the same pending delta, and so does a
 /// [ViewportStableAnimatedSize] wrapped inside one. Each band gets exactly one.
 class ViewportStableSizeReporter extends StatefulWidget {
-  const ViewportStableSizeReporter({
+  const new({
     required this.child,
     this.offscreenOnly = false,
     super.key,
@@ -463,7 +463,7 @@ double? _bottomInViewport(RenderObject? renderObject) {
 /// Outside [TaskScrollStabilityScope] this is a pass-through, which keeps the
 /// behavior deliberately scoped to task details.
 class ViewportStableAnimatedSize extends StatefulWidget {
-  const ViewportStableAnimatedSize({
+  const new({
     required this.child,
     this.duration = MotionDurations.medium2,
     this.curve = MotionCurves.emphasizedDecelerate,
@@ -539,7 +539,7 @@ class _ViewportStableAnimatedSizeState
 }
 
 class _LayoutInvalidationReporter extends SingleChildRenderObjectWidget {
-  const _LayoutInvalidationReporter({
+  const new({
     required this.onWillLayout,
     required this.onHeightDelta,
     required super.child,
@@ -572,7 +572,7 @@ class _LayoutInvalidationReporter extends SingleChildRenderObjectWidget {
 }
 
 class _RenderLayoutInvalidationReporter extends RenderProxyBox {
-  _RenderLayoutInvalidationReporter({
+  new({
     required this.onWillLayout,
     required this.onHeightDelta,
   });

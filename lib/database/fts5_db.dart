@@ -46,7 +46,7 @@ String _choiceTitleSignature(MeasurableDataType dataType) {
 /// batch read before a live edit can never be written after it.
 @DriftDatabase(include: {'fts5_db.drift'})
 class Fts5Db extends _$Fts5Db {
-  Fts5Db({
+  new({
     this.inMemoryDatabase = false,
     Future<Directory> Function()? documentsDirectoryProvider,
     Future<Directory> Function()? tempDirectoryProvider,
@@ -448,7 +448,7 @@ class Fts5Db extends _$Fts5Db {
 /// The `search_doc` clauses every search applies before its limit, as SQL
 /// appended to a `WHERE` and the values it binds, in order.
 class _DocFilter {
-  _DocFilter(
+  new(
     Set<String>? types,
     Set<String>? categoryIds, {
     required bool includePrivate,

@@ -52,13 +52,13 @@ sources:
 | Linux | Flatpak (Flathub), AppImage and tarball on GitHub Releases |
 | Windows | MSIX |
 
-The Flutter SDK is **pinned in `.fvmrc`** (currently 3.47.9). *Locally*, every
+The Flutter SDK is **pinned in `.fvmrc`** (currently 3.50.1). *Locally*, every
 command is expected to run through FVM — `fvm flutter …`, `fvm dart …`. CI does
 not use that prefix: each provider selects the pinned SDK for the build machine
 and then invokes bare `flutter` and `dart`. The pin is honoured by SDK
 selection there, not by the command prefix.
 
-Dart SDK constraint: `>=3.12.0 <4.0.0`; Flutter `>=3.47.0`.
+Dart SDK constraint: `>=3.14.0 <4.0.0`; Flutter `>=3.50.0`.
 
 ## Bumping the Flutter version
 
@@ -74,7 +74,7 @@ written down. Most consumers follow it automatically; one does not:
 | [`flatpak/com.matthiasn.lotti.flatpak-flutter.yml`](../../flatpak/com.matthiasn.lotti.flatpak-flutter.yml) | **No — hand-edit the Flutter `tag:`**, but CI fails if you forget |
 
 So a Flutter bump updates `.fvmrc`, the legacy FVM config, the VS Code SDK path,
-and the Flatpak manifest's Flutter `tag:`. All four currently read 3.47.9.
+and the Flatpak manifest's Flutter `tag:`. All four currently read 3.50.1.
 
 The manifest keeps a literal tag on purpose. Flathub builds from the committed
 file and reviewers read it, so deriving the tag at build time would make the
@@ -86,7 +86,7 @@ touching `.fvmrc` or `flatpak/`.
 The guard exists because drift can be silent. Historically, while the Flutter
 constraint floor was `>=3.44.0`, the manifest's stale 3.44.0 tag still resolved
 through later pin bumps, so Flathub users ran an engine nobody else was building
-against. With the current `>=3.47.0` floor, that same 3.44.0 tag would instead
+against. With the current `>=3.50.0` floor, that same 3.44.0 tag would instead
 surface one layer down as `pub get` failing version solving — "the current Dart
 SDK version is X, because lotti requires SDK version >=3.12.0 <4.0.0, version
 solving failed" — which reads like a dependency problem rather than a toolchain

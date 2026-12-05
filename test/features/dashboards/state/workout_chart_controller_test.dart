@@ -319,14 +319,12 @@ void main() {
     // imported by the upstream plugin as `WALKING`. Before the spellings were
     // reconciled this rendered "No data" over a week of walks.
     test('charts a row stored under the plugin spelling', () async {
-      const walkingDurationConfig =
-          DashboardItem.workoutChart(
-                workoutType: 'walking',
-                displayName: 'Walking (time)',
-                color: '#82E6CE',
-                valueType: WorkoutValueType.duration,
-              )
-              as DashboardWorkoutItem;
+      const walkingDurationConfig = DashboardItem.workoutChart(
+        workoutType: 'walking',
+        displayName: 'Walking (time)',
+        color: '#82E6CE',
+        valueType: WorkoutValueType.duration,
+      ) as DashboardWorkoutItem;
 
       when(
         () => mocks.journalDb.getWorkouts(
@@ -367,7 +365,7 @@ void main() {
       () async {
         // Simulate a guest world: the health-import capability is
         // structurally absent, so the singleton is never registered.
-        getIt.unregister<HealthImport>();
+        await getIt.unregister<HealthImport>();
 
         when(
           () => mocks.journalDb.getWorkouts(

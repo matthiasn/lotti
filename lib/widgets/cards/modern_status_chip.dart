@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 /// Used for displaying status information with consistent styling.
 /// Supports custom colors, icons, and labels.
 class ModernStatusChip extends StatelessWidget {
-  const ModernStatusChip({
+  const new({
     required this.label,
     required this.color,
     this.labelColor,

@@ -41,10 +41,9 @@ extension _ImageGenerationResultCases on _SkillInferenceTestSetup {
         );
 
         final mockPersistenceLogic = MockPersistenceLogic();
-        getIt
-          ..registerSingleton<PersistenceLogic>(mockPersistenceLogic)
-          ..unregister<DomainLogger>()
-          ..registerSingleton<DomainLogger>(mockLoggingService);
+        getIt.registerSingleton<PersistenceLogic>(mockPersistenceLogic);
+        await getIt.unregister<DomainLogger>();
+        getIt.registerSingleton<DomainLogger>(mockLoggingService);
 
         when(
           () => mockPersistenceLogic.createMetadata(
@@ -150,10 +149,9 @@ extension _ImageGenerationResultCases on _SkillInferenceTestSetup {
         );
 
         final mockPersistenceLogic = MockPersistenceLogic();
-        getIt
-          ..registerSingleton<PersistenceLogic>(mockPersistenceLogic)
-          ..unregister<DomainLogger>()
-          ..registerSingleton<DomainLogger>(mockLoggingService);
+        getIt.registerSingleton<PersistenceLogic>(mockPersistenceLogic);
+        await getIt.unregister<DomainLogger>();
+        getIt.registerSingleton<DomainLogger>(mockLoggingService);
 
         // The real entity id, deliberately different from anything the
         // production code could derive from ImageData.imageId — proves
@@ -229,29 +227,27 @@ extension _ImageGenerationResultCases on _SkillInferenceTestSetup {
     test(
       'happy path: generates cover art, imports image, and updates task',
       () async {
-        final audioEntity =
-            JournalEntity.journalAudio(
-                  meta: Metadata(
-                    id: 'audio-gen',
-                    createdAt: DateTime(2024),
-                    updatedAt: DateTime(2024),
-                    dateFrom: DateTime(2024),
-                    dateTo: DateTime(2024),
-                    categoryId: 'cat-1',
-                  ),
-                  data: AudioData(
-                    dateFrom: DateTime(2024),
-                    dateTo: DateTime(2024),
-                    duration: const Duration(minutes: 1),
-                    audioDirectory: '/audio/',
-                    audioFile: 'test.aac',
-                  ),
-                  entryText: const EntryText(
-                    plainText: 'A sunset over a mountain landscape',
-                    markdown: 'A sunset over a mountain landscape',
-                  ),
-                )
-                as JournalAudio;
+        final audioEntity = JournalEntity.journalAudio(
+          meta: Metadata(
+            id: 'audio-gen',
+            createdAt: DateTime(2024),
+            updatedAt: DateTime(2024),
+            dateFrom: DateTime(2024),
+            dateTo: DateTime(2024),
+            categoryId: 'cat-1',
+          ),
+          data: AudioData(
+            dateFrom: DateTime(2024),
+            dateTo: DateTime(2024),
+            duration: const Duration(minutes: 1),
+            audioDirectory: '/audio/',
+            audioFile: 'test.aac',
+          ),
+          entryText: const EntryText(
+            plainText: 'A sunset over a mountain landscape',
+            markdown: 'A sunset over a mountain landscape',
+          ),
+        ) as JournalAudio;
 
         final taskEntity = makeTaskEntity('task-gen');
 
@@ -291,10 +287,9 @@ extension _ImageGenerationResultCases on _SkillInferenceTestSetup {
         // Register PersistenceLogic mock in getIt for importGeneratedImageBytes
         // and task update.
         final mockPersistenceLogic = MockPersistenceLogic();
-        getIt
-          ..registerSingleton<PersistenceLogic>(mockPersistenceLogic)
-          ..unregister<DomainLogger>()
-          ..registerSingleton<DomainLogger>(mockLoggingService);
+        getIt.registerSingleton<PersistenceLogic>(mockPersistenceLogic);
+        await getIt.unregister<DomainLogger>();
+        getIt.registerSingleton<DomainLogger>(mockLoggingService);
 
         when(
           () => mockPersistenceLogic.createMetadata(
@@ -423,28 +418,26 @@ extension _ImageGenerationResultCases on _SkillInferenceTestSetup {
     test(
       'happy path with reference images passes them to generateImage',
       () async {
-        final audioEntity =
-            JournalEntity.journalAudio(
-                  meta: Metadata(
-                    id: 'audio-ref',
-                    createdAt: DateTime(2024),
-                    updatedAt: DateTime(2024),
-                    dateFrom: DateTime(2024),
-                    dateTo: DateTime(2024),
-                  ),
-                  data: AudioData(
-                    dateFrom: DateTime(2024),
-                    dateTo: DateTime(2024),
-                    duration: const Duration(minutes: 1),
-                    audioDirectory: '/audio/',
-                    audioFile: 'test.aac',
-                  ),
-                  entryText: const EntryText(
-                    plainText: 'Like the previous style',
-                    markdown: 'Like the previous style',
-                  ),
-                )
-                as JournalAudio;
+        final audioEntity = JournalEntity.journalAudio(
+          meta: Metadata(
+            id: 'audio-ref',
+            createdAt: DateTime(2024),
+            updatedAt: DateTime(2024),
+            dateFrom: DateTime(2024),
+            dateTo: DateTime(2024),
+          ),
+          data: AudioData(
+            dateFrom: DateTime(2024),
+            dateTo: DateTime(2024),
+            duration: const Duration(minutes: 1),
+            audioDirectory: '/audio/',
+            audioFile: 'test.aac',
+          ),
+          entryText: const EntryText(
+            plainText: 'Like the previous style',
+            markdown: 'Like the previous style',
+          ),
+        ) as JournalAudio;
 
         final taskEntity = makeTaskEntity('task-ref');
 
@@ -524,9 +517,8 @@ extension _ImageGenerationResultCases on _SkillInferenceTestSetup {
           ),
         ).thenAnswer((_) async => taskEntity as Task);
 
-        getIt
-          ..unregister<DomainLogger>()
-          ..registerSingleton<DomainLogger>(mockLoggingService);
+        await getIt.unregister<DomainLogger>();
+        getIt.registerSingleton<DomainLogger>(mockLoggingService);
 
         when(
           () => mockJournalRepo.getJournalEntityById('task-ref'),

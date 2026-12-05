@@ -21,9 +21,9 @@ part of 'goal_chat_service_test.dart';
 enum _ChatOp { tick, deliver, commit, fail, poll, die }
 
 class _ChatStep {
-  const _ChatStep(this.op, this.device, this.arg);
+  const new(this.op, this.device, this.arg);
 
-  factory _ChatStep.decode(int code) {
+  factory decode(int code) {
     const weighted = [
       _ChatOp.tick,
       _ChatOp.tick,
@@ -73,7 +73,7 @@ typedef _ChatRun = ({
 });
 
 class _ScriptedGoalWorkflow extends Fake implements GoalAgentWorkflow {
-  _ScriptedGoalWorkflow(this.device, this.running);
+  new(this.device, this.running);
 
   final WakeDevice device;
   final List<_ChatRun> running;
@@ -103,7 +103,7 @@ const _chatGoalId = 'goal-chat';
 final _chatStart = DateTime(2026, 8, 8, 9);
 
 class _ChatBench {
-  _ChatBench(this.async) {
+  new(this.async) {
     for (final host in ['hA', 'hB']) {
       devices.add(
         WakeDevice(

@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// by colour: merged green, closed red, open and draft neutral.
 /// [status] is null before the first read, which draws as open.
 class PullRequestGlyph extends StatelessWidget {
-  const PullRequestGlyph({required this.status, this.draft = false, super.key});
+  const new({required this.status, this.draft = false, super.key});
 
   final PullRequestStatus? status;
   final bool draft;
@@ -64,7 +64,7 @@ TextStyle pullRequestTitleStyle(BuildContext context) {
 /// A pull request's number and title as one line of type: the number in
 /// the quiet ink of metadata, so the eye lands on the title.
 class PullRequestTitle extends StatelessWidget {
-  const PullRequestTitle({
+  const new({
     required this.number,
     required this.title,
     required this.style,

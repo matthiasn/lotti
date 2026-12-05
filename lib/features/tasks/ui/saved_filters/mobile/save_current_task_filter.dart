@@ -89,7 +89,7 @@ Future<String?> promptTaskFilterName(
 }
 
 class _SaveFilterNameForm extends StatefulWidget {
-  const _SaveFilterNameForm({required this.initialValue});
+  const new({required this.initialValue});
 
   final String initialValue;
 

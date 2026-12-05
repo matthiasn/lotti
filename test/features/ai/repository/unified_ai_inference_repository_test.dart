@@ -1403,7 +1403,7 @@ void main() {
 /// with brace-free separator noise — the exact shape AI providers produce
 /// when they glue several tool-call argument objects together.
 class _JsonObjectsScenario {
-  _JsonObjectsScenario({
+  new({
     required int count,
     required int seed,
     required this.separator,

@@ -15,16 +15,14 @@ void main() {
   SoulDocumentEntity makeSoul({
     String id = soulId,
     String displayName = 'Laura',
-  }) =>
-      AgentDomainEntity.soulDocument(
-            id: id,
-            agentId: id,
-            displayName: displayName,
-            createdAt: testDate,
-            updatedAt: testDate,
-            vectorClock: null,
-          )
-          as SoulDocumentEntity;
+  }) => AgentDomainEntity.soulDocument(
+    id: id,
+    agentId: id,
+    displayName: displayName,
+    createdAt: testDate,
+    updatedAt: testDate,
+    vectorClock: null,
+  ) as SoulDocumentEntity;
 
   SoulDocumentVersionEntity makeVersion({
     String id = 'sv-001',
@@ -32,32 +30,28 @@ void main() {
     int version = 1,
     SoulDocumentVersionStatus status = SoulDocumentVersionStatus.active,
     String voiceDirective = 'Be warm.',
-  }) =>
-      AgentDomainEntity.soulDocumentVersion(
-            id: id,
-            agentId: agentId,
-            version: version,
-            status: status,
-            authoredBy: 'system',
-            createdAt: testDate,
-            vectorClock: null,
-            voiceDirective: voiceDirective,
-          )
-          as SoulDocumentVersionEntity;
+  }) => AgentDomainEntity.soulDocumentVersion(
+    id: id,
+    agentId: agentId,
+    version: version,
+    status: status,
+    authoredBy: 'system',
+    createdAt: testDate,
+    vectorClock: null,
+    voiceDirective: voiceDirective,
+  ) as SoulDocumentVersionEntity;
 
   SoulDocumentHeadEntity makeHead({
     String id = 'sh-001',
     String agentId = soulId,
     String versionId = 'sv-001',
-  }) =>
-      AgentDomainEntity.soulDocumentHead(
-            id: id,
-            agentId: agentId,
-            versionId: versionId,
-            updatedAt: testDate,
-            vectorClock: null,
-          )
-          as SoulDocumentHeadEntity;
+  }) => AgentDomainEntity.soulDocumentHead(
+    id: id,
+    agentId: agentId,
+    versionId: versionId,
+    updatedAt: testDate,
+    vectorClock: null,
+  ) as SoulDocumentHeadEntity;
 
   setUp(() {
     db = AgentDatabase(inMemoryDatabase: true, background: false);

@@ -20,6 +20,7 @@ import 'package:lotti/features/front_agent/model/front_report_quote.dart';
 import 'package:lotti/features/front_agent/model/front_routing_index.dart';
 import 'package:lotti/features/front_agent/workflow/front_agent_contract.dart';
 import 'package:lotti/features/front_agent/workflow/front_agent_strategy.dart';
+import 'package:lotti/features/front_agent/workflow/front_lookup_callbacks.dart';
 import 'package:lotti/features/front_agent/workflow/front_pull_request_lookups.dart';
 import 'package:lotti/features/front_agent/workflow/front_report_lookups.dart';
 import 'package:lotti/features/insights/logic/time_bucketing.dart';
@@ -1438,28 +1439,26 @@ Here it is again.''');
   });
 
   group('read_report', () {
-    final report =
-        AgentDomainEntity.agentReport(
-              id: 'r-garden',
-              agentId: 'agent-garden',
-              scope: 'current',
-              createdAt: DateTime(2026, 11, 1, 9),
-              vectorClock: null,
-              content: '## Next actions\n\n- [ ] Water the seedlings',
-              sections: const [
-                AgentReportSection(
-                  kind: AgentReportSectionKind.points,
-                  title: 'Progress',
-                  items: [AgentReportSectionItem(text: 'Beds dug')],
-                ),
-                AgentReportSection(
-                  kind: AgentReportSectionKind.checklist,
-                  title: 'Next actions',
-                  items: [AgentReportSectionItem(text: 'Water the seedlings')],
-                ),
-              ],
-            )
-            as AgentReportEntity;
+    final report = AgentDomainEntity.agentReport(
+      id: 'r-garden',
+      agentId: 'agent-garden',
+      scope: 'current',
+      createdAt: DateTime(2026, 11, 1, 9),
+      vectorClock: null,
+      content: '## Next actions\n\n- [ ] Water the seedlings',
+      sections: const [
+        AgentReportSection(
+          kind: AgentReportSectionKind.points,
+          title: 'Progress',
+          items: [AgentReportSectionItem(text: 'Beds dug')],
+        ),
+        AgentReportSection(
+          kind: AgentReportSectionKind.checklist,
+          title: 'Next actions',
+          items: [AgentReportSectionItem(text: 'Water the seedlings')],
+        ),
+      ],
+    ) as AgentReportEntity;
 
     test("reads a listed task's report, counts as an answer lookup, and "
         'lets her reply quote its sections', () async {

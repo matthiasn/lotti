@@ -65,7 +65,7 @@ const taskOpenWithoutTrackedTimeNotice =
     'propose in this wake for work done on it would begin that work.';
 
 class TaskAgentContextBuilder {
-  TaskAgentContextBuilder({
+  new({
     required this.agentRepository,
     required this.syncService,
     required this.aiInputRepository,

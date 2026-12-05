@@ -50,7 +50,7 @@ import 'package:material_ui/material_ui.dart';
 /// field after the form opens (the detail page is briefly visible
 /// behind the form as it slides in).
 class AiProviderDetailPage extends ConsumerStatefulWidget {
-  const AiProviderDetailPage({
+  const new({
     required this.providerId,
     this.focusApiKey = false,
     super.key,

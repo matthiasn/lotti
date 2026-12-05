@@ -34,7 +34,7 @@ part of 'beamer_app.dart';
 /// whether a banner speaks — if they did, the lane would strip the shell's top
 /// padding for a banner that never rendered.
 class _NudgeBannerTopLane extends ConsumerWidget {
-  const _NudgeBannerTopLane({required this.surface, required this.child});
+  const new({required this.surface, required this.child});
 
   /// The banner surface of the active tab, or null on a tab no banner kind
   /// speaks on (settings, dashboards, …).
@@ -99,7 +99,7 @@ class _NudgeBannerTopLane extends ConsumerWidget {
 /// directions animate; while hidden it is inert for pointers and screen
 /// readers. When the platform asks for reduced motion the slide snaps.
 class _SlideAwayBottomNav extends StatelessWidget {
-  const _SlideAwayBottomNav({required this.hidden, required this.child});
+  const new({required this.hidden, required this.child});
 
   static const Duration slideDuration = Duration(milliseconds: 450);
 
@@ -133,7 +133,7 @@ class _SlideAwayBottomNav extends StatelessWidget {
 /// exit can animate — a translated widget still takes Tab and Enter, which
 /// would navigate away from the page the user is on.
 class _InertWhen extends StatelessWidget {
-  const _InertWhen({required this.inert, required this.child});
+  const new({required this.inert, required this.child});
 
   final bool inert;
   final Widget child;

@@ -222,7 +222,7 @@ void main() {
         );
 
         if (getIt.isRegistered<NotificationRepository>()) {
-          getIt.unregister<NotificationRepository>();
+          await getIt.unregister<NotificationRepository>();
         }
         getIt.registerSingleton<NotificationRepository>(
           mockNotificationRepository,

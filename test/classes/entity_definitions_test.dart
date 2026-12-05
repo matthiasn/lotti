@@ -247,9 +247,10 @@ void main() {
     test('a dashboardId from an older peer is ignored, not fatal', () {
       // The field was removed with the habit editor; rows synced from a peer
       // that still writes it must decode.
-      final habit =
-          EntityDefinition.fromJson({...habitJson(), 'dashboardId': 'dash-1'})
-              as HabitDefinition;
+      final habit = EntityDefinition.fromJson({
+        ...habitJson(),
+        'dashboardId': 'dash-1',
+      }) as HabitDefinition;
       expect(habit.id, 'habit-1');
     });
 
@@ -259,15 +260,13 @@ void main() {
     });
 
     test('a stored false survives the round trip', () {
-      final habit =
-          EntityDefinition.fromJson(habitJson(notify: false))
-              as HabitDefinition;
+      final habit = EntityDefinition.fromJson(
+        habitJson(notify: false),
+      ) as HabitDefinition;
       expect(habit.autoCompleteNotify, isFalse);
-      final again =
-          EntityDefinition.fromJson(
-                jsonDecode(jsonEncode(habit.toJson())) as Map<String, dynamic>,
-              )
-              as HabitDefinition;
+      final again = EntityDefinition.fromJson(
+        jsonDecode(jsonEncode(habit.toJson())) as Map<String, dynamic>,
+      ) as HabitDefinition;
       expect(again.autoCompleteNotify, isFalse);
     });
   });
@@ -358,28 +357,28 @@ void main() {
     }
 
     test('the wake cadence round-trips, and an unknown one reads as unset', () {
-      final json =
-          jsonDecode(
-                jsonEncode(
-                  makeCategory()
-                      .copyWith(
-                        agentWakeCadence: AgentWakeCadence.recordingsOnly,
-                      )
-                      .toJson(),
-                ),
+      final json = jsonDecode(
+        jsonEncode(
+          makeCategory()
+              .copyWith(
+                agentWakeCadence: AgentWakeCadence.recordingsOnly,
               )
-              as Map<String, dynamic>;
+              .toJson(),
+        ),
+      ) as Map<String, dynamic>;
       expect(json['agentWakeCadence'], 'recordingsOnly');
       expect(
-        (EntityDefinition.fromJson(json) as CategoryDefinition)
-            .agentWakeCadence,
+        (EntityDefinition.fromJson(
+          json,
+        ) as CategoryDefinition).agentWakeCadence,
         AgentWakeCadence.recordingsOnly,
       );
 
       json['agentWakeCadence'] = 'everyFortnight';
       expect(
-        (EntityDefinition.fromJson(json) as CategoryDefinition)
-            .agentWakeCadence,
+        (EntityDefinition.fromJson(
+          json,
+        ) as CategoryDefinition).agentWakeCadence,
         isNull,
       );
     });
@@ -395,16 +394,13 @@ void main() {
     });
 
     test('round-trips through JSON', () {
-      final decoded =
-          EntityDefinition.fromJson(
-                jsonDecode(
-                      jsonEncode(
-                        makeCategory(automaticAgentWakesEnabled: true).toJson(),
-                      ),
-                    )
-                    as Map<String, dynamic>,
-              )
-              as CategoryDefinition;
+      final decoded = EntityDefinition.fromJson(
+        jsonDecode(
+          jsonEncode(
+            makeCategory(automaticAgentWakesEnabled: true).toJson(),
+          ),
+        ) as Map<String, dynamic>,
+      ) as CategoryDefinition;
 
       expect(decoded.automaticAgentWakesEnabled, isTrue);
     });
@@ -412,10 +408,9 @@ void main() {
     // Categories synced from a client that predates the field arrive without
     // the key at all; they must decode rather than throw.
     test('decodes a payload written before the field existed', () {
-      final json =
-          jsonDecode(jsonEncode(makeCategory().toJson()))
-                as Map<String, dynamic>
-            ..remove('automaticAgentWakesEnabled');
+      final json = jsonDecode(
+        jsonEncode(makeCategory().toJson()),
+      ) as Map<String, dynamic>..remove('automaticAgentWakesEnabled');
 
       final decoded = EntityDefinition.fromJson(json) as CategoryDefinition;
 
@@ -578,12 +573,9 @@ void main() {
         valueKind: MeasurableValueKind.choice,
         choices: const [clear, dark, pale],
       );
-      final decoded =
-          EntityDefinition.fromJson(
-                jsonDecode(jsonEncode(original.toJson()))
-                    as Map<String, dynamic>,
-              )
-              as MeasurableDataType;
+      final decoded = EntityDefinition.fromJson(
+        jsonDecode(jsonEncode(original.toJson())) as Map<String, dynamic>,
+      ) as MeasurableDataType;
       expect(decoded.valueKind, MeasurableValueKind.choice);
       expect(decoded.choices, const [clear, dark, pale]);
       expect(decoded, original);

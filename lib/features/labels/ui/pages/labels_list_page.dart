@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// The list as a desktop settings panel: no header of its own — the detail
 /// pane's breadcrumb names it — and the create button beside the search.
 class LabelsListBody extends StatelessWidget {
-  const LabelsListBody({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) => const LabelsListPage(showHeader: false);
@@ -29,7 +29,7 @@ class LabelsListBody extends StatelessWidget {
 /// descriptions, and a query with no match offers creating a label with
 /// that name.
 class LabelsListPage extends ConsumerWidget {
-  const LabelsListPage({this.showHeader = true, super.key});
+  const new({this.showHeader = true, super.key});
 
   /// See [DefinitionsListPage.showHeader].
   final bool showHeader;
@@ -78,7 +78,7 @@ class LabelsListPage extends ConsumerWidget {
 
 /// A single label row using [DesignSystemListItem].
 class _LabelListItem extends StatelessWidget {
-  const _LabelListItem({
+  const new({
     required this.label,
     required this.usageCount,
     required this.divider,

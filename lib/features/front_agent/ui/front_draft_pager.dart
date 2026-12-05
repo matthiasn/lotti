@@ -41,7 +41,7 @@ abstract final class FrontDraftPagerKeys {
 /// and the words of a stopped turn taken back into it — as ‹ 2/2 ›.
 /// [page] counts from 0; [onShow] is handed the page to put in the box.
 class FrontDraftPager extends StatelessWidget {
-  const FrontDraftPager({
+  const new({
     required this.page,
     required this.count,
     required this.onShow,

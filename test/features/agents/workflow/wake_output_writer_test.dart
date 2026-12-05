@@ -39,7 +39,7 @@ final _now = DateTime(2024, 3, 15, 9, 30);
 /// `v4` is routed through [noSuchMethod] rather than a typed override so the
 /// stub does not depend on the uuid package's unexported `V4Options` type.
 class _SequentialUuid implements Uuid {
-  _SequentialUuid(this._ids);
+  new(this._ids);
 
   final List<String> _ids;
   int _index = 0;
@@ -66,15 +66,14 @@ class _PostCommitFailingAgentSyncService extends MockAgentSyncService {
 
 AgentStateEntity _state({GCounter? wakeCounter}) =>
     AgentDomainEntity.agentState(
-          id: 'state-1',
-          agentId: _agentId,
-          slots: const AgentSlots(activeTaskId: _taskId),
-          updatedAt: DateTime(2024),
-          vectorClock: null,
-          consecutiveFailureCount: 3,
-          wakeCounter: wakeCounter ?? const GCounter.empty(),
-        )
-        as AgentStateEntity;
+      id: 'state-1',
+      agentId: _agentId,
+      slots: const AgentSlots(activeTaskId: _taskId),
+      updatedAt: DateTime(2024),
+      vectorClock: null,
+      consecutiveFailureCount: 3,
+      wakeCounter: wakeCounter ?? const GCounter.empty(),
+    ) as AgentStateEntity;
 
 ProposalLedger _ledger(List<LedgerEntry> resolved) =>
     ProposalLedger(open: const [], resolved: resolved);
@@ -374,16 +373,14 @@ void main() {
         'addendum', () async {
       // Another device's clock ran ahead: the persisted head is stamped with
       // this wake's own instant.
-      final persisted =
-          AgentDomainEntity.agentReportHead(
-                id: 'head-existing',
-                agentId: _agentId,
-                scope: AgentReportScopes.current,
-                reportId: 'report-previous',
-                updatedAt: _now,
-                vectorClock: const VectorClock({'peer': 4}),
-              )
-              as AgentReportHeadEntity;
+      final persisted = AgentDomainEntity.agentReportHead(
+        id: 'head-existing',
+        agentId: _agentId,
+        scope: AgentReportScopes.current,
+        reportId: 'report-previous',
+        updatedAt: _now,
+        vectorClock: const VectorClock({'peer': 4}),
+      ) as AgentReportHeadEntity;
       when(
         () => repo.getReportHead(_agentId, AgentReportScopes.current),
       ).thenAnswer((_) async => persisted);
@@ -395,9 +392,10 @@ void main() {
 
       final head = capturedUpserts().whereType<AgentReportHeadEntity>().single;
       // What AgentSyncService persists for this write over the stored head.
-      final resolved =
-          resolveLocalAgentWrite(persisted: persisted, write: head)
-              as AgentReportHeadEntity;
+      final resolved = resolveLocalAgentWrite(
+        persisted: persisted,
+        write: head,
+      ) as AgentReportHeadEntity;
       expect(resolved.reportId, 'report-new');
     });
 
@@ -406,16 +404,14 @@ void main() {
       when(
         () => repo.getReportHead(_agentId, AgentReportScopes.current),
       ).thenAnswer(
-        (_) async =>
-            AgentDomainEntity.agentReportHead(
-                  id: 'head-existing',
-                  agentId: _agentId,
-                  scope: AgentReportScopes.current,
-                  reportId: 'report-previous',
-                  updatedAt: DateTime(2024),
-                  vectorClock: null,
-                )
-                as AgentReportHeadEntity,
+        (_) async => AgentDomainEntity.agentReportHead(
+          id: 'head-existing',
+          agentId: _agentId,
+          scope: AgentReportScopes.current,
+          reportId: 'report-previous',
+          updatedAt: DateTime(2024),
+          vectorClock: null,
+        ) as AgentReportHeadEntity,
       );
 
       final result = await run(

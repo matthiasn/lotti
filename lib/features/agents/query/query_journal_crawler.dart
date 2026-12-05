@@ -8,13 +8,13 @@ import 'package:lotti/features/agents/query/query_source_access.dart';
 import 'package:lotti/utils/consts.dart';
 
 class QueryScopeUnavailable implements Exception {
-  const QueryScopeUnavailable();
+  const new();
 }
 
 /// Text is read from exactly one stored representation, never stitched from
 /// unrelated fields. An intentionally empty entry edit suppresses transcripts.
 class QuerySourceDocument {
-  const QuerySourceDocument({
+  const new({
     required this.entry,
     required this.text,
     required this.version,
@@ -112,7 +112,7 @@ typedef QueryAffiliation = ({
 });
 
 class QueryCorpus {
-  const QueryCorpus({
+  const new({
     required this.scope,
     required this.categoryId,
     required this.homeIds,
@@ -157,7 +157,7 @@ class QueryCorpus {
 /// document budget goes to meaning first. Every discovered ID is rechecked
 /// against live visibility before use.
 class QueryJournalCrawler {
-  const QueryJournalCrawler({
+  const new({
     required this.journal,
     required this.access,
     required this.search,

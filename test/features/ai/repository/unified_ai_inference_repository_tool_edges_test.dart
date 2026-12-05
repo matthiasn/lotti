@@ -328,8 +328,7 @@ void main() {
                     index: 0,
                     id: 'lang-1',
                     functionName: TaskFunctions.setTaskLanguage,
-                    arguments:
-                        '{"languageCode":"de","confidence":"high","reason":"German text"}',
+                    arguments: '{"languageCode":"de","confidence":"high","reason":"German text"}',
                   ),
                 ]),
               ]);
@@ -434,8 +433,7 @@ void main() {
                   index: 0,
                   id: 'lang-1',
                   functionName: TaskFunctions.setTaskLanguage,
-                  arguments:
-                      '{"languageCode":"de","confidence":"high","reason":"German text"}',
+                  arguments: '{"languageCode":"de","confidence":"high","reason":"German text"}',
                 ),
               ]),
               CreateChatCompletionStreamResponse(
@@ -533,8 +531,7 @@ void main() {
               functionName:
                   ChecklistCompletionFunctions.suggestChecklistCompletion,
               // 'extreme' is not a valid confidence level → orElse fallback
-              arguments:
-                  '{"checklistItemId":"item-x","reason":"Test","confidence":"extreme"}',
+              arguments: '{"checklistItemId":"item-x","reason":"Test","confidence":"extreme"}',
             ),
           ],
           task: task,

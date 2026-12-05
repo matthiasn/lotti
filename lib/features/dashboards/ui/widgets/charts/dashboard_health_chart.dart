@@ -20,7 +20,7 @@ import 'package:material_ui/material_ui.dart';
 /// name as title and its unit as subtitle (falling back to the raw health-type
 /// key when unconfigured).
 class HealthChartInfoWidget extends StatelessWidget {
-  const HealthChartInfoWidget(
+  const new(
     this.chartConfig, {
     this.embedded = false,
     super.key,
@@ -56,7 +56,7 @@ class HealthChartInfoWidget extends StatelessWidget {
 /// colours bars by value threshold via [_healthBarColor]. Despite the
 /// `Chart` suffix this widget mostly routes rather than draws.
 class DashboardHealthChart extends ConsumerWidget {
-  const DashboardHealthChart({
+  const new({
     required this.chartConfig,
     required this.rangeStart,
     required this.rangeEnd,

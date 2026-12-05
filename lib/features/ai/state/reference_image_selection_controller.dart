@@ -20,7 +20,7 @@ enum ReferenceImageSelectionError {
 
 @freezed
 sealed class ReferenceImageSelectionState with _$ReferenceImageSelectionState {
-  const factory ReferenceImageSelectionState({
+  const factory({
     @Default([]) List<JournalImage> availableImages,
     @Default({}) Set<String> selectedImageIds,
     @Default({}) Set<String> linkedTaskImageIds,
@@ -58,7 +58,7 @@ referenceImageSelectionControllerProvider = NotifierProvider.autoDispose
 
 class ReferenceImageSelectionController
     extends Notifier<ReferenceImageSelectionState> {
-  ReferenceImageSelectionController([this.taskId = '']);
+  new([this.taskId = '']);
 
   final String taskId;
 

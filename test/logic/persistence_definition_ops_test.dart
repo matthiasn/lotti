@@ -42,21 +42,19 @@ void main() {
   late PersistenceDefinitionOps ops;
   late TestGetItMocks mocks;
 
-  final dashboard =
-      EntityDefinition.dashboard(
-            id: 'dash-1',
-            name: 'Dash',
-            description: '',
-            items: const [],
-            createdAt: DateTime(2024, 3, 15),
-            updatedAt: DateTime(2024, 3, 15),
-            lastReviewed: DateTime(2024, 3, 15),
-            vectorClock: null,
-            version: '1',
-            active: true,
-            private: false,
-          )
-          as DashboardDefinition;
+  final dashboard = EntityDefinition.dashboard(
+    id: 'dash-1',
+    name: 'Dash',
+    description: '',
+    items: const [],
+    createdAt: DateTime(2024, 3, 15),
+    updatedAt: DateTime(2024, 3, 15),
+    lastReviewed: DateTime(2024, 3, 15),
+    vectorClock: null,
+    version: '1',
+    active: true,
+    private: false,
+  ) as DashboardDefinition;
 
   setUp(() async {
     registerAllFallbackValues();

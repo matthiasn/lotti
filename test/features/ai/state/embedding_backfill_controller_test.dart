@@ -536,7 +536,7 @@ void main() {
       // unregister only that one dependency rather than nuking the whole
       // registry with `getIt.reset()` (which would contaminate the batched
       // `very_good test` run if this test failed before tearDown).
-      getIt.unregister<EmbeddingStore>();
+      await getIt.unregister<EmbeddingStore>();
       container.dispose();
       container = ProviderContainer(overrides: getItServiceOverrides());
 

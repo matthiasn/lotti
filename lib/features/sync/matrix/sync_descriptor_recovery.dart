@@ -30,13 +30,13 @@ abstract interface class SyncDescriptorRecovery {
 /// [SyncDescriptorFetcher], then the inbound trust gate, then the plain
 /// descriptor.
 class TrustedDescriptorRecovery implements SyncDescriptorRecovery {
-  TrustedDescriptorRecovery({
+  new({
     required SyncDescriptorFetcher fetcher,
     required SyncEventTrust trust,
     DomainLogger? logging,
   }) : this._(fetcher, trust, logging);
 
-  TrustedDescriptorRecovery._(this._fetcher, this._trust, this._logging);
+  new _(this._fetcher, this._trust, this._logging);
 
   static const _subDomain = 'descriptorRecovery';
 

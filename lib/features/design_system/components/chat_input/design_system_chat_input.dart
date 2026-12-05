@@ -74,7 +74,7 @@ abstract final class DesignSystemChatInputKeys {
 /// clears. [errorText] stands on its own line above the card, with Try again
 /// when [onRetry] is given; the words stay in the field.
 class DesignSystemChatInput extends StatefulWidget {
-  const DesignSystemChatInput({
+  const new({
     required this.controller,
     required this.hintText,
     required this.onSend,
@@ -481,7 +481,7 @@ class _DesignSystemChatInputState extends State<DesignSystemChatInput> {
 /// what was sent can be stopped — or, while transcribing, cancel and a
 /// spinner in their place.
 class _ControlsRow extends StatelessWidget {
-  const _ControlsRow({
+  const new({
     required this.leading,
     required this.helper,
     required this.transcribing,
@@ -579,7 +579,7 @@ class _ControlsRow extends StatelessWidget {
 /// The row under the words while listening: cancel, the live dot and the
 /// time, the voice across all the width left, and Done.
 class _RecordingRow extends StatelessWidget {
-  const _RecordingRow({
+  const new({
     required this.levels,
     required this.sampleInterval,
     required this.elapsed,
@@ -651,7 +651,7 @@ class _RecordingRow extends StatelessWidget {
 /// a voice-only surface that shows a take the same way (the companion's
 /// stage).
 class DesignSystemChatInputDisc extends StatelessWidget {
-  const DesignSystemChatInputDisc({
+  const new({
     required this.icon,
     required this.tooltip,
     required this.onPressed,

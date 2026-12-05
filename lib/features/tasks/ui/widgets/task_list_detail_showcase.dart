@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// a [TaskDetailPane] for the selected task. State and interactions are driven
 /// by `taskListDetailShowcaseControllerProvider`.
 class TaskListDetailShowcase extends ConsumerWidget {
-  const TaskListDetailShowcase({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -24,7 +24,7 @@ import '../../../../test_utils/fake_journal_page_controller.dart';
 import '../../../../widget_test_utils.dart';
 
 class _FakeRepo implements SavedTaskFilterCountRepository {
-  _FakeRepo(this.responses);
+  new(this.responses);
 
   /// Successive return values, consumed in order. Last value is reused if the
   /// queue is exhausted.
@@ -52,7 +52,7 @@ class _FakeRepo implements SavedTaskFilterCountRepository {
 /// Answers [dueUrgencies] from [byStatus] (keyed by the filter's first status)
 /// and counts each batch, so a test can see when the provider recomputed.
 class _UrgencyRepo implements SavedTaskFilterCountRepository {
-  _UrgencyRepo(this.byStatus);
+  new(this.byStatus);
 
   Map<String, DueDateUrgency> byStatus;
   int urgencyCalls = 0;
@@ -78,7 +78,7 @@ class _UrgencyRepo implements SavedTaskFilterCountRepository {
 }
 
 class _StubController extends SavedTaskFiltersController {
-  _StubController(this._seed);
+  new(this._seed);
   final List<SavedTaskFilter> _seed;
 
   @override
@@ -88,7 +88,7 @@ class _StubController extends SavedTaskFiltersController {
 /// Records each [TasksFilter] passed to [count] so a test can assert exactly
 /// what shape the provider asked the repository to count.
 class _CapturingRepo implements SavedTaskFilterCountRepository {
-  _CapturingRepo(this.result);
+  new(this.result);
   final int result;
   final List<TasksFilter> captured = [];
 

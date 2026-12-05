@@ -36,7 +36,7 @@ Widget _buildHost({
 }
 
 class _ProbeBackPage extends StatelessWidget {
-  const _ProbeBackPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {

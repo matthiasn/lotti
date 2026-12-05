@@ -35,7 +35,7 @@ Future<void> showPersonMeetingSheet({
 /// The meeting sheet's body: the title, the when and the how long as the
 /// composer's own fact tags, and the sheet's actions.
 class PersonMeetingForm extends ConsumerStatefulWidget {
-  const PersonMeetingForm({required this.person, super.key});
+  const new({required this.person, super.key});
 
   final RelationshipEntry person;
 

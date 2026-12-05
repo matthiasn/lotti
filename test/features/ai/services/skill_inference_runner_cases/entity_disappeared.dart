@@ -242,17 +242,15 @@ extension _EntityDisappearedCases on _SkillInferenceTestSetup {
         'reports an audio summary whose response entry was not stored as a '
         'failed run',
         () async {
-          final summarySkill =
-              AiConfig.skill(
-                    id: 'skill-audio-summary',
-                    name: 'Summarize Recording',
-                    skillType: SkillType.audioSummary,
-                    requiredInputModalities: const [Modality.audio],
-                    systemInstructions: 'You summarize recordings.',
-                    userInstructions: 'Summarize the recording.',
-                    createdAt: DateTime(2024),
-                  )
-                  as AiConfigSkill;
+          final summarySkill = AiConfig.skill(
+            id: 'skill-audio-summary',
+            name: 'Summarize Recording',
+            skillType: SkillType.audioSummary,
+            requiredInputModalities: const [Modality.audio],
+            systemInstructions: 'You summarize recordings.',
+            userInstructions: 'Summarize the recording.',
+            createdAt: DateTime(2024),
+          ) as AiConfigSkill;
           final transcript = List.generate(
             8,
             (i) => 'Crate $i of herring left the Waddle depot on time.',

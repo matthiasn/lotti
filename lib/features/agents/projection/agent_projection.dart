@@ -10,7 +10,7 @@ import 'package:lotti/features/agents/projection/agent_event.dart';
 /// compute an equal [AgentProjection] regardless of arrival order.
 class AgentProjection extends Equatable {
   /// Creates a projection. Callers normally obtain one from [project].
-  const AgentProjection({
+  const new({
     required this.headIds,
     required this.latestReportId,
     required this.danglingParentIds,

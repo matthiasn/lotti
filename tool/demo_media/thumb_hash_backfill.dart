@@ -44,7 +44,7 @@ typedef ThumbHashDelay = Future<void> Function(Duration duration);
 
 /// A download that did not produce the object's bytes.
 class ThumbHashDownloadException implements Exception {
-  const ThumbHashDownloadException(this.uri, {this.statusCode, this.cause});
+  const new(this.uri, {this.statusCode, this.cause});
 
   final Uri uri;
 
@@ -91,7 +91,7 @@ Future<Uint8List> downloadWithClient(
 
 /// What one run did, by object file name, and the map it leaves behind.
 class ThumbHashBackfillReport {
-  const ThumbHashBackfillReport({
+  const new({
     required this.hashes,
     required this.sizes,
     required this.processed,

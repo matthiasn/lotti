@@ -73,7 +73,7 @@ enum TaskSortOption {
 /// [TasksFilter].
 @freezed
 abstract class JournalPageState with _$JournalPageState {
-  const factory JournalPageState({
+  const factory({
     @Default('') String match,
     @Default(<DisplayFilter>{}) Set<DisplayFilter> filters,
     @Default(false) bool showPrivateEntries,
@@ -124,7 +124,7 @@ abstract class JournalPageState with _$JournalPageState {
 /// - CalendarCategoryVisibilityController for reading shared category visibility
 @freezed
 abstract class TasksFilter with _$TasksFilter {
-  const factory TasksFilter({
+  const factory({
     @Default(<String>{}) Set<String> selectedCategoryIds,
     @Default(<String>{}) Set<String> selectedProjectIds,
     @Default(<String>{}) Set<String> selectedTaskStatuses,
@@ -149,6 +149,5 @@ abstract class TasksFilter with _$TasksFilter {
     TaskDueFilter dueFilter,
   }) = _TasksFilter;
 
-  factory TasksFilter.fromJson(Map<String, dynamic> json) =>
-      _$TasksFilterFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$TasksFilterFromJson(json);
 }

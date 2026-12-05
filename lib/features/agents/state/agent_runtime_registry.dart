@@ -23,13 +23,12 @@ import 'package:lotti/features/ai/model/resolved_profile.dart';
 ///
 /// Mirrors the `execute` signature every agent workflow already shares, so an
 /// owning feature contributes a tear-off rather than an adapter.
-typedef AgentWakeRunner =
-    Future<WakeResult> Function({
-      required AgentIdentityEntity agentIdentity,
-      required String runKey,
-      required Set<String> triggerTokens,
-      required String threadId,
-    });
+typedef AgentWakeRunner = Future<WakeResult> Function({
+  required AgentIdentityEntity agentIdentity,
+  required String runKey,
+  required Set<String> triggerTokens,
+  required String threadId,
+});
 
 /// [AgentWakeRunner]s by `AgentKinds` value.
 ///
@@ -94,8 +93,10 @@ final agentRuntimeMaintenanceProvider = Provider<List<AgentRuntimeMaintenance>>(
 ///
 /// Called with the resolving provider's [Ref], so whatever it watches
 /// re-resolves the setup when it changes.
-typedef AgentResolvedSetupResolver =
-    Future<ResolvedAgentSetup?> Function(Ref ref, String agentId);
+typedef AgentResolvedSetupResolver = Future<ResolvedAgentSetup?> Function(
+  Ref ref,
+  String agentId,
+);
 
 /// [AgentResolvedSetupResolver]s by `AgentKinds` value. A kind missing here
 /// resolves through its agent template.

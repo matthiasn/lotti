@@ -85,14 +85,13 @@ enum PlannedBlockState {
 @freezed
 sealed class DayPlanStatus with _$DayPlanStatus {
   /// Initial state - plan exists but not yet committed to.
-  const factory DayPlanStatus.draft() = DayPlanStatusDraft;
+  const factory draft() = DayPlanStatusDraft;
 
   /// User has agreed to this plan.
-  const factory DayPlanStatus.agreed({required DateTime agreedAt}) =
-      DayPlanStatusAgreed;
+  const factory agreed({required DateTime agreedAt}) = DayPlanStatusAgreed;
 
   /// Plan needs review due to changes after agreement.
-  const factory DayPlanStatus.needsReview({
+  const factory needsReview({
     required DateTime triggeredAt,
     required DayPlanReviewReason reason,
 
@@ -103,11 +102,10 @@ sealed class DayPlanStatus with _$DayPlanStatus {
   /// Day-agent terminal state: user committed to the plan and the agent
   /// has shifted from drafting to shepherding mode. One-way from
   /// [DayPlanStatus.draft]; further changes require an explicit refine.
-  const factory DayPlanStatus.committed({required DateTime committedAt}) =
+  const factory committed({required DateTime committedAt}) =
       DayPlanStatusCommitted;
 
-  factory DayPlanStatus.fromJson(Map<String, dynamic> json) =>
-      _$DayPlanStatusFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$DayPlanStatusFromJson(json);
 }
 
 /// A planned time block on the timeline.
@@ -116,7 +114,7 @@ sealed class DayPlanStatus with _$DayPlanStatus {
 /// Time budgets are derived by summing block durations per category.
 @freezed
 abstract class PlannedBlock with _$PlannedBlock {
-  const factory PlannedBlock({
+  const factory({
     /// UUID for internal reference within the plan
     required String id,
 
@@ -161,8 +159,7 @@ abstract class PlannedBlock with _$PlannedBlock {
     int? remainingMinutes,
   }) = _PlannedBlock;
 
-  factory PlannedBlock.fromJson(Map<String, dynamic> json) =>
-      _$PlannedBlockFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$PlannedBlockFromJson(json);
 }
 
 /// Extension for duration calculation on PlannedBlock.
@@ -176,7 +173,7 @@ extension PlannedBlockX on PlannedBlock {
 /// separately in the journal table.
 @freezed
 abstract class PinnedTaskRef with _$PinnedTaskRef {
-  const factory PinnedTaskRef({
+  const factory({
     /// References Task entity by ID
     required String taskId,
 
@@ -187,8 +184,7 @@ abstract class PinnedTaskRef with _$PinnedTaskRef {
     @Default(0) int sortOrder,
   }) = _PinnedTaskRef;
 
-  factory PinnedTaskRef.fromJson(Map<String, dynamic> json) =>
-      _$PinnedTaskRefFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$PinnedTaskRefFromJson(json);
 }
 
 /// Data payload for a day plan entity.
@@ -197,7 +193,7 @@ abstract class PinnedTaskRef with _$PinnedTaskRef {
 /// references.
 @freezed
 abstract class DayPlanData with _$DayPlanData {
-  const factory DayPlanData({
+  const factory({
     /// The day this plan is for (at midnight local time)
     required DateTime planDate,
 
@@ -220,6 +216,5 @@ abstract class DayPlanData with _$DayPlanData {
     @Default([]) List<PinnedTaskRef> pinnedTasks,
   }) = _DayPlanData;
 
-  factory DayPlanData.fromJson(Map<String, dynamic> json) =>
-      _$DayPlanDataFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$DayPlanDataFromJson(json);
 }

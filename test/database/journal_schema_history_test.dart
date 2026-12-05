@@ -73,7 +73,7 @@ void main() {
           const MethodChannel('plugins.flutter.io/path_provider'),
           null,
         );
-    getIt.unregister<Directory>();
+    await getIt.unregister<Directory>();
     if (previousDirectory != null) {
       getIt.registerSingleton<Directory>(previousDirectory!);
     }
@@ -240,7 +240,7 @@ List<String> _diff({required _Schema fresh, required _Schema migrated}) {
 /// UNIQUE and PRIMARY KEY clauses, which `PRAGMA table_info` does not show),
 /// and every explicitly created index with its normalised definition.
 class _Schema {
-  const _Schema({
+  const new({
     required this.tables,
     required this.constraints,
     required this.indexes,
@@ -323,7 +323,7 @@ class _Schema {
 
 @immutable
 class _Column {
-  const _Column({
+  const new({
     required this.affinity,
     required this.notNull,
     required this.defaultValue,
@@ -355,7 +355,7 @@ class _Column {
 
 @immutable
 class _Index {
-  const _Index({required this.table, required this.definition});
+  const new({required this.table, required this.definition});
 
   final String table;
   final String definition;

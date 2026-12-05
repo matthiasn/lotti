@@ -154,7 +154,7 @@ Future<void> _launch(
 /// seeded. Back navigation is disabled — the switch must not be interrupted
 /// mid-seed.
 class DemoEnteringProgressPage extends StatelessWidget {
-  const DemoEnteringProgressPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -190,7 +190,7 @@ class DemoEnteringProgressPage extends StatelessWidget {
 /// empty list caused by filters must not advertise the demo). Callers drop
 /// it into an empty state's `action` slot unconditionally.
 class DemoTryButton extends ConsumerWidget {
-  const DemoTryButton({this.gateway, super.key});
+  const new({this.gateway, super.key});
 
   /// Test seam; production resolves via the ambient `ProfileSwitcherScope`.
   final DemoModeGateway? gateway;

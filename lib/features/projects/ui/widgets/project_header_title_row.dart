@@ -21,7 +21,7 @@ import 'package:material_ui/material_ui.dart';
 /// overlaid menu did, and the overhanging part is not tappable — the trade the
 /// header already made for a compact title band.
 class ProjectHeaderTitleRow extends MultiChildRenderObjectWidget {
-  ProjectHeaderTitleRow({
+  new({
     required Widget title,
     required Widget actions,
     required this.gap,
@@ -55,7 +55,7 @@ class ProjectHeaderTitleRow extends MultiChildRenderObjectWidget {
   }
 }
 
-class _TitleRowParentData extends ContainerBoxParentData<RenderBox> {}
+class _TitleRowParentData extends ContainerBoxParentData<RenderBox>;
 
 /// Render object for [ProjectHeaderTitleRow]. Public so a widget test can
 /// address it directly.
@@ -63,7 +63,7 @@ class RenderProjectHeaderTitleRow extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _TitleRowParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _TitleRowParentData> {
-  RenderProjectHeaderTitleRow({
+  new({
     required this._gap,
     required this._lift,
     required this._textDirection,

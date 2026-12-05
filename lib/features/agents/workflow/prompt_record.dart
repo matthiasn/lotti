@@ -5,7 +5,7 @@ import 'package:lotti/features/agents/projection/input_events.dart';
 /// between them on demand.
 class PromptRecord {
   /// Wraps decoded parts. Callers obtain instances from [decodePromptRecord].
-  const PromptRecord({
+  const new({
     required this.head,
     required this.tail,
     required this.summaryId,

@@ -64,7 +64,7 @@ entryControllerProvider = AsyncNotifierProvider.autoDispose
     );
 
 class EntryController extends AsyncNotifier<EntryState?> {
-  EntryController([this.id = '']);
+  new([this.id = '']);
 
   final String id;
 

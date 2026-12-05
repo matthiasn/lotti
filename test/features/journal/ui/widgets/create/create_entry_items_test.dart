@@ -52,13 +52,13 @@ import '../../../../projects/test_utils.dart';
 // Helper controllers / fake data
 // ---------------------------------------------------------------------------
 
-class _FakeBuildContext extends Fake implements BuildContext {}
+class _FakeBuildContext extends Fake implements BuildContext;
 
 /// Fake [LinkedEntriesController] that returns a pre-configured list of
 /// [EntryLink]s without touching the real database.  Used to drive the timer
 /// auto-scroll logic in tests.
 class _FakeLinkedEntriesController extends LinkedEntriesController {
-  _FakeLinkedEntriesController(this._links);
+  new(this._links);
   final List<EntryLink> _links;
 
   @override
@@ -66,7 +66,7 @@ class _FakeLinkedEntriesController extends LinkedEntriesController {
 }
 
 class _TestEntryController extends EntryController {
-  _TestEntryController(this._entry);
+  new(this._entry);
   final JournalEntity _entry;
 
   @override
@@ -84,7 +84,7 @@ class _TestEntryController extends EntryController {
 /// An [ImagePasteController] override that always reports `true` and
 /// calls [onPaste] when [paste] is invoked (for tap verification).
 class _TrackingCanPasteController extends ImagePasteController {
-  _TrackingCanPasteController({required this.onPaste});
+  new({required this.onPaste});
   final void Function(ImageAnalysisTrigger? analysisTrigger) onPaste;
 
   @override

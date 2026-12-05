@@ -86,10 +86,12 @@ Iterable<(String, DateTime?)> _taskIdsOf(
       yield* linked(content['question']);
       if (content['options'] case final List<Object?> options) {
         for (final option in options) {
-          if (option case {
-            'kind': 'task',
-            'id': final String id,
-          } when id.isNotEmpty) {
+          if (option
+              case {
+                'kind': 'task',
+                'id': final String id,
+              }
+              when id.isNotEmpty) {
             yield (id, null);
           }
         }

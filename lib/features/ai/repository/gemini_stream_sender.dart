@@ -11,7 +11,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// image-generation paths can share one retry/backoff implementation without
 /// living on the repository as private methods.
 class GeminiStreamSender {
-  GeminiStreamSender({
+  new({
     required this._httpClient,
     required this._domainLogger,
     this.maxRetries = kDefaultMaxRetries,

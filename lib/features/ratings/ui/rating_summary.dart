@@ -21,7 +21,7 @@ import 'package:material_ui/material_ui.dart';
 /// Read-only: the edit affordance that re-opens the rating modal lives in the
 /// entry header's action cluster, not in this body.
 class RatingSummary extends StatelessWidget {
-  const RatingSummary(this.ratingEntry, {super.key});
+  const new(this.ratingEntry, {super.key});
 
   final RatingEntry ratingEntry;
 
@@ -218,7 +218,7 @@ String? _resolveSegmentedLabel(
 
 /// A single dimension displayed as label + [LinearProgressIndicator].
 class _DimensionRow extends StatelessWidget {
-  const _DimensionRow({
+  const new({
     required this.label,
     required this.value,
     required this.color,

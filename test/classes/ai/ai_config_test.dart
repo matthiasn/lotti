@@ -5,20 +5,17 @@ import 'package:lotti/classes/ai/ai_config.dart';
 
 void main() {
   test('chat model survives sync JSON and can be cleared independently', () {
-    final profile =
-        AiConfig.inferenceProfile(
-              id: 'profile-chat',
-              name: 'Separate chat',
-              createdAt: DateTime.utc(2026),
-              thinkingModelId: 'agent-row',
-              chatModelId: 'chat-row',
-            )
-            as AiConfigInferenceProfile;
+    final profile = AiConfig.inferenceProfile(
+      id: 'profile-chat',
+      name: 'Separate chat',
+      createdAt: DateTime.utc(2026),
+      thinkingModelId: 'agent-row',
+      chatModelId: 'chat-row',
+    ) as AiConfigInferenceProfile;
     AiConfigInferenceProfile roundTrip(AiConfigInferenceProfile value) =>
         AiConfig.fromJson(
-              jsonDecode(jsonEncode(value.toJson())) as Map<String, dynamic>,
-            )
-            as AiConfigInferenceProfile;
+          jsonDecode(jsonEncode(value.toJson())) as Map<String, dynamic>,
+        ) as AiConfigInferenceProfile;
     final restored = roundTrip(profile);
     expect(restored.chatModelId, 'chat-row');
     expect(restored.thinkingModelId, 'agent-row');
@@ -34,15 +31,13 @@ void main() {
 
   test('speech model survives sync JSON, can be cleared, and is absent from '
       'profiles written before it existed', () {
-    final profile =
-        AiConfig.inferenceProfile(
-              id: 'profile-speech',
-              name: 'Reads aloud',
-              createdAt: DateTime.utc(2026),
-              thinkingModelId: 'agent-row',
-              speechModelId: 'speech-row',
-            )
-            as AiConfigInferenceProfile;
+    final profile = AiConfig.inferenceProfile(
+      id: 'profile-speech',
+      name: 'Reads aloud',
+      createdAt: DateTime.utc(2026),
+      thinkingModelId: 'agent-row',
+      speechModelId: 'speech-row',
+    ) as AiConfigInferenceProfile;
     AiConfigInferenceProfile roundTrip(Map<String, dynamic> json) =>
         AiConfig.fromJson(jsonDecode(jsonEncode(json)) as Map<String, dynamic>)
             as AiConfigInferenceProfile;
@@ -60,20 +55,17 @@ void main() {
 
   test('audio post-processing model survives sync JSON, can be cleared, and '
       'is absent from profiles written before it existed', () {
-    final profile =
-        AiConfig.inferenceProfile(
-              id: 'profile-post',
-              name: 'Separate post-processing',
-              createdAt: DateTime.utc(2026),
-              thinkingModelId: 'agent-row',
-              audioPostProcessingModelId: 'post-row',
-            )
-            as AiConfigInferenceProfile;
+    final profile = AiConfig.inferenceProfile(
+      id: 'profile-post',
+      name: 'Separate post-processing',
+      createdAt: DateTime.utc(2026),
+      thinkingModelId: 'agent-row',
+      audioPostProcessingModelId: 'post-row',
+    ) as AiConfigInferenceProfile;
     AiConfigInferenceProfile roundTrip(AiConfigInferenceProfile value) =>
         AiConfig.fromJson(
-              jsonDecode(jsonEncode(value.toJson())) as Map<String, dynamic>,
-            )
-            as AiConfigInferenceProfile;
+          jsonDecode(jsonEncode(value.toJson())) as Map<String, dynamic>,
+        ) as AiConfigInferenceProfile;
     final restored = roundTrip(profile);
     expect(restored.audioPostProcessingModelId, 'post-row');
     expect(restored.thinkingModelId, 'agent-row');
@@ -83,8 +75,9 @@ void main() {
     expect(cleared.audioPostProcessingModelId, isNull);
     final legacy = profile.toJson()..remove('audioPostProcessingModelId');
     expect(
-      (AiConfig.fromJson(legacy) as AiConfigInferenceProfile)
-          .audioPostProcessingModelId,
+      (AiConfig.fromJson(
+        legacy,
+      ) as AiConfigInferenceProfile).audioPostProcessingModelId,
       isNull,
     );
   });
@@ -93,44 +86,34 @@ void main() {
     final createdAt = DateTime.utc(2026, 3, 15, 12);
 
     test('round-trips when set', () {
-      final profile =
-          AiConfig.inferenceProfile(
-                id: 'profile-1',
-                name: 'Local Mac',
-                createdAt: createdAt,
-                thinkingModelId: 'qwen3:latest',
-                pinnedHostId: 'host-uuid-abc',
-              )
-              as AiConfigInferenceProfile;
+      final profile = AiConfig.inferenceProfile(
+        id: 'profile-1',
+        name: 'Local Mac',
+        createdAt: createdAt,
+        thinkingModelId: 'qwen3:latest',
+        pinnedHostId: 'host-uuid-abc',
+      ) as AiConfigInferenceProfile;
 
-      final decoded =
-          AiConfig.fromJson(
-                jsonDecode(jsonEncode(profile.toJson()))
-                    as Map<String, dynamic>,
-              )
-              as AiConfigInferenceProfile;
+      final decoded = AiConfig.fromJson(
+        jsonDecode(jsonEncode(profile.toJson())) as Map<String, dynamic>,
+      ) as AiConfigInferenceProfile;
 
       expect(decoded.pinnedHostId, 'host-uuid-abc');
     });
 
     test('defaults to null when omitted', () {
-      final profile =
-          AiConfig.inferenceProfile(
-                id: 'profile-2',
-                name: 'Default',
-                createdAt: createdAt,
-                thinkingModelId: 'qwen3:latest',
-              )
-              as AiConfigInferenceProfile;
+      final profile = AiConfig.inferenceProfile(
+        id: 'profile-2',
+        name: 'Default',
+        createdAt: createdAt,
+        thinkingModelId: 'qwen3:latest',
+      ) as AiConfigInferenceProfile;
 
       expect(profile.pinnedHostId, isNull);
 
-      final decoded =
-          AiConfig.fromJson(
-                jsonDecode(jsonEncode(profile.toJson()))
-                    as Map<String, dynamic>,
-              )
-              as AiConfigInferenceProfile;
+      final decoded = AiConfig.fromJson(
+        jsonDecode(jsonEncode(profile.toJson())) as Map<String, dynamic>,
+      ) as AiConfigInferenceProfile;
 
       expect(decoded.pinnedHostId, isNull);
     });
@@ -157,23 +140,18 @@ void main() {
     });
 
     test('clearing the pin via copyWith persists as null', () {
-      final pinned =
-          AiConfig.inferenceProfile(
-                id: 'profile-4',
-                name: 'Pinned',
-                createdAt: createdAt,
-                thinkingModelId: 'qwen3:latest',
-                pinnedHostId: 'host-uuid-xyz',
-              )
-              as AiConfigInferenceProfile;
+      final pinned = AiConfig.inferenceProfile(
+        id: 'profile-4',
+        name: 'Pinned',
+        createdAt: createdAt,
+        thinkingModelId: 'qwen3:latest',
+        pinnedHostId: 'host-uuid-xyz',
+      ) as AiConfigInferenceProfile;
 
       final cleared = pinned.copyWith(pinnedHostId: null);
-      final decoded =
-          AiConfig.fromJson(
-                jsonDecode(jsonEncode(cleared.toJson()))
-                    as Map<String, dynamic>,
-              )
-              as AiConfigInferenceProfile;
+      final decoded = AiConfig.fromJson(
+        jsonDecode(jsonEncode(cleared.toJson())) as Map<String, dynamic>,
+      ) as AiConfigInferenceProfile;
 
       expect(decoded.pinnedHostId, isNull);
     });
@@ -185,22 +163,18 @@ void main() {
 
   group('AiConfigInferenceProvider JSON round-trip', () {
     test('round-trips required fields', () {
-      final config =
-          AiConfig.inferenceProvider(
-                id: 'prov-1',
-                name: 'My Provider',
-                baseUrl: 'https://api.example.com',
-                apiKey: 'sk-abc',
-                createdAt: DateTime.utc(2025, 6),
-                inferenceProviderType: InferenceProviderType.openAi,
-              )
-              as AiConfigInferenceProvider;
+      final config = AiConfig.inferenceProvider(
+        id: 'prov-1',
+        name: 'My Provider',
+        baseUrl: 'https://api.example.com',
+        apiKey: 'sk-abc',
+        createdAt: DateTime.utc(2025, 6),
+        inferenceProviderType: InferenceProviderType.openAi,
+      ) as AiConfigInferenceProvider;
 
-      final decoded =
-          AiConfig.fromJson(
-                jsonDecode(jsonEncode(config.toJson())) as Map<String, dynamic>,
-              )
-              as AiConfigInferenceProvider;
+      final decoded = AiConfig.fromJson(
+        jsonDecode(jsonEncode(config.toJson())) as Map<String, dynamic>,
+      ) as AiConfigInferenceProvider;
 
       expect(decoded.id, config.id);
       expect(decoded.name, config.name);
@@ -211,46 +185,37 @@ void main() {
     });
 
     test('round-trips optional description', () {
-      final config =
-          AiConfig.inferenceProvider(
-                id: 'prov-2',
-                name: 'Annotated',
-                baseUrl: 'https://api.example.com',
-                apiKey: 'sk-xyz',
-                createdAt: DateTime.utc(2025),
-                inferenceProviderType: InferenceProviderType.gemini,
-                description: 'My favourite provider',
-              )
-              as AiConfigInferenceProvider;
+      final config = AiConfig.inferenceProvider(
+        id: 'prov-2',
+        name: 'Annotated',
+        baseUrl: 'https://api.example.com',
+        apiKey: 'sk-xyz',
+        createdAt: DateTime.utc(2025),
+        inferenceProviderType: InferenceProviderType.gemini,
+        description: 'My favourite provider',
+      ) as AiConfigInferenceProvider;
 
-      final decoded =
-          AiConfig.fromJson(
-                jsonDecode(jsonEncode(config.toJson())) as Map<String, dynamic>,
-              )
-              as AiConfigInferenceProvider;
+      final decoded = AiConfig.fromJson(
+        jsonDecode(jsonEncode(config.toJson())) as Map<String, dynamic>,
+      ) as AiConfigInferenceProvider;
 
       expect(decoded.description, 'My favourite provider');
     });
 
     test('all InferenceProviderType values survive round-trip', () {
       for (final pt in InferenceProviderType.values) {
-        final config =
-            AiConfig.inferenceProvider(
-                  id: 'prov-${pt.name}',
-                  name: pt.name,
-                  baseUrl: 'https://example.com',
-                  apiKey: 'k',
-                  createdAt: DateTime.utc(2025),
-                  inferenceProviderType: pt,
-                )
-                as AiConfigInferenceProvider;
+        final config = AiConfig.inferenceProvider(
+          id: 'prov-${pt.name}',
+          name: pt.name,
+          baseUrl: 'https://example.com',
+          apiKey: 'k',
+          createdAt: DateTime.utc(2025),
+          inferenceProviderType: pt,
+        ) as AiConfigInferenceProvider;
 
-        final decoded =
-            AiConfig.fromJson(
-                  jsonDecode(jsonEncode(config.toJson()))
-                      as Map<String, dynamic>,
-                )
-                as AiConfigInferenceProvider;
+        final decoded = AiConfig.fromJson(
+          jsonDecode(jsonEncode(config.toJson())) as Map<String, dynamic>,
+        ) as AiConfigInferenceProvider;
 
         expect(
           decoded.inferenceProviderType,
@@ -263,27 +228,23 @@ void main() {
 
   group('AiConfigModel JSON round-trip', () {
     test('round-trips with multi-modal fields', () {
-      final config =
-          AiConfig.model(
-                id: 'model-1',
-                name: 'GPT-4o',
-                providerModelId: 'gpt-4o',
-                inferenceProviderId: 'prov-1',
-                createdAt: DateTime.utc(2025, 3),
-                inputModalities: [Modality.text, Modality.image],
-                outputModalities: [Modality.text],
-                isReasoningModel: false,
-                publisher: 'OpenAI',
-                supportsFunctionCalling: true,
-                maxCompletionTokens: 4096,
-              )
-              as AiConfigModel;
+      final config = AiConfig.model(
+        id: 'model-1',
+        name: 'GPT-4o',
+        providerModelId: 'gpt-4o',
+        inferenceProviderId: 'prov-1',
+        createdAt: DateTime.utc(2025, 3),
+        inputModalities: [Modality.text, Modality.image],
+        outputModalities: [Modality.text],
+        isReasoningModel: false,
+        publisher: 'OpenAI',
+        supportsFunctionCalling: true,
+        maxCompletionTokens: 4096,
+      ) as AiConfigModel;
 
-      final decoded =
-          AiConfig.fromJson(
-                jsonDecode(jsonEncode(config.toJson())) as Map<String, dynamic>,
-              )
-              as AiConfigModel;
+      final decoded = AiConfig.fromJson(
+        jsonDecode(jsonEncode(config.toJson())) as Map<String, dynamic>,
+      ) as AiConfigModel;
 
       expect(decoded.id, config.id);
       expect(decoded.providerModelId, config.providerModelId);
@@ -297,24 +258,20 @@ void main() {
     });
 
     test('maxCompletionTokens defaults to null when omitted', () {
-      final config =
-          AiConfig.model(
-                id: 'model-2',
-                name: 'Small Model',
-                providerModelId: 'small',
-                inferenceProviderId: 'prov-1',
-                createdAt: DateTime.utc(2025),
-                inputModalities: [Modality.text],
-                outputModalities: [Modality.text],
-                isReasoningModel: false,
-              )
-              as AiConfigModel;
+      final config = AiConfig.model(
+        id: 'model-2',
+        name: 'Small Model',
+        providerModelId: 'small',
+        inferenceProviderId: 'prov-1',
+        createdAt: DateTime.utc(2025),
+        inputModalities: [Modality.text],
+        outputModalities: [Modality.text],
+        isReasoningModel: false,
+      ) as AiConfigModel;
 
-      final decoded =
-          AiConfig.fromJson(
-                jsonDecode(jsonEncode(config.toJson())) as Map<String, dynamic>,
-              )
-              as AiConfigModel;
+      final decoded = AiConfig.fromJson(
+        jsonDecode(jsonEncode(config.toJson())) as Map<String, dynamic>,
+      ) as AiConfigModel;
 
       expect(decoded.maxCompletionTokens, isNull);
       expect(decoded.publisher, isNull);
@@ -322,24 +279,20 @@ void main() {
 
     test('all Modality values survive round-trip', () {
       const modalities = Modality.values;
-      final config =
-          AiConfig.model(
-                id: 'model-3',
-                name: 'All Modalities',
-                providerModelId: 'all',
-                inferenceProviderId: 'prov-1',
-                createdAt: DateTime.utc(2025),
-                inputModalities: modalities,
-                outputModalities: modalities,
-                isReasoningModel: false,
-              )
-              as AiConfigModel;
+      final config = AiConfig.model(
+        id: 'model-3',
+        name: 'All Modalities',
+        providerModelId: 'all',
+        inferenceProviderId: 'prov-1',
+        createdAt: DateTime.utc(2025),
+        inputModalities: modalities,
+        outputModalities: modalities,
+        isReasoningModel: false,
+      ) as AiConfigModel;
 
-      final decoded =
-          AiConfig.fromJson(
-                jsonDecode(jsonEncode(config.toJson())) as Map<String, dynamic>,
-              )
-              as AiConfigModel;
+      final decoded = AiConfig.fromJson(
+        jsonDecode(jsonEncode(config.toJson())) as Map<String, dynamic>,
+      ) as AiConfigModel;
 
       expect(decoded.inputModalities, modalities);
       expect(decoded.outputModalities, modalities);

@@ -56,7 +56,7 @@ const kHabitCompletionSheetTwoColumnSignals = 3;
 /// Recording writes a normal manual completion, which always outranks an
 /// automatic one for the day.
 class HabitCompletionSheet extends ConsumerStatefulWidget {
-  const HabitCompletionSheet({
+  const new({
     required this.habitId,
     required this.themeData,
     this.dateString,
@@ -329,7 +329,7 @@ class _HabitCompletionSheetState extends ConsumerState<HabitCompletionSheet> {
 /// cell read as a hole in the sheet, and a full-width row keeps the grid
 /// reading as rows, so the pairing order is the reading order.
 class _SignalColumns extends StatelessWidget {
-  const _SignalColumns({required this.signals});
+  const new({required this.signals});
 
   final List<Widget> signals;
 
@@ -362,7 +362,7 @@ class _SignalColumns extends StatelessWidget {
 /// signal rows, the date being recorded, an optional note, the outcome
 /// segmented picker and the primary Record action.
 class _CompletionForm extends StatelessWidget {
-  const _CompletionForm({
+  const new({
     required this.formKey,
     required this.habitDefinition,
     required this.started,
@@ -590,7 +590,7 @@ class _CompletionForm extends StatelessWidget {
 
 /// The habit's description with tappable links.
 class HabitDescription extends ConsumerWidget {
-  const HabitDescription(this.habitDefinition, {super.key});
+  const new(this.habitDefinition, {super.key});
 
   final HabitDefinition? habitDefinition;
 

@@ -32,7 +32,7 @@ enum HabitDisplayFilter { openNow, pendingLater, completed, all }
 /// on a debounce after a tap (see `HabitsController.setInfoYmd`).
 @freezed
 abstract class HabitsState with _$HabitsState {
-  const factory HabitsState({
+  const factory({
     required List<HabitDefinition> habitDefinitions,
     required List<HabitDefinition> openHabits,
     required List<HabitDefinition> openNow,
@@ -74,7 +74,7 @@ abstract class HabitsState with _$HabitsState {
   }) = _HabitsState;
 
   /// Creates the initial state with default values.
-  factory HabitsState.initial({DateTime? now}) => HabitsState(
+  factory initial({DateTime? now}) => HabitsState(
     habitDefinitions: [],
     habitCompletions: [],
     completedToday: <String>{},

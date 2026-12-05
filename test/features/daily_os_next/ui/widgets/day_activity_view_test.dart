@@ -368,17 +368,15 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     final routes = <String>[];
     nav_service.beamToNamedOverride = routes.add;
-    final submitted =
-        AgentDomainEntity.capture(
-              id: 'submitted',
-              agentId: 'planner',
-              transcript: 'Already submitted',
-              capturedAt: capturedAt,
-              createdAt: capturedAt,
-              vectorClock: null,
-              dayId: 'dayplan-2026-07-18',
-            )
-            as CaptureEntity;
+    final submitted = AgentDomainEntity.capture(
+      id: 'submitted',
+      agentId: 'planner',
+      transcript: 'Already submitted',
+      capturedAt: capturedAt,
+      createdAt: capturedAt,
+      vectorClock: null,
+      dayId: 'dayplan-2026-07-18',
+    ) as CaptureEntity;
     final entries = [
       DayActivityEntry(
         id: 'ready',
@@ -597,18 +595,16 @@ void main() {
         createdAt: capturedAt.add(const Duration(minutes: 1)),
         audio: audio,
         audioPath: '/nowhere/missing.wav',
-        capture:
-            AgentDomainEntity.capture(
-                  id: 'capture-1',
-                  agentId: 'planner',
-                  transcript: 'Submitted wording',
-                  capturedAt: capturedAt,
-                  createdAt: capturedAt,
-                  vectorClock: null,
-                  dayId: 'dayplan-2026-07-18',
-                  audioRef: 'audio-pending',
-                )
-                as CaptureEntity,
+        capture: AgentDomainEntity.capture(
+          id: 'capture-1',
+          agentId: 'planner',
+          transcript: 'Submitted wording',
+          capturedAt: capturedAt,
+          createdAt: capturedAt,
+          vectorClock: null,
+          dayId: 'dayplan-2026-07-18',
+          audioRef: 'audio-pending',
+        ) as CaptureEntity,
       );
       await tester.pumpWidget(
         makeTestableWidgetNoScroll(

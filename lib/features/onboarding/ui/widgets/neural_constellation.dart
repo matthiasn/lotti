@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 part 'neural_constellation_neural_constellation_state_part.dart';
 
 class _ConstellationPainter extends CustomPainter {
-  _ConstellationPainter({
+  new({
     required this.nodes,
     required this.t01,
     required this.pulseCycles,

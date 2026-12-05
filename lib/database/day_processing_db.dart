@@ -19,7 +19,7 @@ const dayProcessingFileImportMigrationKey = 'file_outbox_import';
 /// indexes in `day_processing_db.drift` keep that ledger off the drain path.
 @DriftDatabase(include: {'day_processing_db.drift'})
 class DayProcessingDb extends _$DayProcessingDb {
-  DayProcessingDb({
+  new({
     this.inMemoryDatabase = false,
     bool background = true,
     // The outbox is a small queue read on the UI path; a single read isolate

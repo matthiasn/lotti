@@ -34,7 +34,7 @@ import 'package:uuid/uuid.dart';
 /// item ([ChangeEffect]), so the same proposal accepted on two devices before
 /// they sync creates one entry.
 class EventToolDispatcher {
-  EventToolDispatcher({
+  new({
     required this.journalDb,
     required this.journalRepository,
     required this.persistenceLogic,

@@ -14,17 +14,16 @@ import 'package:openai_dart/openai_dart.dart';
 import 'package:uuid/uuid.dart';
 
 /// Callback used by [DayAgentStrategy] for non-local tool execution.
-typedef DayAgentToolHandler =
-    Future<DayAgentToolResult> Function(
-      String toolName,
-      Map<String, dynamic> args,
-      ConversationManager manager,
-    );
+typedef DayAgentToolHandler = Future<DayAgentToolResult> Function(
+  String toolName,
+  Map<String, dynamic> args,
+  ConversationManager manager,
+);
 
 /// Result returned by day-agent tool handlers.
 class DayAgentToolResult {
   /// Creates a tool result.
-  const DayAgentToolResult({
+  const new({
     required this.success,
     required this.output,
   });
@@ -44,7 +43,7 @@ class DayAgentToolResult {
 /// `parse_capture_to_items`) so the workflow can detect degenerate runs.
 class DayAgentStrategy extends ConversationStrategy {
   /// Creates a strategy for one day-agent wake.
-  DayAgentStrategy({
+  new({
     required this.syncService,
     required this.agentId,
     required this.threadId,

@@ -19,7 +19,7 @@ import 'package:sqlite3/sqlite3.dart' show SqliteException;
 /// [AgentRepository]. Collaborator extracted from the former `_AgentRepoLinks`
 /// mixin; the repository keeps thin delegators so mocks keep intercepting.
 class AgentRepoLinks {
-  AgentRepoLinks(this._db, this._domainLogger);
+  new(this._db, this._domainLogger);
 
   final AgentDatabase _db;
   final DomainLogger? _domainLogger;

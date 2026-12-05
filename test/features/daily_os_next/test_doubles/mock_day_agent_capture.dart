@@ -1,4 +1,5 @@
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
+
 import 'mock_day_agent_fixtures.dart';
 
 /// Scripted capture/reconcile/draft half of `MockDayAgent`.
@@ -8,7 +9,7 @@ import 'mock_day_agent_fixtures.dart';
 /// delegator.
 class MockDayAgentCapture {
   /// Creates the capture collaborator.
-  MockDayAgentCapture({
+  new({
     required this.parseLatency,
     required this.pendingLatency,
     required this.triageLatency,

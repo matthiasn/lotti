@@ -144,9 +144,10 @@ void main() {
       expect(updatedHead.id, head.id); // reused head id
       expect(updatedHead.versionId, newVersion.id);
       // What AgentSyncService persists for this move over the stored head.
-      final resolved =
-          resolveLocalAgentWrite(persisted: head, write: updatedHead)
-              as AgentTemplateHeadEntity;
+      final resolved = resolveLocalAgentWrite(
+        persisted: head,
+        write: updatedHead,
+      ) as AgentTemplateHeadEntity;
       expect(resolved.versionId, newVersion.id);
     });
 

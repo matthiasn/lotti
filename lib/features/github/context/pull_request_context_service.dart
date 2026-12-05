@@ -13,7 +13,7 @@ import 'package:lotti/features/github/service/pull_request_service.dart';
 
 /// One linked pull request as a task context may present it.
 class PullRequestContextItem {
-  const PullRequestContextItem({
+  const new({
     required this.ref,
     required this.snapshot,
     required this.current,
@@ -43,7 +43,7 @@ class PullRequestContextItem {
 /// and the task agent's wake (`Request` and `Build` in
 /// `specs/tla/PullRequestSnapshot.tla`).
 class PullRequestContextService implements PullRequestContextSource {
-  PullRequestContextService({
+  new({
     required PullRequestRepository repository,
     required PullRequestService service,
     required Future<bool> Function() hasToken,

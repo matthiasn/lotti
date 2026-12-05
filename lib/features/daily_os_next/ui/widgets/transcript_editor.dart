@@ -3,7 +3,7 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TranscriptEditor extends StatelessWidget {
-  const TranscriptEditor({
+  const new({
     required this.transcript,
     required this.onChanged,
     this.lineCount = 4,

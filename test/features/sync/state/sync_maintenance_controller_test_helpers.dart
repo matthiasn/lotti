@@ -14,7 +14,7 @@ const generatedSyncStepOrder = <SyncStep>[
 ];
 
 class GeneratedSyncMaintenanceScenario {
-  const GeneratedSyncMaintenanceScenario({
+  const new({
     required this.selectionFlags,
     required this.fail,
     required this.failureSlot,

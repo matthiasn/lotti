@@ -12,7 +12,7 @@ import '../../../mocks/mocks.dart';
 import '../../agents/test_data/ai_config_factories.dart';
 
 class _ConfigsByType extends AiConfigByTypeController {
-  _ConfigsByType(this.configs);
+  new(this.configs);
 
   final List<AiConfig> configs;
 

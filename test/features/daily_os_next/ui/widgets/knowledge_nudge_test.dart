@@ -15,18 +15,17 @@ import '../../../../widget_test_utils.dart';
 void main() {
   PlannerKnowledgeEntity proposal(String id) {
     return AgentDomainEntity.plannerKnowledge(
-          id: id,
-          agentId: 'daily_os_planner',
-          key: 'key-$id',
-          hook: 'hook',
-          statementText: 'You plan better before 10am',
-          source: KnowledgeSource.agentInferred,
-          status: KnowledgeStatus.proposed,
-          createdAt: DateTime(2026, 5, 20),
-          updatedAt: DateTime(2026, 5, 20),
-          vectorClock: null,
-        )
-        as PlannerKnowledgeEntity;
+      id: id,
+      agentId: 'daily_os_planner',
+      key: 'key-$id',
+      hook: 'hook',
+      statementText: 'You plan better before 10am',
+      source: KnowledgeSource.agentInferred,
+      status: KnowledgeStatus.proposed,
+      createdAt: DateTime(2026, 5, 20),
+      updatedAt: DateTime(2026, 5, 20),
+      vectorClock: null,
+    ) as PlannerKnowledgeEntity;
   }
 
   Widget nudge(AgentKnowledgeView view) => makeTestableWidget(

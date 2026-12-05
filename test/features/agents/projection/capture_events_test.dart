@@ -9,18 +9,16 @@ CaptureEntity _capture(
   DateTime? createdAt,
   DateTime? deletedAt,
   String dayId = '',
-}) =>
-    AgentDomainEntity.capture(
-          id: id,
-          agentId: 'agent-1',
-          transcript: transcript,
-          capturedAt: capturedAt ?? DateTime.utc(2026, 6, 4, 8),
-          createdAt: createdAt ?? DateTime.utc(2026, 6, 4, 8, 1),
-          vectorClock: null,
-          dayId: dayId,
-          deletedAt: deletedAt,
-        )
-        as CaptureEntity;
+}) => AgentDomainEntity.capture(
+  id: id,
+  agentId: 'agent-1',
+  transcript: transcript,
+  capturedAt: capturedAt ?? DateTime.utc(2026, 6, 4, 8),
+  createdAt: createdAt ?? DateTime.utc(2026, 6, 4, 8, 1),
+  vectorClock: null,
+  dayId: dayId,
+  deletedAt: deletedAt,
+) as CaptureEntity;
 
 void main() {
   group('dayCaptureEvents', () {

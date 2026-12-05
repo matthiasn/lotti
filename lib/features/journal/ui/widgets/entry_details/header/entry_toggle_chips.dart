@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 /// writes through, the provider pushes the new value back, and the sheet
 /// stays open.
 class EntryToggleChips extends ConsumerWidget {
-  const EntryToggleChips({required this.entryId, super.key});
+  const new({required this.entryId, super.key});
 
   final String entryId;
 

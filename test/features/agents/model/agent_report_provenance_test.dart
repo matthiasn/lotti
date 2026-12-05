@@ -246,9 +246,9 @@ void main() {
     glados.Glados(provenance, glados.ExploreConfig(numRuns: 200)).test(
       'survives a JSON round-trip through the report map',
       (original) {
-        final wire =
-            jsonDecode(jsonEncode(original.toReportMap()))
-                as Map<String, Object?>;
+        final wire = jsonDecode(
+          jsonEncode(original.toReportMap()),
+        ) as Map<String, Object?>;
         final read = ReportInferenceProvenance.tryRead(wire)!;
 
         expect(jsonEncode(read.toJson()), jsonEncode(original.toJson()));

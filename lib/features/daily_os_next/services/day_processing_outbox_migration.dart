@@ -17,7 +17,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// exist only in the old store and become invisible the moment the repository
 /// switches over.
 class DayProcessingOutboxMigration {
-  DayProcessingOutboxMigration({
+  new({
     required this.db,
     required this.legacyStore,
     DateTime Function()? now,

@@ -65,7 +65,7 @@ bool graphLabelCulledAtScale({
     degree < 2;
 
 class KnowledgeGraphPainter extends CustomPainter {
-  KnowledgeGraphPainter({
+  new({
     required this.scenario,
     required this.positions,
     required this.degrees,

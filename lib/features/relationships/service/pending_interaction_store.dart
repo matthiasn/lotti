@@ -40,7 +40,7 @@ const pendingInteractionTtl = Duration(hours: 6);
 /// missing one. Nothing here auto-creates a check-in; the marker only decides
 /// whether to *offer* one (ADR 0041 D4: the check-in stays user-authored).
 class PendingInteractionStore {
-  PendingInteractionStore({SettingsDb? settingsDb})
+  new({SettingsDb? settingsDb})
     : _settingsDb = settingsDb ?? getIt<SettingsDb>();
 
   final SettingsDb _settingsDb;

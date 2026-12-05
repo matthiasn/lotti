@@ -54,7 +54,7 @@ enum _ConflictClockRelation {
 }
 
 class _ConflictMergeScenario {
-  const _ConflictMergeScenario({
+  const new({
     required this.relation,
     required this.preExistingConflict,
     required this.baseA,
@@ -1049,7 +1049,7 @@ void main() {
           final deviceA = JournalDb(inMemoryDatabase: true);
           addTearDown(() async {
             await deviceA.close();
-            getIt.unregister<SettingsDb>();
+            await getIt.unregister<SettingsDb>();
             await settingsDb.close();
           });
 

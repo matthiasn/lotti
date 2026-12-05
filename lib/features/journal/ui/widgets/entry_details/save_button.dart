@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// fades itself in only when there are unsaved changes; pressing it saves the
 /// entry through the controller and drops keyboard focus.
 class SaveButton extends ConsumerWidget {
-  const SaveButton({
+  const new({
     required this.entryId,
     super.key,
   });

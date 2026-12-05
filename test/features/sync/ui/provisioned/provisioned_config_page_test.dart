@@ -41,7 +41,7 @@ class _PreAcquiredLock extends MatrixVerificationModalLock {
 
 /// A fake provisioning controller that provides a fixed state.
 class _FakeProvisioningController extends ProvisioningController {
-  _FakeProvisioningController(this.initialState);
+  new(this.initialState);
 
   final ProvisioningState initialState;
 

@@ -59,7 +59,7 @@ enum DesignSystemButtonVisualState {
 /// visual size but centers it in a 48dp interaction slot, while `shrinkWrap`
 /// preserves the compact layout for callers that do not own that space.
 class DesignSystemButton extends StatefulWidget {
-  const DesignSystemButton({
+  const new({
     required this.label,
     required this.onPressed,
     this.variant = DesignSystemButtonVariant.primary,
@@ -309,7 +309,7 @@ class _DesignSystemButtonState extends State<DesignSystemButton> {
 }
 
 class _ButtonContent extends StatelessWidget {
-  const _ButtonContent({
+  const new({
     required this.label,
     required this.gap,
     this.leadingIcon,
@@ -376,7 +376,7 @@ class _ButtonContent extends StatelessWidget {
 }
 
 class _ButtonSizeSpec {
-  const _ButtonSizeSpec({
+  const new({
     required this.labelStyle,
     required this.iconSize,
     required this.horizontalPadding,
@@ -385,7 +385,7 @@ class _ButtonSizeSpec {
     required this.cornerRadius,
   });
 
-  factory _ButtonSizeSpec.fromTokens(
+  factory fromTokens(
     DsTokens tokens,
     DesignSystemButtonSize size,
   ) {
@@ -442,13 +442,13 @@ class _ButtonSizeSpec {
 }
 
 class _ButtonVariantSpec {
-  const _ButtonVariantSpec({
+  const new({
     required this.foregroundColor,
     required this.backgroundColor,
     this.borderColor,
   });
 
-  factory _ButtonVariantSpec.fromTokens({
+  factory fromTokens({
     required DsTokens tokens,
     required DesignSystemButtonVariant variant,
     required DesignSystemButtonVisualState visualState,

@@ -14,7 +14,7 @@ bool blockerReleases(JournalEntity? entity) =>
 /// [findBlockersInCycle] resolves them.
 @immutable
 class BlocksCycles {
-  const BlocksCycles({required this.inCycle, required this.visited});
+  const new({required this.inCycle, required this.visited});
 
   static const none = BlocksCycles(inCycle: {}, visited: {});
 

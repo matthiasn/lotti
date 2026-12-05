@@ -16,7 +16,7 @@ export 'package:lotti/features/relationships/workflow/relationship_agent_contrac
 
 /// One row of the behavioural policy matrix.
 class RelationshipAgentPolicyRule {
-  const RelationshipAgentPolicyRule({
+  const new({
     required this.id,
     required this.given,
     required this.expected,
@@ -156,8 +156,7 @@ const relationshipAgentPolicyMatrix = [
   RelationshipAgentPolicyRule(
     id: 'R18',
     given: 'a captured check-in contains an explicit commitment',
-    expected:
-        'propose a task with the exact sourceCheckInId, without claiming it exists',
+    expected: 'propose a task with the exact sourceCheckInId, without claiming it exists',
   ),
   RelationshipAgentPolicyRule(
     id: 'R19',

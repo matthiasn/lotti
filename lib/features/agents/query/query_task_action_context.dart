@@ -14,7 +14,7 @@ import 'package:lotti/features/agents/workflow/change_proposal_filter.dart';
 /// change the user can ask for, and the planner decides how much of their
 /// text fits (ADR 0167).
 class QueryTaskActionContextLoader {
-  const QueryTaskActionContextLoader({required this.access, this.documents});
+  const new({required this.access, this.documents});
 
   final QuerySourceAccess access;
 

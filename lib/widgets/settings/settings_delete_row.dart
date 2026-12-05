@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// locales, separates the destructive path from the save flow entirely,
 /// and stays discoverable as a labeled, full-width row.
 class SettingsDeleteRow extends StatelessWidget {
-  const SettingsDeleteRow({
+  const new({
     required this.label,
     required this.onTap,
     this.enabled = true,

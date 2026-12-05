@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 /// [CheckInDetailView] on its own page, leading back to the person. On
 /// desktop the same view fills the People detail pane instead.
 class CheckInDetailPage extends StatelessWidget {
-  const CheckInDetailPage({
+  const new({
     required this.relationshipId,
     required this.checkInId,
     super.key,

@@ -22,7 +22,7 @@ abstract final class SavedTaskFiltersSheetBarKeys {
 /// Edit changes what its rows do, so neither belongs at the end of a list
 /// the user may have scrolled away from.
 class SavedTaskFiltersSheetBar extends StatelessWidget {
-  const SavedTaskFiltersSheetBar({
+  const new({
     required this.pinnedOnly,
     required this.onPinnedOnlyChanged,
     required this.editing,
@@ -105,7 +105,7 @@ class SavedTaskFiltersSheetBar extends StatelessWidget {
 /// through a quick scale-and-fade, so the tap is answered where the finger
 /// is even when the row is about to leave a pinned-only list.
 class SavedTaskFilterPinToggle extends StatelessWidget {
-  const SavedTaskFilterPinToggle({
+  const new({
     required this.filterId,
     required this.filterName,
     required this.pinned,

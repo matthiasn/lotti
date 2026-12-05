@@ -30,18 +30,17 @@ void main() {
   }) {
     final at = updatedAt ?? now;
     return AgentDomainEntity.plannerKnowledge(
-          id: id,
-          agentId: agentId,
-          key: key,
-          hook: 'hook',
-          statementText: 'statement',
-          source: KnowledgeSource.userStated,
-          status: status,
-          createdAt: at,
-          updatedAt: at,
-          vectorClock: null,
-        )
-        as PlannerKnowledgeEntity;
+      id: id,
+      agentId: agentId,
+      key: key,
+      hook: 'hook',
+      statementText: 'statement',
+      source: KnowledgeSource.userStated,
+      status: status,
+      createdAt: at,
+      updatedAt: at,
+      vectorClock: null,
+    ) as PlannerKnowledgeEntity;
   }
 
   setUp(() {
@@ -256,21 +255,19 @@ void main() {
     });
 
     test('confirming a fact due for review renews it', () async {
-      final stale =
-          AgentDomainEntity.plannerKnowledge(
-                id: 'e5',
-                agentId: agentId,
-                key: 'k',
-                hook: 'h',
-                statementText: 'still true',
-                source: KnowledgeSource.userStated,
-                status: KnowledgeStatus.confirmed,
-                createdAt: now,
-                updatedAt: now,
-                vectorClock: null,
-                reviewAfter: DateTime(2026, 5, 2),
-              )
-              as PlannerKnowledgeEntity;
+      final stale = AgentDomainEntity.plannerKnowledge(
+        id: 'e5',
+        agentId: agentId,
+        key: 'k',
+        hook: 'h',
+        statementText: 'still true',
+        source: KnowledgeSource.userStated,
+        status: KnowledgeStatus.confirmed,
+        createdAt: now,
+        updatedAt: now,
+        vectorClock: null,
+        reviewAfter: DateTime(2026, 5, 2),
+      ) as PlannerKnowledgeEntity;
       when(() => repository.getEntity('e5')).thenAnswer((_) async => stale);
 
       final updated = await withClock(
@@ -295,22 +292,20 @@ void main() {
     });
 
     test('edit updates the statement, re-confirms, and clears staleness', () {
-      final stale =
-          AgentDomainEntity.plannerKnowledge(
-                id: 'e3',
-                agentId: agentId,
-                key: 'k',
-                hook: 'h',
-                statementText: 'old',
-                source: KnowledgeSource.userStated,
-                status: KnowledgeStatus.confirmed,
-                createdAt: now,
-                updatedAt: now,
-                vectorClock: null,
-                reviewAfter: DateTime(2026, 5, 2),
-                tags: const ['mornings'],
-              )
-              as PlannerKnowledgeEntity;
+      final stale = AgentDomainEntity.plannerKnowledge(
+        id: 'e3',
+        agentId: agentId,
+        key: 'k',
+        hook: 'h',
+        statementText: 'old',
+        source: KnowledgeSource.userStated,
+        status: KnowledgeStatus.confirmed,
+        createdAt: now,
+        updatedAt: now,
+        vectorClock: null,
+        reviewAfter: DateTime(2026, 5, 2),
+        tags: const ['mornings'],
+      ) as PlannerKnowledgeEntity;
       when(() => repository.getEntity('e3')).thenAnswer((_) async => stale);
 
       return service

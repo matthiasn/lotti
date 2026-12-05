@@ -13,7 +13,7 @@ import '../../../test_utils.dart';
 /// Serves whatever [_stream] does, so a test can hold the provider list in
 /// its loading or failed state.
 class _StreamConfigController extends AiConfigByTypeController {
-  _StreamConfigController(this._stream);
+  new(this._stream);
 
   final Stream<List<AiConfig>> _stream;
 

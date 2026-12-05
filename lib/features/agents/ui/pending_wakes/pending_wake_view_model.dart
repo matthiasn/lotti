@@ -12,7 +12,7 @@ import 'package:lotti/l10n/app_localizations.dart';
 /// adapter can pull `agentId` for navigation and `dueAt` for the
 /// page-scoped countdown ticker without re-walking the record list.
 class PendingWakeVm {
-  const PendingWakeVm({
+  const new({
     required this.id,
     required this.agentId,
     required this.title,

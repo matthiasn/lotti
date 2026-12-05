@@ -33,7 +33,7 @@ abstract final class InferenceProfilePickerModal {
 
 /// Full-bleed profile list shared by standalone pickers and wizard pages.
 class InferenceProfilePickerList extends StatelessWidget {
-  const InferenceProfilePickerList({
+  const new({
     required this.profiles,
     required this.selectedProfileId,
     required this.onSelected,
@@ -93,7 +93,7 @@ class InferenceProfilePickerList extends StatelessWidget {
 }
 
 class _InferenceProfileRow extends StatelessWidget {
-  const _InferenceProfileRow({
+  const new({
     required this.profile,
     required this.selected,
     required this.onTap,

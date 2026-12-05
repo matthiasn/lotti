@@ -36,7 +36,7 @@ void main() {
       () => mockCache.getCategoryById(categoryYoga.id),
     ).thenReturn(categoryYoga);
     if (getIt.isRegistered<EntitiesCacheService>()) {
-      getIt.unregister<EntitiesCacheService>();
+      await getIt.unregister<EntitiesCacheService>();
     }
     getIt.registerSingleton<EntitiesCacheService>(mockCache);
   });

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'whats_new_state.dart';
@@ -9,6 +9,7 @@ part of 'whats_new_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -26,16 +27,21 @@ $WhatsNewStateCopyWith<WhatsNewState> get copyWith => _$WhatsNewStateCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WhatsNewState&&const DeepCollectionEquality().equals(other.unseenContent, unseenContent));
+  final _this = this as WhatsNewState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WhatsNewState&&const DeepCollectionEquality().equals(other.unseenContent, _this.unseenContent));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(unseenContent));
+int get hashCode {
+  final _this = this as WhatsNewState;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.unseenContent));
+}
 
 @override
 String toString() {
-  return 'WhatsNewState(unseenContent: $unseenContent)';
+  final _this = this as WhatsNewState;
+  return 'WhatsNewState(unseenContent: ${_this.unseenContent})';
 }
 
 
@@ -64,7 +70,7 @@ class _$WhatsNewStateCopyWithImpl<$Res>
 /// Create a copy of WhatsNewState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? unseenContent = null,}) {
-  return _then(_self.copyWith(
+  return _then(WhatsNewState(
 unseenContent: null == unseenContent ? _self.unseenContent : unseenContent // ignore: cast_nullable_to_non_nullable
 as List<WhatsNewContent>,
   ));
@@ -207,7 +213,7 @@ return $default(_that.unseenContent);case _:
 
 
 class _WhatsNewState extends WhatsNewState {
-  const _WhatsNewState({final  List<WhatsNewContent> unseenContent = const []}): _unseenContent = unseenContent,super._();
+  const _WhatsNewState({ List<WhatsNewContent> unseenContent = const []}): _unseenContent = unseenContent,super._();
   
 
 /// List of unseen release content, ordered by date descending (newest first).
@@ -230,16 +236,18 @@ _$WhatsNewStateCopyWith<_WhatsNewState> get copyWith => __$WhatsNewStateCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WhatsNewState&&const DeepCollectionEquality().equals(other._unseenContent, _unseenContent));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WhatsNewState&&const DeepCollectionEquality().equals(other.unseenContent, _unseenContent));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_unseenContent));
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_unseenContent));
+}
 
 @override
 String toString() {
-  return 'WhatsNewState(unseenContent: $unseenContent)';
+    return 'WhatsNewState(unseenContent: $unseenContent)';
 }
 
 

@@ -24,7 +24,7 @@ import 'package:material_ui/material_ui.dart';
 /// picker, a chat action, a capture bar and an overflow menu, and a fifth
 /// navigation control on one screen is too many.
 class GoalTimelinePage extends ConsumerWidget {
-  const GoalTimelinePage({required this.agentId, super.key});
+  const new({required this.agentId, super.key});
 
   final String agentId;
 

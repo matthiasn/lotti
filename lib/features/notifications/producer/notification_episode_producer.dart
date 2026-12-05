@@ -35,7 +35,7 @@ import 'package:meta/meta.dart';
 /// subject's state.
 abstract class NotificationEpisodeProducer<TSubject, TDerivation>
     implements NotificationEpisodeSink<TSubject, TDerivation> {
-  NotificationEpisodeProducer({
+  new({
     required NotificationRepository notificationRepository,
     required DomainLogger domainLogger,
   }) : _notifications = notificationRepository,

@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// card, the heading with its pending count and the band's own actions, then
 /// the band's rows — the content capped at the reading measure.
 class ProjectCardBand extends StatelessWidget {
-  const ProjectCardBand({
+  const new({
     required this.icon,
     required this.title,
     required this.count,
@@ -125,7 +125,7 @@ class ProjectCardBand extends StatelessWidget {
 /// A band's rows as one list: a single rounded frame with hairlines between
 /// the rows, instead of a stack of separately framed cards.
 class ProjectCardRowList extends StatelessWidget {
-  const ProjectCardRowList({required this.children, super.key});
+  const new({required this.children, super.key});
 
   final List<Widget> children;
 

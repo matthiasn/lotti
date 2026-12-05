@@ -18,7 +18,7 @@ const String navStateKey = 'NAV_STATE';
 /// does not.
 @immutable
 class NavStateSnapshot {
-  const NavStateSnapshot({required this.activeRootPath, required this.routes});
+  const new({required this.activeRootPath, required this.routes});
 
   /// Parses [json], returning null for anything malformed or of an unknown
   /// version. A corrupt row must degrade to "no saved state" (land on Tasks),

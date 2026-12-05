@@ -8,7 +8,7 @@ import 'package:meta/meta.dart';
 /// change what an earlier answer showed.
 @immutable
 class FrontReportQuote {
-  const FrontReportQuote({
+  const new({
     required this.taskId,
     required this.title,
     required this.reportId,

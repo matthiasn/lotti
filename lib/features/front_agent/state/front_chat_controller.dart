@@ -18,7 +18,7 @@ import 'package:lotti/features/front_agent/state/front_voice_providers.dart';
 
 @immutable
 class FrontChatComposerState {
-  const FrontChatComposerState({
+  const new({
     this.draft = '',
     this.draftSpoken = false,
     this.isSending = false,

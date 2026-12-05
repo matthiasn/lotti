@@ -11,20 +11,18 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../widget_test_utils.dart';
 
 void main() {
-  final proposed =
-      AgentDomainEntity.plannerKnowledge(
-            id: 'fact-1',
-            agentId: 'goal-agent',
-            key: 'walks-after-dinner',
-            hook: 'Walks after dinner',
-            statementText: 'I walk after dinner, never before.',
-            source: KnowledgeSource.agentInferred,
-            status: KnowledgeStatus.proposed,
-            createdAt: DateTime(2026, 10),
-            updatedAt: DateTime(2026, 10),
-            vectorClock: null,
-          )
-          as PlannerKnowledgeEntity;
+  final proposed = AgentDomainEntity.plannerKnowledge(
+    id: 'fact-1',
+    agentId: 'goal-agent',
+    key: 'walks-after-dinner',
+    hook: 'Walks after dinner',
+    statementText: 'I walk after dinner, never before.',
+    source: KnowledgeSource.agentInferred,
+    status: KnowledgeStatus.proposed,
+    createdAt: DateTime(2026, 10),
+    updatedAt: DateTime(2026, 10),
+    vectorClock: null,
+  ) as PlannerKnowledgeEntity;
 
   Future<void> pump(
     WidgetTester tester,

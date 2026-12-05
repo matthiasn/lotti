@@ -67,18 +67,14 @@ void main() {
       sentiment: CheckInSentiment.neutral,
     ),
   );
-  final note =
-      JournalEntity.journalEntry(
-            meta: meta('note', DateTime(2026, 8, 11, 8, 30)),
-            entryText: const EntryText(plainText: 'Ask about the sled race.'),
-          )
-          as JournalEntry;
-  final pinned =
-      JournalEntity.journalEntry(
-            meta: meta('pinned', DateTime(2025, 3, 2), starred: true),
-            entryText: const EntryText(plainText: 'Met at the ice summit.'),
-          )
-          as JournalEntry;
+  final note = JournalEntity.journalEntry(
+    meta: meta('note', DateTime(2026, 8, 11, 8, 30)),
+    entryText: const EntryText(plainText: 'Ask about the sled race.'),
+  ) as JournalEntry;
+  final pinned = JournalEntity.journalEntry(
+    meta: meta('pinned', DateTime(2025, 3, 2), starred: true),
+    entryText: const EntryText(plainText: 'Met at the ice summit.'),
+  ) as JournalEntry;
   final coffee = JournalEntity.event(
     meta: meta(
       'coffee',
@@ -1225,12 +1221,10 @@ void main() {
       final photo = testImageEntry.copyWith(
         meta: meta('photo', DateTime(2026, 8, 12, 9)),
       );
-      final comment =
-          JournalEntity.journalEntry(
-                meta: meta('comment', DateTime(2026, 8, 12, 9)),
-                entryText: const EntryText(plainText: 'Talked logistics.'),
-              )
-              as JournalEntry;
+      final comment = JournalEntity.journalEntry(
+        meta: meta('comment', DateTime(2026, 8, 12, 9)),
+        entryText: const EntryText(plainText: 'Talked logistics.'),
+      ) as JournalEntry;
       await pump(
         tester,
         buildPersonTimeline(
@@ -1325,10 +1319,9 @@ void main() {
       for (var i = 0; i < 4; i++)
         TimelineNote(
           JournalEntity.journalEntry(
-                meta: meta('p$i', DateTime(2026, 1, i + 1), starred: true),
-                entryText: EntryText(plainText: 'pinned $i'),
-              )
-              as JournalEntry,
+            meta: meta('p$i', DateTime(2026, 1, i + 1), starred: true),
+            entryText: EntryText(plainText: 'pinned $i'),
+          ) as JournalEntry,
         ),
     ];
 

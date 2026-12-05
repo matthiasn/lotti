@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../widget_test_utils.dart';
 
 class TestFts5Controller extends Fts5Controller {
-  TestFts5Controller(this._initialState);
+  new(this._initialState);
 
   final Fts5State _initialState;
 

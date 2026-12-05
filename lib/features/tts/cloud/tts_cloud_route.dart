@@ -19,7 +19,7 @@ const Set<InferenceProviderType> cloudSpeechProviderTypes = {
 /// profile's read-aloud slot.
 @immutable
 class TtsCloudRoute {
-  const TtsCloudRoute({
+  const new({
     required this.provider,
     required this.model,
     required this.languageCode,

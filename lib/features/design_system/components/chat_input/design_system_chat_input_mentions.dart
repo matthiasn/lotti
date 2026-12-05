@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 /// One thing `@` can name in a chat input: a category, say.
 @immutable
 class DesignSystemChatInputMention {
-  const DesignSystemChatInputMention({required this.label, this.color});
+  const new({required this.label, this.color});
 
   /// What goes in the text after the `@`.
   final String label;
@@ -136,7 +136,7 @@ class DesignSystemChatInputMentionController extends ChangeNotifier {
 /// to its leading edge, without moving anything under it.
 @visibleForTesting
 class DesignSystemChatInputMentionAnchor extends StatefulWidget {
-  const DesignSystemChatInputMentionAnchor({
+  const new({
     required this.controller,
     required this.onPick,
     required this.child,
@@ -213,7 +213,7 @@ class _MentionAnchorState extends State<DesignSystemChatInputMentionAnchor> {
 }
 
 class _MentionList extends StatelessWidget {
-  const _MentionList({required this.controller, required this.onPick});
+  const new({required this.controller, required this.onPick});
 
   final DesignSystemChatInputMentionController controller;
   final ValueChanged<DesignSystemChatInputMention> onPick;
@@ -259,7 +259,7 @@ class _MentionList extends StatelessWidget {
 }
 
 class _MentionRow extends StatelessWidget {
-  const _MentionRow({
+  const new({
     required this.option,
     required this.highlighted,
     required this.onTap,

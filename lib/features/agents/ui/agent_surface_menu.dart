@@ -9,8 +9,10 @@ import 'package:material_ui/material_ui.dart';
 
 /// Builds the always-visible trigger of an [AgentSurfaceMenuButton]; [open]
 /// shows the menu under it.
-typedef AgentSurfaceMenuTriggerBuilder =
-    Widget Function(BuildContext context, VoidCallback open);
+typedef AgentSurfaceMenuTriggerBuilder = Widget Function(
+  BuildContext context,
+  VoidCallback open,
+);
 
 /// The overflow menu of a page an agent serves — a goal, a person.
 ///
@@ -24,7 +26,7 @@ typedef AgentSurfaceMenuTriggerBuilder =
 /// agent's ([agentInternalsMenuItem] last among them), delete at the bottom
 /// in the error ink — each group opened by `startsGroup`.
 class AgentSurfaceMenuButton extends StatelessWidget {
-  const AgentSurfaceMenuButton({
+  const new({
     required this.items,
     required this.triggerBuilder,
     this.semanticsLabel,
@@ -111,7 +113,7 @@ Future<void> showAgentSurfaceMenu(
 }
 
 class _AgentSurfaceMenuRoute extends PopupRoute<void> {
-  _AgentSurfaceMenuRoute({
+  new({
     required this.anchor,
     required this.items,
     required this.semanticsLabel,
@@ -206,7 +208,7 @@ class _AgentSurfaceMenuRoute extends PopupRoute<void> {
 /// inside the window's safe area — above the trigger when there is no room
 /// below.
 class _AgentSurfaceMenuLayout extends SingleChildLayoutDelegate {
-  const _AgentSurfaceMenuLayout({
+  const new({
     required this.anchor,
     required this.textDirection,
     required this.gap,

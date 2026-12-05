@@ -17,7 +17,7 @@ aiConfigByTypeControllerProvider = StreamNotifierProvider.autoDispose
     );
 
 class AiConfigByTypeController extends StreamNotifier<List<AiConfig>> {
-  AiConfigByTypeController([this.configType = AiConfigType.inferenceProvider]);
+  new([this.configType = AiConfigType.inferenceProvider]);
 
   final AiConfigType configType;
 

@@ -13,7 +13,7 @@ import 'capture_test_fixtures.dart';
 
 /// A capture or retraction operation in a generated event history.
 class _OpSpec {
-  const _OpSpec({
+  const new({
     required this.entryId,
     required this.retract,
     required this.content,
@@ -39,38 +39,40 @@ class _OpSpec {
 extension _AnyEvents on glados.Any {
   /// 0..10 capture/retraction op specs over a small entry/content/time pool, so
   /// edits, retractions, re-adds and same-time ties all arise.
-  glados.Generator<List<_OpSpec>> get eventOps => glados.ListAnys(this)
-      .listWithLengthInRange(0, 10, _opTuple)
-      .map(
-        (tuples) => [
-          for (var i = 0; i < tuples.length; i++)
-            _OpSpec(
-              entryId: tuples[i].$1,
-              retract: tuples[i].$2,
-              content: tuples[i].$3,
-              timeBucket: tuples[i].$4,
-              seq: i,
-            ),
-        ],
-      );
+  glados.Generator<List<_OpSpec>> get eventOps =>
+      glados.ListAnys(this)
+          .listWithLengthInRange(0, 10, _opTuple)
+          .map(
+            (tuples) => [
+              for (var i = 0; i < tuples.length; i++)
+                _OpSpec(
+                  entryId: tuples[i].$1,
+                  retract: tuples[i].$2,
+                  content: tuples[i].$3,
+                  timeBucket: tuples[i].$4,
+                  seq: i,
+                ),
+            ],
+          );
 
   /// Like [eventOps], but strictly time-ordered (each op later than the last):
   /// the single-device append path, where append-only rendering must hold
   /// exactly for captures and retractions alike.
-  glados.Generator<List<_OpSpec>> get appendedOps => glados.ListAnys(this)
-      .listWithLengthInRange(0, 10, _opTuple)
-      .map(
-        (tuples) => [
-          for (var i = 0; i < tuples.length; i++)
-            _OpSpec(
-              entryId: tuples[i].$1,
-              retract: tuples[i].$2,
-              content: tuples[i].$3,
-              timeBucket: i,
-              seq: i,
-            ),
-        ],
-      );
+  glados.Generator<List<_OpSpec>> get appendedOps =>
+      glados.ListAnys(this)
+          .listWithLengthInRange(0, 10, _opTuple)
+          .map(
+            (tuples) => [
+              for (var i = 0; i < tuples.length; i++)
+                _OpSpec(
+                  entryId: tuples[i].$1,
+                  retract: tuples[i].$2,
+                  content: tuples[i].$3,
+                  timeBucket: i,
+                  seq: i,
+                ),
+            ],
+          );
 
   glados.Generator<(String, bool, String, int)> get _opTuple =>
       glados.CombinableAny(this).combine4(

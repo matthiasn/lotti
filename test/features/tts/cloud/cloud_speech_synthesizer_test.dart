@@ -19,7 +19,7 @@ import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
 import '../../agents/test_data/ai_config_factories.dart';
 
-class _StreamingClient extends Mock implements StreamingCloudTtsClient {}
+class _StreamingClient extends Mock implements StreamingCloudTtsClient;
 
 void main() {
   setUpAll(registerAllFallbackValues);

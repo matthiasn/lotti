@@ -42,7 +42,7 @@ Future<DemoMediaChoice?> showDemoMediaDownloadPrompt(
 /// Body of [showDemoMediaDownloadPrompt]: the size, what skipping means, and
 /// one button per [DemoMediaChoice].
 class DemoMediaDownloadPrompt extends StatelessWidget {
-  const DemoMediaDownloadPrompt({
+  const new({
     required this.bytes,
     required this.onChoice,
     super.key,

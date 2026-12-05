@@ -115,7 +115,7 @@ enum _GeneratedGatherAgentSlot {
 enum _GeneratedDefaultTemplateSlot { present, missing, deleted, wrongType }
 
 class _GeneratedTemplateUpdateDelta {
-  const _GeneratedTemplateUpdateDelta({
+  const new({
     required this.existingProfileSlot,
     required this.displayNameSlot,
     required this.modelSlot,
@@ -192,7 +192,7 @@ class _GeneratedTemplateUpdateDelta {
 }
 
 class _GeneratedTemplateUpdateScenario {
-  const _GeneratedTemplateUpdateScenario({
+  const new({
     required this.templateSlot,
     required this.delta,
     required this.activeVersionSlot,
@@ -325,7 +325,7 @@ class _GeneratedTemplateUpdateScenario {
 }
 
 class _GeneratedTemplateDeleteScenario {
-  const _GeneratedTemplateDeleteScenario({
+  const new({
     required this.templateSlot,
     required this.headSlot,
     required this.assignmentSlots,
@@ -454,7 +454,7 @@ class _GeneratedTemplateDeleteScenario {
 }
 
 class _GeneratedTemplateRollbackScenario {
-  const _GeneratedTemplateRollbackScenario({
+  const new({
     required this.headSlot,
     required this.targetSlot,
     required this.historySlot,
@@ -591,7 +591,7 @@ class _GeneratedTemplateRollbackScenario {
 }
 
 class _GeneratedGatherEvolutionScenario {
-  const _GeneratedGatherEvolutionScenario({
+  const new({
     required this.versionSlots,
     required this.reportCount,
     required this.observationPayloadSlots,
@@ -812,7 +812,7 @@ extension _GeneratedGatherAgentSlotX on _GeneratedGatherAgentSlot {
 }
 
 class _DefaultTemplateDefinition {
-  const _DefaultTemplateDefinition({
+  const new({
     required this.id,
     required this.displayName,
     required this.kind,
@@ -908,7 +908,7 @@ const _defaultTemplateDefinitions = [
 ];
 
 class _GeneratedSeedDefaultsScenario {
-  const _GeneratedSeedDefaultsScenario({
+  const new({
     required this.lauraSlot,
     required this.tomSlot,
     required this.dayAgentSlot,

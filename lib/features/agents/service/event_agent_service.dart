@@ -23,7 +23,7 @@ import 'package:uuid/uuid.dart';
 ///
 /// Rating and cover selection are **human-only**; this service never sets them.
 class EventAgentService {
-  EventAgentService({
+  new({
     required this.agentService,
     required this.repository,
     required this.orchestrator,

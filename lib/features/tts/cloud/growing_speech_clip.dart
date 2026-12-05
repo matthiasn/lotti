@@ -19,7 +19,7 @@ import 'dart:typed_data';
 /// Neither future throws: a stream that fails ends both, and says why in
 /// [failure].
 class GrowingSpeechClip {
-  GrowingSpeechClip._(this.file, this._audio);
+  new _(this.file, this._audio);
 
   /// Starts writing [audio] — a WAV file's bytes in order, header first —
   /// to [file].

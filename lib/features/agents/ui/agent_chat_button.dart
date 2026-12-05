@@ -21,7 +21,7 @@ import 'package:material_ui/material_ui.dart';
 /// other controls wear as [fill] and [foreground]: the pill then matches its
 /// neighbours and only the sparkle keeps the agent's hue.
 class AgentChatButton extends StatelessWidget {
-  const AgentChatButton({
+  const new({
     required this.onPressed,
     this.label,
     this.fill,

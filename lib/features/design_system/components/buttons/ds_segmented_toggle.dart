@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// tooltip + accessibility label — e.g. the theming mode switch's sun / auto /
 /// moon icons.
 class DsSegment<T> {
-  const DsSegment(this.value, this.label, {this.icon, this.activeIcon});
+  const new(this.value, this.label, {this.icon, this.activeIcon});
 
   final T value;
   final String label;
@@ -32,7 +32,7 @@ class DsSegment<T> {
 /// Daily OS plan view switch and the Time Analysis chart-mode toggle so both
 /// speak one visual language.
 class DsSegmentedToggle<T> extends StatelessWidget {
-  const DsSegmentedToggle({
+  const new({
     required this.segments,
     required this.selected,
     required this.onChanged,
@@ -92,7 +92,7 @@ class DsSegmentedToggle<T> extends StatelessWidget {
 }
 
 class _DsSegmentItem extends StatelessWidget {
-  const _DsSegmentItem({
+  const new({
     required this.label,
     required this.isSelected,
     required this.onTap,

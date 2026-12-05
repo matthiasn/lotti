@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// name and the activated surface (shape, weight and area, not color alone)
 /// and a selected semantics flag.
 class TtsVoiceRadioRow extends StatelessWidget {
-  const TtsVoiceRadioRow({
+  const new({
     required this.title,
     required this.selected,
     required this.onTap,

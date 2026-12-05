@@ -18,7 +18,7 @@ import '../../../../../../widget_test_utils.dart';
 
 /// Records the language codes forwarded by the dropdown.
 class _LanguageRecordingEntryController extends FakeEntryController {
-  _LanguageRecordingEntryController(super._entity);
+  new(super._entity);
 
   final List<String> setLanguageCalls = [];
 

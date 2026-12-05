@@ -25,7 +25,7 @@ enum DesignSystemTaskFilterGlyph {
 /// [iconColor] decorate the chip.
 @immutable
 class DesignSystemTaskFilterOption {
-  const DesignSystemTaskFilterOption({
+  const new({
     required this.id,
     required this.label,
     this.glyph = DesignSystemTaskFilterGlyph.none,
@@ -58,7 +58,7 @@ class DesignSystemTaskFilterOption {
 /// [removeSelection], [clear]).
 @immutable
 class DesignSystemTaskFilterFieldState {
-  const DesignSystemTaskFilterFieldState({
+  const new({
     required this.label,
     required this.options,
     this.selectedIds = const <String>{},
@@ -111,7 +111,7 @@ class DesignSystemTaskFilterFieldState {
 /// A toggle option within the filter sheet (e.g., "Show creation date").
 @immutable
 class DesignSystemTaskFilterToggle {
-  const DesignSystemTaskFilterToggle({
+  const new({
     required this.id,
     required this.label,
     required this.value,
@@ -150,7 +150,7 @@ class DesignSystemTaskFilterToggle {
 /// new states.
 @immutable
 class DesignSystemTaskFilterState {
-  DesignSystemTaskFilterState({
+  new({
     required this.title,
     required this.clearAllLabel,
     required this.applyLabel,

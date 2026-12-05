@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 /// flagged. Selecting a model — or clearing it — reports back via
 /// [onModelSelected] (null clears the slot).
 class ModelSlotField extends ConsumerWidget {
-  const ModelSlotField({
+  const new({
     required this.label,
     required this.modelId,
     required this.onModelSelected,

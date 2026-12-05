@@ -23,7 +23,7 @@ import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../agents/test_data/entity_factories.dart';
 
-class _MockHistory extends Mock implements FrontChatHistoryService {}
+class _MockHistory extends Mock implements FrontChatHistoryService;
 
 void main() {
   setUpAll(registerAllFallbackValues);
@@ -489,18 +489,16 @@ void main() {
 
     test('a retry whose record was already consumed leaves it alone', () async {
       stubWake(WakeRunStatus.completed);
-      final consumed =
-          AgentDomainEntity.scheduledWake(
-                id: frontChatRecoveryRecordId(frontAgentId, 'm-1'),
-                agentId: frontAgentId,
-                scheduledAt: now.toUtc(),
-                status: ScheduledWakeStatus.consumed,
-                reason: WakeReason.userMessage.name,
-                updatedAt: now,
-                vectorClock: null,
-                workspaceKey: frontChatRecoveryWorkspaceKey('m-1'),
-              )
-              as ScheduledWakeEntity;
+      final consumed = AgentDomainEntity.scheduledWake(
+        id: frontChatRecoveryRecordId(frontAgentId, 'm-1'),
+        agentId: frontAgentId,
+        scheduledAt: now.toUtc(),
+        status: ScheduledWakeStatus.consumed,
+        reason: WakeReason.userMessage.name,
+        updatedAt: now,
+        vectorClock: null,
+        workspaceKey: frontChatRecoveryWorkspaceKey('m-1'),
+      ) as ScheduledWakeEntity;
       when(
         () => repository.getEntity(consumed.id),
       ).thenAnswer((_) async => consumed);
@@ -623,18 +621,16 @@ void main() {
 
     test('a turn this device is not waiting on is stopped without cancelling '
         'any wake, and its pending recovery is consumed', () async {
-      final pending =
-          AgentDomainEntity.scheduledWake(
-                id: frontChatRecoveryRecordId(frontAgentId, 'm-1'),
-                agentId: frontAgentId,
-                scheduledAt: now.toUtc(),
-                status: ScheduledWakeStatus.pending,
-                reason: WakeReason.userMessage.name,
-                updatedAt: now,
-                vectorClock: null,
-                workspaceKey: frontChatRecoveryWorkspaceKey('m-1'),
-              )
-              as ScheduledWakeEntity;
+      final pending = AgentDomainEntity.scheduledWake(
+        id: frontChatRecoveryRecordId(frontAgentId, 'm-1'),
+        agentId: frontAgentId,
+        scheduledAt: now.toUtc(),
+        status: ScheduledWakeStatus.pending,
+        reason: WakeReason.userMessage.name,
+        updatedAt: now,
+        vectorClock: null,
+        workspaceKey: frontChatRecoveryWorkspaceKey('m-1'),
+      ) as ScheduledWakeEntity;
       when(
         () => repository.getEntity(pending.id),
       ).thenAnswer((_) async => pending);
@@ -860,19 +856,17 @@ void main() {
         when(
           () => history.oldestPendingMessageId(),
         ).thenAnswer((_) async => 'm-1');
-        final tombstone =
-            AgentDomainEntity.scheduledWake(
-                  id: frontChatRecoveryRecordId(frontAgentId, 'm-1'),
-                  agentId: frontAgentId,
-                  scheduledAt: now.toUtc(),
-                  status: ScheduledWakeStatus.pending,
-                  reason: WakeReason.userMessage.name,
-                  updatedAt: now,
-                  vectorClock: const VectorClock({'a': 3}),
-                  workspaceKey: frontChatRecoveryWorkspaceKey('m-1'),
-                  deletedAt: now,
-                )
-                as ScheduledWakeEntity;
+        final tombstone = AgentDomainEntity.scheduledWake(
+          id: frontChatRecoveryRecordId(frontAgentId, 'm-1'),
+          agentId: frontAgentId,
+          scheduledAt: now.toUtc(),
+          status: ScheduledWakeStatus.pending,
+          reason: WakeReason.userMessage.name,
+          updatedAt: now,
+          vectorClock: const VectorClock({'a': 3}),
+          workspaceKey: frontChatRecoveryWorkspaceKey('m-1'),
+          deletedAt: now,
+        ) as ScheduledWakeEntity;
         when(
           () => repository.getEntity(tombstone.id),
         ).thenAnswer((_) async => tombstone);
@@ -888,18 +882,16 @@ void main() {
       when(
         () => history.oldestPendingMessageId(),
       ).thenAnswer((_) async => 'm-1');
-      final pending =
-          AgentDomainEntity.scheduledWake(
-                id: frontChatRecoveryRecordId(frontAgentId, 'm-1'),
-                agentId: frontAgentId,
-                scheduledAt: now.toUtc(),
-                status: ScheduledWakeStatus.pending,
-                reason: WakeReason.userMessage.name,
-                updatedAt: now,
-                vectorClock: null,
-                workspaceKey: frontChatRecoveryWorkspaceKey('m-1'),
-              )
-              as ScheduledWakeEntity;
+      final pending = AgentDomainEntity.scheduledWake(
+        id: frontChatRecoveryRecordId(frontAgentId, 'm-1'),
+        agentId: frontAgentId,
+        scheduledAt: now.toUtc(),
+        status: ScheduledWakeStatus.pending,
+        reason: WakeReason.userMessage.name,
+        updatedAt: now,
+        vectorClock: null,
+        workspaceKey: frontChatRecoveryWorkspaceKey('m-1'),
+      ) as ScheduledWakeEntity;
       when(
         () => repository.getEntity(pending.id),
       ).thenAnswer((_) async => pending);
@@ -916,21 +908,19 @@ void main() {
           () => history.oldestPendingMessageId(),
         ).thenAnswer((_) async => 'm-1');
         final leaseUntil = now.toUtc().add(const Duration(minutes: 12));
-        final consumed =
-            AgentDomainEntity.scheduledWake(
-                  id: frontChatRecoveryRecordId(frontAgentId, 'm-1'),
-                  agentId: frontAgentId,
-                  scheduledAt: now.toUtc(),
-                  status: ScheduledWakeStatus.consumed,
-                  reason: WakeReason.userMessage.name,
-                  updatedAt: now,
-                  vectorClock: null,
-                  workspaceKey: frontChatRecoveryWorkspaceKey('m-1'),
-                  consumedAt: now,
-                  leaseHostId: 'other-device',
-                  leaseUntil: leaseUntil,
-                )
-                as ScheduledWakeEntity;
+        final consumed = AgentDomainEntity.scheduledWake(
+          id: frontChatRecoveryRecordId(frontAgentId, 'm-1'),
+          agentId: frontAgentId,
+          scheduledAt: now.toUtc(),
+          status: ScheduledWakeStatus.consumed,
+          reason: WakeReason.userMessage.name,
+          updatedAt: now,
+          vectorClock: null,
+          workspaceKey: frontChatRecoveryWorkspaceKey('m-1'),
+          consumedAt: now,
+          leaseHostId: 'other-device',
+          leaseUntil: leaseUntil,
+        ) as ScheduledWakeEntity;
         when(
           () => repository.getEntity(consumed.id),
         ).thenAnswer((_) async => consumed);

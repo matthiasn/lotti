@@ -22,7 +22,7 @@ WidgetbookComponent buildDesignSystemCalendarPickerWidgetbookComponent({
 }
 
 class _CalendarPickerOverviewPage extends StatelessWidget {
-  const _CalendarPickerOverviewPage({this.initialDate});
+  const new({this.initialDate});
 
   final DateTime? initialDate;
 
@@ -51,7 +51,7 @@ class _CalendarPickerOverviewPage extends StatelessWidget {
 }
 
 class _CalendarViewsShowcase extends StatelessWidget {
-  const _CalendarViewsShowcase({this.initialDate});
+  const new({this.initialDate});
 
   final DateTime? initialDate;
 
@@ -69,7 +69,7 @@ class _CalendarViewsShowcase extends StatelessWidget {
 }
 
 class _DateCardStates extends StatelessWidget {
-  const _DateCardStates();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -113,7 +113,7 @@ class _DateCardStates extends StatelessWidget {
 }
 
 class _DateCardStateColumn extends StatelessWidget {
-  const _DateCardStateColumn({
+  const new({
     required this.label,
     required this.child,
   });
@@ -138,7 +138,7 @@ class _DateCardStateColumn extends StatelessWidget {
 }
 
 class _InteractiveCalendarViews extends StatefulWidget {
-  const _InteractiveCalendarViews({this.initialDate});
+  const new({this.initialDate});
 
   final DateTime? initialDate;
 
@@ -353,7 +353,7 @@ class _InteractiveCalendarViewsState extends State<_InteractiveCalendarViews> {
 }
 
 class _TimeCalendarPickerShowcase extends StatelessWidget {
-  const _TimeCalendarPickerShowcase({this.initialDate});
+  const new({this.initialDate});
 
   final DateTime? initialDate;
 
@@ -377,7 +377,7 @@ class _TimeCalendarPickerShowcase extends StatelessWidget {
 }
 
 class _CalendarPreviewColumn extends StatelessWidget {
-  const _CalendarPreviewColumn({
+  const new({
     required this.title,
     required this.child,
   });
@@ -405,7 +405,7 @@ class _CalendarPreviewColumn extends StatelessWidget {
 }
 
 class _WeeklyCalendarPreview extends StatelessWidget {
-  const _WeeklyCalendarPreview({
+  const new({
     required this.referenceDate,
     required this.selectedDate,
     required this.onDayPressed,

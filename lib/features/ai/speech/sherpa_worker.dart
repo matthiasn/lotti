@@ -43,7 +43,7 @@ sherpa.OfflineRecognizerConfig sherpaRecognizerConfig(
 
 /// File-only input sent to the worker; model pointers never cross isolates.
 class SherpaWorkerRequest {
-  const SherpaWorkerRequest({
+  const new({
     required this.wavPath,
     required this.modelDirectory,
     required this.modelId,
@@ -54,8 +54,9 @@ class SherpaWorkerRequest {
   final String modelId;
 }
 
-typedef SherpaWorkerEntry =
-    Future<void> Function((SendPort, SherpaWorkerRequest));
+typedef SherpaWorkerEntry = Future<void> Function(
+  (SendPort, SherpaWorkerRequest),
+);
 
 /// Runs native decoding outside Flutter's UI isolate. The worker decodes one
 /// segment per request, so cancellation frees native resources after the active

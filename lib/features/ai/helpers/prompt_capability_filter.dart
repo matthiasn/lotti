@@ -5,7 +5,7 @@ import 'package:lotti/utils/platform.dart';
 
 /// Helper class to filter AI prompts based on platform capabilities
 class PromptCapabilityFilter {
-  PromptCapabilityFilter(this.ref);
+  new(this.ref);
 
   final Ref ref;
 

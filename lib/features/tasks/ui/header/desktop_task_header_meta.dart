@@ -43,7 +43,7 @@ const double kTaskChipGlyphSize = 14;
 /// does not earn permanent button chrome — the fly-out holds the full
 /// label + value detail and the editing affordances.
 class TaskMetaSummaryLine extends StatelessWidget {
-  const TaskMetaSummaryLine({
+  const new({
     required this.status,
     required this.priority,
     required this.dueDate,
@@ -212,7 +212,7 @@ class TaskMetaSummaryLine extends StatelessWidget {
 /// A quiet informational read-out: filled + bordered [DsPill] on the tight
 /// tag radius, caption label at medium emphasis.
 class _SummaryTag extends StatelessWidget {
-  const _SummaryTag({
+  const new({
     required this.label,
     this.leading,
     this.trailing,
@@ -268,7 +268,7 @@ class _SummaryTag extends StatelessWidget {
 /// filled + bordered shell the other read-outs wear, Rejected additionally
 /// struck through at medium emphasis.
 class TaskStatusSummaryTag extends ConsumerWidget {
-  const TaskStatusSummaryTag({
+  const new({
     required this.status,
     this.onTap,
     super.key,
@@ -357,7 +357,7 @@ class TaskStatusSummaryTag extends ConsumerWidget {
 /// The due-date read-out. Urgency escalates to the tinted alert shell so an
 /// overdue or due-today task still reads as a warning at a glance.
 class _DueSummaryTag extends StatelessWidget {
-  const _DueSummaryTag({required this.dueDate, this.onTap});
+  const new({required this.dueDate, this.onTap});
 
   final DesktopTaskHeaderDueDate dueDate;
   final VoidCallback? onTap;
@@ -400,7 +400,7 @@ class _DueSummaryTag extends StatelessWidget {
 /// shell, the way an overdue due date does, so a task that has blown its
 /// estimate reads as a warning at the same glance.
 class _EstimateSummaryTag extends StatelessWidget {
-  const _EstimateSummaryTag({
+  const new({
     required this.estimate,
     required this.tracked,
     this.onTap,
@@ -447,7 +447,7 @@ class _EstimateSummaryTag extends StatelessWidget {
 /// a "+N" suffix, led by the first labels' colour dots — the user's taxonomy
 /// compressed to one glanceable tag instead of a lane of pills.
 class _LabelsSummaryTag extends StatelessWidget {
-  const _LabelsSummaryTag({
+  const new({
     required this.labels,
     this.countOnly = false,
     this.onTap,
@@ -495,7 +495,7 @@ class _LabelsSummaryTag extends StatelessWidget {
 /// control it keeps the fully-rounded pill shape — the corner-radius grammar
 /// that separates levers from the square-cornered facts beside it.
 class _DetailsTrigger extends StatelessWidget {
-  const _DetailsTrigger({required this.onTap});
+  const new({required this.onTap});
 
   final VoidCallback onTap;
 
@@ -522,7 +522,7 @@ class _DetailsTrigger extends StatelessWidget {
 /// 8px circle filled with the label's own color. Kept from the old label
 /// pills so the taxonomy colours stay visible in the compressed summary.
 class _LabelDot extends StatelessWidget {
-  const _LabelDot({required this.color});
+  const new({required this.color});
 
   final String color;
 

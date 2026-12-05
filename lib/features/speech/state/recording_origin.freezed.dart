@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'recording_origin.dart';
@@ -9,6 +9,7 @@ part of 'recording_origin.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -31,16 +32,21 @@ $RecordingOriginCopyWith<RecordingOrigin> get copyWith => _$RecordingOriginCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is RecordingOrigin&&(identical(other.route, route) || other.route == route)&&(identical(other.subjectId, subjectId) || other.subjectId == subjectId)&&(identical(other.scrollOffset, scrollOffset) || other.scrollOffset == scrollOffset));
+  final _this = this as RecordingOrigin;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is RecordingOrigin&&(identical(other.route, _this.route) || other.route == _this.route)&&(identical(other.subjectId, _this.subjectId) || other.subjectId == _this.subjectId)&&(identical(other.scrollOffset, _this.scrollOffset) || other.scrollOffset == _this.scrollOffset));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,route,subjectId,scrollOffset);
+int get hashCode {
+  final _this = this as RecordingOrigin;
+  return Object.hash(runtimeType,_this.route,_this.subjectId,_this.scrollOffset);
+}
 
 @override
 String toString() {
-  return 'RecordingOrigin(route: $route, subjectId: $subjectId, scrollOffset: $scrollOffset)';
+  final _this = this as RecordingOrigin;
+  return 'RecordingOrigin(route: ${_this.route}, subjectId: ${_this.subjectId}, scrollOffset: ${_this.scrollOffset})';
 }
 
 
@@ -69,7 +75,7 @@ class _$RecordingOriginCopyWithImpl<$Res>
 /// Create a copy of RecordingOrigin
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? route = null,Object? subjectId = freezed,Object? scrollOffset = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(RecordingOrigin(
 route: null == route ? _self.route : route // ignore: cast_nullable_to_non_nullable
 as String,subjectId: freezed == subjectId ? _self.subjectId : subjectId // ignore: cast_nullable_to_non_nullable
 as String?,scrollOffset: freezed == scrollOffset ? _self.scrollOffset : scrollOffset // ignore: cast_nullable_to_non_nullable
@@ -237,16 +243,18 @@ _$RecordingOriginCopyWith<_RecordingOrigin> get copyWith => __$RecordingOriginCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RecordingOrigin&&(identical(other.route, route) || other.route == route)&&(identical(other.subjectId, subjectId) || other.subjectId == subjectId)&&(identical(other.scrollOffset, scrollOffset) || other.scrollOffset == scrollOffset));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RecordingOrigin&&(identical(other.route, route) || other.route == route)&&(identical(other.subjectId, subjectId) || other.subjectId == subjectId)&&(identical(other.scrollOffset, scrollOffset) || other.scrollOffset == scrollOffset));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,route,subjectId,scrollOffset);
+int get hashCode {
+    return Object.hash(runtimeType,route,subjectId,scrollOffset);
+}
 
 @override
 String toString() {
-  return 'RecordingOrigin(route: $route, subjectId: $subjectId, scrollOffset: $scrollOffset)';
+    return 'RecordingOrigin(route: $route, subjectId: $subjectId, scrollOffset: $scrollOffset)';
 }
 
 

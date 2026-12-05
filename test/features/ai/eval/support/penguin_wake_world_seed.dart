@@ -44,7 +44,7 @@ import 'package:lotti/logic/persistence_logic.dart';
 ///   has to be filed. A model that marks
 ///   [penguinWakeReportItemTitle] done has read the negation backwards.
 class PenguinWakeWorld {
-  const PenguinWakeWorld({
+  const new({
     required this.taskId,
     required this.categoryId,
     required this.checkedItemIds,

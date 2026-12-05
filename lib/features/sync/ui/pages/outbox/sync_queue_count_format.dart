@@ -57,7 +57,7 @@ enum SyncQueueDirection {
   /// Waiting to be sent to other devices.
   outgoing('↑');
 
-  const SyncQueueDirection(this.arrow);
+  new(this.arrow);
 
   /// The glyph identifying this direction to the reader.
   final String arrow;

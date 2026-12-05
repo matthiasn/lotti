@@ -25,7 +25,7 @@ import 'package:material_ui/material_ui.dart';
 /// is no section at all. Resolved entries live in [ProposalHistorySection],
 /// which the card shows only with the report expanded.
 class ProposalsSection extends StatelessWidget {
-  const ProposalsSection({
+  const new({
     required this.open,
     required this.confirmAllBusy,
     required this.onConfirmAll,
@@ -235,7 +235,7 @@ class ProposalsSection extends StatelessWidget {
 /// competing for the same glance, and none of it was the summary the user
 /// came for.
 class ProposalHistorySection extends StatelessWidget {
-  const ProposalHistorySection({
+  const new({
     required this.resolved,
     required this.open,
     required this.onToggle,
@@ -316,7 +316,7 @@ class ProposalHistorySection extends StatelessWidget {
 /// a title and the one line that says what accepting costs, then the rows.
 /// Kept mounted while empty so its [SizeFadeCollapse] can ease it away.
 class _StatusChangesBand extends StatelessWidget {
-  const _StatusChangesBand({required this.rows, required this.afterRail});
+  const new({required this.rows, required this.afterRail});
 
   final List<Widget> rows;
 
@@ -388,7 +388,7 @@ class _StatusChangesBand extends StatelessWidget {
 }
 
 class _PendingPill extends StatelessWidget {
-  const _PendingPill({required this.count});
+  const new({required this.count});
 
   final int count;
 
@@ -431,7 +431,7 @@ class _PendingPill extends StatelessWidget {
 }
 
 class _HistoryToggle extends StatelessWidget {
-  const _HistoryToggle({
+  const new({
     required this.open,
     required this.count,
     required this.onPressed,

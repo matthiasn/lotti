@@ -118,7 +118,7 @@ part 'task_agent_persistence_helpers.dart';
 /// 13. Persist updated agent state (revision, wake counter, failure count).
 /// 14. Clean up the in-memory conversation in a `finally` block.
 class TaskAgentWorkflow with AgentErrorLogging {
-  TaskAgentWorkflow({
+  new({
     required this.agentRepository,
     required this.conversationRepository,
     required this.aiInputRepository,

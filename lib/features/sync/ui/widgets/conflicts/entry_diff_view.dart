@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// highlighting, scalars get localized values, and the [EntryField.other]
 /// catch-all is surfaced explicitly so nothing is hidden.
 class EntryDiffView extends StatelessWidget {
-  const EntryDiffView({required this.diff, super.key});
+  const new({required this.diff, super.key});
 
   final EntryDiff diff;
 
@@ -42,7 +42,7 @@ class EntryDiffView extends StatelessWidget {
 }
 
 class _FieldDiffRow extends StatelessWidget {
-  const _FieldDiffRow({required this.field});
+  const new({required this.field});
 
   final FieldDiff field;
 
@@ -124,7 +124,7 @@ class _FieldDiffRow extends StatelessWidget {
 enum ConflictWhich { local, remote }
 
 class _SideValue extends StatelessWidget {
-  const _SideValue({
+  const new({
     required this.side,
     required this.accent,
     required this.child,
@@ -172,7 +172,7 @@ class _SideValue extends StatelessWidget {
 /// Word-level diff renderer that mirrors the conflict cards' inline pills,
 /// reusing the `colors.diff.*` token group.
 class _WordDiffText extends StatelessWidget {
-  const _WordDiffText({required this.segments});
+  const new({required this.segments});
 
   final List<TitleDiffSegment> segments;
 

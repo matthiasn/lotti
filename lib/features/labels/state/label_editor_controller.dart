@@ -18,7 +18,7 @@ const _sentinel = Object();
 /// surfaces validation/persistence failures. [colorHex] is kept upper-cased so
 /// dirty comparisons against the stored definition are case-stable.
 class LabelEditorState {
-  const LabelEditorState({
+  const new({
     required this.name,
     required this.colorHex,
     required this.isPrivate,
@@ -34,7 +34,7 @@ class LabelEditorState {
   /// In create mode [initialName] pre-fills the name field (e.g. typed in the
   /// picker's search box) and the color defaults to the first preset. Category
   /// IDs are copied into a mutable set so the editor can toggle them.
-  factory LabelEditorState.initial({
+  factory initial({
     LabelDefinition? label,
     String? initialName,
   }) {
@@ -91,7 +91,7 @@ class LabelEditorState {
 /// This object is also the family key, so distinct args yield distinct
 /// controllers; equal args reuse the same one.
 class LabelEditorArgs {
-  const LabelEditorArgs({this.label, this.initialName});
+  const new({this.label, this.initialName});
 
   final LabelDefinition? label;
   final String? initialName;
@@ -111,7 +111,7 @@ final labelEditorControllerProvider = NotifierProvider.autoDispose
 /// On a successful create the controller adopts the persisted label as its new
 /// baseline so subsequent edits diff correctly.
 class LabelEditorController extends Notifier<LabelEditorState> {
-  LabelEditorController(this.params);
+  new(this.params);
 
   static const int _nameMinLength = 1;
 

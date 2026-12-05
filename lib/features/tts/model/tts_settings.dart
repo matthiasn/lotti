@@ -45,7 +45,7 @@ const List<double> kTtsSpeedSequence = <double>[
 /// User-configurable TTS preferences, persisted via `SettingsDb`.
 @immutable
 class TtsSettings {
-  const TtsSettings({
+  const new({
     this.voiceId = kDefaultTtsVoiceId,
     this.voicePicked = false,
     this.modelId = kDefaultTtsModelId,

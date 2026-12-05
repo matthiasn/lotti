@@ -36,16 +36,14 @@ extension AnyAiConfig on glados.Any {
         _shortId,
         _shortId,
         _providerType,
-        (id, name, pt) =>
-            AiConfig.inferenceProvider(
-                  id: id.isEmpty ? 'p' : id,
-                  name: name.isEmpty ? 'n' : name,
-                  baseUrl: 'https://example.com',
-                  apiKey: 'sk-test',
-                  createdAt: DateTime.utc(2025),
-                  inferenceProviderType: pt,
-                )
-                as AiConfigInferenceProvider,
+        (id, name, pt) => AiConfig.inferenceProvider(
+          id: id.isEmpty ? 'p' : id,
+          name: name.isEmpty ? 'n' : name,
+          baseUrl: 'https://example.com',
+          apiKey: 'sk-test',
+          createdAt: DateTime.utc(2025),
+          inferenceProviderType: pt,
+        ) as AiConfigInferenceProvider,
       );
 
   glados.Generator<AiConfigModel> get aiConfigModelConfig =>
@@ -54,18 +52,16 @@ extension AnyAiConfig on glados.Any {
         hSmallListOf(_modality),
         hSmallListOf(_modality),
         glados.any.bool,
-        (id, inMods, outMods, isReasoning) =>
-            AiConfig.model(
-                  id: id.isEmpty ? 'm' : id,
-                  name: 'model-name',
-                  providerModelId: 'gpt-4o',
-                  inferenceProviderId: 'provider-1',
-                  createdAt: DateTime.utc(2025),
-                  inputModalities: inMods.isEmpty ? [Modality.text] : inMods,
-                  outputModalities: outMods.isEmpty ? [Modality.text] : outMods,
-                  isReasoningModel: isReasoning,
-                )
-                as AiConfigModel,
+        (id, inMods, outMods, isReasoning) => AiConfig.model(
+          id: id.isEmpty ? 'm' : id,
+          name: 'model-name',
+          providerModelId: 'gpt-4o',
+          inferenceProviderId: 'provider-1',
+          createdAt: DateTime.utc(2025),
+          inputModalities: inMods.isEmpty ? [Modality.text] : inMods,
+          outputModalities: outMods.isEmpty ? [Modality.text] : outMods,
+          isReasoningModel: isReasoning,
+        ) as AiConfigModel,
       );
 
   glados.Generator<AiConfigPrompt> get aiConfigPromptConfig =>
@@ -74,20 +70,18 @@ extension AnyAiConfig on glados.Any {
         _responseType,
         glados.any.bool,
         hSmallListOf(_inputDataType),
-        (id, rt, useReasoning, inputData) =>
-            AiConfig.prompt(
-                  id: id.isEmpty ? 'q' : id,
-                  name: 'prompt-name',
-                  systemMessage: 'You are a helpful assistant.',
-                  userMessage: 'Summarise this.',
-                  defaultModelId: 'model-1',
-                  modelIds: <String>['model-1'],
-                  createdAt: DateTime.utc(2025),
-                  useReasoning: useReasoning,
-                  requiredInputData: inputData,
-                  aiResponseType: rt,
-                )
-                as AiConfigPrompt,
+        (id, rt, useReasoning, inputData) => AiConfig.prompt(
+          id: id.isEmpty ? 'q' : id,
+          name: 'prompt-name',
+          systemMessage: 'You are a helpful assistant.',
+          userMessage: 'Summarise this.',
+          defaultModelId: 'model-1',
+          modelIds: <String>['model-1'],
+          createdAt: DateTime.utc(2025),
+          useReasoning: useReasoning,
+          requiredInputData: inputData,
+          aiResponseType: rt,
+        ) as AiConfigPrompt,
       );
 
   glados.Generator<AiConfigSkill> get aiConfigSkillConfig =>
@@ -96,17 +90,15 @@ extension AnyAiConfig on glados.Any {
         _skillType,
         hSmallListOf(_modality),
         _contextPolicy,
-        (id, st, mods, cp) =>
-            AiConfig.skill(
-                  id: id.isEmpty ? 's' : id,
-                  name: 'skill-name',
-                  createdAt: DateTime.utc(2025),
-                  skillType: st,
-                  requiredInputModalities: mods,
-                  systemInstructions: 'Do something useful.',
-                  userInstructions: 'Apply the skill.',
-                  contextPolicy: cp,
-                )
-                as AiConfigSkill,
+        (id, st, mods, cp) => AiConfig.skill(
+          id: id.isEmpty ? 's' : id,
+          name: 'skill-name',
+          createdAt: DateTime.utc(2025),
+          skillType: st,
+          requiredInputModalities: mods,
+          systemInstructions: 'Do something useful.',
+          userInstructions: 'Apply the skill.',
+          contextPolicy: cp,
+        ) as AiConfigSkill,
       );
 }

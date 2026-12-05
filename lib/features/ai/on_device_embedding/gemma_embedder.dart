@@ -8,8 +8,10 @@ import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 import 'package:lotti/features/ai/on_device_embedding/gemma_tokenizer.dart';
 
 /// Builds an int64 tensor of [shape] from [data].
-typedef Int64TensorBuilder =
-    Future<OrtValue> Function(Int64List data, List<int> shape);
+typedef Int64TensorBuilder = Future<OrtValue> Function(
+  Int64List data,
+  List<int> shape,
+);
 
 /// EmbeddingGemma-300m (ADR 0144) on the bundled ONNX Runtime: text in, a
 /// unit-length 768-dimensional vector out.
@@ -19,7 +21,7 @@ typedef Int64TensorBuilder =
 /// with [embedDocument]. Input past [maxTokens] is cut from the end, as the
 /// evaluation measured it.
 class GemmaEmbedder {
-  GemmaEmbedder(
+  new(
     this._tokenizer,
     this._session, {
     Int64TensorBuilder int64Tensor = _int64Tensor,

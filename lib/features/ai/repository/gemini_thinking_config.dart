@@ -1,13 +1,13 @@
 import 'package:lotti/classes/ai/ai_config.dart';
 
 class GeminiThinkingConfig {
-  const GeminiThinkingConfig({
+  const new({
     required this.thinkingBudget,
     this.thinkingMode,
     this.includeThoughts = false,
   });
 
-  factory GeminiThinkingConfig.fromMode(
+  factory fromMode(
     GeminiThinkingMode mode, {
     bool includeThoughts = false,
   }) {

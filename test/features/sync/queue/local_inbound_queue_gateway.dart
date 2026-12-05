@@ -8,7 +8,7 @@ import 'package:lotti/features/sync/queue/inbound_queue_settlement.dart';
 /// Lets `InboundWorker` tests and the two-device harness drain a queue
 /// without spawning a worker.
 class LocalInboundQueueGateway implements InboundQueueGateway {
-  LocalInboundQueueGateway(
+  new(
     this._queue, {
     Duration initialBackoff = const Duration(milliseconds: 500),
     Duration maxBackoff = const Duration(seconds: 30),

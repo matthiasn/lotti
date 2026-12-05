@@ -56,7 +56,7 @@ AiResponseType _generatedActiveResponseType(
 }
 
 class _GeneratedActiveOperation {
-  const _GeneratedActiveOperation({
+  const new({
     required this.kind,
     required this.entitySlot,
     required this.responseSlot,
@@ -87,7 +87,7 @@ class _GeneratedActiveOperation {
 }
 
 class _GeneratedActiveScenario {
-  const _GeneratedActiveScenario({
+  const new({
     required this.watchedEntitySlot,
     required this.operations,
   });
@@ -105,7 +105,7 @@ class _GeneratedActiveScenario {
 }
 
 class _ExpectedActiveInference {
-  const _ExpectedActiveInference({
+  const new({
     required this.entityId,
     required this.promptId,
     required this.progressText,

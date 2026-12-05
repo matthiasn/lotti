@@ -40,7 +40,7 @@ AudioRecorderRepository audioRecorderRepository(Ref ref) {
 ///
 /// All methods include error handling to ensure graceful degradation.
 class AudioRecorderRepository {
-  AudioRecorderRepository([AudioRecorder? audioRecorder])
+  new([AudioRecorder? audioRecorder])
     : _audioRecorder = audioRecorder ?? AudioRecorder();
 
   final AudioRecorder _audioRecorder;

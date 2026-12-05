@@ -328,28 +328,27 @@ void main() {
         ).thenAnswer(
           (_) async => [
             AgentDomainEntity.attentionRequest(
-                  id: 'attn-1',
-                  agentId: agentId,
-                  kind: AttentionRequestKind.task,
-                  title: 'Finish the gated tool surface',
-                  categoryId: 'cat-001',
-                  requestedMinutes: 90,
-                  impact: 5,
-                  urgency: 4,
-                  energyFit: AttentionEnergyFit.high,
-                  evidenceRefs: const [
-                    AttentionEvidenceRef(
-                      kind: AttentionEvidenceKind.task,
-                      id: taskId,
-                      label: 'Gated tool surface',
-                    ),
-                  ],
-                  targetId: taskId,
-                  targetKind: 'task',
-                  createdAt: DateTime(2024, 6, 14),
-                  vectorClock: null,
-                )
-                as AttentionRequestEntity,
+              id: 'attn-1',
+              agentId: agentId,
+              kind: AttentionRequestKind.task,
+              title: 'Finish the gated tool surface',
+              categoryId: 'cat-001',
+              requestedMinutes: 90,
+              impact: 5,
+              urgency: 4,
+              energyFit: AttentionEnergyFit.high,
+              evidenceRefs: const [
+                AttentionEvidenceRef(
+                  kind: AttentionEvidenceKind.task,
+                  id: taskId,
+                  label: 'Gated tool surface',
+                ),
+              ],
+              targetId: taskId,
+              targetKind: 'task',
+              createdAt: DateTime(2024, 6, 14),
+              vectorClock: null,
+            ) as AttentionRequestEntity,
           ],
         );
 
@@ -770,7 +769,7 @@ void main() {
 
 /// A link source that only answers whether it can list.
 class _Links implements PullRequestLinkSource {
-  _Links({required this.canList, this.fails = false});
+  new({required this.canList, this.fails = false});
 
   final bool canList;
   final bool fails;

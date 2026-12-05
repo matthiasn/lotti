@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// its own, swapping cleanly when one is provided later). Set [renderHeader] to
 /// `false` to omit the built-in header when the host supplies its own.
 class ProjectsOverviewContent extends StatefulWidget {
-  const ProjectsOverviewContent({
+  const new({
     required this.title,
     required this.groups,
     required this.onProjectTap,

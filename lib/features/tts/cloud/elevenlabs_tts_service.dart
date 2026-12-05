@@ -34,7 +34,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// No `language_code` is sent, as `eleven_multilingual_v2` does not take it;
 /// the multilingual models read the language from the text.
 class ElevenLabsTtsService implements StreamingCloudTtsClient {
-  ElevenLabsTtsService({
+  new({
     required DomainLogger domainLogger,
     http.Client? httpClient,
     Duration timeout = const Duration(seconds: 60),

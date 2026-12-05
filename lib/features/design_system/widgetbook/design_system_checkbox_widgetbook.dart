@@ -17,7 +17,7 @@ WidgetbookComponent buildDesignSystemCheckboxWidgetbookComponent() {
 }
 
 class _CheckboxOverviewPage extends StatelessWidget {
-  const _CheckboxOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +41,7 @@ class _CheckboxOverviewPage extends StatelessWidget {
 }
 
 class _CheckboxSection extends StatelessWidget {
-  const _CheckboxSection({
+  const new({
     required this.title,
     required this.child,
   });
@@ -66,7 +66,7 @@ class _CheckboxSection extends StatelessWidget {
 }
 
 class _CheckboxCombinationScale extends StatelessWidget {
-  const _CheckboxCombinationScale();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -115,7 +115,7 @@ class _CheckboxCombinationScale extends StatelessWidget {
 }
 
 class _CheckboxStateMatrix extends StatelessWidget {
-  const _CheckboxStateMatrix();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -148,7 +148,7 @@ class _CheckboxStateMatrix extends StatelessWidget {
 }
 
 class _CheckboxStateRow extends StatelessWidget {
-  const _CheckboxStateRow({
+  const new({
     required this.label,
     required this.config,
   });
@@ -205,7 +205,7 @@ class _CheckboxStateRow extends StatelessWidget {
 }
 
 class _CheckboxRowConfig {
-  const _CheckboxRowConfig({
+  const new({
     this.state,
     this.enabled = true,
   });
@@ -215,7 +215,7 @@ class _CheckboxRowConfig {
 }
 
 class _CheckboxPreviewConfig extends Equatable {
-  const _CheckboxPreviewConfig({
+  const new({
     required this.value,
     this.label,
     this.enabled = true,
@@ -232,7 +232,7 @@ class _CheckboxPreviewConfig extends Equatable {
 }
 
 class _CheckboxPreviewTile extends StatefulWidget {
-  const _CheckboxPreviewTile({
+  const new({
     required this.config,
   });
 

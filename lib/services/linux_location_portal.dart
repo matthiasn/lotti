@@ -17,12 +17,12 @@ const _responseCancelled = 1;
 enum PortalAccuracy {
   exact(5);
 
-  const PortalAccuracy(this.value);
+  new(this.value);
   final int value;
 }
 
 class PortalLocation {
-  PortalLocation({
+  new({
     required this.latitude,
     required this.longitude,
     this.altitude,
@@ -40,7 +40,7 @@ class PortalLocation {
 }
 
 class PortalLocationException implements Exception {
-  PortalLocationException(this.message);
+  new(this.message);
   final String message;
 
   @override
@@ -70,7 +70,7 @@ abstract class PortalDBus {
 }
 
 class _RealPortalDBus implements PortalDBus {
-  _RealPortalDBus();
+  new();
 
   // Nullable + lazy so just constructing the portal does not connect to
   // the session bus. close() must NOT trigger initialization, hence the
@@ -133,7 +133,7 @@ class _RealPortalDBus implements PortalDBus {
 ///      so we can fail fast on user denial / portal error.
 ///   4. Wait for the first `LocationUpdated`, then `Session.Close`.
 class XdgLocationPortal {
-  XdgLocationPortal({PortalDBus? bus, String Function()? tokenFactory})
+  new({PortalDBus? bus, String Function()? tokenFactory})
     : _bus = bus ?? _RealPortalDBus(),
       _tokenFactory = tokenFactory ?? _defaultTokenFactory;
 

@@ -22,7 +22,7 @@ enum GeneratedCounterState {
 }
 
 class SequenceGapScenario {
-  const SequenceGapScenario({
+  const new({
     required this.observedCounter,
     required this.counterStates,
   });
@@ -107,7 +107,7 @@ class SequenceGapScenario {
 }
 
 class CoveredClockGapScenario {
-  const CoveredClockGapScenario({
+  const new({
     required this.observedCounter,
     required this.coveredFlags,
   });
@@ -180,7 +180,7 @@ class CoveredClockGapScenario {
 }
 
 class GeneratedHostClock {
-  const GeneratedHostClock({
+  const new({
     required this.included,
     required this.knownOnline,
     required this.resolvedPrefix,
@@ -204,7 +204,7 @@ class GeneratedHostClock {
 }
 
 class MultiHostGapScenario {
-  const MultiHostGapScenario({
+  const new({
     required this.originatorResolvedPrefix,
     required this.originatorObservedCounter,
     required this.bob,
@@ -323,7 +323,7 @@ class MultiHostGapScenario {
 enum BackfillResponseKind { deleted, unresolvable, hint }
 
 class BackfillResponseStateScenario {
-  const BackfillResponseStateScenario({
+  const new({
     required this.existingState,
     required this.responseKind,
     required this.existingPayloadType,
@@ -445,7 +445,7 @@ class BackfillResponseStateScenario {
 }
 
 class StatefulSequenceEvent {
-  const StatefulSequenceEvent({
+  const new({
     required this.observedCounter,
     required this.coveredFlags,
     required this.requestMissingAfter,
@@ -478,7 +478,7 @@ class StatefulSequenceEvent {
 }
 
 class StatefulSequenceScenario {
-  const StatefulSequenceScenario({
+  const new({
     required this.deferMissingCallback,
     required this.events,
   });
@@ -496,7 +496,7 @@ class StatefulSequenceScenario {
 }
 
 class StatefulSequenceApplyResult {
-  const StatefulSequenceApplyResult({
+  const new({
     required this.gaps,
     required this.insertedNewMissing,
     required this.requestedAfter,
@@ -508,7 +508,7 @@ class StatefulSequenceApplyResult {
 }
 
 class StatefulSequenceModel {
-  StatefulSequenceModel({required this.hostId});
+  new({required this.hostId});
 
   final String hostId;
   final Map<int, SyncSequenceStatus> _statuses = {};
@@ -824,9 +824,9 @@ Future<void> seedResolvedPrefix({
 }
 
 class RealSequenceLogTestBench {
-  RealSequenceLogTestBench._({required this.database, required this.service});
+  new _({required this.database, required this.service});
 
-  factory RealSequenceLogTestBench.create({required String myHostId}) {
+  factory create({required String myHostId}) {
     final database = SyncDatabase(inMemoryDatabase: true, background: false);
     final vcService = MockVectorClockService();
     final logging = MockDomainLogger();
@@ -944,14 +944,14 @@ void registerSyncSequenceLogFallbackValues() {
 
 /// Shared mock wiring for the split [SyncSequenceLogService] facade suites.
 class SyncSequenceLogServiceTestBench {
-  SyncSequenceLogServiceTestBench._({
+  new _({
     required this.mockDb,
     required this.mockVcService,
     required this.mockLogging,
     required this.service,
   });
 
-  factory SyncSequenceLogServiceTestBench.create({
+  factory create({
     required String myHostId,
     required String aliceHostId,
     required String bobHostId,

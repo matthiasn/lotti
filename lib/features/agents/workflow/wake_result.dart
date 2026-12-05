@@ -10,7 +10,7 @@ import 'package:lotti/classes/vector_clock.dart';
 /// workflows' reasons it was. [reason] is a workflow-authored string, never
 /// user content — see the contract on [WakeResult.error].
 class WakeFailedException implements Exception {
-  const WakeFailedException({
+  const new({
     required this.kind,
     required this.reason,
     this.cause,
@@ -39,7 +39,7 @@ Object? wakeFailureCause(Object? error) =>
 
 /// Result of a wake cycle execution.
 class WakeResult {
-  const WakeResult({
+  const new({
     required this.success,
     this.mutatedEntries = const {},
     this.reportUpdated = false,
@@ -55,12 +55,11 @@ class WakeResult {
   /// of which may reach the PII-safe error log. The type alone still tells a
   /// missing draft plan from an inference failure. The catch site logs the
   /// raw exception with its stack trace to the full log.
-  factory WakeResult.failed({required String kind, required Object error}) =>
-      WakeResult(
-        success: false,
-        error: '$kind workflow failed (${error.runtimeType})',
-        cause: error,
-      );
+  factory failed({required String kind, required Object error}) => WakeResult(
+    success: false,
+    error: '$kind workflow failed (${error.runtimeType})',
+    cause: error,
+  );
 
   /// Whether the wake completed successfully.
   final bool success;

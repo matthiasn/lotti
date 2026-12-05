@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// the welcome's neural constellation). Under reduced motion a single static
 /// frame is painted.
 class AuroraHero extends StatefulWidget {
-  const AuroraHero({
+  const new({
     required this.colors,
     this.maxAlpha = 0.55,
     this.blendMode = BlendMode.plus,
@@ -87,7 +87,7 @@ class _AuroraHeroState extends State<AuroraHero>
 }
 
 class _AuroraPainter extends CustomPainter {
-  _AuroraPainter({
+  new({
     required this.colors,
     required this.t,
     required this.maxAlpha,

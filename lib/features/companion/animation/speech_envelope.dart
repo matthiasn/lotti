@@ -14,15 +14,15 @@ import 'package:lotti/features/companion/rig/rig_math.dart';
 /// to read as talking; proper mouth shapes per sound need the words (see
 /// `TextLipSync`).
 class SpeechEnvelope implements MouthTrack {
-  SpeechEnvelope(this.levels, {this.fps = 60});
+  new(this.levels, {this.fps = 60});
 
   /// Reads a 16-bit PCM WAV (any channel count; channels are averaged), the
   /// format both voices write.
-  factory SpeechEnvelope.fromWav(Uint8List bytes, {int fps = 60}) =>
+  factory fromWav(Uint8List bytes, {int fps = 60}) =>
       SpeechEnvelope.fromPcm(readPcm16(bytes), fps: fps);
 
   /// The loudness of [pcm], one level per 1/[fps] s window.
-  factory SpeechEnvelope.fromPcm(Pcm pcm, {int fps = 60}) {
+  factory fromPcm(Pcm pcm, {int fps = 60}) {
     final per = math.max(1, pcm.sampleRate ~/ fps);
     final raw = <double>[];
     for (var i = 0; i < pcm.samples.length; i += per) {

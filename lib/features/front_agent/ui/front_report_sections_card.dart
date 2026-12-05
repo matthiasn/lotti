@@ -19,7 +19,7 @@ abstract final class FrontReportSectionsCardKeys {
 /// opens it ([onOpenTask]), how old the report is, then the sections. The
 /// quote is the report she read, not the task's current one.
 class FrontReportSectionsCard extends StatelessWidget {
-  const FrontReportSectionsCard({
+  const new({
     required this.quote,
     required this.onOpenTask,
     super.key,

@@ -38,7 +38,7 @@ ImageBuilder pullRequestImageBuilder(String taskId) =>
 /// builder changes, and the width changes as the modal animates open, so
 /// each image reads the width where it is built and follows it.
 class PullRequestDescriptionWidth extends InheritedWidget {
-  const PullRequestDescriptionWidth({
+  const new({
     required this.maxWidth,
     required super.child,
     this.shares = const {},
@@ -212,7 +212,7 @@ String _imagesOfText(String text) =>
 /// in a toast. An image that cannot be fetched or decoded says so where it
 /// would have been, naming its host.
 class PullRequestImage extends ConsumerStatefulWidget {
-  const PullRequestImage({
+  const new({
     required this.url,
     required this.taskId,
     this.width,
@@ -400,7 +400,7 @@ class _PullRequestImageState extends ConsumerState<PullRequestImage> {
 /// Where an image will be once fetched: a box the size of a thumbnail, on
 /// the second background level, with the spinner.
 class _LoadingImage extends StatelessWidget {
-  const _LoadingImage({required this.label});
+  const new({required this.label});
 
   final String label;
 

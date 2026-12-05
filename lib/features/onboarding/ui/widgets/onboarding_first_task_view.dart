@@ -43,7 +43,7 @@ enum OnboardingFirstTaskPhase {
 /// It is string- and callback-injected (no `getIt`/Riverpod) so it renders
 /// identically under the real capture flow and in isolation for design review.
 class OnboardingFirstTaskView extends StatelessWidget {
-  const OnboardingFirstTaskView({
+  const new({
     required this.phase,
     required this.accent,
     required this.title,
@@ -356,7 +356,7 @@ class OnboardingFirstTaskView extends StatelessWidget {
 /// the task straight away, so each is a full-width row ending in an arrow —
 /// a way on, not a choice to tick.
 class _SuggestionChips extends StatelessWidget {
-  const _SuggestionChips({
+  const new({
     required this.tokens,
     required this.suggestions,
     required this.onTap,
@@ -390,7 +390,7 @@ class _SuggestionChips extends StatelessWidget {
 /// created, under the tray's caption, so they choose which one the
 /// structured task lands in.
 class _CategoryPicker extends StatelessWidget {
-  const _CategoryPicker({
+  const new({
     required this.tokens,
     required this.categories,
     required this.selectedId,
@@ -426,7 +426,7 @@ class _CategoryPicker extends StatelessWidget {
 /// checklist is deliberately *not* previewed: it lands on the task page as
 /// confirmable proposals. It settles in with a one-shot fade.
 class _CreatedTaskCard extends StatelessWidget {
-  const _CreatedTaskCard({
+  const new({
     required this.tokens,
     required this.taskTitle,
     required this.landedIn,
@@ -492,7 +492,7 @@ class _CreatedTaskCard extends StatelessWidget {
 }
 
 class _ThinkingCluster extends StatelessWidget {
-  const _ThinkingCluster({
+  const new({
     required this.tokens,
     required this.accent,
     required this.transcript,
@@ -542,7 +542,7 @@ class _ThinkingCluster extends StatelessWidget {
 /// ring. Reads as *working* (distinct from the recording visual) and keeps a
 /// teal hero in the thinking frame. Holds a static frame under reduced motion.
 class _ThinkingPulse extends StatefulWidget {
-  const _ThinkingPulse({required this.color, required this.size});
+  const new({required this.color, required this.size});
 
   final Color color;
   final double size;
@@ -591,7 +591,7 @@ class _ThinkingPulseState extends State<_ThinkingPulse>
 }
 
 class _ThinkingPulsePainter extends CustomPainter {
-  _ThinkingPulsePainter(this.color, this.t);
+  new(this.color, this.t);
 
   final Color color;
   final double t;

@@ -39,7 +39,7 @@ enum VoxtralAudioFormat { wav, mp3, flac, opus, pcm }
 ///   text). Speed stays a playback rate, as for the on-device engine, so
 ///   changing it never costs a new request.
 class VoxtralTtsService implements StreamingCloudTtsClient {
-  VoxtralTtsService({
+  new({
     required DomainLogger domainLogger,
     http.Client? httpClient,
     Duration timeout = const Duration(seconds: 60),

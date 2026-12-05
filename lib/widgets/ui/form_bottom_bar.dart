@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 /// This widget provides a standard bottom bar with shadow, proper spacing,
 /// and support for left (typically destructive) and right (action) buttons.
 class FormBottomBar extends StatelessWidget {
-  const FormBottomBar({
+  const new({
     required this.rightButtons,
     super.key,
     this.leftButton,

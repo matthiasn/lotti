@@ -35,7 +35,7 @@ enum DesignSystemDropdownSize {
 /// state. In multiselect mode the chosen item surfaces as a chip whose text is
 /// [chipLabel] when set, otherwise the [label] (see [resolvedChipLabel]).
 class DesignSystemDropdownItem {
-  const DesignSystemDropdownItem({
+  const new({
     required this.id,
     required this.label,
     this.selected = false,
@@ -59,7 +59,7 @@ class DesignSystemDropdownItem {
 /// [onItemPressed]/[onChipRemoved]. [enabled] toggles interactivity and
 /// requires a visible [label] or a [semanticsLabel].
 class DesignSystemDropdown extends StatefulWidget {
-  const DesignSystemDropdown({
+  const new({
     required this.label,
     required this.inputLabel,
     required this.items,
@@ -197,7 +197,7 @@ class _DesignSystemDropdownState extends State<DesignSystemDropdown> {
 }
 
 class _DropdownTrigger extends StatelessWidget {
-  const _DropdownTrigger({
+  const new({
     required this.label,
     required this.inputLabel,
     required this.semanticsLabel,
@@ -298,7 +298,7 @@ class _DropdownTrigger extends StatelessWidget {
 }
 
 class _DropdownSizeSpec {
-  const _DropdownSizeSpec({
+  const new({
     required this.fieldHeight,
     required this.fieldRadius,
     required this.fieldBorderWidth,
@@ -335,7 +335,7 @@ class _DropdownSizeSpec {
   /// not, so a ceiling computed from unscaled metrics stops mid-row at large
   /// text sizes — the exact defect this whole calculation exists to prevent,
   /// reappearing one accessibility setting out.
-  factory _DropdownSizeSpec.fromTokens(
+  factory fromTokens(
     DsTokens tokens,
     TextScaler textScaler,
     DesignSystemDropdownSize size,
@@ -437,7 +437,7 @@ class _DropdownSizeSpec {
 }
 
 class _DropdownStyleSpec {
-  const _DropdownStyleSpec({
+  const new({
     required this.fieldBackgroundColor,
     required this.fieldBorderColor,
     required this.fieldLabelColor,
@@ -453,7 +453,7 @@ class _DropdownStyleSpec {
     required this.selectedMarkColor,
   });
 
-  factory _DropdownStyleSpec.fromTokens({
+  factory fromTokens({
     required DsTokens tokens,
     required bool expanded,
   }) {

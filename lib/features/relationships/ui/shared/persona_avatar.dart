@@ -51,7 +51,7 @@ Color personaAccentForId(String id, Brightness brightness) {
 /// * **Id known, no stand-in** — the ring says a photo exists; the tinted
 ///   initial sits inside it so the circle is never empty.
 class PersonaAvatar extends StatelessWidget {
-  const PersonaAvatar({
+  const new({
     required this.initial,
     this.id,
     this.accent,
@@ -150,7 +150,7 @@ class PersonaAvatar extends StatelessWidget {
 /// there is no photo; the inside of the ring when the photo has nothing to
 /// show yet.
 class _TintedInitial extends StatelessWidget {
-  const _TintedInitial({
+  const new({
     required this.initial,
     required this.accent,
     required this.size,
@@ -211,7 +211,7 @@ class _TintedInitial extends StatelessWidget {
 /// under-sampled, the trade `ResizeImagePolicy.fit` makes for never
 /// squashing one.
 class AvatarCropPicture extends StatelessWidget {
-  const AvatarCropPicture({
+  const new({
     required this.resolved,
     required this.crop,
     required this.size,

@@ -19,18 +19,17 @@ AgentTemplateEntity makeTestTemplate({
   VectorClock? vectorClock,
 }) {
   return AgentDomainEntity.agentTemplate(
-        id: id,
-        agentId: agentId,
-        displayName: displayName,
-        kind: kind,
-        modelId: modelId,
-        categoryIds: categoryIds,
-        profileId: profileId,
-        createdAt: createdAt ?? kAgentTestDate,
-        updatedAt: updatedAt ?? kAgentTestDate,
-        vectorClock: vectorClock,
-      )
-      as AgentTemplateEntity;
+    id: id,
+    agentId: agentId,
+    displayName: displayName,
+    kind: kind,
+    modelId: modelId,
+    categoryIds: categoryIds,
+    profileId: profileId,
+    createdAt: createdAt ?? kAgentTestDate,
+    updatedAt: updatedAt ?? kAgentTestDate,
+    vectorClock: vectorClock,
+  ) as AgentTemplateEntity;
 }
 
 AgentTemplateVersionEntity makeTestTemplateVersion({
@@ -48,20 +47,19 @@ AgentTemplateVersionEntity makeTestTemplateVersion({
   VectorClock? vectorClock,
 }) {
   return AgentDomainEntity.agentTemplateVersion(
-        id: id,
-        agentId: agentId,
-        version: version,
-        status: status,
-        directives: directives,
-        generalDirective: generalDirective,
-        reportDirective: reportDirective,
-        authoredBy: authoredBy,
-        modelId: modelId,
-        profileId: profileId,
-        createdAt: createdAt ?? kAgentTestDate,
-        vectorClock: vectorClock,
-      )
-      as AgentTemplateVersionEntity;
+    id: id,
+    agentId: agentId,
+    version: version,
+    status: status,
+    directives: directives,
+    generalDirective: generalDirective,
+    reportDirective: reportDirective,
+    authoredBy: authoredBy,
+    modelId: modelId,
+    profileId: profileId,
+    createdAt: createdAt ?? kAgentTestDate,
+    vectorClock: vectorClock,
+  ) as AgentTemplateVersionEntity;
 }
 
 AgentTemplateHeadEntity makeTestTemplateHead({
@@ -72,11 +70,10 @@ AgentTemplateHeadEntity makeTestTemplateHead({
   VectorClock? vectorClock,
 }) {
   return AgentDomainEntity.agentTemplateHead(
-        id: id,
-        agentId: agentId,
-        versionId: versionId,
-        updatedAt: updatedAt ?? kAgentTestDate,
-        vectorClock: vectorClock,
-      )
-      as AgentTemplateHeadEntity;
+    id: id,
+    agentId: agentId,
+    versionId: versionId,
+    updatedAt: updatedAt ?? kAgentTestDate,
+    vectorClock: vectorClock,
+  ) as AgentTemplateHeadEntity;
 }

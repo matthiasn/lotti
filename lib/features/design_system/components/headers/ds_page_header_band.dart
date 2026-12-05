@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// The band has no fill of its own: it sits on the page, and nothing passes
 /// behind it.
 class DsPageHeaderBand extends StatelessWidget {
-  const DsPageHeaderBand({
+  const new({
     required this.child,
     this.maxContentWidth,
     super.key,

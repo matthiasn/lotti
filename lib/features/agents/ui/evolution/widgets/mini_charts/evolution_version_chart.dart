@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Returns [SizedBox.shrink] when there are no data points.
 class EvolutionVersionChart extends StatelessWidget {
-  const EvolutionVersionChart({
+  const new({
     required this.buckets,
     super.key,
   });

@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 /// inferred country code when the id starts with an ISO-3166-like prefix, and
 /// keeps the raw data-centre id as the detail line when it is more specific.
 class ImpactLocationTable extends StatelessWidget {
-  const ImpactLocationTable({required this.entries, super.key});
+  const new({required this.entries, super.key});
 
   final List<MapEntry<ConsumptionLocationKey, ConsumptionLocationMetrics>>
   entries;
@@ -72,7 +72,7 @@ class ImpactLocationTable extends StatelessWidget {
 }
 
 class _LocationRow extends StatelessWidget {
-  const _LocationRow({
+  const new({
     required this.entry,
     required this.numberStyle,
     required this.showCarbon,
@@ -147,7 +147,7 @@ class _LocationRow extends StatelessWidget {
 /// Fixed columns shared by the header and rows:
 /// location · energy · [carbon] · [renewable].
 class _LocationTableRowLayout extends StatelessWidget {
-  const _LocationTableRowLayout({
+  const new({
     required this.location,
     required this.energy,
     required this.carbon,

@@ -1,4 +1,5 @@
 import 'package:lotti/classes/checklist_item_data.dart';
+
 // Barrel file — re-exports all agent test factories from focused files.
 //
 // Existing imports of `test_utils.dart` continue to work unchanged.

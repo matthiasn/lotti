@@ -89,7 +89,7 @@ const int frontRecentTurns = 6;
 /// any wake slot: a door that enqueues a specialist wake and awaits it
 /// would deadlock from inside this one at concurrency 1.
 class FrontAgentWorkflow with AgentErrorLogging {
-  FrontAgentWorkflow({
+  new({
     required this._repository,
     required this._syncService,
     required this._conversationRepository,
@@ -839,7 +839,7 @@ String renderFrontTurn({
 
 /// A turn that ended without a dispatch, a question or a reply.
 class _UnfinishedTurn implements Exception {
-  const _UnfinishedTurn();
+  const new();
 
   @override
   String toString() => 'front turn produced no dispatch, question or reply';

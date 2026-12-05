@@ -20,7 +20,7 @@ import 'package:material_ui/material_ui.dart';
 /// result. The habits tab does NOT use this card — it renders [HabitActionRow]
 /// directly with the week read off `HabitsState`.
 class HabitCompletionCard extends ConsumerStatefulWidget {
-  const HabitCompletionCard({
+  const new({
     required this.habitId,
     required this.rangeStart,
     required this.rangeEnd,

@@ -31,7 +31,7 @@ WidgetbookComponent buildProjectListDetailWidgetbookComponent() {
 }
 
 class _ProjectListDetailOverviewPage extends StatelessWidget {
-  const _ProjectListDetailOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -52,7 +52,7 @@ class _ProjectListDetailOverviewPage extends StatelessWidget {
 }
 
 class _ProjectListDetailMobilePage extends StatelessWidget {
-  const _ProjectListDetailMobilePage();
+  const new();
 
   @override
   Widget build(BuildContext context) {

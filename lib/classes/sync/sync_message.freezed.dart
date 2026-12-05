@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'sync_message.dart';
@@ -9,6 +9,7 @@ part of 'sync_message.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -30,16 +31,21 @@ $BackfillRequestEntryCopyWith<BackfillRequestEntry> get copyWith => _$BackfillRe
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is BackfillRequestEntry&&(identical(other.hostId, hostId) || other.hostId == hostId)&&(identical(other.counter, counter) || other.counter == counter));
+  final _this = this as BackfillRequestEntry;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is BackfillRequestEntry&&(identical(other.hostId, _this.hostId) || other.hostId == _this.hostId)&&(identical(other.counter, _this.counter) || other.counter == _this.counter));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,hostId,counter);
+int get hashCode {
+  final _this = this as BackfillRequestEntry;
+  return Object.hash(runtimeType,_this.hostId,_this.counter);
+}
 
 @override
 String toString() {
-  return 'BackfillRequestEntry(hostId: $hostId, counter: $counter)';
+  final _this = this as BackfillRequestEntry;
+  return 'BackfillRequestEntry(hostId: ${_this.hostId}, counter: ${_this.counter})';
 }
 
 
@@ -68,7 +74,7 @@ class _$BackfillRequestEntryCopyWithImpl<$Res>
 /// Create a copy of BackfillRequestEntry
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? hostId = null,Object? counter = null,}) {
-  return _then(_self.copyWith(
+  return _then(BackfillRequestEntry(
 hostId: null == hostId ? _self.hostId : hostId // ignore: cast_nullable_to_non_nullable
 as String,counter: null == counter ? _self.counter : counter // ignore: cast_nullable_to_non_nullable
 as int,
@@ -233,16 +239,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _BackfillRequestEntry&&(identical(other.hostId, hostId) || other.hostId == hostId)&&(identical(other.counter, counter) || other.counter == counter));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BackfillRequestEntry&&(identical(other.hostId, hostId) || other.hostId == hostId)&&(identical(other.counter, counter) || other.counter == counter));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,hostId,counter);
+int get hashCode {
+    return Object.hash(runtimeType,hostId,counter);
+}
 
 @override
 String toString() {
-  return 'BackfillRequestEntry(hostId: $hostId, counter: $counter)';
+    return 'BackfillRequestEntry(hostId: $hostId, counter: $counter)';
 }
 
 
@@ -307,16 +315,21 @@ $DeepBackfillRecordCopyWith<DeepBackfillRecord> get copyWith => _$DeepBackfillRe
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeepBackfillRecord&&(identical(other.id, id) || other.id == id)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.mediaSize, mediaSize) || other.mediaSize == mediaSize)&&const DeepCollectionEquality().equals(other.agentIds, agentIds));
+  final _this = this as DeepBackfillRecord;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeepBackfillRecord&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.vectorClock, _this.vectorClock) || other.vectorClock == _this.vectorClock)&&(identical(other.mediaSize, _this.mediaSize) || other.mediaSize == _this.mediaSize)&&const DeepCollectionEquality().equals(other.agentIds, _this.agentIds));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,vectorClock,mediaSize,const DeepCollectionEquality().hash(agentIds));
+int get hashCode {
+  final _this = this as DeepBackfillRecord;
+  return Object.hash(runtimeType,_this.id,_this.vectorClock,_this.mediaSize,const DeepCollectionEquality().hash(_this.agentIds));
+}
 
 @override
 String toString() {
-  return 'DeepBackfillRecord(id: $id, vectorClock: $vectorClock, mediaSize: $mediaSize, agentIds: $agentIds)';
+  final _this = this as DeepBackfillRecord;
+  return 'DeepBackfillRecord(id: ${_this.id}, vectorClock: ${_this.vectorClock}, mediaSize: ${_this.mediaSize}, agentIds: ${_this.agentIds})';
 }
 
 
@@ -345,7 +358,7 @@ class _$DeepBackfillRecordCopyWithImpl<$Res>
 /// Create a copy of DeepBackfillRecord
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? vectorClock = null,Object? mediaSize = freezed,Object? agentIds = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(DeepBackfillRecord(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,vectorClock: null == vectorClock ? _self.vectorClock : vectorClock // ignore: cast_nullable_to_non_nullable
 as VectorClock,mediaSize: freezed == mediaSize ? _self.mediaSize : mediaSize // ignore: cast_nullable_to_non_nullable
@@ -491,7 +504,7 @@ return $default(_that.id,_that.vectorClock,_that.mediaSize,_that.agentIds);case 
 @JsonSerializable()
 
 class _DeepBackfillRecord implements DeepBackfillRecord {
-  const _DeepBackfillRecord({required this.id, required this.vectorClock, @JsonKey(includeIfNull: false) this.mediaSize, @JsonKey(includeIfNull: false) final  List<String>? agentIds}): _agentIds = agentIds;
+  const _DeepBackfillRecord({required this.id, required this.vectorClock, @JsonKey(includeIfNull: false) this.mediaSize, @JsonKey(includeIfNull: false)  List<String>? agentIds}): _agentIds = agentIds;
   factory _DeepBackfillRecord.fromJson(Map<String, dynamic> json) => _$DeepBackfillRecordFromJson(json);
 
 @override final  String id;
@@ -534,16 +547,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeepBackfillRecord&&(identical(other.id, id) || other.id == id)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.mediaSize, mediaSize) || other.mediaSize == mediaSize)&&const DeepCollectionEquality().equals(other._agentIds, _agentIds));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeepBackfillRecord&&(identical(other.id, id) || other.id == id)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.mediaSize, mediaSize) || other.mediaSize == mediaSize)&&const DeepCollectionEquality().equals(other.agentIds, _agentIds));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,vectorClock,mediaSize,const DeepCollectionEquality().hash(_agentIds));
+int get hashCode {
+    return Object.hash(runtimeType,id,vectorClock,mediaSize,const DeepCollectionEquality().hash(_agentIds));
+}
 
 @override
 String toString() {
-  return 'DeepBackfillRecord(id: $id, vectorClock: $vectorClock, mediaSize: $mediaSize, agentIds: $agentIds)';
+    return 'DeepBackfillRecord(id: $id, vectorClock: $vectorClock, mediaSize: $mediaSize, agentIds: $agentIds)';
 }
 
 
@@ -606,16 +621,21 @@ $DeepBackfillRequestRecordCopyWith<DeepBackfillRequestRecord> get copyWith => _$
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeepBackfillRequestRecord&&(identical(other.id, id) || other.id == id)&&(identical(other.absent, absent) || other.absent == absent)&&(identical(other.media, media) || other.media == media));
+  final _this = this as DeepBackfillRequestRecord;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DeepBackfillRequestRecord&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.absent, _this.absent) || other.absent == _this.absent)&&(identical(other.media, _this.media) || other.media == _this.media));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,absent,media);
+int get hashCode {
+  final _this = this as DeepBackfillRequestRecord;
+  return Object.hash(runtimeType,_this.id,_this.absent,_this.media);
+}
 
 @override
 String toString() {
-  return 'DeepBackfillRequestRecord(id: $id, absent: $absent, media: $media)';
+  final _this = this as DeepBackfillRequestRecord;
+  return 'DeepBackfillRequestRecord(id: ${_this.id}, absent: ${_this.absent}, media: ${_this.media})';
 }
 
 
@@ -644,7 +664,7 @@ class _$DeepBackfillRequestRecordCopyWithImpl<$Res>
 /// Create a copy of DeepBackfillRequestRecord
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? absent = null,Object? media = null,}) {
-  return _then(_self.copyWith(
+  return _then(DeepBackfillRequestRecord(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,absent: null == absent ? _self.absent : absent // ignore: cast_nullable_to_non_nullable
 as bool,media: null == media ? _self.media : media // ignore: cast_nullable_to_non_nullable
@@ -814,16 +834,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeepBackfillRequestRecord&&(identical(other.id, id) || other.id == id)&&(identical(other.absent, absent) || other.absent == absent)&&(identical(other.media, media) || other.media == media));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DeepBackfillRequestRecord&&(identical(other.id, id) || other.id == id)&&(identical(other.absent, absent) || other.absent == absent)&&(identical(other.media, media) || other.media == media));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,absent,media);
+int get hashCode {
+    return Object.hash(runtimeType,id,absent,media);
+}
 
 @override
 String toString() {
-  return 'DeepBackfillRequestRecord(id: $id, absent: $absent, media: $media)';
+    return 'DeepBackfillRequestRecord(id: $id, absent: $absent, media: $media)';
 }
 
 
@@ -880,16 +902,21 @@ $SyncCounterRangeCopyWith<SyncCounterRange> get copyWith => _$SyncCounterRangeCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncCounterRange&&(identical(other.start, start) || other.start == start)&&(identical(other.end, end) || other.end == end));
+  final _this = this as SyncCounterRange;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncCounterRange&&(identical(other.start, _this.start) || other.start == _this.start)&&(identical(other.end, _this.end) || other.end == _this.end));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,start,end);
+int get hashCode {
+  final _this = this as SyncCounterRange;
+  return Object.hash(runtimeType,_this.start,_this.end);
+}
 
 @override
 String toString() {
-  return 'SyncCounterRange(start: $start, end: $end)';
+  final _this = this as SyncCounterRange;
+  return 'SyncCounterRange(start: ${_this.start}, end: ${_this.end})';
 }
 
 
@@ -918,7 +945,7 @@ class _$SyncCounterRangeCopyWithImpl<$Res>
 /// Create a copy of SyncCounterRange
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? start = null,Object? end = null,}) {
-  return _then(_self.copyWith(
+  return _then(SyncCounterRange(
 start: null == start ? _self.start : start // ignore: cast_nullable_to_non_nullable
 as int,end: null == end ? _self.end : end // ignore: cast_nullable_to_non_nullable
 as int,
@@ -1081,16 +1108,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SyncCounterRange&&(identical(other.start, start) || other.start == start)&&(identical(other.end, end) || other.end == end));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SyncCounterRange&&(identical(other.start, start) || other.start == start)&&(identical(other.end, end) || other.end == end));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,start,end);
+int get hashCode {
+    return Object.hash(runtimeType,start,end);
+}
 
 @override
 String toString() {
-  return 'SyncCounterRange(start: $start, end: $end)';
+    return 'SyncCounterRange(start: $start, end: $end)';
 }
 
 
@@ -1280,7 +1309,7 @@ mixin _$SyncMessage {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncMessage);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncMessage);
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1289,7 +1318,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'SyncMessage()';
+    return 'SyncMessage()';
 }
 
 
@@ -1609,7 +1638,7 @@ return outboxBundle(_that.children,_that.jsonPath,_that.attachmentEventId,_that.
 @JsonSerializable()
 
 class SyncJournalEntity implements SyncMessage {
-  const SyncJournalEntity({required this.id, required this.jsonPath, required this.vectorClock, required this.status, this.attachmentEventId, final  List<EntryLink>? entryLinks, this.originatingHostId, final  List<VectorClock>? coveredVectorClocks, this.includeAttachments, final  String? $type}): _entryLinks = entryLinks,_coveredVectorClocks = coveredVectorClocks,$type = $type ?? 'journalEntity';
+  const SyncJournalEntity({required this.id, required this.jsonPath, required this.vectorClock, required this.status, this.attachmentEventId,  List<EntryLink>? entryLinks, this.originatingHostId,  List<VectorClock>? coveredVectorClocks, this.includeAttachments,  String? $type}): _entryLinks = entryLinks,_coveredVectorClocks = coveredVectorClocks,$type = $type ?? 'journalEntity';
   factory SyncJournalEntity.fromJson(Map<String, dynamic> json) => _$SyncJournalEntityFromJson(json);
 
  final  String id;
@@ -1681,16 +1710,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncJournalEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.jsonPath, jsonPath) || other.jsonPath == jsonPath)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.status, status) || other.status == status)&&(identical(other.attachmentEventId, attachmentEventId) || other.attachmentEventId == attachmentEventId)&&const DeepCollectionEquality().equals(other._entryLinks, _entryLinks)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId)&&const DeepCollectionEquality().equals(other._coveredVectorClocks, _coveredVectorClocks)&&(identical(other.includeAttachments, includeAttachments) || other.includeAttachments == includeAttachments));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncJournalEntity&&(identical(other.id, id) || other.id == id)&&(identical(other.jsonPath, jsonPath) || other.jsonPath == jsonPath)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.status, status) || other.status == status)&&(identical(other.attachmentEventId, attachmentEventId) || other.attachmentEventId == attachmentEventId)&&const DeepCollectionEquality().equals(other.entryLinks, _entryLinks)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId)&&const DeepCollectionEquality().equals(other.coveredVectorClocks, _coveredVectorClocks)&&(identical(other.includeAttachments, includeAttachments) || other.includeAttachments == includeAttachments));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,jsonPath,vectorClock,status,attachmentEventId,const DeepCollectionEquality().hash(_entryLinks),originatingHostId,const DeepCollectionEquality().hash(_coveredVectorClocks),includeAttachments);
+int get hashCode {
+    return Object.hash(runtimeType,id,jsonPath,vectorClock,status,attachmentEventId,const DeepCollectionEquality().hash(_entryLinks),originatingHostId,const DeepCollectionEquality().hash(_coveredVectorClocks),includeAttachments);
+}
 
 @override
 String toString() {
-  return 'SyncMessage.journalEntity(id: $id, jsonPath: $jsonPath, vectorClock: $vectorClock, status: $status, attachmentEventId: $attachmentEventId, entryLinks: $entryLinks, originatingHostId: $originatingHostId, coveredVectorClocks: $coveredVectorClocks, includeAttachments: $includeAttachments)';
+    return 'SyncMessage.journalEntity(id: $id, jsonPath: $jsonPath, vectorClock: $vectorClock, status: $status, attachmentEventId: $attachmentEventId, entryLinks: $entryLinks, originatingHostId: $originatingHostId, coveredVectorClocks: $coveredVectorClocks, includeAttachments: $includeAttachments)';
 }
 
 
@@ -1740,7 +1771,7 @@ as bool?,
 @JsonSerializable()
 
 class SyncEntityDefinition implements SyncMessage {
-  const SyncEntityDefinition({required this.entityDefinition, required this.status, this.originatingHostId, final  String? $type}): $type = $type ?? 'entityDefinition';
+  const SyncEntityDefinition({required this.entityDefinition, required this.status, this.originatingHostId,  String? $type}): $type = $type ?? 'entityDefinition';
   factory SyncEntityDefinition.fromJson(Map<String, dynamic> json) => _$SyncEntityDefinitionFromJson(json);
 
  final  EntityDefinition entityDefinition;
@@ -1768,16 +1799,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncEntityDefinition&&(identical(other.entityDefinition, entityDefinition) || other.entityDefinition == entityDefinition)&&(identical(other.status, status) || other.status == status)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncEntityDefinition&&(identical(other.entityDefinition, entityDefinition) || other.entityDefinition == entityDefinition)&&(identical(other.status, status) || other.status == status)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,entityDefinition,status,originatingHostId);
+int get hashCode {
+    return Object.hash(runtimeType,entityDefinition,status,originatingHostId);
+}
 
 @override
 String toString() {
-  return 'SyncMessage.entityDefinition(entityDefinition: $entityDefinition, status: $status, originatingHostId: $originatingHostId)';
+    return 'SyncMessage.entityDefinition(entityDefinition: $entityDefinition, status: $status, originatingHostId: $originatingHostId)';
 }
 
 
@@ -1830,7 +1863,7 @@ $EntityDefinitionCopyWith<$Res> get entityDefinition {
 @JsonSerializable()
 
 class SyncEntryLink implements SyncMessage {
-  const SyncEntryLink({required this.entryLink, required this.status, this.originatingHostId, final  List<VectorClock>? coveredVectorClocks, final  String? $type}): _coveredVectorClocks = coveredVectorClocks,$type = $type ?? 'entryLink';
+  const SyncEntryLink({required this.entryLink, required this.status, this.originatingHostId,  List<VectorClock>? coveredVectorClocks,  String? $type}): _coveredVectorClocks = coveredVectorClocks,$type = $type ?? 'entryLink';
   factory SyncEntryLink.fromJson(Map<String, dynamic> json) => _$SyncEntryLinkFromJson(json);
 
  final  EntryLink entryLink;
@@ -1873,16 +1906,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncEntryLink&&(identical(other.entryLink, entryLink) || other.entryLink == entryLink)&&(identical(other.status, status) || other.status == status)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId)&&const DeepCollectionEquality().equals(other._coveredVectorClocks, _coveredVectorClocks));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncEntryLink&&(identical(other.entryLink, entryLink) || other.entryLink == entryLink)&&(identical(other.status, status) || other.status == status)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId)&&const DeepCollectionEquality().equals(other.coveredVectorClocks, _coveredVectorClocks));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,entryLink,status,originatingHostId,const DeepCollectionEquality().hash(_coveredVectorClocks));
+int get hashCode {
+    return Object.hash(runtimeType,entryLink,status,originatingHostId,const DeepCollectionEquality().hash(_coveredVectorClocks));
+}
 
 @override
 String toString() {
-  return 'SyncMessage.entryLink(entryLink: $entryLink, status: $status, originatingHostId: $originatingHostId, coveredVectorClocks: $coveredVectorClocks)';
+    return 'SyncMessage.entryLink(entryLink: $entryLink, status: $status, originatingHostId: $originatingHostId, coveredVectorClocks: $coveredVectorClocks)';
 }
 
 
@@ -1936,7 +1971,7 @@ $EntryLinkCopyWith<$Res> get entryLink {
 @JsonSerializable()
 
 class SyncAiConfig implements SyncMessage {
-  const SyncAiConfig({required this.aiConfig, required this.status, this.versionStamp, this.vectorClock, this.originatingHostId, final  String? $type}): $type = $type ?? 'aiConfig';
+  const SyncAiConfig({required this.aiConfig, required this.status, this.versionStamp, this.vectorClock, this.originatingHostId,  String? $type}): $type = $type ?? 'aiConfig';
   factory SyncAiConfig.fromJson(Map<String, dynamic> json) => _$SyncAiConfigFromJson(json);
 
  final  AiConfig aiConfig;
@@ -1962,16 +1997,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncAiConfig&&(identical(other.aiConfig, aiConfig) || other.aiConfig == aiConfig)&&(identical(other.status, status) || other.status == status)&&(identical(other.versionStamp, versionStamp) || other.versionStamp == versionStamp)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncAiConfig&&(identical(other.aiConfig, aiConfig) || other.aiConfig == aiConfig)&&(identical(other.status, status) || other.status == status)&&(identical(other.versionStamp, versionStamp) || other.versionStamp == versionStamp)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,aiConfig,status,versionStamp,vectorClock,originatingHostId);
+int get hashCode {
+    return Object.hash(runtimeType,aiConfig,status,versionStamp,vectorClock,originatingHostId);
+}
 
 @override
 String toString() {
-  return 'SyncMessage.aiConfig(aiConfig: $aiConfig, status: $status, versionStamp: $versionStamp, vectorClock: $vectorClock, originatingHostId: $originatingHostId)';
+    return 'SyncMessage.aiConfig(aiConfig: $aiConfig, status: $status, versionStamp: $versionStamp, vectorClock: $vectorClock, originatingHostId: $originatingHostId)';
 }
 
 
@@ -2026,7 +2063,7 @@ $AiConfigCopyWith<$Res> get aiConfig {
 @JsonSerializable()
 
 class SyncSyncNodeProfile implements SyncMessage {
-  const SyncSyncNodeProfile({@SyncNodeProfileWireConverter() required this.profile, final  String? $type}): $type = $type ?? 'syncNodeProfile';
+  const SyncSyncNodeProfile({@SyncNodeProfileWireConverter() required this.profile,  String? $type}): $type = $type ?? 'syncNodeProfile';
   factory SyncSyncNodeProfile.fromJson(Map<String, dynamic> json) => _$SyncSyncNodeProfileFromJson(json);
 
 @SyncNodeProfileWireConverter() final  SyncNodeProfile profile;
@@ -2048,16 +2085,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncSyncNodeProfile&&(identical(other.profile, profile) || other.profile == profile));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncSyncNodeProfile&&(identical(other.profile, profile) || other.profile == profile));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,profile);
+int get hashCode {
+    return Object.hash(runtimeType,profile);
+}
 
 @override
 String toString() {
-  return 'SyncMessage.syncNodeProfile(profile: $profile)';
+    return 'SyncMessage.syncNodeProfile(profile: $profile)';
 }
 
 
@@ -2108,7 +2147,7 @@ $SyncNodeProfileCopyWith<$Res> get profile {
 @JsonSerializable()
 
 class SyncAiConfigDelete implements SyncMessage {
-  const SyncAiConfigDelete({required this.id, this.hardDelete, this.versionStamp, this.vectorClock, this.originatingHostId, final  String? $type}): $type = $type ?? 'aiConfigDelete';
+  const SyncAiConfigDelete({required this.id, this.hardDelete, this.versionStamp, this.vectorClock, this.originatingHostId,  String? $type}): $type = $type ?? 'aiConfigDelete';
   factory SyncAiConfigDelete.fromJson(Map<String, dynamic> json) => _$SyncAiConfigDeleteFromJson(json);
 
  final  String id;
@@ -2134,16 +2173,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncAiConfigDelete&&(identical(other.id, id) || other.id == id)&&(identical(other.hardDelete, hardDelete) || other.hardDelete == hardDelete)&&(identical(other.versionStamp, versionStamp) || other.versionStamp == versionStamp)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncAiConfigDelete&&(identical(other.id, id) || other.id == id)&&(identical(other.hardDelete, hardDelete) || other.hardDelete == hardDelete)&&(identical(other.versionStamp, versionStamp) || other.versionStamp == versionStamp)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,hardDelete,versionStamp,vectorClock,originatingHostId);
+int get hashCode {
+    return Object.hash(runtimeType,id,hardDelete,versionStamp,vectorClock,originatingHostId);
+}
 
 @override
 String toString() {
-  return 'SyncMessage.aiConfigDelete(id: $id, hardDelete: $hardDelete, versionStamp: $versionStamp, vectorClock: $vectorClock, originatingHostId: $originatingHostId)';
+    return 'SyncMessage.aiConfigDelete(id: $id, hardDelete: $hardDelete, versionStamp: $versionStamp, vectorClock: $vectorClock, originatingHostId: $originatingHostId)';
 }
 
 
@@ -2189,7 +2230,7 @@ as String?,
 @JsonSerializable()
 
 class SyncSavedTaskFilter implements SyncMessage {
-  const SyncSavedTaskFilter({required this.filter, required this.status, final  String? $type}): $type = $type ?? 'savedTaskFilter';
+  const SyncSavedTaskFilter({required this.filter, required this.status,  String? $type}): $type = $type ?? 'savedTaskFilter';
   factory SyncSavedTaskFilter.fromJson(Map<String, dynamic> json) => _$SyncSavedTaskFilterFromJson(json);
 
  final  SavedTaskFilter filter;
@@ -2212,16 +2253,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncSavedTaskFilter&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.status, status) || other.status == status));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncSavedTaskFilter&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.status, status) || other.status == status));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,filter,status);
+int get hashCode {
+    return Object.hash(runtimeType,filter,status);
+}
 
 @override
 String toString() {
-  return 'SyncMessage.savedTaskFilter(filter: $filter, status: $status)';
+    return 'SyncMessage.savedTaskFilter(filter: $filter, status: $status)';
 }
 
 
@@ -2273,7 +2316,7 @@ $SavedTaskFilterCopyWith<$Res> get filter {
 @JsonSerializable()
 
 class SyncSavedTaskFilterDelete implements SyncMessage {
-  const SyncSavedTaskFilterDelete({required this.id, this.deletedAt, final  String? $type}): $type = $type ?? 'savedTaskFilterDelete';
+  const SyncSavedTaskFilterDelete({required this.id, this.deletedAt,  String? $type}): $type = $type ?? 'savedTaskFilterDelete';
   factory SyncSavedTaskFilterDelete.fromJson(Map<String, dynamic> json) => _$SyncSavedTaskFilterDeleteFromJson(json);
 
  final  String id;
@@ -2296,16 +2339,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncSavedTaskFilterDelete&&(identical(other.id, id) || other.id == id)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncSavedTaskFilterDelete&&(identical(other.id, id) || other.id == id)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,deletedAt);
+}
 
 @override
 String toString() {
-  return 'SyncMessage.savedTaskFilterDelete(id: $id, deletedAt: $deletedAt)';
+    return 'SyncMessage.savedTaskFilterDelete(id: $id, deletedAt: $deletedAt)';
 }
 
 
@@ -2348,13 +2393,12 @@ as DateTime?,
 @JsonSerializable()
 
 class SyncConfigFlag implements SyncMessage {
-  const SyncConfigFlag({required this.name, required this.description, required this.status, this.updatedAt, this.originatingHostId, final  String? $type}): $type = $type ?? 'configFlag';
+  const SyncConfigFlag({required this.name, required this.description, required this.status, this.updatedAt, this.originatingHostId,  String? $type}): $type = $type ?? 'configFlag';
   factory SyncConfigFlag.fromJson(Map<String, dynamic> json) => _$SyncConfigFlagFromJson(json);
 
  final  String name;
  final  String description;
  final  bool status;
-// Older senders omit this; receivers use the Matrix event's server stamp.
  final  int? updatedAt;
  final  String? originatingHostId;
 
@@ -2375,16 +2419,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncConfigFlag&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.status, status) || other.status == status)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncConfigFlag&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.status, status) || other.status == status)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,name,description,status,updatedAt,originatingHostId);
+int get hashCode {
+    return Object.hash(runtimeType,name,description,status,updatedAt,originatingHostId);
+}
 
 @override
 String toString() {
-  return 'SyncMessage.configFlag(name: $name, description: $description, status: $status, updatedAt: $updatedAt, originatingHostId: $originatingHostId)';
+    return 'SyncMessage.configFlag(name: $name, description: $description, status: $status, updatedAt: $updatedAt, originatingHostId: $originatingHostId)';
 }
 
 
@@ -2430,7 +2476,7 @@ as String?,
 @JsonSerializable()
 
 class SyncThemingSelection implements SyncMessage {
-  const SyncThemingSelection({required this.lightThemeName, required this.darkThemeName, required this.themeMode, required this.updatedAt, required this.status, final  String? $type}): $type = $type ?? 'themingSelection';
+  const SyncThemingSelection({required this.lightThemeName, required this.darkThemeName, required this.themeMode, required this.updatedAt, required this.status,  String? $type}): $type = $type ?? 'themingSelection';
   factory SyncThemingSelection.fromJson(Map<String, dynamic> json) => _$SyncThemingSelectionFromJson(json);
 
  final  String lightThemeName;
@@ -2456,16 +2502,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncThemingSelection&&(identical(other.lightThemeName, lightThemeName) || other.lightThemeName == lightThemeName)&&(identical(other.darkThemeName, darkThemeName) || other.darkThemeName == darkThemeName)&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.status, status) || other.status == status));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncThemingSelection&&(identical(other.lightThemeName, lightThemeName) || other.lightThemeName == lightThemeName)&&(identical(other.darkThemeName, darkThemeName) || other.darkThemeName == darkThemeName)&&(identical(other.themeMode, themeMode) || other.themeMode == themeMode)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.status, status) || other.status == status));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,lightThemeName,darkThemeName,themeMode,updatedAt,status);
+int get hashCode {
+    return Object.hash(runtimeType,lightThemeName,darkThemeName,themeMode,updatedAt,status);
+}
 
 @override
 String toString() {
-  return 'SyncMessage.themingSelection(lightThemeName: $lightThemeName, darkThemeName: $darkThemeName, themeMode: $themeMode, updatedAt: $updatedAt, status: $status)';
+    return 'SyncMessage.themingSelection(lightThemeName: $lightThemeName, darkThemeName: $darkThemeName, themeMode: $themeMode, updatedAt: $updatedAt, status: $status)';
 }
 
 
@@ -2511,7 +2559,7 @@ as SyncEntryStatus,
 @JsonSerializable()
 
 class SyncDailyOsUserName implements SyncMessage {
-  const SyncDailyOsUserName({required this.userName, required this.updatedAt, required this.status, final  String? $type}): $type = $type ?? 'dailyOsUserName';
+  const SyncDailyOsUserName({required this.userName, required this.updatedAt, required this.status,  String? $type}): $type = $type ?? 'dailyOsUserName';
   factory SyncDailyOsUserName.fromJson(Map<String, dynamic> json) => _$SyncDailyOsUserNameFromJson(json);
 
  final  String userName;
@@ -2535,16 +2583,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncDailyOsUserName&&(identical(other.userName, userName) || other.userName == userName)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.status, status) || other.status == status));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncDailyOsUserName&&(identical(other.userName, userName) || other.userName == userName)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.status, status) || other.status == status));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,userName,updatedAt,status);
+int get hashCode {
+    return Object.hash(runtimeType,userName,updatedAt,status);
+}
 
 @override
 String toString() {
-  return 'SyncMessage.dailyOsUserName(userName: $userName, updatedAt: $updatedAt, status: $status)';
+    return 'SyncMessage.dailyOsUserName(userName: $userName, updatedAt: $updatedAt, status: $status)';
 }
 
 
@@ -2588,7 +2638,7 @@ as SyncEntryStatus,
 @JsonSerializable()
 
 class SyncCompanionCustomization implements SyncMessage {
-  const SyncCompanionCustomization({required this.customization, required this.updatedAt, required this.status, final  String? $type}): $type = $type ?? 'companionCustomization';
+  const SyncCompanionCustomization({required this.customization, required this.updatedAt, required this.status,  String? $type}): $type = $type ?? 'companionCustomization';
   factory SyncCompanionCustomization.fromJson(Map<String, dynamic> json) => _$SyncCompanionCustomizationFromJson(json);
 
  final  String customization;
@@ -2612,16 +2662,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncCompanionCustomization&&(identical(other.customization, customization) || other.customization == customization)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.status, status) || other.status == status));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncCompanionCustomization&&(identical(other.customization, customization) || other.customization == customization)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.status, status) || other.status == status));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,customization,updatedAt,status);
+int get hashCode {
+    return Object.hash(runtimeType,customization,updatedAt,status);
+}
 
 @override
 String toString() {
-  return 'SyncMessage.companionCustomization(customization: $customization, updatedAt: $updatedAt, status: $status)';
+    return 'SyncMessage.companionCustomization(customization: $customization, updatedAt: $updatedAt, status: $status)';
 }
 
 
@@ -2665,7 +2717,7 @@ as SyncEntryStatus,
 @JsonSerializable()
 
 class SyncGitHubAccount implements SyncMessage {
-  const SyncGitHubAccount({required this.updatedAt, required this.status, this.token, this.login, final  String? $type}): $type = $type ?? 'gitHubAccount';
+  const SyncGitHubAccount({required this.updatedAt, required this.status, this.token, this.login,  String? $type}): $type = $type ?? 'gitHubAccount';
   factory SyncGitHubAccount.fromJson(Map<String, dynamic> json) => _$SyncGitHubAccountFromJson(json);
 
  final  int updatedAt;
@@ -2690,16 +2742,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncGitHubAccount&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.token, token) || other.token == token)&&(identical(other.login, login) || other.login == login));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncGitHubAccount&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.status, status) || other.status == status)&&(identical(other.token, token) || other.token == token)&&(identical(other.login, login) || other.login == login));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,updatedAt,status,token,login);
+int get hashCode {
+    return Object.hash(runtimeType,updatedAt,status,token,login);
+}
 
 @override
 String toString() {
-  return 'SyncMessage.gitHubAccount(updatedAt: $updatedAt, status: $status, token: $token, login: $login)';
+    return 'SyncMessage.gitHubAccount(updatedAt: $updatedAt, status: $status, token: $token, login: $login)';
 }
 
 
@@ -2744,7 +2798,7 @@ as String?,
 @JsonSerializable()
 
 class SyncNotification implements SyncMessage {
-  const SyncNotification({required this.id, required this.jsonPath, required this.vectorClock, required this.originatingHostId, this.attachmentEventId, final  List<VectorClock>? coveredVectorClocks, final  String? $type}): _coveredVectorClocks = coveredVectorClocks,$type = $type ?? 'notification';
+  const SyncNotification({required this.id, required this.jsonPath, required this.vectorClock, required this.originatingHostId, this.attachmentEventId,  List<VectorClock>? coveredVectorClocks,  String? $type}): _coveredVectorClocks = coveredVectorClocks,$type = $type ?? 'notification';
   factory SyncNotification.fromJson(Map<String, dynamic> json) => _$SyncNotificationFromJson(json);
 
  final  String id;
@@ -2779,16 +2833,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncNotification&&(identical(other.id, id) || other.id == id)&&(identical(other.jsonPath, jsonPath) || other.jsonPath == jsonPath)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId)&&(identical(other.attachmentEventId, attachmentEventId) || other.attachmentEventId == attachmentEventId)&&const DeepCollectionEquality().equals(other._coveredVectorClocks, _coveredVectorClocks));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncNotification&&(identical(other.id, id) || other.id == id)&&(identical(other.jsonPath, jsonPath) || other.jsonPath == jsonPath)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId)&&(identical(other.attachmentEventId, attachmentEventId) || other.attachmentEventId == attachmentEventId)&&const DeepCollectionEquality().equals(other.coveredVectorClocks, _coveredVectorClocks));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,jsonPath,vectorClock,originatingHostId,attachmentEventId,const DeepCollectionEquality().hash(_coveredVectorClocks));
+int get hashCode {
+    return Object.hash(runtimeType,id,jsonPath,vectorClock,originatingHostId,attachmentEventId,const DeepCollectionEquality().hash(_coveredVectorClocks));
+}
 
 @override
 String toString() {
-  return 'SyncMessage.notification(id: $id, jsonPath: $jsonPath, vectorClock: $vectorClock, originatingHostId: $originatingHostId, attachmentEventId: $attachmentEventId, coveredVectorClocks: $coveredVectorClocks)';
+    return 'SyncMessage.notification(id: $id, jsonPath: $jsonPath, vectorClock: $vectorClock, originatingHostId: $originatingHostId, attachmentEventId: $attachmentEventId, coveredVectorClocks: $coveredVectorClocks)';
 }
 
 
@@ -2835,7 +2891,7 @@ as List<VectorClock>?,
 @JsonSerializable()
 
 class SyncNotificationStateUpdate implements SyncMessage {
-  const SyncNotificationStateUpdate({required this.id, required this.vectorClock, required this.originatingHostId, this.seenAt, this.actedOnAt, this.deletedAt, final  String? $type}): $type = $type ?? 'notificationStateUpdate';
+  const SyncNotificationStateUpdate({required this.id, required this.vectorClock, required this.originatingHostId, this.seenAt, this.actedOnAt, this.deletedAt,  String? $type}): $type = $type ?? 'notificationStateUpdate';
   factory SyncNotificationStateUpdate.fromJson(Map<String, dynamic> json) => _$SyncNotificationStateUpdateFromJson(json);
 
  final  String id;
@@ -2862,16 +2918,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncNotificationStateUpdate&&(identical(other.id, id) || other.id == id)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId)&&(identical(other.seenAt, seenAt) || other.seenAt == seenAt)&&(identical(other.actedOnAt, actedOnAt) || other.actedOnAt == actedOnAt)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncNotificationStateUpdate&&(identical(other.id, id) || other.id == id)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId)&&(identical(other.seenAt, seenAt) || other.seenAt == seenAt)&&(identical(other.actedOnAt, actedOnAt) || other.actedOnAt == actedOnAt)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,vectorClock,originatingHostId,seenAt,actedOnAt,deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,vectorClock,originatingHostId,seenAt,actedOnAt,deletedAt);
+}
 
 @override
 String toString() {
-  return 'SyncMessage.notificationStateUpdate(id: $id, vectorClock: $vectorClock, originatingHostId: $originatingHostId, seenAt: $seenAt, actedOnAt: $actedOnAt, deletedAt: $deletedAt)';
+    return 'SyncMessage.notificationStateUpdate(id: $id, vectorClock: $vectorClock, originatingHostId: $originatingHostId, seenAt: $seenAt, actedOnAt: $actedOnAt, deletedAt: $deletedAt)';
 }
 
 
@@ -2918,7 +2976,7 @@ as DateTime?,
 @JsonSerializable()
 
 class SyncEmbeddingVectors implements SyncMessage {
-  const SyncEmbeddingVectors({required this.id, required this.entityId, required this.entityType, required this.modelId, required this.vectorClock, required this.originatingHostId, required this.contentHash, this.deleted = false, this.sourceVectorClock, this.jsonPath, this.attachmentEventId, this.taskId, this.subtype, final  List<VectorClock>? coveredVectorClocks, final  String? $type}): _coveredVectorClocks = coveredVectorClocks,$type = $type ?? 'embeddingVectors';
+  const SyncEmbeddingVectors({required this.id, required this.entityId, required this.entityType, required this.modelId, required this.vectorClock, required this.originatingHostId, required this.contentHash, this.deleted = false, this.sourceVectorClock, this.jsonPath, this.attachmentEventId, this.taskId, this.subtype,  List<VectorClock>? coveredVectorClocks,  String? $type}): _coveredVectorClocks = coveredVectorClocks,$type = $type ?? 'embeddingVectors';
   factory SyncEmbeddingVectors.fromJson(Map<String, dynamic> json) => _$SyncEmbeddingVectorsFromJson(json);
 
  final  String id;
@@ -2961,16 +3019,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncEmbeddingVectors&&(identical(other.id, id) || other.id == id)&&(identical(other.entityId, entityId) || other.entityId == entityId)&&(identical(other.entityType, entityType) || other.entityType == entityType)&&(identical(other.modelId, modelId) || other.modelId == modelId)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId)&&(identical(other.contentHash, contentHash) || other.contentHash == contentHash)&&(identical(other.deleted, deleted) || other.deleted == deleted)&&(identical(other.sourceVectorClock, sourceVectorClock) || other.sourceVectorClock == sourceVectorClock)&&(identical(other.jsonPath, jsonPath) || other.jsonPath == jsonPath)&&(identical(other.attachmentEventId, attachmentEventId) || other.attachmentEventId == attachmentEventId)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.subtype, subtype) || other.subtype == subtype)&&const DeepCollectionEquality().equals(other._coveredVectorClocks, _coveredVectorClocks));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncEmbeddingVectors&&(identical(other.id, id) || other.id == id)&&(identical(other.entityId, entityId) || other.entityId == entityId)&&(identical(other.entityType, entityType) || other.entityType == entityType)&&(identical(other.modelId, modelId) || other.modelId == modelId)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId)&&(identical(other.contentHash, contentHash) || other.contentHash == contentHash)&&(identical(other.deleted, deleted) || other.deleted == deleted)&&(identical(other.sourceVectorClock, sourceVectorClock) || other.sourceVectorClock == sourceVectorClock)&&(identical(other.jsonPath, jsonPath) || other.jsonPath == jsonPath)&&(identical(other.attachmentEventId, attachmentEventId) || other.attachmentEventId == attachmentEventId)&&(identical(other.taskId, taskId) || other.taskId == taskId)&&(identical(other.subtype, subtype) || other.subtype == subtype)&&const DeepCollectionEquality().equals(other.coveredVectorClocks, _coveredVectorClocks));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,entityId,entityType,modelId,vectorClock,originatingHostId,contentHash,deleted,sourceVectorClock,jsonPath,attachmentEventId,taskId,subtype,const DeepCollectionEquality().hash(_coveredVectorClocks));
+int get hashCode {
+    return Object.hash(runtimeType,id,entityId,entityType,modelId,vectorClock,originatingHostId,contentHash,deleted,sourceVectorClock,jsonPath,attachmentEventId,taskId,subtype,const DeepCollectionEquality().hash(_coveredVectorClocks));
+}
 
 @override
 String toString() {
-  return 'SyncMessage.embeddingVectors(id: $id, entityId: $entityId, entityType: $entityType, modelId: $modelId, vectorClock: $vectorClock, originatingHostId: $originatingHostId, contentHash: $contentHash, deleted: $deleted, sourceVectorClock: $sourceVectorClock, jsonPath: $jsonPath, attachmentEventId: $attachmentEventId, taskId: $taskId, subtype: $subtype, coveredVectorClocks: $coveredVectorClocks)';
+    return 'SyncMessage.embeddingVectors(id: $id, entityId: $entityId, entityType: $entityType, modelId: $modelId, vectorClock: $vectorClock, originatingHostId: $originatingHostId, contentHash: $contentHash, deleted: $deleted, sourceVectorClock: $sourceVectorClock, jsonPath: $jsonPath, attachmentEventId: $attachmentEventId, taskId: $taskId, subtype: $subtype, coveredVectorClocks: $coveredVectorClocks)';
 }
 
 
@@ -3025,7 +3085,7 @@ as List<VectorClock>?,
 @JsonSerializable()
 
 class SyncOnboardingSnapshotBegin implements SyncMessage {
-  const SyncOnboardingSnapshotBegin({required this.protocolVersion, required this.roundId, required this.senderHostId, required this.senderUserId, required this.senderDeviceId, required this.recipientUserId, required this.recipientDeviceId, required final  Map<String, int> coverageUpperBounds, required this.leaseSeconds, final  String? $type}): _coverageUpperBounds = coverageUpperBounds,$type = $type ?? 'onboardingSnapshotBegin';
+  const SyncOnboardingSnapshotBegin({required this.protocolVersion, required this.roundId, required this.senderHostId, required this.senderUserId, required this.senderDeviceId, required this.recipientUserId, required this.recipientDeviceId, required  Map<String, int> coverageUpperBounds, required this.leaseSeconds,  String? $type}): _coverageUpperBounds = coverageUpperBounds,$type = $type ?? 'onboardingSnapshotBegin';
   factory SyncOnboardingSnapshotBegin.fromJson(Map<String, dynamic> json) => _$SyncOnboardingSnapshotBeginFromJson(json);
 
  final  int protocolVersion;
@@ -3061,16 +3121,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncOnboardingSnapshotBegin&&(identical(other.protocolVersion, protocolVersion) || other.protocolVersion == protocolVersion)&&(identical(other.roundId, roundId) || other.roundId == roundId)&&(identical(other.senderHostId, senderHostId) || other.senderHostId == senderHostId)&&(identical(other.senderUserId, senderUserId) || other.senderUserId == senderUserId)&&(identical(other.senderDeviceId, senderDeviceId) || other.senderDeviceId == senderDeviceId)&&(identical(other.recipientUserId, recipientUserId) || other.recipientUserId == recipientUserId)&&(identical(other.recipientDeviceId, recipientDeviceId) || other.recipientDeviceId == recipientDeviceId)&&const DeepCollectionEquality().equals(other._coverageUpperBounds, _coverageUpperBounds)&&(identical(other.leaseSeconds, leaseSeconds) || other.leaseSeconds == leaseSeconds));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncOnboardingSnapshotBegin&&(identical(other.protocolVersion, protocolVersion) || other.protocolVersion == protocolVersion)&&(identical(other.roundId, roundId) || other.roundId == roundId)&&(identical(other.senderHostId, senderHostId) || other.senderHostId == senderHostId)&&(identical(other.senderUserId, senderUserId) || other.senderUserId == senderUserId)&&(identical(other.senderDeviceId, senderDeviceId) || other.senderDeviceId == senderDeviceId)&&(identical(other.recipientUserId, recipientUserId) || other.recipientUserId == recipientUserId)&&(identical(other.recipientDeviceId, recipientDeviceId) || other.recipientDeviceId == recipientDeviceId)&&const DeepCollectionEquality().equals(other.coverageUpperBounds, _coverageUpperBounds)&&(identical(other.leaseSeconds, leaseSeconds) || other.leaseSeconds == leaseSeconds));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,protocolVersion,roundId,senderHostId,senderUserId,senderDeviceId,recipientUserId,recipientDeviceId,const DeepCollectionEquality().hash(_coverageUpperBounds),leaseSeconds);
+int get hashCode {
+    return Object.hash(runtimeType,protocolVersion,roundId,senderHostId,senderUserId,senderDeviceId,recipientUserId,recipientDeviceId,const DeepCollectionEquality().hash(_coverageUpperBounds),leaseSeconds);
+}
 
 @override
 String toString() {
-  return 'SyncMessage.onboardingSnapshotBegin(protocolVersion: $protocolVersion, roundId: $roundId, senderHostId: $senderHostId, senderUserId: $senderUserId, senderDeviceId: $senderDeviceId, recipientUserId: $recipientUserId, recipientDeviceId: $recipientDeviceId, coverageUpperBounds: $coverageUpperBounds, leaseSeconds: $leaseSeconds)';
+    return 'SyncMessage.onboardingSnapshotBegin(protocolVersion: $protocolVersion, roundId: $roundId, senderHostId: $senderHostId, senderUserId: $senderUserId, senderDeviceId: $senderDeviceId, recipientUserId: $recipientUserId, recipientDeviceId: $recipientDeviceId, coverageUpperBounds: $coverageUpperBounds, leaseSeconds: $leaseSeconds)';
 }
 
 
@@ -3120,7 +3182,7 @@ as int,
 @JsonSerializable()
 
 class SyncOnboardingSnapshotAccepted implements SyncMessage {
-  const SyncOnboardingSnapshotAccepted({required this.protocolVersion, required this.roundId, required this.senderHostId, required this.senderUserId, required this.senderDeviceId, required this.recipientHostId, required this.recipientDeviceId, final  String? $type}): $type = $type ?? 'onboardingSnapshotAccepted';
+  const SyncOnboardingSnapshotAccepted({required this.protocolVersion, required this.roundId, required this.senderHostId, required this.senderUserId, required this.senderDeviceId, required this.recipientHostId, required this.recipientDeviceId,  String? $type}): $type = $type ?? 'onboardingSnapshotAccepted';
   factory SyncOnboardingSnapshotAccepted.fromJson(Map<String, dynamic> json) => _$SyncOnboardingSnapshotAcceptedFromJson(json);
 
  final  int protocolVersion;
@@ -3148,16 +3210,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncOnboardingSnapshotAccepted&&(identical(other.protocolVersion, protocolVersion) || other.protocolVersion == protocolVersion)&&(identical(other.roundId, roundId) || other.roundId == roundId)&&(identical(other.senderHostId, senderHostId) || other.senderHostId == senderHostId)&&(identical(other.senderUserId, senderUserId) || other.senderUserId == senderUserId)&&(identical(other.senderDeviceId, senderDeviceId) || other.senderDeviceId == senderDeviceId)&&(identical(other.recipientHostId, recipientHostId) || other.recipientHostId == recipientHostId)&&(identical(other.recipientDeviceId, recipientDeviceId) || other.recipientDeviceId == recipientDeviceId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncOnboardingSnapshotAccepted&&(identical(other.protocolVersion, protocolVersion) || other.protocolVersion == protocolVersion)&&(identical(other.roundId, roundId) || other.roundId == roundId)&&(identical(other.senderHostId, senderHostId) || other.senderHostId == senderHostId)&&(identical(other.senderUserId, senderUserId) || other.senderUserId == senderUserId)&&(identical(other.senderDeviceId, senderDeviceId) || other.senderDeviceId == senderDeviceId)&&(identical(other.recipientHostId, recipientHostId) || other.recipientHostId == recipientHostId)&&(identical(other.recipientDeviceId, recipientDeviceId) || other.recipientDeviceId == recipientDeviceId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,protocolVersion,roundId,senderHostId,senderUserId,senderDeviceId,recipientHostId,recipientDeviceId);
+int get hashCode {
+    return Object.hash(runtimeType,protocolVersion,roundId,senderHostId,senderUserId,senderDeviceId,recipientHostId,recipientDeviceId);
+}
 
 @override
 String toString() {
-  return 'SyncMessage.onboardingSnapshotAccepted(protocolVersion: $protocolVersion, roundId: $roundId, senderHostId: $senderHostId, senderUserId: $senderUserId, senderDeviceId: $senderDeviceId, recipientHostId: $recipientHostId, recipientDeviceId: $recipientDeviceId)';
+    return 'SyncMessage.onboardingSnapshotAccepted(protocolVersion: $protocolVersion, roundId: $roundId, senderHostId: $senderHostId, senderUserId: $senderUserId, senderDeviceId: $senderDeviceId, recipientHostId: $recipientHostId, recipientDeviceId: $recipientDeviceId)';
 }
 
 
@@ -3205,7 +3269,7 @@ as String,
 
 @JsonSerializable(explicitToJson: true)
 class SyncOnboardingTerminalCounters implements SyncMessage {
-  const SyncOnboardingTerminalCounters({required this.protocolVersion, required this.roundId, required this.senderHostId, required this.recipientUserId, required this.recipientDeviceId, required final  List<SyncCounterRange> ranges, final  String? $type}): _ranges = ranges,$type = $type ?? 'onboardingTerminalCounters';
+  const SyncOnboardingTerminalCounters({required this.protocolVersion, required this.roundId, required this.senderHostId, required this.recipientUserId, required this.recipientDeviceId, required  List<SyncCounterRange> ranges,  String? $type}): _ranges = ranges,$type = $type ?? 'onboardingTerminalCounters';
   factory SyncOnboardingTerminalCounters.fromJson(Map<String, dynamic> json) => _$SyncOnboardingTerminalCountersFromJson(json);
 
  final  int protocolVersion;
@@ -3238,16 +3302,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncOnboardingTerminalCounters&&(identical(other.protocolVersion, protocolVersion) || other.protocolVersion == protocolVersion)&&(identical(other.roundId, roundId) || other.roundId == roundId)&&(identical(other.senderHostId, senderHostId) || other.senderHostId == senderHostId)&&(identical(other.recipientUserId, recipientUserId) || other.recipientUserId == recipientUserId)&&(identical(other.recipientDeviceId, recipientDeviceId) || other.recipientDeviceId == recipientDeviceId)&&const DeepCollectionEquality().equals(other._ranges, _ranges));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncOnboardingTerminalCounters&&(identical(other.protocolVersion, protocolVersion) || other.protocolVersion == protocolVersion)&&(identical(other.roundId, roundId) || other.roundId == roundId)&&(identical(other.senderHostId, senderHostId) || other.senderHostId == senderHostId)&&(identical(other.recipientUserId, recipientUserId) || other.recipientUserId == recipientUserId)&&(identical(other.recipientDeviceId, recipientDeviceId) || other.recipientDeviceId == recipientDeviceId)&&const DeepCollectionEquality().equals(other.ranges, _ranges));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,protocolVersion,roundId,senderHostId,recipientUserId,recipientDeviceId,const DeepCollectionEquality().hash(_ranges));
+int get hashCode {
+    return Object.hash(runtimeType,protocolVersion,roundId,senderHostId,recipientUserId,recipientDeviceId,const DeepCollectionEquality().hash(_ranges));
+}
 
 @override
 String toString() {
-  return 'SyncMessage.onboardingTerminalCounters(protocolVersion: $protocolVersion, roundId: $roundId, senderHostId: $senderHostId, recipientUserId: $recipientUserId, recipientDeviceId: $recipientDeviceId, ranges: $ranges)';
+    return 'SyncMessage.onboardingTerminalCounters(protocolVersion: $protocolVersion, roundId: $roundId, senderHostId: $senderHostId, recipientUserId: $recipientUserId, recipientDeviceId: $recipientDeviceId, ranges: $ranges)';
 }
 
 
@@ -3294,7 +3360,7 @@ as List<SyncCounterRange>,
 @JsonSerializable()
 
 class SyncOnboardingSnapshotEnd implements SyncMessage {
-  const SyncOnboardingSnapshotEnd({required this.protocolVersion, required this.roundId, required this.senderHostId, required this.recipientUserId, required this.recipientDeviceId, required this.reason, final  String? $type}): $type = $type ?? 'onboardingSnapshotEnd';
+  const SyncOnboardingSnapshotEnd({required this.protocolVersion, required this.roundId, required this.senderHostId, required this.recipientUserId, required this.recipientDeviceId, required this.reason,  String? $type}): $type = $type ?? 'onboardingSnapshotEnd';
   factory SyncOnboardingSnapshotEnd.fromJson(Map<String, dynamic> json) => _$SyncOnboardingSnapshotEndFromJson(json);
 
  final  int protocolVersion;
@@ -3321,16 +3387,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncOnboardingSnapshotEnd&&(identical(other.protocolVersion, protocolVersion) || other.protocolVersion == protocolVersion)&&(identical(other.roundId, roundId) || other.roundId == roundId)&&(identical(other.senderHostId, senderHostId) || other.senderHostId == senderHostId)&&(identical(other.recipientUserId, recipientUserId) || other.recipientUserId == recipientUserId)&&(identical(other.recipientDeviceId, recipientDeviceId) || other.recipientDeviceId == recipientDeviceId)&&(identical(other.reason, reason) || other.reason == reason));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncOnboardingSnapshotEnd&&(identical(other.protocolVersion, protocolVersion) || other.protocolVersion == protocolVersion)&&(identical(other.roundId, roundId) || other.roundId == roundId)&&(identical(other.senderHostId, senderHostId) || other.senderHostId == senderHostId)&&(identical(other.recipientUserId, recipientUserId) || other.recipientUserId == recipientUserId)&&(identical(other.recipientDeviceId, recipientDeviceId) || other.recipientDeviceId == recipientDeviceId)&&(identical(other.reason, reason) || other.reason == reason));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,protocolVersion,roundId,senderHostId,recipientUserId,recipientDeviceId,reason);
+int get hashCode {
+    return Object.hash(runtimeType,protocolVersion,roundId,senderHostId,recipientUserId,recipientDeviceId,reason);
+}
 
 @override
 String toString() {
-  return 'SyncMessage.onboardingSnapshotEnd(protocolVersion: $protocolVersion, roundId: $roundId, senderHostId: $senderHostId, recipientUserId: $recipientUserId, recipientDeviceId: $recipientDeviceId, reason: $reason)';
+    return 'SyncMessage.onboardingSnapshotEnd(protocolVersion: $protocolVersion, roundId: $roundId, senderHostId: $senderHostId, recipientUserId: $recipientUserId, recipientDeviceId: $recipientDeviceId, reason: $reason)';
 }
 
 
@@ -3377,7 +3445,7 @@ as OnboardingSyncEndReason,
 @JsonSerializable()
 
 class SyncBackfillRequest implements SyncMessage {
-  const SyncBackfillRequest({required final  List<BackfillRequestEntry> entries, required this.requesterId, @JsonKey(includeIfNull: false) this.requesterSequenceHead, final  String? $type}): _entries = entries,$type = $type ?? 'backfillRequest';
+  const SyncBackfillRequest({required  List<BackfillRequestEntry> entries, required this.requesterId, @JsonKey(includeIfNull: false) this.requesterSequenceHead,  String? $type}): _entries = entries,$type = $type ?? 'backfillRequest';
   factory SyncBackfillRequest.fromJson(Map<String, dynamic> json) => _$SyncBackfillRequestFromJson(json);
 
 /// List of missing entries to request, each with hostId and counter
@@ -3414,16 +3482,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncBackfillRequest&&const DeepCollectionEquality().equals(other._entries, _entries)&&(identical(other.requesterId, requesterId) || other.requesterId == requesterId)&&(identical(other.requesterSequenceHead, requesterSequenceHead) || other.requesterSequenceHead == requesterSequenceHead));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncBackfillRequest&&const DeepCollectionEquality().equals(other.entries, _entries)&&(identical(other.requesterId, requesterId) || other.requesterId == requesterId)&&(identical(other.requesterSequenceHead, requesterSequenceHead) || other.requesterSequenceHead == requesterSequenceHead));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_entries),requesterId,requesterSequenceHead);
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_entries),requesterId,requesterSequenceHead);
+}
 
 @override
 String toString() {
-  return 'SyncMessage.backfillRequest(entries: $entries, requesterId: $requesterId, requesterSequenceHead: $requesterSequenceHead)';
+    return 'SyncMessage.backfillRequest(entries: $entries, requesterId: $requesterId, requesterSequenceHead: $requesterSequenceHead)';
 }
 
 
@@ -3467,7 +3537,7 @@ as int?,
 
 @JsonSerializable(explicitToJson: true)
 class SyncDeepBackfillInventory implements SyncMessage {
-  const SyncDeepBackfillInventory({required this.roundId, required this.hostId, required this.payloadType, required this.batch, this.rangeStart, this.rangeEnd, final  List<DeepBackfillRecord> records = const <DeepBackfillRecord>[], final  List<DeepBackfillRecord> conflicts = const <DeepBackfillRecord>[], final  List<String> unclocked = const <String>[], final  Map<String, int> unclockedMediaSizes = const <String, int>{}, this.jsonPath, this.attachmentEventId, final  String? $type}): _records = records,_conflicts = conflicts,_unclocked = unclocked,_unclockedMediaSizes = unclockedMediaSizes,$type = $type ?? 'deepBackfillInventory';
+  const SyncDeepBackfillInventory({required this.roundId, required this.hostId, required this.payloadType, required this.batch, this.rangeStart, this.rangeEnd,  List<DeepBackfillRecord> records = const <DeepBackfillRecord>[],  List<DeepBackfillRecord> conflicts = const <DeepBackfillRecord>[],  List<String> unclocked = const <String>[],  Map<String, int> unclockedMediaSizes = const <String, int>{}, this.jsonPath, this.attachmentEventId,  String? $type}): _records = records,_conflicts = conflicts,_unclocked = unclocked,_unclockedMediaSizes = unclockedMediaSizes,$type = $type ?? 'deepBackfillInventory';
   factory SyncDeepBackfillInventory.fromJson(Map<String, dynamic> json) => _$SyncDeepBackfillInventoryFromJson(json);
 
 /// The round this batch belongs to, for correlation in logs.
@@ -3551,16 +3621,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncDeepBackfillInventory&&(identical(other.roundId, roundId) || other.roundId == roundId)&&(identical(other.hostId, hostId) || other.hostId == hostId)&&(identical(other.payloadType, payloadType) || other.payloadType == payloadType)&&(identical(other.batch, batch) || other.batch == batch)&&(identical(other.rangeStart, rangeStart) || other.rangeStart == rangeStart)&&(identical(other.rangeEnd, rangeEnd) || other.rangeEnd == rangeEnd)&&const DeepCollectionEquality().equals(other._records, _records)&&const DeepCollectionEquality().equals(other._conflicts, _conflicts)&&const DeepCollectionEquality().equals(other._unclocked, _unclocked)&&const DeepCollectionEquality().equals(other._unclockedMediaSizes, _unclockedMediaSizes)&&(identical(other.jsonPath, jsonPath) || other.jsonPath == jsonPath)&&(identical(other.attachmentEventId, attachmentEventId) || other.attachmentEventId == attachmentEventId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncDeepBackfillInventory&&(identical(other.roundId, roundId) || other.roundId == roundId)&&(identical(other.hostId, hostId) || other.hostId == hostId)&&(identical(other.payloadType, payloadType) || other.payloadType == payloadType)&&(identical(other.batch, batch) || other.batch == batch)&&(identical(other.rangeStart, rangeStart) || other.rangeStart == rangeStart)&&(identical(other.rangeEnd, rangeEnd) || other.rangeEnd == rangeEnd)&&const DeepCollectionEquality().equals(other.records, _records)&&const DeepCollectionEquality().equals(other.conflicts, _conflicts)&&const DeepCollectionEquality().equals(other.unclocked, _unclocked)&&const DeepCollectionEquality().equals(other.unclockedMediaSizes, _unclockedMediaSizes)&&(identical(other.jsonPath, jsonPath) || other.jsonPath == jsonPath)&&(identical(other.attachmentEventId, attachmentEventId) || other.attachmentEventId == attachmentEventId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,roundId,hostId,payloadType,batch,rangeStart,rangeEnd,const DeepCollectionEquality().hash(_records),const DeepCollectionEquality().hash(_conflicts),const DeepCollectionEquality().hash(_unclocked),const DeepCollectionEquality().hash(_unclockedMediaSizes),jsonPath,attachmentEventId);
+int get hashCode {
+    return Object.hash(runtimeType,roundId,hostId,payloadType,batch,rangeStart,rangeEnd,const DeepCollectionEquality().hash(_records),const DeepCollectionEquality().hash(_conflicts),const DeepCollectionEquality().hash(_unclocked),const DeepCollectionEquality().hash(_unclockedMediaSizes),jsonPath,attachmentEventId);
+}
 
 @override
 String toString() {
-  return 'SyncMessage.deepBackfillInventory(roundId: $roundId, hostId: $hostId, payloadType: $payloadType, batch: $batch, rangeStart: $rangeStart, rangeEnd: $rangeEnd, records: $records, conflicts: $conflicts, unclocked: $unclocked, unclockedMediaSizes: $unclockedMediaSizes, jsonPath: $jsonPath, attachmentEventId: $attachmentEventId)';
+    return 'SyncMessage.deepBackfillInventory(roundId: $roundId, hostId: $hostId, payloadType: $payloadType, batch: $batch, rangeStart: $rangeStart, rangeEnd: $rangeEnd, records: $records, conflicts: $conflicts, unclocked: $unclocked, unclockedMediaSizes: $unclockedMediaSizes, jsonPath: $jsonPath, attachmentEventId: $attachmentEventId)';
 }
 
 
@@ -3613,7 +3685,7 @@ as String?,
 
 @JsonSerializable(explicitToJson: true)
 class SyncDeepBackfillRequest implements SyncMessage {
-  const SyncDeepBackfillRequest({required this.requesterId, required this.targetHostId, required this.payloadType, final  List<DeepBackfillRequestRecord> records = const <DeepBackfillRequestRecord>[], this.jsonPath, this.attachmentEventId, final  String? $type}): _records = records,$type = $type ?? 'deepBackfillRequest';
+  const SyncDeepBackfillRequest({required this.requesterId, required this.targetHostId, required this.payloadType,  List<DeepBackfillRequestRecord> records = const <DeepBackfillRequestRecord>[], this.jsonPath, this.attachmentEventId,  String? $type}): _records = records,$type = $type ?? 'deepBackfillRequest';
   factory SyncDeepBackfillRequest.fromJson(Map<String, dynamic> json) => _$SyncDeepBackfillRequestFromJson(json);
 
 /// The requester's `VectorClockService` host UUID.
@@ -3648,16 +3720,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncDeepBackfillRequest&&(identical(other.requesterId, requesterId) || other.requesterId == requesterId)&&(identical(other.targetHostId, targetHostId) || other.targetHostId == targetHostId)&&(identical(other.payloadType, payloadType) || other.payloadType == payloadType)&&const DeepCollectionEquality().equals(other._records, _records)&&(identical(other.jsonPath, jsonPath) || other.jsonPath == jsonPath)&&(identical(other.attachmentEventId, attachmentEventId) || other.attachmentEventId == attachmentEventId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncDeepBackfillRequest&&(identical(other.requesterId, requesterId) || other.requesterId == requesterId)&&(identical(other.targetHostId, targetHostId) || other.targetHostId == targetHostId)&&(identical(other.payloadType, payloadType) || other.payloadType == payloadType)&&const DeepCollectionEquality().equals(other.records, _records)&&(identical(other.jsonPath, jsonPath) || other.jsonPath == jsonPath)&&(identical(other.attachmentEventId, attachmentEventId) || other.attachmentEventId == attachmentEventId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,requesterId,targetHostId,payloadType,const DeepCollectionEquality().hash(_records),jsonPath,attachmentEventId);
+int get hashCode {
+    return Object.hash(runtimeType,requesterId,targetHostId,payloadType,const DeepCollectionEquality().hash(_records),jsonPath,attachmentEventId);
+}
 
 @override
 String toString() {
-  return 'SyncMessage.deepBackfillRequest(requesterId: $requesterId, targetHostId: $targetHostId, payloadType: $payloadType, records: $records, jsonPath: $jsonPath, attachmentEventId: $attachmentEventId)';
+    return 'SyncMessage.deepBackfillRequest(requesterId: $requesterId, targetHostId: $targetHostId, payloadType: $payloadType, records: $records, jsonPath: $jsonPath, attachmentEventId: $attachmentEventId)';
 }
 
 
@@ -3704,7 +3778,7 @@ as String?,
 @JsonSerializable()
 
 class SyncBackfillResponse implements SyncMessage {
-  const SyncBackfillResponse({required this.hostId, required this.counter, required this.deleted, this.unresolvable, this.entryId, this.payloadType, this.payloadId, final  String? $type}): $type = $type ?? 'backfillResponse';
+  const SyncBackfillResponse({required this.hostId, required this.counter, required this.deleted, this.unresolvable, this.entryId, this.payloadType, this.payloadId,  String? $type}): $type = $type ?? 'backfillResponse';
   factory SyncBackfillResponse.fromJson(Map<String, dynamic> json) => _$SyncBackfillResponseFromJson(json);
 
 /// The host UUID that originated the entry
@@ -3746,16 +3820,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncBackfillResponse&&(identical(other.hostId, hostId) || other.hostId == hostId)&&(identical(other.counter, counter) || other.counter == counter)&&(identical(other.deleted, deleted) || other.deleted == deleted)&&(identical(other.unresolvable, unresolvable) || other.unresolvable == unresolvable)&&(identical(other.entryId, entryId) || other.entryId == entryId)&&(identical(other.payloadType, payloadType) || other.payloadType == payloadType)&&(identical(other.payloadId, payloadId) || other.payloadId == payloadId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncBackfillResponse&&(identical(other.hostId, hostId) || other.hostId == hostId)&&(identical(other.counter, counter) || other.counter == counter)&&(identical(other.deleted, deleted) || other.deleted == deleted)&&(identical(other.unresolvable, unresolvable) || other.unresolvable == unresolvable)&&(identical(other.entryId, entryId) || other.entryId == entryId)&&(identical(other.payloadType, payloadType) || other.payloadType == payloadType)&&(identical(other.payloadId, payloadId) || other.payloadId == payloadId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,hostId,counter,deleted,unresolvable,entryId,payloadType,payloadId);
+int get hashCode {
+    return Object.hash(runtimeType,hostId,counter,deleted,unresolvable,entryId,payloadType,payloadId);
+}
 
 @override
 String toString() {
-  return 'SyncMessage.backfillResponse(hostId: $hostId, counter: $counter, deleted: $deleted, unresolvable: $unresolvable, entryId: $entryId, payloadType: $payloadType, payloadId: $payloadId)';
+    return 'SyncMessage.backfillResponse(hostId: $hostId, counter: $counter, deleted: $deleted, unresolvable: $unresolvable, entryId: $entryId, payloadType: $payloadType, payloadId: $payloadId)';
 }
 
 
@@ -3803,7 +3879,7 @@ as String?,
 @JsonSerializable()
 
 class SyncMediaRequest implements SyncMessage {
-  const SyncMediaRequest({required final  List<String> entryIds, required this.requesterId, final  Map<String, String>? holders, final  String? $type}): _entryIds = entryIds,_holders = holders,$type = $type ?? 'mediaRequest';
+  const SyncMediaRequest({required  List<String> entryIds, required this.requesterId,  Map<String, String>? holders,  String? $type}): _entryIds = entryIds,_holders = holders,$type = $type ?? 'mediaRequest';
   factory SyncMediaRequest.fromJson(Map<String, dynamic> json) => _$SyncMediaRequestFromJson(json);
 
 /// Ids of the journal entries whose media is missing on `requesterId`.
@@ -3854,16 +3930,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncMediaRequest&&const DeepCollectionEquality().equals(other._entryIds, _entryIds)&&(identical(other.requesterId, requesterId) || other.requesterId == requesterId)&&const DeepCollectionEquality().equals(other._holders, _holders));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncMediaRequest&&const DeepCollectionEquality().equals(other.entryIds, _entryIds)&&(identical(other.requesterId, requesterId) || other.requesterId == requesterId)&&const DeepCollectionEquality().equals(other.holders, _holders));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_entryIds),requesterId,const DeepCollectionEquality().hash(_holders));
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_entryIds),requesterId,const DeepCollectionEquality().hash(_holders));
+}
 
 @override
 String toString() {
-  return 'SyncMessage.mediaRequest(entryIds: $entryIds, requesterId: $requesterId, holders: $holders)';
+    return 'SyncMessage.mediaRequest(entryIds: $entryIds, requesterId: $requesterId, holders: $holders)';
 }
 
 
@@ -3907,7 +3985,7 @@ as Map<String, String>?,
 @JsonSerializable()
 
 class SyncAgentWakeCoordination implements SyncMessage {
-  const SyncAgentWakeCoordination({required this.agentId, required this.kind, required final  Map<String, int> watermark, required this.readsPrivate, required this.definitionsDigest, required this.runKey, required this.hostId, required this.sentAt, this.reportUpdated = true, final  List<String> clocklessInputs = const <String>[], final  String? $type}): _watermark = watermark,_clocklessInputs = clocklessInputs,$type = $type ?? 'agentWakeCoverage';
+  const SyncAgentWakeCoordination({required this.agentId, required this.kind, required  Map<String, int> watermark, required this.readsPrivate, required this.definitionsDigest, required this.runKey, required this.hostId, required this.sentAt, this.reportUpdated = true,  List<String> clocklessInputs = const <String>[],  String? $type}): _watermark = watermark,_clocklessInputs = clocklessInputs,$type = $type ?? 'agentWakeCoverage';
   factory SyncAgentWakeCoordination.fromJson(Map<String, dynamic> json) => _$SyncAgentWakeCoordinationFromJson(json);
 
 /// The agent whose wake this describes.
@@ -3977,16 +4055,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncAgentWakeCoordination&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.kind, kind) || other.kind == kind)&&const DeepCollectionEquality().equals(other._watermark, _watermark)&&(identical(other.readsPrivate, readsPrivate) || other.readsPrivate == readsPrivate)&&(identical(other.definitionsDigest, definitionsDigest) || other.definitionsDigest == definitionsDigest)&&(identical(other.runKey, runKey) || other.runKey == runKey)&&(identical(other.hostId, hostId) || other.hostId == hostId)&&(identical(other.sentAt, sentAt) || other.sentAt == sentAt)&&(identical(other.reportUpdated, reportUpdated) || other.reportUpdated == reportUpdated)&&const DeepCollectionEquality().equals(other._clocklessInputs, _clocklessInputs));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncAgentWakeCoordination&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.kind, kind) || other.kind == kind)&&const DeepCollectionEquality().equals(other.watermark, _watermark)&&(identical(other.readsPrivate, readsPrivate) || other.readsPrivate == readsPrivate)&&(identical(other.definitionsDigest, definitionsDigest) || other.definitionsDigest == definitionsDigest)&&(identical(other.runKey, runKey) || other.runKey == runKey)&&(identical(other.hostId, hostId) || other.hostId == hostId)&&(identical(other.sentAt, sentAt) || other.sentAt == sentAt)&&(identical(other.reportUpdated, reportUpdated) || other.reportUpdated == reportUpdated)&&const DeepCollectionEquality().equals(other.clocklessInputs, _clocklessInputs));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,agentId,kind,const DeepCollectionEquality().hash(_watermark),readsPrivate,definitionsDigest,runKey,hostId,sentAt,reportUpdated,const DeepCollectionEquality().hash(_clocklessInputs));
+int get hashCode {
+    return Object.hash(runtimeType,agentId,kind,const DeepCollectionEquality().hash(_watermark),readsPrivate,definitionsDigest,runKey,hostId,sentAt,reportUpdated,const DeepCollectionEquality().hash(_clocklessInputs));
+}
 
 @override
 String toString() {
-  return 'SyncMessage.agentWakeCoordination(agentId: $agentId, kind: $kind, watermark: $watermark, readsPrivate: $readsPrivate, definitionsDigest: $definitionsDigest, runKey: $runKey, hostId: $hostId, sentAt: $sentAt, reportUpdated: $reportUpdated, clocklessInputs: $clocklessInputs)';
+    return 'SyncMessage.agentWakeCoordination(agentId: $agentId, kind: $kind, watermark: $watermark, readsPrivate: $readsPrivate, definitionsDigest: $definitionsDigest, runKey: $runKey, hostId: $hostId, sentAt: $sentAt, reportUpdated: $reportUpdated, clocklessInputs: $clocklessInputs)';
 }
 
 
@@ -4037,7 +4117,7 @@ as List<String>,
 @JsonSerializable()
 
 class SyncAgentEntity implements SyncMessage {
-  const SyncAgentEntity({required this.status, @JsonKey(toJson: _agentDomainEntityToJson) this.agentEntity, this.jsonPath, this.attachmentEventId, this.originatingHostId, final  List<VectorClock>? coveredVectorClocks, final  String? $type}): _coveredVectorClocks = coveredVectorClocks,$type = $type ?? 'agentEntity';
+  const SyncAgentEntity({required this.status, @JsonKey(toJson: _agentDomainEntityToJson) this.agentEntity, this.jsonPath, this.attachmentEventId, this.originatingHostId,  List<VectorClock>? coveredVectorClocks,  String? $type}): _coveredVectorClocks = coveredVectorClocks,$type = $type ?? 'agentEntity';
   factory SyncAgentEntity.fromJson(Map<String, dynamic> json) => _$SyncAgentEntityFromJson(json);
 
  final  SyncEntryStatus status;
@@ -4080,16 +4160,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncAgentEntity&&(identical(other.status, status) || other.status == status)&&(identical(other.agentEntity, agentEntity) || other.agentEntity == agentEntity)&&(identical(other.jsonPath, jsonPath) || other.jsonPath == jsonPath)&&(identical(other.attachmentEventId, attachmentEventId) || other.attachmentEventId == attachmentEventId)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId)&&const DeepCollectionEquality().equals(other._coveredVectorClocks, _coveredVectorClocks));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncAgentEntity&&(identical(other.status, status) || other.status == status)&&(identical(other.agentEntity, agentEntity) || other.agentEntity == agentEntity)&&(identical(other.jsonPath, jsonPath) || other.jsonPath == jsonPath)&&(identical(other.attachmentEventId, attachmentEventId) || other.attachmentEventId == attachmentEventId)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId)&&const DeepCollectionEquality().equals(other.coveredVectorClocks, _coveredVectorClocks));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,status,agentEntity,jsonPath,attachmentEventId,originatingHostId,const DeepCollectionEquality().hash(_coveredVectorClocks));
+int get hashCode {
+    return Object.hash(runtimeType,status,agentEntity,jsonPath,attachmentEventId,originatingHostId,const DeepCollectionEquality().hash(_coveredVectorClocks));
+}
 
 @override
 String toString() {
-  return 'SyncMessage.agentEntity(status: $status, agentEntity: $agentEntity, jsonPath: $jsonPath, attachmentEventId: $attachmentEventId, originatingHostId: $originatingHostId, coveredVectorClocks: $coveredVectorClocks)';
+    return 'SyncMessage.agentEntity(status: $status, agentEntity: $agentEntity, jsonPath: $jsonPath, attachmentEventId: $attachmentEventId, originatingHostId: $originatingHostId, coveredVectorClocks: $coveredVectorClocks)';
 }
 
 
@@ -4148,7 +4230,7 @@ $AgentDomainEntityCopyWith<$Res>? get agentEntity {
 @JsonSerializable()
 
 class SyncAgentLink implements SyncMessage {
-  const SyncAgentLink({required this.status, this.agentLink, this.jsonPath, this.attachmentEventId, this.originatingHostId, final  List<VectorClock>? coveredVectorClocks, final  String? $type}): _coveredVectorClocks = coveredVectorClocks,$type = $type ?? 'agentLink';
+  const SyncAgentLink({required this.status, this.agentLink, this.jsonPath, this.attachmentEventId, this.originatingHostId,  List<VectorClock>? coveredVectorClocks,  String? $type}): _coveredVectorClocks = coveredVectorClocks,$type = $type ?? 'agentLink';
   factory SyncAgentLink.fromJson(Map<String, dynamic> json) => _$SyncAgentLinkFromJson(json);
 
  final  SyncEntryStatus status;
@@ -4189,16 +4271,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncAgentLink&&(identical(other.status, status) || other.status == status)&&(identical(other.agentLink, agentLink) || other.agentLink == agentLink)&&(identical(other.jsonPath, jsonPath) || other.jsonPath == jsonPath)&&(identical(other.attachmentEventId, attachmentEventId) || other.attachmentEventId == attachmentEventId)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId)&&const DeepCollectionEquality().equals(other._coveredVectorClocks, _coveredVectorClocks));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncAgentLink&&(identical(other.status, status) || other.status == status)&&(identical(other.agentLink, agentLink) || other.agentLink == agentLink)&&(identical(other.jsonPath, jsonPath) || other.jsonPath == jsonPath)&&(identical(other.attachmentEventId, attachmentEventId) || other.attachmentEventId == attachmentEventId)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId)&&const DeepCollectionEquality().equals(other.coveredVectorClocks, _coveredVectorClocks));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,status,agentLink,jsonPath,attachmentEventId,originatingHostId,const DeepCollectionEquality().hash(_coveredVectorClocks));
+int get hashCode {
+    return Object.hash(runtimeType,status,agentLink,jsonPath,attachmentEventId,originatingHostId,const DeepCollectionEquality().hash(_coveredVectorClocks));
+}
 
 @override
 String toString() {
-  return 'SyncMessage.agentLink(status: $status, agentLink: $agentLink, jsonPath: $jsonPath, attachmentEventId: $attachmentEventId, originatingHostId: $originatingHostId, coveredVectorClocks: $coveredVectorClocks)';
+    return 'SyncMessage.agentLink(status: $status, agentLink: $agentLink, jsonPath: $jsonPath, attachmentEventId: $attachmentEventId, originatingHostId: $originatingHostId, coveredVectorClocks: $coveredVectorClocks)';
 }
 
 
@@ -4257,7 +4341,7 @@ $AgentLinkCopyWith<$Res>? get agentLink {
 @JsonSerializable()
 
 class SyncConsumptionEvent implements SyncMessage {
-  const SyncConsumptionEvent({required this.event, required this.status, this.originatingHostId, final  List<VectorClock>? coveredVectorClocks, final  String? $type}): _coveredVectorClocks = coveredVectorClocks,$type = $type ?? 'consumptionEvent';
+  const SyncConsumptionEvent({required this.event, required this.status, this.originatingHostId,  List<VectorClock>? coveredVectorClocks,  String? $type}): _coveredVectorClocks = coveredVectorClocks,$type = $type ?? 'consumptionEvent';
   factory SyncConsumptionEvent.fromJson(Map<String, dynamic> json) => _$SyncConsumptionEventFromJson(json);
 
  final  AiConsumptionEvent event;
@@ -4296,16 +4380,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncConsumptionEvent&&(identical(other.event, event) || other.event == event)&&(identical(other.status, status) || other.status == status)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId)&&const DeepCollectionEquality().equals(other._coveredVectorClocks, _coveredVectorClocks));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncConsumptionEvent&&(identical(other.event, event) || other.event == event)&&(identical(other.status, status) || other.status == status)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId)&&const DeepCollectionEquality().equals(other.coveredVectorClocks, _coveredVectorClocks));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,event,status,originatingHostId,const DeepCollectionEquality().hash(_coveredVectorClocks));
+int get hashCode {
+    return Object.hash(runtimeType,event,status,originatingHostId,const DeepCollectionEquality().hash(_coveredVectorClocks));
+}
 
 @override
 String toString() {
-  return 'SyncMessage.consumptionEvent(event: $event, status: $status, originatingHostId: $originatingHostId, coveredVectorClocks: $coveredVectorClocks)';
+    return 'SyncMessage.consumptionEvent(event: $event, status: $status, originatingHostId: $originatingHostId, coveredVectorClocks: $coveredVectorClocks)';
 }
 
 
@@ -4359,7 +4445,7 @@ $AiConsumptionEventCopyWith<$Res> get event {
 @JsonSerializable()
 
 class SyncAgentBundle implements SyncMessage {
-  const SyncAgentBundle({required this.agentId, required this.wakeRunKey, final  List<SyncAgentEntity> entities = const <SyncAgentEntity>[], final  List<SyncAgentLink> links = const <SyncAgentLink>[], this.jsonPath, this.attachmentEventId, this.originatingHostId, final  String? $type}): _entities = entities,_links = links,$type = $type ?? 'agentBundle';
+  const SyncAgentBundle({required this.agentId, required this.wakeRunKey,  List<SyncAgentEntity> entities = const <SyncAgentEntity>[],  List<SyncAgentLink> links = const <SyncAgentLink>[], this.jsonPath, this.attachmentEventId, this.originatingHostId,  String? $type}): _entities = entities,_links = links,$type = $type ?? 'agentBundle';
   factory SyncAgentBundle.fromJson(Map<String, dynamic> json) => _$SyncAgentBundleFromJson(json);
 
  final  String agentId;
@@ -4399,16 +4485,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncAgentBundle&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.wakeRunKey, wakeRunKey) || other.wakeRunKey == wakeRunKey)&&const DeepCollectionEquality().equals(other._entities, _entities)&&const DeepCollectionEquality().equals(other._links, _links)&&(identical(other.jsonPath, jsonPath) || other.jsonPath == jsonPath)&&(identical(other.attachmentEventId, attachmentEventId) || other.attachmentEventId == attachmentEventId)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncAgentBundle&&(identical(other.agentId, agentId) || other.agentId == agentId)&&(identical(other.wakeRunKey, wakeRunKey) || other.wakeRunKey == wakeRunKey)&&const DeepCollectionEquality().equals(other.entities, _entities)&&const DeepCollectionEquality().equals(other.links, _links)&&(identical(other.jsonPath, jsonPath) || other.jsonPath == jsonPath)&&(identical(other.attachmentEventId, attachmentEventId) || other.attachmentEventId == attachmentEventId)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,agentId,wakeRunKey,const DeepCollectionEquality().hash(_entities),const DeepCollectionEquality().hash(_links),jsonPath,attachmentEventId,originatingHostId);
+int get hashCode {
+    return Object.hash(runtimeType,agentId,wakeRunKey,const DeepCollectionEquality().hash(_entities),const DeepCollectionEquality().hash(_links),jsonPath,attachmentEventId,originatingHostId);
+}
 
 @override
 String toString() {
-  return 'SyncMessage.agentBundle(agentId: $agentId, wakeRunKey: $wakeRunKey, entities: $entities, links: $links, jsonPath: $jsonPath, attachmentEventId: $attachmentEventId, originatingHostId: $originatingHostId)';
+    return 'SyncMessage.agentBundle(agentId: $agentId, wakeRunKey: $wakeRunKey, entities: $entities, links: $links, jsonPath: $jsonPath, attachmentEventId: $attachmentEventId, originatingHostId: $originatingHostId)';
 }
 
 
@@ -4456,7 +4544,7 @@ as String?,
 @JsonSerializable()
 
 class SyncOutboxBundle implements SyncMessage {
-  const SyncOutboxBundle({required final  List<SyncMessage> children, this.jsonPath, this.attachmentEventId, this.originatingHostId, final  String? $type}): _children = children,$type = $type ?? 'outboxBundle';
+  const SyncOutboxBundle({required  List<SyncMessage> children, this.jsonPath, this.attachmentEventId, this.originatingHostId,  String? $type}): _children = children,$type = $type ?? 'outboxBundle';
   factory SyncOutboxBundle.fromJson(Map<String, dynamic> json) => _$SyncOutboxBundleFromJson(json);
 
  final  List<SyncMessage> _children;
@@ -4487,16 +4575,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncOutboxBundle&&const DeepCollectionEquality().equals(other._children, _children)&&(identical(other.jsonPath, jsonPath) || other.jsonPath == jsonPath)&&(identical(other.attachmentEventId, attachmentEventId) || other.attachmentEventId == attachmentEventId)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncOutboxBundle&&const DeepCollectionEquality().equals(other.children, _children)&&(identical(other.jsonPath, jsonPath) || other.jsonPath == jsonPath)&&(identical(other.attachmentEventId, attachmentEventId) || other.attachmentEventId == attachmentEventId)&&(identical(other.originatingHostId, originatingHostId) || other.originatingHostId == originatingHostId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_children),jsonPath,attachmentEventId,originatingHostId);
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_children),jsonPath,attachmentEventId,originatingHostId);
+}
 
 @override
 String toString() {
-  return 'SyncMessage.outboxBundle(children: $children, jsonPath: $jsonPath, attachmentEventId: $attachmentEventId, originatingHostId: $originatingHostId)';
+    return 'SyncMessage.outboxBundle(children: $children, jsonPath: $jsonPath, attachmentEventId: $attachmentEventId, originatingHostId: $originatingHostId)';
 }
 
 

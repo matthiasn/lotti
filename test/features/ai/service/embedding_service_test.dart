@@ -105,7 +105,7 @@ String _generatedEmbeddingRelevantType(
 }
 
 class _GeneratedEmbeddingEntityPlan {
-  const _GeneratedEmbeddingEntityPlan({
+  const new({
     required this.first,
     required this.second,
     required this.third,
@@ -164,7 +164,7 @@ class _GeneratedEmbeddingEntityPlan {
 }
 
 class _GeneratedEmbeddingOperation {
-  const _GeneratedEmbeddingOperation({
+  const new({
     required this.kind,
     required this.entitySlot,
     required this.otherEntitySlot,
@@ -245,7 +245,7 @@ class _GeneratedEmbeddingOperation {
 }
 
 class _GeneratedEmbeddingServiceScenario {
-  const _GeneratedEmbeddingServiceScenario({
+  const new({
     required this.preflightShape,
     required this.entityPlan,
     required this.operations,

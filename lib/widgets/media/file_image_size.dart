@@ -40,7 +40,7 @@ typedef ImageFileSizeReader = Future<Size> Function(String path);
 /// is still being written — keeps the size at `null`, and the host stays
 /// un-draggable rather than moving against a guess.
 class FileImageSize extends StatefulWidget {
-  const FileImageSize({
+  const new({
     required this.path,
     required this.builder,
     this.read = readImageFileSize,

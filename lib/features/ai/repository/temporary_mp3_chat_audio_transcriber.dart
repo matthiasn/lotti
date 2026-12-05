@@ -36,7 +36,7 @@ enum ChatAudioPayloadDialect {
 
 /// Diagnostics and payload behavior for one chat-audio provider.
 final class TemporaryMp3ChatAudioProvider {
-  const TemporaryMp3ChatAudioProvider({
+  const new({
     required this.repositoryName,
     required this.displayName,
     required this.requestIdPrefix,

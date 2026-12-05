@@ -746,94 +746,97 @@ void main() {
       });
     });
 
-    test('processes embedded links even when entity update is skipped', () async {
-      final link = EntryLink.basic(
-        id: 'link-1',
-        fromId: 'entry-id',
-        toId: 'category-1',
-        createdAt: DateTime(2025, 1, 1),
-        updatedAt: DateTime(2025, 1, 1),
-        vectorClock: null,
-      );
-
-      final message = SyncMessage.journalEntity(
-        id: 'entry-id',
-        jsonPath: '/entry.json',
-        vectorClock: const VectorClock({'old': 1}),
-        status: SyncEntryStatus.initial,
-        entryLinks: [link],
-      );
-
-      // Create an entry with newer vector clock so update is skipped
-      final newerEntry = JournalEntry(
-        meta: Metadata(
-          id: 'entry-id',
+    test(
+      'processes embedded links even when entity update is skipped',
+      () async {
+        final link = EntryLink.basic(
+          id: 'link-1',
+          fromId: 'entry-id',
+          toId: 'category-1',
           createdAt: DateTime(2025, 1, 1),
           updatedAt: DateTime(2025, 1, 1),
-          dateFrom: DateTime(2025, 1, 1),
-          dateTo: DateTime(2025, 1, 1),
-          vectorClock: const VectorClock({'new': 2}),
-        ),
-        entryText: const EntryText(plainText: 'newer'),
-      );
+          vectorClock: null,
+        );
 
-      when(
-        () => journalEntityLoader.load(
+        final message = SyncMessage.journalEntity(
+          id: 'entry-id',
           jsonPath: '/entry.json',
-          incomingVectorClock: const VectorClock({'old': 1}),
-        ),
-      ).thenAnswer((_) async => fallbackJournalEntity);
-      when(() => event.text).thenReturn(encodeMessage(message));
-      when(
-        () => journalDb.journalEntityById('entry-id'),
-      ).thenAnswer((_) async => newerEntry);
-      when(
-        () => journalDb.updateJournalEntity(any<JournalEntity>()),
-      ).thenAnswer(
-        (_) async => JournalUpdateResult.skipped(
-          reason: JournalUpdateSkipReason.olderOrEqual,
-        ),
-      );
-      when(() => journalDb.upsertEntryLink(link)).thenAnswer((_) async => 1);
+          vectorClock: const VectorClock({'old': 1}),
+          status: SyncEntryStatus.initial,
+          entryLinks: [link],
+        );
 
-      await processor.process(envelope: event, journalDb: journalDb);
-
-      // Verify link WAS upserted even though entity update was skipped.
-      // EntryLinks have their own vector clock for conflict resolution,
-      // so they should be processed regardless of journal entity status.
-      // This prevents gray calendar entries that rely on links for color lookup.
-      verify(() => journalDb.upsertEntryLink(link)).called(1);
-
-      // Verify logging for embedded link processing
-      verify(
-        () => loggingService.log(
-          LogDomain.sync,
-          any<String>(
-            that: contains(
-              'apply entryLink.embedded from=${link.fromId} to=${link.toId}',
-            ),
+        // Create an entry with newer vector clock so update is skipped
+        final newerEntry = JournalEntry(
+          meta: Metadata(
+            id: 'entry-id',
+            createdAt: DateTime(2025, 1, 1),
+            updatedAt: DateTime(2025, 1, 1),
+            dateFrom: DateTime(2025, 1, 1),
+            dateTo: DateTime(2025, 1, 1),
+            vectorClock: const VectorClock({'new': 2}),
           ),
-          subDomain: 'processor.apply.entryLink.embedded',
-        ),
-      ).called(1);
+          entryText: const EntryText(plainText: 'newer'),
+        );
 
-      // Verify summary shows 1 embedded link processed
-      verify(
-        () => loggingService.log(
-          LogDomain.sync,
-          any<String>(that: contains('embeddedLinks=1/1')),
-          subDomain: 'processor.apply',
-        ),
-      ).called(1);
+        when(
+          () => journalEntityLoader.load(
+            jsonPath: '/entry.json',
+            incomingVectorClock: const VectorClock({'old': 1}),
+          ),
+        ).thenAnswer((_) async => fallbackJournalEntity);
+        when(() => event.text).thenReturn(encodeMessage(message));
+        when(
+          () => journalDb.journalEntityById('entry-id'),
+        ).thenAnswer((_) async => newerEntry);
+        when(
+          () => journalDb.updateJournalEntity(any<JournalEntity>()),
+        ).thenAnswer(
+          (_) async => JournalUpdateResult.skipped(
+            reason: JournalUpdateSkipReason.olderOrEqual,
+          ),
+        );
+        when(() => journalDb.upsertEntryLink(link)).thenAnswer((_) async => 1);
 
-      // Verify notification sent for affected IDs from link
-      verify(
-        () => updateNotifications.notify(
-          {link.fromId, link.toId, linkNotification},
-          fromSync: true,
-        ),
-      ).called(1);
-    });
+        await processor.process(envelope: event, journalDb: journalDb);
+
+        // Verify link WAS upserted even though entity update was skipped.
+        // EntryLinks have their own vector clock for conflict resolution,
+        // so they should be processed regardless of journal entity status.
+        // This prevents gray calendar entries that rely on links for color lookup.
+        verify(() => journalDb.upsertEntryLink(link)).called(1);
+
+        // Verify logging for embedded link processing
+        verify(
+          () => loggingService.log(
+            LogDomain.sync,
+            any<String>(
+              that: contains(
+                'apply entryLink.embedded from=${link.fromId} to=${link.toId}',
+              ),
+            ),
+            subDomain: 'processor.apply.entryLink.embedded',
+          ),
+        ).called(1);
+
+        // Verify summary shows 1 embedded link processed
+        verify(
+          () => loggingService.log(
+            LogDomain.sync,
+            any<String>(that: contains('embeddedLinks=1/1')),
+            subDomain: 'processor.apply',
+          ),
+        ).called(1);
+
+        // Verify notification sent for affected IDs from link
+        verify(
+          () => updateNotifications.notify(
+            {link.fromId, link.toId, linkNotification},
+            fromSync: true,
+          ),
+        ).called(1);
+      },
+    );
 
     test(
       'embedded link failure inside the journal-entity apply path aborts '
@@ -1095,9 +1098,9 @@ void main() {
         // `EntryLink.toJson()` materializes into a plain map, matching what
         // actually crosses the wire), then mutate the nested runtimeType to
         // an unknown string.
-        final rawJson =
-            jsonDecode(jsonEncode(baseMessage.toJson()))
-                as Map<String, dynamic>;
+        final rawJson = jsonDecode(
+          jsonEncode(baseMessage.toJson()),
+        ) as Map<String, dynamic>;
         (rawJson['entryLink']! as Map<String, dynamic>)['runtimeType'] =
             'causes';
 
@@ -1152,7 +1155,7 @@ void main() {
 
     tearDown(() async {
       await realJournalDb.close();
-      getIt.unregister<Directory>();
+      await getIt.unregister<Directory>();
       documentsDirectory.deleteSync(recursive: true);
     });
 
@@ -1249,7 +1252,7 @@ void main() {
 
     tearDown(() async {
       await realJournalDb.close();
-      getIt.unregister<Directory>();
+      await getIt.unregister<Directory>();
       documentsDirectory.deleteSync(recursive: true);
     });
 

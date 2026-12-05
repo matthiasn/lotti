@@ -67,7 +67,7 @@ MockDayAgent hFastAgent() => MockDayAgent(
 );
 
 class EmptyParsedAgent extends MockDayAgent {
-  EmptyParsedAgent()
+  new()
     : super(
         parseLatency: Duration.zero,
         pendingLatency: Duration.zero,
@@ -79,7 +79,7 @@ class EmptyParsedAgent extends MockDayAgent {
 }
 
 class ThrowingReconcileAgent extends MockDayAgent {
-  ThrowingReconcileAgent()
+  new()
     : super(
         parseLatency: Duration.zero,
         pendingLatency: Duration.zero,
@@ -93,7 +93,7 @@ class ThrowingReconcileAgent extends MockDayAgent {
 }
 
 class InitialBlockingReconcileAgent extends MockDayAgent {
-  InitialBlockingReconcileAgent()
+  new()
     : super(
         parseLatency: Duration.zero,
         pendingLatency: Duration.zero,
@@ -117,7 +117,7 @@ class InitialBlockingReconcileAgent extends MockDayAgent {
 }
 
 class RefreshBlockingAgent extends MockDayAgent {
-  RefreshBlockingAgent()
+  new()
     : super(
         parseLatency: Duration.zero,
         pendingLatency: Duration.zero,
@@ -148,7 +148,7 @@ class RefreshBlockingAgent extends MockDayAgent {
 /// Parse returns nothing until [ready] flips true (simulating the
 /// capture-submitted parse wake completing), then surfaces one item.
 class LateParseAgent extends MockDayAgent {
-  LateParseAgent()
+  new()
     : super(
         parseLatency: Duration.zero,
         pendingLatency: Duration.zero,
@@ -263,7 +263,7 @@ Future<void> hPumpModal(
 /// Agent whose parse step surfaces a matched item that has no resolved
 /// task id, exercising the capture-item fallback in `_draftingSelections`.
 class MatchedWithoutTaskIdAgent extends MockDayAgent {
-  MatchedWithoutTaskIdAgent()
+  new()
     : super(
         parseLatency: Duration.zero,
         pendingLatency: Duration.zero,
@@ -284,7 +284,7 @@ class MatchedWithoutTaskIdAgent extends MockDayAgent {
 
 /// Agent that records breakCaptureLink calls instead of throwing.
 class BreakLinkRecordingAgent extends MockDayAgent {
-  BreakLinkRecordingAgent()
+  new()
     : super(
         parseLatency: Duration.zero,
         pendingLatency: Duration.zero,
@@ -318,7 +318,7 @@ class BreakLinkRecordingAgent extends MockDayAgent {
 /// are in real captures), while matched-task ids and triage keys draw from a
 /// tiny seed space so they collide across the list and exercise the de-dup path.
 class SelectionSpec {
-  const SelectionSpec({
+  const new({
     required this.kind,
     required this.hasMatchedTaskId,
     required this.matchedTaskSeed,

@@ -115,8 +115,7 @@ void main() {
       expect(
         coverArtGenerationPrompt.systemMessage,
         contains('Dynamic Island'),
-        reason:
-            'iOS Dynamic Island safe zone restriction must be documented in prompt',
+        reason: 'iOS Dynamic Island safe zone restriction must be documented in prompt',
       );
     });
 

@@ -89,24 +89,23 @@ void main() {
     String agentId = 'agent-self',
   }) {
     return AgentDomainEntity.attentionRequest(
-          id: id,
-          agentId: agentId,
-          kind: AttentionRequestKind.task,
-          title: 'Block time',
-          categoryId: 'cat-1',
-          requestedMinutes: 60,
-          impact: 5,
-          urgency: 4,
-          energyFit: AttentionEnergyFit.high,
-          evidenceRefs: const [],
-          scopeKind: AttentionClaimScopeKind.dateRange,
-          targetId: 'task-001',
-          targetKind: 'task',
-          rationale: 'Needs a focus block.',
-          createdAt: DateTime(2024, 3, 14),
-          vectorClock: null,
-        )
-        as AttentionRequestEntity;
+      id: id,
+      agentId: agentId,
+      kind: AttentionRequestKind.task,
+      title: 'Block time',
+      categoryId: 'cat-1',
+      requestedMinutes: 60,
+      impact: 5,
+      urgency: 4,
+      energyFit: AttentionEnergyFit.high,
+      evidenceRefs: const [],
+      scopeKind: AttentionClaimScopeKind.dateRange,
+      targetId: 'task-001',
+      targetKind: 'task',
+      rationale: 'Needs a focus block.',
+      createdAt: DateTime(2024, 3, 14),
+      vectorClock: null,
+    ) as AttentionRequestEntity;
   }
 
   AiLinkedTaskContext linkedContext({

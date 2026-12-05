@@ -38,7 +38,7 @@ import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
 
 class _RejectingTaskCleanupPersistenceLogic extends PersistenceLogic {
-  _RejectingTaskCleanupPersistenceLogic({this.commitBeforeFailure = false})
+  new({this.commitBeforeFailure = false})
     : super(services: buildPersistenceServices());
 
   final bool commitBeforeFailure;
@@ -569,12 +569,11 @@ void main() {
           id: projectId,
           categoryId: 'project-category',
         );
-        getIt
-          ..registerSingleton<ProjectRepository>(projectRepository)
-          ..unregister<PersistenceLogic>()
-          ..registerSingleton<PersistenceLogic>(
-            _RejectingTaskCleanupPersistenceLogic(),
-          );
+        getIt.registerSingleton<ProjectRepository>(projectRepository);
+        await getIt.unregister<PersistenceLogic>();
+        getIt.registerSingleton<PersistenceLogic>(
+          _RejectingTaskCleanupPersistenceLogic(),
+        );
         when(
           () => projectRepository.getProjectById(projectId),
         ).thenAnswer((_) async => project);
@@ -618,12 +617,11 @@ void main() {
           id: projectId,
           categoryId: 'project-category',
         );
-        getIt
-          ..registerSingleton<ProjectRepository>(projectRepository)
-          ..unregister<PersistenceLogic>()
-          ..registerSingleton<PersistenceLogic>(
-            _RejectingTaskCleanupPersistenceLogic(commitBeforeFailure: true),
-          );
+        getIt.registerSingleton<ProjectRepository>(projectRepository);
+        await getIt.unregister<PersistenceLogic>();
+        getIt.registerSingleton<PersistenceLogic>(
+          _RejectingTaskCleanupPersistenceLogic(commitBeforeFailure: true),
+        );
         when(
           () => projectRepository.getProjectById(projectId),
         ).thenAnswer((_) async => project);

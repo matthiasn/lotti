@@ -10,7 +10,7 @@ import 'package:lotti/logic/repositories/checklist_repository.dart';
 import 'package:lotti/services/domain_logging.dart';
 
 class AutoChecklistService {
-  AutoChecklistService({
+  new({
     required this._checklistRepository,
     JournalDb? journalDb,
     DomainLogger? loggingService,

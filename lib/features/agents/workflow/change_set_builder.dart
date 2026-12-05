@@ -56,7 +56,7 @@ typedef ExistingLabelIdsResolver = Future<Set<String>> Function();
 
 /// Result of adding batch items to a [ChangeSetBuilder].
 class BatchAddResult {
-  const BatchAddResult({
+  const new({
     required this.added,
     required this.skipped,
     this.redundant = 0,
@@ -96,7 +96,7 @@ class BatchAddResult {
 /// individual [ChangeItem] entries so each element can be independently
 /// confirmed or rejected by the user.
 class ChangeSetBuilder {
-  ChangeSetBuilder({
+  new({
     required this.agentId,
     required this.taskId,
     required this.threadId,
@@ -608,19 +608,17 @@ class ChangeSetBuilder {
     }
 
     // No eligible existing set — create a new one.
-    final entity =
-        AgentDomainEntity.changeSet(
-              id: _uuid.v4(),
-              agentId: agentId,
-              taskId: taskId,
-              threadId: threadId,
-              runKey: runKey,
-              status: ChangeSetStatus.pending,
-              items: List.unmodifiable(deduped),
-              createdAt: clock.now(),
-              vectorClock: null,
-            )
-            as ChangeSetEntity;
+    final entity = AgentDomainEntity.changeSet(
+      id: _uuid.v4(),
+      agentId: agentId,
+      taskId: taskId,
+      threadId: threadId,
+      runKey: runKey,
+      status: ChangeSetStatus.pending,
+      items: List.unmodifiable(deduped),
+      createdAt: clock.now(),
+      vectorClock: null,
+    ) as ChangeSetEntity;
 
     await syncService.upsertEntity(entity);
     _flushedFingerprints.addAll(deduped.map(ChangeItem.fingerprint));
@@ -785,24 +783,21 @@ class ChangeSetBuilder {
 
     final now = clock.now();
     for (final match in matches) {
-      final decision =
-          AgentDomainEntity.changeDecision(
-                id: _uuid.v4(),
-                agentId: agentId,
-                changeSetId: match.changeSet.id,
-                itemIndex: match.item.originAt(match.itemIndex),
-                toolName: match.item.toolName,
-                verdict: ChangeDecisionVerdict.retracted,
-                actor: DecisionActor.agent,
-                taskId: taskId,
-                retractionReason:
-                    'Superseded by a newer time entry update proposal.',
-                humanSummary: match.item.humanSummary,
-                args: match.item.args,
-                createdAt: now,
-                vectorClock: const VectorClock({}),
-              )
-              as ChangeDecisionEntity;
+      final decision = AgentDomainEntity.changeDecision(
+        id: _uuid.v4(),
+        agentId: agentId,
+        changeSetId: match.changeSet.id,
+        itemIndex: match.item.originAt(match.itemIndex),
+        toolName: match.item.toolName,
+        verdict: ChangeDecisionVerdict.retracted,
+        actor: DecisionActor.agent,
+        taskId: taskId,
+        retractionReason: 'Superseded by a newer time entry update proposal.',
+        humanSummary: match.item.humanSummary,
+        args: match.item.args,
+        createdAt: now,
+        vectorClock: const VectorClock({}),
+      ) as ChangeDecisionEntity;
       await syncService.upsertEntity(decision);
     }
   }

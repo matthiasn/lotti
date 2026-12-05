@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'template_performance_metrics.dart';
@@ -9,6 +9,7 @@ part of 'template_performance_metrics.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $TemplatePerformanceMetricsCopyWith<TemplatePerformanceMetrics> get copyWith => 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TemplatePerformanceMetrics&&(identical(other.templateId, templateId) || other.templateId == templateId)&&(identical(other.totalWakes, totalWakes) || other.totalWakes == totalWakes)&&(identical(other.successCount, successCount) || other.successCount == successCount)&&(identical(other.failureCount, failureCount) || other.failureCount == failureCount)&&(identical(other.successRate, successRate) || other.successRate == successRate)&&(identical(other.averageDuration, averageDuration) || other.averageDuration == averageDuration)&&(identical(other.firstWakeAt, firstWakeAt) || other.firstWakeAt == firstWakeAt)&&(identical(other.lastWakeAt, lastWakeAt) || other.lastWakeAt == lastWakeAt)&&(identical(other.activeInstanceCount, activeInstanceCount) || other.activeInstanceCount == activeInstanceCount));
+  final _this = this as TemplatePerformanceMetrics;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TemplatePerformanceMetrics&&(identical(other.templateId, _this.templateId) || other.templateId == _this.templateId)&&(identical(other.totalWakes, _this.totalWakes) || other.totalWakes == _this.totalWakes)&&(identical(other.successCount, _this.successCount) || other.successCount == _this.successCount)&&(identical(other.failureCount, _this.failureCount) || other.failureCount == _this.failureCount)&&(identical(other.successRate, _this.successRate) || other.successRate == _this.successRate)&&(identical(other.averageDuration, _this.averageDuration) || other.averageDuration == _this.averageDuration)&&(identical(other.firstWakeAt, _this.firstWakeAt) || other.firstWakeAt == _this.firstWakeAt)&&(identical(other.lastWakeAt, _this.lastWakeAt) || other.lastWakeAt == _this.lastWakeAt)&&(identical(other.activeInstanceCount, _this.activeInstanceCount) || other.activeInstanceCount == _this.activeInstanceCount));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,templateId,totalWakes,successCount,failureCount,successRate,averageDuration,firstWakeAt,lastWakeAt,activeInstanceCount);
+int get hashCode {
+  final _this = this as TemplatePerformanceMetrics;
+  return Object.hash(runtimeType,_this.templateId,_this.totalWakes,_this.successCount,_this.failureCount,_this.successRate,_this.averageDuration,_this.firstWakeAt,_this.lastWakeAt,_this.activeInstanceCount);
+}
 
 @override
 String toString() {
-  return 'TemplatePerformanceMetrics(templateId: $templateId, totalWakes: $totalWakes, successCount: $successCount, failureCount: $failureCount, successRate: $successRate, averageDuration: $averageDuration, firstWakeAt: $firstWakeAt, lastWakeAt: $lastWakeAt, activeInstanceCount: $activeInstanceCount)';
+  final _this = this as TemplatePerformanceMetrics;
+  return 'TemplatePerformanceMetrics(templateId: ${_this.templateId}, totalWakes: ${_this.totalWakes}, successCount: ${_this.successCount}, failureCount: ${_this.failureCount}, successRate: ${_this.successRate}, averageDuration: ${_this.averageDuration}, firstWakeAt: ${_this.firstWakeAt}, lastWakeAt: ${_this.lastWakeAt}, activeInstanceCount: ${_this.activeInstanceCount})';
 }
 
 
@@ -63,7 +69,7 @@ class _$TemplatePerformanceMetricsCopyWithImpl<$Res>
 /// Create a copy of TemplatePerformanceMetrics
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? templateId = null,Object? totalWakes = null,Object? successCount = null,Object? failureCount = null,Object? successRate = null,Object? averageDuration = freezed,Object? firstWakeAt = freezed,Object? lastWakeAt = freezed,Object? activeInstanceCount = null,}) {
-  return _then(_self.copyWith(
+  return _then(TemplatePerformanceMetrics(
 templateId: null == templateId ? _self.templateId : templateId // ignore: cast_nullable_to_non_nullable
 as String,totalWakes: null == totalWakes ? _self.totalWakes : totalWakes // ignore: cast_nullable_to_non_nullable
 as int,successCount: null == successCount ? _self.successCount : successCount // ignore: cast_nullable_to_non_nullable
@@ -237,16 +243,18 @@ _$TemplatePerformanceMetricsCopyWith<_TemplatePerformanceMetrics> get copyWith =
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TemplatePerformanceMetrics&&(identical(other.templateId, templateId) || other.templateId == templateId)&&(identical(other.totalWakes, totalWakes) || other.totalWakes == totalWakes)&&(identical(other.successCount, successCount) || other.successCount == successCount)&&(identical(other.failureCount, failureCount) || other.failureCount == failureCount)&&(identical(other.successRate, successRate) || other.successRate == successRate)&&(identical(other.averageDuration, averageDuration) || other.averageDuration == averageDuration)&&(identical(other.firstWakeAt, firstWakeAt) || other.firstWakeAt == firstWakeAt)&&(identical(other.lastWakeAt, lastWakeAt) || other.lastWakeAt == lastWakeAt)&&(identical(other.activeInstanceCount, activeInstanceCount) || other.activeInstanceCount == activeInstanceCount));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TemplatePerformanceMetrics&&(identical(other.templateId, templateId) || other.templateId == templateId)&&(identical(other.totalWakes, totalWakes) || other.totalWakes == totalWakes)&&(identical(other.successCount, successCount) || other.successCount == successCount)&&(identical(other.failureCount, failureCount) || other.failureCount == failureCount)&&(identical(other.successRate, successRate) || other.successRate == successRate)&&(identical(other.averageDuration, averageDuration) || other.averageDuration == averageDuration)&&(identical(other.firstWakeAt, firstWakeAt) || other.firstWakeAt == firstWakeAt)&&(identical(other.lastWakeAt, lastWakeAt) || other.lastWakeAt == lastWakeAt)&&(identical(other.activeInstanceCount, activeInstanceCount) || other.activeInstanceCount == activeInstanceCount));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,templateId,totalWakes,successCount,failureCount,successRate,averageDuration,firstWakeAt,lastWakeAt,activeInstanceCount);
+int get hashCode {
+    return Object.hash(runtimeType,templateId,totalWakes,successCount,failureCount,successRate,averageDuration,firstWakeAt,lastWakeAt,activeInstanceCount);
+}
 
 @override
 String toString() {
-  return 'TemplatePerformanceMetrics(templateId: $templateId, totalWakes: $totalWakes, successCount: $successCount, failureCount: $failureCount, successRate: $successRate, averageDuration: $averageDuration, firstWakeAt: $firstWakeAt, lastWakeAt: $lastWakeAt, activeInstanceCount: $activeInstanceCount)';
+    return 'TemplatePerformanceMetrics(templateId: $templateId, totalWakes: $totalWakes, successCount: $successCount, failureCount: $failureCount, successRate: $successRate, averageDuration: $averageDuration, firstWakeAt: $firstWakeAt, lastWakeAt: $lastWakeAt, activeInstanceCount: $activeInstanceCount)';
 }
 
 

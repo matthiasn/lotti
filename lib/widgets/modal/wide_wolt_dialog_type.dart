@@ -10,7 +10,7 @@ import 'package:wolt_modal_sheet/wolt_modal_sheet.dart';
 /// [widthFraction] of the window, never less than the standard dialog's
 /// width, so what was written for a wide page reads as one.
 class WideWoltDialogType extends WoltDialogType {
-  const WideWoltDialogType({this.widthFraction = 0.8});
+  const new({this.widthFraction = 0.8});
 
   /// The share of the available width the dialog takes.
   final double widthFraction;

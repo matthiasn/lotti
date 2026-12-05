@@ -23,7 +23,7 @@ import 'package:material_ui/material_ui.dart';
 /// lines share an axis. The add action dispatches to the right survey runner by
 /// `surveyType`.
 class DashboardSurveyChart extends ConsumerWidget {
-  const DashboardSurveyChart({
+  const new({
     required this.chartConfig,
     required this.rangeStart,
     required this.rangeEnd,

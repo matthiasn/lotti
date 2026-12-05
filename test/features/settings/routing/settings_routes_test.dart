@@ -64,7 +64,7 @@ enum _GeneratedSettingsUrlSuffix {
 }
 
 class _GeneratedSettingsUrl {
-  const _GeneratedSettingsUrl({
+  const new({
     required this.entry,
     required this.suffix,
     required this.withQuery,

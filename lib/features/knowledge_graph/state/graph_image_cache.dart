@@ -13,7 +13,7 @@ library;
 import 'dart:ui' as ui;
 
 class _CacheEntry {
-  const _CacheEntry(this.image, this.extent, this.signature);
+  const new(this.image, this.extent, this.signature);
 
   final ui.Image image;
 

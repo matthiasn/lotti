@@ -35,7 +35,7 @@ enum _GeneratedProjectProfileSlot { none, profile }
 enum _GeneratedProjectCategorySlot { empty, single, pair }
 
 class _GeneratedProjectAgentCreateScenario {
-  const _GeneratedProjectAgentCreateScenario({
+  const new({
     required this.templateSlot,
     required this.duplicateExists,
     required this.stateSlot,

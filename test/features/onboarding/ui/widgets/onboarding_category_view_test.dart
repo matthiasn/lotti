@@ -39,8 +39,7 @@ void main() {
           width: 390,
           child: OnboardingCategoryView(
             title: 'Where should your AI work?',
-            explanation:
-                'Lotti keeps each area of your life in its own space, so tasks stay relevant.',
+            explanation: 'Lotti keeps each area of your life in its own space, so tasks stay relevant.',
             whyLabel: 'Why areas?',
             continueLabel: 'Continue',
             addOwnLabel: 'Add your own',

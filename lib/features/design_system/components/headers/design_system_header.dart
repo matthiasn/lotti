@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// [trailingActions], and a [trailingAvatar]. All spacing/typography resolve
 /// from design tokens.
 class DesignSystemHeader extends StatelessWidget {
-  const DesignSystemHeader({
+  const new({
     required this.title,
     this.leading,
     this.breadcrumbs,
@@ -118,7 +118,7 @@ class DesignSystemHeader extends StatelessWidget {
 }
 
 class _TrailingCluster extends StatelessWidget {
-  const _TrailingCluster({
+  const new({
     required this.actions,
     this.leadingGap,
     this.avatar,

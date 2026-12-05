@@ -36,7 +36,7 @@ import 'package:openai_dart/openai_dart.dart';
 /// Gemini/DashScope image APIs. Owns the HTTP-backed sub-repositories so
 /// [close] can dispose them.
 class CloudInferenceGenerateMore {
-  CloudInferenceGenerateMore({
+  new({
     required this._ollamaRepository,
     required this._geminiRepository,
     required this._dashScopeRepository,

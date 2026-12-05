@@ -683,7 +683,7 @@ void main() {
 /// category seed (0 → uncategorized), and an integer unit driving all four
 /// metrics so cross-metric sums stay fp-exact.
 class CallSpec {
-  const CallSpec({
+  const new({
     required this.dayOffset,
     required this.categorySeed,
     required this.unit,

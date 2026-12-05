@@ -21,7 +21,7 @@ WidgetbookComponent buildDesignSystemTaskFilterWidgetbookComponent() {
 }
 
 class _TaskFilterOverviewPage extends StatefulWidget {
-  const _TaskFilterOverviewPage();
+  const new();
 
   @override
   State<_TaskFilterOverviewPage> createState() =>
@@ -124,7 +124,7 @@ class _TaskFilterOverviewPageState extends State<_TaskFilterOverviewPage> {
 }
 
 class _TaskFilterStatePanelTitle extends StatelessWidget {
-  const _TaskFilterStatePanelTitle();
+  const new();
 
   @override
   Widget build(BuildContext context) {

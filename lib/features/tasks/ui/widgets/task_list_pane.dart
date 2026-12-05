@@ -21,7 +21,7 @@ import 'package:material_ui/material_ui.dart';
 /// [TaskListSectionsList] of the visible sections. Search/filter/selection
 /// interactions are forwarded to the supplied callbacks.
 class TaskListPane extends StatelessWidget {
-  const TaskListPane({
+  const new({
     required this.state,
     required this.onTaskSelected,
     required this.onSearchChanged,
@@ -87,7 +87,7 @@ class TaskListPane extends StatelessWidget {
 /// previous/next task ids. Owns a single hovered-task-id notifier shared across
 /// rows so only one row highlights at a time.
 class TaskListSectionsList extends StatefulWidget {
-  const TaskListSectionsList({
+  const new({
     required this.sections,
     required this.sortOption,
     required this.selectedTaskId,
@@ -216,7 +216,7 @@ TaskBrowseSectionKey _sectionKeyForSection(
 }
 
 class _TaskShowcaseBrowseItem {
-  const _TaskShowcaseBrowseItem({
+  const new({
     required this.record,
     required this.sectionTitle,
     required this.entry,
@@ -232,7 +232,7 @@ class _TaskShowcaseBrowseItem {
 /// `onFilterChanged` is null, chips are non-removable and tapping any chip
 /// opens the filter modal via `onFilterPressed`.
 class TaskListActiveFilters extends StatelessWidget {
-  const TaskListActiveFilters({
+  const new({
     required this.state,
     required this.onFilterPressed,
     this.onFilterChanged,
@@ -341,7 +341,7 @@ class TaskListActiveFilters extends StatelessWidget {
 }
 
 class _ActiveFilterChip {
-  const _ActiveFilterChip({
+  const new({
     required this.label,
     this.priority,
     this.onRemove,
@@ -363,7 +363,7 @@ TaskPriority? _taskPriorityForId(String id) {
 }
 
 class _TaskListSearchHeader extends StatelessWidget {
-  const _TaskListSearchHeader({
+  const new({
     required this.query,
     required this.onSearchChanged,
     required this.onSearchCleared,

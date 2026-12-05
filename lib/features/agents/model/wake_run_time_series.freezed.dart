@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'wake_run_time_series.dart';
@@ -9,6 +9,7 @@ part of 'wake_run_time_series.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $WakeRunTimeSeriesCopyWith<WakeRunTimeSeries> get copyWith => _$WakeRunTimeSerie
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WakeRunTimeSeries&&const DeepCollectionEquality().equals(other.dailyBuckets, dailyBuckets)&&const DeepCollectionEquality().equals(other.versionBuckets, versionBuckets));
+  final _this = this as WakeRunTimeSeries;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WakeRunTimeSeries&&const DeepCollectionEquality().equals(other.dailyBuckets, _this.dailyBuckets)&&const DeepCollectionEquality().equals(other.versionBuckets, _this.versionBuckets));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(dailyBuckets),const DeepCollectionEquality().hash(versionBuckets));
+int get hashCode {
+  final _this = this as WakeRunTimeSeries;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.dailyBuckets),const DeepCollectionEquality().hash(_this.versionBuckets));
+}
 
 @override
 String toString() {
-  return 'WakeRunTimeSeries(dailyBuckets: $dailyBuckets, versionBuckets: $versionBuckets)';
+  final _this = this as WakeRunTimeSeries;
+  return 'WakeRunTimeSeries(dailyBuckets: ${_this.dailyBuckets}, versionBuckets: ${_this.versionBuckets})';
 }
 
 
@@ -63,7 +69,7 @@ class _$WakeRunTimeSeriesCopyWithImpl<$Res>
 /// Create a copy of WakeRunTimeSeries
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? dailyBuckets = null,Object? versionBuckets = null,}) {
-  return _then(_self.copyWith(
+  return _then(WakeRunTimeSeries(
 dailyBuckets: null == dailyBuckets ? _self.dailyBuckets : dailyBuckets // ignore: cast_nullable_to_non_nullable
 as List<DailyWakeBucket>,versionBuckets: null == versionBuckets ? _self.versionBuckets : versionBuckets // ignore: cast_nullable_to_non_nullable
 as List<VersionPerformanceBucket>,
@@ -207,7 +213,7 @@ return $default(_that.dailyBuckets,_that.versionBuckets);case _:
 
 
 class _WakeRunTimeSeries implements WakeRunTimeSeries {
-  const _WakeRunTimeSeries({required final  List<DailyWakeBucket> dailyBuckets, required final  List<VersionPerformanceBucket> versionBuckets}): _dailyBuckets = dailyBuckets,_versionBuckets = versionBuckets;
+  const _WakeRunTimeSeries({required  List<DailyWakeBucket> dailyBuckets, required  List<VersionPerformanceBucket> versionBuckets}): _dailyBuckets = dailyBuckets,_versionBuckets = versionBuckets;
   
 
  final  List<DailyWakeBucket> _dailyBuckets;
@@ -235,16 +241,18 @@ _$WakeRunTimeSeriesCopyWith<_WakeRunTimeSeries> get copyWith => __$WakeRunTimeSe
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WakeRunTimeSeries&&const DeepCollectionEquality().equals(other._dailyBuckets, _dailyBuckets)&&const DeepCollectionEquality().equals(other._versionBuckets, _versionBuckets));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WakeRunTimeSeries&&const DeepCollectionEquality().equals(other.dailyBuckets, _dailyBuckets)&&const DeepCollectionEquality().equals(other.versionBuckets, _versionBuckets));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_dailyBuckets),const DeepCollectionEquality().hash(_versionBuckets));
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_dailyBuckets),const DeepCollectionEquality().hash(_versionBuckets));
+}
 
 @override
 String toString() {
-  return 'WakeRunTimeSeries(dailyBuckets: $dailyBuckets, versionBuckets: $versionBuckets)';
+    return 'WakeRunTimeSeries(dailyBuckets: $dailyBuckets, versionBuckets: $versionBuckets)';
 }
 
 
@@ -297,16 +305,21 @@ $DailyWakeBucketCopyWith<DailyWakeBucket> get copyWith => _$DailyWakeBucketCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DailyWakeBucket&&(identical(other.date, date) || other.date == date)&&(identical(other.successCount, successCount) || other.successCount == successCount)&&(identical(other.failureCount, failureCount) || other.failureCount == failureCount)&&(identical(other.successRate, successRate) || other.successRate == successRate)&&(identical(other.averageDuration, averageDuration) || other.averageDuration == averageDuration));
+  final _this = this as DailyWakeBucket;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DailyWakeBucket&&(identical(other.date, _this.date) || other.date == _this.date)&&(identical(other.successCount, _this.successCount) || other.successCount == _this.successCount)&&(identical(other.failureCount, _this.failureCount) || other.failureCount == _this.failureCount)&&(identical(other.successRate, _this.successRate) || other.successRate == _this.successRate)&&(identical(other.averageDuration, _this.averageDuration) || other.averageDuration == _this.averageDuration));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,date,successCount,failureCount,successRate,averageDuration);
+int get hashCode {
+  final _this = this as DailyWakeBucket;
+  return Object.hash(runtimeType,_this.date,_this.successCount,_this.failureCount,_this.successRate,_this.averageDuration);
+}
 
 @override
 String toString() {
-  return 'DailyWakeBucket(date: $date, successCount: $successCount, failureCount: $failureCount, successRate: $successRate, averageDuration: $averageDuration)';
+  final _this = this as DailyWakeBucket;
+  return 'DailyWakeBucket(date: ${_this.date}, successCount: ${_this.successCount}, failureCount: ${_this.failureCount}, successRate: ${_this.successRate}, averageDuration: ${_this.averageDuration})';
 }
 
 
@@ -335,7 +348,7 @@ class _$DailyWakeBucketCopyWithImpl<$Res>
 /// Create a copy of DailyWakeBucket
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? date = null,Object? successCount = null,Object? failureCount = null,Object? successRate = null,Object? averageDuration = null,}) {
-  return _then(_self.copyWith(
+  return _then(DailyWakeBucket(
 date: null == date ? _self.date : date // ignore: cast_nullable_to_non_nullable
 as DateTime,successCount: null == successCount ? _self.successCount : successCount // ignore: cast_nullable_to_non_nullable
 as int,failureCount: null == failureCount ? _self.failureCount : failureCount // ignore: cast_nullable_to_non_nullable
@@ -501,16 +514,18 @@ _$DailyWakeBucketCopyWith<_DailyWakeBucket> get copyWith => __$DailyWakeBucketCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DailyWakeBucket&&(identical(other.date, date) || other.date == date)&&(identical(other.successCount, successCount) || other.successCount == successCount)&&(identical(other.failureCount, failureCount) || other.failureCount == failureCount)&&(identical(other.successRate, successRate) || other.successRate == successRate)&&(identical(other.averageDuration, averageDuration) || other.averageDuration == averageDuration));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DailyWakeBucket&&(identical(other.date, date) || other.date == date)&&(identical(other.successCount, successCount) || other.successCount == successCount)&&(identical(other.failureCount, failureCount) || other.failureCount == failureCount)&&(identical(other.successRate, successRate) || other.successRate == successRate)&&(identical(other.averageDuration, averageDuration) || other.averageDuration == averageDuration));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,date,successCount,failureCount,successRate,averageDuration);
+int get hashCode {
+    return Object.hash(runtimeType,date,successCount,failureCount,successRate,averageDuration);
+}
 
 @override
 String toString() {
-  return 'DailyWakeBucket(date: $date, successCount: $successCount, failureCount: $failureCount, successRate: $successRate, averageDuration: $averageDuration)';
+    return 'DailyWakeBucket(date: $date, successCount: $successCount, failureCount: $failureCount, successRate: $successRate, averageDuration: $averageDuration)';
 }
 
 
@@ -566,16 +581,21 @@ $VersionPerformanceBucketCopyWith<VersionPerformanceBucket> get copyWith => _$Ve
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is VersionPerformanceBucket&&(identical(other.versionId, versionId) || other.versionId == versionId)&&(identical(other.versionNumber, versionNumber) || other.versionNumber == versionNumber)&&(identical(other.totalRuns, totalRuns) || other.totalRuns == totalRuns)&&(identical(other.successRate, successRate) || other.successRate == successRate)&&(identical(other.averageDuration, averageDuration) || other.averageDuration == averageDuration));
+  final _this = this as VersionPerformanceBucket;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is VersionPerformanceBucket&&(identical(other.versionId, _this.versionId) || other.versionId == _this.versionId)&&(identical(other.versionNumber, _this.versionNumber) || other.versionNumber == _this.versionNumber)&&(identical(other.totalRuns, _this.totalRuns) || other.totalRuns == _this.totalRuns)&&(identical(other.successRate, _this.successRate) || other.successRate == _this.successRate)&&(identical(other.averageDuration, _this.averageDuration) || other.averageDuration == _this.averageDuration));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,versionId,versionNumber,totalRuns,successRate,averageDuration);
+int get hashCode {
+  final _this = this as VersionPerformanceBucket;
+  return Object.hash(runtimeType,_this.versionId,_this.versionNumber,_this.totalRuns,_this.successRate,_this.averageDuration);
+}
 
 @override
 String toString() {
-  return 'VersionPerformanceBucket(versionId: $versionId, versionNumber: $versionNumber, totalRuns: $totalRuns, successRate: $successRate, averageDuration: $averageDuration)';
+  final _this = this as VersionPerformanceBucket;
+  return 'VersionPerformanceBucket(versionId: ${_this.versionId}, versionNumber: ${_this.versionNumber}, totalRuns: ${_this.totalRuns}, successRate: ${_this.successRate}, averageDuration: ${_this.averageDuration})';
 }
 
 
@@ -604,7 +624,7 @@ class _$VersionPerformanceBucketCopyWithImpl<$Res>
 /// Create a copy of VersionPerformanceBucket
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? versionId = null,Object? versionNumber = null,Object? totalRuns = null,Object? successRate = null,Object? averageDuration = null,}) {
-  return _then(_self.copyWith(
+  return _then(VersionPerformanceBucket(
 versionId: null == versionId ? _self.versionId : versionId // ignore: cast_nullable_to_non_nullable
 as String,versionNumber: null == versionNumber ? _self.versionNumber : versionNumber // ignore: cast_nullable_to_non_nullable
 as int,totalRuns: null == totalRuns ? _self.totalRuns : totalRuns // ignore: cast_nullable_to_non_nullable
@@ -770,16 +790,18 @@ _$VersionPerformanceBucketCopyWith<_VersionPerformanceBucket> get copyWith => __
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _VersionPerformanceBucket&&(identical(other.versionId, versionId) || other.versionId == versionId)&&(identical(other.versionNumber, versionNumber) || other.versionNumber == versionNumber)&&(identical(other.totalRuns, totalRuns) || other.totalRuns == totalRuns)&&(identical(other.successRate, successRate) || other.successRate == successRate)&&(identical(other.averageDuration, averageDuration) || other.averageDuration == averageDuration));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _VersionPerformanceBucket&&(identical(other.versionId, versionId) || other.versionId == versionId)&&(identical(other.versionNumber, versionNumber) || other.versionNumber == versionNumber)&&(identical(other.totalRuns, totalRuns) || other.totalRuns == totalRuns)&&(identical(other.successRate, successRate) || other.successRate == successRate)&&(identical(other.averageDuration, averageDuration) || other.averageDuration == averageDuration));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,versionId,versionNumber,totalRuns,successRate,averageDuration);
+int get hashCode {
+    return Object.hash(runtimeType,versionId,versionNumber,totalRuns,successRate,averageDuration);
+}
 
 @override
 String toString() {
-  return 'VersionPerformanceBucket(versionId: $versionId, versionNumber: $versionNumber, totalRuns: $totalRuns, successRate: $successRate, averageDuration: $averageDuration)';
+    return 'VersionPerformanceBucket(versionId: $versionId, versionNumber: $versionNumber, totalRuns: $totalRuns, successRate: $successRate, averageDuration: $averageDuration)';
 }
 
 

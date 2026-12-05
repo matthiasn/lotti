@@ -4,11 +4,10 @@ import 'package:lotti/logic/persistence_logic_contract.dart';
 
 /// Writes [updated] under [precondition]; the default is
 /// `PersistenceLogicContract.updateDbEntity`.
-typedef StoredWrite =
-    Future<bool?> Function(
-      JournalEntity updated,
-      Future<bool> Function() precondition,
-    );
+typedef StoredWrite = Future<bool?> Function(
+  JournalEntity updated,
+  Future<bool> Function() precondition,
+);
 
 /// Writes the version [build] makes of the stored entry [id] — `null` when
 /// there is nothing to write — and applies it only while the stored row is

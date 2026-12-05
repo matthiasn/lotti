@@ -13,7 +13,7 @@ final embeddingBackfillControllerProvider =
     );
 
 class EmbeddingBackfillState {
-  const EmbeddingBackfillState({
+  const new({
     this.progress = 0,
     this.isRunning = false,
     this.error,
@@ -51,7 +51,7 @@ class EmbeddingBackfillState {
 
 /// Services resolved during the guard phase and passed into the body.
 class _BackfillServices {
-  _BackfillServices({
+  new({
     required this.journalDb,
     required this.embeddingStore,
     required this.embeddingRepository,

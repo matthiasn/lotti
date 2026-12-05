@@ -3163,7 +3163,7 @@ data: not valid json 5
 /// A generated list of [ChatCompletionMessage]s covering every supported
 /// role variant, paired with per-message expectations for the converted map.
 class _MistralMessagesScenario {
-  _MistralMessagesScenario({required int count, required int seed})
+  new({required int count, required int seed})
     : _kinds = List.generate(count, (i) => (seed + i) % 5);
 
   final List<int> _kinds;
@@ -3255,7 +3255,7 @@ extension _AnyMistralMessagesScenario on glados.Any {
 /// A non-timeout, non-format transport error used to exercise the generic
 /// `Exception` branch of `listModels`.
 class _TransportFailure implements Exception {
-  const _TransportFailure();
+  const new();
 
   @override
   String toString() => 'transport failure';

@@ -53,7 +53,7 @@ void main() {
           const MethodChannel('plugins.flutter.io/path_provider'),
           null,
         );
-    getIt.unregister<Directory>();
+    await getIt.unregister<Directory>();
     if (previousDirectory != null) {
       getIt.registerSingleton<Directory>(previousDirectory!);
     }

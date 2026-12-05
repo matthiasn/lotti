@@ -16,7 +16,7 @@ part of 'journal_card.dart';
 /// the entry's own content, and structured data (health, workout, measurement,
 /// survey) is humanised into compact chips instead of raw `key: value` dumps.
 class ModernJournalCard extends StatelessWidget {
-  const ModernJournalCard({
+  const new({
     required this.item,
     this.showLinkedDuration = false,
     this.removeHorizontalMargin = false,
@@ -81,7 +81,7 @@ class ModernJournalCard extends StatelessWidget {
 
 /// The shared visual anatomy every journal card is laid out with.
 class _EntryCardScaffold extends StatelessWidget {
-  const _EntryCardScaffold({
+  const new({
     required this.icon,
     required this.iconColor,
     required this.title,
@@ -170,7 +170,7 @@ class _EntryCardScaffold extends StatelessWidget {
 /// now conveyed by the colour of the glyph tile, so no category badge is shown
 /// here (a meta-row badge previously collided with the date).
 class _MetaRow extends StatelessWidget {
-  const _MetaRow({required this.dateLabel});
+  const new({required this.dateLabel});
 
   final String dateLabel;
 
@@ -193,7 +193,7 @@ class _MetaRow extends StatelessWidget {
 /// Habit completions resolve the habit definition via a notification-driven
 /// stream so the card live-updates when the habit (or privacy) changes.
 class _HabitCompletionContent extends StatefulWidget {
-  const _HabitCompletionContent({
+  const new({
     required this.habitCompletion,
     required this.dateLabel,
     this.trailing,
@@ -333,7 +333,7 @@ class _HabitCompletionContentState extends State<_HabitCompletionContent> {
 /// Checklists resolve their completion (`done/total`) via the shared
 /// completion controller so the card surfaces progress at a glance.
 class _ChecklistContent extends ConsumerWidget {
-  const _ChecklistContent({
+  const new({
     required this.checklist,
     required this.dateLabel,
     required this.iconColor,
@@ -403,7 +403,7 @@ class _ChecklistContent extends ConsumerWidget {
 
 /// A thin, rounded completion bar used by the checklist card.
 class _TypeProgressBar extends StatelessWidget {
-  const _TypeProgressBar({required this.value});
+  const new({required this.value});
 
   final double value;
 
@@ -426,7 +426,7 @@ class _TypeProgressBar extends StatelessWidget {
 
 /// Internal widget that listens to label updates to rebuild when labels change.
 class _JournalCardLabelsRow extends ConsumerWidget {
-  const _JournalCardLabelsRow({required this.labelIds});
+  const new({required this.labelIds});
 
   final List<String> labelIds;
 

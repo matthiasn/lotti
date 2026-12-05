@@ -26,7 +26,7 @@ abstract class ContactLauncher {
 
 /// The `url_launcher` implementation.
 class UrlLauncherContactLauncher implements ContactLauncher {
-  UrlLauncherContactLauncher({
+  new({
     DomainLogger? logger,
     Future<bool> Function(Uri)? canLaunchUrl,
     Future<bool> Function(Uri)? launchUrl,

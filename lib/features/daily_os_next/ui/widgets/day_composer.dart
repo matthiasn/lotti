@@ -10,8 +10,10 @@ import 'package:material_ui/material_ui.dart';
 
 /// Hands finished words to the host, with the recording behind them when
 /// they were spoken.
-typedef DayComposerSubmitter =
-    Future<void> Function(String transcript, {String? audioId});
+typedef DayComposerSubmitter = Future<void> Function(
+  String transcript, {
+  String? audioId,
+});
 
 /// Talks to the day's planner from the bottom of the Day surface, spoken or
 /// typed in one place: the empty day's check-in, and on a planned day what
@@ -33,7 +35,7 @@ typedef DayComposerSubmitter =
 /// planning sheet's Capture step, which the onboarding spotlight opens over
 /// this page, and that sheet's typing, recordings and failures are left to it.
 class DayComposer extends ConsumerStatefulWidget {
-  const DayComposer({
+  const new({
     required this.day,
     required this.onSubmit,
     this.hintText,

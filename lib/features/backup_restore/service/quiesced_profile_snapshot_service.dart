@@ -17,7 +17,7 @@ const profileBackupPayloadDirectoryName = 'payload';
 
 /// Base failure reported while staging a quiesced profile.
 class ProfileSnapshotException implements Exception {
-  const ProfileSnapshotException(this.message, {this.cause});
+  const new(this.message, {this.cause});
 
   /// Actionable failure description.
   final String message;
@@ -33,19 +33,19 @@ class ProfileSnapshotException implements Exception {
 
 /// The source changed after capture began and cannot be trusted as quiesced.
 class ProfileSnapshotSourceChangedException extends ProfileSnapshotException {
-  const ProfileSnapshotSourceChangedException(super.message, {super.cause});
+  const new(super.message, {super.cause});
 }
 
 /// Staged bytes or a SQLite database failed integrity validation.
 class ProfileSnapshotValidationException extends ProfileSnapshotException {
-  const ProfileSnapshotValidationException(super.message, {super.cause});
+  const new(super.message, {super.cause});
 }
 
 /// Deterministic lifecycle seams for real-I/O snapshot tests.
 @visibleForTesting
 @immutable
 class ProfileSnapshotTestHooks {
-  const ProfileSnapshotTestHooks({
+  const new({
     this.afterFileCopied,
     this.beforeSourceRehash,
     this.beforeFinalSourceVerification,
@@ -77,7 +77,7 @@ class ProfileSnapshotTestHooks {
 /// A verified snapshot that has been atomically published in the staging root.
 @immutable
 class StagedProfileSnapshot {
-  const StagedProfileSnapshot({
+  const new({
     required this.directory,
     required this.payloadDirectory,
     required this.manifest,
@@ -100,7 +100,7 @@ class StagedProfileSnapshot {
 /// fail closed, so lifecycle code cannot accidentally turn a live filesystem
 /// copy into an apparently valid backup.
 class QuiescedProfileSnapshotService {
-  QuiescedProfileSnapshotService({
+  new({
     String Function()? snapshotIdGenerator,
     DateTime Function()? now,
     @visibleForTesting this.testHooks,
@@ -740,7 +740,7 @@ enum _SnapshotEntryKind { file, directory }
 
 @immutable
 class _SnapshotSourceEntry {
-  const _SnapshotSourceEntry({
+  const new({
     required this.relativePath,
     required this.kind,
     required this.decision,
@@ -755,7 +755,7 @@ class _SnapshotSourceEntry {
 
 @immutable
 class _FileDigest {
-  const _FileDigest({required this.sizeBytes, required this.sha256});
+  const new({required this.sizeBytes, required this.sha256});
 
   final int sizeBytes;
   final String sha256;

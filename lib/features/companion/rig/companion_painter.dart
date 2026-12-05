@@ -20,7 +20,7 @@ enum CompanionFraming {
   /// Head, shoulders and the hands when they come up: the size for a chat.
   bust(Rect.fromLTRB(-115, -452, 115, -222));
 
-  const CompanionFraming(this.window);
+  new(this.window);
 
   /// The part of character space that is fitted into the view.
   final Rect window;
@@ -38,7 +38,7 @@ enum CompanionFraming {
 /// `SupersampledPainter` wrapping this one draws only edges that can alias,
 /// never the full-view gradients.
 class CompanionPainter extends CustomPainter {
-  CompanionPainter({
+  new({
     required this.pose,
     required this.look,
     this.framing = CompanionFraming.full,
@@ -111,7 +111,7 @@ class CompanionPainter extends CustomPainter {
 /// The videos' dark stage behind her: the ground and the light centred on
 /// her, fitted to [framing] the way [CompanionPainter] fits her.
 class CompanionStageGround extends CustomPainter {
-  const CompanionStageGround({this.framing = CompanionFraming.full});
+  const new({this.framing = CompanionFraming.full});
 
   final CompanionFraming framing;
 
@@ -134,7 +134,7 @@ class CompanionStageGround extends CustomPainter {
 
 /// The stage's vignette, darkening the edges of the view over her.
 class CompanionStageVignette extends CustomPainter {
-  const CompanionStageVignette();
+  const new();
 
   @override
   void paint(Canvas canvas, Size size) {

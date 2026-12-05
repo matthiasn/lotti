@@ -44,7 +44,7 @@ SliverWoltModalSheetPage provisionedStatusPage({
 }
 
 class _StatusActionBar extends ConsumerWidget {
-  const _StatusActionBar({
+  const new({
     required this.pageIndexNotifier,
   });
 
@@ -77,7 +77,7 @@ class _StatusActionBar extends ConsumerWidget {
 }
 
 class ProvisionedStatusWidget extends ConsumerWidget {
-  const ProvisionedStatusWidget({super.key, this.embedded = false});
+  const new({super.key, this.embedded = false});
 
   /// True when rendered directly in the settings detail pane rather than
   /// inside the pairing modal. Embedded, there is no sheet to dismiss after

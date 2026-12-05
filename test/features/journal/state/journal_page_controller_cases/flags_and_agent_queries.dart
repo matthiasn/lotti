@@ -473,7 +473,7 @@ void _registerFlagsAndAgentQueries(JournalControllerTestSetup setup) {
 
     tearDown(() async {
       await agentDb.close();
-      getIt.unregister<AgentDatabase>();
+      await getIt.unregister<AgentDatabase>();
     });
 
     test('hasAgent filter returns only tasks with agent links', () {

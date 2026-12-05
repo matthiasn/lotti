@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Returns [SizedBox.shrink] when there are no non-zero data points.
 class EvolutionMttrChart extends StatelessWidget {
-  const EvolutionMttrChart({
+  const new({
     required this.buckets,
     super.key,
   });

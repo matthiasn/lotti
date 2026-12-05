@@ -35,7 +35,7 @@ enum DayVerdictProvenance { ratedByUser, suggestedAndAccepted }
 /// would be contradicting them.
 @immutable
 class DayMark {
-  const DayMark({
+  const new({
     required this.state,
     this.day,
     this.verdict,

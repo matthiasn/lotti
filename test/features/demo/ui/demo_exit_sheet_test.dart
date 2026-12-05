@@ -31,16 +31,14 @@ void main() {
     meta: TestMetadataFactory.create(id: 'note-1'),
     entryText: const EntryText(plainText: 'First line\nSecond line'),
   );
-  final aiProvider =
-      AiConfig.inferenceProvider(
-            id: 'provider-1',
-            baseUrl: 'https://example.test',
-            apiKey: 'real-key',
-            name: 'My real Gemini',
-            createdAt: DateTime(2026, 8),
-            inferenceProviderType: InferenceProviderType.gemini,
-          )
-          as AiConfigInferenceProvider;
+  final aiProvider = AiConfig.inferenceProvider(
+    id: 'provider-1',
+    baseUrl: 'https://example.test',
+    apiKey: 'real-key',
+    name: 'My real Gemini',
+    createdAt: DateTime(2026, 8),
+    inferenceProviderType: InferenceProviderType.gemini,
+  ) as AiConfigInferenceProvider;
 
   setUp(() {
     gateway = MockDemoModeGateway();

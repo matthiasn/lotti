@@ -30,7 +30,7 @@ enum DesignSystemCalendarDayCellVisualState {
 /// showcase hooks ([semanticsLabel], [forcedState]).
 @immutable
 class DesignSystemCalendarDayCellData {
-  const DesignSystemCalendarDayCellData({
+  const new({
     required this.label,
     required this.type,
     this.key,
@@ -55,7 +55,7 @@ class DesignSystemCalendarDayCellData {
 /// connector implied by its [DesignSystemCalendarDayCellData], tracking
 /// hover state and dimming when the cell is disabled.
 class CalendarDayCell extends StatefulWidget {
-  const CalendarDayCell({
+  const new({
     required this.data,
     super.key,
   });
@@ -186,14 +186,14 @@ class _CalendarDayCellState extends State<CalendarDayCell> {
 }
 
 class _CalendarDayCellStyleSpec {
-  const _CalendarDayCellStyleSpec({
+  const new({
     required this.labelStyle,
     required this.labelColor,
     this.backgroundColor,
     this.connectionColor,
   });
 
-  factory _CalendarDayCellStyleSpec.fromTokens({
+  factory fromTokens({
     required DsTokens tokens,
     required DesignSystemCalendarDayCellData data,
     required DesignSystemCalendarDayCellVisualState visualState,

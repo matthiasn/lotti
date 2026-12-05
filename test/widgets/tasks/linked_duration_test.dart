@@ -14,7 +14,7 @@ import '../../mocks/mocks.dart';
 import '../../widget_test_utils.dart';
 
 class _FixedProgressController extends TaskProgressController {
-  _FixedProgressController({required this.fixedState});
+  new({required this.fixedState});
 
   final TaskProgressState? fixedState;
 
@@ -175,7 +175,7 @@ void main() {
 }
 
 class _FixedTimerTextProgressController extends TaskProgressController {
-  _FixedTimerTextProgressController({
+  new({
     required this.progress,
     required this.estimate,
   });

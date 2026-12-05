@@ -23,7 +23,7 @@ const demoMediaDirectory = 'demo_media/penguin_logistics/v1';
 /// and downloads only missing or corrupt assets in the background.
 @immutable
 class DemoMediaAsset {
-  const DemoMediaAsset({
+  const new({
     required this.id,
     required this.fileName,
     required this.sha256,
@@ -515,8 +515,7 @@ final List<DemoMediaAsset> demoMediaAssets = List.unmodifiable([
     sha256: '0c576c2b1f407f1cab83b81c14baa301e70443232c7f8473d337aa68a9c2e151',
     capturedDaysAgo: 1,
     captionEnglish: 'The feeder still aims lunch at Mission Control.',
-    captionGerman:
-        'Der Fütterer zielt das Mittagessen noch immer auf die Missionskontrolle.',
+    captionGerman: 'Der Fütterer zielt das Mittagessen noch immer auf die Missionskontrolle.',
   ),
   _attachment(
     idSeed: 'demo-media-freezer-telemetry',
@@ -535,8 +534,7 @@ final List<DemoMediaAsset> demoMediaAssets = List.unmodifiable([
     sha256: 'a73e3a67effb10ab435a37bd91f22ea7351c5cf22651c0cbfe964d75135cc722',
     capturedDaysAgo: 3,
     captionEnglish: 'Bay C is at 78% humidity, nine points up since Tuesday.',
-    captionGerman:
-        'Bucht C liegt bei 78 % Luftfeuchtigkeit, neun Punkte mehr als am Dienstag.',
+    captionGerman: 'Bucht C liegt bei 78 % Luftfeuchtigkeit, neun Punkte mehr als am Dienstag.',
     categoryId: _habitatEngineering,
   ),
   _attachment(
@@ -546,8 +544,7 @@ final List<DemoMediaAsset> demoMediaAssets = List.unmodifiable([
     sha256: '23809b59d66fa2d62e8c0c6e1f8137617cb0c3cabc63018f1964e71bb6575d14',
     capturedDaysAgo: 5,
     captionEnglish: 'Pallet 14 is not in bay two. Checking the cold ring next.',
-    captionGerman:
-        'Palette 14 ist nicht in Bucht zwei. Als Nächstes prüfen wir den Kühlring.',
+    captionGerman: 'Palette 14 ist nicht in Bucht zwei. Als Nächstes prüfen wir den Kühlring.',
     categoryId: _logisticsSupply,
   ),
   _attachment(

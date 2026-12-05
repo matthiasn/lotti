@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// By default navigates back using [Navigator.maybePop], but accepts a custom
 /// [onPressed] callback.
 class GlassBackButton extends StatelessWidget {
-  const GlassBackButton({
+  const new({
     this.onPressed,
     this.iconColor = Colors.white,
     this.iconSize = 24,

@@ -27,7 +27,7 @@ import 'package:matrix/matrix.dart';
 /// and the key-verification subscription) is reached through the injected
 /// accessors so the collaborator never has to mutate the service directly.
 class MatrixServiceOps {
-  MatrixServiceOps({
+  new({
     required this.gateway,
     required this.loggingService,
     required this.collectSyncMetrics,

@@ -5,7 +5,7 @@ import 'package:lotti/features/companion/rig/rig_math.dart';
 /// the teeth and tongue show, the lips' thickness, and the F/V bite.
 @immutable
 class MouthShape {
-  const MouthShape({
+  const new({
     this.halfWidth = 10.5,
     this.open = 0,
     this.round = 0,
@@ -148,7 +148,7 @@ enum Viseme {
     ),
   );
 
-  const Viseme(this.shape);
+  new(this.shape);
 
   final MouthShape shape;
 }

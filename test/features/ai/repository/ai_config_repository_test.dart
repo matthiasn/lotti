@@ -1435,28 +1435,24 @@ void main() {
 
     int ms(DateTime time) => time.millisecondsSinceEpoch;
 
-    final provider =
-        AiConfig.inferenceProvider(
-              id: 'provider',
-              baseUrl: 'https://api.example.com',
-              apiKey: 'secret-key',
-              name: 'Provider',
-              createdAt: fixedDate,
-              inferenceProviderType: InferenceProviderType.genericOpenAi,
-            )
-            as AiConfigInferenceProvider;
-    final model =
-        AiConfig.model(
-              id: 'model',
-              name: 'Model',
-              providerModelId: 'provider/model',
-              inferenceProviderId: 'provider',
-              createdAt: fixedDate,
-              inputModalities: const [Modality.text],
-              outputModalities: const [Modality.text],
-              isReasoningModel: false,
-            )
-            as AiConfigModel;
+    final provider = AiConfig.inferenceProvider(
+      id: 'provider',
+      baseUrl: 'https://api.example.com',
+      apiKey: 'secret-key',
+      name: 'Provider',
+      createdAt: fixedDate,
+      inferenceProviderType: InferenceProviderType.genericOpenAi,
+    ) as AiConfigInferenceProvider;
+    final model = AiConfig.model(
+      id: 'model',
+      name: 'Model',
+      providerModelId: 'provider/model',
+      inferenceProviderId: 'provider',
+      createdAt: fixedDate,
+      inputModalities: const [Modality.text],
+      outputModalities: const [Modality.text],
+      isReasoningModel: false,
+    ) as AiConfigModel;
 
     /// Both devices hold [configs], as written on A at [t1].
     Future<void> seedBoth(List<AiConfig> configs) async {
@@ -3291,9 +3287,8 @@ void main() {
       // Set up a fresh mock for each test and swap it in for the
       // file-level registration.
       mockOutboxServiceInteg = MockOutboxService();
-      getIt
-        ..unregister<OutboxService>()
-        ..registerSingleton<OutboxService>(mockOutboxServiceInteg);
+      await getIt.unregister<OutboxService>();
+      getIt.registerSingleton<OutboxService>(mockOutboxServiceInteg);
 
       // Set up default behavior
       when(
@@ -3639,7 +3634,7 @@ void main() {
 /// would — just before a deletion of it is applied: the race between the
 /// orphan cleanup's check and its write.
 class _RacingAiConfigDb extends AiConfigDb {
-  _RacingAiConfigDb()
+  new()
     : super(
         inMemoryDatabase: true,
         apiKeyStorage: AiApiKeyStorage.inMemory(),

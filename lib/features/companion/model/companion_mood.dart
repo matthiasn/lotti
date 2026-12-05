@@ -101,7 +101,7 @@ enum CompanionMood {
   /// The look over the glasses: brows down and drawn in, a firm mouth.
   stern(smile: -1.3, brow: -1, tilt: -1.4, squint: 0.3, glanceRate: 0.5);
 
-  const CompanionMood({
+  new({
     this.smile = 0,
     this.smileSkew = 0,
     this.squint = 0,

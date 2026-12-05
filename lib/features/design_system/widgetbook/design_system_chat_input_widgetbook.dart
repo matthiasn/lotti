@@ -36,7 +36,7 @@ abstract final class DesignSystemChatInputWidgetbook {
 }
 
 class _ChatInputStatesPage extends StatelessWidget {
-  const _ChatInputStatesPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {

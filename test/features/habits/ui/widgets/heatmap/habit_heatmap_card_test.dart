@@ -13,7 +13,7 @@ import '../../../../../widget_test_utils.dart';
 /// Serves a fixed [HabitHeatmapData] without touching the database-backed
 /// production controller.
 class _FakeHeatmapController extends HabitHeatmapController {
-  _FakeHeatmapController(this._data);
+  new(this._data);
 
   final HabitHeatmapData _data;
 

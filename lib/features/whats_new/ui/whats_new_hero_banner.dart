@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// 21:9 hero banner with gradient overlay and version badge.
 class HeroBanner extends StatelessWidget {
-  const HeroBanner({
+  const new({
     required this.imageUrl,
     required this.version,
     required this.isLatest,
@@ -74,7 +74,7 @@ class HeroBanner extends StatelessWidget {
 
 /// Fallback display when banner image is unavailable.
 class _BannerFallback extends StatelessWidget {
-  const _BannerFallback();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -110,7 +110,7 @@ class _BannerFallback extends StatelessWidget {
 
 /// Glassmorphism version badge with optional "NEW" indicator.
 class _VersionBadge extends StatelessWidget {
-  const _VersionBadge({
+  const new({
     required this.version,
     required this.isLatest,
     required this.primaryColor,

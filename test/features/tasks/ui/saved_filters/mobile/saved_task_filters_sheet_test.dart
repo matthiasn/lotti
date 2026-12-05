@@ -33,7 +33,7 @@ const _f2 = SavedTaskFilter(
 );
 
 class _RecordingSavedController extends SavedTaskFiltersController {
-  _RecordingSavedController(this._seed);
+  new(this._seed);
   final List<SavedTaskFilter> _seed;
 
   final List<(String id, String name)> renameCalls = [];
@@ -76,7 +76,7 @@ class _RecordingSavedController extends SavedTaskFiltersController {
 }
 
 class _StubPinnedOnly extends SavedTaskFiltersPinnedOnlyController {
-  _StubPinnedOnly({required this.initial});
+  new({required this.initial});
   final bool initial;
 
   final List<bool> setCalls = [];

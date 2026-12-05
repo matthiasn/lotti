@@ -42,7 +42,7 @@ enum GeneratedRecommendationTransitionOperation { resolve, dismiss }
 final hGeneratedRecommendationNow = DateTime(2026, 5, 21, 12, 30);
 
 class GeneratedRecommendationDraft {
-  const GeneratedRecommendationDraft({
+  const new({
     required this.title,
     this.rationale,
     this.priority,
@@ -54,7 +54,7 @@ class GeneratedRecommendationDraft {
 }
 
 class GeneratedRecommendationRecordScenario {
-  const GeneratedRecommendationRecordScenario({
+  const new({
     required this.rawStepsSlot,
     required this.stepSlots,
     required this.existingSlots,
@@ -219,7 +219,7 @@ class GeneratedRecommendationRecordScenario {
 }
 
 class GeneratedRecommendationTransitionScenario {
-  const GeneratedRecommendationTransitionScenario({
+  const new({
     required this.lookupSlot,
     required this.operation,
   });

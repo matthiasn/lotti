@@ -12,7 +12,7 @@ enum _AppShortcutTriggerKind { logicalKey, character }
 /// modifier.
 @immutable
 class AppShortcutBinding {
-  const AppShortcutBinding.primaryKey(
+  const new primaryKey(
     this.key, {
     this.shift = false,
     this.alt = false,
@@ -22,7 +22,7 @@ class AppShortcutBinding {
        character = null,
        usesPrimaryModifier = true;
 
-  const AppShortcutBinding.primaryCharacter(
+  const new primaryCharacter(
     this.character, {
     this.alt = false,
     this.includeRepeats = false,
@@ -32,7 +32,7 @@ class AppShortcutBinding {
        shift = false,
        platforms = null;
 
-  const AppShortcutBinding.allKey(
+  const new allKey(
     this.key, {
     this.shift = false,
     this.alt = false,

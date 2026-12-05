@@ -86,7 +86,7 @@ String _freshPersonId(ImportedContact _) => uuid.v1();
 /// point of the curation model: dormant entities the user never picked would
 /// destroy the nudge signal.
 class ContactImportController extends Notifier<ContactImportState> {
-  ContactImportController({this.mintPersonId = _freshPersonId});
+  new({this.mintPersonId = _freshPersonId});
 
   /// Mints the id a ticked contact's person is created under.
   final PersonIdMinter mintPersonId;

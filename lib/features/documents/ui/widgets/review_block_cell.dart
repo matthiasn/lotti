@@ -24,7 +24,7 @@ import 'package:material_ui/material_ui.dart';
 /// finds the words that changed without reading the paragraph twice, and
 /// not by colour alone.
 class ReviewBlockCell extends StatelessWidget {
-  const ReviewBlockCell({
+  const new({
     required this.kind,
     required this.block,
     required this.emptyLabel,

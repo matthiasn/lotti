@@ -56,7 +56,7 @@ enum TaskMetaDensity {
 /// Watches the task so every row reflects an edit the moment the picker
 /// persists it, while the host stays open.
 class TaskMetaSection extends ConsumerWidget {
-  const TaskMetaSection({
+  const new({
     required this.taskId,
     this.density = TaskMetaDensity.wide,
     this.onStatusPicked,
@@ -193,7 +193,7 @@ class TaskMetaSection extends ConsumerWidget {
 /// [TaskMetaDensity]. Everything else about the row is shared, so the two
 /// hosts cannot drift apart in behaviour, only in measure.
 class TaskMetaFieldRow extends StatelessWidget {
-  const TaskMetaFieldRow({
+  const new({
     required this.label,
     required this.value,
     this.density = TaskMetaDensity.wide,
@@ -286,7 +286,7 @@ TextStyle _unsetStyle(BuildContext context) {
 }
 
 class _StatusValue extends StatelessWidget {
-  const _StatusValue({required this.status});
+  const new({required this.status});
 
   final TaskStatus status;
 
@@ -311,7 +311,7 @@ class _StatusValue extends StatelessWidget {
 }
 
 class _PriorityValue extends StatelessWidget {
-  const _PriorityValue({required this.priority});
+  const new({required this.priority});
 
   final TaskPriority priority;
 
@@ -336,7 +336,7 @@ class _PriorityValue extends StatelessWidget {
 }
 
 class _CategoryValue extends StatelessWidget {
-  const _CategoryValue({required this.categoryId});
+  const new({required this.categoryId});
 
   final String? categoryId;
 
@@ -379,7 +379,7 @@ class _CategoryValue extends StatelessWidget {
 }
 
 class _ProjectValue extends ConsumerWidget {
-  const _ProjectValue({required this.taskId});
+  const new({required this.taskId});
 
   final String taskId;
 
@@ -404,7 +404,7 @@ class _ProjectValue extends ConsumerWidget {
 }
 
 class _DueDateValue extends StatelessWidget {
-  const _DueDateValue({required this.task});
+  const new({required this.task});
 
   final Task task;
 
@@ -439,7 +439,7 @@ class _DueDateValue extends StatelessWidget {
 /// Tracked-of-estimated read-out with the same small progress bar the header
 /// estimate tag carries, or "Not set" when the task has no estimate.
 class _TimeValue extends ConsumerWidget {
-  const _TimeValue({required this.task});
+  const new({required this.task});
 
   final Task task;
 
@@ -489,7 +489,7 @@ class _TimeValue extends ConsumerWidget {
 }
 
 class _LabelsValue extends StatelessWidget {
-  const _LabelsValue({required this.task});
+  const new({required this.task});
 
   final Task task;
 

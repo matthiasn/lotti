@@ -428,7 +428,7 @@ class _ManualMatrixStatsController extends MatrixStatsController {
 }
 
 class _ManualUnverifiedController extends MatrixUnverifiedController {
-  _ManualUnverifiedController(this.devices);
+  new(this.devices);
 
   final List<SyncDeviceInfo> devices;
 
@@ -440,7 +440,7 @@ class _ManualUnverifiedController extends MatrixUnverifiedController {
 /// render deterministically: [terminal] is where importing lands, and the Add
 /// device sheet mints a fixed bundle instead of reading persisted config.
 class _ManualProvisioningController extends ProvisioningController {
-  _ManualProvisioningController({this.terminal});
+  new({this.terminal});
 
   /// Where the flow lands when the bundle is imported. Null keeps the real
   /// progression, which no manual surface needs.
@@ -465,7 +465,7 @@ class _ManualProvisioningController extends ProvisioningController {
 /// The viewfinder as the manual should depict it: a framed target area, not
 /// the black rectangle a camera-less capture would otherwise produce.
 class _ViewfinderStandIn extends StatelessWidget {
-  const _ViewfinderStandIn({required this.side});
+  const new({required this.side});
 
   final double side;
 
@@ -503,7 +503,7 @@ class _ViewfinderStandIn extends StatelessWidget {
 }
 
 class _ManualSyncDevicesController extends SyncDevicesController {
-  _ManualSyncDevicesController(this.devices);
+  new(this.devices);
 
   final List<SyncDeviceInfo> devices;
 
@@ -947,9 +947,8 @@ void main() {
 
     final importedBundle = SyncProvisioningBundle.fromJson(
       jsonDecode(
-            utf8.decode(base64Url.decode(base64Url.normalize(importedText))),
-          )
-          as Map<String, dynamic>,
+        utf8.decode(base64Url.decode(base64Url.normalize(importedText))),
+      ) as Map<String, dynamic>,
     );
     final needsPeerConfirmation =
         importedBundle.kind == SyncBundleKind.handover;
@@ -1050,9 +1049,8 @@ void main() {
 
     final bundle = SyncProvisioningBundle.fromJson(
       jsonDecode(
-            utf8.decode(base64Url.decode(base64Url.normalize(_manualHandover))),
-          )
-          as Map<String, dynamic>,
+        utf8.decode(base64Url.decode(base64Url.normalize(_manualHandover))),
+      ) as Map<String, dynamic>,
     );
     expect(bundle.password, 'manual-demo-only');
     expect(bundle.user, endsWith('.test'));

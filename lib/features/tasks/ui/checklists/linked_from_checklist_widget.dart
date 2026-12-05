@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// as a [ModernJournalCard] under a "linked from" label. Renders nothing when
 /// the item has no linked checklists.
 class LinkedFromChecklistWidget extends ConsumerWidget {
-  const LinkedFromChecklistWidget(
+  const new(
     this.item, {
     super.key,
   });

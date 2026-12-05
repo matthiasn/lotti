@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// drive them off the single `List<String> path` source of truth
 /// without this widget owning any state.
 class SettingsTreeRow extends StatelessWidget {
-  const SettingsTreeRow({
+  const new({
     required this.node,
     required this.onActivePath,
     required this.isExpanded,

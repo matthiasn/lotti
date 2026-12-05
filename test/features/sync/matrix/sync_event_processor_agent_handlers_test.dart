@@ -179,19 +179,17 @@ void main() {
       ChangeSetEntity changeSet(
         List<ChangeItem> items,
         Map<String, int> clock,
-      ) =>
-          AgentDomainEntity.changeSet(
-                id: 'cs-sync',
-                agentId: 'agent-1',
-                taskId: 'task-1',
-                threadId: 'thread-1',
-                runKey: 'run-1',
-                status: ChangeItem.deriveSetStatus(items),
-                items: items,
-                createdAt: DateTime(2026, 9),
-                vectorClock: VectorClock(clock),
-              )
-              as ChangeSetEntity;
+      ) => AgentDomainEntity.changeSet(
+        id: 'cs-sync',
+        agentId: 'agent-1',
+        taskId: 'task-1',
+        threadId: 'thread-1',
+        runKey: 'run-1',
+        status: ChangeItem.deriveSetStatus(items),
+        items: items,
+        createdAt: DateTime(2026, 9),
+        vectorClock: VectorClock(clock),
+      ) as ChangeSetEntity;
 
       Future<ChangeSetEntity?> stored() async =>
           await device.repository.getEntity('cs-sync') as ChangeSetEntity?;
@@ -814,32 +812,30 @@ void main() {
     test(
       'older-client rewrite preserves explicit task-agent setup fields',
       () async {
-        final local =
-            AgentDomainEntity.agent(
-                  id: 'agent-legacy-rewrite',
-                  agentId: 'agent-legacy-rewrite',
-                  kind: 'task_agent',
-                  displayName: 'Task Agent',
-                  lifecycle: AgentLifecycle.active,
-                  mode: AgentInteractionMode.autonomous,
-                  allowedCategoryIds: const {},
-                  currentStateId: 'state-1',
-                  config: const AgentConfig(
-                    profileId: 'profile-1',
-                    automaticUpdatesEnabled: false,
-                    maxWakesPerDay: 3,
-                    inferenceSetup: AgentInferenceSetup(
-                      mode: AgentInferenceSetupMode.configured,
-                      origin: AgentInferenceSetupOrigin.categorySnapshot,
-                      baseProfileId: 'profile-1',
-                      originEntityId: 'category-1',
-                    ),
-                  ),
-                  createdAt: DateTime(2024, 3, 15),
-                  updatedAt: DateTime(2024, 3, 15),
-                  vectorClock: null,
-                )
-                as AgentIdentityEntity;
+        final local = AgentDomainEntity.agent(
+          id: 'agent-legacy-rewrite',
+          agentId: 'agent-legacy-rewrite',
+          kind: 'task_agent',
+          displayName: 'Task Agent',
+          lifecycle: AgentLifecycle.active,
+          mode: AgentInteractionMode.autonomous,
+          allowedCategoryIds: const {},
+          currentStateId: 'state-1',
+          config: const AgentConfig(
+            profileId: 'profile-1',
+            automaticUpdatesEnabled: false,
+            maxWakesPerDay: 3,
+            inferenceSetup: AgentInferenceSetup(
+              mode: AgentInferenceSetupMode.configured,
+              origin: AgentInferenceSetupOrigin.categorySnapshot,
+              baseProfileId: 'profile-1',
+              originEntityId: 'category-1',
+            ),
+          ),
+          createdAt: DateTime(2024, 3, 15),
+          updatedAt: DateTime(2024, 3, 15),
+          vectorClock: null,
+        ) as AgentIdentityEntity;
         final incoming = local.copyWith(
           displayName: 'Renamed by older client',
           config: const AgentConfig(profileId: 'profile-1'),
@@ -864,30 +860,28 @@ void main() {
         // The other preferences are explicit, so before the budget joined the
         // overlay this payload was applied verbatim and an older peer reset a
         // user's lower limit to the default on every device.
-        final local =
-            AgentDomainEntity.agent(
-                  id: 'project-agent-budget-rewrite',
-                  agentId: 'project-agent-budget-rewrite',
-                  kind: AgentKinds.projectAgent,
-                  displayName: 'Project Agent',
-                  lifecycle: AgentLifecycle.active,
-                  mode: AgentInteractionMode.autonomous,
-                  allowedCategoryIds: const {},
-                  currentStateId: 'state-budget-rewrite',
-                  config: const AgentConfig(
-                    automaticUpdatesEnabled: true,
-                    maxWakesPerDay: 2,
-                    inferenceSetup: AgentInferenceSetup(
-                      mode: AgentInferenceSetupMode.configured,
-                      origin: AgentInferenceSetupOrigin.user,
-                      baseProfileId: 'profile-1',
-                    ),
-                  ),
-                  createdAt: DateTime(2024, 3, 15),
-                  updatedAt: DateTime(2024, 3, 15),
-                  vectorClock: null,
-                )
-                as AgentIdentityEntity;
+        final local = AgentDomainEntity.agent(
+          id: 'project-agent-budget-rewrite',
+          agentId: 'project-agent-budget-rewrite',
+          kind: AgentKinds.projectAgent,
+          displayName: 'Project Agent',
+          lifecycle: AgentLifecycle.active,
+          mode: AgentInteractionMode.autonomous,
+          allowedCategoryIds: const {},
+          currentStateId: 'state-budget-rewrite',
+          config: const AgentConfig(
+            automaticUpdatesEnabled: true,
+            maxWakesPerDay: 2,
+            inferenceSetup: AgentInferenceSetup(
+              mode: AgentInferenceSetupMode.configured,
+              origin: AgentInferenceSetupOrigin.user,
+              baseProfileId: 'profile-1',
+            ),
+          ),
+          createdAt: DateTime(2024, 3, 15),
+          updatedAt: DateTime(2024, 3, 15),
+          vectorClock: null,
+        ) as AgentIdentityEntity;
         final incoming = local.copyWith(
           displayName: 'Renamed by older client',
           config: local.config.copyWith(maxWakesPerDay: null),
@@ -911,31 +905,29 @@ void main() {
         // A build from before update slots knows the budget but not the
         // interval; its rewrite must not reset a user's daily interval to
         // hourly on every device.
-        final local =
-            AgentDomainEntity.agent(
-                  id: 'project-agent-interval-rewrite',
-                  agentId: 'project-agent-interval-rewrite',
-                  kind: AgentKinds.projectAgent,
-                  displayName: 'Project Agent',
-                  lifecycle: AgentLifecycle.active,
-                  mode: AgentInteractionMode.autonomous,
-                  allowedCategoryIds: const {},
-                  currentStateId: 'state-interval-rewrite',
-                  config: const AgentConfig(
-                    automaticUpdatesEnabled: true,
-                    maxWakesPerDay: 2,
-                    updateIntervalMinutes: 1440,
-                    inferenceSetup: AgentInferenceSetup(
-                      mode: AgentInferenceSetupMode.configured,
-                      origin: AgentInferenceSetupOrigin.user,
-                      baseProfileId: 'profile-1',
-                    ),
-                  ),
-                  createdAt: DateTime(2024, 3, 15),
-                  updatedAt: DateTime(2024, 3, 15),
-                  vectorClock: null,
-                )
-                as AgentIdentityEntity;
+        final local = AgentDomainEntity.agent(
+          id: 'project-agent-interval-rewrite',
+          agentId: 'project-agent-interval-rewrite',
+          kind: AgentKinds.projectAgent,
+          displayName: 'Project Agent',
+          lifecycle: AgentLifecycle.active,
+          mode: AgentInteractionMode.autonomous,
+          allowedCategoryIds: const {},
+          currentStateId: 'state-interval-rewrite',
+          config: const AgentConfig(
+            automaticUpdatesEnabled: true,
+            maxWakesPerDay: 2,
+            updateIntervalMinutes: 1440,
+            inferenceSetup: AgentInferenceSetup(
+              mode: AgentInferenceSetupMode.configured,
+              origin: AgentInferenceSetupOrigin.user,
+              baseProfileId: 'profile-1',
+            ),
+          ),
+          createdAt: DateTime(2024, 3, 15),
+          updatedAt: DateTime(2024, 3, 15),
+          vectorClock: null,
+        ) as AgentIdentityEntity;
         final incoming = local.copyWith(
           displayName: 'Renamed by older client',
           config: local.config.copyWith(updateIntervalMinutes: null),
@@ -956,28 +948,26 @@ void main() {
     test(
       'older-client rewrite preserves an explicit project-agent opt-out',
       () async {
-        final local =
-            AgentDomainEntity.agent(
-                  id: 'project-agent-legacy-rewrite',
-                  agentId: 'project-agent-legacy-rewrite',
-                  kind: 'project_agent',
-                  displayName: 'Project Agent',
-                  lifecycle: AgentLifecycle.active,
-                  mode: AgentInteractionMode.autonomous,
-                  allowedCategoryIds: const {},
-                  currentStateId: 'state-project-agent-legacy-rewrite',
-                  config: const AgentConfig(
-                    automaticUpdatesEnabled: false,
-                    inferenceSetup: AgentInferenceSetup(
-                      mode: AgentInferenceSetupMode.disabled,
-                      origin: AgentInferenceSetupOrigin.user,
-                    ),
-                  ),
-                  createdAt: DateTime(2024, 3, 15),
-                  updatedAt: DateTime(2024, 3, 15),
-                  vectorClock: null,
-                )
-                as AgentIdentityEntity;
+        final local = AgentDomainEntity.agent(
+          id: 'project-agent-legacy-rewrite',
+          agentId: 'project-agent-legacy-rewrite',
+          kind: 'project_agent',
+          displayName: 'Project Agent',
+          lifecycle: AgentLifecycle.active,
+          mode: AgentInteractionMode.autonomous,
+          allowedCategoryIds: const {},
+          currentStateId: 'state-project-agent-legacy-rewrite',
+          config: const AgentConfig(
+            automaticUpdatesEnabled: false,
+            inferenceSetup: AgentInferenceSetup(
+              mode: AgentInferenceSetupMode.disabled,
+              origin: AgentInferenceSetupOrigin.user,
+            ),
+          ),
+          createdAt: DateTime(2024, 3, 15),
+          updatedAt: DateTime(2024, 3, 15),
+          vectorClock: null,
+        ) as AgentIdentityEntity;
         final incoming = local.copyWith(
           displayName: 'Renamed by older client',
           config: const AgentConfig(),
@@ -1056,28 +1046,26 @@ void main() {
     });
 
     test('explicit incoming setup fields win over local values', () async {
-      final local =
-          AgentDomainEntity.agent(
-                id: 'agent-explicit-rewrite',
-                agentId: 'agent-explicit-rewrite',
-                kind: 'task_agent',
-                displayName: 'Task Agent',
-                lifecycle: AgentLifecycle.active,
-                mode: AgentInteractionMode.autonomous,
-                allowedCategoryIds: const {},
-                currentStateId: 'state-1',
-                config: const AgentConfig(
-                  automaticUpdatesEnabled: false,
-                  inferenceSetup: AgentInferenceSetup(
-                    mode: AgentInferenceSetupMode.disabled,
-                    origin: AgentInferenceSetupOrigin.user,
-                  ),
-                ),
-                createdAt: DateTime(2024, 3, 15),
-                updatedAt: DateTime(2024, 3, 15),
-                vectorClock: null,
-              )
-              as AgentIdentityEntity;
+      final local = AgentDomainEntity.agent(
+        id: 'agent-explicit-rewrite',
+        agentId: 'agent-explicit-rewrite',
+        kind: 'task_agent',
+        displayName: 'Task Agent',
+        lifecycle: AgentLifecycle.active,
+        mode: AgentInteractionMode.autonomous,
+        allowedCategoryIds: const {},
+        currentStateId: 'state-1',
+        config: const AgentConfig(
+          automaticUpdatesEnabled: false,
+          inferenceSetup: AgentInferenceSetup(
+            mode: AgentInferenceSetupMode.disabled,
+            origin: AgentInferenceSetupOrigin.user,
+          ),
+        ),
+        createdAt: DateTime(2024, 3, 15),
+        updatedAt: DateTime(2024, 3, 15),
+        vectorClock: null,
+      ) as AgentIdentityEntity;
       final incoming = local.copyWith(
         config: const AgentConfig(
           profileId: 'profile-2',
@@ -1130,16 +1118,14 @@ void main() {
         updatedAt: DateTime(2026, 5, 24, 12),
         vectorClock: const VectorClock({'remote-host': 3}),
       );
-      final envelope =
-          jsonDecode(
-                jsonEncode(
-                  SyncMessage.agentEntity(
-                    agentEntity: entity,
-                    status: SyncEntryStatus.update,
-                  ).toJson(),
-                ),
-              )
-              as Map<String, dynamic>;
+      final envelope = jsonDecode(
+        jsonEncode(
+          SyncMessage.agentEntity(
+            agentEntity: entity,
+            status: SyncEntryStatus.update,
+          ).toJson(),
+        ),
+      ) as Map<String, dynamic>;
       (envelope['agentEntity'] as Map<String, dynamic>).remove('weekStart');
       when(() => event.text).thenReturn(
         base64.encode(utf8.encode(jsonEncode(envelope))),
@@ -1169,16 +1155,14 @@ void main() {
         updatedAt: DateTime(2026, 5, 24, 12),
         vectorClock: const VectorClock({'remote-host': 3}),
       );
-      final envelope =
-          jsonDecode(
-                jsonEncode(
-                  SyncMessage.agentEntity(
-                    agentEntity: entity,
-                    status: SyncEntryStatus.update,
-                  ).toJson(),
-                ),
-              )
-              as Map<String, dynamic>;
+      final envelope = jsonDecode(
+        jsonEncode(
+          SyncMessage.agentEntity(
+            agentEntity: entity,
+            status: SyncEntryStatus.update,
+          ).toJson(),
+        ),
+      ) as Map<String, dynamic>;
       final nested = (envelope['agentEntity'] as Map<String, dynamic>)
         ..remove('weekStart')
         ..['id'] = 'week_rollup:2026-05-17';
@@ -1295,24 +1279,22 @@ void main() {
         required GCounter visibleMs,
         required List<NudgeRating> ratings,
         NudgeStatus status = NudgeStatus.active,
-      }) =>
-          AgentDomainEntity.goalNudge(
-                id: 'nudge-1',
-                agentId: 'agent-1',
-                status: status,
-                brief: const NudgeBrief(
-                  headline: 'h',
-                  tone: NudgeTone.nudge,
-                  animation: NudgeBannerAnimation.steady,
-                ),
-                briefDigest: 'd',
-                createdAt: DateTime(2026, 8),
-                updatedAt: DateTime(2026, 8, 2),
-                vectorClock: vc,
-                totalVisibleMs: visibleMs,
-                ratings: ratings,
-              )
-              as GoalNudgeEntity;
+      }) => AgentDomainEntity.goalNudge(
+        id: 'nudge-1',
+        agentId: 'agent-1',
+        status: status,
+        brief: const NudgeBrief(
+          headline: 'h',
+          tone: NudgeTone.nudge,
+          animation: NudgeBannerAnimation.steady,
+        ),
+        briefDigest: 'd',
+        createdAt: DateTime(2026, 8),
+        updatedAt: DateTime(2026, 8, 2),
+        vectorClock: vc,
+        totalVisibleMs: visibleMs,
+        ratings: ratings,
+      ) as GoalNudgeEntity;
 
       final local = nudgeRow(
         vc: localVc,
@@ -1363,41 +1345,37 @@ void main() {
         'the row while still joining the counters', () async {
       const localVc = VectorClock({'host-A': 2, 'host-B': 1});
       const incomingVc = VectorClock({'host-A': 1, 'host-B': 2});
-      final local =
-          AgentDomainEntity.goalNudge(
-                id: 'nudge-2',
-                agentId: 'agent-1',
-                status: NudgeStatus.active,
-                brief: const NudgeBrief(
-                  headline: 'old copy',
-                  tone: NudgeTone.nudge,
-                  animation: NudgeBannerAnimation.steady,
-                ),
-                briefDigest: 'd',
-                createdAt: DateTime(2026, 8),
-                updatedAt: DateTime(2026, 8, 2),
-                vectorClock: localVc,
-                totalVisibleMs: const GCounter({'host-A': 100}),
-              )
-              as GoalNudgeEntity;
-      final incoming =
-          AgentDomainEntity.goalNudge(
-                id: 'nudge-2',
-                agentId: 'agent-1',
-                status: NudgeStatus.retired,
-                brief: const NudgeBrief(
-                  headline: 'old copy',
-                  tone: NudgeTone.nudge,
-                  animation: NudgeBannerAnimation.steady,
-                ),
-                briefDigest: 'd',
-                createdAt: DateTime(2026, 8),
-                // Strictly newer wall clock → incoming wins the row.
-                updatedAt: DateTime(2026, 8, 3),
-                vectorClock: incomingVc,
-                totalVisibleMs: const GCounter({'host-B': 200}),
-              )
-              as GoalNudgeEntity;
+      final local = AgentDomainEntity.goalNudge(
+        id: 'nudge-2',
+        agentId: 'agent-1',
+        status: NudgeStatus.active,
+        brief: const NudgeBrief(
+          headline: 'old copy',
+          tone: NudgeTone.nudge,
+          animation: NudgeBannerAnimation.steady,
+        ),
+        briefDigest: 'd',
+        createdAt: DateTime(2026, 8),
+        updatedAt: DateTime(2026, 8, 2),
+        vectorClock: localVc,
+        totalVisibleMs: const GCounter({'host-A': 100}),
+      ) as GoalNudgeEntity;
+      final incoming = AgentDomainEntity.goalNudge(
+        id: 'nudge-2',
+        agentId: 'agent-1',
+        status: NudgeStatus.retired,
+        brief: const NudgeBrief(
+          headline: 'old copy',
+          tone: NudgeTone.nudge,
+          animation: NudgeBannerAnimation.steady,
+        ),
+        briefDigest: 'd',
+        createdAt: DateTime(2026, 8),
+        // Strictly newer wall clock → incoming wins the row.
+        updatedAt: DateTime(2026, 8, 3),
+        vectorClock: incomingVc,
+        totalVisibleMs: const GCounter({'host-B': 200}),
+      ) as GoalNudgeEntity;
       await device.repository.upsertEntity(local);
       await receiveEntity(incoming);
 
@@ -1422,23 +1400,21 @@ void main() {
           required DateTime updatedAt,
           required VectorClock vectorClock,
           required GCounter visible,
-        }) =>
-            AgentDomainEntity.goalNudge(
-                  id: 'nudge-lww',
-                  agentId: 'agent-1',
-                  status: NudgeStatus.active,
-                  brief: NudgeBrief(
-                    headline: headline,
-                    tone: NudgeTone.nudge,
-                    animation: NudgeBannerAnimation.steady,
-                  ),
-                  briefDigest: 'd',
-                  createdAt: DateTime(2026, 8),
-                  updatedAt: updatedAt,
-                  vectorClock: vectorClock,
-                  totalVisibleMs: visible,
-                )
-                as GoalNudgeEntity;
+        }) => AgentDomainEntity.goalNudge(
+          id: 'nudge-lww',
+          agentId: 'agent-1',
+          status: NudgeStatus.active,
+          brief: NudgeBrief(
+            headline: headline,
+            tone: NudgeTone.nudge,
+            animation: NudgeBannerAnimation.steady,
+          ),
+          briefDigest: 'd',
+          createdAt: DateTime(2026, 8),
+          updatedAt: updatedAt,
+          vectorClock: vectorClock,
+          totalVisibleMs: visible,
+        ) as GoalNudgeEntity;
         final local = nudge(
           headline: 'local copy',
           // Strictly newer wall clock → local wins the row.
@@ -1476,23 +1452,21 @@ void main() {
           required VectorClock vc,
           required GCounter visibleMs,
           NudgeStatus status = NudgeStatus.active,
-        }) =>
-            AgentDomainEntity.relationshipNudge(
-                  id: 'rnudge-1',
-                  agentId: 'relationship-agent-1',
-                  status: status,
-                  brief: const NudgeBrief(
-                    headline: 'Check in with Anna — five weeks.',
-                    tone: NudgeTone.nudge,
-                    animation: NudgeBannerAnimation.steady,
-                  ),
-                  briefDigest: 'dr',
-                  createdAt: DateTime(2026, 8),
-                  updatedAt: DateTime(2026, 8, 2),
-                  vectorClock: vc,
-                  totalVisibleMs: visibleMs,
-                )
-                as RelationshipNudgeEntity;
+        }) => AgentDomainEntity.relationshipNudge(
+          id: 'rnudge-1',
+          agentId: 'relationship-agent-1',
+          status: status,
+          brief: const NudgeBrief(
+            headline: 'Check in with Anna — five weeks.',
+            tone: NudgeTone.nudge,
+            animation: NudgeBannerAnimation.steady,
+          ),
+          briefDigest: 'dr',
+          createdAt: DateTime(2026, 8),
+          updatedAt: DateTime(2026, 8, 2),
+          vectorClock: vc,
+          totalVisibleMs: visibleMs,
+        ) as RelationshipNudgeEntity;
 
         final local = nudgeRow(
           vc: localVc,
@@ -1998,22 +1972,20 @@ void main() {
           String id, {
           required AgentConfig config,
           required int counter,
-        }) =>
-            AgentDomainEntity.agent(
-                  id: id,
-                  agentId: id,
-                  kind: 'task_agent',
-                  displayName: 'Waddle Task Agent',
-                  lifecycle: AgentLifecycle.active,
-                  mode: AgentInteractionMode.autonomous,
-                  allowedCategoryIds: const {},
-                  currentStateId: 'state-$id',
-                  config: config,
-                  createdAt: DateTime(2024, 3, 15),
-                  updatedAt: DateTime(2024, 3, 15 + counter),
-                  vectorClock: VectorClock({'host-A': counter}),
-                )
-                as AgentIdentityEntity;
+        }) => AgentDomainEntity.agent(
+          id: id,
+          agentId: id,
+          kind: 'task_agent',
+          displayName: 'Waddle Task Agent',
+          lifecycle: AgentLifecycle.active,
+          mode: AgentInteractionMode.autonomous,
+          allowedCategoryIds: const {},
+          currentStateId: 'state-$id',
+          config: config,
+          createdAt: DateTime(2024, 3, 15),
+          updatedAt: DateTime(2024, 3, 15 + counter),
+          vectorClock: VectorClock({'host-A': counter}),
+        ) as AgentIdentityEntity;
         const localConfig = AgentConfig(
           automaticUpdatesEnabled: false,
           inferenceSetup: AgentInferenceSetup(
@@ -2328,17 +2300,15 @@ void main() {
           originatingHostId: 'host-a',
           entities: [
             SyncMessage.agentEntity(
-                  agentEntity: entity,
-                  status: SyncEntryStatus.update,
-                )
-                as SyncAgentEntity,
+              agentEntity: entity,
+              status: SyncEntryStatus.update,
+            ) as SyncAgentEntity,
           ],
           links: [
             SyncMessage.agentLink(
-                  agentLink: link,
-                  status: SyncEntryStatus.update,
-                )
-                as SyncAgentLink,
+              agentLink: link,
+              status: SyncEntryStatus.update,
+            ) as SyncAgentLink,
           ],
         );
         when(() => event.text).thenReturn(encodeMessage(message));
@@ -3872,19 +3842,17 @@ void main() {
         'arms nothing',
         () async {
           final pendingAt = DateTime(2026, 8, 14, 9);
-          final localState =
-              AgentDomainEntity.agentState(
-                    id: 'state-project-dormant',
-                    agentId: 'project-agent-dormant',
-                    slots: AgentSlots(
-                      activeProjectId: 'project-42',
-                      pendingProjectActivityAt: pendingAt,
-                    ),
-                    scheduledWakeAt: DateTime(2026, 8, 15, 6),
-                    updatedAt: DateTime(2026, 8, 14, 8),
-                    vectorClock: const VectorClock({'local': 4}),
-                  )
-                  as AgentStateEntity;
+          final localState = AgentDomainEntity.agentState(
+            id: 'state-project-dormant',
+            agentId: 'project-agent-dormant',
+            slots: AgentSlots(
+              activeProjectId: 'project-42',
+              pendingProjectActivityAt: pendingAt,
+            ),
+            scheduledWakeAt: DateTime(2026, 8, 15, 6),
+            updatedAt: DateTime(2026, 8, 14, 8),
+            vectorClock: const VectorClock({'local': 4}),
+          ) as AgentStateEntity;
           final identity = AgentDomainEntity.agent(
             id: 'project-agent-dormant',
             agentId: 'project-agent-dormant',
@@ -3935,34 +3903,30 @@ void main() {
         'stale synced opt-out does not stop a newer local opt-in',
         () async {
           final pendingAt = DateTime(2026, 8, 14, 9);
-          final state =
-              AgentDomainEntity.agentState(
-                    id: 'state-project-opt-in-race',
-                    agentId: 'project-agent-opt-in-race',
-                    slots: AgentSlots(
-                      activeProjectId: 'project-42',
-                      pendingProjectActivityAt: pendingAt,
-                    ),
-                    updatedAt: DateTime(2026, 8, 14, 9),
-                    vectorClock: const VectorClock({'local': 4}),
-                  )
-                  as AgentStateEntity;
-          final incomingDormant =
-              AgentDomainEntity.agent(
-                    id: 'project-agent-opt-in-race',
-                    agentId: 'project-agent-opt-in-race',
-                    kind: AgentKinds.projectAgent,
-                    displayName: 'Project Agent',
-                    lifecycle: AgentLifecycle.dormant,
-                    mode: AgentInteractionMode.autonomous,
-                    allowedCategoryIds: const {},
-                    currentStateId: state.id,
-                    config: const AgentConfig(automaticUpdatesEnabled: false),
-                    createdAt: DateTime(2024, 3, 15),
-                    updatedAt: DateTime(2026, 8, 14, 10),
-                    vectorClock: const VectorClock({'remote': 2}),
-                  )
-                  as AgentIdentityEntity;
+          final state = AgentDomainEntity.agentState(
+            id: 'state-project-opt-in-race',
+            agentId: 'project-agent-opt-in-race',
+            slots: AgentSlots(
+              activeProjectId: 'project-42',
+              pendingProjectActivityAt: pendingAt,
+            ),
+            updatedAt: DateTime(2026, 8, 14, 9),
+            vectorClock: const VectorClock({'local': 4}),
+          ) as AgentStateEntity;
+          final incomingDormant = AgentDomainEntity.agent(
+            id: 'project-agent-opt-in-race',
+            agentId: 'project-agent-opt-in-race',
+            kind: AgentKinds.projectAgent,
+            displayName: 'Project Agent',
+            lifecycle: AgentLifecycle.dormant,
+            mode: AgentInteractionMode.autonomous,
+            allowedCategoryIds: const {},
+            currentStateId: state.id,
+            config: const AgentConfig(automaticUpdatesEnabled: false),
+            createdAt: DateTime(2024, 3, 15),
+            updatedAt: DateTime(2026, 8, 14, 10),
+            vectorClock: const VectorClock({'remote': 2}),
+          ) as AgentIdentityEntity;
           final newerOptIn = incomingDormant.copyWith(
             lifecycle: AgentLifecycle.active,
             config: const AgentConfig(automaticUpdatesEnabled: true),
@@ -4024,36 +3988,32 @@ void main() {
         () async {
           final now = DateTime(2026, 8, 14, 10);
           const vectorClock = VectorClock({'remote': 2});
-          final identity =
-              AgentDomainEntity.agent(
-                    id: 'project-agent-equal-replay',
-                    agentId: 'project-agent-equal-replay',
-                    kind: AgentKinds.projectAgent,
-                    displayName: 'Project Agent',
-                    lifecycle: AgentLifecycle.active,
-                    mode: AgentInteractionMode.autonomous,
-                    allowedCategoryIds: const {},
-                    currentStateId: 'state-project-equal-replay',
-                    config: const AgentConfig(automaticUpdatesEnabled: true),
-                    createdAt: DateTime(2024, 3, 15),
-                    updatedAt: DateTime(2026, 8, 14, 9),
-                    vectorClock: vectorClock,
-                  )
-                  as AgentIdentityEntity;
-          final pendingState =
-              AgentDomainEntity.agentState(
-                    id: identity.currentStateId,
-                    agentId: identity.agentId,
-                    slots: AgentSlots(
-                      activeProjectId: 'project-42',
-                      pendingProjectActivityAt: DateTime(2026, 8, 14, 9),
-                    ),
-                    // A deadline an older build left behind.
-                    scheduledWakeAt: DateTime(2026, 8, 15, 6),
-                    updatedAt: DateTime(2026, 8, 14, 9),
-                    vectorClock: const VectorClock({'remote': 3}),
-                  )
-                  as AgentStateEntity;
+          final identity = AgentDomainEntity.agent(
+            id: 'project-agent-equal-replay',
+            agentId: 'project-agent-equal-replay',
+            kind: AgentKinds.projectAgent,
+            displayName: 'Project Agent',
+            lifecycle: AgentLifecycle.active,
+            mode: AgentInteractionMode.autonomous,
+            allowedCategoryIds: const {},
+            currentStateId: 'state-project-equal-replay',
+            config: const AgentConfig(automaticUpdatesEnabled: true),
+            createdAt: DateTime(2024, 3, 15),
+            updatedAt: DateTime(2026, 8, 14, 9),
+            vectorClock: vectorClock,
+          ) as AgentIdentityEntity;
+          final pendingState = AgentDomainEntity.agentState(
+            id: identity.currentStateId,
+            agentId: identity.agentId,
+            slots: AgentSlots(
+              activeProjectId: 'project-42',
+              pendingProjectActivityAt: DateTime(2026, 8, 14, 9),
+            ),
+            // A deadline an older build left behind.
+            scheduledWakeAt: DateTime(2026, 8, 15, 6),
+            updatedAt: DateTime(2026, 8, 14, 9),
+            vectorClock: const VectorClock({'remote': 3}),
+          ) as AgentStateEntity;
           await device.repository.upsertEntity(identity);
           await device.repository.upsertEntity(pendingState);
           when(() => event.text).thenReturn(
@@ -4097,36 +4057,32 @@ void main() {
         () async {
           final now = DateTime(2026, 8, 14, 10);
           const vectorClock = VectorClock({'remote': 3});
-          final identity =
-              AgentDomainEntity.agent(
-                    id: 'project-agent-state-replay',
-                    agentId: 'project-agent-state-replay',
-                    kind: AgentKinds.projectAgent,
-                    displayName: 'Project Agent',
-                    lifecycle: AgentLifecycle.active,
-                    mode: AgentInteractionMode.autonomous,
-                    allowedCategoryIds: const {},
-                    currentStateId: 'state-project-state-replay',
-                    config: const AgentConfig(automaticUpdatesEnabled: true),
-                    createdAt: DateTime(2024, 3, 15),
-                    updatedAt: DateTime(2026, 8, 14, 9),
-                    vectorClock: const VectorClock({'remote': 2}),
-                  )
-                  as AgentIdentityEntity;
-          final pendingState =
-              AgentDomainEntity.agentState(
-                    id: identity.currentStateId,
-                    agentId: identity.agentId,
-                    slots: AgentSlots(
-                      activeProjectId: 'project-42',
-                      pendingProjectActivityAt: DateTime(2026, 8, 14, 9),
-                    ),
-                    // A deadline an older build left behind.
-                    scheduledWakeAt: DateTime(2026, 8, 15, 6),
-                    updatedAt: DateTime(2026, 8, 14, 9),
-                    vectorClock: vectorClock,
-                  )
-                  as AgentStateEntity;
+          final identity = AgentDomainEntity.agent(
+            id: 'project-agent-state-replay',
+            agentId: 'project-agent-state-replay',
+            kind: AgentKinds.projectAgent,
+            displayName: 'Project Agent',
+            lifecycle: AgentLifecycle.active,
+            mode: AgentInteractionMode.autonomous,
+            allowedCategoryIds: const {},
+            currentStateId: 'state-project-state-replay',
+            config: const AgentConfig(automaticUpdatesEnabled: true),
+            createdAt: DateTime(2024, 3, 15),
+            updatedAt: DateTime(2026, 8, 14, 9),
+            vectorClock: const VectorClock({'remote': 2}),
+          ) as AgentIdentityEntity;
+          final pendingState = AgentDomainEntity.agentState(
+            id: identity.currentStateId,
+            agentId: identity.agentId,
+            slots: AgentSlots(
+              activeProjectId: 'project-42',
+              pendingProjectActivityAt: DateTime(2026, 8, 14, 9),
+            ),
+            // A deadline an older build left behind.
+            scheduledWakeAt: DateTime(2026, 8, 15, 6),
+            updatedAt: DateTime(2026, 8, 14, 9),
+            vectorClock: vectorClock,
+          ) as AgentStateEntity;
           await device.repository.upsertEntity(pendingState);
           await device.repository.upsertEntity(identity);
           await device.repository.upsertEntity(pendingState);
@@ -4432,20 +4388,18 @@ void main() {
             updatedAt: DateTime(2024, 3, 15),
             vectorClock: null,
           );
-          final pendingState =
-              AgentDomainEntity.agentState(
-                    id: 'state-1',
-                    agentId: 'project-agent-1',
-                    slots: AgentSlots(
-                      activeProjectId: 'project-42',
-                      pendingProjectActivityAt: now.subtract(
-                        const Duration(minutes: 5),
-                      ),
-                    ),
-                    updatedAt: now.subtract(const Duration(minutes: 5)),
-                    vectorClock: null,
-                  )
-                  as AgentStateEntity;
+          final pendingState = AgentDomainEntity.agentState(
+            id: 'state-1',
+            agentId: 'project-agent-1',
+            slots: AgentSlots(
+              activeProjectId: 'project-42',
+              pendingProjectActivityAt: now.subtract(
+                const Duration(minutes: 5),
+              ),
+            ),
+            updatedAt: now.subtract(const Duration(minutes: 5)),
+            vectorClock: null,
+          ) as AgentStateEntity;
           await device.repository.upsertEntity(pendingState);
           await device.repository.upsertEntity(entity);
           when(
@@ -4492,20 +4446,18 @@ void main() {
             updatedAt: DateTime(2024, 3, 15),
             vectorClock: null,
           );
-          final pendingState =
-              AgentDomainEntity.agentState(
-                    id: 'state-1',
-                    agentId: 'project-agent-1',
-                    slots: AgentSlots(
-                      activeProjectId: 'project-42',
-                      pendingProjectActivityAt: now.subtract(
-                        const Duration(minutes: 5),
-                      ),
-                    ),
-                    updatedAt: now.subtract(const Duration(minutes: 5)),
-                    vectorClock: null,
-                  )
-                  as AgentStateEntity;
+          final pendingState = AgentDomainEntity.agentState(
+            id: 'state-1',
+            agentId: 'project-agent-1',
+            slots: AgentSlots(
+              activeProjectId: 'project-42',
+              pendingProjectActivityAt: now.subtract(
+                const Duration(minutes: 5),
+              ),
+            ),
+            updatedAt: now.subtract(const Duration(minutes: 5)),
+            vectorClock: null,
+          ) as AgentStateEntity;
           await device.repository.upsertEntity(identity);
           await device.repository.upsertEntity(pendingState);
           when(
@@ -4554,21 +4506,19 @@ void main() {
             updatedAt: DateTime(2024, 3, 15),
             vectorClock: null,
           );
-          final incoming =
-              AgentDomainEntity.agentState(
-                    id: 'state-imported',
-                    agentId: identity.agentId,
-                    slots: AgentSlots(
-                      activeProjectId: 'project-42',
-                      pendingProjectActivityAt: now.subtract(
-                        const Duration(minutes: 5),
-                      ),
-                    ),
-                    scheduledWakeAt: remoteFallback,
-                    updatedAt: now.subtract(const Duration(minutes: 5)),
-                    vectorClock: null,
-                  )
-                  as AgentStateEntity;
+          final incoming = AgentDomainEntity.agentState(
+            id: 'state-imported',
+            agentId: identity.agentId,
+            slots: AgentSlots(
+              activeProjectId: 'project-42',
+              pendingProjectActivityAt: now.subtract(
+                const Duration(minutes: 5),
+              ),
+            ),
+            scheduledWakeAt: remoteFallback,
+            updatedAt: now.subtract(const Duration(minutes: 5)),
+            vectorClock: null,
+          ) as AgentStateEntity;
           await device.repository.upsertEntity(identity);
           when(() => event.text).thenReturn(
             encodeMessage(
@@ -4605,23 +4555,21 @@ void main() {
         () async {
           final now = DateTime(2026, 8, 14, 10);
           final remoteFallback = DateTime(2026, 8, 14, 18);
-          final incoming =
-              AgentDomainEntity.agentState(
-                    id: 'state-before-identity',
-                    agentId: 'project-agent-later',
-                    slots: AgentSlots(
-                      activeProjectId: 'project-42',
-                      pendingProjectActivityAt: now.subtract(
-                        const Duration(minutes: 5),
-                      ),
-                    ),
-                    nextWakeAt: DateTime(2026, 8, 14, 10, 2),
-                    sleepUntil: DateTime(2026, 8, 14, 10, 5),
-                    scheduledWakeAt: remoteFallback,
-                    updatedAt: now.subtract(const Duration(minutes: 5)),
-                    vectorClock: null,
-                  )
-                  as AgentStateEntity;
+          final incoming = AgentDomainEntity.agentState(
+            id: 'state-before-identity',
+            agentId: 'project-agent-later',
+            slots: AgentSlots(
+              activeProjectId: 'project-42',
+              pendingProjectActivityAt: now.subtract(
+                const Duration(minutes: 5),
+              ),
+            ),
+            nextWakeAt: DateTime(2026, 8, 14, 10, 2),
+            sleepUntil: DateTime(2026, 8, 14, 10, 5),
+            scheduledWakeAt: remoteFallback,
+            updatedAt: now.subtract(const Duration(minutes: 5)),
+            vectorClock: null,
+          ) as AgentStateEntity;
           when(() => event.text).thenReturn(
             encodeMessage(
               SyncMessage.agentEntity(
@@ -4661,20 +4609,18 @@ void main() {
             updatedAt: DateTime(2024, 3, 15),
             vectorClock: null,
           );
-          final local =
-              AgentDomainEntity.agentState(
-                    id: 'state-project-completed',
-                    agentId: identity.agentId,
-                    slots: AgentSlots(
-                      activeProjectId: 'project-42',
-                      pendingProjectActivityAt: DateTime(2026, 8, 14, 9),
-                    ),
-                    nextWakeAt: DateTime(2026, 8, 14, 9, 2),
-                    scheduledWakeAt: DateTime(2026, 8, 15, 6),
-                    updatedAt: DateTime(2026, 8, 14, 9),
-                    vectorClock: const VectorClock({'local': 1}),
-                  )
-                  as AgentStateEntity;
+          final local = AgentDomainEntity.agentState(
+            id: 'state-project-completed',
+            agentId: identity.agentId,
+            slots: AgentSlots(
+              activeProjectId: 'project-42',
+              pendingProjectActivityAt: DateTime(2026, 8, 14, 9),
+            ),
+            nextWakeAt: DateTime(2026, 8, 14, 9, 2),
+            scheduledWakeAt: DateTime(2026, 8, 15, 6),
+            updatedAt: DateTime(2026, 8, 14, 9),
+            vectorClock: const VectorClock({'local': 1}),
+          ) as AgentStateEntity;
           final incoming = local.copyWith(
             slots: local.slots.copyWith(pendingProjectActivityAt: null),
             lastWakeAt: DateTime(2026, 8, 14, 10),
@@ -4711,19 +4657,17 @@ void main() {
       test(
         'legacy project state without activity marker preserves local work',
         () async {
-          final local =
-              AgentDomainEntity.agentState(
-                    id: 'state-project-legacy',
-                    agentId: 'project-agent-legacy',
-                    slots: AgentSlots(
-                      activeProjectId: 'project-42',
-                      pendingProjectActivityAt: DateTime(2026, 8, 14, 9),
-                    ),
-                    scheduledWakeAt: DateTime(2026, 8, 15, 6),
-                    updatedAt: DateTime(2026, 8, 14, 9),
-                    vectorClock: const VectorClock({'local': 1}),
-                  )
-                  as AgentStateEntity;
+          final local = AgentDomainEntity.agentState(
+            id: 'state-project-legacy',
+            agentId: 'project-agent-legacy',
+            slots: AgentSlots(
+              activeProjectId: 'project-42',
+              pendingProjectActivityAt: DateTime(2026, 8, 14, 9),
+            ),
+            scheduledWakeAt: DateTime(2026, 8, 15, 6),
+            updatedAt: DateTime(2026, 8, 14, 9),
+            vectorClock: const VectorClock({'local': 1}),
+          ) as AgentStateEntity;
           final incoming = local.copyWith(
             slots: local.slots.copyWith(pendingProjectActivityAt: null),
             lastWakeAt: DateTime(2026, 8, 14, 10),
@@ -4735,9 +4679,9 @@ void main() {
             agentEntity: incoming,
             status: SyncEntryStatus.update,
           );
-          final messageJson =
-              json.decode(json.encode(message.toJson()))
-                  as Map<String, dynamic>;
+          final messageJson = json.decode(
+            json.encode(message.toJson()),
+          ) as Map<String, dynamic>;
           final entityJson = messageJson['agentEntity'] as Map<String, dynamic>;
           final slotsJson = entityJson['slots'] as Map<String, dynamic>;
           slotsJson.remove('pendingProjectActivityAt');
@@ -4768,19 +4712,17 @@ void main() {
         'bundled legacy project state without activity marker preserves '
         'local work',
         () async {
-          final local =
-              AgentDomainEntity.agentState(
-                    id: 'state-project-bundled-legacy',
-                    agentId: 'project-agent-bundled-legacy',
-                    slots: AgentSlots(
-                      activeProjectId: 'project-42',
-                      pendingProjectActivityAt: DateTime(2026, 8, 14, 9),
-                    ),
-                    scheduledWakeAt: DateTime(2026, 8, 15, 6),
-                    updatedAt: DateTime(2026, 8, 14, 9),
-                    vectorClock: const VectorClock({'local': 1}),
-                  )
-                  as AgentStateEntity;
+          final local = AgentDomainEntity.agentState(
+            id: 'state-project-bundled-legacy',
+            agentId: 'project-agent-bundled-legacy',
+            slots: AgentSlots(
+              activeProjectId: 'project-42',
+              pendingProjectActivityAt: DateTime(2026, 8, 14, 9),
+            ),
+            scheduledWakeAt: DateTime(2026, 8, 15, 6),
+            updatedAt: DateTime(2026, 8, 14, 9),
+            vectorClock: const VectorClock({'local': 1}),
+          ) as AgentStateEntity;
           final incoming = local.copyWith(
             slots: local.slots.copyWith(pendingProjectActivityAt: null),
             lastWakeAt: DateTime(2026, 8, 14, 10),
@@ -4845,18 +4787,16 @@ void main() {
             updatedAt: DateTime(2024, 3, 15),
             vectorClock: null,
           );
-          final local =
-              AgentDomainEntity.agentState(
-                    id: 'state-project-marker-only',
-                    agentId: identity.agentId,
-                    slots: const AgentSlots(
-                      pendingProjectActivityAt: null,
-                    ),
-                    scheduledWakeAt: DateTime(2026, 8, 15, 6),
-                    updatedAt: DateTime(2026, 8, 14, 9),
-                    vectorClock: const VectorClock({'local': 1}),
-                  )
-                  as AgentStateEntity;
+          final local = AgentDomainEntity.agentState(
+            id: 'state-project-marker-only',
+            agentId: identity.agentId,
+            slots: const AgentSlots(
+              pendingProjectActivityAt: null,
+            ),
+            scheduledWakeAt: DateTime(2026, 8, 15, 6),
+            updatedAt: DateTime(2026, 8, 14, 9),
+            vectorClock: const VectorClock({'local': 1}),
+          ) as AgentStateEntity;
           final localWithPending = local.copyWith(
             slots: local.slots.copyWith(
               pendingProjectActivityAt: DateTime(2026, 8, 14, 9),
@@ -4950,19 +4890,17 @@ void main() {
             updatedAt: DateTime(2024, 3, 15),
             vectorClock: null,
           );
-          final pendingState =
-              AgentDomainEntity.agentState(
-                    id: 'state-project-agent-manual',
-                    agentId: entity.agentId,
-                    slots: AgentSlots(
-                      activeProjectId: projectLink.toId,
-                      pendingProjectActivityAt: DateTime(2026, 8, 14, 9),
-                    ),
-                    scheduledWakeAt: DateTime(2026, 8, 15, 6),
-                    updatedAt: DateTime(2026, 8, 14, 9),
-                    vectorClock: null,
-                  )
-                  as AgentStateEntity;
+          final pendingState = AgentDomainEntity.agentState(
+            id: 'state-project-agent-manual',
+            agentId: entity.agentId,
+            slots: AgentSlots(
+              activeProjectId: projectLink.toId,
+              pendingProjectActivityAt: DateTime(2026, 8, 14, 9),
+            ),
+            scheduledWakeAt: DateTime(2026, 8, 15, 6),
+            updatedAt: DateTime(2026, 8, 14, 9),
+            vectorClock: null,
+          ) as AgentStateEntity;
           await device.repository.upsertEntity(pendingState);
           await device.repository.upsertEntity(entity);
           await device.repository.upsertLink(projectLink);
@@ -5380,20 +5318,18 @@ void main() {
             updatedAt: DateTime(2024, 3, 15),
             vectorClock: null,
           );
-          final pendingState =
-              AgentDomainEntity.agentState(
-                    id: 'state-1',
-                    agentId: 'project-agent-1',
-                    slots: AgentSlots(
-                      activeProjectId: 'project-42',
-                      pendingProjectActivityAt: now.subtract(
-                        const Duration(minutes: 5),
-                      ),
-                    ),
-                    updatedAt: now.subtract(const Duration(minutes: 5)),
-                    vectorClock: null,
-                  )
-                  as AgentStateEntity;
+          final pendingState = AgentDomainEntity.agentState(
+            id: 'state-1',
+            agentId: 'project-agent-1',
+            slots: AgentSlots(
+              activeProjectId: 'project-42',
+              pendingProjectActivityAt: now.subtract(
+                const Duration(minutes: 5),
+              ),
+            ),
+            updatedAt: now.subtract(const Duration(minutes: 5)),
+            vectorClock: null,
+          ) as AgentStateEntity;
           await device.repository.upsertEntity(activeAgent);
           await device.repository.upsertEntity(pendingState);
           final link = AgentLink.agentProject(
@@ -5441,37 +5377,33 @@ void main() {
       test(
         'agent_project slot arming rechecks a concurrent opt-out',
         () async {
-          final activeAgent =
-              AgentDomainEntity.agent(
-                    id: 'project-agent-race',
-                    agentId: 'project-agent-race',
-                    kind: 'project_agent',
-                    displayName: 'Project Agent',
-                    lifecycle: AgentLifecycle.active,
-                    mode: AgentInteractionMode.autonomous,
-                    allowedCategoryIds: const {},
-                    currentStateId: 'state-race',
-                    config: const AgentConfig(),
-                    createdAt: DateTime(2024, 3, 15),
-                    updatedAt: DateTime(2024, 3, 15),
-                    vectorClock: null,
-                  )
-                  as AgentIdentityEntity;
+          final activeAgent = AgentDomainEntity.agent(
+            id: 'project-agent-race',
+            agentId: 'project-agent-race',
+            kind: 'project_agent',
+            displayName: 'Project Agent',
+            lifecycle: AgentLifecycle.active,
+            mode: AgentInteractionMode.autonomous,
+            allowedCategoryIds: const {},
+            currentStateId: 'state-race',
+            config: const AgentConfig(),
+            createdAt: DateTime(2024, 3, 15),
+            updatedAt: DateTime(2024, 3, 15),
+            vectorClock: null,
+          ) as AgentIdentityEntity;
           final optedOutAgent = activeAgent.copyWith(
             config: const AgentConfig(automaticUpdatesEnabled: false),
           );
-          final pendingState =
-              AgentDomainEntity.agentState(
-                    id: 'state-race',
-                    agentId: activeAgent.agentId,
-                    slots: AgentSlots(
-                      activeProjectId: 'project-42',
-                      pendingProjectActivityAt: DateTime(2026, 8, 14, 9),
-                    ),
-                    updatedAt: DateTime(2026, 8, 14, 9),
-                    vectorClock: const VectorClock({'peer-a': 2}),
-                  )
-                  as AgentStateEntity;
+          final pendingState = AgentDomainEntity.agentState(
+            id: 'state-race',
+            agentId: activeAgent.agentId,
+            slots: AgentSlots(
+              activeProjectId: 'project-42',
+              pendingProjectActivityAt: DateTime(2026, 8, 14, 9),
+            ),
+            updatedAt: DateTime(2026, 8, 14, 9),
+            vectorClock: const VectorClock({'peer-a': 2}),
+          ) as AgentStateEntity;
           await device.repository.upsertEntity(activeAgent);
           // The opt-out lands right after the receive first reads the identity.
           device.afterNextReadOf(
@@ -5571,16 +5503,14 @@ void main() {
             vectorClock: null,
           );
           await device.repository.upsertEntity(manualAgent);
-          final markerlessFallback =
-              AgentDomainEntity.agentState(
-                    id: 'state-project-agent-manual',
-                    agentId: 'project-agent-manual',
-                    slots: const AgentSlots(activeProjectId: 'project-42'),
-                    scheduledWakeAt: DateTime(2026, 8, 15, 6),
-                    updatedAt: DateTime(2026, 8, 14, 9),
-                    vectorClock: const VectorClock({'peer-a': 2}),
-                  )
-                  as AgentStateEntity;
+          final markerlessFallback = AgentDomainEntity.agentState(
+            id: 'state-project-agent-manual',
+            agentId: 'project-agent-manual',
+            slots: const AgentSlots(activeProjectId: 'project-42'),
+            scheduledWakeAt: DateTime(2026, 8, 15, 6),
+            updatedAt: DateTime(2026, 8, 14, 9),
+            vectorClock: const VectorClock({'peer-a': 2}),
+          ) as AgentStateEntity;
           await device.repository.upsertEntity(markerlessFallback);
           final link = AgentLink.agentProject(
             id: 'project-link-manual',
@@ -7118,119 +7048,122 @@ void main() {
         ).called(1);
       });
 
-      group('_restoreDominantAgentCache FileSystemException (lines 465-469)', () {
-        setUpAll(() {
-          registerFallbackValue(const FileSystemException('fallback'));
-        });
+      group(
+        '_restoreDominantAgentCache FileSystemException (lines 465-469)',
+        () {
+          setUpAll(() {
+            registerFallbackValue(const FileSystemException('fallback'));
+          });
 
-        // When local VC dominates AND jsonPath resolves outside the documents
-        // directory (path-traversal after normalisation), resolveJsonCandidateFile
-        // throws FileSystemException.  _restoreDominantAgentCache catches it and
-        // logs at lines 465-469 without propagating.
+          // When local VC dominates AND jsonPath resolves outside the documents
+          // directory (path-traversal after normalisation), resolveJsonCandidateFile
+          // throws FileSystemException.  _restoreDominantAgentCache catches it and
+          // logs at lines 465-469 without propagating.
 
-        test(
-          'logs FileSystemException when jsonPath escapes the documents '
-          'directory during cache restore for an agent entity',
-          () async {
-            const localVc = VectorClock({'host-A': 2});
-            const incomingVc = VectorClock({'host-A': 1});
-            final local = AgentDomainEntity.agentState(
-              id: 'state-restore-fail',
-              agentId: 'agent-1',
-              revision: 2,
-              slots: const AgentSlots(),
-              updatedAt: DateTime(2024, 3, 16),
-              vectorClock: localVc,
-            );
-            final stale = AgentDomainEntity.agentState(
-              id: 'state-restore-fail',
-              agentId: 'agent-1',
-              revision: 1,
-              slots: const AgentSlots(),
-              updatedAt: DateTime(2024, 3, 15),
-              vectorClock: incomingVc,
-            );
-            await device.repository.upsertEntity(local);
+          test(
+            'logs FileSystemException when jsonPath escapes the documents '
+            'directory during cache restore for an agent entity',
+            () async {
+              const localVc = VectorClock({'host-A': 2});
+              const incomingVc = VectorClock({'host-A': 1});
+              final local = AgentDomainEntity.agentState(
+                id: 'state-restore-fail',
+                agentId: 'agent-1',
+                revision: 2,
+                slots: const AgentSlots(),
+                updatedAt: DateTime(2024, 3, 16),
+                vectorClock: localVc,
+              );
+              final stale = AgentDomainEntity.agentState(
+                id: 'state-restore-fail',
+                agentId: 'agent-1',
+                revision: 1,
+                slots: const AgentSlots(),
+                updatedAt: DateTime(2024, 3, 15),
+                vectorClock: incomingVc,
+              );
+              await device.repository.upsertEntity(local);
 
-            // Use a path-traversal jsonPath — resolveJsonCandidateFile throws
-            // FileSystemException which _restoreDominantAgentCache catches.
-            final message = SyncMessage.agentEntity(
-              agentEntity: stale,
-              status: SyncEntryStatus.update,
-              jsonPath: '../../etc/evil.json',
-            );
-            when(() => event.text).thenReturn(encodeMessage(message));
+              // Use a path-traversal jsonPath — resolveJsonCandidateFile throws
+              // FileSystemException which _restoreDominantAgentCache catches.
+              final message = SyncMessage.agentEntity(
+                agentEntity: stale,
+                status: SyncEntryStatus.update,
+                jsonPath: '../../etc/evil.json',
+              );
+              when(() => event.text).thenReturn(encodeMessage(message));
 
-            // Should complete without throwing.
-            final before = await device.storedRows();
-            await processor.process(envelope: event, journalDb: journalDb);
+              // Should complete without throwing.
+              final before = await device.storedRows();
+              await processor.process(envelope: event, journalDb: journalDb);
 
-            // Local dominates → entity NOT upserted.
-            expect(await device.storedRows(), before);
-            // The FileSystemException is caught and logged at lines 465-469.
-            verify(
-              () => loggingService.error(
-                LogDomain.sync,
-                any<FileSystemException>(),
-                stackTrace: any<StackTrace>(named: 'stackTrace'),
-                subDomain: any<String>(
-                  named: 'subDomain',
-                  that: contains('restoreDominantCache'),
+              // Local dominates → entity NOT upserted.
+              expect(await device.storedRows(), before);
+              // The FileSystemException is caught and logged at lines 465-469.
+              verify(
+                () => loggingService.error(
+                  LogDomain.sync,
+                  any<FileSystemException>(),
+                  stackTrace: any<StackTrace>(named: 'stackTrace'),
+                  subDomain: any<String>(
+                    named: 'subDomain',
+                    that: contains('restoreDominantCache'),
+                  ),
                 ),
-              ),
-            ).called(1);
-          },
-        );
+              ).called(1);
+            },
+          );
 
-        test(
-          'logs FileSystemException when jsonPath escapes the documents '
-          'directory during cache restore for an agent link',
-          () async {
-            const localVc = VectorClock({'host-B': 3});
-            const incomingVc = VectorClock({'host-B': 2});
-            final local = AgentLink.basic(
-              id: 'link-restore-fail',
-              fromId: 'agent-1',
-              toId: 'state-1',
-              createdAt: DateTime(2024, 3, 15),
-              updatedAt: DateTime(2024, 3, 16),
-              vectorClock: localVc,
-            );
-            final stale = AgentLink.basic(
-              id: 'link-restore-fail',
-              fromId: 'agent-1',
-              toId: 'state-1',
-              createdAt: DateTime(2024, 3, 15),
-              updatedAt: DateTime(2024, 3, 15),
-              vectorClock: incomingVc,
-            );
-            await device.repository.upsertLink(local);
+          test(
+            'logs FileSystemException when jsonPath escapes the documents '
+            'directory during cache restore for an agent link',
+            () async {
+              const localVc = VectorClock({'host-B': 3});
+              const incomingVc = VectorClock({'host-B': 2});
+              final local = AgentLink.basic(
+                id: 'link-restore-fail',
+                fromId: 'agent-1',
+                toId: 'state-1',
+                createdAt: DateTime(2024, 3, 15),
+                updatedAt: DateTime(2024, 3, 16),
+                vectorClock: localVc,
+              );
+              final stale = AgentLink.basic(
+                id: 'link-restore-fail',
+                fromId: 'agent-1',
+                toId: 'state-1',
+                createdAt: DateTime(2024, 3, 15),
+                updatedAt: DateTime(2024, 3, 15),
+                vectorClock: incomingVc,
+              );
+              await device.repository.upsertLink(local);
 
-            final message = SyncMessage.agentLink(
-              agentLink: stale,
-              status: SyncEntryStatus.update,
-              jsonPath: '../../etc/evil.json',
-            );
-            when(() => event.text).thenReturn(encodeMessage(message));
+              final message = SyncMessage.agentLink(
+                agentLink: stale,
+                status: SyncEntryStatus.update,
+                jsonPath: '../../etc/evil.json',
+              );
+              when(() => event.text).thenReturn(encodeMessage(message));
 
-            final before = await device.storedRows();
-            await processor.process(envelope: event, journalDb: journalDb);
+              final before = await device.storedRows();
+              await processor.process(envelope: event, journalDb: journalDb);
 
-            expect(await device.storedRows(), before);
-            verify(
-              () => loggingService.error(
-                LogDomain.sync,
-                any<FileSystemException>(),
-                stackTrace: any<StackTrace>(named: 'stackTrace'),
-                subDomain: any<String>(
-                  named: 'subDomain',
-                  that: contains('restoreDominantCache'),
+              expect(await device.storedRows(), before);
+              verify(
+                () => loggingService.error(
+                  LogDomain.sync,
+                  any<FileSystemException>(),
+                  stackTrace: any<StackTrace>(named: 'stackTrace'),
+                  subDomain: any<String>(
+                    named: 'subDomain',
+                    that: contains('restoreDominantCache'),
+                  ),
                 ),
-              ),
-            ).called(1);
-          },
-        );
-      });
+              ).called(1);
+            },
+          );
+        },
+      );
     });
   });
 
@@ -7374,7 +7307,7 @@ class _DefaultHookMaintenance extends AgentRuntimeMaintenance {
 }
 
 class _RecordingMaintenance implements AgentRuntimeMaintenance {
-  _RecordingMaintenance(this.seen);
+  new(this.seen);
 
   final List<String> seen;
 

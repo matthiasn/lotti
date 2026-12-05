@@ -9,7 +9,7 @@ part 'agent_config.g.dart';
 /// Configuration for an agent instance.
 @freezed
 abstract class AgentConfig with _$AgentConfig {
-  const factory AgentConfig({
+  const factory({
     /// Maximum number of tool-call turns per wake.
     @Default(10) int maxTurnsPerWake,
 
@@ -79,8 +79,7 @@ abstract class AgentConfig with _$AgentConfig {
     String? languageCode,
   }) = _AgentConfig;
 
-  factory AgentConfig.fromJson(Map<String, dynamic> json) =>
-      _$AgentConfigFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$AgentConfigFromJson(json);
 }
 
 extension AgentConfigAutomation on AgentConfig {
@@ -115,7 +114,7 @@ extension AgentConfigAssignedProfile on AgentConfig {
 /// Persistent inference routing owned by one agent instance.
 @freezed
 abstract class AgentInferenceSetup with _$AgentInferenceSetup {
-  const factory AgentInferenceSetup({
+  const factory({
     @JsonKey(unknownEnumValue: AgentInferenceSetupMode.disabled)
     required AgentInferenceSetupMode mode,
     @JsonKey(unknownEnumValue: AgentInferenceSetupOrigin.unknown)
@@ -133,7 +132,7 @@ abstract class AgentInferenceSetup with _$AgentInferenceSetup {
     String? originEntityId,
   }) = _AgentInferenceSetup;
 
-  factory AgentInferenceSetup.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$AgentInferenceSetupFromJson(json);
 }
 
@@ -156,7 +155,7 @@ extension AgentInferenceSetupFollowsCategory on AgentInferenceSetup {
 /// Named slots that an agent uses to track its active work items.
 @freezed
 abstract class AgentSlots with _$AgentSlots {
-  const factory AgentSlots({
+  const factory({
     /// The journal-domain task ID this agent is working on.
     String? activeTaskId,
 
@@ -224,14 +223,13 @@ abstract class AgentSlots with _$AgentSlots {
     DateTime? unmetRequestClearedAt,
   }) = _AgentSlots;
 
-  factory AgentSlots.fromJson(Map<String, dynamic> json) =>
-      _$AgentSlotsFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$AgentSlotsFromJson(json);
 }
 
 /// Metadata attached to each agent message.
 @freezed
 abstract class AgentMessageMetadata with _$AgentMessageMetadata {
-  const factory AgentMessageMetadata({
+  const factory({
     /// The run key of the wake that produced this message.
     String? runKey,
 
@@ -273,6 +271,6 @@ abstract class AgentMessageMetadata with _$AgentMessageMetadata {
     String? retractsContentEntryId,
   }) = _AgentMessageMetadata;
 
-  factory AgentMessageMetadata.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$AgentMessageMetadataFromJson(json);
 }

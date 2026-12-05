@@ -27,7 +27,7 @@ import 'package:material_ui/material_ui.dart';
 /// pinned action bar reads Save through, so the header and the field can
 /// never disagree about what is happening.
 class CheckInComposerHeader extends ConsumerWidget {
-  const CheckInComposerHeader({
+  const new({
     required this.relationshipId,
     required this.handle,
     required this.title,
@@ -222,7 +222,7 @@ class CheckInComposerHeader extends ConsumerWidget {
 /// The header's second line: who and when at rest, what is happening
 /// during speech.
 class _StatusLine extends StatelessWidget {
-  const _StatusLine({
+  const new({
     required this.status,
     required this.name,
     required this.lastSpoke,

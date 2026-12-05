@@ -100,7 +100,7 @@ enum CompanionSkinTone {
     lipsLight: Color(0xFF8A4E50),
   );
 
-  const CompanionSkinTone({
+  new({
     required this.skin,
     required this.shade,
     required this.deep,
@@ -201,7 +201,7 @@ enum CompanionHairColour {
     brow: Color(0xFF4E7AA3),
   );
 
-  const CompanionHairColour({
+  new({
     required this.hair,
     required this.back,
     required this.shade,
@@ -232,7 +232,7 @@ enum CompanionEyeColour {
   /// The pitch videos' blue.
   blue(iris: Color(0xFF4A6F8F), light: Color(0xFF7EA2C0));
 
-  const CompanionEyeColour({required this.iris, required this.light});
+  new({required this.iris, required this.light});
 
   /// The iris, and the lit side of it.
   final Color iris;

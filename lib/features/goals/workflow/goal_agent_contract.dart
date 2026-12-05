@@ -130,7 +130,7 @@ abstract final class GoalReportActionKeys {
 /// One model-authored action whose current-period visibility is gated by
 /// deterministic FACTS before persistence.
 class GoalReportCurrentAction {
-  const GoalReportCurrentAction({
+  const new({
     required this.criterionId,
     required this.action,
   });
@@ -143,7 +143,7 @@ class GoalReportCurrentAction {
 /// the inference eval classifier, so provider schema compliance is tested
 /// against the same completeness rules the runtime enforces.
 class GoalStructuredReport {
-  const GoalStructuredReport({
+  const new({
     required this.tldr,
     required this.currentPeriod,
     required this.rollingWindow,

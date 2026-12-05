@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// + `SyncFeatureGate` and delegates content to [SyncStatsBody] so
 /// the same widget can render inside the desktop settings detail pane.
 class SyncStatsPage extends StatelessWidget {
-  const SyncStatsPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +32,7 @@ class SyncStatsPage extends StatelessWidget {
 /// [IncomingStats]; the heavy pipeline-metrics widget manages its own
 /// streams so this body stays state-free.
 class SyncStatsBody extends StatelessWidget {
-  const SyncStatsBody({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -3,7 +3,7 @@ import 'package:openai_dart/openai_dart.dart';
 /// Consolidated (non-streaming) Gemini payload, decomposed for downstream
 /// chunk emission.
 class ProcessedGeminiPayload {
-  ProcessedGeminiPayload({
+  new({
     required this.thinking,
     required this.visible,
     required this.toolChunks,
@@ -50,7 +50,7 @@ String? extractThoughtSignature(Map<String, dynamic> part) {
 /// This is used as the return type for `generateGeminiImage` (see
 /// `gemini_image_generation.dart`).
 class GeneratedImage {
-  const GeneratedImage({
+  const new({
     required this.bytes,
     required this.mimeType,
   });

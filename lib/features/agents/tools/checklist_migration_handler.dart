@@ -14,7 +14,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// If the target task does not yet have a checklist, one is created
 /// automatically via [ChecklistRepository.createChecklist].
 class ChecklistMigrationHandler {
-  ChecklistMigrationHandler({
+  new({
     required this._checklistRepository,
     required this._journalDb,
     this._domainLogger,

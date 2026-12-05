@@ -12,7 +12,7 @@ import 'package:lotti/services/vector_clock_service.dart';
 import 'package:uuid/uuid.dart';
 
 class NotificationRepository {
-  NotificationRepository({
+  new({
     required this._notificationsDb,
     required this._vectorClockService,
     required this._outboxService,

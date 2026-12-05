@@ -4,7 +4,7 @@ import 'package:lotti/features/tasks/util/due_date_utils.dart';
 import 'package:lotti/themes/colors.dart';
 
 class _GeneratedDueDateScenario {
-  const _GeneratedDueDateScenario({
+  const new({
     required this.referenceYear,
     required this.referenceMonth,
     required this.referenceDaySeed,

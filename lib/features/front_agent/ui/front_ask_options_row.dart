@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// user's reply (decision 1 — nothing is filed or asked on the user's
 /// behalf without the user saying so).
 class FrontAskOptionsRow extends StatelessWidget {
-  const FrontAskOptionsRow({
+  const new({
     required this.options,
     required this.onChosen,
     this.enabled = true,

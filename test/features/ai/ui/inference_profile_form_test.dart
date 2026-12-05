@@ -638,30 +638,26 @@ void main() {
     testWidgets('saves profile and pops when thinking model is selected', (
       tester,
     ) async {
-      final thinkingModel =
-          AiConfig.model(
-                id: 'tm-1',
-                name: 'Flash',
-                providerModelId: 'models/flash',
-                inferenceProviderId: 'prov-1',
-                createdAt: DateTime(2024),
-                inputModalities: const [Modality.text],
-                outputModalities: const [Modality.text],
-                isReasoningModel: false,
-                supportsFunctionCalling: true,
-              )
-              as AiConfigModel;
+      final thinkingModel = AiConfig.model(
+        id: 'tm-1',
+        name: 'Flash',
+        providerModelId: 'models/flash',
+        inferenceProviderId: 'prov-1',
+        createdAt: DateTime(2024),
+        inputModalities: const [Modality.text],
+        outputModalities: const [Modality.text],
+        isReasoningModel: false,
+        supportsFunctionCalling: true,
+      ) as AiConfigModel;
 
-      final provider =
-          AiConfig.inferenceProvider(
-                id: 'prov-1',
-                name: 'Provider',
-                baseUrl: 'https://example.com',
-                apiKey: 'key',
-                createdAt: DateTime(2024),
-                inferenceProviderType: InferenceProviderType.gemini,
-              )
-              as AiConfigInferenceProvider;
+      final provider = AiConfig.inferenceProvider(
+        id: 'prov-1',
+        name: 'Provider',
+        baseUrl: 'https://example.com',
+        apiKey: 'key',
+        createdAt: DateTime(2024),
+        inferenceProviderType: InferenceProviderType.gemini,
+      ) as AiConfigInferenceProvider;
 
       await tester.pumpWidget(
         buildSubject(
@@ -733,19 +729,17 @@ void main() {
     });
 
     testWidgets('model slot shows selected model name', (tester) async {
-      final thinkingModel =
-          AiConfig.model(
-                id: 'tm-1',
-                name: 'Gemini Pro',
-                providerModelId: 'models/gemini-pro',
-                inferenceProviderId: 'prov-1',
-                createdAt: DateTime(2024),
-                inputModalities: const [Modality.text],
-                outputModalities: const [Modality.text],
-                isReasoningModel: false,
-                supportsFunctionCalling: true,
-              )
-              as AiConfigModel;
+      final thinkingModel = AiConfig.model(
+        id: 'tm-1',
+        name: 'Gemini Pro',
+        providerModelId: 'models/gemini-pro',
+        inferenceProviderId: 'prov-1',
+        createdAt: DateTime(2024),
+        inputModalities: const [Modality.text],
+        outputModalities: const [Modality.text],
+        isReasoningModel: false,
+        supportsFunctionCalling: true,
+      ) as AiConfigModel;
 
       // Editing a profile that already has this model selected.
       final profile = testInferenceProfile(
@@ -838,19 +832,17 @@ void main() {
     );
 
     testWidgets('clear button removes selected model', (tester) async {
-      final thinkingModel =
-          AiConfig.model(
-                id: 'tm-1',
-                name: 'Flash',
-                providerModelId: 'models/flash',
-                inferenceProviderId: 'prov-1',
-                createdAt: DateTime(2024),
-                inputModalities: const [Modality.text],
-                outputModalities: const [Modality.text],
-                isReasoningModel: false,
-                supportsFunctionCalling: true,
-              )
-              as AiConfigModel;
+      final thinkingModel = AiConfig.model(
+        id: 'tm-1',
+        name: 'Flash',
+        providerModelId: 'models/flash',
+        inferenceProviderId: 'prov-1',
+        createdAt: DateTime(2024),
+        inputModalities: const [Modality.text],
+        outputModalities: const [Modality.text],
+        isReasoningModel: false,
+        supportsFunctionCalling: true,
+      ) as AiConfigModel;
 
       final profile = testInferenceProfile(
         id: 'p1',
@@ -1321,19 +1313,17 @@ void main() {
     });
 
     testWidgets('saves profile with description', (tester) async {
-      final thinkingModel =
-          AiConfig.model(
-                id: 'tm-1',
-                name: 'Flash',
-                providerModelId: 'models/flash',
-                inferenceProviderId: 'prov-1',
-                createdAt: DateTime(2024),
-                inputModalities: const [Modality.text],
-                outputModalities: const [Modality.text],
-                isReasoningModel: false,
-                supportsFunctionCalling: true,
-              )
-              as AiConfigModel;
+      final thinkingModel = AiConfig.model(
+        id: 'tm-1',
+        name: 'Flash',
+        providerModelId: 'models/flash',
+        inferenceProviderId: 'prov-1',
+        createdAt: DateTime(2024),
+        inputModalities: const [Modality.text],
+        outputModalities: const [Modality.text],
+        isReasoningModel: false,
+        supportsFunctionCalling: true,
+      ) as AiConfigModel;
 
       await tester.pumpWidget(
         buildSubject(models: [thinkingModel]),
@@ -1374,19 +1364,17 @@ void main() {
     });
 
     testWidgets('saves profile with desktop-only enabled', (tester) async {
-      final thinkingModel =
-          AiConfig.model(
-                id: 'tm-1',
-                name: 'Flash',
-                providerModelId: 'models/flash',
-                inferenceProviderId: 'prov-1',
-                createdAt: DateTime(2024),
-                inputModalities: const [Modality.text],
-                outputModalities: const [Modality.text],
-                isReasoningModel: false,
-                supportsFunctionCalling: true,
-              )
-              as AiConfigModel;
+      final thinkingModel = AiConfig.model(
+        id: 'tm-1',
+        name: 'Flash',
+        providerModelId: 'models/flash',
+        inferenceProviderId: 'prov-1',
+        createdAt: DateTime(2024),
+        inputModalities: const [Modality.text],
+        outputModalities: const [Modality.text],
+        isReasoningModel: false,
+        supportsFunctionCalling: true,
+      ) as AiConfigModel;
 
       await tester.pumpWidget(
         buildSubject(models: [thinkingModel]),
@@ -1586,19 +1574,17 @@ void main() {
           tester,
         ) async {
           // Need a thinking model for save to work, plus a transcription model.
-          final thinkingModel =
-              AiConfig.model(
-                    id: 'tm-1',
-                    name: 'Flash',
-                    providerModelId: 'models/flash',
-                    inferenceProviderId: 'prov-1',
-                    createdAt: DateTime(2024),
-                    inputModalities: const [Modality.text],
-                    outputModalities: const [Modality.text],
-                    isReasoningModel: false,
-                    supportsFunctionCalling: true,
-                  )
-                  as AiConfigModel;
+          final thinkingModel = AiConfig.model(
+            id: 'tm-1',
+            name: 'Flash',
+            providerModelId: 'models/flash',
+            inferenceProviderId: 'prov-1',
+            createdAt: DateTime(2024),
+            inputModalities: const [Modality.text],
+            outputModalities: const [Modality.text],
+            isReasoningModel: false,
+            supportsFunctionCalling: true,
+          ) as AiConfigModel;
 
           final profile = testInferenceProfile(
             id: 'p1',
@@ -1787,32 +1773,28 @@ void main() {
     testWidgets('shows high-end thinking model when editing profile', (
       tester,
     ) async {
-      final thinkingModel =
-          AiConfig.model(
-                id: 'tm-1',
-                name: 'Flash',
-                providerModelId: 'models/flash',
-                inferenceProviderId: 'prov-1',
-                createdAt: DateTime(2024),
-                inputModalities: const [Modality.text],
-                outputModalities: const [Modality.text],
-                isReasoningModel: false,
-                supportsFunctionCalling: true,
-              )
-              as AiConfigModel;
+      final thinkingModel = AiConfig.model(
+        id: 'tm-1',
+        name: 'Flash',
+        providerModelId: 'models/flash',
+        inferenceProviderId: 'prov-1',
+        createdAt: DateTime(2024),
+        inputModalities: const [Modality.text],
+        outputModalities: const [Modality.text],
+        isReasoningModel: false,
+        supportsFunctionCalling: true,
+      ) as AiConfigModel;
 
-      final proModel =
-          AiConfig.model(
-                id: 'tm-2',
-                name: 'Gemini Pro',
-                providerModelId: 'models/gemini-pro',
-                inferenceProviderId: 'prov-1',
-                createdAt: DateTime(2024),
-                inputModalities: const [Modality.text],
-                outputModalities: const [Modality.text],
-                isReasoningModel: true,
-              )
-              as AiConfigModel;
+      final proModel = AiConfig.model(
+        id: 'tm-2',
+        name: 'Gemini Pro',
+        providerModelId: 'models/gemini-pro',
+        inferenceProviderId: 'prov-1',
+        createdAt: DateTime(2024),
+        inputModalities: const [Modality.text],
+        outputModalities: const [Modality.text],
+        isReasoningModel: true,
+      ) as AiConfigModel;
 
       final profile = testInferenceProfile(
         id: 'p1',
@@ -1845,32 +1827,28 @@ void main() {
     });
 
     testWidgets('saves profile with high-end thinking model', (tester) async {
-      final thinkingModel =
-          AiConfig.model(
-                id: 'tm-1',
-                name: 'Flash',
-                providerModelId: 'models/flash',
-                inferenceProviderId: 'prov-1',
-                createdAt: DateTime(2024),
-                inputModalities: const [Modality.text],
-                outputModalities: const [Modality.text],
-                isReasoningModel: false,
-                supportsFunctionCalling: true,
-              )
-              as AiConfigModel;
+      final thinkingModel = AiConfig.model(
+        id: 'tm-1',
+        name: 'Flash',
+        providerModelId: 'models/flash',
+        inferenceProviderId: 'prov-1',
+        createdAt: DateTime(2024),
+        inputModalities: const [Modality.text],
+        outputModalities: const [Modality.text],
+        isReasoningModel: false,
+        supportsFunctionCalling: true,
+      ) as AiConfigModel;
 
-      final proModel =
-          AiConfig.model(
-                id: 'tm-2',
-                name: 'Gemini Pro',
-                providerModelId: 'models/gemini-pro',
-                inferenceProviderId: 'prov-1',
-                createdAt: DateTime(2024),
-                inputModalities: const [Modality.text],
-                outputModalities: const [Modality.text],
-                isReasoningModel: true,
-              )
-              as AiConfigModel;
+      final proModel = AiConfig.model(
+        id: 'tm-2',
+        name: 'Gemini Pro',
+        providerModelId: 'models/gemini-pro',
+        inferenceProviderId: 'prov-1',
+        createdAt: DateTime(2024),
+        inputModalities: const [Modality.text],
+        outputModalities: const [Modality.text],
+        isReasoningModel: true,
+      ) as AiConfigModel;
 
       // Editing a profile that already has thinking model set.
       final profile = testInferenceProfile(
@@ -1956,58 +1934,50 @@ void main() {
 
   group('model slot onModelSelected callbacks', () {
     // Shared models for each slot type.
-    final imageRecognitionModel =
-        AiConfig.model(
-              id: 'ir-1',
-              name: 'Vision Model',
-              providerModelId: 'models/vision',
-              inferenceProviderId: 'prov-1',
-              createdAt: DateTime(2024),
-              inputModalities: const [Modality.text, Modality.image],
-              outputModalities: const [Modality.text],
-              isReasoningModel: false,
-            )
-            as AiConfigModel;
+    final imageRecognitionModel = AiConfig.model(
+      id: 'ir-1',
+      name: 'Vision Model',
+      providerModelId: 'models/vision',
+      inferenceProviderId: 'prov-1',
+      createdAt: DateTime(2024),
+      inputModalities: const [Modality.text, Modality.image],
+      outputModalities: const [Modality.text],
+      isReasoningModel: false,
+    ) as AiConfigModel;
 
-    final transcriptionModel =
-        AiConfig.model(
-              id: 'tr-1',
-              name: 'Whisper',
-              providerModelId: 'models/whisper',
-              inferenceProviderId: 'prov-1',
-              createdAt: DateTime(2024),
-              inputModalities: const [Modality.audio],
-              outputModalities: const [Modality.text],
-              isReasoningModel: false,
-            )
-            as AiConfigModel;
+    final transcriptionModel = AiConfig.model(
+      id: 'tr-1',
+      name: 'Whisper',
+      providerModelId: 'models/whisper',
+      inferenceProviderId: 'prov-1',
+      createdAt: DateTime(2024),
+      inputModalities: const [Modality.audio],
+      outputModalities: const [Modality.text],
+      isReasoningModel: false,
+    ) as AiConfigModel;
 
-    final imageGenerationModel =
-        AiConfig.model(
-              id: 'ig-1',
-              name: 'Imagen',
-              providerModelId: 'models/imagen',
-              inferenceProviderId: 'prov-1',
-              createdAt: DateTime(2024),
-              inputModalities: const [Modality.text],
-              outputModalities: const [Modality.image],
-              isReasoningModel: false,
-            )
-            as AiConfigModel;
+    final imageGenerationModel = AiConfig.model(
+      id: 'ig-1',
+      name: 'Imagen',
+      providerModelId: 'models/imagen',
+      inferenceProviderId: 'prov-1',
+      createdAt: DateTime(2024),
+      inputModalities: const [Modality.text],
+      outputModalities: const [Modality.image],
+      isReasoningModel: false,
+    ) as AiConfigModel;
 
-    final thinkingModel =
-        AiConfig.model(
-              id: 'tm-1',
-              name: 'Flash',
-              providerModelId: 'models/flash',
-              inferenceProviderId: 'prov-1',
-              createdAt: DateTime(2024),
-              inputModalities: const [Modality.text],
-              outputModalities: const [Modality.text],
-              isReasoningModel: false,
-              supportsFunctionCalling: true,
-            )
-            as AiConfigModel;
+    final thinkingModel = AiConfig.model(
+      id: 'tm-1',
+      name: 'Flash',
+      providerModelId: 'models/flash',
+      inferenceProviderId: 'prov-1',
+      createdAt: DateTime(2024),
+      inputModalities: const [Modality.text],
+      outputModalities: const [Modality.text],
+      isReasoningModel: false,
+      supportsFunctionCalling: true,
+    ) as AiConfigModel;
 
     testWidgets(
       'selecting image recognition model sets imageRecognitionModelId on save',
@@ -2194,33 +2164,29 @@ void main() {
   });
 
   group('save-time slot normalization', () {
-    final visionModel =
-        AiConfig.model(
-              id: 'vision-row',
-              name: 'Vision Model',
-              providerModelId: 'models/vision',
-              inferenceProviderId: 'prov-1',
-              createdAt: DateTime(2024),
-              inputModalities: const [Modality.text, Modality.image],
-              outputModalities: const [Modality.text],
-              isReasoningModel: false,
-              supportsFunctionCalling: true,
-            )
-            as AiConfigModel;
+    final visionModel = AiConfig.model(
+      id: 'vision-row',
+      name: 'Vision Model',
+      providerModelId: 'models/vision',
+      inferenceProviderId: 'prov-1',
+      createdAt: DateTime(2024),
+      inputModalities: const [Modality.text, Modality.image],
+      outputModalities: const [Modality.text],
+      isReasoningModel: false,
+      supportsFunctionCalling: true,
+    ) as AiConfigModel;
 
-    AiConfigModel duplicateThinkingModel(String id) =>
-        AiConfig.model(
-              id: id,
-              name: 'Dup $id',
-              providerModelId: 'models/dup-thinking',
-              inferenceProviderId: 'prov-1',
-              createdAt: DateTime(2024),
-              inputModalities: const [Modality.text],
-              outputModalities: const [Modality.text],
-              isReasoningModel: false,
-              supportsFunctionCalling: true,
-            )
-            as AiConfigModel;
+    AiConfigModel duplicateThinkingModel(String id) => AiConfig.model(
+      id: id,
+      name: 'Dup $id',
+      providerModelId: 'models/dup-thinking',
+      inferenceProviderId: 'prov-1',
+      createdAt: DateTime(2024),
+      inputModalities: const [Modality.text],
+      outputModalities: const [Modality.text],
+      isReasoningModel: false,
+      supportsFunctionCalling: true,
+    ) as AiConfigModel;
 
     testWidgets(
       'keeps image-analysis automation enabled when the slot resolves',
@@ -2375,19 +2341,17 @@ void main() {
 
   group('_sanitizedSkillAssignments edge cases', () {
     // A thinking model used for save to succeed.
-    final thinkingModel =
-        AiConfig.model(
-              id: 'tm-1',
-              name: 'Flash',
-              providerModelId: 'models/flash',
-              inferenceProviderId: 'prov-1',
-              createdAt: DateTime(2024),
-              inputModalities: const [Modality.text],
-              outputModalities: const [Modality.text],
-              isReasoningModel: false,
-              supportsFunctionCalling: true,
-            )
-            as AiConfigModel;
+    final thinkingModel = AiConfig.model(
+      id: 'tm-1',
+      name: 'Flash',
+      providerModelId: 'models/flash',
+      inferenceProviderId: 'prov-1',
+      createdAt: DateTime(2024),
+      inputModalities: const [Modality.text],
+      outputModalities: const [Modality.text],
+      isReasoningModel: false,
+      supportsFunctionCalling: true,
+    ) as AiConfigModel;
 
     testWidgets(
       'unknown skillId is preserved as-is in saved skillAssignments',
@@ -2534,19 +2498,17 @@ void main() {
   });
 
   group('_toggleSkillAssignment', () {
-    final thinkingModel =
-        AiConfig.model(
-              id: 'tm-1',
-              name: 'Flash',
-              providerModelId: 'models/flash',
-              inferenceProviderId: 'prov-1',
-              createdAt: DateTime(2024),
-              inputModalities: const [Modality.text],
-              outputModalities: const [Modality.text],
-              isReasoningModel: false,
-              supportsFunctionCalling: true,
-            )
-            as AiConfigModel;
+    final thinkingModel = AiConfig.model(
+      id: 'tm-1',
+      name: 'Flash',
+      providerModelId: 'models/flash',
+      inferenceProviderId: 'prov-1',
+      createdAt: DateTime(2024),
+      inputModalities: const [Modality.text],
+      outputModalities: const [Modality.text],
+      isReasoningModel: false,
+      supportsFunctionCalling: true,
+    ) as AiConfigModel;
 
     testWidgets(
       'toggling a skill OFF removes its automate flag — exercises else '
@@ -2737,7 +2699,7 @@ class _FakeInferenceProfileController extends InferenceProfileController {
 }
 
 class _FakeAiConfigByTypeController extends AiConfigByTypeController {
-  _FakeAiConfigByTypeController(this._data);
+  new(this._data);
 
   final List<AiConfig> _data;
 

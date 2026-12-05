@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// stacks title / subtitle / id, then pills + meta + trailing on a
 /// second row underneath.
 class AgentListRow extends StatelessWidget {
-  const AgentListRow({required this.data, super.key});
+  const new({required this.data, super.key});
 
   final AgentListRowData data;
 
@@ -226,7 +226,7 @@ class AgentListRow extends StatelessWidget {
 }
 
 class _Pill extends StatelessWidget {
-  const _Pill({required this.pill});
+  const new({required this.pill});
   final AgentListPill pill;
 
   @override

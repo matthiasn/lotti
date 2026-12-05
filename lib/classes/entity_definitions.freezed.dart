@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'entity_definitions.dart';
@@ -9,6 +9,7 @@ part of 'entity_definitions.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -31,16 +32,21 @@ $ChecklistCorrectionExampleCopyWith<ChecklistCorrectionExample> get copyWith => 
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChecklistCorrectionExample&&(identical(other.before, before) || other.before == before)&&(identical(other.after, after) || other.after == after)&&(identical(other.capturedAt, capturedAt) || other.capturedAt == capturedAt));
+  final _this = this as ChecklistCorrectionExample;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChecklistCorrectionExample&&(identical(other.before, _this.before) || other.before == _this.before)&&(identical(other.after, _this.after) || other.after == _this.after)&&(identical(other.capturedAt, _this.capturedAt) || other.capturedAt == _this.capturedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,before,after,capturedAt);
+int get hashCode {
+  final _this = this as ChecklistCorrectionExample;
+  return Object.hash(runtimeType,_this.before,_this.after,_this.capturedAt);
+}
 
 @override
 String toString() {
-  return 'ChecklistCorrectionExample(before: $before, after: $after, capturedAt: $capturedAt)';
+  final _this = this as ChecklistCorrectionExample;
+  return 'ChecklistCorrectionExample(before: ${_this.before}, after: ${_this.after}, capturedAt: ${_this.capturedAt})';
 }
 
 
@@ -69,7 +75,7 @@ class _$ChecklistCorrectionExampleCopyWithImpl<$Res>
 /// Create a copy of ChecklistCorrectionExample
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? before = null,Object? after = null,Object? capturedAt = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(ChecklistCorrectionExample(
 before: null == before ? _self.before : before // ignore: cast_nullable_to_non_nullable
 as String,after: null == after ? _self.after : after // ignore: cast_nullable_to_non_nullable
 as String,capturedAt: freezed == capturedAt ? _self.capturedAt : capturedAt // ignore: cast_nullable_to_non_nullable
@@ -237,16 +243,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChecklistCorrectionExample&&(identical(other.before, before) || other.before == before)&&(identical(other.after, after) || other.after == after)&&(identical(other.capturedAt, capturedAt) || other.capturedAt == capturedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChecklistCorrectionExample&&(identical(other.before, before) || other.before == before)&&(identical(other.after, after) || other.after == after)&&(identical(other.capturedAt, capturedAt) || other.capturedAt == capturedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,before,after,capturedAt);
+int get hashCode {
+    return Object.hash(runtimeType,before,after,capturedAt);
+}
 
 @override
 String toString() {
-  return 'ChecklistCorrectionExample(before: $before, after: $after, capturedAt: $capturedAt)';
+    return 'ChecklistCorrectionExample(before: $before, after: $after, capturedAt: $capturedAt)';
 }
 
 
@@ -303,16 +311,21 @@ $MeasurableChoiceCopyWith<MeasurableChoice> get copyWith => _$MeasurableChoiceCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MeasurableChoice&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.archived, archived) || other.archived == archived));
+  final _this = this as MeasurableChoice;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MeasurableChoice&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.archived, _this.archived) || other.archived == _this.archived));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,archived);
+int get hashCode {
+  final _this = this as MeasurableChoice;
+  return Object.hash(runtimeType,_this.id,_this.title,_this.archived);
+}
 
 @override
 String toString() {
-  return 'MeasurableChoice(id: $id, title: $title, archived: $archived)';
+  final _this = this as MeasurableChoice;
+  return 'MeasurableChoice(id: ${_this.id}, title: ${_this.title}, archived: ${_this.archived})';
 }
 
 
@@ -341,7 +354,7 @@ class _$MeasurableChoiceCopyWithImpl<$Res>
 /// Create a copy of MeasurableChoice
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? title = null,Object? archived = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(MeasurableChoice(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,archived: freezed == archived ? _self.archived : archived // ignore: cast_nullable_to_non_nullable
@@ -506,16 +519,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MeasurableChoice&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.archived, archived) || other.archived == archived));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MeasurableChoice&&(identical(other.id, id) || other.id == id)&&(identical(other.title, title) || other.title == title)&&(identical(other.archived, archived) || other.archived == archived));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,title,archived);
+int get hashCode {
+    return Object.hash(runtimeType,id,title,archived);
+}
 
 @override
 String toString() {
-  return 'MeasurableChoice(id: $id, title: $title, archived: $archived)';
+    return 'MeasurableChoice(id: $id, title: $title, archived: $archived)';
 }
 
 
@@ -599,16 +614,21 @@ $HabitScheduleCopyWith<HabitSchedule> get copyWith => _$HabitScheduleCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HabitSchedule&&(identical(other.requiredCompletions, requiredCompletions) || other.requiredCompletions == requiredCompletions));
+  final _this = this as HabitSchedule;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HabitSchedule&&(identical(other.requiredCompletions, _this.requiredCompletions) || other.requiredCompletions == _this.requiredCompletions));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,requiredCompletions);
+int get hashCode {
+  final _this = this as HabitSchedule;
+  return Object.hash(runtimeType,_this.requiredCompletions);
+}
 
 @override
 String toString() {
-  return 'HabitSchedule(requiredCompletions: $requiredCompletions)';
+  final _this = this as HabitSchedule;
+  return 'HabitSchedule(requiredCompletions: ${_this.requiredCompletions})';
 }
 
 
@@ -786,7 +806,7 @@ return monthly(_that.requiredCompletions);case _:
 @JsonSerializable()
 
 class DailyHabitSchedule implements HabitSchedule {
-  const DailyHabitSchedule({required this.requiredCompletions, this.showFrom, this.alertAtTime, final  String? $type}): $type = $type ?? 'daily';
+  const DailyHabitSchedule({required this.requiredCompletions, this.showFrom, this.alertAtTime,  String? $type}): $type = $type ?? 'daily';
   factory DailyHabitSchedule.fromJson(Map<String, dynamic> json) => _$DailyHabitScheduleFromJson(json);
 
 @override final  int requiredCompletions;
@@ -810,16 +830,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DailyHabitSchedule&&(identical(other.requiredCompletions, requiredCompletions) || other.requiredCompletions == requiredCompletions)&&(identical(other.showFrom, showFrom) || other.showFrom == showFrom)&&(identical(other.alertAtTime, alertAtTime) || other.alertAtTime == alertAtTime));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DailyHabitSchedule&&(identical(other.requiredCompletions, requiredCompletions) || other.requiredCompletions == requiredCompletions)&&(identical(other.showFrom, showFrom) || other.showFrom == showFrom)&&(identical(other.alertAtTime, alertAtTime) || other.alertAtTime == alertAtTime));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,requiredCompletions,showFrom,alertAtTime);
+int get hashCode {
+    return Object.hash(runtimeType,requiredCompletions,showFrom,alertAtTime);
+}
 
 @override
 String toString() {
-  return 'HabitSchedule.daily(requiredCompletions: $requiredCompletions, showFrom: $showFrom, alertAtTime: $alertAtTime)';
+    return 'HabitSchedule.daily(requiredCompletions: $requiredCompletions, showFrom: $showFrom, alertAtTime: $alertAtTime)';
 }
 
 
@@ -863,7 +885,7 @@ as DateTime?,
 @JsonSerializable()
 
 class WeeklyHabitSchedule implements HabitSchedule {
-  const WeeklyHabitSchedule({required this.requiredCompletions, final  String? $type}): $type = $type ?? 'weekly';
+  const WeeklyHabitSchedule({required this.requiredCompletions,  String? $type}): $type = $type ?? 'weekly';
   factory WeeklyHabitSchedule.fromJson(Map<String, dynamic> json) => _$WeeklyHabitScheduleFromJson(json);
 
 @override final  int requiredCompletions;
@@ -885,16 +907,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WeeklyHabitSchedule&&(identical(other.requiredCompletions, requiredCompletions) || other.requiredCompletions == requiredCompletions));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is WeeklyHabitSchedule&&(identical(other.requiredCompletions, requiredCompletions) || other.requiredCompletions == requiredCompletions));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,requiredCompletions);
+int get hashCode {
+    return Object.hash(runtimeType,requiredCompletions);
+}
 
 @override
 String toString() {
-  return 'HabitSchedule.weekly(requiredCompletions: $requiredCompletions)';
+    return 'HabitSchedule.weekly(requiredCompletions: $requiredCompletions)';
 }
 
 
@@ -936,7 +960,7 @@ as int,
 @JsonSerializable()
 
 class MonthlyHabitSchedule implements HabitSchedule {
-  const MonthlyHabitSchedule({required this.requiredCompletions, final  String? $type}): $type = $type ?? 'monthly';
+  const MonthlyHabitSchedule({required this.requiredCompletions,  String? $type}): $type = $type ?? 'monthly';
   factory MonthlyHabitSchedule.fromJson(Map<String, dynamic> json) => _$MonthlyHabitScheduleFromJson(json);
 
 @override final  int requiredCompletions;
@@ -958,16 +982,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MonthlyHabitSchedule&&(identical(other.requiredCompletions, requiredCompletions) || other.requiredCompletions == requiredCompletions));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is MonthlyHabitSchedule&&(identical(other.requiredCompletions, requiredCompletions) || other.requiredCompletions == requiredCompletions));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,requiredCompletions);
+int get hashCode {
+    return Object.hash(runtimeType,requiredCompletions);
+}
 
 @override
 String toString() {
-  return 'HabitSchedule.monthly(requiredCompletions: $requiredCompletions)';
+    return 'HabitSchedule.monthly(requiredCompletions: $requiredCompletions)';
 }
 
 
@@ -1065,16 +1091,21 @@ $AutoCompleteRuleCopyWith<AutoCompleteRule> get copyWith => _$AutoCompleteRuleCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AutoCompleteRule&&(identical(other.title, title) || other.title == title));
+  final _this = this as AutoCompleteRule;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AutoCompleteRule&&(identical(other.title, _this.title) || other.title == _this.title));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,title);
+int get hashCode {
+  final _this = this as AutoCompleteRule;
+  return Object.hash(runtimeType,_this.title);
+}
 
 @override
 String toString() {
-  return 'AutoCompleteRule(title: $title)';
+  final _this = this as AutoCompleteRule;
+  return 'AutoCompleteRule(title: ${_this.title})';
 }
 
 
@@ -1276,7 +1307,7 @@ return multiple(_that.rules,_that.successes,_that.title);case _:
 @JsonSerializable()
 
 class AutoCompleteRuleHealth implements AutoCompleteRule {
-  const AutoCompleteRuleHealth({required this.dataType, this.minimum, this.maximum, @JsonKey(unknownEnumValue: HabitSignalValueBasis.today) this.valueBasis = HabitSignalValueBasis.today, this.title, final  String? $type}): $type = $type ?? 'health';
+  const AutoCompleteRuleHealth({required this.dataType, this.minimum, this.maximum, @JsonKey(unknownEnumValue: HabitSignalValueBasis.today) this.valueBasis = HabitSignalValueBasis.today, this.title,  String? $type}): $type = $type ?? 'health';
   factory AutoCompleteRuleHealth.fromJson(Map<String, dynamic> json) => _$AutoCompleteRuleHealthFromJson(json);
 
  final  String dataType;
@@ -1302,16 +1333,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AutoCompleteRuleHealth&&(identical(other.dataType, dataType) || other.dataType == dataType)&&(identical(other.minimum, minimum) || other.minimum == minimum)&&(identical(other.maximum, maximum) || other.maximum == maximum)&&(identical(other.valueBasis, valueBasis) || other.valueBasis == valueBasis)&&(identical(other.title, title) || other.title == title));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AutoCompleteRuleHealth&&(identical(other.dataType, dataType) || other.dataType == dataType)&&(identical(other.minimum, minimum) || other.minimum == minimum)&&(identical(other.maximum, maximum) || other.maximum == maximum)&&(identical(other.valueBasis, valueBasis) || other.valueBasis == valueBasis)&&(identical(other.title, title) || other.title == title));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,dataType,minimum,maximum,valueBasis,title);
+int get hashCode {
+    return Object.hash(runtimeType,dataType,minimum,maximum,valueBasis,title);
+}
 
 @override
 String toString() {
-  return 'AutoCompleteRule.health(dataType: $dataType, minimum: $minimum, maximum: $maximum, valueBasis: $valueBasis, title: $title)';
+    return 'AutoCompleteRule.health(dataType: $dataType, minimum: $minimum, maximum: $maximum, valueBasis: $valueBasis, title: $title)';
 }
 
 
@@ -1357,7 +1390,7 @@ as String?,
 @JsonSerializable()
 
 class AutoCompleteRuleWorkout implements AutoCompleteRule {
-  const AutoCompleteRuleWorkout({required this.dataType, this.minimum, this.maximum, @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.valueType, @JsonKey(unknownEnumValue: HabitSignalValueBasis.today) this.valueBasis = HabitSignalValueBasis.today, this.title, final  String? $type}): $type = $type ?? 'workout';
+  const AutoCompleteRuleWorkout({required this.dataType, this.minimum, this.maximum, @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.valueType, @JsonKey(unknownEnumValue: HabitSignalValueBasis.today) this.valueBasis = HabitSignalValueBasis.today, this.title,  String? $type}): $type = $type ?? 'workout';
   factory AutoCompleteRuleWorkout.fromJson(Map<String, dynamic> json) => _$AutoCompleteRuleWorkoutFromJson(json);
 
  final  String dataType;
@@ -1384,16 +1417,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AutoCompleteRuleWorkout&&(identical(other.dataType, dataType) || other.dataType == dataType)&&(identical(other.minimum, minimum) || other.minimum == minimum)&&(identical(other.maximum, maximum) || other.maximum == maximum)&&(identical(other.valueType, valueType) || other.valueType == valueType)&&(identical(other.valueBasis, valueBasis) || other.valueBasis == valueBasis)&&(identical(other.title, title) || other.title == title));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AutoCompleteRuleWorkout&&(identical(other.dataType, dataType) || other.dataType == dataType)&&(identical(other.minimum, minimum) || other.minimum == minimum)&&(identical(other.maximum, maximum) || other.maximum == maximum)&&(identical(other.valueType, valueType) || other.valueType == valueType)&&(identical(other.valueBasis, valueBasis) || other.valueBasis == valueBasis)&&(identical(other.title, title) || other.title == title));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,dataType,minimum,maximum,valueType,valueBasis,title);
+int get hashCode {
+    return Object.hash(runtimeType,dataType,minimum,maximum,valueType,valueBasis,title);
+}
 
 @override
 String toString() {
-  return 'AutoCompleteRule.workout(dataType: $dataType, minimum: $minimum, maximum: $maximum, valueType: $valueType, valueBasis: $valueBasis, title: $title)';
+    return 'AutoCompleteRule.workout(dataType: $dataType, minimum: $minimum, maximum: $maximum, valueType: $valueType, valueBasis: $valueBasis, title: $title)';
 }
 
 
@@ -1440,7 +1475,7 @@ as String?,
 @JsonSerializable()
 
 class AutoCompleteRuleMeasurable implements AutoCompleteRule {
-  const AutoCompleteRuleMeasurable({required this.dataTypeId, this.minimum, this.maximum, @JsonKey(unknownEnumValue: HabitSignalValueBasis.today) this.valueBasis = HabitSignalValueBasis.today, this.title, final  String? $type}): $type = $type ?? 'measurable';
+  const AutoCompleteRuleMeasurable({required this.dataTypeId, this.minimum, this.maximum, @JsonKey(unknownEnumValue: HabitSignalValueBasis.today) this.valueBasis = HabitSignalValueBasis.today, this.title,  String? $type}): $type = $type ?? 'measurable';
   factory AutoCompleteRuleMeasurable.fromJson(Map<String, dynamic> json) => _$AutoCompleteRuleMeasurableFromJson(json);
 
  final  String dataTypeId;
@@ -1466,16 +1501,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AutoCompleteRuleMeasurable&&(identical(other.dataTypeId, dataTypeId) || other.dataTypeId == dataTypeId)&&(identical(other.minimum, minimum) || other.minimum == minimum)&&(identical(other.maximum, maximum) || other.maximum == maximum)&&(identical(other.valueBasis, valueBasis) || other.valueBasis == valueBasis)&&(identical(other.title, title) || other.title == title));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AutoCompleteRuleMeasurable&&(identical(other.dataTypeId, dataTypeId) || other.dataTypeId == dataTypeId)&&(identical(other.minimum, minimum) || other.minimum == minimum)&&(identical(other.maximum, maximum) || other.maximum == maximum)&&(identical(other.valueBasis, valueBasis) || other.valueBasis == valueBasis)&&(identical(other.title, title) || other.title == title));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,dataTypeId,minimum,maximum,valueBasis,title);
+int get hashCode {
+    return Object.hash(runtimeType,dataTypeId,minimum,maximum,valueBasis,title);
+}
 
 @override
 String toString() {
-  return 'AutoCompleteRule.measurable(dataTypeId: $dataTypeId, minimum: $minimum, maximum: $maximum, valueBasis: $valueBasis, title: $title)';
+    return 'AutoCompleteRule.measurable(dataTypeId: $dataTypeId, minimum: $minimum, maximum: $maximum, valueBasis: $valueBasis, title: $title)';
 }
 
 
@@ -1521,7 +1558,7 @@ as String?,
 @JsonSerializable()
 
 class AutoCompleteRuleHabit implements AutoCompleteRule {
-  const AutoCompleteRuleHabit({required this.habitId, this.title, final  String? $type}): $type = $type ?? 'habit';
+  const AutoCompleteRuleHabit({required this.habitId, this.title,  String? $type}): $type = $type ?? 'habit';
   factory AutoCompleteRuleHabit.fromJson(Map<String, dynamic> json) => _$AutoCompleteRuleHabitFromJson(json);
 
  final  String habitId;
@@ -1544,16 +1581,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AutoCompleteRuleHabit&&(identical(other.habitId, habitId) || other.habitId == habitId)&&(identical(other.title, title) || other.title == title));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AutoCompleteRuleHabit&&(identical(other.habitId, habitId) || other.habitId == habitId)&&(identical(other.title, title) || other.title == title));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,habitId,title);
+int get hashCode {
+    return Object.hash(runtimeType,habitId,title);
+}
 
 @override
 String toString() {
-  return 'AutoCompleteRule.habit(habitId: $habitId, title: $title)';
+    return 'AutoCompleteRule.habit(habitId: $habitId, title: $title)';
 }
 
 
@@ -1596,7 +1635,7 @@ as String?,
 @JsonSerializable()
 
 class AutoCompleteRuleAnd implements AutoCompleteRule {
-  const AutoCompleteRuleAnd({required final  List<AutoCompleteRule> rules, this.title, final  String? $type}): _rules = rules,$type = $type ?? 'and';
+  const AutoCompleteRuleAnd({required  List<AutoCompleteRule> rules, this.title,  String? $type}): _rules = rules,$type = $type ?? 'and';
   factory AutoCompleteRuleAnd.fromJson(Map<String, dynamic> json) => _$AutoCompleteRuleAndFromJson(json);
 
  final  List<AutoCompleteRule> _rules;
@@ -1625,16 +1664,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AutoCompleteRuleAnd&&const DeepCollectionEquality().equals(other._rules, _rules)&&(identical(other.title, title) || other.title == title));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AutoCompleteRuleAnd&&const DeepCollectionEquality().equals(other.rules, _rules)&&(identical(other.title, title) || other.title == title));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_rules),title);
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_rules),title);
+}
 
 @override
 String toString() {
-  return 'AutoCompleteRule.and(rules: $rules, title: $title)';
+    return 'AutoCompleteRule.and(rules: $rules, title: $title)';
 }
 
 
@@ -1677,7 +1718,7 @@ as String?,
 @JsonSerializable()
 
 class AutoCompleteRuleOr implements AutoCompleteRule {
-  const AutoCompleteRuleOr({required final  List<AutoCompleteRule> rules, this.title, final  String? $type}): _rules = rules,$type = $type ?? 'or';
+  const AutoCompleteRuleOr({required  List<AutoCompleteRule> rules, this.title,  String? $type}): _rules = rules,$type = $type ?? 'or';
   factory AutoCompleteRuleOr.fromJson(Map<String, dynamic> json) => _$AutoCompleteRuleOrFromJson(json);
 
  final  List<AutoCompleteRule> _rules;
@@ -1706,16 +1747,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AutoCompleteRuleOr&&const DeepCollectionEquality().equals(other._rules, _rules)&&(identical(other.title, title) || other.title == title));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AutoCompleteRuleOr&&const DeepCollectionEquality().equals(other.rules, _rules)&&(identical(other.title, title) || other.title == title));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_rules),title);
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_rules),title);
+}
 
 @override
 String toString() {
-  return 'AutoCompleteRule.or(rules: $rules, title: $title)';
+    return 'AutoCompleteRule.or(rules: $rules, title: $title)';
 }
 
 
@@ -1758,7 +1801,7 @@ as String?,
 @JsonSerializable()
 
 class AutoCompleteRuleMultiple implements AutoCompleteRule {
-  const AutoCompleteRuleMultiple({required final  List<AutoCompleteRule> rules, required this.successes, this.title, final  String? $type}): _rules = rules,$type = $type ?? 'multiple';
+  const AutoCompleteRuleMultiple({required  List<AutoCompleteRule> rules, required this.successes, this.title,  String? $type}): _rules = rules,$type = $type ?? 'multiple';
   factory AutoCompleteRuleMultiple.fromJson(Map<String, dynamic> json) => _$AutoCompleteRuleMultipleFromJson(json);
 
  final  List<AutoCompleteRule> _rules;
@@ -1788,16 +1831,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AutoCompleteRuleMultiple&&const DeepCollectionEquality().equals(other._rules, _rules)&&(identical(other.successes, successes) || other.successes == successes)&&(identical(other.title, title) || other.title == title));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is AutoCompleteRuleMultiple&&const DeepCollectionEquality().equals(other.rules, _rules)&&(identical(other.successes, successes) || other.successes == successes)&&(identical(other.title, title) || other.title == title));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_rules),successes,title);
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_rules),successes,title);
+}
 
 @override
 String toString() {
-  return 'AutoCompleteRule.multiple(rules: $rules, successes: $successes, title: $title)';
+    return 'AutoCompleteRule.multiple(rules: $rules, successes: $successes, title: $title)';
 }
 
 
@@ -1893,16 +1938,21 @@ $EntityDefinitionCopyWith<EntityDefinition> get copyWith => _$EntityDefinitionCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EntityDefinition&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+  final _this = this as EntityDefinition;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EntityDefinition&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.vectorClock, _this.vectorClock) || other.vectorClock == _this.vectorClock)&&(identical(other.deletedAt, _this.deletedAt) || other.deletedAt == _this.deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt,updatedAt,vectorClock,deletedAt);
+int get hashCode {
+  final _this = this as EntityDefinition;
+  return Object.hash(runtimeType,_this.id,_this.createdAt,_this.updatedAt,_this.vectorClock,_this.deletedAt);
+}
 
 @override
 String toString() {
-  return 'EntityDefinition(id: $id, createdAt: $createdAt, updatedAt: $updatedAt, vectorClock: $vectorClock, deletedAt: $deletedAt)';
+  final _this = this as EntityDefinition;
+  return 'EntityDefinition(id: ${_this.id}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, vectorClock: ${_this.vectorClock}, deletedAt: ${_this.deletedAt})';
 }
 
 
@@ -2102,7 +2152,7 @@ return speechDictionaryEntry(_that.id,_that.createdAt,_that.updatedAt,_that.term
 @JsonSerializable()
 
 class MeasurableDataType implements EntityDefinition {
-  const MeasurableDataType({required this.id, required this.createdAt, required this.updatedAt, required this.displayName, required this.description, required this.unitName, required this.version, required this.vectorClock, this.deletedAt, this.private, this.favorite, this.categoryId, this.aggregationType, @JsonKey(unknownEnumValue: MeasurableValueKind.number) this.valueKind, final  List<MeasurableChoice>? choices, final  String? $type}): _choices = choices,$type = $type ?? 'measurableDataType';
+  const MeasurableDataType({required this.id, required this.createdAt, required this.updatedAt, required this.displayName, required this.description, required this.unitName, required this.version, required this.vectorClock, this.deletedAt, this.private, this.favorite, this.categoryId, this.aggregationType, @JsonKey(unknownEnumValue: MeasurableValueKind.number) this.valueKind,  List<MeasurableChoice>? choices,  String? $type}): _choices = choices,$type = $type ?? 'measurableDataType';
   factory MeasurableDataType.fromJson(Map<String, dynamic> json) => _$MeasurableDataTypeFromJson(json);
 
 @override final  String id;
@@ -2154,16 +2204,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MeasurableDataType&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.description, description) || other.description == description)&&(identical(other.unitName, unitName) || other.unitName == unitName)&&(identical(other.version, version) || other.version == version)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.private, private) || other.private == private)&&(identical(other.favorite, favorite) || other.favorite == favorite)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.aggregationType, aggregationType) || other.aggregationType == aggregationType)&&(identical(other.valueKind, valueKind) || other.valueKind == valueKind)&&const DeepCollectionEquality().equals(other._choices, _choices));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is MeasurableDataType&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.description, description) || other.description == description)&&(identical(other.unitName, unitName) || other.unitName == unitName)&&(identical(other.version, version) || other.version == version)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.private, private) || other.private == private)&&(identical(other.favorite, favorite) || other.favorite == favorite)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.aggregationType, aggregationType) || other.aggregationType == aggregationType)&&(identical(other.valueKind, valueKind) || other.valueKind == valueKind)&&const DeepCollectionEquality().equals(other.choices, _choices));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt,updatedAt,displayName,description,unitName,version,vectorClock,deletedAt,private,favorite,categoryId,aggregationType,valueKind,const DeepCollectionEquality().hash(_choices));
+int get hashCode {
+    return Object.hash(runtimeType,id,createdAt,updatedAt,displayName,description,unitName,version,vectorClock,deletedAt,private,favorite,categoryId,aggregationType,valueKind,const DeepCollectionEquality().hash(_choices));
+}
 
 @override
 String toString() {
-  return 'EntityDefinition.measurableDataType(id: $id, createdAt: $createdAt, updatedAt: $updatedAt, displayName: $displayName, description: $description, unitName: $unitName, version: $version, vectorClock: $vectorClock, deletedAt: $deletedAt, private: $private, favorite: $favorite, categoryId: $categoryId, aggregationType: $aggregationType, valueKind: $valueKind, choices: $choices)';
+    return 'EntityDefinition.measurableDataType(id: $id, createdAt: $createdAt, updatedAt: $updatedAt, displayName: $displayName, description: $description, unitName: $unitName, version: $version, vectorClock: $vectorClock, deletedAt: $deletedAt, private: $private, favorite: $favorite, categoryId: $categoryId, aggregationType: $aggregationType, valueKind: $valueKind, choices: $choices)';
 }
 
 
@@ -2219,7 +2271,7 @@ as List<MeasurableChoice>?,
 @JsonSerializable()
 
 class CategoryDefinition implements EntityDefinition {
-  const CategoryDefinition({required this.id, required this.createdAt, required this.updatedAt, required this.name, required this.vectorClock, required this.private, required this.active, this.favorite, this.color, this.categoryId, this.deletedAt, this.defaultLanguageCode, @CategoryIconConverter() this.icon, final  List<String>? speechDictionary, final  List<ChecklistCorrectionExample>? correctionExamples, this.knowledgeBrief, this.githubRepository, this.defaultProfileId, this.automaticInferenceEnabled, this.defaultTemplateId, this.automaticAgentWakesEnabled, @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.agentWakeCadence, this.defaultEventTemplateId, this.isAvailableForDayPlan, final  String? $type}): _speechDictionary = speechDictionary,_correctionExamples = correctionExamples,$type = $type ?? 'categoryDefinition';
+  const CategoryDefinition({required this.id, required this.createdAt, required this.updatedAt, required this.name, required this.vectorClock, required this.private, required this.active, this.favorite, this.color, this.categoryId, this.deletedAt, this.defaultLanguageCode, @CategoryIconConverter() this.icon,  List<String>? speechDictionary,  List<ChecklistCorrectionExample>? correctionExamples, this.knowledgeBrief, this.githubRepository, this.defaultProfileId, this.automaticInferenceEnabled, this.defaultTemplateId, this.automaticAgentWakesEnabled, @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue) this.agentWakeCadence, this.defaultEventTemplateId, this.isAvailableForDayPlan,  String? $type}): _speechDictionary = speechDictionary,_correctionExamples = correctionExamples,$type = $type ?? 'categoryDefinition';
   factory CategoryDefinition.fromJson(Map<String, dynamic> json) => _$CategoryDefinitionFromJson(json);
 
 @override final  String id;
@@ -2333,16 +2385,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CategoryDefinition&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.name, name) || other.name == name)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.private, private) || other.private == private)&&(identical(other.active, active) || other.active == active)&&(identical(other.favorite, favorite) || other.favorite == favorite)&&(identical(other.color, color) || other.color == color)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.defaultLanguageCode, defaultLanguageCode) || other.defaultLanguageCode == defaultLanguageCode)&&(identical(other.icon, icon) || other.icon == icon)&&const DeepCollectionEquality().equals(other._speechDictionary, _speechDictionary)&&const DeepCollectionEquality().equals(other._correctionExamples, _correctionExamples)&&(identical(other.knowledgeBrief, knowledgeBrief) || other.knowledgeBrief == knowledgeBrief)&&(identical(other.githubRepository, githubRepository) || other.githubRepository == githubRepository)&&(identical(other.defaultProfileId, defaultProfileId) || other.defaultProfileId == defaultProfileId)&&(identical(other.automaticInferenceEnabled, automaticInferenceEnabled) || other.automaticInferenceEnabled == automaticInferenceEnabled)&&(identical(other.defaultTemplateId, defaultTemplateId) || other.defaultTemplateId == defaultTemplateId)&&(identical(other.automaticAgentWakesEnabled, automaticAgentWakesEnabled) || other.automaticAgentWakesEnabled == automaticAgentWakesEnabled)&&(identical(other.agentWakeCadence, agentWakeCadence) || other.agentWakeCadence == agentWakeCadence)&&(identical(other.defaultEventTemplateId, defaultEventTemplateId) || other.defaultEventTemplateId == defaultEventTemplateId)&&(identical(other.isAvailableForDayPlan, isAvailableForDayPlan) || other.isAvailableForDayPlan == isAvailableForDayPlan));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is CategoryDefinition&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.name, name) || other.name == name)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.private, private) || other.private == private)&&(identical(other.active, active) || other.active == active)&&(identical(other.favorite, favorite) || other.favorite == favorite)&&(identical(other.color, color) || other.color == color)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.defaultLanguageCode, defaultLanguageCode) || other.defaultLanguageCode == defaultLanguageCode)&&(identical(other.icon, icon) || other.icon == icon)&&const DeepCollectionEquality().equals(other.speechDictionary, _speechDictionary)&&const DeepCollectionEquality().equals(other.correctionExamples, _correctionExamples)&&(identical(other.knowledgeBrief, knowledgeBrief) || other.knowledgeBrief == knowledgeBrief)&&(identical(other.githubRepository, githubRepository) || other.githubRepository == githubRepository)&&(identical(other.defaultProfileId, defaultProfileId) || other.defaultProfileId == defaultProfileId)&&(identical(other.automaticInferenceEnabled, automaticInferenceEnabled) || other.automaticInferenceEnabled == automaticInferenceEnabled)&&(identical(other.defaultTemplateId, defaultTemplateId) || other.defaultTemplateId == defaultTemplateId)&&(identical(other.automaticAgentWakesEnabled, automaticAgentWakesEnabled) || other.automaticAgentWakesEnabled == automaticAgentWakesEnabled)&&(identical(other.agentWakeCadence, agentWakeCadence) || other.agentWakeCadence == agentWakeCadence)&&(identical(other.defaultEventTemplateId, defaultEventTemplateId) || other.defaultEventTemplateId == defaultEventTemplateId)&&(identical(other.isAvailableForDayPlan, isAvailableForDayPlan) || other.isAvailableForDayPlan == isAvailableForDayPlan));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hashAll([runtimeType,id,createdAt,updatedAt,name,vectorClock,private,active,favorite,color,categoryId,deletedAt,defaultLanguageCode,icon,const DeepCollectionEquality().hash(_speechDictionary),const DeepCollectionEquality().hash(_correctionExamples),knowledgeBrief,githubRepository,defaultProfileId,automaticInferenceEnabled,defaultTemplateId,automaticAgentWakesEnabled,agentWakeCadence,defaultEventTemplateId,isAvailableForDayPlan]);
+int get hashCode {
+    return Object.hashAll([runtimeType,id,createdAt,updatedAt,name,vectorClock,private,active,favorite,color,categoryId,deletedAt,defaultLanguageCode,icon,const DeepCollectionEquality().hash(_speechDictionary),const DeepCollectionEquality().hash(_correctionExamples),knowledgeBrief,githubRepository,defaultProfileId,automaticInferenceEnabled,defaultTemplateId,automaticAgentWakesEnabled,agentWakeCadence,defaultEventTemplateId,isAvailableForDayPlan]);
+}
 
 @override
 String toString() {
-  return 'EntityDefinition.categoryDefinition(id: $id, createdAt: $createdAt, updatedAt: $updatedAt, name: $name, vectorClock: $vectorClock, private: $private, active: $active, favorite: $favorite, color: $color, categoryId: $categoryId, deletedAt: $deletedAt, defaultLanguageCode: $defaultLanguageCode, icon: $icon, speechDictionary: $speechDictionary, correctionExamples: $correctionExamples, knowledgeBrief: $knowledgeBrief, githubRepository: $githubRepository, defaultProfileId: $defaultProfileId, automaticInferenceEnabled: $automaticInferenceEnabled, defaultTemplateId: $defaultTemplateId, automaticAgentWakesEnabled: $automaticAgentWakesEnabled, agentWakeCadence: $agentWakeCadence, defaultEventTemplateId: $defaultEventTemplateId, isAvailableForDayPlan: $isAvailableForDayPlan)';
+    return 'EntityDefinition.categoryDefinition(id: $id, createdAt: $createdAt, updatedAt: $updatedAt, name: $name, vectorClock: $vectorClock, private: $private, active: $active, favorite: $favorite, color: $color, categoryId: $categoryId, deletedAt: $deletedAt, defaultLanguageCode: $defaultLanguageCode, icon: $icon, speechDictionary: $speechDictionary, correctionExamples: $correctionExamples, knowledgeBrief: $knowledgeBrief, githubRepository: $githubRepository, defaultProfileId: $defaultProfileId, automaticInferenceEnabled: $automaticInferenceEnabled, defaultTemplateId: $defaultTemplateId, automaticAgentWakesEnabled: $automaticAgentWakesEnabled, agentWakeCadence: $agentWakeCadence, defaultEventTemplateId: $defaultEventTemplateId, isAvailableForDayPlan: $isAvailableForDayPlan)';
 }
 
 
@@ -2407,7 +2461,7 @@ as bool?,
 @JsonSerializable()
 
 class LabelDefinition implements EntityDefinition {
-  const LabelDefinition({required this.id, required this.createdAt, required this.updatedAt, required this.name, required this.color, required this.vectorClock, this.description, this.sortOrder, final  List<String>? applicableCategoryIds, this.deletedAt, this.private, final  String? $type}): _applicableCategoryIds = applicableCategoryIds,$type = $type ?? 'labelDefinition';
+  const LabelDefinition({required this.id, required this.createdAt, required this.updatedAt, required this.name, required this.color, required this.vectorClock, this.description, this.sortOrder,  List<String>? applicableCategoryIds, this.deletedAt, this.private,  String? $type}): _applicableCategoryIds = applicableCategoryIds,$type = $type ?? 'labelDefinition';
   factory LabelDefinition.fromJson(Map<String, dynamic> json) => _$LabelDefinitionFromJson(json);
 
 @override final  String id;
@@ -2447,16 +2501,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LabelDefinition&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.name, name) || other.name == name)&&(identical(other.color, color) || other.color == color)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.description, description) || other.description == description)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&const DeepCollectionEquality().equals(other._applicableCategoryIds, _applicableCategoryIds)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.private, private) || other.private == private));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is LabelDefinition&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.name, name) || other.name == name)&&(identical(other.color, color) || other.color == color)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.description, description) || other.description == description)&&(identical(other.sortOrder, sortOrder) || other.sortOrder == sortOrder)&&const DeepCollectionEquality().equals(other.applicableCategoryIds, _applicableCategoryIds)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.private, private) || other.private == private));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt,updatedAt,name,color,vectorClock,description,sortOrder,const DeepCollectionEquality().hash(_applicableCategoryIds),deletedAt,private);
+int get hashCode {
+    return Object.hash(runtimeType,id,createdAt,updatedAt,name,color,vectorClock,description,sortOrder,const DeepCollectionEquality().hash(_applicableCategoryIds),deletedAt,private);
+}
 
 @override
 String toString() {
-  return 'EntityDefinition.labelDefinition(id: $id, createdAt: $createdAt, updatedAt: $updatedAt, name: $name, color: $color, vectorClock: $vectorClock, description: $description, sortOrder: $sortOrder, applicableCategoryIds: $applicableCategoryIds, deletedAt: $deletedAt, private: $private)';
+    return 'EntityDefinition.labelDefinition(id: $id, createdAt: $createdAt, updatedAt: $updatedAt, name: $name, color: $color, vectorClock: $vectorClock, description: $description, sortOrder: $sortOrder, applicableCategoryIds: $applicableCategoryIds, deletedAt: $deletedAt, private: $private)';
 }
 
 
@@ -2508,7 +2564,7 @@ as bool?,
 @JsonSerializable()
 
 class HabitDefinition implements EntityDefinition {
-  const HabitDefinition({required this.id, required this.createdAt, required this.updatedAt, required this.name, required this.description, required this.habitSchedule, required this.vectorClock, required this.active, required this.private, this.autoCompleteRule, this.version, this.activeFrom, this.activeUntil, this.deletedAt, @Deprecated('Tags concept removed — kept for JSON backward compatibility') this.defaultStoryId, this.categoryId, this.priority, this.autoCompleteNotify = true, final  String? $type}): $type = $type ?? 'habit';
+  const HabitDefinition({required this.id, required this.createdAt, required this.updatedAt, required this.name, required this.description, required this.habitSchedule, required this.vectorClock, required this.active, required this.private, this.autoCompleteRule, this.version, this.activeFrom, this.activeUntil, this.deletedAt, @Deprecated('Tags concept removed — kept for JSON backward compatibility') this.defaultStoryId, this.categoryId, this.priority, this.autoCompleteNotify = true,  String? $type}): $type = $type ?? 'habit';
   factory HabitDefinition.fromJson(Map<String, dynamic> json) => _$HabitDefinitionFromJson(json);
 
 @override final  String id;
@@ -2550,16 +2606,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HabitDefinition&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.habitSchedule, habitSchedule) || other.habitSchedule == habitSchedule)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.active, active) || other.active == active)&&(identical(other.private, private) || other.private == private)&&(identical(other.autoCompleteRule, autoCompleteRule) || other.autoCompleteRule == autoCompleteRule)&&(identical(other.version, version) || other.version == version)&&(identical(other.activeFrom, activeFrom) || other.activeFrom == activeFrom)&&(identical(other.activeUntil, activeUntil) || other.activeUntil == activeUntil)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.defaultStoryId, defaultStoryId) || other.defaultStoryId == defaultStoryId)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.priority, priority) || other.priority == priority)&&(identical(other.autoCompleteNotify, autoCompleteNotify) || other.autoCompleteNotify == autoCompleteNotify));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is HabitDefinition&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&(identical(other.habitSchedule, habitSchedule) || other.habitSchedule == habitSchedule)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.active, active) || other.active == active)&&(identical(other.private, private) || other.private == private)&&(identical(other.autoCompleteRule, autoCompleteRule) || other.autoCompleteRule == autoCompleteRule)&&(identical(other.version, version) || other.version == version)&&(identical(other.activeFrom, activeFrom) || other.activeFrom == activeFrom)&&(identical(other.activeUntil, activeUntil) || other.activeUntil == activeUntil)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.defaultStoryId, defaultStoryId) || other.defaultStoryId == defaultStoryId)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId)&&(identical(other.priority, priority) || other.priority == priority)&&(identical(other.autoCompleteNotify, autoCompleteNotify) || other.autoCompleteNotify == autoCompleteNotify));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt,updatedAt,name,description,habitSchedule,vectorClock,active,private,autoCompleteRule,version,activeFrom,activeUntil,deletedAt,defaultStoryId,categoryId,priority,autoCompleteNotify);
+int get hashCode {
+    return Object.hash(runtimeType,id,createdAt,updatedAt,name,description,habitSchedule,vectorClock,active,private,autoCompleteRule,version,activeFrom,activeUntil,deletedAt,defaultStoryId,categoryId,priority,autoCompleteNotify);
+}
 
 @override
 String toString() {
-  return 'EntityDefinition.habit(id: $id, createdAt: $createdAt, updatedAt: $updatedAt, name: $name, description: $description, habitSchedule: $habitSchedule, vectorClock: $vectorClock, active: $active, private: $private, autoCompleteRule: $autoCompleteRule, version: $version, activeFrom: $activeFrom, activeUntil: $activeUntil, deletedAt: $deletedAt, defaultStoryId: $defaultStoryId, categoryId: $categoryId, priority: $priority, autoCompleteNotify: $autoCompleteNotify)';
+    return 'EntityDefinition.habit(id: $id, createdAt: $createdAt, updatedAt: $updatedAt, name: $name, description: $description, habitSchedule: $habitSchedule, vectorClock: $vectorClock, active: $active, private: $private, autoCompleteRule: $autoCompleteRule, version: $version, activeFrom: $activeFrom, activeUntil: $activeUntil, deletedAt: $deletedAt, defaultStoryId: $defaultStoryId, categoryId: $categoryId, priority: $priority, autoCompleteNotify: $autoCompleteNotify)';
 }
 
 
@@ -2639,7 +2697,7 @@ $AutoCompleteRuleCopyWith<$Res>? get autoCompleteRule {
 @JsonSerializable()
 
 class DashboardDefinition implements EntityDefinition {
-  const DashboardDefinition({required this.id, required this.createdAt, required this.updatedAt, required this.lastReviewed, required this.name, required this.description, required final  List<DashboardItem> items, required this.version, required this.vectorClock, required this.active, required this.private, this.reviewAt, this.days = 30, this.deletedAt, this.categoryId, final  String? $type}): _items = items,$type = $type ?? 'dashboard';
+  const DashboardDefinition({required this.id, required this.createdAt, required this.updatedAt, required this.lastReviewed, required this.name, required this.description, required  List<DashboardItem> items, required this.version, required this.vectorClock, required this.active, required this.private, this.reviewAt, this.days = 30, this.deletedAt, this.categoryId,  String? $type}): _items = items,$type = $type ?? 'dashboard';
   factory DashboardDefinition.fromJson(Map<String, dynamic> json) => _$DashboardDefinitionFromJson(json);
 
 @override final  String id;
@@ -2681,16 +2739,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardDefinition&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.lastReviewed, lastReviewed) || other.lastReviewed == lastReviewed)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&const DeepCollectionEquality().equals(other._items, _items)&&(identical(other.version, version) || other.version == version)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.active, active) || other.active == active)&&(identical(other.private, private) || other.private == private)&&(identical(other.reviewAt, reviewAt) || other.reviewAt == reviewAt)&&(identical(other.days, days) || other.days == days)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardDefinition&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.lastReviewed, lastReviewed) || other.lastReviewed == lastReviewed)&&(identical(other.name, name) || other.name == name)&&(identical(other.description, description) || other.description == description)&&const DeepCollectionEquality().equals(other.items, _items)&&(identical(other.version, version) || other.version == version)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&(identical(other.active, active) || other.active == active)&&(identical(other.private, private) || other.private == private)&&(identical(other.reviewAt, reviewAt) || other.reviewAt == reviewAt)&&(identical(other.days, days) || other.days == days)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt,updatedAt,lastReviewed,name,description,const DeepCollectionEquality().hash(_items),version,vectorClock,active,private,reviewAt,days,deletedAt,categoryId);
+int get hashCode {
+    return Object.hash(runtimeType,id,createdAt,updatedAt,lastReviewed,name,description,const DeepCollectionEquality().hash(_items),version,vectorClock,active,private,reviewAt,days,deletedAt,categoryId);
+}
 
 @override
 String toString() {
-  return 'EntityDefinition.dashboard(id: $id, createdAt: $createdAt, updatedAt: $updatedAt, lastReviewed: $lastReviewed, name: $name, description: $description, items: $items, version: $version, vectorClock: $vectorClock, active: $active, private: $private, reviewAt: $reviewAt, days: $days, deletedAt: $deletedAt, categoryId: $categoryId)';
+    return 'EntityDefinition.dashboard(id: $id, createdAt: $createdAt, updatedAt: $updatedAt, lastReviewed: $lastReviewed, name: $name, description: $description, items: $items, version: $version, vectorClock: $vectorClock, active: $active, private: $private, reviewAt: $reviewAt, days: $days, deletedAt: $deletedAt, categoryId: $categoryId)';
 }
 
 
@@ -2746,7 +2806,7 @@ as String?,
 @JsonSerializable()
 
 class SpeechDictionaryEntry implements EntityDefinition {
-  const SpeechDictionaryEntry({required this.id, required this.createdAt, required this.updatedAt, required this.term, required this.vectorClock, final  List<String>? categoryIds, final  List<String>? misheardAs, this.deletedAt, final  String? $type}): _categoryIds = categoryIds,_misheardAs = misheardAs,$type = $type ?? 'speechDictionaryEntry';
+  const SpeechDictionaryEntry({required this.id, required this.createdAt, required this.updatedAt, required this.term, required this.vectorClock,  List<String>? categoryIds,  List<String>? misheardAs, this.deletedAt,  String? $type}): _categoryIds = categoryIds,_misheardAs = misheardAs,$type = $type ?? 'speechDictionaryEntry';
   factory SpeechDictionaryEntry.fromJson(Map<String, dynamic> json) => _$SpeechDictionaryEntryFromJson(json);
 
 @override final  String id;
@@ -2791,16 +2851,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SpeechDictionaryEntry&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.term, term) || other.term == term)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&const DeepCollectionEquality().equals(other._categoryIds, _categoryIds)&&const DeepCollectionEquality().equals(other._misheardAs, _misheardAs)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is SpeechDictionaryEntry&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.term, term) || other.term == term)&&(identical(other.vectorClock, vectorClock) || other.vectorClock == vectorClock)&&const DeepCollectionEquality().equals(other.categoryIds, _categoryIds)&&const DeepCollectionEquality().equals(other.misheardAs, _misheardAs)&&(identical(other.deletedAt, deletedAt) || other.deletedAt == deletedAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt,updatedAt,term,vectorClock,const DeepCollectionEquality().hash(_categoryIds),const DeepCollectionEquality().hash(_misheardAs),deletedAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,createdAt,updatedAt,term,vectorClock,const DeepCollectionEquality().hash(_categoryIds),const DeepCollectionEquality().hash(_misheardAs),deletedAt);
+}
 
 @override
 String toString() {
-  return 'EntityDefinition.speechDictionaryEntry(id: $id, createdAt: $createdAt, updatedAt: $updatedAt, term: $term, vectorClock: $vectorClock, categoryIds: $categoryIds, misheardAs: $misheardAs, deletedAt: $deletedAt)';
+    return 'EntityDefinition.speechDictionaryEntry(id: $id, createdAt: $createdAt, updatedAt: $updatedAt, term: $term, vectorClock: $vectorClock, categoryIds: $categoryIds, misheardAs: $misheardAs, deletedAt: $deletedAt)';
 }
 
 
@@ -2866,16 +2928,21 @@ $MeasurementDataCopyWith<MeasurementData> get copyWith => _$MeasurementDataCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is MeasurementData&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&(identical(other.value, value) || other.value == value)&&(identical(other.dataTypeId, dataTypeId) || other.dataTypeId == dataTypeId)&&(identical(other.choiceId, choiceId) || other.choiceId == choiceId));
+  final _this = this as MeasurementData;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is MeasurementData&&(identical(other.dateFrom, _this.dateFrom) || other.dateFrom == _this.dateFrom)&&(identical(other.dateTo, _this.dateTo) || other.dateTo == _this.dateTo)&&(identical(other.value, _this.value) || other.value == _this.value)&&(identical(other.dataTypeId, _this.dataTypeId) || other.dataTypeId == _this.dataTypeId)&&(identical(other.choiceId, _this.choiceId) || other.choiceId == _this.choiceId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,dateFrom,dateTo,value,dataTypeId,choiceId);
+int get hashCode {
+  final _this = this as MeasurementData;
+  return Object.hash(runtimeType,_this.dateFrom,_this.dateTo,_this.value,_this.dataTypeId,_this.choiceId);
+}
 
 @override
 String toString() {
-  return 'MeasurementData(dateFrom: $dateFrom, dateTo: $dateTo, value: $value, dataTypeId: $dataTypeId, choiceId: $choiceId)';
+  final _this = this as MeasurementData;
+  return 'MeasurementData(dateFrom: ${_this.dateFrom}, dateTo: ${_this.dateTo}, value: ${_this.value}, dataTypeId: ${_this.dataTypeId}, choiceId: ${_this.choiceId})';
 }
 
 
@@ -2904,7 +2971,7 @@ class _$MeasurementDataCopyWithImpl<$Res>
 /// Create a copy of MeasurementData
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? dateFrom = null,Object? dateTo = null,Object? value = null,Object? dataTypeId = null,Object? choiceId = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(MeasurementData(
 dateFrom: null == dateFrom ? _self.dateFrom : dateFrom // ignore: cast_nullable_to_non_nullable
 as DateTime,dateTo: null == dateTo ? _self.dateTo : dateTo // ignore: cast_nullable_to_non_nullable
 as DateTime,value: null == value ? _self.value : value // ignore: cast_nullable_to_non_nullable
@@ -3077,16 +3144,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _MeasurementData&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&(identical(other.value, value) || other.value == value)&&(identical(other.dataTypeId, dataTypeId) || other.dataTypeId == dataTypeId)&&(identical(other.choiceId, choiceId) || other.choiceId == choiceId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _MeasurementData&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&(identical(other.value, value) || other.value == value)&&(identical(other.dataTypeId, dataTypeId) || other.dataTypeId == dataTypeId)&&(identical(other.choiceId, choiceId) || other.choiceId == choiceId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,dateFrom,dateTo,value,dataTypeId,choiceId);
+int get hashCode {
+    return Object.hash(runtimeType,dateFrom,dateTo,value,dataTypeId,choiceId);
+}
 
 @override
 String toString() {
-  return 'MeasurementData(dateFrom: $dateFrom, dateTo: $dateTo, value: $value, dataTypeId: $dataTypeId, choiceId: $choiceId)';
+    return 'MeasurementData(dateFrom: $dateFrom, dateTo: $dateTo, value: $value, dataTypeId: $dataTypeId, choiceId: $choiceId)';
 }
 
 
@@ -3132,12 +3201,7 @@ as String?,
 /// @nodoc
 mixin _$AiResponseData {
 
- String get model; String get systemMessage; String get prompt; String get thoughts; String get response; String? get promptId;// ID of the [AiConfigSkill] that produced this response, when the
-// response was generated through the skill path (rather than the legacy
-// prompt path). Lets the UI distinguish between sibling skills that share
-// the same [AiResponseType] (e.g. coding-prompt, design-prompt, and
-// research-prompt all use [AiResponseType.promptGeneration]).
- String? get skillId; List<AiActionItem>? get suggestedActionItems; AiResponseType? get type;/// Single-sentence summary of [response], for surfaces that have room for
+ String get model; String get systemMessage; String get prompt; String get thoughts; String get response; String? get promptId; String? get skillId; List<AiActionItem>? get suggestedActionItems; AiResponseType? get type;/// Single-sentence summary of [response], for surfaces that have room for
 /// one line — the collapsed audio card is the first.
 ///
 /// Written from a pinned tool call's typed arguments, never parsed out of
@@ -3147,9 +3211,7 @@ mixin _$AiResponseData {
  String? get oneLiner;/// One-to-three-sentence summary of [response], shown where a card is
 /// collapsed but not reduced to a single line. Same provenance and same
 /// nullability caveat as [oneLiner].
- String? get tldr; double? get temperature;// Usage statistics (nullable for backward compatibility)
- int? get inputTokens; int? get outputTokens; int? get thoughtsTokens; int? get cachedInputTokens;// Processing duration in milliseconds
- int? get durationMs; AiWorkAttribution? get aiAttribution;
+ String? get tldr; double? get temperature; int? get inputTokens; int? get outputTokens; int? get thoughtsTokens; int? get cachedInputTokens; int? get durationMs; AiWorkAttribution? get aiAttribution;
 /// Create a copy of AiResponseData
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -3162,16 +3224,21 @@ $AiResponseDataCopyWith<AiResponseData> get copyWith => _$AiResponseDataCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AiResponseData&&(identical(other.model, model) || other.model == model)&&(identical(other.systemMessage, systemMessage) || other.systemMessage == systemMessage)&&(identical(other.prompt, prompt) || other.prompt == prompt)&&(identical(other.thoughts, thoughts) || other.thoughts == thoughts)&&(identical(other.response, response) || other.response == response)&&(identical(other.promptId, promptId) || other.promptId == promptId)&&(identical(other.skillId, skillId) || other.skillId == skillId)&&const DeepCollectionEquality().equals(other.suggestedActionItems, suggestedActionItems)&&(identical(other.type, type) || other.type == type)&&(identical(other.oneLiner, oneLiner) || other.oneLiner == oneLiner)&&(identical(other.tldr, tldr) || other.tldr == tldr)&&(identical(other.temperature, temperature) || other.temperature == temperature)&&(identical(other.inputTokens, inputTokens) || other.inputTokens == inputTokens)&&(identical(other.outputTokens, outputTokens) || other.outputTokens == outputTokens)&&(identical(other.thoughtsTokens, thoughtsTokens) || other.thoughtsTokens == thoughtsTokens)&&(identical(other.cachedInputTokens, cachedInputTokens) || other.cachedInputTokens == cachedInputTokens)&&(identical(other.durationMs, durationMs) || other.durationMs == durationMs)&&(identical(other.aiAttribution, aiAttribution) || other.aiAttribution == aiAttribution));
+  final _this = this as AiResponseData;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AiResponseData&&(identical(other.model, _this.model) || other.model == _this.model)&&(identical(other.systemMessage, _this.systemMessage) || other.systemMessage == _this.systemMessage)&&(identical(other.prompt, _this.prompt) || other.prompt == _this.prompt)&&(identical(other.thoughts, _this.thoughts) || other.thoughts == _this.thoughts)&&(identical(other.response, _this.response) || other.response == _this.response)&&(identical(other.promptId, _this.promptId) || other.promptId == _this.promptId)&&(identical(other.skillId, _this.skillId) || other.skillId == _this.skillId)&&const DeepCollectionEquality().equals(other.suggestedActionItems, _this.suggestedActionItems)&&(identical(other.type, _this.type) || other.type == _this.type)&&(identical(other.oneLiner, _this.oneLiner) || other.oneLiner == _this.oneLiner)&&(identical(other.tldr, _this.tldr) || other.tldr == _this.tldr)&&(identical(other.temperature, _this.temperature) || other.temperature == _this.temperature)&&(identical(other.inputTokens, _this.inputTokens) || other.inputTokens == _this.inputTokens)&&(identical(other.outputTokens, _this.outputTokens) || other.outputTokens == _this.outputTokens)&&(identical(other.thoughtsTokens, _this.thoughtsTokens) || other.thoughtsTokens == _this.thoughtsTokens)&&(identical(other.cachedInputTokens, _this.cachedInputTokens) || other.cachedInputTokens == _this.cachedInputTokens)&&(identical(other.durationMs, _this.durationMs) || other.durationMs == _this.durationMs)&&(identical(other.aiAttribution, _this.aiAttribution) || other.aiAttribution == _this.aiAttribution));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,model,systemMessage,prompt,thoughts,response,promptId,skillId,const DeepCollectionEquality().hash(suggestedActionItems),type,oneLiner,tldr,temperature,inputTokens,outputTokens,thoughtsTokens,cachedInputTokens,durationMs,aiAttribution);
+int get hashCode {
+  final _this = this as AiResponseData;
+  return Object.hash(runtimeType,_this.model,_this.systemMessage,_this.prompt,_this.thoughts,_this.response,_this.promptId,_this.skillId,const DeepCollectionEquality().hash(_this.suggestedActionItems),_this.type,_this.oneLiner,_this.tldr,_this.temperature,_this.inputTokens,_this.outputTokens,_this.thoughtsTokens,_this.cachedInputTokens,_this.durationMs,_this.aiAttribution);
+}
 
 @override
 String toString() {
-  return 'AiResponseData(model: $model, systemMessage: $systemMessage, prompt: $prompt, thoughts: $thoughts, response: $response, promptId: $promptId, skillId: $skillId, suggestedActionItems: $suggestedActionItems, type: $type, oneLiner: $oneLiner, tldr: $tldr, temperature: $temperature, inputTokens: $inputTokens, outputTokens: $outputTokens, thoughtsTokens: $thoughtsTokens, cachedInputTokens: $cachedInputTokens, durationMs: $durationMs, aiAttribution: $aiAttribution)';
+  final _this = this as AiResponseData;
+  return 'AiResponseData(model: ${_this.model}, systemMessage: ${_this.systemMessage}, prompt: ${_this.prompt}, thoughts: ${_this.thoughts}, response: ${_this.response}, promptId: ${_this.promptId}, skillId: ${_this.skillId}, suggestedActionItems: ${_this.suggestedActionItems}, type: ${_this.type}, oneLiner: ${_this.oneLiner}, tldr: ${_this.tldr}, temperature: ${_this.temperature}, inputTokens: ${_this.inputTokens}, outputTokens: ${_this.outputTokens}, thoughtsTokens: ${_this.thoughtsTokens}, cachedInputTokens: ${_this.cachedInputTokens}, durationMs: ${_this.durationMs}, aiAttribution: ${_this.aiAttribution})';
 }
 
 
@@ -3200,7 +3267,7 @@ class _$AiResponseDataCopyWithImpl<$Res>
 /// Create a copy of AiResponseData
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? model = null,Object? systemMessage = null,Object? prompt = null,Object? thoughts = null,Object? response = null,Object? promptId = freezed,Object? skillId = freezed,Object? suggestedActionItems = freezed,Object? type = freezed,Object? oneLiner = freezed,Object? tldr = freezed,Object? temperature = freezed,Object? inputTokens = freezed,Object? outputTokens = freezed,Object? thoughtsTokens = freezed,Object? cachedInputTokens = freezed,Object? durationMs = freezed,Object? aiAttribution = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(AiResponseData(
 model: null == model ? _self.model : model // ignore: cast_nullable_to_non_nullable
 as String,systemMessage: null == systemMessage ? _self.systemMessage : systemMessage // ignore: cast_nullable_to_non_nullable
 as String,prompt: null == prompt ? _self.prompt : prompt // ignore: cast_nullable_to_non_nullable
@@ -3372,7 +3439,7 @@ return $default(_that.model,_that.systemMessage,_that.prompt,_that.thoughts,_tha
 @JsonSerializable()
 
 class _AiResponseData implements AiResponseData {
-  const _AiResponseData({required this.model, required this.systemMessage, required this.prompt, required this.thoughts, required this.response, this.promptId, this.skillId, final  List<AiActionItem>? suggestedActionItems, this.type, this.oneLiner, this.tldr, this.temperature, this.inputTokens, this.outputTokens, this.thoughtsTokens, this.cachedInputTokens, this.durationMs, this.aiAttribution}): _suggestedActionItems = suggestedActionItems;
+  const _AiResponseData({required this.model, required this.systemMessage, required this.prompt, required this.thoughts, required this.response, this.promptId, this.skillId,  List<AiActionItem>? suggestedActionItems, this.type, this.oneLiner, this.tldr, this.temperature, this.inputTokens, this.outputTokens, this.thoughtsTokens, this.cachedInputTokens, this.durationMs, this.aiAttribution}): _suggestedActionItems = suggestedActionItems;
   factory _AiResponseData.fromJson(Map<String, dynamic> json) => _$AiResponseDataFromJson(json);
 
 @override final  String model;
@@ -3381,11 +3448,6 @@ class _AiResponseData implements AiResponseData {
 @override final  String thoughts;
 @override final  String response;
 @override final  String? promptId;
-// ID of the [AiConfigSkill] that produced this response, when the
-// response was generated through the skill path (rather than the legacy
-// prompt path). Lets the UI distinguish between sibling skills that share
-// the same [AiResponseType] (e.g. coding-prompt, design-prompt, and
-// research-prompt all use [AiResponseType.promptGeneration]).
 @override final  String? skillId;
  final  List<AiActionItem>? _suggestedActionItems;
 @override List<AiActionItem>? get suggestedActionItems {
@@ -3410,12 +3472,10 @@ class _AiResponseData implements AiResponseData {
 /// nullability caveat as [oneLiner].
 @override final  String? tldr;
 @override final  double? temperature;
-// Usage statistics (nullable for backward compatibility)
 @override final  int? inputTokens;
 @override final  int? outputTokens;
 @override final  int? thoughtsTokens;
 @override final  int? cachedInputTokens;
-// Processing duration in milliseconds
 @override final  int? durationMs;
 @override final  AiWorkAttribution? aiAttribution;
 
@@ -3432,16 +3492,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AiResponseData&&(identical(other.model, model) || other.model == model)&&(identical(other.systemMessage, systemMessage) || other.systemMessage == systemMessage)&&(identical(other.prompt, prompt) || other.prompt == prompt)&&(identical(other.thoughts, thoughts) || other.thoughts == thoughts)&&(identical(other.response, response) || other.response == response)&&(identical(other.promptId, promptId) || other.promptId == promptId)&&(identical(other.skillId, skillId) || other.skillId == skillId)&&const DeepCollectionEquality().equals(other._suggestedActionItems, _suggestedActionItems)&&(identical(other.type, type) || other.type == type)&&(identical(other.oneLiner, oneLiner) || other.oneLiner == oneLiner)&&(identical(other.tldr, tldr) || other.tldr == tldr)&&(identical(other.temperature, temperature) || other.temperature == temperature)&&(identical(other.inputTokens, inputTokens) || other.inputTokens == inputTokens)&&(identical(other.outputTokens, outputTokens) || other.outputTokens == outputTokens)&&(identical(other.thoughtsTokens, thoughtsTokens) || other.thoughtsTokens == thoughtsTokens)&&(identical(other.cachedInputTokens, cachedInputTokens) || other.cachedInputTokens == cachedInputTokens)&&(identical(other.durationMs, durationMs) || other.durationMs == durationMs)&&(identical(other.aiAttribution, aiAttribution) || other.aiAttribution == aiAttribution));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AiResponseData&&(identical(other.model, model) || other.model == model)&&(identical(other.systemMessage, systemMessage) || other.systemMessage == systemMessage)&&(identical(other.prompt, prompt) || other.prompt == prompt)&&(identical(other.thoughts, thoughts) || other.thoughts == thoughts)&&(identical(other.response, response) || other.response == response)&&(identical(other.promptId, promptId) || other.promptId == promptId)&&(identical(other.skillId, skillId) || other.skillId == skillId)&&const DeepCollectionEquality().equals(other.suggestedActionItems, _suggestedActionItems)&&(identical(other.type, type) || other.type == type)&&(identical(other.oneLiner, oneLiner) || other.oneLiner == oneLiner)&&(identical(other.tldr, tldr) || other.tldr == tldr)&&(identical(other.temperature, temperature) || other.temperature == temperature)&&(identical(other.inputTokens, inputTokens) || other.inputTokens == inputTokens)&&(identical(other.outputTokens, outputTokens) || other.outputTokens == outputTokens)&&(identical(other.thoughtsTokens, thoughtsTokens) || other.thoughtsTokens == thoughtsTokens)&&(identical(other.cachedInputTokens, cachedInputTokens) || other.cachedInputTokens == cachedInputTokens)&&(identical(other.durationMs, durationMs) || other.durationMs == durationMs)&&(identical(other.aiAttribution, aiAttribution) || other.aiAttribution == aiAttribution));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,model,systemMessage,prompt,thoughts,response,promptId,skillId,const DeepCollectionEquality().hash(_suggestedActionItems),type,oneLiner,tldr,temperature,inputTokens,outputTokens,thoughtsTokens,cachedInputTokens,durationMs,aiAttribution);
+int get hashCode {
+    return Object.hash(runtimeType,model,systemMessage,prompt,thoughts,response,promptId,skillId,const DeepCollectionEquality().hash(_suggestedActionItems),type,oneLiner,tldr,temperature,inputTokens,outputTokens,thoughtsTokens,cachedInputTokens,durationMs,aiAttribution);
+}
 
 @override
 String toString() {
-  return 'AiResponseData(model: $model, systemMessage: $systemMessage, prompt: $prompt, thoughts: $thoughts, response: $response, promptId: $promptId, skillId: $skillId, suggestedActionItems: $suggestedActionItems, type: $type, oneLiner: $oneLiner, tldr: $tldr, temperature: $temperature, inputTokens: $inputTokens, outputTokens: $outputTokens, thoughtsTokens: $thoughtsTokens, cachedInputTokens: $cachedInputTokens, durationMs: $durationMs, aiAttribution: $aiAttribution)';
+    return 'AiResponseData(model: $model, systemMessage: $systemMessage, prompt: $prompt, thoughts: $thoughts, response: $response, promptId: $promptId, skillId: $skillId, suggestedActionItems: $suggestedActionItems, type: $type, oneLiner: $oneLiner, tldr: $tldr, temperature: $temperature, inputTokens: $inputTokens, outputTokens: $outputTokens, thoughtsTokens: $thoughtsTokens, cachedInputTokens: $cachedInputTokens, durationMs: $durationMs, aiAttribution: $aiAttribution)';
 }
 
 
@@ -3525,16 +3587,21 @@ $WorkoutDataCopyWith<WorkoutData> get copyWith => _$WorkoutDataCopyWithImpl<Work
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WorkoutData&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&(identical(other.id, id) || other.id == id)&&(identical(other.workoutType, workoutType) || other.workoutType == workoutType)&&(identical(other.energy, energy) || other.energy == energy)&&(identical(other.distance, distance) || other.distance == distance)&&(identical(other.source, source) || other.source == source));
+  final _this = this as WorkoutData;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WorkoutData&&(identical(other.dateFrom, _this.dateFrom) || other.dateFrom == _this.dateFrom)&&(identical(other.dateTo, _this.dateTo) || other.dateTo == _this.dateTo)&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.workoutType, _this.workoutType) || other.workoutType == _this.workoutType)&&(identical(other.energy, _this.energy) || other.energy == _this.energy)&&(identical(other.distance, _this.distance) || other.distance == _this.distance)&&(identical(other.source, _this.source) || other.source == _this.source));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,dateFrom,dateTo,id,workoutType,energy,distance,source);
+int get hashCode {
+  final _this = this as WorkoutData;
+  return Object.hash(runtimeType,_this.dateFrom,_this.dateTo,_this.id,_this.workoutType,_this.energy,_this.distance,_this.source);
+}
 
 @override
 String toString() {
-  return 'WorkoutData(dateFrom: $dateFrom, dateTo: $dateTo, id: $id, workoutType: $workoutType, energy: $energy, distance: $distance, source: $source)';
+  final _this = this as WorkoutData;
+  return 'WorkoutData(dateFrom: ${_this.dateFrom}, dateTo: ${_this.dateTo}, id: ${_this.id}, workoutType: ${_this.workoutType}, energy: ${_this.energy}, distance: ${_this.distance}, source: ${_this.source})';
 }
 
 
@@ -3563,7 +3630,7 @@ class _$WorkoutDataCopyWithImpl<$Res>
 /// Create a copy of WorkoutData
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? dateFrom = null,Object? dateTo = null,Object? id = null,Object? workoutType = null,Object? energy = freezed,Object? distance = freezed,Object? source = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(WorkoutData(
 dateFrom: null == dateFrom ? _self.dateFrom : dateFrom // ignore: cast_nullable_to_non_nullable
 as DateTime,dateTo: null == dateTo ? _self.dateTo : dateTo // ignore: cast_nullable_to_non_nullable
 as DateTime,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
@@ -3736,16 +3803,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WorkoutData&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&(identical(other.id, id) || other.id == id)&&(identical(other.workoutType, workoutType) || other.workoutType == workoutType)&&(identical(other.energy, energy) || other.energy == energy)&&(identical(other.distance, distance) || other.distance == distance)&&(identical(other.source, source) || other.source == source));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WorkoutData&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&(identical(other.id, id) || other.id == id)&&(identical(other.workoutType, workoutType) || other.workoutType == workoutType)&&(identical(other.energy, energy) || other.energy == energy)&&(identical(other.distance, distance) || other.distance == distance)&&(identical(other.source, source) || other.source == source));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,dateFrom,dateTo,id,workoutType,energy,distance,source);
+int get hashCode {
+    return Object.hash(runtimeType,dateFrom,dateTo,id,workoutType,energy,distance,source);
+}
 
 @override
 String toString() {
-  return 'WorkoutData(dateFrom: $dateFrom, dateTo: $dateTo, id: $id, workoutType: $workoutType, energy: $energy, distance: $distance, source: $source)';
+    return 'WorkoutData(dateFrom: $dateFrom, dateTo: $dateTo, id: $id, workoutType: $workoutType, energy: $energy, distance: $distance, source: $source)';
 }
 
 
@@ -3810,16 +3879,21 @@ $HabitCompletionDataCopyWith<HabitCompletionData> get copyWith => _$HabitComplet
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is HabitCompletionData&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&(identical(other.habitId, habitId) || other.habitId == habitId)&&(identical(other.completionType, completionType) || other.completionType == completionType)&&(identical(other.source, source) || other.source == source)&&(identical(other.autoCompleteReason, autoCompleteReason) || other.autoCompleteReason == autoCompleteReason));
+  final _this = this as HabitCompletionData;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is HabitCompletionData&&(identical(other.dateFrom, _this.dateFrom) || other.dateFrom == _this.dateFrom)&&(identical(other.dateTo, _this.dateTo) || other.dateTo == _this.dateTo)&&(identical(other.habitId, _this.habitId) || other.habitId == _this.habitId)&&(identical(other.completionType, _this.completionType) || other.completionType == _this.completionType)&&(identical(other.source, _this.source) || other.source == _this.source)&&(identical(other.autoCompleteReason, _this.autoCompleteReason) || other.autoCompleteReason == _this.autoCompleteReason));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,dateFrom,dateTo,habitId,completionType,source,autoCompleteReason);
+int get hashCode {
+  final _this = this as HabitCompletionData;
+  return Object.hash(runtimeType,_this.dateFrom,_this.dateTo,_this.habitId,_this.completionType,_this.source,_this.autoCompleteReason);
+}
 
 @override
 String toString() {
-  return 'HabitCompletionData(dateFrom: $dateFrom, dateTo: $dateTo, habitId: $habitId, completionType: $completionType, source: $source, autoCompleteReason: $autoCompleteReason)';
+  final _this = this as HabitCompletionData;
+  return 'HabitCompletionData(dateFrom: ${_this.dateFrom}, dateTo: ${_this.dateTo}, habitId: ${_this.habitId}, completionType: ${_this.completionType}, source: ${_this.source}, autoCompleteReason: ${_this.autoCompleteReason})';
 }
 
 
@@ -3848,7 +3922,7 @@ class _$HabitCompletionDataCopyWithImpl<$Res>
 /// Create a copy of HabitCompletionData
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? dateFrom = null,Object? dateTo = null,Object? habitId = null,Object? completionType = freezed,Object? source = null,Object? autoCompleteReason = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(HabitCompletionData(
 dateFrom: null == dateFrom ? _self.dateFrom : dateFrom // ignore: cast_nullable_to_non_nullable
 as DateTime,dateTo: null == dateTo ? _self.dateTo : dateTo // ignore: cast_nullable_to_non_nullable
 as DateTime,habitId: null == habitId ? _self.habitId : habitId // ignore: cast_nullable_to_non_nullable
@@ -4023,16 +4097,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _HabitCompletionData&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&(identical(other.habitId, habitId) || other.habitId == habitId)&&(identical(other.completionType, completionType) || other.completionType == completionType)&&(identical(other.source, source) || other.source == source)&&(identical(other.autoCompleteReason, autoCompleteReason) || other.autoCompleteReason == autoCompleteReason));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _HabitCompletionData&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&(identical(other.habitId, habitId) || other.habitId == habitId)&&(identical(other.completionType, completionType) || other.completionType == completionType)&&(identical(other.source, source) || other.source == source)&&(identical(other.autoCompleteReason, autoCompleteReason) || other.autoCompleteReason == autoCompleteReason));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,dateFrom,dateTo,habitId,completionType,source,autoCompleteReason);
+int get hashCode {
+    return Object.hash(runtimeType,dateFrom,dateTo,habitId,completionType,source,autoCompleteReason);
+}
 
 @override
 String toString() {
-  return 'HabitCompletionData(dateFrom: $dateFrom, dateTo: $dateTo, habitId: $habitId, completionType: $completionType, source: $source, autoCompleteReason: $autoCompleteReason)';
+    return 'HabitCompletionData(dateFrom: $dateFrom, dateTo: $dateTo, habitId: $habitId, completionType: $completionType, source: $source, autoCompleteReason: $autoCompleteReason)';
 }
 
 
@@ -4122,7 +4198,7 @@ mixin _$DashboardItem {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardItem);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardItem);
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -4131,7 +4207,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'DashboardItem()';
+    return 'DashboardItem()';
 }
 
 
@@ -4295,7 +4371,7 @@ return surveyChart(_that.colorsByScoreKey,_that.surveyType,_that.surveyName);cas
 @JsonSerializable()
 
 class DashboardMeasurementItem implements DashboardItem {
-  const DashboardMeasurementItem({required this.id, this.aggregationType, final  String? $type}): $type = $type ?? 'measurement';
+  const DashboardMeasurementItem({required this.id, this.aggregationType,  String? $type}): $type = $type ?? 'measurement';
   factory DashboardMeasurementItem.fromJson(Map<String, dynamic> json) => _$DashboardMeasurementItemFromJson(json);
 
  final  String id;
@@ -4318,16 +4394,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardMeasurementItem&&(identical(other.id, id) || other.id == id)&&(identical(other.aggregationType, aggregationType) || other.aggregationType == aggregationType));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardMeasurementItem&&(identical(other.id, id) || other.id == id)&&(identical(other.aggregationType, aggregationType) || other.aggregationType == aggregationType));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,aggregationType);
+int get hashCode {
+    return Object.hash(runtimeType,id,aggregationType);
+}
 
 @override
 String toString() {
-  return 'DashboardItem.measurement(id: $id, aggregationType: $aggregationType)';
+    return 'DashboardItem.measurement(id: $id, aggregationType: $aggregationType)';
 }
 
 
@@ -4370,7 +4448,7 @@ as AggregationType?,
 @JsonSerializable()
 
 class DashboardHealthItem implements DashboardItem {
-  const DashboardHealthItem({required this.color, required this.healthType, final  String? $type}): $type = $type ?? 'healthChart';
+  const DashboardHealthItem({required this.color, required this.healthType,  String? $type}): $type = $type ?? 'healthChart';
   factory DashboardHealthItem.fromJson(Map<String, dynamic> json) => _$DashboardHealthItemFromJson(json);
 
  final  String color;
@@ -4393,16 +4471,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardHealthItem&&(identical(other.color, color) || other.color == color)&&(identical(other.healthType, healthType) || other.healthType == healthType));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardHealthItem&&(identical(other.color, color) || other.color == color)&&(identical(other.healthType, healthType) || other.healthType == healthType));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,color,healthType);
+int get hashCode {
+    return Object.hash(runtimeType,color,healthType);
+}
 
 @override
 String toString() {
-  return 'DashboardItem.healthChart(color: $color, healthType: $healthType)';
+    return 'DashboardItem.healthChart(color: $color, healthType: $healthType)';
 }
 
 
@@ -4445,7 +4525,7 @@ as String,
 @JsonSerializable()
 
 class DashboardWorkoutItem implements DashboardItem {
-  const DashboardWorkoutItem({required this.workoutType, required this.displayName, required this.color, required this.valueType, final  String? $type}): $type = $type ?? 'workoutChart';
+  const DashboardWorkoutItem({required this.workoutType, required this.displayName, required this.color, required this.valueType,  String? $type}): $type = $type ?? 'workoutChart';
   factory DashboardWorkoutItem.fromJson(Map<String, dynamic> json) => _$DashboardWorkoutItemFromJson(json);
 
  final  String workoutType;
@@ -4470,16 +4550,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardWorkoutItem&&(identical(other.workoutType, workoutType) || other.workoutType == workoutType)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.color, color) || other.color == color)&&(identical(other.valueType, valueType) || other.valueType == valueType));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardWorkoutItem&&(identical(other.workoutType, workoutType) || other.workoutType == workoutType)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.color, color) || other.color == color)&&(identical(other.valueType, valueType) || other.valueType == valueType));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,workoutType,displayName,color,valueType);
+int get hashCode {
+    return Object.hash(runtimeType,workoutType,displayName,color,valueType);
+}
 
 @override
 String toString() {
-  return 'DashboardItem.workoutChart(workoutType: $workoutType, displayName: $displayName, color: $color, valueType: $valueType)';
+    return 'DashboardItem.workoutChart(workoutType: $workoutType, displayName: $displayName, color: $color, valueType: $valueType)';
 }
 
 
@@ -4524,7 +4606,7 @@ as WorkoutValueType,
 @JsonSerializable()
 
 class DashboardHabitItem implements DashboardItem {
-  const DashboardHabitItem({required this.habitId, final  String? $type}): $type = $type ?? 'habitChart';
+  const DashboardHabitItem({required this.habitId,  String? $type}): $type = $type ?? 'habitChart';
   factory DashboardHabitItem.fromJson(Map<String, dynamic> json) => _$DashboardHabitItemFromJson(json);
 
  final  String habitId;
@@ -4546,16 +4628,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardHabitItem&&(identical(other.habitId, habitId) || other.habitId == habitId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardHabitItem&&(identical(other.habitId, habitId) || other.habitId == habitId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,habitId);
+int get hashCode {
+    return Object.hash(runtimeType,habitId);
+}
 
 @override
 String toString() {
-  return 'DashboardItem.habitChart(habitId: $habitId)';
+    return 'DashboardItem.habitChart(habitId: $habitId)';
 }
 
 
@@ -4597,7 +4681,7 @@ as String,
 @JsonSerializable()
 
 class DashboardSurveyItem implements DashboardItem {
-  const DashboardSurveyItem({required final  Map<String, String> colorsByScoreKey, required this.surveyType, required this.surveyName, final  String? $type}): _colorsByScoreKey = colorsByScoreKey,$type = $type ?? 'surveyChart';
+  const DashboardSurveyItem({required  Map<String, String> colorsByScoreKey, required this.surveyType, required this.surveyName,  String? $type}): _colorsByScoreKey = colorsByScoreKey,$type = $type ?? 'surveyChart';
   factory DashboardSurveyItem.fromJson(Map<String, dynamic> json) => _$DashboardSurveyItemFromJson(json);
 
  final  Map<String, String> _colorsByScoreKey;
@@ -4627,16 +4711,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardSurveyItem&&const DeepCollectionEquality().equals(other._colorsByScoreKey, _colorsByScoreKey)&&(identical(other.surveyType, surveyType) || other.surveyType == surveyType)&&(identical(other.surveyName, surveyName) || other.surveyName == surveyName));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DashboardSurveyItem&&const DeepCollectionEquality().equals(other.colorsByScoreKey, _colorsByScoreKey)&&(identical(other.surveyType, surveyType) || other.surveyType == surveyType)&&(identical(other.surveyName, surveyName) || other.surveyName == surveyName));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_colorsByScoreKey),surveyType,surveyName);
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_colorsByScoreKey),surveyType,surveyName);
+}
 
 @override
 String toString() {
-  return 'DashboardItem.surveyChart(colorsByScoreKey: $colorsByScoreKey, surveyType: $surveyType, surveyName: $surveyName)';
+    return 'DashboardItem.surveyChart(colorsByScoreKey: $colorsByScoreKey, surveyType: $surveyType, surveyName: $surveyName)';
 }
 
 

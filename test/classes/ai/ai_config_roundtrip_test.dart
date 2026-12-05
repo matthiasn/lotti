@@ -11,27 +11,23 @@ import 'ai_config_test_helpers.dart';
 void main() {
   group('AiConfigPrompt JSON round-trip', () {
     test('round-trips required fields', () {
-      final config =
-          AiConfig.prompt(
-                id: 'prompt-1',
-                name: 'Task Summary',
-                systemMessage: 'You are a summariser.',
-                userMessage: 'Summarise the task.',
-                defaultModelId: 'model-1',
-                modelIds: ['model-1', 'model-2'],
-                createdAt: DateTime.utc(2025, 4),
-                useReasoning: false,
-                requiredInputData: [InputDataType.task],
-                aiResponseType: AiResponseType
-                    .taskSummary, // ignore: deprecated_member_use_from_same_package
-              )
-              as AiConfigPrompt;
+      final config = AiConfig.prompt(
+        id: 'prompt-1',
+        name: 'Task Summary',
+        systemMessage: 'You are a summariser.',
+        userMessage: 'Summarise the task.',
+        defaultModelId: 'model-1',
+        modelIds: ['model-1', 'model-2'],
+        createdAt: DateTime.utc(2025, 4),
+        useReasoning: false,
+        requiredInputData: [InputDataType.task],
+        aiResponseType: AiResponseType
+            .taskSummary, // ignore: deprecated_member_use_from_same_package
+      ) as AiConfigPrompt;
 
-      final decoded =
-          AiConfig.fromJson(
-                jsonDecode(jsonEncode(config.toJson())) as Map<String, dynamic>,
-              )
-              as AiConfigPrompt;
+      final decoded = AiConfig.fromJson(
+        jsonDecode(jsonEncode(config.toJson())) as Map<String, dynamic>,
+      ) as AiConfigPrompt;
 
       expect(decoded.id, config.id);
       expect(decoded.systemMessage, config.systemMessage);
@@ -44,28 +40,23 @@ void main() {
     });
 
     test('nullable defaultVariables Map round-trips correctly', () {
-      final withVars =
-          AiConfig.prompt(
-                id: 'prompt-2',
-                name: 'Prompt with vars',
-                systemMessage: 'Sys',
-                userMessage: 'User',
-                defaultModelId: 'model-1',
-                modelIds: ['model-1'],
-                createdAt: DateTime.utc(2025),
-                useReasoning: true,
-                requiredInputData: [],
-                aiResponseType: AiResponseType.audioTranscription,
-                defaultVariables: {'lang': 'en', 'style': 'concise'},
-              )
-              as AiConfigPrompt;
+      final withVars = AiConfig.prompt(
+        id: 'prompt-2',
+        name: 'Prompt with vars',
+        systemMessage: 'Sys',
+        userMessage: 'User',
+        defaultModelId: 'model-1',
+        modelIds: ['model-1'],
+        createdAt: DateTime.utc(2025),
+        useReasoning: true,
+        requiredInputData: [],
+        aiResponseType: AiResponseType.audioTranscription,
+        defaultVariables: {'lang': 'en', 'style': 'concise'},
+      ) as AiConfigPrompt;
 
-      final decoded =
-          AiConfig.fromJson(
-                jsonDecode(jsonEncode(withVars.toJson()))
-                    as Map<String, dynamic>,
-              )
-              as AiConfigPrompt;
+      final decoded = AiConfig.fromJson(
+        jsonDecode(jsonEncode(withVars.toJson())) as Map<String, dynamic>,
+      ) as AiConfigPrompt;
 
       expect(decoded.defaultVariables, <String, String>{
         'lang': 'en',
@@ -74,53 +65,44 @@ void main() {
     });
 
     test('null defaultVariables survives round-trip as null', () {
-      final noVars =
-          AiConfig.prompt(
-                id: 'prompt-3',
-                name: 'No vars',
-                systemMessage: 'Sys',
-                userMessage: 'User',
-                defaultModelId: 'model-1',
-                modelIds: ['model-1'],
-                createdAt: DateTime.utc(2025),
-                useReasoning: false,
-                requiredInputData: [],
-                aiResponseType: AiResponseType.imageAnalysis,
-              )
-              as AiConfigPrompt;
+      final noVars = AiConfig.prompt(
+        id: 'prompt-3',
+        name: 'No vars',
+        systemMessage: 'Sys',
+        userMessage: 'User',
+        defaultModelId: 'model-1',
+        modelIds: ['model-1'],
+        createdAt: DateTime.utc(2025),
+        useReasoning: false,
+        requiredInputData: [],
+        aiResponseType: AiResponseType.imageAnalysis,
+      ) as AiConfigPrompt;
 
-      final decoded =
-          AiConfig.fromJson(
-                jsonDecode(jsonEncode(noVars.toJson())) as Map<String, dynamic>,
-              )
-              as AiConfigPrompt;
+      final decoded = AiConfig.fromJson(
+        jsonDecode(jsonEncode(noVars.toJson())) as Map<String, dynamic>,
+      ) as AiConfigPrompt;
 
       expect(decoded.defaultVariables, isNull);
     });
 
     test('all AiResponseType values survive round-trip', () {
       for (final rt in AiResponseType.values) {
-        final config =
-            AiConfig.prompt(
-                  id: 'prompt-rt-${rt.name}',
-                  name: rt.name,
-                  systemMessage: 'S',
-                  userMessage: 'U',
-                  defaultModelId: 'm',
-                  modelIds: <String>['m'],
-                  createdAt: DateTime.utc(2025),
-                  useReasoning: false,
-                  requiredInputData: <InputDataType>[],
-                  aiResponseType: rt,
-                )
-                as AiConfigPrompt;
+        final config = AiConfig.prompt(
+          id: 'prompt-rt-${rt.name}',
+          name: rt.name,
+          systemMessage: 'S',
+          userMessage: 'U',
+          defaultModelId: 'm',
+          modelIds: <String>['m'],
+          createdAt: DateTime.utc(2025),
+          useReasoning: false,
+          requiredInputData: <InputDataType>[],
+          aiResponseType: rt,
+        ) as AiConfigPrompt;
 
-        final decoded =
-            AiConfig.fromJson(
-                  jsonDecode(jsonEncode(config.toJson()))
-                      as Map<String, dynamic>,
-                )
-                as AiConfigPrompt;
+        final decoded = AiConfig.fromJson(
+          jsonDecode(jsonEncode(config.toJson())) as Map<String, dynamic>,
+        ) as AiConfigPrompt;
 
         expect(
           decoded.aiResponseType,
@@ -133,24 +115,20 @@ void main() {
 
   group('AiConfigSkill JSON round-trip', () {
     test('round-trips required fields', () {
-      final config =
-          AiConfig.skill(
-                id: 'skill-1',
-                name: 'Transcription',
-                createdAt: DateTime.utc(2025, 2),
-                skillType: SkillType.transcription,
-                requiredInputModalities: [Modality.audio],
-                systemInstructions: 'Transcribe the audio.',
-                userInstructions: 'Please transcribe.',
-                contextPolicy: ContextPolicy.dictionaryOnly,
-              )
-              as AiConfigSkill;
+      final config = AiConfig.skill(
+        id: 'skill-1',
+        name: 'Transcription',
+        createdAt: DateTime.utc(2025, 2),
+        skillType: SkillType.transcription,
+        requiredInputModalities: [Modality.audio],
+        systemInstructions: 'Transcribe the audio.',
+        userInstructions: 'Please transcribe.',
+        contextPolicy: ContextPolicy.dictionaryOnly,
+      ) as AiConfigSkill;
 
-      final decoded =
-          AiConfig.fromJson(
-                jsonDecode(jsonEncode(config.toJson())) as Map<String, dynamic>,
-              )
-              as AiConfigSkill;
+      final decoded = AiConfig.fromJson(
+        jsonDecode(jsonEncode(config.toJson())) as Map<String, dynamic>,
+      ) as AiConfigSkill;
 
       expect(decoded.id, config.id);
       expect(decoded.skillType, config.skillType);
@@ -163,24 +141,19 @@ void main() {
 
     test('all SkillType values survive round-trip', () {
       for (final st in SkillType.values) {
-        final config =
-            AiConfig.skill(
-                  id: 'skill-${st.name}',
-                  name: st.name,
-                  createdAt: DateTime.utc(2025),
-                  skillType: st,
-                  requiredInputModalities: <Modality>[],
-                  systemInstructions: 'S',
-                  userInstructions: 'U',
-                )
-                as AiConfigSkill;
+        final config = AiConfig.skill(
+          id: 'skill-${st.name}',
+          name: st.name,
+          createdAt: DateTime.utc(2025),
+          skillType: st,
+          requiredInputModalities: <Modality>[],
+          systemInstructions: 'S',
+          userInstructions: 'U',
+        ) as AiConfigSkill;
 
-        final decoded =
-            AiConfig.fromJson(
-                  jsonDecode(jsonEncode(config.toJson()))
-                      as Map<String, dynamic>,
-                )
-                as AiConfigSkill;
+        final decoded = AiConfig.fromJson(
+          jsonDecode(jsonEncode(config.toJson())) as Map<String, dynamic>,
+        ) as AiConfigSkill;
 
         expect(
           decoded.skillType,
@@ -192,25 +165,20 @@ void main() {
 
     test('all ContextPolicy values survive round-trip', () {
       for (final cp in ContextPolicy.values) {
-        final config =
-            AiConfig.skill(
-                  id: 'skill-cp-${cp.name}',
-                  name: cp.name,
-                  createdAt: DateTime.utc(2025),
-                  skillType: SkillType.imageAnalysis,
-                  requiredInputModalities: <Modality>[],
-                  systemInstructions: 'S',
-                  userInstructions: 'U',
-                  contextPolicy: cp,
-                )
-                as AiConfigSkill;
+        final config = AiConfig.skill(
+          id: 'skill-cp-${cp.name}',
+          name: cp.name,
+          createdAt: DateTime.utc(2025),
+          skillType: SkillType.imageAnalysis,
+          requiredInputModalities: <Modality>[],
+          systemInstructions: 'S',
+          userInstructions: 'U',
+          contextPolicy: cp,
+        ) as AiConfigSkill;
 
-        final decoded =
-            AiConfig.fromJson(
-                  jsonDecode(jsonEncode(config.toJson()))
-                      as Map<String, dynamic>,
-                )
-                as AiConfigSkill;
+        final decoded = AiConfig.fromJson(
+          jsonDecode(jsonEncode(config.toJson())) as Map<String, dynamic>,
+        ) as AiConfigSkill;
 
         expect(
           decoded.contextPolicy,
@@ -221,25 +189,20 @@ void main() {
     });
 
     test('AiConfigInferenceProfile with skillAssignments round-trips', () {
-      final profile =
-          AiConfig.inferenceProfile(
-                id: 'prof-sa',
-                name: 'Profile with skills',
-                createdAt: DateTime.utc(2025),
-                thinkingModelId: 'model-think',
-                skillAssignments: const [
-                  SkillAssignment(skillId: 'sk-1', automate: true),
-                  SkillAssignment(skillId: 'sk-2'),
-                ],
-              )
-              as AiConfigInferenceProfile;
+      final profile = AiConfig.inferenceProfile(
+        id: 'prof-sa',
+        name: 'Profile with skills',
+        createdAt: DateTime.utc(2025),
+        thinkingModelId: 'model-think',
+        skillAssignments: const [
+          SkillAssignment(skillId: 'sk-1', automate: true),
+          SkillAssignment(skillId: 'sk-2'),
+        ],
+      ) as AiConfigInferenceProfile;
 
-      final decoded =
-          AiConfig.fromJson(
-                jsonDecode(jsonEncode(profile.toJson()))
-                    as Map<String, dynamic>,
-              )
-              as AiConfigInferenceProfile;
+      final decoded = AiConfig.fromJson(
+        jsonDecode(jsonEncode(profile.toJson())) as Map<String, dynamic>,
+      ) as AiConfigInferenceProfile;
 
       expect(decoded.skillAssignments.length, 2);
       expect(decoded.skillAssignments[0].skillId, 'sk-1');
@@ -259,11 +222,9 @@ void main() {
   ).test(
     'AiConfigInferenceProvider JSON encode→decode is identity',
     (config) {
-      final decoded =
-          AiConfig.fromJson(
-                jsonDecode(jsonEncode(config.toJson())) as Map<String, dynamic>,
-              )
-              as AiConfigInferenceProvider;
+      final decoded = AiConfig.fromJson(
+        jsonDecode(jsonEncode(config.toJson())) as Map<String, dynamic>,
+      ) as AiConfigInferenceProvider;
       expect(decoded.id, config.id);
       expect(decoded.inferenceProviderType, config.inferenceProviderType);
       expect(decoded.baseUrl, config.baseUrl);
@@ -277,11 +238,9 @@ void main() {
   ).test(
     'AiConfigModel JSON encode→decode is identity',
     (config) {
-      final decoded =
-          AiConfig.fromJson(
-                jsonDecode(jsonEncode(config.toJson())) as Map<String, dynamic>,
-              )
-              as AiConfigModel;
+      final decoded = AiConfig.fromJson(
+        jsonDecode(jsonEncode(config.toJson())) as Map<String, dynamic>,
+      ) as AiConfigModel;
       expect(decoded.id, config.id);
       expect(decoded.inputModalities, config.inputModalities);
       expect(decoded.outputModalities, config.outputModalities);
@@ -296,11 +255,9 @@ void main() {
   ).test(
     'AiConfigPrompt JSON encode→decode is identity',
     (config) {
-      final decoded =
-          AiConfig.fromJson(
-                jsonDecode(jsonEncode(config.toJson())) as Map<String, dynamic>,
-              )
-              as AiConfigPrompt;
+      final decoded = AiConfig.fromJson(
+        jsonDecode(jsonEncode(config.toJson())) as Map<String, dynamic>,
+      ) as AiConfigPrompt;
       expect(decoded.id, config.id);
       expect(decoded.aiResponseType, config.aiResponseType);
       expect(decoded.useReasoning, config.useReasoning);
@@ -316,11 +273,9 @@ void main() {
   ).test(
     'AiConfigSkill JSON encode→decode is identity',
     (config) {
-      final decoded =
-          AiConfig.fromJson(
-                jsonDecode(jsonEncode(config.toJson())) as Map<String, dynamic>,
-              )
-              as AiConfigSkill;
+      final decoded = AiConfig.fromJson(
+        jsonDecode(jsonEncode(config.toJson())) as Map<String, dynamic>,
+      ) as AiConfigSkill;
       expect(decoded.id, config.id);
       expect(decoded.skillType, config.skillType);
       expect(decoded.contextPolicy, config.contextPolicy);

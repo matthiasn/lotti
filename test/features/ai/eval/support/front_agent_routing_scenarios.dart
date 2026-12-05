@@ -98,7 +98,7 @@ typedef FrontEvalExpectedSegment = ({FrontDestinationKind kind, String? id});
 
 /// One routing situation and what a correct turn does with it.
 class FrontEvalScenario {
-  const FrontEvalScenario({
+  const new({
     required this.id,
     required this.input,
     required this.outcome,

@@ -32,7 +32,7 @@ String? relationshipChatMessageIdFromTriggerTokens(Iterable<String> tokens) {
 /// the conversation UI never owns an inference loop, and the source turn
 /// is durable before inference can begin).
 class RelationshipChatService {
-  RelationshipChatService({
+  new({
     required this._repository,
     required this._syncService,
     required this._orchestrator,
@@ -87,21 +87,19 @@ class RelationshipChatService {
         content: <String, Object?>{'text': trimmed},
       ),
     );
-    final message =
-        AgentDomainEntity.agentMessage(
-              id: messageId,
-              agentId: agentId,
-              // The wake gets its own deterministic run/thread id; this
-              // source turn is globally projected by agent and linked to
-              // the wake through its trigger token.
-              threadId: messageId,
-              kind: AgentMessageKind.user,
-              createdAt: now,
-              vectorClock: null,
-              contentEntryId: payloadId,
-              metadata: const AgentMessageMetadata(),
-            )
-            as AgentMessageEntity;
+    final message = AgentDomainEntity.agentMessage(
+      id: messageId,
+      agentId: agentId,
+      // The wake gets its own deterministic run/thread id; this
+      // source turn is globally projected by agent and linked to
+      // the wake through its trigger token.
+      threadId: messageId,
+      kind: AgentMessageKind.user,
+      createdAt: now,
+      vectorClock: null,
+      contentEntryId: payloadId,
+      metadata: const AgentMessageMetadata(),
+    ) as AgentMessageEntity;
     try {
       await _syncService.upsertEntity(message);
     } on Object {
@@ -181,7 +179,7 @@ class RelationshipChatService {
 }
 
 class RelationshipChatTurnException implements Exception {
-  const RelationshipChatTurnException(
+  const new(
     this.detail, {
     this.messageId,
     this.cause,

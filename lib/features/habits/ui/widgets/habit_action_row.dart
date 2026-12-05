@@ -64,7 +64,7 @@ int habitHistoryDays(BuildContext context) =>
 /// the controller's `successfulToday` bucket, the dashboard card from its
 /// latest in-range result — so the row stays presentational.
 class HabitActionRow extends ConsumerStatefulWidget {
-  const HabitActionRow({
+  const new({
     required this.habitId,
     required this.completedToday,
     this.currentStreak = 0,
@@ -437,7 +437,7 @@ class _HabitActionRowState extends ConsumerState<HabitActionRow>
 /// Split from the swipe wrapper so the layout reads on its own and is testable
 /// without driving a gesture.
 class _HabitCardBody extends StatelessWidget {
-  const _HabitCardBody({
+  const new({
     required this.habitDefinition,
     required this.completedToday,
     required this.autoCompleted,
@@ -616,7 +616,7 @@ class _HabitCardBody extends StatelessWidget {
 /// check-circle that opens the dialog for review (never a silent duplicate).
 /// The 48dp target clears the accessible minimum.
 class _CompleteButton extends StatelessWidget {
-  const _CompleteButton({
+  const new({
     required this.completed,
     required this.doneColor,
     required this.semanticLabel,

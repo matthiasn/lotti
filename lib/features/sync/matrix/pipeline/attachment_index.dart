@@ -21,7 +21,7 @@ typedef ObservedAttachment = ({String relativePath, int? declaredSize});
 /// subscribers — notably `QueuePipelineCoordinator`, which resurrects
 /// abandoned ledger rows on attachment arrival — can react without polling.
 class AttachmentIndex {
-  AttachmentIndex({this._logging, this.verboseLogging = true});
+  new({this._logging, this.verboseLogging = true});
 
   final DomainLogger? _logging;
 

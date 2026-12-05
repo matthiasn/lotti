@@ -24,7 +24,7 @@ import 'package:material_ui/material_ui.dart';
 /// identity card: device name with its account and session id in mono,
 /// because those are compare-me identifiers, not prose.
 class VerificationCeremonyHeader extends StatelessWidget {
-  const VerificationCeremonyHeader({
+  const new({
     required this.deviceName,
     this.userId,
     this.deviceId,
@@ -95,7 +95,7 @@ class VerificationCeremonyHeader extends StatelessWidget {
 /// ordinary and reversible, and painting it red taught users the flow's only
 /// red button was also its safest.
 class VerificationEmojiStage extends StatelessWidget {
-  const VerificationEmojiStage({
+  const new({
     required this.emojis,
     required this.awaitingOtherDevice,
     required this.onAccept,
@@ -197,7 +197,7 @@ const double kVerificationDecisionRowMinWidth = 420;
 /// its own level-01 well so the sequence reads as discrete things to
 /// compare rather than one decorative strip.
 class VerificationEmojiGrid extends StatelessWidget {
-  const VerificationEmojiGrid({required this.emojis, super.key});
+  const new({required this.emojis, super.key});
 
   final Iterable<SyncVerificationEmoji> emojis;
 
@@ -257,7 +257,7 @@ class VerificationEmojiGrid extends StatelessWidget {
 /// system fires. The two-device motif closes into a solid line, brand sparks
 /// burst once, and the copy states the property that was just established.
 class VerificationSuccessStage extends ConsumerStatefulWidget {
-  const VerificationSuccessStage({
+  const new({
     required this.onConfirm,
     super.key,
   });
@@ -333,7 +333,7 @@ class _VerificationSuccessStageState
 
 /// The terminal cancelled stage: the notice and the one way out.
 class VerificationCancelledStage extends StatelessWidget {
-  const VerificationCancelledStage({
+  const new({
     required this.onConfirm,
     super.key,
     this.confirmKey,

@@ -78,8 +78,7 @@ class _ErrorEntryController extends EntryController {
 /// page calls the controller (rather than bouncing to the old editor).
 class _RecordingEntryController extends FakeEntryController {
   // ignore: use_super_parameters, parent uses a private `_entity` field
-  _RecordingEntryController(JournalEvent entity, {this.deleted = true})
-    : super(entity);
+  new(JournalEvent entity, {this.deleted = true}) : super(entity);
 
   /// What [delete] answers: whether the deletion was stored.
   final bool deleted;
@@ -137,7 +136,7 @@ class _RecordingEntryController extends FakeEntryController {
 
 /// Serves a fixed People list to the person picker.
 class _FixedPeople extends RelationshipsListController {
-  _FixedPeople(this.items);
+  new(this.items);
 
   final List<RelationshipListItem> items;
 
@@ -147,7 +146,7 @@ class _FixedPeople extends RelationshipsListController {
 
 /// Serves a photo's linked AI responses without a database.
 class _FixedAiResponses extends LinkedAiResponsesController {
-  _FixedAiResponses(super.entryId, this.responses);
+  new(super.entryId, this.responses);
 
   final List<AiResponseEntry> responses;
 

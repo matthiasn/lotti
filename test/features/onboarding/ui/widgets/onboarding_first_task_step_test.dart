@@ -90,7 +90,7 @@ void main() {
 
   tearDown(() async {
     if (getIt.isRegistered<OnboardingMetricsRepository>()) {
-      getIt.unregister<OnboardingMetricsRepository>();
+      await getIt.unregister<OnboardingMetricsRepository>();
     }
   });
 

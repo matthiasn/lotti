@@ -21,7 +21,7 @@ import 'package:material_ui/material_ui.dart';
 /// );
 /// ```
 class CategoryIconPicker extends StatelessWidget {
-  const CategoryIconPicker({
+  const new({
     super.key,
     this.selectedIcon,
   });

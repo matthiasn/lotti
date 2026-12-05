@@ -50,7 +50,7 @@ enum SyncIsolateState {
 /// One worker at a time; requests made while none is running fail at once
 /// with [SyncIsolateErrorCode.notRunning].
 class SyncIsolateHost {
-  SyncIsolateHost({
+  new({
     required this._logger,
     required this._config,
     this._services,
@@ -443,7 +443,7 @@ class SyncIsolateHost {
 
 /// One spawned worker and the host-side port that listens to it.
 class _Worker {
-  _Worker({
+  new({
     required this.isolate,
     required this.commands,
     required this.port,

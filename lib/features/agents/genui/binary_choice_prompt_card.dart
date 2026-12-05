@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Stateful binary choice prompt card with confirm/dismiss buttons.
 class BinaryChoicePromptCard extends StatefulWidget {
-  const BinaryChoicePromptCard({
+  const new({
     required this.question,
     required this.detail,
     required this.confirmLabel,

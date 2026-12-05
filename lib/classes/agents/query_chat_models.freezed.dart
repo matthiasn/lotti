@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'query_chat_models.dart';
@@ -9,6 +9,7 @@ part of 'query_chat_models.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $QueryScopeCopyWith<QueryScope> get copyWith => _$QueryScopeCopyWithImpl<QuerySc
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryScope&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.id, id) || other.id == id));
+  final _this = this as QueryScope;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryScope&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.id, _this.id) || other.id == _this.id));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,kind,id);
+int get hashCode {
+  final _this = this as QueryScope;
+  return Object.hash(runtimeType,_this.kind,_this.id);
+}
 
 @override
 String toString() {
-  return 'QueryScope(kind: $kind, id: $id)';
+  final _this = this as QueryScope;
+  return 'QueryScope(kind: ${_this.kind}, id: ${_this.id})';
 }
 
 
@@ -66,7 +72,7 @@ class _$QueryScopeCopyWithImpl<$Res>
 /// Create a copy of QueryScope
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? kind = null,Object? id = null,}) {
-  return _then(_self.copyWith(
+  return _then(QueryScope(
 kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as QueryScopeKind,id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,
@@ -229,16 +235,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _QueryScope&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.id, id) || other.id == id));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _QueryScope&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.id, id) || other.id == id));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,kind,id);
+int get hashCode {
+    return Object.hash(runtimeType,kind,id);
+}
 
 @override
 String toString() {
-  return 'QueryScope(kind: $kind, id: $id)';
+    return 'QueryScope(kind: $kind, id: $id)';
 }
 
 
@@ -294,16 +302,21 @@ $QuerySourceRefCopyWith<QuerySourceRef> get copyWith => _$QuerySourceRefCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QuerySourceRef&&(identical(other.id, id) || other.id == id)&&(identical(other.private, private) || other.private == private)&&(identical(other.categoryPrivate, categoryPrivate) || other.categoryPrivate == categoryPrivate)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId));
+  final _this = this as QuerySourceRef;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is QuerySourceRef&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.private, _this.private) || other.private == _this.private)&&(identical(other.categoryPrivate, _this.categoryPrivate) || other.categoryPrivate == _this.categoryPrivate)&&(identical(other.categoryId, _this.categoryId) || other.categoryId == _this.categoryId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,private,categoryPrivate,categoryId);
+int get hashCode {
+  final _this = this as QuerySourceRef;
+  return Object.hash(runtimeType,_this.id,_this.private,_this.categoryPrivate,_this.categoryId);
+}
 
 @override
 String toString() {
-  return 'QuerySourceRef(id: $id, private: $private, categoryPrivate: $categoryPrivate, categoryId: $categoryId)';
+  final _this = this as QuerySourceRef;
+  return 'QuerySourceRef(id: ${_this.id}, private: ${_this.private}, categoryPrivate: ${_this.categoryPrivate}, categoryId: ${_this.categoryId})';
 }
 
 
@@ -332,7 +345,7 @@ class _$QuerySourceRefCopyWithImpl<$Res>
 /// Create a copy of QuerySourceRef
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? private = null,Object? categoryPrivate = null,Object? categoryId = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(QuerySourceRef(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,private: null == private ? _self.private : private // ignore: cast_nullable_to_non_nullable
 as bool,categoryPrivate: null == categoryPrivate ? _self.categoryPrivate : categoryPrivate // ignore: cast_nullable_to_non_nullable
@@ -499,16 +512,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _QuerySourceRef&&(identical(other.id, id) || other.id == id)&&(identical(other.private, private) || other.private == private)&&(identical(other.categoryPrivate, categoryPrivate) || other.categoryPrivate == categoryPrivate)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _QuerySourceRef&&(identical(other.id, id) || other.id == id)&&(identical(other.private, private) || other.private == private)&&(identical(other.categoryPrivate, categoryPrivate) || other.categoryPrivate == categoryPrivate)&&(identical(other.categoryId, categoryId) || other.categoryId == categoryId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,private,categoryPrivate,categoryId);
+int get hashCode {
+    return Object.hash(runtimeType,id,private,categoryPrivate,categoryId);
+}
 
 @override
 String toString() {
-  return 'QuerySourceRef(id: $id, private: $private, categoryPrivate: $categoryPrivate, categoryId: $categoryId)';
+    return 'QuerySourceRef(id: $id, private: $private, categoryPrivate: $categoryPrivate, categoryId: $categoryId)';
 }
 
 
@@ -566,16 +581,21 @@ $QueryEvidenceCopyWith<QueryEvidence> get copyWith => _$QueryEvidenceCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryEvidence&&(identical(other.source, source) || other.source == source)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.label, label) || other.label == label)&&(identical(other.sourceDate, sourceDate) || other.sourceDate == sourceDate)&&(identical(other.textVersion, textVersion) || other.textVersion == textVersion)&&(identical(other.fingerprint, fingerprint) || other.fingerprint == fingerprint)&&(identical(other.sourceText, sourceText) || other.sourceText == sourceText)&&(identical(other.start, start) || other.start == start)&&(identical(other.end, end) || other.end == end)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.textVersionDate, textVersionDate) || other.textVersionDate == textVersionDate)&&const DeepCollectionEquality().equals(other.affiliations, affiliations)&&(identical(other.outsideHome, outsideHome) || other.outsideHome == outsideHome)&&(identical(other.relevance, relevance) || other.relevance == relevance));
+  final _this = this as QueryEvidence;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryEvidence&&(identical(other.source, _this.source) || other.source == _this.source)&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.label, _this.label) || other.label == _this.label)&&(identical(other.sourceDate, _this.sourceDate) || other.sourceDate == _this.sourceDate)&&(identical(other.textVersion, _this.textVersion) || other.textVersion == _this.textVersion)&&(identical(other.fingerprint, _this.fingerprint) || other.fingerprint == _this.fingerprint)&&(identical(other.sourceText, _this.sourceText) || other.sourceText == _this.sourceText)&&(identical(other.start, _this.start) || other.start == _this.start)&&(identical(other.end, _this.end) || other.end == _this.end)&&(identical(other.summary, _this.summary) || other.summary == _this.summary)&&(identical(other.textVersionDate, _this.textVersionDate) || other.textVersionDate == _this.textVersionDate)&&const DeepCollectionEquality().equals(other.affiliations, _this.affiliations)&&(identical(other.outsideHome, _this.outsideHome) || other.outsideHome == _this.outsideHome)&&(identical(other.relevance, _this.relevance) || other.relevance == _this.relevance));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,source,kind,label,sourceDate,textVersion,fingerprint,sourceText,start,end,summary,textVersionDate,const DeepCollectionEquality().hash(affiliations),outsideHome,relevance);
+int get hashCode {
+  final _this = this as QueryEvidence;
+  return Object.hash(runtimeType,_this.source,_this.kind,_this.label,_this.sourceDate,_this.textVersion,_this.fingerprint,_this.sourceText,_this.start,_this.end,_this.summary,_this.textVersionDate,const DeepCollectionEquality().hash(_this.affiliations),_this.outsideHome,_this.relevance);
+}
 
 @override
 String toString() {
-  return 'QueryEvidence(source: $source, kind: $kind, label: $label, sourceDate: $sourceDate, textVersion: $textVersion, fingerprint: $fingerprint, sourceText: $sourceText, start: $start, end: $end, summary: $summary, textVersionDate: $textVersionDate, affiliations: $affiliations, outsideHome: $outsideHome, relevance: $relevance)';
+  final _this = this as QueryEvidence;
+  return 'QueryEvidence(source: ${_this.source}, kind: ${_this.kind}, label: ${_this.label}, sourceDate: ${_this.sourceDate}, textVersion: ${_this.textVersion}, fingerprint: ${_this.fingerprint}, sourceText: ${_this.sourceText}, start: ${_this.start}, end: ${_this.end}, summary: ${_this.summary}, textVersionDate: ${_this.textVersionDate}, affiliations: ${_this.affiliations}, outsideHome: ${_this.outsideHome}, relevance: ${_this.relevance})';
 }
 
 
@@ -604,7 +624,7 @@ class _$QueryEvidenceCopyWithImpl<$Res>
 /// Create a copy of QueryEvidence
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? source = null,Object? kind = null,Object? label = null,Object? sourceDate = null,Object? textVersion = null,Object? fingerprint = null,Object? sourceText = null,Object? start = null,Object? end = null,Object? summary = null,Object? textVersionDate = freezed,Object? affiliations = null,Object? outsideHome = null,Object? relevance = null,}) {
-  return _then(_self.copyWith(
+  return _then(QueryEvidence(
 source: null == source ? _self.source : source // ignore: cast_nullable_to_non_nullable
 as QuerySourceRef,kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as QuerySourceKind,label: null == label ? _self.label : label // ignore: cast_nullable_to_non_nullable
@@ -769,7 +789,7 @@ return $default(_that.source,_that.kind,_that.label,_that.sourceDate,_that.textV
 @JsonSerializable()
 
 class _QueryEvidence extends QueryEvidence {
-  const _QueryEvidence({required this.source, required this.kind, required this.label, required this.sourceDate, required this.textVersion, required this.fingerprint, required this.sourceText, required this.start, required this.end, required this.summary, this.textVersionDate, final  List<String> affiliations = const [], this.outsideHome = false, this.relevance = ''}): _affiliations = affiliations,super._();
+  const _QueryEvidence({required this.source, required this.kind, required this.label, required this.sourceDate, required this.textVersion, required this.fingerprint, required this.sourceText, required this.start, required this.end, required this.summary, this.textVersionDate,  List<String> affiliations = const [], this.outsideHome = false, this.relevance = ''}): _affiliations = affiliations,super._();
   factory _QueryEvidence.fromJson(Map<String, dynamic> json) => _$QueryEvidenceFromJson(json);
 
 @override final  QuerySourceRef source;
@@ -806,16 +826,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _QueryEvidence&&(identical(other.source, source) || other.source == source)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.label, label) || other.label == label)&&(identical(other.sourceDate, sourceDate) || other.sourceDate == sourceDate)&&(identical(other.textVersion, textVersion) || other.textVersion == textVersion)&&(identical(other.fingerprint, fingerprint) || other.fingerprint == fingerprint)&&(identical(other.sourceText, sourceText) || other.sourceText == sourceText)&&(identical(other.start, start) || other.start == start)&&(identical(other.end, end) || other.end == end)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.textVersionDate, textVersionDate) || other.textVersionDate == textVersionDate)&&const DeepCollectionEquality().equals(other._affiliations, _affiliations)&&(identical(other.outsideHome, outsideHome) || other.outsideHome == outsideHome)&&(identical(other.relevance, relevance) || other.relevance == relevance));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _QueryEvidence&&(identical(other.source, source) || other.source == source)&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.label, label) || other.label == label)&&(identical(other.sourceDate, sourceDate) || other.sourceDate == sourceDate)&&(identical(other.textVersion, textVersion) || other.textVersion == textVersion)&&(identical(other.fingerprint, fingerprint) || other.fingerprint == fingerprint)&&(identical(other.sourceText, sourceText) || other.sourceText == sourceText)&&(identical(other.start, start) || other.start == start)&&(identical(other.end, end) || other.end == end)&&(identical(other.summary, summary) || other.summary == summary)&&(identical(other.textVersionDate, textVersionDate) || other.textVersionDate == textVersionDate)&&const DeepCollectionEquality().equals(other.affiliations, _affiliations)&&(identical(other.outsideHome, outsideHome) || other.outsideHome == outsideHome)&&(identical(other.relevance, relevance) || other.relevance == relevance));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,source,kind,label,sourceDate,textVersion,fingerprint,sourceText,start,end,summary,textVersionDate,const DeepCollectionEquality().hash(_affiliations),outsideHome,relevance);
+int get hashCode {
+    return Object.hash(runtimeType,source,kind,label,sourceDate,textVersion,fingerprint,sourceText,start,end,summary,textVersionDate,const DeepCollectionEquality().hash(_affiliations),outsideHome,relevance);
+}
 
 @override
 String toString() {
-  return 'QueryEvidence(source: $source, kind: $kind, label: $label, sourceDate: $sourceDate, textVersion: $textVersion, fingerprint: $fingerprint, sourceText: $sourceText, start: $start, end: $end, summary: $summary, textVersionDate: $textVersionDate, affiliations: $affiliations, outsideHome: $outsideHome, relevance: $relevance)';
+    return 'QueryEvidence(source: $source, kind: $kind, label: $label, sourceDate: $sourceDate, textVersion: $textVersion, fingerprint: $fingerprint, sourceText: $sourceText, start: $start, end: $end, summary: $summary, textVersionDate: $textVersionDate, affiliations: $affiliations, outsideHome: $outsideHome, relevance: $relevance)';
 }
 
 
@@ -879,8 +901,7 @@ $QuerySourceRefCopyWith<$Res> get source {
 /// @nodoc
 mixin _$QueryCoverage {
 
- int get checked; int get missingTranscripts; bool get incomplete; bool get expanded;// Null denotes historical answers that did not record scope-layer counts.
- int? get homeChecked; int? get categoryChecked; List<QuerySourceRef> get unreadableSources;
+ int get checked; int get missingTranscripts; bool get incomplete; bool get expanded; int? get homeChecked; int? get categoryChecked; List<QuerySourceRef> get unreadableSources;
 /// Create a copy of QueryCoverage
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -893,16 +914,21 @@ $QueryCoverageCopyWith<QueryCoverage> get copyWith => _$QueryCoverageCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryCoverage&&(identical(other.checked, checked) || other.checked == checked)&&(identical(other.missingTranscripts, missingTranscripts) || other.missingTranscripts == missingTranscripts)&&(identical(other.incomplete, incomplete) || other.incomplete == incomplete)&&(identical(other.expanded, expanded) || other.expanded == expanded)&&(identical(other.homeChecked, homeChecked) || other.homeChecked == homeChecked)&&(identical(other.categoryChecked, categoryChecked) || other.categoryChecked == categoryChecked)&&const DeepCollectionEquality().equals(other.unreadableSources, unreadableSources));
+  final _this = this as QueryCoverage;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryCoverage&&(identical(other.checked, _this.checked) || other.checked == _this.checked)&&(identical(other.missingTranscripts, _this.missingTranscripts) || other.missingTranscripts == _this.missingTranscripts)&&(identical(other.incomplete, _this.incomplete) || other.incomplete == _this.incomplete)&&(identical(other.expanded, _this.expanded) || other.expanded == _this.expanded)&&(identical(other.homeChecked, _this.homeChecked) || other.homeChecked == _this.homeChecked)&&(identical(other.categoryChecked, _this.categoryChecked) || other.categoryChecked == _this.categoryChecked)&&const DeepCollectionEquality().equals(other.unreadableSources, _this.unreadableSources));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,checked,missingTranscripts,incomplete,expanded,homeChecked,categoryChecked,const DeepCollectionEquality().hash(unreadableSources));
+int get hashCode {
+  final _this = this as QueryCoverage;
+  return Object.hash(runtimeType,_this.checked,_this.missingTranscripts,_this.incomplete,_this.expanded,_this.homeChecked,_this.categoryChecked,const DeepCollectionEquality().hash(_this.unreadableSources));
+}
 
 @override
 String toString() {
-  return 'QueryCoverage(checked: $checked, missingTranscripts: $missingTranscripts, incomplete: $incomplete, expanded: $expanded, homeChecked: $homeChecked, categoryChecked: $categoryChecked, unreadableSources: $unreadableSources)';
+  final _this = this as QueryCoverage;
+  return 'QueryCoverage(checked: ${_this.checked}, missingTranscripts: ${_this.missingTranscripts}, incomplete: ${_this.incomplete}, expanded: ${_this.expanded}, homeChecked: ${_this.homeChecked}, categoryChecked: ${_this.categoryChecked}, unreadableSources: ${_this.unreadableSources})';
 }
 
 
@@ -931,7 +957,7 @@ class _$QueryCoverageCopyWithImpl<$Res>
 /// Create a copy of QueryCoverage
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? checked = null,Object? missingTranscripts = null,Object? incomplete = null,Object? expanded = null,Object? homeChecked = freezed,Object? categoryChecked = freezed,Object? unreadableSources = null,}) {
-  return _then(_self.copyWith(
+  return _then(QueryCoverage(
 checked: null == checked ? _self.checked : checked // ignore: cast_nullable_to_non_nullable
 as int,missingTranscripts: null == missingTranscripts ? _self.missingTranscripts : missingTranscripts // ignore: cast_nullable_to_non_nullable
 as int,incomplete: null == incomplete ? _self.incomplete : incomplete // ignore: cast_nullable_to_non_nullable
@@ -1080,14 +1106,13 @@ return $default(_that.checked,_that.missingTranscripts,_that.incomplete,_that.ex
 @JsonSerializable()
 
 class _QueryCoverage implements QueryCoverage {
-  const _QueryCoverage({this.checked = 0, this.missingTranscripts = 0, this.incomplete = false, this.expanded = false, this.homeChecked, this.categoryChecked, final  List<QuerySourceRef> unreadableSources = const []}): _unreadableSources = unreadableSources;
+  const _QueryCoverage({this.checked = 0, this.missingTranscripts = 0, this.incomplete = false, this.expanded = false, this.homeChecked, this.categoryChecked,  List<QuerySourceRef> unreadableSources = const []}): _unreadableSources = unreadableSources;
   factory _QueryCoverage.fromJson(Map<String, dynamic> json) => _$QueryCoverageFromJson(json);
 
 @override@JsonKey() final  int checked;
 @override@JsonKey() final  int missingTranscripts;
 @override@JsonKey() final  bool incomplete;
 @override@JsonKey() final  bool expanded;
-// Null denotes historical answers that did not record scope-layer counts.
 @override final  int? homeChecked;
 @override final  int? categoryChecked;
  final  List<QuerySourceRef> _unreadableSources;
@@ -1111,16 +1136,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _QueryCoverage&&(identical(other.checked, checked) || other.checked == checked)&&(identical(other.missingTranscripts, missingTranscripts) || other.missingTranscripts == missingTranscripts)&&(identical(other.incomplete, incomplete) || other.incomplete == incomplete)&&(identical(other.expanded, expanded) || other.expanded == expanded)&&(identical(other.homeChecked, homeChecked) || other.homeChecked == homeChecked)&&(identical(other.categoryChecked, categoryChecked) || other.categoryChecked == categoryChecked)&&const DeepCollectionEquality().equals(other._unreadableSources, _unreadableSources));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _QueryCoverage&&(identical(other.checked, checked) || other.checked == checked)&&(identical(other.missingTranscripts, missingTranscripts) || other.missingTranscripts == missingTranscripts)&&(identical(other.incomplete, incomplete) || other.incomplete == incomplete)&&(identical(other.expanded, expanded) || other.expanded == expanded)&&(identical(other.homeChecked, homeChecked) || other.homeChecked == homeChecked)&&(identical(other.categoryChecked, categoryChecked) || other.categoryChecked == categoryChecked)&&const DeepCollectionEquality().equals(other.unreadableSources, _unreadableSources));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,checked,missingTranscripts,incomplete,expanded,homeChecked,categoryChecked,const DeepCollectionEquality().hash(_unreadableSources));
+int get hashCode {
+    return Object.hash(runtimeType,checked,missingTranscripts,incomplete,expanded,homeChecked,categoryChecked,const DeepCollectionEquality().hash(_unreadableSources));
+}
 
 @override
 String toString() {
-  return 'QueryCoverage(checked: $checked, missingTranscripts: $missingTranscripts, incomplete: $incomplete, expanded: $expanded, homeChecked: $homeChecked, categoryChecked: $categoryChecked, unreadableSources: $unreadableSources)';
+    return 'QueryCoverage(checked: $checked, missingTranscripts: $missingTranscripts, incomplete: $incomplete, expanded: $expanded, homeChecked: $homeChecked, categoryChecked: $categoryChecked, unreadableSources: $unreadableSources)';
 }
 
 
@@ -1235,7 +1262,7 @@ mixin _$QueryChatEventData {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatEventData);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatEventData);
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -1244,7 +1271,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'QueryChatEventData()';
+    return 'QueryChatEventData()';
 }
 
 
@@ -1444,7 +1471,7 @@ return memory(_that.questionId,_that.text,_that.private,_that.dependencies,_that
 @JsonSerializable()
 
 class QueryChatCreated implements QueryChatEventData {
-  const QueryChatCreated({required this.scope, required this.title, this.private = false, final  String? $type}): $type = $type ?? 'created';
+  const QueryChatCreated({required this.scope, required this.title, this.private = false,  String? $type}): $type = $type ?? 'created';
   factory QueryChatCreated.fromJson(Map<String, dynamic> json) => _$QueryChatCreatedFromJson(json);
 
  final  QueryScope scope;
@@ -1468,16 +1495,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatCreated&&(identical(other.scope, scope) || other.scope == scope)&&(identical(other.title, title) || other.title == title)&&(identical(other.private, private) || other.private == private));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatCreated&&(identical(other.scope, scope) || other.scope == scope)&&(identical(other.title, title) || other.title == title)&&(identical(other.private, private) || other.private == private));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,scope,title,private);
+int get hashCode {
+    return Object.hash(runtimeType,scope,title,private);
+}
 
 @override
 String toString() {
-  return 'QueryChatEventData.created(scope: $scope, title: $title, private: $private)';
+    return 'QueryChatEventData.created(scope: $scope, title: $title, private: $private)';
 }
 
 
@@ -1530,7 +1559,7 @@ $QueryScopeCopyWith<$Res> get scope {
 @JsonSerializable()
 
 class QueryChatRenamed implements QueryChatEventData {
-  const QueryChatRenamed({required this.title, this.private = false, final  String? $type}): $type = $type ?? 'renamed';
+  const QueryChatRenamed({required this.title, this.private = false,  String? $type}): $type = $type ?? 'renamed';
   factory QueryChatRenamed.fromJson(Map<String, dynamic> json) => _$QueryChatRenamedFromJson(json);
 
  final  String title;
@@ -1553,16 +1582,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatRenamed&&(identical(other.title, title) || other.title == title)&&(identical(other.private, private) || other.private == private));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatRenamed&&(identical(other.title, title) || other.title == title)&&(identical(other.private, private) || other.private == private));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,title,private);
+int get hashCode {
+    return Object.hash(runtimeType,title,private);
+}
 
 @override
 String toString() {
-  return 'QueryChatEventData.renamed(title: $title, private: $private)';
+    return 'QueryChatEventData.renamed(title: $title, private: $private)';
 }
 
 
@@ -1605,7 +1636,7 @@ as bool,
 @JsonSerializable()
 
 class QueryChatArchived implements QueryChatEventData {
-  const QueryChatArchived({required this.archived, final  String? $type}): $type = $type ?? 'archived';
+  const QueryChatArchived({required this.archived,  String? $type}): $type = $type ?? 'archived';
   factory QueryChatArchived.fromJson(Map<String, dynamic> json) => _$QueryChatArchivedFromJson(json);
 
  final  bool archived;
@@ -1627,16 +1658,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatArchived&&(identical(other.archived, archived) || other.archived == archived));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatArchived&&(identical(other.archived, archived) || other.archived == archived));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,archived);
+int get hashCode {
+    return Object.hash(runtimeType,archived);
+}
 
 @override
 String toString() {
-  return 'QueryChatEventData.archived(archived: $archived)';
+    return 'QueryChatEventData.archived(archived: $archived)';
 }
 
 
@@ -1678,7 +1711,7 @@ as bool,
 @JsonSerializable()
 
 class QueryChatDeleted implements QueryChatEventData {
-  const QueryChatDeleted({required this.forget, final  String? $type}): $type = $type ?? 'deleted';
+  const QueryChatDeleted({required this.forget,  String? $type}): $type = $type ?? 'deleted';
   factory QueryChatDeleted.fromJson(Map<String, dynamic> json) => _$QueryChatDeletedFromJson(json);
 
  final  bool forget;
@@ -1700,16 +1733,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatDeleted&&(identical(other.forget, forget) || other.forget == forget));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatDeleted&&(identical(other.forget, forget) || other.forget == forget));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,forget);
+int get hashCode {
+    return Object.hash(runtimeType,forget);
+}
 
 @override
 String toString() {
-  return 'QueryChatEventData.deleted(forget: $forget)';
+    return 'QueryChatEventData.deleted(forget: $forget)';
 }
 
 
@@ -1751,7 +1786,7 @@ as bool,
 @JsonSerializable()
 
 class QueryChatRead implements QueryChatEventData {
-  const QueryChatRead({required this.throughEventId, final  String? $type}): $type = $type ?? 'read';
+  const QueryChatRead({required this.throughEventId,  String? $type}): $type = $type ?? 'read';
   factory QueryChatRead.fromJson(Map<String, dynamic> json) => _$QueryChatReadFromJson(json);
 
  final  String throughEventId;
@@ -1773,16 +1808,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatRead&&(identical(other.throughEventId, throughEventId) || other.throughEventId == throughEventId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatRead&&(identical(other.throughEventId, throughEventId) || other.throughEventId == throughEventId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,throughEventId);
+int get hashCode {
+    return Object.hash(runtimeType,throughEventId);
+}
 
 @override
 String toString() {
-  return 'QueryChatEventData.read(throughEventId: $throughEventId)';
+    return 'QueryChatEventData.read(throughEventId: $throughEventId)';
 }
 
 
@@ -1824,7 +1861,7 @@ as String,
 @JsonSerializable()
 
 class QueryChatQuestion implements QueryChatEventData {
-  const QueryChatQuestion({required this.text, this.private = false, final  List<QuerySourceRef> dependencies = const [], final  String? $type}): _dependencies = dependencies,$type = $type ?? 'question';
+  const QueryChatQuestion({required this.text, this.private = false,  List<QuerySourceRef> dependencies = const [],  String? $type}): _dependencies = dependencies,$type = $type ?? 'question';
   factory QueryChatQuestion.fromJson(Map<String, dynamic> json) => _$QueryChatQuestionFromJson(json);
 
  final  String text;
@@ -1854,16 +1891,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatQuestion&&(identical(other.text, text) || other.text == text)&&(identical(other.private, private) || other.private == private)&&const DeepCollectionEquality().equals(other._dependencies, _dependencies));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatQuestion&&(identical(other.text, text) || other.text == text)&&(identical(other.private, private) || other.private == private)&&const DeepCollectionEquality().equals(other.dependencies, _dependencies));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,text,private,const DeepCollectionEquality().hash(_dependencies));
+int get hashCode {
+    return Object.hash(runtimeType,text,private,const DeepCollectionEquality().hash(_dependencies));
+}
 
 @override
 String toString() {
-  return 'QueryChatEventData.question(text: $text, private: $private, dependencies: $dependencies)';
+    return 'QueryChatEventData.question(text: $text, private: $private, dependencies: $dependencies)';
 }
 
 
@@ -1907,17 +1946,14 @@ as List<QuerySourceRef>,
 @JsonSerializable()
 
 class QueryChatAnswer implements QueryChatEventData {
-  const QueryChatAnswer({required this.questionId, required this.text, required this.coverage, this.summaryBased = false, final  List<String> summaryOwnerIds = const [], this.private = false, final  List<QueryEvidence> evidence = const [], final  List<QuerySourceRef> dependencies = const [], final  List<String> recalledMemoryIds = const [], final  List<ChangeItem> proposedActions = const [], final  String? $type}): _summaryOwnerIds = summaryOwnerIds,_evidence = evidence,_dependencies = dependencies,_recalledMemoryIds = recalledMemoryIds,_proposedActions = proposedActions,$type = $type ?? 'answer';
+  const QueryChatAnswer({required this.questionId, required this.text, required this.coverage, this.summaryBased = false,  List<String> summaryOwnerIds = const [], this.private = false,  List<QueryEvidence> evidence = const [],  List<QuerySourceRef> dependencies = const [],  List<String> recalledMemoryIds = const [],  List<ChangeItem> proposedActions = const [],  String? $type}): _summaryOwnerIds = summaryOwnerIds,_evidence = evidence,_dependencies = dependencies,_recalledMemoryIds = recalledMemoryIds,_proposedActions = proposedActions,$type = $type ?? 'answer';
   factory QueryChatAnswer.fromJson(Map<String, dynamic> json) => _$QueryChatAnswerFromJson(json);
 
  final  String questionId;
  final  String text;
  final  QueryCoverage coverage;
-// Summary owners stay live and in scope after save, sync, and reload.
 @JsonKey() final  bool summaryBased;
-// Validated answer attributions, distinct from broader privacy dependencies.
  final  List<String> _summaryOwnerIds;
-// Validated answer attributions, distinct from broader privacy dependencies.
 @JsonKey() List<String> get summaryOwnerIds {
   if (_summaryOwnerIds is EqualUnmodifiableListView) return _summaryOwnerIds;
   // ignore: implicit_dynamic_type
@@ -1946,11 +1982,7 @@ class QueryChatAnswer implements QueryChatEventData {
   return EqualUnmodifiableListView(_recalledMemoryIds);
 }
 
-// Draft tool arguments belong to this chat; no executable change set
-// exists until the user accepts the inline review.
  final  List<ChangeItem> _proposedActions;
-// Draft tool arguments belong to this chat; no executable change set
-// exists until the user accepts the inline review.
 @JsonKey() List<ChangeItem> get proposedActions {
   if (_proposedActions is EqualUnmodifiableListView) return _proposedActions;
   // ignore: implicit_dynamic_type
@@ -1975,16 +2007,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatAnswer&&(identical(other.questionId, questionId) || other.questionId == questionId)&&(identical(other.text, text) || other.text == text)&&(identical(other.coverage, coverage) || other.coverage == coverage)&&(identical(other.summaryBased, summaryBased) || other.summaryBased == summaryBased)&&const DeepCollectionEquality().equals(other._summaryOwnerIds, _summaryOwnerIds)&&(identical(other.private, private) || other.private == private)&&const DeepCollectionEquality().equals(other._evidence, _evidence)&&const DeepCollectionEquality().equals(other._dependencies, _dependencies)&&const DeepCollectionEquality().equals(other._recalledMemoryIds, _recalledMemoryIds)&&const DeepCollectionEquality().equals(other._proposedActions, _proposedActions));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatAnswer&&(identical(other.questionId, questionId) || other.questionId == questionId)&&(identical(other.text, text) || other.text == text)&&(identical(other.coverage, coverage) || other.coverage == coverage)&&(identical(other.summaryBased, summaryBased) || other.summaryBased == summaryBased)&&const DeepCollectionEquality().equals(other.summaryOwnerIds, _summaryOwnerIds)&&(identical(other.private, private) || other.private == private)&&const DeepCollectionEquality().equals(other.evidence, _evidence)&&const DeepCollectionEquality().equals(other.dependencies, _dependencies)&&const DeepCollectionEquality().equals(other.recalledMemoryIds, _recalledMemoryIds)&&const DeepCollectionEquality().equals(other.proposedActions, _proposedActions));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,questionId,text,coverage,summaryBased,const DeepCollectionEquality().hash(_summaryOwnerIds),private,const DeepCollectionEquality().hash(_evidence),const DeepCollectionEquality().hash(_dependencies),const DeepCollectionEquality().hash(_recalledMemoryIds),const DeepCollectionEquality().hash(_proposedActions));
+int get hashCode {
+    return Object.hash(runtimeType,questionId,text,coverage,summaryBased,const DeepCollectionEquality().hash(_summaryOwnerIds),private,const DeepCollectionEquality().hash(_evidence),const DeepCollectionEquality().hash(_dependencies),const DeepCollectionEquality().hash(_recalledMemoryIds),const DeepCollectionEquality().hash(_proposedActions));
+}
 
 @override
 String toString() {
-  return 'QueryChatEventData.answer(questionId: $questionId, text: $text, coverage: $coverage, summaryBased: $summaryBased, summaryOwnerIds: $summaryOwnerIds, private: $private, evidence: $evidence, dependencies: $dependencies, recalledMemoryIds: $recalledMemoryIds, proposedActions: $proposedActions)';
+    return 'QueryChatEventData.answer(questionId: $questionId, text: $text, coverage: $coverage, summaryBased: $summaryBased, summaryOwnerIds: $summaryOwnerIds, private: $private, evidence: $evidence, dependencies: $dependencies, recalledMemoryIds: $recalledMemoryIds, proposedActions: $proposedActions)';
 }
 
 
@@ -2044,7 +2078,7 @@ $QueryCoverageCopyWith<$Res> get coverage {
 @JsonSerializable()
 
 class QueryChatActionDecision implements QueryChatEventData {
-  const QueryChatActionDecision({required this.questionId, required this.approved, final  String? $type}): $type = $type ?? 'actionDecision';
+  const QueryChatActionDecision({required this.questionId, required this.approved,  String? $type}): $type = $type ?? 'actionDecision';
   factory QueryChatActionDecision.fromJson(Map<String, dynamic> json) => _$QueryChatActionDecisionFromJson(json);
 
  final  String questionId;
@@ -2067,16 +2101,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatActionDecision&&(identical(other.questionId, questionId) || other.questionId == questionId)&&(identical(other.approved, approved) || other.approved == approved));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatActionDecision&&(identical(other.questionId, questionId) || other.questionId == questionId)&&(identical(other.approved, approved) || other.approved == approved));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,questionId,approved);
+int get hashCode {
+    return Object.hash(runtimeType,questionId,approved);
+}
 
 @override
 String toString() {
-  return 'QueryChatEventData.actionDecision(questionId: $questionId, approved: $approved)';
+    return 'QueryChatEventData.actionDecision(questionId: $questionId, approved: $approved)';
 }
 
 
@@ -2119,7 +2155,7 @@ as bool,
 @JsonSerializable()
 
 class QueryChatFailed implements QueryChatEventData {
-  const QueryChatFailed({required this.questionId, final  String? $type}): $type = $type ?? 'failed';
+  const QueryChatFailed({required this.questionId,  String? $type}): $type = $type ?? 'failed';
   factory QueryChatFailed.fromJson(Map<String, dynamic> json) => _$QueryChatFailedFromJson(json);
 
  final  String questionId;
@@ -2141,16 +2177,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatFailed&&(identical(other.questionId, questionId) || other.questionId == questionId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatFailed&&(identical(other.questionId, questionId) || other.questionId == questionId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,questionId);
+int get hashCode {
+    return Object.hash(runtimeType,questionId);
+}
 
 @override
 String toString() {
-  return 'QueryChatEventData.failed(questionId: $questionId)';
+    return 'QueryChatEventData.failed(questionId: $questionId)';
 }
 
 
@@ -2192,7 +2230,7 @@ as String,
 @JsonSerializable()
 
 class QueryChatCancelled implements QueryChatEventData {
-  const QueryChatCancelled({required this.questionId, final  String? $type}): $type = $type ?? 'cancelled';
+  const QueryChatCancelled({required this.questionId,  String? $type}): $type = $type ?? 'cancelled';
   factory QueryChatCancelled.fromJson(Map<String, dynamic> json) => _$QueryChatCancelledFromJson(json);
 
  final  String questionId;
@@ -2214,16 +2252,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatCancelled&&(identical(other.questionId, questionId) || other.questionId == questionId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatCancelled&&(identical(other.questionId, questionId) || other.questionId == questionId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,questionId);
+int get hashCode {
+    return Object.hash(runtimeType,questionId);
+}
 
 @override
 String toString() {
-  return 'QueryChatEventData.cancelled(questionId: $questionId)';
+    return 'QueryChatEventData.cancelled(questionId: $questionId)';
 }
 
 
@@ -2265,7 +2305,7 @@ as String,
 @JsonSerializable()
 
 class QueryChatMemory implements QueryChatEventData {
-  const QueryChatMemory({required this.questionId, required this.text, this.private = false, final  List<QuerySourceRef> dependencies = const [], final  List<String> recalledMemoryIds = const [], final  String? $type}): _dependencies = dependencies,_recalledMemoryIds = recalledMemoryIds,$type = $type ?? 'memory';
+  const QueryChatMemory({required this.questionId, required this.text, this.private = false,  List<QuerySourceRef> dependencies = const [],  List<String> recalledMemoryIds = const [],  String? $type}): _dependencies = dependencies,_recalledMemoryIds = recalledMemoryIds,$type = $type ?? 'memory';
   factory QueryChatMemory.fromJson(Map<String, dynamic> json) => _$QueryChatMemoryFromJson(json);
 
  final  String questionId;
@@ -2303,16 +2343,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatMemory&&(identical(other.questionId, questionId) || other.questionId == questionId)&&(identical(other.text, text) || other.text == text)&&(identical(other.private, private) || other.private == private)&&const DeepCollectionEquality().equals(other._dependencies, _dependencies)&&const DeepCollectionEquality().equals(other._recalledMemoryIds, _recalledMemoryIds));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is QueryChatMemory&&(identical(other.questionId, questionId) || other.questionId == questionId)&&(identical(other.text, text) || other.text == text)&&(identical(other.private, private) || other.private == private)&&const DeepCollectionEquality().equals(other.dependencies, _dependencies)&&const DeepCollectionEquality().equals(other.recalledMemoryIds, _recalledMemoryIds));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,questionId,text,private,const DeepCollectionEquality().hash(_dependencies),const DeepCollectionEquality().hash(_recalledMemoryIds));
+int get hashCode {
+    return Object.hash(runtimeType,questionId,text,private,const DeepCollectionEquality().hash(_dependencies),const DeepCollectionEquality().hash(_recalledMemoryIds));
+}
 
 @override
 String toString() {
-  return 'QueryChatEventData.memory(questionId: $questionId, text: $text, private: $private, dependencies: $dependencies, recalledMemoryIds: $recalledMemoryIds)';
+    return 'QueryChatEventData.memory(questionId: $questionId, text: $text, private: $private, dependencies: $dependencies, recalledMemoryIds: $recalledMemoryIds)';
 }
 
 

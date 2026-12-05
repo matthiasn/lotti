@@ -17,7 +17,7 @@ import 'package:lotti/services/vector_clock_service.dart';
 /// `journalRepositoryProvider` reads them from their providers; the
 /// composition root, from the locator.
 class JournalRepositoryServices {
-  const JournalRepositoryServices({
+  const new({
     required this.journalDb,
     required this.persistenceLogic,
     required this.domainLogger,

@@ -72,64 +72,58 @@ const _tldr =
     'Two of four stretching sessions this week, and the weekend is still '
     'open. One more session by Sunday keeps the goal on its feet.';
 
-final _identity =
-    AgentDomainEntity.agent(
-          id: _agentId,
-          agentId: _agentId,
-          kind: AgentKinds.goalAgent,
-          displayName: 'Stretch coach',
-          lifecycle: AgentLifecycle.active,
-          mode: AgentInteractionMode.autonomous,
-          allowedCategoryIds: const {},
-          currentStateId: '$_agentId:state',
-          config: const AgentConfig(),
-          createdAt: DateTime(2026),
-          updatedAt: DateTime(2026),
-          vectorClock: null,
-        )
-        as AgentIdentityEntity;
+final _identity = AgentDomainEntity.agent(
+  id: _agentId,
+  agentId: _agentId,
+  kind: AgentKinds.goalAgent,
+  displayName: 'Stretch coach',
+  lifecycle: AgentLifecycle.active,
+  mode: AgentInteractionMode.autonomous,
+  allowedCategoryIds: const {},
+  currentStateId: '$_agentId:state',
+  config: const AgentConfig(),
+  createdAt: DateTime(2026),
+  updatedAt: DateTime(2026),
+  vectorClock: null,
+) as AgentIdentityEntity;
 
-final _spec =
-    AgentDomainEntity.goalSpecVersion(
-          id: '$_agentId:spec-v1',
-          agentId: _agentId,
-          version: 1,
-          status: GoalSpecVersionStatus.active,
-          authoredBy: 'user',
-          title: 'Stretch three times a week',
-          statement: 'Stretch three times a week.',
-          criteria: const GoalCriterion.habit(
-            criterionId: 'c1',
-            habitId: 'habit-stretch',
-            window: GoalWindow.rollingDays(count: 7),
-            targetCount: 3,
-          ),
-          createdAt: DateTime(2026),
-          vectorClock: null,
-        )
-        as GoalSpecVersionEntity;
+final _spec = AgentDomainEntity.goalSpecVersion(
+  id: '$_agentId:spec-v1',
+  agentId: _agentId,
+  version: 1,
+  status: GoalSpecVersionStatus.active,
+  authoredBy: 'user',
+  title: 'Stretch three times a week',
+  statement: 'Stretch three times a week.',
+  criteria: const GoalCriterion.habit(
+    criterionId: 'c1',
+    habitId: 'habit-stretch',
+    window: GoalWindow.rollingDays(count: 7),
+    targetCount: 3,
+  ),
+  createdAt: DateTime(2026),
+  vectorClock: null,
+) as GoalSpecVersionEntity;
 
 /// A goal measured by the time spent checking in — a journal — and the
 /// report a wake writes once it has read what the check-ins said.
-final _journalSpec =
-    AgentDomainEntity.goalSpecVersion(
-          id: '$_agentId:spec-v1',
-          agentId: _agentId,
-          version: 1,
-          status: GoalSpecVersionStatus.active,
-          authoredBy: 'user',
-          title: 'Journal about the colony move',
-          statement: 'Journal ten minutes a day about the colony move.',
-          criteria: const GoalCriterion.checkInTime(
-            criterionId: 'c1',
-            window: GoalWindow.rollingDays(count: 7),
-            aggregation: GoalAggregation.sum,
-            targetMinutes: 70,
-          ),
-          createdAt: DateTime(2026),
-          vectorClock: null,
-        )
-        as GoalSpecVersionEntity;
+final _journalSpec = AgentDomainEntity.goalSpecVersion(
+  id: '$_agentId:spec-v1',
+  agentId: _agentId,
+  version: 1,
+  status: GoalSpecVersionStatus.active,
+  authoredBy: 'user',
+  title: 'Journal about the colony move',
+  statement: 'Journal ten minutes a day about the colony move.',
+  criteria: const GoalCriterion.checkInTime(
+    criterionId: 'c1',
+    window: GoalWindow.rollingDays(count: 7),
+    aggregation: GoalAggregation.sum,
+    targetMinutes: 70,
+  ),
+  createdAt: DateTime(2026),
+  vectorClock: null,
+) as GoalSpecVersionEntity;
 
 const _journalTldr =
     'Five check-ins this week, all about the move to the north ridge — the '

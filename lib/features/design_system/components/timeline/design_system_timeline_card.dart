@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 /// rather than wrapped however long the locale writes it, an optional
 /// [subtitle] under it, over a hairline.
 class DesignSystemTimelineCardHeader extends StatelessWidget {
-  const DesignSystemTimelineCardHeader({
+  const new({
     required this.title,
     this.subtitle,
     super.key,
@@ -67,7 +67,7 @@ class DesignSystemTimelineCardHeader extends StatelessWidget {
 /// rounded bottom on its [last]. Stacked, the slices read as the one card —
 /// the material of [DesignSystemSectionCard.decoration].
 class DesignSystemTimelineCardSlice extends StatelessWidget {
-  const DesignSystemTimelineCardSlice({
+  const new({
     required this.child,
     this.first = false,
     this.last = false,
@@ -103,7 +103,7 @@ class DesignSystemTimelineCardSlice extends StatelessWidget {
 }
 
 class _SlicePainter extends CustomPainter {
-  const _SlicePainter({
+  const new({
     required this.fill,
     required this.line,
     required this.radius,

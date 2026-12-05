@@ -673,7 +673,7 @@ ConsumptionDayBuckets _makeBuckets({
 
 /// One generated (day, category, metrics) row for bucket-equality properties.
 class _BucketSpec {
-  const _BucketSpec({
+  const new({
     required this.day,
     required this.categorySeed,
     required this.metrics,

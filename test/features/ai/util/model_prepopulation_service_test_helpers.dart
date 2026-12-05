@@ -10,7 +10,7 @@ enum GeneratedExistingKnownModelsShape {
 }
 
 class GeneratedPrepopulationScenario {
-  const GeneratedPrepopulationScenario({
+  const new({
     required this.providerType,
     required this.existingShape,
   });
@@ -74,16 +74,14 @@ class GeneratedPrepopulationScenario {
       generateModelId(providerId, model.providerModelId),
   ];
 
-  AiConfigInferenceProvider get provider =>
-      AiConfig.inferenceProvider(
-            id: providerId,
-            baseUrl: 'https://generated.example.com',
-            apiKey: 'key',
-            name: 'Generated ${providerType.name}',
-            createdAt: DateTime(2026, 3, 15),
-            inferenceProviderType: providerType,
-          )
-          as AiConfigInferenceProvider;
+  AiConfigInferenceProvider get provider => AiConfig.inferenceProvider(
+    id: providerId,
+    baseUrl: 'https://generated.example.com',
+    apiKey: 'key',
+    name: 'Generated ${providerType.name}',
+    createdAt: DateTime(2026, 3, 15),
+    inferenceProviderType: providerType,
+  ) as AiConfigInferenceProvider;
 
   @override
   String toString() {

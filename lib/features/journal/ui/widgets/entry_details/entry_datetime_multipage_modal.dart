@@ -149,7 +149,7 @@ WoltModalType entryDateTimeModalTypeBuilder(BuildContext context) {
 /// [showDateControls] to false and reuse the same start/end wheels, responsive
 /// large-text layout, and duration status bar without exposing date changes.
 class EntryDateTimeEditor extends StatefulWidget {
-  const EntryDateTimeEditor(
+  const new(
     this.stateNotifier, {
     this.onPickStartDate,
     this.onPickEndDate,
@@ -356,7 +356,7 @@ class _EntryDateTimeEditorState extends State<EntryDateTimeEditor> {
 }
 
 class _EntryDateCalendarPage extends StatelessWidget {
-  const _EntryDateCalendarPage({
+  const new({
     required this.stateNotifier,
     required this.activeEndpoint,
   });
@@ -395,7 +395,7 @@ class _EntryDateCalendarPage extends StatelessWidget {
 }
 
 class _Caption extends StatelessWidget {
-  const _Caption({required this.label, this.trailing});
+  const new({required this.label, this.trailing});
 
   final String label;
   final Widget? trailing;
@@ -425,7 +425,7 @@ class _Caption extends StatelessWidget {
 
 /// Full localized date button that opens the calendar page in this sheet.
 class _DateSelectionButton extends StatelessWidget {
-  const _DateSelectionButton({required this.date, required this.onPressed});
+  const new({required this.date, required this.onPressed});
 
   final DateTime date;
   final VoidCallback onPressed;
@@ -450,7 +450,7 @@ String _formatFullDate(BuildContext context, DateTime date) =>
 
 /// Text-first shortcut with a full-size design-system button hit target.
 class _QuickAction extends StatelessWidget {
-  const _QuickAction({
+  const new({
     required this.label,
     required this.semanticsLabel,
     required this.onPressed,
@@ -473,7 +473,7 @@ class _QuickAction extends StatelessWidget {
 }
 
 class _TimeColumn extends StatelessWidget {
-  const _TimeColumn({
+  const new({
     required this.label,
     required this.initial,
     required this.wheelSeed,
@@ -530,7 +530,7 @@ DateTime _nowInZoneOf(DateTime reference) {
 bool _isToday(DateTime date) => date.isSameCalendarDay(_nowInZoneOf(date));
 
 class _SaveActionBar extends ConsumerWidget {
-  const _SaveActionBar({required this.entry, required this.stateNotifier});
+  const new({required this.entry, required this.stateNotifier});
 
   final JournalEntity entry;
   final ValueNotifier<EntryDateTimeRange> stateNotifier;

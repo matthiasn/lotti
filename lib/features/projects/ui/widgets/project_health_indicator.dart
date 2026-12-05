@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// Set [showReason] to `false` for compact contexts where only the band chip
 /// should appear. Visual attributes come from [projectHealthBandAttributes].
 class ProjectHealthIndicator extends StatelessWidget {
-  const ProjectHealthIndicator({
+  const new({
     required this.metrics,
     this.showReason = true,
     super.key,

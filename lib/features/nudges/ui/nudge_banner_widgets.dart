@@ -16,7 +16,7 @@ bool nudgeHeadlineNamesSubject(String headline, String subjectTitle) =>
 /// caller supplies the wash (an accent on banners, the health hue on the
 /// list row).
 class NudgeBannerPersonaChip extends StatelessWidget {
-  const NudgeBannerPersonaChip({
+  const new({
     required this.monogram,
     required this.fill,
     super.key,
@@ -24,7 +24,7 @@ class NudgeBannerPersonaChip extends StatelessWidget {
 
   /// Convenience: the persona chip for a [NudgeBannerStyle] — the accent's
   /// 22% chip wash.
-  NudgeBannerPersonaChip.forStyle({
+  new forStyle({
     required this.monogram,
     required NudgeBannerStyle style,
     super.key,
@@ -74,7 +74,7 @@ class NudgeBannerPersonaChip extends StatelessWidget {
 /// card; the shell strip has no buttons, and its larger view uses the
 /// design-system primary instead.
 class NudgeBannerCtaPill extends StatelessWidget {
-  const NudgeBannerCtaPill({
+  const new({
     required this.label,
     required this.style,
     required this.onTap,

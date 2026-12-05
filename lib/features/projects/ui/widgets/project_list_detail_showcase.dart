@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// Desktop list/detail showcase composed from production widgets fed with mock
 /// data.
 class ProjectListDetailShowcase extends ConsumerWidget {
-  const ProjectListDetailShowcase({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

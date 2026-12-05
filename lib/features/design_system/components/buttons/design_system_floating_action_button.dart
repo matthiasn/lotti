@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// [onPressed] is the disabled state. [semanticLabel] is required because the
 /// circular form is icon-only.
 class DesignSystemFloatingActionButton extends StatefulWidget {
-  const DesignSystemFloatingActionButton({
+  const new({
     required this.semanticLabel,
     this.onPressed,
     this.icon = LottiIcons.add,

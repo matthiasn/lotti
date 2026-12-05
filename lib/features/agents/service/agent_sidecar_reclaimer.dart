@@ -27,7 +27,7 @@ import 'package:path/path.dart' as p;
 /// update reaches it, and the deleted response is what makes that case
 /// terminate cleanly rather than something the reclaim prevents.
 class AgentSidecarReclaimer {
-  AgentSidecarReclaimer({
+  new({
     required this.documentsDirectory,
     required this.domainLogger,
   });

@@ -13,7 +13,7 @@ import 'package:lotti/features/system_health/service/system_health_report_builde
 /// render. The class has no UI dependency on purpose: the Settings page
 /// calls it today, and a scheduled check can call the same method later.
 class SystemHealthAnalyzer {
-  const SystemHealthAnalyzer({
+  const new({
     required this.reader,
     this.digestBuilder = const LogDigestBuilder(),
     this.reportBuilder = const SystemHealthReportBuilder(),

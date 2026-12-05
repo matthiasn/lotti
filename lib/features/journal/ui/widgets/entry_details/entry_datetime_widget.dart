@@ -7,7 +7,7 @@ import 'package:lotti/utils/device_datetime.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EntryDatetimeWidget extends ConsumerWidget {
-  const EntryDatetimeWidget({
+  const new({
     required this.entryId,
     this.prominent = false,
     super.key,
@@ -106,7 +106,7 @@ class EntryDatetimeWidget extends ConsumerWidget {
 /// itself the step this used to fall back to, so a second ladder rung would
 /// only shrink the timestamp below the caption tier used everywhere else.
 class _AdaptiveDateTime extends StatelessWidget {
-  const _AdaptiveDateTime({
+  const new({
     required this.dateText,
     required this.timeText,
     required this.style,

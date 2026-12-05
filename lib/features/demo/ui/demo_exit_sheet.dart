@@ -50,7 +50,7 @@ enum _ExitStep { confirm, pick, working }
 /// step surfaces progress until the switch swallows the UI;
 /// `DemoModeGateway.exitWithCopy` returns the count for logs and tests.
 class DemoExitSheetContent extends StatefulWidget {
-  const DemoExitSheetContent({
+  const new({
     required this.gateway,
     this.loadCandidates,
     super.key,
@@ -373,7 +373,7 @@ class _DemoExitSheetContentState extends State<DemoExitSheetContent> {
 }
 
 class _CandidateSection extends StatelessWidget {
-  const _CandidateSection({
+  const new({
     required this.title,
     required this.items,
     required this.selected,

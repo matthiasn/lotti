@@ -11,7 +11,7 @@
 /// only receive path, so they rendered as permanent zeros. See the invariant
 /// documented on `MetricsCounters` before adding a field back.
 class SyncMetrics {
-  const SyncMetrics({
+  const new({
     this.droppedByType = const <String, int>{},
     this.dbApplied = 0,
     this.dbIgnoredByVectorClock = 0,
@@ -27,7 +27,7 @@ class SyncMetrics {
     this.queueRetrying = 0,
   });
 
-  factory SyncMetrics.fromMap(Map<String, dynamic> map) {
+  factory fromMap(Map<String, dynamic> map) {
     final dropped = <String, int>{};
     for (final entry in map.entries) {
       final k = entry.key;

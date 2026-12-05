@@ -41,7 +41,7 @@ Future<void> showGoalCharterSheet({
 
 /// The charter sheet's body: the words, dictation, and the sheet's actions.
 class GoalCharterForm extends ConsumerStatefulWidget {
-  const GoalCharterForm({required this.agentId, this.entry, super.key});
+  const new({required this.agentId, this.entry, super.key});
 
   final String agentId;
 
@@ -320,7 +320,7 @@ class _GoalCharterFormState extends ConsumerState<GoalCharterForm> {
 /// slot of tabular figures — so the waveform never shifts as digits change —
 /// the waveform, then Cancel and Stop. Transcribing: a spinner and its label.
 class GoalCharterDictation extends ConsumerWidget {
-  const GoalCharterDictation({
+  const new({
     required this.status,
     required this.onStart,
     super.key,

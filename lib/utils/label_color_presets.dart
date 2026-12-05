@@ -1,6 +1,6 @@
 /// A named swatch (CSS hex) offered in the label color picker.
 class LabelColorPreset {
-  const LabelColorPreset({
+  const new({
     required this.name,
     required this.hex,
   });

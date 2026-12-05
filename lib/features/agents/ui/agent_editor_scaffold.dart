@@ -28,7 +28,7 @@ import 'package:material_ui/material_ui.dart';
 /// buttons itself from [primaryLabel] and [onPrimary], so an editor cannot
 /// hand it a button of another size.
 class AgentEditorScaffold extends StatelessWidget {
-  const AgentEditorScaffold({
+  const new({
     required this.title,
     required this.onBack,
     required this.body,
@@ -124,7 +124,7 @@ class AgentEditorScaffold extends StatelessWidget {
 /// action-list measure. The body and the action bar both sit in it, so the
 /// bar's buttons line up with the fields above them on any width.
 class _EditorColumn extends StatelessWidget {
-  const _EditorColumn({required this.child});
+  const new({required this.child});
 
   final Widget child;
 
@@ -146,7 +146,7 @@ class _EditorColumn extends StatelessWidget {
 /// The sticky action bar: always on screen, on glass, with the body
 /// scrolling behind it.
 class _AgentEditorActionBar extends StatelessWidget {
-  const _AgentEditorActionBar({
+  const new({
     required this.primary,
     required this.onCancel,
     required this.cancelKey,

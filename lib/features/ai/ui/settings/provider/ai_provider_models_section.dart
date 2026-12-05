@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// right here instead of hunting it down on the Models tab — the page is
 /// expected to confirm before deleting.
 class ModelsSection extends StatelessWidget {
-  const ModelsSection({
+  const new({
     required this.provider,
     required this.models,
     required this.onAddModel,
@@ -86,7 +86,7 @@ class ModelsSection extends StatelessWidget {
 /// is not the same as something routing inference through the profile, and the
 /// Profiles tab is where that question is answered.
 class ProfilesUsingProviderSection extends StatelessWidget {
-  const ProfilesUsingProviderSection({
+  const new({
     required this.profiles,
     required this.providerType,
     required this.models,

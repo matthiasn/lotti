@@ -62,7 +62,7 @@ SyncUpdate _roomKeySyncFor(String roomId) {
 /// Minimal bootstrap runner that records invocations. Each call is
 /// an awaitable completer so tests can gate a run mid-flight.
 class _RecordingRunner {
-  _RecordingRunner({this._defaultCompleted = true});
+  new({this._defaultCompleted = true});
 
   final bool _defaultCompleted;
   final List<_RunnerCall> calls = <_RunnerCall>[];
@@ -82,7 +82,7 @@ class _RecordingRunner {
 }
 
 class _RunnerCall {
-  _RunnerCall({required this.room, required this.marker});
+  new({required this.room, required this.marker});
 
   final Room room;
   final BridgeMarker marker;
@@ -111,7 +111,7 @@ extension on _GeneratedBridgeTriggerKind {
 }
 
 class _GeneratedBridgeScenario {
-  const _GeneratedBridgeScenario({
+  const new({
     required this.roomResolution,
     required this.markerTsKind,
     required this.anchorKind,

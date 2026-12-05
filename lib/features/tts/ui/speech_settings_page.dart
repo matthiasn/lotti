@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// [SpeechSettingsBody], so the desktop Settings-v2 detail pane can host the
 /// same body without the sliver chrome.
 class SpeechSettingsPage extends StatelessWidget {
-  const SpeechSettingsPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

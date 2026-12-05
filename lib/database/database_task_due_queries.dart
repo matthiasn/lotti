@@ -401,7 +401,7 @@ List<Task> _filterTasks(
 /// shape joins the same wave; the wave issues a single `_selectTasksDue`
 /// covering the widest `endInclusive` seen before the microtask fires.
 class _PendingDueWave {
-  _PendingDueWave({
+  new({
     required this.endInclusive,
     required this.privateStatuses,
   });

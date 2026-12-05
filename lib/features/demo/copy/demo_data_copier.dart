@@ -24,7 +24,7 @@ const String demoImportMediaDirectory = '/demo_import/';
 /// demo world, waiting to be moved under the real root before the entity
 /// that references them is inserted.
 class DemoStagedMedia {
-  const DemoStagedMedia({
+  const new({
     required this.stagedFile,
     required this.relativeTarget,
   });
@@ -42,7 +42,7 @@ class DemoStagedMedia {
 /// [DemoDataCopier.apply] needs AFTER the app has switched back to the real
 /// world, at which point the demo databases are closed.
 class DemoCopyPlan {
-  const DemoCopyPlan({
+  const new({
     required this.entities,
     required this.links,
     required this.definitions,
@@ -93,8 +93,7 @@ class DemoCopyPlan {
 /// dateFrom/dateTo/createdAt; `updatedAt` and the vector clock are stamped
 /// at apply time by `PersistenceLogic.updateMetadata`.
 class DemoDataCopier {
-  DemoDataCopier({String Function()? newId})
-    : _newId = newId ?? const Uuid().v4;
+  new({String Function()? newId}) : _newId = newId ?? const Uuid().v4;
 
   final String Function() _newId;
 

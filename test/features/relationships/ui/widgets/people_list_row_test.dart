@@ -571,4 +571,4 @@ Map<String, TextStyle?> _spanStyles(WidgetTester tester) {
   return fonts;
 }
 
-class _Snapshot extends Mock implements AppCommandContextSnapshot {}
+class _Snapshot extends Mock implements AppCommandContextSnapshot;

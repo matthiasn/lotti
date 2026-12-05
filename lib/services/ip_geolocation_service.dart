@@ -7,8 +7,9 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/utils/geohash.dart';
 
-typedef IpGeolocationProvider =
-    Future<Geolocation?> Function({http.Client? httpClient});
+typedef IpGeolocationProvider = Future<Geolocation?> Function({
+  http.Client? httpClient,
+});
 
 IpGeolocationProvider get defaultIpGeolocationProvider =>
     IpGeolocationService.getLocationFromIp;

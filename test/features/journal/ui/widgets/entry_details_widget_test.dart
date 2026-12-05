@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 // animation library is not required for these assertions
 import 'package:flutter_form_builder/flutter_form_builder.dart';
 import 'package:flutter_quill/flutter_quill.dart';
@@ -84,7 +83,7 @@ import '../../../github/pull_request_fixtures.dart';
 
 /// Builds an [EntryController] state synchronously for any [JournalEntity].
 class _FakeEntryController extends EntryController {
-  _FakeEntryController(this._entry);
+  new(this._entry);
 
   final JournalEntity _entry;
 
@@ -106,7 +105,7 @@ class _FakeEntryController extends EntryController {
 /// Replays the database-notification path used when image analysis appends
 /// entry text: publish the new entity state, then replace the Quill controller.
 class _ControllableEntryController extends EntryController {
-  _ControllableEntryController(this._entry);
+  new(this._entry);
 
   JournalEntity _entry;
 
@@ -154,7 +153,7 @@ class _NullEntryController extends EntryController {
 /// be tested in both its empty (gated out) and populated states without the
 /// repository/notification graph.
 class _FakeLinkedAiResponsesController extends LinkedAiResponsesController {
-  _FakeLinkedAiResponsesController(super.entryId, this._responses);
+  new(super.entryId, this._responses);
 
   final List<AiResponseEntry> _responses;
 
@@ -282,26 +281,24 @@ AiResponseEntry _aiResponseEntry({
   required String id,
   required AiResponseType? type,
   List<String>? labelIds,
-}) =>
-    JournalEntity.aiResponse(
-          meta: Metadata(
-            id: id,
-            createdAt: DateTime(2024, 3, 15),
-            updatedAt: DateTime(2024, 3, 15),
-            dateFrom: DateTime(2024, 3, 15),
-            dateTo: DateTime(2024, 3, 15),
-            labelIds: labelIds,
-          ),
-          data: AiResponseData(
-            model: 'test-model',
-            systemMessage: '',
-            prompt: 'test prompt',
-            thoughts: '',
-            response: '## Summary\nFix the gap\n\n## Prompt\nDo the work',
-            type: type,
-          ),
-        )
-        as AiResponseEntry;
+}) => JournalEntity.aiResponse(
+  meta: Metadata(
+    id: id,
+    createdAt: DateTime(2024, 3, 15),
+    updatedAt: DateTime(2024, 3, 15),
+    dateFrom: DateTime(2024, 3, 15),
+    dateTo: DateTime(2024, 3, 15),
+    labelIds: labelIds,
+  ),
+  data: AiResponseData(
+    model: 'test-model',
+    systemMessage: '',
+    prompt: 'test prompt',
+    thoughts: '',
+    response: '## Summary\nFix the gap\n\n## Prompt\nDo the work',
+    type: type,
+  ),
+) as AiResponseEntry;
 
 /// The link a collapse toggle wrote, from what one `changeLink` call
 /// [captured] — its id and its change — applied to that link as stored.
@@ -794,32 +791,35 @@ void main() {
       expect(find.byType(EntryLabelsDisplay), findsNothing);
     });
 
-    testWidgets('does not show header or edit button for labels in detail view', (
-      tester,
-    ) async {
-      when(
-        () => mockJournalDb.journalEntityById(testTextEntry.meta.id),
-      ).thenAnswer((_) async => testTextEntry);
+    testWidgets(
+      'does not show header or edit button for labels in detail view',
+      (
+        tester,
+      ) async {
+        when(
+          () => mockJournalDb.journalEntityById(testTextEntry.meta.id),
+        ).thenAnswer((_) async => testTextEntry);
 
-      await tester.pumpWidget(
-        makeTestableWidgetWithScaffold(
-          ProviderScope(
-            overrides: getItServiceOverrides(),
-            child: EntryDetailsWidget(
-              itemId: testTextEntry.meta.id,
-              showAiEntry: false,
+        await tester.pumpWidget(
+          makeTestableWidgetWithScaffold(
+            ProviderScope(
+              overrides: getItServiceOverrides(),
+              child: EntryDetailsWidget(
+                itemId: testTextEntry.meta.id,
+                showAiEntry: false,
+              ),
             ),
           ),
-        ),
-      );
+        );
 
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 100));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
 
-      // The labels display in entry details uses chips only mode (no header/edit)
-      // The "Labels" header text should NOT be present
-      expect(find.text('Labels'), findsNothing);
-    });
+        // The labels display in entry details uses chips only mode (no header/edit)
+        // The "Labels" header text should NOT be present
+        expect(find.text('Labels'), findsNothing);
+      },
+    );
   });
 
   // ---------------------------------------------------------------------------
@@ -2424,8 +2424,7 @@ void main() {
                       Expanded(
                         child: EntryDetailsContent(
                           testTextEntry.meta.id,
-                          linkedFrom:
-                              testTextEntry, // non-null → isCollapsible=true for JournalEntry
+                          linkedFrom: testTextEntry, // non-null → isCollapsible=true for JournalEntry
                           link: EntryLink.basic(
                             id: 'link-id',
                             fromId: 'from',
@@ -4887,9 +4886,8 @@ void main() {
           ),
         ).thenAnswer((_) async {});
 
-        getIt
-          ..unregister<DomainLogger>()
-          ..registerSingleton<DomainLogger>(mockLoggingService);
+        await getIt.unregister<DomainLogger>();
+        getIt.registerSingleton<DomainLogger>(mockLoggingService);
 
         final testLinkError = EntryLink.basic(
           id: 'link-error',

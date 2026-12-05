@@ -43,7 +43,7 @@ double _labelWidth(BuildContext context, String text, TextStyle style) {
 
 /// One-row audio player: play control, waveform, time and speed.
 class AudioPlayerWidget extends ConsumerWidget {
-  const AudioPlayerWidget(this.journalAudio, {super.key});
+  const new(this.journalAudio, {super.key});
 
   final JournalAudio journalAudio;
 
@@ -146,7 +146,7 @@ class AudioPlayerWidget extends ConsumerWidget {
 }
 
 class _WaveformArea extends ConsumerStatefulWidget {
-  const _WaveformArea({
+  const new({
     required this.journalAudio,
     required this.progress,
     required this.buffered,
@@ -242,7 +242,7 @@ class _WaveformAreaState extends ConsumerState<_WaveformArea> {
 /// neutral surface token fill with a high-emphasis text glyph, no progress
 /// ring or gradient.
 class _PlayButton extends StatelessWidget {
-  const _PlayButton({
+  const new({
     required this.isPlaying,
     required this.status,
     required this.isActive,

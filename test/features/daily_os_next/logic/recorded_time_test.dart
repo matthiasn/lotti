@@ -26,18 +26,17 @@ JournalEntry _entry({
 }) {
   final start = _day.add(Duration(hours: startHour));
   return JournalEntity.journalEntry(
-        meta: Metadata(
-          id: id,
-          createdAt: _day,
-          updatedAt: _day,
-          dateFrom: start,
-          dateTo: start.add(Duration(minutes: durationMinutes)),
-          categoryId: categoryId,
-          deletedAt: deleted ? _day : null,
-        ),
-        entryText: const EntryText(plainText: 'recorded work'),
-      )
-      as JournalEntry;
+    meta: Metadata(
+      id: id,
+      createdAt: _day,
+      updatedAt: _day,
+      dateFrom: start,
+      dateTo: start.add(Duration(minutes: durationMinutes)),
+      categoryId: categoryId,
+      deletedAt: deleted ? _day : null,
+    ),
+    entryText: const EntryText(plainText: 'recorded work'),
+  ) as JournalEntry;
 }
 
 Task _task({
@@ -46,28 +45,27 @@ Task _task({
   bool deleted = false,
 }) {
   return JournalEntity.task(
-        meta: Metadata(
-          id: id,
-          createdAt: _day,
-          updatedAt: _day,
-          dateFrom: _day,
-          dateTo: _day,
-          categoryId: categoryId,
-          deletedAt: deleted ? _day : null,
-        ),
-        data: TaskData(
-          status: TaskStatus.open(
-            id: '$id-status',
-            createdAt: _day,
-            utcOffset: 0,
-          ),
-          dateFrom: _day,
-          dateTo: _day,
-          statusHistory: const [],
-          title: 'Task $id',
-        ),
-      )
-      as Task;
+    meta: Metadata(
+      id: id,
+      createdAt: _day,
+      updatedAt: _day,
+      dateFrom: _day,
+      dateTo: _day,
+      categoryId: categoryId,
+      deletedAt: deleted ? _day : null,
+    ),
+    data: TaskData(
+      status: TaskStatus.open(
+        id: '$id-status',
+        createdAt: _day,
+        utcOffset: 0,
+      ),
+      dateFrom: _day,
+      dateTo: _day,
+      statusHistory: const [],
+      title: 'Task $id',
+    ),
+  ) as Task;
 }
 
 JournalEntity _note({required String id, String? categoryId}) {
@@ -95,17 +93,16 @@ JournalEvent _event({
 }) {
   final start = _day.add(Duration(hours: startHour));
   return JournalEntity.event(
-        meta: Metadata(
-          id: id,
-          createdAt: _day,
-          updatedAt: _day,
-          dateFrom: start,
-          dateTo: start.add(Duration(minutes: durationMinutes)),
-          categoryId: categoryId,
-        ),
-        data: EventData(title: 'Dinner', stars: 0, status: status),
-      )
-      as JournalEvent;
+    meta: Metadata(
+      id: id,
+      createdAt: _day,
+      updatedAt: _day,
+      dateFrom: start,
+      dateTo: start.add(Duration(minutes: durationMinutes)),
+      categoryId: categoryId,
+    ),
+    data: EventData(title: 'Dinner', stars: 0, status: status),
+  ) as JournalEvent;
 }
 
 JournalEntity _rating({required String id}) {
@@ -161,7 +158,7 @@ EntryLink _link({
 /// One generated entry: its duration, tombstone flag, own category, and the
 /// kind of linked-from entity its link points at.
 class _GeneratedRecordedEntry {
-  const _GeneratedRecordedEntry({
+  const new({
     required this.durationMinutes,
     required this.entryDeleted,
     required this.hasOwnCategory,

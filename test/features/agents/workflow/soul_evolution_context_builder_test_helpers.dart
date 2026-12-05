@@ -3,7 +3,7 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/features/agents/workflow/soul_evolution_context_builder.dart';
 
 class GeneratedSoulContextCounts {
-  const GeneratedSoulContextCounts({
+  const new({
     required this.templateCount,
     required this.versionCount,
     required this.noteCount,

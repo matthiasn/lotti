@@ -10,7 +10,7 @@ import 'package:matrix/matrix.dart';
 /// Coordinates Matrix client connectivity, login/logout flows, and ensures the
 /// persisted sync room is rejoined after successful authentication.
 class MatrixSessionManager {
-  MatrixSessionManager({
+  new({
     required this._gateway,
     required this._roomManager,
     required this._loggingService,

@@ -19,7 +19,7 @@ import '../../relationships/helpers/check_in_speech_fakes.dart';
 /// A session wired to a scriptable recorder, a mocked navigation service and
 /// journal, and the real tray and scroll state.
 class _Bench {
-  _Bench({
+  new({
     FakeAudioRecorderController? recorder,
     bool withNav = true,
   }) : recorder = recorder ?? FakeAudioRecorderController() {

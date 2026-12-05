@@ -56,7 +56,7 @@ String goalCheckInCompactionFailureId(String agentId, String entryId) =>
     'goal_checkin_failure:$agentId:$entryId';
 
 class GoalCheckInCompactionFailure {
-  const GoalCheckInCompactionFailure({
+  const new({
     required this.sourceEntryId,
     required this.sourceDigest,
     required this.attempts,
@@ -117,7 +117,7 @@ class GoalCheckInCompactionFailure {
 /// and what was promised. Forming an opinion about it is the coach's job at
 /// wake time, with the deterministic FACTS in front of it.
 class GoalCheckInCompactor {
-  GoalCheckInCompactor({
+  new({
     required CloudInferenceRepository inferenceRepository,
     required this._repository,
     required this._syncService,

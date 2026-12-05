@@ -26,7 +26,7 @@ String projectTaskListOptionsSettingsKey(String projectId) =>
 /// load never clobbers a choice the user has just made.
 class ProjectTaskListOptionsController
     extends Notifier<ProjectTaskListOptions> {
-  ProjectTaskListOptionsController(this.projectId);
+  new(this.projectId);
 
   final String projectId;
   bool _edited = false;

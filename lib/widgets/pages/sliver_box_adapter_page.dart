@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 /// chrome here with a chrome-free `*Body` embedded by the desktop settings pane. See
 /// [fillRemaining] for the bounded vs. unbounded body-height modes.
 class SliverBoxAdapterPage extends StatefulWidget {
-  const SliverBoxAdapterPage({
+  const new({
     required this.child,
     required this.title,
     this.subtitle,

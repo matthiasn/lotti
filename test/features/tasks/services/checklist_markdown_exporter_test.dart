@@ -18,7 +18,7 @@ import 'package:lotti/features/tasks/services/checklist_markdown_exporter.dart';
 enum _GeneratedChecklistRowKind { nullRow, active, deleted }
 
 class _GeneratedChecklistRow {
-  const _GeneratedChecklistRow({
+  const new({
     required this.kind,
     required this.checked,
     required this.titlePattern,

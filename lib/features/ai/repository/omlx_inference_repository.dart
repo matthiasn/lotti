@@ -19,7 +19,7 @@ const _exceptionProvider = 'oMLX';
 /// are already in the bundled oMLX catalog and applies conservative heuristics
 /// for unknown local models.
 class OmlxInferenceRepository {
-  OmlxInferenceRepository({
+  new({
     required this._domainLogger,
     http.Client? httpClient,
   }) : httpClient = httpClient ?? http.Client();

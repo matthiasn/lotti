@@ -56,7 +56,7 @@ typedef CategoryAutomationLookup = Future<bool> Function(String subjectId);
 /// When `false`, the caller should fall through to the existing
 /// `category.automaticPrompts` logic.
 class AutomationResult {
-  const AutomationResult({
+  const new({
     required this.handled,
     this.resolvedProfile,
     this.skill,
@@ -105,7 +105,7 @@ class AutomationResult {
 /// returned skill and profile to build prompts via `SkillPromptBuilder` and
 /// invoke inference.
 class ProfileAutomationService {
-  const ProfileAutomationService({
+  const new({
     required this._resolver,
     required this._aiConfigRepository,
     this._categoryAutomationLookup,

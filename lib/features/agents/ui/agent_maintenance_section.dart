@@ -44,7 +44,7 @@ enum AgentMaintenanceKind { task, project }
 /// the model sheet edits the setup for.
 @immutable
 class AgentMaintenanceScope {
-  const AgentMaintenanceScope({required this.kind, required this.entityId});
+  const new({required this.kind, required this.entityId});
 
   final AgentMaintenanceKind kind;
 
@@ -88,7 +88,7 @@ class AgentMaintenanceScope {
 /// `spacing.cardPadding` while interactive rows still get ink that breathes
 /// around their content instead of being clipped flush against it.
 class AgentMaintenanceSection extends ConsumerStatefulWidget {
-  const AgentMaintenanceSection({
+  const new({
     required this.agentId,
     required this.scope,
     super.key,

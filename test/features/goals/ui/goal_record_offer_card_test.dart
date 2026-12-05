@@ -15,7 +15,7 @@ import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
 
 class _MockGoalMeasurableCaptureService extends Mock
-    implements GoalMeasurableCaptureService {}
+    implements GoalMeasurableCaptureService;
 
 MeasurableDataType _measurable({bool? private}) => MeasurableDataType(
   id: 'pages',

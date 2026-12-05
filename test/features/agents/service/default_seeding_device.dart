@@ -14,7 +14,7 @@ import '../agent_test_device.dart';
 /// sync service. The collaborators are built on every access, so a
 /// [AgentTestDevice.reboot] is picked up.
 class DefaultSeedingDevice {
-  DefaultSeedingDevice(this.device);
+  new(this.device);
 
   final AgentTestDevice device;
 

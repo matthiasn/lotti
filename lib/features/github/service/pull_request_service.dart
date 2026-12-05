@@ -14,40 +14,40 @@ import 'package:lotti/features/github/service/pull_request_summarizer.dart';
 
 /// The outcome of a refresh.
 sealed class PullRequestRefresh {
-  const PullRequestRefresh();
+  const new();
 }
 
 /// GitHub answered: [observation] is the pull request as it is now. It was
 /// stored if it changed; either way it is what a caller may call current.
 final class PullRequestRefreshed extends PullRequestRefresh {
-  const PullRequestRefreshed(this.observation);
+  const new(this.observation);
   final PullRequestSnapshot observation;
 }
 
 /// Nothing was written; what is stored stays, labelled with its own age.
 final class PullRequestRefreshFailed extends PullRequestRefresh {
-  const PullRequestRefreshFailed(this.kind, {this.retryAt});
+  const new(this.kind, {this.retryAt});
   final GitHubFailureKind kind;
   final DateTime? retryAt;
 }
 
 /// The outcome of linking a pasted pull request to a task.
 sealed class PullRequestLinkResult {
-  const PullRequestLinkResult();
+  const new();
 }
 
 final class PullRequestLinked extends PullRequestLinkResult {
-  const PullRequestLinked(this.entry);
+  const new(this.entry);
   final PullRequestEntry entry;
 }
 
 final class PullRequestAlreadyLinked extends PullRequestLinkResult {
-  const PullRequestAlreadyLinked();
+  const new();
 }
 
 /// The pasted text is not a pull request.
 final class PullRequestLinkRejected extends PullRequestLinkResult {
-  const PullRequestLinkRejected(this.reason);
+  const new(this.reason);
   final PullRequestRefRejection reason;
 }
 
@@ -55,7 +55,7 @@ final class PullRequestLinkRejected extends PullRequestLinkResult {
 /// request may serve more than one task, but only on purpose. Linking [ref]
 /// again with `alsoElsewhere` is the user's confirmation.
 final class PullRequestLinkedElsewhere extends PullRequestLinkResult {
-  const PullRequestLinkedElsewhere(this.taskIds, this.ref);
+  const new(this.taskIds, this.ref);
 
   /// The other tasks that hold it, never the one being linked.
   final Set<String> taskIds;
@@ -64,37 +64,39 @@ final class PullRequestLinkedElsewhere extends PullRequestLinkResult {
 
 /// The entry could not be stored: nothing was linked.
 final class PullRequestLinkNotStored extends PullRequestLinkResult {
-  const PullRequestLinkNotStored();
+  const new();
 }
 
 /// GitHub could not be asked, or refused: nothing was linked.
 final class PullRequestLinkFailed extends PullRequestLinkResult {
-  const PullRequestLinkFailed(this.kind, {this.retryAt});
+  const new(this.kind, {this.retryAt});
   final GitHubFailureKind kind;
   final DateTime? retryAt;
 }
 
 /// What the picker may offer a task.
 sealed class OpenPullRequestsResult {
-  const OpenPullRequestsResult();
+  const new();
 }
 
 /// The repository's open pull requests that no task holds yet.
 final class OpenPullRequestsListed extends OpenPullRequestsResult {
-  const OpenPullRequestsListed(this.available);
+  const new(this.available);
   final List<OpenPullRequest> available;
 }
 
 final class OpenPullRequestsFailed extends OpenPullRequestsResult {
-  const OpenPullRequestsFailed(this.kind, {this.retryAt});
+  const new(this.kind, {this.retryAt});
   final GitHubFailureKind kind;
   final DateTime? retryAt;
 }
 
 /// What a call made with the stored token says about it: GitHub [accepted]
 /// it — the call succeeded — or rejected it with a 401.
-typedef GitHubTokenVerdict =
-    void Function(String token, {required bool accepted});
+typedef GitHubTokenVerdict = void Function(
+  String token, {
+  required bool accepted,
+});
 
 /// Links pull requests to tasks and refreshes them from GitHub.
 ///
@@ -102,7 +104,7 @@ typedef GitHubTokenVerdict =
 /// to summarise the pull request, without waiting for it: it does so only
 /// for a merged or closed one that has no summary of its current content.
 class PullRequestService {
-  PullRequestService({
+  new({
     required GitHubClient client,
     required GitHubTokenStorage tokenStorage,
     required PullRequestRepository repository,

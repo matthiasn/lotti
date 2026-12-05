@@ -15,7 +15,7 @@ import 'package:lotti/services/vector_clock_service.dart';
 /// persistence facade before some of these exist (the notification service
 /// is lazy), and a test may register a service after building the facade.
 class PersistenceServices {
-  const PersistenceServices({
+  const new({
     required this.journalDb,
     required this.metadataService,
     required this.vectorClockService,

@@ -42,7 +42,7 @@ enum _SlotShape {
 /// provider type chosen for resolved slots. The thinking slot is mandatory and
 /// is never [_SlotShape.unset].
 class _ProfileLocalityScenario {
-  const _ProfileLocalityScenario({
+  const new({
     required this.shapes,
     required this.providerTypes,
   });
@@ -174,19 +174,18 @@ AiConfigInferenceProfile _profile({
   String? speechModelId,
 }) {
   return AiConfig.inferenceProfile(
-        id: id,
-        name: 'Test',
-        createdAt: DateTime.utc(2026, 3, 15),
-        thinkingModelId: thinkingModelId,
-        chatModelId: chatModelId,
-        audioPostProcessingModelId: audioPostProcessingModelId,
-        thinkingHighEndModelId: thinkingHighEndModelId,
-        imageRecognitionModelId: imageRecognitionModelId,
-        transcriptionModelId: transcriptionModelId,
-        imageGenerationModelId: imageGenerationModelId,
-        speechModelId: speechModelId,
-      )
-      as AiConfigInferenceProfile;
+    id: id,
+    name: 'Test',
+    createdAt: DateTime.utc(2026, 3, 15),
+    thinkingModelId: thinkingModelId,
+    chatModelId: chatModelId,
+    audioPostProcessingModelId: audioPostProcessingModelId,
+    thinkingHighEndModelId: thinkingHighEndModelId,
+    imageRecognitionModelId: imageRecognitionModelId,
+    transcriptionModelId: transcriptionModelId,
+    imageGenerationModelId: imageGenerationModelId,
+    speechModelId: speechModelId,
+  ) as AiConfigInferenceProfile;
 }
 
 AiConfigModel _model({
@@ -198,16 +197,15 @@ AiConfigModel _model({
   // (see `ai_config.dart` docstring on `inferenceProfile`). Default the
   // factory to the matching shape used by production seeders.
   return AiConfig.model(
-        id: id,
-        name: id,
-        providerModelId: providerModelId ?? id,
-        inferenceProviderId: inferenceProviderId,
-        createdAt: DateTime.utc(2026, 3, 15),
-        inputModalities: const [Modality.text],
-        outputModalities: const [Modality.text],
-        isReasoningModel: false,
-      )
-      as AiConfigModel;
+    id: id,
+    name: id,
+    providerModelId: providerModelId ?? id,
+    inferenceProviderId: inferenceProviderId,
+    createdAt: DateTime.utc(2026, 3, 15),
+    inputModalities: const [Modality.text],
+    outputModalities: const [Modality.text],
+    isReasoningModel: false,
+  ) as AiConfigModel;
 }
 
 AiConfigInferenceProvider _provider({
@@ -215,14 +213,13 @@ AiConfigInferenceProvider _provider({
   required InferenceProviderType type,
 }) {
   return AiConfig.inferenceProvider(
-        id: id,
-        baseUrl: 'http://localhost:8000/v1',
-        apiKey: '',
-        name: type.name,
-        inferenceProviderType: type,
-        createdAt: DateTime.utc(2026, 3, 15),
-      )
-      as AiConfigInferenceProvider;
+    id: id,
+    baseUrl: 'http://localhost:8000/v1',
+    apiKey: '',
+    name: type.name,
+    inferenceProviderType: type,
+    createdAt: DateTime.utc(2026, 3, 15),
+  ) as AiConfigInferenceProvider;
 }
 
 void main() {

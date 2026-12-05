@@ -43,7 +43,7 @@ import 'package:material_ui/material_ui.dart';
 /// look alike. Each day is a section card of its own, as a task page's
 /// sections are.
 class GoalCheckInTimeline extends ConsumerStatefulWidget {
-  const GoalCheckInTimeline({
+  const new({
     required this.agentId,
     this.maxBeats,
     this.onOpenReflection,
@@ -387,7 +387,7 @@ class _GoalCheckInTimelineState extends ConsumerState<GoalCheckInTimeline>
 }
 
 class _VerdictPill extends StatelessWidget {
-  const _VerdictPill({required this.rating});
+  const new({required this.rating});
 
   final DayVerdict rating;
 
@@ -425,7 +425,7 @@ class _VerdictPill extends StatelessWidget {
 /// for — in the design system's empty state, as the person timeline's is.
 /// It carries no button: the page's action bar is the way to make one.
 class _Empty extends StatelessWidget {
-  const _Empty();
+  const new();
 
   @override
   Widget build(BuildContext context) => DesignSystemEmptyState(

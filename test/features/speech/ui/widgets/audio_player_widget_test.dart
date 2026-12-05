@@ -35,7 +35,7 @@ import '../../../../widget_test_utils.dart';
 /// playback calls the widget makes (`play`/`pause`/`seek`/`setSpeed`/
 /// `setAudioNote`) so each interaction test can assert on them.
 class _FakeAudioPlayerController extends AudioPlayerController {
-  _FakeAudioPlayerController(this._state);
+  new(this._state);
 
   AudioPlayerState _state;
 

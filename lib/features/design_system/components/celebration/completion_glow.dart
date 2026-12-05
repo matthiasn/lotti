@@ -24,7 +24,7 @@ import 'package:material_ui/material_ui.dart';
 /// variant (embers) passes a warm tone so the bloom matches its particles
 /// instead of reading as the cool accent.
 class CompletionGlow extends StatelessWidget {
-  const CompletionGlow({
+  const new({
     required this.value,
     this.staticGlow = false,
     this.intensity = 1.0,

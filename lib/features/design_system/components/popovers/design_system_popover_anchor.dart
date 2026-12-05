@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// content decides when it is done: nothing inside closes the popover, only
 /// an outside tap or the trigger itself.
 class DesignSystemPopoverAnchor extends StatefulWidget {
-  const DesignSystemPopoverAnchor({
+  const new({
     required this.builder,
     required this.child,
     this.width = DesignSystemContextMenu.defaultWidth,
@@ -86,7 +86,7 @@ class _DesignSystemPopoverAnchorState extends State<DesignSystemPopoverAnchor> {
 /// The floating surface a [DesignSystemPopoverAnchor] opens: the context
 /// menu's background, radius and shadow around [child].
 class DesignSystemPopoverSurface extends StatelessWidget {
-  const DesignSystemPopoverSurface({
+  const new({
     required this.child,
     this.width = DesignSystemContextMenu.defaultWidth,
     this.semanticsLabel,

@@ -219,9 +219,8 @@ void main() {
     // error branch (the "Failed to load" tile with tap-to-retry).
     final mockRepo = MockOnboardingMetricsRepository();
     when(mockRepo.funnelState).thenAnswer((_) async => throw Exception('boom'));
-    getIt
-      ..unregister<OnboardingMetricsRepository>()
-      ..registerSingleton<OnboardingMetricsRepository>(mockRepo);
+    await getIt.unregister<OnboardingMetricsRepository>();
+    getIt.registerSingleton<OnboardingMetricsRepository>(mockRepo);
 
     await pumpUntilLoaded(
       tester,

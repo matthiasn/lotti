@@ -31,7 +31,7 @@ enum CheckInSentiment {
 /// timelines.
 @freezed
 abstract class CheckInData with _$CheckInData {
-  const factory CheckInData({
+  const factory({
     /// The relationship this check-in belongs to, denormalized alongside the
     /// `RelationshipLink` so `affectedIds` can emit it as a precise wake
     /// token — the `HabitCompletionData.habitId` precedent.
@@ -47,8 +47,7 @@ abstract class CheckInData with _$CheckInData {
     String? avoid,
   }) = _CheckInData;
 
-  factory CheckInData.fromJson(Map<String, dynamic> json) =>
-      _$CheckInDataFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$CheckInDataFromJson(json);
 }
 
 /// Whether [entity] is something a check-in holds as one of its entries: a

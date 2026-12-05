@@ -43,7 +43,7 @@ GoalSignalWindow _journalWindow() => GoalSignalWindow(
 
 /// A stretch of months with one set of themes.
 class _JournalPhase {
-  const _JournalPhase({
+  const new({
     required this.fromMonth,
     required this.toMonth,
     required this.entries,
@@ -84,7 +84,7 @@ _JournalPhase? _phaseOn(
 
 /// The entry a probe asks about, on its date.
 class _JournalNeedle {
-  const _JournalNeedle({
+  const new({
     required this.date,
     required this.entry,
     this.committed,

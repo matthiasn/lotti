@@ -512,26 +512,26 @@ final gitHubAccountSyncProvider = Provider<GitHubAccountSync>(
 
 /// What connecting a token came to.
 sealed class GitHubConnectOutcome {
-  const GitHubConnectOutcome();
+  const new();
 }
 
 /// GitHub accepted the token and this device stored it, for [login].
 final class GitHubConnected extends GitHubConnectOutcome {
-  const GitHubConnected(this.login);
+  const new(this.login);
 
   final String login;
 }
 
 /// The token was not checked, or GitHub refused it, for the reason [kind].
 final class GitHubConnectRefused extends GitHubConnectOutcome {
-  const GitHubConnectRefused(this.kind);
+  const new(this.kind);
 
   final GitHubFailureKind kind;
 }
 
 /// GitHub accepted the token, but this device's keychain would not store it.
 final class GitHubTokenNotStored extends GitHubConnectOutcome {
-  const GitHubTokenNotStored();
+  const new();
 }
 
 /// The GitHub login whose token this device holds, or null.
@@ -709,7 +709,7 @@ class GitHubAccountController extends AsyncNotifier<String?> {
 /// it is synced: a failure is this device's, and an unchanged observation
 /// is not written (see `shouldWritePullRequestObservation`).
 class PullRequestRefreshState {
-  const PullRequestRefreshState({
+  const new({
     this.refreshing = false,
     this.failure,
     this.observation,
@@ -743,7 +743,7 @@ pullRequestRefreshControllerProvider = NotifierProvider.autoDispose
     );
 
 class PullRequestRefreshController extends Notifier<PullRequestRefreshState> {
-  PullRequestRefreshController(this._entryId);
+  new(this._entryId);
 
   /// How often a pull request in view is read from GitHub at most.
   static const refreshAtMostEvery = Duration(minutes: 1);

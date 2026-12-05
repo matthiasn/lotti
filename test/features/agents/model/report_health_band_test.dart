@@ -12,7 +12,7 @@ enum _Band { onTrack, needsAttention }
 /// may depend on — are unchanged. The shrinker converges to the canonical
 /// lowercase, separator-free spelling.
 class _DecoratedBand {
-  const _DecoratedBand({
+  const new({
     required this.band,
     required this.caseMask,
     required this.separator,

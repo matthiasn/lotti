@@ -23,13 +23,13 @@ import 'package:openai_dart/openai_dart.dart';
 /// Timing uses the explicitly configured transcription slot. No provider or
 /// model is substituted, and no model is configured on the user's behalf.
 class QueryAudioTimingUnavailable implements Exception {
-  const QueryAudioTimingUnavailable();
+  const new();
 }
 
 class QueryAudioTimingService {
   /// [domainLogger] is handed to the default repositories when
   /// [createRepository] or [createMeliousRepository] is not given.
-  QueryAudioTimingService({
+  new({
     required DomainLogger domainLogger,
     MistralTranscriptionRepository Function()? createRepository,
     MeliousInferenceRepository Function()? createMeliousRepository,

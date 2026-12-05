@@ -41,7 +41,7 @@ enum TranscriptionEvidenceState { recorded, uncertain }
 
 /// Failure from an attributed provider call with explicit evidence state.
 class AttributedTranscriptionException implements Exception {
-  const AttributedTranscriptionException({
+  const new({
     required this.cause,
     required this.evidenceState,
   });
@@ -54,7 +54,7 @@ class AttributedTranscriptionException implements Exception {
 }
 
 class _ProviderTranscriptionFailure implements Exception {
-  const _ProviderTranscriptionFailure(this.cause);
+  const new(this.cause);
 
   final Object cause;
 }
@@ -70,7 +70,7 @@ class _ProviderTranscriptionFailure implements Exception {
 /// that can wait for one.
 class AudioTranscriptionService {
   /// Creates an [AudioTranscriptionService] backed by Riverpod [Ref].
-  AudioTranscriptionService(this.ref);
+  new(this.ref);
 
   final Ref ref;
 

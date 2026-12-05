@@ -24,7 +24,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// This is the exit counterpart to `SizeFadeEntrance`.
 class SizeFadeCollapse extends StatefulWidget {
-  const SizeFadeCollapse({
+  const new({
     required this.collapsed,
     required this.duration,
     required this.child,

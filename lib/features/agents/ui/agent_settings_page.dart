@@ -37,7 +37,7 @@ enum AgentSettingsTab {
 /// - **Pending Wakes**: live list of scheduled and deferred wake
 ///   timers.
 class AgentSettingsPage extends ConsumerStatefulWidget {
-  const AgentSettingsPage({this.initialTab, super.key});
+  const new({this.initialTab, super.key});
 
   /// Tab to pre-select on mount. Defaults to [AgentSettingsTab.templates]
   /// so the legacy beamer entry-point lands on the template list.
@@ -53,7 +53,7 @@ class AgentSettingsPage extends ConsumerStatefulWidget {
 /// will give the page a headerless embedded mode to drop the
 /// minor duplicate app-bar.
 class AgentSettingsBody extends StatelessWidget {
-  const AgentSettingsBody({this.initialTab, super.key});
+  const new({this.initialTab, super.key});
 
   final AgentSettingsTab? initialTab;
 
@@ -266,7 +266,7 @@ AgentSettingsTab _tabFromPath(String path) {
 }
 
 class _AgentSettingsTabBar extends StatelessWidget {
-  const _AgentSettingsTabBar({
+  const new({
     required this.selectedTab,
     required this.pendingWakeCount,
     required this.onSelected,
@@ -370,7 +370,7 @@ class _AgentSettingsTabBar extends StatelessWidget {
 }
 
 class _AgentSettingsTabBody extends ConsumerWidget {
-  const _AgentSettingsTabBody({
+  const new({
     required this.selectedTab,
   });
 

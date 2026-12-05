@@ -30,33 +30,29 @@ CollapseCandidate _candidate(
   ),
 );
 
-SyncEntryLink _link(Map<String, int>? clock) =>
-    SyncMessage.entryLink(
-          entryLink: EntryLink.basic(
-            id: 'link-1',
-            fromId: 'a',
-            toId: 'b',
-            createdAt: DateTime(2026, 9, 25),
-            updatedAt: DateTime(2026, 9, 25),
-            vectorClock: clock == null ? null : VectorClock(clock),
-          ),
-          status: SyncEntryStatus.update,
-        )
-        as SyncEntryLink;
+SyncEntryLink _link(Map<String, int>? clock) => SyncMessage.entryLink(
+  entryLink: EntryLink.basic(
+    id: 'link-1',
+    fromId: 'a',
+    toId: 'b',
+    createdAt: DateTime(2026, 9, 25),
+    updatedAt: DateTime(2026, 9, 25),
+    vectorClock: clock == null ? null : VectorClock(clock),
+  ),
+  status: SyncEntryStatus.update,
+) as SyncEntryLink;
 
-SyncAgentLink _agentLink(int counter) =>
-    SyncMessage.agentLink(
-          agentLink: AgentLink.agentTask(
-            id: 'al-1',
-            fromId: 'agent',
-            toId: 'task',
-            createdAt: DateTime(2026, 9, 25),
-            updatedAt: DateTime(2026, 9, 25),
-            vectorClock: VectorClock({'h': counter}),
-          ),
-          status: SyncEntryStatus.update,
-        )
-        as SyncAgentLink;
+SyncAgentLink _agentLink(int counter) => SyncMessage.agentLink(
+  agentLink: AgentLink.agentTask(
+    id: 'al-1',
+    fromId: 'agent',
+    toId: 'task',
+    createdAt: DateTime(2026, 9, 25),
+    updatedAt: DateTime(2026, 9, 25),
+    vectorClock: VectorClock({'h': counter}),
+  ),
+  status: SyncEntryStatus.update,
+) as SyncAgentLink;
 
 void main() {
   group('collapseKeyOf', () {

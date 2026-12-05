@@ -9,7 +9,7 @@ import '../test_utils.dart';
 /// pending fingerprints (racing wakes), some are fully resolved, and
 /// createdAt varies by seed.
 class ChangeSetDedupeScenario {
-  ChangeSetDedupeScenario(int count, int seed) {
+  new(int count, int seed) {
     sets = [
       for (var i = 0; i < count; i++)
         makeTestChangeSet(

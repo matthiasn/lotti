@@ -13,7 +13,7 @@ enum _GeneratedProviderTypeStringShape {
 }
 
 class _GeneratedProviderTypeString {
-  const _GeneratedProviderTypeString({
+  const new({
     required this.shape,
     required this.providerType,
     required this.seed,

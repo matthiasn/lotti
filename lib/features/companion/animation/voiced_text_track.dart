@@ -26,7 +26,7 @@ import 'package:lotti/features/companion/rig/rig_math.dart';
 /// the shape opens fully. This is what the on-device and cloud voices can
 /// feed, since they know the text they spoke.
 class VoicedTextTrack implements MouthTrack {
-  VoicedTextTrack(this.envelope, String text, {SoundFeatures? sound})
+  new(this.envelope, String text, {SoundFeatures? sound})
     : words = TextLipSync(text) {
     final levels = envelope.levels;
     final fps = envelope.fps;
@@ -62,7 +62,7 @@ class VoicedTextTrack implements MouthTrack {
 
   /// The words of [text] on the 16-bit PCM WAV [bytes], timed by both the
   /// voice's pauses and its sounds.
-  factory VoicedTextTrack.fromWav(Uint8List bytes, String text) {
+  factory fromWav(Uint8List bytes, String text) {
     final pcm = readPcm16(bytes);
     return VoicedTextTrack(
       SpeechEnvelope.fromPcm(pcm),

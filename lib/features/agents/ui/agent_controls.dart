@@ -21,7 +21,7 @@ import 'package:material_ui/material_ui.dart';
 /// Provides pause/resume toggle, manual re-analysis trigger, and destroy
 /// (with confirmation dialog).
 class AgentControls extends ConsumerStatefulWidget {
-  const AgentControls({
+  const new({
     required this.agentId,
     required this.lifecycle,
     super.key,

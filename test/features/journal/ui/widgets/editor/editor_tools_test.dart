@@ -14,7 +14,7 @@ import 'package:glados/glados.dart' as glados;
 import 'package:lotti/features/journal/ui/widgets/editor/editor_tools.dart';
 
 class _TestRichClipboardService extends ClipboardService {
-  _TestRichClipboardService({this.htmlText});
+  new({this.htmlText});
 
   final String? htmlText;
 

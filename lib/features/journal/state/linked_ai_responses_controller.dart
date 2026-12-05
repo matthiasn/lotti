@@ -19,7 +19,7 @@ final linkedAiResponsesControllerProvider = AsyncNotifierProvider.autoDispose
     );
 
 class LinkedAiResponsesController extends AsyncNotifier<List<AiResponseEntry>> {
-  LinkedAiResponsesController(this.entryId);
+  new(this.entryId);
 
   final String entryId;
   StreamSubscription<Set<String>>? _updateSubscription;

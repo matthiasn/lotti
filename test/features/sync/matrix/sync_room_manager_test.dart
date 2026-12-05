@@ -13,12 +13,12 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../mocks/mocks.dart';
 
-class MockMatrixException extends Mock implements MatrixException {}
+class MockMatrixException extends Mock implements MatrixException;
 
-class FakeRoom extends Fake implements Room {}
+class FakeRoom extends Fake implements Room;
 
 class _GeneratedHydrateScenario {
-  const _GeneratedHydrateScenario({
+  const new({
     required this.hasSavedRoom,
     required this.availabilitySlot,
   });

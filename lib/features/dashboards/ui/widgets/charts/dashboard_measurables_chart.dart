@@ -31,7 +31,7 @@ import 'package:material_ui/material_ui.dart';
 /// opens the measurement capture dialog. Renders nothing until the measurable
 /// definition has loaded.
 class MeasurablesBarChart extends ConsumerWidget {
-  const MeasurablesBarChart({
+  const new({
     required this.measurableDataTypeId,
     required this.rangeStart,
     required this.rangeEnd,
@@ -127,7 +127,7 @@ class MeasurablesBarChart extends ConsumerWidget {
 /// The choice measurable's card: the raw entries of the range reduced to one
 /// choice per day, rendered as a strip under the shared date axis.
 class _ChoiceChart extends ConsumerWidget {
-  const _ChoiceChart({
+  const new({
     required this.dataType,
     required this.rangeStart,
     required this.rangeEnd,

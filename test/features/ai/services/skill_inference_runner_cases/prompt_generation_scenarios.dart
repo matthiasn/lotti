@@ -3,7 +3,7 @@ part of '../skill_inference_runner_test.dart';
 enum _GeneratedPromptStreamPartKind { text, whitespace, empty }
 
 class _GeneratedPromptStreamPart {
-  const _GeneratedPromptStreamPart({
+  const new({
     required this.kind,
     required this.seed,
   });
@@ -24,7 +24,7 @@ class _GeneratedPromptStreamPart {
 }
 
 class _GeneratedPromptStreamScenario {
-  const _GeneratedPromptStreamScenario({
+  const new({
     required this.parts,
     required this.includeLinkedTask,
   });
@@ -53,7 +53,7 @@ enum _GeneratedPromptSourceKind {
 }
 
 class _GeneratedPromptGenerationScenario {
-  const _GeneratedPromptGenerationScenario({
+  const new({
     required this.streamScenario,
     required this.sourceKind,
     required this.useHighEndModel,
@@ -132,7 +132,7 @@ extension _AnyGeneratedPromptStreamScenario on glados.Any {
 }
 
 class _GeneratedSkillRunnerBench {
-  _GeneratedSkillRunnerBench._({
+  new _({
     required this.cloudRepository,
     required this.aiInputRepository,
     required this.journalRepository,
@@ -143,7 +143,7 @@ class _GeneratedSkillRunnerBench {
     required this.runner,
   });
 
-  factory _GeneratedSkillRunnerBench.create() {
+  factory create() {
     final cloudRepository = MockCloudInferenceRepository();
     final aiInputRepository = MockAiInputRepository();
     final journalRepository = MockJournalRepository();

@@ -5,11 +5,11 @@ import 'package:lotti/classes/goal_window.dart';
 /// criteria tree: either a revised tree plus a human summary of what
 /// changed, or a rejection reason the approval surface can show.
 sealed class GoalRevisionResult {
-  const GoalRevisionResult();
+  const new();
 }
 
 class GoalRevisionApplied extends GoalRevisionResult {
-  const GoalRevisionApplied({
+  const new({
     required this.criteria,
     required this.changeSummaries,
   });
@@ -21,7 +21,7 @@ class GoalRevisionApplied extends GoalRevisionResult {
 }
 
 class GoalRevisionRejected extends GoalRevisionResult {
-  const GoalRevisionRejected(this.reason);
+  const new(this.reason);
 
   final String reason;
 }

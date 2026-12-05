@@ -6,7 +6,7 @@ part 'agent_link.g.dart';
 
 @Freezed(fallbackUnion: 'basic')
 abstract class AgentLink with _$AgentLink {
-  const factory AgentLink.basic({
+  const factory basic({
     required String id,
     required String fromId,
     required String toId,
@@ -16,7 +16,7 @@ abstract class AgentLink with _$AgentLink {
     DateTime? deletedAt,
   }) = BasicAgentLink;
 
-  const factory AgentLink.agentState({
+  const factory agentState({
     required String id,
     required String fromId,
     required String toId,
@@ -26,7 +26,7 @@ abstract class AgentLink with _$AgentLink {
     DateTime? deletedAt,
   }) = AgentStateLink;
 
-  const factory AgentLink.messagePrev({
+  const factory messagePrev({
     required String id,
     required String fromId,
     required String toId,
@@ -49,7 +49,7 @@ abstract class AgentLink with _$AgentLink {
   ///
   /// Both are nullable: links written before ADR 0020 — and non-input payload
   /// references — simply carry neither.
-  const factory AgentLink.messagePayload({
+  const factory messagePayload({
     required String id,
     required String fromId,
     required String toId,
@@ -61,7 +61,7 @@ abstract class AgentLink with _$AgentLink {
     DateTime? deletedAt,
   }) = MessagePayloadLink;
 
-  const factory AgentLink.toolEffect({
+  const factory toolEffect({
     required String id,
     required String fromId,
     required String toId,
@@ -71,7 +71,7 @@ abstract class AgentLink with _$AgentLink {
     DateTime? deletedAt,
   }) = ToolEffectLink;
 
-  const factory AgentLink.agentTask({
+  const factory agentTask({
     required String id,
     required String fromId,
     required String toId,
@@ -83,7 +83,7 @@ abstract class AgentLink with _$AgentLink {
 
   /// Links a submitted Daily OS capture to one parsed item.
   /// [fromId] = capture ID, [toId] = parsed item ID.
-  const factory AgentLink.captureToParsedItem({
+  const factory captureToParsedItem({
     required String id,
     required String fromId,
     required String toId,
@@ -95,7 +95,7 @@ abstract class AgentLink with _$AgentLink {
 
   /// Links one parsed Daily OS capture item to its matched task.
   /// [fromId] = parsed item ID, [toId] = task ID.
-  const factory AgentLink.parsedItemToTask({
+  const factory parsedItemToTask({
     required String id,
     required String fromId,
     required String toId,
@@ -107,7 +107,7 @@ abstract class AgentLink with _$AgentLink {
 
   /// Links a submitted Daily OS capture to its drafted plan.
   /// [fromId] = capture ID, [toId] = day-plan entity ID.
-  const factory AgentLink.captureToPlan({
+  const factory captureToPlan({
     required String id,
     required String fromId,
     required String toId,
@@ -119,7 +119,7 @@ abstract class AgentLink with _$AgentLink {
 
   /// Links an attention request to an evidence source.
   /// [fromId] = attention request ID, [toId] = evidence entity ID.
-  const factory AgentLink.attentionRequestEvidence({
+  const factory attentionRequestEvidence({
     required String id,
     required String fromId,
     required String toId,
@@ -131,7 +131,7 @@ abstract class AgentLink with _$AgentLink {
 
   /// Links a planner award to the request it selected.
   /// [fromId] = attention award ID, [toId] = attention request ID.
-  const factory AgentLink.attentionAwardRequest({
+  const factory attentionAwardRequest({
     required String id,
     required String fromId,
     required String toId,
@@ -143,7 +143,7 @@ abstract class AgentLink with _$AgentLink {
 
   /// Links a planner award to the day plan it proposes to modify.
   /// [fromId] = attention award ID, [toId] = day-plan entity ID.
-  const factory AgentLink.attentionAwardPlan({
+  const factory attentionAwardPlan({
     required String id,
     required String fromId,
     required String toId,
@@ -153,7 +153,7 @@ abstract class AgentLink with _$AgentLink {
     DateTime? deletedAt,
   }) = AttentionAwardPlanLink;
 
-  const factory AgentLink.templateAssignment({
+  const factory templateAssignment({
     required String id,
     required String fromId,
     required String toId,
@@ -163,7 +163,7 @@ abstract class AgentLink with _$AgentLink {
     DateTime? deletedAt,
   }) = TemplateAssignmentLink;
 
-  const factory AgentLink.improverTarget({
+  const factory improverTarget({
     required String id,
     required String fromId,
     required String toId,
@@ -173,7 +173,7 @@ abstract class AgentLink with _$AgentLink {
     DateTime? deletedAt,
   }) = ImproverTargetLink;
 
-  const factory AgentLink.agentProject({
+  const factory agentProject({
     required String id,
     required String fromId,
     required String toId,
@@ -187,7 +187,7 @@ abstract class AgentLink with _$AgentLink {
   /// [fromId] = agent ID, [toId] = event ID. Lets `slots.activeEventId` be
   /// derived from the synced log like the other active-slot links
   /// (State-as-Projection).
-  const factory AgentLink.agentEvent({
+  const factory agentEvent({
     required String id,
     required String fromId,
     required String toId,
@@ -204,7 +204,7 @@ abstract class AgentLink with _$AgentLink {
   /// store the backup catalog marks required — so this link points from the
   /// disposable side at durable, user-authored content. Losing the agent
   /// database costs the user their coach, never their goal or its check-ins.
-  const factory AgentLink.agentGoal({
+  const factory agentGoal({
     required String id,
     required String fromId,
     required String toId,
@@ -217,7 +217,7 @@ abstract class AgentLink with _$AgentLink {
   /// Links a day agent to the day it plans.
   /// [fromId] = agent ID, [toId] = day ID. Lets `slots.activeDayId` be derived
   /// from the synced log like the other active-slot links (State-as-Projection).
-  const factory AgentLink.agentDay({
+  const factory agentDay({
     required String id,
     required String fromId,
     required String toId,
@@ -229,7 +229,7 @@ abstract class AgentLink with _$AgentLink {
 
   /// Links a relationship agent to the relationship it watches (ADR 0059
   /// Decision 2; the `agentTask`/`agentProject` precedent).
-  const factory AgentLink.agentRelationship({
+  const factory agentRelationship({
     required String id,
     required String fromId,
     required String toId,
@@ -241,7 +241,7 @@ abstract class AgentLink with _$AgentLink {
 
   /// Links a template to its assigned soul document.
   /// [fromId] = template ID, [toId] = soul document ID.
-  const factory AgentLink.soulAssignment({
+  const factory soulAssignment({
     required String id,
     required String fromId,
     required String toId,
@@ -251,8 +251,7 @@ abstract class AgentLink with _$AgentLink {
     DateTime? deletedAt,
   }) = SoulAssignmentLink;
 
-  factory AgentLink.fromJson(Map<String, dynamic> json) =>
-      _$AgentLinkFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$AgentLinkFromJson(json);
 }
 
 /// Shared selection helper for resolving the "primary" link when multiple

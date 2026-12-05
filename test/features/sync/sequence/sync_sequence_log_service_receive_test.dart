@@ -442,18 +442,12 @@ void main() {
       // Should have 2 records: both alice and bob with entryId
       expect(captured.length, 2);
 
-      final aliceRecord =
-          captured.firstWhere(
-                (c) =>
-                    (c as SyncSequenceLogCompanion).hostId.value == aliceHostId,
-              )
-              as SyncSequenceLogCompanion;
-      final bobRecord =
-          captured.firstWhere(
-                (c) =>
-                    (c as SyncSequenceLogCompanion).hostId.value == bobHostId,
-              )
-              as SyncSequenceLogCompanion;
+      final aliceRecord = captured.firstWhere(
+        (c) => (c as SyncSequenceLogCompanion).hostId.value == aliceHostId,
+      ) as SyncSequenceLogCompanion;
+      final bobRecord = captured.firstWhere(
+        (c) => (c as SyncSequenceLogCompanion).hostId.value == bobHostId,
+      ) as SyncSequenceLogCompanion;
 
       // Both hosts should have the entryId set
       expect(aliceRecord.entryId.value, entryId);
@@ -1073,12 +1067,9 @@ void main() {
       ).captured;
 
       // Find bob's record
-      final bobRecord =
-          captured.firstWhere(
-                (c) =>
-                    (c as SyncSequenceLogCompanion).hostId.value == bobHostId,
-              )
-              as SyncSequenceLogCompanion;
+      final bobRecord = captured.firstWhere(
+        (c) => (c as SyncSequenceLogCompanion).hostId.value == bobHostId,
+      ) as SyncSequenceLogCompanion;
 
       // Bob's missing entry should now be received with the entryId
       expect(bobRecord.status.value, SyncSequenceStatus.received.index);
@@ -1119,12 +1110,9 @@ void main() {
       ).captured;
 
       // Find bob's record
-      final bobRecord =
-          captured.firstWhere(
-                (c) =>
-                    (c as SyncSequenceLogCompanion).hostId.value == bobHostId,
-              )
-              as SyncSequenceLogCompanion;
+      final bobRecord = captured.firstWhere(
+        (c) => (c as SyncSequenceLogCompanion).hostId.value == bobHostId,
+      ) as SyncSequenceLogCompanion;
 
       // Bob's requested entry should now be backfilled with the entryId
       expect(bobRecord.status.value, SyncSequenceStatus.backfilled.index);
@@ -1173,12 +1161,9 @@ void main() {
       ).captured;
 
       // Find bob's record
-      final bobRecord =
-          captured.firstWhere(
-                (c) =>
-                    (c as SyncSequenceLogCompanion).hostId.value == bobHostId,
-              )
-              as SyncSequenceLogCompanion;
+      final bobRecord = captured.firstWhere(
+        (c) => (c as SyncSequenceLogCompanion).hostId.value == bobHostId,
+      ) as SyncSequenceLogCompanion;
 
       // Bob's entry should stay backfilled (not downgraded to received)
       expect(bobRecord.status.value, SyncSequenceStatus.backfilled.index);

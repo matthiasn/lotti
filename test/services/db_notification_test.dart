@@ -80,7 +80,7 @@ enum _GeneratedNotificationKind {
 }
 
 class _GeneratedNotificationOperation {
-  const _GeneratedNotificationOperation({
+  const new({
     required this.kind,
     required this.seed,
   });
@@ -128,7 +128,7 @@ class _GeneratedNotificationOperation {
 }
 
 class _GeneratedNotificationScenario {
-  const _GeneratedNotificationScenario({required this.operations});
+  const new({required this.operations});
 
   final List<_GeneratedNotificationOperation> operations;
 

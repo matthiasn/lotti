@@ -46,7 +46,7 @@ const List<AiConfigType> _gateConfigTypes = [
 
 class InferenceBackfillScanController
     extends AsyncNotifier<InferenceBackfillScan> {
-  InferenceBackfillScanController(this.taskId);
+  new(this.taskId);
 
   final String taskId;
 

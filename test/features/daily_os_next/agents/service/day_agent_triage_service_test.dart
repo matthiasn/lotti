@@ -21,24 +21,23 @@ Task _task({
   DateTime? due,
 }) {
   return JournalEntity.task(
-        meta: Metadata(
-          id: id,
-          createdAt: DateTime(2026, 5, 20),
-          updatedAt: DateTime(2026, 5, 20),
-          dateFrom: DateTime(2026, 5, 20),
-          dateTo: DateTime(2026, 5, 20, 1),
-          categoryId: categoryId,
-        ),
-        data: TaskData(
-          status: status,
-          statusHistory: [status],
-          dateFrom: DateTime(2026, 5, 20),
-          dateTo: DateTime(2026, 5, 20, 1),
-          title: 'Task $id',
-          due: due,
-        ),
-      )
-      as Task;
+    meta: Metadata(
+      id: id,
+      createdAt: DateTime(2026, 5, 20),
+      updatedAt: DateTime(2026, 5, 20),
+      dateFrom: DateTime(2026, 5, 20),
+      dateTo: DateTime(2026, 5, 20, 1),
+      categoryId: categoryId,
+    ),
+    data: TaskData(
+      status: status,
+      statusHistory: [status],
+      dateFrom: DateTime(2026, 5, 20),
+      dateTo: DateTime(2026, 5, 20, 1),
+      title: 'Task $id',
+      due: due,
+    ),
+  ) as Task;
 }
 
 TaskStatus _openStatus() => TaskStatus.open(

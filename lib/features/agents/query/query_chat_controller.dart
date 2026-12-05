@@ -17,7 +17,7 @@ import 'package:lotti/services/domain_logging.dart';
 enum QueryTurnStatus { idle, running, failed, unavailable, hidden, cancelled }
 
 class QueryChatLocal {
-  const QueryChatLocal({
+  const new({
     this.draft = '',
     this.draftPrivate = false,
     this.status = QueryTurnStatus.idle,
@@ -79,7 +79,7 @@ class QueryChatLocal {
 }
 
 class QueryChatSession {
-  const QueryChatSession({this.selectedId, this.chats = const {}});
+  const new({this.selectedId, this.chats = const {}});
   final String? selectedId;
   final Map<String, QueryChatLocal> chats;
   QueryChatLocal local(String id) => chats[id] ?? const QueryChatLocal();
@@ -100,7 +100,7 @@ queryChatControllerProvider =
     >(QueryChatController.new);
 
 class QueryChatController extends Notifier<QueryChatSession> {
-  QueryChatController(this.key);
+  new(this.key);
   final QueryChatKey key;
   final _runs = <String, QueryCancellation>{};
   final _observed = <String>{};

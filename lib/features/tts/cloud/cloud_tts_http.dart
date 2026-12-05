@@ -13,7 +13,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// It refuses redirects, which would carry the credential to another host,
 /// and plain HTTP anywhere but loopback.
 class CloudTtsHttp {
-  CloudTtsHttp({
+  new({
     required DomainLogger domainLogger,
     required this.providerName,
     required this.subDomain,

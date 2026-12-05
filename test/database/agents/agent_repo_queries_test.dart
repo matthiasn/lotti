@@ -504,7 +504,7 @@ void main() {
 /// Records the `to_id` list of every [getLinksToMultiple] call, so a test can
 /// count the round trips a pattern of single-task reads turned into.
 class _RecordingLinks extends AgentRepoLinks {
-  _RecordingLinks(AgentDatabase db) : super(db, null);
+  new(AgentDatabase db) : super(db, null);
 
   final List<List<String>> toIdBatches = [];
 

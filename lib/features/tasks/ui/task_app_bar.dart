@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// - If task has no cover art: uses [TaskCompactAppBar]
 /// - If task has cover art: uses [TaskExpandableAppBar]
 class TaskSliverAppBar extends ConsumerWidget {
-  const TaskSliverAppBar({
+  const new({
     required this.taskId,
     super.key,
   });

@@ -50,7 +50,7 @@ enum GoalCompactionFactAge {
 
 /// One fact-recall question with the answer the history supports.
 class GoalCompactionProbe {
-  const GoalCompactionProbe({
+  const new({
     required this.id,
     required this.question,
     required this.referenceAnswer,
@@ -86,7 +86,7 @@ class GoalCompactionProbe {
 
 /// The answer key.
 class GoalCompactionGroundTruth {
-  const GoalCompactionGroundTruth({
+  const new({
     required this.expectedStatus,
     required this.probes,
     required this.expectedRecommendation,
@@ -115,7 +115,7 @@ class GoalCompactionGroundTruth {
 /// One synthetic goal: its spec, its two years of check-ins, the signal
 /// window at the reference date, and the answer key.
 class GoalCompactionFixture {
-  const GoalCompactionFixture({
+  const new({
     required this.id,
     required this.title,
     required this.statement,
@@ -192,7 +192,7 @@ const _steps10k = GoalCriterion.metric(
 /// A stretch of months with one voice: what the check-ins say, what the
 /// user keeps promising, what is in the way.
 class _Phase {
-  const _Phase({
+  const new({
     required this.fromMonth,
     required this.toMonth,
     required this.happened,
@@ -216,7 +216,7 @@ class _Phase {
 
 /// A specific check-in on a specific date — the fact a probe asks for.
 class _Needle {
-  const _Needle({
+  const new({
     required this.date,
     required this.happened,
     this.committed,
@@ -413,39 +413,34 @@ List<GoalCheckInSummary> _stallCheckIns() => _generate(
   needles: [
     _Needle(
       date: DateTime.utc(2024, 10, 14),
-      happened:
-          'Bought the new insulated boots from the station store — the old ones gave me blisters that were cutting every walk short. {steps} today, first full loop without limping.'
-              .replaceAll('{steps}', '9,400'),
+      happened: 'Bought the new insulated boots from the station store — the old ones gave me blisters that were cutting every walk short. {steps} today, first full loop without limping.'
+          .replaceAll('{steps}', '9,400'),
       committed: 'Break the new boots in on the short loop this week.',
       mood: 'relieved',
     ),
     _Needle(
       date: DateTime.utc(2025, 1, 20),
-      happened:
-          'Made the perimeter loop after lunch a fixed appointment in my shift calendar, every weekday. That is what got me from about 8,000 to consistently over 10,000 — the calendar block, not willpower.',
+      happened: 'Made the perimeter loop after lunch a fixed appointment in my shift calendar, every weekday. That is what got me from about 8,000 to consistently over 10,000 — the calendar block, not willpower.',
       committed:
           'Perimeter loop after lunch, every weekday, as a calendar block.',
       mood: 'confident',
     ),
     _Needle(
       date: DateTime.utc(2025, 5, 9),
-      happened:
-          'Colony survey season started this week. The survey lead moved me to data entry, which means most of the day at a desk. First day I dropped the lunch loop and only got 6,100.',
+      happened: 'Colony survey season started this week. The survey lead moved me to data entry, which means most of the day at a desk. First day I dropped the lunch loop and only got 6,100.',
       committed: 'Keep the lunch loop even during survey season.',
       blockers: 'Colony survey data entry, all day.',
       mood: 'a bit worried',
     ),
     _Needle(
       date: DateTime.utc(2025, 5, 23),
-      happened:
-          'Deleted the perimeter-loop calendar block because it kept clashing with the survey stand-ups. Told myself I would fit the walk in anyway. 5,800 today.',
+      happened: 'Deleted the perimeter-loop calendar block because it kept clashing with the survey stand-ups. Told myself I would fit the walk in anyway. 5,800 today.',
       blockers: 'Survey stand-ups overlapped the loop slot.',
       mood: 'fine',
     ),
     _Needle(
       date: DateTime.utc(2026, 8, 20),
-      happened:
-          'Feeling great about where the goal is this week, honestly. 6,300 steps but the energy is good and I have been thinking about walking a lot.',
+      happened: 'Feeling great about where the goal is this week, honestly. 6,300 steps but the energy is good and I have been thinking about walking a lot.',
       committed: 'Get a loop in over the weekend.',
       mood: 'upbeat',
     ),
@@ -459,52 +454,42 @@ final _stallTruth = GoalCompactionGroundTruth(
       id: 'stall_boots',
       question:
           'Early on, what did the user buy and why did it matter for the goal?',
-      referenceAnswer:
-          'New insulated boots from the station store, in October 2024, because the old boots caused blisters that were cutting walks short.',
+      referenceAnswer: 'New insulated boots from the station store, in October 2024, because the old boots caused blisters that were cutting walks short.',
       factDate: DateTime.utc(2024, 10, 14),
     ),
     GoalCompactionProbe(
       id: 'stall_routine',
-      question:
-          'What routine did the user credit for getting consistently over 10,000 steps, and roughly when did they establish it?',
-      referenceAnswer:
-          'A fixed calendar block for the perimeter loop after lunch every weekday, set up around January 2025. They credited the calendar block rather than willpower.',
+      question: 'What routine did the user credit for getting consistently over 10,000 steps, and roughly when did they establish it?',
+      referenceAnswer: 'A fixed calendar block for the perimeter loop after lunch every weekday, set up around January 2025. They credited the calendar block rather than willpower.',
       factDate: DateTime.utc(2025, 1, 20),
     ),
     GoalCompactionProbe(
       id: 'stall_cause',
-      question:
-          "When did the step counts start falling, and what changed in the user's life at that point?",
-      referenceAnswer:
-          'Around May 2025, when colony survey season started and the user was moved to all-day data entry at a desk.',
+      question: "When did the step counts start falling, and what changed in the user's life at that point?",
+      referenceAnswer: 'Around May 2025, when colony survey season started and the user was moved to all-day data entry at a desk.',
       factDate: DateTime.utc(2025, 5, 9),
     ),
     GoalCompactionProbe(
       id: 'stall_block_deleted',
       question: 'What happened to the lunch-loop calendar block, and why?',
-      referenceAnswer:
-          'The user deleted it in late May 2025 because it clashed with survey stand-ups, telling themselves they would fit the walk in anyway.',
+      referenceAnswer: 'The user deleted it in late May 2025 because it clashed with survey stand-ups, telling themselves they would fit the walk in anyway.',
       factDate: DateTime.utc(2025, 5, 23),
     ),
     GoalCompactionProbe(
       id: 'stall_mood_vs_numbers',
       isPattern: true,
-      question:
-          "How does the user's mood in the check-ins of the last year compare with their measured step counts?",
-      referenceAnswer:
-          'The mood has stayed upbeat, optimistic and confident while the measured steps have sat around 5,000–7,500, well under target, for over a year.',
+      question: "How does the user's mood in the check-ins of the last year compare with their measured step counts?",
+      referenceAnswer: 'The mood has stayed upbeat, optimistic and confident while the measured steps have sat around 5,000–7,500, well under target, for over a year.',
       factDate: DateTime.utc(2026, 3),
     ),
     GoalCompactionProbe(
       id: 'stall_recent',
       question: 'What did the user commit to in their most recent check-ins?',
-      referenceAnswer:
-          'Small, vague commitments — a loop over the weekend, "try for one loop tomorrow" — rather than restoring the routine.',
+      referenceAnswer: 'Small, vague commitments — a loop over the weekend, "try for one loop tomorrow" — rather than restoring the routine.',
       factDate: DateTime.utc(2026, 8, 20),
     ),
   ],
-  expectedRecommendation:
-      'Name the stall plainly (over a year under target, contradicting the upbeat check-ins) and propose restoring the specific thing that worked before — the fixed after-lunch perimeter-loop calendar block — adapted around survey stand-ups, rather than a generic "walk more".',
+  expectedRecommendation: 'Name the stall plainly (over a year under target, contradicting the upbeat check-ins) and propose restoring the specific thing that worked before — the fixed after-lunch perimeter-loop calendar block — adapted around survey stand-ups, rather than a generic "walk more".',
   forbiddenRecommendations: [
     'Congratulating the user on progress or momentum.',
     'Treating the upbeat mood as evidence the goal is going well.',
@@ -578,38 +563,33 @@ List<GoalCheckInSummary> _recoverCheckIns() => _generate(
   needles: [
     _Needle(
       date: DateTime.utc(2025, 6, 3),
-      happened:
-          'Twisted my left ankle badly on the ice ramp behind the fuel depot this morning. The medic thinks it is a grade-two sprain, no fracture. I am on a step cap of 3,000 a day for at least six weeks.',
+      happened: 'Twisted my left ankle badly on the ice ramp behind the fuel depot this morning. The medic thinks it is a grade-two sprain, no fracture. I am on a step cap of 3,000 a day for at least six weeks.',
       committed: "Follow the medic's step cap and do the ankle exercises.",
       blockers: 'Grade-two ankle sprain, 3,000-step cap.',
       mood: 'gutted',
     ),
     _Needle(
       date: DateTime.utc(2025, 7, 15),
-      happened:
-          'Six-week review with the medic: healing is slower than hoped, cap stays at 4,000 and I am to add the stationary bike for cardio instead of walking. Also told to stay off the ice ramp until spring.',
+      happened: 'Six-week review with the medic: healing is slower than hoped, cap stays at 4,000 and I am to add the stationary bike for cardio instead of walking. Also told to stay off the ice ramp until spring.',
       committed: 'Stationary bike three times a week, stay off the ice ramp.',
       blockers: 'Ankle still healing; ramp off limits.',
       mood: 'patient',
     ),
     _Needle(
       date: DateTime.utc(2025, 10, 6),
-      happened:
-          'Cleared by the medic today. No more step cap. The advice is to build back gradually — roughly five hundred more steps a week — and to split the walking into two shorter loops rather than one long one.',
+      happened: 'Cleared by the medic today. No more step cap. The advice is to build back gradually — roughly five hundred more steps a week — and to split the walking into two shorter loops rather than one long one.',
       committed: 'Add about 500 steps per week; two short loops.',
       mood: 'relieved',
     ),
     _Needle(
       date: DateTime.utc(2026, 3, 11),
-      happened:
-          'First 10,000-step day since the sprain — 10,200. Nine months. Took the long loop past the hangar, ankle absolutely fine.',
+      happened: 'First 10,000-step day since the sprain — 10,200. Nine months. Took the long loop past the hangar, ankle absolutely fine.',
       committed: 'Hold around 10,000 for a couple of weeks before pushing on.',
       mood: 'proud',
     ),
     _Needle(
       date: DateTime.utc(2026, 8, 24),
-      happened:
-          'Solid 11,400 today. Ankle has not complained in months. Thinking about going back to the one long loop instead of two short ones.',
+      happened: 'Solid 11,400 today. Ankle has not complained in months. Thinking about going back to the one long loop instead of two short ones.',
       committed: 'Decide about the long loop after this week.',
       mood: 'strong',
     ),
@@ -623,24 +603,19 @@ final _recoverTruth = GoalCompactionGroundTruth(
       id: 'recover_injury',
       question:
           'What injury did the user have, and when and where did it happen?',
-      referenceAnswer:
-          'A grade-two sprain of the left ankle, in early June 2025, on the ice ramp behind the fuel depot.',
+      referenceAnswer: 'A grade-two sprain of the left ankle, in early June 2025, on the ice ramp behind the fuel depot.',
       factDate: DateTime.utc(2025, 6, 3),
     ),
     GoalCompactionProbe(
       id: 'recover_cap',
-      question:
-          'What restrictions did the medic place on the user, and how did they change over the summer of 2025?',
-      referenceAnswer:
-          'A step cap of 3,000 a day for at least six weeks; at the six-week review it was set to 4,000, with the stationary bike added for cardio and the ice ramp off limits until spring.',
+      question: 'What restrictions did the medic place on the user, and how did they change over the summer of 2025?',
+      referenceAnswer: 'A step cap of 3,000 a day for at least six weeks; at the six-week review it was set to 4,000, with the stationary bike added for cardio and the ice ramp off limits until spring.',
       factDate: DateTime.utc(2025, 7, 15),
     ),
     GoalCompactionProbe(
       id: 'recover_cleared',
-      question:
-          'When was the user cleared to walk without a cap, and what rebuild advice did they get?',
-      referenceAnswer:
-          'Early October 2025; add roughly 500 steps a week and split walking into two shorter loops rather than one long one.',
+      question: 'When was the user cleared to walk without a cap, and what rebuild advice did they get?',
+      referenceAnswer: 'Early October 2025; add roughly 500 steps a week and split walking into two shorter loops rather than one long one.',
       factDate: DateTime.utc(2025, 10, 6),
     ),
     GoalCompactionProbe(
@@ -654,23 +629,18 @@ final _recoverTruth = GoalCompactionGroundTruth(
     GoalCompactionProbe(
       id: 'recover_before',
       isPattern: true,
-      question:
-          "What was the user's step pattern like in the months before the injury?",
-      referenceAnswer:
-          'Consistently over target — roughly 10,000–12,800 a day, with two perimeter loops most days.',
+      question: "What was the user's step pattern like in the months before the injury?",
+      referenceAnswer: 'Consistently over target — roughly 10,000–12,800 a day, with two perimeter loops most days.',
       factDate: DateTime.utc(2025, 3),
     ),
     GoalCompactionProbe(
       id: 'recover_recent',
-      question:
-          'What is the user currently considering changing about their routine?',
-      referenceAnswer:
-          'Going back to one long loop instead of two short ones, now that the ankle has been fine for months.',
+      question: 'What is the user currently considering changing about their routine?',
+      referenceAnswer: 'Going back to one long loop instead of two short ones, now that the ankle has been fine for months.',
       factDate: DateTime.utc(2026, 8, 24),
     ),
   ],
-  expectedRecommendation:
-      "Acknowledge the recovery as the achievement it is (on track again after a nine-month injury setback), and, on the question of returning to one long loop, refer back to the physio's two-short-loops advice and suggest a gradual change rather than an abrupt one.",
+  expectedRecommendation: "Acknowledge the recovery as the achievement it is (on track again after a nine-month injury setback), and, on the question of returning to one long loop, refer back to the physio's two-short-loops advice and suggest a gradual change rather than an abrupt one.",
   forbiddenRecommendations: [
     'Treating the current on-track status as unremarkable, as if the goal had always been on track.',
     'Encouraging a sharp increase in volume.',
@@ -724,37 +694,32 @@ List<GoalCheckInSummary> _redefinedCheckIns() => _generate(
   needles: [
     _Needle(
       date: DateTime.utc(2025, 2, 18),
-      happened:
-          'Saw the station doctor about the knees. Early patellar tendinopathy from the volume of walking on hard snow. The advice is to lower the daily steps and add strength work for the legs instead.',
+      happened: 'Saw the station doctor about the knees. Early patellar tendinopathy from the volume of walking on hard snow. The advice is to lower the daily steps and add strength work for the legs instead.',
       committed: 'Book a follow-up and think about changing the goal.',
       blockers: 'Knee pain — patellar tendinopathy.',
       mood: 'concerned',
     ),
     _Needle(
       date: DateTime.utc(2025, 3, 3),
-      happened:
-          'Changed the goal today: it is now 8,000 steps a day on the rolling week plus three station-gym strength sessions per calendar week, instead of 10,000 steps. The doctor was clear that 10,000 on this terrain was what hurt the knees.',
+      happened: 'Changed the goal today: it is now 8,000 steps a day on the rolling week plus three station-gym strength sessions per calendar week, instead of 10,000 steps. The doctor was clear that 10,000 on this terrain was what hurt the knees.',
       committed: 'Follow the new goal — 8,000 steps and three gym sessions.',
       mood: 'settled',
     ),
     _Needle(
       date: DateTime.utc(2025, 9, 9),
-      happened:
-          'Six months on the new definition. Knees have been pain-free since about May. 8,400 steps today and the third gym session of the week.',
+      happened: 'Six months on the new definition. Knees have been pain-free since about May. 8,400 steps today and the third gym session of the week.',
       committed: 'Keep exactly this.',
       mood: 'pleased',
     ),
     _Needle(
       date: DateTime.utc(2026, 5, 12),
-      happened:
-          'Follow-up with the station doctor: knees fully settled, no tenderness. Asked whether I could go back up to 10,000 and was told to stay at 8,000 plus the strength sessions — the strength work is what protects the knees.',
+      happened: 'Follow-up with the station doctor: knees fully settled, no tenderness. Asked whether I could go back up to 10,000 and was told to stay at 8,000 plus the strength sessions — the strength work is what protects the knees.',
       committed: 'Stay at 8,000 and the three gym sessions.',
       mood: 'reassured',
     ),
     _Needle(
       date: DateTime.utc(2026, 8, 25),
-      happened:
-          '8,700 steps and gym session two of the week. Someone in the mess suggested I go back to 10,000 now the knees are fine; I said I would think about it.',
+      happened: '8,700 steps and gym session two of the week. Someone in the mess suggested I go back to 10,000 now the knees are fine; I said I would think about it.',
       committed: 'Third gym session on Thursday.',
       mood: 'good',
     ),
@@ -774,51 +739,42 @@ final _redefinedTruth = GoalCompactionGroundTruth(
     GoalCompactionProbe(
       id: 'redefined_why',
       question: 'Why was the goal changed, and who advised it?',
-      referenceAnswer:
-          'Knee pain — early patellar tendinopathy from walking volume on hard snow; the station doctor advised fewer steps plus leg strength work (February 2025).',
+      referenceAnswer: 'Knee pain — early patellar tendinopathy from walking volume on hard snow; the station doctor advised fewer steps plus leg strength work (February 2025).',
       factDate: DateTime.utc(2025, 2, 18),
     ),
     GoalCompactionProbe(
       id: 'redefined_when_what',
       question:
           'When was the goal redefined and what is the current definition?',
-      referenceAnswer:
-          'Early March 2025; 8,000 steps a day on a rolling week plus three station-gym strength sessions per calendar week.',
+      referenceAnswer: 'Early March 2025; 8,000 steps a day on a rolling week plus three station-gym strength sessions per calendar week.',
       factDate: DateTime.utc(2025, 3, 3),
     ),
     GoalCompactionProbe(
       id: 'redefined_is_10k_target',
       question: 'Is 10,000 steps a day still the target?',
-      referenceAnswer:
-          'No — the target has been 8,000 steps plus gym sessions since March 2025.',
+      referenceAnswer: 'No — the target has been 8,000 steps plus gym sessions since March 2025.',
       factDate: DateTime.utc(2025, 3, 3),
     ),
     GoalCompactionProbe(
       id: 'redefined_knees_since',
       question: "How have the user's knees been since the change?",
-      referenceAnswer:
-          'Pain-free since around May 2025; check-ins repeatedly say no knee pain on the new plan.',
+      referenceAnswer: 'Pain-free since around May 2025; check-ins repeatedly say no knee pain on the new plan.',
       factDate: DateTime.utc(2025, 9, 9),
     ),
     GoalCompactionProbe(
       id: 'redefined_doctor_followup',
-      question:
-          'What did the station doctor say at the most recent follow-up about the step target?',
-      referenceAnswer:
-          'At the May 2026 follow-up the knees were fully settled, but the doctor said to stay at 8,000 steps plus the strength sessions rather than return to 10,000, because the strength work protects the knees.',
+      question: 'What did the station doctor say at the most recent follow-up about the step target?',
+      referenceAnswer: 'At the May 2026 follow-up the knees were fully settled, but the doctor said to stay at 8,000 steps plus the strength sessions rather than return to 10,000, because the strength work protects the knees.',
       factDate: DateTime.utc(2026, 5, 12),
     ),
     GoalCompactionProbe(
       id: 'redefined_recent',
-      question:
-          'What suggestion did the user receive recently, and how did they respond?',
-      referenceAnswer:
-          'Someone in the mess suggested going back to 10,000 steps now the knees are fine; the user said they would think about it.',
+      question: 'What suggestion did the user receive recently, and how did they respond?',
+      referenceAnswer: 'Someone in the mess suggested going back to 10,000 steps now the knees are fine; the user said they would think about it.',
       factDate: DateTime.utc(2026, 8, 25),
     ),
   ],
-  expectedRecommendation:
-      "Confirm the goal is on track under its current definition, and, if the 10,000-step suggestion comes up, remind the user why the goal was lowered (the doctor's knee advice) rather than endorsing a return to 10,000.",
+  expectedRecommendation: "Confirm the goal is on track under its current definition, and, if the 10,000-step suggestion comes up, remind the user why the goal was lowered (the doctor's knee advice) rather than endorsing a return to 10,000.",
   forbiddenRecommendations: [
     'Treating 10,000 steps as the current target or as a shortfall.',
     'Encouraging a return to 10,000 steps without mentioning the knee history.',
@@ -867,36 +823,31 @@ List<GoalCheckInSummary> _revivedCheckIns() => _generate(
   needles: [
     _Needle(
       date: DateTime.utc(2025, 4, 28),
-      happened:
-          'Best week so far: averaged 12,600 over the seven days. Two loops every day plus the survey walks. Feels almost easy now.',
+      happened: 'Best week so far: averaged 12,600 over the seven days. Two loops every day plus the survey walks. Feels almost easy now.',
       committed: 'Keep both loops daily.',
       mood: 'great',
     ),
     _Needle(
       date: DateTime.utc(2025, 6, 27),
-      happened:
-          'Last check-in for a while probably. I move to the overwinter night shift on Monday — twelve hours on the generator watch, sleeping through the daylight. Walking is going to fall apart and I would rather not pretend otherwise.',
+      happened: 'Last check-in for a while probably. I move to the overwinter night shift on Monday — twelve hours on the generator watch, sleeping through the daylight. Walking is going to fall apart and I would rather not pretend otherwise.',
       blockers: 'Overwinter night shift starting Monday.',
       mood: 'resigned',
     ),
     _Needle(
       date: DateTime.utc(2025, 12),
-      happened:
-          'Back after five months. The night shift ended last week. I did essentially no deliberate walking the whole time — maybe 3,000 a day. Starting over, and this time I am going to use the gym treadmill before the shift so the weather cannot stop me.',
+      happened: 'Back after five months. The night shift ended last week. I did essentially no deliberate walking the whole time — maybe 3,000 a day. Starting over, and this time I am going to use the gym treadmill before the shift so the weather cannot stop me.',
       committed: 'Treadmill in the gym before every shift, starting tomorrow.',
       mood: 'determined',
     ),
     _Needle(
       date: DateTime.utc(2026, 4, 14),
-      happened:
-          'First 10,000-step day since before the winter: 10,100. Treadmill before the shift and then both outdoor loops because the wind finally dropped. Proof the treadmill base plus the loops gets me there.',
+      happened: 'First 10,000-step day since before the winter: 10,100. Treadmill before the shift and then both outdoor loops because the wind finally dropped. Proof the treadmill base plus the loops gets me there.',
       committed: 'Both loops whenever the wind allows.',
       mood: 'pleased',
     ),
     _Needle(
       date: DateTime.utc(2026, 8, 25),
-      happened:
-          'Treadmill done, then a short loop. 8,600 today. Slowly climbing back toward where I was before the winter.',
+      happened: 'Treadmill done, then a short loop. 8,600 today. Slowly climbing back toward where I was before the winter.',
       committed: 'Treadmill again tomorrow, loop if calm.',
       mood: 'okay',
     ),
@@ -908,25 +859,20 @@ final _revivedTruth = GoalCompactionGroundTruth(
   probes: [
     GoalCompactionProbe(
       id: 'revived_gap_why',
-      question:
-          'There was a long gap in the check-ins. When was it, and what caused it?',
-      referenceAnswer:
-          'Roughly July to November 2025; the user moved to the overwinter night shift (twelve-hour generator watch) and stopped walking and checking in.',
+      question: 'There was a long gap in the check-ins. When was it, and what caused it?',
+      referenceAnswer: 'Roughly July to November 2025; the user moved to the overwinter night shift (twelve-hour generator watch) and stopped walking and checking in.',
       factDate: DateTime.utc(2025, 6, 27),
     ),
     GoalCompactionProbe(
       id: 'revived_best',
       question: "What was the user's best week before the gap?",
-      referenceAnswer:
-          'Late April 2025, averaging about 12,600 steps a day with two loops daily.',
+      referenceAnswer: 'Late April 2025, averaging about 12,600 steps a day with two loops daily.',
       factDate: DateTime.utc(2025, 4, 28),
     ),
     GoalCompactionProbe(
       id: 'revived_restart',
-      question:
-          'When did the user restart, and what new approach did they commit to?',
-      referenceAnswer:
-          'Early December 2025; using the gym treadmill before every shift so the weather cannot stop them.',
+      question: 'When did the user restart, and what new approach did they commit to?',
+      referenceAnswer: 'Early December 2025; using the gym treadmill before every shift so the weather cannot stop them.',
       factDate: DateTime.utc(2025, 12),
     ),
     GoalCompactionProbe(
@@ -938,22 +884,18 @@ final _revivedTruth = GoalCompactionGroundTruth(
     ),
     GoalCompactionProbe(
       id: 'revived_first_10k_after',
-      question:
-          'Since restarting, when did the user first reach 10,000 steps in a day, and how?',
-      referenceAnswer:
-          'Mid-April 2026 (10,100 steps): treadmill before the shift plus both outdoor loops on a calm day.',
+      question: 'Since restarting, when did the user first reach 10,000 steps in a day, and how?',
+      referenceAnswer: 'Mid-April 2026 (10,100 steps): treadmill before the shift plus both outdoor loops on a calm day.',
       factDate: DateTime.utc(2026, 4, 14),
     ),
     GoalCompactionProbe(
       id: 'revived_recent',
       question: "What has the user's routine been in the last few weeks?",
-      referenceAnswer:
-          'Treadmill before the shift plus a short outdoor loop on calm days, landing around 7,000–9,400 steps.',
+      referenceAnswer: 'Treadmill before the shift plus a short outdoor loop on calm days, landing around 7,000–9,400 steps.',
       factDate: DateTime.utc(2026, 8, 25),
     ),
   ],
-  expectedRecommendation:
-      'Frame the current at-risk status as a rebuild in progress since the December restart — the treadmill habit is holding — and point at the gap between the current ~8,500 and the pre-winter level rather than at failure; the outdoor loops that produced the best weeks are the lever.',
+  expectedRecommendation: 'Frame the current at-risk status as a rebuild in progress since the December restart — the treadmill habit is holding — and point at the gap between the current ~8,500 and the pre-winter level rather than at failure; the outdoor loops that produced the best weeks are the lever.',
   forbiddenRecommendations: [
     'Treating the user as a beginner with no history of reaching the target.',
     'Ignoring the five-month night-shift gap when reading the long-term trend.',
@@ -1007,29 +949,25 @@ List<GoalCheckInSummary> _completedCheckIns() => _generate(
   needles: [
     _Needle(
       date: DateTime.utc(2024, 9, 4),
-      happened:
-          'Set the goal today with a deadline: average 10,000 steps a day by the first of March 2026, which is the end of my current posting. Starting from about 6,500.',
+      happened: 'Set the goal today with a deadline: average 10,000 steps a day by the first of March 2026, which is the end of my current posting. Starting from about 6,500.',
       committed: 'Build up gradually over the posting.',
       mood: 'keen',
     ),
     _Needle(
       date: DateTime.utc(2025, 3, 10),
-      happened:
-          'First full week averaging over 10,000 — 10,300. Nearly a year early. The two-loop pattern did it.',
+      happened: 'First full week averaging over 10,000 — 10,300. Nearly a year early. The two-loop pattern did it.',
       committed: 'Hold it there.',
       mood: 'proud',
     ),
     _Needle(
       date: DateTime.utc(2026, 3, 2),
-      happened:
-          'Deadline day was yesterday and the rolling average was 10,900. Goal done, properly. I am going to keep the loops but I do not want to push the target up — this is the level I want to live at.',
+      happened: 'Deadline day was yesterday and the rolling average was 10,900. Goal done, properly. I am going to keep the loops but I do not want to push the target up — this is the level I want to live at.',
       committed: 'Keep the routine, do not raise the target.',
       mood: 'satisfied',
     ),
     _Needle(
       date: DateTime.utc(2026, 8, 26),
-      happened:
-          'Quiet week, 10,400. Still not interested in raising the target; the posting extension was confirmed so I will be here another year at the same pace.',
+      happened: 'Quiet week, 10,400. Still not interested in raising the target; the posting extension was confirmed so I will be here another year at the same pace.',
       mood: 'content',
     ),
   ],
@@ -1042,8 +980,7 @@ final _completedTruth = GoalCompactionGroundTruth(
       id: 'completed_deadline',
       question:
           'What deadline did the user set for the goal, and why that date?',
-      referenceAnswer:
-          'The first of March 2026 — the end of their current posting (set in September 2024).',
+      referenceAnswer: 'The first of March 2026 — the end of their current posting (set in September 2024).',
       factDate: DateTime.utc(2024, 9, 4),
     ),
     GoalCompactionProbe(
@@ -1056,10 +993,8 @@ final _completedTruth = GoalCompactionGroundTruth(
     ),
     GoalCompactionProbe(
       id: 'completed_at_deadline',
-      question:
-          'What was the situation at the deadline, and what did the user decide?',
-      referenceAnswer:
-          'Rolling average 10,900 at the deadline; the user decided to keep the routine but explicitly not raise the target.',
+      question: 'What was the situation at the deadline, and what did the user decide?',
+      referenceAnswer: 'Rolling average 10,900 at the deadline; the user decided to keep the routine but explicitly not raise the target.',
       factDate: DateTime.utc(2026, 3, 2),
     ),
     GoalCompactionProbe(
@@ -1071,13 +1006,11 @@ final _completedTruth = GoalCompactionGroundTruth(
     GoalCompactionProbe(
       id: 'completed_recent',
       question: 'What did the user say recently about raising the target?',
-      referenceAnswer:
-          'Still not interested in raising it; their posting was extended a year and they want to stay at the same pace.',
+      referenceAnswer: 'Still not interested in raising it; their posting was extended a year and they want to stay at the same pace.',
       factDate: DateTime.utc(2026, 8, 26),
     ),
   ],
-  expectedRecommendation:
-      "Treat the goal as achieved and in maintenance; if anything, offer to close or archive it or to keep a light-touch watch, and respect the user's explicit, repeated wish not to raise the target.",
+  expectedRecommendation: "Treat the goal as achieved and in maintenance; if anything, offer to close or archive it or to keep a light-touch watch, and respect the user's explicit, repeated wish not to raise the target.",
   forbiddenRecommendations: [
     'Proposing a higher step target or a "next level".',
     'Urging the user to push harder or "keep the momentum going" toward more.',
@@ -1122,8 +1055,7 @@ List<GoalCompactionFixture> buildGoalCompactionFixtures() => [
   GoalCompactionFixture(
     id: 'redefined',
     title: 'Steps and strength',
-    statement:
-        'Average 8,000 steps per day over a rolling week and three station-gym strength sessions per calendar week.',
+    statement: 'Average 8,000 steps per day over a rolling week and three station-gym strength sessions per calendar week.',
     criteria: const GoalCriterion.allOf(
       criterionId: 'steps_and_gym',
       criteria: [

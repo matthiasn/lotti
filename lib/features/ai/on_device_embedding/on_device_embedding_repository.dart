@@ -9,7 +9,7 @@ import 'package:lotti/utils/platform.dart' as platform;
 
 /// Thrown by an embedding call while the model is not on this device.
 class EmbeddingModelNotInstalledException implements Exception {
-  const EmbeddingModelNotInstalledException(this.modelId);
+  const new(this.modelId);
 
   final String modelId;
 
@@ -28,7 +28,7 @@ typedef EmbedderLoader = Future<GemmaEmbedder> Function(String directory);
 /// [EmbeddingModelNotInstalledException]. The embedder is loaded on the first
 /// call and kept; a load that fails is tried again on the next call.
 class OnDeviceEmbeddingRepository {
-  OnDeviceEmbeddingRepository({
+  new({
     PinnedModelFiles? files,
     EmbeddingModel? model,
     this._load = GemmaEmbedder.load,

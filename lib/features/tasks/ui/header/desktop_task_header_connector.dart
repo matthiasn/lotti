@@ -39,7 +39,7 @@ import 'package:material_ui/material_ui.dart';
 /// `EntryController` interaction is concentrated here so widgetbook and tests
 /// can target the inner `DesktopTaskHeader` directly.
 class DesktopTaskHeaderConnector extends ConsumerWidget {
-  const DesktopTaskHeaderConnector({
+  const new({
     required this.taskId,
     super.key,
   });
@@ -227,7 +227,7 @@ class DesktopTaskHeaderConnector extends ConsumerWidget {
 /// task isn't blocked, and says "blocked in a cycle" when the task waits on
 /// a task it blocks (ADR 0106).
 class _TaskBlockedByChip extends ConsumerWidget {
-  const _TaskBlockedByChip({required this.taskId});
+  const new({required this.taskId});
 
   final String taskId;
 

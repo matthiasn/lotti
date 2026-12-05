@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 /// mono metadata style so digits align down the column; the inline bars
 /// encode share normalized to the largest category.
 class InsightsTable extends StatelessWidget {
-  const InsightsTable({
+  const new({
     required this.rows,
     required this.resolver,
     this.showAvgPerDay = true,
@@ -274,7 +274,7 @@ class InsightsTable extends StatelessWidget {
 /// Columns degrade with available width — only the flexible category
 /// column is guaranteed to survive extreme pane resizes.
 class _TableRowLayout extends StatelessWidget {
-  const _TableRowLayout({
+  const new({
     required this.category,
     required this.total,
     required this.delta,

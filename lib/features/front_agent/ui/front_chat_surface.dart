@@ -30,7 +30,7 @@ Future<void> showFrontChat(BuildContext context) => showDialog<void>(
 /// her conversations sit beside the one open, as in a ChatGPT or Claude
 /// window.
 class FrontChatSurface extends StatelessWidget {
-  const FrontChatSurface({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

@@ -984,18 +984,16 @@ void main() {
       late AiConfigSkill testSkill;
 
       setUp(() {
-        testSkill =
-            AiConfig.skill(
-                  id: 'test-skill-id',
-                  name: 'Test Skill',
-                  description: 'A test skill for deletion',
-                  createdAt: DateTime(2024, 3, 15),
-                  skillType: SkillType.imageAnalysis,
-                  requiredInputModalities: const [Modality.image],
-                  systemInstructions: 'Analyze the image.',
-                  userInstructions: 'Please describe this image.',
-                )
-                as AiConfigSkill;
+        testSkill = AiConfig.skill(
+          id: 'test-skill-id',
+          name: 'Test Skill',
+          description: 'A test skill for deletion',
+          createdAt: DateTime(2024, 3, 15),
+          skillType: SkillType.imageAnalysis,
+          requiredInputModalities: const [Modality.image],
+          systemInstructions: 'Analyze the image.',
+          userInstructions: 'Please describe this image.',
+        ) as AiConfigSkill;
       });
 
       // A skill is hard-deleted, like a prompt: its content must not be

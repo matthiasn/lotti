@@ -8,7 +8,7 @@ import '../../../../../widget_test_utils.dart';
 /// Replaces the real controller so the test can pin the unsaved flag and
 /// record save() invocations without a full entry-controller graph.
 class _FakeSaveButtonController extends SaveButtonController {
-  _FakeSaveButtonController({required this.unsaved});
+  new({required this.unsaved});
 
   final bool unsaved;
   int saveCount = 0;

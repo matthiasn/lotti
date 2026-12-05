@@ -18,7 +18,7 @@ WidgetbookComponent buildDesignSystemListItemWidgetbookComponent() {
 }
 
 class _ListItemOverviewPage extends StatelessWidget {
-  const _ListItemOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +37,7 @@ class _ListItemOverviewPage extends StatelessWidget {
 }
 
 class _ListItemSection extends StatelessWidget {
-  const _ListItemSection({
+  const new({
     required this.title,
     required this.child,
   });
@@ -62,7 +62,7 @@ class _ListItemSection extends StatelessWidget {
 }
 
 class _ListItemVariants extends StatelessWidget {
-  const _ListItemVariants();
+  const new();
 
   @override
   Widget build(BuildContext context) {

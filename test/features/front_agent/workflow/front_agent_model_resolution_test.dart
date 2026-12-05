@@ -18,44 +18,38 @@ void main() {
   late MockAiConfigRepository aiConfigRepository;
   late MockDomainLogger domainLogger;
 
-  final provider =
-      AiConfig.inferenceProvider(
-            id: 'melious-provider',
-            baseUrl: 'https://api.melious.ai',
-            apiKey: 'key',
-            name: 'Melious',
-            createdAt: DateTime(2026),
-            inferenceProviderType: InferenceProviderType.melious,
-          )
-          as AiConfigInferenceProvider;
-  final flash =
-      AiConfig.model(
-            id: 'model-flash',
-            name: 'DeepSeek Flash',
-            providerModelId: meliousDeepseekV41FlashModelId,
-            inferenceProviderId: provider.id,
-            createdAt: DateTime(2026),
-            inputModalities: const [Modality.text],
-            outputModalities: const [Modality.text],
-            isReasoningModel: true,
-            supportsFunctionCalling: true,
-            description: 'flash',
-          )
-          as AiConfigModel;
-  final glm =
-      AiConfig.model(
-            id: 'model-glm',
-            name: 'GLM',
-            providerModelId: 'glm-5.2',
-            inferenceProviderId: provider.id,
-            createdAt: DateTime(2026),
-            inputModalities: const [Modality.text],
-            outputModalities: const [Modality.text],
-            isReasoningModel: true,
-            supportsFunctionCalling: true,
-            description: 'glm',
-          )
-          as AiConfigModel;
+  final provider = AiConfig.inferenceProvider(
+    id: 'melious-provider',
+    baseUrl: 'https://api.melious.ai',
+    apiKey: 'key',
+    name: 'Melious',
+    createdAt: DateTime(2026),
+    inferenceProviderType: InferenceProviderType.melious,
+  ) as AiConfigInferenceProvider;
+  final flash = AiConfig.model(
+    id: 'model-flash',
+    name: 'DeepSeek Flash',
+    providerModelId: meliousDeepseekV41FlashModelId,
+    inferenceProviderId: provider.id,
+    createdAt: DateTime(2026),
+    inputModalities: const [Modality.text],
+    outputModalities: const [Modality.text],
+    isReasoningModel: true,
+    supportsFunctionCalling: true,
+    description: 'flash',
+  ) as AiConfigModel;
+  final glm = AiConfig.model(
+    id: 'model-glm',
+    name: 'GLM',
+    providerModelId: 'glm-5.2',
+    inferenceProviderId: provider.id,
+    createdAt: DateTime(2026),
+    inputModalities: const [Modality.text],
+    outputModalities: const [Modality.text],
+    isReasoningModel: true,
+    supportsFunctionCalling: true,
+    description: 'glm',
+  ) as AiConfigModel;
   final glmProfile = AiConfigInferenceProfile(
     id: 'profile-glm',
     name: 'GLM profile',
@@ -110,29 +104,25 @@ void main() {
   test(
     'with only Mistral set up, the built-in model routes through it',
     () async {
-      final mistral =
-          AiConfig.inferenceProvider(
-                id: 'mistral-provider',
-                baseUrl: 'https://api.mistral.ai/v1',
-                apiKey: 'key',
-                name: 'Mistral',
-                createdAt: DateTime(2026),
-                inferenceProviderType: InferenceProviderType.mistral,
-              )
-              as AiConfigInferenceProvider;
-      final mistralFlash =
-          AiConfig.model(
-                id: 'model-mistral-flash',
-                name: 'DeepSeek Flash',
-                providerModelId: mistralDeepseekV41Flash1017ModelId,
-                inferenceProviderId: mistral.id,
-                createdAt: DateTime(2026),
-                inputModalities: const [Modality.text],
-                outputModalities: const [Modality.text],
-                isReasoningModel: true,
-                supportsFunctionCalling: true,
-              )
-              as AiConfigModel;
+      final mistral = AiConfig.inferenceProvider(
+        id: 'mistral-provider',
+        baseUrl: 'https://api.mistral.ai/v1',
+        apiKey: 'key',
+        name: 'Mistral',
+        createdAt: DateTime(2026),
+        inferenceProviderType: InferenceProviderType.mistral,
+      ) as AiConfigInferenceProvider;
+      final mistralFlash = AiConfig.model(
+        id: 'model-mistral-flash',
+        name: 'DeepSeek Flash',
+        providerModelId: mistralDeepseekV41Flash1017ModelId,
+        inferenceProviderId: mistral.id,
+        createdAt: DateTime(2026),
+        inputModalities: const [Modality.text],
+        outputModalities: const [Modality.text],
+        isReasoningModel: true,
+        supportsFunctionCalling: true,
+      ) as AiConfigModel;
       final byId = <String, AiConfig>{
         mistral.id: mistral,
         mistralFlash.id: mistralFlash,

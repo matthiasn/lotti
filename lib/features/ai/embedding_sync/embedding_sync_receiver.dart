@@ -19,8 +19,9 @@ typedef AgentReportText = ({String content, String? tldr, String? oneLiner});
 
 /// Reads the text of agent report [reportId] from the agent database, or
 /// `null` when this device does not hold it.
-typedef ReportContentReader =
-    Future<AgentReportText?> Function(String reportId);
+typedef ReportContentReader = Future<AgentReportText?> Function(
+  String reportId,
+);
 
 /// The [ReportContentReader] over the agent database: [repository] is
 /// resolved per read, since the database may open after the pipeline, and
@@ -100,7 +101,7 @@ typedef _LocalText = ({
 /// An agent report is stored alone: the writer's tombstones remove a task's
 /// older reports, and the receiver writes none of its own.
 class EmbeddingSyncReceiver implements SyncedEmbeddingSink {
-  EmbeddingSyncReceiver({
+  new({
     required this._store,
     required this._modelId,
     required this._journalDb,

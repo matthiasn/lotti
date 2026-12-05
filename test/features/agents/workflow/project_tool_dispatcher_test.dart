@@ -1644,7 +1644,7 @@ const _statusAliasGroups = <(String, List<String>)>[
 /// Deterministic scenario: an alias styled with seed-driven casing,
 /// separators and padding, plus a same-group and other-group alias.
 class _ProjectStatusScenario {
-  _ProjectStatusScenario(int groupIndex, int seed) {
+  new(int groupIndex, int seed) {
     final (canonical, aliases) =
         _statusAliasGroups[groupIndex % _statusAliasGroups.length];
     // The freezed union cases have private concrete types; resolve the

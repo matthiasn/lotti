@@ -32,7 +32,7 @@ const double _captureContentMaxWidth = 560;
 /// swaps copy per phase at the top. Nothing the user is touching ever
 /// shifts under their finger.
 class CapturePage extends ConsumerWidget {
-  const CapturePage({
+  const new({
     this.forDate,
     this.actualBlocks = const [],
     this.dateStrip,
@@ -97,7 +97,7 @@ class CapturePage extends ConsumerWidget {
 /// the inline advance CTA — the modal supplies a top bar and a sticky glass
 /// action bar that carries every clickable action instead.
 class CaptureModalContent extends StatelessWidget {
-  const CaptureModalContent({
+  const new({
     this.forDate,
     this.actualBlocks = const [],
     super.key,
@@ -119,7 +119,7 @@ class CaptureModalContent extends StatelessWidget {
 /// Shared capture surface: optional "Today so far" card pinned on top, the
 /// anchored capture body below.
 class _CaptureSurface extends ConsumerWidget {
-  const _CaptureSurface({
+  const new({
     required this.forDate,
     required this.actualBlocks,
     required this.showInlineAdvanceCta,
@@ -206,7 +206,7 @@ class _CaptureSurface extends ConsumerWidget {
 /// Phase-dependent header height differences are absorbed by the
 /// transcript zone, never by the orb.
 class _CaptureFlowBody extends ConsumerWidget {
-  const _CaptureFlowBody({
+  const new({
     required this.state,
     required this.forDate,
     required this.showInlineAdvanceCta,
@@ -293,7 +293,7 @@ class _CaptureFlowBody extends ConsumerWidget {
 /// moves. (The modal host has no such slot; its sticky glass bar carries
 /// these actions.)
 class _InlineFooterSlot extends ConsumerWidget {
-  const _InlineFooterSlot({required this.state, this.forDate});
+  const new({required this.state, this.forDate});
 
   final CaptureState state;
   final DateTime? forDate;
@@ -336,7 +336,7 @@ class _InlineFooterSlot extends ConsumerWidget {
 /// Quiet greeting line over a per-phase headline. The headline cross-fades
 /// when the phase changes; layout differences are absorbed below it.
 class _CaptureHeader extends ConsumerWidget {
-  const _CaptureHeader({required this.phase, required this.forDate});
+  const new({required this.phase, required this.forDate});
 
   final CapturePhase phase;
   final DateTime? forDate;
@@ -392,7 +392,7 @@ class _CaptureHeader extends ConsumerWidget {
 }
 
 class _Headline extends StatelessWidget {
-  const _Headline({required this.phase, this.forDate});
+  const new({required this.phase, this.forDate});
 
   final CapturePhase phase;
 
@@ -469,7 +469,7 @@ class _Headline extends StatelessWidget {
 }
 
 class _PastTrackingPrompt extends StatelessWidget {
-  const _PastTrackingPrompt({this.forDate});
+  const new({this.forDate});
 
   final DateTime? forDate;
 
@@ -509,7 +509,7 @@ class _PastTrackingPrompt extends StatelessWidget {
 /// transcript. Idle shows a quiet example utterance where the live words
 /// will land; errors render here in place of text.
 class _TranscriptZone extends StatelessWidget {
-  const _TranscriptZone({required this.state, required this.notifier});
+  const new({required this.state, required this.notifier});
 
   final CaptureState state;
   final CaptureController notifier;
@@ -582,7 +582,7 @@ class _TranscriptZone extends StatelessWidget {
 /// Watches the meter fields itself (the parent watches `withoutMeter`),
 /// so amplitude ticks rebuild only this zone.
 class _OrbZone extends ConsumerWidget {
-  const _OrbZone({required this.state, required this.onTap});
+  const new({required this.state, required this.onTap});
 
   final CaptureState state;
   final Future<void> Function() onTap;
@@ -673,7 +673,7 @@ String? _timeSpentTitle(BuildContext context, DateTime? forDate) {
 /// Standalone-page advance CTA. Only built in the captured phase — the
 /// hosting [_InlineFooterSlot] reserves the space in every other phase.
 class _ReconcileCta extends ConsumerStatefulWidget {
-  const _ReconcileCta({required this.state, this.forDate});
+  const new({required this.state, this.forDate});
 
   final CaptureState state;
   final DateTime? forDate;

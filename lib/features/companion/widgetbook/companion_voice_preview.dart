@@ -18,7 +18,7 @@ import 'package:media_kit/media_kit.dart';
 /// the mouth reads the player's playhead. With the clip's [text] the mouth
 /// also takes the words' shapes ([VoicedTextTrack]).
 class CompanionVoicePreview extends StatefulWidget {
-  const CompanionVoicePreview({
+  const new({
     required this.look,
     required this.mood,
     required this.framing,

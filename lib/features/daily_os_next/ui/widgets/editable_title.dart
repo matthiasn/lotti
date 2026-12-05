@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// **Enter / blur saves, Esc cancels**. Task-linked titles must not use
 /// this — they are edited on the task itself.
 class EditableTitle extends StatefulWidget {
-  const EditableTitle({
+  const new({
     required this.value,
     required this.onSubmitted,
     this.style,
@@ -198,5 +198,5 @@ class _EditableTitleState extends State<EditableTitle> {
 }
 
 class _CancelEditIntent extends Intent {
-  const _CancelEditIntent();
+  const new();
 }

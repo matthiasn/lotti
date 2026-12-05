@@ -45,9 +45,9 @@ enum _OutboxOp {
 }
 
 class _OutboxStep {
-  const _OutboxStep(this.op);
+  const new(this.op);
 
-  factory _OutboxStep.decode(int code) =>
+  factory decode(int code) =>
       _OutboxStep(_OutboxOp.values[code % _OutboxOp.values.length]);
 
   final _OutboxOp op;
@@ -57,13 +57,14 @@ class _OutboxStep {
 }
 
 extension _AnyOutboxTrace on glados.Any {
-  glados.Generator<List<_OutboxStep>> get outboxTrace => glados.ListAnys(this)
-      .listWithLengthInRange(
-        1,
-        20,
-        glados.IntAnys(this).intInRange(0, _OutboxOp.values.length),
-      )
-      .map((codes) => [for (final code in codes) _OutboxStep.decode(code)]);
+  glados.Generator<List<_OutboxStep>> get outboxTrace =>
+      glados.ListAnys(this)
+          .listWithLengthInRange(
+            1,
+            20,
+            glados.IntAnys(this).intInRange(0, _OutboxOp.values.length),
+          )
+          .map((codes) => [for (final code in codes) _OutboxStep.decode(code)]);
 }
 
 const _agentId = 'agent-1';
@@ -113,12 +114,12 @@ _Sent _sentOf(SyncMessage message) => switch (message) {
 
 /// A mark that failed, as a database write can.
 class _MarkFailed implements Exception {
-  const _MarkFailed();
+  const new();
 }
 
 /// Delegates to the real repository; its marks can be made to throw.
 class _FaultyRepository implements OutboxRepository {
-  _FaultyRepository(this._inner);
+  new(this._inner);
 
   final DatabaseOutboxRepository _inner;
   bool markSentThrows = false;
@@ -219,7 +220,7 @@ class _FaultyRepository implements OutboxRepository {
 }
 
 class _OutboxBench {
-  _OutboxBench() {
+  new() {
     when(() => sender.send(any())).thenAnswer((invocation) async {
       if (sendFails) return false;
       final message = invocation.positionalArguments.single as SyncMessage;
@@ -313,12 +314,11 @@ class _OutboxBench {
     launched.add(version);
     final msg = writer.prepareAgentEntity(
       SyncMessage.agentEntity(
-            agentEntity: _agentEntity(
-              vectorClock: VectorClock({'host-A': version}),
-            ),
-            status: SyncEntryStatus.update,
-          )
-          as SyncAgentEntity,
+        agentEntity: _agentEntity(
+          vectorClock: VectorClock({'host-A': version}),
+        ),
+        status: SyncEntryStatus.update,
+      ) as SyncAgentEntity,
       'host-A',
     );
     inFlight.add(
@@ -364,13 +364,11 @@ class _OutboxBench {
   Future<void> aiEdit() async {
     final version = ++aiVersion;
     final stamp = await senderAiDb.saveConfig(_aiConfig(version));
-    final msg =
-        SyncMessage.aiConfig(
-              aiConfig: _aiConfig(version),
-              status: SyncEntryStatus.update,
-              versionStamp: stamp,
-            )
-            as SyncAiConfig;
+    final msg = SyncMessage.aiConfig(
+      aiConfig: _aiConfig(version),
+      status: SyncEntryStatus.update,
+      versionStamp: stamp,
+    ) as SyncAiConfig;
     await writer.enqueueAiConfig(msg: msg, commonFields: _commonFields(msg));
     done[_aiConfigId]!.add(version);
   }

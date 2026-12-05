@@ -36,29 +36,25 @@ import '../../agents/test_data/entity_factories.dart';
 
 void main() {
   final now = DateTime(2026, 8, 13, 14, 5);
-  final melious =
-      AiConfig.inferenceProvider(
-            id: 'melious-provider',
-            baseUrl: 'https://api.melious.ai',
-            apiKey: 'key',
-            name: 'Melious',
-            createdAt: DateTime(2026),
-            inferenceProviderType: InferenceProviderType.melious,
-          )
-          as AiConfigInferenceProvider;
-  final glm =
-      AiConfig.model(
-            id: 'model-glm',
-            name: 'GLM 5.2',
-            providerModelId: 'glm-5.2',
-            inferenceProviderId: 'melious-provider',
-            createdAt: DateTime(2026),
-            inputModalities: const [Modality.text],
-            outputModalities: const [Modality.text],
-            isReasoningModel: true,
-            supportsFunctionCalling: true,
-          )
-          as AiConfigModel;
+  final melious = AiConfig.inferenceProvider(
+    id: 'melious-provider',
+    baseUrl: 'https://api.melious.ai',
+    apiKey: 'key',
+    name: 'Melious',
+    createdAt: DateTime(2026),
+    inferenceProviderType: InferenceProviderType.melious,
+  ) as AiConfigInferenceProvider;
+  final glm = AiConfig.model(
+    id: 'model-glm',
+    name: 'GLM 5.2',
+    providerModelId: 'glm-5.2',
+    inferenceProviderId: 'melious-provider',
+    createdAt: DateTime(2026),
+    inputModalities: const [Modality.text],
+    outputModalities: const [Modality.text],
+    isReasoningModel: true,
+    supportsFunctionCalling: true,
+  ) as AiConfigModel;
   final person = testRelationship.copyWith(
     meta: testRelationship.meta.copyWith(id: 'pip', categoryId: 'cat-1'),
     data: testRelationship.data.copyWith(profileId: 'profile-1'),
@@ -380,25 +376,23 @@ void main() {
 
   test("the filer writes a task in the person's privacy through the shared "
       'task path, and links the recording to it', () async {
-    final task =
-        JournalEntity.task(
-              meta: Metadata(
-                id: 'task-1',
-                createdAt: now,
-                updatedAt: now,
-                dateFrom: now,
-                dateTo: now,
-                categoryId: 'cat-1',
-              ),
-              data: TaskData(
-                status: TaskStatus.open(id: 's', createdAt: now, utcOffset: 0),
-                dateFrom: now,
-                dateTo: now,
-                statusHistory: const [],
-                title: 'Send the draft',
-              ),
-            )
-            as Task;
+    final task = JournalEntity.task(
+      meta: Metadata(
+        id: 'task-1',
+        createdAt: now,
+        updatedAt: now,
+        dateFrom: now,
+        dateTo: now,
+        categoryId: 'cat-1',
+      ),
+      data: TaskData(
+        status: TaskStatus.open(id: 's', createdAt: now, utcOffset: 0),
+        dateFrom: now,
+        dateTo: now,
+        statusHistory: const [],
+        title: 'Send the draft',
+      ),
+    ) as Task;
     when(
       () => services.journalDb.journalEntityById('pip'),
     ).thenAnswer((_) async => person);

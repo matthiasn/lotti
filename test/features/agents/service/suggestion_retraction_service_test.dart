@@ -29,7 +29,7 @@ enum _GeneratedRetractionRereadSlot {
 enum _ExpectedRetractionUpsertKind { decision, changeSet }
 
 class _GeneratedRetractionItemSpec {
-  const _GeneratedRetractionItemSpec({
+  const new({
     required this.kind,
     required this.status,
   });
@@ -44,7 +44,7 @@ class _GeneratedRetractionItemSpec {
 }
 
 class _GeneratedRetractionSetSpec {
-  const _GeneratedRetractionSetSpec({
+  const new({
     required this.items,
     required this.rereadSlot,
   });
@@ -60,7 +60,7 @@ class _GeneratedRetractionSetSpec {
 }
 
 class _GeneratedRetractionScenario {
-  const _GeneratedRetractionScenario({
+  const new({
     required this.sets,
     required this.requests,
   });
@@ -78,7 +78,7 @@ class _GeneratedRetractionScenario {
 /// (each in its own single-item change set) plus the kinds whose fingerprints
 /// are being re-proposed this wake and must therefore be skipped.
 class _GeneratedSkipScenario {
-  const _GeneratedSkipScenario({
+  const new({
     required this.stagedKinds,
     required this.skipKinds,
   });
@@ -100,7 +100,7 @@ class _GeneratedSkipScenario {
 /// `_locateAll`'s matches — letting the property pin the scan's invariants
 /// (match count, per-item fingerprint identity) without a private seam.
 class _GeneratedLocateAllScenario {
-  const _GeneratedLocateAllScenario({
+  const new({
     required this.sets,
     required this.queryKind,
   });
@@ -121,7 +121,7 @@ class _GeneratedLocateAllScenario {
 }
 
 class _ExpectedRetractionResult {
-  const _ExpectedRetractionResult({
+  const new({
     required this.fingerprint,
     required this.outcome,
     this.toolName,
@@ -135,7 +135,7 @@ class _ExpectedRetractionResult {
 }
 
 class _ExpectedRetractionDecision {
-  const _ExpectedRetractionDecision({
+  const new({
     required this.changeSetId,
     required this.itemIndex,
     required this.item,
@@ -149,7 +149,7 @@ class _ExpectedRetractionDecision {
 }
 
 class _ExpectedRetractionModel {
-  const _ExpectedRetractionModel({
+  const new({
     required this.results,
     required this.upsertKinds,
     required this.decisions,
@@ -163,7 +163,7 @@ class _ExpectedRetractionModel {
 }
 
 class _GeneratedRetractionMatch {
-  const _GeneratedRetractionMatch({
+  const new({
     required this.changeSet,
     required this.itemIndex,
     required this.item,

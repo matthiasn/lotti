@@ -98,7 +98,7 @@ enum _GeneratedPriorityWhitespace {
 }
 
 class _GeneratedTaskPriorityInput {
-  const _GeneratedTaskPriorityInput({
+  const new({
     required this.kind,
     required this.priority,
     required this.caseStyle,

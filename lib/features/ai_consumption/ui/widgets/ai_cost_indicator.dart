@@ -42,7 +42,7 @@ enum AiCostDensity {
 /// follows the corner-radius convention: a fully-rounded shell when it acts,
 /// tight tag corners when it only informs.
 class AiCostIndicator extends StatelessWidget {
-  const AiCostIndicator({
+  const new({
     required this.totals,
     this.density = AiCostDensity.compact,
     this.foregroundColor,

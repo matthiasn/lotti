@@ -5,7 +5,7 @@ import 'package:lotti/features/daily_os_next/logic/day_agent_capture_models.dart
 /// "What you did" column: a task, or untasked recordings grouped by title.
 @immutable
 class CompletedItem {
-  const CompletedItem({
+  const new({
     required this.title,
     required this.category,
     required this.durationMinutes,
@@ -32,7 +32,7 @@ class CompletedItem {
 /// "Carries forward" column.
 @immutable
 class CarryoverItem {
-  const CarryoverItem({
+  const new({
     required this.taskId,
     required this.title,
     required this.category,
@@ -68,7 +68,7 @@ enum CarryoverAction {
 /// session ratings. The definitions live beside `shutdownMetrics`.
 @immutable
 class ShutdownMetrics {
-  const ShutdownMetrics({
+  const new({
     required this.focusMinutes,
     required this.flowSessions,
     required this.contextSwitches,
@@ -97,7 +97,7 @@ class ShutdownMetrics {
 /// One paragraph the planner writes for the start of tomorrow.
 @immutable
 class TomorrowNote {
-  const TomorrowNote({required this.body});
+  const new({required this.body});
 
   final String body;
 }

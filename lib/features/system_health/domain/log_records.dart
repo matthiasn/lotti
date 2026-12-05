@@ -6,7 +6,7 @@ import 'package:lotti/services/logging_domains.dart';
 /// dumps — belong to the entry above them and are collected in
 /// [continuation].
 class LogRecord {
-  const LogRecord({
+  const new({
     required this.timestamp,
     required this.level,
     required this.domain,
@@ -30,7 +30,7 @@ class LogRecord {
 
 /// One entry parsed from `slow_queries-*.log` or `super_slow_queries-*.log`.
 class SlowQueryRecord {
-  const SlowQueryRecord({
+  const new({
     required this.timestamp,
     required this.databaseName,
     required this.operation,

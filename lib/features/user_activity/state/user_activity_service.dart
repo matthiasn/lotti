@@ -10,7 +10,7 @@ import 'package:clock/clock.dart';
 /// at epoch 0 so a freshly constructed service reads as "idle for a very long
 /// time" until the first interaction. Uses `clock.now()` so tests can drive it.
 class UserActivityService {
-  UserActivityService();
+  new();
 
   DateTime _lastActivity = DateTime.fromMillisecondsSinceEpoch(0);
   final StreamController<DateTime> _activityController =

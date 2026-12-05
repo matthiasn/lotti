@@ -38,7 +38,7 @@ String consumptionMetricLabel(
 /// number is formatted through the metric's own adaptive-unit formatter
 /// instead of the Insights seconds/duration helpers.
 class ImpactChartCard extends StatefulWidget {
-  const ImpactChartCard({
+  const new({
     required this.chartData,
     required this.resolver,
     required this.metric,

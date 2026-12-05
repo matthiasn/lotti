@@ -18,7 +18,7 @@ import 'package:window_manager/window_manager.dart';
 /// Keeping these effects together lets callers exercise capture and recovery
 /// without launching desktop tools or changing the real application window.
 class ScreenshotHost {
-  const ScreenshotHost();
+  const new();
 
   String get operatingSystem => Platform.operatingSystem;
   bool get shouldUsePortal => PortalService.shouldUsePortal;

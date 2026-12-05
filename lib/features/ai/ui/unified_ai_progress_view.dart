@@ -30,7 +30,7 @@ export 'package:lotti/features/ai/ui/ollama_model_install_dialog.dart';
 
 /// Progress view for unified AI inference
 class UnifiedAiProgressContent extends ConsumerStatefulWidget {
-  const UnifiedAiProgressContent({
+  const new({
     required this.entityId,
     required this.promptId,
     this.showExisting = false,

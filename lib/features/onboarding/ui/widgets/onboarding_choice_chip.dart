@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// is such an action; with [onTap] null as well, it only shows what was
 /// chosen elsewhere.
 class OnboardingSelectableSurface extends StatelessWidget {
-  const OnboardingSelectableSurface({
+  const new({
     required this.label,
     required this.onTap,
     required this.child,
@@ -126,7 +126,7 @@ class OnboardingSelectableSurface extends StatelessWidget {
 /// fills its cell. Only the padding and the width differ: the label, the
 /// corners and the outline are one.
 class OnboardingChoiceChip extends StatelessWidget {
-  const OnboardingChoiceChip({
+  const new({
     required this.label,
     required this.onTap,
     this.selected,

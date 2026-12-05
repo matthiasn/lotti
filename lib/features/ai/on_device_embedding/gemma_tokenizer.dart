@@ -21,7 +21,7 @@ import 'package:collection/collection.dart';
 /// Parity with `tokenizers` itself is checked by
 /// `tool/embedding_eval/tokenizer_parity_test.dart`.
 class GemmaTokenizer {
-  GemmaTokenizer._(
+  new _(
     this._vocab,
     this._merges,
     this._addedTokens,
@@ -34,7 +34,7 @@ class GemmaTokenizer {
   ///
   /// Throws a [FormatException] when the file describes any other pipeline
   /// than the one ported here, rather than tokenizing it differently.
-  factory GemmaTokenizer.fromTokenizerJson(Map<String, dynamic> json) {
+  factory fromTokenizerJson(Map<String, dynamic> json) {
     final model = json['model'] as Map<String, dynamic>;
     _expect(
       model['type'] == 'BPE' &&
@@ -286,7 +286,7 @@ class GemmaTokenizer {
 
 /// A queued merge of the symbol at [pos] with its right neighbour.
 class _Merge implements Comparable<_Merge> {
-  _Merge(this.pos, this.rank, this.mergedId);
+  new(this.pos, this.rank, this.mergedId);
 
   final int pos;
   final int rank;

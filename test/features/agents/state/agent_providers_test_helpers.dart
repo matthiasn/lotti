@@ -52,7 +52,7 @@ import '../../../widget_test_utils.dart';
 /// tearDown(tearDownTestGetIt);
 /// ```
 class InitProviderBench {
-  InitProviderBench._({
+  new _({
     required this.mockService,
     required this.mockRepository,
     required this.mockOrchestrator,
@@ -296,7 +296,7 @@ class InitProviderBench {
 
 /// Holds a lazy reference to the [WakeExecutor] captured during init.
 class WakeExecutorCapture {
-  WakeExecutorCapture._(this._getter);
+  new _(this._getter);
 
   final WakeExecutor? Function() _getter;
 

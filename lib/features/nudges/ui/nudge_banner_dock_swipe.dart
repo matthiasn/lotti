@@ -32,7 +32,7 @@ const nudgeBannerDockSwipeGap = Duration(milliseconds: 250);
 /// [enabled] is false with fewer than two banners, where there is nothing to
 /// page to and the gestures must reach the page untouched.
 class NudgeBannerDockSwipe extends StatefulWidget {
-  const NudgeBannerDockSwipe({
+  const new({
     required this.enabled,
     required this.onNext,
     required this.onPrevious,

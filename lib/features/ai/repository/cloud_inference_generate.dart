@@ -22,7 +22,7 @@ import 'package:openai_dart/openai_dart.dart';
 /// OpenAI-compatible providers, builds the request via the shared
 /// [CloudInferenceRequestHelpers] and streams from an [OpenAIClient].
 class CloudInferenceGenerate {
-  CloudInferenceGenerate({
+  new({
     required this._ollamaRepository,
     required this._geminiRepository,
     required this._meliousRepository,

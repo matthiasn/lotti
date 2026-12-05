@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// when a focus intent targets an entry inside it (a collapsed section has
 /// no mounted entry keys to scroll to).
 class TaskHistorySection extends StatelessWidget {
-  const TaskHistorySection({
+  const new({
     required this.expanded,
     required this.onToggle,
     required this.child,

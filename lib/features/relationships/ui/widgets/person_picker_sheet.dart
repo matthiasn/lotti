@@ -42,7 +42,7 @@ Future<Set<String>?> showPersonPicker({
 /// The people adapter over [EntityPickerSheet]: everyone on the People
 /// page, by name, each with their face, filtered by the search field.
 class PersonPickerSheet extends ConsumerWidget {
-  const PersonPickerSheet({required this.stagedNotifier, super.key});
+  const new({required this.stagedNotifier, super.key});
 
   final ValueNotifier<Set<String>> stagedNotifier;
 

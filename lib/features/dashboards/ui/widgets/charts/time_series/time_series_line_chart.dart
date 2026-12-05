@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// chart it does not backfill missing days; observations on either side remain
 /// connected. A singleton renders its point because no line segment exists yet.
 class TimeSeriesLineChart extends StatelessWidget {
-  const TimeSeriesLineChart({
+  const new({
     required this.data,
     required this.rangeStart,
     required this.rangeEnd,

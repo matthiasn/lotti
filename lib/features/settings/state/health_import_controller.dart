@@ -31,7 +31,7 @@ enum HealthImportCategory {
 /// feel like nothing had happened.
 @immutable
 class HealthImportCategoryState {
-  const HealthImportCategoryState({
+  const new({
     this.isRunning = false,
     this.lastResult,
     this.dateFrom,
@@ -52,7 +52,7 @@ class HealthImportCategoryState {
 /// progress.
 @immutable
 class HealthImportState {
-  const HealthImportState({
+  const new({
     required this.dateFrom,
     required this.dateTo,
     required this.categories,

@@ -29,7 +29,7 @@ import 'package:material_ui/material_ui.dart';
 /// fact not set yet stays an offer: the dashed pill is the one shape that
 /// says "nothing here yet".
 class CheckInMetaSummaryLine extends StatelessWidget {
-  const CheckInMetaSummaryLine({
+  const new({
     required this.type,
     required this.startedLabel,
     required this.duration,
@@ -214,7 +214,7 @@ class CheckInMetaSummaryLine extends StatelessWidget {
 /// lane's glyph size, a tap opening the fact's picker — on a check-in, and
 /// for a meeting's when and how long in its sheet.
 class FactTag extends StatelessWidget {
-  const FactTag({
+  const new({
     required this.semanticsLabel,
     required this.icon,
     required this.label,
@@ -279,7 +279,7 @@ class FactTag extends StatelessWidget {
 /// a glyph in that colour, so the feeling reads by more than its tint and
 /// the face says what the word rates.
 class _SentimentFact extends StatelessWidget {
-  const _SentimentFact({
+  const new({
     required this.sentiment,
     required this.onTap,
     this.readOut = false,
@@ -334,7 +334,7 @@ class _SentimentFact extends StatelessWidget {
 /// A fact read out: its glyph and its word in the body size, with the quiet
 /// ink a press or a hover leaves, as every quiet door on the page has.
 class _Words extends StatelessWidget {
-  const _Words({
+  const new({
     required this.icon,
     required this.iconColor,
     required this.label,
@@ -379,7 +379,7 @@ class _Words extends StatelessWidget {
 
 /// An offer or a lever: the task lane's muted, dashed, fully-rounded pill.
 class _Offer extends StatelessWidget {
-  const _Offer({
+  const new({
     required this.semanticsLabel,
     required this.icon,
     required this.label,
@@ -421,7 +421,7 @@ class _Offer extends StatelessWidget {
 /// ink covers its face, this catches the rest of the target above and
 /// below it.
 class _Tappable extends StatelessWidget {
-  const _Tappable({
+  const new({
     required this.semanticsLabel,
     required this.onTap,
     required this.child,

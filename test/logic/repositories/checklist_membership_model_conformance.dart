@@ -56,9 +56,9 @@ enum _MembershipOp {
 }
 
 class _MembershipStep {
-  const _MembershipStep(this.op, this.arg);
+  const new(this.op, this.arg);
 
-  factory _MembershipStep.decode(int code) => _MembershipStep(
+  factory decode(int code) => _MembershipStep(
     _MembershipOp.values[code % _MembershipOp.values.length],
     code ~/ _MembershipOp.values.length,
   );
@@ -130,7 +130,7 @@ const _maxReceives = 3;
 /// of a row — between the read and the write built on it, where the model
 /// splits every operation.
 class _RacingJournalDb extends JournalDb {
-  _RacingJournalDb() : super(inMemoryDatabase: true);
+  new() : super(inMemoryDatabase: true);
 
   ({String id, int skip, Future<void> Function() land})? _armed;
 
@@ -186,7 +186,7 @@ class _RacingJournalDb extends JournalDb {
 }
 
 class _MembershipBench {
-  _MembershipBench(this.db);
+  new(this.db);
 
   final _RacingJournalDb db;
   final repository = ChecklistRepository(

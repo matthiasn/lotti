@@ -32,7 +32,7 @@ const Map<String, int> dayPlannerBenchmarkCorpora = {
 /// the only clock used is a [Stopwatch] for elapsed time, never a wall clock
 /// feeding data.
 class DayPlannerCorpus {
-  DayPlannerCorpus({
+  new({
     required this.agentDb,
     required this.processingDb,
     this.days = 30,
@@ -438,7 +438,7 @@ class DayPlannerCorpus {
 }
 
 class _SqlOperationCost {
-  const _SqlOperationCost({
+  const new({
     required this.statements,
     required this.rowsReturned,
     required this.unboundedPlanSteps,

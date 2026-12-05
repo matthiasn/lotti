@@ -29,7 +29,7 @@ enum AgentWakeCadenceInheritance {
 /// resolves to so the effective choice is never hidden; choosing it reports
 /// `null`.
 class AgentWakeCadenceField extends StatelessWidget {
-  const AgentWakeCadenceField({
+  const new({
     required this.value,
     required this.onChanged,
     this.inheritance,

@@ -8,7 +8,7 @@ part 'checklist_item_data.g.dart';
 
 @freezed
 abstract class ChecklistItemData with _$ChecklistItemData {
-  const factory ChecklistItemData({
+  const factory({
     required String title,
     required bool isChecked,
     required List<String> linkedChecklists,
@@ -26,9 +26,9 @@ abstract class ChecklistItemData with _$ChecklistItemData {
     DateTime? archivedSetAt,
   }) = _ChecklistItemData;
 
-  factory ChecklistItemData.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$ChecklistItemDataFromJson(json);
-  const ChecklistItemData._();
+  const new _();
 
   /// Approval backing the current checked state, independent of chat retention.
   /// Later title edits preserve it; a later direct toggle supersedes it.
@@ -125,7 +125,7 @@ enum ChecklistApprovalMode { individual, confirmAll }
 /// identifies their approving device, not a fabricated account identity.
 @freezed
 abstract class ChecklistItemProvenance with _$ChecklistItemProvenance {
-  const factory ChecklistItemProvenance({
+  const factory({
     required String approvedBy,
     required String approvalHost,
     required DateTime approvedAt,
@@ -143,6 +143,6 @@ abstract class ChecklistItemProvenance with _$ChecklistItemProvenance {
     bool? isArchived,
   }) = _ChecklistItemProvenance;
 
-  factory ChecklistItemProvenance.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$ChecklistItemProvenanceFromJson(json);
 }

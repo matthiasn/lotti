@@ -91,7 +91,7 @@ SettingsRouteTable testRouteTable() => SettingsRouteTable(
 /// `<label>:<count>`. Lets a test tell a body that survived a navigation
 /// apart from one that was torn down and rebuilt.
 class TestCounter extends StatefulWidget {
-  const TestCounter({required this.label, super.key});
+  const new({required this.label, super.key});
 
   final String label;
 

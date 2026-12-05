@@ -19,13 +19,12 @@ import 'package:meta/meta.dart';
 /// snapshot, so a probe implementation does not need to know what the user
 /// chose as a display name — it can leave [SyncNodeProfile.displayName] as a
 /// generated default.
-typedef SyncNodeCapabilityProbe =
-    Future<SyncNodeProfile> Function({
-      required String hostId,
-      required DateTime now,
-      String? displayName,
-      String? appVersion,
-    });
+typedef SyncNodeCapabilityProbe = Future<SyncNodeProfile> Function({
+  required String hostId,
+  required DateTime now,
+  String? displayName,
+  String? appVersion,
+});
 
 /// Probe used to determine whether an Ollama server is reachable on this
 /// host. Returns true when a request to `http://127.0.0.1:11434/api/version`

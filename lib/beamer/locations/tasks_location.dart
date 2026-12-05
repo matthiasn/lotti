@@ -10,7 +10,7 @@ import 'package:lotti/utils/uuid.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TasksLocation extends BeamLocation<BeamState> {
-  TasksLocation(RouteInformation super.routeInformation);
+  new(RouteInformation super.routeInformation);
 
   @override
   List<String> get pathPatterns => [

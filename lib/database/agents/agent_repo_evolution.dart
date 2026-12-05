@@ -19,7 +19,7 @@ import 'package:lotti/database/agents/agent_repository.dart'
 /// [AgentProposalLedger] for the heavy proposal-ledger assembly exposed via
 /// [getProposalLedger].
 class AgentRepoEvolution {
-  AgentRepoEvolution(this._db, this._core, this._ledger);
+  new(this._db, this._core, this._ledger);
 
   final AgentDatabase _db;
   final AgentRepoCore _core;

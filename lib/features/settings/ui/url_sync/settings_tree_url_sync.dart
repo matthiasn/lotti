@@ -11,11 +11,10 @@ import 'package:lotti/utils/settings_urls.dart';
 /// Signature for the bridge's "navigate the app" hook. Injected by
 /// the widget so tests can substitute a plain function spy without
 /// standing up a full Beamer tree.
-typedef BeamToReplacementNamed =
-    void Function(
-      BuildContext context,
-      String uri,
-    );
+typedef BeamToReplacementNamed = void Function(
+  BuildContext context,
+  String uri,
+);
 
 void _defaultBeamTo(BuildContext context, String uri) {
   Beamer.of(context).beamToReplacementNamed(uri);
@@ -46,7 +45,7 @@ void _defaultBeamTo(BuildContext context, String uri) {
 /// `SettingsLocation` beam tree). It is intentionally layout-neutral
 /// — parent can ignore its child size entirely.
 class SettingsTreeUrlSync extends ConsumerStatefulWidget {
-  const SettingsTreeUrlSync({
+  const new({
     this.beamToReplacementNamed = _defaultBeamTo,
     super.key,
   });

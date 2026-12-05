@@ -21,7 +21,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Explicit device-local downloads, separate from synced model configurations.
 class SherpaModelsSection extends StatefulWidget {
-  const SherpaModelsSection({required this.providerId, super.key});
+  const new({required this.providerId, super.key});
 
   final String providerId;
 
@@ -137,7 +137,7 @@ class _SherpaModelsSectionState extends State<SherpaModelsSection> {
 }
 
 class _ModelDownload extends ConsumerStatefulWidget {
-  const _ModelDownload({
+  const new({
     required this.model,
     required this.providerId,
     required this.matchesQuery,

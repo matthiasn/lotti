@@ -996,19 +996,17 @@ void main() {
       late ProjectAgentStrategy strategy;
 
       /// One open proposal on the project, so a retraction has a target.
-      ChangeSetEntity openSet(ChangeItem item) =>
-          AgentDomainEntity.changeSet(
-                id: 'set-1',
-                agentId: _agentId,
-                taskId: _projectId,
-                threadId: _threadId,
-                runKey: _runKey,
-                status: ChangeSetStatus.pending,
-                items: [item],
-                createdAt: DateTime(2026, 9),
-                vectorClock: null,
-              )
-              as ChangeSetEntity;
+      ChangeSetEntity openSet(ChangeItem item) => AgentDomainEntity.changeSet(
+        id: 'set-1',
+        agentId: _agentId,
+        taskId: _projectId,
+        threadId: _threadId,
+        runKey: _runKey,
+        status: ChangeSetStatus.pending,
+        items: [item],
+        createdAt: DateTime(2026, 9),
+        vectorClock: null,
+      ) as ChangeSetEntity;
 
       const staleItem = ChangeItem(
         toolName: ProjectAgentToolNames.updateProjectStatus,

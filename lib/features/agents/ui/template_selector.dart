@@ -20,7 +20,7 @@ import 'package:material_ui/material_ui.dart';
 /// the given [selectedTemplateId] if provided. With no templates available the
 /// field stays inert (tapping does nothing).
 class TemplateSelector extends ConsumerWidget {
-  const TemplateSelector({
+  const new({
     required this.selectedTemplateId,
     required this.onTemplateSelected,
     this.kind = AgentTemplateKind.taskAgent,
@@ -85,7 +85,7 @@ class TemplateSelector extends ConsumerWidget {
 }
 
 class _TemplatePickerContent extends StatelessWidget {
-  const _TemplatePickerContent({
+  const new({
     required this.templates,
     required this.selectedTemplateId,
     required this.onSelected,

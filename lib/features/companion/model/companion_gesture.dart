@@ -8,7 +8,7 @@ import 'package:lotti/features/companion/model/hand_shape.dart';
 /// screen-right and -90 up.
 @immutable
 class GestureArm {
-  const GestureArm(
+  const new(
     this.x,
     this.y,
     this.angle, [
@@ -41,7 +41,7 @@ typedef Oscillation = ({double dx, double dy, double angle, double hz});
 /// after the start at which they take over.
 @immutable
 class CompanionGesture {
-  const CompanionGesture({
+  const new({
     this.left,
     this.right,
     this.lean = 0,
@@ -461,7 +461,7 @@ enum GestureName {
     ),
   );
 
-  const GestureName(this.gesture);
+  new(this.gesture);
 
   final CompanionGesture gesture;
 }

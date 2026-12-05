@@ -101,29 +101,32 @@ void main() {
   ];
 
   group('deterministic section', () {
-    test('reports per-arm status accuracy and tool-set agreement with full', () {
-      final report = buildGoalCompactionEvalReport(packet: _packet(cases));
+    test(
+      'reports per-arm status accuracy and tool-set agreement with full',
+      () {
+        final report = buildGoalCompactionEvalReport(packet: _packet(cases));
 
-      expect(
-        report,
-        contains(
-          '| `full` | 1 | 0 | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) | — | 5000 | 1000 | 8 | 0 |',
-        ),
-      );
-      // Truncate skipped the report and so disagrees on the tool set.
-      expect(
-        report,
-        contains(
-          '| `truncate` | 1 | 0 | 0/1 (0%) | 0/1 (0%) | 1/1 (100%) | 0/1 (0%) | 5000 | 1100 | 8 | 0 |',
-        ),
-      );
-      expect(
-        report,
-        contains(
-          '| `hierarchical` | 1 | 0 | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) | 5000 | 1900 | 8 | 7 |',
-        ),
-      );
-    });
+        expect(
+          report,
+          contains(
+            '| `full` | 1 | 0 | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) | — | 5000 | 1000 | 8 | 0 |',
+          ),
+        );
+        // Truncate skipped the report and so disagrees on the tool set.
+        expect(
+          report,
+          contains(
+            '| `truncate` | 1 | 0 | 0/1 (0%) | 0/1 (0%) | 1/1 (100%) | 0/1 (0%) | 5000 | 1100 | 8 | 0 |',
+          ),
+        );
+        expect(
+          report,
+          contains(
+            '| `hierarchical` | 1 | 0 | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) | 1/1 (100%) | 5000 | 1900 | 8 | 7 |',
+          ),
+        );
+      },
+    );
 
     test('renders the growth curve with one column per arm', () {
       final report = buildGoalCompactionEvalReport(packet: _packet(cases));
@@ -348,11 +351,9 @@ void main() {
         truncateGrades: ['correct', 'correct', 'correct', 'correct'],
         hierarchicalGrades: ['correct', 'correct', 'correct', 'correct'],
       );
-      final hier =
-          (partial['cases'] as List).firstWhere(
-                (c) => (c as Map)['strategyId'] == 'hierarchical',
-              )
-              as Map<String, dynamic>;
+      final hier = (partial['cases'] as List).firstWhere(
+        (c) => (c as Map)['strategyId'] == 'hierarchical',
+      ) as Map<String, dynamic>;
       (hier['probes'] as List).removeWhere((p) => (p as Map)['id'] == 'b');
       expect(
         () => buildGoalCompactionEvalReport(

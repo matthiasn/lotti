@@ -157,28 +157,24 @@ extension _ImageGenerationInputCases on _SkillInferenceTestSetup {
         );
         final taskEntity = makeTaskEntity('task-override-img');
 
-        final overrideProvider =
-            AiConfig.inferenceProvider(
-                  id: 'p-override-img',
-                  baseUrl: 'https://override-img.example.com',
-                  name: 'Override Image Provider',
-                  inferenceProviderType: InferenceProviderType.openAi,
-                  apiKey: 'override-key',
-                  createdAt: DateTime(2024),
-                )
-                as AiConfigInferenceProvider;
-        final overrideModel =
-            AiConfig.model(
-                  id: 'override-img-model',
-                  name: 'Nano Banana',
-                  providerModelId: 'nano-banana-v2',
-                  inferenceProviderId: 'p-override-img',
-                  createdAt: DateTime(2024),
-                  inputModalities: const [Modality.text],
-                  outputModalities: const [Modality.image],
-                  isReasoningModel: false,
-                )
-                as AiConfigModel;
+        final overrideProvider = AiConfig.inferenceProvider(
+          id: 'p-override-img',
+          baseUrl: 'https://override-img.example.com',
+          name: 'Override Image Provider',
+          inferenceProviderType: InferenceProviderType.openAi,
+          apiKey: 'override-key',
+          createdAt: DateTime(2024),
+        ) as AiConfigInferenceProvider;
+        final overrideModel = AiConfig.model(
+          id: 'override-img-model',
+          name: 'Nano Banana',
+          providerModelId: 'nano-banana-v2',
+          inferenceProviderId: 'p-override-img',
+          createdAt: DateTime(2024),
+          inputModalities: const [Modality.text],
+          outputModalities: const [Modality.image],
+          isReasoningModel: false,
+        ) as AiConfigModel;
 
         when(
           () => mockAiConfigRepo.getConfigById('override-img-model'),
@@ -216,10 +212,9 @@ extension _ImageGenerationInputCases on _SkillInferenceTestSetup {
         );
 
         final mockPersistenceLogic = MockPersistenceLogic();
-        getIt
-          ..registerSingleton<PersistenceLogic>(mockPersistenceLogic)
-          ..unregister<DomainLogger>()
-          ..registerSingleton<DomainLogger>(mockLoggingService);
+        getIt.registerSingleton<PersistenceLogic>(mockPersistenceLogic);
+        await getIt.unregister<DomainLogger>();
+        getIt.registerSingleton<DomainLogger>(mockLoggingService);
         when(
           () => mockPersistenceLogic.createMetadata(
             dateFrom: any(named: 'dateFrom'),
@@ -320,10 +315,9 @@ extension _ImageGenerationInputCases on _SkillInferenceTestSetup {
         );
 
         final mockPersistenceLogic = MockPersistenceLogic();
-        getIt
-          ..registerSingleton<PersistenceLogic>(mockPersistenceLogic)
-          ..unregister<DomainLogger>()
-          ..registerSingleton<DomainLogger>(mockLoggingService);
+        getIt.registerSingleton<PersistenceLogic>(mockPersistenceLogic);
+        await getIt.unregister<DomainLogger>();
+        getIt.registerSingleton<DomainLogger>(mockLoggingService);
 
         when(
           () => mockPersistenceLogic.createMetadata(

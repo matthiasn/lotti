@@ -3,7 +3,7 @@ import 'dart:io';
 
 /// Exception thrown when a Toxiproxy API call fails.
 class ToxiproxyException implements Exception {
-  ToxiproxyException(this.message);
+  new(this.message);
   final String message;
 
   @override
@@ -14,7 +14,7 @@ class ToxiproxyException implements Exception {
 ///
 /// Toxiproxy API documentation: https://github.com/Shopify/toxiproxy#http-api
 class ToxiproxyController {
-  ToxiproxyController({
+  new({
     this.baseUrl = 'http://localhost:8474',
   });
 

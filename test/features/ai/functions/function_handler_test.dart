@@ -11,7 +11,7 @@ import 'package:openai_dart/openai_dart.dart';
 /// argument, tracks seen priorities for duplicate detection, and provides
 /// human-readable descriptions and tool responses.
 class _TestPriorityHandler extends FunctionHandler {
-  _TestPriorityHandler();
+  new();
 
   final Set<String> _seenPriorities = {};
 

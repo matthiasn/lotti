@@ -12,7 +12,7 @@ part of 'provider_prompt_setup_service.dart';
 /// new connect modal (PR-2) will hit `/api/tags` to enumerate the user's
 /// installed models and create rows for the ones they pick.
 class OllamaFtueResult extends AiFtueResult {
-  const OllamaFtueResult({
+  const new({
     required super.categoryCreated,
     super.categoryName,
     super.errors,

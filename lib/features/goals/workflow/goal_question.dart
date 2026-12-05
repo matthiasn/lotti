@@ -60,7 +60,7 @@ typedef GoalQuestionBannerCopy = ({String headline, String cta});
 
 /// One validated `ask_goal_question` call.
 class GoalQuestionRequest {
-  const GoalQuestionRequest({required this.question, this.banner});
+  const new({required this.question, this.banner});
 
   final String question;
 

@@ -32,7 +32,7 @@ String voiceIdleHint(BuildContext context) {
 /// is identical across phases (only the color changes). That is what keeps
 /// the orb stationary under the user's finger.
 class VoiceOrbZone extends StatelessWidget {
-  const VoiceOrbZone({
+  const new({
     required this.phase,
     required this.caption,
     required this.captionColor,
@@ -136,7 +136,7 @@ class VoiceOrbZone extends StatelessWidget {
 /// the newest words, fading out toward the top edge of its zone once —
 /// and only once — lines have actually been pushed past the visible cap.
 class LiveTranscriptView extends StatefulWidget {
-  const LiveTranscriptView({
+  const new({
     required this.text,
     required this.color,
     super.key,

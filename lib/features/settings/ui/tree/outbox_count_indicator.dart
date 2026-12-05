@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// "Sync Outbox" surface with its own leading icon, so the trailing slot only
 /// needs the count — a clean pill rather than a second, cramped icon.
 class OutboxCountIndicator extends ConsumerWidget {
-  const OutboxCountIndicator({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

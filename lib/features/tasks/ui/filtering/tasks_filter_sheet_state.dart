@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 /// A project paired with its owning category for grouped filter presentation.
 @immutable
 class ProjectWithCategory {
-  const ProjectWithCategory({
+  const new({
     required this.project,
     required this.categoryId,
   });

@@ -22,7 +22,7 @@ String? _reasonFor(TimeBlock block) {
 }
 
 class _BlockContent extends StatelessWidget {
-  const _BlockContent({
+  const new({
     required this.block,
     required this.tracked,
     required this.past,
@@ -287,7 +287,7 @@ class _BlockContent extends StatelessWidget {
 }
 
 class _BlockReasonIcon extends StatelessWidget {
-  const _BlockReasonIcon({required this.reason});
+  const new({required this.reason});
 
   final String reason;
 

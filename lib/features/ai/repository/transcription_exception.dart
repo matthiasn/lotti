@@ -6,7 +6,7 @@ import 'package:openai_dart/openai_dart.dart';
 /// Used by all transcription repositories (OpenAI, Mistral, Whisper).
 /// The [provider] field identifies which provider encountered the error.
 class TranscriptionException implements Exception {
-  TranscriptionException(
+  new(
     this.message, {
     this.provider,
     this.statusCode,

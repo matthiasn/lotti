@@ -17,7 +17,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// State object for unified AI inference
 @immutable
 class UnifiedAiState {
-  const UnifiedAiState({
+  const new({
     required this.message,
     this.error,
   });
@@ -53,7 +53,7 @@ final unifiedAiControllerProvider =
     );
 
 class UnifiedAiController extends Notifier<UnifiedAiState> {
-  UnifiedAiController(this._params);
+  new(this._params);
 
   final UnifiedAiParams _params;
 

@@ -16,7 +16,7 @@ class _FakeInferenceProfileController extends InferenceProfileController {
 }
 
 class _FakeAiConfigByTypeController extends AiConfigByTypeController {
-  _FakeAiConfigByTypeController(this._data);
+  new(this._data);
 
   final List<AiConfig> _data;
 
@@ -95,16 +95,14 @@ void main() {
       'is the wrong AiConfig subtype (defensive — Beamer should never '
       'route a non-profile id here, but the page must not crash if it does)',
       (tester) async {
-        final wrongType =
-            AiConfig.inferenceProvider(
-                  id: 'wrong-id',
-                  name: 'A provider',
-                  baseUrl: 'https://example.com',
-                  apiKey: '',
-                  inferenceProviderType: InferenceProviderType.gemini,
-                  createdAt: DateTime(2024, 3, 15),
-                )
-                as AiConfigInferenceProvider;
+        final wrongType = AiConfig.inferenceProvider(
+          id: 'wrong-id',
+          name: 'A provider',
+          baseUrl: 'https://example.com',
+          apiKey: '',
+          inferenceProviderType: InferenceProviderType.gemini,
+          createdAt: DateTime(2024, 3, 15),
+        ) as AiConfigInferenceProvider;
         await tester.pumpWidget(
           buildSubject(
             profileId: 'wrong-id',

@@ -7,7 +7,7 @@ import 'package:meta/meta.dart';
 /// whatever she wrote.
 @immutable
 class FrontClosedTaskCard {
-  const FrontClosedTaskCard({
+  const new({
     required this.id,
     required this.title,
     required this.closedAt,

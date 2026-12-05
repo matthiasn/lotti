@@ -18,7 +18,7 @@ enum _GeneratedRepositoryBatchOperation {
 }
 
 class _GeneratedRepositoryBatchRow {
-  const _GeneratedRepositoryBatchRow({
+  const new({
     required this.selected,
     required this.unselectedStatus,
     required this.retries,
@@ -42,7 +42,7 @@ class _GeneratedRepositoryBatchRow {
 }
 
 class _GeneratedRepositoryBatchScenario {
-  const _GeneratedRepositoryBatchScenario({
+  const new({
     required this.operation,
     required this.maxRetries,
     required this.rows,

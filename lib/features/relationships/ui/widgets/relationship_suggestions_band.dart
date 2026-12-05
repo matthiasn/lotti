@@ -29,7 +29,7 @@ import 'package:material_ui/material_ui.dart';
 /// Evidence-backed proposals on the relationship card. Retains resolving rows
 /// until their shared exit animation ends, independently of ledger refreshes.
 class RelationshipSuggestionsBand extends ConsumerStatefulWidget {
-  const RelationshipSuggestionsBand({
+  const new({
     required this.relationshipId,
     required this.checkIns,
     this.showHistory = false,

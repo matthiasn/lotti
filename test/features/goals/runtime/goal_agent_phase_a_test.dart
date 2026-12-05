@@ -27,7 +27,7 @@ import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 
 class _FakeSignalReader extends GoalSignalReader {
-  _FakeSignalReader(this.window) : super(journalDb: MockJournalDb());
+  new(this.window) : super(journalDb: MockJournalDb());
 
   final GoalSignalWindow window;
 
@@ -52,8 +52,7 @@ class _FakeSignalReader extends GoalSignalReader {
 
 /// Records every read and holds the first one until [release].
 class _GatedSignalReader extends GoalSignalReader {
-  _GatedSignalReader(this.window, this.reads)
-    : super(journalDb: MockJournalDb());
+  new(this.window, this.reads) : super(journalDb: MockJournalDb());
 
   final GoalSignalWindow window;
   final List<String> reads;
@@ -99,22 +98,20 @@ void main() {
     target: 10000,
   );
 
-  final identity =
-      AgentDomainEntity.agent(
-            id: agentId,
-            agentId: agentId,
-            kind: AgentKinds.goalAgent,
-            displayName: 'Daily steps',
-            lifecycle: AgentLifecycle.active,
-            mode: AgentInteractionMode.autonomous,
-            allowedCategoryIds: const {},
-            currentStateId: '$agentId:state',
-            config: const AgentConfig(),
-            createdAt: DateTime(2026),
-            updatedAt: DateTime(2026),
-            vectorClock: null,
-          )
-          as AgentIdentityEntity;
+  final identity = AgentDomainEntity.agent(
+    id: agentId,
+    agentId: agentId,
+    kind: AgentKinds.goalAgent,
+    displayName: 'Daily steps',
+    lifecycle: AgentLifecycle.active,
+    mode: AgentInteractionMode.autonomous,
+    allowedCategoryIds: const {},
+    currentStateId: '$agentId:state',
+    config: const AgentConfig(),
+    createdAt: DateTime(2026),
+    updatedAt: DateTime(2026),
+    vectorClock: null,
+  ) as AgentIdentityEntity;
 
   final specVersion = AgentDomainEntity.goalSpecVersion(
     id: '$agentId:spec-v1',
@@ -215,23 +212,21 @@ void main() {
     ),
   );
 
-  GoalNudgeEntity staleNudge() =>
-      AgentDomainEntity.goalNudge(
-            id: 'ad-overdue',
-            agentId: agentId,
-            status: NudgeStatus.active,
-            brief: const NudgeBrief(
-              headline: 'Old copy',
-              tone: NudgeTone.nudge,
-              animation: NudgeBannerAnimation.steady,
-            ),
-            briefDigest: 'old-copy',
-            createdAt: DateTime(2026, 8, 5),
-            updatedAt: DateTime(2026, 8, 5),
-            vectorClock: null,
-            staleAt: DateTime(2026, 8, 7, 9),
-          )
-          as GoalNudgeEntity;
+  GoalNudgeEntity staleNudge() => AgentDomainEntity.goalNudge(
+    id: 'ad-overdue',
+    agentId: agentId,
+    status: NudgeStatus.active,
+    brief: const NudgeBrief(
+      headline: 'Old copy',
+      tone: NudgeTone.nudge,
+      animation: NudgeBannerAnimation.steady,
+    ),
+    briefDigest: 'old-copy',
+    createdAt: DateTime(2026, 8, 5),
+    updatedAt: DateTime(2026, 8, 5),
+    vectorClock: null,
+    staleAt: DateTime(2026, 8, 7, 9),
+  ) as GoalNudgeEntity;
 
   test(
     'wake facts retain tracked-time evidence for model pattern analysis',
@@ -333,42 +328,39 @@ void main() {
     required String periodKey,
     required GoalTrackStatus status,
     required double attainment,
-  }) =>
-      AgentDomainEntity.goalProgress(
-            id: goalProgressId(agentId, periodKey),
-            agentId: agentId,
-            periodKey: periodKey,
-            trackStatus: status,
-            attainment: attainment,
-            dataCoverage: 1,
-            satisfied: status == GoalTrackStatus.onTrack,
-            specVersionId: '$agentId:spec-v1',
-            createdAt: DateTime.parse('${periodKey}T06:00:00'),
-            updatedAt: DateTime.parse('${periodKey}T06:00:00'),
-            vectorClock: null,
-          )
-          as GoalProgressEntity;
+  }) => AgentDomainEntity.goalProgress(
+    id: goalProgressId(agentId, periodKey),
+    agentId: agentId,
+    periodKey: periodKey,
+    trackStatus: status,
+    attainment: attainment,
+    dataCoverage: 1,
+    satisfied: status == GoalTrackStatus.onTrack,
+    specVersionId: '$agentId:spec-v1',
+    createdAt: DateTime.parse('${periodKey}T06:00:00'),
+    updatedAt: DateTime.parse('${periodKey}T06:00:00'),
+    vectorClock: null,
+  ) as GoalProgressEntity;
 
   test('an active ad past its staleAt is expired by the wake — the '
       "clock's verdict lands on the row, stamped with the deadline", () async {
     stubSpec();
     GoalNudgeEntity nudgeRow(String id, {DateTime? staleAt}) =>
         AgentDomainEntity.goalNudge(
-              id: id,
-              agentId: agentId,
-              status: NudgeStatus.active,
-              brief: const NudgeBrief(
-                headline: 'h',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd-$id',
-              createdAt: DateTime(2026, 8, 5),
-              updatedAt: DateTime(2026, 8, 5),
-              vectorClock: null,
-              staleAt: staleAt,
-            )
-            as GoalNudgeEntity;
+          id: id,
+          agentId: agentId,
+          status: NudgeStatus.active,
+          brief: const NudgeBrief(
+            headline: 'h',
+            tone: NudgeTone.nudge,
+            animation: NudgeBannerAnimation.steady,
+          ),
+          briefDigest: 'd-$id',
+          createdAt: DateTime(2026, 8, 5),
+          updatedAt: DateTime(2026, 8, 5),
+          vectorClock: null,
+          staleAt: staleAt,
+        ) as GoalNudgeEntity;
     final deadline = DateTime(2026, 8, 7, 9);
     when(
       () => repository.getEntitiesByAgentId(agentId, type: 'goalNudge'),
@@ -532,21 +524,19 @@ void main() {
       when(
         () => repository.getLatestReport(agentId, AgentReportScopes.current),
       ).thenAnswer(
-        (_) async =>
-            AgentDomainEntity.agentReport(
-                  id: 'report-today',
-                  agentId: agentId,
-                  scope: AgentReportScopes.current,
-                  createdAt: now,
-                  vectorClock: null,
-                  content: 'On track.',
-                  provenance: {
-                    'periodKey': '2026-08-08',
-                    'specVersionId': specVersion.id,
-                    'trackStatus': GoalTrackStatus.onTrack.name,
-                  },
-                )
-                as AgentReportEntity,
+        (_) async => AgentDomainEntity.agentReport(
+          id: 'report-today',
+          agentId: agentId,
+          scope: AgentReportScopes.current,
+          createdAt: now,
+          vectorClock: null,
+          content: 'On track.',
+          provenance: {
+            'periodKey': '2026-08-08',
+            'specVersionId': specVersion.id,
+            'trackStatus': GoalTrackStatus.onTrack.name,
+          },
+        ) as AgentReportEntity,
       );
 
       await tick(const {goalCadenceWorkspaceKey});
@@ -592,28 +582,26 @@ void main() {
   GoalNudgeEntity stampedNudge({
     required String factsDigest,
     required DateTime activatedAt,
-  }) =>
-      AgentDomainEntity.goalNudge(
-            id: 'ad-stamped',
-            agentId: agentId,
-            status: NudgeStatus.active,
-            brief: const NudgeBrief(
-              headline: 'Your blood pressure is 129/94',
-              tone: NudgeTone.nudge,
-              animation: NudgeBannerAnimation.steady,
-            ),
-            briefDigest: 'stamped',
-            createdAt: activatedAt,
-            updatedAt: activatedAt,
-            vectorClock: null,
-            activatedAt: activatedAt,
-            staleAt: DateTime(2026, 8, 20),
-            provenance: {
-              'specVersionId': '$agentId:spec-v1',
-              'factsDigest': factsDigest,
-            },
-          )
-          as GoalNudgeEntity;
+  }) => AgentDomainEntity.goalNudge(
+    id: 'ad-stamped',
+    agentId: agentId,
+    status: NudgeStatus.active,
+    brief: const NudgeBrief(
+      headline: 'Your blood pressure is 129/94',
+      tone: NudgeTone.nudge,
+      animation: NudgeBannerAnimation.steady,
+    ),
+    briefDigest: 'stamped',
+    createdAt: activatedAt,
+    updatedAt: activatedAt,
+    vectorClock: null,
+    activatedAt: activatedAt,
+    staleAt: DateTime(2026, 8, 20),
+    provenance: {
+      'specVersionId': '$agentId:spec-v1',
+      'factsDigest': factsDigest,
+    },
+  ) as GoalNudgeEntity;
 
   GoalSignalWindow badWeek() => GoalSignalWindow(
     quantitativeDailySums: {
@@ -799,33 +787,31 @@ void main() {
         includeTimeEntryEvidence: false,
       ),
     );
-    final matchingRow =
-        AgentDomainEntity.goalProgress(
-              id: goalProgressId(agentId, '2026-08-08'),
-              agentId: agentId,
-              periodKey: '2026-08-08',
-              trackStatus: derivation.facts.trackStatus,
-              attainment: derivation.facts.evaluation.attainment,
-              dataCoverage: derivation.facts.evaluation.dataCoverage,
-              satisfied: derivation.facts.evaluation.satisfied,
-              specVersionId: '$agentId:spec-v1',
-              createdAt: DateTime(2026, 8, 8, 6),
-              updatedAt: DateTime(2026, 8, 8, 6),
-              vectorClock: null,
-              criterionResults: [
-                for (final result in derivation.facts.evaluation.results.values)
-                  GoalCriterionProgress(
-                    criterionId: result.criterionId,
-                    actual: result.actual,
-                    target: result.target,
-                    ratio: result.ratio,
-                    satisfied: result.satisfied,
-                    sampleCount: result.sampleCount,
-                    paceFeasible: result.paceFeasible,
-                  ),
-              ],
-            )
-            as GoalProgressEntity;
+    final matchingRow = AgentDomainEntity.goalProgress(
+      id: goalProgressId(agentId, '2026-08-08'),
+      agentId: agentId,
+      periodKey: '2026-08-08',
+      trackStatus: derivation.facts.trackStatus,
+      attainment: derivation.facts.evaluation.attainment,
+      dataCoverage: derivation.facts.evaluation.dataCoverage,
+      satisfied: derivation.facts.evaluation.satisfied,
+      specVersionId: '$agentId:spec-v1',
+      createdAt: DateTime(2026, 8, 8, 6),
+      updatedAt: DateTime(2026, 8, 8, 6),
+      vectorClock: null,
+      criterionResults: [
+        for (final result in derivation.facts.evaluation.results.values)
+          GoalCriterionProgress(
+            criterionId: result.criterionId,
+            actual: result.actual,
+            target: result.target,
+            ratio: result.ratio,
+            satisfied: result.satisfied,
+            sampleCount: result.sampleCount,
+            paceFeasible: result.paceFeasible,
+          ),
+      ],
+    ) as GoalProgressEntity;
     when(
       () => repository.getEntity(goalProgressId(agentId, '2026-08-08')),
     ).thenAnswer((_) async => matchingRow);
@@ -1064,21 +1050,20 @@ void main() {
     ).thenAnswer(
       (_) async => [
         AgentDomainEntity.goalNudge(
-              id: 'ad-foreign-spec',
-              agentId: agentId,
-              status: NudgeStatus.active,
-              brief: const NudgeBrief(
-                headline: 'h',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd',
-              createdAt: DateTime(2026, 8, 5),
-              updatedAt: DateTime(2026, 8, 5),
-              vectorClock: null,
-              provenance: const {'specVersionId': '$agentId:spec-v0'},
-            )
-            as GoalNudgeEntity,
+          id: 'ad-foreign-spec',
+          agentId: agentId,
+          status: NudgeStatus.active,
+          brief: const NudgeBrief(
+            headline: 'h',
+            tone: NudgeTone.nudge,
+            animation: NudgeBannerAnimation.steady,
+          ),
+          briefDigest: 'd',
+          createdAt: DateTime(2026, 8, 5),
+          updatedAt: DateTime(2026, 8, 5),
+          vectorClock: null,
+          provenance: const {'specVersionId': '$agentId:spec-v0'},
+        ) as GoalNudgeEntity,
       ],
     );
 
@@ -1313,20 +1298,18 @@ void main() {
       required String periodKey,
       required GoalTrackStatus status,
       String specVersionId = '$agentId:spec-v1',
-    }) =>
-        AgentDomainEntity.agentReport(
-              id: 'report-1',
-              agentId: agentId,
-              scope: AgentReportScopes.current,
-              createdAt: DateTime(2026, 8, 8, 9),
-              vectorClock: null,
-              provenance: {
-                'trackStatus': status.name,
-                'periodKey': periodKey,
-                'specVersionId': specVersionId,
-              },
-            )
-            as AgentReportEntity;
+    }) => AgentDomainEntity.agentReport(
+      id: 'report-1',
+      agentId: agentId,
+      scope: AgentReportScopes.current,
+      createdAt: DateTime(2026, 8, 8, 9),
+      vectorClock: null,
+      provenance: {
+        'trackStatus': status.name,
+        'periodKey': periodKey,
+        'specVersionId': specVersionId,
+      },
+    ) as AgentReportEntity;
 
     void stubToday(GoalTrackStatus status) {
       when(
@@ -1466,25 +1449,23 @@ void main() {
       String id, {
       DateTime? staleAt,
       Map<String, String> provenance = const {},
-    }) =>
-        AgentDomainEntity.goalNudge(
-              id: id,
-              agentId: agentId,
-              status: NudgeStatus.active,
-              brief: const NudgeBrief(
-                headline: 'Two minutes before the day ends?',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd-$id',
-              createdAt: DateTime(2026, 8, 8, 7),
-              updatedAt: DateTime(2026, 8, 8, 7),
-              vectorClock: null,
-              activatedAt: DateTime(2026, 8, 8, 7),
-              staleAt: staleAt ?? DateTime(2026, 8, 11, 7),
-              provenance: {'specVersionId': '$agentId:spec-v1', ...provenance},
-            )
-            as GoalNudgeEntity;
+    }) => AgentDomainEntity.goalNudge(
+      id: id,
+      agentId: agentId,
+      status: NudgeStatus.active,
+      brief: const NudgeBrief(
+        headline: 'Two minutes before the day ends?',
+        tone: NudgeTone.nudge,
+        animation: NudgeBannerAnimation.steady,
+      ),
+      briefDigest: 'd-$id',
+      createdAt: DateTime(2026, 8, 8, 7),
+      updatedAt: DateTime(2026, 8, 8, 7),
+      vectorClock: null,
+      activatedAt: DateTime(2026, 8, 8, 7),
+      staleAt: staleAt ?? DateTime(2026, 8, 11, 7),
+      provenance: {'specVersionId': '$agentId:spec-v1', ...provenance},
+    ) as GoalNudgeEntity;
 
     void stubGoal({required List<GoalNudgeEntity> banners}) {
       when(
@@ -1834,21 +1815,19 @@ void main() {
     stubSpec();
     // A disconnected device minted its own v1-ordinal spec and evaluated the
     // day under it; its row lands between this derivation and the write.
-    final twinRow =
-        AgentDomainEntity.goalProgress(
-              id: goalProgressId(agentId, '2026-08-08'),
-              agentId: agentId,
-              periodKey: '2026-08-08',
-              trackStatus: GoalTrackStatus.offTrack,
-              attainment: 0.2,
-              dataCoverage: 1,
-              satisfied: false,
-              specVersionId: '$agentId:spec-v1-zzzzzzzz',
-              createdAt: DateTime(2026, 8, 8, 6),
-              updatedAt: DateTime(2026, 8, 8, 6),
-              vectorClock: const VectorClock({'peer': 3}),
-            )
-            as GoalProgressEntity;
+    final twinRow = AgentDomainEntity.goalProgress(
+      id: goalProgressId(agentId, '2026-08-08'),
+      agentId: agentId,
+      periodKey: '2026-08-08',
+      trackStatus: GoalTrackStatus.offTrack,
+      attainment: 0.2,
+      dataCoverage: 1,
+      satisfied: false,
+      specVersionId: '$agentId:spec-v1-zzzzzzzz',
+      createdAt: DateTime(2026, 8, 8, 6),
+      updatedAt: DateTime(2026, 8, 8, 6),
+      vectorClock: const VectorClock({'peer': 3}),
+    ) as GoalProgressEntity;
     var reads = 0;
     when(
       () => repository.getEntity(goalProgressId(agentId, '2026-08-08')),
@@ -1858,9 +1837,10 @@ void main() {
 
     final register = upserts.whereType<GoalProgressEntity>().single;
     // What AgentSyncService persists for this write over the twin's row.
-    final resolved =
-        resolveLocalAgentWrite(persisted: twinRow, write: register)
-            as GoalProgressEntity;
+    final resolved = resolveLocalAgentWrite(
+      persisted: twinRow,
+      write: register,
+    ) as GoalProgressEntity;
     expect(resolved.specVersionId, '$agentId:spec-v1');
     expect(resolved.trackStatus, register.trackStatus);
   });
@@ -1869,21 +1849,19 @@ void main() {
       'NEWER spec — the next spec arriving before its head keeps the day '
       '(ADR 0068 addendum)', () async {
     stubSpec();
-    final newerRow =
-        AgentDomainEntity.goalProgress(
-              id: goalProgressId(agentId, '2026-08-08'),
-              agentId: agentId,
-              periodKey: '2026-08-08',
-              trackStatus: GoalTrackStatus.offTrack,
-              attainment: 0.2,
-              dataCoverage: 1,
-              satisfied: false,
-              specVersionId: '$agentId:spec-v2-aaaaaaaa',
-              createdAt: DateTime(2026, 8, 8, 6),
-              updatedAt: DateTime(2026, 8, 8, 6),
-              vectorClock: const VectorClock({'peer': 3}),
-            )
-            as GoalProgressEntity;
+    final newerRow = AgentDomainEntity.goalProgress(
+      id: goalProgressId(agentId, '2026-08-08'),
+      agentId: agentId,
+      periodKey: '2026-08-08',
+      trackStatus: GoalTrackStatus.offTrack,
+      attainment: 0.2,
+      dataCoverage: 1,
+      satisfied: false,
+      specVersionId: '$agentId:spec-v2-aaaaaaaa',
+      createdAt: DateTime(2026, 8, 8, 6),
+      updatedAt: DateTime(2026, 8, 8, 6),
+      vectorClock: const VectorClock({'peer': 3}),
+    ) as GoalProgressEntity;
     when(
       () => repository.getEntity(goalProgressId(agentId, '2026-08-08')),
     ).thenAnswer((_) async => newerRow);
@@ -1894,9 +1872,10 @@ void main() {
     expect(register.specVersionId, '$agentId:spec-v1');
     expect(register.vectorClock, isNull);
     // What AgentSyncService persists for this write over the v2 row.
-    final resolved =
-        resolveLocalAgentWrite(persisted: newerRow, write: register)
-            as GoalProgressEntity;
+    final resolved = resolveLocalAgentWrite(
+      persisted: newerRow,
+      write: register,
+    ) as GoalProgressEntity;
     expect(resolved.specVersionId, '$agentId:spec-v2-aaaaaaaa');
     expect(resolved.trackStatus, GoalTrackStatus.offTrack);
   });
@@ -1976,23 +1955,22 @@ void main() {
 
     ScheduledWakeEntity firstWindow(ScheduledWakeStatus status) =>
         AgentDomainEntity.scheduledWake(
-              id: escalationId,
-              agentId: agentId,
-              scheduledAt: DateTime.utc(2026, 8, 8),
-              status: status,
-              reason: WakeReason.scheduled.name,
-              updatedAt: DateTime(2026, 8, 8, 9),
-              vectorClock: consumedClock,
-              workspaceKey: goalEscalationWorkspaceKey('2026-08-08'),
-              triggerTokens: [
-                goalEscalationWorkspaceKey('2026-08-08'),
-                goalEscalationBaselineToken('atRisk'),
-                goalReportRefreshTriggerToken,
-              ],
-              leaseHostId: 'host-b',
-              leaseUntil: DateTime.utc(2026, 8, 8, 7, 30),
-            )
-            as ScheduledWakeEntity;
+          id: escalationId,
+          agentId: agentId,
+          scheduledAt: DateTime.utc(2026, 8, 8),
+          status: status,
+          reason: WakeReason.scheduled.name,
+          updatedAt: DateTime(2026, 8, 8, 9),
+          vectorClock: consumedClock,
+          workspaceKey: goalEscalationWorkspaceKey('2026-08-08'),
+          triggerTokens: [
+            goalEscalationWorkspaceKey('2026-08-08'),
+            goalEscalationBaselineToken('atRisk'),
+            goalReportRefreshTriggerToken,
+          ],
+          leaseHostId: 'host-b',
+          leaseUntil: DateTime.utc(2026, 8, 8, 7, 30),
+        ) as ScheduledWakeEntity;
 
     Future<void> runDeferred() => withClock(
       fixedClock,
@@ -2071,9 +2049,10 @@ void main() {
         scheduledAt: consumed.scheduledAt,
       );
       expect(
-        (resolveLocalAgentWrite(persisted: consumed, write: nullClockRearm)
-                as ScheduledWakeEntity)
-            .status,
+        (resolveLocalAgentWrite(
+          persisted: consumed,
+          write: nullClockRearm,
+        ) as ScheduledWakeEntity).status,
         ScheduledWakeStatus.consumed,
       );
     });
@@ -2103,18 +2082,20 @@ void main() {
   test('the next cadence tick stays pending over the consumed one it '
       'follows', () {
     final consumedTick =
-        (goalCadenceWake(agentId, DateTime(2026, 8, 8, 5))
-                as ScheduledWakeEntity)
-            .copyWith(
-              status: ScheduledWakeStatus.consumed,
-              vectorClock: const VectorClock({'host-b': 9}),
-            );
+        (goalCadenceWake(
+          agentId,
+          DateTime(2026, 8, 8, 5),
+        ) as ScheduledWakeEntity).copyWith(
+          status: ScheduledWakeStatus.consumed,
+          vectorClock: const VectorClock({'host-b': 9}),
+        );
     expect(consumedTick.scheduledAt, DateTime(2026, 8, 8, goalCadenceHour));
 
     final next = goalCadenceWake(agentId, now) as ScheduledWakeEntity;
-    final written =
-        resolveLocalAgentWrite(persisted: consumedTick, write: next)
-            as ScheduledWakeEntity;
+    final written = resolveLocalAgentWrite(
+      persisted: consumedTick,
+      write: next,
+    ) as ScheduledWakeEntity;
 
     expect(written.status, ScheduledWakeStatus.pending);
     expect(written.scheduledAt, DateTime(2026, 8, 9, goalCadenceHour));
@@ -2377,7 +2358,7 @@ void main() {
 }
 
 class _OrderRecordingSyncService extends MockAgentSyncService {
-  _OrderRecordingSyncService(this.order);
+  new(this.order);
 
   final List<String> order;
 
@@ -2394,7 +2375,7 @@ class _OrderRecordingSyncService extends MockAgentSyncService {
 /// *ordering* relative to the agent transaction, which a shared `events`
 /// list expresses directly (the relationship Phase A suite's pattern).
 class _RecordingOffTrackSink implements GoalOffTrackSink {
-  _RecordingOffTrackSink(this._events);
+  new(this._events);
 
   final List<String> _events;
   final List<

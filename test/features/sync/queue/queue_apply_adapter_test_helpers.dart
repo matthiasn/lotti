@@ -16,8 +16,7 @@ import 'package:mocktail/mocktail.dart';
 // envelope: any(named: 'envelope')))` would call the real method and leak the
 // unconsumed matcher. This file stubs both via `when()`, so it needs the
 // bare-Mock variant.
-class AdapterMockSyncEventProcessor extends Mock
-    implements SyncEventProcessor {}
+class AdapterMockSyncEventProcessor extends Mock implements SyncEventProcessor;
 
 class AdapterMockPreparedSyncEvent extends Mock implements PreparedSyncEvent {
   // Every mocked event decoded whole; a test of a partly undecodable one
@@ -52,7 +51,7 @@ enum GeneratedAdapterMessageKind {
 }
 
 class GeneratedAdapterScenario {
-  const GeneratedAdapterScenario({
+  const new({
     required this.prepareOutcome,
     required this.applyOutcome,
     required this.messageKind,

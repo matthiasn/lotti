@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// default-Material `SegmentedButton` with its own outline and selected-icon
 /// chrome.
 class HabitStatusSegmentedControl extends StatelessWidget {
-  const HabitStatusSegmentedControl({
+  const new({
     required this.filter,
     required this.onValueChanged,
     super.key,

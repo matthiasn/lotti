@@ -28,7 +28,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Mobile route wrapper for the shared Daily OS settings body.
 class DailyOsSettingsPage extends StatelessWidget {
-  const DailyOsSettingsPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +41,7 @@ class DailyOsSettingsPage extends StatelessWidget {
 
 /// Default inference and personalization settings for Daily OS.
 class DailyOsSettingsBody extends ConsumerStatefulWidget {
-  const DailyOsSettingsBody({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<DailyOsSettingsBody> createState() =>
@@ -273,7 +273,7 @@ class _DailyOsSettingsBodyState extends ConsumerState<DailyOsSettingsBody> {
 }
 
 class _SectionTitle extends StatelessWidget {
-  const _SectionTitle({required this.icon, required this.title});
+  const new({required this.icon, required this.title});
 
   final IconData icon;
   final String title;
@@ -297,7 +297,7 @@ class _SectionTitle extends StatelessWidget {
 }
 
 class _Disclosure extends StatelessWidget {
-  const _Disclosure({required this.route});
+  const new({required this.route});
 
   final _DailyOsRoute? route;
 
@@ -370,7 +370,7 @@ class _Disclosure extends StatelessWidget {
 }
 
 class _DailyOsRoute {
-  const _DailyOsRoute({required this.label, required this.provider});
+  const new({required this.label, required this.provider});
 
   final String label;
   final AiConfigInferenceProvider provider;

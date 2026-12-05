@@ -483,7 +483,7 @@ void _registerFilterSelection(JournalControllerTestSetup setup) {
 
     tearDown(() async {
       await agentDbForFilter.close();
-      getIt.unregister<AgentDatabase>();
+      await getIt.unregister<AgentDatabase>();
     });
 
     test('batch update sets agent filter to hasAgent', () {

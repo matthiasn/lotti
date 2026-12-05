@@ -19,17 +19,15 @@ void main() {
         when(
           () => repository.getLinksFrom(agentId),
         ).thenAnswer((_) async => []);
-        final capture =
-            AgentDomainEntity.capture(
-                  id: 'cap-1',
-                  agentId: agentId,
-                  transcript: 'remember to buy oat milk',
-                  capturedAt: DateTime(2026, 5, 24, 23),
-                  createdAt: DateTime(2026, 5, 25, 7, 1),
-                  vectorClock: null,
-                  dayId: dayId,
-                )
-                as CaptureEntity;
+        final capture = AgentDomainEntity.capture(
+          id: 'cap-1',
+          agentId: agentId,
+          transcript: 'remember to buy oat milk',
+          capturedAt: DateTime(2026, 5, 24, 23),
+          createdAt: DateTime(2026, 5, 25, 7, 1),
+          vectorClock: null,
+          dayId: dayId,
+        ) as CaptureEntity;
         when(
           () => repository.getCaptureEventMetaForDay(
             agentId: agentId,
@@ -96,16 +94,14 @@ void main() {
 
       test('reports no match when nothing in the log matches', () async {
         stubLogReads();
-        final capture =
-            AgentDomainEntity.capture(
-                  id: 'cap-1',
-                  agentId: agentId,
-                  transcript: 'buy oat milk',
-                  capturedAt: DateTime(2026, 5, 25, 7),
-                  createdAt: DateTime(2026, 5, 25, 7, 1),
-                  vectorClock: null,
-                )
-                as CaptureEntity;
+        final capture = AgentDomainEntity.capture(
+          id: 'cap-1',
+          agentId: agentId,
+          transcript: 'buy oat milk',
+          capturedAt: DateTime(2026, 5, 25, 7),
+          createdAt: DateTime(2026, 5, 25, 7, 1),
+          vectorClock: null,
+        ) as CaptureEntity;
         when(
           () => repository.getCaptureEventMetaForDay(
             agentId: agentId,
@@ -193,16 +189,14 @@ void main() {
 
       test('follows a link by pulling up the entry by id', () async {
         stubLogReads();
-        final capture =
-            AgentDomainEntity.capture(
-                  id: 'cap-1',
-                  agentId: agentId,
-                  transcript: 'remember to buy oat milk',
-                  capturedAt: DateTime(2026, 5, 25, 7),
-                  createdAt: DateTime(2026, 5, 25, 7, 1),
-                  vectorClock: null,
-                )
-                as CaptureEntity;
+        final capture = AgentDomainEntity.capture(
+          id: 'cap-1',
+          agentId: agentId,
+          transcript: 'remember to buy oat milk',
+          capturedAt: DateTime(2026, 5, 25, 7),
+          createdAt: DateTime(2026, 5, 25, 7, 1),
+          vectorClock: null,
+        ) as CaptureEntity;
         when(
           () => repository.getCaptureEventMetaForDay(
             agentId: agentId,
@@ -284,25 +278,23 @@ void main() {
 
         AgentMessageEntity obs(String id, DateTime at) =>
             AgentDomainEntity.agentMessage(
-                  id: id,
-                  agentId: agentId,
-                  threadId: id,
-                  kind: AgentMessageKind.observation,
-                  createdAt: at,
-                  vectorClock: null,
-                  contentEntryId: 'pl-$id',
-                  metadata: const AgentMessageMetadata(),
-                )
-                as AgentMessageEntity;
+              id: id,
+              agentId: agentId,
+              threadId: id,
+              kind: AgentMessageKind.observation,
+              createdAt: at,
+              vectorClock: null,
+              contentEntryId: 'pl-$id',
+              metadata: const AgentMessageMetadata(),
+            ) as AgentMessageEntity;
         AgentMessagePayloadEntity payload(String id, String text) =>
             AgentDomainEntity.agentMessagePayload(
-                  id: 'pl-$id',
-                  agentId: agentId,
-                  createdAt: DateTime.utc(2026, 5, 20),
-                  vectorClock: null,
-                  content: <String, Object?>{'text': text},
-                )
-                as AgentMessagePayloadEntity;
+              id: 'pl-$id',
+              agentId: agentId,
+              createdAt: DateTime.utc(2026, 5, 20),
+              vectorClock: null,
+              content: <String, Object?>{'text': text},
+            ) as AgentMessagePayloadEntity;
 
         when(
           () => repository.getMessagesByKind(
@@ -379,28 +371,25 @@ void main() {
         ).thenAnswer(
           (_) async => [
             AgentDomainEntity.agentMessage(
-                  id: 'obs',
-                  agentId: agentId,
-                  threadId: 'obs',
-                  kind: AgentMessageKind.observation,
-                  createdAt: DateTime.utc(2026, 5, 20),
-                  vectorClock: null,
-                  contentEntryId: 'pl-obs',
-                  metadata: const AgentMessageMetadata(),
-                )
-                as AgentMessageEntity,
+              id: 'obs',
+              agentId: agentId,
+              threadId: 'obs',
+              kind: AgentMessageKind.observation,
+              createdAt: DateTime.utc(2026, 5, 20),
+              vectorClock: null,
+              contentEntryId: 'pl-obs',
+              metadata: const AgentMessageMetadata(),
+            ) as AgentMessageEntity,
           ],
         );
         stubEntitiesByIds({
-          'pl-obs':
-              AgentDomainEntity.agentMessagePayload(
-                    id: 'pl-obs',
-                    agentId: agentId,
-                    createdAt: DateTime.utc(2026, 5, 20),
-                    vectorClock: null,
-                    content: const {'text': 'topic map [[relates:deep-work]]'},
-                  )
-                  as AgentMessagePayloadEntity,
+          'pl-obs': AgentDomainEntity.agentMessagePayload(
+            id: 'pl-obs',
+            agentId: agentId,
+            createdAt: DateTime.utc(2026, 5, 20),
+            vectorClock: null,
+            content: const {'text': 'topic map [[relates:deep-work]]'},
+          ) as AgentMessagePayloadEntity,
         });
       }
 
@@ -412,18 +401,17 @@ void main() {
         when(() => ks.allFor(dailyOsPlannerAgentId)).thenAnswer(
           (_) async => [
             AgentDomainEntity.plannerKnowledge(
-                  id: 'k1',
-                  agentId: agentId,
-                  key: 'deep-work',
-                  hook: 'h',
-                  statementText: 's',
-                  source: KnowledgeSource.userStated,
-                  status: KnowledgeStatus.confirmed,
-                  createdAt: now,
-                  updatedAt: now,
-                  vectorClock: null,
-                )
-                as PlannerKnowledgeEntity,
+              id: 'k1',
+              agentId: agentId,
+              key: 'deep-work',
+              hook: 'h',
+              statementText: 's',
+              source: KnowledgeSource.userStated,
+              status: KnowledgeStatus.confirmed,
+              createdAt: now,
+              updatedAt: now,
+              vectorClock: null,
+            ) as PlannerKnowledgeEntity,
           ],
         );
         stubTopicMapRecall();
@@ -554,24 +542,22 @@ void main() {
       test(
         'injects project-scoped knowledge for a project-targeted claim',
         () async {
-          final claim =
-              AgentDomainEntity.attentionRequest(
-                    id: 'c-proj',
-                    agentId: 'task-agent',
-                    kind: AttentionRequestKind.project,
-                    title: 'Project X',
-                    categoryId: 'work',
-                    requestedMinutes: 60,
-                    impact: 3,
-                    urgency: 3,
-                    energyFit: AttentionEnergyFit.high,
-                    evidenceRefs: const [],
-                    createdAt: DateTime.utc(2026, 5, 24),
-                    vectorClock: null,
-                    targetKind: 'project',
-                    targetId: 'proj-1',
-                  )
-                  as AttentionRequestEntity;
+          final claim = AgentDomainEntity.attentionRequest(
+            id: 'c-proj',
+            agentId: 'task-agent',
+            kind: AttentionRequestKind.project,
+            title: 'Project X',
+            categoryId: 'work',
+            requestedMinutes: 60,
+            impact: 3,
+            urgency: 3,
+            energyFit: AttentionEnergyFit.high,
+            evidenceRefs: const [],
+            createdAt: DateTime.utc(2026, 5, 24),
+            vectorClock: null,
+            targetKind: 'project',
+            targetId: 'proj-1',
+          ) as AttentionRequestEntity;
           when(
             () => repository.getAttentionPlanningInputsForWindow(
               start: any(named: 'start'),
@@ -589,19 +575,18 @@ void main() {
           ).thenAnswer(
             (_) async => [
               AgentDomainEntity.plannerKnowledge(
-                    id: 'k-proj',
-                    agentId: agentId,
-                    key: 'proj-pref',
-                    hook: 'project hook',
-                    statementText: 'Protect project X mornings.',
-                    source: KnowledgeSource.userStated,
-                    status: KnowledgeStatus.confirmed,
-                    createdAt: DateTime(2026, 5, 20),
-                    updatedAt: DateTime(2026, 5, 20),
-                    vectorClock: null,
-                    scope: 'project:proj-1',
-                  )
-                  as PlannerKnowledgeEntity,
+                id: 'k-proj',
+                agentId: agentId,
+                key: 'proj-pref',
+                hook: 'project hook',
+                statementText: 'Protect project X mornings.',
+                source: KnowledgeSource.userStated,
+                status: KnowledgeStatus.confirmed,
+                createdAt: DateTime(2026, 5, 20),
+                updatedAt: DateTime(2026, 5, 20),
+                vectorClock: null,
+                scope: 'project:proj-1',
+              ) as PlannerKnowledgeEntity,
             ],
           );
 

@@ -45,7 +45,7 @@ String generatedEvolutionAgentId(GeneratedEvolutionAgentSlot slot) =>
     'generated-evolution-agent-${slot.name}';
 
 class GeneratedEvolutionTemplateSpec {
-  const GeneratedEvolutionTemplateSpec({
+  const new({
     required this.slot,
     required this.deleted,
     required this.updatedMinuteOffset,
@@ -78,7 +78,7 @@ class GeneratedEvolutionTemplateSpec {
 }
 
 class GeneratedEvolutionSessionSpec {
-  const GeneratedEvolutionSessionSpec({
+  const new({
     required this.slot,
     required this.status,
     required this.deleted,
@@ -119,7 +119,7 @@ class GeneratedEvolutionSessionSpec {
 }
 
 class GeneratedEvolutionNoteSpec {
-  const GeneratedEvolutionNoteSpec({
+  const new({
     required this.slot,
     required this.kind,
     required this.deleted,
@@ -157,7 +157,7 @@ class GeneratedEvolutionNoteSpec {
 }
 
 class GeneratedEvolutionAssignmentSpec {
-  const GeneratedEvolutionAssignmentSpec({
+  const new({
     required this.templateSlot,
     required this.agentSlot,
     required this.deleted,
@@ -191,7 +191,7 @@ class GeneratedEvolutionAssignmentSpec {
 }
 
 class GeneratedEvolutionChangedEntitySpec {
-  const GeneratedEvolutionChangedEntitySpec({
+  const new({
     required this.agentSlot,
     required this.deleted,
     required this.updatedMinuteOffset,
@@ -223,7 +223,7 @@ class GeneratedEvolutionChangedEntitySpec {
 }
 
 class GeneratedEvolutionQueryScenario {
-  const GeneratedEvolutionQueryScenario({
+  const new({
     required this.templates,
     required this.sessions,
     required this.notes,

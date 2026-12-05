@@ -68,7 +68,7 @@ final String _createdTaskTitle = _t(
 );
 
 class _FakeProbe extends ConnectionProbe {
-  _FakeProbe(this.result);
+  new(this.result);
 
   final ConnectionCheckState result;
 
@@ -82,7 +82,7 @@ class _FakeProbe extends ConnectionProbe {
 }
 
 class _OnboardingLaunchHost extends StatefulWidget {
-  const _OnboardingLaunchHost();
+  const new();
 
   @override
   State<_OnboardingLaunchHost> createState() => _OnboardingLaunchHostState();

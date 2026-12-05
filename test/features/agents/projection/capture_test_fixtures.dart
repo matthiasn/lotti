@@ -80,22 +80,23 @@ extension AnyCaptureFixtures on Any {
   /// 0..6 sources with **distinct** entry ids (`e0`, `e1`, …) — so their
   /// frontier is unambiguous (one digest per entry), which the convergence
   /// property of `reconcileCapture` relies on.
-  Generator<List<RenderedSource>> get distinctEntrySources => ListAnys(this)
-      .listWithLengthInRange(0, 6, _contentAndDay)
-      .map(
-        (specs) => [
-          for (var i = 0; i < specs.length; i++)
-            RenderedSource(
-              contentEntryId: 'e$i',
-              sourceCreatedAt: DateTime.utc(
-                2024,
-                3,
-                10,
-              ).add(Duration(days: specs[i].$2)),
-              content: specs[i].$1,
-            ),
-        ],
-      );
+  Generator<List<RenderedSource>> get distinctEntrySources =>
+      ListAnys(this)
+          .listWithLengthInRange(0, 6, _contentAndDay)
+          .map(
+            (specs) => [
+              for (var i = 0; i < specs.length; i++)
+                RenderedSource(
+                  contentEntryId: 'e$i',
+                  sourceCreatedAt: DateTime.utc(
+                    2024,
+                    3,
+                    10,
+                  ).add(Duration(days: specs[i].$2)),
+                  content: specs[i].$1,
+                ),
+            ],
+          );
 
   Generator<(Map<String, Object?>, int)> get _contentAndDay =>
       CombinableAny(this).combine2(

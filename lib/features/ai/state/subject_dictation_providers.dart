@@ -26,7 +26,7 @@ const _logTag = 'SubjectDictation';
 /// the chat's "no audio model" error rather than a model the user never
 /// picked.
 class SubjectDictation {
-  const SubjectDictation({
+  const new({
     required this.resolveTarget,
     required this.correct,
     required this.dictionaryCategory,
@@ -34,7 +34,7 @@ class SubjectDictation {
 
   /// Dictation for a subject that cannot be named yet: every take fails as
   /// "no audio model" — never a discovered one — and nothing is corrected.
-  SubjectDictation.unavailable()
+  new unavailable()
     : resolveTarget = (() async => throw _unavailable()),
       correct = ((transcript, _) async => transcript),
       dictionaryCategory = (() async => null);

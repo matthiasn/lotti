@@ -21,7 +21,7 @@ final Duration _pastSlide =
 
 /// A page with state of its own, so a test can tell "kept" from "rebuilt".
 class _CountingPage extends StatefulWidget {
-  const _CountingPage();
+  const new();
 
   @override
   State<_CountingPage> createState() => _CountingPageState();

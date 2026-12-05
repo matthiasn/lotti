@@ -39,12 +39,12 @@ const checkInTranscriptTimeout = Duration(minutes: 5);
 /// a database listener and re-reading on every write for the rest of the
 /// timeout.
 class CheckInTranscriptWait {
-  CheckInTranscriptWait._(this.result, this._cancel);
+  new _(this.result, this._cancel);
 
   /// Builds a wait around a caller-supplied future, so a fake transcription
   /// service can hand the sheet something it drives directly.
   @visibleForTesting
-  CheckInTranscriptWait.forTesting({
+  new forTesting({
     required this.result,
     required void Function() onCancel,
   }) : _cancel = onCancel;
@@ -79,7 +79,7 @@ class CheckInTranscriptWait {
 /// The check-in stays user-authored (ADR 0038): this only *offers* the words.
 /// Nothing it returns is saved without the user pressing save.
 class CheckInTranscriptionService {
-  const CheckInTranscriptionService(
+  const new(
     this._journalDb,
     this._updateNotifications,
     this._automationResolver,

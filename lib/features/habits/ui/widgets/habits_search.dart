@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// to the end. Seeds the field with the current search string on init so the
 /// query survives toggling the bar closed and open.
 class HabitsSearchWidget extends ConsumerStatefulWidget {
-  const HabitsSearchWidget({this.padding, this.focusNode, super.key});
+  const new({this.padding, this.focusNode, super.key});
 
   /// Outer padding. Defaults to a comfortable inset when the bar stands on its
   /// own; pass [EdgeInsets.zero] to drop it inline into the header row.

@@ -112,8 +112,9 @@ void main() {
         // would surface broken pin choices in PR4's UI — the user must opt in
         // explicitly.
         final probe = makeDefaultSyncNodeCapabilityProbe(
-          ollamaProbe:
-              ({Duration timeout = const Duration(seconds: 1)}) async => true,
+          ollamaProbe: ({
+            Duration timeout = const Duration(seconds: 1),
+          }) async => true,
           omlxProbe: ({Duration timeout = const Duration(seconds: 1)}) async =>
               true,
         );
@@ -131,8 +132,9 @@ void main() {
         // Avoid platform-dependent assertions: probe twice with the same
         // mocked dependencies and assert determinism.
         final probe = makeDefaultSyncNodeCapabilityProbe(
-          ollamaProbe:
-              ({Duration timeout = const Duration(seconds: 1)}) async => true,
+          ollamaProbe: ({
+            Duration timeout = const Duration(seconds: 1),
+          }) async => true,
           omlxProbe: ({Duration timeout = const Duration(seconds: 1)}) async =>
               true,
         );
@@ -180,12 +182,12 @@ void main() {
       () async {
         Future<String> displayNameFor(String hostname) async {
           final probe = makeDefaultSyncNodeCapabilityProbe(
-            ollamaProbe:
-                ({Duration timeout = const Duration(seconds: 1)}) async =>
-                    false,
-            omlxProbe:
-                ({Duration timeout = const Duration(seconds: 1)}) async =>
-                    false,
+            ollamaProbe: ({
+              Duration timeout = const Duration(seconds: 1),
+            }) async => false,
+            omlxProbe: ({
+              Duration timeout = const Duration(seconds: 1),
+            }) async => false,
             localHostname: () => hostname,
           );
           return (await probe(hostId: 'h1', now: now)).displayName;
@@ -313,7 +315,7 @@ Future<bool> _runWithFakeHttpClient({
 }
 
 class _FakeProbeHttpClient implements HttpClient {
-  _FakeProbeHttpClient({this.responseStatusCode, this.exception});
+  new({this.responseStatusCode, this.exception});
 
   final int? responseStatusCode;
   final Exception? exception;
@@ -342,7 +344,7 @@ class _FakeProbeHttpClient implements HttpClient {
 }
 
 class _FakeProbeHttpClientRequest implements HttpClientRequest {
-  _FakeProbeHttpClientRequest(this.statusCode);
+  new(this.statusCode);
 
   final int statusCode;
 
@@ -357,7 +359,7 @@ class _FakeProbeHttpClientRequest implements HttpClientRequest {
 
 class _FakeProbeHttpClientResponse extends Stream<List<int>>
     implements HttpClientResponse {
-  _FakeProbeHttpClientResponse(this.statusCode);
+  new(this.statusCode);
 
   @override
   final int statusCode;

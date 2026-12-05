@@ -25,7 +25,7 @@ import 'package:uuid/uuid.dart';
 /// `update_project_status` applies only while the project still holds the
 /// status the proposal was made against.
 class ProjectToolDispatcher {
-  ProjectToolDispatcher({
+  new({
     required this.projectRepository,
     required this.persistenceLogic,
     required this.entitiesCacheService,

@@ -22,7 +22,7 @@ import 'package:lotti/services/time_service.dart';
 /// strictly after `startTime`. Running timers must start today and cannot
 /// start in the future.
 class TimeEntryHandler {
-  TimeEntryHandler({
+  new({
     required this._persistenceLogic,
     required this._journalDb,
     required this._timeService,

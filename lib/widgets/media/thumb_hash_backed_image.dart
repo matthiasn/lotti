@@ -26,7 +26,7 @@ import 'package:material_ui/material_ui.dart';
 /// size of its own under loose constraints, which would leave the stand-in
 /// zero-sized for exactly the window it exists for.
 class ThumbHashBackedImage extends StatefulWidget {
-  const ThumbHashBackedImage({
+  const new({
     required this.thumbHash,
     required this.image,
     this.fit = BoxFit.cover,

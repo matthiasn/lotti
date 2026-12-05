@@ -71,8 +71,7 @@ final _testImageCapturedAt = DateTime(2023, 10, 26, 9, 55);
 
 final _testImageData = ImageData(
   capturedAt: _testImageCapturedAt,
-  imageId:
-      _testImageEntryId, // Assuming imageId within ImageData can be same as entry id
+  imageId: _testImageEntryId, // Assuming imageId within ImageData can be same as entry id
   imageFile: 'image.jpg',
   imageDirectory: '/path/to/image',
 );
@@ -83,8 +82,7 @@ final JournalImage testImageEntryNoText = JournalImage(
     createdAt: _testImageCreatedAt,
     updatedAt: _testImageUpdatedAt,
     dateFrom: _testImageDateFrom,
-    dateTo:
-        _testImageDateFrom, // Consistent with how dateTo is used in addTextToImage context
+    dateTo: _testImageDateFrom, // Consistent with how dateTo is used in addTextToImage context
     vectorClock: const VectorClock({'device': 1}),
     starred: false,
     private: false,
@@ -3475,7 +3473,7 @@ void main() {
 
     tearDown(() async {
       if (getIt.isRegistered<Directory>()) {
-        getIt.unregister<Directory>();
+        await getIt.unregister<Directory>();
       }
       await tempDir.delete(recursive: true);
     });
@@ -4525,7 +4523,7 @@ void main() {
 
     tearDown(() async {
       if (getIt.isRegistered<Directory>()) {
-        getIt.unregister<Directory>();
+        await getIt.unregister<Directory>();
       }
       await tempDir.delete(recursive: true);
     });

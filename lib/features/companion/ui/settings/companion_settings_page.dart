@@ -48,7 +48,7 @@ abstract final class CompanionSettingsKeys {
 /// body fills what the header leaves, so she stays in sight while only her
 /// choices scroll.
 class CompanionSettingsPage extends StatelessWidget {
-  const CompanionSettingsPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -76,7 +76,7 @@ class CompanionSettingsPage extends StatelessWidget {
 /// Needs a bounded height: the mobile page fills the viewport, and the
 /// desktop settings panel hosts it unscrolled.
 class CompanionSettingsBody extends ConsumerStatefulWidget {
-  const CompanionSettingsBody({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<CompanionSettingsBody> createState() =>
@@ -235,7 +235,7 @@ class _CompanionSettingsBodyState extends ConsumerState<CompanionSettingsBody> {
 /// She, head to toe and as a portrait, in what is chosen, with *Hear me*
 /// beside or under her: the one preview every choice changes.
 class _Stage extends ConsumerWidget {
-  const _Stage({
+  const new({
     required this.preview,
     required this.canHear,
     required this.beside,

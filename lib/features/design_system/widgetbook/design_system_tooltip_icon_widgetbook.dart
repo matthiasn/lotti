@@ -17,7 +17,7 @@ WidgetbookComponent buildDesignSystemTooltipIconWidgetbookComponent() {
 }
 
 class _TooltipIconOverviewPage extends StatelessWidget {
-  const _TooltipIconOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +36,7 @@ class _TooltipIconOverviewPage extends StatelessWidget {
 }
 
 class _TooltipIconSection extends StatelessWidget {
-  const _TooltipIconSection({
+  const new({
     required this.title,
     required this.child,
   });
@@ -61,7 +61,7 @@ class _TooltipIconSection extends StatelessWidget {
 }
 
 class _TooltipIconVariants extends StatelessWidget {
-  const _TooltipIconVariants();
+  const new();
 
   @override
   Widget build(BuildContext context) {

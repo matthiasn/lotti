@@ -50,7 +50,7 @@ part 'query_chat_pane_sections_part.dart';
 /// A scoped conversation hosted in a companion or a standalone detail view.
 /// Opening evidence stays inside it, preserving the chat's draft and scroll.
 class QueryChatPane extends ConsumerStatefulWidget {
-  const QueryChatPane({
+  const new({
     required this.scope,
     required this.onClose,
     required this.entryViewBuilder,

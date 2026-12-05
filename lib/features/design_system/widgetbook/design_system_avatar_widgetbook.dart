@@ -17,7 +17,7 @@ WidgetbookComponent buildDesignSystemAvatarWidgetbookComponent() {
 }
 
 class _AvatarOverviewPage extends StatelessWidget {
-  const _AvatarOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +41,7 @@ class _AvatarOverviewPage extends StatelessWidget {
 }
 
 class _AvatarSection extends StatelessWidget {
-  const _AvatarSection({
+  const new({
     required this.title,
     required this.child,
   });
@@ -66,7 +66,7 @@ class _AvatarSection extends StatelessWidget {
 }
 
 class _AvatarStatusMatrix extends StatelessWidget {
-  const _AvatarStatusMatrix();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -102,7 +102,7 @@ class _AvatarStatusMatrix extends StatelessWidget {
 }
 
 class _AvatarSizeMatrix extends StatelessWidget {
-  const _AvatarSizeMatrix();
+  const new();
 
   @override
   Widget build(BuildContext context) {

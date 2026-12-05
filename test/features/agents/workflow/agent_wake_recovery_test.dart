@@ -24,20 +24,18 @@ void main() {
       String agentId = 'agent-1',
       String runKey = 'run-1',
       String? toolName = AgentConversationToolNames.replyToUser,
-    }) =>
-        AgentDomainEntity.agentMessage(
-              id: 'reply:agent-1:run-1',
-              agentId: agentId,
-              threadId: 'thread-1',
-              kind: AgentMessageKind.action,
-              createdAt: kAgentTestDate,
-              vectorClock: null,
-              metadata: AgentMessageMetadata(
-                runKey: runKey,
-                toolName: toolName,
-              ),
-            )
-            as AgentMessageEntity;
+    }) => AgentDomainEntity.agentMessage(
+      id: 'reply:agent-1:run-1',
+      agentId: agentId,
+      threadId: 'thread-1',
+      kind: AgentMessageKind.action,
+      createdAt: kAgentTestDate,
+      vectorClock: null,
+      metadata: AgentMessageMetadata(
+        runKey: runKey,
+        toolName: toolName,
+      ),
+    ) as AgentMessageEntity;
 
     Future<bool> committed(AgentDomainEntity? stored) {
       when(

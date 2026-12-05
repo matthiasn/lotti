@@ -10,7 +10,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../mocks/mocks.dart';
 
-class MockRoomSummary extends Mock implements RoomSummary {}
+class MockRoomSummary extends Mock implements RoomSummary;
 
 void main() {
   setUpAll(() {

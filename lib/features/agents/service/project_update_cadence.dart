@@ -26,7 +26,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// that is the point: whatever path noticed staleness, at most one slot is
 /// pending, and the lease turns it into at most one run.
 class ProjectUpdateCadence {
-  ProjectUpdateCadence({
+  new({
     required this._repository,
     required this._syncService,
     this.domainLogger,
@@ -76,19 +76,17 @@ class ProjectUpdateCadence {
           if (existing == null) break;
           slot = nextProjectUpdateSlot(slot, intervalMinutes: interval);
         }
-        final record =
-            AgentDomainEntity.scheduledWake(
-                  id: projectUpdateSlotRecordId(agentId, slot),
-                  agentId: agentId,
-                  scheduledAt: slot.toUtc(),
-                  status: ScheduledWakeStatus.pending,
-                  reason: WakeReason.scheduled.name,
-                  updatedAt: now,
-                  vectorClock: null,
-                  workspaceKey: projectUpdateWorkspaceKey(slot),
-                  triggerTokens: const [ProjectUpdateSlots.triggerToken],
-                )
-                as ScheduledWakeEntity;
+        final record = AgentDomainEntity.scheduledWake(
+          id: projectUpdateSlotRecordId(agentId, slot),
+          agentId: agentId,
+          scheduledAt: slot.toUtc(),
+          status: ScheduledWakeStatus.pending,
+          reason: WakeReason.scheduled.name,
+          updatedAt: now,
+          vectorClock: null,
+          workspaceKey: projectUpdateWorkspaceKey(slot),
+          triggerTokens: const [ProjectUpdateSlots.triggerToken],
+        ) as ScheduledWakeEntity;
         await _syncService.upsertEntity(record);
         _log(
           'armed update slot ${record.workspaceKey} for '

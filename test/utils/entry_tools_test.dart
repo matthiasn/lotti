@@ -349,24 +349,22 @@ void main() {
       required String dataType,
       required String unit,
       required double value,
-    }) =>
-        JournalEntity.quantitative(
-              meta: Metadata(
-                id: 'quant-id',
-                createdAt: DateTime(2024, 3, 15),
-                updatedAt: DateTime(2024, 3, 15),
-                dateFrom: DateTime(2024, 3, 15),
-                dateTo: DateTime(2024, 3, 15),
-              ),
-              data: QuantitativeData.discreteQuantityData(
-                dateFrom: DateTime(2024, 3, 15),
-                dateTo: DateTime(2024, 3, 15),
-                value: value,
-                dataType: dataType,
-                unit: unit,
-              ),
-            )
-            as QuantitativeEntry;
+    }) => JournalEntity.quantitative(
+      meta: Metadata(
+        id: 'quant-id',
+        createdAt: DateTime(2024, 3, 15),
+        updatedAt: DateTime(2024, 3, 15),
+        dateFrom: DateTime(2024, 3, 15),
+        dateTo: DateTime(2024, 3, 15),
+      ),
+      data: QuantitativeData.discreteQuantityData(
+        dateFrom: DateTime(2024, 3, 15),
+        dateTo: DateTime(2024, 3, 15),
+        value: value,
+        dataType: dataType,
+        unit: unit,
+      ),
+    ) as QuantitativeEntry;
 
     test('uses curated name + unit for a known type', () {
       expect(

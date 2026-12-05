@@ -30,7 +30,7 @@ import 'package:lotti/services/vector_clock_service.dart';
 /// from log triage alone. The dispatcher itself never throws — it logs and
 /// returns.
 class SyncedAudioInferenceDispatcher {
-  SyncedAudioInferenceDispatcher({
+  new({
     required this._journalDb,
     required this._vectorClockService,
     required this._profileAutomationResolver,

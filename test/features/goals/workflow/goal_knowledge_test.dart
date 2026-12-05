@@ -8,18 +8,17 @@ import 'package:lotti/features/goals/workflow/goal_knowledge.dart';
 void main() {
   PlannerKnowledgeEntity fact(String key, {String? statement, String? hook}) =>
       AgentDomainEntity.plannerKnowledge(
-            id: 'fact-$key',
-            agentId: 'goal-agent',
-            key: key,
-            hook: hook ?? 'hook of $key',
-            statementText: statement ?? 'statement of $key',
-            source: KnowledgeSource.userStated,
-            status: KnowledgeStatus.confirmed,
-            createdAt: DateTime(2026, 10),
-            updatedAt: DateTime(2026, 10),
-            vectorClock: null,
-          )
-          as PlannerKnowledgeEntity;
+        id: 'fact-$key',
+        agentId: 'goal-agent',
+        key: key,
+        hook: hook ?? 'hook of $key',
+        statementText: statement ?? 'statement of $key',
+        source: KnowledgeSource.userStated,
+        status: KnowledgeStatus.confirmed,
+        createdAt: DateTime(2026, 10),
+        updatedAt: DateTime(2026, 10),
+        vectorClock: null,
+      ) as PlannerKnowledgeEntity;
 
   group('parseGoalFactRequest', () {
     test('reads a fact, trimmed', () {

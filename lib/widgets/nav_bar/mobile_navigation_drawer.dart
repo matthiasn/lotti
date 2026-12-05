@@ -19,7 +19,7 @@ abstract final class MobileNavigationDrawerKeys {
 /// Whether the mobile navigation drawer is open. The shell opens it from the
 /// launcher's menu button and closes it when a choice is made.
 class MobileNavigationDrawerController extends ValueNotifier<bool> {
-  MobileNavigationDrawerController() : super(false);
+  new() : super(false);
 
   bool get isOpen => value;
 
@@ -68,7 +68,7 @@ final mobileNavigationDrawerControllerProvider =
 /// carries the panel all the way shut closes it, and so does this host going
 /// away when the window crosses into the desktop layout.
 class MobileNavigationDrawerHost extends StatefulWidget {
-  const MobileNavigationDrawerHost({
+  const new({
     required this.controller,
     required this.drawerBuilder,
     required this.child,

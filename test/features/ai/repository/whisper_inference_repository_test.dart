@@ -14,7 +14,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../mocks/mocks.dart';
 import '../../../test_utils/retry_fake_time.dart';
 
-class FakeUri extends Fake implements Uri {}
+class FakeUri extends Fake implements Uri;
 
 void main() {
   late WhisperInferenceRepository repository;

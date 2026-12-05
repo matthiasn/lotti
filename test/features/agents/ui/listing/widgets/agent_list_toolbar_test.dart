@@ -46,7 +46,7 @@ List<AgentListSortAxis> _sortAxes() => [
 /// Stateful host: applies every `onChanged` so the toolbar re-renders with
 /// the new state, mirroring how `AgentListingShell` owns the state.
 class _ToolbarHost extends StatefulWidget {
-  const _ToolbarHost({
+  const new({
     this.onState,
     this.initial = _initialState,
     this.countLabel,

@@ -1,3 +1,5 @@
+// flutter_quill's API takes the SDK's own material types.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart' as legacy;
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_quill/flutter_quill.dart';
@@ -22,7 +24,7 @@ import 'package:material_ui/material_ui.dart';
 /// the advanced controls in a sheet. The whole bar animates open the first time
 /// it appears.
 class ToolbarWidget extends ConsumerWidget {
-  const ToolbarWidget({
+  const new({
     required this.controller,
     required this.entryId,
     super.key,
@@ -317,7 +319,7 @@ QuillSimpleToolbarConfig _advancedConfig(
 
 /// The "…" button that opens the advanced-formatting sheet.
 class _MoreFormattingButton extends StatelessWidget {
-  const _MoreFormattingButton({
+  const new({
     required this.controller,
     required this.notifier,
   });
@@ -380,7 +382,7 @@ const double _trailingControlSize = 44;
 /// toolbar never reflows the moment editing begins — only the icon inside it
 /// appears/disappears. A single watch of the save state drives both controls.
 class _ToolbarActions extends ConsumerWidget {
-  const _ToolbarActions({required this.entryId, required this.compact});
+  const new({required this.entryId, required this.compact});
 
   final String entryId;
 
@@ -443,7 +445,7 @@ class _ToolbarActions extends ConsumerWidget {
 /// Pinned save control: always present while editing, quiet/disabled until there
 /// are unsaved changes, then a clear accent.
 class _ToolbarSaveButton extends ConsumerWidget {
-  const _ToolbarSaveButton({
+  const new({
     required this.entryId,
     required this.unsaved,
     required this.compact,

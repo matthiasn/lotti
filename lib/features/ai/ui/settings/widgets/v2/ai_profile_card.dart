@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 /// trailing `⋯` exposes [menuActions]. See the ASCII layout sketch at the foot
 /// of `ai_model_card.dart`.
 class AiProfileCard extends StatelessWidget {
-  const AiProfileCard({
+  const new({
     required this.profile,
     required this.isInUse,
     required this.providerTypeFor,
@@ -193,7 +193,7 @@ class AiProfileCard extends StatelessWidget {
 }
 
 class _ProfileSlot {
-  const _ProfileSlot({
+  const new({
     required this.icon,
     required this.label,
     required this.modelId,
@@ -205,7 +205,7 @@ class _ProfileSlot {
 }
 
 class _ProfileSlotRow extends StatelessWidget {
-  const _ProfileSlotRow({required this.slot, required this.modelName});
+  const new({required this.slot, required this.modelName});
 
   final _ProfileSlot slot;
   final String? modelName;

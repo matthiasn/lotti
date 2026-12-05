@@ -46,7 +46,7 @@ void main() {
 /// Deterministic API-key scenario: a key drawn from a mixed charset plus
 /// whitespace padding, both derived from (length, seed) ints.
 class _ApiKeyScenario {
-  _ApiKeyScenario(int length, int seed) {
+  new(int length, int seed) {
     const charset =
         'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_';
     final buffer = StringBuffer();

@@ -16,9 +16,9 @@ part of 'agent_template_seeding_test.dart';
 enum _SeedOp { start, rename, deleteTemplate, unassign, deleteSoul, deliver }
 
 class _SeedStep {
-  const _SeedStep(this.op, this.device, this.arg);
+  const new(this.op, this.device, this.arg);
 
-  factory _SeedStep.decode(int code) => _SeedStep(
+  factory decode(int code) => _SeedStep(
     _SeedOp.values[code % _SeedOp.values.length],
     (code ~/ _SeedOp.values.length) % 3,
     code ~/ (_SeedOp.values.length * 3),
@@ -35,13 +35,14 @@ class _SeedStep {
 }
 
 extension _AnySeedTrace on glados.Any {
-  glados.Generator<List<_SeedStep>> get seedTrace => glados.ListAnys(this)
-      .listWithLengthInRange(
-        1,
-        24,
-        glados.IntAnys(this).intInRange(0, _SeedOp.values.length * 24),
-      )
-      .map((codes) => [for (final code in codes) _SeedStep.decode(code)]);
+  glados.Generator<List<_SeedStep>> get seedTrace =>
+      glados.ListAnys(this)
+          .listWithLengthInRange(
+            1,
+            24,
+            glados.IntAnys(this).intInRange(0, _SeedOp.values.length * 24),
+          )
+          .map((codes) => [for (final code in codes) _SeedStep.decode(code)]);
 }
 
 /// The three rows a seed writes under a well-known id: the template and the
@@ -49,7 +50,7 @@ extension _AnySeedTrace on glados.Any {
 final String _seededAssignmentId = seededSoulAssignmentLinkId(tomTemplateId);
 
 class _SeedBench {
-  _SeedBench() {
+  new() {
     replicas = [network.join('hA'), network.join('hB'), network.join('hC')];
     devices = [for (final r in replicas) DefaultSeedingDevice(r.device)];
   }

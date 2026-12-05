@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// chart-mode toggle. This widget just maps the integer day spans to labelled
 /// segments ("30d", "90d", …) so both pages share one mapping.
 class TimeSpanSegmentedControl extends StatelessWidget {
-  const TimeSpanSegmentedControl({
+  const new({
     required this.timeSpanDays,
     required this.onValueChanged,
     this.segments = const [30, 90, 180, 365],

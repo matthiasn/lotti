@@ -518,7 +518,7 @@ void main() {
 /// Static config the [_AxisSwapHost] flips between when its state is
 /// swapped.
 class _AxisSwapHarness {
-  _AxisSwapHarness({
+  new({
     required this.rows,
     required this.initialGroupAxes,
     required this.initialSortAxes,
@@ -537,7 +537,7 @@ class _AxisSwapHarness {
 /// swapped axes on demand, so the shell's `didUpdateWidget` fires against a
 /// preserved State (the only way to exercise the axis-reseat path).
 class _AxisSwapHost extends StatefulWidget {
-  const _AxisSwapHost({required this.config, super.key});
+  const new({required this.config, super.key});
   final _AxisSwapHarness config;
 
   @override

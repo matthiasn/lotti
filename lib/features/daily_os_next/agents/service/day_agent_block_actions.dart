@@ -20,7 +20,7 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_reads
 ///
 /// Every refusal throws [DayAgentCaptureException].
 class DayAgentBlockActions {
-  DayAgentBlockActions({
+  new({
     required this.syncService,
     required this.journalDb,
     required this.reads,
@@ -342,7 +342,7 @@ class DayAgentBlockActions {
 /// to it. The task exists — [taskId] — so a caller can say so and point to it
 /// instead of creating another on retry.
 class DayAgentTaskNotLinkedException implements Exception {
-  const DayAgentTaskNotLinkedException({
+  const new({
     required this.taskId,
     required this.blockId,
     required this.cause,

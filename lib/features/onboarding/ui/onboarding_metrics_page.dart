@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// Mobile / legacy wrapper that keeps the `SliverBoxAdapterPage` chrome and
 /// delegates content to [OnboardingMetricsBody], mirroring `MaintenancePage`.
 class OnboardingMetricsPage extends StatelessWidget {
-  const OnboardingMetricsPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +36,7 @@ class OnboardingMetricsPage extends StatelessWidget {
 /// The diagnostic data is localized like the rest of Settings; event wire
 /// names remain technical identifiers so they can be correlated with logs.
 class OnboardingMetricsBody extends StatefulWidget {
-  const OnboardingMetricsBody({super.key});
+  const new({super.key});
 
   @override
   State<OnboardingMetricsBody> createState() => _OnboardingMetricsBodyState();
@@ -169,7 +169,7 @@ class _OnboardingMetricsBodyState extends State<OnboardingMetricsBody> {
 }
 
 class _FunnelReport {
-  const _FunnelReport({required this.state});
+  const new({required this.state});
 
   final OnboardingFunnelState state;
 }

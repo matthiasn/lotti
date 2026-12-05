@@ -10,7 +10,7 @@ import 'package:flutter/widgets.dart';
 /// the descriptors below.
 @immutable
 class AgentListRowData {
-  const AgentListRowData({
+  const new({
     required this.id,
     required this.title,
     required this.searchKey,
@@ -67,7 +67,7 @@ enum AgentListPillTone { neutral, interactive, warning, error, info, muted }
 /// One pill rendered inline in [AgentListRowData.pills].
 @immutable
 class AgentListPill {
-  const AgentListPill({
+  const new({
     required this.label,
     this.tone = AgentListPillTone.neutral,
     this.customColor,
@@ -85,14 +85,14 @@ class AgentListPill {
 /// Sealed descriptor for a row's optional leading element. Concrete
 /// variants stay narrow on purpose.
 sealed class AgentListLeading {
-  const AgentListLeading();
+  const new();
 }
 
 /// Hue-tinted initial-tile (currently used for soul avatars). The row
 /// renders this through `SoulAvatar` so all listing pages share a single
 /// avatar primitive.
 class AgentListAvatarLeading extends AgentListLeading {
-  const AgentListAvatarLeading({
+  const new({
     required this.label,
     required this.hue,
     this.size = 20,
@@ -104,7 +104,7 @@ class AgentListAvatarLeading extends AgentListLeading {
 
 /// Plain icon leading (e.g. Souls' psychology icon, Pending Wakes' alarm).
 class AgentListIconLeading extends AgentListLeading {
-  const AgentListIconLeading({
+  const new({
     required this.icon,
     this.color,
     this.size = 20,
@@ -119,7 +119,7 @@ class AgentListIconLeading extends AgentListLeading {
 /// one section per axis in the Filters popover.
 @immutable
 class AgentListFilterAxis {
-  const AgentListFilterAxis({
+  const new({
     required this.id,
     required this.sectionLabel,
     required this.options,
@@ -143,7 +143,7 @@ class AgentListFilterAxis {
 /// One row in an [AgentListFilterAxis]'s popover section.
 @immutable
 class AgentListFilterOption {
-  const AgentListFilterOption({
+  const new({
     required this.id,
     required this.label,
     required this.count,
@@ -169,7 +169,7 @@ class AgentListFilterOption {
 /// of [AgentListGroup]s.
 @immutable
 class AgentListGroupAxis {
-  const AgentListGroupAxis({
+  const new({
     required this.id,
     required this.label,
     required this.buildGroups,
@@ -183,7 +183,7 @@ class AgentListGroupAxis {
 /// One sort axis (Recent / Oldest / Name…).
 @immutable
 class AgentListSortAxis {
-  const AgentListSortAxis({
+  const new({
     required this.id,
     required this.label,
     required this.compare,
@@ -198,7 +198,7 @@ class AgentListSortAxis {
 /// collapse state.
 @immutable
 class AgentListGroup {
-  const AgentListGroup({
+  const new({
     required this.id,
     required this.label,
     required this.items,

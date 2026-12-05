@@ -21,7 +21,7 @@ import 'package:material_ui/material_ui.dart';
 /// newest is offered. Renders nothing otherwise; [bottomGap] follows the
 /// offer and is part of it, as on the post-call offer above it.
 class UnsortedCaptureOffer extends ConsumerWidget {
-  const UnsortedCaptureOffer({
+  const new({
     required this.relationshipId,
     required this.personName,
     required this.entries,

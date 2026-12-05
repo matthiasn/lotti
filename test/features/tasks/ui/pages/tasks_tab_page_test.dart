@@ -2988,7 +2988,7 @@ void main() {
 }
 
 class _StubSavedTaskFiltersController extends SavedTaskFiltersController {
-  _StubSavedTaskFiltersController(this._seed);
+  new(this._seed);
   final List<SavedTaskFilter> _seed;
 
   @override

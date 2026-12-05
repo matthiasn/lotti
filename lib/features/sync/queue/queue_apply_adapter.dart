@@ -11,8 +11,9 @@ import 'package:matrix/matrix.dart';
 
 const _logSub = 'queue.apply';
 
-typedef HasOlderActiveInboundEntry =
-    Future<bool> Function(InboundQueueEntry entry);
+typedef HasOlderActiveInboundEntry = Future<bool> Function(
+  InboundQueueEntry entry,
+);
 
 bool _containsOnboardingSnapshotEnd(SyncMessage message) {
   return switch (message) {
@@ -46,7 +47,7 @@ bool _containsOnboardingSnapshotEnd(SyncMessage message) {
 /// so the subsequent per-entry apply call reuses them instead of
 /// preparing a second time.
 class QueueApplyAdapter {
-  QueueApplyAdapter({
+  new({
     required this._processor,
     required this._journalDb,
     required this._logging,
@@ -444,10 +445,8 @@ class QueueApplyAdapter {
 /// returned null) — in which case [terminalOutcome] is set — or the
 /// row is ready for apply and [prepared] carries the resolved payload.
 class _PreparedState {
-  const _PreparedState.ready(PreparedSyncEvent this.prepared)
-    : terminalOutcome = null;
-  const _PreparedState.terminal(ApplyOutcome this.terminalOutcome)
-    : prepared = null;
+  const new ready(PreparedSyncEvent this.prepared) : terminalOutcome = null;
+  const new terminal(ApplyOutcome this.terminalOutcome) : prepared = null;
 
   final PreparedSyncEvent? prepared;
   final ApplyOutcome? terminalOutcome;

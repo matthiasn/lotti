@@ -43,7 +43,7 @@ enum DesignSystemTextInputShape { rounded, pill }
 /// [trailingIconTooltip]), and an [errorText] that switches the field to its
 /// error state. [enabled] toggles interactivity.
 class DesignSystemTextInput extends StatefulWidget {
-  const DesignSystemTextInput({
+  const new({
     this.controller,
     this.size = DesignSystemTextInputSize.medium,
     this.shape = DesignSystemTextInputShape.rounded,
@@ -465,7 +465,7 @@ class _DesignSystemTextInputState extends State<DesignSystemTextInput> {
 }
 
 class _TextInputSpec {
-  const _TextInputSpec({
+  const new({
     required this.fieldHeight,
     required this.borderRadius,
     required this.contentPadding,
@@ -479,7 +479,7 @@ class _TextInputSpec {
     required this.errorStyle,
   });
 
-  factory _TextInputSpec.fromTokens(
+  factory fromTokens(
     DsTokens tokens,
     DesignSystemTextInputSize size,
   ) {

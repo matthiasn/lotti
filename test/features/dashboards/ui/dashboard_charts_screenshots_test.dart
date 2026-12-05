@@ -103,38 +103,28 @@ List<JournalEntity> _hydrationRecordings() {
   ];
 }
 
-const _workoutConfig =
-    DashboardItem.workoutChart(
-          workoutType: 'running',
-          displayName: 'Running calories',
-          color: '#0000FF',
-          valueType: WorkoutValueType.energy,
-        )
-        as DashboardWorkoutItem;
-const _hrConfig =
-    DashboardItem.healthChart(
-          color: '#FF0000',
-          healthType: 'HealthDataType.RESTING_HEART_RATE',
-        )
-        as DashboardHealthItem;
-const _stepsConfig =
-    DashboardItem.healthChart(
-          color: '#00FF00',
-          healthType: 'cumulative_step_count',
-        )
-        as DashboardHealthItem;
-const _bpConfig =
-    DashboardItem.healthChart(
-          color: '#FF0000',
-          healthType: 'BLOOD_PRESSURE',
-        )
-        as DashboardHealthItem;
-const _bmiConfig =
-    DashboardItem.healthChart(
-          color: '#0000FF',
-          healthType: 'BODY_MASS_INDEX',
-        )
-        as DashboardHealthItem;
+const _workoutConfig = DashboardItem.workoutChart(
+  workoutType: 'running',
+  displayName: 'Running calories',
+  color: '#0000FF',
+  valueType: WorkoutValueType.energy,
+) as DashboardWorkoutItem;
+const _hrConfig = DashboardItem.healthChart(
+  color: '#FF0000',
+  healthType: 'HealthDataType.RESTING_HEART_RATE',
+) as DashboardHealthItem;
+const _stepsConfig = DashboardItem.healthChart(
+  color: '#00FF00',
+  healthType: 'cumulative_step_count',
+) as DashboardHealthItem;
+const _bpConfig = DashboardItem.healthChart(
+  color: '#FF0000',
+  healthType: 'BLOOD_PRESSURE',
+) as DashboardHealthItem;
+const _bmiConfig = DashboardItem.healthChart(
+  color: '#0000FF',
+  healthType: 'BODY_MASS_INDEX',
+) as DashboardHealthItem;
 
 MeasurableDataType _dataType({
   required String id,

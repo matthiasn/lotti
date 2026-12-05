@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// model is fetched from Hugging Face on first use). ≥44pt targets; the active
 /// model carries a leading accent check + selected semantics.
 class TtsModelSelector extends StatelessWidget {
-  const TtsModelSelector({
+  const new({
     required this.modelId,
     required this.onChanged,
     this.models = kTtsModels,
@@ -48,7 +48,7 @@ class TtsModelSelector extends StatelessWidget {
 }
 
 class _ModelRow extends StatelessWidget {
-  const _ModelRow({
+  const new({
     required this.model,
     required this.selected,
     required this.showRecommended,

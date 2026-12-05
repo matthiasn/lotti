@@ -167,7 +167,7 @@ void main() {
     when(
       () => nav.desktopTaskDetailStack,
     ).thenReturn(ValueNotifier<List<String>>(<String>['task-1']));
-    if (getIt.isRegistered<NavService>()) getIt.unregister<NavService>();
+    if (getIt.isRegistered<NavService>()) await getIt.unregister<NavService>();
     getIt.registerSingleton<NavService>(nav);
     addTearDown(() {
       if (getIt.isRegistered<NavService>()) getIt.unregister<NavService>();
@@ -576,7 +576,7 @@ void main() {
 }
 
 class _FixedOffsetTaskAppBarController extends TaskAppBarController {
-  _FixedOffsetTaskAppBarController(this._offset);
+  new(this._offset);
 
   final double _offset;
 

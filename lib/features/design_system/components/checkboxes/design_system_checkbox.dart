@@ -17,7 +17,7 @@ enum DesignSystemCheckboxVisualState {
 /// [DesignSystemCheckboxVisualState] for widgetbook/tests. Requires either a
 /// visible [label] or a [semanticsLabel].
 class DesignSystemCheckbox extends StatefulWidget {
-  const DesignSystemCheckbox({
+  const new({
     required this.value,
     required this.onChanged,
     this.label,
@@ -159,7 +159,7 @@ class _DesignSystemCheckboxState extends State<DesignSystemCheckbox> {
 }
 
 class _CheckboxContent extends StatelessWidget {
-  const _CheckboxContent({
+  const new({
     required this.gap,
     required this.boxSize,
     required this.borderRadius,
@@ -244,7 +244,7 @@ class _CheckboxContent extends StatelessWidget {
 }
 
 class _CheckboxSizeSpec {
-  const _CheckboxSizeSpec({
+  const new({
     required this.checkboxSize,
     required this.glyphSize,
     required this.glyphStrokeWidth,
@@ -253,7 +253,7 @@ class _CheckboxSizeSpec {
     required this.labelStyle,
   });
 
-  factory _CheckboxSizeSpec.fromTokens(DsTokens tokens) {
+  factory fromTokens(DsTokens tokens) {
     const checkboxSize = ControlSizes.checkbox;
     const glyphStrokeWidth = BorderWidths.emphasis;
     final glyphSize = checkboxSize - (tokens.spacing.step1 * 2);
@@ -277,14 +277,14 @@ class _CheckboxSizeSpec {
 }
 
 class _CheckboxStyleSpec {
-  const _CheckboxStyleSpec({
+  const new({
     required this.backgroundColor,
     required this.borderColor,
     required this.glyphColor,
     required this.labelColor,
   });
 
-  factory _CheckboxStyleSpec.fromTokens({
+  factory fromTokens({
     required DsTokens tokens,
     required bool enabled,
     required bool? value,
@@ -330,7 +330,7 @@ class _CheckboxStyleSpec {
 }
 
 class _CheckboxGlyphPainter extends CustomPainter {
-  const _CheckboxGlyphPainter({
+  const new({
     required this.color,
     required this.strokeWidth,
     required this.isMixed,

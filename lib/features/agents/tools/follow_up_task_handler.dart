@@ -36,7 +36,7 @@ import 'package:uuid/uuid.dart';
 /// The new task inherits the source task's category and project. Priority
 /// defaults to P2 if not specified.
 class FollowUpTaskHandler {
-  FollowUpTaskHandler({
+  new({
     required this._persistenceLogic,
     required this._journalDb,
     this._domainLogger,

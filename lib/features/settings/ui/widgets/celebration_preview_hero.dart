@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// The burst uses [params] directly (a single variant), so it reflects the
 /// slider values live as you drag them.
 class CelebrationPreviewHero extends StatefulWidget {
-  const CelebrationPreviewHero({
+  const new({
     required this.params,
     this.neighbours = 2,
     this.replayTick = 0,
@@ -165,7 +165,7 @@ class _CelebrationPreviewHeroState extends State<CelebrationPreviewHero>
 /// row ([onTap] non-null) is fully opaque and tappable; neighbours are [dimmed]
 /// and inert, present only to give the burst a surrounding context.
 class _PreviewRow extends StatelessWidget {
-  const _PreviewRow({
+  const new({
     required this.checked,
     required this.title,
     this.dimmed = false,

@@ -37,7 +37,7 @@ abstract final class SidebarActivitySummaryKeys {
 /// fill or frame of its own; expanded, its heading drops the compact metrics,
 /// because each detail card already shows its own elapsed time or count.
 class SidebarActivitySummary extends ConsumerStatefulWidget {
-  const SidebarActivitySummary({this.showAudio = true, super.key});
+  const new({this.showAudio = true, super.key});
 
   /// Whether a running take shows; false on a build with no recorder
   /// (Flatpak).
@@ -175,7 +175,7 @@ String compactSidebarActivityDuration(Duration duration) {
 }
 
 class _ActivitySurface extends StatelessWidget {
-  const _ActivitySurface({
+  const new({
     required this.metrics,
     required this.semanticsLabel,
     required this.expanded,
@@ -307,7 +307,7 @@ class _ActivitySurface extends StatelessWidget {
 }
 
 class _ActivityDetails extends StatelessWidget {
-  const _ActivityDetails({
+  const new({
     required this.showAudio,
     required this.showTimer,
     required this.showWakeQueue,
@@ -339,7 +339,7 @@ class _ActivityDetails extends StatelessWidget {
 }
 
 class _ActivityMetric extends StatelessWidget {
-  const _ActivityMetric({
+  const new({
     required this.icon,
     required this.value,
     required this.tooltip,
@@ -377,7 +377,7 @@ class _ActivityMetric extends StatelessWidget {
 }
 
 class _AgentCounts {
-  const _AgentCounts({required this.active, required this.queued});
+  const new({required this.active, required this.queued});
 
   final int active;
   final int queued;

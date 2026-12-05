@@ -5,7 +5,7 @@ part 'config.g.dart';
 
 @Freezed(toStringOverride: false)
 abstract class MatrixConfig with _$MatrixConfig {
-  const factory MatrixConfig({
+  const factory({
     required String homeServer,
     required String user,
     required String password,
@@ -16,8 +16,7 @@ abstract class MatrixConfig with _$MatrixConfig {
     @JsonKey(includeIfNull: false) BundleAttestation? attestation,
   }) = _MatrixConfig;
 
-  factory MatrixConfig.fromJson(Map<String, dynamic> json) =>
-      _$MatrixConfigFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$MatrixConfigFromJson(json);
 }
 
 /// Which role this bundle plays in the provisioning flow. Tells the
@@ -43,20 +42,20 @@ enum SyncBundleKind {
 /// `iat`/`exp` are Unix seconds; `sig` is unpadded Base64url.
 @freezed
 abstract class BundleAttestation with _$BundleAttestation {
-  const factory BundleAttestation({
+  const factory({
     required String kid,
     required int iat,
     required int exp,
     required String sig,
   }) = _BundleAttestation;
 
-  factory BundleAttestation.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$BundleAttestationFromJson(json);
 }
 
 @Freezed(toStringOverride: false)
 abstract class SyncProvisioningBundle with _$SyncProvisioningBundle {
-  const factory SyncProvisioningBundle({
+  const factory({
     required int v,
     required SyncBundleKind kind,
     required String homeServer,
@@ -66,9 +65,9 @@ abstract class SyncProvisioningBundle with _$SyncProvisioningBundle {
     @JsonKey(includeIfNull: false) BundleAttestation? att,
   }) = _SyncProvisioningBundle;
 
-  const SyncProvisioningBundle._();
+  const new _();
 
-  factory SyncProvisioningBundle.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$SyncProvisioningBundleFromJson(json);
 
   @override

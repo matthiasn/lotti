@@ -52,22 +52,20 @@ void main() {
     ),
   );
 
-  final planned =
-      JournalEntity.event(
-            meta: Metadata(
-              id: 'meeting-1',
-              createdAt: now,
-              updatedAt: now,
-              dateFrom: defaultStart,
-              dateTo: defaultStart.add(const Duration(hours: 1)),
-            ),
-            data: const EventData(
-              title: 'Meet Pip',
-              stars: 0,
-              status: EventStatus.planned,
-            ),
-          )
-          as JournalEvent;
+  final planned = JournalEntity.event(
+    meta: Metadata(
+      id: 'meeting-1',
+      createdAt: now,
+      updatedAt: now,
+      dateFrom: defaultStart,
+      dateTo: defaultStart.add(const Duration(hours: 1)),
+    ),
+    data: const EventData(
+      title: 'Meet Pip',
+      stars: 0,
+      status: EventStatus.planned,
+    ),
+  ) as JournalEvent;
 
   setUpAll(registerAllFallbackValues);
 

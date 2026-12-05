@@ -9,7 +9,7 @@ import 'package:lotti/services/entities_cache_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ProcessingCategoryFilterButton extends ConsumerWidget {
-  const ProcessingCategoryFilterButton({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -50,7 +50,7 @@ enum RefineProblem {
 /// drop nullable fields rather than carrying stale values forward.
 @immutable
 class RefineState {
-  const RefineState({
+  const new({
     required this.phase,
     required this.transcript,
     required this.currentPlan,
@@ -120,7 +120,7 @@ class RefineState {
 /// returns to `idle` (so the user can try again); `keepTalking` re-enters
 /// `listening` with the existing transcript still attached.
 class RefineController extends Notifier<RefineState> {
-  RefineController(this.originalPlan);
+  new(this.originalPlan);
 
   final DraftPlan originalPlan;
   String _transcriptPrefix = '';

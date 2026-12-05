@@ -15,7 +15,7 @@ import 'goal_agent_spec.dart';
 /// An expected tool call: name plus an optional argument subset that must
 /// appear in at least one call of that name.
 class GoalAgentExpectedToolCall {
-  const GoalAgentExpectedToolCall(
+  const new(
     this.name, {
     this.expectedArgumentsSubset = const {},
   });
@@ -32,7 +32,7 @@ class GoalAgentExpectedToolCall {
 /// report), and [maxToolCallCounts] ("exactly once" and "never" are both
 /// counts).
 class GoalAgentEvalScenario {
-  const GoalAgentEvalScenario({
+  const new({
     required this.id,
     required this.policyRuleId,
     required this.description,

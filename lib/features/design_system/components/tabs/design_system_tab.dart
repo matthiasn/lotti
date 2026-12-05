@@ -29,7 +29,7 @@ enum DesignSystemTabShape {
 /// hover/pressed visuals; [forcedState] pins a [DesignSystemTabVisualState] for
 /// widgetbook/tests. Requires a visible [label] or a [semanticsLabel].
 class DesignSystemTab extends StatefulWidget {
-  const DesignSystemTab({
+  const new({
     required this.selected,
     required this.onPressed,
     this.size = DesignSystemTabSize.defaultSize,
@@ -226,7 +226,7 @@ class _DesignSystemTabState extends State<DesignSystemTab> {
 }
 
 class _TabContent extends StatelessWidget {
-  const _TabContent({
+  const new({
     required this.sizeSpec,
     required this.styleSpec,
     this.label,
@@ -307,7 +307,7 @@ class _TabContent extends StatelessWidget {
 }
 
 class _TabIcon extends StatelessWidget {
-  const _TabIcon({
+  const new({
     required this.icon,
     required this.sizeSpec,
     required this.color,
@@ -415,7 +415,7 @@ abstract final class _TabContentMetrics {
 }
 
 class _TabSizeSpec {
-  const _TabSizeSpec({
+  const new({
     required this.height,
     required this.horizontalPadding,
     required this.topPadding,
@@ -431,7 +431,7 @@ class _TabSizeSpec {
     required this.cornerRadius,
   });
 
-  factory _TabSizeSpec.fromTokens(
+  factory fromTokens(
     DsTokens tokens,
     DesignSystemTabSize size,
   ) {
@@ -494,7 +494,7 @@ class _TabSizeSpec {
 }
 
 class _TabStyleSpec {
-  const _TabStyleSpec({
+  const new({
     required this.backgroundColor,
     required this.labelColor,
     required this.leadingIconColor,
@@ -504,7 +504,7 @@ class _TabStyleSpec {
     required this.showDivider,
   });
 
-  factory _TabStyleSpec.fromTokens({
+  factory fromTokens({
     required DsTokens tokens,
     required bool selected,
     required bool enabled,

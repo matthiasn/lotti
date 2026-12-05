@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// varying brightness. Provides a semi-transparent dark backdrop with
 /// blur effect.
 class GlassIconContainer extends StatelessWidget {
-  const GlassIconContainer({
+  const new({
     required this.child,
     this.size = 40,
     this.borderRadius = 999,

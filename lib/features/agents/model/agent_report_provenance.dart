@@ -14,7 +14,7 @@ const taskAgentInferenceProvenanceKey = 'taskAgentInferenceV1';
 /// never included.
 @immutable
 class InferenceRouteSnapshot {
-  const InferenceRouteSnapshot({
+  const new({
     required this.providerModelId,
     required this.modelName,
     required this.servingProviderType,
@@ -25,7 +25,7 @@ class InferenceRouteSnapshot {
     this.servingProviderConfigId,
   });
 
-  factory InferenceRouteSnapshot.fromResolvedProfile(
+  factory fromResolvedProfile(
     ResolvedProfile profile,
   ) {
     final model = profile.thinkingModel;
@@ -44,7 +44,7 @@ class InferenceRouteSnapshot {
     );
   }
 
-  factory InferenceRouteSnapshot.fromJson(Map<String, Object?> json) {
+  factory fromJson(Map<String, Object?> json) {
     return InferenceRouteSnapshot(
       modelConfigId: json['modelConfigId'] as String?,
       providerModelId: json['providerModelId']! as String,
@@ -125,7 +125,7 @@ enum ReportContentAuthor { executor, finalizer }
 /// Immutable inference context captured once for a wake.
 @immutable
 class InferenceRunSnapshot {
-  const InferenceRunSnapshot({
+  const new({
     required this.runKey,
     required this.threadId,
     required this.executor,
@@ -145,7 +145,7 @@ class InferenceRunSnapshot {
 /// Typed v1 carrier stored under [taskAgentInferenceProvenanceKey].
 @immutable
 class ReportInferenceProvenance {
-  const ReportInferenceProvenance({
+  const new({
     required this.runKey,
     required this.threadId,
     required this.executor,
@@ -157,7 +157,7 @@ class ReportInferenceProvenance {
     this.finalizerOutcome,
   });
 
-  factory ReportInferenceProvenance.executorOnly(
+  factory executorOnly(
     InferenceRunSnapshot snapshot,
   ) {
     return ReportInferenceProvenance(
@@ -177,7 +177,7 @@ class ReportInferenceProvenance {
   /// a rejected or failed edit leaves the executor's draft as the report.
   ///
   /// [accepted]: ReportFinalizerOutcome.accepted
-  factory ReportInferenceProvenance.edited(
+  factory edited(
     InferenceRunSnapshot snapshot, {
     required InferenceRouteSnapshot finalizer,
     required ReportFinalizerOutcome outcome,
@@ -197,7 +197,7 @@ class ReportInferenceProvenance {
     );
   }
 
-  factory ReportInferenceProvenance.fromJson(Map<String, Object?> json) {
+  factory fromJson(Map<String, Object?> json) {
     final finalizerJson = json['finalizer'];
     return ReportInferenceProvenance(
       runKey: json['runKey']! as String,

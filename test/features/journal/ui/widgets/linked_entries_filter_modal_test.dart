@@ -33,7 +33,7 @@ const _CommittedFilter _defaultFilter = (
 /// One opened modal: the page's container, the English catalog and the
 /// finders every scenario reaches for.
 class _OpenedModal {
-  const _OpenedModal(this.tester, this.container, this.messages);
+  const new(this.tester, this.container, this.messages);
 
   final WidgetTester tester;
   final ProviderContainer container;

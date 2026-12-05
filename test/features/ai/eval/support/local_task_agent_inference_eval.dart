@@ -25,21 +25,19 @@ export 'eval_text_matchers.dart' show containsAffirmativeReportClaim;
 
 const localTaskAgentEvalKind = 'lotti.localTaskAgentInferenceEvalReport';
 
-final _defaultTaskAgentEvalSoul =
-    AgentDomainEntity.soulDocumentVersion(
-          id: 'eval-$lauraSoulId-v1',
-          agentId: lauraSoulId,
-          version: 1,
-          status: SoulDocumentVersionStatus.active,
-          authoredBy: 'system',
-          createdAt: DateTime.utc(2026, 7, 10),
-          vectorClock: null,
-          voiceDirective: lauraSoulVoiceDirective,
-          toneBounds: lauraSoulToneBounds,
-          coachingStyle: lauraSoulCoachingStyle,
-          antiSycophancyPolicy: lauraSoulAntiSycophancyPolicy,
-        )
-        as SoulDocumentVersionEntity;
+final _defaultTaskAgentEvalSoul = AgentDomainEntity.soulDocumentVersion(
+  id: 'eval-$lauraSoulId-v1',
+  agentId: lauraSoulId,
+  version: 1,
+  status: SoulDocumentVersionStatus.active,
+  authoredBy: 'system',
+  createdAt: DateTime.utc(2026, 7, 10),
+  vectorClock: null,
+  voiceDirective: lauraSoulVoiceDirective,
+  toneBounds: lauraSoulToneBounds,
+  coachingStyle: lauraSoulCoachingStyle,
+  antiSycophancyPolicy: lauraSoulAntiSycophancyPolicy,
+) as SoulDocumentVersionEntity;
 
 const defaultLocalTaskAgentEvalProfiles = [
   LocalTaskAgentEvalProfile(
@@ -151,7 +149,7 @@ LocalTaskAgentEvalPromptVariant parseLocalTaskAgentEvalPromptVariant(
 }
 
 class LocalTaskAgentEvalProfile {
-  const LocalTaskAgentEvalProfile({
+  const new({
     required this.name,
     required this.providerModelId,
     required this.modelClass,
@@ -171,7 +169,7 @@ class LocalTaskAgentEvalProfile {
 }
 
 class LocalTaskAgentExpectedToolCall {
-  const LocalTaskAgentExpectedToolCall({
+  const new({
     required this.name,
     this.expectedArgumentsSubset = const {},
   });
@@ -188,7 +186,7 @@ class LocalTaskAgentExpectedToolCall {
 }
 
 class LocalTaskAgentEvalScenario {
-  const LocalTaskAgentEvalScenario({
+  const new({
     required this.id,
     required this.systemPrompt,
     required this.userMessage,
@@ -754,23 +752,21 @@ Map<String, Object?> buildLocalTaskAgentEvalMaterialTaskState(
 }
 
 LocalTaskAgentEvalScenario defaultLocalTaskAgentWakeScenario() {
-  final version =
-      AgentDomainEntity.agentTemplateVersion(
-            id: 'local-task-agent-eval-template-version',
-            agentId: 'local-task-agent-eval-template',
-            version: 1,
-            status: AgentTemplateVersionStatus.active,
-            directives:
-                'Be precise, avoid redundant task updates, and publish a '
-                'short user-facing report only after required changes are '
-                'queued.',
-            generalDirective: taskAgentGeneralDirective,
-            reportDirective: taskAgentReportDirective,
-            authoredBy: 'system',
-            createdAt: DateTime.utc(2026, 6, 21),
-            vectorClock: null,
-          )
-          as AgentTemplateVersionEntity;
+  final version = AgentDomainEntity.agentTemplateVersion(
+    id: 'local-task-agent-eval-template-version',
+    agentId: 'local-task-agent-eval-template',
+    version: 1,
+    status: AgentTemplateVersionStatus.active,
+    directives:
+        'Be precise, avoid redundant task updates, and publish a '
+        'short user-facing report only after required changes are '
+        'queued.',
+    generalDirective: taskAgentGeneralDirective,
+    reportDirective: taskAgentReportDirective,
+    authoredBy: 'system',
+    createdAt: DateTime.utc(2026, 6, 21),
+    vectorClock: null,
+  ) as AgentTemplateVersionEntity;
 
   return LocalTaskAgentEvalScenario(
     id: 'task_agent_first_wake_metadata_and_report',
@@ -1372,29 +1368,26 @@ String _buildEvalSystemPrompt(
   String? modelId,
   String? reportDirective,
 }) {
-  final version =
-      AgentDomainEntity.agentTemplateVersion(
-            id: 'melious-task-agent-eval-${variant.name}',
-            agentId: 'melious-task-agent-eval',
-            version: 1,
-            status: AgentTemplateVersionStatus.active,
-            directives: '',
-            generalDirective:
-                '$taskAgentGeneralDirective${_evalVariantDirective(variant)}',
-            reportDirective:
-                reportDirective ?? _reportDirectiveForVariant(variant),
-            // A variant is a tuned directive, not seeded text, so it must not
-            // claim system authorship: since ADR 0052 that is the provenance
-            // signal saying "these are Lotti's own directives", and claiming it
-            // here would make the prompt builder drop the very variant this
-            // matrix exists to measure. The `production` variant appends
-            // nothing, so it still resolves to the shipped stock prompt through
-            // the text sentinel.
-            authoredBy: AgentAuthors.evolutionAgent,
-            createdAt: DateTime.utc(2026, 7, 10),
-            vectorClock: null,
-          )
-          as AgentTemplateVersionEntity;
+  final version = AgentDomainEntity.agentTemplateVersion(
+    id: 'melious-task-agent-eval-${variant.name}',
+    agentId: 'melious-task-agent-eval',
+    version: 1,
+    status: AgentTemplateVersionStatus.active,
+    directives: '',
+    generalDirective:
+        '$taskAgentGeneralDirective${_evalVariantDirective(variant)}',
+    reportDirective: reportDirective ?? _reportDirectiveForVariant(variant),
+    // A variant is a tuned directive, not seeded text, so it must not
+    // claim system authorship: since ADR 0052 that is the provenance
+    // signal saying "these are Lotti's own directives", and claiming it
+    // here would make the prompt builder drop the very variant this
+    // matrix exists to measure. The `production` variant appends
+    // nothing, so it still resolves to the shipped stock prompt through
+    // the text sentinel.
+    authoredBy: AgentAuthors.evolutionAgent,
+    createdAt: DateTime.utc(2026, 7, 10),
+    vectorClock: null,
+  ) as AgentTemplateVersionEntity;
   return TaskAgentPromptBuilder.buildSystemPrompt(
     version: version,
     soulVersion: _defaultTaskAgentEvalSoul,
@@ -2094,7 +2087,7 @@ enum LocalTaskAgentEvalToolCallPhase { main, reportPass }
 /// [rawName] keeps what the model actually sent, so a run can report how often
 /// a model needed recovering rather than hiding it inside the score.
 class LocalTaskAgentEvalToolCall {
-  LocalTaskAgentEvalToolCall({
+  new({
     required String name,
     required this.argumentsJson,
     this.phase = LocalTaskAgentEvalToolCallPhase.main,
@@ -2156,7 +2149,7 @@ class LocalTaskAgentEvalToolCall {
 }
 
 class LocalTaskAgentEvalCaseResult {
-  const LocalTaskAgentEvalCaseResult({
+  const new({
     required this.profile,
     required this.scenario,
     required this.provider,
@@ -2347,7 +2340,7 @@ class LocalTaskAgentEvalCaseResult {
 }
 
 class LocalTaskAgentEvalReport {
-  const LocalTaskAgentEvalReport({
+  const new({
     required this.provider,
     required this.profiles,
     required this.scenarios,
@@ -2534,7 +2527,7 @@ String localTaskAgentEvalWakeRunKey(String profileName, String scenarioId) =>
     'task-eval:$scenarioId:$profileName';
 
 class LocalTaskAgentInferenceEvalRunner {
-  LocalTaskAgentInferenceEvalRunner({
+  new({
     required this.provider,
     required this.conversationRepository,
     required this.inferenceRepository,
@@ -2971,7 +2964,7 @@ class LocalTaskAgentInferenceEvalRunner {
 }
 
 class _LocalTaskAgentReportEditingResult {
-  const _LocalTaskAgentReportEditingResult({
+  const new({
     required this.completed,
     required this.attempts,
     required this.validationIssues,
@@ -2987,7 +2980,7 @@ class _LocalTaskAgentReportEditingResult {
 }
 
 class _LocalTaskAgentEvalStrategy extends ConversationStrategy {
-  _LocalTaskAgentEvalStrategy({required this.scenario});
+  new({required this.scenario});
 
   final LocalTaskAgentEvalScenario scenario;
   final _toolCalls = <LocalTaskAgentEvalToolCall>[];

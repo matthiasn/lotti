@@ -37,11 +37,10 @@ typedef ChatDictionaryCategoryResolver = Future<String?> Function();
 /// correction the caller's profile names for the route that heard the words,
 /// `heardBy`. A correction that fails keeps the words as heard — the
 /// recorder never loses a transcript to it.
-typedef ChatTranscriptCorrector =
-    Future<String> Function(
-      String transcript,
-      ResolvedInferenceProvider heardBy,
-    );
+typedef ChatTranscriptCorrector = Future<String> Function(
+  String transcript,
+  ResolvedInferenceProvider heardBy,
+);
 
 /// Saves the take at a temp path to the journal as a recording, answering
 /// whether it is now safely there.
@@ -72,7 +71,7 @@ typedef ChatFailedTakeKeeper = Future<bool> Function(String filePath);
 /// clock, temp-dir provider, transcription services); production reads the real
 /// services from Riverpod in [build].
 class ChatRecorderController extends Notifier<ChatRecorderState> {
-  ChatRecorderController({
+  new({
     record.AudioRecorder Function()? recorderFactory,
     int Function()? nowMillisProvider,
     Future<Directory> Function()? tempDirectoryProvider,

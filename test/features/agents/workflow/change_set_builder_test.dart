@@ -20,7 +20,7 @@ import '../../projects/test_utils.dart';
 import '../test_utils.dart';
 
 class _GeneratedFollowUpScenario {
-  const _GeneratedFollowUpScenario({
+  const new({
     required this.titleSeed,
     required this.dueSeed,
     required this.prioritySeed,
@@ -138,7 +138,7 @@ enum _GeneratedBuildStatusSlot {
 }
 
 class _GeneratedBuildExistingItemSpec {
-  const _GeneratedBuildExistingItemSpec({
+  const new({
     required this.itemSlot,
     required this.staleStatus,
     required this.freshStatus,
@@ -168,7 +168,7 @@ class _GeneratedBuildExistingItemSpec {
 }
 
 class _GeneratedBuildExistingSetSpec {
-  const _GeneratedBuildExistingSetSpec({
+  const new({
     required this.setSlot,
     required this.included,
     required this.createdAtOffset,
@@ -210,7 +210,7 @@ class _GeneratedBuildExistingSetSpec {
 }
 
 class _GeneratedBuildScenario {
-  const _GeneratedBuildScenario({
+  const new({
     required this.alpha,
     required this.beta,
     required this.gamma,
@@ -348,7 +348,7 @@ class _GeneratedBuildScenario {
 }
 
 class _ExpectedBuildResult {
-  const _ExpectedBuildResult({
+  const new({
     this.survivorId,
     this.resultItems = const [],
     this.resolvedSets = const [],
@@ -2499,8 +2499,7 @@ void main() {
           expect(
             writes.whereType<ChangeDecisionEntity>(),
             hasLength(1),
-            reason:
-                'a repeated final build must not record the same retraction again',
+            reason: 'a repeated final build must not record the same retraction again',
           );
         },
       );

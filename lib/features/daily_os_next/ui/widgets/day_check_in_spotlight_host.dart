@@ -28,7 +28,7 @@ import 'package:material_ui/material_ui.dart';
 /// - A scrim / "Not now" dismissal records the session skip and ends the
 ///   session, which removes the spotlight.
 class DayCheckInSpotlightHost extends ConsumerStatefulWidget {
-  const DayCheckInSpotlightHost({
+  const new({
     required this.ctaKey,
     required this.date,
     required this.enabled,

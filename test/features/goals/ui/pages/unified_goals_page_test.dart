@@ -58,7 +58,7 @@ int _heatmapRefreshes = 0;
 int _heatmapBuilds = 0;
 
 class _FakeHeatmapController extends HabitHeatmapController {
-  _FakeHeatmapController([this.streaks = const {}]);
+  new([this.streaks = const {}]);
 
   final Map<String, int> streaks;
 
@@ -89,46 +89,43 @@ void main() {
     String name, {
     AgentLifecycle lifecycle = AgentLifecycle.active,
     Set<String> categoryIds = const {},
-  }) =>
-      AgentDomainEntity.agent(
-            id: id,
-            agentId: id,
-            kind: AgentKinds.goalAgent,
-            displayName: name,
-            lifecycle: lifecycle,
-            mode: AgentInteractionMode.autonomous,
-            allowedCategoryIds: categoryIds,
-            currentStateId: '$id:state',
-            config: const AgentConfig(),
-            createdAt: DateTime(2026),
-            updatedAt: DateTime(2026),
-            vectorClock: null,
-          )
-          as AgentIdentityEntity;
+  }) => AgentDomainEntity.agent(
+    id: id,
+    agentId: id,
+    kind: AgentKinds.goalAgent,
+    displayName: name,
+    lifecycle: lifecycle,
+    mode: AgentInteractionMode.autonomous,
+    allowedCategoryIds: categoryIds,
+    currentStateId: '$id:state',
+    config: const AgentConfig(),
+    createdAt: DateTime(2026),
+    updatedAt: DateTime(2026),
+    vectorClock: null,
+  ) as AgentIdentityEntity;
 
   /// A goal spec claiming [habitFlossing] — [habitFlossingDueLater] stays
   /// unclaimed, so it must land in the "not in a goal" group.
   GoalSpecVersionEntity spec(String agentId, {GoalCriterion? criteria}) =>
       AgentDomainEntity.goalSpecVersion(
-            id: '$agentId:spec-v1',
-            agentId: agentId,
-            version: 1,
-            status: GoalSpecVersionStatus.active,
-            authoredBy: 'user',
-            title: 'Fitness',
-            statement: 'Stay in motion.',
-            criteria:
-                criteria ??
-                GoalCriterion.habit(
-                  criterionId: 'c1',
-                  habitId: habitFlossing.id,
-                  window: const GoalWindow.rollingDays(count: 7),
-                  targetCount: 4,
-                ),
-            createdAt: DateTime(2026),
-            vectorClock: null,
-          )
-          as GoalSpecVersionEntity;
+        id: '$agentId:spec-v1',
+        agentId: agentId,
+        version: 1,
+        status: GoalSpecVersionStatus.active,
+        authoredBy: 'user',
+        title: 'Fitness',
+        statement: 'Stay in motion.',
+        criteria:
+            criteria ??
+            GoalCriterion.habit(
+              criterionId: 'c1',
+              habitId: habitFlossing.id,
+              window: const GoalWindow.rollingDays(count: 7),
+              targetCount: 4,
+            ),
+        createdAt: DateTime(2026),
+        vectorClock: null,
+      ) as GoalSpecVersionEntity;
 
   GoalAgentHealth health(String agentId, {GoalCriterion? criteria}) => (
     trackStatus: GoalTrackStatus.onTrack,

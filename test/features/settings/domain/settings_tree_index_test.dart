@@ -23,7 +23,7 @@ List<SettingsNode> _tree({
 );
 
 class _GeneratedSettingsFlags {
-  const _GeneratedSettingsFlags({
+  const new({
     required this.enableHabits,
     required this.enableDashboards,
     required this.enableMatrix,

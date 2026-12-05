@@ -6,7 +6,7 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 
 class _GeneratedChangeItemStatuses {
-  const _GeneratedChangeItemStatuses(this.statuses);
+  const new(this.statuses);
 
   final List<ChangeItemStatus> statuses;
 
@@ -39,7 +39,7 @@ class _GeneratedChangeItemStatuses {
 }
 
 class _GeneratedResolvedAtScenario {
-  const _GeneratedResolvedAtScenario({
+  const new({
     required this.status,
     required this.existingStatus,
     required this.existingKind,

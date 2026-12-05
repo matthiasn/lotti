@@ -57,7 +57,7 @@ extension TaskPriorityExt on TaskPriority {
 
 @freezed
 sealed class TaskStatus with _$TaskStatus {
-  const factory TaskStatus.open({
+  const factory open({
     required String id,
     required DateTime createdAt,
     required int utcOffset,
@@ -65,7 +65,7 @@ sealed class TaskStatus with _$TaskStatus {
     Geolocation? geolocation,
   }) = TaskOpen;
 
-  const factory TaskStatus.inProgress({
+  const factory inProgress({
     required String id,
     required DateTime createdAt,
     required int utcOffset,
@@ -73,7 +73,7 @@ sealed class TaskStatus with _$TaskStatus {
     Geolocation? geolocation,
   }) = TaskInProgress;
 
-  const factory TaskStatus.groomed({
+  const factory groomed({
     required String id,
     required DateTime createdAt,
     required int utcOffset,
@@ -81,7 +81,7 @@ sealed class TaskStatus with _$TaskStatus {
     Geolocation? geolocation,
   }) = TaskGroomed;
 
-  const factory TaskStatus.blocked({
+  const factory blocked({
     required String id,
     required DateTime createdAt,
     required int utcOffset,
@@ -90,7 +90,7 @@ sealed class TaskStatus with _$TaskStatus {
     Geolocation? geolocation,
   }) = TaskBlocked;
 
-  const factory TaskStatus.onHold({
+  const factory onHold({
     required String id,
     required DateTime createdAt,
     required int utcOffset,
@@ -99,7 +99,7 @@ sealed class TaskStatus with _$TaskStatus {
     Geolocation? geolocation,
   }) = TaskOnHold;
 
-  const factory TaskStatus.done({
+  const factory done({
     required String id,
     required DateTime createdAt,
     required int utcOffset,
@@ -107,7 +107,7 @@ sealed class TaskStatus with _$TaskStatus {
     Geolocation? geolocation,
   }) = TaskDone;
 
-  const factory TaskStatus.rejected({
+  const factory rejected({
     required String id,
     required DateTime createdAt,
     required int utcOffset,
@@ -115,13 +115,12 @@ sealed class TaskStatus with _$TaskStatus {
     Geolocation? geolocation,
   }) = TaskRejected;
 
-  factory TaskStatus.fromJson(Map<String, dynamic> json) =>
-      _$TaskStatusFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$TaskStatusFromJson(json);
 }
 
 @freezed
 abstract class TaskData with _$TaskData {
-  const factory TaskData({
+  const factory({
     required TaskStatus status,
     required DateTime dateFrom,
     required DateTime dateTo,
@@ -175,8 +174,7 @@ abstract class TaskData with _$TaskData {
     @Default(false) bool tracksPullRequests,
   }) = _TaskData;
 
-  factory TaskData.fromJson(Map<String, dynamic> json) =>
-      _$TaskDataFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$TaskDataFromJson(json);
 }
 
 /// Writing a task's data over the version stored in the journal.

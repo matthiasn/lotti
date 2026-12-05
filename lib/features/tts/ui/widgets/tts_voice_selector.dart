@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 /// uses, in a grouped list of its own — the same list grammar as the Cloud
 /// voices section above it. The page body sets only the heading above it.
 class TtsVoiceSelector extends StatefulWidget {
-  const TtsVoiceSelector({
+  const new({
     required this.voiceId,
     required this.onChanged,
     super.key,

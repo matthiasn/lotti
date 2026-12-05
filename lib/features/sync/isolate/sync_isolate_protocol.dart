@@ -46,7 +46,7 @@ part 'sync_isolate_protocol_host.dart';
 /// worker uses no Flutter plugins: the database opener would otherwise ask
 /// one for these directories.
 final class SyncIsolateConfig {
-  const SyncIsolateConfig({
+  const new({
     required this.documentsPath,
     required this.temporaryPath,
     this.inMemoryDatabase = false,
@@ -85,7 +85,7 @@ final class SyncIsolateConfig {
 /// The message a worker is spawned with: where to reach the host, and what
 /// it needs to open its database.
 final class SyncIsolateBoot {
-  const SyncIsolateBoot({required this.host, required this.config});
+  const new({required this.host, required this.config});
 
   final SendPort host;
   final SyncIsolateConfig config;
@@ -93,7 +93,7 @@ final class SyncIsolateBoot {
 
 /// The worker's first message: where the host sends commands from now on.
 final class SyncIsolateReady {
-  const SyncIsolateReady(this.commands);
+  const new(this.commands);
 
   final SendPort commands;
 }
@@ -101,25 +101,25 @@ final class SyncIsolateReady {
 /// Something the host asks the worker to do. Each command has exactly one
 /// reply; the result type each one answers with is documented on it.
 sealed class SyncIsolateCommand {
-  const SyncIsolateCommand();
+  const new();
 }
 
 /// Asks the worker whether it is alive. Answered with [SyncIsolateHealth].
 final class SyncIsolatePing extends SyncIsolateCommand {
-  const SyncIsolatePing();
+  const new();
 }
 
 /// Asks the worker to finish what it holds and exit. Answered with `null`
 /// just before its ports close.
 final class SyncIsolateShutdown extends SyncIsolateCommand {
-  const SyncIsolateShutdown();
+  const new();
 }
 
 /// Asks the worker, as the queue's owner, to lease up to [maxBatch] ready
 /// inbound entries for the UI isolate to apply (ADR 0142). Answered with a
 /// `List<InboundQueueEntry>`, oldest first; the rows turn `leased`.
 final class SyncIsolateLeaseEntries extends SyncIsolateCommand {
-  const SyncIsolateLeaseEntries({required this.maxBatch});
+  const new({required this.maxBatch});
 
   final int maxBatch;
 }
@@ -129,7 +129,7 @@ final class SyncIsolateLeaseEntries extends SyncIsolateCommand {
 /// entries that were applied. An entry never acknowledged is leased again
 /// once its lease expires — the invariant behind the hand-off.
 final class SyncIsolateSettleEntries extends SyncIsolateCommand {
-  const SyncIsolateSettleEntries(this.outcomes);
+  const new(this.outcomes);
 
   final List<InboundEntryOutcome> outcomes;
 }
@@ -137,7 +137,7 @@ final class SyncIsolateSettleEntries extends SyncIsolateCommand {
 /// A [command] on its way to the worker, numbered so its reply finds the
 /// caller waiting for it.
 final class SyncIsolateRequest {
-  const SyncIsolateRequest({required this.requestId, required this.command});
+  const new({required this.requestId, required this.command});
 
   final int requestId;
   final SyncIsolateCommand command;
@@ -146,9 +146,9 @@ final class SyncIsolateRequest {
 /// The worker's answer to the request numbered [requestId]: a [result] when
 /// it succeeded, a [failure] when it did not.
 final class SyncIsolateReply {
-  const SyncIsolateReply.success(this.requestId, this.result) : failure = null;
+  const new success(this.requestId, this.result) : failure = null;
 
-  const SyncIsolateReply.failure(
+  const new failure(
     this.requestId,
     SyncIsolateFailure this.failure,
   ) : result = null;
@@ -205,7 +205,7 @@ enum SyncIsolateThrown {
 
 /// A failed request, as the worker reports it and as the host throws it.
 final class SyncIsolateFailure implements Exception {
-  const SyncIsolateFailure(
+  const new(
     this.code,
     this.message, {
     this.thrown = SyncIsolateThrown.none,
@@ -228,7 +228,7 @@ final class SyncIsolateFailure implements Exception {
 
 /// The worker's answer to [SyncIsolatePing].
 final class SyncIsolateHealth {
-  const SyncIsolateHealth({required this.uptime, required this.handled});
+  const new({required this.uptime, required this.handled});
 
   /// How long the worker has been running.
   final Duration uptime;
@@ -239,14 +239,14 @@ final class SyncIsolateHealth {
 
 /// Something the worker reports without being asked.
 sealed class SyncIsolateEvent {
-  const SyncIsolateEvent();
+  const new();
 }
 
 /// A log line from the worker. Logging lives in the UI isolate's getIt, so
 /// the worker forwards its lines and the host writes them to the sync log,
 /// under the `isolate` sub-domain or `isolate.<subDomain>`.
 final class SyncIsolateLog extends SyncIsolateEvent {
-  const SyncIsolateLog(
+  const new(
     this.message, {
     this.level = InsightLevel.info,
     this.subDomain,
@@ -269,7 +269,7 @@ const List<String> inboundQueueTables = [
 /// isolate's connection (`notifyUpdates`) and its streams fire as if the
 /// write had been local (ADR 0142).
 final class SyncIsolateTablesChanged extends SyncIsolateEvent {
-  const SyncIsolateTablesChanged(this.tables);
+  const new(this.tables);
 
   /// Table names, as Drift knows them.
   final List<String> tables;

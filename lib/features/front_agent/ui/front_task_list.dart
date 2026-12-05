@@ -25,7 +25,7 @@ abstract final class FrontTaskListKeys {
 /// words: every one of them, each saying how it closed. [onOpen] is given
 /// the id of the task to open.
 class FrontClosedTaskList extends StatelessWidget {
-  const FrontClosedTaskList({
+  const new({
     required this.tasks,
     required this.onOpen,
     super.key,
@@ -52,7 +52,7 @@ class FrontClosedTaskList extends StatelessWidget {
 /// glyph and label — and the day, then its category's colour and name. A
 /// task reopened since shows what it is now after an arrow. A tap opens it.
 class FrontClosedTaskRow extends ConsumerWidget {
-  const FrontClosedTaskRow({
+  const new({
     required this.task,
     required this.onOpen,
     super.key,

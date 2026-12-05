@@ -18,7 +18,7 @@ const demoSeedManifestFileName = 'demo_seed_manifest.json';
 /// are NOT listed here, and lifecycle checks compare [seedVersion] against
 /// [demoSeedVersion] to decide between resuming and reseeding.
 class DemoSeedManifest {
-  const DemoSeedManifest({
+  const new({
     required this.seedVersion,
     required this.seededAt,
     required this.localeTag,
@@ -30,7 +30,7 @@ class DemoSeedManifest {
     this.seededDefinitionFingerprints,
   });
 
-  factory DemoSeedManifest.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     return DemoSeedManifest(
       seedVersion: json['seedVersion'] as int,
       seededAt: DateTime.parse(json['seededAt'] as String),

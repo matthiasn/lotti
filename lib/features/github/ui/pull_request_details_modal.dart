@@ -97,7 +97,7 @@ String pullRequestWebUrl(PullRequestEntry entry) {
 
 /// The body of [showPullRequestDetailsModal].
 class PullRequestDetails extends ConsumerStatefulWidget {
-  const PullRequestDetails({
+  const new({
     required this.taskId,
     required this.entry,
     super.key,
@@ -323,7 +323,7 @@ class _PullRequestDetailsState extends ConsumerState<PullRequestDetails> {
 /// below, and the action to write it again at its foot — or, before there
 /// is one, why not yet and the action to write it.
 class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({
+  const new({
     required this.summary,
     required this.whyNone,
     required this.action,

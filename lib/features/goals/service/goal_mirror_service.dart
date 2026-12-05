@@ -34,7 +34,7 @@ String agentGoalLinkId({required String agentId, required String goalId}) =>
 /// launch's backfill repairs it. Throwing here would turn a mirroring problem
 /// into a failed goal creation.
 class GoalMirrorService {
-  GoalMirrorService({
+  new({
     required GoalRepository goalRepository,
     required AgentRepository agentRepository,
     required this._syncService,

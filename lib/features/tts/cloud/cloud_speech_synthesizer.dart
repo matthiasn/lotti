@@ -19,7 +19,7 @@ import 'package:path_provider/path_provider.dart';
 /// artifact the on-device engine produces, so playback, cancellation and
 /// cleanup stay one code path.
 class CloudSpeechSynthesizer {
-  CloudSpeechSynthesizer({
+  new({
     required this._clients,
     required this._catalogs,
     Future<Directory> Function()? tempDirectory,

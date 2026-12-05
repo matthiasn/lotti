@@ -4,7 +4,7 @@ import 'package:lotti/classes/agents/agent_link.dart';
 final hGeneratedAgentLinkBase = DateTime(2026, 5, 21, 10);
 
 class GeneratedAgentLinkSelectionSpec {
-  const GeneratedAgentLinkSelectionSpec({
+  const new({
     required this.createdMinuteOffset,
     required this.idSeed,
   });
@@ -34,7 +34,7 @@ class GeneratedAgentLinkSelectionSpec {
 }
 
 class GeneratedAgentLinkSelectionScenario {
-  const GeneratedAgentLinkSelectionScenario({required this.links});
+  const new({required this.links});
 
   final List<GeneratedAgentLinkSelectionSpec> links;
 
@@ -72,9 +72,10 @@ extension AnyGeneratedAgentLinkSelectionScenario on glados.Any {
       );
 
   glados.Generator<GeneratedAgentLinkSelectionScenario>
-  get agentLinkSelectionScenario => glados.ListAnys(this)
-      .listWithLengthInRange(0, 12, agentLinkSpec)
-      .map(
-        (links) => GeneratedAgentLinkSelectionScenario(links: links),
-      );
+  get agentLinkSelectionScenario =>
+      glados.ListAnys(this)
+          .listWithLengthInRange(0, 12, agentLinkSpec)
+          .map(
+            (links) => GeneratedAgentLinkSelectionScenario(links: links),
+          );
 }

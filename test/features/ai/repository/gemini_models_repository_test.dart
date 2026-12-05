@@ -530,7 +530,7 @@ void main() {
 
 /// A non-timeout, non-format transport error for the generic failure path.
 class _TransportFailure implements Exception {
-  const _TransportFailure();
+  const new();
   @override
   String toString() => '_TransportFailure';
 }

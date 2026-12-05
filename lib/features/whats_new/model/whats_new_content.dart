@@ -7,7 +7,7 @@ part 'whats_new_content.freezed.dart';
 /// The markdown is split into sections by horizontal dividers (---).
 @freezed
 abstract class WhatsNewContent with _$WhatsNewContent {
-  const factory WhatsNewContent({
+  const factory({
     /// The release metadata.
     required WhatsNewRelease release,
 

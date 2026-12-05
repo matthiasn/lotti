@@ -32,7 +32,7 @@ typedef Phrase = ({
 /// A comma the voice ran through, or a breath the text did not mark, is
 /// simply left unmatched.
 class PauseAlignment {
-  PauseAlignment._(this._text, this._voice, this._knots, this.matches);
+  new _(this._text, this._voice, this._knots, this.matches);
 
   /// Aligns the words — speech from 0 to [textEnd] on their clock, resting at
   /// [textPauses] — with a voice that sounds from [voiceFrom] to [voiceTo]
@@ -42,7 +42,7 @@ class PauseAlignment {
   /// or after [textEnd], and gaps outside the voiced span, pin nothing; nor
   /// does a pause weighing less than [minWeight], which a later, finer
   /// alignment places itself.
-  factory PauseAlignment.align({
+  factory align({
     required double textEnd,
     required List<TextPause> textPauses,
     required double voiceFrom,
@@ -253,7 +253,7 @@ List<({int text, int voice})> _match({
 /// One clock with its silences taken out: [speechAt] runs only while
 /// something is said, and [clockAt] puts the silences back.
 class _Squeeze {
-  _Squeeze(this.origin, List<SilentSpan> silences) {
+  new(this.origin, List<SilentSpan> silences) {
     var removed = 0.0;
     for (final s in silences) {
       _starts.add(s.start);

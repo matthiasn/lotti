@@ -3,6 +3,7 @@ import 'package:glados/glados.dart' as glados;
 import 'package:lotti/features/insights/logic/time_bucketing.dart';
 import 'package:lotti/features/insights/model/insights_models.dart';
 import 'package:lotti/utils/time_range_utils.dart';
+
 import 'time_bucketing_test_helpers.dart';
 
 void main() {

@@ -217,8 +217,7 @@ void main() {
         // Arrange
         final toolCall = ChecklistTestDataFactory.createToolCall(
           functionName: 'add_multiple_checklist_items',
-          arguments:
-              '{"items": [{"title": "cheese"}, {"title": "tomatoes, sliced"}, {"title": "pepperoni"}]}',
+          arguments: '{"items": [{"title": "cheese"}, {"title": "tomatoes, sliced"}, {"title": "pepperoni"}]}',
         );
 
         // Act
@@ -264,19 +263,21 @@ void main() {
         );
       });
 
-      test('should accept array with non-object elements by rejecting them', () {
-        final toolCall = ChecklistTestDataFactory.createToolCall(
-          functionName: 'add_multiple_checklist_items',
-          arguments:
-              '{"items": [123, true, null, {"title": "valid"}, {"title": "  "}]}',
-        );
+      test(
+        'should accept array with non-object elements by rejecting them',
+        () {
+          final toolCall = ChecklistTestDataFactory.createToolCall(
+            functionName: 'add_multiple_checklist_items',
+            arguments: '{"items": [123, true, null, {"title": "valid"}, {"title": "  "}]}',
+          );
 
-        final result = handler.processFunctionCall(toolCall);
-        expect(result.success, true);
-        final items = (result.data['items'] as List)
-            .cast<Map<String, dynamic>>();
-        expect(items.map((e) => e['title']).toList(), ['valid']);
-      });
+          final result = handler.processFunctionCall(toolCall);
+          expect(result.success, true);
+          final items = (result.data['items'] as List)
+              .cast<Map<String, dynamic>>();
+          expect(items.map((e) => e['title']).toList(), ['valid']);
+        },
+      );
 
       test('should reject arrays of strings (invalid shape)', () {
         final toolCall = ChecklistTestDataFactory.createToolCall(
@@ -304,8 +305,7 @@ void main() {
         // Arrange
         final toolCall = ChecklistTestDataFactory.createToolCall(
           functionName: 'add_multiple_checklist_items',
-          arguments:
-              '{"items": [{"title": " cheese "}, {"title": "tomatoes"}, {"title": " pepperoni "}]}',
+          arguments: '{"items": [{"title": " cheese "}, {"title": "tomatoes"}, {"title": " pepperoni "}]}',
         );
 
         // Act
@@ -326,8 +326,7 @@ void main() {
         // Arrange
         final toolCall = ChecklistTestDataFactory.createToolCall(
           functionName: 'add_multiple_checklist_items',
-          arguments:
-              '{"items": [{"title": ""}, {"title": "tomatoes"}, {"title": "  "}]}',
+          arguments: '{"items": [{"title": ""}, {"title": "tomatoes"}, {"title": "  "}]}',
         );
 
         // Act

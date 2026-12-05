@@ -30,7 +30,7 @@ int elapsedImpactBucketCount(ImpactChartData data) =>
 /// month shows the days so far, not a tail of empty future slots) and
 /// today's bar carries a quiet edge cue.
 class ImpactStackedBars extends StatelessWidget {
-  const ImpactStackedBars({
+  const new({
     required this.data,
     required this.resolver,
     required this.metric,
@@ -334,7 +334,7 @@ class ImpactStackedBars extends StatelessWidget {
 ///
 /// The card falls back to bars when fewer than two buckets have elapsed.
 class ImpactStackedArea extends StatelessWidget {
-  const ImpactStackedArea({
+  const new({
     required this.data,
     required this.resolver,
     required this.metric,
@@ -592,7 +592,7 @@ class ImpactStackedArea extends StatelessWidget {
 /// clears it. When a series is isolated the other entries dim so the legend
 /// mirrors the chart's isolation state.
 class ImpactChartLegend extends StatelessWidget {
-  const ImpactChartLegend({
+  const new({
     required this.seriesKeys,
     required this.rolledUpCount,
     required this.resolver,

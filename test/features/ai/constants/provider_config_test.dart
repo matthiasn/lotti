@@ -326,16 +326,14 @@ void main() {
       required InferenceProviderType type,
       required String apiKey,
       required String baseUrl,
-    }) =>
-        AiConfig.inferenceProvider(
-              id: 'p-1',
-              name: 'Provider',
-              apiKey: apiKey,
-              baseUrl: baseUrl,
-              createdAt: DateTime(2024, 3, 15),
-              inferenceProviderType: type,
-            )
-            as AiConfigInferenceProvider;
+    }) => AiConfig.inferenceProvider(
+      id: 'p-1',
+      name: 'Provider',
+      apiKey: apiKey,
+      baseUrl: baseUrl,
+      createdAt: DateTime(2024, 3, 15),
+      inferenceProviderType: type,
+    ) as AiConfigInferenceProvider;
 
     test('a non-empty API key makes any provider usable', () {
       expect(

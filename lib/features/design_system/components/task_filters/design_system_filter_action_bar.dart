@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// [extraSecondary] slots further secondary actions after Clear (the task
 /// filter's Save); Apply always stays the trailing primary.
 class DesignSystemFilterActionBar extends StatelessWidget {
-  const DesignSystemFilterActionBar({
+  const new({
     required this.clearLabel,
     required this.applyLabel,
     required this.onClearPressed,

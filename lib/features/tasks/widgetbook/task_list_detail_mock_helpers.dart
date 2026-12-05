@@ -13,17 +13,16 @@ CategoryDefinition mockCategory({
 }) {
   final createdAt = DateTime(2026, 3, 30, 8);
   return EntityDefinition.categoryDefinition(
-        id: id,
-        createdAt: createdAt,
-        updatedAt: createdAt,
-        name: name,
-        vectorClock: null,
-        private: false,
-        active: true,
-        color: color,
-        icon: icon,
-      )
-      as CategoryDefinition;
+    id: id,
+    createdAt: createdAt,
+    updatedAt: createdAt,
+    name: name,
+    vectorClock: null,
+    private: false,
+    active: true,
+    color: color,
+    icon: icon,
+  ) as CategoryDefinition;
 }
 
 TaskRecord mockTaskRecord({
@@ -46,30 +45,28 @@ TaskRecord mockTaskRecord({
   required List<TaskShowcaseChecklistItem> checklistItems,
   required List<TaskShowcaseAudioEntry> audioEntries,
 }) {
-  final task =
-      JournalEntity.task(
-            meta: Metadata(
-              id: id,
-              createdAt: createdAt,
-              updatedAt: createdAt,
-              dateFrom: createdAt,
-              dateTo: createdAt.add(const Duration(minutes: 30)),
-              categoryId: category.id,
-            ),
-            data: TaskData(
-              status: status,
-              statusHistory: const [],
-              title: title,
-              dateFrom: createdAt,
-              dateTo: createdAt.add(const Duration(minutes: 30)),
-              due: due,
-              priority: priority,
-            ),
-            entryText: EntryText(
-              plainText: '$projectTitle\n$description\n$timeRange',
-            ),
-          )
-          as Task;
+  final task = JournalEntity.task(
+    meta: Metadata(
+      id: id,
+      createdAt: createdAt,
+      updatedAt: createdAt,
+      dateFrom: createdAt,
+      dateTo: createdAt.add(const Duration(minutes: 30)),
+      categoryId: category.id,
+    ),
+    data: TaskData(
+      status: status,
+      statusHistory: const [],
+      title: title,
+      dateFrom: createdAt,
+      dateTo: createdAt.add(const Duration(minutes: 30)),
+      due: due,
+      priority: priority,
+    ),
+    entryText: EntryText(
+      plainText: '$projectTitle\n$description\n$timeRange',
+    ),
+  ) as Task;
 
   return TaskRecord(
     task: task,

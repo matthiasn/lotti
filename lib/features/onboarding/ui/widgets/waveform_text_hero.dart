@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Reduced motion: a calm static wave plus the full resolved title.
 class WaveformTextHero extends StatefulWidget {
-  const WaveformTextHero({
+  const new({
     required this.waveColor,
     required this.textColor,
     this.phrase = 'Plan my week',
@@ -111,7 +111,7 @@ class _WaveformTextHeroState extends State<WaveformTextHero>
 }
 
 class _WavePainter extends CustomPainter {
-  _WavePainter({required this.color, required this.t, required this.envelope});
+  new({required this.color, required this.t, required this.envelope});
 
   final Color color;
   final double t;

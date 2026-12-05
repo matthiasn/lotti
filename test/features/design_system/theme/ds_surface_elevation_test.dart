@@ -9,7 +9,7 @@ import '../../../widget_test_utils.dart';
 /// Captures the surface colors and the expected token values for a single
 /// build so a test can assert the elevation relationship in either brightness.
 class _Captured {
-  _Captured({
+  new({
     required this.page,
     required this.card,
     required this.level01,

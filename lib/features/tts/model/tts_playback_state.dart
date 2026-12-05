@@ -45,7 +45,7 @@ const Object _undefined = Object();
 /// otherwise every visible card would react to a single utterance.
 @immutable
 class TtsPlaybackState {
-  const TtsPlaybackState({
+  const new({
     this.status = TtsPlaybackStatus.idle,
     this.sourceId,
     this.downloadProgress = 0,

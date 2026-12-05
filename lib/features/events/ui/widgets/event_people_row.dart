@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 /// [onEditPeople] null the row is read-only: the people chips stay, the
 /// change chip goes, and with nobody linked nothing renders at all.
 class EventPeopleRow extends StatelessWidget {
-  const EventPeopleRow({
+  const new({
     required this.people,
     this.onOpenPerson,
     this.onEditPeople,

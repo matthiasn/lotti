@@ -37,7 +37,7 @@ import '../../../../widget_test_utils.dart';
 import '../../../ai_consumption/test_utils.dart';
 
 class _FakeTaskProgressController extends TaskProgressController {
-  _FakeTaskProgressController(this._state);
+  new(this._state);
 
   final TaskProgressState? _state;
 

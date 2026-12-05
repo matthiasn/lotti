@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// it would be noise. The chip matching the value on show reads selected,
 /// so the row doubles as the read-out of what is about to be replaced.
 class EstimateQuickPickChips extends ConsumerWidget {
-  const EstimateQuickPickChips({
+  const new({
     required this.currentEstimate,
     required this.onPick,
     super.key,

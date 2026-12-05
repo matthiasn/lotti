@@ -15,7 +15,7 @@ import 'package:uuid/uuid.dart';
 /// key, and the rating history is append-only — the concurrent resolver
 /// unions it, so nothing recorded here is ever lost to LWW.
 class NudgeInteractions {
-  NudgeInteractions({
+  new({
     required this._repository,
     required this._syncService,
     String Function()? newId,

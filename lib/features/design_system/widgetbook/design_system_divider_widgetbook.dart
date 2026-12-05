@@ -16,7 +16,7 @@ WidgetbookComponent buildDesignSystemDividerWidgetbookComponent() {
 }
 
 class _DividerOverviewPage extends StatelessWidget {
-  const _DividerOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +63,7 @@ class _DividerOverviewPage extends StatelessWidget {
 }
 
 class _DividerSection extends StatelessWidget {
-  const _DividerSection({
+  const new({
     required this.title,
     required this.child,
   });
@@ -88,7 +88,7 @@ class _DividerSection extends StatelessWidget {
 }
 
 class _DividerTile extends StatelessWidget {
-  const _DividerTile({
+  const new({
     required this.label,
     required this.child,
   });

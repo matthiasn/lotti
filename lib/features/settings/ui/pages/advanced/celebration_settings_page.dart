@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// the desktop settings detail pane via its `settingsRoutes` entry — that host supplies its
 /// own header, so it uses [CelebrationSettingsBody] without this wrapper.
 class CelebrationSettingsPage extends StatelessWidget {
-  const CelebrationSettingsPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -37,7 +37,7 @@ class CelebrationSettingsPage extends StatelessWidget {
 /// style section, and the preview when off. The completion haptic has its own
 /// switch, independent of the visuals.
 class CelebrationSettingsBody extends ConsumerWidget {
-  const CelebrationSettingsBody({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -22,7 +22,7 @@ import 'package:material_ui/material_ui.dart';
 /// built every one of them on every open of the tab — and buried everything
 /// below it out of reach.
 class TemplateInstancesSliver extends ConsumerWidget {
-  const TemplateInstancesSliver({required this.templateId, super.key});
+  const new({required this.templateId, super.key});
 
   final String templateId;
 
@@ -73,7 +73,7 @@ class TemplateInstancesSliver extends ConsumerWidget {
 /// The task title is resolved *here* rather than in the provider — only the
 /// rows the user scrolled to pay for that lookup.
 class TemplateInstanceRow extends ConsumerWidget {
-  const TemplateInstanceRow({required this.instance, super.key});
+  const new({required this.instance, super.key});
 
   final TemplateInstanceOverview instance;
 

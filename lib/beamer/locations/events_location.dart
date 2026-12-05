@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// The entry stays inside the Events tab, stacked over its event, so back
 /// returns to the event rather than switching to the Logbook.
 class EventsLocation extends BeamLocation<BeamState> {
-  EventsLocation(RouteInformation super.routeInformation);
+  new(RouteInformation super.routeInformation);
 
   @override
   List<String> get pathPatterns => [

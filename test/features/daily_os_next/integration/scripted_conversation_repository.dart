@@ -8,11 +8,12 @@ import 'package:lotti/features/ai/model/inference_usage.dart';
 import 'package:lotti/features/ai/repository/inference_repository_interface.dart';
 import 'package:openai_dart/openai_dart.dart';
 
-typedef ScriptedToolCallBuilder =
-    List<ChatCompletionMessageToolCall> Function(String message);
+typedef ScriptedToolCallBuilder = List<ChatCompletionMessageToolCall> Function(
+  String message,
+);
 
 class ScriptedModelTurn {
-  const ScriptedModelTurn({this.content, this.toolCalls = const []});
+  const new({this.content, this.toolCalls = const []});
 
   final String? content;
   final List<ChatCompletionMessageToolCall> toolCalls;
@@ -20,13 +21,12 @@ class ScriptedModelTurn {
 
 typedef ScriptedModelTurnBuilder = ScriptedModelTurn Function(String message);
 
-typedef ScriptedSendObserver =
-    InferenceUsage? Function(
-      String systemMessage,
-      List<ChatCompletionMessage> requestMessages,
-      ScriptedModelTurn turn,
-      List<ChatCompletionTool> tools,
-    );
+typedef ScriptedSendObserver = InferenceUsage? Function(
+  String systemMessage,
+  List<ChatCompletionMessage> requestMessages,
+  ScriptedModelTurn turn,
+  List<ChatCompletionTool> tools,
+);
 
 /// Fake, in-process [ConversationRepository]: replays scripted tool calls
 /// through the *real* strategy/tool dispatch, so production tool handlers,
@@ -43,7 +43,7 @@ typedef ScriptedSendObserver =
 /// production behaves when a model answers in prose: the workflow's forced
 /// retry fires and, still empty-handed, the wake fails.
 class ScriptedConversationRepository extends ConversationRepository {
-  ScriptedConversationRepository({
+  new({
     this.onSend,
     this.honorContinuationActions = false,
   });

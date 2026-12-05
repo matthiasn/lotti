@@ -15,7 +15,7 @@ const agentDbFileName = 'agent.sqlite';
 
 @DriftDatabase(include: {'agent_database.drift'})
 class AgentDatabase extends _$AgentDatabase {
-  AgentDatabase({
+  new({
     this.inMemoryDatabase = false,
     bool background = true,
     int readPool = 2,

@@ -21,7 +21,7 @@ import 'package:material_ui/material_ui.dart';
 /// is switched off. A conversation not begun shows no figure of its own,
 /// since that face or her card is already on screen.
 class FrontCompanionFigure extends ConsumerWidget {
-  const FrontCompanionFigure({required this.size, super.key});
+  const new({required this.size, super.key});
 
   final double size;
 
@@ -58,7 +58,7 @@ class FrontCompanionFigure extends ConsumerWidget {
 /// she holds a pose for the turn (listening, thinking). Before any
 /// conversation resolves, she simply stands.
 class _SpeakingFigure extends ConsumerWidget {
-  const _SpeakingFigure({required this.conversationId});
+  const new({required this.conversationId});
 
   final String? conversationId;
 
@@ -95,7 +95,7 @@ class _SpeakingFigure extends ConsumerWidget {
 /// ([frontStagePointsProvider]) while the thread is to her right — always,
 /// docked. Its menu's customize row calls [onCustomize].
 class FrontCompanionCard extends ConsumerWidget {
-  const FrontCompanionCard({
+  const new({
     required this.conversationId,
     required this.form,
     required this.onCustomize,

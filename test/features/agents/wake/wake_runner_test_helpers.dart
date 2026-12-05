@@ -14,7 +14,7 @@ String generatedWakeRunnerAgentId(GeneratedWakeRunnerAgentSlot slot) =>
     'generated-runner-agent-${slot.name}';
 
 class GeneratedWakeRunnerOperation {
-  const GeneratedWakeRunnerOperation({
+  const new({
     required this.kind,
     required this.agentSlot,
   });
@@ -32,7 +32,7 @@ class GeneratedWakeRunnerOperation {
 }
 
 class GeneratedWakeRunnerScenario {
-  const GeneratedWakeRunnerScenario({required this.operations});
+  const new({required this.operations});
 
   final List<GeneratedWakeRunnerOperation> operations;
 
@@ -43,7 +43,7 @@ class GeneratedWakeRunnerScenario {
 }
 
 class GeneratedWakeRunnerWaiter {
-  GeneratedWakeRunnerWaiter({
+  new({
     required this.agentId,
     required this.actualCompleted,
     required this.expectedCompleted,

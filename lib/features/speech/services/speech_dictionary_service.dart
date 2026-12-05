@@ -16,7 +16,7 @@ final speechDictionaryServiceProvider = Provider<SpeechDictionaryService>((
 });
 
 class SpeechDictionaryService {
-  SpeechDictionaryService({
+  new({
     required this.dictionaryRepository,
     required this.journalRepository,
   });

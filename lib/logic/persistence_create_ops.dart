@@ -20,7 +20,7 @@ import 'package:lotti/utils/entry_utils.dart';
 /// back through the facade ([PersistenceLogicContract]) so test subclasses
 /// that override those methods keep intercepting the calls.
 class PersistenceCreateOps extends PersistenceCollaboratorBase {
-  PersistenceCreateOps(super.logic, super.services);
+  new(super.logic, super.services);
 
   /// Stores a health sample, returning the entity when the database accepted a
   /// change and `null` when nothing was written.

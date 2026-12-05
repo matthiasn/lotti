@@ -352,7 +352,7 @@ Mp3FrameEncoderFactory _recordingEncoderFactory(
 }
 
 final class _RecordingMp3FrameEncoder implements Mp3FrameEncoder {
-  _RecordingMp3FrameEncoder({
+  new({
     required this.sampleRate,
     required this.numChannels,
     required this.bitRate,

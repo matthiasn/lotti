@@ -23,7 +23,7 @@ import 'package:material_ui/material_ui.dart';
 /// (`/people/new`, `/people/<id>/edit`) is a page pushed over all of it on
 /// every screen size, as a goal's editor is.
 class RelationshipsLocation extends BeamLocation<BeamState> {
-  RelationshipsLocation(RouteInformation super.routeInformation);
+  new(RouteInformation super.routeInformation);
 
   @override
   List<String> get pathPatterns => [

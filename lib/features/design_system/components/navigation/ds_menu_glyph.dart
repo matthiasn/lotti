@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// navigation" the way the unequal pair does. Sized and tinted by the
 /// ambient [IconTheme], like an [Icon], so it drops into any icon slot.
 class DsMenuGlyph extends StatelessWidget {
-  const DsMenuGlyph({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +28,7 @@ class DsMenuGlyph extends StatelessWidget {
 }
 
 class _MenuGlyphPainter extends CustomPainter {
-  const _MenuGlyphPainter({required this.color, required this.leadingIsLeft});
+  const new({required this.color, required this.leadingIsLeft});
 
   final Color color;
   final bool leadingIsLeft;

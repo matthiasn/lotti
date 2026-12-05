@@ -656,7 +656,7 @@ void main() {
 /// [Consumer] widget, since [WidgetRef] cannot be instantiated directly
 /// in tests.
 class _CoverArtSkillModalHost extends ConsumerWidget {
-  const _CoverArtSkillModalHost({
+  const new({
     required this.entityId,
     required this.skillId,
     required this.linkedTaskId,

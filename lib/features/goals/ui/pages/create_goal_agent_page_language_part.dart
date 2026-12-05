@@ -10,7 +10,7 @@ part of 'create_goal_agent_page.dart';
 /// language moves away from it, the field offers the journal's instead,
 /// without applying it (`goalBriefingLanguageSuggestion`).
 class _GoalBriefingLanguageField extends StatelessWidget {
-  const _GoalBriefingLanguageField({
+  const new({
     required this.chosen,
     required this.journal,
     required this.onChanged,

@@ -24,7 +24,7 @@ import '../../../../widget_test_utils.dart';
 
 /// Fallback shell so mocktail's `any<BuildContext>()` matcher has a valid
 /// prototype value. Never interacted with.
-class _FakeBuildContext extends Fake implements BuildContext {}
+class _FakeBuildContext extends Fake implements BuildContext;
 
 AudioRecorderState _recorderState({
   required AudioRecorderStatus status,

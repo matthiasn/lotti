@@ -9,7 +9,7 @@ import 'package:lotti/utils/uuid.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DashboardsLocation extends BeamLocation<BeamState> {
-  DashboardsLocation(RouteInformation super.routeInformation);
+  new(RouteInformation super.routeInformation);
 
   @override
   List<String> get pathPatterns => [

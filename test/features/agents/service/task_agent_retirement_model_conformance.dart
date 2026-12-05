@@ -17,9 +17,9 @@ part of 'task_agent_retirement_test.dart';
 enum _AssignOp { auto, manual, destroy, delete, deliver, retire, crash, wake }
 
 class _AssignStep {
-  const _AssignStep(this.op, this.device, this.arg);
+  const new(this.op, this.device, this.arg);
 
-  factory _AssignStep.decode(int code) => _AssignStep(
+  factory decode(int code) => _AssignStep(
     _AssignOp.values[code % _AssignOp.values.length],
     (code ~/ _AssignOp.values.length) % 2,
     code ~/ (_AssignOp.values.length * 2),
@@ -36,13 +36,14 @@ class _AssignStep {
 }
 
 extension _AnyAssignTrace on glados.Any {
-  glados.Generator<List<_AssignStep>> get assignTrace => glados.ListAnys(this)
-      .listWithLengthInRange(
-        1,
-        24,
-        glados.IntAnys(this).intInRange(0, _AssignOp.values.length * 2 * 6),
-      )
-      .map((codes) => [for (final code in codes) _AssignStep.decode(code)]);
+  glados.Generator<List<_AssignStep>> get assignTrace =>
+      glados.ListAnys(this)
+          .listWithLengthInRange(
+            1,
+            24,
+            glados.IntAnys(this).intInRange(0, _AssignOp.values.length * 2 * 6),
+          )
+          .map((codes) => [for (final code in codes) _AssignStep.decode(code)]);
 }
 
 /// The model's bounds: three agent ids, one user destroy, one crash.
@@ -67,7 +68,7 @@ bool _schedulesPass(ReplicaWrite write) =>
     false;
 
 class _AssignDevice {
-  _AssignDevice(this.replica) {
+  new(this.replica) {
     _build();
   }
 
@@ -140,7 +141,7 @@ class _AssignDevice {
 }
 
 class _AssignWorld {
-  _AssignWorld() {
+  new() {
     devices = [
       _AssignDevice(network.join('hA')),
       _AssignDevice(network.join('hB')),

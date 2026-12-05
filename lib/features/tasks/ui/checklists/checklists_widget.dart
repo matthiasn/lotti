@@ -20,7 +20,7 @@ import 'package:material_ui/material_ui.dart';
 /// - Reorderable list of checklist cards
 /// - Global sorting mode that collapses all cards for reordering
 class ChecklistsWidget extends ConsumerStatefulWidget {
-  const ChecklistsWidget({
+  const new({
     required this.entryId,
     required this.task,
     super.key,
@@ -236,7 +236,7 @@ class _ChecklistsWidgetState extends ConsumerState<ChecklistsWidget> {
 /// Section header with title and (when there are 2+ checklists) a sort menu.
 /// The "add checklist" affordance has moved to the FAB's create-entry menu.
 class _ChecklistsSectionHeader extends StatelessWidget {
-  const _ChecklistsSectionHeader({
+  const new({
     required this.checklistCount,
     this.onSortChecklists,
   });

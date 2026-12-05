@@ -18,21 +18,20 @@ void main() {
   }) {
     final at = updatedAt ?? DateTime(2026, 5, 25, 8);
     return AgentDomainEntity.plannerKnowledge(
-          id: id,
-          agentId: 'daily_os_planner',
-          key: key,
-          hook: hook,
-          statementText: statementText,
-          source: KnowledgeSource.userStated,
-          status: status,
-          createdAt: at,
-          updatedAt: at,
-          vectorClock: null,
-          scope: scope,
-          reviewAfter: reviewAfter,
-          deletedAt: deletedAt,
-        )
-        as PlannerKnowledgeEntity;
+      id: id,
+      agentId: 'daily_os_planner',
+      key: key,
+      hook: hook,
+      statementText: statementText,
+      source: KnowledgeSource.userStated,
+      status: status,
+      createdAt: at,
+      updatedAt: at,
+      vectorClock: null,
+      scope: scope,
+      reviewAfter: reviewAfter,
+      deletedAt: deletedAt,
+    ) as PlannerKnowledgeEntity;
   }
 
   group('activePlannerKnowledge', () {

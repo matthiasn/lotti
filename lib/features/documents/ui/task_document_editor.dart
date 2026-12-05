@@ -49,7 +49,7 @@ Future<void> showTaskDocumentEditor(
 /// new title renames, new text writes a version. A new document is created
 /// on the first save; one with no text yet has no version.
 class TaskDocumentEditor extends ConsumerStatefulWidget {
-  const TaskDocumentEditor({required this.taskId, this.document, super.key});
+  const new({required this.taskId, this.document, super.key});
 
   final String taskId;
 

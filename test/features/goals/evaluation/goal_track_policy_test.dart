@@ -386,7 +386,7 @@ void main() {
 }
 
 class _PolicyInput {
-  const _PolicyInput(this.evaluation, this.shortTerm, this.priors);
+  const new(this.evaluation, this.shortTerm, this.priors);
 
   final GoalEvaluation evaluation;
   final double? shortTerm;

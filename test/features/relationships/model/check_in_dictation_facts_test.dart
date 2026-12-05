@@ -353,7 +353,7 @@ void main() {
 }
 
 class _FixedLexicon extends CheckInDictationLexicon {
-  const _FixedLexicon(this.duration);
+  const new(this.duration);
 
   final Duration? duration;
 

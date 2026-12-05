@@ -147,7 +147,7 @@ List<RelStyle> relStylesIn(GraphScenario scenario) {
 /// Stroke styling for one relation class.
 @immutable
 class EdgeVisual {
-  const EdgeVisual({
+  const new({
     required this.color,
     required this.width,
     this.dash,
@@ -166,7 +166,7 @@ class EdgeVisual {
 /// tokens.
 @immutable
 class GraphStyle {
-  const GraphStyle({
+  const new({
     required this.background,
     required this.backgroundDeep,
     required this.vignetteLift,
@@ -184,7 +184,7 @@ class GraphStyle {
     this.neutralCategory = const Color(0xFF9E9E9E),
   });
 
-  factory GraphStyle.fromTokens(
+  factory fromTokens(
     DsTokens t, {
     Map<String, Color>? categoryColors,
     bool highContrast = false,

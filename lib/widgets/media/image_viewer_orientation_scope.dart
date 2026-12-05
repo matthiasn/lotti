@@ -4,10 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:lotti/utils/platform.dart';
 
-typedef PreferredOrientationsSetter =
-    Future<void> Function(
-      List<DeviceOrientation> orientations,
-    );
+typedef PreferredOrientationsSetter = Future<void> Function(
+  List<DeviceOrientation> orientations,
+);
 
 /// Coordinates the mobile orientation policy for full-screen image viewers.
 ///
@@ -17,7 +16,7 @@ typedef PreferredOrientationsSetter =
 /// viewer is still visible. Resizable iPad windows may ignore these requests;
 /// the app intentionally keeps iPad multitasking enabled.
 class AppOrientationController {
-  AppOrientationController({
+  new({
     PreferredOrientationsSetter? setPreferredOrientations,
     bool Function()? isMobilePlatform,
   }) : _setPreferredOrientations =
@@ -84,7 +83,7 @@ final appOrientationController = AppOrientationController();
 
 /// Applies image-viewer orientation policy for the lifetime of [child].
 class ImageViewerOrientationScope extends StatefulWidget {
-  const ImageViewerOrientationScope({
+  const new({
     required this.child,
     this.controller,
     super.key,

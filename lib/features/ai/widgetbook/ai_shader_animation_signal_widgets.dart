@@ -1,7 +1,7 @@
 part of 'ai_shader_animations_widgetbook.dart';
 
 class _RoutePreview extends StatelessWidget {
-  const _RoutePreview({
+  const new({
     required this.label,
     required this.width,
     required this.child,
@@ -36,7 +36,7 @@ class _RoutePreview extends StatelessWidget {
 }
 
 class _WidgetbookCanvas extends StatelessWidget {
-  const _WidgetbookCanvas({required this.child});
+  const new({required this.child});
 
   final Widget child;
 

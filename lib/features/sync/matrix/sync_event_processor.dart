@@ -120,7 +120,7 @@ Map<String, dynamic> decodeSyncEventPayload(String raw) {
 /// `QueueApplyAdapter` maps to a permanent skip. Retriable [IOException]s
 /// remain separate and continue to propagate to the queue retry path.
 class UnrecoverableSyncPayloadException implements Exception {
-  const UnrecoverableSyncPayloadException(this.payloadType);
+  const new(this.payloadType);
 
   final String payloadType;
 
@@ -132,8 +132,7 @@ class UnrecoverableSyncPayloadException implements Exception {
 /// The queue retries independently of the envelope's age: no future event is
 /// guaranteed to wake a descriptor that was already passed before a restart.
 class PendingSyncDescriptorException extends FileSystemException {
-  const PendingSyncDescriptorException()
-    : super('Exact sync descriptor lookup pending');
+  const new() : super('Exact sync descriptor lookup pending');
 }
 
 /// Decodes timeline events from Matrix and persists them locally.
@@ -150,15 +149,14 @@ typedef AfterCommitSink = void Function(Future<void> Function() action);
 /// The github feature's token storage implements it
 /// (`GitHubTokenStorage.applySynced`, wired in `get_it_sync.dart`); sync does
 /// not depend on GitHub.
-typedef SyncedGitHubAccountSink =
-    Future<bool> Function({
-      required int updatedAt,
-      String? token,
-      String? login,
-    });
+typedef SyncedGitHubAccountSink = Future<bool> Function({
+  required int updatedAt,
+  String? token,
+  String? login,
+});
 
 class SyncEventProcessor {
-  SyncEventProcessor({
+  new({
     required this._loggingService,
     required this._updateNotifications,
     required this._aiConfigRepository,

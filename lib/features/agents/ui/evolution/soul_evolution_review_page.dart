@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// History-first review home for standalone soul evolution sessions.
 class SoulEvolutionReviewPage extends ConsumerWidget {
-  const SoulEvolutionReviewPage({
+  const new({
     required this.soulId,
     super.key,
   });
@@ -114,7 +114,7 @@ class SoulEvolutionReviewPage extends ConsumerWidget {
 }
 
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({
+  const new({
     required this.icon,
     required this.title,
   });
@@ -148,7 +148,7 @@ class _SectionHeader extends StatelessWidget {
 }
 
 class _StartCard extends StatelessWidget {
-  const _StartCard({this.onPressed, this.templateCount = 0});
+  const new({this.onPressed, this.templateCount = 0});
 
   /// How many templates wear this soul. Zero is why the action is disabled,
   /// so the number belongs beside the button rather than in a banner.
@@ -208,7 +208,7 @@ class _StartCard extends StatelessWidget {
 }
 
 class _PendingSessionCard extends StatelessWidget {
-  const _PendingSessionCard({
+  const new({
     required this.session,
     required this.onPressed,
     this.templateCount = 0,
@@ -288,7 +288,7 @@ class _PendingSessionCard extends StatelessWidget {
 }
 
 class _EmptyHistoryCard extends StatelessWidget {
-  const _EmptyHistoryCard({required this.text});
+  const new({required this.text});
 
   final String text;
 
@@ -310,7 +310,7 @@ class _EmptyHistoryCard extends StatelessWidget {
 }
 
 class _LoadingCard extends StatelessWidget {
-  const _LoadingCard();
+  const new();
 
   @override
   Widget build(BuildContext context) {

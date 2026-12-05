@@ -53,7 +53,7 @@ Event _buildEvent(String id) {
 enum _GeneratedAttachmentFailureKind { none, first, last, everySecond, all }
 
 class _GeneratedAttachmentSinkPage {
-  const _GeneratedAttachmentSinkPage({
+  const new({
     required this.size,
     required this.shouldContinue,
     required this.acceptedCount,
@@ -74,7 +74,7 @@ class _GeneratedAttachmentSinkPage {
 }
 
 class _GeneratedAttachmentSinkScenario {
-  const _GeneratedAttachmentSinkScenario({
+  const new({
     required this.concurrency,
     required this.failureKind,
     required this.pages,

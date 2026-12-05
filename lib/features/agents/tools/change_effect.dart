@@ -33,7 +33,7 @@ import 'package:lotti/logic/services/metadata_service.dart';
 /// proposal's arguments carried under those names, and the dispatcher strips
 /// them before any handler reads the arguments ([takeFrom]).
 class ChangeEffect {
-  const ChangeEffect({required this.key, this.base, this.targetBase});
+  const new({required this.key, this.base, this.targetBase});
 
   /// The reserved argument carrying [key].
   static const keyArg = '_effectKey';

@@ -30,7 +30,7 @@ const Duration frontInferenceCancelBound = Duration(seconds: 1);
 /// the first chunk, fails the turn with a [TimeoutException], which the
 /// chat names as such.
 class FrontInferenceStallGuard extends InferenceRepositoryInterface {
-  FrontInferenceStallGuard(
+  new(
     this.delegate, {
     this.stallTimeout = frontInferenceStallTimeout,
     this.onRetry,

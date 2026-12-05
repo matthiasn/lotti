@@ -259,9 +259,11 @@ abstract final class GoalSpecValidator {
           GoalCriterionLabelTime(:final window) ||
           GoalCriterionCheckInTime(:final window) ||
           GoalCriterionHabit(:final window):
-        if (window case GoalWindowRollingDays(
-          :final count,
-        ) when count > maxGoalRollingDays) {
+        if (window
+            case GoalWindowRollingDays(
+              :final count,
+            )
+            when count > maxGoalRollingDays) {
           issues.add(
             '$id: rolling window of $count days exceeds the maximum of '
             '$maxGoalRollingDays',

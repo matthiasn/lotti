@@ -166,7 +166,6 @@ void main() {
         RelationshipData.fromJson(json).avatarCrop,
         // The default zoom is exactly what a non-number reads as; spelled
         // out so the guard is what this line asserts.
-        // ignore: avoid_redundant_argument_values
         const AvatarCrop(x: 0.1, y: 1, scale: 1),
       );
     });

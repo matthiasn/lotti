@@ -38,7 +38,7 @@ healthChartDataControllerProvider = AsyncNotifierProvider.autoDispose
     );
 
 class HealthChartDataController extends AsyncNotifier<List<JournalEntity>> {
-  HealthChartDataController(this._providerArgs);
+  new(this._providerArgs);
 
   final ({String healthDataType, DateTime rangeStart, DateTime rangeEnd})
   _providerArgs;
@@ -118,7 +118,7 @@ healthObservationsControllerProvider = AsyncNotifierProvider.autoDispose
     );
 
 class HealthObservationsController extends AsyncNotifier<List<Observation>> {
-  HealthObservationsController(this._providerArgs) {
+  new(this._providerArgs) {
     if (!Platform.environment.containsKey('FLUTTER_TEST')) {
       // Unreachable under `flutter test` (the FLUTTER_TEST guard above);
       // the twin guard in WorkoutChartDataController has no such guard and

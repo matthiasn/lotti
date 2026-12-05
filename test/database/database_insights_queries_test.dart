@@ -30,7 +30,7 @@ void main() {
   setUp(() async {
     if (getIt.isRegistered<Directory>()) {
       previousDirectory = getIt<Directory>();
-      getIt.unregister<Directory>();
+      await getIt.unregister<Directory>();
     } else {
       previousDirectory = null;
     }
@@ -39,7 +39,7 @@ void main() {
   });
 
   tearDown(() async {
-    getIt.unregister<Directory>();
+    await getIt.unregister<Directory>();
     if (previousDirectory != null) {
       getIt.registerSingleton<Directory>(previousDirectory!);
     }

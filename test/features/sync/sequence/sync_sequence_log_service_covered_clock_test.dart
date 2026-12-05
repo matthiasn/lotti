@@ -86,16 +86,12 @@ void main() {
       // Should have 3 records: entry 7, and covered counters 5, 6
       expect(captured.length, 3);
 
-      final counter5Record =
-          captured.firstWhere(
-                (c) => (c as SyncSequenceLogCompanion).counter.value == 5,
-              )
-              as SyncSequenceLogCompanion;
-      final counter6Record =
-          captured.firstWhere(
-                (c) => (c as SyncSequenceLogCompanion).counter.value == 6,
-              )
-              as SyncSequenceLogCompanion;
+      final counter5Record = captured.firstWhere(
+        (c) => (c as SyncSequenceLogCompanion).counter.value == 5,
+      ) as SyncSequenceLogCompanion;
+      final counter6Record = captured.firstWhere(
+        (c) => (c as SyncSequenceLogCompanion).counter.value == 6,
+      ) as SyncSequenceLogCompanion;
 
       expect(counter5Record.status.value, SyncSequenceStatus.received.index);
       expect(counter6Record.status.value, SyncSequenceStatus.received.index);
@@ -213,11 +209,9 @@ void main() {
         () => mockDb.recordSequenceEntry(captureAny()),
       ).captured;
 
-      final counter5Record =
-          captured.firstWhere(
-                (c) => (c as SyncSequenceLogCompanion).counter.value == 5,
-              )
-              as SyncSequenceLogCompanion;
+      final counter5Record = captured.firstWhere(
+        (c) => (c as SyncSequenceLogCompanion).counter.value == 5,
+      ) as SyncSequenceLogCompanion;
 
       expect(counter5Record.status.value, SyncSequenceStatus.received.index);
       expect(counter5Record.createdAt.present, isTrue);
@@ -371,20 +365,16 @@ void main() {
       // - INSERTED covered counter bob:9
       expect(captured.length, 4);
 
-      final bobCounter8Record =
-          captured.firstWhere(
-                (c) =>
-                    (c as SyncSequenceLogCompanion).hostId.value == bobHostId &&
-                    c.counter.value == 8,
-              )
-              as SyncSequenceLogCompanion;
-      final bobCounter9Record =
-          captured.firstWhere(
-                (c) =>
-                    (c as SyncSequenceLogCompanion).hostId.value == bobHostId &&
-                    c.counter.value == 9,
-              )
-              as SyncSequenceLogCompanion;
+      final bobCounter8Record = captured.firstWhere(
+        (c) =>
+            (c as SyncSequenceLogCompanion).hostId.value == bobHostId &&
+            c.counter.value == 8,
+      ) as SyncSequenceLogCompanion;
+      final bobCounter9Record = captured.firstWhere(
+        (c) =>
+            (c as SyncSequenceLogCompanion).hostId.value == bobHostId &&
+            c.counter.value == 9,
+      ) as SyncSequenceLogCompanion;
 
       // Covered counters should be INSERTED as received (not updated)
       expect(bobCounter8Record.status.value, SyncSequenceStatus.received.index);
@@ -548,11 +538,9 @@ void main() {
       // Should have 2 records: link 7, and covered counter 5
       expect(captured.length, 2);
 
-      final counter5Record =
-          captured.firstWhere(
-                (c) => (c as SyncSequenceLogCompanion).counter.value == 5,
-              )
-              as SyncSequenceLogCompanion;
+      final counter5Record = captured.firstWhere(
+        (c) => (c as SyncSequenceLogCompanion).counter.value == 5,
+      ) as SyncSequenceLogCompanion;
 
       expect(counter5Record.status.value, SyncSequenceStatus.received.index);
       expect(

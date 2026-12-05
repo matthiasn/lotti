@@ -47,7 +47,7 @@ typedef MeliousChatCompletionStreamFactory =
 /// mapping in one place so the settings UI can install dynamic model rows
 /// without hard-coding Melious' catalog into the static known-model list.
 class MeliousInferenceRepository extends TranscriptionRepository {
-  MeliousInferenceRepository({
+  new({
     required super.domainLogger,
     super.httpClient,
     CloudInferenceRequestHelpers? helpers,
@@ -853,7 +853,7 @@ class MeliousInferenceRepository extends TranscriptionRepository {
 /// The parsed result of a non-streaming Melious chat completion, used to build
 /// the synthetic stream chunk and surface the impact side-channel.
 class _MeliousChatResult {
-  const _MeliousChatResult({
+  const new({
     required this.content,
     required this.finishReason,
     required this.toolCalls,
@@ -880,7 +880,7 @@ enum _MeliousModelType {
   rerank('rerank'),
   unknown('unknown');
 
-  const _MeliousModelType(this.label);
+  new(this.label);
 
   final String label;
 

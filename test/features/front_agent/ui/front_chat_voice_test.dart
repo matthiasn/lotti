@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
@@ -31,6 +30,7 @@ import 'package:lotti/features/tts/model/tts_playback_state.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:lotti/utils/consts.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../test_helper.dart';
 import '../../agents/test_data/ai_config_factories.dart';
@@ -39,7 +39,7 @@ import '../../tts/test_utils.dart';
 /// The voice as the conversation sees it: what it was asked to speak, and
 /// how often it was stopped.
 class _Voice extends TtsPlaybackController {
-  _Voice(this._initial);
+  new(this._initial);
 
   final TtsPlaybackState _initial;
   final spoken = <({String sourceId, String text})>[];
@@ -81,7 +81,7 @@ class _Voice extends TtsPlaybackController {
 
 /// A recorder sitting in the status the test gives it.
 class _Recorder extends ChatRecorderController {
-  _Recorder(this._status);
+  new(this._status);
 
   final ChatRecorderStatus _status;
 
@@ -92,7 +92,7 @@ class _Recorder extends ChatRecorderController {
 
 /// Her customization as set, without storage.
 class _Custom extends CompanionCustomizationController {
-  _Custom(this._value, {this.known = true});
+  new(this._value, {this.known = true});
 
   final CompanionCustomization _value;
   final bool known;
@@ -108,7 +108,7 @@ class _Custom extends CompanionCustomizationController {
 
 /// The composer, mid-send or settled as the test says.
 class _Composer extends FrontChatController {
-  _Composer({required this.sending});
+  new({required this.sending});
 
   final bool sending;
 
@@ -141,7 +141,7 @@ class _Composer extends FrontChatController {
 /// Hosts the voice as the pane does, shows the pose she holds, and says
 /// [say] again in `c-1` on a tap — as her replay control does.
 class _Host extends ConsumerWidget {
-  const _Host();
+  const new();
 
   static String say = '';
 

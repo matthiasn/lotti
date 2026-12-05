@@ -16,11 +16,11 @@ import 'package:uuid/uuid.dart';
 
 /// The outcome of a user-approved goal revision.
 sealed class GoalSpecRevisionOutcome {
-  const GoalSpecRevisionOutcome();
+  const new();
 }
 
 class GoalSpecRevisionMinted extends GoalSpecRevisionOutcome {
-  const GoalSpecRevisionMinted({
+  const new({
     required this.version,
     required this.changeSummaries,
   });
@@ -31,7 +31,7 @@ class GoalSpecRevisionMinted extends GoalSpecRevisionOutcome {
 }
 
 class GoalSpecRevisionRefused extends GoalSpecRevisionOutcome {
-  const GoalSpecRevisionRefused(this.reason, {this.retryable = false});
+  const new(this.reason, {this.retryable = false});
 
   final String reason;
 
@@ -50,7 +50,7 @@ class GoalSpecRevisionRefused extends GoalSpecRevisionOutcome {
 /// rationale), move the deterministic head. Grace history resets
 /// naturally: Phase A's prior-row collection breaks at the version change.
 class GoalSpecRevisionService {
-  GoalSpecRevisionService({
+  new({
     required this._repository,
     required this._syncService,
     this._goalMirrorService,
@@ -328,26 +328,24 @@ class GoalSpecRevisionService {
       ownerAuthored: authoredBy == AgentAuthors.user,
       uniqueSuffix: _uuid.v4().substring(0, 8),
     );
-    final minted =
-        AgentDomainEntity.goalSpecVersion(
-              id: versionId,
-              agentId: agentId,
-              version: nextVersion,
-              status: GoalSpecVersionStatus.active,
-              authoredBy: authoredBy,
-              title: title,
-              statement: statement,
-              criteria: criteria,
-              createdAt: now,
-              vectorClock: null,
-              sourceSessionId: sourceThreadId,
-              diffFromVersionId: current.id,
-              startDate: current.startDate,
-              targetDate: current.targetDate,
-              rationale: rationale,
-              checkInsAreSubstance: checkInsAreSubstance,
-            )
-            as GoalSpecVersionEntity;
+    final minted = AgentDomainEntity.goalSpecVersion(
+      id: versionId,
+      agentId: agentId,
+      version: nextVersion,
+      status: GoalSpecVersionStatus.active,
+      authoredBy: authoredBy,
+      title: title,
+      statement: statement,
+      criteria: criteria,
+      createdAt: now,
+      vectorClock: null,
+      sourceSessionId: sourceThreadId,
+      diffFromVersionId: current.id,
+      startDate: current.startDate,
+      targetDate: current.targetDate,
+      rationale: rationale,
+      checkInsAreSubstance: checkInsAreSubstance,
+    ) as GoalSpecVersionEntity;
 
     if (identity.displayName != displayName) {
       await _syncService.upsertEntity(

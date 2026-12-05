@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// when today has nothing yet. No axes, no labels: the numbers live in the
 /// row's caption.
 class SignalSparkline extends StatelessWidget {
-  const SignalSparkline({required this.values, super.key});
+  const new({required this.values, super.key});
 
   /// Oldest first; the last entry is today.
   final List<num?> values;
@@ -38,7 +38,7 @@ class SignalSparkline extends StatelessWidget {
 }
 
 class _SparklinePainter extends CustomPainter {
-  const _SparklinePainter({
+  const new({
     required this.values,
     required this.history,
     required this.today,

@@ -2,7 +2,7 @@ import 'package:lotti/classes/journal_page_state.dart';
 
 /// How many open tasks each smart view would show right now.
 class TaskDueViewCounts {
-  const TaskDueViewCounts({required this.overdue, required this.dueToday});
+  const new({required this.overdue, required this.dueToday});
 
   static const TaskDueViewCounts zero = TaskDueViewCounts(
     overdue: 0,

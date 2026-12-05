@@ -229,7 +229,7 @@ abstract final class SoundAlignment {
 /// knots that run forward on both.
 class ClockWarp {
   /// Knots out of order on either clock are carried forward, never back.
-  ClockWarp(List<ClockKnot> knots) : _knots = _forward(knots);
+  new(List<ClockKnot> knots) : _knots = _forward(knots);
 
   final List<ClockKnot> _knots;
 

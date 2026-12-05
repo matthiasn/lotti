@@ -32,7 +32,7 @@ part 'day_timeline_widgets.dart';
 /// - Drafted blocks gain a 1 px dashed outline so the whole frame
 ///   reads as provisional; committed blocks render solid.
 class DayTimeline extends StatefulWidget {
-  const DayTimeline({
+  const new({
     required this.draft,
     this.startHour = 0,
     this.endHour = 24,

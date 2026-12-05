@@ -14,7 +14,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// Manages improver agents that monitor a target template's performance and
 /// propose improvements through periodic one-on-one rituals.
 class ImproverAgentService {
-  ImproverAgentService({
+  new({
     required this.agentService,
     required this.repository,
     required this.syncService,

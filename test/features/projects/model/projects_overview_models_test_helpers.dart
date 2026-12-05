@@ -5,11 +5,12 @@ import 'package:lotti/classes/projects_overview_models.dart';
 extension AnyProjectsModels on glados.Any {
   glados.Generator<String> get categoryId => glados.any.letterOrDigits;
 
-  glados.Generator<Set<String>> get categoryIdSet => glados.ListAnys(this)
-      .listWithLengthInRange(0, 4, categoryId)
-      .map(
-        Set<String>.from,
-      );
+  glados.Generator<Set<String>> get categoryIdSet =>
+      glados.ListAnys(this)
+          .listWithLengthInRange(0, 4, categoryId)
+          .map(
+            Set<String>.from,
+          );
 
   glados.Generator<String> get statusFilterId =>
       glados.AnyUtils(this).choose(<String>[
@@ -20,11 +21,12 @@ extension AnyProjectsModels on glados.Any {
         ProjectStatusFilterIds.archived,
       ]);
 
-  glados.Generator<Set<String>> get statusFilterIdSet => glados.ListAnys(this)
-      .listWithLengthInRange(0, 5, statusFilterId)
-      .map(
-        Set<String>.from,
-      );
+  glados.Generator<Set<String>> get statusFilterIdSet =>
+      glados.ListAnys(this)
+          .listWithLengthInRange(0, 5, statusFilterId)
+          .map(
+            Set<String>.from,
+          );
 
   glados.Generator<ProjectsFilter> get projectsFilter =>
       glados.CombinableAny(this).combine2(

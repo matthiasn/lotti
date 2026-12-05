@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// One way an inbox item can go: what it becomes ([label]), what choosing
 /// it does ([hint]), and the choosing itself.
 class FrontDoorWay {
-  const FrontDoorWay({
+  const new({
     required this.name,
     required this.label,
     required this.hint,
@@ -48,7 +48,7 @@ typedef FrontDoorWaysFor = List<FrontDoorWay> Function(List<String>? picked);
 /// its list from: which ways go with the ones she picked ([waysFor]) and
 /// the way out. The catalog stays static; what a way does comes from here.
 class FrontDoorWaysScope extends InheritedWidget {
-  const FrontDoorWaysScope({
+  const new({
     required this.index,
     required this.waysFor,
     required this.leave,
@@ -81,7 +81,7 @@ class FrontDoorWaysScope extends InheritedWidget {
 /// name what choosing it does. [leave], the way that makes nothing, is no
 /// row: a quiet button under the list, so it never competes with the ways.
 class FrontDoorWays extends StatelessWidget {
-  const FrontDoorWays({
+  const new({
     required this.index,
     required this.ways,
     required this.leave,
@@ -128,7 +128,7 @@ class FrontDoorWays extends StatelessWidget {
 /// and the *Suggested* tag in place of that line. Every row has the height
 /// of two lines, so the guess stands no shorter than the rest.
 class _WayRow extends StatelessWidget {
-  const _WayRow({required this.way, required this.index, required this.dimmed});
+  const new({required this.way, required this.index, required this.dimmed});
 
   final FrontDoorWay way;
   final int index;

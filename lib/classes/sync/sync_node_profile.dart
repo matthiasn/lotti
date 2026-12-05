@@ -62,7 +62,7 @@ NodeCapability? nodeCapabilityFromProviderType(
 /// ignore older snapshots for the same `hostId`.
 @freezed
 abstract class SyncNodeProfile with _$SyncNodeProfile {
-  const factory SyncNodeProfile({
+  const factory({
     required String hostId,
     required String displayName,
     required String platform,
@@ -75,7 +75,7 @@ abstract class SyncNodeProfile with _$SyncNodeProfile {
     String? appVersion,
   }) = _SyncNodeProfile;
 
-  factory SyncNodeProfile.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$SyncNodeProfileFromJson(json);
 }
 
@@ -84,7 +84,7 @@ abstract class SyncNodeProfile with _$SyncNodeProfile {
 /// older peers read only the original four tokens in `capabilities`.
 class SyncNodeProfileWireConverter
     implements JsonConverter<SyncNodeProfile, Map<String, dynamic>> {
-  const SyncNodeProfileWireConverter();
+  const new();
 
   static const Set<NodeCapability> _legacyCapabilities = {
     NodeCapability.omlxLlm,

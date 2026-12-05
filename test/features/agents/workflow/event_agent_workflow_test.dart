@@ -73,38 +73,32 @@ void main() {
     directives: 'You narrate events.',
   );
 
-  final geminiProvider =
-      AiConfig.inferenceProvider(
-            id: 'gemini-provider-001',
-            baseUrl: 'https://generativelanguage.googleapis.com',
-            apiKey: 'test-api-key',
-            name: 'Gemini',
-            createdAt: DateTime(2024),
-            inferenceProviderType: InferenceProviderType.gemini,
-          )
-          as AiConfigInferenceProvider;
-  final testProfile =
-      AiConfig.inferenceProfile(
-            id: 'profile-001',
-            name: 'Test Profile',
-            createdAt: DateTime(2024),
-            thinkingModelId: 'models/test-model-v1',
-          )
-          as AiConfigInferenceProfile;
-  final testModel =
-      AiConfig.model(
-            id: 'model-001',
-            name: 'Test Model',
-            providerModelId: 'models/test-model-v1',
-            inferenceProviderId: 'gemini-provider-001',
-            createdAt: DateTime(2024),
-            inputModalities: const [Modality.text],
-            outputModalities: const [Modality.text],
-            isReasoningModel: true,
-            supportsFunctionCalling: true,
-            description: 'Test model',
-          )
-          as AiConfigModel;
+  final geminiProvider = AiConfig.inferenceProvider(
+    id: 'gemini-provider-001',
+    baseUrl: 'https://generativelanguage.googleapis.com',
+    apiKey: 'test-api-key',
+    name: 'Gemini',
+    createdAt: DateTime(2024),
+    inferenceProviderType: InferenceProviderType.gemini,
+  ) as AiConfigInferenceProvider;
+  final testProfile = AiConfig.inferenceProfile(
+    id: 'profile-001',
+    name: 'Test Profile',
+    createdAt: DateTime(2024),
+    thinkingModelId: 'models/test-model-v1',
+  ) as AiConfigInferenceProfile;
+  final testModel = AiConfig.model(
+    id: 'model-001',
+    name: 'Test Model',
+    providerModelId: 'models/test-model-v1',
+    inferenceProviderId: 'gemini-provider-001',
+    createdAt: DateTime(2024),
+    inputModalities: const [Modality.text],
+    outputModalities: const [Modality.text],
+    isReasoningModel: true,
+    supportsFunctionCalling: true,
+    description: 'Test model',
+  ) as AiConfigModel;
 
   JournalEntity eventEntity() => JournalEntity.event(
     meta: Metadata(
@@ -475,16 +469,14 @@ void main() {
     test('the head move carries the head it replaces, so a head stamped by a '
         'clock running ahead still moves — ADR 0068 addendum', () async {
       stubReportPublishingRun();
-      final existingHead =
-          AgentDomainEntity.agentReportHead(
-                id: 'existing-head-id',
-                agentId: agentId,
-                scope: AgentReportScopes.current,
-                reportId: 'old-report-id',
-                updatedAt: DateTime(2099),
-                vectorClock: const VectorClock({'peer': 4}),
-              )
-              as AgentReportHeadEntity;
+      final existingHead = AgentDomainEntity.agentReportHead(
+        id: 'existing-head-id',
+        agentId: agentId,
+        scope: AgentReportScopes.current,
+        reportId: 'old-report-id',
+        updatedAt: DateTime(2099),
+        vectorClock: const VectorClock({'peer': 4}),
+      ) as AgentReportHeadEntity;
       when(
         () => mockAgentRepository.getReportHead(agentId, 'current'),
       ).thenAnswer((_) async => existingHead);
@@ -497,9 +489,10 @@ void main() {
       ).captured.whereType<AgentReportHeadEntity>().single;
       expect(head.id, 'existing-head-id');
       // What AgentSyncService persists for this write over the stored head.
-      final resolved =
-          resolveLocalAgentWrite(persisted: existingHead, write: head)
-              as AgentReportHeadEntity;
+      final resolved = resolveLocalAgentWrite(
+        persisted: existingHead,
+        write: head,
+      ) as AgentReportHeadEntity;
       expect(resolved.reportId, isNot('old-report-id'));
       expect(resolved.reportId, head.reportId);
     });
@@ -605,18 +598,17 @@ void main() {
           );
         mockConversationRepository
           ..maxDelegateCalls = 2
-          ..sendMessageDelegate =
-              ({
-                required conversationId,
-                required message,
-                required model,
-                required provider,
-                required inferenceRepo,
-                tools,
-                toolChoice,
-                temperature = 0.7,
-                strategy,
-              }) async => null;
+          ..sendMessageDelegate = ({
+            required conversationId,
+            required message,
+            required model,
+            required provider,
+            required inferenceRepo,
+            tools,
+            toolChoice,
+            temperature = 0.7,
+            strategy,
+          }) async => null;
 
         final result = await run();
 
@@ -645,18 +637,17 @@ void main() {
           );
         mockConversationRepository
           ..maxDelegateCalls = 2
-          ..sendMessageDelegate =
-              ({
-                required conversationId,
-                required message,
-                required model,
-                required provider,
-                required inferenceRepo,
-                tools,
-                toolChoice,
-                temperature = 0.7,
-                strategy,
-              }) async => null;
+          ..sendMessageDelegate = ({
+            required conversationId,
+            required message,
+            required model,
+            required provider,
+            required inferenceRepo,
+            tools,
+            toolChoice,
+            temperature = 0.7,
+            strategy,
+          }) async => null;
         when(
           () => attribution.service.prepareCompletion(
             attributionId: any(named: 'attributionId'),
@@ -960,18 +951,17 @@ void main() {
 
     test('keeps the gate armed and counts a failure when even the retry '
         'produces no recap', () async {
-      mockConversationRepository.sendMessageDelegate =
-          ({
-            required conversationId,
-            required message,
-            required model,
-            required provider,
-            required inferenceRepo,
-            tools,
-            toolChoice,
-            temperature = 0.7,
-            strategy,
-          }) async => null; // never publishes a recap
+      mockConversationRepository.sendMessageDelegate = ({
+        required conversationId,
+        required message,
+        required model,
+        required provider,
+        required inferenceRepo,
+        tools,
+        toolChoice,
+        temperature = 0.7,
+        strategy,
+      }) async => null; // never publishes a recap
 
       final result = await run();
       // A wake that produced no recap — even after the forced retry — is a
@@ -1003,18 +993,17 @@ void main() {
     });
 
     test('increments the failure count when the conversation throws', () async {
-      mockConversationRepository.sendMessageDelegate =
-          ({
-            required conversationId,
-            required message,
-            required model,
-            required provider,
-            required inferenceRepo,
-            tools,
-            toolChoice,
-            temperature = 0.7,
-            strategy,
-          }) async => throw Exception('inference exploded');
+      mockConversationRepository.sendMessageDelegate = ({
+        required conversationId,
+        required message,
+        required model,
+        required provider,
+        required inferenceRepo,
+        tools,
+        toolChoice,
+        temperature = 0.7,
+        strategy,
+      }) async => throw Exception('inference exploded');
 
       final result = await run();
 
@@ -1153,18 +1142,17 @@ void main() {
     test(
       'logs and fails the wake when the failure-count write also throws',
       () async {
-        mockConversationRepository.sendMessageDelegate =
-            ({
-              required conversationId,
-              required message,
-              required model,
-              required provider,
-              required inferenceRepo,
-              tools,
-              toolChoice,
-              temperature = 0.7,
-              strategy,
-            }) async => throw Exception('inference exploded');
+        mockConversationRepository.sendMessageDelegate = ({
+          required conversationId,
+          required message,
+          required model,
+          required provider,
+          required inferenceRepo,
+          tools,
+          toolChoice,
+          temperature = 0.7,
+          strategy,
+        }) async => throw Exception('inference exploded');
         // The error-path failure-count write then also throws → inner catch logs.
         when(() => mockSyncService.upsertEntity(any())).thenAnswer((inv) async {
           if (inv.positionalArguments.first is AgentStateEntity) {

@@ -28,7 +28,7 @@ Duration audioSemanticSeekTarget({
 /// and an optional [glow] behind the thumb. Shared by both the bar and the
 /// waveform scrubber so they stay visually consistent.
 class AudioProgressColors {
-  const AudioProgressColors({
+  const new({
     required this.track,
     required this.buffered,
     required this.progress,
@@ -117,7 +117,7 @@ Color _resolveThumbColor(Color base, {required bool isDark}) {
 
 /// Custom painted progress bar with buffered overlay and gesture-driven scrubbing.
 class AudioProgressBar extends StatefulWidget {
-  const AudioProgressBar({
+  const new({
     required this.progress,
     required this.buffered,
     required this.total,
@@ -329,7 +329,7 @@ class _AudioProgressBarState extends State<AudioProgressBar> {
 }
 
 class _ProgressBarPainter extends CustomPainter {
-  _ProgressBarPainter({
+  new({
     required this.backgroundColor,
     required this.bufferedColor,
     required this.progressColor,

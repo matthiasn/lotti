@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 /// Used for displaying icons with a consistent gradient style across cards.
 /// Supports both IconData and custom widget children.
 class ModernIconContainer extends StatelessWidget {
-  const ModernIconContainer({
+  const new({
     this.icon,
     this.child,
     this.isCompact = false,
@@ -101,7 +101,7 @@ class ModernIconContainer extends StatelessWidget {
 /// instead of the default primary-container fill, so a list of cards reads as a
 /// type-differentiated glyph rail rather than a monotone column.
 class TintedTypeGlyph extends StatelessWidget {
-  const TintedTypeGlyph({
+  const new({
     required this.icon,
     required this.color,
     super.key,

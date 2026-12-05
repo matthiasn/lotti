@@ -770,7 +770,7 @@ void main() {
 
 /// Test widget that uses the FileWatcherMixin
 class _TestWidget extends StatefulWidget {
-  const _TestWidget({required this.path});
+  const new({required this.path});
 
   final String path;
 
@@ -803,7 +803,7 @@ class _TestWidgetState extends State<_TestWidget> with FileWatcherMixin {
 
 /// A [FileWatcherMixin] user that forgets [FileWatcherMixin.disposeFileWatcher].
 class _ForgetfulTestWidget extends StatefulWidget {
-  const _ForgetfulTestWidget({required this.path});
+  const new({required this.path});
 
   final String path;
 

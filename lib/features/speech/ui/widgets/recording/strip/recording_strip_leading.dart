@@ -60,7 +60,7 @@ enum RecordingStripPlace {
 /// back into *here* without a tap. The status is a live region, so a
 /// screen reader hears a pause or a resume once.
 class RecordingStripLeading extends ConsumerWidget {
-  const RecordingStripLeading({this.compact = false, super.key});
+  const new({this.compact = false, super.key});
 
   /// The glyph alone, its words for a screen reader only.
   final bool compact;
@@ -132,7 +132,7 @@ class RecordingStripLeading extends ConsumerWidget {
 
 /// The red dot of a running take, or the pause glyph of a held one.
 class _LiveGlyph extends StatelessWidget {
-  const _LiveGlyph({required this.paused});
+  const new({required this.paused});
 
   final bool paused;
 
@@ -160,7 +160,7 @@ class _LiveGlyph extends StatelessWidget {
 /// The dot and one line of words — *Recording here*, *Voice note* — or,
 /// [compact], the dot alone, the words its label.
 class _Status extends StatelessWidget {
-  const _Status({
+  const new({
     required this.paused,
     required this.compact,
     required this.label,
@@ -208,7 +208,7 @@ class _Status extends StatelessWidget {
 
 /// ↩ and the subject's title — [compact], ↩ alone: one button back.
 class _BackToOrigin extends StatelessWidget {
-  const _BackToOrigin({
+  const new({
     required this.paused,
     required this.compact,
     required this.title,

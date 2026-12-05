@@ -23,7 +23,7 @@ enum PullRequestImageFailure {
 
 /// Thrown by [PullRequestImageFetcher.fetch] with why and for which URL.
 class PullRequestImageException implements Exception {
-  const PullRequestImageException(this.failure, this.url);
+  const new(this.failure, this.url);
 
   final PullRequestImageFailure failure;
   final String url;
@@ -41,7 +41,7 @@ class PullRequestImageException implements Exception {
 /// within [cacheBytes], so the details reopened, the full-size viewer and
 /// attaching the image to the task share one read.
 class PullRequestImageFetcher {
-  PullRequestImageFetcher({
+  new({
     http.Client? client,
     this.maxBytes = defaultMaxBytes,
     this.cacheBytes = defaultCacheBytes,

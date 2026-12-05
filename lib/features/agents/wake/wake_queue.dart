@@ -2,7 +2,7 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 
 /// A single pending wake request for an agent.
 class WakeJob {
-  WakeJob({
+  new({
     required this.runKey,
     required this.agentId,
     required this.reason,

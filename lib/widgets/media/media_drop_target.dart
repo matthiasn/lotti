@@ -53,7 +53,7 @@ bool isUsableLocalFileUri(Uri? uri) => uri != null && uri.isScheme('file');
 /// `Future` so any temp files can be awaited and cleaned up once the caller
 /// has finished importing them.
 class MediaDropTarget extends StatelessWidget {
-  const MediaDropTarget({
+  const new({
     required this.onFiles,
     required this.child,
     super.key,
@@ -140,7 +140,7 @@ class MediaDropTarget extends StatelessWidget {
 /// [MediaDropTarget]).
 // coverage:ignore-start
 class _ResolvedDrop {
-  const _ResolvedDrop({required this.file, required this.isTemp});
+  const new({required this.file, required this.isTemp});
 
   final XFile file;
   final bool isTemp;

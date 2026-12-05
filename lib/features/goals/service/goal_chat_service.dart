@@ -54,7 +54,7 @@ String goalChatRecoveryRecordId(String agentId, String messageId) =>
 /// answer instead. No device answers a turn it did not type on sight: that
 /// is how two devices used to answer the same message.
 class GoalChatService {
-  GoalChatService({
+  new({
     required AgentRepository repository,
     required AgentSyncService syncService,
     required WakeOrchestrator orchestrator,
@@ -68,7 +68,7 @@ class GoalChatService {
          historyService ?? GoalChatHistoryService(repository),
        );
 
-  GoalChatService._(
+  new _(
     this._repository,
     this._syncService,
     this._orchestrator,
@@ -125,21 +125,19 @@ class GoalChatService {
         content: <String, Object?>{'text': trimmed},
       ),
     );
-    final message =
-        AgentDomainEntity.agentMessage(
-              id: messageId,
-              agentId: agentId,
-              // The wake gets its own deterministic run/thread id. This source turn
-              // is globally projected by agent and linked to the wake through its
-              // trigger token, so it is durable before inference can begin.
-              threadId: messageId,
-              kind: AgentMessageKind.user,
-              createdAt: now,
-              vectorClock: null,
-              contentEntryId: payloadId,
-              metadata: const AgentMessageMetadata(),
-            )
-            as AgentMessageEntity;
+    final message = AgentDomainEntity.agentMessage(
+      id: messageId,
+      agentId: agentId,
+      // The wake gets its own deterministic run/thread id. This source turn
+      // is globally projected by agent and linked to the wake through its
+      // trigger token, so it is durable before inference can begin.
+      threadId: messageId,
+      kind: AgentMessageKind.user,
+      createdAt: now,
+      vectorClock: null,
+      contentEntryId: payloadId,
+      metadata: const AgentMessageMetadata(),
+    ) as AgentMessageEntity;
     try {
       await _syncService.upsertEntity(message);
     } on Object {
@@ -310,23 +308,21 @@ class GoalChatService {
     required String messageId,
     required DateTime dueAt,
     required DateTime now,
-  }) =>
-      AgentDomainEntity.scheduledWake(
-            id: goalChatRecoveryRecordId(agentId, messageId),
-            agentId: agentId,
-            scheduledAt: dueAt,
-            status: ScheduledWakeStatus.pending,
-            reason: WakeReason.userMessage.name,
-            updatedAt: now,
-            vectorClock: null,
-            workspaceKey: goalChatRecoveryWorkspaceKey(messageId),
-            triggerTokens: [goalChatMessageTriggerToken(messageId)],
-          )
-          as ScheduledWakeEntity;
+  }) => AgentDomainEntity.scheduledWake(
+    id: goalChatRecoveryRecordId(agentId, messageId),
+    agentId: agentId,
+    scheduledAt: dueAt,
+    status: ScheduledWakeStatus.pending,
+    reason: WakeReason.userMessage.name,
+    updatedAt: now,
+    vectorClock: null,
+    workspaceKey: goalChatRecoveryWorkspaceKey(messageId),
+    triggerTokens: [goalChatMessageTriggerToken(messageId)],
+  ) as ScheduledWakeEntity;
 }
 
 class GoalChatTurnException implements Exception {
-  const GoalChatTurnException(this.detail, {this.messageId, this.cause});
+  const new(this.detail, {this.messageId, this.cause});
 
   final String? detail;
   final String? messageId;

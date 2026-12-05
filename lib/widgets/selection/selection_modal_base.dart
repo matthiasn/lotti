@@ -35,7 +35,7 @@ abstract class SelectionModalBase {
 ///
 /// Provides consistent padding and structure for modal content
 class SelectionModalContent extends StatelessWidget {
-  const SelectionModalContent({
+  const new({
     required this.children,
     this.padding = const EdgeInsets.all(20),
     super.key,
@@ -58,7 +58,7 @@ class SelectionModalContent extends StatelessWidget {
 
 /// Standard list of selection options with consistent spacing
 class SelectionOptionsList extends StatelessWidget {
-  const SelectionOptionsList({
+  const new({
     required this.itemCount,
     required this.itemBuilder,
     this.separatorHeight = 8,

@@ -33,7 +33,7 @@ import 'package:material_ui/material_ui.dart';
 /// marker as everywhere else ([launchContactAction]), so coming back offers
 /// to log what happened.
 class PersonContactRow extends ConsumerStatefulWidget {
-  const PersonContactRow({
+  const new({
     required this.relationship,
     this.trailing = const [],
     super.key,

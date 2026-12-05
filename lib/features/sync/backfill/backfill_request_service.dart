@@ -26,7 +26,7 @@ import 'package:path/path.dart' as p;
 /// older or exhausted gaps, retaining cooldown and queued-request deduplication.
 /// For full historical backfill, use [processFullBackfill].
 class BackfillRequestService {
-  BackfillRequestService({
+  new({
     required this._sequenceLogService,
     required this._syncDatabase,
     required this._outboxService,

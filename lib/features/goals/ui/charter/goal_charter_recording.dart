@@ -14,8 +14,10 @@ import 'package:material_ui/material_ui.dart';
 /// null when the user discarded or undid it — the recording strip in
 /// production, a fake in tests. It must save the recording with no parent
 /// and stay put.
-typedef GoalCharterAudioRecorder =
-    Future<String?> Function(BuildContext context, {String? categoryId});
+typedef GoalCharterAudioRecorder = Future<String?> Function(
+  BuildContext context, {
+  String? categoryId,
+});
 
 /// The recording strip's take, answered when it is committed — after its
 /// receipt, so a take undone there is never linked to the goal.

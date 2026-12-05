@@ -16,7 +16,7 @@ import '../../widget_test_utils.dart';
 import 'portal_test_doubles.dart';
 
 class _ControlledScreenshotPortal extends ScreenshotPortalService {
-  _ControlledScreenshotPortal(this.object) : super.forConnection();
+  new(this.object) : super.forConnection();
 
   final DBusRemoteObject object;
   late final responses = StreamController<DBusSignal>(onCancel: () async {});

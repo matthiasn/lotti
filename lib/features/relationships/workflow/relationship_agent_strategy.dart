@@ -46,7 +46,7 @@ typedef RelationshipBriefing = ({
 /// never nags for output.
 class RelationshipAgentStrategy extends ConversationStrategy
     with AgentMessageRecording {
-  RelationshipAgentStrategy({
+  new({
     required this.syncService,
     required this.domainLogger,
     required this.agentId,

@@ -8,7 +8,7 @@ Override gitHubTokenStatusOverride(GitHubTokenStatus status) =>
     gitHubTokenStatusProvider.overrideWith(() => _FixedTokenStatus(status));
 
 class _FixedTokenStatus extends GitHubTokenStatusController {
-  _FixedTokenStatus(this._status);
+  new(this._status);
 
   final GitHubTokenStatus _status;
 

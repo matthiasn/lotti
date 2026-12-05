@@ -24,7 +24,7 @@ import 'package:material_ui/material_ui.dart';
 /// timeline's *Upcoming* row sits beside the rail and says it already.
 /// Renders nothing when there is neither a note nor a meeting row.
 class PersonBriefCard extends StatelessWidget {
-  const PersonBriefCard({
+  const new({
     required this.source,
     required this.meeting,
     required this.now,
@@ -182,7 +182,7 @@ class PersonBriefCard extends StatelessWidget {
 
 /// Where the notes came from, as a way into that check-in.
 class _Provenance extends StatelessWidget {
-  const _Provenance({required this.source, required this.onOpen});
+  const new({required this.source, required this.onOpen});
 
   final CheckInEntry source;
   final VoidCallback? onOpen;
@@ -207,7 +207,7 @@ class _Provenance extends StatelessWidget {
 
 /// The next meeting as a row: the timeline's tile, what it is over when.
 class _MeetingRow extends StatelessWidget {
-  const _MeetingRow({
+  const new({
     required this.meeting,
     required this.now,
     required this.onOpen,

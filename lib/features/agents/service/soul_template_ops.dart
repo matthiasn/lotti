@@ -22,7 +22,7 @@ const _logTag = 'SoulDocumentService';
 /// their template assignments. Soul-document and version reads/writes are
 /// delegated to [SoulVersionOps].
 class SoulTemplateOps {
-  SoulTemplateOps({
+  new({
     required this.repository,
     required this.syncService,
     required this.versionOps,

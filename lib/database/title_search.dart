@@ -3,7 +3,7 @@ import 'package:meta/meta.dart';
 /// One entity whose title matched a title search.
 @immutable
 class TitleMatch {
-  const TitleMatch({
+  const new({
     required this.entityId,
     required this.type,
     required this.title,

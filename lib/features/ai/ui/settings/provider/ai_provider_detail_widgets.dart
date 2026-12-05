@@ -22,7 +22,7 @@ import 'package:material_ui/material_ui.dart';
 /// the page-level callbacks ([onAddModel], [onEdit], etc.) down to the
 /// individual sections.
 class DetailBody extends ConsumerWidget {
-  const DetailBody({
+  const new({
     required this.provider,
     required this.models,
     required this.allModels,
@@ -120,7 +120,7 @@ class DetailBody extends ConsumerWidget {
 }
 
 class _HeaderStrip extends ConsumerWidget {
-  const _HeaderStrip({required this.provider, required this.models});
+  const new({required this.provider, required this.models});
 
   final AiConfigInferenceProvider provider;
   final List<AiConfigModel> models;
@@ -232,7 +232,7 @@ class _HeaderStrip extends ConsumerWidget {
 }
 
 class _StatusPill extends StatelessWidget {
-  const _StatusPill({
+  const new({
     required this.status,
     required this.modelCount,
     this.offlineHint,
@@ -290,7 +290,7 @@ class _StatusPill extends StatelessWidget {
 }
 
 class _DangerZoneSection extends StatelessWidget {
-  const _DangerZoneSection({required this.onRemove});
+  const new({required this.onRemove});
 
   final VoidCallback onRemove;
 
@@ -353,7 +353,7 @@ class _DangerZoneSection extends StatelessWidget {
 /// row ([title] on the left, optional [trailing] action on the right) above the
 /// section [child].
 class Section extends StatelessWidget {
-  const Section({
+  const new({
     required this.title,
     required this.child,
     this.trailing,
@@ -395,7 +395,7 @@ class Section extends StatelessWidget {
 /// Placeholder card shown inside a [Section] when it has no content (e.g. a
 /// provider with no models yet), rendering a centered [message].
 class EmptySectionCard extends StatelessWidget {
-  const EmptySectionCard({required this.message, super.key});
+  const new({required this.message, super.key});
 
   final String message;
 

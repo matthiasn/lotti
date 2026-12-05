@@ -668,7 +668,7 @@ class ConversationRepository extends Notifier<void> {
 }
 
 class _RethrownInferenceError implements Exception {
-  const _RethrownInferenceError(this.error, this.stackTrace);
+  const new(this.error, this.stackTrace);
 
   final Object error;
   final StackTrace stackTrace;

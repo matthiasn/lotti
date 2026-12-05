@@ -38,20 +38,19 @@ void main() {
 
   AgentIdentityEntity identity(AgentLifecycle lifecycle) =>
       AgentDomainEntity.agent(
-            id: 'agent-1',
-            agentId: 'agent-1',
-            kind: AgentKinds.goalAgent,
-            displayName: 'Fitness',
-            lifecycle: lifecycle,
-            mode: AgentInteractionMode.autonomous,
-            allowedCategoryIds: const {'cat-1'},
-            currentStateId: 'agent-1:state',
-            config: const AgentConfig(),
-            createdAt: now,
-            updatedAt: now,
-            vectorClock: null,
-          )
-          as AgentIdentityEntity;
+        id: 'agent-1',
+        agentId: 'agent-1',
+        kind: AgentKinds.goalAgent,
+        displayName: 'Fitness',
+        lifecycle: lifecycle,
+        mode: AgentInteractionMode.autonomous,
+        allowedCategoryIds: const {'cat-1'},
+        currentStateId: 'agent-1:state',
+        config: const AgentConfig(),
+        createdAt: now,
+        updatedAt: now,
+        vectorClock: null,
+      ) as AgentIdentityEntity;
 
   setUp(() async {
     beamToNamedOverride = null;
@@ -196,25 +195,23 @@ void main() {
     // The inline card only previews three beats; older reflections are
     // reachable only here, so this page must reopen them exactly like the
     // preview does.
-    final spec =
-        AgentDomainEntity.goalSpecVersion(
-              id: 'agent-1:spec-v1',
-              agentId: 'agent-1',
-              version: 1,
-              status: GoalSpecVersionStatus.active,
-              authoredBy: 'user',
-              title: 'Fitness',
-              statement: 'Walk twice each rolling week.',
-              criteria: const GoalCriterion.habit(
-                criterionId: 'walk',
-                habitId: 'walk',
-                window: GoalWindow.rollingDays(count: 7),
-                targetCount: 2,
-              ),
-              createdAt: now,
-              vectorClock: null,
-            )
-            as GoalSpecVersionEntity;
+    final spec = AgentDomainEntity.goalSpecVersion(
+      id: 'agent-1:spec-v1',
+      agentId: 'agent-1',
+      version: 1,
+      status: GoalSpecVersionStatus.active,
+      authoredBy: 'user',
+      title: 'Fitness',
+      statement: 'Walk twice each rolling week.',
+      criteria: const GoalCriterion.habit(
+        criterionId: 'walk',
+        habitId: 'walk',
+        window: GoalWindow.rollingDays(count: 7),
+        targetCount: 2,
+      ),
+      createdAt: now,
+      vectorClock: null,
+    ) as GoalSpecVersionEntity;
     final record = GoalAssessmentRecord(
       id: 'r1',
       day: DateTime.utc(2026, 8, 17),

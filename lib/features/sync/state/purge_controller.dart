@@ -12,7 +12,7 @@ final purgeControllerProvider = NotifierProvider<PurgeController, PurgeState>(
 /// UI state for the "purge deleted entries" maintenance action: purge
 /// [progress] (0–1), the [isPurging] flag, and the last [error] on failure.
 class PurgeState {
-  const PurgeState({
+  const new({
     this.progress = 0,
     this.isPurging = false,
     this.error,
@@ -39,7 +39,7 @@ class PurgeState {
 /// Drives the permanent removal of soft-deleted journal rows from the local DB,
 /// streaming progress into [PurgeState] for the maintenance UI.
 class PurgeController extends Notifier<PurgeState> {
-  PurgeController();
+  new();
 
   late final JournalDb _db;
 

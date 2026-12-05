@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// is already done on first build shows the struck text immediately (the wipe
 /// only plays on the transition).
 class StrikethroughWipe extends StatefulWidget {
-  const StrikethroughWipe({
+  const new({
     required this.done,
     required this.text,
     required this.baseStyle,
@@ -122,7 +122,7 @@ class _StrikethroughWipeState extends State<StrikethroughWipe>
 /// Clips to the left [progress] fraction of the available width, revealing the
 /// struck text from the start of the line outward.
 class _RevealClipper extends CustomClipper<Rect> {
-  _RevealClipper(this.progress);
+  new(this.progress);
 
   final double progress;
 

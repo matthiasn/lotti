@@ -8,7 +8,7 @@ import 'package:lotti/services/db_notification.dart';
 /// any subscription path with a single call. Pass `sync: true` when the
 /// test asserts synchronously after [emit] (e.g. inside `fakeAsync`).
 class TestNotifications implements UpdateNotifications {
-  TestNotifications({bool sync = false})
+  new({bool sync = false})
     : _controller = StreamController<Set<String>>.broadcast(sync: sync);
 
   final StreamController<Set<String>> _controller;

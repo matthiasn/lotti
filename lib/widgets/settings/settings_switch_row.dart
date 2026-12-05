@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// action. Sits inside a `SettingsFormSection` card, which provides the
 /// surrounding padding.
 class SettingsSwitchRow extends StatelessWidget {
-  const SettingsSwitchRow({
+  const new({
     required this.title,
     required this.value,
     required this.onChanged,

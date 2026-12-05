@@ -9,7 +9,7 @@ import 'package:meta/meta.dart';
 /// what it is called, what it says, and what else identifies it.
 @immutable
 class SearchDocument {
-  const SearchDocument({
+  const new({
     required this.title,
     required this.body,
     required this.extra,

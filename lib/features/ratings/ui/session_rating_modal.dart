@@ -22,7 +22,7 @@ import 'package:material_ui/material_ui.dart';
 /// sync from a newer client), the modal renders stored dimensions in
 /// read-only mode without a save button.
 class RatingModal extends ConsumerStatefulWidget {
-  const RatingModal({
+  const new({
     required this.targetId,
     this.catalogId = 'session',
     super.key,
@@ -386,7 +386,7 @@ class _RatingModalState extends ConsumerState<RatingModal> {
 
 /// A single dimension displayed read-only with its stored label and value.
 class _ReadOnlyDimensionRow extends StatelessWidget {
-  const _ReadOnlyDimensionRow({required this.dimension});
+  const new({required this.dimension});
 
   final RatingDimension dimension;
 

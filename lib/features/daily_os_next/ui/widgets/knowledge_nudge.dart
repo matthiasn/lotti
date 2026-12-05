@@ -27,7 +27,7 @@ Future<void> showKnowledgePanelModal(BuildContext context) {
 /// [AgentKnowledgePanel] modal. Confirmed-only knowledge stays reachable via
 /// the header menu instead of occupying the page.
 class KnowledgeNudge extends ConsumerWidget {
-  const KnowledgeNudge({super.key});
+  const new({super.key});
 
   /// Stable key for presence asserts in tests.
   @visibleForTesting

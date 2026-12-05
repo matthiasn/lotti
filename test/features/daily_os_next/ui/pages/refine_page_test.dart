@@ -177,9 +177,8 @@ Widget _wrap(
 _DriveableCaptureController _readCapture(WidgetTester tester) {
   final element = tester.element(find.byType(RefinePage));
   return ProviderScope.containerOf(
-        element,
-      ).read(captureControllerProvider.notifier)
-      as _DriveableCaptureController;
+    element,
+  ).read(captureControllerProvider.notifier) as _DriveableCaptureController;
 }
 
 /// Returns the controller for the page's draft so tests can drive phase

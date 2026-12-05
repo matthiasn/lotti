@@ -22,7 +22,7 @@ enum _GeneratedAttachmentPathMode {
 }
 
 class _GeneratedAttachmentOperation {
-  const _GeneratedAttachmentOperation({
+  const new({
     required this.kind,
     required this.eventIdMode,
     required this.pathMode,
@@ -102,7 +102,7 @@ class _GeneratedAttachmentOperation {
 }
 
 class _GeneratedAttachmentScenario {
-  const _GeneratedAttachmentScenario({required this.operations});
+  const new({required this.operations});
 
   final List<_GeneratedAttachmentOperation> operations;
 

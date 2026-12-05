@@ -18,7 +18,7 @@ enum _GeneratedChecklistBatchElementShape {
 }
 
 class _GeneratedChecklistBatchElement {
-  const _GeneratedChecklistBatchElement({
+  const new({
     required this.shape,
     required this.seed,
   });
@@ -52,7 +52,7 @@ class _GeneratedChecklistBatchElement {
 }
 
 class _GeneratedChecklistBatchScenario {
-  const _GeneratedChecklistBatchScenario({
+  const new({
     required this.elements,
   });
 
@@ -120,7 +120,7 @@ class _GeneratedChecklistBatchScenario {
 }
 
 class _ExpectedChecklistBatch {
-  const _ExpectedChecklistBatch({
+  const new({
     required this.added,
     required this.skipped,
     required this.redundant,
@@ -191,7 +191,7 @@ enum _GeneratedChecklistUpdateElementShape {
 }
 
 class _GeneratedChecklistUpdateElement {
-  const _GeneratedChecklistUpdateElement({
+  const new({
     required this.shape,
     required this.seed,
   });
@@ -328,7 +328,7 @@ class _GeneratedChecklistUpdateElement {
 }
 
 class _GeneratedChecklistUpdateScenario {
-  const _GeneratedChecklistUpdateScenario({
+  const new({
     required this.elements,
   });
 
@@ -482,7 +482,7 @@ class _GeneratedChecklistUpdateScenario {
 }
 
 class _ExpectedChecklistUpdateBatch {
-  const _ExpectedChecklistUpdateBatch({
+  const new({
     required this.added,
     required this.skipped,
     required this.redundant,
@@ -498,7 +498,7 @@ class _ExpectedChecklistUpdateBatch {
 }
 
 class _ExpectedChecklistUpdateItem {
-  const _ExpectedChecklistUpdateItem({
+  const new({
     required this.args,
     required this.summary,
   });

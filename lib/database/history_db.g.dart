@@ -362,8 +362,8 @@ abstract class _$HistoryDb extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM history_entries ORDER BY id DESC LIMIT 1',
       variables: [],
-      readsFrom: {historyEntries},
-    ).asyncMap(historyEntries.mapFromRow);
+      readsFrom: {this.historyEntries},
+    ).asyncMap(this.historyEntries.mapFromRow);
   }
 
   @override
@@ -546,7 +546,16 @@ class $HistoryEntriesTableManager
                 visitedAt: visitedAt,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<HistoryEntries, HistoryEntryRow>(table),
+                  BaseReferences<_$HistoryDb, HistoryEntries, HistoryEntryRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),

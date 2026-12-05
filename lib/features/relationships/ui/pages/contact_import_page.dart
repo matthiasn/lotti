@@ -27,7 +27,7 @@ import 'package:material_ui/material_ui.dart';
 /// filling the People tab with dormant entities that would destroy the nudge
 /// signal. Nothing is written until the last button.
 class ContactImportPage extends ConsumerStatefulWidget {
-  const ContactImportPage({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<ContactImportPage> createState() => _ContactImportPageState();
@@ -178,7 +178,7 @@ class _ContactImportPageState extends ConsumerState<ContactImportPage> {
 
 /// The search field plus the checkbox list.
 class _SelectStep extends ConsumerWidget {
-  const _SelectStep({required this.searchController});
+  const new({required this.searchController});
 
   final TextEditingController searchController;
 
@@ -261,7 +261,7 @@ class _SelectStep extends ConsumerWidget {
 
 /// One row per chosen contact, with the two decisions the import needs.
 class _ReviewStep extends ConsumerWidget {
-  const _ReviewStep({required this.importing, required this.onImport});
+  const new({required this.importing, required this.onImport});
 
   final bool importing;
   final Future<void> Function() onImport;
@@ -401,7 +401,7 @@ class _ReviewStep extends ConsumerWidget {
 }
 
 class _BottomBar extends StatelessWidget {
-  const _BottomBar({
+  const new({
     required this.reviewing,
     required this.importing,
     required this.selectedCount,
@@ -457,7 +457,7 @@ class _BottomBar extends StatelessWidget {
 /// A centered explanation with up to two actions — the shape every
 /// non-listing state of this screen takes.
 class _Message extends StatelessWidget {
-  const _Message({
+  const new({
     required this.body,
     this.actionLabel,
     this.onAction,

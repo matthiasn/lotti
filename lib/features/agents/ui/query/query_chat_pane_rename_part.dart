@@ -2,7 +2,7 @@ part of 'query_chat_pane.dart';
 
 /// Owns the input until the modal route finishes its dismissal animation.
 class _QueryRenameDialog extends ConsumerStatefulWidget {
-  const _QueryRenameDialog({
+  const new({
     required this.controller,
     required this.chat,
     required this.private,

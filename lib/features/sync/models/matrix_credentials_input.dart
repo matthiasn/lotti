@@ -8,7 +8,7 @@ enum MatrixCredentialsField { homeServer, user, password }
 /// What typed credentials normalised to: either a [MatrixConfig] ready to sign
 /// in with, or the first field that cannot be used as entered.
 sealed class MatrixCredentialsInput {
-  const MatrixCredentialsInput._();
+  const new _();
 
   /// Normalises the three sign-in fields into a [MatrixConfig].
   ///
@@ -18,7 +18,7 @@ sealed class MatrixCredentialsInput {
   /// consumes is held to the same rule. The user must be the full Matrix ID
   /// (`@name:example.com`); the account's server name need not match the
   /// homeserver's host, so a localpart cannot be completed safely here.
-  factory MatrixCredentialsInput.normalize({
+  factory normalize({
     required String homeServer,
     required String user,
     required String password,
@@ -72,7 +72,7 @@ sealed class MatrixCredentialsInput {
 
 /// The fields normalised to a config the app can sign in with.
 final class MatrixCredentialsValid extends MatrixCredentialsInput {
-  const MatrixCredentialsValid(this.config) : super._();
+  const new(this.config) : super._();
 
   final MatrixConfig config;
 }
@@ -80,7 +80,7 @@ final class MatrixCredentialsValid extends MatrixCredentialsInput {
 /// One field cannot be used as entered; [field] names the first such field in
 /// form order, so the error lands next to the thing to fix.
 final class MatrixCredentialsInvalid extends MatrixCredentialsInput {
-  const MatrixCredentialsInvalid(this.field) : super._();
+  const new(this.field) : super._();
 
   final MatrixCredentialsField field;
 }

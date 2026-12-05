@@ -24,7 +24,7 @@ enum _GeneratedEditorStateOperationKind {
 }
 
 class _GeneratedEditorStateOperation {
-  const _GeneratedEditorStateOperation({
+  const new({
     required this.kind,
     required this.entrySlot,
     required this.seed,
@@ -52,7 +52,7 @@ class _GeneratedEditorStateOperation {
 }
 
 class _GeneratedEditorStateScenario {
-  const _GeneratedEditorStateScenario({required this.operations});
+  const new({required this.operations});
 
   final List<_GeneratedEditorStateOperation> operations;
 
@@ -1011,7 +1011,7 @@ class FakeDraftsQuery extends Fake implements Selectable<EditorDraftState> {
 
 class FakeDraftsQueryWithData extends Fake
     implements Selectable<EditorDraftState> {
-  FakeDraftsQueryWithData(this.data);
+  new(this.data);
   final List<EditorDraftState> data;
 
   @override
@@ -1019,7 +1019,7 @@ class FakeDraftsQueryWithData extends Fake
 }
 
 class FakeJournalDbEntity extends Fake implements JournalDbEntity {
-  FakeJournalDbEntity({required this.id, required this.updatedAt});
+  new({required this.id, required this.updatedAt});
 
   @override
   final String id;
@@ -1030,7 +1030,7 @@ class FakeJournalDbEntity extends Fake implements JournalDbEntity {
 
 class FakeJournalEntitiesQuery extends Fake
     implements Selectable<JournalDbEntity> {
-  FakeJournalEntitiesQuery(this.data);
+  new(this.data);
   final List<JournalDbEntity> data;
 
   @override

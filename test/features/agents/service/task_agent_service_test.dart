@@ -48,7 +48,7 @@ enum _GeneratedTaskProfileSlot { none, profile }
 enum _GeneratedTaskCategorySlot { empty, single, pair }
 
 class _GeneratedTaskAgentCreateScenario {
-  const _GeneratedTaskAgentCreateScenario({
+  const new({
     required this.templateSlot,
     required this.duplicateExists,
     required this.stateSlot,
@@ -3437,17 +3437,15 @@ void main() {
             updatedAt: DateTime(2026, 8, 14, 10),
             vectorClock: const VectorClock({'peer-a': 8}),
           );
-          final existingReport =
-              AgentDomainEntity.agentReport(
-                    id: 'project-report-1',
-                    agentId: 'agent-1',
-                    scope: AgentReportScopes.current,
-                    createdAt: DateTime(2026, 8, 14, 10, 30),
-                    vectorClock: null,
-                    content: 'Existing project report',
-                    confidence: 0.9,
-                  )
-                  as AgentReportEntity;
+          final existingReport = AgentDomainEntity.agentReport(
+            id: 'project-report-1',
+            agentId: 'agent-1',
+            scope: AgentReportScopes.current,
+            createdAt: DateTime(2026, 8, 14, 10, 30),
+            vectorClock: null,
+            content: 'Existing project report',
+            confidence: 0.9,
+          ) as AgentReportEntity;
           final identity = makeIdentity(
             kind: AgentKinds.projectAgent,
             config: const AgentConfig(

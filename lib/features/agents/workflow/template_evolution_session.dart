@@ -186,18 +186,16 @@ extension TemplateEvolutionSession on TemplateEvolutionWorkflow {
 
       // Create the session entity, conversation, and send initial message.
       final now = clock.now();
-      final session =
-          AgentDomainEntity.evolutionSession(
-                id: sessionId,
-                agentId: templateId,
-                templateId: templateId,
-                sessionNumber: sessionNumber,
-                status: EvolutionSessionStatus.active,
-                createdAt: now,
-                updatedAt: now,
-                vectorClock: null,
-              )
-              as EvolutionSessionEntity;
+      final session = AgentDomainEntity.evolutionSession(
+        id: sessionId,
+        agentId: templateId,
+        templateId: templateId,
+        sessionNumber: sessionNumber,
+        status: EvolutionSessionStatus.active,
+        createdAt: now,
+        updatedAt: now,
+        vectorClock: null,
+      ) as EvolutionSessionEntity;
       await sync.upsertEntity(session);
 
       // Set up GenUI infrastructure.

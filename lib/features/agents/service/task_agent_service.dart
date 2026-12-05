@@ -29,7 +29,7 @@ import 'package:uuid/uuid.dart';
 /// for a specific journal-domain task, looking up an agent by task ID, and
 /// triggering a manual re-analysis wake.
 class TaskAgentService {
-  TaskAgentService({
+  new({
     required this.agentService,
     required this.repository,
     required this.orchestrator,

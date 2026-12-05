@@ -104,65 +104,59 @@ final AiWorkAttribution fallbackAiWorkAttribution = AiWorkAttribution(
   vectorClock: const VectorClock({}),
 );
 
-final ProjectEntry fallbackProjectEntry =
-    JournalEntity.project(
-          meta: Metadata(
-            id: 'fallback-project-id',
-            createdAt: DateTime.fromMillisecondsSinceEpoch(0),
-            updatedAt: DateTime.fromMillisecondsSinceEpoch(0),
-            dateFrom: DateTime.fromMillisecondsSinceEpoch(0),
-            dateTo: DateTime.fromMillisecondsSinceEpoch(0),
-          ),
-          data: ProjectData(
-            title: 'Fallback Project',
-            status: ProjectStatus.open(
-              id: 'fallback-status-id',
-              createdAt: DateTime.fromMillisecondsSinceEpoch(0),
-              utcOffset: 0,
-            ),
-            dateFrom: DateTime.fromMillisecondsSinceEpoch(0),
-            dateTo: DateTime.fromMillisecondsSinceEpoch(0),
-          ),
-        )
-        as ProjectEntry;
+final ProjectEntry fallbackProjectEntry = JournalEntity.project(
+  meta: Metadata(
+    id: 'fallback-project-id',
+    createdAt: DateTime.fromMillisecondsSinceEpoch(0),
+    updatedAt: DateTime.fromMillisecondsSinceEpoch(0),
+    dateFrom: DateTime.fromMillisecondsSinceEpoch(0),
+    dateTo: DateTime.fromMillisecondsSinceEpoch(0),
+  ),
+  data: ProjectData(
+    title: 'Fallback Project',
+    status: ProjectStatus.open(
+      id: 'fallback-status-id',
+      createdAt: DateTime.fromMillisecondsSinceEpoch(0),
+      utcOffset: 0,
+    ),
+    dateFrom: DateTime.fromMillisecondsSinceEpoch(0),
+    dateTo: DateTime.fromMillisecondsSinceEpoch(0),
+  ),
+) as ProjectEntry;
 
 const CheckInData fallbackCheckInData = CheckInData(
   relationshipId: 'fallback-relationship-id',
   interactionType: CheckInInteractionType.other,
 );
 
-final CheckInEntry fallbackCheckInEntry =
-    JournalEntity.checkIn(
-          meta: Metadata(
-            id: 'fallback-check-in-id',
-            createdAt: DateTime.fromMillisecondsSinceEpoch(0),
-            updatedAt: DateTime.fromMillisecondsSinceEpoch(0),
-            dateFrom: DateTime.fromMillisecondsSinceEpoch(0),
-            dateTo: DateTime.fromMillisecondsSinceEpoch(0),
-          ),
-          data: fallbackCheckInData,
-        )
-        as CheckInEntry;
+final CheckInEntry fallbackCheckInEntry = JournalEntity.checkIn(
+  meta: Metadata(
+    id: 'fallback-check-in-id',
+    createdAt: DateTime.fromMillisecondsSinceEpoch(0),
+    updatedAt: DateTime.fromMillisecondsSinceEpoch(0),
+    dateFrom: DateTime.fromMillisecondsSinceEpoch(0),
+    dateTo: DateTime.fromMillisecondsSinceEpoch(0),
+  ),
+  data: fallbackCheckInData,
+) as CheckInEntry;
 
-final RelationshipEntry fallbackRelationshipEntry =
-    JournalEntity.relationship(
-          meta: Metadata(
-            id: 'fallback-relationship-id',
-            createdAt: DateTime.fromMillisecondsSinceEpoch(0),
-            updatedAt: DateTime.fromMillisecondsSinceEpoch(0),
-            dateFrom: DateTime.fromMillisecondsSinceEpoch(0),
-            dateTo: DateTime.fromMillisecondsSinceEpoch(0),
-          ),
-          data: RelationshipData(
-            title: 'Fallback Person',
-            status: RelationshipStatus.active(
-              id: 'fallback-status-id',
-              createdAt: DateTime.fromMillisecondsSinceEpoch(0),
-              utcOffset: 0,
-            ),
-          ),
-        )
-        as RelationshipEntry;
+final RelationshipEntry fallbackRelationshipEntry = JournalEntity.relationship(
+  meta: Metadata(
+    id: 'fallback-relationship-id',
+    createdAt: DateTime.fromMillisecondsSinceEpoch(0),
+    updatedAt: DateTime.fromMillisecondsSinceEpoch(0),
+    dateFrom: DateTime.fromMillisecondsSinceEpoch(0),
+    dateTo: DateTime.fromMillisecondsSinceEpoch(0),
+  ),
+  data: RelationshipData(
+    title: 'Fallback Person',
+    status: RelationshipStatus.active(
+      id: 'fallback-status-id',
+      createdAt: DateTime.fromMillisecondsSinceEpoch(0),
+      utcOffset: 0,
+    ),
+  ),
+) as RelationshipEntry;
 
 final RelationshipData fallbackRelationshipData =
     fallbackRelationshipEntry.data;
@@ -195,18 +189,16 @@ final AiConfig fallbackAiConfig = AiConfig.inferenceProvider(
 final ({AiConfigInferenceProvider provider, AiConfigModel model})
 fallbackInferenceRoute = (
   provider: fallbackAiConfig as AiConfigInferenceProvider,
-  model:
-      AiConfig.model(
-            id: 'fallback-model',
-            name: 'Fallback model',
-            providerModelId: 'fallback-model',
-            inferenceProviderId: 'config-id',
-            createdAt: DateTime.fromMillisecondsSinceEpoch(0),
-            inputModalities: const [Modality.text],
-            outputModalities: const [Modality.text],
-            isReasoningModel: false,
-          )
-          as AiConfigModel,
+  model: AiConfig.model(
+    id: 'fallback-model',
+    name: 'Fallback model',
+    providerModelId: 'fallback-model',
+    inferenceProviderId: 'config-id',
+    createdAt: DateTime.fromMillisecondsSinceEpoch(0),
+    inputModalities: const [Modality.text],
+    outputModalities: const [Modality.text],
+    isReasoningModel: false,
+  ) as AiConfigModel,
 );
 
 /// A row builder, for `any(named: 'build')` on `NotificationRepository.armEpisode`.
@@ -288,7 +280,7 @@ FutureOr<AgentStateEntity?> _fallbackAgentStateUpdate(
 
 /// A deep-backfill store for `any()` matchers; never read.
 class FallbackDeepBackfillStore extends DeepBackfillStore {
-  const FallbackDeepBackfillStore();
+  const new();
 
   @override
   SyncSequencePayloadType get payloadType =>
@@ -476,21 +468,20 @@ void registerAllFallbackValues() {
   registerFallbackValue(_fallbackAgentStateUpdate);
   registerFallbackValue(
     AgentDomainEntity.goalSpecVersion(
-          id: 'fallback-goal-spec-id',
-          agentId: 'fallback-agent-id',
-          version: 1,
-          status: GoalSpecVersionStatus.active,
-          authoredBy: 'user',
-          title: 'Fallback goal',
-          statement: 'Fallback goal',
-          criteria: const GoalCriterion.allOf(
-            criterionId: 'fallback',
-            criteria: [],
-          ),
-          createdAt: DateTime.fromMillisecondsSinceEpoch(0),
-          vectorClock: null,
-        )
-        as GoalSpecVersionEntity,
+      id: 'fallback-goal-spec-id',
+      agentId: 'fallback-agent-id',
+      version: 1,
+      status: GoalSpecVersionStatus.active,
+      authoredBy: 'user',
+      title: 'Fallback goal',
+      statement: 'Fallback goal',
+      criteria: const GoalCriterion.allOf(
+        criterionId: 'fallback',
+        criteria: [],
+      ),
+      createdAt: DateTime.fromMillisecondsSinceEpoch(0),
+      vectorClock: null,
+    ) as GoalSpecVersionEntity,
   );
   registerFallbackValue(
     agent_model.AgentLink.basic(
@@ -605,68 +596,64 @@ void registerAllFallbackValues() {
   );
   registerFallbackValue(
     AgentDomainEntity.agentTemplate(
-          id: 'fallback-tpl',
-          agentId: 'fallback-tpl',
-          displayName: 'Fallback',
-          kind: AgentTemplateKind.taskAgent,
-          modelId: 'models/fallback',
-          categoryIds: const {},
-          createdAt: DateTime.fromMillisecondsSinceEpoch(0),
-          updatedAt: DateTime.fromMillisecondsSinceEpoch(0),
-          vectorClock: null,
-        )
-        as AgentTemplateEntity,
+      id: 'fallback-tpl',
+      agentId: 'fallback-tpl',
+      displayName: 'Fallback',
+      kind: AgentTemplateKind.taskAgent,
+      modelId: 'models/fallback',
+      categoryIds: const {},
+      createdAt: DateTime.fromMillisecondsSinceEpoch(0),
+      updatedAt: DateTime.fromMillisecondsSinceEpoch(0),
+      vectorClock: null,
+    ) as AgentTemplateEntity,
   );
   registerFallbackValue(
     AgentDomainEntity.agentTemplateVersion(
-          id: 'fallback-ver',
-          agentId: 'fallback-tpl',
-          version: 1,
-          status: AgentTemplateVersionStatus.active,
-          directives: 'fallback',
-          authoredBy: 'system',
-          createdAt: DateTime.fromMillisecondsSinceEpoch(0),
-          vectorClock: null,
-        )
-        as AgentTemplateVersionEntity,
+      id: 'fallback-ver',
+      agentId: 'fallback-tpl',
+      version: 1,
+      status: AgentTemplateVersionStatus.active,
+      directives: 'fallback',
+      authoredBy: 'system',
+      createdAt: DateTime.fromMillisecondsSinceEpoch(0),
+      vectorClock: null,
+    ) as AgentTemplateVersionEntity,
   );
 
   // Change set fallbacks
   registerFallbackValue(
     AgentDomainEntity.changeSet(
-          id: 'fallback-cs',
-          agentId: 'fallback-agent',
-          taskId: 'fallback-task',
-          threadId: 'fallback-thread',
-          runKey: 'fallback-run',
-          status: ChangeSetStatus.pending,
-          items: const [
-            ChangeItem(
-              toolName: 'fallback_tool',
-              args: {},
-              humanSummary: 'Fallback',
-            ),
-          ],
-          createdAt: DateTime.fromMillisecondsSinceEpoch(0),
-          vectorClock: null,
-        )
-        as ChangeSetEntity,
+      id: 'fallback-cs',
+      agentId: 'fallback-agent',
+      taskId: 'fallback-task',
+      threadId: 'fallback-thread',
+      runKey: 'fallback-run',
+      status: ChangeSetStatus.pending,
+      items: const [
+        ChangeItem(
+          toolName: 'fallback_tool',
+          args: {},
+          humanSummary: 'Fallback',
+        ),
+      ],
+      createdAt: DateTime.fromMillisecondsSinceEpoch(0),
+      vectorClock: null,
+    ) as ChangeSetEntity,
   );
   registerFallbackValue(
     AgentDomainEntity.changeDecision(
-          id: 'fallback-cd',
-          agentId: 'fallback-agent',
-          changeSetId: 'fallback-cs',
-          itemIndex: 0,
-          toolName: 'fallback_tool',
-          verdict: ChangeDecisionVerdict.confirmed,
-          createdAt: DateTime.fromMillisecondsSinceEpoch(0),
-          vectorClock: null,
-          taskId: 'fallback-task',
-          humanSummary: 'Fallback decision',
-          args: const {'title': 'Fallback recommendation'},
-        )
-        as ChangeDecisionEntity,
+      id: 'fallback-cd',
+      agentId: 'fallback-agent',
+      changeSetId: 'fallback-cs',
+      itemIndex: 0,
+      toolName: 'fallback_tool',
+      verdict: ChangeDecisionVerdict.confirmed,
+      createdAt: DateTime.fromMillisecondsSinceEpoch(0),
+      vectorClock: null,
+      taskId: 'fallback-task',
+      humanSummary: 'Fallback decision',
+      args: const {'title': 'Fallback recommendation'},
+    ) as ChangeDecisionEntity,
   );
 
   // Logging enum fallbacks

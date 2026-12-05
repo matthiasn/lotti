@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// nothing that identified the instance. The instance list below it replaces
 /// that: same totals, lazily built, keyed by the task the agent is bound to.
 class TemplateTokenUsageSection extends ConsumerWidget {
-  const TemplateTokenUsageSection({
+  const new({
     required this.templateId,
     super.key,
   });
@@ -38,7 +38,7 @@ class TemplateTokenUsageSection extends ConsumerWidget {
 }
 
 class _AggregateSection extends StatelessWidget {
-  const _AggregateSection({required this.summariesAsync});
+  const new({required this.summariesAsync});
 
   final AsyncValue<List<AgentTokenUsageSummary>> summariesAsync;
 

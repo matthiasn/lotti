@@ -34,11 +34,11 @@ import '../mocks/mocks.dart';
 import '../mocks/sync_config_test_mocks.dart';
 import '../widget_test_utils.dart';
 
-class _MockUserActivityService extends Mock implements UserActivityService {}
+class _MockUserActivityService extends Mock implements UserActivityService;
 
 // Simple test location for wrapping AppScreen
 class _TestLocation extends BeamLocation<BeamState> {
-  _TestLocation(super.routeInformation);
+  new(super.routeInformation);
 
   @override
   List<BeamPage> buildPages(BuildContext context, BeamState state) {
@@ -56,7 +56,7 @@ class _TestLocation extends BeamLocation<BeamState> {
 
 // Empty location for nav delegates
 class _EmptyLocation extends BeamLocation<BeamState> {
-  _EmptyLocation(super.routeInformation);
+  new(super.routeInformation);
 
   @override
   List<BeamPage> buildPages(BuildContext context, BeamState state) {

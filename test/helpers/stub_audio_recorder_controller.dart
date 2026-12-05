@@ -5,7 +5,7 @@ import 'package:lotti/features/speech/state/recorder_state.dart';
 /// [AudioRecorderState] (idle/stopped by default) without booting the
 /// platform-plugin-backed recorder repository.
 class StubAudioRecorderController extends AudioRecorderController {
-  StubAudioRecorderController([AudioRecorderState? state])
+  new([AudioRecorderState? state])
     : _state =
           state ??
           AudioRecorderState(

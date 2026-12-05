@@ -9,7 +9,7 @@ const _kIconSize = 16.0;
 /// Defaults to a rounded help-outline [icon] and exposes itself as a labelled
 /// button to semantics ([semanticsLabel], falling back to [message]).
 class DesignSystemTooltipIcon extends StatelessWidget {
-  const DesignSystemTooltipIcon({
+  const new({
     required this.message,
     this.icon,
     this.semanticsLabel,

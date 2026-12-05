@@ -12,9 +12,9 @@ enum _WakeOp { trigger, complete, crash }
 /// One step of a generated wake trace; `arg` picks the agent of a trigger
 /// or, modulo how many there are, the running executor to complete.
 class _WakeStep {
-  const _WakeStep(this.op, this.arg);
+  const new(this.op, this.arg);
 
-  factory _WakeStep.decode(int code) => _WakeStep(
+  factory decode(int code) => _WakeStep(
     // Crashes are rarer than the other two.
     code % 7 == 6 ? _WakeOp.crash : _WakeOp.values[code % 2],
     code ~/ 7,
@@ -28,9 +28,10 @@ class _WakeStep {
 }
 
 extension _AnyWakeTrace on glados.Any {
-  glados.Generator<List<_WakeStep>> get wakeIntentTrace => glados.ListAnys(this)
-      .listWithLengthInRange(1, 16, glados.IntAnys(this).intInRange(0, 28))
-      .map((codes) => [for (final code in codes) _WakeStep.decode(code)]);
+  glados.Generator<List<_WakeStep>> get wakeIntentTrace =>
+      glados.ListAnys(this)
+          .listWithLengthInRange(1, 16, glados.IntAnys(this).intInRange(0, 28))
+          .map((codes) => [for (final code in codes) _WakeStep.decode(code)]);
 }
 
 /// Settings storage that outlives a simulated process: every "process" builds
@@ -696,17 +697,15 @@ void main() {
         (_, _, _, _) => execution.future,
         settingsDb: db,
       );
-      var record =
-          AgentDomainEntity.scheduledWake(
-                id: 'record-1',
-                agentId: 'agent-1',
-                scheduledAt: DateTime.utc(2024),
-                status: ScheduledWakeStatus.pending,
-                reason: WakeReason.scheduled.name,
-                updatedAt: DateTime.utc(2024),
-                vectorClock: null,
-              )
-              as ScheduledWakeEntity;
+      var record = AgentDomainEntity.scheduledWake(
+        id: 'record-1',
+        agentId: 'agent-1',
+        scheduledAt: DateTime.utc(2024),
+        status: ScheduledWakeStatus.pending,
+        reason: WakeReason.scheduled.name,
+        updatedAt: DateTime.utc(2024),
+        vectorClock: null,
+      ) as ScheduledWakeEntity;
       when(
         () => mockRepository.getDueScheduledAgentStates(any()),
       ).thenAnswer((_) async => []);

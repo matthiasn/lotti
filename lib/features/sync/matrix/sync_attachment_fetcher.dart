@@ -36,7 +36,7 @@ abstract interface class SyncAttachmentFetcher {
 /// or the server — and downloads from that. Concurrent downloads of one
 /// event share the SDK call (`downloadAttachmentWithTimeout`).
 class MatrixAttachmentFetcher implements SyncAttachmentFetcher {
-  MatrixAttachmentFetcher({required this._events});
+  new({required this._events});
 
   final SyncDescriptorFetcher _events;
 

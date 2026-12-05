@@ -36,7 +36,7 @@ import 'package:material_ui/material_ui.dart';
 /// The event's **rating and cover are never shown or touched here** — the agent
 /// has no authority over them, so this card never surfaces or edits them.
 class EventAiSummaryCard extends ConsumerWidget {
-  const EventAiSummaryCard({
+  const new({
     required this.eventId,
     this.fallbackSummary,
     super.key,
@@ -79,7 +79,7 @@ class EventAiSummaryCard extends ConsumerWidget {
 }
 
 class _EventAgentRecapCard extends ConsumerStatefulWidget {
-  const _EventAgentRecapCard({required this.identity, required this.eventId});
+  const new({required this.identity, required this.eventId});
 
   final AgentIdentityEntity identity;
   final String eventId;

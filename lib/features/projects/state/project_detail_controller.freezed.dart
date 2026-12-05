@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'project_detail_controller.dart';
@@ -9,6 +9,7 @@ part of 'project_detail_controller.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $ProjectDetailStateCopyWith<ProjectDetailState> get copyWith => _$ProjectDetailS
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectDetailState&&const DeepCollectionEquality().equals(other.project, project)&&const DeepCollectionEquality().equals(other.linkedTasks, linkedTasks)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isSaving, isSaving) || other.isSaving == isSaving)&&(identical(other.hasChanges, hasChanges) || other.hasChanges == hasChanges)&&(identical(other.error, error) || other.error == error));
+  final _this = this as ProjectDetailState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectDetailState&&const DeepCollectionEquality().equals(other.project, _this.project)&&const DeepCollectionEquality().equals(other.linkedTasks, _this.linkedTasks)&&(identical(other.isLoading, _this.isLoading) || other.isLoading == _this.isLoading)&&(identical(other.isSaving, _this.isSaving) || other.isSaving == _this.isSaving)&&(identical(other.hasChanges, _this.hasChanges) || other.hasChanges == _this.hasChanges)&&(identical(other.error, _this.error) || other.error == _this.error));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(project),const DeepCollectionEquality().hash(linkedTasks),isLoading,isSaving,hasChanges,error);
+int get hashCode {
+  final _this = this as ProjectDetailState;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.project),const DeepCollectionEquality().hash(_this.linkedTasks),_this.isLoading,_this.isSaving,_this.hasChanges,_this.error);
+}
 
 @override
 String toString() {
-  return 'ProjectDetailState(project: $project, linkedTasks: $linkedTasks, isLoading: $isLoading, isSaving: $isSaving, hasChanges: $hasChanges, error: $error)';
+  final _this = this as ProjectDetailState;
+  return 'ProjectDetailState(project: ${_this.project}, linkedTasks: ${_this.linkedTasks}, isLoading: ${_this.isLoading}, isSaving: ${_this.isSaving}, hasChanges: ${_this.hasChanges}, error: ${_this.error})';
 }
 
 
@@ -63,7 +69,7 @@ class _$ProjectDetailStateCopyWithImpl<$Res>
 /// Create a copy of ProjectDetailState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? project = freezed,Object? linkedTasks = null,Object? isLoading = null,Object? isSaving = null,Object? hasChanges = null,Object? error = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(ProjectDetailState(
 project: freezed == project ? _self.project : project // ignore: cast_nullable_to_non_nullable
 as ProjectEntry?,linkedTasks: null == linkedTasks ? _self.linkedTasks : linkedTasks // ignore: cast_nullable_to_non_nullable
 as List<Task>,isLoading: null == isLoading ? _self.isLoading : isLoading // ignore: cast_nullable_to_non_nullable
@@ -211,7 +217,7 @@ return $default(_that.project,_that.linkedTasks,_that.isLoading,_that.isSaving,_
 
 
 class _ProjectDetailState implements ProjectDetailState {
-  const _ProjectDetailState({required this.project, required final  List<Task> linkedTasks, required this.isLoading, required this.isSaving, required this.hasChanges, this.error}): _linkedTasks = linkedTasks;
+  const _ProjectDetailState({required this.project, required  List<Task> linkedTasks, required this.isLoading, required this.isSaving, required this.hasChanges, this.error}): _linkedTasks = linkedTasks;
   
 
 @override final  ProjectEntry? project;
@@ -237,16 +243,18 @@ _$ProjectDetailStateCopyWith<_ProjectDetailState> get copyWith => __$ProjectDeta
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProjectDetailState&&const DeepCollectionEquality().equals(other.project, project)&&const DeepCollectionEquality().equals(other._linkedTasks, _linkedTasks)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isSaving, isSaving) || other.isSaving == isSaving)&&(identical(other.hasChanges, hasChanges) || other.hasChanges == hasChanges)&&(identical(other.error, error) || other.error == error));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProjectDetailState&&const DeepCollectionEquality().equals(other.project, project)&&const DeepCollectionEquality().equals(other.linkedTasks, _linkedTasks)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isSaving, isSaving) || other.isSaving == isSaving)&&(identical(other.hasChanges, hasChanges) || other.hasChanges == hasChanges)&&(identical(other.error, error) || other.error == error));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(project),const DeepCollectionEquality().hash(_linkedTasks),isLoading,isSaving,hasChanges,error);
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(project),const DeepCollectionEquality().hash(_linkedTasks),isLoading,isSaving,hasChanges,error);
+}
 
 @override
 String toString() {
-  return 'ProjectDetailState(project: $project, linkedTasks: $linkedTasks, isLoading: $isLoading, isSaving: $isSaving, hasChanges: $hasChanges, error: $error)';
+    return 'ProjectDetailState(project: $project, linkedTasks: $linkedTasks, isLoading: $isLoading, isSaving: $isSaving, hasChanges: $hasChanges, error: $error)';
 }
 
 

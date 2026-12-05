@@ -9,7 +9,7 @@ part of 'node_inspector_panel.dart';
 /// so the panel doubles as a navigator. Content cross-fades when the focus
 /// node changes (keyed on [GraphNode.id]).
 class NodeInspectorPanel extends StatelessWidget {
-  const NodeInspectorPanel({
+  const new({
     required this.node,
     required this.neighbors,
     required this.now,
@@ -183,7 +183,7 @@ class NodeInspectorPanel extends StatelessWidget {
 /// Small circular glass control for the panel's walk navigation. Disabled
 /// (dimmed, non-interactive) when [onTap] is null.
 class _NavButton extends StatelessWidget {
-  const _NavButton({
+  const new({
     required this.icon,
     required this.tooltip,
     required this.onTap,
@@ -223,7 +223,7 @@ class _NavButton extends StatelessWidget {
 }
 
 class _InspectorContent extends StatefulWidget {
-  const _InspectorContent({
+  const new({
     required this.node,
     required this.neighbors,
     required this.now,
@@ -253,7 +253,7 @@ class _InspectorContent extends StatefulWidget {
 /// Pill that appears at the panel's bottom edge while content continues below,
 /// and scrolls the panel to the end when tapped.
 class _MoreBelowButton extends StatelessWidget {
-  const _MoreBelowButton({
+  const new({
     required this.label,
     required this.cat,
     required this.tokens,
@@ -320,7 +320,7 @@ List<String> inspectorMediaPaths(GraphNode node) {
 }
 
 class _MediaCarousel extends StatelessWidget {
-  const _MediaCarousel({
+  const new({
     required this.paths,
     required this.coverPath,
     required this.coverCropX,
@@ -418,7 +418,7 @@ class _MediaCarousel extends StatelessWidget {
 }
 
 class _Kicker extends StatelessWidget {
-  const _Kicker({
+  const new({
     required this.node,
     required this.label,
     required this.cat,
@@ -470,7 +470,7 @@ class _Kicker extends StatelessWidget {
 /// One linked entry in the timeline: a relation-coloured glyph, the entry's
 /// snippet, and its relative age. Tapping walks the graph to that node.
 class _TimelineItem extends StatelessWidget {
-  const _TimelineItem({
+  const new({
     required this.node,
     required this.ageLabel,
     required this.color,
@@ -535,7 +535,7 @@ class _TimelineItem extends StatelessWidget {
 
 /// Category-tinted section eyebrow + hairline divider.
 class _SectionLabel extends StatelessWidget {
-  const _SectionLabel({
+  const new({
     required this.label,
     required this.cat,
     required this.tokens,
@@ -562,7 +562,7 @@ class _SectionLabel extends StatelessWidget {
 }
 
 class _Footer extends StatelessWidget {
-  const _Footer({
+  const new({
     required this.createdLabel,
     required this.cat,
     required this.tokens,

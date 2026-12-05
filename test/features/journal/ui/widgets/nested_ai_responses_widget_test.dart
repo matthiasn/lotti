@@ -24,7 +24,7 @@ import '../../../../widget_test_utils.dart';
 
 class _ControllableLinkedAiResponsesController
     extends LinkedAiResponsesController {
-  _ControllableLinkedAiResponsesController({
+  new({
     required String entryId,
     required this.initialResponses,
   }) : super(entryId);
@@ -70,8 +70,7 @@ final testAiResponseEntry1 = AiResponseEntry(
     systemMessage: 'System message',
     prompt: 'Test prompt',
     thoughts: 'Test thoughts',
-    response:
-        '## Summary\nTest summary for coding prompt\n\n## Prompt\nTest prompt content here',
+    response: '## Summary\nTest summary for coding prompt\n\n## Prompt\nTest prompt content here',
     type: AiResponseType.promptGeneration,
   ),
 );

@@ -21,7 +21,7 @@ part 'category_details_controller.freezed.dart';
 /// [errorMessage] holds a load/save/validation failure for the UI to surface.
 @freezed
 abstract class CategoryDetailsState with _$CategoryDetailsState {
-  const factory CategoryDetailsState({
+  const factory({
     required CategoryDefinition? category,
     required bool isLoading,
     required bool isSaving,
@@ -30,7 +30,7 @@ abstract class CategoryDetailsState with _$CategoryDetailsState {
     String? errorMessage,
   }) = _CategoryDetailsState;
 
-  factory CategoryDetailsState.initial() => const CategoryDetailsState(
+  factory initial() => const CategoryDetailsState(
     category: null,
     isLoading: true,
     isSaving: false,
@@ -59,7 +59,7 @@ final categoryDetailsControllerProvider = NotifierProvider.autoDispose
 /// background update never clobbers in-progress input; [saveChanges] then
 /// reconciles the two so neither side's changes are lost.
 class CategoryDetailsController extends Notifier<CategoryDetailsState> {
-  CategoryDetailsController(this._categoryId);
+  new(this._categoryId);
 
   final String _categoryId;
   late final CategoryRepository _repository;

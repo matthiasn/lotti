@@ -10,7 +10,7 @@ import 'package:lotti/features/sync/matrix/sync_descriptor_recovery.dart';
 /// 0142, step 4b): the worker's recovery vets the descriptor with its trust
 /// gate and the worker's fetcher downloads through its client.
 class IsolateDescriptorRecovery implements SyncDescriptorRecovery {
-  const IsolateDescriptorRecovery(this._service);
+  const new(this._service);
 
   final IsolateSyncService _service;
 
@@ -18,17 +18,15 @@ class IsolateDescriptorRecovery implements SyncDescriptorRecovery {
   Future<AttachmentDescriptor?> recover({
     required String roomId,
     required String eventId,
-  }) async =>
-      await _service.command(
-            SyncIsolateRecoverDescriptor(roomId: roomId, eventId: eventId),
-          )
-          as AttachmentDescriptor?;
+  }) async => await _service.command(
+    SyncIsolateRecoverDescriptor(roomId: roomId, eventId: eventId),
+  ) as AttachmentDescriptor?;
 }
 
 /// Downloads and purges through the sync isolate's client. The bytes cross
 /// the port by value, once.
 class IsolateAttachmentFetcher implements SyncAttachmentFetcher {
-  const IsolateAttachmentFetcher(this._service);
+  const new(this._service);
 
   final IsolateSyncService _service;
 

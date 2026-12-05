@@ -35,7 +35,7 @@ part 'refine_page_widgets.dart';
 /// The host's sticky glass bar carries Start over / Looks good; diff rows
 /// keep their inline accept/reject affordances inside the zone.
 class RefineModalContent extends ConsumerStatefulWidget {
-  const RefineModalContent({
+  const new({
     required this.draft,
     this.initialTranscript,
     super.key,
@@ -197,7 +197,7 @@ class _RefineModalContentState extends ConsumerState<RefineModalContent> {
 /// Per-phase headline for the refine step, cross-fading in place like the
 /// capture header.
 class _RefineHeadline extends StatelessWidget {
-  const _RefineHeadline({required this.phase});
+  const new({required this.phase});
 
   final RefinePhase phase;
 
@@ -236,7 +236,7 @@ class _RefineHeadline extends StatelessWidget {
 /// reviewing hosts the editable transcript; diffReady lists the proposed
 /// changes with inline accept/reject.
 class _RefineZone extends ConsumerWidget {
-  const _RefineZone({required this.draft, required this.state});
+  const new({required this.draft, required this.state});
 
   final DraftPlan draft;
   final RefineState state;
@@ -314,7 +314,7 @@ class _RefineZone extends ConsumerWidget {
 /// Read-only summary of the plan being refined — what the user is about to
 /// talk about, sitting directly under the headline that asks about it.
 class _CurrentPlanList extends StatelessWidget {
-  const _CurrentPlanList({required this.plan});
+  const new({required this.plan});
 
   final DraftPlan plan;
 
@@ -351,7 +351,7 @@ class _CurrentPlanList extends StatelessWidget {
 }
 
 class _PlanRow extends StatelessWidget {
-  const _PlanRow({required this.block});
+  const new({required this.block});
 
   final TimeBlock block;
 
@@ -400,7 +400,7 @@ class _PlanRow extends StatelessWidget {
 /// left with diff applied in place, and a teal-tinted panel on the
 /// right with voice input + DiffRow list + action row.
 class RefinePage extends ConsumerWidget {
-  const RefinePage({required this.draft, super.key});
+  const new({required this.draft, super.key});
 
   final DraftPlan draft;
 

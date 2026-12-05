@@ -24,7 +24,7 @@ enum DraftingPhase {
 /// the day date being drafted.
 @immutable
 class DraftingParams {
-  const DraftingParams({
+  const new({
     required this.captureId,
     required this.decidedTaskIds,
     required this.dayDate,
@@ -57,7 +57,7 @@ class DraftingParams {
 /// Snapshot the Drafting screen renders against.
 @immutable
 class DraftingState {
-  const DraftingState({
+  const new({
     required this.phase,
     required this.learningCards,
     required this.draft,
@@ -106,7 +106,7 @@ class DraftingState {
 /// The controller only tracks phase — it drives no scripted "reasoning
 /// lines" cadence; the wait screen's presentation is owned by the UI.
 class DraftingController extends AsyncNotifier<DraftingState> {
-  DraftingController(this.params);
+  new(this.params);
 
   final DraftingParams params;
 

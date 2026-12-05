@@ -16,7 +16,7 @@ WidgetbookComponent buildDesignSystemSearchWidgetbookComponent() {
 }
 
 class _SearchOverviewPage extends StatelessWidget {
-  const _SearchOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +45,7 @@ class _SearchOverviewPage extends StatelessWidget {
 }
 
 class _SearchSection extends StatelessWidget {
-  const _SearchSection({
+  const new({
     required this.title,
     required this.child,
   });
@@ -70,7 +70,7 @@ class _SearchSection extends StatelessWidget {
 }
 
 class _SearchExamples extends StatelessWidget {
-  const _SearchExamples({
+  const new({
     required this.hintText,
   });
 
@@ -109,7 +109,7 @@ class _SearchExamples extends StatelessWidget {
 }
 
 class _FilledSearchExamples extends StatelessWidget {
-  const _FilledSearchExamples({
+  const new({
     required this.hintText,
     required this.initialText,
   });
@@ -152,7 +152,7 @@ class _FilledSearchExamples extends StatelessWidget {
 }
 
 class _SearchSizeTile extends StatelessWidget {
-  const _SearchSizeTile({
+  const new({
     required this.label,
     required this.child,
   });

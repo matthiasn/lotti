@@ -23,8 +23,7 @@ enum VectorClockDecision {
 /// downloader forever. State is keyed by path and cleared by [reset] (and on an
 /// accept), so unrelated descriptors do not share a failure budget.
 class VectorClockValidator {
-  VectorClockValidator({required DomainLogger loggingService})
-    : _logging = loggingService;
+  new({required DomainLogger loggingService}) : _logging = loggingService;
 
   static const int maxStaleDescriptorFailures = 5;
 

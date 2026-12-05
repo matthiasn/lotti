@@ -14,7 +14,7 @@ const dayAgentMediumConfidenceThreshold = 0.5;
 
 /// Parsed confidence classification used before persistence.
 class ParsedItemMatchClassification {
-  const ParsedItemMatchClassification({
+  const new({
     required this.confidence,
     required this.lowConfidence,
     required this.shouldAutoLink,
@@ -70,7 +70,7 @@ enum DayAgentPendingKind {
 
 /// Backend projection of a task that needs reconcile attention.
 class DayAgentPendingItem {
-  const DayAgentPendingItem({
+  const new({
     required this.taskId,
     required this.title,
     required this.kind,
@@ -115,7 +115,7 @@ class DayAgentPendingItem {
 /// set `PlannedBlock.taskId` to a value from this set when its `ai`/`manual`
 /// blocks correspond to one of these tasks.
 class DecidedTaskRef {
-  const DecidedTaskRef({
+  const new({
     required this.id,
     required this.title,
     required this.categoryId,
@@ -182,7 +182,7 @@ class DecidedTaskRef {
 /// Only constructed for tasks that are actually blocked, so an ordinary
 /// re-draft adds nothing to the prompt.
 class PlannedTaskState {
-  const PlannedTaskState({required this.status, this.blockedBy = const []});
+  const new({required this.status, this.blockedBy = const []});
 
   /// Task status as the corpus spells it, e.g. `OPEN`, `BLOCKED`.
   final String status;
@@ -208,7 +208,7 @@ const String blockedTaskDbStatus = 'BLOCKED';
 
 /// FTS-backed task candidate returned by `match_to_corpus`.
 class DayAgentCorpusMatch {
-  const DayAgentCorpusMatch({
+  const new({
     required this.taskId,
     required this.title,
     required this.score,

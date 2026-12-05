@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// renders the toolbar + chip row + grouped list with the matching
 /// `background.level01` surface.
 class AgentListingShell extends StatefulWidget {
-  const AgentListingShell({
+  const new({
     required this.rowsAsync,
     required this.filterAxes,
     required this.groupAxes,
@@ -202,7 +202,7 @@ class _AgentListingShellState extends State<AgentListingShell> {
 }
 
 class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.message, this.onClear});
+  const new({required this.message, this.onClear});
 
   final String message;
   final VoidCallback? onClear;

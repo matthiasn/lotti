@@ -15,7 +15,7 @@ import 'package:lotti/features/user_activity/state/user_activity_service.dart';
 /// `lastActivity`, and `clock.now()` is used throughout so `fakeAsync` /
 /// `withClock` fully control the idle computation in tests.
 class UserActivityGate {
-  UserActivityGate({
+  new({
     required this._activityService,
     this.idleThreshold = const Duration(seconds: 1),
   }) : _controller = StreamController<bool>.broadcast() {

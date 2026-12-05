@@ -49,25 +49,23 @@ AiResponseEntry _aiResponseEntry({
   required DateTime dateFrom,
   // ignore: deprecated_member_use_from_same_package
   AiResponseType type = AiResponseType.taskSummary,
-}) =>
-    JournalEntity.aiResponse(
-          meta: Metadata(
-            id: id,
-            dateFrom: dateFrom,
-            dateTo: dateFrom,
-            createdAt: dateFrom,
-            updatedAt: dateFrom,
-          ),
-          data: AiResponseData(
-            model: 'm',
-            systemMessage: 'sys',
-            prompt: 'p',
-            thoughts: '',
-            response: response,
-            type: type,
-          ),
-        )
-        as AiResponseEntry;
+}) => JournalEntity.aiResponse(
+  meta: Metadata(
+    id: id,
+    dateFrom: dateFrom,
+    dateTo: dateFrom,
+    createdAt: dateFrom,
+    updatedAt: dateFrom,
+  ),
+  data: AiResponseData(
+    model: 'm',
+    systemMessage: 'sys',
+    prompt: 'p',
+    thoughts: '',
+    response: response,
+    type: type,
+  ),
+) as AiResponseEntry;
 
 void main() {
   late MockDomainLogger logger;
@@ -538,7 +536,7 @@ void main() {
 
 /// Deterministic (tldr, content) pair mixing blank/whitespace/real text.
 class _ReportSummaryScenario {
-  _ReportSummaryScenario(int tldrPick, int contentPick, int seed) {
+  new(int tldrPick, int contentPick, int seed) {
     String? pick(int n, {required bool nullable}) => switch (n % 5) {
       0 => nullable ? null : '',
       1 => '',

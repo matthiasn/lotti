@@ -24,7 +24,7 @@ enum AgentReportSectionKind {
 abstract class AgentReportSection with _$AgentReportSection {
   // Nested items serialize as maps, so a stored copy reads back as JSON.
   @JsonSerializable(explicitToJson: true)
-  const factory AgentReportSection({
+  const factory({
     required AgentReportSectionKind kind,
 
     /// Heading in the task language; empty for an untitled lead paragraph.
@@ -37,21 +37,21 @@ abstract class AgentReportSection with _$AgentReportSection {
     @Default(<AgentReportSectionItem>[]) List<AgentReportSectionItem> items,
   }) = _AgentReportSection;
 
-  factory AgentReportSection.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$AgentReportSectionFromJson(json);
 }
 
 /// One row of a points or checklist section.
 @freezed
 abstract class AgentReportSectionItem with _$AgentReportSectionItem {
-  const factory AgentReportSectionItem({
+  const factory({
     required String text,
 
     /// Only meaningful in a checklist section.
     @Default(false) bool done,
   }) = _AgentReportSectionItem;
 
-  factory AgentReportSectionItem.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$AgentReportSectionItemFromJson(json);
 }
 

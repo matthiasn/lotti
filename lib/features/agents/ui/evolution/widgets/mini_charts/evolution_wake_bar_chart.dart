@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// Green bars for successes, red bars for failures, stacked vertically.
 /// Returns [SizedBox.shrink] when there are no data points.
 class EvolutionWakeBarChart extends StatelessWidget {
-  const EvolutionWakeBarChart({
+  const new({
     required this.buckets,
     super.key,
   });

@@ -9,7 +9,7 @@ import 'package:lotti/services/linux_location_portal.dart'
 
 @immutable
 class _Call {
-  const _Call(this.path, this.interface, this.name, this.values);
+  const new(this.path, this.interface, this.name, this.values);
   final String path;
   final String interface;
   final String name;
@@ -18,7 +18,7 @@ class _Call {
 
 @immutable
 class _SignalKey {
-  const _SignalKey(this.interface, this.name, this.path);
+  const new(this.interface, this.name, this.path);
   final String interface;
   final String name;
   final DBusObjectPath? path;
@@ -35,7 +35,7 @@ class _SignalKey {
 }
 
 class _FakeGeoClueDBus implements GeoClueDBus {
-  _FakeGeoClueDBus({required this.clientPath, required this.locationPath});
+  new({required this.clientPath, required this.locationPath});
 
   final DBusObjectPath clientPath;
   final DBusObjectPath locationPath;

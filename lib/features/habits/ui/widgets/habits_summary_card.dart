@@ -22,7 +22,7 @@ import 'package:material_ui/material_ui.dart';
 /// before this card; surfacing "don't break the chain" makes the habit loop's
 /// reward visible, which is the whole point of a habits surface.
 class HabitsSummaryCard extends ConsumerStatefulWidget {
-  const HabitsSummaryCard({
+  const new({
     this.visibleHabitIds,
     this.doneHabitIds,
     this.streakCounts,
@@ -232,7 +232,7 @@ class _HabitsSummaryCardState extends ConsumerState<HabitsSummaryCard>
 /// momentum, not failure. Caption on its own line so it never collides with the
 /// headline number's baseline.
 class _DoneFraction extends StatelessWidget {
-  const _DoneFraction({required this.done, required this.total});
+  const new({required this.done, required this.total});
 
   final int done;
   final int total;
@@ -314,7 +314,7 @@ class _DoneFraction extends StatelessWidget {
 /// streak is running yet. Prefers the 7-day streak (the bigger win) and falls
 /// back to the 3-day one.
 class _StreakBadge extends StatelessWidget {
-  const _StreakBadge({
+  const new({
     required this.shortStreakCount,
     required this.longStreakCount,
   });
@@ -380,7 +380,7 @@ class _StreakBadge extends StatelessWidget {
 /// so progress is *felt* advancing rather than jumping. Pure design-system
 /// colours and radii — no new tokens.
 class _ProgressBar extends StatelessWidget {
-  const _ProgressBar({required this.fraction});
+  const new({required this.fraction});
 
   final double fraction;
 

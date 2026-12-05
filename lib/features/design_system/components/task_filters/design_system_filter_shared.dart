@@ -17,7 +17,7 @@ String stripTrailingColon(String value) {
 /// own animation is the feedback, and a filled row next to the choice pills
 /// read as a selected state rather than a pointer resting on it.
 class DesignSystemFilterToggleRow extends StatefulWidget {
-  const DesignSystemFilterToggleRow({
+  const new({
     required this.label,
     required this.value,
     required this.onChanged,
@@ -121,7 +121,7 @@ enum DesignSystemFilterChoiceRole {
 /// coordinated transition. Every variant keeps a 48 logical-pixel minimum hit
 /// target and exposes its selected/checked role to assistive technology.
 class DesignSystemFilterChoicePill extends StatefulWidget {
-  const DesignSystemFilterChoicePill({
+  const new({
     required this.label,
     required this.selected,
     required this.onTap,

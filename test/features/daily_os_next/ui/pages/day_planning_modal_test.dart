@@ -28,7 +28,7 @@ import '../../test_utils.dart';
 /// Minimal capture controller that pins a fixed [CaptureState] so the modal
 /// renders deterministically without the recorder/transcription stack.
 class _FakeCaptureController extends CaptureController {
-  _FakeCaptureController(this._initial);
+  new(this._initial);
 
   final CaptureState _initial;
 
@@ -58,8 +58,7 @@ class _FakeCaptureController extends CaptureController {
 
 /// Reconcile agent whose parse step throws — drives the error branch.
 class _ThrowingReconcileAgent extends MockDayAgent {
-  _ThrowingReconcileAgent()
-    : super(parseLatency: Duration.zero, pendingLatency: Duration.zero);
+  new() : super(parseLatency: Duration.zero, pendingLatency: Duration.zero);
 
   @override
   Future<List<ParsedItem>> parseCaptureToItems(CaptureId id) async {
@@ -69,8 +68,7 @@ class _ThrowingReconcileAgent extends MockDayAgent {
 
 /// Reconcile agent whose parse step stays pending without a real timer.
 class _PendingReconcileAgent extends MockDayAgent {
-  _PendingReconcileAgent()
-    : super(parseLatency: Duration.zero, pendingLatency: Duration.zero);
+  new() : super(parseLatency: Duration.zero, pendingLatency: Duration.zero);
 
   final Completer<List<ParsedItem>> _items = Completer<List<ParsedItem>>();
 
@@ -80,7 +78,7 @@ class _PendingReconcileAgent extends MockDayAgent {
 
 /// Drafting agent whose draft step throws — drives the error branch.
 class _ThrowingDraftAgent extends MockDayAgent {
-  _ThrowingDraftAgent()
+  new()
     : super(
         parseLatency: Duration.zero,
         pendingLatency: Duration.zero,
@@ -107,7 +105,7 @@ class _ThrowingDraftAgent extends MockDayAgent {
 /// [Completer], so no pending timer) — keeps the Drafting step on screen in
 /// its "drafting" phase for a stable assertion.
 class _PendingDraftAgent extends MockDayAgent {
-  _PendingDraftAgent()
+  new()
     : super(
         parseLatency: Duration.zero,
         pendingLatency: Duration.zero,
@@ -130,8 +128,7 @@ class _PendingDraftAgent extends MockDayAgent {
 /// Capture-submit agent whose [submitCapture] never completes and counts
 /// calls — exercises the in-flight double-submit guard on the Capture bar.
 class _PendingSubmitAgent extends MockDayAgent {
-  _PendingSubmitAgent()
-    : super(parseLatency: Duration.zero, pendingLatency: Duration.zero);
+  new() : super(parseLatency: Duration.zero, pendingLatency: Duration.zero);
 
   int submitCalls = 0;
   final Completer<CaptureId> _capture = Completer<CaptureId>();

@@ -6,7 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/services/linux_location_portal.dart';
 
 class _RecordedCall {
-  _RecordedCall(this.path, this.interface, this.name, this.values);
+  new(this.path, this.interface, this.name, this.values);
   final DBusObjectPath path;
   final String interface;
   final String name;
@@ -15,7 +15,7 @@ class _RecordedCall {
 
 @immutable
 class _SignalKey {
-  const _SignalKey(this.interface, this.name, this.path);
+  const new(this.interface, this.name, this.path);
   final String interface;
   final String name;
   final DBusObjectPath? path;
@@ -32,7 +32,7 @@ class _SignalKey {
 }
 
 class _FakePortalDBus implements PortalDBus {
-  _FakePortalDBus({
+  new({
     required this.sessionPath,
     required this.requestPath,
   });

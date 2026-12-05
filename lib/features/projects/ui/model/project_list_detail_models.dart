@@ -6,7 +6,7 @@ import 'package:lotti/features/projects/state/project_health_metrics.dart';
 /// Presentation model for a project record displayed in the project
 /// list/detail layout.
 class ProjectRecord {
-  const ProjectRecord({
+  const new({
     required this.project,
     required this.category,
     required this.healthMetrics,
@@ -46,7 +46,7 @@ class ProjectRecord {
 
 /// A task together with its estimated duration for display in project panels.
 class TaskSummary {
-  const TaskSummary({
+  const new({
     required this.task,
     required this.estimatedDuration,
     this.oneLiner,
@@ -59,7 +59,7 @@ class TaskSummary {
 
 /// Top-level container for the data powering the project list/detail layout.
 class ProjectListData {
-  const ProjectListData({
+  const new({
     required this.categories,
     required this.projects,
     required this.currentTime,

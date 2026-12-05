@@ -12,7 +12,7 @@ abstract final class GoalAssessmentToolNames {
 }
 
 class GoalAssessmentService {
-  GoalAssessmentService(this._syncService);
+  new(this._syncService);
 
   final AgentSyncService _syncService;
   static const _uuid = Uuid();

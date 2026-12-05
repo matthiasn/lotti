@@ -23,7 +23,7 @@ enum AiProviderSetupResultAction {
 /// the modal renders the same widget tree everywhere.
 @immutable
 class AiProviderSetupResultData {
-  const AiProviderSetupResultData({
+  const new({
     required this.providerType,
     required this.modelsCreated,
     required this.modelsVerified,
@@ -33,7 +33,7 @@ class AiProviderSetupResultData {
     required this.errors,
   });
 
-  factory AiProviderSetupResultData.fromGemini({
+  factory fromGemini({
     required GeminiFtueResult result,
   }) => AiProviderSetupResultData(
     providerType: InferenceProviderType.gemini,
@@ -45,7 +45,7 @@ class AiProviderSetupResultData {
     errors: result.errors,
   );
 
-  factory AiProviderSetupResultData.fromOpenAi({
+  factory fromOpenAi({
     required OpenAiFtueResult result,
   }) => AiProviderSetupResultData(
     providerType: InferenceProviderType.openAi,
@@ -57,7 +57,7 @@ class AiProviderSetupResultData {
     errors: result.errors,
   );
 
-  factory AiProviderSetupResultData.fromMistral({
+  factory fromMistral({
     required MistralFtueResult result,
   }) => AiProviderSetupResultData(
     providerType: InferenceProviderType.mistral,
@@ -69,7 +69,7 @@ class AiProviderSetupResultData {
     errors: result.errors,
   );
 
-  factory AiProviderSetupResultData.fromMelious({
+  factory fromMelious({
     required MeliousFtueResult result,
   }) => AiProviderSetupResultData(
     providerType: InferenceProviderType.melious,
@@ -81,7 +81,7 @@ class AiProviderSetupResultData {
     errors: result.errors,
   );
 
-  factory AiProviderSetupResultData.fromAlibaba({
+  factory fromAlibaba({
     required AlibabaFtueResult result,
   }) => AiProviderSetupResultData(
     providerType: InferenceProviderType.alibaba,
@@ -93,7 +93,7 @@ class AiProviderSetupResultData {
     errors: result.errors,
   );
 
-  factory AiProviderSetupResultData.fromAnthropic({
+  factory fromAnthropic({
     required AnthropicFtueResult result,
   }) => AiProviderSetupResultData(
     providerType: InferenceProviderType.anthropic,
@@ -105,7 +105,7 @@ class AiProviderSetupResultData {
     errors: result.errors,
   );
 
-  factory AiProviderSetupResultData.fromOllama({
+  factory fromOllama({
     required OllamaFtueResult result,
   }) => AiProviderSetupResultData(
     providerType: InferenceProviderType.ollama,
@@ -120,7 +120,7 @@ class AiProviderSetupResultData {
   /// Dispatches on the sealed [AiFtueResult] hierarchy. The exhaustive
   /// switch means the analyzer will flag a missing arm when a new
   /// provider's result subtype is added — no silent fallthrough.
-  factory AiProviderSetupResultData.from(AiFtueResult result) {
+  factory from(AiFtueResult result) {
     return switch (result) {
       GeminiFtueResult() => AiProviderSetupResultData.fromGemini(
         result: result,
@@ -169,7 +169,7 @@ class AiProviderSetupResultData {
 ///
 /// Replaces the old `FtueResultDialog`.
 class AiProviderSetupResultModal extends StatelessWidget {
-  const AiProviderSetupResultModal({required this.data, super.key});
+  const new({required this.data, super.key});
 
   final AiProviderSetupResultData data;
 
@@ -273,7 +273,7 @@ class AiProviderSetupResultModal extends StatelessWidget {
 }
 
 class _ResultBullet extends StatelessWidget {
-  const _ResultBullet({
+  const new({
     required this.icon,
     required this.text,
     required this.accent,
@@ -316,7 +316,7 @@ class _ResultBullet extends StatelessWidget {
 }
 
 class _ErrorsBlock extends StatelessWidget {
-  const _ErrorsBlock({required this.errors});
+  const new({required this.errors});
 
   final List<String> errors;
 
@@ -359,7 +359,7 @@ class _ErrorsBlock extends StatelessWidget {
 }
 
 class _Actions extends StatelessWidget {
-  const _Actions({required this.onStart});
+  const new({required this.onStart});
 
   final VoidCallback onStart;
 

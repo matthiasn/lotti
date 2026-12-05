@@ -10,7 +10,7 @@ import '../test_data/entity_factories.dart';
 /// Records which hooks ran, so a test can assert on ordering and containment
 /// rather than only on a return value.
 class _RecordingMaintenance implements AgentRuntimeMaintenance {
-  _RecordingMaintenance({this.beforeScanError});
+  new({this.beforeScanError});
 
   @override
   Future<void> onIdentityReceived(AgentIdentityEntity identity) async {}
@@ -45,13 +45,12 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           agentWakeRunnersProvider.overrideWithValue({
-            'my_kind':
-                ({
-                  required agentIdentity,
-                  required runKey,
-                  required triggerTokens,
-                  required threadId,
-                }) async => const WakeResult(success: true),
+            'my_kind': ({
+              required agentIdentity,
+              required runKey,
+              required triggerTokens,
+              required threadId,
+            }) async => const WakeResult(success: true),
           }),
         ],
       );
@@ -155,11 +154,11 @@ void main() {
 
 /// Minimal BuildContext stand-in: the launcher only forwards it.
 class _StubElement extends StatelessElement {
-  _StubElement() : super(const _StubWidget());
+  new() : super(const _StubWidget());
 }
 
 class _StubWidget extends StatelessWidget {
-  const _StubWidget();
+  const new();
 
   @override
   Widget build(BuildContext context) => const SizedBox.shrink();

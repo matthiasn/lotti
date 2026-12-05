@@ -6,7 +6,7 @@ import 'package:meta/meta.dart';
 /// All fields are nullable to support providers that don't report usage.
 @immutable
 class InferenceUsage {
-  const InferenceUsage({
+  const new({
     this.inputTokens,
     this.outputTokens,
     this.thoughtsTokens,

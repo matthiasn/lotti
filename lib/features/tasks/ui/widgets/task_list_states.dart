@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// closed tasks may still exist — and keeps the demo offer, which gates
 /// itself to a truly empty journal.
 class TaskListEmptyState extends StatelessWidget {
-  const TaskListEmptyState({
+  const new({
     required this.query,
     required this.filtersActive,
     required this.onClearSearch,
@@ -72,7 +72,7 @@ class TaskListEmptyState extends StatelessWidget {
 /// room above it. [inline] is the smaller gap under rows already shown,
 /// while the next page loads.
 class TaskListSpinner extends StatelessWidget {
-  const TaskListSpinner({this.inline = false, super.key});
+  const new({this.inline = false, super.key});
 
   final bool inline;
 
@@ -91,7 +91,7 @@ class TaskListSpinner extends StatelessWidget {
 /// The task list could not load: says so and offers to try again, instead
 /// of the pagination package's default error text.
 class TaskListErrorState extends StatelessWidget {
-  const TaskListErrorState({required this.onRetry, super.key});
+  const new({required this.onRetry, super.key});
 
   final VoidCallback onRetry;
 
@@ -107,7 +107,7 @@ class TaskListErrorState extends StatelessWidget {
 }
 
 class _Action extends StatelessWidget {
-  const _Action({required this.label, required this.onPressed});
+  const new({required this.label, required this.onPressed});
 
   final String label;
   final FutureOr<void> Function() onPressed;

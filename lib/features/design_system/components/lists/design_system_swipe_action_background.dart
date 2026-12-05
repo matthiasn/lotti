@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// surface — a habit row drags over the completion colours with high-emphasis
 /// text, an AI band row over its own accent wash with the accent ink.
 class DesignSystemSwipeActionBackground extends StatelessWidget {
-  const DesignSystemSwipeActionBackground({
+  const new({
     required this.alignment,
     required this.color,
     required this.foregroundColor,

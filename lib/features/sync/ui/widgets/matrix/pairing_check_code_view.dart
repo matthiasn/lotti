@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// loudest thing in its block — mono at heading rank with opened tracking —
 /// because it is the one value a human is asked to compare across a desk.
 class PairingCheckCodeView extends StatelessWidget {
-  const PairingCheckCodeView({
+  const new({
     required this.code,
     required this.caption,
     super.key,

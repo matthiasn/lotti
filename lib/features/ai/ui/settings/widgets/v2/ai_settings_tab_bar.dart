@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// filters, which the redesigned page either lifts into the page
 /// header or drops entirely.
 class AiSettingsTabBar extends StatelessWidget {
-  const AiSettingsTabBar({
+  const new({
     required this.tabController,
     required this.providerCount,
     required this.modelCount,
@@ -75,7 +75,7 @@ class AiSettingsTabBar extends StatelessWidget {
 }
 
 class _CounterTab extends StatelessWidget {
-  const _CounterTab({required this.label, required this.count});
+  const new({required this.label, required this.count});
 
   final String label;
   final int count;

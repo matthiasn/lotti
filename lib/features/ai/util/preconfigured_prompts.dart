@@ -13,7 +13,7 @@ library;
 /// Represents a preconfigured prompt template that can be used
 /// to quickly create common prompt types.
 class PreconfiguredPrompt {
-  const PreconfiguredPrompt({
+  const new({
     required this.systemMessage,
     required this.userMessage,
   });

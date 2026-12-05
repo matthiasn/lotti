@@ -43,7 +43,7 @@ import '../../../../projects/test_utils.dart';
 /// Resolves the host id to [_host], so the sheet's host-type rows render as
 /// they would for that entity.
 class _HostEntryController extends EntryController {
-  _HostEntryController(this._host);
+  new(this._host);
 
   final JournalEntity _host;
 

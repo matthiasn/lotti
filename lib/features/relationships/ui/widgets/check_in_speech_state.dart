@@ -17,29 +17,29 @@ import 'package:lotti/l10n/app_localizations.dart';
 /// without a recorder, a microphone or the inference stack.
 @immutable
 sealed class CheckInSpeechPhase {
-  const CheckInSpeechPhase();
+  const new();
 }
 
 /// Typing, or nothing yet: the field is text with *Dictate* inside it.
 class CheckInSpeechIdle extends CheckInSpeechPhase {
-  const CheckInSpeechIdle();
+  const new();
 }
 
 /// The preflight — can anything transcribe, which category is the person
 /// in — before the recorder appears.
 class CheckInSpeechPreparing extends CheckInSpeechPhase {
-  const CheckInSpeechPreparing();
+  const new();
 }
 
 /// The inline recorder has replaced the text (option 1b / 2b).
 class CheckInSpeechRecording extends CheckInSpeechPhase {
-  const CheckInSpeechRecording();
+  const new();
 }
 
 /// The recorder could not record; the card says why and offers the way out
 /// (option 1f).
 class CheckInSpeechFailed extends CheckInSpeechPhase {
-  const CheckInSpeechFailed(this.failure);
+  const new(this.failure);
 
   final CheckInSpeechFailure failure;
 }
@@ -68,21 +68,20 @@ enum CheckInSpeechFailureKind {
 /// A recording that did not happen, and why.
 @immutable
 class CheckInSpeechFailure {
-  const CheckInSpeechFailure(this.kind);
+  const new(this.kind);
 
   /// Maps the recorder's typed refusal onto the composer's vocabulary.
   /// [AudioRecordingFailure.busy] — another recording already running — is
   /// a start that did not happen, so it reads as a failed start.
-  factory CheckInSpeechFailure.fromRecorder(AudioRecordingFailure failure) =>
-      switch (failure) {
-        AudioRecordingFailure.permissionDenied => const CheckInSpeechFailure(
-          CheckInSpeechFailureKind.microphoneDenied,
-        ),
-        AudioRecordingFailure.startFailed ||
-        AudioRecordingFailure.busy => const CheckInSpeechFailure(
-          CheckInSpeechFailureKind.recordingFailed,
-        ),
-      };
+  factory fromRecorder(AudioRecordingFailure failure) => switch (failure) {
+    AudioRecordingFailure.permissionDenied => const CheckInSpeechFailure(
+      CheckInSpeechFailureKind.microphoneDenied,
+    ),
+    AudioRecordingFailure.startFailed ||
+    AudioRecordingFailure.busy => const CheckInSpeechFailure(
+      CheckInSpeechFailureKind.recordingFailed,
+    ),
+  };
 
   final CheckInSpeechFailureKind kind;
 
@@ -113,7 +112,7 @@ enum CheckInTakeWords {
 /// never in the note, so the agent reads them once.
 @immutable
 class CheckInTake {
-  const CheckInTake({
+  const new({
     required this.audioEntryId,
     required this.length,
     this.words = CheckInTakeWords.transcribing,

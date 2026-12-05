@@ -4,7 +4,7 @@ part of 'design_system_dropdown.dart';
 // its per-item rows, and the multi-select selection box.
 
 class _DropdownMenuPanel extends StatelessWidget {
-  const _DropdownMenuPanel({
+  const new({
     required this.items,
     required this.type,
     required this.sizeSpec,
@@ -74,7 +74,7 @@ class _DropdownMenuPanel extends StatelessWidget {
 }
 
 class _DropdownMenuRow extends StatelessWidget {
-  const _DropdownMenuRow({
+  const new({
     required this.item,
     required this.type,
     required this.sizeSpec,
@@ -147,7 +147,7 @@ class _DropdownMenuRow extends StatelessWidget {
 }
 
 class _DropdownSelectionBox extends StatelessWidget {
-  const _DropdownSelectionBox({
+  const new({
     required this.selected,
     required this.sizeSpec,
     required this.styleSpec,

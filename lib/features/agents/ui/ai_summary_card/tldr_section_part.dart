@@ -50,7 +50,7 @@ String? resolveReportAdditional(AgentReportEntity? report) {
 /// that a figure stands outside it: she is not a control, and tapping her
 /// must mean the same at every width.
 class TldrHeader extends StatelessWidget {
-  const TldrHeader({
+  const new({
     required this.agentName,
     this.onAgentTap,
     this.title,
@@ -338,7 +338,7 @@ class TldrHeader extends StatelessWidget {
 /// line with an ellipsis is the honest form — it at least tells the reader
 /// that something was left out.
 class _HeaderTitle extends StatelessWidget {
-  const _HeaderTitle({required this.text, required this.style});
+  const new({required this.text, required this.style});
 
   final String text;
   final TextStyle style;
@@ -380,7 +380,7 @@ class _HeaderTitle extends StatelessWidget {
 /// Markdown rendering, the reading-measure cap and the Read more / agent
 /// internals pair stay one implementation rather than three lookalikes.
 class TldrBody extends StatelessWidget {
-  const TldrBody({
+  const new({
     required this.tldr,
     required this.expanded,
     required this.additionalReport,
@@ -538,7 +538,7 @@ class TldrBody extends StatelessWidget {
 /// toggle: caption meta-gray with a leading glyph. Disclosures don't spend
 /// the accent — the summary they reveal is the hero, not the link.
 class _QuietDisclosureLink extends StatelessWidget {
-  const _QuietDisclosureLink({
+  const new({
     required this.label,
     required this.icon,
     required this.onPressed,

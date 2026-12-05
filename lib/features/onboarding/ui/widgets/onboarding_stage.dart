@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// key, the areas and the first task.
 @immutable
 class OnboardingProgress {
-  const OnboardingProgress({required this.done, this.current = 0})
+  const new({required this.done, this.current = 0})
     : assert(done >= 0 && done <= total, 'done counts the three things'),
       assert(current >= 0 && current <= 1, 'current is a fraction');
 
@@ -40,7 +40,7 @@ class OnboardingProgress {
 /// main button itself.
 @immutable
 class OnboardingStageAction {
-  const OnboardingStageAction({
+  const new({
     required this.label,
     required this.onPressed,
     this.icon,
@@ -59,7 +59,7 @@ class OnboardingStageAction {
 /// gives the panel — so that each step is as tall as the one before it and
 /// the tray, not the panel, takes up what a step has less of.
 class OnboardingStageHeight extends InheritedWidget {
-  const OnboardingStageHeight({
+  const new({
     required this.minHeight,
     required super.child,
     super.key,
@@ -103,7 +103,7 @@ class OnboardingStageHeight extends InheritedWidget {
 /// Without a [companion] — the demo's AI setup, which borrows two of the
 /// steps — the [title] and [text] are a plain header.
 class OnboardingStage extends StatelessWidget {
-  const OnboardingStage({
+  const new({
     required this.title,
     required this.child,
     this.text,
@@ -541,7 +541,7 @@ class OnboardingStage extends StatelessWidget {
 /// Fades [child] into the tray's [color] over its last [extent], so content
 /// running on under the foot reads as "more below", not as cut off.
 class _FadeAtFoot extends StatelessWidget {
-  const _FadeAtFoot({
+  const new({
     required this.color,
     required this.extent,
     required this.child,
@@ -580,7 +580,7 @@ class _FadeAtFoot extends StatelessWidget {
 
 /// A short label over a group in the tray, naming what it holds.
 class OnboardingTrayCaption extends StatelessWidget {
-  const OnboardingTrayCaption(this.text, {super.key});
+  const new(this.text, {super.key});
 
   final String text;
 
@@ -601,7 +601,7 @@ class OnboardingTrayCaption extends StatelessWidget {
 /// Three segments, one per thing onboarding asks for: filled when done, part
 /// filled while in progress.
 class OnboardingProgressBar extends StatelessWidget {
-  const OnboardingProgressBar({required this.progress, super.key});
+  const new({required this.progress, super.key});
 
   final OnboardingProgress progress;
 
@@ -662,7 +662,7 @@ enum _StageSlot { top, tray }
 /// nothing in it can be told to fill the rest.
 class _StageColumn
     extends SlottedMultiChildRenderObjectWidget<_StageSlot, RenderBox> {
-  const _StageColumn({
+  const new({
     required this.minHeight,
     required this.trayLeast,
     required this.top,
@@ -702,7 +702,7 @@ class _StageColumn
 @visibleForTesting
 class RenderStageColumn extends RenderBox
     with SlottedContainerRenderObjectMixin<_StageSlot, RenderBox> {
-  RenderStageColumn({required this._minHeight, this._trayLeast = 0});
+  new({required this._minHeight, this._trayLeast = 0});
 
   double _minHeight;
   double get minHeight => _minHeight;

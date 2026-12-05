@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// Each node shows session number, status badge, date, and optional feedback
 /// summary excerpt.
 class EvolutionSessionTimeline extends ConsumerWidget {
-  const EvolutionSessionTimeline({
+  const new({
     required this.templateId,
     super.key,
   });
@@ -75,7 +75,7 @@ class EvolutionSessionTimeline extends ConsumerWidget {
 }
 
 class _TimelineNode extends StatelessWidget {
-  const _TimelineNode({
+  const new({
     required this.session,
     required this.isLast,
   });
@@ -195,7 +195,7 @@ Color _statusColor(EvolutionSessionStatus status) {
 }
 
 class _StatusBadge extends StatelessWidget {
-  const _StatusBadge({required this.status});
+  const new({required this.status});
 
   final EvolutionSessionStatus status;
 

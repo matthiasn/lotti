@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// no explicit [foreground] is given it picks white or black from the
 /// background brightness — the rule the categories list badge established.
 class DefinitionIconChip extends StatelessWidget {
-  const DefinitionIconChip({
+  const new({
     required this.background,
     this.icon,
     this.name,
@@ -104,14 +104,14 @@ class DefinitionIconChip extends StatelessWidget {
 /// `text.lowEmphasis` — deliberately not the shapes glyph used by the
 /// empty-state illustration, which would read as a bug.
 class CategoryIconChip extends StatelessWidget {
-  const CategoryIconChip({
+  const new({
     required CategoryDefinition this.category,
     this.size = DefinitionIconChip.defaultSize,
     super.key,
   }) : categoryId = null,
        letterFrom = null;
 
-  const CategoryIconChip.fromId(
+  const new fromId(
     this.categoryId, {
     this.letterFrom,
     this.size = DefinitionIconChip.defaultSize,

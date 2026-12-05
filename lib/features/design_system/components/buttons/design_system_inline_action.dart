@@ -29,7 +29,7 @@ import 'package:material_ui/material_ui.dart';
 /// fill — so the affordance is the fill, everywhere, and the knob does not
 /// exist to be reached for.
 class DesignSystemInlineAction extends StatelessWidget {
-  const DesignSystemInlineAction({
+  const new({
     required this.onTap,
     required this.semanticsLabel,
     this.label,

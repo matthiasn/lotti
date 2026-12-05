@@ -8,7 +8,7 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SearchField extends StatefulWidget {
-  const SearchField({
+  const new({
     required this.value,
     required this.onChanged,
     required this.placeholder,

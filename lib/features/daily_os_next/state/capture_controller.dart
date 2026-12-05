@@ -37,7 +37,7 @@ export 'package:lotti/features/daily_os_next/state/capture_state.dart';
 /// starts so the selected planning day — not the wall clock at stop —
 /// owns the recording.
 class _CaptureSession {
-  const _CaptureSession({
+  const new({
     required this.dayId,
     required this.planDate,
     required this.recordingSessionId,
@@ -66,7 +66,7 @@ class _CaptureSession {
 /// Test seam: inject any of the constructor parameters to keep tests
 /// deterministic and off the real mic / cloud.
 class CaptureController extends Notifier<CaptureState> {
-  CaptureController({
+  new({
     AudioRecorderRepository? recorder,
     AudioTranscriptionService? transcriber,
     Future<JournalAudio?> Function(AudioNote)? persistAudio,

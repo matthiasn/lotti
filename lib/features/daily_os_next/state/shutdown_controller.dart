@@ -13,7 +13,7 @@ typedef CarryoverDecision = ({CarryoverAction action, DateTime? movedTo});
 /// Snapshot the Shutdown screen renders against.
 @immutable
 class ShutdownData {
-  const ShutdownData({
+  const new({
     required this.completed,
     required this.carryover,
     required this.metrics,
@@ -42,7 +42,7 @@ class ShutdownData {
 /// Loads a day's Shutdown facts and applies the user's actions through the
 /// day agent.
 class ShutdownController extends AsyncNotifier<ShutdownData> {
-  ShutdownController(this.forDate);
+  new(this.forDate);
 
   final DateTime forDate;
   late DayAgentInterface _agent;

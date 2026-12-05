@@ -28,19 +28,18 @@ extension JournalUpdateSkipReasonX on JournalUpdateSkipReason {
 
 /// Result returned from JournalDb.updateJournalEntity.
 class JournalUpdateResult {
-  const JournalUpdateResult._({
+  const new _({
     required this.applied,
     this.skipReason,
     this.rowsWritten,
   });
 
-  factory JournalUpdateResult.applied({int? rowsWritten}) =>
-      JournalUpdateResult._(
-        applied: true,
-        rowsWritten: rowsWritten ?? 1,
-      );
+  factory applied({int? rowsWritten}) => JournalUpdateResult._(
+    applied: true,
+    rowsWritten: rowsWritten ?? 1,
+  );
 
-  factory JournalUpdateResult.skipped({
+  factory skipped({
     required JournalUpdateSkipReason reason,
   }) => JournalUpdateResult._(
     applied: false,

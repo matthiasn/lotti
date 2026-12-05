@@ -34,7 +34,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// in the old one (`specs/tla/TaskCategoryMove.tla`; ADR 0122). Moves of
 /// one entry run one at a time.
 class EntryCategoryMove {
-  EntryCategoryMove({
+  new({
     required this._journalRepository,
     required this._journalDb,
     required this._projectRepository,

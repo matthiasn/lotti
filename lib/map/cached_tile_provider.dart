@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_map/flutter_map.dart';
 
 class CachedTileProvider extends TileProvider {
-  CachedTileProvider({super.headers});
+  new({super.headers});
 
   @override
   ImageProvider getImage(TileCoordinates coordinates, TileLayer options) {

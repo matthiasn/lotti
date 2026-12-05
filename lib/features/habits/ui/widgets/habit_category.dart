@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// [SettingsPickerField] so it matches the design-system fields around
 /// it. Selection happens in [CategoryPickerSheet].
 class SelectCategoryWidget extends ConsumerWidget {
-  const SelectCategoryWidget({
+  const new({
     required this.habitId,
     super.key,
   });

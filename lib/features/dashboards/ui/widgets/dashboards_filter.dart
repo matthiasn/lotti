@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// the current selection and, on apply, commits the chosen ids to
 /// [selectedCategoryIdsProvider] (which the dashboards list reads).
 class DashboardsFilter extends ConsumerWidget {
-  const DashboardsFilter({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

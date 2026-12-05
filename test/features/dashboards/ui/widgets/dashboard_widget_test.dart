@@ -303,7 +303,7 @@ void main() {
 
 /// Stands in for the habits feature's chart in the habit chart slot.
 class _FakeHabitChart extends StatelessWidget {
-  const _FakeHabitChart({
+  const new({
     required this.habitId,
     required this.rangeStart,
     required this.rangeEnd,

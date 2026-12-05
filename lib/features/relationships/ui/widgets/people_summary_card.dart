@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 /// The due count carries the warning ink only while it is non-zero — a calm
 /// morning reads as a quiet `0 / 4 enrolled`, not as a warning about nothing.
 class PeopleSummaryCard extends StatelessWidget {
-  const PeopleSummaryCard({
+  const new({
     required this.summary,
     this.onOpenNextDue,
     super.key,
@@ -254,7 +254,7 @@ class PeopleSummaryCard extends StatelessWidget {
 /// nowhere. The chevron only appears on the live half, so the affordance
 /// and the behaviour cannot disagree.
 class _SummaryDoor extends StatelessWidget {
-  const _SummaryDoor({
+  const new({
     required this.relationshipId,
     required this.onOpen,
     required this.keyValue,

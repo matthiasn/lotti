@@ -420,7 +420,7 @@ void main() {
 }
 
 class _GeneratedRatingDimension {
-  const _GeneratedRatingDimension({
+  const new({
     required this.key,
     required this.valueSlot,
     required this.questionSlot,
@@ -464,7 +464,7 @@ class _GeneratedRatingDimension {
 }
 
 class _GeneratedRatingData {
-  const _GeneratedRatingData({
+  const new({
     required this.targetId,
     required this.dimensions,
     required this.catalogId,

@@ -45,7 +45,7 @@ int countUnawaited(String source, {String? librarySource}) {
 }
 
 class _UnawaitedVisitor extends RecursiveAstVisitor<void> {
-  _UnawaitedVisitor(this.prefixes);
+  new(this.prefixes);
 
   /// The names `dart:async` is imported under in this library.
   final Set<String> prefixes;
@@ -76,7 +76,7 @@ String? _librarySourceOf(File file, String source) {
 
 /// A file whose count no longer matches its baseline entry.
 class UnawaitedViolation {
-  const UnawaitedViolation(this.path, this.message, {required this.grew});
+  const new(this.path, this.message, {required this.grew});
 
   final String path;
   final String message;
@@ -91,7 +91,7 @@ class UnawaitedViolation {
 
 /// The result of a scan: each file's count, and the files out of step.
 class GuardResult {
-  const GuardResult(this.counts, this.violations);
+  const new(this.counts, this.violations);
 
   final Map<String, int> counts;
   final List<UnawaitedViolation> violations;

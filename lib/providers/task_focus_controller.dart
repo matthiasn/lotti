@@ -14,25 +14,25 @@ enum TaskFocusTarget {
 
 /// Intent to focus a specific surface within a task.
 class TaskFocusIntent {
-  TaskFocusIntent({
+  new({
     required this.taskId,
     required String this.entryId,
     this.alignment = 0.0,
   }) : target = TaskFocusTarget.entry;
 
-  TaskFocusIntent.suggestions({
+  new suggestions({
     required this.taskId,
     this.alignment = 0.1,
   }) : target = TaskFocusTarget.suggestions,
        entryId = null;
 
-  TaskFocusIntent.pullRequests({
+  new pullRequests({
     required this.taskId,
     this.alignment = 0.1,
   }) : target = TaskFocusTarget.pullRequests,
        entryId = null;
 
-  TaskFocusIntent.documents({
+  new documents({
     required this.taskId,
     this.alignment = 0.1,
   }) : target = TaskFocusTarget.documents,
@@ -73,7 +73,7 @@ taskFocusControllerProvider = NotifierProvider.autoDispose
     );
 
 class TaskFocusController extends Notifier<TaskFocusIntent?> {
-  TaskFocusController(this.id);
+  new(this.id);
 
   final String id;
 

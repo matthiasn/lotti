@@ -57,7 +57,7 @@ List<AiConfigInferenceProfile> _generatedProfileBatch(
 }
 
 class _GeneratedProfileStreamScenario {
-  const _GeneratedProfileStreamScenario({required this.slots});
+  const new({required this.slots});
 
   final List<_GeneratedProfileBatchSlot> slots;
 

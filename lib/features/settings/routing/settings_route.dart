@@ -2,8 +2,10 @@ import 'package:flutter/widgets.dart';
 import 'package:lotti/utils/settings_urls.dart';
 
 /// Builds a settings page or panel body for a resolved URL.
-typedef SettingsRouteBuilder =
-    Widget Function(BuildContext context, SettingsRouteMatch match);
+typedef SettingsRouteBuilder = Widget Function(
+  BuildContext context,
+  SettingsRouteMatch match,
+);
 
 /// Everything one settings tree node needs to be reachable, declared once.
 ///
@@ -13,7 +15,7 @@ typedef SettingsRouteBuilder =
 /// adding a settings page is the tree node, its label and this one entry.
 @immutable
 class SettingsRoute {
-  const SettingsRoute({
+  const new({
     this.url,
     this.page,
     this.panel,
@@ -63,7 +65,7 @@ class SettingsRoute {
 /// A URL below a [SettingsRoute] that opens a detail surface.
 @immutable
 class SettingsSubRoute {
-  const SettingsSubRoute(
+  const new(
     this.pattern, {
     required this.build,
     this.panel,
@@ -101,7 +103,7 @@ class SettingsSubRoute {
 /// One page of the resolved mobile stack.
 @immutable
 class SettingsStackEntry {
-  const SettingsStackEntry({
+  const new({
     required this.key,
     required this.url,
     required this.popUrl,
@@ -133,7 +135,7 @@ class SettingsStackEntry {
 /// A settings URL resolved against the registry.
 @immutable
 class SettingsRouteMatch {
-  const SettingsRouteMatch({
+  const new({
     required this.nodePath,
     required this.stack,
     required this.subRoute,
@@ -166,7 +168,7 @@ class SettingsRouteMatch {
 /// Pure: it builds no widgets, so the whole URL → stack mapping can be tested
 /// without pumping a page.
 class SettingsRouteTable {
-  SettingsRouteTable({
+  new({
     required this.routes,
     required this.root,
     this.aliases = const {},

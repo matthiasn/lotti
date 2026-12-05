@@ -8,7 +8,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// progress into a simple [SyncState] used by the Sync modal. Each step is
 /// weighted equally for the overall progress bar.
 class SyncMaintenanceController extends Notifier<SyncState> {
-  SyncMaintenanceController();
+  new();
 
   late SyncMaintenanceRepository _repository;
   late DomainLogger _loggingService;

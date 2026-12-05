@@ -45,7 +45,7 @@ import 'package:material_ui/material_ui.dart';
 /// the modal and navigates to the real task page. The spoken capture's audio
 /// entry travels along ([CaptureState.audioId]) and is linked under the task.
 class OnboardingFirstTaskStep extends ConsumerStatefulWidget {
-  const OnboardingFirstTaskStep({
+  const new({
     required this.categories,
     required this.onTaskCreated,
     required this.onDone,
@@ -425,7 +425,7 @@ class _OnboardingFirstTaskStepState
 /// (after the exit animation) — disposing it synchronously after `showDialog`
 /// returns would tear it down mid-transition while the field still reads it.
 class _TypeThoughtDialog extends StatefulWidget {
-  const _TypeThoughtDialog({
+  const new({
     required this.title,
     required this.cancelLabel,
     required this.okLabel,

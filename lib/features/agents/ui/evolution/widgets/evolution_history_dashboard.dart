@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// Composite dashboard widget combining summary stats, charts, and the
 /// session timeline for a template's evolution history.
 class EvolutionHistoryDashboard extends ConsumerWidget {
-  const EvolutionHistoryDashboard({
+  const new({
     required this.templateId,
     super.key,
   });
@@ -59,7 +59,7 @@ class EvolutionHistoryDashboard extends ConsumerWidget {
 }
 
 class _StatsRow extends StatelessWidget {
-  const _StatsRow({required this.stats});
+  const new({required this.stats});
 
   final EvolutionSessionStats stats;
 
@@ -87,7 +87,7 @@ class _StatsRow extends StatelessWidget {
 }
 
 class _StatChip extends StatelessWidget {
-  const _StatChip({
+  const new({
     required this.label,
     required this.value,
     this.color,

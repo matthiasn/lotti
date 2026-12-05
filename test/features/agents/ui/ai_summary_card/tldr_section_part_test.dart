@@ -20,7 +20,7 @@ import '../../test_data/entity_factories.dart';
 import 'test_bench.dart';
 
 class _DisclosureHarness extends StatefulWidget {
-  const _DisclosureHarness({this.onOpenInternals, this.disclosureKey});
+  const new({this.onOpenInternals, this.disclosureKey});
 
   final VoidCallback? onOpenInternals;
   final Key? disclosureKey;
@@ -55,15 +55,14 @@ void main() {
 
   AgentReportEntity report({String? tldr, String content = 'Full report.'}) =>
       AgentDomainEntity.agentReport(
-            id: 'report-1',
-            agentId: 'agent-1',
-            scope: AgentReportScopes.current,
-            createdAt: kAgentTestDate,
-            vectorClock: null,
-            content: content,
-            tldr: tldr,
-          )
-          as AgentReportEntity;
+        id: 'report-1',
+        agentId: 'agent-1',
+        scope: AgentReportScopes.current,
+        createdAt: kAgentTestDate,
+        vectorClock: null,
+        content: content,
+        tldr: tldr,
+      ) as AgentReportEntity;
 
   group('report text resolution', () {
     test('the summary is the report tldr when it has one', () {

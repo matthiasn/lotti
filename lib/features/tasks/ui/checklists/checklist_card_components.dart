@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 /// When expanded with items, an animated Open/Done/All filter strip drops in
 /// below the row.
 class Header extends StatelessWidget {
-  const Header({
+  const new({
     required this.title,
     required this.isExpanded,
     required this.isEditingTitle,
@@ -187,7 +187,7 @@ class Header extends StatelessWidget {
 /// the title, and the progress ring — no chevron or menu. When [reorderIndex]
 /// is set the handle becomes a `ReorderableDragStartListener` for that slot.
 class SortingHeader extends StatelessWidget {
-  const SortingHeader({
+  const new({
     required this.title,
     required this.completedCount,
     required this.totalCount,
@@ -254,7 +254,7 @@ class SortingHeader extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 
 class _ProgressRow extends StatelessWidget {
-  const _ProgressRow({
+  const new({
     required this.completedCount,
     required this.totalCount,
     required this.completionRate,
@@ -299,7 +299,7 @@ class _ProgressRow extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 
 class _FilterStrip extends StatelessWidget {
-  const _FilterStrip({
+  const new({
     required this.filter,
     required this.tokens,
     required this.onFilterChanged,
@@ -357,7 +357,7 @@ class _FilterStrip extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 
 class _TitleText extends StatelessWidget {
-  const _TitleText({required this.title, required this.tokens});
+  const new({required this.title, required this.tokens});
 
   final String title;
   final DsTokens tokens;
@@ -382,7 +382,7 @@ class _TitleText extends StatelessWidget {
 // ─────────────────────────────────────────────────────────────────────────────
 
 class _HeaderMenu extends StatelessWidget {
-  const _HeaderMenu({
+  const new({
     this.onDelete,
     this.onExportMarkdown,
     this.onShareMarkdown,

@@ -25,7 +25,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// The row never syncs: a conflict is this device's disagreement with a peer,
 /// and the list the row opens is this device's.
 class ConflictNotificationObserver {
-  ConflictNotificationObserver({
+  new({
     JournalDb? db,
     NotificationRepository? notificationRepository,
     AppLocalizations Function()? messages,

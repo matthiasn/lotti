@@ -8,7 +8,7 @@ import 'package:lotti/features/daily_os_next/logic/day_agent_timeline_models.dar
 /// Only blocks that are work count: buffers are the space between blocks,
 /// and a dropped block is no longer planned.
 class DayBriefing {
-  const DayBriefing._({
+  const new _({
     required this.hasPlan,
     required this.blockCount,
     required this.next,
@@ -20,7 +20,7 @@ class DayBriefing {
   /// The briefing for [draft] as of [now]. [hasPlan] is false when the day
   /// has no plan at all, and then the briefing is only an invitation to
   /// check in.
-  factory DayBriefing.of({
+  factory of({
     required DraftPlan draft,
     required bool hasPlan,
     required DateTime now,

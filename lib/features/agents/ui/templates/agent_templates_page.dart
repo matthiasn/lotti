@@ -20,7 +20,7 @@ const String _sortOldest = 'oldest';
 /// Settings → Agents → Templates page. Adapts the domain VMs into the
 /// shared [AgentListingShell].
 class AgentTemplatesPage extends ConsumerWidget {
-  const AgentTemplatesPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -57,9 +57,9 @@ class AgentTemplatesPage extends ConsumerWidget {
 /// Adapter output: row list + per-id hint with the typed kind so the
 /// matcher / group axes don't have to decode localized labels.
 class _AdaptedRows {
-  const _AdaptedRows({required this.rows, required this.hints});
+  const new({required this.rows, required this.hints});
 
-  factory _AdaptedRows.from(List<TemplateVm> vms, AppLocalizations messages) {
+  factory from(List<TemplateVm> vms, AppLocalizations messages) {
     final rows = <AgentListRowData>[];
     final hints = <String, AgentTemplateKind>{};
     for (final vm in vms) {

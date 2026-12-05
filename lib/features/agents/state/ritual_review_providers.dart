@@ -95,7 +95,7 @@ Future<EvolutionSessionStats> evolutionSessionStats(
 
 /// Simple data class for evolution session aggregate stats.
 class EvolutionSessionStats {
-  const EvolutionSessionStats({
+  const new({
     required this.totalSessions,
     required this.approvalRate,
   });

@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// aggregation, else none), and — when `enableCreate` — an add button that
 /// opens the measurement capture modal for this measurable.
 class MeasurablesChartInfoWidget extends StatelessWidget {
-  const MeasurablesChartInfoWidget(
+  const new(
     this.measurableDataType, {
     required this.aggregationType,
     required this.enableCreate,

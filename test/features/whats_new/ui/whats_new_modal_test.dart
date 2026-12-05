@@ -697,7 +697,7 @@ text ![two](http://example.com/b.jpg) more
 
 /// Test controller that immediately returns the given state.
 class _TestWhatsNewController extends WhatsNewController {
-  _TestWhatsNewController(this._state);
+  new(this._state);
 
   final WhatsNewState _state;
 
@@ -707,7 +707,7 @@ class _TestWhatsNewController extends WhatsNewController {
 
 /// Test controller that tracks reset calls and returns empty state.
 class _ResettableWhatsNewController extends WhatsNewController {
-  _ResettableWhatsNewController({
+  new({
     this.onReset,
   });
 
@@ -726,7 +726,7 @@ class _ResettableWhatsNewController extends WhatsNewController {
 
 /// Test controller that tracks [markAsSeen] and [markAllAsSeen] calls.
 class _TrackingWhatsNewController extends WhatsNewController {
-  _TrackingWhatsNewController(
+  new(
     this._state, {
     this.onMarkAsSeen,
     this.onMarkAllSeen,

@@ -13,7 +13,7 @@ saveButtonControllerProvider = AsyncNotifierProvider.autoDispose
     );
 
 class SaveButtonController extends AsyncNotifier<bool?> {
-  SaveButtonController([this.id = '']);
+  new([this.id = '']);
 
   final String id;
   String _id = '';

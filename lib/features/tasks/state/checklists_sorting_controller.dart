@@ -13,7 +13,7 @@ part 'checklists_sorting_controller.freezed.dart';
 /// so they can be restored when exiting.
 @freezed
 abstract class ChecklistsSortingState with _$ChecklistsSortingState {
-  const factory ChecklistsSortingState({
+  const factory({
     /// Whether sorting mode is currently active.
     @Default(false) bool isSorting,
 
@@ -32,7 +32,7 @@ abstract class ChecklistsSortingState with _$ChecklistsSortingState {
 /// notifier.enterSortingMode({'checklist-1': true, 'checklist-2': false});
 /// ```
 class ChecklistsSortingController extends Notifier<ChecklistsSortingState> {
-  ChecklistsSortingController(String _);
+  new(String _);
 
   @override
   ChecklistsSortingState build() {

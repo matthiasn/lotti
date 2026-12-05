@@ -23,9 +23,9 @@ enum _ReplicaOp {
 }
 
 class _ReplicaStep {
-  const _ReplicaStep(this.op, this.replica, this.arg);
+  const new(this.op, this.replica, this.arg);
 
-  factory _ReplicaStep.decode(int code) => _ReplicaStep(
+  factory decode(int code) => _ReplicaStep(
     _ReplicaOp.values[code % _ReplicaOp.values.length],
     (code ~/ _ReplicaOp.values.length) % 3,
     code ~/ (_ReplicaOp.values.length * 3),
@@ -174,7 +174,7 @@ class _EvolutionSessionKind implements _ReplicatedKind {
 final _replicaEpoch = DateTime(2026, 9, 24, 9);
 
 class _Replica {
-  _Replica(
+  new(
     this.host,
     this.world,
     AgentDomainEntity initial, {
@@ -241,7 +241,7 @@ class _Replica {
 }
 
 class _ReplicaWorld {
-  _ReplicaWorld(this.kind) {
+  new(this.kind) {
     replicas = [
       _Replica('hA', this, kind.initial, firstCounter: 1),
       _Replica('hB', this, kind.initial, firstCounter: 1),

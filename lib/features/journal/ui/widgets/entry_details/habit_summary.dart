@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// habit or privacy settings change, and renders the completion color icon
 /// and/or the habit text per the `showIcon`/`showText` flags.
 class HabitSummary extends StatelessWidget {
-  HabitSummary(
+  new(
     this.habitCompletion, {
     this.paddingLeft = 0,
     this.paddingBottom = 0,

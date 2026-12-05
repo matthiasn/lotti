@@ -121,7 +121,7 @@ typedef RelationshipReminderSink =
 /// cadence NEWLY lapsed. Every write is skipped when it would change
 /// nothing, so an uneventful tick is a true no-write no-op.
 class RelationshipAgentPhaseA {
-  const RelationshipAgentPhaseA({
+  const new({
     required this._repository,
     required this._syncService,
     required this._relationshipRepository,

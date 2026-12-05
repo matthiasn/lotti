@@ -33,7 +33,7 @@ class ChangeSetSummaryCard extends ConsumerWidget {
   /// service is passed in because the owning feature defines it — this
   /// file must not import feature plug-ins (the runtime-registry
   /// direction: `features/agents` never imports goals).
-  const ChangeSetSummaryCard.selfTargeted({
+  const new selfTargeted({
     required this._agentId,
     required this._confirmationProvider,
     super.key,
@@ -100,7 +100,7 @@ class ChangeSetSummaryCard extends ConsumerWidget {
 }
 
 class _ChangeSetCard extends ConsumerStatefulWidget {
-  const _ChangeSetCard({
+  const new({
     required this.changeSet,
     required this.confirmationProvider,
   });
@@ -265,7 +265,7 @@ class _ChangeSetCardState extends ConsumerState<_ChangeSetCard> {
 }
 
 class _ChangeItemTile extends ConsumerStatefulWidget {
-  const _ChangeItemTile({
+  const new({
     required this.changeSet,
     required this.itemIndex,
     required this.confirmationProvider,

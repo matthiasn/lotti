@@ -32,7 +32,7 @@ abstract interface class TtsModelRepository {
 /// directory. The HTTP client and support-directory resolver are injectable so
 /// the download/progress/skip logic is testable without the network.
 class SupertonicModelRepository implements TtsModelRepository {
-  SupertonicModelRepository({
+  new({
     http.Client? client,
     Future<Directory> Function()? supportDirectory,
   }) : _client = client ?? http.Client(),

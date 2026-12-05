@@ -3,7 +3,7 @@ part of 'wake_orchestrator.dart';
 /// A registered interest that wakes [agentId] when tokens arrive matching
 /// [matchEntityIds].
 class AgentSubscription {
-  AgentSubscription({
+  new({
     required this.id,
     required this.agentId,
     required this.matchEntityIds,
@@ -73,27 +73,28 @@ typedef SyncEntityWriter = Future<void> Function(AgentDomainEntity entity);
 /// The callback receives the latest persisted state inside the write
 /// transaction, preventing independent state writers from overwriting fields
 /// they did not own.
-typedef SyncAgentStateUpdater =
-    Future<bool> Function(
-      String agentId,
-      FutureOr<AgentStateEntity?> Function(AgentStateEntity current) update,
-    );
+typedef SyncAgentStateUpdater = Future<bool> Function(
+  String agentId,
+  FutureOr<AgentStateEntity?> Function(AgentStateEntity current) update,
+);
 
 /// Optional hook run **once per wake, just before the executor**. Used by fork
 /// healing (ADR 0018 rule 8): collapse a surviving multi-head `messagePrev` fork
 /// into one continuation node before the wake acts, so context and the
 /// on-device prefix stay bounded. Best-effort — a failure is logged and the wake
 /// proceeds (healing is an optimization, never a correctness mechanism).
-typedef WakeStartHook =
-    Future<void> Function(String agentId, String runKey, String threadId);
+typedef WakeStartHook = Future<void> Function(
+  String agentId,
+  String runKey,
+  String threadId,
+);
 
 /// Resolves a task agent's wake cadence from its own `override` and its
 /// `categoryId`.
-typedef TaskWakeCadenceResolver =
-    AgentWakeCadence Function({
-      required AgentWakeCadence? override,
-      required String? categoryId,
-    });
+typedef TaskWakeCadenceResolver = AgentWakeCadence Function({
+  required AgentWakeCadence? override,
+  required String? categoryId,
+});
 
 /// Signature for the callback that executes a wake cycle.
 ///
@@ -104,13 +105,12 @@ typedef TaskWakeCadenceResolver =
 ///
 /// Returns a map of mutated entity IDs → vector clocks for self-notification
 /// suppression. An empty map or `null` indicates no mutations occurred.
-typedef WakeExecutor =
-    Future<Map<String, VectorClock>?> Function(
-      String agentId,
-      String runKey,
-      Set<String> triggers,
-      String threadId,
-    );
+typedef WakeExecutor = Future<Map<String, VectorClock>?> Function(
+  String agentId,
+  String runKey,
+  Set<String> triggers,
+  String threadId,
+);
 
 /// Backward-compatible executor payload with report-refresh metadata.
 ///
@@ -119,7 +119,7 @@ typedef WakeExecutor =
 /// features to say that a successful maintenance wake did not replace their
 /// standing report.
 class WakeExecutorResult extends UnmodifiableMapView<String, VectorClock> {
-  WakeExecutorResult(
+  new(
     super.map, {
     required this.reportUpdated,
   });
@@ -139,7 +139,7 @@ typedef MaxConcurrentWakes = int Function();
 /// durable record of the same outcome is the `wake_run_log` row keyed by
 /// [runKey].
 class WakeRunCompletion {
-  const WakeRunCompletion({
+  const new({
     required this.runKey,
     required this.status,
     this.agentId,

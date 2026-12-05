@@ -6,7 +6,7 @@ part of 'provider_prompt_setup_service.dart';
 
 /// Result of the Anthropic FTUE setup process.
 class AnthropicFtueResult extends AiFtueResult {
-  const AnthropicFtueResult({
+  const new({
     required super.modelsCreated,
     required super.modelsVerified,
     required super.categoryCreated,

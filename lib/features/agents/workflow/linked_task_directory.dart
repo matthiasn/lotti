@@ -22,7 +22,7 @@ typedef LinkedTaskRow = ({AiLinkedTaskContext task, Map<String, dynamic> row});
 /// and the section says how many it left out. Chosen rows keep the order
 /// they arrived in, so a task linked later does not reshuffle the section.
 class LinkedTaskDirectory {
-  const LinkedTaskDirectory._({
+  const new _({
     required this.json,
     required this.taskIds,
     required this.omittedCount,
@@ -30,7 +30,7 @@ class LinkedTaskDirectory {
 
   /// Lays out [linkedFrom] (tasks whose link points at the current task) and
   /// [linkedTo] (tasks it links out to) within the budget.
-  factory LinkedTaskDirectory.build({
+  factory build({
     required List<LinkedTaskRow> linkedFrom,
     required List<LinkedTaskRow> linkedTo,
   }) {

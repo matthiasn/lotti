@@ -13,7 +13,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// trivial: position in the list is the sort order. Decode failures go to
 /// [LogDomain.tasks] through the injected [DomainLogger].
 class SavedTaskFiltersPersistence {
-  SavedTaskFiltersPersistence(
+  new(
     this._settingsDb, {
     required this._domainLogger,
   });
@@ -155,12 +155,12 @@ class SavedTaskFiltersPersistence {
 /// [tombstones] maps a deleted id to its deletion stamp. A received revision
 /// at or before that stamp is stale, whatever order the two arrive in.
 class SavedTaskFilterSyncLedger {
-  const SavedTaskFilterSyncLedger({
+  const new({
     this.pending = const <String>{},
     this.tombstones = const <String, DateTime>{},
   });
 
-  factory SavedTaskFilterSyncLedger.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     final pending = json['pending'] as List<dynamic>? ?? const <dynamic>[];
     final tombstones =
         json['tombstones'] as Map<String, dynamic>? ??

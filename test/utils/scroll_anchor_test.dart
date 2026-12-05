@@ -392,7 +392,7 @@ class _FakeCooperativeController extends ScrollController
 }
 
 class _AnchorHarness extends StatefulWidget {
-  const _AnchorHarness({this.controller, super.key});
+  const new({this.controller, super.key});
 
   /// Externally owned controller; the harness creates (and disposes) its own
   /// when null.

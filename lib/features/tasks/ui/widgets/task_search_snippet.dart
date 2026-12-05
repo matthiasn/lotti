@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// task itself, or one of its entries, recordings or checklist items — and
 /// a few words around the match, the matched ones emphasised.
 class TaskSearchSnippet extends StatelessWidget {
-  const TaskSearchSnippet({required this.hit, super.key});
+  const new({required this.hit, super.key});
 
   final TaskSearchHit hit;
 

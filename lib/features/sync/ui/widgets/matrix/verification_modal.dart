@@ -12,7 +12,7 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 class VerificationModal extends ConsumerStatefulWidget {
-  const VerificationModal(
+  const new(
     this.device, {
     super.key,
   });

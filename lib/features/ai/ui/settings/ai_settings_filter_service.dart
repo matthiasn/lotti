@@ -6,7 +6,7 @@ import 'package:lotti/features/ai/ui/settings/ai_settings_filter_state.dart';
 /// This service encapsulates all filtering logic and provides a clean interface
 /// for applying various filters to different types of AI configurations.
 class AiSettingsFilterService {
-  const AiSettingsFilterService();
+  const new();
 
   /// Filters inference providers based on the current filter state
   List<AiConfigInferenceProvider> filterProviders(

@@ -40,7 +40,7 @@ import 'query_test_utils.dart';
 /// Synthetic penguin source, real timing service/writer and controllable
 /// native boundaries, shared by controller and interaction tests.
 class QueryAudioTestBench extends QueryTestBench {
-  QueryAudioTestBench({this.useDefaultAudioServices = false}) {
+  new({this.useDefaultAudioServices = false}) {
     entries['task'] = testTask.copyWith(
       meta: testTask.meta.copyWith(
         id: 'task',

@@ -199,30 +199,28 @@ void main() {
     VectorClock? vectorClock,
   }) {
     final resolvedBlocks = blocks ?? defaultSeedBlocks();
-    final plan =
-        AgentDomainEntity.dayPlan(
-              id: 'day_agent_plan:$_dayId',
-              agentId: agentId,
-              dayId: _dayId,
-              planDate: DateTime(2026, 5, 25),
-              data: DayPlanData(
-                planDate: DateTime(2026, 5, 25),
-                status: status,
-                plannedBlocks: resolvedBlocks,
-              ),
-              capacityMinutes: capacityMinutes,
-              scheduledMinutes:
-                  scheduledMinutes ??
-                  resolvedBlocks.fold<int>(
-                    0,
-                    (sum, b) => sum + b.duration.inMinutes,
-                  ),
-              createdAt: _now,
-              updatedAt: _now,
-              deletedAt: deletedAt,
-              vectorClock: vectorClock,
-            )
-            as DayPlanEntity;
+    final plan = AgentDomainEntity.dayPlan(
+      id: 'day_agent_plan:$_dayId',
+      agentId: agentId,
+      dayId: _dayId,
+      planDate: DateTime(2026, 5, 25),
+      data: DayPlanData(
+        planDate: DateTime(2026, 5, 25),
+        status: status,
+        plannedBlocks: resolvedBlocks,
+      ),
+      capacityMinutes: capacityMinutes,
+      scheduledMinutes:
+          scheduledMinutes ??
+          resolvedBlocks.fold<int>(
+            0,
+            (sum, b) => sum + b.duration.inMinutes,
+          ),
+      createdAt: _now,
+      updatedAt: _now,
+      deletedAt: deletedAt,
+      vectorClock: vectorClock,
+    ) as DayPlanEntity;
     agentEntities[plan.id] = plan;
     return plan;
   }
@@ -232,19 +230,17 @@ void main() {
     required List<ChangeItem> items,
     String id = 'plan_diff:test-1',
   }) {
-    final changeSet =
-        AgentDomainEntity.changeSet(
-              id: id,
-              agentId: _agentId,
-              taskId: 'day_agent_plan:$_dayId',
-              threadId: _threadId,
-              runKey: _runKey,
-              status: ChangeSetStatus.pending,
-              items: items,
-              createdAt: _now,
-              vectorClock: null,
-            )
-            as ChangeSetEntity;
+    final changeSet = AgentDomainEntity.changeSet(
+      id: id,
+      agentId: _agentId,
+      taskId: 'day_agent_plan:$_dayId',
+      threadId: _threadId,
+      runKey: _runKey,
+      status: ChangeSetStatus.pending,
+      items: items,
+      createdAt: _now,
+      vectorClock: null,
+    ) as ChangeSetEntity;
     agentEntities[changeSet.id] = changeSet;
     return changeSet;
   }
@@ -511,19 +507,17 @@ void main() {
         "pendingPlanDiffsForDay includes the coordinator's pending diff "
         "when read by the day's own agent",
         () async {
-          final coordinatorDiff =
-              AgentDomainEntity.changeSet(
-                    id: 'plan_diff:coordinator-1',
-                    agentId: dailyOsPlannerAgentId,
-                    taskId: 'day_agent_plan:$_dayId',
-                    threadId: _threadId,
-                    runKey: _runKey,
-                    status: ChangeSetStatus.pending,
-                    items: [moveBlockItem()],
-                    createdAt: _now,
-                    vectorClock: null,
-                  )
-                  as ChangeSetEntity;
+          final coordinatorDiff = AgentDomainEntity.changeSet(
+            id: 'plan_diff:coordinator-1',
+            agentId: dailyOsPlannerAgentId,
+            taskId: 'day_agent_plan:$_dayId',
+            threadId: _threadId,
+            runKey: _runKey,
+            status: ChangeSetStatus.pending,
+            items: [moveBlockItem()],
+            createdAt: _now,
+            vectorClock: null,
+          ) as ChangeSetEntity;
           when(
             () => agentRepository.getEntitiesByAgentIdAndSubtype(
               any(),
@@ -2879,32 +2873,30 @@ void main() {
         'acceptPlanDiff rejects when the plan vanished between propose and '
         'accept',
         () async {
-          final changeSet =
-              AgentDomainEntity.changeSet(
-                    id: 'plan_diff:vanished',
-                    agentId: _agentId,
-                    taskId: planEntityId,
-                    threadId: _threadId,
-                    runKey: _runKey,
-                    status: ChangeSetStatus.pending,
-                    items: [
-                      const ChangeItem(
-                        toolName: 'add_block',
-                        humanSummary: 'orphaned',
-                        args: <String, dynamic>{
-                          'action': 'added',
-                          'reason': "doesn't matter",
-                          'categoryId': 'work',
-                          'title': 'Test',
-                          'toStart': '2026-05-25T13:00:00.000',
-                          'toEnd': '2026-05-25T14:00:00.000',
-                        },
-                      ),
-                    ],
-                    createdAt: _now,
-                    vectorClock: null,
-                  )
-                  as ChangeSetEntity;
+          final changeSet = AgentDomainEntity.changeSet(
+            id: 'plan_diff:vanished',
+            agentId: _agentId,
+            taskId: planEntityId,
+            threadId: _threadId,
+            runKey: _runKey,
+            status: ChangeSetStatus.pending,
+            items: [
+              const ChangeItem(
+                toolName: 'add_block',
+                humanSummary: 'orphaned',
+                args: <String, dynamic>{
+                  'action': 'added',
+                  'reason': "doesn't matter",
+                  'categoryId': 'work',
+                  'title': 'Test',
+                  'toStart': '2026-05-25T13:00:00.000',
+                  'toEnd': '2026-05-25T14:00:00.000',
+                },
+              ),
+            ],
+            createdAt: _now,
+            vectorClock: null,
+          ) as ChangeSetEntity;
           agentEntities[changeSet.id] = changeSet;
           // Note: no plan seeded for the day.
 
@@ -3975,38 +3967,36 @@ void main() {
         'accepts the UTC day-end boundary and sorts equal starts by id',
         () async {
           final day = DateTime.utc(2026, 5, 25);
-          final plan =
-              AgentDomainEntity.dayPlan(
-                    id: 'day_agent_plan:$_dayId',
-                    agentId: _agentId,
-                    dayId: _dayId,
-                    planDate: day,
-                    data: DayPlanData(
-                      planDate: day,
-                      status: const DayPlanStatus.draft(),
-                      plannedBlocks: [
-                        PlannedBlock(
-                          id: 'z-last',
-                          categoryId: 'work',
-                          startTime: DateTime.utc(2026, 5, 25, 20),
-                          endTime: DateTime.utc(2026, 5, 25, 21),
-                          title: 'Late work',
-                        ),
-                        PlannedBlock(
-                          id: 'a-first',
-                          categoryId: 'work',
-                          startTime: DateTime.utc(2026, 5, 25, 23),
-                          endTime: DateTime.utc(2026, 5, 25, 23, 30),
-                          title: 'Moonlit review',
-                        ),
-                      ],
-                    ),
-                    scheduledMinutes: 90,
-                    createdAt: _now,
-                    updatedAt: _now,
-                    vectorClock: null,
-                  )
-                  as DayPlanEntity;
+          final plan = AgentDomainEntity.dayPlan(
+            id: 'day_agent_plan:$_dayId',
+            agentId: _agentId,
+            dayId: _dayId,
+            planDate: day,
+            data: DayPlanData(
+              planDate: day,
+              status: const DayPlanStatus.draft(),
+              plannedBlocks: [
+                PlannedBlock(
+                  id: 'z-last',
+                  categoryId: 'work',
+                  startTime: DateTime.utc(2026, 5, 25, 20),
+                  endTime: DateTime.utc(2026, 5, 25, 21),
+                  title: 'Late work',
+                ),
+                PlannedBlock(
+                  id: 'a-first',
+                  categoryId: 'work',
+                  startTime: DateTime.utc(2026, 5, 25, 23),
+                  endTime: DateTime.utc(2026, 5, 25, 23, 30),
+                  title: 'Moonlit review',
+                ),
+              ],
+            ),
+            scheduledMinutes: 90,
+            createdAt: _now,
+            updatedAt: _now,
+            vectorClock: null,
+          ) as DayPlanEntity;
           agentEntities[plan.id] = plan;
 
           final updated = await createService().editBlock(
@@ -4032,31 +4022,29 @@ void main() {
       test('uses the next local midnight across a DST transition', () async {
         final berlin = tz.getLocation('Europe/Berlin');
         final day = tz.TZDateTime(berlin, 2024, 10, 27);
-        final plan =
-            AgentDomainEntity.dayPlan(
-                  id: 'day_agent_plan:$_dayId',
-                  agentId: _agentId,
-                  dayId: _dayId,
-                  planDate: day,
-                  data: DayPlanData(
-                    planDate: day,
-                    status: const DayPlanStatus.draft(),
-                    plannedBlocks: [
-                      PlannedBlock(
-                        id: 'dst-block',
-                        categoryId: 'work',
-                        startTime: tz.TZDateTime(berlin, 2024, 10, 27, 22),
-                        endTime: tz.TZDateTime(berlin, 2024, 10, 27, 23),
-                        title: 'Inspect the winter fish reserves',
-                      ),
-                    ],
-                  ),
-                  scheduledMinutes: 60,
-                  createdAt: _now,
-                  updatedAt: _now,
-                  vectorClock: null,
-                )
-                as DayPlanEntity;
+        final plan = AgentDomainEntity.dayPlan(
+          id: 'day_agent_plan:$_dayId',
+          agentId: _agentId,
+          dayId: _dayId,
+          planDate: day,
+          data: DayPlanData(
+            planDate: day,
+            status: const DayPlanStatus.draft(),
+            plannedBlocks: [
+              PlannedBlock(
+                id: 'dst-block',
+                categoryId: 'work',
+                startTime: tz.TZDateTime(berlin, 2024, 10, 27, 22),
+                endTime: tz.TZDateTime(berlin, 2024, 10, 27, 23),
+                title: 'Inspect the winter fish reserves',
+              ),
+            ],
+          ),
+          scheduledMinutes: 60,
+          createdAt: _now,
+          updatedAt: _now,
+          vectorClock: null,
+        ) as DayPlanEntity;
         agentEntities[plan.id] = plan;
 
         final updated = await createService().editBlock(
@@ -4178,48 +4166,46 @@ void main() {
       test(
         'updates denormalized titles for planner blocks linked to the task',
         () async {
-          final plan =
-              AgentDomainEntity.dayPlan(
-                    id: 'day_agent_plan:$_dayId',
-                    agentId: dailyOsPlannerAgentId,
-                    dayId: _dayId,
-                    planDate: DateTime(2026, 5, 25),
-                    data: DayPlanData(
-                      planDate: DateTime(2026, 5, 25),
-                      status: const DayPlanStatus.draft(),
-                      plannedBlocks: [
-                        PlannedBlock(
-                          id: 'linked',
-                          categoryId: 'work',
-                          startTime: DateTime(2026, 5, 25, 9),
-                          endTime: DateTime(2026, 5, 25, 10),
-                          title: 'Old task title',
-                          taskId: 'task-1',
-                          reason: 'Morning focus.',
-                        ),
-                        PlannedBlock(
-                          id: 'other-task',
-                          categoryId: 'work',
-                          startTime: DateTime(2026, 5, 25, 10),
-                          endTime: DateTime(2026, 5, 25, 11),
-                          title: 'Other task title',
-                          taskId: 'task-2',
-                          reason: 'Separate task.',
-                        ),
-                        PlannedBlock(
-                          id: 'standalone',
-                          categoryId: 'life',
-                          startTime: DateTime(2026, 5, 25, 12),
-                          endTime: DateTime(2026, 5, 25, 13),
-                          title: 'Standalone title',
-                        ),
-                      ],
-                    ),
-                    createdAt: _now,
-                    updatedAt: _now,
-                    vectorClock: null,
-                  )
-                  as DayPlanEntity;
+          final plan = AgentDomainEntity.dayPlan(
+            id: 'day_agent_plan:$_dayId',
+            agentId: dailyOsPlannerAgentId,
+            dayId: _dayId,
+            planDate: DateTime(2026, 5, 25),
+            data: DayPlanData(
+              planDate: DateTime(2026, 5, 25),
+              status: const DayPlanStatus.draft(),
+              plannedBlocks: [
+                PlannedBlock(
+                  id: 'linked',
+                  categoryId: 'work',
+                  startTime: DateTime(2026, 5, 25, 9),
+                  endTime: DateTime(2026, 5, 25, 10),
+                  title: 'Old task title',
+                  taskId: 'task-1',
+                  reason: 'Morning focus.',
+                ),
+                PlannedBlock(
+                  id: 'other-task',
+                  categoryId: 'work',
+                  startTime: DateTime(2026, 5, 25, 10),
+                  endTime: DateTime(2026, 5, 25, 11),
+                  title: 'Other task title',
+                  taskId: 'task-2',
+                  reason: 'Separate task.',
+                ),
+                PlannedBlock(
+                  id: 'standalone',
+                  categoryId: 'life',
+                  startTime: DateTime(2026, 5, 25, 12),
+                  endTime: DateTime(2026, 5, 25, 13),
+                  title: 'Standalone title',
+                ),
+              ],
+            ),
+            createdAt: _now,
+            updatedAt: _now,
+            vectorClock: null,
+          ) as DayPlanEntity;
           agentEntities[plan.id] = plan;
           final later = _now.add(const Duration(hours: 2));
 
@@ -4256,32 +4242,30 @@ void main() {
       test(
         'does not write when no linked planned block title changes',
         () async {
-          final plan =
-              AgentDomainEntity.dayPlan(
-                    id: 'day_agent_plan:$_dayId',
-                    agentId: dailyOsPlannerAgentId,
-                    dayId: _dayId,
-                    planDate: DateTime(2026, 5, 25),
-                    data: DayPlanData(
-                      planDate: DateTime(2026, 5, 25),
-                      status: const DayPlanStatus.draft(),
-                      plannedBlocks: [
-                        PlannedBlock(
-                          id: 'linked',
-                          categoryId: 'work',
-                          startTime: DateTime(2026, 5, 25, 9),
-                          endTime: DateTime(2026, 5, 25, 10),
-                          title: 'Current task title',
-                          taskId: 'task-1',
-                          reason: 'Morning focus.',
-                        ),
-                      ],
-                    ),
-                    createdAt: _now,
-                    updatedAt: _now,
-                    vectorClock: null,
-                  )
-                  as DayPlanEntity;
+          final plan = AgentDomainEntity.dayPlan(
+            id: 'day_agent_plan:$_dayId',
+            agentId: dailyOsPlannerAgentId,
+            dayId: _dayId,
+            planDate: DateTime(2026, 5, 25),
+            data: DayPlanData(
+              planDate: DateTime(2026, 5, 25),
+              status: const DayPlanStatus.draft(),
+              plannedBlocks: [
+                PlannedBlock(
+                  id: 'linked',
+                  categoryId: 'work',
+                  startTime: DateTime(2026, 5, 25, 9),
+                  endTime: DateTime(2026, 5, 25, 10),
+                  title: 'Current task title',
+                  taskId: 'task-1',
+                  reason: 'Morning focus.',
+                ),
+              ],
+            ),
+            createdAt: _now,
+            updatedAt: _now,
+            vectorClock: null,
+          ) as DayPlanEntity;
           agentEntities[plan.id] = plan;
 
           final count = await createService().syncTaskTitle(
@@ -4296,33 +4280,31 @@ void main() {
       );
 
       test('skips soft-deleted plans without re-upserting them', () async {
-        final deletedPlan =
-            AgentDomainEntity.dayPlan(
-                  id: 'day_agent_plan:deleted',
-                  agentId: dailyOsPlannerAgentId,
-                  dayId: 'dayplan-2026-05-24',
-                  planDate: DateTime(2026, 5, 24),
-                  data: DayPlanData(
-                    planDate: DateTime(2026, 5, 24),
-                    status: const DayPlanStatus.draft(),
-                    plannedBlocks: [
-                      PlannedBlock(
-                        id: 'linked-deleted',
-                        categoryId: 'work',
-                        startTime: DateTime(2026, 5, 24, 9),
-                        endTime: DateTime(2026, 5, 24, 10),
-                        title: 'Old deleted title',
-                        taskId: 'task-1',
-                        reason: 'Deleted plan.',
-                      ),
-                    ],
-                  ),
-                  createdAt: _now,
-                  updatedAt: _now,
-                  deletedAt: _now.add(const Duration(minutes: 1)),
-                  vectorClock: null,
-                )
-                as DayPlanEntity;
+        final deletedPlan = AgentDomainEntity.dayPlan(
+          id: 'day_agent_plan:deleted',
+          agentId: dailyOsPlannerAgentId,
+          dayId: 'dayplan-2026-05-24',
+          planDate: DateTime(2026, 5, 24),
+          data: DayPlanData(
+            planDate: DateTime(2026, 5, 24),
+            status: const DayPlanStatus.draft(),
+            plannedBlocks: [
+              PlannedBlock(
+                id: 'linked-deleted',
+                categoryId: 'work',
+                startTime: DateTime(2026, 5, 24, 9),
+                endTime: DateTime(2026, 5, 24, 10),
+                title: 'Old deleted title',
+                taskId: 'task-1',
+                reason: 'Deleted plan.',
+              ),
+            ],
+          ),
+          createdAt: _now,
+          updatedAt: _now,
+          deletedAt: _now.add(const Duration(minutes: 1)),
+          vectorClock: null,
+        ) as DayPlanEntity;
         agentEntities[deletedPlan.id] = deletedPlan;
 
         final count = await createService().syncTaskTitle(
@@ -4514,21 +4496,19 @@ void main() {
       test(
         'commitDay rejects when the plan belongs to a different agent',
         () async {
-          final plan =
-              AgentDomainEntity.dayPlan(
-                    id: planEntityId,
-                    agentId: 'other-agent',
-                    dayId: _dayId,
-                    planDate: DateTime(2026, 5, 25),
-                    data: DayPlanData(
-                      planDate: DateTime(2026, 5, 25),
-                      status: const DayPlanStatus.draft(),
-                    ),
-                    createdAt: _now,
-                    updatedAt: _now,
-                    vectorClock: null,
-                  )
-                  as DayPlanEntity;
+          final plan = AgentDomainEntity.dayPlan(
+            id: planEntityId,
+            agentId: 'other-agent',
+            dayId: _dayId,
+            planDate: DateTime(2026, 5, 25),
+            data: DayPlanData(
+              planDate: DateTime(2026, 5, 25),
+              status: const DayPlanStatus.draft(),
+            ),
+            createdAt: _now,
+            updatedAt: _now,
+            vectorClock: null,
+          ) as DayPlanEntity;
           agentEntities[plan.id] = plan;
 
           await expectLater(
@@ -4793,44 +4773,42 @@ void main() {
           // item, and a retracted item. Accepting nothing leaves the
           // pending one pending; deferred/retracted are untouched by
           // design.
-          final changeSet =
-              AgentDomainEntity.changeSet(
-                    id: 'plan_diff:summary-1',
-                    agentId: _agentId,
-                    taskId: plan.id,
-                    threadId: _threadId,
-                    runKey: _runKey,
-                    status: ChangeSetStatus.partiallyResolved,
-                    items: const [
-                      ChangeItem(
-                        toolName: 'add_block',
-                        humanSummary: 'pending one',
-                        args: <String, dynamic>{
-                          'action': 'added',
-                          'reason': 'r',
-                          'categoryId': 'work',
-                          'title': 'P',
-                          'toStart': '2026-05-25T14:00:00.000',
-                          'toEnd': '2026-05-25T14:30:00.000',
-                        },
-                      ),
-                      ChangeItem(
-                        toolName: 'add_block',
-                        humanSummary: 'deferred',
-                        args: <String, dynamic>{'reason': 'r'},
-                        status: ChangeItemStatus.deferred,
-                      ),
-                      ChangeItem(
-                        toolName: 'add_block',
-                        humanSummary: 'retracted',
-                        args: <String, dynamic>{'reason': 'r'},
-                        status: ChangeItemStatus.retracted,
-                      ),
-                    ],
-                    createdAt: _now,
-                    vectorClock: null,
-                  )
-                  as ChangeSetEntity;
+          final changeSet = AgentDomainEntity.changeSet(
+            id: 'plan_diff:summary-1',
+            agentId: _agentId,
+            taskId: plan.id,
+            threadId: _threadId,
+            runKey: _runKey,
+            status: ChangeSetStatus.partiallyResolved,
+            items: const [
+              ChangeItem(
+                toolName: 'add_block',
+                humanSummary: 'pending one',
+                args: <String, dynamic>{
+                  'action': 'added',
+                  'reason': 'r',
+                  'categoryId': 'work',
+                  'title': 'P',
+                  'toStart': '2026-05-25T14:00:00.000',
+                  'toEnd': '2026-05-25T14:30:00.000',
+                },
+              ),
+              ChangeItem(
+                toolName: 'add_block',
+                humanSummary: 'deferred',
+                args: <String, dynamic>{'reason': 'r'},
+                status: ChangeItemStatus.deferred,
+              ),
+              ChangeItem(
+                toolName: 'add_block',
+                humanSummary: 'retracted',
+                args: <String, dynamic>{'reason': 'r'},
+                status: ChangeItemStatus.retracted,
+              ),
+            ],
+            createdAt: _now,
+            vectorClock: null,
+          ) as ChangeSetEntity;
           agentEntities[changeSet.id] = changeSet;
 
           final updated = await createService().acceptPlanDiff(
@@ -4860,21 +4838,19 @@ void main() {
       });
 
       test('returns null when the plan belongs to a different agent', () async {
-        agentEntities[planEntityId] =
-            AgentDomainEntity.dayPlan(
-                  id: planEntityId,
-                  agentId: 'other-agent',
-                  dayId: _dayId,
-                  planDate: DateTime(2026, 5, 25),
-                  data: DayPlanData(
-                    planDate: DateTime(2026, 5, 25),
-                    status: const DayPlanStatus.draft(),
-                  ),
-                  createdAt: _now,
-                  updatedAt: _now,
-                  vectorClock: null,
-                )
-                as DayPlanEntity;
+        agentEntities[planEntityId] = AgentDomainEntity.dayPlan(
+          id: planEntityId,
+          agentId: 'other-agent',
+          dayId: _dayId,
+          planDate: DateTime(2026, 5, 25),
+          data: DayPlanData(
+            planDate: DateTime(2026, 5, 25),
+            status: const DayPlanStatus.draft(),
+          ),
+          createdAt: _now,
+          updatedAt: _now,
+          vectorClock: null,
+        ) as DayPlanEntity;
 
         final result = await createService().draftPlanForDay(
           agentId: _agentId,
@@ -4885,22 +4861,20 @@ void main() {
       });
 
       test('returns null when the plan is soft-deleted', () async {
-        agentEntities[planEntityId] =
-            AgentDomainEntity.dayPlan(
-                  id: planEntityId,
-                  agentId: _agentId,
-                  dayId: _dayId,
-                  planDate: DateTime(2026, 5, 25),
-                  data: DayPlanData(
-                    planDate: DateTime(2026, 5, 25),
-                    status: const DayPlanStatus.draft(),
-                  ),
-                  createdAt: _now,
-                  updatedAt: _now,
-                  vectorClock: null,
-                  deletedAt: _now,
-                )
-                as DayPlanEntity;
+        agentEntities[planEntityId] = AgentDomainEntity.dayPlan(
+          id: planEntityId,
+          agentId: _agentId,
+          dayId: _dayId,
+          planDate: DateTime(2026, 5, 25),
+          data: DayPlanData(
+            planDate: DateTime(2026, 5, 25),
+            status: const DayPlanStatus.draft(),
+          ),
+          createdAt: _now,
+          updatedAt: _now,
+          vectorClock: null,
+          deletedAt: _now,
+        ) as DayPlanEntity;
 
         final result = await createService().draftPlanForDay(
           agentId: _agentId,
@@ -4913,31 +4887,29 @@ void main() {
       test(
         'returns the plan when it is active and owned by the agent',
         () async {
-          agentEntities[planEntityId] =
-              AgentDomainEntity.dayPlan(
-                    id: planEntityId,
-                    agentId: _agentId,
-                    dayId: _dayId,
-                    planDate: DateTime(2026, 5, 25),
-                    data: DayPlanData(
-                      planDate: DateTime(2026, 5, 25),
-                      status: const DayPlanStatus.draft(),
-                      plannedBlocks: [
-                        PlannedBlock(
-                          id: 'block-1',
-                          categoryId: 'work',
-                          startTime: DateTime(2026, 5, 25, 9),
-                          endTime: DateTime(2026, 5, 25, 10),
-                          title: 'Morning focus',
-                          reason: 'High energy.',
-                        ),
-                      ],
-                    ),
-                    createdAt: _now,
-                    updatedAt: _now,
-                    vectorClock: null,
-                  )
-                  as DayPlanEntity;
+          agentEntities[planEntityId] = AgentDomainEntity.dayPlan(
+            id: planEntityId,
+            agentId: _agentId,
+            dayId: _dayId,
+            planDate: DateTime(2026, 5, 25),
+            data: DayPlanData(
+              planDate: DateTime(2026, 5, 25),
+              status: const DayPlanStatus.draft(),
+              plannedBlocks: [
+                PlannedBlock(
+                  id: 'block-1',
+                  categoryId: 'work',
+                  startTime: DateTime(2026, 5, 25, 9),
+                  endTime: DateTime(2026, 5, 25, 10),
+                  title: 'Morning focus',
+                  reason: 'High energy.',
+                ),
+              ],
+            ),
+            createdAt: _now,
+            updatedAt: _now,
+            vectorClock: null,
+          ) as DayPlanEntity;
 
           final result = await createService().draftPlanForDay(
             agentId: _agentId,
@@ -4965,18 +4937,17 @@ void main() {
         DateTime? createdAt,
       }) {
         return AgentDomainEntity.changeSet(
-              id: id,
-              agentId: _agentId,
-              taskId: taskId,
-              threadId: _threadId,
-              runKey: _runKey,
-              status: status,
-              items: items,
-              createdAt: createdAt ?? _now,
-              vectorClock: null,
-              deletedAt: deletedAt,
-            )
-            as ChangeSetEntity;
+          id: id,
+          agentId: _agentId,
+          taskId: taskId,
+          threadId: _threadId,
+          runKey: _runKey,
+          status: status,
+          items: items,
+          createdAt: createdAt ?? _now,
+          vectorClock: null,
+          deletedAt: deletedAt,
+        ) as ChangeSetEntity;
       }
 
       ChangeItem pendingMoveItem() {
@@ -5607,30 +5578,29 @@ Task _task({
   Duration? estimate,
 }) {
   return JournalEntity.task(
-        meta: Metadata(
-          id: id,
-          createdAt: DateTime(2026, 5, 20),
-          updatedAt: DateTime(2026, 5, 20),
-          dateFrom: DateTime(2026, 5, 20),
-          dateTo: DateTime(2026, 5, 20, 1),
-          categoryId: categoryId,
-        ),
-        data: TaskData(
-          status:
-              status ??
-              TaskStatus.open(
-                id: 'status-open',
-                createdAt: DateTime(2026, 5, 20),
-                utcOffset: 120,
-              ),
-          statusHistory: const [],
-          dateFrom: DateTime(2026, 5, 20),
-          dateTo: DateTime(2026, 5, 20, 1),
-          title: title,
-          estimate: estimate,
-        ),
-      )
-      as Task;
+    meta: Metadata(
+      id: id,
+      createdAt: DateTime(2026, 5, 20),
+      updatedAt: DateTime(2026, 5, 20),
+      dateFrom: DateTime(2026, 5, 20),
+      dateTo: DateTime(2026, 5, 20, 1),
+      categoryId: categoryId,
+    ),
+    data: TaskData(
+      status:
+          status ??
+          TaskStatus.open(
+            id: 'status-open',
+            createdAt: DateTime(2026, 5, 20),
+            utcOffset: 120,
+          ),
+      statusHistory: const [],
+      dateFrom: DateTime(2026, 5, 20),
+      dateTo: DateTime(2026, 5, 20, 1),
+      title: title,
+      estimate: estimate,
+    ),
+  ) as Task;
 }
 
 Map<String, Object?> _aiBlock({
@@ -5666,7 +5636,7 @@ Map<String, Object?> _aiBlock({
 /// leading/trailing whitespace, used to drive `_blankToNull` through
 /// `persistDraftPlan`.
 class _LabelScenario {
-  const _LabelScenario(this.label);
+  const new(this.label);
 
   final String label;
 
@@ -5678,7 +5648,7 @@ class _LabelScenario {
 /// through `persistDraftPlan`. Tokens are drawn from a small non-blank pool so
 /// overlap and foreign-category cases are both common.
 class _CategoryScenario {
-  const _CategoryScenario(this.allowed, this.categoryId);
+  const new(this.allowed, this.categoryId);
 
   final Set<String> allowed;
   final String categoryId;
@@ -5692,7 +5662,7 @@ class _CategoryScenario {
 /// `revertPlanDiff`. `indices` may contain duplicates, negatives, and
 /// out-of-range values.
 class _SelectScenario {
-  const _SelectScenario(this.itemCount, this.indices);
+  const new(this.itemCount, this.indices);
 
   final int itemCount;
   final List<int> indices;
@@ -5704,7 +5674,7 @@ class _SelectScenario {
 
 /// A single block spec: its duration in minutes and whether it is dropped.
 class _BlockSpec {
-  const _BlockSpec(this.minutes, {required this.dropped});
+  const new(this.minutes, {required this.dropped});
 
   final int minutes;
   final bool dropped;
@@ -5716,7 +5686,7 @@ class _BlockSpec {
 /// A list of block specs used to drive `_scheduledMinutesFor` through
 /// `persistDraftPlan`. Dropped blocks must not contribute to the total.
 class _DurationScenario {
-  const _DurationScenario(this.blocks);
+  const new(this.blocks);
 
   final List<_BlockSpec> blocks;
 
@@ -5749,15 +5719,18 @@ extension _AnyDayAgentPlan on glados.Any {
         _CategoryScenario.new,
       );
 
-  glados.Generator<_SelectScenario> get selectScenario => glados.IntAnys(this)
-      .intInRange(1, 6)
-      .bind(
-        (int itemCount) => glados.ListAnys(this)
-            .list(glados.IntAnys(this).intInRange(-2, itemCount + 2))
-            .map(
-              (List<int> indices) => _SelectScenario(itemCount, indices),
-            ),
-      );
+  glados.Generator<_SelectScenario> get selectScenario =>
+      glados.IntAnys(this)
+          .intInRange(1, 6)
+          .bind(
+            (int itemCount) =>
+                glados.ListAnys(this)
+                    .list(glados.IntAnys(this).intInRange(-2, itemCount + 2))
+                    .map(
+                      (List<int> indices) =>
+                          _SelectScenario(itemCount, indices),
+                    ),
+          );
 
   glados.Generator<_BlockSpec> get blockSpec =>
       glados.CombinableAny(this).combine2(

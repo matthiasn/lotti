@@ -55,7 +55,7 @@ void logDisposalError(dynamic error, StackTrace stackTrace, String service) {
 }
 
 class WindowService with WidgetsBindingObserver implements WindowListener {
-  WindowService({
+  new({
     required this._disposeServices,
     @visibleForTesting ExitCallback? exitOverride,
     AsyncDisposer? playerDisposer,

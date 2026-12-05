@@ -695,29 +695,27 @@ DayPlanEntity _seedPlan(
   List<PlannedBlock>? blocks,
 }) {
   final resolvedBlocks = blocks ?? [_block()];
-  final plan =
-      AgentDomainEntity.dayPlan(
-            id: dayAgentPlanEntityId(_dayId),
-            agentId: agentId,
-            dayId: _dayId,
-            runKey: runKey,
-            planDate: _planDate,
-            data: DayPlanData(
-              planDate: _planDate,
-              status: const DayPlanStatus.draft(),
-              dayLabel: dayLabel,
-              plannedBlocks: resolvedBlocks,
-            ),
-            capacityMinutes: 360,
-            scheduledMinutes: resolvedBlocks.fold<int>(
-              0,
-              (sum, block) => sum + block.duration.inMinutes,
-            ),
-            createdAt: _openAt,
-            updatedAt: _openAt,
-            vectorClock: null,
-          )
-          as DayPlanEntity;
+  final plan = AgentDomainEntity.dayPlan(
+    id: dayAgentPlanEntityId(_dayId),
+    agentId: agentId,
+    dayId: _dayId,
+    runKey: runKey,
+    planDate: _planDate,
+    data: DayPlanData(
+      planDate: _planDate,
+      status: const DayPlanStatus.draft(),
+      dayLabel: dayLabel,
+      plannedBlocks: resolvedBlocks,
+    ),
+    capacityMinutes: 360,
+    scheduledMinutes: resolvedBlocks.fold<int>(
+      0,
+      (sum, block) => sum + block.duration.inMinutes,
+    ),
+    createdAt: _openAt,
+    updatedAt: _openAt,
+    vectorClock: null,
+  ) as DayPlanEntity;
   entities[plan.id] = plan;
   return plan;
 }

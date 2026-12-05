@@ -51,7 +51,7 @@ final _kCreatedAt = DateTime.utc(2026, 3, 15, 12);
 }
 
 class _Bench {
-  _Bench({this.domainLogger});
+  new({this.domainLogger});
 
   final journalDb = MockJournalDb();
   final vectorClockService = MockVectorClockService();
@@ -141,17 +141,15 @@ class _Bench {
     final assignments = hasAutomatedTranscriptionSkill
         ? [const SkillAssignment(skillId: _kSkillId, automate: true)]
         : <SkillAssignment>[];
-    final rawProfile =
-        AiConfig.inferenceProfile(
-              id: _kProfileId,
-              name: 'Local Mac',
-              createdAt: _kCreatedAt,
-              thinkingModelId: referencedThinkingModelId,
-              transcriptionModelId: referencedTranscriptionModelId,
-              pinnedHostId: pinnedHostId,
-              skillAssignments: assignments,
-            )
-            as AiConfigInferenceProfile;
+    final rawProfile = AiConfig.inferenceProfile(
+      id: _kProfileId,
+      name: 'Local Mac',
+      createdAt: _kCreatedAt,
+      thinkingModelId: referencedThinkingModelId,
+      transcriptionModelId: referencedTranscriptionModelId,
+      pinnedHostId: pinnedHostId,
+      skillAssignments: assignments,
+    ) as AiConfigInferenceProfile;
     when(
       () => aiConfigRepository.getConfigById(_kProfileId),
     ).thenAnswer((_) async => rawProfile);
@@ -188,16 +186,14 @@ class _Bench {
     ).thenAnswer((_) async => skill);
 
     // resolveByProfileId for the runner.
-    final resolvedProvider =
-        AiConfig.inferenceProvider(
-              id: 'p-transcribe',
-              baseUrl: '',
-              apiKey: '',
-              name: 'whisper',
-              inferenceProviderType: InferenceProviderType.whisper,
-              createdAt: _kCreatedAt,
-            )
-            as AiConfigInferenceProvider;
+    final resolvedProvider = AiConfig.inferenceProvider(
+      id: 'p-transcribe',
+      baseUrl: '',
+      apiKey: '',
+      name: 'whisper',
+      inferenceProviderType: InferenceProviderType.whisper,
+      createdAt: _kCreatedAt,
+    ) as AiConfigInferenceProvider;
     final resolvedProfile = ResolvedProfile(
       thinkingModelId: referencedThinkingModelId,
       thinkingProvider: resolvedProvider,
@@ -223,22 +219,20 @@ class _Bench {
     // Task agent for the wake nudge.
     if (taskAgentPresent) {
       when(() => taskAgentService.getTaskAgentForTask(_kTaskId)).thenAnswer(
-        (_) async =>
-            AgentDomainEntity.agent(
-                  id: _kAgentId,
-                  agentId: _kAgentId,
-                  kind: 'task_agent',
-                  displayName: 'Test Agent',
-                  lifecycle: AgentLifecycle.active,
-                  mode: AgentInteractionMode.autonomous,
-                  allowedCategoryIds: const {},
-                  currentStateId: 'state-1',
-                  config: const AgentConfig(),
-                  createdAt: _kCreatedAt,
-                  updatedAt: _kCreatedAt,
-                  vectorClock: null,
-                )
-                as AgentIdentityEntity,
+        (_) async => AgentDomainEntity.agent(
+          id: _kAgentId,
+          agentId: _kAgentId,
+          kind: 'task_agent',
+          displayName: 'Test Agent',
+          lifecycle: AgentLifecycle.active,
+          mode: AgentInteractionMode.autonomous,
+          allowedCategoryIds: const {},
+          currentStateId: 'state-1',
+          config: const AgentConfig(),
+          createdAt: _kCreatedAt,
+          updatedAt: _kCreatedAt,
+          vectorClock: null,
+        ) as AgentIdentityEntity,
       );
     } else {
       when(
@@ -272,28 +266,24 @@ class _Bench {
     required InferenceProviderType providerType,
     required String providerId,
   }) {
-    final modelRow =
-        AiConfig.model(
-              id: 'model-row-$modelId',
-              name: modelId,
-              providerModelId: modelId,
-              inferenceProviderId: providerId,
-              createdAt: _kCreatedAt,
-              inputModalities: const [Modality.text],
-              outputModalities: const [Modality.text],
-              isReasoningModel: false,
-            )
-            as AiConfigModel;
-    final providerRow =
-        AiConfig.inferenceProvider(
-              id: providerId,
-              baseUrl: '',
-              apiKey: '',
-              name: providerType.name,
-              inferenceProviderType: providerType,
-              createdAt: _kCreatedAt,
-            )
-            as AiConfigInferenceProvider;
+    final modelRow = AiConfig.model(
+      id: 'model-row-$modelId',
+      name: modelId,
+      providerModelId: modelId,
+      inferenceProviderId: providerId,
+      createdAt: _kCreatedAt,
+      inputModalities: const [Modality.text],
+      outputModalities: const [Modality.text],
+      isReasoningModel: false,
+    ) as AiConfigModel;
+    final providerRow = AiConfig.inferenceProvider(
+      id: providerId,
+      baseUrl: '',
+      apiKey: '',
+      name: providerType.name,
+      inferenceProviderType: providerType,
+      createdAt: _kCreatedAt,
+    ) as AiConfigInferenceProvider;
     _stubbedModels[modelId] = modelRow;
     _stubbedProviders[providerId] = providerRow;
     when(
@@ -607,37 +597,33 @@ void main() {
         // it (skillType != transcription) and still match exactly one
         // transcription skill — so this is unambiguous and must run.
         const otherSkillId = 'skill-prompt';
-        final profile =
-            AiConfig.inferenceProfile(
-                  id: _kProfileId,
-                  name: 'Mixed automation',
-                  createdAt: _kCreatedAt,
-                  thinkingModelId: 'm-thinking',
-                  transcriptionModelId: 'm-transcribe',
-                  pinnedHostId: _kLocalHost,
-                  skillAssignments: const [
-                    SkillAssignment(skillId: _kSkillId, automate: true),
-                    SkillAssignment(skillId: otherSkillId, automate: true),
-                  ],
-                )
-                as AiConfigInferenceProfile;
+        final profile = AiConfig.inferenceProfile(
+          id: _kProfileId,
+          name: 'Mixed automation',
+          createdAt: _kCreatedAt,
+          thinkingModelId: 'm-thinking',
+          transcriptionModelId: 'm-transcribe',
+          pinnedHostId: _kLocalHost,
+          skillAssignments: const [
+            SkillAssignment(skillId: _kSkillId, automate: true),
+            SkillAssignment(skillId: otherSkillId, automate: true),
+          ],
+        ) as AiConfigInferenceProfile;
         when(
           () => bench.aiConfigRepository.getConfigById(_kProfileId),
         ).thenAnswer((_) async => profile);
 
         // The transcription skill (_kSkillId) is already stubbed by
         // stubHappyPath; stub the prompt-generation skill it sits next to.
-        final promptSkill =
-            AiConfig.skill(
-                  id: otherSkillId,
-                  name: 'Summarize',
-                  createdAt: _kCreatedAt,
-                  skillType: SkillType.promptGeneration,
-                  requiredInputModalities: const [Modality.text],
-                  systemInstructions: 'sys',
-                  userInstructions: 'usr',
-                )
-                as AiConfigSkill;
+        final promptSkill = AiConfig.skill(
+          id: otherSkillId,
+          name: 'Summarize',
+          createdAt: _kCreatedAt,
+          skillType: SkillType.promptGeneration,
+          requiredInputModalities: const [Modality.text],
+          systemInstructions: 'sys',
+          userInstructions: 'usr',
+        ) as AiConfigSkill;
         when(
           () => bench.aiConfigRepository.getConfigById(otherSkillId),
         ).thenAnswer((_) async => promptSkill);
@@ -664,22 +650,20 @@ void main() {
       () async {
         bench.stubHappyPath();
 
-        final profile =
-            AiConfig.inferenceProfile(
-                  id: _kProfileId,
-                  name: 'Built-in only',
-                  createdAt: _kCreatedAt,
-                  thinkingModelId: 'm-thinking',
-                  transcriptionModelId: 'm-transcribe',
-                  pinnedHostId: _kLocalHost,
-                  skillAssignments: const [
-                    SkillAssignment(
-                      skillId: skillTranscribeContextId,
-                      automate: true,
-                    ),
-                  ],
-                )
-                as AiConfigInferenceProfile;
+        final profile = AiConfig.inferenceProfile(
+          id: _kProfileId,
+          name: 'Built-in only',
+          createdAt: _kCreatedAt,
+          thinkingModelId: 'm-thinking',
+          transcriptionModelId: 'm-transcribe',
+          pinnedHostId: _kLocalHost,
+          skillAssignments: const [
+            SkillAssignment(
+              skillId: skillTranscribeContextId,
+              automate: true,
+            ),
+          ],
+        ) as AiConfigInferenceProfile;
         when(
           () => bench.aiConfigRepository.getConfigById(_kProfileId),
         ).thenAnswer((_) async => profile);
@@ -814,35 +798,31 @@ void main() {
         // dispatcher must refuse rather than guess.
         const skillIdA = 'skill-A';
         const skillIdB = 'skill-B';
-        final profile =
-            AiConfig.inferenceProfile(
-                  id: _kProfileId,
-                  name: 'Ambiguous',
-                  createdAt: _kCreatedAt,
-                  thinkingModelId: 'm-thinking',
-                  transcriptionModelId: 'm-transcribe',
-                  pinnedHostId: _kLocalHost,
-                  skillAssignments: const [
-                    SkillAssignment(skillId: skillIdA, automate: true),
-                    SkillAssignment(skillId: skillIdB, automate: true),
-                  ],
-                )
-                as AiConfigInferenceProfile;
+        final profile = AiConfig.inferenceProfile(
+          id: _kProfileId,
+          name: 'Ambiguous',
+          createdAt: _kCreatedAt,
+          thinkingModelId: 'm-thinking',
+          transcriptionModelId: 'm-transcribe',
+          pinnedHostId: _kLocalHost,
+          skillAssignments: const [
+            SkillAssignment(skillId: skillIdA, automate: true),
+            SkillAssignment(skillId: skillIdB, automate: true),
+          ],
+        ) as AiConfigInferenceProfile;
         when(
           () => bench.aiConfigRepository.getConfigById(_kProfileId),
         ).thenAnswer((_) async => profile);
 
-        AiConfigSkill mkSkill(String id) =>
-            AiConfig.skill(
-                  id: id,
-                  name: id,
-                  createdAt: _kCreatedAt,
-                  skillType: SkillType.transcription,
-                  requiredInputModalities: const [Modality.audio],
-                  systemInstructions: 'sys',
-                  userInstructions: 'usr',
-                )
-                as AiConfigSkill;
+        AiConfigSkill mkSkill(String id) => AiConfig.skill(
+          id: id,
+          name: id,
+          createdAt: _kCreatedAt,
+          skillType: SkillType.transcription,
+          requiredInputModalities: const [Modality.audio],
+          systemInstructions: 'sys',
+          userInstructions: 'usr',
+        ) as AiConfigSkill;
         when(
           () => bench.aiConfigRepository.getConfigById(skillIdA),
         ).thenAnswer((_) async => mkSkill(skillIdA));
@@ -1000,7 +980,7 @@ void main() {
 /// covers the cartesian product of guard states; the explicit table-driven
 /// tests above still document each named guard.
 class _GeneratedDispatcherScenario {
-  const _GeneratedDispatcherScenario({
+  const new({
     required this.vectorClock,
     required this.priorTranscriptCount,
     required this.postTranscriptCount,

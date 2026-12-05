@@ -133,8 +133,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
     'shortSilenceWav': 'This is a test transcription of a short audio clip.',
     'shortSilenceMp3': 'MP3 audio transcription result.',
     'shortSilenceM4a': 'M4A audio format transcription.',
-    'longAudioSample':
-        'This is a longer transcription that would result from processing a 30-second audio file with multiple chunks.',
+    'longAudioSample': 'This is a longer transcription that would result from processing a 30-second audio file with multiple chunks.',
     'corruptedAudio': '', // Should fail
     'emptyAudio': '', // Should fail
   };
@@ -145,8 +144,7 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
         'Context: This audio is from a team meeting about project deadlines.',
     'interview_context':
         'Context: This is an interview recording with a job candidate.',
-    'lecture_context':
-        'Context: This audio contains educational content from a university lecture.',
+    'lecture_context': 'Context: This audio contains educational content from a university lecture.',
     'phone_call': 'Context: This is a phone conversation recording.',
     'dictation':
         'Context: This is dictated text that should be transcribed verbatim.',

@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 /// work: the app bar's back, *Cancel* and the system back. A save lands on
 /// the person's page.
 class RelationshipEditorPage extends ConsumerStatefulWidget {
-  const RelationshipEditorPage({this.relationshipId, super.key});
+  const new({this.relationshipId, super.key});
 
   /// The person to edit; null adds a new one.
   final String? relationshipId;

@@ -43,17 +43,16 @@ Metadata _meta(String id, {String? categoryId, DateTime? updatedAt}) =>
 Task _task(String id, {String? categoryId = 'work', DateTime? due}) {
   final status = TaskStatus.open(id: 's-$id', createdAt: _stamp, utcOffset: 0);
   return JournalEntity.task(
-        meta: _meta(id, categoryId: categoryId),
-        data: TaskData(
-          status: status,
-          statusHistory: [status],
-          dateFrom: _stamp,
-          dateTo: _stamp,
-          title: 'Task $id',
-          due: due,
-        ),
-      )
-      as Task;
+    meta: _meta(id, categoryId: categoryId),
+    data: TaskData(
+      status: status,
+      statusHistory: [status],
+      dateFrom: _stamp,
+      dateTo: _stamp,
+      title: 'Task $id',
+      due: due,
+    ),
+  ) as Task;
 }
 
 /// A task with the status history [history] — each status's kind and when
@@ -80,88 +79,81 @@ Task _historyTask(
   ];
   final created = createdAt ?? _stamp;
   return JournalEntity.task(
-        meta: Metadata(
-          id: id,
-          createdAt: created,
-          updatedAt: history.last.$2,
-          dateFrom: created,
-          dateTo: created,
-          categoryId: categoryId,
-        ),
-        data: TaskData(
-          status: statuses.last,
-          statusHistory: keepHistory ? statuses : const [],
-          dateFrom: created,
-          dateTo: created,
-          title: 'Task $id',
-        ),
-      )
-      as Task;
+    meta: Metadata(
+      id: id,
+      createdAt: created,
+      updatedAt: history.last.$2,
+      dateFrom: created,
+      dateTo: created,
+      categoryId: categoryId,
+    ),
+    data: TaskData(
+      status: statuses.last,
+      statusHistory: keepHistory ? statuses : const [],
+      dateFrom: created,
+      dateTo: created,
+      title: 'Task $id',
+    ),
+  ) as Task;
 }
 
 ProjectEntry _project(
   String id, {
   String? categoryId = 'work',
   DateTime? updatedAt,
-}) =>
-    JournalEntity.project(
-          meta: _meta(id, categoryId: categoryId, updatedAt: updatedAt),
-          data: ProjectData(
-            title: 'Project $id',
-            status: ProjectStatus.open(
-              id: 'ps-$id',
-              createdAt: _stamp,
-              utcOffset: 0,
-            ),
-            dateFrom: _stamp,
-            dateTo: _stamp,
-          ),
-        )
-        as ProjectEntry;
+}) => JournalEntity.project(
+  meta: _meta(id, categoryId: categoryId, updatedAt: updatedAt),
+  data: ProjectData(
+    title: 'Project $id',
+    status: ProjectStatus.open(
+      id: 'ps-$id',
+      createdAt: _stamp,
+      utcOffset: 0,
+    ),
+    dateFrom: _stamp,
+    dateTo: _stamp,
+  ),
+) as ProjectEntry;
 
 RelationshipEntry _person(String id, {String? categoryId = 'work'}) =>
     JournalEntity.relationship(
-          meta: _meta(id, categoryId: categoryId),
-          data: RelationshipData(
-            title: 'Person $id',
-            status: RelationshipStatus.active(
-              id: 'rs-$id',
-              createdAt: _stamp,
-              utcOffset: 0,
-            ),
-          ),
-        )
-        as RelationshipEntry;
+      meta: _meta(id, categoryId: categoryId),
+      data: RelationshipData(
+        title: 'Person $id',
+        status: RelationshipStatus.active(
+          id: 'rs-$id',
+          createdAt: _stamp,
+          utcOffset: 0,
+        ),
+      ),
+    ) as RelationshipEntry;
 
 GoalSpecVersionEntity _spec(String agentId, String statement) =>
     AgentDomainEntity.goalSpecVersion(
-          id: 'spec:$agentId',
-          agentId: agentId,
-          version: 1,
-          status: GoalSpecVersionStatus.active,
-          authoredBy: 'user',
-          title: statement,
-          statement: statement,
-          criteria: const GoalCriterion.habit(
-            criterionId: 'c',
-            habitId: 'h',
-            window: GoalWindow.day(),
-            targetCount: 1,
-          ),
-          createdAt: _stamp,
-          vectorClock: null,
-        )
-        as GoalSpecVersionEntity;
+      id: 'spec:$agentId',
+      agentId: agentId,
+      version: 1,
+      status: GoalSpecVersionStatus.active,
+      authoredBy: 'user',
+      title: statement,
+      statement: statement,
+      criteria: const GoalCriterion.habit(
+        criterionId: 'c',
+        habitId: 'h',
+        window: GoalWindow.day(),
+        targetCount: 1,
+      ),
+      createdAt: _stamp,
+      vectorClock: null,
+    ) as GoalSpecVersionEntity;
 
-GoalSpecHeadEntity _head(String agentId) =>
-    AgentDomainEntity.goalSpecHead(
-          id: goalSpecHeadId(agentId),
-          agentId: agentId,
-          versionId: 'spec:$agentId',
-          updatedAt: _stamp,
-          vectorClock: null,
-        )
-        as GoalSpecHeadEntity;
+GoalSpecHeadEntity _head(String agentId) => AgentDomainEntity.goalSpecHead(
+  id: goalSpecHeadId(agentId),
+  agentId: agentId,
+  versionId: 'spec:$agentId',
+  updatedAt: _stamp,
+  vectorClock: null,
+) as GoalSpecHeadEntity;
 
 AgentLink _projectLink(String agentId, String projectId) =>
     AgentLink.agentProject(

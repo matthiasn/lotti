@@ -28,7 +28,7 @@ import 'package:openai_dart/openai_dart.dart';
 /// archival updates are always allowed (agent-proposed archivals pass the
 /// ChangeSet human gate before reaching this handler).
 class LottiChecklistUpdateHandler extends FunctionHandler {
-  LottiChecklistUpdateHandler({
+  new({
     required this.task,
     required this.checklistRepository,
     required this._domainLogger,
@@ -617,7 +617,7 @@ Please retry with the correct format.''';
 
 /// Details of a successfully updated item.
 class UpdatedItemDetail {
-  const UpdatedItemDetail({required this.title, required this.changes});
+  const new({required this.title, required this.changes});
 
   final String title;
   final List<String> changes;
@@ -625,7 +625,7 @@ class UpdatedItemDetail {
 
 /// Details of a skipped item.
 class SkippedItemDetail {
-  const SkippedItemDetail({required this.id, required this.reason});
+  const new({required this.id, required this.reason});
 
   final String id;
   final String reason;

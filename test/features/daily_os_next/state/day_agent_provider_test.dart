@@ -168,20 +168,19 @@ void main() {
     DayPlanEntity makePlan(DateTime day, {DateTime? deletedAt}) {
       final dayId = dayAgentIdForDate(day);
       return AgentDomainEntity.dayPlan(
-            id: dayAgentPlanEntityId(dayId),
-            agentId: 'day-agent-001',
-            dayId: dayId,
-            planDate: day,
-            data: DayPlanData(
-              planDate: day,
-              status: const DayPlanStatus.draft(),
-            ),
-            createdAt: day,
-            updatedAt: day,
-            deletedAt: deletedAt,
-            vectorClock: null,
-          )
-          as DayPlanEntity;
+        id: dayAgentPlanEntityId(dayId),
+        agentId: 'day-agent-001',
+        dayId: dayId,
+        planDate: day,
+        data: DayPlanData(
+          planDate: day,
+          status: const DayPlanStatus.draft(),
+        ),
+        createdAt: day,
+        updatedAt: day,
+        deletedAt: deletedAt,
+        vectorClock: null,
+      ) as DayPlanEntity;
     }
 
     test('requests one id per day of the month and returns only days with a '
@@ -265,15 +264,14 @@ void main() {
       DateTime? deletedAt,
     }) {
       return AgentDomainEntity.capture(
-            id: id,
-            agentId: agentId,
-            transcript: 'tx-$id',
-            capturedAt: capturedAt ?? forDate,
-            createdAt: capturedAt ?? forDate,
-            vectorClock: null,
-            deletedAt: deletedAt,
-          )
-          as CaptureEntity;
+        id: id,
+        agentId: agentId,
+        transcript: 'tx-$id',
+        capturedAt: capturedAt ?? forDate,
+        createdAt: capturedAt ?? forDate,
+        vectorClock: null,
+        deletedAt: deletedAt,
+      ) as CaptureEntity;
     }
 
     test('returns empty when no day agent exists for the date', () async {
@@ -369,28 +367,24 @@ void main() {
             kind: AgentKinds.dayAgent,
           ),
         );
-        final today =
-            AgentDomainEntity.capture(
-                  id: 'cap-today',
-                  agentId: agentId,
-                  transcript: 'today',
-                  capturedAt: forDate,
-                  createdAt: forDate,
-                  vectorClock: null,
-                  dayId: 'dayplan-2026-05-25',
-                )
-                as CaptureEntity;
-        final otherDay =
-            AgentDomainEntity.capture(
-                  id: 'cap-other',
-                  agentId: agentId,
-                  transcript: 'other day',
-                  capturedAt: DateTime(2026, 5, 26, 9),
-                  createdAt: DateTime(2026, 5, 26, 9),
-                  vectorClock: null,
-                  dayId: 'dayplan-2026-05-26',
-                )
-                as CaptureEntity;
+        final today = AgentDomainEntity.capture(
+          id: 'cap-today',
+          agentId: agentId,
+          transcript: 'today',
+          capturedAt: forDate,
+          createdAt: forDate,
+          vectorClock: null,
+          dayId: 'dayplan-2026-05-25',
+        ) as CaptureEntity;
+        final otherDay = AgentDomainEntity.capture(
+          id: 'cap-other',
+          agentId: agentId,
+          transcript: 'other day',
+          capturedAt: DateTime(2026, 5, 26, 9),
+          createdAt: DateTime(2026, 5, 26, 9),
+          vectorClock: null,
+          dayId: 'dayplan-2026-05-26',
+        ) as CaptureEntity;
         when(
           () => agentRepository.getEntitiesByAgentIdAndSubtype(
             agentId,
@@ -536,7 +530,7 @@ void main() {
 /// with so we can assert the provider plumbed the right value through. The
 /// returned plan is a minimal shape that round-trips the requested date.
 class _PlanProvidingAgent extends MockDayAgent {
-  _PlanProvidingAgent()
+  new()
     : super(
         parseLatency: Duration.zero,
         pendingLatency: Duration.zero,

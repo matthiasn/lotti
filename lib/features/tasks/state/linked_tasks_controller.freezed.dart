@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'linked_tasks_controller.dart';
@@ -9,6 +9,7 @@ part of 'linked_tasks_controller.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -26,16 +27,21 @@ $LinkedTasksStateCopyWith<LinkedTasksState> get copyWith => _$LinkedTasksStateCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is LinkedTasksState&&(identical(other.manageMode, manageMode) || other.manageMode == manageMode));
+  final _this = this as LinkedTasksState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is LinkedTasksState&&(identical(other.manageMode, _this.manageMode) || other.manageMode == _this.manageMode));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,manageMode);
+int get hashCode {
+  final _this = this as LinkedTasksState;
+  return Object.hash(runtimeType,_this.manageMode);
+}
 
 @override
 String toString() {
-  return 'LinkedTasksState(manageMode: $manageMode)';
+  final _this = this as LinkedTasksState;
+  return 'LinkedTasksState(manageMode: ${_this.manageMode})';
 }
 
 
@@ -64,7 +70,7 @@ class _$LinkedTasksStateCopyWithImpl<$Res>
 /// Create a copy of LinkedTasksState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? manageMode = null,}) {
-  return _then(_self.copyWith(
+  return _then(LinkedTasksState(
 manageMode: null == manageMode ? _self.manageMode : manageMode // ignore: cast_nullable_to_non_nullable
 as bool,
   ));
@@ -223,16 +229,18 @@ _$LinkedTasksStateCopyWith<_LinkedTasksState> get copyWith => __$LinkedTasksStat
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LinkedTasksState&&(identical(other.manageMode, manageMode) || other.manageMode == manageMode));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LinkedTasksState&&(identical(other.manageMode, manageMode) || other.manageMode == manageMode));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,manageMode);
+int get hashCode {
+    return Object.hash(runtimeType,manageMode);
+}
 
 @override
 String toString() {
-  return 'LinkedTasksState(manageMode: $manageMode)';
+    return 'LinkedTasksState(manageMode: $manageMode)';
 }
 
 

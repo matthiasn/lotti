@@ -14,7 +14,7 @@ enum DesignSystemBreadcrumbVisualState {
 /// separator is shown ([showChevron]). [forcedState] pins a
 /// [DesignSystemBreadcrumbVisualState] for widgetbook/tests.
 class DesignSystemBreadcrumbItem {
-  const DesignSystemBreadcrumbItem({
+  const new({
     required this.label,
     this.selected = false,
     this.enabled = true,
@@ -39,7 +39,7 @@ class DesignSystemBreadcrumbItem {
 /// Lays out [items] left to right; requires at least one item. Each crumb
 /// resolves its hover/pressed styling and chevron from design tokens.
 class DesignSystemBreadcrumbs extends StatelessWidget {
-  DesignSystemBreadcrumbs({
+  new({
     required this.items,
     super.key,
   }) : assert(items.isNotEmpty, 'Provide at least one breadcrumb item.');
@@ -64,7 +64,7 @@ class DesignSystemBreadcrumbs extends StatelessWidget {
 }
 
 class _BreadcrumbChip extends StatefulWidget {
-  const _BreadcrumbChip({
+  const new({
     required this.item,
   });
 
@@ -193,7 +193,7 @@ class _BreadcrumbChipState extends State<_BreadcrumbChip> {
 }
 
 class _BreadcrumbSpec {
-  const _BreadcrumbSpec({
+  const new({
     required this.height,
     required this.labelRadius,
     required this.horizontalPadding,
@@ -203,7 +203,7 @@ class _BreadcrumbSpec {
     required this.labelStyle,
   });
 
-  factory _BreadcrumbSpec.fromTokens(DsTokens tokens) {
+  factory fromTokens(DsTokens tokens) {
     return _BreadcrumbSpec(
       height: 28,
       labelRadius: tokens.radii.s,
@@ -225,12 +225,12 @@ class _BreadcrumbSpec {
 }
 
 class _BreadcrumbStyle {
-  const _BreadcrumbStyle({
+  const new({
     required this.contentColor,
     required this.backgroundColor,
   });
 
-  factory _BreadcrumbStyle.fromTokens({
+  factory fromTokens({
     required DsTokens tokens,
     required bool selected,
     required bool enabled,

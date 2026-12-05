@@ -16,44 +16,13 @@ import 'package:lotti/features/front_agent/model/front_reply_surface.dart';
 import 'package:lotti/features/front_agent/model/front_routing_index.dart';
 import 'package:lotti/features/front_agent/workflow/front_agent_contract.dart';
 import 'package:lotti/features/front_agent/workflow/front_dispatch_validator.dart';
+import 'package:lotti/features/front_agent/workflow/front_lookup_callbacks.dart';
 import 'package:lotti/features/front_agent/workflow/front_pull_request_lookups.dart';
 import 'package:lotti/features/front_agent/workflow/front_reply_reader.dart';
 import 'package:lotti/features/front_agent/workflow/front_reply_stream.dart';
 import 'package:lotti/features/front_agent/workflow/front_report_lookups.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:openai_dart/openai_dart.dart';
-
-/// Finds open tasks for a phrase the index does not show; the rows it
-/// returns become valid destinations for the rest of the turn.
-typedef FrontCorpusMatcher =
-    Future<List<FrontIndexRow>> Function(String phrase);
-
-/// Lists the open tasks in one due window — today, overdue, upcoming, or
-/// all of them — narrowed to the categories the query names; the rows
-/// become valid destinations for the rest of the turn.
-typedef FrontDueTaskLister =
-    Future<FrontDueTasks> Function(FrontDueQuery query);
-
-/// Sums the time logged in one period, per category, inside the turn's
-/// scope — the categories the query names by name, the rest as one — and
-/// lists the tasks it went to, which become valid destinations for the rest
-/// of the turn.
-typedef FrontLoggedTimeSummarizer =
-    Future<FrontLoggedTime> Function(FrontTimeQuery query);
-
-/// Lists every task completed or rejected in one window of days inside the
-/// turn's scope, narrowed to the categories named; the rows become valid
-/// destinations for the rest of the turn.
-typedef FrontClosedTaskLister =
-    Future<FrontClosedTasks> Function(
-      FrontPullRequestQuery window,
-      Set<String> categoryIds,
-    );
-
-/// Counts the pull requests opened and merged in one window of days
-/// through the tasks inside the turn's scope, from what the device stores.
-typedef FrontPullRequestSummarizer =
-    Future<FrontPullRequests> Function(FrontPullRequestQuery query);
 
 /// One candidate offered by `ask_user`.
 typedef FrontAskOption = ({FrontDestinationKind kind, String id, String label});
@@ -73,7 +42,7 @@ typedef FrontAskUser = ({String question, List<FrontAskOption> options});
 /// cache, which a routing turn exists to keep warm.
 class FrontAgentStrategy extends ConversationStrategy
     with AgentMessageRecording {
-  FrontAgentStrategy({
+  new({
     required this.syncService,
     required this.domainLogger,
     required this.agentId,

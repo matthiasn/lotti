@@ -8,7 +8,7 @@ import 'package:lotti/classes/vector_clock.dart';
 /// behind image and audio entries are `Diff` of
 /// `specs/tla/DeepBackfillMedia.tla`: [mediaRequests] and [mediaPushes].
 class DeepBackfillDiff {
-  const DeepBackfillDiff({
+  const new({
     required this.requests,
     required this.absentLocally,
     required this.pushes,

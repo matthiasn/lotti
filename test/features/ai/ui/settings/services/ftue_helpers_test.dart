@@ -9,7 +9,7 @@ import '../../../test_utils.dart';
 /// One generated candidate row for the lookup: which provider owns the
 /// model, whether the id matches, and the owner's type/usability/liveness.
 class _CandidateSpec {
-  _CandidateSpec(int seed)
+  new(int seed)
     : idMatches = seed.isEven,
       sameProvider = seed % 3 == 0,
       sameType = seed % 5 != 0,

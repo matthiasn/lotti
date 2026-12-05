@@ -52,7 +52,7 @@ Future<bool> interceptForRealAiSetup(
 
 class DemoAiSetupSheet {
   // Uninstantiable namespace — only the static [show] is ever used.
-  DemoAiSetupSheet._(); // coverage:ignore-line
+  new _(); // coverage:ignore-line
 
   /// Bound on waiting for the demo-world wiring before the intercepted
   /// action retries: long enough for the stamping writes on any healthy
@@ -130,7 +130,7 @@ class DemoAiSetupSheet {
 /// bottom-sheet split as onboarding's scaffold, so the reused panels render
 /// on the canvas they were designed for.
 class _DemoAiSetupScaffold extends StatelessWidget {
-  const _DemoAiSetupScaffold({
+  const new({
     required this.onConnected,
     required this.onClose,
     this.wireWorld,
@@ -198,8 +198,9 @@ enum DemoAiSetupStep { intro, connect, apiKey, success }
 /// tasks resolve a runnable profile instead of logging "no profile
 /// configured". Injectable so widget tests can observe the call without a
 /// live database.
-typedef DemoWorldWiring =
-    Future<void> Function(InferenceProviderType providerType);
+typedef DemoWorldWiring = Future<void> Function(
+  InferenceProviderType providerType,
+);
 
 Future<void> _defaultWireWorld(InferenceProviderType providerType) async {
   final profileId = onboardingSeededProfileId(providerType);
@@ -215,7 +216,7 @@ Future<void> _defaultWireWorld(InferenceProviderType providerType) async {
 /// [initialStep] seam) so widget tests can pump it without the route.
 @visibleForTesting
 class DemoAiSetupFlow extends StatefulWidget {
-  const DemoAiSetupFlow({
+  const new({
     required this.onConnected,
     required this.onClose,
     this.initialStep = DemoAiSetupStep.intro,
@@ -331,7 +332,7 @@ class _DemoAiSetupFlowState extends State<DemoAiSetupFlow> {
 /// pretend; connecting here uses the user's REAL AI account from inside the
 /// demo world; the key stays in the demo world unless copied over on exit.
 class _DemoAiIntroPanel extends StatelessWidget {
-  const _DemoAiIntroPanel({
+  const new({
     required this.onContinue,
     required this.onCancel,
     super.key,

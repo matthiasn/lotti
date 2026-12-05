@@ -11,7 +11,7 @@ import 'package:meta/meta.dart';
 /// models assigned for those capabilities.
 @immutable
 class ResolvedProfile {
-  const ResolvedProfile({
+  const new({
     required this.thinkingModelId,
     required this.thinkingProvider,
     this.thinkingModel,
@@ -331,7 +331,7 @@ enum AgentSetupResolutionSource {
 /// Stable identity used to compare live routing with immutable report history.
 @immutable
 class InferenceRouteFingerprint {
-  const InferenceRouteFingerprint({
+  const new({
     required this.providerModelId,
     required this.providerType,
     required this.runtimeSettings,
@@ -370,7 +370,7 @@ class InferenceRouteFingerprint {
 /// Detailed, shared resolution result consumed by runtime and UI.
 @immutable
 class ResolvedAgentSetup {
-  const ResolvedAgentSetup({
+  const new({
     required this.status,
     this.profile,
     this.source,

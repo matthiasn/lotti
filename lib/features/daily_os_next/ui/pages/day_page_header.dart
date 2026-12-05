@@ -27,7 +27,7 @@ import 'package:material_ui/material_ui.dart';
 /// without it the page shows its date with a back chevron and no week strip.
 @immutable
 class DayNavigation {
-  const DayNavigation({
+  const new({
     required this.today,
     required this.onSelect,
     required this.onPick,
@@ -48,7 +48,7 @@ class DayNavigation {
 }
 
 class DayHeader extends StatelessWidget {
-  const DayHeader({
+  const new({
     required this.navigation,
     required this.date,
     required this.selectedView,
@@ -218,7 +218,7 @@ class DayHeader extends StatelessWidget {
 /// With [onPick] the title is a button that opens the date picker, and a
 /// long press runs [onToday].
 class _DayMasthead extends StatelessWidget {
-  const _DayMasthead({
+  const new({
     required this.date,
     required this.today,
     this.onPick,
@@ -291,7 +291,7 @@ class _DayMasthead extends StatelessWidget {
 }
 
 class _MeasuredDayHeader extends MultiChildRenderObjectWidget {
-  _MeasuredDayHeader({
+  new({
     required Widget back,
     required Widget title,
     required Widget toggle,
@@ -345,7 +345,7 @@ class _RenderMeasuredDayHeader extends RenderBox
           RenderBox,
           _MeasuredDayHeaderParentData
         > {
-  _RenderMeasuredDayHeader({
+  new({
     required this.horizontalPadding,
     required this.endInset,
     required this.verticalPadding,
@@ -539,7 +539,7 @@ class _RenderMeasuredDayHeader extends RenderBox
   }
 }
 
-class _MeasuredDayHeaderParentData extends ContainerBoxParentData<RenderBox> {}
+class _MeasuredDayHeaderParentData extends ContainerBoxParentData<RenderBox>;
 
 /// One row of the measured header: [start] items from the left rail,
 /// [end] items right-aligned in order.

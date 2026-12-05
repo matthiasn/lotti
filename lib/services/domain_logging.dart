@@ -32,7 +32,7 @@ export 'package:lotti/services/logging_domains.dart';
 /// historical `captureException` behavior) but only by runtime type in the
 /// PII-safe error log.
 class DomainLogger {
-  DomainLogger({required this._loggingService});
+  new({required this._loggingService});
 
   final LoggingService _loggingService;
 
@@ -435,14 +435,14 @@ class DomainLogger {
 }
 
 class _ErrorTraceState {
-  _ErrorTraceState(this.lastTracedAt);
+  new(this.lastTracedAt);
 
   final DateTime lastTracedAt;
   int repeats = 0;
 }
 
 class _LogSampleState {
-  _LogSampleState(this.lastEmittedAt);
+  new(this.lastEmittedAt);
 
   DateTime lastEmittedAt;
   int pending = 0;

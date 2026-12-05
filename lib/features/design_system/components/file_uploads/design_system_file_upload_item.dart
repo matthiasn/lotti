@@ -12,7 +12,7 @@ enum DesignSystemFileUploadItemStatus {
 
 /// An individual file row showing upload progress, completion, or error.
 class DesignSystemFileUploadItem extends StatelessWidget {
-  const DesignSystemFileUploadItem({
+  const new({
     required this.fileName,
     required this.fileSize,
     required this.status,
@@ -175,7 +175,7 @@ class DesignSystemFileUploadItem extends StatelessWidget {
 // ──────────────────────────────────────────────────────────────
 
 class _FileItemSpec {
-  const _FileItemSpec({
+  const new({
     required this.borderRadius,
     required this.padding,
     required this.fileIconSize,
@@ -189,7 +189,7 @@ class _FileItemSpec {
     required this.retryLabelStyle,
   });
 
-  factory _FileItemSpec.fromTokens(DsTokens tokens) {
+  factory fromTokens(DsTokens tokens) {
     return _FileItemSpec(
       borderRadius: tokens.radii.s,
       padding: tokens.spacing.step4,

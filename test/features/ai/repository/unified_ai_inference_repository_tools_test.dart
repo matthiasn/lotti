@@ -159,8 +159,7 @@ void main() {
         createMockMessageToolCall(
           id: 'tool-update',
           functionName: 'update_checklist_items',
-          arguments:
-              '{"items":[{"id":"item-1","isChecked":true},{"id":"item-2","isChecked":true}]}',
+          arguments: '{"items":[{"id":"item-1","isChecked":true},{"id":"item-2","isChecked":true}]}',
         ),
       ];
 
@@ -232,8 +231,7 @@ void main() {
                   index: 0,
                   id: 'call-1',
                   functionName: 'add_multiple_checklist_items',
-                  arguments:
-                      '{"items": [{"title": "Start database (index cache, warm)"}, {"title": "Verify"}]}',
+                  arguments: '{"items": [{"title": "Start database (index cache, warm)"}, {"title": "Verify"}]}',
                 ),
               ]),
             )
@@ -605,8 +603,7 @@ void main() {
                     index: 0,
                     id: 'call-1',
                     functionName: 'add_multiple_checklist_items',
-                    arguments:
-                        '{"items": [{"title": "First item"}, {"title": "Second item"}, {"title": "Third item"}]}',
+                    arguments: '{"items": [{"title": "First item"}, {"title": "Second item"}, {"title": "Third item"}]}',
                   ),
                   createMockToolCall(
                     index: 1,
@@ -766,8 +763,7 @@ void main() {
                   index: 0,
                   id: 'call-1',
                   functionName: 'suggest_checklist_completion',
-                  arguments:
-                      '{"checklistItemId":"item-1","reason":"Task completed","confidence":"high"}',
+                  arguments: '{"checklistItemId":"item-1","reason":"Task completed","confidence":"high"}',
                 ),
               ]),
             )
@@ -884,8 +880,7 @@ void main() {
                   index: 0,
                   id: 'call-1',
                   functionName: 'suggest_checklist_completion',
-                  arguments:
-                      '{"checklistItemId":"item-2","reason":"Might be done","confidence":"medium"}',
+                  arguments: '{"checklistItemId":"item-2","reason":"Might be done","confidence":"medium"}',
                 ),
               ]),
             )
@@ -989,8 +984,7 @@ void main() {
                   index: 0,
                   id: 'call-1',
                   functionName: 'suggest_checklist_completion',
-                  arguments:
-                      '{"checklistItemId":"item-3","reason":"Task completed","confidence":"high"}',
+                  arguments: '{"checklistItemId":"item-3","reason":"Task completed","confidence":"high"}',
                 ),
               ]),
             )
@@ -1094,8 +1088,7 @@ void main() {
                   index: 0,
                   id: 'call-1',
                   functionName: 'suggest_checklist_completion',
-                  arguments:
-                      '{"checklistItemId":"item-user","reason":"Completed","confidence":"high"}',
+                  arguments: '{"checklistItemId":"item-user","reason":"Completed","confidence":"high"}',
                 ),
               ]),
             )
@@ -1446,8 +1439,7 @@ void main() {
                     // No ID field
                     type: ChatCompletionStreamMessageToolCallChunkType.function,
                     function: ChatCompletionStreamMessageFunctionCall(
-                      name:
-                          'add_multiple_checklist_items', // Has name - indicates new tool call
+                      name: 'add_multiple_checklist_items', // Has name - indicates new tool call
                       arguments:
                           '{"items":[{"title":"Item with name but no ID"}]}',
                     ),

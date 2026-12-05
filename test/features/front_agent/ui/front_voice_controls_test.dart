@@ -27,7 +27,7 @@ import '../../tts/test_utils.dart';
 /// The voice as her controls see it: what it was asked to speak, and what
 /// it was asked to stop.
 class _Voice extends TtsPlaybackController {
-  _Voice(this._initial);
+  new(this._initial);
 
   final TtsPlaybackState _initial;
   final spoken = <({String sourceId, String text})>[];
@@ -63,7 +63,7 @@ class _Voice extends TtsPlaybackController {
 
 /// Her customization as set, without storage.
 class _Custom extends CompanionCustomizationController {
-  _Custom({required this.speaks});
+  new({required this.speaks});
 
   final bool speaks;
 
@@ -77,7 +77,7 @@ class _Custom extends CompanionCustomizationController {
 
 /// Pins the inbox filter as the test says.
 class _Inbox extends FrontInboxFilter {
-  _Inbox({required this.on});
+  new({required this.on});
 
   final bool on;
 
@@ -87,7 +87,7 @@ class _Inbox extends FrontInboxFilter {
 
 /// The composer, mid-send or settled as the test says.
 class _Composer extends FrontChatController {
-  _Composer({required this.sending});
+  new({required this.sending});
 
   final bool sending;
 
@@ -98,7 +98,7 @@ class _Composer extends FrontChatController {
 
 /// A spoken reply still owed, or none.
 class _Spoken extends FrontSpokenTurnNotifier {
-  _Spoken({required this.owed});
+  new({required this.owed});
 
   final bool owed;
 

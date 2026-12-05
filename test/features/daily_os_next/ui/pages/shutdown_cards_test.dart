@@ -15,7 +15,7 @@ final _forDate = DateTime(2026, 5, 25);
 
 /// Scripted agent whose reflection and note behaviour each test controls.
 class _CardAgent extends MockDayAgent {
-  _CardAgent()
+  new()
     : super(
         parseLatency: Duration.zero,
         pendingLatency: Duration.zero,

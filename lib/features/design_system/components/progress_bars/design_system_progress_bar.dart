@@ -16,7 +16,7 @@ enum DesignSystemProgressBarStyle {
 /// defaults. Requires a visible [label] or a [semanticsLabel], and exposes
 /// [semanticsValue] via [Semantics].
 class DesignSystemProgressBar extends StatelessWidget {
-  const DesignSystemProgressBar({
+  const new({
     required this.value,
     this.style = DesignSystemProgressBarStyle.defaultStyle,
     this.label,
@@ -92,7 +92,7 @@ class DesignSystemProgressBar extends StatelessWidget {
 }
 
 class _ProgressBarHeader extends StatelessWidget {
-  const _ProgressBarHeader({
+  const new({
     required this.spec,
     this.label,
     this.progressText,
@@ -160,7 +160,7 @@ class _ProgressBarHeader extends StatelessWidget {
 }
 
 class _ProgressBarTrack extends StatelessWidget {
-  const _ProgressBarTrack({
+  const new({
     required this.value,
     required this.spec,
   });
@@ -196,7 +196,7 @@ class _ProgressBarTrack extends StatelessWidget {
 }
 
 class _DefaultTrackFill extends StatelessWidget {
-  const _DefaultTrackFill({
+  const new({
     required this.value,
     required this.spec,
   });
@@ -227,7 +227,7 @@ class _DefaultTrackFill extends StatelessWidget {
 }
 
 class _ChunkyTrackFill extends StatelessWidget {
-  const _ChunkyTrackFill({
+  const new({
     required this.value,
     required this.spec,
   });
@@ -282,7 +282,7 @@ class _ChunkyTrackFill extends StatelessWidget {
 }
 
 class _ChunkySegment extends StatelessWidget {
-  const _ChunkySegment({
+  const new({
     required this.fillFraction,
     required this.isFirst,
     required this.isLast,
@@ -321,7 +321,7 @@ class _ChunkySegment extends StatelessWidget {
 }
 
 class _ProgressBarSpec {
-  const _ProgressBarSpec({
+  const new({
     required this.style,
     required this.headerTextStyle,
     required this.labelColor,
@@ -341,7 +341,7 @@ class _ProgressBarSpec {
     required this.segmentGap,
   });
 
-  factory _ProgressBarSpec.fromTokens(
+  factory fromTokens(
     DsTokens tokens,
     DesignSystemProgressBarStyle style, {
     Color? labelColor,

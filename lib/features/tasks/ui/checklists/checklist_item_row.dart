@@ -25,7 +25,7 @@ const kChecklistDeleteDuration = Duration(seconds: 5);
 /// - AI completion suggestion pulsing indicator.
 /// - Animated hide when filter is "open only" and item is completed/archived.
 class ChecklistItemRow extends ConsumerStatefulWidget {
-  const ChecklistItemRow({
+  const new({
     required this.itemId,
     required this.checklistId,
     required this.taskId,

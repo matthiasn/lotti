@@ -6,7 +6,7 @@ import 'package:lotti/features/keyboard/ui/app_command_controller.dart';
 
 /// Contributes lifecycle-safe command handlers for a focused UI subtree.
 class AppCommandScope extends StatefulWidget {
-  const AppCommandScope({
+  const new({
     required this.handlers,
     required this.child,
     this.registerShortcuts = true,
@@ -114,7 +114,7 @@ class _AppCommandScopeState extends State<AppCommandScope> {
 
 /// Mutable lifecycle node kept behind the immutable inherited marker.
 class AppCommandScopeNode {
-  AppCommandScopeNode();
+  new();
   AppCommandScopeNode? parent;
   BuildContext? _ownerContext;
   Map<AppCommandId, AppCommandHandler> _handlers = const {};
@@ -158,7 +158,7 @@ class AppCommandScopeNode {
 }
 
 class AppCommandScopeMarker extends InheritedWidget {
-  const AppCommandScopeMarker({
+  const new({
     required this.node,
     required super.child,
     super.key,

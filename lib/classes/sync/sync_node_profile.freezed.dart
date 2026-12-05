@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'sync_node_profile.dart';
@@ -9,6 +9,7 @@ part of 'sync_node_profile.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $SyncNodeProfileCopyWith<SyncNodeProfile> get copyWith => _$SyncNodeProfileCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncNodeProfile&&(identical(other.hostId, hostId) || other.hostId == hostId)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.platform, platform) || other.platform == platform)&&const DeepCollectionEquality().equals(other.capabilities, capabilities)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.osVersion, osVersion) || other.osVersion == osVersion)&&(identical(other.cpuModel, cpuModel) || other.cpuModel == cpuModel)&&(identical(other.ramMb, ramMb) || other.ramMb == ramMb)&&(identical(other.gpuModel, gpuModel) || other.gpuModel == gpuModel)&&(identical(other.appVersion, appVersion) || other.appVersion == appVersion));
+  final _this = this as SyncNodeProfile;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SyncNodeProfile&&(identical(other.hostId, _this.hostId) || other.hostId == _this.hostId)&&(identical(other.displayName, _this.displayName) || other.displayName == _this.displayName)&&(identical(other.platform, _this.platform) || other.platform == _this.platform)&&const DeepCollectionEquality().equals(other.capabilities, _this.capabilities)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.osVersion, _this.osVersion) || other.osVersion == _this.osVersion)&&(identical(other.cpuModel, _this.cpuModel) || other.cpuModel == _this.cpuModel)&&(identical(other.ramMb, _this.ramMb) || other.ramMb == _this.ramMb)&&(identical(other.gpuModel, _this.gpuModel) || other.gpuModel == _this.gpuModel)&&(identical(other.appVersion, _this.appVersion) || other.appVersion == _this.appVersion));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,hostId,displayName,platform,const DeepCollectionEquality().hash(capabilities),updatedAt,osVersion,cpuModel,ramMb,gpuModel,appVersion);
+int get hashCode {
+  final _this = this as SyncNodeProfile;
+  return Object.hash(runtimeType,_this.hostId,_this.displayName,_this.platform,const DeepCollectionEquality().hash(_this.capabilities),_this.updatedAt,_this.osVersion,_this.cpuModel,_this.ramMb,_this.gpuModel,_this.appVersion);
+}
 
 @override
 String toString() {
-  return 'SyncNodeProfile(hostId: $hostId, displayName: $displayName, platform: $platform, capabilities: $capabilities, updatedAt: $updatedAt, osVersion: $osVersion, cpuModel: $cpuModel, ramMb: $ramMb, gpuModel: $gpuModel, appVersion: $appVersion)';
+  final _this = this as SyncNodeProfile;
+  return 'SyncNodeProfile(hostId: ${_this.hostId}, displayName: ${_this.displayName}, platform: ${_this.platform}, capabilities: ${_this.capabilities}, updatedAt: ${_this.updatedAt}, osVersion: ${_this.osVersion}, cpuModel: ${_this.cpuModel}, ramMb: ${_this.ramMb}, gpuModel: ${_this.gpuModel}, appVersion: ${_this.appVersion})';
 }
 
 
@@ -66,7 +72,7 @@ class _$SyncNodeProfileCopyWithImpl<$Res>
 /// Create a copy of SyncNodeProfile
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? hostId = null,Object? displayName = null,Object? platform = null,Object? capabilities = null,Object? updatedAt = null,Object? osVersion = freezed,Object? cpuModel = freezed,Object? ramMb = freezed,Object? gpuModel = freezed,Object? appVersion = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(SyncNodeProfile(
 hostId: null == hostId ? _self.hostId : hostId // ignore: cast_nullable_to_non_nullable
 as String,displayName: null == displayName ? _self.displayName : displayName // ignore: cast_nullable_to_non_nullable
 as String,platform: null == platform ? _self.platform : platform // ignore: cast_nullable_to_non_nullable
@@ -218,7 +224,7 @@ return $default(_that.hostId,_that.displayName,_that.platform,_that.capabilities
 @JsonSerializable()
 
 class _SyncNodeProfile implements SyncNodeProfile {
-  const _SyncNodeProfile({required this.hostId, required this.displayName, required this.platform, required final  List<NodeCapability> capabilities, required this.updatedAt, this.osVersion, this.cpuModel, this.ramMb, this.gpuModel, this.appVersion}): _capabilities = capabilities;
+  const _SyncNodeProfile({required this.hostId, required this.displayName, required this.platform, required  List<NodeCapability> capabilities, required this.updatedAt, this.osVersion, this.cpuModel, this.ramMb, this.gpuModel, this.appVersion}): _capabilities = capabilities;
   factory _SyncNodeProfile.fromJson(Map<String, dynamic> json) => _$SyncNodeProfileFromJson(json);
 
 @override final  String hostId;
@@ -251,16 +257,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SyncNodeProfile&&(identical(other.hostId, hostId) || other.hostId == hostId)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.platform, platform) || other.platform == platform)&&const DeepCollectionEquality().equals(other._capabilities, _capabilities)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.osVersion, osVersion) || other.osVersion == osVersion)&&(identical(other.cpuModel, cpuModel) || other.cpuModel == cpuModel)&&(identical(other.ramMb, ramMb) || other.ramMb == ramMb)&&(identical(other.gpuModel, gpuModel) || other.gpuModel == gpuModel)&&(identical(other.appVersion, appVersion) || other.appVersion == appVersion));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SyncNodeProfile&&(identical(other.hostId, hostId) || other.hostId == hostId)&&(identical(other.displayName, displayName) || other.displayName == displayName)&&(identical(other.platform, platform) || other.platform == platform)&&const DeepCollectionEquality().equals(other.capabilities, _capabilities)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.osVersion, osVersion) || other.osVersion == osVersion)&&(identical(other.cpuModel, cpuModel) || other.cpuModel == cpuModel)&&(identical(other.ramMb, ramMb) || other.ramMb == ramMb)&&(identical(other.gpuModel, gpuModel) || other.gpuModel == gpuModel)&&(identical(other.appVersion, appVersion) || other.appVersion == appVersion));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,hostId,displayName,platform,const DeepCollectionEquality().hash(_capabilities),updatedAt,osVersion,cpuModel,ramMb,gpuModel,appVersion);
+int get hashCode {
+    return Object.hash(runtimeType,hostId,displayName,platform,const DeepCollectionEquality().hash(_capabilities),updatedAt,osVersion,cpuModel,ramMb,gpuModel,appVersion);
+}
 
 @override
 String toString() {
-  return 'SyncNodeProfile(hostId: $hostId, displayName: $displayName, platform: $platform, capabilities: $capabilities, updatedAt: $updatedAt, osVersion: $osVersion, cpuModel: $cpuModel, ramMb: $ramMb, gpuModel: $gpuModel, appVersion: $appVersion)';
+    return 'SyncNodeProfile(hostId: $hostId, displayName: $displayName, platform: $platform, capabilities: $capabilities, updatedAt: $updatedAt, osVersion: $osVersion, cpuModel: $cpuModel, ramMb: $ramMb, gpuModel: $gpuModel, appVersion: $appVersion)';
 }
 
 

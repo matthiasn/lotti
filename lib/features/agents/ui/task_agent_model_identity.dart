@@ -13,14 +13,14 @@ enum TaskAgentIdentityPresentation {
 /// Framework-free presentation model for the task-agent identity header.
 @immutable
 class TaskAgentModelIdentityViewData {
-  const TaskAgentModelIdentityViewData({
+  const new({
     required this.presentation,
     this.currentRoute,
     this.reportRoute,
     this.reportAttributionUnavailable = false,
   });
 
-  factory TaskAgentModelIdentityViewData.fromResolution({
+  factory fromResolution({
     required ResolvedAgentSetup? setup,
     required ReportInferenceProvenance? reportProvenance,
     required bool hasReport,

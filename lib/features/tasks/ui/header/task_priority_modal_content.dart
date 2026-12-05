@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// selectors. The compact priority code and its localized description form one
 /// stable title so every row shares the same leading and text columns.
 class TaskPriorityModalContent extends StatelessWidget {
-  const TaskPriorityModalContent({
+  const new({
     required this.currentPriority,
     required this.onSelected,
     super.key,

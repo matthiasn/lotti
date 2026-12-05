@@ -13,7 +13,7 @@ import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 class GoalRecordOfferCard extends ConsumerStatefulWidget {
-  const GoalRecordOfferCard({
+  const new({
     required this.agentId,
     required this.agentName,
     required this.offer,
@@ -317,7 +317,7 @@ class _GoalRecordOfferCardState extends ConsumerState<GoalRecordOfferCard> {
 }
 
 class _RecordOfferRow extends StatelessWidget {
-  const _RecordOfferRow({
+  const new({
     required this.dayLabel,
     required this.unitName,
     required this.estimated,
@@ -384,7 +384,7 @@ class _RecordOfferRow extends StatelessWidget {
 }
 
 class GoalRecordReceipt extends StatelessWidget {
-  const GoalRecordReceipt({
+  const new({
     required this.entryCount,
     required this.agentName,
     super.key,

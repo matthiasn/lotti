@@ -15,7 +15,7 @@ const _narrowBreakpoint = 600.0;
 
 /// Displays aggregated token usage statistics for an agent, grouped by model.
 class AgentTokenUsageSection extends ConsumerWidget {
-  const AgentTokenUsageSection({
+  const new({
     required this.agentId,
     super.key,
   });
@@ -101,7 +101,7 @@ class AgentTokenUsageSection extends ConsumerWidget {
 /// Automatically switches between a wide table layout (>=600px) and a
 /// narrow card layout (<600px) using [LayoutBuilder].
 class TokenUsageTable extends StatelessWidget {
-  const TokenUsageTable({required this.summaries, super.key});
+  const new({required this.summaries, super.key});
 
   final List<AgentTokenUsageSummary> summaries;
 
@@ -120,7 +120,7 @@ class TokenUsageTable extends StatelessWidget {
 
 /// Wide layout: a 7-column Table, one row per model.
 class _WideTokenUsageLayout extends StatelessWidget {
-  const _WideTokenUsageLayout({required this.summaries});
+  const new({required this.summaries});
 
   final List<AgentTokenUsageSummary> summaries;
 
@@ -222,7 +222,7 @@ class _WideTokenUsageLayout extends StatelessWidget {
 
 /// Narrow layout: each model rendered as a vertical card with label:value pairs.
 class _NarrowTokenUsageLayout extends StatelessWidget {
-  const _NarrowTokenUsageLayout({required this.summaries});
+  const new({required this.summaries});
 
   final List<AgentTokenUsageSummary> summaries;
 
@@ -265,7 +265,7 @@ class _NarrowTokenUsageLayout extends StatelessWidget {
 
 /// A single model's token usage displayed as a compact card.
 class _ModelCard extends StatelessWidget {
-  const _ModelCard({
+  const new({
     required this.summary,
     required this.numberFormat,
     required this.percentFormat,

@@ -64,7 +64,7 @@ enum InputDataType {
 
 @Freezed(toStringOverride: false)
 sealed class AiConfig with _$AiConfig {
-  const factory AiConfig.inferenceProvider({
+  const factory inferenceProvider({
     required String id,
     required String baseUrl,
 
@@ -95,7 +95,7 @@ sealed class AiConfig with _$AiConfig {
     @Default(false) bool apiKeyCleared,
   }) = AiConfigInferenceProvider;
 
-  const factory AiConfig.model({
+  const factory model({
     required String id,
     required String name,
     required String providerModelId,
@@ -123,7 +123,7 @@ sealed class AiConfig with _$AiConfig {
     DateTime? deletedAt,
   }) = AiConfigModel;
 
-  const factory AiConfig.prompt({
+  const factory prompt({
     required String id,
     required String name,
     required String systemMessage,
@@ -161,7 +161,7 @@ sealed class AiConfig with _$AiConfig {
   /// resolution first treats a slot as `AiConfigModel.id`, then falls back to
   /// the legacy `providerModelId → AiConfigModel → AiConfigInferenceProvider`
   /// chain.
-  const factory AiConfig.inferenceProfile({
+  const factory inferenceProfile({
     required String id,
     required String name,
     required DateTime createdAt,
@@ -240,7 +240,7 @@ sealed class AiConfig with _$AiConfig {
   /// defines how to perform a specific AI task, decoupled from which model
   /// to use. The model is assigned by the profile's model slot matching the
   /// skill's type.
-  const factory AiConfig.skill({
+  const factory skill({
     required String id,
     required String name,
     required DateTime createdAt,
@@ -276,8 +276,7 @@ sealed class AiConfig with _$AiConfig {
     DateTime? deletedAt,
   }) = AiConfigSkill;
 
-  factory AiConfig.fromJson(Map<String, dynamic> json) =>
-      _$AiConfigFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$AiConfigFromJson(json);
 }
 
 /// Discriminator for the [AiConfig] sealed union, one value per factory

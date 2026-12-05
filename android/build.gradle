@@ -1,6 +1,6 @@
 buildscript {
     ext {
-        kotlin_version = '2.2.20'
+        kotlin_version = '2.4.20'
         compileSdkVersion = 36
         // NDK r28 is the first release that aligns shared libraries to 16 KB by
         // default, which Google Play requires of apps targeting Android 15+.
@@ -15,7 +15,7 @@ buildscript {
     }
 
     dependencies {
-        classpath 'com.android.tools.build:gradle:8.11.1'
+        classpath 'com.android.tools.build:gradle:9.3.1'
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
     }
 }
@@ -42,6 +42,11 @@ subprojects {
     afterEvaluate { project ->
         if (project.hasProperty('android')) {
             project.android.ndkVersion = rootProject.ext.ndkVersion
+            // Flutter 3.50's embedding pulls in androidx libraries that need
+            // compileSdk 34+, and several plugins still pin an older one
+            // (irondash_engine_context compiles against 31), which fails the
+            // AAR metadata check.
+            project.android.compileSdk = rootProject.ext.compileSdkVersion
         }
     }
 }

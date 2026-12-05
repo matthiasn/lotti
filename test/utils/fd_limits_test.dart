@@ -293,7 +293,7 @@ void main() {
 /// [resolveFdSoftLimitPlan]. The raw generator seeds are reshaped into the
 /// ordering each scenario requires, so the property body never has to filter.
 class _FdPlanCase {
-  const _FdPlanCase({
+  const new({
     required this.softBefore,
     required this.hardBefore,
     required this.target,

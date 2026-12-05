@@ -20,7 +20,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// its own, after the photo: once one is written the photo is saved again,
 /// so the agent sees the change — as the check-in photo trigger does.
 class PersonPhotoTimelineTrigger extends AutomaticImageAnalysisTrigger {
-  PersonPhotoTimelineTrigger({
+  new({
     required super.ref,
     required super.loggingService,
     required this._timeline,

@@ -15,12 +15,11 @@ typedef M4aBytesToWavConverter = Future<Uint8List> Function(Uint8List bytes);
 const transcriptionUploadSegmentDuration = Duration(minutes: 20);
 
 /// Creates the sample encoder used to emit MP3 frames.
-typedef Mp3FrameEncoderFactory =
-    Mp3FrameEncoder Function({
-      required int sampleRate,
-      required int numChannels,
-      required int bitRate,
-    });
+typedef Mp3FrameEncoderFactory = Mp3FrameEncoder Function({
+  required int sampleRate,
+  required int numChannels,
+  required int bitRate,
+});
 
 /// Minimal encoder surface used by the temporary-file pipeline.
 abstract interface class Mp3FrameEncoder {
@@ -40,7 +39,7 @@ abstract interface class Mp3FrameEncoder {
 /// Error raised when temporary MP3 preparation fails.
 final class TemporaryMp3EncodingException implements Exception {
   /// Creates an encoding error with the original [cause].
-  const TemporaryMp3EncodingException(this.message, {this.cause});
+  const new(this.message, {this.cause});
 
   /// Human-readable failure detail.
   final String message;
@@ -278,7 +277,7 @@ Mp3FrameEncoder _createBundledLameEncoder({
 );
 
 final class _FlutterLameFrameEncoder implements Mp3FrameEncoder {
-  _FlutterLameFrameEncoder({
+  new({
     required int sampleRate,
     required int numChannels,
     required int bitRate,
@@ -329,7 +328,7 @@ bool _hasFourCc(
 enum _WavSampleEncoding { pcm, ieeeFloat }
 
 final class _WavPcmSource {
-  const _WavPcmSource({
+  const new({
     required this.bytes,
     required this.sampleRate,
     required this.numChannels,
@@ -340,7 +339,7 @@ final class _WavPcmSource {
     required this.sampleEncoding,
   });
 
-  factory _WavPcmSource.parse(Uint8List bytes) {
+  factory parse(Uint8List bytes) {
     if (!_isWavAudio(bytes)) {
       throw const TemporaryMp3EncodingException(
         'Audio decoder output is not a RIFF/WAVE file',

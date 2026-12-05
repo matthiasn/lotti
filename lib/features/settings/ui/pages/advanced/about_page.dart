@@ -15,7 +15,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 /// and delegates content to [AboutBody] so the same widget can be
 /// rendered inside the desktop settings detail pane.
 class AboutPage extends StatelessWidget {
-  const AboutPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +31,7 @@ class AboutPage extends StatelessWidget {
 /// name + tagline, version info, and entry/task counts. Extracted
 /// from [AboutPage] so the desktop detail pane can host it.
 class AboutBody extends ConsumerStatefulWidget {
-  const AboutBody({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<AboutBody> createState() => _AboutBodyState();

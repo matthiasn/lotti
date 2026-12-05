@@ -36,7 +36,7 @@ const _listUrl = '/settings/speech-dictionary';
 /// Save and delete beam back to the list rather than popping, since the
 /// desktop detail pane is inline.
 class SpeechDictionaryDetailsPage extends ConsumerStatefulWidget {
-  const SpeechDictionaryDetailsPage({
+  const new({
     this.entryId,
     this.initialTerm,
     super.key,

@@ -146,9 +146,9 @@ void main() {
         );
       }
       final headerLength = ByteData.sublistView(bytes, 9, 13).getUint32(0);
-      final header =
-          jsonDecode(utf8.decode(bytes.sublist(13, 13 + headerLength)))
-              as Map<String, Object?>;
+      final header = jsonDecode(
+        utf8.decode(bytes.sublist(13, 13 + headerLength)),
+      ) as Map<String, Object?>;
       expect(header.keys, [
         'bundleId',
         'chunkSize',

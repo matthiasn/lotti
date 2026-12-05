@@ -28,7 +28,7 @@ import '../test_utils.dart';
 
 /// Test mock for ConversationRepository that controls the conversation flow.
 class _TestConversationRepository extends ConversationRepository {
-  _TestConversationRepository({this.assistantResponse});
+  new({this.assistantResponse});
 
   final String? assistantResponse;
   final List<String> deletedIds = [];
@@ -283,11 +283,9 @@ void main() {
       final captured = verify(
         () => mockSyncService.upsertEntity(captureAny()),
       ).captured;
-      final sessionEntity =
-          captured.firstWhere(
-                (e) => e is EvolutionSessionEntity,
-              )
-              as EvolutionSessionEntity;
+      final sessionEntity = captured.firstWhere(
+        (e) => e is EvolutionSessionEntity,
+      ) as EvolutionSessionEntity;
       expect(sessionEntity.templateId, kTestTemplateId);
       expect(sessionEntity.status, EvolutionSessionStatus.active);
       expect(sessionEntity.sessionNumber, 1);
@@ -355,11 +353,9 @@ void main() {
       final captured = verify(
         () => mockSyncService.upsertEntity(captureAny()),
       ).captured;
-      final sessionEntity =
-          captured.firstWhere(
-                (e) => e is EvolutionSessionEntity,
-              )
-              as EvolutionSessionEntity;
+      final sessionEntity = captured.firstWhere(
+        (e) => e is EvolutionSessionEntity,
+      ) as EvolutionSessionEntity;
       expect(sessionEntity.sessionNumber, 4);
     });
 
@@ -680,8 +676,7 @@ void main() {
         type: ChatCompletionMessageToolCallType.function,
         function: ChatCompletionMessageFunctionCall(
           name: 'propose_directives',
-          arguments:
-              '{"general_directive":"Proposal A","report_directive":"","rationale":"Reason A"}',
+          arguments: '{"general_directive":"Proposal A","report_directive":"","rationale":"Reason A"}',
         ),
       );
       manager.addAssistantMessage(toolCalls: [call1]);
@@ -739,152 +734,160 @@ void main() {
       ).thenAnswer((_) async => <EvolutionSessionEntity>[]);
     });
 
-    test('creates new version, persists notes, and completes session', () async {
-      final newVersion = makeTestTemplateVersion(
-        id: 'new-version-id',
-        version: 2,
-        directives: 'Improved directives',
-        authoredBy: 'evolution_agent',
-      );
-
-      _stubCreateVersion(mockTemplateService, newVersion);
-      when(() => mockSyncService.upsertEntity(any())).thenAnswer((_) async {});
-      when(
-        () => mockRepository.getEntity(any()),
-      ).thenAnswer((_) async => makeTestEvolutionSession());
-
-      final convRepo = _TestConversationRepository();
-      final strategy = EvolutionStrategy()
-      // Simulate a proposal being recorded by directly setting it via
-      // processToolCalls.
-      ;
-
-      // Manually add a proposal by processing a tool call.
-      final manager = ConversationManager()..initialize();
-      const toolCall = ChatCompletionMessageToolCall(
-        id: 'call-1',
-        type: ChatCompletionMessageToolCallType.function,
-        function: ChatCompletionMessageFunctionCall(
-          name: 'propose_directives',
-          arguments:
-              '{"general_directive":"Improved directives","report_directive":"","rationale":"Based on data"}',
-        ),
-      );
-      manager.addAssistantMessage(toolCalls: [toolCall]);
-      await strategy.processToolCalls(toolCalls: [toolCall], manager: manager);
-
-      // Also add a structured recap.
-      const recapCall = ChatCompletionMessageToolCall(
-        id: 'call-recap',
-        type: ChatCompletionMessageToolCallType.function,
-        function: ChatCompletionMessageFunctionCall(
-          name: 'publish_ritual_recap',
-          arguments:
-              r'{"tldr":"Tightened the prompt around brevity.","content":"## Session recap\n\nWe tightened the opening prompt and removed repeated self-congratulation."}',
-        ),
-      );
-      manager.addAssistantMessage(toolCalls: [recapCall]);
-      await strategy.processToolCalls(
-        toolCalls: [recapCall],
-        manager: manager,
-      );
-
-      // Also add a pending note.
-      const noteCall = ChatCompletionMessageToolCall(
-        id: 'call-2',
-        type: ChatCompletionMessageToolCallType.function,
-        function: ChatCompletionMessageFunctionCall(
-          name: 'record_evolution_note',
-          arguments: '{"kind":"reflection","content":"Users prefer brevity"}',
-        ),
-      );
-      manager.addAssistantMessage(toolCalls: [noteCall]);
-      await strategy.processToolCalls(
-        toolCalls: [noteCall],
-        manager: manager,
-      );
-
-      expect(strategy.latestProposal, isNotNull);
-      expect(strategy.latestRecap, isNotNull);
-      expect(strategy.pendingNotes, hasLength(1));
-
-      final workflow = TemplateEvolutionWorkflow(
-        domainLogger: MockDomainLogger(),
-        conversationRepository: convRepo,
-        aiConfigRepository: mockAiConfig,
-        cloudInferenceRepository: mockCloudInference,
-        templateService: mockTemplateService,
-        syncService: mockSyncService,
-      );
-
-      workflow.activeSessions['session-1'] = ActiveEvolutionSession(
-        sessionId: 'session-1',
-        templateId: kTestTemplateId,
-        conversationId: 'test-conv-id',
-        strategy: strategy,
-        modelId: 'model',
-      );
-
-      final result = await workflow.approveProposal(
-        sessionId: 'session-1',
-        userRating: 4.5,
-        feedbackSummary: 'Great improvement',
-      );
-
-      expect(result, isNotNull);
-      expect(result!.directives, 'Improved directives');
-
-      // Verify version was created with correct parameters.
-      verify(
-        () => mockTemplateService.createVersion(
-          templateId: kTestTemplateId,
+    test(
+      'creates new version, persists notes, and completes session',
+      () async {
+        final newVersion = makeTestTemplateVersion(
+          id: 'new-version-id',
+          version: 2,
           directives: 'Improved directives',
-          generalDirective: 'Improved directives',
-          // ignore: avoid_redundant_argument_values
-          reportDirective: '',
           authoredBy: 'evolution_agent',
-        ),
-      ).called(1);
+        );
 
-      // Verify recap, notes, and session completion were persisted.
-      final capturedEntities = verify(
-        () => mockSyncService.upsertEntity(captureAny()),
-      ).captured;
+        _stubCreateVersion(mockTemplateService, newVersion);
+        when(() => mockSyncService.upsertEntity(any()))
+            .thenAnswer((_) async {});
+        when(
+          () => mockRepository.getEntity(any()),
+        ).thenAnswer((_) async => makeTestEvolutionSession());
 
-      final recapEntities = capturedEntities
-          .whereType<EvolutionSessionRecapEntity>()
-          .toList();
-      expect(recapEntities, hasLength(1));
-      expect(recapEntities.first.tldr, 'Tightened the prompt around brevity.');
-      expect(
-        recapEntities.first.recapMarkdown,
-        '## Session recap\n\nWe tightened the opening prompt and removed repeated self-congratulation.',
-      );
-      expect(recapEntities.first.approvedChangeSummary, 'Based on data');
+        final convRepo = _TestConversationRepository();
+        final strategy = EvolutionStrategy()
+        // Simulate a proposal being recorded by directly setting it via
+        // processToolCalls.
+        ;
 
-      final noteEntities = capturedEntities
-          .whereType<EvolutionNoteEntity>()
-          .toList();
-      expect(noteEntities, hasLength(1));
-      expect(noteEntities.first.kind, EvolutionNoteKind.reflection);
-      expect(noteEntities.first.content, 'Users prefer brevity');
+        // Manually add a proposal by processing a tool call.
+        final manager = ConversationManager()..initialize();
+        const toolCall = ChatCompletionMessageToolCall(
+          id: 'call-1',
+          type: ChatCompletionMessageToolCallType.function,
+          function: ChatCompletionMessageFunctionCall(
+            name: 'propose_directives',
+            arguments: '{"general_directive":"Improved directives","report_directive":"","rationale":"Based on data"}',
+          ),
+        );
+        manager.addAssistantMessage(toolCalls: [toolCall]);
+        await strategy.processToolCalls(
+          toolCalls: [toolCall],
+          manager: manager,
+        );
 
-      final sessionEntities = capturedEntities
-          .whereType<EvolutionSessionEntity>()
-          .toList();
-      expect(sessionEntities, hasLength(1));
-      expect(
-        sessionEntities.first.status,
-        EvolutionSessionStatus.completed,
-      );
-      expect(sessionEntities.first.proposedVersionId, 'new-version-id');
-      expect(sessionEntities.first.userRating, 4.5);
-      expect(sessionEntities.first.feedbackSummary, 'Great improvement');
+        // Also add a structured recap.
+        const recapCall = ChatCompletionMessageToolCall(
+          id: 'call-recap',
+          type: ChatCompletionMessageToolCallType.function,
+          function: ChatCompletionMessageFunctionCall(
+            name: 'publish_ritual_recap',
+            arguments: r'{"tldr":"Tightened the prompt around brevity.","content":"## Session recap\n\nWe tightened the opening prompt and removed repeated self-congratulation."}',
+          ),
+        );
+        manager.addAssistantMessage(toolCalls: [recapCall]);
+        await strategy.processToolCalls(
+          toolCalls: [recapCall],
+          manager: manager,
+        );
 
-      // Verify session was cleaned up.
-      expect(workflow.activeSessions, isEmpty);
-      expect(convRepo.deletedIds, contains('test-conv-id'));
-    });
+        // Also add a pending note.
+        const noteCall = ChatCompletionMessageToolCall(
+          id: 'call-2',
+          type: ChatCompletionMessageToolCallType.function,
+          function: ChatCompletionMessageFunctionCall(
+            name: 'record_evolution_note',
+            arguments: '{"kind":"reflection","content":"Users prefer brevity"}',
+          ),
+        );
+        manager.addAssistantMessage(toolCalls: [noteCall]);
+        await strategy.processToolCalls(
+          toolCalls: [noteCall],
+          manager: manager,
+        );
+
+        expect(strategy.latestProposal, isNotNull);
+        expect(strategy.latestRecap, isNotNull);
+        expect(strategy.pendingNotes, hasLength(1));
+
+        final workflow = TemplateEvolutionWorkflow(
+          domainLogger: MockDomainLogger(),
+          conversationRepository: convRepo,
+          aiConfigRepository: mockAiConfig,
+          cloudInferenceRepository: mockCloudInference,
+          templateService: mockTemplateService,
+          syncService: mockSyncService,
+        );
+
+        workflow.activeSessions['session-1'] = ActiveEvolutionSession(
+          sessionId: 'session-1',
+          templateId: kTestTemplateId,
+          conversationId: 'test-conv-id',
+          strategy: strategy,
+          modelId: 'model',
+        );
+
+        final result = await workflow.approveProposal(
+          sessionId: 'session-1',
+          userRating: 4.5,
+          feedbackSummary: 'Great improvement',
+        );
+
+        expect(result, isNotNull);
+        expect(result!.directives, 'Improved directives');
+
+        // Verify version was created with correct parameters.
+        verify(
+          () => mockTemplateService.createVersion(
+            templateId: kTestTemplateId,
+            directives: 'Improved directives',
+            generalDirective: 'Improved directives',
+            // ignore: avoid_redundant_argument_values
+            reportDirective: '',
+            authoredBy: 'evolution_agent',
+          ),
+        ).called(1);
+
+        // Verify recap, notes, and session completion were persisted.
+        final capturedEntities = verify(
+          () => mockSyncService.upsertEntity(captureAny()),
+        ).captured;
+
+        final recapEntities = capturedEntities
+            .whereType<EvolutionSessionRecapEntity>()
+            .toList();
+        expect(recapEntities, hasLength(1));
+        expect(
+          recapEntities.first.tldr,
+          'Tightened the prompt around brevity.',
+        );
+        expect(
+          recapEntities.first.recapMarkdown,
+          '## Session recap\n\nWe tightened the opening prompt and removed repeated self-congratulation.',
+        );
+        expect(recapEntities.first.approvedChangeSummary, 'Based on data');
+
+        final noteEntities = capturedEntities
+            .whereType<EvolutionNoteEntity>()
+            .toList();
+        expect(noteEntities, hasLength(1));
+        expect(noteEntities.first.kind, EvolutionNoteKind.reflection);
+        expect(noteEntities.first.content, 'Users prefer brevity');
+
+        final sessionEntities = capturedEntities
+            .whereType<EvolutionSessionEntity>()
+            .toList();
+        expect(sessionEntities, hasLength(1));
+        expect(
+          sessionEntities.first.status,
+          EvolutionSessionStatus.completed,
+        );
+        expect(sessionEntities.first.proposedVersionId, 'new-version-id');
+        expect(sessionEntities.first.userRating, 4.5);
+        expect(sessionEntities.first.feedbackSummary, 'Great improvement');
+
+        // Verify session was cleaned up.
+        expect(workflow.activeSessions, isEmpty);
+        expect(convRepo.deletedIds, contains('test-conv-id'));
+      },
+    );
 
     test('returns null when no proposal exists', () async {
       when(() => mockTemplateService.repository).thenReturn(mockRepository);
@@ -1084,8 +1087,7 @@ void main() {
         type: ChatCompletionMessageToolCallType.function,
         function: ChatCompletionMessageFunctionCall(
           name: 'propose_directives',
-          arguments:
-              '{"general_directive":"Improved directives","report_directive":"","rationale":"Based on data"}',
+          arguments: '{"general_directive":"Improved directives","report_directive":"","rationale":"Based on data"}',
         ),
       );
       manager.addAssistantMessage(toolCalls: [toolCall]);
@@ -1142,8 +1144,7 @@ void main() {
         type: ChatCompletionMessageToolCallType.function,
         function: ChatCompletionMessageFunctionCall(
           name: 'publish_ritual_recap',
-          arguments:
-              r'{"tldr":"Tightened the prompt around brevity.","content":"## Session recap\n\nDetails here."}',
+          arguments: r'{"tldr":"Tightened the prompt around brevity.","content":"## Session recap\n\nDetails here."}',
         ),
       );
       manager.addAssistantMessage(toolCalls: [recapCall]);
@@ -1274,8 +1275,7 @@ void main() {
         type: ChatCompletionMessageToolCallType.function,
         function: ChatCompletionMessageFunctionCall(
           name: 'propose_directives',
-          arguments:
-              '{"general_directive":"New text","report_directive":"","rationale":"Reason"}',
+          arguments: '{"general_directive":"New text","report_directive":"","rationale":"Reason"}',
         ),
       );
       manager.addAssistantMessage(toolCalls: [toolCall]);
@@ -1814,8 +1814,7 @@ void main() {
           type: ChatCompletionMessageToolCallType.function,
           function: ChatCompletionMessageFunctionCall(
             name: 'propose_directives',
-            arguments:
-                '{"general_directive":"Old proposal","report_directive":"","rationale":"First attempt"}',
+            arguments: '{"general_directive":"Old proposal","report_directive":"","rationale":"First attempt"}',
           ),
         );
         manager.addAssistantMessage(toolCalls: [firstProposal]);
@@ -1855,8 +1854,7 @@ void main() {
           type: ChatCompletionMessageToolCallType.function,
           function: ChatCompletionMessageFunctionCall(
             name: 'propose_directives',
-            arguments:
-                '{"general_directive":"New proposal","report_directive":"","rationale":"Revised attempt"}',
+            arguments: '{"general_directive":"New proposal","report_directive":"","rationale":"Revised attempt"}',
           ),
         );
         manager.addAssistantMessage(toolCalls: [secondProposal]);
@@ -1905,8 +1903,7 @@ void main() {
           type: ChatCompletionMessageToolCallType.function,
           function: ChatCompletionMessageFunctionCall(
             name: 'propose_directives',
-            arguments:
-                '{"general_directive":"Good directives","report_directive":"","rationale":"Evidence"}',
+            arguments: '{"general_directive":"Good directives","report_directive":"","rationale":"Evidence"}',
           ),
         );
         manager.addAssistantMessage(toolCalls: [proposalCall]);
@@ -2022,8 +2019,7 @@ void main() {
           type: ChatCompletionMessageToolCallType.function,
           function: ChatCompletionMessageFunctionCall(
             name: 'propose_directives',
-            arguments:
-                '{"general_directive":"Some directives","report_directive":"","rationale":"Reason"}',
+            arguments: '{"general_directive":"Some directives","report_directive":"","rationale":"Reason"}',
           ),
         );
         manager.addAssistantMessage(toolCalls: [proposalCall]);
@@ -2487,8 +2483,7 @@ void main() {
         type: ChatCompletionMessageToolCallType.function,
         function: ChatCompletionMessageFunctionCall(
           name: 'propose_directives',
-          arguments:
-              '{"general_directive":"Improved","report_directive":"","rationale":"Better"}',
+          arguments: '{"general_directive":"Improved","report_directive":"","rationale":"Better"}',
         ),
       );
       manager.addAssistantMessage(toolCalls: [proposalCall]);
@@ -2754,11 +2749,9 @@ void main() {
       final captured = verify(
         () => mockSyncService.upsertEntity(captureAny()),
       ).captured;
-      final sessionEntity =
-          captured.firstWhere(
-                (e) => e is EvolutionSessionEntity,
-              )
-              as EvolutionSessionEntity;
+      final sessionEntity = captured.firstWhere(
+        (e) => e is EvolutionSessionEntity,
+      ) as EvolutionSessionEntity;
       expect(sessionEntity.sessionNumber, 6);
     });
   });
@@ -3493,7 +3486,7 @@ void main() {
 /// transcripts (user + assistant messages) in tests that exercise the
 /// `_snapshotTranscript` code path.
 class _ConversationRepositoryWithManager extends ConversationRepository {
-  _ConversationRepositoryWithManager({
+  new({
     required String conversationId,
     required ConversationManager manager,
   }) : _conversationId = conversationId, // ignore: prefer_initializing_formals

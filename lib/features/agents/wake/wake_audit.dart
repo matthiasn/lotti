@@ -53,10 +53,10 @@ enum WakeDecisionCause {
 
 /// The wake runtime's decision on one queued wake.
 class WakePolicyDecision {
-  const WakePolicyDecision(this.cause, {this.budgetUsed, this.budgetMax});
+  const new(this.cause, {this.budgetUsed, this.budgetMax});
 
   /// A budget [verdict] with today's usage — after the claim, when it ran.
-  factory WakePolicyDecision.fromBudget(
+  factory fromBudget(
     WakeBudgetVerdict verdict, {
     required int used,
     required int max,
@@ -87,7 +87,7 @@ class WakePolicyDecision {
 /// The error a refused wake completes with, so listeners — the goal read card,
 /// the Daily OS job executor — can tell a policy refusal from a failure.
 class WakeRefusedError implements Exception {
-  const WakeRefusedError(this.cause);
+  const new(this.cause);
 
   final WakeDecisionCause cause;
 

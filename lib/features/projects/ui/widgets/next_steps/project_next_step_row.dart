@@ -38,7 +38,7 @@ enum ProjectNextStepRowState { pending, busy, added, done, failed }
 /// stacks under the text so a phone title keeps the full row width instead
 /// of wrapping around a control rail.
 class ProjectNextStepRow extends StatelessWidget {
-  const ProjectNextStepRow({
+  const new({
     required this.step,
     required this.state,
     this.enabled = true,
@@ -234,7 +234,7 @@ class ProjectNextStepRow extends StatelessWidget {
 }
 
 class _ActionStrip extends StatelessWidget {
-  const _ActionStrip({required this.row});
+  const new({required this.row});
 
   final ProjectNextStepRow row;
 
@@ -339,7 +339,7 @@ class _ActionStrip extends StatelessWidget {
 /// The quiet history tag a decided row keeps: glyph plus a plain word, never
 /// colour alone, in the same register as the task agent's resolved tag.
 class _OutcomeTag extends StatelessWidget {
-  const _OutcomeTag({
+  const new({
     required this.icon,
     required this.iconColor,
     required this.label,
@@ -373,7 +373,7 @@ class _OutcomeTag extends StatelessWidget {
 }
 
 class _FailureLine extends StatelessWidget {
-  const _FailureLine({required this.message});
+  const new({required this.message});
 
   final String message;
 

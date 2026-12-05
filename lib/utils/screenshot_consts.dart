@@ -71,7 +71,7 @@ const List<String> linuxScreenshotTools = [
 
 /// Screenshot tool configuration
 class ScreenshotToolConfig {
-  const ScreenshotToolConfig({
+  const new({
     required this.arguments,
   });
 

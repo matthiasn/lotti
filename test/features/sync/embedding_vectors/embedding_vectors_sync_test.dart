@@ -949,7 +949,7 @@ class _RefusingStore extends InMemoryEmbeddingStore {
 
 /// Refuses the register writes of one entity.
 class _RefusingOneStore extends InMemoryEmbeddingStore {
-  _RefusingOneStore(this.refusedEntityId);
+  new(this.refusedEntityId);
 
   final String refusedEntityId;
 

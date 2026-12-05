@@ -20,9 +20,9 @@ part of 'agent_sync_service_test.dart';
 enum _LinkOp { link, unlink, deliver, lose, backfill, tick }
 
 class _LinkStep {
-  const _LinkStep(this.op, this.replica, this.arg);
+  const new(this.op, this.replica, this.arg);
 
-  factory _LinkStep.decode(int code) => _LinkStep(
+  factory decode(int code) => _LinkStep(
     _LinkOp.values[code % _LinkOp.values.length],
     (code ~/ _LinkOp.values.length) % 3,
     code ~/ (_LinkOp.values.length * 3),
@@ -39,13 +39,14 @@ class _LinkStep {
 }
 
 extension _AnyLinkTrace on glados.Any {
-  glados.Generator<List<_LinkStep>> get linkTrace => glados.ListAnys(this)
-      .listWithLengthInRange(
-        1,
-        16,
-        glados.IntAnys(this).intInRange(0, _LinkOp.values.length * 3 * 8),
-      )
-      .map((codes) => [for (final code in codes) _LinkStep.decode(code)]);
+  glados.Generator<List<_LinkStep>> get linkTrace =>
+      glados.ListAnys(this)
+          .listWithLengthInRange(
+            1,
+            16,
+            glados.IntAnys(this).intInRange(0, _LinkOp.values.length * 3 * 8),
+          )
+          .map((codes) => [for (final code in codes) _LinkStep.decode(code)]);
 }
 
 const _linkId = 'parsed_item_to_task:item:task';
@@ -55,7 +56,7 @@ const _slot = AgentLinkSlot.soul(_slotTemplate);
 const _maxAssignments = 3;
 
 class _LinkReplica {
-  _LinkReplica(String host) : device = AgentTestDevice(host);
+  new(String host) : device = AgentTestDevice(host);
 
   final AgentTestDevice device;
 
@@ -78,7 +79,7 @@ class _LinkReplica {
 }
 
 class _LinkWorld {
-  _LinkWorld({this.slot = false});
+  new({this.slot = false});
 
   /// Assign one slot under fresh ids instead of writing one reused id.
   final bool slot;

@@ -18,7 +18,7 @@ import 'package:lotti/services/entities_cache_service.dart';
 /// One completion the engine wrote, for the notification layer and the UI.
 @immutable
 class HabitAutoCompletion {
-  const HabitAutoCompletion({
+  const new({
     required this.habit,
     required this.entry,
     required this.day,
@@ -64,7 +64,7 @@ class HabitAutoCompletion {
 /// instance wrote today (the persisted, sync-aware view is
 /// `HabitsState.autoCompletedToday`).
 class HabitAutoCompletionService {
-  HabitAutoCompletionService({
+  new({
     required JournalDb journalDb,
     required this._persistenceLogic,
     required this._updateNotifications,

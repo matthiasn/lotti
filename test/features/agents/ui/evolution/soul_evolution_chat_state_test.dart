@@ -20,7 +20,7 @@ import '../../test_utils.dart';
 
 /// Strategy subclass exposing a settable soul proposal for test purposes.
 class _TestableEvolutionStrategy extends EvolutionStrategy {
-  _TestableEvolutionStrategy();
+  new();
 
   PendingSoulProposal? testSoulProposal;
 

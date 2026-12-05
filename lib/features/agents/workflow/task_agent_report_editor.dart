@@ -17,7 +17,7 @@ part 'task_agent_report_editor_rules.dart';
 
 /// Isolated, bounded report editor for the efficient task-agent routes.
 class TaskAgentReportEditor {
-  TaskAgentReportEditor({
+  new({
     required this.conversationRepository,
     required this.inferenceRepository,
     required this.provider,
@@ -374,9 +374,11 @@ class TaskAgentReportEditor {
         case TaskAgentToolNames.addMultipleChecklistItems:
           if (arguments['items'] case final List<dynamic> items) {
             for (final item in items) {
-              if (item case {
-                'title': final String title,
-              } when title.trim().isNotEmpty) {
+              if (item
+                  case {
+                    'title': final String title,
+                  }
+                  when title.trim().isNotEmpty) {
                 checklistItems.add(title);
               }
             }
@@ -733,42 +735,35 @@ class TaskAgentReportEditor {
     ],
   };
 
-  static const _checkmarkCausalityPatterns = <String, ({String resolution, String checkmark})>{
-    'en': (
-      resolution:
-          r'\b(?:resolved|fixed|implemented|applied|deployed|verified|validated)\b',
-      checkmark:
-          r'\b(?:user-marked|user marked|marked complete|marked as complete)\b',
-    ),
-    'cs': (
-      resolution: r'\b(?:vyřešen|opraven|implementov|nasazen|ověřen|validov)',
-      checkmark:
-          '(?:uživatel.{0,50}označ.{0,30}(?:dokončen|hotov)|označ.{0,30}(?:dokončen|hotov).{0,30}uživatel)',
-    ),
-    'de': (
-      resolution:
-          r'\b(?:gelöst|behoben|umgesetzt|implementier|angewend|bereitgestell|verifizier|validier)',
-      checkmark:
-          '(?:nutzer.{0,50}(?:(?:erledigt|abgeschlossen).{0,20}markiert|markiert.{0,30}(?:erledigt|abgeschlossen))|(?:erledigt|abgeschlossen).{0,20}markiert.{0,30}nutzer)',
-    ),
-    'es': (
-      resolution:
-          r'\b(?:resuelt|arreglad|corregid|implementad|aplicad|desplegad|verificad|validad)',
-      checkmark:
-          '(?:usuario.{0,50}marc.{0,30}(?:complet|terminad)|marc.{0,30}(?:complet|terminad).{0,30}usuario)',
-    ),
-    'fr': (
-      resolution: r'\b(?:résolu|corrig|implément|appliqu|déploy|vérifi|validé)',
-      checkmark:
-          '(?:utilisateur.{0,50}marqu.{0,30}(?:termin|achev|compl)|marqu.{0,30}(?:termin|achev|compl).{0,30}utilisateur)',
-    ),
-    'ro': (
-      resolution:
-          r'\b(?:rezolvat|remediat|implementat|aplicat|lansat|verificat|validat)',
-      checkmark:
-          '(?:utilizator.{0,50}marcat.{0,30}(?:finalizat|complet)|marcat.{0,30}(?:finalizat|complet).{0,30}utilizator)',
-    ),
-  };
+  static const _checkmarkCausalityPatterns =
+      <String, ({String resolution, String checkmark})>{
+        'en': (
+          resolution: r'\b(?:resolved|fixed|implemented|applied|deployed|verified|validated)\b',
+          checkmark: r'\b(?:user-marked|user marked|marked complete|marked as complete)\b',
+        ),
+        'cs': (
+          resolution:
+              r'\b(?:vyřešen|opraven|implementov|nasazen|ověřen|validov)',
+          checkmark: '(?:uživatel.{0,50}označ.{0,30}(?:dokončen|hotov)|označ.{0,30}(?:dokončen|hotov).{0,30}uživatel)',
+        ),
+        'de': (
+          resolution: r'\b(?:gelöst|behoben|umgesetzt|implementier|angewend|bereitgestell|verifizier|validier)',
+          checkmark: '(?:nutzer.{0,50}(?:(?:erledigt|abgeschlossen).{0,20}markiert|markiert.{0,30}(?:erledigt|abgeschlossen))|(?:erledigt|abgeschlossen).{0,20}markiert.{0,30}nutzer)',
+        ),
+        'es': (
+          resolution: r'\b(?:resuelt|arreglad|corregid|implementad|aplicad|desplegad|verificad|validad)',
+          checkmark: '(?:usuario.{0,50}marc.{0,30}(?:complet|terminad)|marc.{0,30}(?:complet|terminad).{0,30}usuario)',
+        ),
+        'fr': (
+          resolution:
+              r'\b(?:résolu|corrig|implément|appliqu|déploy|vérifi|validé)',
+          checkmark: '(?:utilisateur.{0,50}marqu.{0,30}(?:termin|achev|compl)|marqu.{0,30}(?:termin|achev|compl).{0,30}utilisateur)',
+        ),
+        'ro': (
+          resolution: r'\b(?:rezolvat|remediat|implementat|aplicat|lansat|verificat|validat)',
+          checkmark: '(?:utilizator.{0,50}marcat.{0,30}(?:finalizat|complet)|marcat.{0,30}(?:finalizat|complet).{0,30}utilizator)',
+        ),
+      };
 
   static const _activeRiskTermsByLanguage = <String, List<String>>{
     'en': [

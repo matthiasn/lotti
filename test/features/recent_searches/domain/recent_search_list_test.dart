@@ -13,7 +13,7 @@ RecentSearch _habits(String query) =>
 /// vocabulary, so repeats, casing variants, prefixes and unrecordable input
 /// all collide often instead of once in a thousand runs.
 class _GeneratedRecording {
-  const _GeneratedRecording(this.surface, this.rawQuery);
+  const new(this.surface, this.rawQuery);
 
   final RecentSearchSurface surface;
   final String rawQuery;

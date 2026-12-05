@@ -93,22 +93,20 @@ void main() {
         agentId: any(named: 'agentId'),
       ),
     ).thenAnswer(
-      (_) async =>
-          AgentDomainEntity.agent(
-                id: agentId,
-                agentId: agentId,
-                kind: AgentKinds.goalAgent,
-                displayName: 'Gym 3×/week',
-                lifecycle: AgentLifecycle.active,
-                mode: AgentInteractionMode.autonomous,
-                allowedCategoryIds: const {},
-                currentStateId: '$agentId:state',
-                config: const AgentConfig(),
-                createdAt: DateTime(2026),
-                updatedAt: DateTime(2026),
-                vectorClock: null,
-              )
-              as AgentIdentityEntity,
+      (_) async => AgentDomainEntity.agent(
+        id: agentId,
+        agentId: agentId,
+        kind: AgentKinds.goalAgent,
+        displayName: 'Gym 3×/week',
+        lifecycle: AgentLifecycle.active,
+        mode: AgentInteractionMode.autonomous,
+        allowedCategoryIds: const {},
+        currentStateId: '$agentId:state',
+        config: const AgentConfig(),
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+        vectorClock: null,
+      ) as AgentIdentityEntity,
     );
   });
 
@@ -339,22 +337,20 @@ void main() {
   });
 
   test('legacy goal configs keep automatic refreshes enabled', () {
-    final legacy =
-        AgentDomainEntity.agent(
-              id: agentId,
-              agentId: agentId,
-              kind: AgentKinds.goalAgent,
-              displayName: 'Goal',
-              lifecycle: AgentLifecycle.active,
-              mode: AgentInteractionMode.autonomous,
-              allowedCategoryIds: const {},
-              currentStateId: '$agentId:state',
-              config: const AgentConfig(),
-              createdAt: DateTime(2026),
-              updatedAt: DateTime(2026),
-              vectorClock: null,
-            )
-            as AgentIdentityEntity;
+    final legacy = AgentDomainEntity.agent(
+      id: agentId,
+      agentId: agentId,
+      kind: AgentKinds.goalAgent,
+      displayName: 'Goal',
+      lifecycle: AgentLifecycle.active,
+      mode: AgentInteractionMode.autonomous,
+      allowedCategoryIds: const {},
+      currentStateId: '$agentId:state',
+      config: const AgentConfig(),
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+      vectorClock: null,
+    ) as AgentIdentityEntity;
 
     expect(GoalAgentService.automaticUpdatesEnabled(legacy), isTrue);
     expect(
@@ -368,22 +364,20 @@ void main() {
   });
 
   test('an active automatic goal queues the deferred Phase A arm', () async {
-    final identity =
-        AgentDomainEntity.agent(
-              id: agentId,
-              agentId: agentId,
-              kind: AgentKinds.goalAgent,
-              displayName: 'Goal',
-              lifecycle: AgentLifecycle.active,
-              mode: AgentInteractionMode.autonomous,
-              allowedCategoryIds: const {},
-              currentStateId: '$agentId:state',
-              config: const AgentConfig(automaticUpdatesEnabled: true),
-              createdAt: DateTime(2026),
-              updatedAt: DateTime(2026),
-              vectorClock: null,
-            )
-            as AgentIdentityEntity;
+    final identity = AgentDomainEntity.agent(
+      id: agentId,
+      agentId: agentId,
+      kind: AgentKinds.goalAgent,
+      displayName: 'Goal',
+      lifecycle: AgentLifecycle.active,
+      mode: AgentInteractionMode.autonomous,
+      allowedCategoryIds: const {},
+      currentStateId: '$agentId:state',
+      config: const AgentConfig(automaticUpdatesEnabled: true),
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+      vectorClock: null,
+    ) as AgentIdentityEntity;
     when(() => repository.getEntity(agentId)).thenAnswer((_) async => identity);
 
     await service.scheduleAutomaticReportRefresh(agentId);
@@ -402,22 +396,20 @@ void main() {
     AgentIdentityEntity identity({
       bool enabled = false,
       AgentLifecycle lifecycle = AgentLifecycle.active,
-    }) =>
-        AgentDomainEntity.agent(
-              id: agentId,
-              agentId: agentId,
-              kind: AgentKinds.goalAgent,
-              displayName: 'Goal',
-              lifecycle: lifecycle,
-              mode: AgentInteractionMode.autonomous,
-              allowedCategoryIds: const {},
-              currentStateId: '$agentId:state',
-              config: AgentConfig(automaticUpdatesEnabled: enabled),
-              createdAt: DateTime(2026),
-              updatedAt: DateTime(2026),
-              vectorClock: null,
-            )
-            as AgentIdentityEntity;
+    }) => AgentDomainEntity.agent(
+      id: agentId,
+      agentId: agentId,
+      kind: AgentKinds.goalAgent,
+      displayName: 'Goal',
+      lifecycle: lifecycle,
+      mode: AgentInteractionMode.autonomous,
+      allowedCategoryIds: const {},
+      currentStateId: '$agentId:state',
+      config: AgentConfig(automaticUpdatesEnabled: enabled),
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+      vectorClock: null,
+    ) as AgentIdentityEntity;
     when(
       () => repository.getEntity(agentId),
     ).thenAnswer((_) async => identity());
@@ -442,22 +434,20 @@ void main() {
 
   test('turning automatic refreshes off persists the preference and cancels '
       'only pending work', () async {
-    final identity =
-        AgentDomainEntity.agent(
-              id: agentId,
-              agentId: agentId,
-              kind: AgentKinds.goalAgent,
-              displayName: 'Goal',
-              lifecycle: AgentLifecycle.active,
-              mode: AgentInteractionMode.autonomous,
-              allowedCategoryIds: const {},
-              currentStateId: '$agentId:state',
-              config: const AgentConfig(automaticUpdatesEnabled: true),
-              createdAt: DateTime(2026),
-              updatedAt: DateTime(2026),
-              vectorClock: null,
-            )
-            as AgentIdentityEntity;
+    final identity = AgentDomainEntity.agent(
+      id: agentId,
+      agentId: agentId,
+      kind: AgentKinds.goalAgent,
+      displayName: 'Goal',
+      lifecycle: AgentLifecycle.active,
+      mode: AgentInteractionMode.autonomous,
+      allowedCategoryIds: const {},
+      currentStateId: '$agentId:state',
+      config: const AgentConfig(automaticUpdatesEnabled: true),
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+      vectorClock: null,
+    ) as AgentIdentityEntity;
     when(() => repository.getEntity(agentId)).thenAnswer((_) async => identity);
     await service.updateAutomaticUpdates(agentId: agentId, enabled: false);
 
@@ -488,33 +478,30 @@ void main() {
       // old value until its provider is rebuilt from scratch.
       AgentIdentityEntity identity({required bool enabled}) =>
           AgentDomainEntity.agent(
-                id: agentId,
-                agentId: agentId,
-                kind: AgentKinds.goalAgent,
-                displayName: 'Goal',
-                lifecycle: AgentLifecycle.active,
-                mode: AgentInteractionMode.autonomous,
-                allowedCategoryIds: const {},
-                currentStateId: '$agentId:state',
-                config: AgentConfig(automaticUpdatesEnabled: enabled),
-                createdAt: DateTime(2026),
-                updatedAt: DateTime(2026),
-                vectorClock: null,
-              )
-              as AgentIdentityEntity;
+            id: agentId,
+            agentId: agentId,
+            kind: AgentKinds.goalAgent,
+            displayName: 'Goal',
+            lifecycle: AgentLifecycle.active,
+            mode: AgentInteractionMode.autonomous,
+            allowedCategoryIds: const {},
+            currentStateId: '$agentId:state',
+            config: AgentConfig(automaticUpdatesEnabled: enabled),
+            createdAt: DateTime(2026),
+            updatedAt: DateTime(2026),
+            vectorClock: null,
+          ) as AgentIdentityEntity;
       when(
         () => repository.getEntity(agentId),
       ).thenAnswer((_) async => identity(enabled: false));
       when(() => repository.getAgentState(agentId)).thenAnswer(
-        (_) async =>
-            AgentDomainEntity.agentState(
-                  id: '$agentId:state',
-                  agentId: agentId,
-                  slots: const AgentSlots(),
-                  updatedAt: DateTime(2026, 8, 13, 12),
-                  vectorClock: null,
-                )
-                as AgentStateEntity,
+        (_) async => AgentDomainEntity.agentState(
+          id: '$agentId:state',
+          agentId: agentId,
+          slots: const AgentSlots(),
+          updatedAt: DateTime(2026, 8, 13, 12),
+          vectorClock: null,
+        ) as AgentStateEntity,
       );
 
       await service.updateAutomaticUpdates(agentId: agentId, enabled: true);
@@ -571,25 +558,23 @@ void main() {
     AgentIdentityEntity goal({
       String? languageCode,
       String kind = AgentKinds.goalAgent,
-    }) =>
-        AgentDomainEntity.agent(
-              id: agentId,
-              agentId: agentId,
-              kind: kind,
-              displayName: 'Goal',
-              lifecycle: AgentLifecycle.active,
-              mode: AgentInteractionMode.autonomous,
-              allowedCategoryIds: const {},
-              currentStateId: '$agentId:state',
-              config: AgentConfig(
-                automaticUpdatesEnabled: true,
-                languageCode: languageCode,
-              ),
-              createdAt: DateTime(2026),
-              updatedAt: DateTime(2026),
-              vectorClock: null,
-            )
-            as AgentIdentityEntity;
+    }) => AgentDomainEntity.agent(
+      id: agentId,
+      agentId: agentId,
+      kind: kind,
+      displayName: 'Goal',
+      lifecycle: AgentLifecycle.active,
+      mode: AgentInteractionMode.autonomous,
+      allowedCategoryIds: const {},
+      currentStateId: '$agentId:state',
+      config: AgentConfig(
+        automaticUpdatesEnabled: true,
+        languageCode: languageCode,
+      ),
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+      vectorClock: null,
+    ) as AgentIdentityEntity;
 
     test('stores the picked language on the identity, keeping the rest of '
         'its config, and pings the UI', () async {
@@ -703,37 +688,34 @@ void main() {
       'report', () async {
     AgentIdentityEntity identity({required bool enabled}) =>
         AgentDomainEntity.agent(
-              id: agentId,
-              agentId: agentId,
-              kind: AgentKinds.goalAgent,
-              displayName: 'Goal',
-              lifecycle: AgentLifecycle.active,
-              mode: AgentInteractionMode.autonomous,
-              allowedCategoryIds: const {},
-              currentStateId: '$agentId:state',
-              config: AgentConfig(automaticUpdatesEnabled: enabled),
-              createdAt: DateTime(2026),
-              updatedAt: DateTime(2026),
-              vectorClock: null,
-            )
-            as AgentIdentityEntity;
+          id: agentId,
+          agentId: agentId,
+          kind: AgentKinds.goalAgent,
+          displayName: 'Goal',
+          lifecycle: AgentLifecycle.active,
+          mode: AgentInteractionMode.autonomous,
+          allowedCategoryIds: const {},
+          currentStateId: '$agentId:state',
+          config: AgentConfig(automaticUpdatesEnabled: enabled),
+          createdAt: DateTime(2026),
+          updatedAt: DateTime(2026),
+          vectorClock: null,
+        ) as AgentIdentityEntity;
     var reads = 0;
     when(() => repository.getEntity(agentId)).thenAnswer((_) async {
       reads++;
       return identity(enabled: reads > 1);
     });
     when(() => repository.getAgentState(agentId)).thenAnswer(
-      (_) async =>
-          AgentDomainEntity.agentState(
-                id: '$agentId:state',
-                agentId: agentId,
-                slots: const AgentSlots(),
-                updatedAt: DateTime(2026, 8, 13, 12),
-                vectorClock: null,
-                reportFreshAt: DateTime(2026, 8, 13, 10),
-                reportStaleAt: DateTime(2026, 8, 13, 11),
-              )
-              as AgentStateEntity,
+      (_) async => AgentDomainEntity.agentState(
+        id: '$agentId:state',
+        agentId: agentId,
+        slots: const AgentSlots(),
+        updatedAt: DateTime(2026, 8, 13, 12),
+        vectorClock: null,
+        reportFreshAt: DateTime(2026, 8, 13, 10),
+        reportStaleAt: DateTime(2026, 8, 13, 11),
+      ) as AgentStateEntity,
     );
 
     await service.updateAutomaticUpdates(agentId: agentId, enabled: true);
@@ -757,33 +739,29 @@ void main() {
   });
 
   test('restoring a countdown reconstructs its goal-specific trigger', () {
-    final identity =
-        AgentDomainEntity.agent(
-              id: agentId,
-              agentId: agentId,
-              kind: AgentKinds.goalAgent,
-              displayName: 'Goal',
-              lifecycle: AgentLifecycle.active,
-              mode: AgentInteractionMode.autonomous,
-              allowedCategoryIds: const {},
-              currentStateId: '$agentId:state',
-              config: const AgentConfig(automaticUpdatesEnabled: true),
-              createdAt: DateTime(2026),
-              updatedAt: DateTime(2026),
-              vectorClock: null,
-            )
-            as AgentIdentityEntity;
+    final identity = AgentDomainEntity.agent(
+      id: agentId,
+      agentId: agentId,
+      kind: AgentKinds.goalAgent,
+      displayName: 'Goal',
+      lifecycle: AgentLifecycle.active,
+      mode: AgentInteractionMode.autonomous,
+      allowedCategoryIds: const {},
+      currentStateId: '$agentId:state',
+      config: const AgentConfig(automaticUpdatesEnabled: true),
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+      vectorClock: null,
+    ) as AgentIdentityEntity;
     final dueAt = DateTime(2026, 8, 13, 12, 2);
-    final state =
-        AgentDomainEntity.agentState(
-              id: '$agentId:state',
-              agentId: agentId,
-              slots: const AgentSlots(),
-              updatedAt: DateTime(2026, 8, 13, 12),
-              vectorClock: null,
-              nextWakeAt: dueAt,
-            )
-            as AgentStateEntity;
+    final state = AgentDomainEntity.agentState(
+      id: '$agentId:state',
+      agentId: agentId,
+      slots: const AgentSlots(),
+      updatedAt: DateTime(2026, 8, 13, 12),
+      vectorClock: null,
+      nextWakeAt: dueAt,
+    ) as AgentStateEntity;
     when(
       () => orchestrator.restorePendingWake(
         agentId: any(named: 'agentId'),
@@ -808,32 +786,28 @@ void main() {
   });
 
   test('a disabled goal clears a restored local countdown', () {
-    final identity =
-        AgentDomainEntity.agent(
-              id: agentId,
-              agentId: agentId,
-              kind: AgentKinds.goalAgent,
-              displayName: 'Goal',
-              lifecycle: AgentLifecycle.active,
-              mode: AgentInteractionMode.autonomous,
-              allowedCategoryIds: const {},
-              currentStateId: '$agentId:state',
-              config: const AgentConfig(automaticUpdatesEnabled: false),
-              createdAt: DateTime(2026),
-              updatedAt: DateTime(2026),
-              vectorClock: null,
-            )
-            as AgentIdentityEntity;
-    final state =
-        AgentDomainEntity.agentState(
-              id: '$agentId:state',
-              agentId: agentId,
-              slots: const AgentSlots(),
-              updatedAt: DateTime(2026, 8, 13, 12),
-              vectorClock: null,
-              nextWakeAt: DateTime(2026, 8, 13, 12, 2),
-            )
-            as AgentStateEntity;
+    final identity = AgentDomainEntity.agent(
+      id: agentId,
+      agentId: agentId,
+      kind: AgentKinds.goalAgent,
+      displayName: 'Goal',
+      lifecycle: AgentLifecycle.active,
+      mode: AgentInteractionMode.autonomous,
+      allowedCategoryIds: const {},
+      currentStateId: '$agentId:state',
+      config: const AgentConfig(automaticUpdatesEnabled: false),
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+      vectorClock: null,
+    ) as AgentIdentityEntity;
+    final state = AgentDomainEntity.agentState(
+      id: '$agentId:state',
+      agentId: agentId,
+      slots: const AgentSlots(),
+      updatedAt: DateTime(2026, 8, 13, 12),
+      vectorClock: null,
+      nextWakeAt: DateTime(2026, 8, 13, 12, 2),
+    ) as AgentStateEntity;
 
     service.restorePendingReportRefresh(identity: identity, state: state);
 
@@ -1216,7 +1190,7 @@ void main() {
 }
 
 class _OrderRecordingSyncService extends MockAgentSyncService {
-  _OrderRecordingSyncService(this.order);
+  new(this.order);
 
   final List<String> order;
 

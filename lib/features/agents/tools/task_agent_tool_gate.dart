@@ -10,7 +10,7 @@ class TaskAgentWakeFacts {
   /// Deliberate: a caller that has not been taught to compute a fact gets the
   /// tool, so adding a gate can never silently remove a capability from a wake
   /// that was not updated. A gate has to be asked for.
-  const TaskAgentWakeFacts({
+  const new({
     this.hasChecklistItems = true,
     this.hasTimeRecords = true,
     this.hasLabelDefinitions = true,

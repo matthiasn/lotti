@@ -34,9 +34,9 @@ enum _ReplicaChecklistOp {
 }
 
 class _ReplicaChecklistStep {
-  const _ReplicaChecklistStep(this.op, this.device, this.arg);
+  const new(this.op, this.device, this.arg);
 
-  factory _ReplicaChecklistStep.decode(int code) => _ReplicaChecklistStep(
+  factory decode(int code) => _ReplicaChecklistStep(
     _ReplicaChecklistOp.values[code % _ReplicaChecklistOp.values.length],
     (code ~/ _ReplicaChecklistOp.values.length) % 2,
     code ~/ (_ReplicaChecklistOp.values.length * 2),
@@ -77,7 +77,7 @@ const _maxReplicaOps = 6;
 /// it, and every write through its own write decision. What it stores is
 /// sent to the other device.
 class _ReplicaPersistence extends Fake implements PersistenceLogic {
-  _ReplicaPersistence(this.device);
+  new(this.device);
 
   final _ReplicaDevice device;
 
@@ -163,7 +163,7 @@ class _ReplicaPersistence extends Fake implements PersistenceLogic {
 final _replicaDate = DateTime(2024, 3, 15, 9);
 
 class _ReplicaDevice {
-  _ReplicaDevice(this.index, this.bench)
+  new(this.index, this.bench)
     : host = 'host-$index',
       db = JournalDb(inMemoryDatabase: true),
       settings = SettingsDb(inMemoryDatabase: true);
@@ -201,7 +201,7 @@ class _ReplicaDevice {
 }
 
 class _ReplicaChecklistBench {
-  _ReplicaChecklistBench() {
+  new() {
     devices = [_ReplicaDevice(0, this), _ReplicaDevice(1, this)];
   }
 

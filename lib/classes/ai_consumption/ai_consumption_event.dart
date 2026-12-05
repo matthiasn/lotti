@@ -26,7 +26,7 @@ part 'ai_consumption_event.g.dart';
 /// the token fields and leaves the impact fields null.
 @freezed
 abstract class AiConsumptionEvent with _$AiConsumptionEvent {
-  const factory AiConsumptionEvent({
+  const factory({
     /// Globally-unique id (uuid), minted once at capture time.
     required String id,
 
@@ -127,6 +127,6 @@ abstract class AiConsumptionEvent with _$AiConsumptionEvent {
     String? upstreamProviderId,
   }) = _AiConsumptionEvent;
 
-  factory AiConsumptionEvent.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$AiConsumptionEventFromJson(json);
 }

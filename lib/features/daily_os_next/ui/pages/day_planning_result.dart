@@ -8,13 +8,13 @@ import 'package:lotti/features/daily_os_next/logic/day_agent_capture_models.dart
 /// a "looks good" with nothing to adapt); a non-null result means a real plan
 /// landed.
 sealed class DayPlanningResult {
-  const DayPlanningResult();
+  const new();
 }
 
 /// A brand-new plan was drafted and persisted (the `DayPlanningCreate` flow
 /// reached `DraftingPhase.ready` with a non-null draft).
 final class DayPlanningCreated extends DayPlanningResult {
-  const DayPlanningCreated({
+  const new({
     this.createdTaskIds = const [],
   });
 
@@ -27,7 +27,7 @@ final class DayPlanningCreated extends DayPlanningResult {
 /// An existing plan was adapted and persisted via the `DayPlanningAdapt`
 /// (Refine) flow.
 final class DayPlanningAdapted extends DayPlanningResult {
-  const DayPlanningAdapted();
+  const new();
 }
 
 /// Attributes the task ids newly created by a drafting run.

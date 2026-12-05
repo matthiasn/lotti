@@ -36,7 +36,7 @@ String frontDayPlanId(DateTime day) => day.ymd;
 /// the turn is shown changed.
 @immutable
 class FrontEntityReference {
-  const FrontEntityReference({
+  const new({
     required this.kind,
     required this.id,
     required this.title,
@@ -103,7 +103,7 @@ class FrontEntityReference {
 /// person as the app's own card or row for it reads them.
 @immutable
 sealed class FrontEntityPreview {
-  const FrontEntityPreview({required this.entityId, required this.entityKind});
+  const new({required this.entityId, required this.entityKind});
 
   final String entityId;
   final FrontEntityKind entityKind;
@@ -113,7 +113,7 @@ sealed class FrontEntityPreview {
 /// one-liner, status, category, when it is due and how long it is estimated
 /// to take.
 class FrontTaskPreview extends FrontEntityPreview {
-  const FrontTaskPreview({
+  const new({
     required super.entityId,
     required this.title,
     required this.status,
@@ -183,7 +183,7 @@ class FrontTaskPreview extends FrontEntityPreview {
 /// — cover, rating, category, date, status and summary resolved from it and
 /// its links the way its own page resolves them, so the two never disagree.
 class FrontEventPreview extends FrontEntityPreview {
-  FrontEventPreview(this.event)
+  new(this.event)
     : super(entityId: event.meta.id, entityKind: FrontEntityKind.event);
 
   final JournalEvent event;
@@ -202,7 +202,7 @@ class FrontEventPreview extends FrontEntityPreview {
 /// One block of a day's plan, as its card lists it.
 @immutable
 class FrontPlanBlock {
-  const FrontPlanBlock({
+  const new({
     required this.title,
     required this.start,
     required this.end,
@@ -234,7 +234,7 @@ class FrontPlanBlock {
 /// A day's plan as its preview card shows it: the day, and its blocks in the
 /// order they run.
 class FrontDayPlanPreview extends FrontEntityPreview {
-  FrontDayPlanPreview({required this.day, required this.blocks})
+  new({required this.day, required this.blocks})
     : super(entityId: frontDayPlanId(day), entityKind: FrontEntityKind.dayPlan);
 
   /// The planned day, at local midnight.
@@ -258,7 +258,7 @@ class FrontDayPlanPreview extends FrontEntityPreview {
 /// tasks there are and how many are done — the row the Projects list draws
 /// for it.
 class FrontProjectPreview extends FrontEntityPreview {
-  FrontProjectPreview({
+  new({
     required this.project,
     required this.totalTaskCount,
     required this.completedTaskCount,
@@ -286,7 +286,7 @@ class FrontProjectPreview extends FrontEntityPreview {
 /// A person as their preview card shows them: the person, and their newest
 /// check-in — the row the People list draws for them.
 class FrontPersonPreview extends FrontEntityPreview {
-  FrontPersonPreview({required this.person, this.lastCheckIn})
+  new({required this.person, this.lastCheckIn})
     : super(entityId: person.meta.id, entityKind: FrontEntityKind.person);
 
   final RelationshipEntry person;

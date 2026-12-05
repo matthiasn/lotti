@@ -225,17 +225,15 @@ void main() {
         ),
       );
 
-      final transcriptionSkill =
-          AiConfig.skill(
-                id: 'skill-transcription',
-                name: 'Transcription',
-                createdAt: DateTime(2024, 3, 15),
-                skillType: SkillType.transcription,
-                requiredInputModalities: [Modality.audio],
-                systemInstructions: 'System',
-                userInstructions: 'User',
-              )
-              as AiConfigSkill;
+      final transcriptionSkill = AiConfig.skill(
+        id: 'skill-transcription',
+        name: 'Transcription',
+        createdAt: DateTime(2024, 3, 15),
+        skillType: SkillType.transcription,
+        requiredInputModalities: [Modality.audio],
+        systemInstructions: 'System',
+        userInstructions: 'User',
+      ) as AiConfigSkill;
 
       final testContainer = ProviderContainer(
         overrides: withServiceOverrides([
@@ -532,17 +530,16 @@ void main() {
       String? description,
     }) {
       return AiConfig.skill(
-            id: id,
-            name: name,
-            createdAt: DateTime(2024, 3, 15),
-            skillType: skillType,
-            requiredInputModalities: modalities,
-            contextPolicy: contextPolicy,
-            systemInstructions: 'System instructions for $name',
-            userInstructions: 'User instructions for $name',
-            description: description,
-          )
-          as AiConfigSkill;
+        id: id,
+        name: name,
+        createdAt: DateTime(2024, 3, 15),
+        skillType: skillType,
+        requiredInputModalities: modalities,
+        contextPolicy: contextPolicy,
+        systemInstructions: 'System instructions for $name',
+        userInstructions: 'User instructions for $name',
+        description: description,
+      ) as AiConfigSkill;
     }
 
     test(
@@ -1004,54 +1001,46 @@ void main() {
         skillType: SkillType.transcription,
         modalities: [Modality.audio],
       );
-      final audioSummary =
-          AiConfig.skill(
-                id: 'skill-audio-summary',
-                name: 'Summarize Recording',
-                createdAt: DateTime(2024, 3, 15),
-                skillType: SkillType.audioSummary,
-                requiredInputModalities: [Modality.audio],
-                contextPolicy: ContextPolicy.fullTask,
-                systemInstructions: 'System',
-                userInstructions: 'User',
-              )
-              as AiConfigSkill;
-      final taskContextTranscribe =
-          AiConfig.skill(
-                id: 'skill-transcribe-task',
-                name: 'Transcribe (Task Context)',
-                createdAt: DateTime(2024, 3, 15),
-                skillType: SkillType.transcription,
-                requiredInputModalities: [Modality.audio],
-                contextPolicy: ContextPolicy.fullTask,
-                systemInstructions: 'System',
-                userInstructions: 'User',
-              )
-              as AiConfigSkill;
-      final coverArt =
-          AiConfig.skill(
-                id: 'skill-cover-art',
-                name: 'Cover Art',
-                createdAt: DateTime(2024, 3, 15),
-                skillType: SkillType.imageGeneration,
-                requiredInputModalities: [Modality.text],
-                contextPolicy: ContextPolicy.fullTask,
-                systemInstructions: 'System',
-                userInstructions: 'User',
-              )
-              as AiConfigSkill;
-      final compactCoverArt =
-          AiConfig.skill(
-                id: 'skill-cover-art-compact',
-                name: 'Cover Art Compact',
-                createdAt: DateTime(2024, 3, 15),
-                skillType: SkillType.imageGeneration,
-                requiredInputModalities: [Modality.text],
-                contextPolicy: ContextPolicy.taskSummary,
-                systemInstructions: 'System',
-                userInstructions: 'User',
-              )
-              as AiConfigSkill;
+      final audioSummary = AiConfig.skill(
+        id: 'skill-audio-summary',
+        name: 'Summarize Recording',
+        createdAt: DateTime(2024, 3, 15),
+        skillType: SkillType.audioSummary,
+        requiredInputModalities: [Modality.audio],
+        contextPolicy: ContextPolicy.fullTask,
+        systemInstructions: 'System',
+        userInstructions: 'User',
+      ) as AiConfigSkill;
+      final taskContextTranscribe = AiConfig.skill(
+        id: 'skill-transcribe-task',
+        name: 'Transcribe (Task Context)',
+        createdAt: DateTime(2024, 3, 15),
+        skillType: SkillType.transcription,
+        requiredInputModalities: [Modality.audio],
+        contextPolicy: ContextPolicy.fullTask,
+        systemInstructions: 'System',
+        userInstructions: 'User',
+      ) as AiConfigSkill;
+      final coverArt = AiConfig.skill(
+        id: 'skill-cover-art',
+        name: 'Cover Art',
+        createdAt: DateTime(2024, 3, 15),
+        skillType: SkillType.imageGeneration,
+        requiredInputModalities: [Modality.text],
+        contextPolicy: ContextPolicy.fullTask,
+        systemInstructions: 'System',
+        userInstructions: 'User',
+      ) as AiConfigSkill;
+      final compactCoverArt = AiConfig.skill(
+        id: 'skill-cover-art-compact',
+        name: 'Cover Art Compact',
+        createdAt: DateTime(2024, 3, 15),
+        skillType: SkillType.imageGeneration,
+        requiredInputModalities: [Modality.text],
+        contextPolicy: ContextPolicy.taskSummary,
+        systemInstructions: 'System',
+        userInstructions: 'User',
+      ) as AiConfigSkill;
 
       final testContainer = ProviderContainer(
         overrides: withServiceOverrides([
@@ -1275,18 +1264,16 @@ void main() {
             dateTo: DateTime(2024, 3, 15),
           ),
         );
-        final coverArtSkill =
-            AiConfig.skill(
-                  id: 'skill-cover-task-filter',
-                  name: 'Generate Cover Art',
-                  createdAt: DateTime(2024, 3, 15),
-                  skillType: SkillType.imageGeneration,
-                  requiredInputModalities: [Modality.text],
-                  contextPolicy: ContextPolicy.taskSummary,
-                  systemInstructions: 'System',
-                  userInstructions: 'User',
-                )
-                as AiConfigSkill;
+        final coverArtSkill = AiConfig.skill(
+          id: 'skill-cover-task-filter',
+          name: 'Generate Cover Art',
+          createdAt: DateTime(2024, 3, 15),
+          skillType: SkillType.imageGeneration,
+          requiredInputModalities: [Modality.text],
+          contextPolicy: ContextPolicy.taskSummary,
+          systemInstructions: 'System',
+          userInstructions: 'User',
+        ) as AiConfigSkill;
 
         final testContainer = ProviderContainer(
           overrides: withServiceOverrides([
@@ -1353,18 +1340,16 @@ void main() {
         scenario,
       ) async {
         final entity = scenario.buildEntity();
-        final skill =
-            AiConfig.skill(
-                  id: 'generated-skill',
-                  name: 'Generated',
-                  createdAt: DateTime(2024, 3, 15),
-                  skillType: scenario.skillType,
-                  requiredInputModalities: scenario.modalities,
-                  contextPolicy: scenario.contextPolicy,
-                  systemInstructions: 'sys',
-                  userInstructions: 'user',
-                )
-                as AiConfigSkill;
+        final skill = AiConfig.skill(
+          id: 'generated-skill',
+          name: 'Generated',
+          createdAt: DateTime(2024, 3, 15),
+          skillType: scenario.skillType,
+          requiredInputModalities: scenario.modalities,
+          contextPolicy: scenario.contextPolicy,
+          systemInstructions: 'sys',
+          userInstructions: 'user',
+        ) as AiConfigSkill;
 
         final testContainer = ProviderContainer(
           overrides: withServiceOverrides([
@@ -1447,17 +1432,15 @@ void main() {
     test(
       'returns early when no linkedTaskId and entity has no category',
       () async {
-        final skill =
-            AiConfig.skill(
-                  id: 'skill-1',
-                  name: 'Test Skill',
-                  createdAt: DateTime(2024, 3, 15),
-                  skillType: SkillType.transcription,
-                  requiredInputModalities: [Modality.audio],
-                  systemInstructions: 'System',
-                  userInstructions: 'User',
-                )
-                as AiConfigSkill;
+        final skill = AiConfig.skill(
+          id: 'skill-1',
+          name: 'Test Skill',
+          createdAt: DateTime(2024, 3, 15),
+          skillType: SkillType.transcription,
+          requiredInputModalities: [Modality.audio],
+          systemInstructions: 'System',
+          userInstructions: 'User',
+        ) as AiConfigSkill;
 
         // Standalone audio entry with no category — no profile resolvable.
         final audioEntity = JournalAudio(
@@ -1513,17 +1496,15 @@ void main() {
     );
 
     test('returns early when no profile configured for task', () async {
-      final skill =
-          AiConfig.skill(
-                id: 'skill-2',
-                name: 'Transcription',
-                createdAt: DateTime(2024, 3, 15),
-                skillType: SkillType.transcription,
-                requiredInputModalities: [Modality.audio],
-                systemInstructions: 'System',
-                userInstructions: 'User',
-              )
-              as AiConfigSkill;
+      final skill = AiConfig.skill(
+        id: 'skill-2',
+        name: 'Transcription',
+        createdAt: DateTime(2024, 3, 15),
+        skillType: SkillType.transcription,
+        requiredInputModalities: [Modality.audio],
+        systemInstructions: 'System',
+        userInstructions: 'User',
+      ) as AiConfigSkill;
 
       when(
         () => mockResolver.resolveForSubject('task-no-profile'),
@@ -1560,17 +1541,15 @@ void main() {
       'transcribes a category-less entry via the direct fallback, and '
       'surfaces a retryable failure when there is none',
       () async {
-        final skill =
-            AiConfig.skill(
-                  id: 'skill-fallback',
-                  name: 'Transcription',
-                  createdAt: DateTime(2024, 3, 15),
-                  skillType: SkillType.transcription,
-                  requiredInputModalities: [Modality.audio],
-                  systemInstructions: 'System',
-                  userInstructions: 'User',
-                )
-                as AiConfigSkill;
+        final skill = AiConfig.skill(
+          id: 'skill-fallback',
+          name: 'Transcription',
+          createdAt: DateTime(2024, 3, 15),
+          skillType: SkillType.transcription,
+          requiredInputModalities: [Modality.audio],
+          systemInstructions: 'System',
+          userInstructions: 'User',
+        ) as AiConfigSkill;
 
         // A goal check-in: audio linked to a goal, so no task and no category.
         final audioEntity = JournalAudio(
@@ -1599,16 +1578,14 @@ void main() {
           (_) async => [],
         );
 
-        final provider =
-            AiConfig.inferenceProvider(
-                  id: 'provider-stt',
-                  name: 'STT',
-                  inferenceProviderType: InferenceProviderType.openAi,
-                  apiKey: 'key',
-                  baseUrl: 'https://api.openai.com',
-                  createdAt: DateTime(2024, 3, 15),
-                )
-                as AiConfigInferenceProvider;
+        final provider = AiConfig.inferenceProvider(
+          id: 'provider-stt',
+          name: 'STT',
+          inferenceProviderType: InferenceProviderType.openAi,
+          apiKey: 'key',
+          baseUrl: 'https://api.openai.com',
+          createdAt: DateTime(2024, 3, 15),
+        ) as AiConfigInferenceProvider;
         when(
           () => mockAutomationService.resolveTranscriptionFallback(
             subjectId: any(named: 'subjectId'),
@@ -1751,17 +1728,15 @@ void main() {
       'a declined transcription is recorded as failed work, and a broken '
       'recorder of that failure still declines quietly',
       () async {
-        final skill =
-            AiConfig.skill(
-                  id: 'skill-declined',
-                  name: 'Transcription',
-                  createdAt: DateTime(2024, 3, 15),
-                  skillType: SkillType.transcription,
-                  requiredInputModalities: [Modality.audio],
-                  systemInstructions: 'System',
-                  userInstructions: 'User',
-                )
-                as AiConfigSkill;
+        final skill = AiConfig.skill(
+          id: 'skill-declined',
+          name: 'Transcription',
+          createdAt: DateTime(2024, 3, 15),
+          skillType: SkillType.transcription,
+          requiredInputModalities: [Modality.audio],
+          systemInstructions: 'System',
+          userInstructions: 'User',
+        ) as AiConfigSkill;
         when(
           () => mockJournalDb.journalEntityById('checkin-fail'),
         ).thenAnswer((_) async => null);
@@ -1851,17 +1826,15 @@ void main() {
       'a category-less entry declines a non-transcription skill without '
       'inventing a transcription failure for it',
       () async {
-        final skill =
-            AiConfig.skill(
-                  id: 'skill-image-nocat',
-                  name: 'Image analysis',
-                  createdAt: DateTime(2024, 3, 15),
-                  skillType: SkillType.imageAnalysis,
-                  requiredInputModalities: [Modality.image],
-                  systemInstructions: 'System',
-                  userInstructions: 'User',
-                )
-                as AiConfigSkill;
+        final skill = AiConfig.skill(
+          id: 'skill-image-nocat',
+          name: 'Image analysis',
+          createdAt: DateTime(2024, 3, 15),
+          skillType: SkillType.imageAnalysis,
+          requiredInputModalities: [Modality.image],
+          systemInstructions: 'System',
+          userInstructions: 'User',
+        ) as AiConfigSkill;
         when(
           () => mockJournalDb.journalEntityById('image-nocat'),
         ).thenAnswer((_) async => null);
@@ -1963,17 +1936,15 @@ void main() {
       'an image analysis on a model picked in the popup runs although no '
       'profile resolves — category-less entry or category-less event',
       () async {
-        final skill =
-            AiConfig.skill(
-                  id: 'skill-image-picked',
-                  name: 'Image analysis',
-                  createdAt: DateTime(2024, 3, 15),
-                  skillType: SkillType.imageAnalysis,
-                  requiredInputModalities: [Modality.image],
-                  systemInstructions: 'System',
-                  userInstructions: 'User',
-                )
-                as AiConfigSkill;
+        final skill = AiConfig.skill(
+          id: 'skill-image-picked',
+          name: 'Image analysis',
+          createdAt: DateTime(2024, 3, 15),
+          skillType: SkillType.imageAnalysis,
+          requiredInputModalities: [Modality.image],
+          systemInstructions: 'System',
+          userInstructions: 'User',
+        ) as AiConfigSkill;
         when(
           () => mockJournalDb.journalEntityById('image-picked'),
         ).thenAnswer((_) async => null);
@@ -2045,27 +2016,23 @@ void main() {
     test(
       'a profile with no transcription slot declines instead of stalling',
       () async {
-        final skill =
-            AiConfig.skill(
-                  id: 'skill-no-slot',
-                  name: 'Transcription',
-                  createdAt: DateTime(2024, 3, 15),
-                  skillType: SkillType.transcription,
-                  requiredInputModalities: [Modality.audio],
-                  systemInstructions: 'System',
-                  userInstructions: 'User',
-                )
-                as AiConfigSkill;
-        final provider =
-            AiConfig.inferenceProvider(
-                  id: 'provider-thinking',
-                  name: 'Thinking only',
-                  inferenceProviderType: InferenceProviderType.openAi,
-                  apiKey: 'key',
-                  baseUrl: 'https://api.openai.com',
-                  createdAt: DateTime(2024, 3, 15),
-                )
-                as AiConfigInferenceProvider;
+        final skill = AiConfig.skill(
+          id: 'skill-no-slot',
+          name: 'Transcription',
+          createdAt: DateTime(2024, 3, 15),
+          skillType: SkillType.transcription,
+          requiredInputModalities: [Modality.audio],
+          systemInstructions: 'System',
+          userInstructions: 'User',
+        ) as AiConfigSkill;
+        final provider = AiConfig.inferenceProvider(
+          id: 'provider-thinking',
+          name: 'Thinking only',
+          inferenceProviderType: InferenceProviderType.openAi,
+          apiKey: 'key',
+          baseUrl: 'https://api.openai.com',
+          createdAt: DateTime(2024, 3, 15),
+        ) as AiConfigInferenceProvider;
         // A profile that resolves but owns no transcription model: the shape a
         // hand-picked thinking model produces.
         when(
@@ -2121,9 +2088,8 @@ void main() {
       final bench = AiInteractionCaptureTestBench.create()..register();
       addTearDown(bench.unregister);
       final logger = MockDomainLogger();
-      getIt
-        ..unregister<DomainLogger>()
-        ..registerSingleton<DomainLogger>(logger);
+      await getIt.unregister<DomainLogger>();
+      getIt.registerSingleton<DomainLogger>(logger);
 
       final testContainer = ProviderContainer(
         overrides: getItServiceOverrides(),
@@ -2161,38 +2127,32 @@ void main() {
     });
 
     test('successfully routes transcription skill to runner', () async {
-      final skill =
-          AiConfig.skill(
-                id: 'skill-transcribe',
-                name: 'Transcription',
-                createdAt: DateTime(2024, 3, 15),
-                skillType: SkillType.transcription,
-                requiredInputModalities: [Modality.audio],
-                systemInstructions: 'System',
-                userInstructions: 'User',
-              )
-              as AiConfigSkill;
+      final skill = AiConfig.skill(
+        id: 'skill-transcribe',
+        name: 'Transcription',
+        createdAt: DateTime(2024, 3, 15),
+        skillType: SkillType.transcription,
+        requiredInputModalities: [Modality.audio],
+        systemInstructions: 'System',
+        userInstructions: 'User',
+      ) as AiConfigSkill;
 
-      final thinkingProvider =
-          AiConfig.inferenceProvider(
-                id: 'anthropic-prov',
-                name: 'Anthropic',
-                inferenceProviderType: InferenceProviderType.anthropic,
-                apiKey: 'key',
-                baseUrl: 'https://api.anthropic.com',
-                createdAt: DateTime(2024, 3, 15),
-              )
-              as AiConfigInferenceProvider;
-      final transcriptionProvider =
-          AiConfig.inferenceProvider(
-                id: 'gemini-prov',
-                name: 'Gemini',
-                inferenceProviderType: InferenceProviderType.gemini,
-                apiKey: 'key',
-                baseUrl: 'https://api.google.com',
-                createdAt: DateTime(2024, 3, 15),
-              )
-              as AiConfigInferenceProvider;
+      final thinkingProvider = AiConfig.inferenceProvider(
+        id: 'anthropic-prov',
+        name: 'Anthropic',
+        inferenceProviderType: InferenceProviderType.anthropic,
+        apiKey: 'key',
+        baseUrl: 'https://api.anthropic.com',
+        createdAt: DateTime(2024, 3, 15),
+      ) as AiConfigInferenceProvider;
+      final transcriptionProvider = AiConfig.inferenceProvider(
+        id: 'gemini-prov',
+        name: 'Gemini',
+        inferenceProviderType: InferenceProviderType.gemini,
+        apiKey: 'key',
+        baseUrl: 'https://api.google.com',
+        createdAt: DateTime(2024, 3, 15),
+      ) as AiConfigInferenceProvider;
 
       final resolvedProfile = ResolvedProfile(
         thinkingModelId: 'thinking-model',
@@ -2252,28 +2212,24 @@ void main() {
     test(
       'logs and swallows a StateError thrown by the runner',
       () async {
-        final skill =
-            AiConfig.skill(
-                  id: 'skill-transcribe',
-                  name: 'Transcription',
-                  createdAt: DateTime(2024, 3, 15),
-                  skillType: SkillType.transcription,
-                  requiredInputModalities: [Modality.audio],
-                  systemInstructions: 'System',
-                  userInstructions: 'User',
-                )
-                as AiConfigSkill;
+        final skill = AiConfig.skill(
+          id: 'skill-transcribe',
+          name: 'Transcription',
+          createdAt: DateTime(2024, 3, 15),
+          skillType: SkillType.transcription,
+          requiredInputModalities: [Modality.audio],
+          systemInstructions: 'System',
+          userInstructions: 'User',
+        ) as AiConfigSkill;
 
-        final thinkingProvider =
-            AiConfig.inferenceProvider(
-                  id: 'anthropic-prov',
-                  name: 'Anthropic',
-                  inferenceProviderType: InferenceProviderType.anthropic,
-                  apiKey: 'key',
-                  baseUrl: 'https://api.anthropic.com',
-                  createdAt: DateTime(2024, 3, 15),
-                )
-                as AiConfigInferenceProvider;
+        final thinkingProvider = AiConfig.inferenceProvider(
+          id: 'anthropic-prov',
+          name: 'Anthropic',
+          inferenceProviderType: InferenceProviderType.anthropic,
+          apiKey: 'key',
+          baseUrl: 'https://api.anthropic.com',
+          createdAt: DateTime(2024, 3, 15),
+        ) as AiConfigInferenceProvider;
         final resolvedProfile = ResolvedProfile(
           thinkingModelId: 'thinking-model',
           thinkingProvider: thinkingProvider,
@@ -2337,18 +2293,16 @@ void main() {
         '(${policy.name}) — the task-context skill too, as a goal check-in '
         'uses it, framed by what the recording belongs to',
         () async {
-          final skill =
-              AiConfig.skill(
-                    id: 'skill-transcribe',
-                    name: 'Transcription',
-                    createdAt: DateTime(2024, 3, 15),
-                    skillType: SkillType.transcription,
-                    requiredInputModalities: [Modality.audio],
-                    contextPolicy: policy,
-                    systemInstructions: 'System',
-                    userInstructions: 'User',
-                  )
-                  as AiConfigSkill;
+          final skill = AiConfig.skill(
+            id: 'skill-transcribe',
+            name: 'Transcription',
+            createdAt: DateTime(2024, 3, 15),
+            skillType: SkillType.transcription,
+            requiredInputModalities: [Modality.audio],
+            contextPolicy: policy,
+            systemInstructions: 'System',
+            userInstructions: 'User',
+          ) as AiConfigSkill;
 
           final audioEntity = JournalAudio(
             meta: Metadata(
@@ -2368,26 +2322,22 @@ void main() {
             ),
           );
 
-          final thinkingProvider =
-              AiConfig.inferenceProvider(
-                    id: 'ollama-prov',
-                    name: 'Ollama',
-                    inferenceProviderType: InferenceProviderType.ollama,
-                    apiKey: '',
-                    baseUrl: 'http://localhost:11434',
-                    createdAt: DateTime(2024, 3, 15),
-                  )
-                  as AiConfigInferenceProvider;
-          final transcriptionProvider =
-              AiConfig.inferenceProvider(
-                    id: 'ollama-voxtral',
-                    name: 'Ollama (Voxtral)',
-                    inferenceProviderType: InferenceProviderType.ollama,
-                    apiKey: '',
-                    baseUrl: 'http://localhost:11434',
-                    createdAt: DateTime(2024, 3, 15),
-                  )
-                  as AiConfigInferenceProvider;
+          final thinkingProvider = AiConfig.inferenceProvider(
+            id: 'ollama-prov',
+            name: 'Ollama',
+            inferenceProviderType: InferenceProviderType.ollama,
+            apiKey: '',
+            baseUrl: 'http://localhost:11434',
+            createdAt: DateTime(2024, 3, 15),
+          ) as AiConfigInferenceProvider;
+          final transcriptionProvider = AiConfig.inferenceProvider(
+            id: 'ollama-voxtral',
+            name: 'Ollama (Voxtral)',
+            inferenceProviderType: InferenceProviderType.ollama,
+            apiKey: '',
+            baseUrl: 'http://localhost:11434',
+            createdAt: DateTime(2024, 3, 15),
+          ) as AiConfigInferenceProvider;
           final resolvedProfile = ResolvedProfile(
             thinkingModelId: 'thinking-model',
             thinkingProvider: thinkingProvider,
@@ -2511,16 +2461,14 @@ void main() {
             duration: const Duration(minutes: 1),
           ),
         );
-        final mistral =
-            AiConfig.inferenceProvider(
-                  id: 'mistral',
-                  name: 'Mistral',
-                  inferenceProviderType: InferenceProviderType.mistral,
-                  apiKey: 'key',
-                  baseUrl: 'https://api.mistral.ai',
-                  createdAt: DateTime(2024, 3, 15),
-                )
-                as AiConfigInferenceProvider;
+        final mistral = AiConfig.inferenceProvider(
+          id: 'mistral',
+          name: 'Mistral',
+          inferenceProviderType: InferenceProviderType.mistral,
+          apiKey: 'key',
+          baseUrl: 'https://api.mistral.ai',
+          createdAt: DateTime(2024, 3, 15),
+        ) as AiConfigInferenceProvider;
         final voxtral = ResolvedProfile(
           profileId: 'mistral-eu',
           thinkingModelId: 'thinking',
@@ -2710,18 +2658,16 @@ void main() {
     test(
       'aborts standalone fullTask skill without invoking resolver',
       () async {
-        final skill =
-            AiConfig.skill(
-                  id: 'skill-cover-art',
-                  name: 'Cover Art',
-                  createdAt: DateTime(2024, 3, 15),
-                  skillType: SkillType.imageGeneration,
-                  requiredInputModalities: [Modality.text],
-                  contextPolicy: ContextPolicy.fullTask,
-                  systemInstructions: 'System',
-                  userInstructions: 'User',
-                )
-                as AiConfigSkill;
+        final skill = AiConfig.skill(
+          id: 'skill-cover-art',
+          name: 'Cover Art',
+          createdAt: DateTime(2024, 3, 15),
+          skillType: SkillType.imageGeneration,
+          requiredInputModalities: [Modality.text],
+          contextPolicy: ContextPolicy.fullTask,
+          systemInstructions: 'System',
+          userInstructions: 'User',
+        ) as AiConfigSkill;
 
         final testContainer = ProviderContainer(
           overrides: withServiceOverrides([
@@ -2754,38 +2700,32 @@ void main() {
     );
 
     test('successfully routes image analysis skill to runner', () async {
-      final skill =
-          AiConfig.skill(
-                id: 'skill-image',
-                name: 'Image Analysis',
-                createdAt: DateTime(2024, 3, 15),
-                skillType: SkillType.imageAnalysis,
-                requiredInputModalities: [Modality.image],
-                systemInstructions: 'System',
-                userInstructions: 'User',
-              )
-              as AiConfigSkill;
+      final skill = AiConfig.skill(
+        id: 'skill-image',
+        name: 'Image Analysis',
+        createdAt: DateTime(2024, 3, 15),
+        skillType: SkillType.imageAnalysis,
+        requiredInputModalities: [Modality.image],
+        systemInstructions: 'System',
+        userInstructions: 'User',
+      ) as AiConfigSkill;
 
-      final thinkingProvider =
-          AiConfig.inferenceProvider(
-                id: 'anthropic-prov',
-                name: 'Anthropic',
-                inferenceProviderType: InferenceProviderType.anthropic,
-                apiKey: 'key',
-                baseUrl: 'https://api.anthropic.com',
-                createdAt: DateTime(2024, 3, 15),
-              )
-              as AiConfigInferenceProvider;
-      final imageRecognitionProvider =
-          AiConfig.inferenceProvider(
-                id: 'openai-prov',
-                name: 'OpenAI',
-                inferenceProviderType: InferenceProviderType.openAi,
-                apiKey: 'key',
-                baseUrl: 'https://api.openai.com',
-                createdAt: DateTime(2024, 3, 15),
-              )
-              as AiConfigInferenceProvider;
+      final thinkingProvider = AiConfig.inferenceProvider(
+        id: 'anthropic-prov',
+        name: 'Anthropic',
+        inferenceProviderType: InferenceProviderType.anthropic,
+        apiKey: 'key',
+        baseUrl: 'https://api.anthropic.com',
+        createdAt: DateTime(2024, 3, 15),
+      ) as AiConfigInferenceProvider;
+      final imageRecognitionProvider = AiConfig.inferenceProvider(
+        id: 'openai-prov',
+        name: 'OpenAI',
+        inferenceProviderType: InferenceProviderType.openAi,
+        apiKey: 'key',
+        baseUrl: 'https://api.openai.com',
+        createdAt: DateTime(2024, 3, 15),
+      ) as AiConfigInferenceProvider;
 
       final resolvedProfile = ResolvedProfile(
         thinkingModelId: 'thinking-model',
@@ -2847,29 +2787,25 @@ void main() {
       'backfill path for recordings that predate the feature, and the way '
       'to refresh a stale snapshot',
       () async {
-        final skill =
-            AiConfig.skill(
-                  id: 'skill-audio-summary',
-                  name: 'Summarize Recording',
-                  createdAt: DateTime(2024, 3, 15),
-                  skillType: SkillType.audioSummary,
-                  requiredInputModalities: [Modality.audio],
-                  contextPolicy: ContextPolicy.fullTask,
-                  systemInstructions: 'System',
-                  userInstructions: 'User',
-                )
-                as AiConfigSkill;
+        final skill = AiConfig.skill(
+          id: 'skill-audio-summary',
+          name: 'Summarize Recording',
+          createdAt: DateTime(2024, 3, 15),
+          skillType: SkillType.audioSummary,
+          requiredInputModalities: [Modality.audio],
+          contextPolicy: ContextPolicy.fullTask,
+          systemInstructions: 'System',
+          userInstructions: 'User',
+        ) as AiConfigSkill;
 
-        final thinkingProvider =
-            AiConfig.inferenceProvider(
-                  id: 'anthropic-prov',
-                  name: 'Anthropic',
-                  inferenceProviderType: InferenceProviderType.anthropic,
-                  apiKey: 'key',
-                  baseUrl: 'https://api.anthropic.com',
-                  createdAt: DateTime(2024, 3, 15),
-                )
-                as AiConfigInferenceProvider;
+        final thinkingProvider = AiConfig.inferenceProvider(
+          id: 'anthropic-prov',
+          name: 'Anthropic',
+          inferenceProviderType: InferenceProviderType.anthropic,
+          apiKey: 'key',
+          baseUrl: 'https://api.anthropic.com',
+          createdAt: DateTime(2024, 3, 15),
+        ) as AiConfigInferenceProvider;
 
         when(() => mockResolver.resolveForSubject('task-sum')).thenAnswer(
           (_) async => ResolvedProfile(
@@ -2927,18 +2863,16 @@ void main() {
         'summarizes a recording no task or category profile reaches on the '
         'Settings default — ${hasDefault ? 'and runs it' : 'and declines without one'}',
         () async {
-          final skill =
-              AiConfig.skill(
-                    id: 'skill-audio-summary',
-                    name: 'Summarize Recording',
-                    createdAt: DateTime(2024, 3, 15),
-                    skillType: SkillType.audioSummary,
-                    requiredInputModalities: [Modality.audio],
-                    contextPolicy: ContextPolicy.fullTask,
-                    systemInstructions: 'System',
-                    userInstructions: 'User',
-                  )
-                  as AiConfigSkill;
+          final skill = AiConfig.skill(
+            id: 'skill-audio-summary',
+            name: 'Summarize Recording',
+            createdAt: DateTime(2024, 3, 15),
+            skillType: SkillType.audioSummary,
+            requiredInputModalities: [Modality.audio],
+            contextPolicy: ContextPolicy.fullTask,
+            systemInstructions: 'System',
+            userInstructions: 'User',
+          ) as AiConfigSkill;
           // A goal check-in's shape: no task, no category.
           final audioEntity = JournalAudio(
             meta: Metadata(
@@ -2958,16 +2892,14 @@ void main() {
           );
           final defaultProfile = ResolvedProfile(
             thinkingModelId: 'thinking-model',
-            thinkingProvider:
-                AiConfig.inferenceProvider(
-                      id: 'default-prov',
-                      name: 'Default',
-                      inferenceProviderType: InferenceProviderType.anthropic,
-                      apiKey: 'key',
-                      baseUrl: 'https://api.anthropic.com',
-                      createdAt: DateTime(2024, 3, 15),
-                    )
-                    as AiConfigInferenceProvider,
+            thinkingProvider: AiConfig.inferenceProvider(
+              id: 'default-prov',
+              name: 'Default',
+              inferenceProviderType: InferenceProviderType.anthropic,
+              apiKey: 'key',
+              baseUrl: 'https://api.anthropic.com',
+              createdAt: DateTime(2024, 3, 15),
+            ) as AiConfigInferenceProvider,
           );
           when(
             () => mockJournalDb.journalEntityById('goal-audio'),
@@ -3048,38 +2980,32 @@ void main() {
       'forward it to the runner so the per-invocation override '
       'actually takes effect',
       () async {
-        final skill =
-            AiConfig.skill(
-                  id: 'skill-image',
-                  name: 'Image Analysis',
-                  createdAt: DateTime(2024, 3, 15),
-                  skillType: SkillType.imageAnalysis,
-                  requiredInputModalities: [Modality.image],
-                  systemInstructions: 'System',
-                  userInstructions: 'User',
-                )
-                as AiConfigSkill;
+        final skill = AiConfig.skill(
+          id: 'skill-image',
+          name: 'Image Analysis',
+          createdAt: DateTime(2024, 3, 15),
+          skillType: SkillType.imageAnalysis,
+          requiredInputModalities: [Modality.image],
+          systemInstructions: 'System',
+          userInstructions: 'User',
+        ) as AiConfigSkill;
 
-        final thinkingProvider =
-            AiConfig.inferenceProvider(
-                  id: 'anthropic-prov',
-                  name: 'Anthropic',
-                  inferenceProviderType: InferenceProviderType.anthropic,
-                  apiKey: 'key',
-                  baseUrl: 'https://api.anthropic.com',
-                  createdAt: DateTime(2024, 3, 15),
-                )
-                as AiConfigInferenceProvider;
-        final imageRecognitionProvider =
-            AiConfig.inferenceProvider(
-                  id: 'openai-prov',
-                  name: 'OpenAI',
-                  inferenceProviderType: InferenceProviderType.openAi,
-                  apiKey: 'key',
-                  baseUrl: 'https://api.openai.com',
-                  createdAt: DateTime(2024, 3, 15),
-                )
-                as AiConfigInferenceProvider;
+        final thinkingProvider = AiConfig.inferenceProvider(
+          id: 'anthropic-prov',
+          name: 'Anthropic',
+          inferenceProviderType: InferenceProviderType.anthropic,
+          apiKey: 'key',
+          baseUrl: 'https://api.anthropic.com',
+          createdAt: DateTime(2024, 3, 15),
+        ) as AiConfigInferenceProvider;
+        final imageRecognitionProvider = AiConfig.inferenceProvider(
+          id: 'openai-prov',
+          name: 'OpenAI',
+          inferenceProviderType: InferenceProviderType.openAi,
+          apiKey: 'key',
+          baseUrl: 'https://api.openai.com',
+          createdAt: DateTime(2024, 3, 15),
+        ) as AiConfigInferenceProvider;
 
         final resolvedProfile = ResolvedProfile(
           thinkingModelId: 'thinking-model',
@@ -3138,28 +3064,24 @@ void main() {
     );
 
     test('routes selected images with prompt generation', () async {
-      final skill =
-          AiConfig.skill(
-                id: 'skill-prompt',
-                name: 'Generate Coding Prompt',
-                createdAt: DateTime(2024, 3, 15),
-                skillType: SkillType.promptGeneration,
-                requiredInputModalities: [Modality.audio],
-                systemInstructions: 'System',
-                userInstructions: 'User',
-              )
-              as AiConfigSkill;
+      final skill = AiConfig.skill(
+        id: 'skill-prompt',
+        name: 'Generate Coding Prompt',
+        createdAt: DateTime(2024, 3, 15),
+        skillType: SkillType.promptGeneration,
+        requiredInputModalities: [Modality.audio],
+        systemInstructions: 'System',
+        userInstructions: 'User',
+      ) as AiConfigSkill;
 
-      final thinkingProvider =
-          AiConfig.inferenceProvider(
-                id: 'gemini-prov',
-                name: 'Gemini',
-                inferenceProviderType: InferenceProviderType.gemini,
-                apiKey: 'key',
-                baseUrl: 'https://generativelanguage.googleapis.com',
-                createdAt: DateTime(2024, 3, 15),
-              )
-              as AiConfigInferenceProvider;
+      final thinkingProvider = AiConfig.inferenceProvider(
+        id: 'gemini-prov',
+        name: 'Gemini',
+        inferenceProviderType: InferenceProviderType.gemini,
+        apiKey: 'key',
+        baseUrl: 'https://generativelanguage.googleapis.com',
+        createdAt: DateTime(2024, 3, 15),
+      ) as AiConfigInferenceProvider;
 
       final resolvedProfile = ResolvedProfile(
         thinkingModelId: 'flash',
@@ -3229,18 +3151,16 @@ void main() {
         '(${outgoing ? 'entry links to task' : 'task links to entry'})',
         () async {
           final now = DateTime(2024, 3, 15);
-          final skill =
-              AiConfig.skill(
-                    id: 'skill-prompt',
-                    name: 'Generate Coding Prompt',
-                    createdAt: now,
-                    skillType: SkillType.promptGeneration,
-                    requiredInputModalities: [Modality.text],
-                    contextPolicy: ContextPolicy.fullTask,
-                    systemInstructions: 'System',
-                    userInstructions: 'User',
-                  )
-                  as AiConfigSkill;
+          final skill = AiConfig.skill(
+            id: 'skill-prompt',
+            name: 'Generate Coding Prompt',
+            createdAt: now,
+            skillType: SkillType.promptGeneration,
+            requiredInputModalities: [Modality.text],
+            contextPolicy: ContextPolicy.fullTask,
+            systemInstructions: 'System',
+            userInstructions: 'User',
+          ) as AiConfigSkill;
           final audioEntity = JournalAudio(
             meta: Metadata(
               id: 'audio-entry-graph',
@@ -3277,16 +3197,14 @@ void main() {
               dateTo: now,
             ),
           );
-          final thinkingProvider =
-              AiConfig.inferenceProvider(
-                    id: 'gemini-prov',
-                    name: 'Gemini',
-                    inferenceProviderType: InferenceProviderType.gemini,
-                    apiKey: 'key',
-                    baseUrl: 'https://generativelanguage.googleapis.com',
-                    createdAt: now,
-                  )
-                  as AiConfigInferenceProvider;
+          final thinkingProvider = AiConfig.inferenceProvider(
+            id: 'gemini-prov',
+            name: 'Gemini',
+            inferenceProviderType: InferenceProviderType.gemini,
+            apiKey: 'key',
+            baseUrl: 'https://generativelanguage.googleapis.com',
+            createdAt: now,
+          ) as AiConfigInferenceProvider;
           final resolvedProfile = ResolvedProfile(
             thinkingModelId: 'flash',
             thinkingProvider: thinkingProvider,
@@ -3360,18 +3278,16 @@ void main() {
     test('does not guess a task for a recording in a task and its '
         'follow-up when no task is given', () async {
       final now = DateTime(2024, 3, 15);
-      final skill =
-          AiConfig.skill(
-                id: 'skill-prompt',
-                name: 'Generate Coding Prompt',
-                createdAt: now,
-                skillType: SkillType.promptGeneration,
-                requiredInputModalities: [Modality.text],
-                contextPolicy: ContextPolicy.fullTask,
-                systemInstructions: 'System',
-                userInstructions: 'User',
-              )
-              as AiConfigSkill;
+      final skill = AiConfig.skill(
+        id: 'skill-prompt',
+        name: 'Generate Coding Prompt',
+        createdAt: now,
+        skillType: SkillType.promptGeneration,
+        requiredInputModalities: [Modality.text],
+        contextPolicy: ContextPolicy.fullTask,
+        systemInstructions: 'System',
+        userInstructions: 'User',
+      ) as AiConfigSkill;
       final recording = testAudioEntry.copyWith(
         meta: testAudioEntry.meta.copyWith(id: 'recording-in-two-tasks'),
       );
@@ -3428,16 +3344,14 @@ void main() {
     });
 
     group('a task with no profile that can generate', () {
-      final provider =
-          AiConfig.inferenceProvider(
-                id: 'gemini-prov',
-                name: 'Gemini',
-                inferenceProviderType: InferenceProviderType.gemini,
-                apiKey: 'key',
-                baseUrl: 'https://generativelanguage.googleapis.com',
-                createdAt: DateTime(2024, 3, 15),
-              )
-              as AiConfigInferenceProvider;
+      final provider = AiConfig.inferenceProvider(
+        id: 'gemini-prov',
+        name: 'Gemini',
+        inferenceProviderType: InferenceProviderType.gemini,
+        apiKey: 'key',
+        baseUrl: 'https://generativelanguage.googleapis.com',
+        createdAt: DateTime(2024, 3, 15),
+      ) as AiConfigInferenceProvider;
 
       /// A profile that writes; one that [draws] names an image model too.
       ResolvedProfile profile(String thinking, {bool draws = false}) =>
@@ -3448,23 +3362,21 @@ void main() {
             imageGenerationProvider: draws ? provider : null,
           );
 
-      AiConfigSkill skillOf(SkillType type) =>
-          AiConfig.skill(
-                id: 'skill-${type.name}',
-                name: type.name,
-                createdAt: DateTime(2024, 3, 15),
-                skillType: type,
-                requiredInputModalities: [
-                  if (type == SkillType.imageAnalysis)
-                    Modality.image
-                  else
-                    Modality.text,
-                ],
-                contextPolicy: ContextPolicy.fullTask,
-                systemInstructions: 'System',
-                userInstructions: 'User',
-              )
-              as AiConfigSkill;
+      AiConfigSkill skillOf(SkillType type) => AiConfig.skill(
+        id: 'skill-${type.name}',
+        name: type.name,
+        createdAt: DateTime(2024, 3, 15),
+        skillType: type,
+        requiredInputModalities: [
+          if (type == SkillType.imageAnalysis)
+            Modality.image
+          else
+            Modality.text,
+        ],
+        contextPolicy: ContextPolicy.fullTask,
+        systemInstructions: 'System',
+        userInstructions: 'User',
+      ) as AiConfigSkill;
 
       /// The profile each started run was handed.
       late List<ResolvedProfile?> ranOn;
@@ -3783,29 +3695,25 @@ void main() {
     });
 
     test('successfully routes image generation skill to runner', () async {
-      final skill =
-          AiConfig.skill(
-                id: 'skill-imggen',
-                name: 'Generate Cover Art',
-                createdAt: DateTime(2024, 3, 15),
-                skillType: SkillType.imageGeneration,
-                requiredInputModalities: [Modality.text],
-                contextPolicy: ContextPolicy.fullTask,
-                systemInstructions: 'System',
-                userInstructions: 'User',
-              )
-              as AiConfigSkill;
+      final skill = AiConfig.skill(
+        id: 'skill-imggen',
+        name: 'Generate Cover Art',
+        createdAt: DateTime(2024, 3, 15),
+        skillType: SkillType.imageGeneration,
+        requiredInputModalities: [Modality.text],
+        contextPolicy: ContextPolicy.fullTask,
+        systemInstructions: 'System',
+        userInstructions: 'User',
+      ) as AiConfigSkill;
 
-      final imageGenProvider =
-          AiConfig.inferenceProvider(
-                id: 'gemini-prov',
-                name: 'Gemini',
-                inferenceProviderType: InferenceProviderType.gemini,
-                apiKey: 'key',
-                baseUrl: 'https://generativelanguage.googleapis.com',
-                createdAt: DateTime(2024, 3, 15),
-              )
-              as AiConfigInferenceProvider;
+      final imageGenProvider = AiConfig.inferenceProvider(
+        id: 'gemini-prov',
+        name: 'Gemini',
+        inferenceProviderType: InferenceProviderType.gemini,
+        apiKey: 'key',
+        baseUrl: 'https://generativelanguage.googleapis.com',
+        createdAt: DateTime(2024, 3, 15),
+      ) as AiConfigInferenceProvider;
 
       final resolvedProfile = ResolvedProfile(
         thinkingModelId: 'flash',
@@ -3867,29 +3775,25 @@ void main() {
       'routes one generation to a non-default image model, and the trigger '
       'must forward it so the per-invocation override takes effect',
       () async {
-        final skill =
-            AiConfig.skill(
-                  id: 'skill-imggen-override',
-                  name: 'Generate Cover Art',
-                  createdAt: DateTime(2024, 3, 15),
-                  skillType: SkillType.imageGeneration,
-                  requiredInputModalities: const [Modality.text],
-                  contextPolicy: ContextPolicy.fullTask,
-                  systemInstructions: 'System',
-                  userInstructions: 'User',
-                )
-                as AiConfigSkill;
+        final skill = AiConfig.skill(
+          id: 'skill-imggen-override',
+          name: 'Generate Cover Art',
+          createdAt: DateTime(2024, 3, 15),
+          skillType: SkillType.imageGeneration,
+          requiredInputModalities: const [Modality.text],
+          contextPolicy: ContextPolicy.fullTask,
+          systemInstructions: 'System',
+          userInstructions: 'User',
+        ) as AiConfigSkill;
 
-        final imageGenProvider =
-            AiConfig.inferenceProvider(
-                  id: 'gemini-prov',
-                  name: 'Gemini',
-                  inferenceProviderType: InferenceProviderType.gemini,
-                  apiKey: 'key',
-                  baseUrl: 'https://generativelanguage.googleapis.com',
-                  createdAt: DateTime(2024, 3, 15),
-                )
-                as AiConfigInferenceProvider;
+        final imageGenProvider = AiConfig.inferenceProvider(
+          id: 'gemini-prov',
+          name: 'Gemini',
+          inferenceProviderType: InferenceProviderType.gemini,
+          apiKey: 'key',
+          baseUrl: 'https://generativelanguage.googleapis.com',
+          createdAt: DateTime(2024, 3, 15),
+        ) as AiConfigInferenceProvider;
 
         final resolvedProfile = ResolvedProfile(
           thinkingModelId: 'flash',
@@ -3948,29 +3852,25 @@ void main() {
     );
 
     test('passes reference images to image generation runner', () async {
-      final skill =
-          AiConfig.skill(
-                id: 'skill-imggen2',
-                name: 'Generate Cover Art',
-                createdAt: DateTime(2024, 3, 15),
-                skillType: SkillType.imageGeneration,
-                requiredInputModalities: [Modality.text],
-                contextPolicy: ContextPolicy.fullTask,
-                systemInstructions: 'System',
-                userInstructions: 'User',
-              )
-              as AiConfigSkill;
+      final skill = AiConfig.skill(
+        id: 'skill-imggen2',
+        name: 'Generate Cover Art',
+        createdAt: DateTime(2024, 3, 15),
+        skillType: SkillType.imageGeneration,
+        requiredInputModalities: [Modality.text],
+        contextPolicy: ContextPolicy.fullTask,
+        systemInstructions: 'System',
+        userInstructions: 'User',
+      ) as AiConfigSkill;
 
-      final imageGenProvider =
-          AiConfig.inferenceProvider(
-                id: 'gemini-prov',
-                name: 'Gemini',
-                inferenceProviderType: InferenceProviderType.gemini,
-                apiKey: 'key',
-                baseUrl: 'https://generativelanguage.googleapis.com',
-                createdAt: DateTime(2024, 3, 15),
-              )
-              as AiConfigInferenceProvider;
+      final imageGenProvider = AiConfig.inferenceProvider(
+        id: 'gemini-prov',
+        name: 'Gemini',
+        inferenceProviderType: InferenceProviderType.gemini,
+        apiKey: 'key',
+        baseUrl: 'https://generativelanguage.googleapis.com',
+        createdAt: DateTime(2024, 3, 15),
+      ) as AiConfigInferenceProvider;
 
       final resolvedProfile = ResolvedProfile(
         thinkingModelId: 'flash',
@@ -4035,29 +3935,25 @@ void main() {
     test(
       'routes imagePromptGeneration skills through runPromptGeneration',
       () async {
-        final skill =
-            AiConfig.skill(
-                  id: 'skill-img-prompt',
-                  name: 'Generate Image Prompt',
-                  createdAt: DateTime(2024, 3, 15),
-                  skillType: SkillType.imagePromptGeneration,
-                  requiredInputModalities: [Modality.text],
-                  contextPolicy: ContextPolicy.fullTask,
-                  systemInstructions: 'System',
-                  userInstructions: 'User',
-                )
-                as AiConfigSkill;
+        final skill = AiConfig.skill(
+          id: 'skill-img-prompt',
+          name: 'Generate Image Prompt',
+          createdAt: DateTime(2024, 3, 15),
+          skillType: SkillType.imagePromptGeneration,
+          requiredInputModalities: [Modality.text],
+          contextPolicy: ContextPolicy.fullTask,
+          systemInstructions: 'System',
+          userInstructions: 'User',
+        ) as AiConfigSkill;
 
-        final thinkingProvider =
-            AiConfig.inferenceProvider(
-                  id: 'gemini-prov',
-                  name: 'Gemini',
-                  inferenceProviderType: InferenceProviderType.gemini,
-                  apiKey: 'key',
-                  baseUrl: 'https://generativelanguage.googleapis.com',
-                  createdAt: DateTime(2024, 3, 15),
-                )
-                as AiConfigInferenceProvider;
+        final thinkingProvider = AiConfig.inferenceProvider(
+          id: 'gemini-prov',
+          name: 'Gemini',
+          inferenceProviderType: InferenceProviderType.gemini,
+          apiKey: 'key',
+          baseUrl: 'https://generativelanguage.googleapis.com',
+          createdAt: DateTime(2024, 3, 15),
+        ) as AiConfigInferenceProvider;
 
         final resolvedProfile = ResolvedProfile(
           thinkingModelId: 'thinking-model',
@@ -4132,17 +4028,15 @@ void main() {
         // linkedTaskId. The imageGeneration case then throws a StateError
         // (line 579), which is caught and routed to loggingService.error
         // (line 597).
-        final skill =
-            AiConfig.skill(
-                  id: 'skill-imggen-no-task',
-                  name: 'Generate Cover Art',
-                  createdAt: DateTime(2024, 3, 15),
-                  skillType: SkillType.imageGeneration,
-                  requiredInputModalities: [Modality.text],
-                  systemInstructions: 'System',
-                  userInstructions: 'User',
-                )
-                as AiConfigSkill;
+        final skill = AiConfig.skill(
+          id: 'skill-imggen-no-task',
+          name: 'Generate Cover Art',
+          createdAt: DateTime(2024, 3, 15),
+          skillType: SkillType.imageGeneration,
+          requiredInputModalities: [Modality.text],
+          systemInstructions: 'System',
+          userInstructions: 'User',
+        ) as AiConfigSkill;
 
         final entity = JournalEntry(
           meta: Metadata(
@@ -4155,16 +4049,14 @@ void main() {
           ),
         );
 
-        final imageGenProvider =
-            AiConfig.inferenceProvider(
-                  id: 'gemini-prov',
-                  name: 'Gemini',
-                  inferenceProviderType: InferenceProviderType.gemini,
-                  apiKey: 'key',
-                  baseUrl: 'https://generativelanguage.googleapis.com',
-                  createdAt: DateTime(2024, 3, 15),
-                )
-                as AiConfigInferenceProvider;
+        final imageGenProvider = AiConfig.inferenceProvider(
+          id: 'gemini-prov',
+          name: 'Gemini',
+          inferenceProviderType: InferenceProviderType.gemini,
+          apiKey: 'key',
+          baseUrl: 'https://generativelanguage.googleapis.com',
+          createdAt: DateTime(2024, 3, 15),
+        ) as AiConfigInferenceProvider;
         final resolvedProfile = ResolvedProfile(
           thinkingModelId: 'flash',
           thinkingProvider: imageGenProvider,
@@ -4270,37 +4162,33 @@ void main() {
       ).thenAnswer((_) async {});
 
       final now = DateTime(2024, 3, 15);
-      asrPromptConfig =
-          AiConfig.prompt(
-                id: 'asr-prompt',
-                name: 'Audio Transcription',
-                systemMessage: 'Transcribe audio',
-                userMessage: 'Please transcribe this audio',
-                defaultModelId: 'whisper-1',
-                modelIds: ['whisper-1'],
-                createdAt: now,
-                useReasoning: false,
-                requiredInputData: [InputDataType.audioFiles],
-                aiResponseType: AiResponseType.audioTranscription,
-                description: 'Transcribes audio to text',
-              )
-              as AiConfigPrompt;
+      asrPromptConfig = AiConfig.prompt(
+        id: 'asr-prompt',
+        name: 'Audio Transcription',
+        systemMessage: 'Transcribe audio',
+        userMessage: 'Please transcribe this audio',
+        defaultModelId: 'whisper-1',
+        modelIds: ['whisper-1'],
+        createdAt: now,
+        useReasoning: false,
+        requiredInputData: [InputDataType.audioFiles],
+        aiResponseType: AiResponseType.audioTranscription,
+        description: 'Transcribes audio to text',
+      ) as AiConfigPrompt;
 
-      taskSummaryPromptConfig =
-          AiConfig.prompt(
-                id: 'task-summary-prompt',
-                name: 'Task Summary',
-                systemMessage: 'Summarize task',
-                userMessage: 'Please summarize this task',
-                defaultModelId: 'gpt-4',
-                modelIds: ['gpt-4'],
-                createdAt: now,
-                useReasoning: false,
-                requiredInputData: [InputDataType.task],
-                aiResponseType: AiResponseType.taskSummary,
-                description: 'Generates task summaries',
-              )
-              as AiConfigPrompt;
+      taskSummaryPromptConfig = AiConfig.prompt(
+        id: 'task-summary-prompt',
+        name: 'Task Summary',
+        systemMessage: 'Summarize task',
+        userMessage: 'Please summarize this task',
+        defaultModelId: 'gpt-4',
+        modelIds: ['gpt-4'],
+        createdAt: now,
+        useReasoning: false,
+        requiredInputData: [InputDataType.task],
+        aiResponseType: AiResponseType.taskSummary,
+        description: 'Generates task summaries',
+      ) as AiConfigPrompt;
     });
 
     tearDown(() {
@@ -4921,7 +4809,7 @@ void main() {
 /// One generated (entity kind, linkedFrom, skill shape) combination for the
 /// availability-filter property, with the oracle predicate inlined.
 class _SkillFilterScenario {
-  _SkillFilterScenario(int seed)
+  new(int seed)
     : entityKind = seed % 4,
       hasLinkedFrom = (seed ~/ 4).isEven,
       skillType = SkillType.values[(seed ~/ 8) % SkillType.values.length],

@@ -513,7 +513,7 @@ void main() {
       testGetIt.registerSingleton<BackfillRequestService>(backfill);
 
       expect(await disposer.disposeAll(), hasLength(1));
-      testGetIt.unregister<BackfillRequestService>();
+      await testGetIt.unregister<BackfillRequestService>();
 
       expect(await disposer.disposeAll(), isEmpty);
     });

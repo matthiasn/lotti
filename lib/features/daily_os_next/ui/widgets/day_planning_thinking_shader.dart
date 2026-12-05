@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 /// Designed to sit in the `topSlot` of the day-planning glass action bar so
 /// the shader rides the top edge of the bar, mirroring Task Details.
 class DayPlanningThinkingShader extends StatelessWidget {
-  const DayPlanningThinkingShader({required this.isThinking, super.key});
+  const new({required this.isThinking, super.key});
 
   /// Whether the day agent is currently working. Drives the presence
   /// envelope: true fades/scales the shader in, false reverses it out.

@@ -43,7 +43,7 @@ import 'package:material_ui/material_ui.dart';
 /// on the goal's page; the one-tap complete lives in the "not in a goal"
 /// group, which is the Habits-tab daily loop.
 class UnifiedGoalRow extends ConsumerWidget {
-  const UnifiedGoalRow({
+  const new({
     required this.identity,
     super.key,
   });
@@ -262,7 +262,7 @@ class UnifiedGoalRow extends ConsumerWidget {
 /// mirrors the retired agents-list badge: the full hue as caption text fails
 /// the 4.5:1 floor over its own wash.
 class _PendingProposalChip extends StatelessWidget {
-  const _PendingProposalChip();
+  const new();
 
   @override
   Widget build(BuildContext context) {

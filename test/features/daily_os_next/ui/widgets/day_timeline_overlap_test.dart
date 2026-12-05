@@ -66,7 +66,7 @@ bool _overlaps(TimeBlock a, TimeBlock b) =>
 
 /// A random day of spans plus the window it is laid out with.
 class _Scenario {
-  const _Scenario(this.blocks, this.window);
+  const new(this.blocks, this.window);
 
   final List<TimeBlock> blocks;
   final Duration window;

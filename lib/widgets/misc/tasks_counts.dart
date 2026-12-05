@@ -5,7 +5,7 @@ import 'package:lotti/themes/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TaskCounts extends StatelessWidget {
-  const TaskCounts({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +46,7 @@ class TaskCounts extends StatelessWidget {
 }
 
 class TasksCountWidget extends ConsumerWidget {
-  const TasksCountWidget({
+  const new({
     required this.status,
     required this.label,
     super.key,
@@ -81,7 +81,7 @@ class TasksCountWidget extends ConsumerWidget {
 }
 
 class FlaggedCount extends ConsumerWidget {
-  const FlaggedCount({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

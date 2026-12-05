@@ -30,7 +30,7 @@ abstract final class RelationshipReportProvenanceKeys {
 /// measurement rather than the guess it is.
 @immutable
 class RelationshipHealthMetrics {
-  const RelationshipHealthMetrics({
+  const new({
     required this.band,
     required this.rationale,
   });

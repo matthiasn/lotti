@@ -61,12 +61,10 @@ void main() {
       final originalNested =
           (rule as AutoCompleteRuleAnd).rules.last as AutoCompleteRuleOr;
 
-      final normalized =
-          normalizeChoiceMeasurableBounds(
-                rule,
-                isChoice: (id) => id == 'hydration',
-              )
-              as AutoCompleteRuleAnd;
+      final normalized = normalizeChoiceMeasurableBounds(
+        rule,
+        isChoice: (id) => id == 'hydration',
+      ) as AutoCompleteRuleAnd;
       expect(normalized.rules.first, same(numeric));
       final nested = normalized.rules.last as AutoCompleteRuleOr;
       expect(
@@ -96,12 +94,10 @@ void main() {
           title: 'Either',
         );
 
-        final normalized =
-            normalizeChoiceMeasurableBounds(
-                  rule,
-                  isChoice: (id) => id == 'fish',
-                )
-                as AutoCompleteRuleMultiple;
+        final normalized = normalizeChoiceMeasurableBounds(
+          rule,
+          isChoice: (id) => id == 'fish',
+        ) as AutoCompleteRuleMultiple;
 
         expect(normalized, isNot(same(rule)));
         expect(normalized.successes, 1);
@@ -313,14 +309,11 @@ void main() {
   });
 
   group('workout leaf', () {
-    WorkoutData run(Duration length, {num? distance}) =>
-        (workoutEntity(
-                  DateTime(2026, 8, 8, 7),
-                  length: length,
-                  distance: distance,
-                )
-                as WorkoutEntry)
-            .data;
+    WorkoutData run(Duration length, {num? distance}) => (workoutEntity(
+      DateTime(2026, 8, 8, 7),
+      length: length,
+      distance: distance,
+    ) as WorkoutEntry).data;
 
     test(
       '"any workout" is satisfied by presence alone and carries no value',

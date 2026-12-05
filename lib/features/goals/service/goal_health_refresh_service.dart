@@ -27,7 +27,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// This only refreshes imported rows. Habit completion remains owned by the
 /// habit auto-completion service, which reacts to the resulting journal write.
 class GoalHealthRefreshService extends HealthSignalRefreshService {
-  GoalHealthRefreshService(HealthImport healthImport, [DomainLogger? logger])
+  new(HealthImport healthImport, [DomainLogger? logger])
     : super(healthImport, logger, 'goalHealthRefresh');
 
   /// The types [criteria] read from the platform health store, as import

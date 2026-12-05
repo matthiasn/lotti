@@ -7,7 +7,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../mocks/mocks.dart';
 
 class _GeneratedOrderingEvent {
-  const _GeneratedOrderingEvent({
+  const new({
     required this.eventSlot,
     required this.timestampBucket,
   });
@@ -29,7 +29,7 @@ class _GeneratedOrderingEvent {
 }
 
 class _GeneratedOrderingScenario {
-  const _GeneratedOrderingScenario({required this.events});
+  const new({required this.events});
 
   final List<_GeneratedOrderingEvent> events;
 

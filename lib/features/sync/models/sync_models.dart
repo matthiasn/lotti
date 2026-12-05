@@ -23,7 +23,7 @@ enum SyncStep {
 
 /// Per-step progress counters (`processed`/`total`) for the re-sync UI.
 class StepProgress {
-  const StepProgress({required this.processed, required this.total});
+  const new({required this.processed, required this.total});
 
   final int processed;
   final int total;
@@ -33,7 +33,7 @@ class StepProgress {
 /// [progress] percent, the [currentStep], the per-step counters, and which
 /// [selectedSteps] the user opted into.
 class SyncState {
-  const SyncState({
+  const new({
     this.isSyncing = false,
     this.progress = 0,
     this.currentStep = SyncStep.measurables,

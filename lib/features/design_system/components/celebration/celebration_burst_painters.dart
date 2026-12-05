@@ -21,7 +21,7 @@ import 'package:material_ui/material_ui.dart';
 /// so the user can tune the look in the celebration playground. The parameter
 /// defaults reproduce the original look exactly.
 abstract class CelebrationBurstPainter extends CustomPainter {
-  CelebrationBurstPainter({
+  new({
     required this.progress,
     required this.origin,
     required this.palette,
@@ -140,7 +140,7 @@ CelebrationBurstPainter buildCelebrationBurstPainter({
 /// their particle language and tuned [CelebrationParams] differ, so the result
 /// reads as two effects firing at once.
 class CombinedBurstPainter extends CustomPainter {
-  CombinedBurstPainter(this.first, this.second);
+  new(this.first, this.second);
 
   final CelebrationBurstPainter first;
   final CelebrationBurstPainter second;
@@ -162,7 +162,7 @@ class CombinedBurstPainter extends CustomPainter {
 /// The original accent spark burst: fine comet motes flung radially, in two
 /// depth tiers, withering with a faint gravity droop.
 class SparksBurstPainter extends CelebrationBurstPainter {
-  SparksBurstPainter({
+  new({
     required super.progress,
     required super.origin,
     required super.palette,
@@ -233,7 +233,7 @@ class SparksBurstPainter extends CelebrationBurstPainter {
 /// Energetic: a rocket streak that flies up, then a multi-colour shell that
 /// bursts into a twinkling ring and rains glittering fallout.
 class FireworksBurstPainter extends CelebrationBurstPainter {
-  FireworksBurstPainter({
+  new({
     required super.progress,
     required super.origin,
     required super.palette,
@@ -310,7 +310,7 @@ class FireworksBurstPainter extends CelebrationBurstPainter {
 /// Playful: tumbling rectangular ribbons that pop up and outward, flutter with a
 /// sideways sway, then drift down under gravity, spinning as they fall.
 class ConfettiBurstPainter extends CelebrationBurstPainter {
-  ConfettiBurstPainter({
+  new({
     required super.progress,
     required super.origin,
     required super.palette,
@@ -373,7 +373,7 @@ class ConfettiBurstPainter extends CelebrationBurstPainter {
 /// Warm / organic: glowing embers that surge up, drift sideways with a flame
 /// wobble, cool from gold through orange to red, and fade as they rise.
 class EmbersBurstPainter extends CelebrationBurstPainter {
-  EmbersBurstPainter({
+  new({
     required super.progress,
     required super.origin,
     required super.palette,
@@ -433,7 +433,7 @@ class EmbersBurstPainter extends CelebrationBurstPainter {
 /// Warm / organic: soft iridescent bubbles that swell, rise with a gentle
 /// wobble, and pop — a thin expanding ring at the end of each life.
 class BubblesBurstPainter extends CelebrationBurstPainter {
-  BubblesBurstPainter({
+  new({
     required super.progress,
     required super.origin,
     required super.palette,

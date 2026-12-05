@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'checklist_data.dart';
@@ -9,6 +9,7 @@ part of 'checklist_data.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $ChecklistDataCopyWith<ChecklistData> get copyWith => _$ChecklistDataCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChecklistData&&(identical(other.title, title) || other.title == title)&&const DeepCollectionEquality().equals(other.linkedChecklistItems, linkedChecklistItems)&&const DeepCollectionEquality().equals(other.linkedTasks, linkedTasks));
+  final _this = this as ChecklistData;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChecklistData&&(identical(other.title, _this.title) || other.title == _this.title)&&const DeepCollectionEquality().equals(other.linkedChecklistItems, _this.linkedChecklistItems)&&const DeepCollectionEquality().equals(other.linkedTasks, _this.linkedTasks));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,title,const DeepCollectionEquality().hash(linkedChecklistItems),const DeepCollectionEquality().hash(linkedTasks));
+int get hashCode {
+  final _this = this as ChecklistData;
+  return Object.hash(runtimeType,_this.title,const DeepCollectionEquality().hash(_this.linkedChecklistItems),const DeepCollectionEquality().hash(_this.linkedTasks));
+}
 
 @override
 String toString() {
-  return 'ChecklistData(title: $title, linkedChecklistItems: $linkedChecklistItems, linkedTasks: $linkedTasks)';
+  final _this = this as ChecklistData;
+  return 'ChecklistData(title: ${_this.title}, linkedChecklistItems: ${_this.linkedChecklistItems}, linkedTasks: ${_this.linkedTasks})';
 }
 
 
@@ -66,7 +72,7 @@ class _$ChecklistDataCopyWithImpl<$Res>
 /// Create a copy of ChecklistData
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? title = null,Object? linkedChecklistItems = null,Object? linkedTasks = null,}) {
-  return _then(_self.copyWith(
+  return _then(ChecklistData(
 title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,linkedChecklistItems: null == linkedChecklistItems ? _self.linkedChecklistItems : linkedChecklistItems // ignore: cast_nullable_to_non_nullable
 as List<String>,linkedTasks: null == linkedTasks ? _self.linkedTasks : linkedTasks // ignore: cast_nullable_to_non_nullable
@@ -211,7 +217,7 @@ return $default(_that.title,_that.linkedChecklistItems,_that.linkedTasks);case _
 @JsonSerializable()
 
 class _ChecklistData implements ChecklistData {
-  const _ChecklistData({required this.title, required final  List<String> linkedChecklistItems, required final  List<String> linkedTasks}): _linkedChecklistItems = linkedChecklistItems,_linkedTasks = linkedTasks;
+  const _ChecklistData({required this.title, required  List<String> linkedChecklistItems, required  List<String> linkedTasks}): _linkedChecklistItems = linkedChecklistItems,_linkedTasks = linkedTasks;
   factory _ChecklistData.fromJson(Map<String, dynamic> json) => _$ChecklistDataFromJson(json);
 
 @override final  String title;
@@ -243,16 +249,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChecklistData&&(identical(other.title, title) || other.title == title)&&const DeepCollectionEquality().equals(other._linkedChecklistItems, _linkedChecklistItems)&&const DeepCollectionEquality().equals(other._linkedTasks, _linkedTasks));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChecklistData&&(identical(other.title, title) || other.title == title)&&const DeepCollectionEquality().equals(other.linkedChecklistItems, _linkedChecklistItems)&&const DeepCollectionEquality().equals(other.linkedTasks, _linkedTasks));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,title,const DeepCollectionEquality().hash(_linkedChecklistItems),const DeepCollectionEquality().hash(_linkedTasks));
+int get hashCode {
+    return Object.hash(runtimeType,title,const DeepCollectionEquality().hash(_linkedChecklistItems),const DeepCollectionEquality().hash(_linkedTasks));
+}
 
 @override
 String toString() {
-  return 'ChecklistData(title: $title, linkedChecklistItems: $linkedChecklistItems, linkedTasks: $linkedTasks)';
+    return 'ChecklistData(title: $title, linkedChecklistItems: $linkedChecklistItems, linkedTasks: $linkedTasks)';
 }
 
 

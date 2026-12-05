@@ -47,15 +47,14 @@ void main() {
 
   AiConfigSkill testSkill() {
     return AiConfig.skill(
-          id: 'skill-1',
-          name: 'Profile Transcription',
-          skillType: SkillType.transcription,
-          requiredInputModalities: const [Modality.audio],
-          systemInstructions: 'Transcribe.',
-          userInstructions: 'Audio.',
-          createdAt: DateTime(2024),
-        )
-        as AiConfigSkill;
+      id: 'skill-1',
+      name: 'Profile Transcription',
+      skillType: SkillType.transcription,
+      requiredInputModalities: const [Modality.audio],
+      systemInstructions: 'Transcribe.',
+      userInstructions: 'Audio.',
+      createdAt: DateTime(2024),
+    ) as AiConfigSkill;
   }
 
   /// Makes [subjectId] resolve to an entity of the given kind, and makes

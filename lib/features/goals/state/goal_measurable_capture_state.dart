@@ -10,7 +10,7 @@ import 'package:lotti/providers/service_providers.dart';
 
 @immutable
 class GoalMeasurableCaptureDecision {
-  const GoalMeasurableCaptureDecision({
+  const new({
     required this.sourceMessageId,
     required this.recorded,
     required this.entryCount,

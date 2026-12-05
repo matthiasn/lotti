@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// 16px spinner beside a literal `'...'`, which read as an unstyled loading
 /// artefact rather than a participant thinking.
 class AgentTypingIndicator extends StatefulWidget {
-  const AgentTypingIndicator({
+  const new({
     this.announceComposing = true,
     this.spaced = true,
     super.key,

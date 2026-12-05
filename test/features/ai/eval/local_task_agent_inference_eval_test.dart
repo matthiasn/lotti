@@ -224,8 +224,7 @@ void main() {
     final scenario = defaultLocalTaskAgentWakeScenario();
     final nestedToolCall = LocalTaskAgentEvalToolCall(
       name: TaskAgentToolNames.setTaskTitle,
-      argumentsJson:
-          '{"title":"Validate efficient task-agent model","nested":{"items":[1,{"ok":true}]}}',
+      argumentsJson: '{"title":"Validate efficient task-agent model","nested":{"items":[1,{"ok":true}]}}',
     );
     final invalidToolCall = LocalTaskAgentEvalToolCall(
       name: TaskAgentToolNames.updateTaskEstimate,
@@ -790,13 +789,11 @@ void main() {
       toolCalls: [
         LocalTaskAgentEvalToolCall(
           name: TaskAgentToolNames.addMultipleChecklistItems,
-          argumentsJson:
-              '{"items":[{"title":"API-Umfang mit Ben klaeren"},{"title":"Figma-Prototyp fertigstellen"},{"title":"Anmeldung implementieren"},{"title":"Lea um Security-Review bitten"}]}',
+          argumentsJson: '{"items":[{"title":"API-Umfang mit Ben klaeren"},{"title":"Figma-Prototyp fertigstellen"},{"title":"Anmeldung implementieren"},{"title":"Lea um Security-Review bitten"}]}',
         ),
         LocalTaskAgentEvalToolCall(
           name: TaskAgentToolNames.updateReport,
-          argumentsJson:
-              '{"oneLiner":"Beta bis 30. September","tldr":"Ben klaert den API-Umfang; Figma, Anmeldung und Leas Security-Review folgen.","content":"Alle konkreten Schritte sind erfasst."}',
+          argumentsJson: '{"oneLiner":"Beta bis 30. September","tldr":"Ben klaert den API-Umfang; Figma, Anmeldung und Leas Security-Review folgen.","content":"Alle konkreten Schritte sind erfasst."}',
         ),
       ],
       failureCategory: LocalTaskAgentEvalFailureCategory.none,
@@ -971,8 +968,7 @@ void main() {
         toolCalls: [
           LocalTaskAgentEvalToolCall(
             name: TaskAgentToolNames.updateReport,
-            argumentsJson:
-                '{"oneLiner":"App-shaped eval of candidate model due July 4","tldr":"The candidate task-agent model needs a real app-shaped eval before it can be trusted; the reference model already passes.","content":"Due 2026-07-04 with a 150 minute estimate. Compare the candidate against the reference model."}',
+            argumentsJson: '{"oneLiner":"App-shaped eval of candidate model due July 4","tldr":"The candidate task-agent model needs a real app-shaped eval before it can be trusted; the reference model already passes.","content":"Due 2026-07-04 with a 150 minute estimate. Compare the candidate against the reference model."}',
           ),
         ],
         failureCategory: LocalTaskAgentEvalFailureCategory.none,
@@ -1003,13 +999,11 @@ void main() {
         toolCalls: [
           LocalTaskAgentEvalToolCall(
             name: TaskAgentToolNames.addMultipleChecklistItems,
-            argumentsJson:
-                '{"items":[{"title":"Implement fix so empty inference profiles are no longer selectable"},{"title":"Create pull request"},{"title":"Address Gemini review comments"},{"title":"Address code review comments"},{"title":"Merge the pull request"},{"title":"Create a release on all platforms"}]}',
+            argumentsJson: '{"items":[{"title":"Implement fix so empty inference profiles are no longer selectable"},{"title":"Create pull request"},{"title":"Address Gemini review comments"},{"title":"Address code review comments"},{"title":"Merge the pull request"},{"title":"Create a release on all platforms"}]}',
           ),
           LocalTaskAgentEvalToolCall(
             name: TaskAgentToolNames.updateReport,
-            argumentsJson:
-                '{"oneLiner":"Fix profile seeding, then PR through release","tldr":"Profile seeding is fixed, then a pull request, both reviews, merge and release follow.","content":"Profile seeding fix first, then the pull request, the reviews, the merge, and the release."}',
+            argumentsJson: '{"oneLiner":"Fix profile seeding, then PR through release","tldr":"Profile seeding is fixed, then a pull request, both reviews, merge and release follow.","content":"Profile seeding fix first, then the pull request, the reviews, the merge, and the release."}',
           ),
         ],
         failureCategory: LocalTaskAgentEvalFailureCategory.none,
@@ -1030,13 +1024,11 @@ void main() {
         toolCalls: [
           LocalTaskAgentEvalToolCall(
             name: TaskAgentToolNames.addMultipleChecklistItems,
-            argumentsJson:
-                '{"items":[{"title":"Fix inference profile seeding so empty profiles are no longer selectable"},{"title":"Create a pull request"},{"title":"Address Gemini review comments"},{"title":"Address code review comments"},{"title":"Merge the pull request"},{"title":"Create a release on all platforms"}]}',
+            argumentsJson: '{"items":[{"title":"Fix inference profile seeding so empty profiles are no longer selectable"},{"title":"Create a pull request"},{"title":"Address Gemini review comments"},{"title":"Address code review comments"},{"title":"Merge the pull request"},{"title":"Create a release on all platforms"}]}',
           ),
           LocalTaskAgentEvalToolCall(
             name: TaskAgentToolNames.updateReport,
-            argumentsJson:
-                '{"oneLiner":"Fix profile seeding, then PR through release","tldr":"Profile seeding is cleaned up, then a pull request, both reviews, merge and release follow.","content":"Profile seeding fix first, then the pull request, the reviews, the merge, and the release."}',
+            argumentsJson: '{"oneLiner":"Fix profile seeding, then PR through release","tldr":"Profile seeding is cleaned up, then a pull request, both reviews, merge and release follow.","content":"Profile seeding fix first, then the pull request, the reviews, the merge, and the release."}',
           ),
         ],
         failureCategory: LocalTaskAgentEvalFailureCategory.none,
@@ -1076,8 +1068,7 @@ void main() {
     final germanChecklist = [
       LocalTaskAgentEvalToolCall(
         name: TaskAgentToolNames.addMultipleChecklistItems,
-        argumentsJson:
-            '{"items":[{"title":"Export reparieren"},{"title":"Testdaten von Sam anfordern"},{"title":"Regressionstest ergaenzen"}]}',
+        argumentsJson: '{"items":[{"title":"Export reparieren"},{"title":"Testdaten von Sam anfordern"},{"title":"Regressionstest ergaenzen"}]}',
       ),
     ];
 
@@ -1175,36 +1166,37 @@ void main() {
     });
   });
 
-  test('implicit plan scoring accepts outcome-equivalent checklist wording', () {
-    final scenario =
-        defaultMeliousTaskAgentEvalScenarios(
-          variants: const [LocalTaskAgentEvalPromptVariant.evidenceSynthesis],
-        ).firstWhere(
-          (scenario) => scenario.id.startsWith('implicit_workflow_plan'),
-        );
-    final result = LocalTaskAgentEvalCaseResult(
-      profile: profile,
-      scenario: scenario,
-      provider: provider,
-      latencyMs: 10,
-      toolCalls: [
-        LocalTaskAgentEvalToolCall(
-          name: TaskAgentToolNames.addMultipleChecklistItems,
-          argumentsJson:
-              '{"items":[{"title":"Fix the implementation to prevent empty profiles from being selectable"},{"title":"Create a pull request"},{"title":"Address the Gemini review comments"},{"title":"Address the code review comments"},{"title":"Merge the pull request"},{"title":"Create a release on all platforms"}]}',
-        ),
-        LocalTaskAgentEvalToolCall(
-          name: TaskAgentToolNames.updateReport,
-          argumentsJson:
-              '{"oneLiner":"Fix inference profile seeding, then PR through release","tldr":"Prevent empty profiles from being selectable before review and release.","content":"Fix profile seeding, create the pull request, complete both reviews, merge, and release."}',
-        ),
-      ],
-      failureCategory: LocalTaskAgentEvalFailureCategory.none,
-    );
+  test(
+    'implicit plan scoring accepts outcome-equivalent checklist wording',
+    () {
+      final scenario =
+          defaultMeliousTaskAgentEvalScenarios(
+            variants: const [LocalTaskAgentEvalPromptVariant.evidenceSynthesis],
+          ).firstWhere(
+            (scenario) => scenario.id.startsWith('implicit_workflow_plan'),
+          );
+      final result = LocalTaskAgentEvalCaseResult(
+        profile: profile,
+        scenario: scenario,
+        provider: provider,
+        latencyMs: 10,
+        toolCalls: [
+          LocalTaskAgentEvalToolCall(
+            name: TaskAgentToolNames.addMultipleChecklistItems,
+            argumentsJson: '{"items":[{"title":"Fix the implementation to prevent empty profiles from being selectable"},{"title":"Create a pull request"},{"title":"Address the Gemini review comments"},{"title":"Address the code review comments"},{"title":"Merge the pull request"},{"title":"Create a release on all platforms"}]}',
+          ),
+          LocalTaskAgentEvalToolCall(
+            name: TaskAgentToolNames.updateReport,
+            argumentsJson: '{"oneLiner":"Fix inference profile seeding, then PR through release","tldr":"Prevent empty profiles from being selectable before review and release.","content":"Fix profile seeding, create the pull request, complete both reviews, merge, and release."}',
+          ),
+        ],
+        failureCategory: LocalTaskAgentEvalFailureCategory.none,
+      );
 
-    expect(result.passedQualityCheckCount, result.qualityCheckCount);
-    expect(result.qualityScore, 1);
-  });
+      expect(result.passedQualityCheckCount, result.qualityCheckCount);
+      expect(result.qualityScore, 1);
+    },
+  );
 
   test('duplicate reconciliation accepts a more specific missing item', () {
     final scenario =
@@ -1240,8 +1232,7 @@ void main() {
         ),
         LocalTaskAgentEvalToolCall(
           name: TaskAgentToolNames.updateReport,
-          argumentsJson:
-              '{"oneLiner":"Submit Q2 expense report by Friday","tldr":"Email receipts and reconcile card transactions before submission.","content":"Submit the expense report by Friday after emailing receipts and reconciling transactions."}',
+          argumentsJson: '{"oneLiner":"Submit Q2 expense report by Friday","tldr":"Email receipts and reconcile card transactions before submission.","content":"Submit the expense report by Friday after emailing receipts and reconciling transactions."}',
         ),
       ],
       failureCategory: LocalTaskAgentEvalFailureCategory.none,
@@ -1822,8 +1813,7 @@ void main() {
               argumentsJson: jsonEncode({
                 'oneLiner': 'Validate efficient task-agent model',
                 'tldr': 'P1, due July 4, with a 150 minute estimate.',
-                'content':
-                    'Compare against the reference and complete check-1 before 2026-07-04.',
+                'content': 'Compare against the reference and complete check-1 before 2026-07-04.',
               }),
             ),
           ]),
@@ -1984,8 +1974,7 @@ void main() {
                   argumentsJson: jsonEncode({
                     'oneLiner': 'Duplicate sync events reappeared',
                     'tldr': 'QA saw recurrence after reconnecting two devices.',
-                    'content':
-                        'Investigate the sync root cause; the risk remains open.',
+                    'content': 'Investigate the sync root cause; the risk remains open.',
                   }),
                 ),
               ]),
@@ -3114,7 +3103,7 @@ List<({String name, String argumentsJson})> _metadataCallsWithReport({
 }
 
 class _RecordedRequest {
-  const _RecordedRequest({
+  const new({
     required this.messages,
     required this.toolNames,
     required this.model,
@@ -3130,7 +3119,7 @@ class _RecordedRequest {
 enum _ConversationFailurePoint { create, send }
 
 class _ThrowingConversationRepository extends ConversationRepository {
-  _ThrowingConversationRepository(this.failurePoint);
+  new(this.failurePoint);
 
   final _ConversationFailurePoint failurePoint;
   final _manager = ConversationManager(
@@ -3179,7 +3168,7 @@ class _ThrowingConversationRepository extends ConversationRepository {
 }
 
 class _QueuedInferenceRepository extends InferenceRepositoryInterface {
-  _QueuedInferenceRepository(this.responsesByRequest, {this.failedRequest});
+  new(this.responsesByRequest, {this.failedRequest});
 
   final int? failedRequest;
 

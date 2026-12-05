@@ -8,7 +8,7 @@ import 'package:flutter/foundation.dart';
 /// dependency on the journal stack, and tested without one.
 @immutable
 class GoalCheckInSource {
-  const GoalCheckInSource({
+  const new({
     required this.entryId,
     required this.recordedAt,
     required this.text,
@@ -24,5 +24,6 @@ class GoalCheckInSource {
 }
 
 /// Resolves the check-ins linked to a goal that carry words.
-typedef GoalCheckInSourceReader =
-    Future<List<GoalCheckInSource>> Function(String agentId);
+typedef GoalCheckInSourceReader = Future<List<GoalCheckInSource>> Function(
+  String agentId,
+);

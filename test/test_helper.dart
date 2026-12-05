@@ -8,7 +8,7 @@ import 'helpers/service_overrides.dart';
 import 'widget_test_utils.dart';
 
 class WidgetTestBench extends StatelessWidget {
-  const WidgetTestBench({
+  const new({
     required this.child,
     this.overrides = const [],
     this.theme,
@@ -65,7 +65,7 @@ class WidgetTestBench extends StatelessWidget {
 }
 
 class DarkWidgetTestBench extends StatelessWidget {
-  const DarkWidgetTestBench({
+  const new({
     required this.child,
     this.mediaQueryData,
     super.key,
@@ -108,7 +108,7 @@ class DarkWidgetTestBench extends StatelessWidget {
 }
 
 class RiverpodWidgetTestBench extends StatelessWidget {
-  const RiverpodWidgetTestBench({
+  const new({
     required this.child,
     this.overrides = const [],
     this.theme,
@@ -163,7 +163,7 @@ class RiverpodWidgetTestBench extends StatelessWidget {
 }
 
 class DarkRiverpodWidgetTestBench extends StatelessWidget {
-  const DarkRiverpodWidgetTestBench({
+  const new({
     required this.child,
     this.overrides = const [],
     this.mediaQueryData,

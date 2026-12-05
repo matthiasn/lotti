@@ -17,7 +17,7 @@ import 'package:lotti/features/sync/tuning.dart';
 /// failure output legible — it prints this `toString()` rather than
 /// `Instance of 'BackfillHostStats'`.
 class _GeneratedHostStats {
-  const _GeneratedHostStats({
+  const new({
     required this.received,
     required this.missing,
     required this.requested,

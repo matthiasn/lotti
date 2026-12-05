@@ -151,7 +151,7 @@ enum _GeneratedQuantitativeDataKind {
 }
 
 class _GeneratedQuantitativeData {
-  const _GeneratedQuantitativeData({
+  const new({
     required this.kind,
     required this.dateSlot,
     required this.valueSlot,

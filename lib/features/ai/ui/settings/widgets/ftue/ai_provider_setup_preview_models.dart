@@ -7,12 +7,12 @@ import 'package:lotti/features/ai/util/known_models.dart';
 /// rows are removed after the standard FTUE preset runs.
 @immutable
 class AiProviderSetupPreviewResult {
-  const AiProviderSetupPreviewResult({
+  const new({
     required this.confirmed,
     required this.excludedProviderModelIds,
   });
 
-  const AiProviderSetupPreviewResult.cancelled()
+  const new cancelled()
     : confirmed = false,
       excludedProviderModelIds = const <String>{};
 
@@ -28,7 +28,7 @@ class AiProviderSetupPreviewResult {
 /// short-circuits and skips the modal when the resolved preset has no models.
 @immutable
 class AiProviderSetupPreviewPreset {
-  const AiProviderSetupPreviewPreset({
+  const new({
     required this.providerName,
     required this.profileName,
     required this.categoryName,

@@ -21,7 +21,7 @@ abstract final class RecentSearchesSectionKeys {
 /// destination's own glyph and name, so a row reads as "this search, there".
 @immutable
 class RecentSearchSurfacePresentation {
-  const RecentSearchSurfacePresentation({
+  const new({
     required this.label,
     required this.icon,
   });
@@ -51,7 +51,7 @@ class RecentSearchSurfacePresentation {
 /// nothing is stored at all does the section render nothing, heading
 /// included.
 class RecentSearchesSection extends ConsumerWidget {
-  const RecentSearchesSection({
+  const new({
     required this.surfaces,
     required this.onSelected,
     super.key,
@@ -125,7 +125,7 @@ class RecentSearchesSection extends ConsumerWidget {
 /// radius and icon column as a destination — so the section reads as part of
 /// the rail and every row is a full touch target.
 class _RecentSearchRow extends StatelessWidget {
-  const _RecentSearchRow({
+  const new({
     required this.search,
     required this.presentation,
     required this.onTap,

@@ -46,7 +46,7 @@ enum DesignSystemChipSize {
 /// and a `null` [onPressed] disables it. Requires a visible [label] or a
 /// [semanticsLabel].
 class DesignSystemChip extends StatefulWidget {
-  const DesignSystemChip({
+  const new({
     required this.label,
     required this.onPressed,
     this.leadingIcon,
@@ -249,7 +249,7 @@ class _DesignSystemChipState extends State<DesignSystemChip> {
 }
 
 class _ChipContent extends StatelessWidget {
-  const _ChipContent({
+  const new({
     required this.label,
     required this.gap,
     required this.accessoryBoxSize,
@@ -326,7 +326,7 @@ class _ChipContent extends StatelessWidget {
 }
 
 class _ChipSizeSpec {
-  const _ChipSizeSpec({
+  const new({
     required this.labelStyle,
     required this.horizontalPadding,
     required this.verticalPadding,
@@ -337,7 +337,7 @@ class _ChipSizeSpec {
     required this.minHeight,
   });
 
-  factory _ChipSizeSpec.fromTokens(
+  factory fromTokens(
     DsTokens tokens,
     DesignSystemChipSize size,
   ) {
@@ -395,13 +395,13 @@ class _ChipSizeSpec {
 }
 
 class _ChipVariantSpec {
-  const _ChipVariantSpec({
+  const new({
     required this.backgroundColor,
     required this.labelColor,
     required this.accessoryColor,
   });
 
-  factory _ChipVariantSpec.fromTokens({
+  factory fromTokens({
     required DsTokens tokens,
     required DesignSystemChipVisualState visualState,
     bool quietSelection = false,

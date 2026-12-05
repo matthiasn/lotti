@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 /// rule is met today, quick-record chips for a measurable, and the two-week
 /// sparkline behind it.
 class HabitSignalRow extends StatelessWidget {
-  const HabitSignalRow({
+  const new({
     required this.leaf,
     required this.status,
     required this.onRecordMeasurable,

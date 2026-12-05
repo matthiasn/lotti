@@ -39,7 +39,7 @@ import 'package:material_ui/material_ui.dart';
 /// state. With a selection the list can move offstage into focus mode while
 /// keeping its state.
 class RelationshipsPage extends ConsumerWidget {
-  const RelationshipsPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -120,7 +120,7 @@ class RelationshipsPage extends ConsumerWidget {
 /// in it: the pane hands the address back to the person and opens the sheet,
 /// so the URL never claims a chat the screen is not showing.
 class _PersonDetailPane extends StatefulWidget {
-  const _PersonDetailPane({required this.relationshipId});
+  const new({required this.relationshipId});
 
   final String relationshipId;
 
@@ -177,7 +177,7 @@ class _PersonDetailPaneState extends State<_PersonDetailPane> {
 /// The list itself: the header with its search, then the summary card and
 /// the rows in their bands ([PeopleListSliver]).
 class _PeopleListScaffold extends ConsumerStatefulWidget {
-  const _PeopleListScaffold({required this.selectedRelationshipId});
+  const new({required this.selectedRelationshipId});
 
   /// The person whose page fills the desktop detail pane; null on phones.
   final String? selectedRelationshipId;
@@ -330,7 +330,7 @@ void _openContactImport(BuildContext context) {
 /// remaining extent so the message sits in the space it has rather than
 /// clinging to the top of a screen of void.
 class _EmptyState extends ConsumerWidget {
-  const _EmptyState();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

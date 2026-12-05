@@ -48,7 +48,7 @@ export 'package:lotti/logic/health_workout_types.dart';
 /// that member for why concurrency here is not merely wasteful but visibly
 /// broken.
 class HealthImport {
-  HealthImport({
+  new({
     required this.persistenceLogic,
     required this._db,
     required this.health,

@@ -21,7 +21,7 @@ enum DesignSystemSearchSize {
 /// glyph tap via [onSearchPressed], and the clear-button tap via [onClear].
 /// [enabled] toggles interactivity; [semanticsLabel] labels the field.
 class DesignSystemSearch extends StatefulWidget {
-  const DesignSystemSearch({
+  const new({
     required this.hintText,
     this.size = DesignSystemSearchSize.medium,
     this.controller,
@@ -298,7 +298,7 @@ class _DesignSystemSearchState extends State<DesignSystemSearch> {
 }
 
 class _SearchActionButton extends StatelessWidget {
-  const _SearchActionButton({
+  const new({
     required this.size,
     required this.enabled,
     required this.semanticsLabel,
@@ -343,7 +343,7 @@ class _SearchActionButton extends StatelessWidget {
 }
 
 class _SearchClearButton extends StatelessWidget {
-  const _SearchClearButton({
+  const new({
     required this.size,
     required this.enabled,
     required this.color,
@@ -386,7 +386,7 @@ class _SearchClearButton extends StatelessWidget {
 }
 
 class _SearchSpec {
-  const _SearchSpec({
+  const new({
     required this.minHeight,
     required this.horizontalPadding,
     required this.verticalPadding,
@@ -400,7 +400,7 @@ class _SearchSpec {
     required this.textStyle,
   });
 
-  factory _SearchSpec.fromTokens(
+  factory fromTokens(
     DsTokens tokens,
     DesignSystemSearchSize size,
   ) {

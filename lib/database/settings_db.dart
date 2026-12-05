@@ -16,7 +16,7 @@ typedef SavedSettingsGroup = ({int updatedAt, Map<String, String> values});
 
 @DriftDatabase(include: {'settings_db.drift'})
 class SettingsDb extends _$SettingsDb implements SyncKeyValueStore {
-  SettingsDb({
+  new({
     this.inMemoryDatabase = false,
     // Settings reads and writes are tiny and latency-sensitive. Running them on
     // the main isolate avoids the extra message-hop overhead from

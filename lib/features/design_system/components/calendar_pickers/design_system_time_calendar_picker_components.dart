@@ -1,7 +1,7 @@
 part of 'design_system_time_calendar_picker.dart';
 
 class _MonthCalendarCard extends StatelessWidget {
-  const _MonthCalendarCard({
+  const new({
     required this.mode,
     required this.visibleMonth,
     required this.selectedDate,
@@ -109,7 +109,7 @@ class _MonthCalendarCard extends StatelessWidget {
 /// corners, and drop shadow at the dimensions from [TimeCalendarGeometry],
 /// then pads and renders [child].
 class CalendarMaterialCard extends StatelessWidget {
-  const CalendarMaterialCard({
+  const new({
     required this.palette,
     required this.geometry,
     required this.child,
@@ -163,7 +163,7 @@ class CalendarMaterialCard extends StatelessWidget {
 /// Header row for the time-calendar card: the month/year [label] (optionally
 /// tappable with a disclosure chevron) plus previous/next paging icon buttons.
 class MonthHeader extends StatelessWidget {
-  const MonthHeader({
+  const new({
     required this.palette,
     required this.geometry,
     required this.label,
@@ -264,7 +264,7 @@ class MonthHeader extends StatelessWidget {
 }
 
 class _HeaderIconButton extends StatelessWidget {
-  const _HeaderIconButton({
+  const new({
     required this.geometry,
     required this.icon,
     required this.color,
@@ -295,7 +295,7 @@ class _HeaderIconButton extends StatelessWidget {
 }
 
 class _CalendarDayButton extends StatelessWidget {
-  const _CalendarDayButton({
+  const new({
     required this.palette,
     required this.label,
     required this.isCurrentDay,
@@ -358,7 +358,7 @@ class _CalendarDayButton extends StatelessWidget {
 /// A single month cell in the month-selection grid, accenting its [label]
 /// when [selected].
 class MonthButton extends StatelessWidget {
-  const MonthButton({
+  const new({
     required this.palette,
     required this.label,
     required this.selected,
@@ -404,7 +404,7 @@ class MonthButton extends StatelessWidget {
 /// to the surface fill, blur sigma, shadow, emphasis text colors, and accent
 /// used across the card's sub-components.
 class TimeCalendarPalette {
-  const TimeCalendarPalette({
+  const new({
     required this.mode,
     required this.surfaceBase,
     required this.surfaceBlurSigma,
@@ -415,7 +415,7 @@ class TimeCalendarPalette {
     required this.onAccent,
   });
 
-  factory TimeCalendarPalette.fromMode(
+  factory fromMode(
     DesignSystemTimeCalendarPickerMode mode,
   ) {
     final tokens = switch (mode) {

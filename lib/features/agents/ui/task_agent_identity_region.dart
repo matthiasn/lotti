@@ -20,7 +20,7 @@ import 'package:material_ui/material_ui.dart';
 /// a route string that outgrows the row ellipsizes and stays reachable through
 /// the tooltip and the semantics label.
 class TaskAgentIdentityRegion extends StatelessWidget {
-  const TaskAgentIdentityRegion({
+  const new({
     required this.data,
     required this.onSetupTap,
     this.alwaysNameProvider = false,
@@ -107,7 +107,7 @@ class TaskAgentIdentityRegion extends StatelessWidget {
 }
 
 class _SetupIdentityRow extends StatelessWidget {
-  const _SetupIdentityRow({
+  const new({
     required this.tiers,
     required this.onTap,
     required this.semanticsLabel,
@@ -203,7 +203,7 @@ class _SetupIdentityRow extends StatelessWidget {
 }
 
 class _ReportIdentityRow extends StatelessWidget {
-  const _ReportIdentityRow({required this.label, required this.tiers});
+  const new({required this.label, required this.tiers});
 
   final String label;
 
@@ -293,7 +293,7 @@ class _ReportIdentityRow extends StatelessWidget {
 /// bare route rarely fits beside the label, the route on its own line
 /// beneath the label, still on the text column the glyph opens.
 class _AttributionRow extends StatelessWidget {
-  const _AttributionRow({
+  const new({
     required this.icon,
     required this.label,
     required this.separator,

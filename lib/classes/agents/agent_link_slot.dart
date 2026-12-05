@@ -16,14 +16,14 @@ import 'package:meta/meta.dart';
 /// `specs/tla/AgentLinks.tla`).
 @immutable
 class AgentLinkSlot {
-  const AgentLinkSlot._({
+  const new _({
     required this.type,
     required this.keyId,
     required this.keyedByFromId,
   });
 
   /// The soul slot of the template [templateId].
-  const AgentLinkSlot.soul(String templateId)
+  const new soul(String templateId)
     : this._(
         type: AgentLinkTypes.soulAssignment,
         keyId: templateId,
@@ -31,7 +31,7 @@ class AgentLinkSlot {
       );
 
   /// The improver slot of the template [templateId].
-  const AgentLinkSlot.improver(String templateId)
+  const new improver(String templateId)
     : this._(
         type: AgentLinkTypes.improverTarget,
         keyId: templateId,

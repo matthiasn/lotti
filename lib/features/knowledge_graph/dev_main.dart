@@ -20,7 +20,7 @@ import 'package:material_ui/material_ui.dart';
 void main() => runApp(const KnowledgeGraphDevApp());
 
 class KnowledgeGraphDevApp extends StatefulWidget {
-  const KnowledgeGraphDevApp({super.key});
+  const new({super.key});
 
   @override
   State<KnowledgeGraphDevApp> createState() => _KnowledgeGraphDevAppState();

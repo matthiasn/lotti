@@ -18,7 +18,7 @@ import 'package:lotti/services/window_service.dart';
 /// while it is closed.
 @immutable
 class ClosedProfileGeneration {
-  const ClosedProfileGeneration({required this.profile, required this.root});
+  const new({required this.profile, required this.root});
 
   final Profile profile;
 
@@ -29,7 +29,7 @@ class ClosedProfileGeneration {
 
 /// Another switch or closed-generation operation is already running.
 class ProfileLifecycleBusyException implements Exception {
-  const ProfileLifecycleBusyException();
+  const new();
 
   @override
   String toString() =>
@@ -39,7 +39,7 @@ class ProfileLifecycleBusyException implements Exception {
 /// The running generation could not be proven closed, so the work that
 /// needed it closed never ran. The same profile was restarted.
 class ProfileQuiescenceException implements Exception {
-  ProfileQuiescenceException(List<ServiceDisposalFailure> failures)
+  new(List<ServiceDisposalFailure> failures)
     : failures = List.unmodifiable(failures);
 
   /// Every step that threw or missed its deadline while closing.
@@ -57,7 +57,7 @@ class ProfileQuiescenceException implements Exception {
 /// the active-world marker was never changed, so relaunching the app boots
 /// the same profile from a clean process.
 class ProfileRestartException implements Exception {
-  const ProfileRestartException(this.cause, this.causeStackTrace);
+  const new(this.cause, this.causeStackTrace);
 
   final Object cause;
   final StackTrace causeStackTrace;
@@ -70,7 +70,7 @@ class ProfileRestartException implements Exception {
 /// or to prove itself healthy, so the change was rolled back and the
 /// profile restarted as it was.
 class ProfileRolledBackException implements Exception {
-  const ProfileRolledBackException(this.cause, this.causeStackTrace);
+  const new(this.cause, this.causeStackTrace);
 
   /// Why the changed profile was rejected.
   final Object cause;
@@ -92,7 +92,7 @@ class ProfileRolledBackException implements Exception {
 /// generation's services) and [onSwitchCompleted] rebuilds the ProviderScope
 /// against the fresh registrations.
 class ProfileSwitcher {
-  ProfileSwitcher({
+  new({
     required this.registry,
     required this.lifecycleHolder,
     required this.onSwitchStarted,

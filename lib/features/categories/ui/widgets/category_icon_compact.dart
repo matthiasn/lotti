@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// - Can take a category ID directly (like CategoryColorIcon)
 /// - Optimized for inline display in lists and cards
 class CategoryIconCompact extends StatelessWidget {
-  const CategoryIconCompact(
+  const new(
     this.categoryId, {
     super.key,
     this.size = CategoryIconConstants.iconSizeSmall,
@@ -66,7 +66,7 @@ class CategoryIconCompact extends StatelessWidget {
 /// This is similar to CategoryIconCompact but takes the full CategoryDefinition
 /// instead of just the ID, useful when you already have the category object.
 class CategoryIconCompactFromDefinition extends StatelessWidget {
-  const CategoryIconCompactFromDefinition(
+  const new(
     this.category, {
     super.key,
     this.size = CategoryIconConstants.iconSizeSmall,
@@ -92,7 +92,7 @@ class CategoryIconCompactFromDefinition extends StatelessWidget {
 /// This widget handles the common rendering logic for both CategoryIconCompact
 /// and CategoryIconCompactFromDefinition widgets.
 class _CategoryIconRenderer extends StatelessWidget {
-  const _CategoryIconRenderer({
+  const new({
     required this.category,
     required this.size,
   });

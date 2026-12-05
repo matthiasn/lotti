@@ -58,7 +58,6 @@ void main() {
   });
   tearDown(tearDownTestGetIt);
 
-  // ignore: avoid_positional_boolean_parameters
   void stub(Future<List<ToolExecutionResult>> Function(bool) callback) {
     when(
       () => service.resolve(
@@ -73,30 +72,28 @@ void main() {
   }
 
   void applied({bool partial = false}) {
-    saved =
-        AgentDomainEntity.changeSet(
-              id: 'query-chat:question:actions',
-              agentId: 'agent',
-              taskId: 'task',
-              threadId: 'chat',
-              runKey: 'query-chat:question',
-              status: partial
-                  ? ChangeSetStatus.partiallyResolved
-                  : ChangeSetStatus.resolved,
-              items: [
-                answer.proposedActions.first.copyWith(
-                  status: ChangeItemStatus.confirmed,
-                ),
-                answer.proposedActions.last.copyWith(
-                  status: partial
-                      ? ChangeItemStatus.pending
-                      : ChangeItemStatus.confirmed,
-                ),
-              ],
-              createdAt: DateTime(2026, 9, 13),
-              vectorClock: null,
-            )
-            as ChangeSetEntity;
+    saved = AgentDomainEntity.changeSet(
+      id: 'query-chat:question:actions',
+      agentId: 'agent',
+      taskId: 'task',
+      threadId: 'chat',
+      runKey: 'query-chat:question',
+      status: partial
+          ? ChangeSetStatus.partiallyResolved
+          : ChangeSetStatus.resolved,
+      items: [
+        answer.proposedActions.first.copyWith(
+          status: ChangeItemStatus.confirmed,
+        ),
+        answer.proposedActions.last.copyWith(
+          status: partial
+              ? ChangeItemStatus.pending
+              : ChangeItemStatus.confirmed,
+        ),
+      ],
+      createdAt: DateTime(2026, 9, 13),
+      vectorClock: null,
+    ) as ChangeSetEntity;
   }
 
   Future<void> pump(
@@ -599,24 +596,22 @@ void main() {
         args: {'status': 'DONE'},
         humanSummary: 'Set status to DONE',
       );
-      saved =
-          AgentDomainEntity.changeSet(
-                id: 'query-chat:question:actions',
-                agentId: 'agent',
-                taskId: 'task',
-                threadId: 'chat',
-                runKey: 'query-chat:question',
-                status: ChangeSetStatus.partiallyResolved,
-                items: [
-                  answer.proposedActions.first.copyWith(
-                    status: ChangeItemStatus.confirmed,
-                  ),
-                  done,
-                ],
-                createdAt: DateTime(2026, 9, 13),
-                vectorClock: null,
-              )
-              as ChangeSetEntity;
+      saved = AgentDomainEntity.changeSet(
+        id: 'query-chat:question:actions',
+        agentId: 'agent',
+        taskId: 'task',
+        threadId: 'chat',
+        runKey: 'query-chat:question',
+        status: ChangeSetStatus.partiallyResolved,
+        items: [
+          answer.proposedActions.first.copyWith(
+            status: ChangeItemStatus.confirmed,
+          ),
+          done,
+        ],
+        createdAt: DateTime(2026, 9, 13),
+        vectorClock: null,
+      ) as ChangeSetEntity;
       await pump(tester, approved: true);
 
       expect(find.textContaining('Set status to Done'), findsOneWidget);
@@ -710,19 +705,17 @@ void main() {
       proposedActions: items,
     );
     void savedWith(List<ChangeItem> items) {
-      saved =
-          AgentDomainEntity.changeSet(
-                id: 'query-chat:question:actions',
-                agentId: 'agent',
-                taskId: 'task',
-                threadId: 'chat',
-                runKey: 'query-chat:question',
-                status: ChangeSetStatus.partiallyResolved,
-                items: items,
-                createdAt: DateTime(2026, 9, 13),
-                vectorClock: null,
-              )
-              as ChangeSetEntity;
+      saved = AgentDomainEntity.changeSet(
+        id: 'query-chat:question:actions',
+        agentId: 'agent',
+        taskId: 'task',
+        threadId: 'chat',
+        runKey: 'query-chat:question',
+        status: ChangeSetStatus.partiallyResolved,
+        items: items,
+        createdAt: DateTime(2026, 9, 13),
+        vectorClock: null,
+      ) as ChangeSetEntity;
     }
 
     testWidgets('a version the chat wrote reads as applied, with the '

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'agent_report_section.dart';
@@ -9,6 +9,7 @@ part of 'agent_report_section.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -31,16 +32,21 @@ $AgentReportSectionCopyWith<AgentReportSection> get copyWith => _$AgentReportSec
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentReportSection&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.title, title) || other.title == title)&&(identical(other.text, text) || other.text == text)&&const DeepCollectionEquality().equals(other.items, items));
+  final _this = this as AgentReportSection;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentReportSection&&(identical(other.kind, _this.kind) || other.kind == _this.kind)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.text, _this.text) || other.text == _this.text)&&const DeepCollectionEquality().equals(other.items, _this.items));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,kind,title,text,const DeepCollectionEquality().hash(items));
+int get hashCode {
+  final _this = this as AgentReportSection;
+  return Object.hash(runtimeType,_this.kind,_this.title,_this.text,const DeepCollectionEquality().hash(_this.items));
+}
 
 @override
 String toString() {
-  return 'AgentReportSection(kind: $kind, title: $title, text: $text, items: $items)';
+  final _this = this as AgentReportSection;
+  return 'AgentReportSection(kind: ${_this.kind}, title: ${_this.title}, text: ${_this.text}, items: ${_this.items})';
 }
 
 
@@ -69,7 +75,7 @@ class _$AgentReportSectionCopyWithImpl<$Res>
 /// Create a copy of AgentReportSection
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? kind = null,Object? title = null,Object? text = null,Object? items = null,}) {
-  return _then(_self.copyWith(
+  return _then(AgentReportSection(
 kind: null == kind ? _self.kind : kind // ignore: cast_nullable_to_non_nullable
 as AgentReportSectionKind,title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
@@ -215,7 +221,7 @@ return $default(_that.kind,_that.title,_that.text,_that.items);case _:
 
 @JsonSerializable(explicitToJson: true)
 class _AgentReportSection implements AgentReportSection {
-  const _AgentReportSection({required this.kind, this.title = '', this.text = '', final  List<AgentReportSectionItem> items = const <AgentReportSectionItem>[]}): _items = items;
+  const _AgentReportSection({required this.kind, this.title = '', this.text = '',  List<AgentReportSectionItem> items = const <AgentReportSectionItem>[]}): _items = items;
   factory _AgentReportSection.fromJson(Map<String, dynamic> json) => _$AgentReportSectionFromJson(json);
 
 @override final  AgentReportSectionKind kind;
@@ -246,16 +252,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AgentReportSection&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.title, title) || other.title == title)&&(identical(other.text, text) || other.text == text)&&const DeepCollectionEquality().equals(other._items, _items));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AgentReportSection&&(identical(other.kind, kind) || other.kind == kind)&&(identical(other.title, title) || other.title == title)&&(identical(other.text, text) || other.text == text)&&const DeepCollectionEquality().equals(other.items, _items));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,kind,title,text,const DeepCollectionEquality().hash(_items));
+int get hashCode {
+    return Object.hash(runtimeType,kind,title,text,const DeepCollectionEquality().hash(_items));
+}
 
 @override
 String toString() {
-  return 'AgentReportSection(kind: $kind, title: $title, text: $text, items: $items)';
+    return 'AgentReportSection(kind: $kind, title: $title, text: $text, items: $items)';
 }
 
 
@@ -314,16 +322,21 @@ $AgentReportSectionItemCopyWith<AgentReportSectionItem> get copyWith => _$AgentR
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentReportSectionItem&&(identical(other.text, text) || other.text == text)&&(identical(other.done, done) || other.done == done));
+  final _this = this as AgentReportSectionItem;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is AgentReportSectionItem&&(identical(other.text, _this.text) || other.text == _this.text)&&(identical(other.done, _this.done) || other.done == _this.done));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,text,done);
+int get hashCode {
+  final _this = this as AgentReportSectionItem;
+  return Object.hash(runtimeType,_this.text,_this.done);
+}
 
 @override
 String toString() {
-  return 'AgentReportSectionItem(text: $text, done: $done)';
+  final _this = this as AgentReportSectionItem;
+  return 'AgentReportSectionItem(text: ${_this.text}, done: ${_this.done})';
 }
 
 
@@ -352,7 +365,7 @@ class _$AgentReportSectionItemCopyWithImpl<$Res>
 /// Create a copy of AgentReportSectionItem
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? text = null,Object? done = null,}) {
-  return _then(_self.copyWith(
+  return _then(AgentReportSectionItem(
 text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
 as String,done: null == done ? _self.done : done // ignore: cast_nullable_to_non_nullable
 as bool,
@@ -516,16 +529,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _AgentReportSectionItem&&(identical(other.text, text) || other.text == text)&&(identical(other.done, done) || other.done == done));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _AgentReportSectionItem&&(identical(other.text, text) || other.text == text)&&(identical(other.done, done) || other.done == done));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,text,done);
+int get hashCode {
+    return Object.hash(runtimeType,text,done);
+}
 
 @override
 String toString() {
-  return 'AgentReportSectionItem(text: $text, done: $done)';
+    return 'AgentReportSectionItem(text: $text, done: $done)';
 }
 
 

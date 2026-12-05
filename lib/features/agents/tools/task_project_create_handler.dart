@@ -43,7 +43,7 @@ String projectTitleKey(String title) =>
 /// here, synced from the other device) only completes the task's link; one
 /// deleted since stays deleted, and nothing is written.
 class TaskProjectCreateHandler {
-  TaskProjectCreateHandler({
+  new({
     required this._persistenceLogic,
     required this._journalDb,
     required this._projectRepository,

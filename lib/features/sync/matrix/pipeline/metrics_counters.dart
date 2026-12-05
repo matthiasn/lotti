@@ -22,7 +22,7 @@ import 'package:lotti/features/sync/matrix/pipeline/metrics_utils.dart';
 /// [collect]; `signalConnectivity` is bumped by the same processor when
 /// connectivity resumes.
 class MetricsCounters {
-  MetricsCounters({
+  new({
     this.collect = false,
     this.lastIgnoredMax = 10,
   });

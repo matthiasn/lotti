@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// recording. Renders nothing when the measurement's data type is no longer
 /// in the cache.
 class MeasurementSummary extends StatelessWidget {
-  const MeasurementSummary(
+  const new(
     this.measurementEntry, {
     super.key,
   });

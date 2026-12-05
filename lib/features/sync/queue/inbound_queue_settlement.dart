@@ -43,7 +43,7 @@ const undecodableReason = 'undecodable';
 /// One queue entry and how applying it went — what the apply side hands back
 /// to whoever owns the queue (ADR 0142: the acknowledgement).
 final class InboundEntryOutcome {
-  const InboundEntryOutcome(this.entry, this.outcome);
+  const new(this.entry, this.outcome);
 
   final InboundQueueEntry entry;
   final ApplyOutcome outcome;
@@ -55,7 +55,7 @@ final class InboundEntryOutcome {
 /// The sync isolate, the queue's owner, records every acknowledgement the UI
 /// isolate's apply loop sends through this rule book (ADR 0142).
 class InboundQueueSettlement {
-  InboundQueueSettlement({
+  new({
     required this._queue,
     this._initialBackoff = const Duration(milliseconds: 500),
     this._maxBackoff = const Duration(seconds: 30),

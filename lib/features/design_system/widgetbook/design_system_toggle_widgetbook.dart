@@ -17,7 +17,7 @@ WidgetbookComponent buildDesignSystemToggleWidgetbookComponent() {
 }
 
 class _ToggleOverviewPage extends StatelessWidget {
-  const _ToggleOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -41,7 +41,7 @@ class _ToggleOverviewPage extends StatelessWidget {
 }
 
 class _ToggleSection extends StatelessWidget {
-  const _ToggleSection({
+  const new({
     required this.title,
     required this.child,
   });
@@ -66,7 +66,7 @@ class _ToggleSection extends StatelessWidget {
 }
 
 class _ToggleSizeScale extends StatelessWidget {
-  const _ToggleSizeScale();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -97,7 +97,7 @@ class _ToggleSizeScale extends StatelessWidget {
 }
 
 class _ToggleVariantMatrix extends StatelessWidget {
-  const _ToggleVariantMatrix();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -159,7 +159,7 @@ class _ToggleVariantMatrix extends StatelessWidget {
 }
 
 class _TogglePreview extends StatelessWidget {
-  const _TogglePreview({
+  const new({
     required this.config,
   });
 
@@ -181,7 +181,7 @@ class _TogglePreview extends StatelessWidget {
 }
 
 class _TogglePreviewConfig {
-  const _TogglePreviewConfig({
+  const new({
     required this.size,
     required this.value,
     this.label,
@@ -201,7 +201,7 @@ class _TogglePreviewConfig {
 }
 
 class _ToggleStateRow {
-  const _ToggleStateRow({
+  const new({
     required this.label,
     required this.enabled,
     this.state,
@@ -213,7 +213,7 @@ class _ToggleStateRow {
 }
 
 class _ToggleVariant {
-  const _ToggleVariant({
+  const new({
     required this.value,
     this.label,
     this.semanticsLabel,

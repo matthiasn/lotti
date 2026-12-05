@@ -9,7 +9,7 @@ import '../../../../test_data/test_data.dart';
 import '../../../../widget_test_utils.dart';
 
 class _FixedSuggestions extends MeasurableSuggestionsController {
-  _FixedSuggestions(this.values) : super(measurableWater.id);
+  new(this.values) : super(measurableWater.id);
   final List<num>? values;
   @override
   Future<List<num>?> build() async => values;

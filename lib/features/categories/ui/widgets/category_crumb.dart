@@ -28,7 +28,7 @@ import 'package:material_ui/material_ui.dart';
 /// a host still reading which row to move — the crumb shows the category but
 /// cannot be tapped.
 class CategoryCrumb extends ConsumerStatefulWidget {
-  const CategoryCrumb({
+  const new({
     required this.entryId,
     required this.categoryId,
     this.onMoved,

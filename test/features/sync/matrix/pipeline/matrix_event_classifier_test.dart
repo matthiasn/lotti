@@ -10,7 +10,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../mocks/mocks.dart';
 
 class _GeneratedClassifierScenario {
-  const _GeneratedClassifierScenario({
+  const new({
     required this.syncMsgType,
     required this.validFallbackText,
   });

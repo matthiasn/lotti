@@ -23,7 +23,7 @@ const _exceptionProvider = 'Mistral OCR';
 /// "Analyze Image" skill with an OCR model yields the extracted text appended
 /// to the image entry instead of a 400.
 class MistralOcrRepository {
-  MistralOcrRepository({
+  new({
     required this._domainLogger,
     http.Client? httpClient,
     http.Client Function()? clientFactory,

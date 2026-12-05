@@ -81,7 +81,7 @@ singleClaimsStore(SettingsDb settingsDb) => (
 class MatrixOutboxService extends _OutboxServiceBase
     with _OutboxSend
     implements OutboxService {
-  MatrixOutboxService({
+  new({
     required SyncDatabase syncDatabase,
     required this._loggingService,
     required this._vectorClockService,
@@ -641,7 +641,7 @@ class MatrixOutboxService extends _OutboxServiceBase
 /// returns is the processor's retry signal; a `SyncMessageTooLargeException`
 /// it lets through is the processor's drop signal.
 class MatrixOutboxMessageSender implements OutboxMessageSender {
-  MatrixOutboxMessageSender(this._matrixService);
+  new(this._matrixService);
 
   final SyncService _matrixService;
 

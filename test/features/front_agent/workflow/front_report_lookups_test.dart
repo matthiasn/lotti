@@ -9,17 +9,15 @@ AgentReportEntity _report(
   String id, {
   List<AgentReportSection> sections = const [],
   String content = '',
-}) =>
-    AgentDomainEntity.agentReport(
-          id: id,
-          agentId: 'agent-$id',
-          scope: 'current',
-          createdAt: DateTime(2026, 11, 20, 9),
-          vectorClock: null,
-          content: content,
-          sections: sections,
-        )
-        as AgentReportEntity;
+}) => AgentDomainEntity.agentReport(
+  id: id,
+  agentId: 'agent-$id',
+  scope: 'current',
+  createdAt: DateTime(2026, 11, 20, 9),
+  vectorClock: null,
+  content: content,
+  sections: sections,
+) as AgentReportEntity;
 
 void main() {
   const rows = {

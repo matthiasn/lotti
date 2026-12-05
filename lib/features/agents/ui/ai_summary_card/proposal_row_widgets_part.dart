@@ -6,7 +6,7 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RowActions extends StatelessWidget {
-  const RowActions({
+  const new({
     required this.busy,
     required this.onReject,
     required this.onConfirm,
@@ -81,7 +81,7 @@ class RowActions extends StatelessWidget {
 enum _SquareIconVariant { outline, accent }
 
 class _SquareIconButton extends StatelessWidget {
-  const _SquareIconButton({
+  const new({
     required this.icon,
     required this.tooltip,
     required this.onPressed,
@@ -167,7 +167,7 @@ class _SquareIconButton extends StatelessWidget {
 }
 
 class ResolvedTag extends StatelessWidget {
-  const ResolvedTag({required this.status, super.key});
+  const new({required this.status, super.key});
 
   final ChangeItemStatus? status;
 

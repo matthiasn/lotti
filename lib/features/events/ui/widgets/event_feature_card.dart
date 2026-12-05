@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// Below a breakpoint it degrades to the standard vertical [EventCard] so
 /// phones still get a clean single-column card.
 class EventFeatureCard extends StatelessWidget {
-  const EventFeatureCard({required this.data, this.onTap, super.key});
+  const new({required this.data, this.onTap, super.key});
 
   final EventCardData data;
   final VoidCallback? onTap;

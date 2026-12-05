@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 /// row beneath the title so the four segments never overflow. The header never
 /// flashes or reflows when a tool is toggled (constant widths throughout).
 class HabitsHeader extends ConsumerWidget {
-  const HabitsHeader({this.searchFocusNode, super.key});
+  const new({this.searchFocusNode, super.key});
 
   /// Focus target for the inline search field when keyboard search is invoked.
   final FocusNode? searchFocusNode;

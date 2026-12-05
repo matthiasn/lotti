@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// field, the full preset/wheel picker in the shared modal. It's
 /// designed to be independent of Riverpod for better testability.
 class CategoryColorPicker extends StatelessWidget {
-  const CategoryColorPicker({
+  const new({
     required this.selectedColor,
     required this.onColorChanged,
     super.key,

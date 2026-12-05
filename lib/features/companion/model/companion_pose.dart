@@ -9,7 +9,7 @@ import 'package:lotti/features/companion/model/mouth_shape.dart';
 /// points, how it is held, the shoulder's rise, and the solved elbow.
 @immutable
 class ArmPose {
-  const ArmPose({
+  const new({
     required this.wrist,
     required this.handAngle,
     this.hand = const HandShape(),
@@ -36,7 +36,7 @@ class ArmPose {
 /// the body.
 @immutable
 class CompanionPose {
-  const CompanionPose({
+  const new({
     this.pelvis = Offset.zero,
     this.lift = 0,
     this.lean = 0,

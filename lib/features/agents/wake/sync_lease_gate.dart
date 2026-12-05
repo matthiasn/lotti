@@ -22,7 +22,7 @@ import 'dart:async';
 /// With sync off there are no peers to race, so the gate is always open and
 /// the epoch never moves.
 class SyncLeaseGate {
-  SyncLeaseGate({
+  new({
     required this._syncEnabled,
     required this._connected,
     required Stream<bool> connectivityChanges,

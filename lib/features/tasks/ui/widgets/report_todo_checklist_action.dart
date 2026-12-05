@@ -19,7 +19,7 @@ Widget Function(String text) reportTodoChecklistActionFor(String taskId) =>
 /// adds it to the task's checklist, or a quiet mark when the checklist
 /// already holds it. Draws nothing until the task has loaded.
 class ReportTodoChecklistAction extends ConsumerStatefulWidget {
-  const ReportTodoChecklistAction({
+  const new({
     required this.taskId,
     required this.text,
     super.key,

@@ -36,7 +36,7 @@ const String kLegacyDefaultThemeName = 'Grey Law';
 /// system's — so the only user preference left is light/dark/system.
 @immutable
 class ThemingState {
-  const ThemingState({
+  const new({
     this.darkTheme,
     this.lightTheme,
     this.themeMode = ThemeMode.system,

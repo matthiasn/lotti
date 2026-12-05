@@ -6,7 +6,7 @@
 /// between two equal-priority rows). Computed by
 /// [buildGroupedCardRowInteractions].
 class GroupedCardRowInteraction {
-  const GroupedCardRowInteraction({
+  const new({
     this.topOverlap = 0,
     this.bottomOverlap = 0,
     this.showDividerBelow = false,

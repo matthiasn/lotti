@@ -18,7 +18,7 @@ import 'package:flutter/widgets.dart';
 /// `animateTo`'s activity it does not ignore pointers, so a card stays
 /// tappable through a long glide.
 class ChatGlideScrollActivity extends ScrollActivity {
-  ChatGlideScrollActivity(
+  new(
     ScrollPositionWithSingleContext position, {
     required this.speed,
     this.followGrowth = true,

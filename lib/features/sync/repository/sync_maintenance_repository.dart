@@ -31,7 +31,7 @@ typedef SyncDetailedProgressCallback = void Function(int processed, int total);
 /// message for it. Used by the repository to run steps uniformly and report
 /// progress.
 class SyncOperation<T> {
-  const SyncOperation({
+  const new({
     required this.step,
     required this.syncDomain,
     required this.totalsDomain,
@@ -52,7 +52,7 @@ class SyncOperation<T> {
 /// Categories, Dashboards, Habits, and AI Settings. Exposes per-step runners
 /// and totals helpers used by the controller and Sync modal.
 class SyncMaintenanceRepository {
-  SyncMaintenanceRepository({
+  new({
     required this._journalDb,
     required this._outboxService,
     required this._loggingService,

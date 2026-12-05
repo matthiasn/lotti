@@ -42,7 +42,7 @@ int? _expectedTemplateVersion(_GeneratedTemplateVersionSlot slot) {
 }
 
 class _GeneratedTemplateRowSpec {
-  const _GeneratedTemplateRowSpec({
+  const new({
     required this.entitySlot,
     required this.kindSlot,
     required this.versionSlot,
@@ -65,7 +65,7 @@ class _GeneratedTemplateRowSpec {
 }
 
 class _GeneratedTemplateRowsScenario {
-  const _GeneratedTemplateRowsScenario({required this.specs});
+  const new({required this.specs});
 
   final List<_GeneratedTemplateRowSpec> specs;
 

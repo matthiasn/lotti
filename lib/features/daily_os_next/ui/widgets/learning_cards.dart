@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Right-column stack of learning cards on the Drafting screen.
 class LearningCardsColumn extends StatelessWidget {
-  const LearningCardsColumn({required this.cards, super.key});
+  const new({required this.cards, super.key});
 
   final List<LearningCard> cards;
 
@@ -29,7 +29,7 @@ class LearningCardsColumn extends StatelessWidget {
 }
 
 class _StandardLearningCard extends StatelessWidget {
-  const _StandardLearningCard({required this.card});
+  const new({required this.card});
 
   final LearningCard card;
 
@@ -69,7 +69,7 @@ class _StandardLearningCard extends StatelessWidget {
 }
 
 class _BulletRow extends StatelessWidget {
-  const _BulletRow({required this.bullet});
+  const new({required this.bullet});
 
   final LearningBullet bullet;
 
@@ -112,7 +112,7 @@ class _BulletRow extends StatelessWidget {
 }
 
 class _GentleNudgeCard extends StatelessWidget {
-  const _GentleNudgeCard({required this.card});
+  const new({required this.card});
 
   final LearningCard card;
 

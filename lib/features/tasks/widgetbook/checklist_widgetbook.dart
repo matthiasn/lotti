@@ -30,7 +30,7 @@ WidgetbookFolder buildChecklistWidgetbookFolder() {
 /// using the same [ChecklistItemData] model as the main app.
 /// No real controllers or database dependencies.
 class ChecklistShowcasePage extends StatefulWidget {
-  const ChecklistShowcasePage({super.key});
+  const new({super.key});
 
   @override
   State<ChecklistShowcasePage> createState() => _ChecklistShowcasePageState();

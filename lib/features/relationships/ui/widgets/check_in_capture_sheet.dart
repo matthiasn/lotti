@@ -95,7 +95,7 @@ final checkInSettingsOpenerProvider = Provider<CheckInSettingsOpener>(
 /// the user has not chosen, read on the device
 /// (`fillCheckInContextFromTakes`); the words themselves stay on the take.
 class CheckInCaptureForm extends ConsumerStatefulWidget {
-  const CheckInCaptureForm({
+  const new({
     required this.relationshipId,
     required this.handle,
     this.initial,

@@ -278,7 +278,7 @@ void main() {
 /// A launcher that answers at once for every channel but [gated], whose
 /// answers wait until [release].
 class _GatedLauncher extends FakeContactLauncher {
-  _GatedLauncher({required this.gated});
+  new({required this.gated});
 
   final String gated;
   final Completer<void> _gate = Completer<void>();

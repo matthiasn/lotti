@@ -10,7 +10,7 @@ import 'package:lotti/utils/file_utils.dart';
 /// All time-dependent inputs (clock, id generator, platform) are injected so
 /// recording is deterministic and unit-testable without `DateTime.now()`.
 class OnboardingMetricsRepository {
-  OnboardingMetricsRepository({
+  new({
     required this._db,
     DateTime Function()? clock,
     String Function()? idGenerator,

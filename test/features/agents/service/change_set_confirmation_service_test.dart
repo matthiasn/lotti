@@ -31,7 +31,7 @@ part 'change_set_confirmation_service_model_conformance.dart';
 enum _GeneratedCascadeItemKind { matchingMigration, otherMigration, otherTool }
 
 class _GeneratedCascadeSibling {
-  const _GeneratedCascadeSibling({
+  const new({
     required this.kind,
     required this.status,
     required this.seed,
@@ -91,7 +91,7 @@ class _GeneratedCascadeSibling {
 }
 
 class _GeneratedCascadeScenario {
-  const _GeneratedCascadeScenario({
+  const new({
     required this.createStatus,
     required this.siblings,
   });
@@ -1835,20 +1835,18 @@ void main() {
         DecisionActor actor = DecisionActor.user,
         String id = 'decision-1',
         DateTime? createdAt,
-      }) =>
-          AgentDomainEntity.changeDecision(
-                id: id,
-                agentId: changeSet.agentId,
-                changeSetId: changeSet.id,
-                itemIndex: itemIndex,
-                toolName: changeSet.items[itemIndex].toolName,
-                verdict: verdict,
-                actor: actor,
-                taskId: changeSet.taskId,
-                createdAt: createdAt ?? DateTime(2026, 9, 5, 9),
-                vectorClock: const VectorClock({}),
-              )
-              as ChangeDecisionEntity;
+      }) => AgentDomainEntity.changeDecision(
+        id: id,
+        agentId: changeSet.agentId,
+        changeSetId: changeSet.id,
+        itemIndex: itemIndex,
+        toolName: changeSet.items[itemIndex].toolName,
+        verdict: verdict,
+        actor: actor,
+        taskId: changeSet.taskId,
+        createdAt: createdAt ?? DateTime(2026, 9, 5, 9),
+        vectorClock: const VectorClock({}),
+      ) as ChangeDecisionEntity;
 
       void stubDecisions(List<AgentDomainEntity> decisions) {
         when(
@@ -3450,9 +3448,11 @@ void main() {
             resumed.add((toolName, args, taskId));
             return applied(toolName, args, taskId);
           },
-          onConfirmedDecision:
-              ({required changeSet, required item, required decision}) async =>
-                  hooks.add(decision),
+          onConfirmedDecision: ({
+            required changeSet,
+            required item,
+            required decision,
+          }) async => hooks.add(decision),
         );
 
         await withClock(testClock, restarted.resumeInterrupted);

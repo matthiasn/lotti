@@ -23,7 +23,7 @@ enum _GeneratedRunTimingKind {
 final _generatedRunStatsBase = DateTime(2026, 5, 20, 8);
 
 class _GeneratedRunStatsEntry {
-  const _GeneratedRunStatsEntry({
+  const new({
     required this.statusKind,
     required this.timingKind,
     required this.startOffsetSeconds,
@@ -101,7 +101,7 @@ class _GeneratedRunStatsEntry {
 }
 
 class _GeneratedRunStatsScenario {
-  const _GeneratedRunStatsScenario({required this.entries});
+  const new({required this.entries});
 
   final List<_GeneratedRunStatsEntry> entries;
 

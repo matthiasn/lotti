@@ -28,7 +28,7 @@ import 'package:material_ui/material_ui.dart';
 /// the header gains a tap-to-toggle affordance wired to `onToggleCollapse`.
 /// Otherwise it renders the standard full header.
 class EntryDetailHeader extends ConsumerStatefulWidget {
-  const EntryDetailHeader({
+  const new({
     required this.entryId,
     this.inLinkedEntries = false,
     super.key,

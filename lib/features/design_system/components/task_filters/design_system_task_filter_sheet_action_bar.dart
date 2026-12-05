@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 /// the owning modal routes to its token-backed save page, where creating,
 /// updating, and duplicating are presented as explicit operations.
 class DesignSystemTaskFilterActionBar extends StatelessWidget {
-  const DesignSystemTaskFilterActionBar({
+  const new({
     required this.state,
     required this.onChanged,
     this.onApplyPressed,

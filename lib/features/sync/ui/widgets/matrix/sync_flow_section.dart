@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// mark a card that needs attention (e.g. a device that blocks sync) without
 /// borrowing the outlined grammar of message callouts.
 class SyncFlowSection extends StatelessWidget {
-  const SyncFlowSection({
+  const new({
     required this.child,
     super.key,
     this.padding,

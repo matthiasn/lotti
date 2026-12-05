@@ -986,9 +986,9 @@ void main() {
 
       final written = writeEvalReport(report, paths: paths);
 
-      final decoded =
-          jsonDecode(File(written.jsonPath).readAsStringSync())
-              as Map<String, Object?>;
+      final decoded = jsonDecode(
+        File(written.jsonPath).readAsStringSync(),
+      ) as Map<String, Object?>;
       expect(decoded['kind'], 'lotti.dayPlanningEvalReport');
       expect(decoded['runs'], 1);
       expect(

@@ -11,22 +11,20 @@ void main() {
   AgentIdentityEntity identity({
     String kind = AgentKinds.relationshipAgent,
     AgentLifecycle lifecycle = AgentLifecycle.active,
-  }) =>
-      AgentDomainEntity.agent(
-            id: agentId,
-            agentId: agentId,
-            kind: kind,
-            displayName: 'Anna',
-            lifecycle: lifecycle,
-            mode: AgentInteractionMode.autonomous,
-            allowedCategoryIds: const {},
-            currentStateId: '$agentId:state',
-            config: const AgentConfig(),
-            createdAt: DateTime(2026),
-            updatedAt: DateTime(2026),
-            vectorClock: null,
-          )
-          as AgentIdentityEntity;
+  }) => AgentDomainEntity.agent(
+    id: agentId,
+    agentId: agentId,
+    kind: kind,
+    displayName: 'Anna',
+    lifecycle: lifecycle,
+    mode: AgentInteractionMode.autonomous,
+    allowedCategoryIds: const {},
+    currentStateId: '$agentId:state',
+    config: const AgentConfig(),
+    createdAt: DateTime(2026),
+    updatedAt: DateTime(2026),
+    vectorClock: null,
+  ) as AgentIdentityEntity;
 
   group('usableRelationshipAgent', () {
     test('returns the identity only for an active relationship agent', () {

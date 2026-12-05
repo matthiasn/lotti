@@ -49,7 +49,7 @@ const _perOperationTimeout = Duration(seconds: 3);
 /// 5. Close repositories that own private Drift databases
 /// 6. Close all registered application Drift databases
 class ServiceDisposer {
-  ServiceDisposer(this._getIt, this._logError);
+  new(this._getIt, this._logError);
 
   final GetIt _getIt;
   final void Function(dynamic error, StackTrace stackTrace, String service)

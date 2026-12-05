@@ -7,7 +7,7 @@ import 'package:lotti/features/agents/workflow/task_agent_prompt_builder.dart';
 
 /// Assembled context for an evolution session, ready to feed the LLM.
 class EvolutionContext {
-  const EvolutionContext({
+  const new({
     required this.systemPrompt,
     required this.initialUserMessage,
   });

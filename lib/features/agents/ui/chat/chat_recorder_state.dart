@@ -39,7 +39,7 @@ enum ChatRecorderErrorKind {
 /// `ChatRecorderController`.
 class ChatRecorderState {
   // Constructors first per lint
-  const ChatRecorderState({
+  const new({
     required this.status,
     required this.amplitudeHistory,
     this.transcript,
@@ -50,7 +50,7 @@ class ChatRecorderState {
     this.elapsed = Duration.zero,
   });
 
-  const ChatRecorderState.initial()
+  const new initial()
     : status = ChatRecorderStatus.idle,
       amplitudeHistory = const <double>[],
       transcript = null,
@@ -115,7 +115,7 @@ class ChatRecorderState {
 /// sampling. There is no cap on a take's length: it runs until the user ends
 /// it, as a recording on a task does.
 class ChatRecorderConfig {
-  const ChatRecorderConfig({
+  const new({
     this.sampleRate = 48000,
     this.amplitudeIntervalMs = 100,
   });

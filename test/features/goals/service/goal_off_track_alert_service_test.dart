@@ -33,26 +33,24 @@ void main() {
   const agentId = 'goal-agent-1';
   const subject = (agentId: agentId, goalTitle: 'Daily steps');
 
-  final specVersion =
-      AgentDomainEntity.goalSpecVersion(
-            id: '$agentId:spec-v1',
-            agentId: agentId,
-            version: 1,
-            status: GoalSpecVersionStatus.active,
-            authoredBy: 'user',
-            title: 'Daily steps',
-            statement: 'Average 10,000 steps a day.',
-            criteria: const GoalCriterion.metric(
-              criterionId: 'steps',
-              dataType: 'cumulative_step_count',
-              window: GoalWindow.rollingDays(count: 7),
-              aggregation: GoalAggregation.dailySumThenAverage,
-              target: 10000,
-            ),
-            createdAt: DateTime(2026),
-            vectorClock: null,
-          )
-          as GoalSpecVersionEntity;
+  final specVersion = AgentDomainEntity.goalSpecVersion(
+    id: '$agentId:spec-v1',
+    agentId: agentId,
+    version: 1,
+    status: GoalSpecVersionStatus.active,
+    authoredBy: 'user',
+    title: 'Daily steps',
+    statement: 'Average 10,000 steps a day.',
+    criteria: const GoalCriterion.metric(
+      criterionId: 'steps',
+      dataType: 'cumulative_step_count',
+      window: GoalWindow.rollingDays(count: 7),
+      aggregation: GoalAggregation.dailySumThenAverage,
+      target: 10000,
+    ),
+    createdAt: DateTime(2026),
+    vectorClock: null,
+  ) as GoalSpecVersionEntity;
 
   GoalWakeDerivation derivation({
     String periodKey = '2026-08-08',

@@ -33,16 +33,14 @@ import 'support/goal_agent_outcome_eval_scenarios.dart';
 /// fixture claiming a situation its own facts did not produce — and both were
 /// found by a live run rather than by a test.
 void main() {
-  final provider =
-      AiConfig.inferenceProvider(
-            id: 'outcome-eval-provider',
-            baseUrl: 'https://api.melious.ai/v1',
-            apiKey: 'key',
-            name: 'Melious',
-            createdAt: DateTime(2026),
-            inferenceProviderType: InferenceProviderType.melious,
-          )
-          as AiConfigInferenceProvider;
+  final provider = AiConfig.inferenceProvider(
+    id: 'outcome-eval-provider',
+    baseUrl: 'https://api.melious.ai/v1',
+    apiKey: 'key',
+    name: 'Melious',
+    createdAt: DateTime(2026),
+    inferenceProviderType: InferenceProviderType.melious,
+  ) as AiConfigInferenceProvider;
 
   setUpAll(registerAllFallbackValues);
 
@@ -460,17 +458,15 @@ void main() {
     AgentReportEntity report({
       String status = 'offTrack',
       String text = 'Averaging 6000 steps.',
-    }) =>
-        AgentDomainEntity.agentReport(
-              id: 'report-1',
-              agentId: goalOutcomeEvalAgentId,
-              scope: AgentReportScopes.current,
-              createdAt: goalOutcomeEvalNow,
-              vectorClock: null,
-              content: text,
-              provenance: {'trackStatus': status},
-            )
-            as AgentReportEntity;
+    }) => AgentDomainEntity.agentReport(
+      id: 'report-1',
+      agentId: goalOutcomeEvalAgentId,
+      scope: AgentReportScopes.current,
+      createdAt: goalOutcomeEvalNow,
+      vectorClock: null,
+      content: text,
+      provenance: {'trackStatus': status},
+    ) as AgentReportEntity;
 
     GoalNudgeEntity ad({
       NudgeStatus status = NudgeStatus.active,
@@ -654,20 +650,18 @@ void main() {
     test('a reply that never persisted is a missing answer', () {
       // The message row alone is not an answer: the chat surface renders the
       // payload, so a row without one is a silent turn.
-      final orphaned =
-          AgentDomainEntity.agentMessage(
-                id: 'msg-1',
-                agentId: goalOutcomeEvalAgentId,
-                threadId: 'thread-1',
-                kind: AgentMessageKind.action,
-                createdAt: goalOutcomeEvalNow,
-                vectorClock: null,
-                contentEntryId: 'payload-missing',
-                metadata: const AgentMessageMetadata(
-                  toolName: AgentConversationToolNames.replyToUser,
-                ),
-              )
-              as AgentMessageEntity;
+      final orphaned = AgentDomainEntity.agentMessage(
+        id: 'msg-1',
+        agentId: goalOutcomeEvalAgentId,
+        threadId: 'thread-1',
+        kind: AgentMessageKind.action,
+        createdAt: goalOutcomeEvalNow,
+        vectorClock: null,
+        contentEntryId: 'payload-missing',
+        metadata: const AgentMessageMetadata(
+          toolName: AgentConversationToolNames.replyToUser,
+        ),
+      ) as AgentMessageEntity;
       expect(
         classifyGoalAgentOutcome(
           scenario: withExpectation(

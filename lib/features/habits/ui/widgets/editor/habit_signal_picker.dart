@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// Each toggle reaches the parent at once but the sheet renders from its
 /// own mirror, because a modal does not rebuild with the page behind it.
 class HabitSignalPicker extends StatefulWidget {
-  const HabitSignalPicker({
+  const new({
     required this.measurables,
     required this.workoutTypes,
     required this.selected,

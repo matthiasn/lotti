@@ -18,7 +18,7 @@ enum GeneratedTaskStatusKind {
 }
 
 class GeneratedTaskStatus {
-  const GeneratedTaskStatus({
+  const new({
     required this.kind,
     required this.idSlot,
     required this.dateSlot,
@@ -116,7 +116,7 @@ class GeneratedTaskStatus {
 }
 
 class GeneratedTaskData {
-  const GeneratedTaskData({
+  const new({
     required this.statusKind,
     required this.idSlot,
     required this.dateSlot,

@@ -29,7 +29,7 @@ enum DesignSystemTimeCalendarPickerPresentation {
 /// the card shares one consistent set of measurements.
 @immutable
 class TimeCalendarGeometry {
-  const TimeCalendarGeometry({
+  const new({
     required this.dialogInsetPadding,
     required this.compactWidth,
     required this.compactHeight,
@@ -56,7 +56,7 @@ class TimeCalendarGeometry {
     required this.monthButtonRadius,
   });
 
-  factory TimeCalendarGeometry.fromTokens(DsTokens tokens) {
+  factory fromTokens(DsTokens tokens) {
     final cardRadius = tokens.radii.m + (tokens.spacing.step1 / 2);
     final cardWidth =
         (7 * tokens.spacing.step9) +
@@ -135,7 +135,7 @@ class TimeCalendarGeometry {
 /// selection are surfaced through the optional callbacks; wrap it in
 /// `DesignSystemInteractiveTimeCalendarPicker` for self-managing behavior.
 class DesignSystemTimeCalendarPicker extends StatelessWidget {
-  const DesignSystemTimeCalendarPicker({
+  const new({
     required this.mode,
     required this.presentation,
     required this.visibleMonth,

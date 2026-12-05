@@ -995,7 +995,7 @@ void main() {
 /// malformed data lines, paired with the URL the parser must extract (the
 /// image URL of the LAST image event, or null when none is present).
 class _DashScopeSseScenario {
-  _DashScopeSseScenario({required int count, required int seed})
+  new({required int count, required int seed})
     : _kinds = List.generate(count, (i) => (seed + i) % 3);
 
   final List<int> _kinds;

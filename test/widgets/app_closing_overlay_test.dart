@@ -10,7 +10,7 @@ import '../widget_test_utils.dart';
 /// A child with state of its own, a tap target and a focusable field, so the
 /// tests can tell whether the overlay preserved, blocked or unfocused it.
 class _Probe extends StatefulWidget {
-  const _Probe({required this.focusNode});
+  const new({required this.focusNode});
 
   final FocusNode focusNode;
 

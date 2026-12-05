@@ -40,8 +40,7 @@ ChecklistItem _makeItem({List<String> linkedChecklists = const []}) =>
 // ---------------------------------------------------------------------------
 
 class _FakeChecklistController extends ChecklistController {
-  _FakeChecklistController(this._checklist)
-    : super(const (id: 'cl', taskId: null));
+  new(this._checklist) : super(const (id: 'cl', taskId: null));
 
   final Checklist? _checklist;
 

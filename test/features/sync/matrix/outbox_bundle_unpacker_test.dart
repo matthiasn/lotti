@@ -36,7 +36,7 @@ enum _GeneratedBundleChildOutcome {
 }
 
 class _GeneratedBundleChild {
-  const _GeneratedBundleChild({
+  const new({
     required this.index,
     required this.outcome,
   });
@@ -64,7 +64,7 @@ class _GeneratedBundleChild {
 }
 
 class _GeneratedBundleScenario {
-  const _GeneratedBundleScenario({required this.children});
+  const new({required this.children});
 
   final List<_GeneratedBundleChild> children;
 

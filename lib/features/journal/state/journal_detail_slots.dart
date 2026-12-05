@@ -9,16 +9,17 @@ typedef TaskDetailPageBuilder = Widget Function(String taskId);
 typedef LinkedEventCardBuilder = Widget Function(JournalEvent event);
 
 /// Builds a checklist's body inside its parent task.
-typedef ChecklistBodyBuilder =
-    Widget Function({required String checklistId, required String taskId});
+typedef ChecklistBodyBuilder = Widget Function({
+  required String checklistId,
+  required String taskId,
+});
 
 /// Builds a single checklist item's row.
-typedef ChecklistItemBodyBuilder =
-    Widget Function({
-      required String itemId,
-      required String checklistId,
-      required String taskId,
-    });
+typedef ChecklistItemBodyBuilder = Widget Function({
+  required String itemId,
+  required String checklistId,
+  required String taskId,
+});
 
 /// Builds the "linked from" section a checklist item shows for its
 /// checklists.
@@ -27,8 +28,10 @@ typedef LinkedFromChecklistBuilder = Widget Function(ChecklistItem item);
 /// Builds an extra action for the create-entry list on a task, or returns
 /// null when there is none to offer. Called while the list builds, with its
 /// [WidgetRef], so it may watch providers.
-typedef TaskCreateActionBuilder =
-    Widget? Function(WidgetRef ref, String taskId);
+typedef TaskCreateActionBuilder = Widget? Function(
+  WidgetRef ref,
+  String taskId,
+);
 
 /// The widgets journal surfaces show for things higher features own: tasks,
 /// checklists, events, pull requests and documents.
@@ -38,7 +41,7 @@ typedef TaskCreateActionBuilder =
 /// nothing (or, for the task page, the plain entry page).
 @immutable
 class JournalDetailSlots {
-  const JournalDetailSlots({
+  const new({
     this.taskDetailPage,
     this.linkedEventCard,
     this.checklistBody,

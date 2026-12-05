@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'saved_task_filter.dart';
@@ -9,6 +9,7 @@ part of 'saved_task_filter.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $SavedTaskFilterCopyWith<SavedTaskFilter> get copyWith => _$SavedTaskFilterCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is SavedTaskFilter&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.pinned, pinned) || other.pinned == pinned));
+  final _this = this as SavedTaskFilter;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is SavedTaskFilter&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.name, _this.name) || other.name == _this.name)&&(identical(other.filter, _this.filter) || other.filter == _this.filter)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.updatedAt, _this.updatedAt) || other.updatedAt == _this.updatedAt)&&(identical(other.pinned, _this.pinned) || other.pinned == _this.pinned));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,filter,createdAt,updatedAt,pinned);
+int get hashCode {
+  final _this = this as SavedTaskFilter;
+  return Object.hash(runtimeType,_this.id,_this.name,_this.filter,_this.createdAt,_this.updatedAt,_this.pinned);
+}
 
 @override
 String toString() {
-  return 'SavedTaskFilter(id: $id, name: $name, filter: $filter, createdAt: $createdAt, updatedAt: $updatedAt, pinned: $pinned)';
+  final _this = this as SavedTaskFilter;
+  return 'SavedTaskFilter(id: ${_this.id}, name: ${_this.name}, filter: ${_this.filter}, createdAt: ${_this.createdAt}, updatedAt: ${_this.updatedAt}, pinned: ${_this.pinned})';
 }
 
 
@@ -66,7 +72,7 @@ class _$SavedTaskFilterCopyWithImpl<$Res>
 /// Create a copy of SavedTaskFilter
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? name = null,Object? filter = null,Object? createdAt = freezed,Object? updatedAt = freezed,Object? pinned = null,}) {
-  return _then(_self.copyWith(
+  return _then(SavedTaskFilter(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,name: null == name ? _self.name : name // ignore: cast_nullable_to_non_nullable
 as String,filter: null == filter ? _self.filter : filter // ignore: cast_nullable_to_non_nullable
@@ -246,16 +252,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _SavedTaskFilter&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.pinned, pinned) || other.pinned == pinned));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _SavedTaskFilter&&(identical(other.id, id) || other.id == id)&&(identical(other.name, name) || other.name == name)&&(identical(other.filter, filter) || other.filter == filter)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.updatedAt, updatedAt) || other.updatedAt == updatedAt)&&(identical(other.pinned, pinned) || other.pinned == pinned));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,name,filter,createdAt,updatedAt,pinned);
+int get hashCode {
+    return Object.hash(runtimeType,id,name,filter,createdAt,updatedAt,pinned);
+}
 
 @override
 String toString() {
-  return 'SavedTaskFilter(id: $id, name: $name, filter: $filter, createdAt: $createdAt, updatedAt: $updatedAt, pinned: $pinned)';
+    return 'SavedTaskFilter(id: $id, name: $name, filter: $filter, createdAt: $createdAt, updatedAt: $updatedAt, pinned: $pinned)';
 }
 
 

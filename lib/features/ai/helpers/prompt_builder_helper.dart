@@ -20,7 +20,7 @@ import 'package:lotti/services/entities_cache_service.dart';
 
 /// Helper class for building AI prompts with support for template tracking
 class PromptBuilderHelper {
-  PromptBuilderHelper({
+  new({
     required this.aiInputRepository,
     required this.journalRepository,
     required this.taskSummaryResolver,
@@ -392,11 +392,9 @@ class PromptBuilderHelper {
     final linkedEntities = await journalRepository.getLinkedEntities(
       linkedTo: entity.id,
     );
-    final task =
-        linkedEntities.firstWhereOrNull(
-              (linked) => linked is Task,
-            )
-            as Task?;
+    final task = linkedEntities.firstWhereOrNull(
+      (linked) => linked is Task,
+    ) as Task?;
 
     if (task != null) return task;
 
@@ -406,9 +404,8 @@ class PromptBuilderHelper {
       linkedTo: entity.id,
     );
     return fallbackEntities.firstWhereOrNull(
-          (linked) => linked is Task,
-        )
-        as Task?;
+      (linked) => linked is Task,
+    ) as Task?;
   }
 
   /// Get language code for a given entity.

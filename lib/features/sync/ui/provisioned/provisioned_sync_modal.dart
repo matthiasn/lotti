@@ -34,7 +34,7 @@ import 'package:material_ui/material_ui.dart';
 /// deliberately — it is the platform where self-hosters run the homeserver
 /// beside the app — and the sheet only carries the credentials page there.
 class SyncSetupEmptyState extends ConsumerStatefulWidget {
-  const SyncSetupEmptyState({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<SyncSetupEmptyState> createState() =>

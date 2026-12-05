@@ -12,7 +12,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// The accepted descriptor JSON and its decoded byte length, returned by
 /// [DescriptorDownloader.download].
 class DescriptorDownloadResult {
-  const DescriptorDownloadResult({
+  const new({
     required this.json,
     required this.bytesLength,
   });
@@ -32,7 +32,7 @@ class DescriptorDownloadResult {
 /// [FileSystemException] so the caller's retry/backoff path takes over instead
 /// of applying out-of-date content.
 class DescriptorDownloader {
-  DescriptorDownloader({
+  new({
     required DomainLogger loggingService,
     required this._validator,
     required this._fetcher,

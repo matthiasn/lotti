@@ -14,7 +14,7 @@ MockDomainLogger _hostLogger = MockDomainLogger();
 
 // Test widget that uses the mixin
 class TestWidgetWithMixin extends StatefulWidget {
-  const TestWidgetWithMixin({
+  const new({
     required this.entryIds,
     super.key,
   });
@@ -97,7 +97,7 @@ class TestWidgetWithMixinState extends State<TestWidgetWithMixin>
 /// inside the awaited future returned by `ensureVisible`, so it is swallowed by
 /// the mixin's own try/catch.
 class _ThrowOnRevealBox extends SingleChildRenderObjectWidget {
-  const _ThrowOnRevealBox({super.key, super.child});
+  const new({super.key, super.child});
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
@@ -112,7 +112,7 @@ class _RenderThrowOnReveal extends RenderProxyBox {
 /// Host that wraps every entry in a [_ThrowOnRevealBox] so that scrolling to a
 /// found, laid-out entry throws during reveal, exercising the catch branch.
 class ThrowingScrollHost extends StatefulWidget {
-  const ThrowingScrollHost({required this.entryIds, super.key});
+  const new({required this.entryIds, super.key});
 
   final List<String> entryIds;
 
@@ -171,7 +171,7 @@ class ThrowingScrollHostState extends State<ThrowingScrollHost>
 /// Host whose entry list grows on the live State (no recreation), so the
 /// mixin's retry timer can find a key that appears after the first attempt.
 class LateEntryHost extends StatefulWidget {
-  const LateEntryHost({super.key});
+  const new({super.key});
 
   @override
   State<LateEntryHost> createState() => LateEntryHostState();
@@ -226,7 +226,7 @@ class LateEntryHostState extends State<LateEntryHost>
 /// Harness with a short highlight window so the auto-clear test doesn't
 /// need to pump 4.8 s of virtual time.
 class ShortHighlightHost extends TestWidgetWithMixin {
-  const ShortHighlightHost({required super.entryIds, super.key});
+  const new({required super.entryIds, super.key});
 
   @override
   State<TestWidgetWithMixin> createState() => ShortHighlightHostState();

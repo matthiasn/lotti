@@ -483,11 +483,13 @@ Map<String, _EstimatedTaskPlacement> _estimatedTaskPlacements(
   }
   return {
     for (final entry in allocatedByTask.entries)
-      if (outcome.inputs.taskById(entry.key) case EvalCorpusTask(
-        :final taskId,
-        title: final taskTitle,
-        estimateMinutes: final int estimate,
-      ) when estimate > 0)
+      if (outcome.inputs.taskById(entry.key)
+          case EvalCorpusTask(
+            :final taskId,
+            title: final taskTitle,
+            estimateMinutes: final int estimate,
+          )
+          when estimate > 0)
         entry.key: (
           corpus: outcome.inputs.corpus,
           allocatedMinutes: entry.value,

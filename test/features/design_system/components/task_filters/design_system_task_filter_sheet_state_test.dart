@@ -36,7 +36,7 @@ DesignSystemTaskFilterFieldState _buildField(String prefix, int mask) {
 }
 
 class _FilterStateScenario {
-  _FilterStateScenario({
+  new({
     required this.structureSeed,
     required this.selectionSeed,
     required this.opSeed,

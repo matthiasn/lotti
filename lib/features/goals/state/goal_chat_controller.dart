@@ -15,7 +15,7 @@ import 'package:lotti/providers/agent_repository_providers.dart';
 
 @immutable
 class GoalChatComposerState {
-  const GoalChatComposerState({
+  const new({
     this.draft = '',
     this.isSending = false,
     this.failedMessage,
@@ -58,7 +58,7 @@ goalChatControllerProvider =
     );
 
 class GoalChatController extends Notifier<GoalChatComposerState> {
-  GoalChatController(this._agentId);
+  new(this._agentId);
 
   final String _agentId;
 

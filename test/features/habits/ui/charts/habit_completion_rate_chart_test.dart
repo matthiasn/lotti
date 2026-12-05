@@ -39,7 +39,7 @@ TitleMeta _makeMeta() => TitleMeta(
 
 /// Returns the canned [HabitsState] instead of loading from the database.
 class _FixedStateController extends HabitsController {
-  _FixedStateController(HabitsState state) : _state = state;
+  new(HabitsState state) : _state = state;
 
   final HabitsState _state;
 
@@ -50,7 +50,7 @@ class _FixedStateController extends HabitsController {
 /// Records the days the chart selects instead of mutating state (the real
 /// controller also arms a 15s idle-clear debounce).
 class _RecordingStateController extends _FixedStateController {
-  _RecordingStateController(super.state);
+  new(super.state);
 
   final selected = <String>[];
 

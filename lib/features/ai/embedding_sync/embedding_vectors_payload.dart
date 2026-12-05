@@ -5,7 +5,7 @@ import 'package:lotti/features/ai/database/embedding_store.dart';
 
 /// Why [decodeEmbeddingVectors] refused a payload.
 class InvalidEmbeddingVectorsException implements Exception {
-  const InvalidEmbeddingVectorsException(this.reason);
+  const new(this.reason);
 
   final String reason;
 

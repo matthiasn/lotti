@@ -35,7 +35,7 @@ const entrySummaryOneLinerTargetChars = 140;
 /// three values onto `AiResponseData`, so JSON round-tripping and `copyWith`
 /// would be unused ceremony.
 class EntrySummary {
-  const EntrySummary({
+  const new({
     required this.oneLiner,
     required this.tldr,
     required this.summary,
@@ -56,7 +56,7 @@ class EntrySummary {
 /// Carries a reason that is safe to log verbatim — it names *what* was wrong
 /// with the shape, never the transcript content that produced it.
 class EntrySummaryToolException implements Exception {
-  const EntrySummaryToolException(this.reason);
+  const new(this.reason);
 
   final String reason;
 

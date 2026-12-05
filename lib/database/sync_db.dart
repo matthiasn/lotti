@@ -73,7 +73,7 @@ class SyncDatabase extends _$SyncDatabase
         _SyncDbDeepBackfill,
         _SyncDbSequenceLifecycle,
         _SyncDbTrustedSenders {
-  SyncDatabase({
+  new({
     this.inMemoryDatabase = false,
     String? overriddenFilename,
     bool background = true,
@@ -93,7 +93,7 @@ class SyncDatabase extends _$SyncDatabase
 
   // Used by database tests to wrap instrumented Drift connections.
   // ignore: unused-code
-  SyncDatabase.connect(super.c)
+  new connect(super.c)
     : fileName = syncDbFileName,
       _documentsDirectoryProvider = null,
       super.connect();

@@ -59,7 +59,7 @@ import 'package:material_ui/material_ui.dart';
 /// in the entry's category color for scroll-to highlights (`isHighlighted`).
 /// Per-type body rendering lives in [EntryDetailsContent].
 class EntryDetailsWidget extends ConsumerWidget {
-  const EntryDetailsWidget({
+  const new({
     required this.itemId,
     required this.showAiEntry,
     super.key,
@@ -269,7 +269,7 @@ class EntryDetailsWidget extends ConsumerWidget {
 /// header drives an animated expand/collapse plus a best-effort auto-scroll so
 /// a newly expanded card is brought into view.
 class EntryDetailsContent extends ConsumerStatefulWidget {
-  const EntryDetailsContent(
+  const new(
     this.itemId, {
     this.linkedFrom,
     this.link,
@@ -719,7 +719,7 @@ const int _collapsedAudioSummaryMaxLines = 5;
 const int _collapsedAudioTranscriptMaxLines = 1;
 
 class _CollapsedAudioOneLiner extends ConsumerWidget {
-  const _CollapsedAudioOneLiner({required this.audio, this.onTap});
+  const new({required this.audio, this.onTap});
 
   final JournalAudio audio;
   final Future<void> Function()? onTap;
@@ -802,7 +802,7 @@ class _CollapsedAudioOneLiner extends ConsumerWidget {
 /// the legacy analysis path appends, and where a user's own caption lives.
 /// With neither, the thumbnail stands alone.
 class _CollapsedImagePreview extends ConsumerWidget {
-  const _CollapsedImagePreview({required this.image, this.onTap});
+  const new({required this.image, this.onTap});
 
   final JournalImage image;
   final Future<void> Function()? onTap;
@@ -895,7 +895,7 @@ class _CollapsedImagePreview extends ConsumerWidget {
 /// Uses [SizeTransition] (clips from bottom, no squishing) combined with
 /// [FadeTransition] for a smooth reveal/hide effect.
 class _CollapsibleBody extends StatefulWidget {
-  const _CollapsibleBody({
+  const new({
     required this.isCollapsed,
     required this.child,
   });

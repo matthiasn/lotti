@@ -343,9 +343,8 @@ void main() {
       // The notification service registers itself on first use; the bridge
       // reads it lazily and hands over the locator's instance.
       final notifications = MockNotificationService();
-      getIt
-        ..unregister<NotificationService>()
-        ..registerSingleton<NotificationService>(notifications);
+      await getIt.unregister<NotificationService>();
+      getIt.registerSingleton<NotificationService>(notifications);
       expect(wired.read(notificationServiceProvider), same(notifications));
       expect(
         wired.read(journalDetailSlotsProvider),

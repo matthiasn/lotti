@@ -19,7 +19,7 @@ enum _GeneratedChecklistEntryShape {
 }
 
 class _GeneratedChecklistEntry {
-  const _GeneratedChecklistEntry({
+  const new({
     required this.shape,
     required this.seed,
   });
@@ -82,7 +82,7 @@ class _GeneratedChecklistEntry {
 }
 
 class _GeneratedChecklistValidationScenario {
-  const _GeneratedChecklistValidationScenario({required this.entries});
+  const new({required this.entries});
 
   final List<_GeneratedChecklistEntry> entries;
 
@@ -112,13 +112,14 @@ extension _AnyGeneratedChecklistValidationScenario on glados.Any {
       );
 
   glados.Generator<_GeneratedChecklistValidationScenario>
-  get checklistValidationScenario => glados.ListAnys(this)
-      .listWithLengthInRange(0, 30, checklistEntry)
-      .map(
-        (entries) => _GeneratedChecklistValidationScenario(
-          entries: entries,
-        ),
-      );
+  get checklistValidationScenario =>
+      glados.ListAnys(this)
+          .listWithLengthInRange(0, 30, checklistEntry)
+          .map(
+            (entries) => _GeneratedChecklistValidationScenario(
+              entries: entries,
+            ),
+          );
 
   /// Sizes within the valid batch range: `[1, maxBatchSize]`.
   glados.Generator<int> get validBatchSize => glados.IntAnys(

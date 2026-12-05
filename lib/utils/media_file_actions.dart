@@ -3,8 +3,10 @@ import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-typedef MediaProcessRunner =
-    Future<ProcessResult> Function(String executable, List<String> arguments);
+typedef MediaProcessRunner = Future<ProcessResult> Function(
+  String executable,
+  List<String> arguments,
+);
 
 // coverage:ignore-start
 Future<ProcessResult> _runProcess(
@@ -26,7 +28,7 @@ enum MediaFilePlatform {
 }
 
 class MediaFileActions {
-  const MediaFileActions({
+  const new({
     this.methodChannel = _fileActionsChannel,
     this.processRunner = _runProcess,
   });

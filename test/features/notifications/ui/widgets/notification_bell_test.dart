@@ -996,7 +996,7 @@ class _ZeroUnseen extends UnseenNotificationCount {
 }
 
 class _CountUnseen extends UnseenNotificationCount {
-  _CountUnseen(this._count);
+  new(this._count);
   final int _count;
 
   @override
@@ -1016,7 +1016,7 @@ class _FailingInbox extends InboxNotifications {
 }
 
 class _StaticInbox extends InboxNotifications {
-  _StaticInbox(this._items);
+  new(this._items);
   final List<NotificationEntity> _items;
 
   @override

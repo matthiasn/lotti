@@ -7,7 +7,7 @@ import 'package:matrix/matrix.dart';
 import 'package:mocktail/mocktail.dart';
 
 class FakeMatrixGateway implements MatrixSyncGateway {
-  FakeMatrixGateway({Client? client}) : _client = client ?? _FakeClient();
+  new({Client? client}) : _client = client ?? _FakeClient();
 
   final Client _client;
 
@@ -148,6 +148,6 @@ class FakeMatrixGateway implements MatrixSyncGateway {
   }
 }
 
-class _FakeClient extends Fake implements Client {}
+class _FakeClient extends Fake implements Client;
 
-class _FakeKeyVerification extends Fake implements KeyVerification {}
+class _FakeKeyVerification extends Fake implements KeyVerification;

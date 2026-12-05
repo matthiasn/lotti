@@ -14,12 +14,11 @@ const int matrixDecryptOffloadThresholdBytes = 64 * 1024;
 
 /// Runs `callback(message)` on another isolate; the shape of Flutter's
 /// [compute] that [NativeImplementationsIsolate] takes.
-typedef MatrixComputeCallback =
-    Future<R> Function<Q, R>(
-      FutureOr<R> Function(Q message) callback,
-      Q message, {
-      String? debugLabel,
-    });
+typedef MatrixComputeCallback = Future<R> Function<Q, R>(
+  FutureOr<R> Function(Q message) callback,
+  Q message, {
+  String? debugLabel,
+});
 
 /// The Matrix SDK's demanding crypto, run off the UI isolate.
 ///
@@ -30,7 +29,7 @@ typedef MatrixComputeCallback =
 /// isolate initialises vodozemac itself, because its Rust bindings are bound
 /// per isolate.
 class MatrixNativeImplementations extends NativeImplementationsIsolate {
-  MatrixNativeImplementations({
+  new({
     MatrixComputeCallback computeCallback = compute,
     Future<void> Function() vodozemacInit = vod.init,
     @visibleForTesting this._inline = NativeImplementations.dummy,

@@ -4,7 +4,7 @@ import 'package:glados/glados.dart';
 import 'package:lotti/features/ai/repository/gemini_stream_parser.dart';
 
 class _GeminiPayload {
-  const _GeminiPayload({
+  const new({
     required this.text,
     required this.number,
     required this.flag,

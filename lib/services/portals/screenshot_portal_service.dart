@@ -9,7 +9,7 @@ import 'package:meta/meta.dart';
 import 'package:path/path.dart' as p;
 
 class ScreenshotPortalConstants {
-  const ScreenshotPortalConstants._();
+  const new _();
 
   static const String interfaceName = 'org.freedesktop.portal.Screenshot';
   static const String screenshotMethod = 'Screenshot';
@@ -18,10 +18,10 @@ class ScreenshotPortalConstants {
 /// Service for taking screenshots using the XDG Desktop Portal
 /// This allows screenshots to work in sandboxed environments like Flatpak
 class ScreenshotPortalService extends PortalService {
-  factory ScreenshotPortalService() => _instance;
+  factory() => _instance;
 
   /// Creates an independently owned portal connection.
-  ScreenshotPortalService.forConnection();
+  new forConnection();
 
   static final ScreenshotPortalService _instance =
       ScreenshotPortalService.forConnection();

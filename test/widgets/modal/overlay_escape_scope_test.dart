@@ -7,7 +7,7 @@ import '../../widget_test_utils.dart';
 
 /// A page with a text field, and an in-page overlay toggled by [showing].
 class _Bench extends StatelessWidget {
-  const _Bench({
+  const new({
     required this.showing,
     required this.onDismiss,
     required this.pageField,

@@ -16,29 +16,29 @@ import 'package:uuid/uuid.dart';
 /// [linkedId] when given, on their own otherwise. Writing the same id twice
 /// lands on the same entry. Returns the entry — the one written, or the one
 /// already there — or null when nothing is stored.
-typedef FrontTextEntryWriter =
-    Future<JournalEntity?> Function(
-      String text, {
-      required String id,
-      String? linkedId,
-      String? categoryId,
-    });
+typedef FrontTextEntryWriter = Future<JournalEntity?> Function(
+  String text, {
+  required String id,
+  String? linkedId,
+  String? categoryId,
+});
 
 /// Makes the task [draft] describes under [id], the user's [words] kept as
 /// its source. Returns it — the one created, or the one already there — or
 /// null when nothing is stored.
-typedef FrontTaskMaker =
-    Future<Task?> Function(
-      FrontTaskDraft draft, {
-      required String id,
-      required String words,
-    });
+typedef FrontTaskMaker = Future<Task?> Function(
+  FrontTaskDraft draft, {
+  required String id,
+  required String words,
+});
 
 /// Starts generating [extra] for the task [taskId], from the words filed
 /// under it. Fire and forget: the task is made either way, and the run
 /// reports on the task itself.
-typedef FrontTaskExtraStarter =
-    void Function(FrontTaskExtra extra, {required String taskId});
+typedef FrontTaskExtraStarter = void Function(
+  FrontTaskExtra extra, {
+  required String taskId,
+});
 
 /// Whether cover art can be drawn for the task a draft would become, in the
 /// category it will be made in: the one it names, else the one of the task
@@ -47,8 +47,10 @@ typedef FrontCoverArtCheck = Future<bool> Function(FrontTaskDraft draft);
 
 /// Makes an event titled [title] under [id]. Returns it — the one created,
 /// or the one already there — or null when nothing is stored.
-typedef FrontEventMaker =
-    Future<JournalEvent?> Function(String title, {required String id});
+typedef FrontEventMaker = Future<JournalEvent?> Function(
+  String title, {
+  required String id,
+});
 
 /// Deletes an entry; true when it existed and is gone.
 typedef FrontEntryDeleter = Future<bool> Function(String entryId);
@@ -56,7 +58,7 @@ typedef FrontEntryDeleter = Future<bool> Function(String entryId);
 /// Thrown when a door is not in the state an action needs — it was already
 /// acted on, from another device or an earlier tap.
 class FrontDoorStateException implements Exception {
-  const FrontDoorStateException(this.doorId);
+  const new(this.doorId);
 
   final String doorId;
 
@@ -78,7 +80,7 @@ class FrontDoorStateException implements Exception {
 /// not — the process died in between — reuses what it wrote instead of
 /// writing it twice.
 class FrontFilingService {
-  const FrontFilingService({
+  const new({
     required AgentRepository repository,
     required AgentSyncService syncService,
     required JournalDb journalDb,
@@ -104,7 +106,7 @@ class FrontFilingService {
          domainLogger,
        );
 
-  const FrontFilingService._(
+  const new _(
     this._repository,
     this._syncService,
     this._journalDb,

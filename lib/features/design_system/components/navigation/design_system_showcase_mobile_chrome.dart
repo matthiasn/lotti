@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// border, and shadow over an optional [backgroundColor] surface. Purely
 /// decorative chrome — it does not lay out real navigation.
 class DesignSystemShowcaseMobileShell extends StatelessWidget {
-  const DesignSystemShowcaseMobileShell({
+  const new({
     required this.child,
     this.backgroundColor,
     super.key,
@@ -66,7 +66,7 @@ class DesignSystemShowcaseMobileShell extends StatelessWidget {
 /// Mock iOS-style status bar for showcase phone frames — a fixed "9:41" clock
 /// and signal/wifi/battery glyphs tinted by [foregroundColor].
 class DesignSystemShowcaseMobileStatusBar extends StatelessWidget {
-  const DesignSystemShowcaseMobileStatusBar({
+  const new({
     this.foregroundColor,
     super.key,
   });
@@ -106,7 +106,7 @@ class DesignSystemShowcaseMobileStatusBar extends StatelessWidget {
 /// Mock iOS-style home-indicator pill for showcase phone frames, tinted by
 /// [foregroundColor].
 class DesignSystemShowcaseMobileHomeIndicator extends StatelessWidget {
-  const DesignSystemShowcaseMobileHomeIndicator({
+  const new({
     this.foregroundColor,
     super.key,
   });

@@ -421,7 +421,7 @@ void main() {
       test('swallows and logs errors when path resolution fails', () async {
         // No Directory registered → getDocumentsDirectory() throws inside the
         // method, which must be caught and logged rather than rethrown.
-        getIt.unregister<Directory>();
+        await getIt.unregister<Directory>();
 
         final note = AudioNote(
           createdAt: DateTime(2024, 3, 15, 10, 30),

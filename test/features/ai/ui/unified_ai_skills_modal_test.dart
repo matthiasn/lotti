@@ -137,38 +137,35 @@ void main() {
     // Create test skills
     testSkills = [
       AiConfig.skill(
-            id: 'skill-transcription',
-            name: 'Audio Transcription Skill',
-            createdAt: now,
-            skillType: SkillType.transcription,
-            requiredInputModalities: [Modality.audio],
-            systemInstructions: 'Transcribe audio',
-            userInstructions: 'Transcribe the audio file',
-            description: 'Skill-based transcription',
-          )
-          as AiConfigSkill,
+        id: 'skill-transcription',
+        name: 'Audio Transcription Skill',
+        createdAt: now,
+        skillType: SkillType.transcription,
+        requiredInputModalities: [Modality.audio],
+        systemInstructions: 'Transcribe audio',
+        userInstructions: 'Transcribe the audio file',
+        description: 'Skill-based transcription',
+      ) as AiConfigSkill,
       AiConfig.skill(
-            id: 'skill-image-analysis',
-            name: 'Image Analysis Skill',
-            createdAt: now,
-            skillType: SkillType.imageAnalysis,
-            requiredInputModalities: [Modality.image],
-            systemInstructions: 'Analyze image',
-            userInstructions: 'Analyze the image',
-            description: 'Skill-based image analysis',
-          )
-          as AiConfigSkill,
+        id: 'skill-image-analysis',
+        name: 'Image Analysis Skill',
+        createdAt: now,
+        skillType: SkillType.imageAnalysis,
+        requiredInputModalities: [Modality.image],
+        systemInstructions: 'Analyze image',
+        userInstructions: 'Analyze the image',
+        description: 'Skill-based image analysis',
+      ) as AiConfigSkill,
       AiConfig.skill(
-            id: 'skill-prompt-gen',
-            name: 'Prompt Generation Skill',
-            createdAt: now,
-            skillType: SkillType.promptGeneration,
-            requiredInputModalities: [Modality.text],
-            systemInstructions: 'Generate a prompt',
-            userInstructions: 'Please generate a prompt',
-            description: 'Generates prompts from context',
-          )
-          as AiConfigSkill,
+        id: 'skill-prompt-gen',
+        name: 'Prompt Generation Skill',
+        createdAt: now,
+        skillType: SkillType.promptGeneration,
+        requiredInputModalities: [Modality.text],
+        systemInstructions: 'Generate a prompt',
+        userInstructions: 'Please generate a prompt',
+        description: 'Generates prompts from context',
+      ) as AiConfigSkill,
     ];
 
     defaultOverrides = [
@@ -329,17 +326,15 @@ void main() {
 
     testWidgets('handles skills without descriptions', (tester) async {
       // Arrange
-      final skillWithoutDescription =
-          AiConfig.skill(
-                id: 'skill-no-desc',
-                name: 'No Description Skill',
-                createdAt: DateTime(2024, 3, 15, 10),
-                skillType: SkillType.transcription,
-                requiredInputModalities: [Modality.audio],
-                systemInstructions: 'System instructions',
-                userInstructions: 'User instructions',
-              )
-              as AiConfigSkill;
+      final skillWithoutDescription = AiConfig.skill(
+        id: 'skill-no-desc',
+        name: 'No Description Skill',
+        createdAt: DateTime(2024, 3, 15, 10),
+        skillType: SkillType.transcription,
+        requiredInputModalities: [Modality.audio],
+        systemInstructions: 'System instructions',
+        userInstructions: 'User instructions',
+      ) as AiConfigSkill;
 
       await tester.pumpWidget(
         buildTestWidget(
@@ -367,21 +362,19 @@ void main() {
 
     testWidgets('truncates long descriptions correctly', (tester) async {
       // Arrange
-      final longDescriptionSkill =
-          AiConfig.skill(
-                id: 'skill-long',
-                name: 'Long Description Skill',
-                createdAt: DateTime(2024, 3, 15, 10),
-                skillType: SkillType.transcription,
-                requiredInputModalities: [Modality.audio],
-                systemInstructions: 'System instructions',
-                userInstructions: 'User instructions',
-                description:
-                    'This is a very long description that should be truncated '
-                    'when displayed in the UI because it exceeds the maximum number of lines '
-                    'that we want to show in the subtitle of the list tile.',
-              )
-              as AiConfigSkill;
+      final longDescriptionSkill = AiConfig.skill(
+        id: 'skill-long',
+        name: 'Long Description Skill',
+        createdAt: DateTime(2024, 3, 15, 10),
+        skillType: SkillType.transcription,
+        requiredInputModalities: [Modality.audio],
+        systemInstructions: 'System instructions',
+        userInstructions: 'User instructions',
+        description:
+            'This is a very long description that should be truncated '
+            'when displayed in the UI because it exceeds the maximum number of lines '
+            'that we want to show in the subtitle of the list tile.',
+      ) as AiConfigSkill;
 
       await tester.pumpWidget(
         buildTestWidget(
@@ -812,17 +805,15 @@ void main() {
       'an audio summary skill has no model-override slot, so it dispatches '
       'straight to triggerSkillProvider without opening a picker',
       (tester) async {
-        final summarySkill =
-            AiConfig.skill(
-                  id: 'skill-audio-summary',
-                  name: 'Audio Summary Skill',
-                  createdAt: DateTime(2024, 3, 15, 10),
-                  skillType: SkillType.audioSummary,
-                  requiredInputModalities: const [Modality.text],
-                  systemInstructions: 'Summarize the recording.',
-                  userInstructions: 'Summarize this.',
-                )
-                as AiConfigSkill;
+        final summarySkill = AiConfig.skill(
+          id: 'skill-audio-summary',
+          name: 'Audio Summary Skill',
+          createdAt: DateTime(2024, 3, 15, 10),
+          skillType: SkillType.audioSummary,
+          requiredInputModalities: const [Modality.text],
+          systemInstructions: 'Summarize the recording.',
+          userInstructions: 'Summarize this.',
+        ) as AiConfigSkill;
         TriggerSkillParams? capturedParams;
         var dispatches = 0;
         await tester.pumpWidget(
@@ -1020,28 +1011,24 @@ void main() {
       'Gemini 3 prompt generation asks for thinking mode and forwards it',
       (tester) async {
         final now = DateTime(2024, 3, 15, 10);
-        final geminiProvider =
-            AiConfig.inferenceProvider(
-                  id: 'provider-gemini',
-                  baseUrl: 'https://generativelanguage.googleapis.com',
-                  name: 'Gemini',
-                  inferenceProviderType: InferenceProviderType.gemini,
-                  apiKey: '',
-                  createdAt: now,
-                )
-                as AiConfigInferenceProvider;
-        final geminiModel =
-            AiConfig.model(
-                  id: 'gemini-text-model',
-                  name: 'Gemini 3 Flash',
-                  providerModelId: 'gemini-3-flash-preview',
-                  inferenceProviderId: geminiProvider.id,
-                  createdAt: now,
-                  inputModalities: const [Modality.text],
-                  outputModalities: const [Modality.text],
-                  isReasoningModel: true,
-                )
-                as AiConfigModel;
+        final geminiProvider = AiConfig.inferenceProvider(
+          id: 'provider-gemini',
+          baseUrl: 'https://generativelanguage.googleapis.com',
+          name: 'Gemini',
+          inferenceProviderType: InferenceProviderType.gemini,
+          apiKey: '',
+          createdAt: now,
+        ) as AiConfigInferenceProvider;
+        final geminiModel = AiConfig.model(
+          id: 'gemini-text-model',
+          name: 'Gemini 3 Flash',
+          providerModelId: 'gemini-3-flash-preview',
+          inferenceProviderId: geminiProvider.id,
+          createdAt: now,
+          inputModalities: const [Modality.text],
+          outputModalities: const [Modality.text],
+          isReasoningModel: true,
+        ) as AiConfigModel;
         TriggerSkillParams? capturedParams;
 
         await tester.pumpWidget(
@@ -1370,18 +1357,16 @@ void main() {
       'tapping image generation skill without linked task logs and returns',
       (tester) async {
         final now = DateTime(2024, 3, 15, 10);
-        final imageGenSkill =
-            AiConfig.skill(
-                  id: 'skill-cover-art',
-                  name: 'Generate Cover Art',
-                  createdAt: now,
-                  skillType: SkillType.imageGeneration,
-                  requiredInputModalities: [Modality.text],
-                  systemInstructions: 'Generate cover art',
-                  userInstructions: 'Create an image',
-                  description: 'Generates cover art images',
-                )
-                as AiConfigSkill;
+        final imageGenSkill = AiConfig.skill(
+          id: 'skill-cover-art',
+          name: 'Generate Cover Art',
+          createdAt: now,
+          skillType: SkillType.imageGeneration,
+          requiredInputModalities: [Modality.text],
+          systemInstructions: 'Generate cover art',
+          userInstructions: 'Create an image',
+          description: 'Generates cover art images',
+        ) as AiConfigSkill;
 
         // JournalDb stubs return empty results so _resolveLinkedTask returns
         // null (no linked task found in either direction).
@@ -1431,18 +1416,16 @@ void main() {
       'tapping image generation skill with linked task opens cover art modal',
       (tester) async {
         final now = DateTime(2024, 3, 15, 10);
-        final imageGenSkill =
-            AiConfig.skill(
-                  id: 'skill-cover-art',
-                  name: 'Generate Cover Art',
-                  createdAt: now,
-                  skillType: SkillType.imageGeneration,
-                  requiredInputModalities: [Modality.text],
-                  systemInstructions: 'Generate cover art',
-                  userInstructions: 'Create an image',
-                  description: 'Generates cover art images',
-                )
-                as AiConfigSkill;
+        final imageGenSkill = AiConfig.skill(
+          id: 'skill-cover-art',
+          name: 'Generate Cover Art',
+          createdAt: now,
+          skillType: SkillType.imageGeneration,
+          requiredInputModalities: [Modality.text],
+          systemInstructions: 'Generate cover art',
+          userInstructions: 'Create an image',
+          description: 'Generates cover art images',
+        ) as AiConfigSkill;
 
         final linkedTask = Task(
           meta: Metadata(
@@ -2416,7 +2399,7 @@ void main() {
 /// factory, and the function that writes the variant's slot fields
 /// onto a [ResolvedProfile].
 class _OverrideVariant {
-  const _OverrideVariant({
+  const new({
     required this.label,
     required this.skillType,
     required this.skillName,
@@ -2551,7 +2534,7 @@ const _overrideVariants = <_OverrideVariant>[
 /// parameterised tests need (filter test, single-model short-circuit,
 /// default-row + non-default-row).
 class _OverrideFixture {
-  _OverrideFixture._({
+  new _({
     required this.entity,
     required this.skill,
     required this.modelA,
@@ -2561,7 +2544,7 @@ class _OverrideFixture {
     required this.profile,
   });
 
-  factory _OverrideFixture.twoModelsPlusDecoy(_OverrideVariant variant) {
+  factory twoModelsPlusDecoy(_OverrideVariant variant) {
     final t = DateTime(2024, 3, 15, 10);
     return _OverrideFixture._(
       entity: variant.entityFactory(id: 'entity-${variant.label}-filter'),
@@ -2603,7 +2586,7 @@ class _OverrideFixture {
   /// reshaping the class) so the three shapes share one record
   /// layout — the field names don't carry semantic meaning in this
   /// shape, only the modalities do.
-  factory _OverrideFixture.singleModel(_OverrideVariant variant) {
+  factory singleModel(_OverrideVariant variant) {
     final t = DateTime(2024, 3, 15, 10);
     AiConfigModel wrongModalityDecoy(String idSuffix) => _buildModel(
       id: 'm-decoy-$idSuffix',
@@ -2631,7 +2614,7 @@ class _OverrideFixture {
     );
   }
 
-  factory _OverrideFixture.twoModelsWithDefault(_OverrideVariant variant) {
+  factory twoModelsWithDefault(_OverrideVariant variant) {
     final t = DateTime(2024, 3, 15, 10);
     final providerA = _buildProvider(id: 'p-a', name: 'Provider A', t: t);
     final providerB = _buildProvider(id: 'p-b', name: 'Provider B', t: t);
@@ -2693,16 +2676,15 @@ class _OverrideFixture {
 
 AiConfigSkill _buildSkill(_OverrideVariant variant, DateTime t) =>
     AiConfig.skill(
-          id: 'skill-${variant.label}',
-          name: variant.skillName,
-          createdAt: t,
-          skillType: variant.skillType,
-          requiredInputModalities: [variant.skillRequiredModality],
-          systemInstructions: 'System',
-          userInstructions: 'User',
-          description: 'Variant test skill',
-        )
-        as AiConfigSkill;
+      id: 'skill-${variant.label}',
+      name: variant.skillName,
+      createdAt: t,
+      skillType: variant.skillType,
+      requiredInputModalities: [variant.skillRequiredModality],
+      systemInstructions: 'System',
+      userInstructions: 'User',
+      description: 'Variant test skill',
+    ) as AiConfigSkill;
 
 AiConfigModel _buildModel({
   required String id,
@@ -2713,16 +2695,15 @@ AiConfigModel _buildModel({
   required DateTime t,
 }) {
   return AiConfig.model(
-        id: id,
-        name: name,
-        providerModelId: providerModelId,
-        inferenceProviderId: providerId,
-        createdAt: t,
-        inputModalities: [modality, Modality.text],
-        outputModalities: const [Modality.text],
-        isReasoningModel: false,
-      )
-      as AiConfigModel;
+    id: id,
+    name: name,
+    providerModelId: providerModelId,
+    inferenceProviderId: providerId,
+    createdAt: t,
+    inputModalities: [modality, Modality.text],
+    outputModalities: const [Modality.text],
+    isReasoningModel: false,
+  ) as AiConfigModel;
 }
 
 AiConfigInferenceProvider _buildProvider({
@@ -2730,28 +2711,24 @@ AiConfigInferenceProvider _buildProvider({
   required String name,
   required DateTime t,
   InferenceProviderType type = InferenceProviderType.openAi,
-}) =>
-    AiConfig.inferenceProvider(
-          id: id,
-          baseUrl: 'https://$id.example.com',
-          name: name,
-          inferenceProviderType: type,
-          apiKey: '',
-          createdAt: t,
-        )
-        as AiConfigInferenceProvider;
+}) => AiConfig.inferenceProvider(
+  id: id,
+  baseUrl: 'https://$id.example.com',
+  name: name,
+  inferenceProviderType: type,
+  apiKey: '',
+  createdAt: t,
+) as AiConfigInferenceProvider;
 
-AiConfigSkill _imageGenSkill(DateTime t) =>
-    AiConfig.skill(
-          id: 'skill-cover-art',
-          name: 'Generate Cover Art',
-          createdAt: t,
-          skillType: SkillType.imageGeneration,
-          requiredInputModalities: const [Modality.text],
-          systemInstructions: 'Generate cover art',
-          userInstructions: 'Create an image',
-        )
-        as AiConfigSkill;
+AiConfigSkill _imageGenSkill(DateTime t) => AiConfig.skill(
+  id: 'skill-cover-art',
+  name: 'Generate Cover Art',
+  createdAt: t,
+  skillType: SkillType.imageGeneration,
+  requiredInputModalities: const [Modality.text],
+  systemInstructions: 'Generate cover art',
+  userInstructions: 'Create an image',
+) as AiConfigSkill;
 
 /// A model that *outputs* images (the filter the cover-art picker applies),
 /// all under one provider so the picker short-circuits to the model list.
@@ -2760,18 +2737,16 @@ AiConfigModel _imageOutputModel({
   required String name,
   required String wire,
   required DateTime t,
-}) =>
-    AiConfig.model(
-          id: id,
-          name: name,
-          providerModelId: wire,
-          inferenceProviderId: 'p-img',
-          createdAt: t,
-          inputModalities: const [Modality.text],
-          outputModalities: const [Modality.image],
-          isReasoningModel: false,
-        )
-        as AiConfigModel;
+}) => AiConfig.model(
+  id: id,
+  name: name,
+  providerModelId: wire,
+  inferenceProviderId: 'p-img',
+  createdAt: t,
+  inputModalities: const [Modality.text],
+  outputModalities: const [Modality.image],
+  isReasoningModel: false,
+) as AiConfigModel;
 
 Task _imageGenLinkedTask(DateTime t) => Task(
   meta: Metadata(
@@ -2831,7 +2806,7 @@ List<Override> _baseOverrides({
 /// out of scope for this widget test — only the model-list lookup
 /// path is exercised here.
 class _StubAiConfigRepository implements AiConfigRepository {
-  _StubAiConfigRepository(this._configs);
+  new(this._configs);
 
   final List<AiConfig> _configs;
 
@@ -2876,7 +2851,7 @@ class _NullProfileResolver implements ProfileAutomationResolver {
 /// (so the default-badge row is rendered and we can assert that
 /// tapping it produces `overrideModelId: null` at the trigger seam).
 class _FixedProfileResolver implements ProfileAutomationResolver {
-  _FixedProfileResolver(this._profile);
+  new(this._profile);
 
   final ResolvedProfile _profile;
 
@@ -2895,7 +2870,7 @@ class _FixedProfileResolver implements ProfileAutomationResolver {
 /// invoked (and with which id). Used to prove the override handler routes
 /// Task entities through `resolveForSubject` rather than `resolveForCategory`.
 class _RecordingProfileResolver implements ProfileAutomationResolver {
-  _RecordingProfileResolver(this._profile);
+  new(this._profile);
 
   final ResolvedProfile _profile;
   final List<String> resolveForSubjectCalls = [];

@@ -9,7 +9,7 @@ import 'package:meta/meta.dart';
 /// value could be read.
 @immutable
 class FdLimitAdjustment {
-  const FdLimitAdjustment({
+  const new({
     required this.softBefore,
     required this.softAfter,
     required this.hardAfter,
@@ -61,7 +61,7 @@ typedef _Malloc = Pointer<Void> Function(int);
 typedef _Free = void Function(Pointer<Void>);
 
 class _Libc {
-  const _Libc({
+  const new({
     required this.getrlimit,
     required this.setrlimit,
     required this.malloc,

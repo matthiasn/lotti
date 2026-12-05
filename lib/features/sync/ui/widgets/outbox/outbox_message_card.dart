@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// diagnostic meta (retries, size, subject, attachment) for the curious; the
 /// default view stays clean.
 class OutboxMessageCard extends StatefulWidget {
-  const OutboxMessageCard({
+  const new({
     required this.item,
     this.onRetry,
     this.onRemove,
@@ -165,7 +165,7 @@ class _OutboxMessageCardState extends State<OutboxMessageCard> {
 
 /// De-emphasized diagnostic meta, revealed by tapping the card.
 class _Details extends StatelessWidget {
-  const _Details({required this.vm});
+  const new({required this.vm});
 
   final OutboxListItemViewModel vm;
 

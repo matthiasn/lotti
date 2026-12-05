@@ -141,16 +141,14 @@ void main() {
       });
 
       test('when no active task ID', () async {
-        final stateNoTask =
-            AgentDomainEntity.agentState(
-                  id: 'state-001',
-                  agentId: agentId,
-                  revision: 1,
-                  slots: const AgentSlots(),
-                  updatedAt: testDate,
-                  vectorClock: null,
-                )
-                as AgentStateEntity;
+        final stateNoTask = AgentDomainEntity.agentState(
+          id: 'state-001',
+          agentId: agentId,
+          revision: 1,
+          slots: const AgentSlots(),
+          updatedAt: testDate,
+          vectorClock: null,
+        ) as AgentStateEntity;
 
         when(
           () => mockAgentRepository.getAgentState(agentId),
@@ -306,29 +304,25 @@ void main() {
         AgentTemplateVersionEntity? templateVersion,
         InferenceProviderType providerType = InferenceProviderType.melious,
       }) {
-        final provider =
-            AiConfig.inferenceProvider(
-                  id: providerId,
-                  baseUrl: 'https://api.melious.ai/v1',
-                  apiKey: 'test-key',
-                  name: 'Melious',
-                  createdAt: DateTime(2024),
-                  inferenceProviderType: providerType,
-                )
-                as AiConfigInferenceProvider;
-        final model =
-            AiConfig.model(
-                  id: modelConfigId,
-                  name: modelName,
-                  providerModelId: providerModelId,
-                  inferenceProviderId: provider.id,
-                  createdAt: DateTime(2024),
-                  inputModalities: const [Modality.text],
-                  outputModalities: const [Modality.text],
-                  isReasoningModel: true,
-                  supportsFunctionCalling: true,
-                )
-                as AiConfigModel;
+        final provider = AiConfig.inferenceProvider(
+          id: providerId,
+          baseUrl: 'https://api.melious.ai/v1',
+          apiKey: 'test-key',
+          name: 'Melious',
+          createdAt: DateTime(2024),
+          inferenceProviderType: providerType,
+        ) as AiConfigInferenceProvider;
+        final model = AiConfig.model(
+          id: modelConfigId,
+          name: modelName,
+          providerModelId: providerModelId,
+          inferenceProviderId: provider.id,
+          createdAt: DateTime(2024),
+          inputModalities: const [Modality.text],
+          outputModalities: const [Modality.text],
+          isReasoningModel: true,
+          supportsFunctionCalling: true,
+        ) as AiConfigModel;
         final template = makeTestTemplate(modelId: providerModelId);
         when(
           () => mockTemplateService.getTemplateForAgent(agentId),
@@ -866,8 +860,7 @@ void main() {
                               type: ChatCompletionMessageToolCallType.function,
                               function: ChatCompletionMessageFunctionCall(
                                 name: TaskAgentToolNames.updateReport,
-                                arguments:
-                                    '{"oneLiner":"Next action","tldr":"Critical path","content":"Current state"}',
+                                arguments: '{"oneLiner":"Next action","tldr":"Critical path","content":"Current state"}',
                               ),
                             ),
                           ],
@@ -963,8 +956,7 @@ void main() {
                           type: ChatCompletionMessageToolCallType.function,
                           function: ChatCompletionMessageFunctionCall(
                             name: TaskAgentToolNames.updateReport,
-                            arguments:
-                                '{"oneLiner":"Review the active risk","tldr":"Approval remains pending.","content":"Marta must approve deployment."}',
+                            arguments: '{"oneLiner":"Review the active risk","tldr":"Approval remains pending.","content":"Marta must approve deployment."}',
                           ),
                         ),
                       ],
@@ -1054,8 +1046,7 @@ void main() {
                             type: ChatCompletionMessageToolCallType.function,
                             function: ChatCompletionMessageFunctionCall(
                               name: TaskAgentToolNames.updateReport,
-                              arguments:
-                                  '{"oneLiner":"Review next","tldr":"Review the current task.","content":"Review the current task."}',
+                              arguments: '{"oneLiner":"Review next","tldr":"Review the current task.","content":"Review the current task."}',
                             ),
                           ),
                         ],
@@ -1472,8 +1463,7 @@ void main() {
                               function: ChatCompletionMessageFunctionCall(
                                 name: TaskAgentToolNames
                                     .addMultipleChecklistItems,
-                                arguments:
-                                    '{"items":[{"title":"Fix profile seeding"}]}',
+                                arguments: '{"items":[{"title":"Fix profile seeding"}]}',
                               ),
                             ),
                             ChatCompletionMessageToolCall(
@@ -2011,16 +2001,14 @@ void main() {
       test('returns error when provider has empty API key', () async {
         stubContextToProviderStep();
 
-        final providerNoKey =
-            AiConfig.inferenceProvider(
-                  id: 'gemini-provider-001',
-                  baseUrl: 'https://generativelanguage.googleapis.com',
-                  apiKey: '',
-                  name: 'Gemini',
-                  createdAt: DateTime(2024),
-                  inferenceProviderType: InferenceProviderType.gemini,
-                )
-                as AiConfigInferenceProvider;
+        final providerNoKey = AiConfig.inferenceProvider(
+          id: 'gemini-provider-001',
+          baseUrl: 'https://generativelanguage.googleapis.com',
+          apiKey: '',
+          name: 'Gemini',
+          createdAt: DateTime(2024),
+          inferenceProviderType: InferenceProviderType.gemini,
+        ) as AiConfigInferenceProvider;
 
         when(
           () => mockAiConfigRepository.getConfigsByType(AiConfigType.model),

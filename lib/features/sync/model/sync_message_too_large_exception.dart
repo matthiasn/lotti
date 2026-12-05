@@ -7,7 +7,7 @@
 /// `SyncTuning.outboxBundleMaxBytes`. `OutboxProcessor` drops a single send
 /// that raises it and splits a bundle into single sends.
 class SyncMessageTooLargeException implements Exception {
-  const SyncMessageTooLargeException(this.detail, {this.inlineBody = false});
+  const new(this.detail, {this.inlineBody = false});
 
   /// Which payload was too large and by how much, for the log line.
   final String detail;

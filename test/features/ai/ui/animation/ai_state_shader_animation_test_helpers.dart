@@ -25,7 +25,7 @@ void hPaintWith(CustomPainter painter, Size size) {
 }
 
 class TestSurface extends StatelessWidget {
-  const TestSurface({required this.child, super.key});
+  const new({required this.child, super.key});
 
   final Widget child;
 

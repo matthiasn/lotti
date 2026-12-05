@@ -12,7 +12,7 @@ import '../../../../../widget_test_utils.dart';
 /// in, and records what was emitted so a test can assert on the contract
 /// rather than on rendering alone.
 class _Host extends StatefulWidget {
-  const _Host({
+  const new({
     required this.initial,
     required this.emitted,
     this.showErrors = false,

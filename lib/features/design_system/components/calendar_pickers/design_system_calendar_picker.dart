@@ -15,7 +15,7 @@ export 'package:lotti/features/design_system/components/calendar_pickers/design_
 /// rail, header, and date cards stay dimensionally consistent.
 @immutable
 class CalendarPickerGeometry {
-  const CalendarPickerGeometry({
+  const new({
     required this.railWidth,
     required this.controlHeight,
     required this.railButtonWidth,
@@ -23,7 +23,7 @@ class CalendarPickerGeometry {
     required this.dateCardHeight,
   });
 
-  factory CalendarPickerGeometry.fromTokens(DsTokens tokens) {
+  factory fromTokens(DsTokens tokens) {
     return CalendarPickerGeometry(
       // Fits a three-letter month label plus horizontal rail padding.
       railWidth: tokens.spacing.step12 + (tokens.spacing.step5 * 2),
@@ -50,7 +50,7 @@ class CalendarPickerGeometry {
 /// and [weeks] (each a row of [DesignSystemCalendarDayCellData]) and surfaces
 /// taps through the cells' callbacks rather than owning any selection state.
 class DesignSystemCalendarPicker extends StatelessWidget {
-  const DesignSystemCalendarPicker({
+  const new({
     required this.monthSections,
     required this.visibleMonthLabel,
     required this.weekdayLabels,
@@ -124,7 +124,7 @@ class DesignSystemCalendarPicker extends StatelessWidget {
 }
 
 class _CalendarMonthView extends StatelessWidget {
-  const _CalendarMonthView({
+  const new({
     required this.visibleMonthLabel,
     required this.weekdayLabels,
     required this.weeks,
@@ -177,7 +177,7 @@ class _CalendarMonthView extends StatelessWidget {
 }
 
 class _CalendarMonthHeader extends StatelessWidget {
-  const _CalendarMonthHeader({
+  const new({
     required this.visibleMonthLabel,
     required this.todayLabel,
     this.onTodayPressed,
@@ -221,7 +221,7 @@ class _CalendarMonthHeader extends StatelessWidget {
 }
 
 class _CalendarTodayButton extends StatefulWidget {
-  const _CalendarTodayButton({
+  const new({
     required this.label,
     this.onPressed,
   });
@@ -284,7 +284,7 @@ class _CalendarTodayButtonState extends State<_CalendarTodayButton> {
 }
 
 class _CalendarWeekdayHeaderRow extends StatelessWidget {
-  const _CalendarWeekdayHeaderRow({
+  const new({
     required this.labels,
   });
 
@@ -317,7 +317,7 @@ class _CalendarWeekdayHeaderRow extends StatelessWidget {
 }
 
 class _CalendarWeekRow extends StatelessWidget {
-  const _CalendarWeekRow({
+  const new({
     required this.row,
   });
 

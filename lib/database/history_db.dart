@@ -18,7 +18,7 @@ const historyDbFileName = 'history.sqlite';
 /// for good — there is no tombstone, because nothing syncs this file.
 @DriftDatabase(include: {'history_db.drift'})
 class HistoryDb extends _$HistoryDb {
-  HistoryDb({
+  new({
     this.inMemoryDatabase = false,
     // One small insert per navigation, never on a latency-sensitive path.
     bool background = true,

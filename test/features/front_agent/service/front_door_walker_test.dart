@@ -30,7 +30,7 @@ import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../agents/test_data/entity_factories.dart';
 
-class _MockTitles extends Mock implements FrontOwnerTitles {}
+class _MockTitles extends Mock implements FrontOwnerTitles;
 
 void main() {
   setUpAll(() {

@@ -33,7 +33,7 @@ const int _decideColumnFlex = 5;
 /// Mirrors `prototype/screens/reconcile.jsx`. Two-column on wide
 /// surfaces, single-column on narrow.
 class ReconcilePage extends ConsumerWidget {
-  const ReconcilePage({
+  const new({
     required this.captureId,
     this.dayDate,
     super.key,
@@ -106,7 +106,7 @@ class ReconcilePage extends ConsumerWidget {
 /// planning modal) pass [showThinkingShader] false so the busy signal
 /// appears exactly once.
 class ReconcileLoadingView extends StatelessWidget {
-  const ReconcileLoadingView({this.showThinkingShader = true, super.key});
+  const new({this.showThinkingShader = true, super.key});
 
   final bool showThinkingShader;
 
@@ -136,7 +136,7 @@ class ReconcileLoadingView extends StatelessWidget {
 }
 
 class _ReconcileBody extends ConsumerWidget {
-  const _ReconcileBody({required this.params, required this.data});
+  const new({required this.params, required this.data});
 
   final ReconcileParams params;
   final ReconcileData data;
@@ -191,7 +191,7 @@ class _ReconcileBody extends ConsumerWidget {
 /// is still running and no items have landed it shows the thinking shader so
 /// the empty column reads as "working", not "nothing found".
 class _HeardColumn extends ConsumerWidget {
-  const _HeardColumn({required this.params, required this.items});
+  const new({required this.params, required this.items});
 
   final ReconcileParams params;
   final List<ParsedItem> items;
@@ -252,7 +252,7 @@ class _HeardColumn extends ConsumerWidget {
 /// [TriageAction] on the controller. Closes with the default-behavior hint
 /// explaining what happens to items left undecided.
 class _DecideColumn extends ConsumerWidget {
-  const _DecideColumn({required this.params, required this.items});
+  const new({required this.params, required this.items});
 
   final ReconcileParams params;
   final List<PendingItem> items;
@@ -296,7 +296,7 @@ class _DecideColumn extends ConsumerWidget {
 }
 
 class _ColumnHeader extends StatelessWidget {
-  const _ColumnHeader({
+  const new({
     required this.overline,
     required this.count,
     this.completed,
@@ -349,7 +349,7 @@ class _ColumnHeader extends StatelessWidget {
 }
 
 class _DefaultBehaviorHint extends StatelessWidget {
-  const _DefaultBehaviorHint();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -409,7 +409,7 @@ reconcileDraftingSelections(ReconcileData data) {
 /// Build day actions — and it does not scroll itself (the modal page's
 /// sliver scroll viewport owns scrolling).
 class ReconcileModalContent extends StatelessWidget {
-  const ReconcileModalContent({
+  const new({
     required this.params,
     required this.data,
     super.key,
@@ -490,7 +490,7 @@ class ReconcileModalContent extends StatelessWidget {
 }
 
 class _ReconcileFooter extends StatelessWidget {
-  const _ReconcileFooter({required this.params, required this.data});
+  const new({required this.params, required this.data});
 
   final ReconcileParams params;
   final ReconcileData data;

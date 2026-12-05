@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'whats_new_content.dart';
@@ -9,6 +9,7 @@ part of 'whats_new_content.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -30,16 +31,21 @@ $WhatsNewContentCopyWith<WhatsNewContent> get copyWith => _$WhatsNewContentCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is WhatsNewContent&&(identical(other.release, release) || other.release == release)&&(identical(other.headerMarkdown, headerMarkdown) || other.headerMarkdown == headerMarkdown)&&const DeepCollectionEquality().equals(other.sections, sections)&&(identical(other.bannerImageUrl, bannerImageUrl) || other.bannerImageUrl == bannerImageUrl));
+  final _this = this as WhatsNewContent;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is WhatsNewContent&&(identical(other.release, _this.release) || other.release == _this.release)&&(identical(other.headerMarkdown, _this.headerMarkdown) || other.headerMarkdown == _this.headerMarkdown)&&const DeepCollectionEquality().equals(other.sections, _this.sections)&&(identical(other.bannerImageUrl, _this.bannerImageUrl) || other.bannerImageUrl == _this.bannerImageUrl));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,release,headerMarkdown,const DeepCollectionEquality().hash(sections),bannerImageUrl);
+int get hashCode {
+  final _this = this as WhatsNewContent;
+  return Object.hash(runtimeType,_this.release,_this.headerMarkdown,const DeepCollectionEquality().hash(_this.sections),_this.bannerImageUrl);
+}
 
 @override
 String toString() {
-  return 'WhatsNewContent(release: $release, headerMarkdown: $headerMarkdown, sections: $sections, bannerImageUrl: $bannerImageUrl)';
+  final _this = this as WhatsNewContent;
+  return 'WhatsNewContent(release: ${_this.release}, headerMarkdown: ${_this.headerMarkdown}, sections: ${_this.sections}, bannerImageUrl: ${_this.bannerImageUrl})';
 }
 
 
@@ -68,7 +74,7 @@ class _$WhatsNewContentCopyWithImpl<$Res>
 /// Create a copy of WhatsNewContent
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? release = null,Object? headerMarkdown = null,Object? sections = null,Object? bannerImageUrl = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(WhatsNewContent(
 release: null == release ? _self.release : release // ignore: cast_nullable_to_non_nullable
 as WhatsNewRelease,headerMarkdown: null == headerMarkdown ? _self.headerMarkdown : headerMarkdown // ignore: cast_nullable_to_non_nullable
 as String,sections: null == sections ? _self.sections : sections // ignore: cast_nullable_to_non_nullable
@@ -223,7 +229,7 @@ return $default(_that.release,_that.headerMarkdown,_that.sections,_that.bannerIm
 
 
 class _WhatsNewContent implements WhatsNewContent {
-  const _WhatsNewContent({required this.release, required this.headerMarkdown, required final  List<String> sections, this.bannerImageUrl}): _sections = sections;
+  const _WhatsNewContent({required this.release, required this.headerMarkdown, required  List<String> sections, this.bannerImageUrl}): _sections = sections;
   
 
 /// The release metadata.
@@ -254,16 +260,18 @@ _$WhatsNewContentCopyWith<_WhatsNewContent> get copyWith => __$WhatsNewContentCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _WhatsNewContent&&(identical(other.release, release) || other.release == release)&&(identical(other.headerMarkdown, headerMarkdown) || other.headerMarkdown == headerMarkdown)&&const DeepCollectionEquality().equals(other._sections, _sections)&&(identical(other.bannerImageUrl, bannerImageUrl) || other.bannerImageUrl == bannerImageUrl));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _WhatsNewContent&&(identical(other.release, release) || other.release == release)&&(identical(other.headerMarkdown, headerMarkdown) || other.headerMarkdown == headerMarkdown)&&const DeepCollectionEquality().equals(other.sections, _sections)&&(identical(other.bannerImageUrl, bannerImageUrl) || other.bannerImageUrl == bannerImageUrl));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,release,headerMarkdown,const DeepCollectionEquality().hash(_sections),bannerImageUrl);
+int get hashCode {
+    return Object.hash(runtimeType,release,headerMarkdown,const DeepCollectionEquality().hash(_sections),bannerImageUrl);
+}
 
 @override
 String toString() {
-  return 'WhatsNewContent(release: $release, headerMarkdown: $headerMarkdown, sections: $sections, bannerImageUrl: $bannerImageUrl)';
+    return 'WhatsNewContent(release: $release, headerMarkdown: $headerMarkdown, sections: $sections, bannerImageUrl: $bannerImageUrl)';
 }
 
 

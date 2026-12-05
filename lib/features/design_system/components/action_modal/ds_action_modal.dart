@@ -113,7 +113,7 @@ abstract final class DsActionModal {
 /// competed with the one divider that carries meaning, above the destructive
 /// row.
 class DsActionModalHeader extends StatelessWidget {
-  const DsActionModalHeader({required this.title, this.onTapBack, super.key});
+  const new({required this.title, this.onTapBack, super.key});
 
   final String title;
 
@@ -180,7 +180,7 @@ class DsActionModalHeader extends StatelessWidget {
 
 /// A header affordance: a quiet glyph in a circular hover target.
 class _HeaderIconButton extends StatelessWidget {
-  const _HeaderIconButton({
+  const new({
     required this.icon,
     required this.tooltip,
     required this.onTap,
@@ -232,7 +232,7 @@ class _HeaderIconButton extends StatelessWidget {
 /// not apply to this entry renders nothing at all: a gap owned here would
 /// still be spent on it.
 class DsActionModalList extends StatelessWidget {
-  const DsActionModalList({
+  const new({
     required this.children,
     this.header,
     this.destructive,

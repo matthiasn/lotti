@@ -71,7 +71,7 @@ class _ErrorAiConfigByTypeController extends AiConfigByTypeController {
 
 class _CloseTrackingMeliousInferenceRepository
     extends FakeMeliousInferenceRepository {
-  _CloseTrackingMeliousInferenceRepository(super._results);
+  new(super._results);
 
   int closeCount = 0;
 
@@ -4594,12 +4594,11 @@ void main() {
 /// Checking-state test that needs to observe the in-flight branch).
 
 class _RecordingProbe implements ConnectionProbe {
-  _RecordingProbe._({this.fixedResult, this.delayed = false});
+  new _({this.fixedResult, this.delayed = false});
 
-  _RecordingProbe.fixed(ConnectionCheckState result)
-    : this._(fixedResult: result);
+  new fixed(ConnectionCheckState result) : this._(fixedResult: result);
 
-  _RecordingProbe.delayed() : this._(delayed: true);
+  new delayed() : this._(delayed: true);
 
   final ConnectionCheckState? fixedResult;
   final bool delayed;

@@ -28,7 +28,7 @@ import 'package:lotti/features/ai/repository/related_task_finder.dart';
 class RelatedTaskLookup {
   /// The finder is null where search by meaning cannot run on this device:
   /// then only the linked tasks can be read, and [canSearch] is false.
-  RelatedTaskLookup({
+  new({
     required this._finder,
     required this._journalDb,
     required this._agentRepository,

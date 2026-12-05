@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 /// from which it derives one shared "nice" value axis so every line is on the
 /// same scale. The x range is fixed to `[rangeStart, rangeEnd]`.
 class TimeSeriesMultiLineChart extends StatelessWidget {
-  const TimeSeriesMultiLineChart({
+  const new({
     required this.lineBarsData,
     required this.rangeStart,
     required this.rangeEnd,

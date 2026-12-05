@@ -17,7 +17,7 @@ import 'package:lotti/services/notification_tap_handler.dart';
 /// handler and the launch path runs inside bootstrap; neither is a place for
 /// an exception to surface, so a tap that cannot be routed is a logged miss.
 class NotificationTapRouter implements NotificationTapHandler {
-  NotificationTapRouter({
+  new({
     required this._navService,
     required this._notificationRepository,
     required this._logger,

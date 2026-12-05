@@ -16,7 +16,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../mocks/mocks.dart';
 
-class FakeStackTrace extends Fake implements StackTrace {}
+class FakeStackTrace extends Fake implements StackTrace;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -1255,7 +1255,7 @@ void main() {
       () async {
         final logger = MockDomainLogger();
         if (getIt.isRegistered<DomainLogger>()) {
-          getIt.unregister<DomainLogger>();
+          await getIt.unregister<DomainLogger>();
         }
         getIt.registerSingleton<DomainLogger>(logger);
 

@@ -25,7 +25,7 @@ import 'package:photo_view/photo_view.dart';
 /// full-screen, zoomable hero view ([HeroPhotoViewRouteWrapper]). A decode
 /// error evicts the exact cache key and renders nothing.
 class EntryImageWidget extends ConsumerWidget {
-  const EntryImageWidget(this.journalImage, {super.key});
+  const new(this.journalImage, {super.key});
 
   final JournalImage journalImage;
 
@@ -88,7 +88,7 @@ class EntryImageWidget extends ConsumerWidget {
 /// button, as a labelled pill: what the image is to the surface that opened
 /// the viewer — "Add to task" for a picture that is not yet an entry.
 class ImageViewerAction {
-  const ImageViewerAction({
+  const new({
     required this.label,
     required this.icon,
     required this.onPressed,
@@ -141,7 +141,7 @@ void showFullscreenImageViewer(
 
 // from https://github.com/bluefireteam/photo_view/blob/master/example/lib/screens/examples/hero_example.dart
 class HeroPhotoViewRouteWrapper extends StatefulWidget {
-  const HeroPhotoViewRouteWrapper({
+  const new({
     required this.file,
     super.key,
     this.backgroundDecoration,
@@ -465,7 +465,7 @@ class _HeroPhotoViewRouteWrapperState extends State<HeroPhotoViewRouteWrapper> {
 /// "3 / 7" position pill for gallery mode. Digits only, so it needs no
 /// translation.
 class _ImageViewerCounterChip extends StatelessWidget {
-  const _ImageViewerCounterChip({
+  const new({
     required this.index,
     required this.total,
   });
@@ -496,7 +496,7 @@ class _ImageViewerCounterChip extends StatelessWidget {
 }
 
 class ImageViewerIconButton extends StatelessWidget {
-  const ImageViewerIconButton({
+  const new({
     required this.tooltip,
     required this.icon,
     required this.onPressed,
@@ -532,7 +532,7 @@ class ImageViewerIconButton extends StatelessWidget {
 /// when [onTap] is given — an inert pill adds no ink layer, so taps on it
 /// still fall through to the canvas the way they did before.
 class ImageViewerPill extends StatelessWidget {
-  const ImageViewerPill({
+  const new({
     required this.child,
     this.alpha = 0.46,
     this.onTap,
@@ -576,7 +576,7 @@ class ImageViewerPill extends StatelessWidget {
 /// ("Set cover"). A null [onPressed] renders it inert and dimmed, so the same
 /// pill can state a fact ("Cover") where there is nothing left to do.
 class ImageViewerLabelButton extends StatelessWidget {
-  const ImageViewerLabelButton({
+  const new({
     required this.label,
     required this.icon,
     required this.onPressed,
@@ -617,7 +617,7 @@ class ImageViewerLabelButton extends StatelessWidget {
 /// It owns the in-flight guard and platform-specific result feedback so both
 /// viewer modes have identical permissions, progress, and error behavior.
 class ImageViewerDownloadButton extends StatefulWidget {
-  const ImageViewerDownloadButton({
+  const new({
     required this.file,
     required this.logDomain,
     this.imageExporter,
@@ -694,7 +694,7 @@ class _ImageViewerDownloadButtonState extends State<ImageViewerDownloadButton> {
 
 /// Locale-aware date chip shared by all full-screen image viewer modes.
 class ImageViewerDateChip extends StatelessWidget {
-  const ImageViewerDateChip({required this.date, super.key});
+  const new({required this.date, super.key});
 
   final DateTime date;
 
@@ -725,7 +725,7 @@ class ImageViewerDateChip extends StatelessWidget {
 /// stationary one-finger tap toggles the chrome; the callback waits through
 /// [kDoubleTapTimeout] and is cancelled by a second tap.
 class ImageViewerTapRegion extends StatefulWidget {
-  const ImageViewerTapRegion({
+  const new({
     required this.onSingleTap,
     required this.child,
     super.key,
@@ -801,7 +801,7 @@ class _ImageViewerTapRegionState extends State<ImageViewerTapRegion> {
 }
 
 class _ImageViewerZoomControls extends StatelessWidget {
-  const _ImageViewerZoomControls({
+  const new({
     required this.scale,
     required this.canZoomOut,
     required this.onZoomOut,
@@ -867,7 +867,7 @@ class _ImageViewerZoomControls extends StatelessWidget {
 }
 
 class _ImageViewerZoomButton extends StatelessWidget {
-  const _ImageViewerZoomButton({
+  const new({
     required this.tooltip,
     required this.icon,
     required this.onPressed,

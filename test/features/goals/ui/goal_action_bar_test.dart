@@ -25,7 +25,7 @@ const _question = 'What got in the way of Thursday’s session?';
 
 /// The agent's open question, as a test sets it: a new wake asks again.
 class _Questions extends Notifier<AgentChatMessage?> {
-  _Questions(this._initial);
+  new(this._initial);
 
   final AgentChatMessage? _initial;
 

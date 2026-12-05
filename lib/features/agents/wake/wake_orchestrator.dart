@@ -48,7 +48,7 @@ part 'wake_orchestrator_bookkeeping.dart';
 /// - Dispatches queued jobs through [WakeRunner] (single-flight per agent).
 /// - Persists every wake attempt to the [AgentRepository] wake-run log.
 class WakeOrchestrator with AgentErrorLogging {
-  WakeOrchestrator({
+  new({
     required this.repository,
     required this.queue,
     required this.runner,

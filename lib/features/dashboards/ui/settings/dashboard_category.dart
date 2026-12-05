@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// [SettingsPickerField] so it matches the design-system fields around
 /// it. Selection happens in [CategoryPickerSheet].
 class SelectDashboardCategoryWidget extends StatelessWidget {
-  const SelectDashboardCategoryWidget({
+  const new({
     required this.setCategory,
     required this.categoryId,
     super.key,

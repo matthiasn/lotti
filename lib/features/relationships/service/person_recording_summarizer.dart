@@ -107,13 +107,12 @@ String parsePersonRecordingSummaryToolCall(
 
 /// Saves [summary], written by [modelId], as recording [audioId]'s audio
 /// summary; answers whether it was written.
-typedef PersonRecordingSummarySave =
-    Future<bool> Function({
-      required String audioId,
-      required String summary,
-      required String modelId,
-      required String? categoryId,
-    });
+typedef PersonRecordingSummarySave = Future<bool> Function({
+  required String audioId,
+  required String summary,
+  required String modelId,
+  required String? categoryId,
+});
 
 /// Gives a spoken check-in's recording a one-line summary, so its timeline
 /// row leads with that line and opens to the words (plan 2026-10-15; the
@@ -131,7 +130,7 @@ typedef PersonRecordingSummarySave =
 /// logged by its reason and leaves the recording without a summary, which
 /// its row folds instead.
 class PersonRecordingSummarizer {
-  PersonRecordingSummarizer({
+  new({
     required this._modelFor,
     required this._generate,
     required this._save,

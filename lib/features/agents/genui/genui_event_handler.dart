@@ -8,7 +8,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// [A2uiRendererAction] to its registered callback. What the user chose
 /// travels in the action's `context`.
 class GenUiEventHandler {
-  GenUiEventHandler({
+  new({
     required this.processor,
     required this._domainLogger,
   });

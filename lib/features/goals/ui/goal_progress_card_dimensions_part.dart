@@ -1,7 +1,7 @@
 part of 'goal_progress_card.dart';
 
 class _HabitDimensionCard extends StatelessWidget {
-  const _HabitDimensionCard({
+  const new({
     required this.habit,
     required this.today,
     required this.onHabitOutcomeSelected,
@@ -218,7 +218,7 @@ num _metricDisplayValue(
     : summary.current;
 
 class _BloodPressureDimensionCard extends StatelessWidget {
-  const _BloodPressureDimensionCard({
+  const new({
     required this.metrics,
     required this.today,
     this.scrollGroup,
@@ -346,7 +346,7 @@ class _BloodPressureDimensionCard extends StatelessWidget {
 /// it concludes — the balanced closing line of the card rather than another
 /// left-ragged data row.
 class _DimensionSummaryNote extends StatelessWidget {
-  const _DimensionSummaryNote({required this.text});
+  const new({required this.text});
 
   final String text;
 
@@ -462,7 +462,7 @@ String _metricSource(BuildContext context, GoalMetricProgressView metric) =>
     : _dimensionSource(context, metric.kind);
 
 class _MetricDimensionCard extends StatelessWidget {
-  const _MetricDimensionCard({
+  const new({
     required this.metric,
     required this.today,
     this.scrollGroup,
@@ -581,7 +581,7 @@ String _valueWithUnit(String value, String? unit) =>
     unit == null || unit.isEmpty ? value : '$value $unit';
 
 class _DimensionHeader extends StatelessWidget {
-  const _DimensionHeader({
+  const new({
     required this.kind,
     required this.title,
     required this.source,

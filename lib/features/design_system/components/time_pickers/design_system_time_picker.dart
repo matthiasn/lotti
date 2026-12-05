@@ -18,7 +18,7 @@ enum DesignSystemTimeFormat {
 /// Rolling the minute column past 59 → 00 (or back past 00 → 59) animates the
 /// hour column (and AM/PM) along with it, like a continuous clock.
 class DesignSystemTimePicker extends StatefulWidget {
-  const DesignSystemTimePicker({
+  const new({
     required this.onTimeChanged,
     this.initialTime,
     this.format = DesignSystemTimeFormat.twentyFourHour,
@@ -153,7 +153,7 @@ class _DesignSystemTimePickerState extends State<DesignSystemTimePicker> {
 }
 
 class _SelectionOverlay extends StatelessWidget {
-  const _SelectionOverlay({required this.tokens});
+  const new({required this.tokens});
 
   final DsTokens tokens;
 
@@ -187,7 +187,7 @@ const _kOverAndUnderCenterOpacity = 0.35;
 const _kSqueeze = 1.1;
 
 class _DrumColumn extends StatefulWidget {
-  const _DrumColumn({
+  const new({
     required this.itemCount,
     required this.initialItem,
     required this.labelBuilder,
@@ -271,7 +271,7 @@ class _DrumColumnState extends State<_DrumColumn> {
 }
 
 class _DrumItem extends StatelessWidget {
-  const _DrumItem({
+  const new({
     required this.label,
     required this.tokens,
   });

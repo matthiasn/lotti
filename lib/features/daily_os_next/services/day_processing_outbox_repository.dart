@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:drift/drift.dart';
 import 'package:lotti/database/day_processing_db.dart';
 import 'package:lotti/features/daily_os_next/database/day_processing_job_row.dart';
@@ -31,7 +32,7 @@ const Duration dayProcessingPriorityAging = Duration(minutes: 15);
 /// over the candidate set the pending partial index already bounds.
 @immutable
 class DayProcessingClaimPriority {
-  const DayProcessingClaimPriority({
+  const new({
     required this.dayIds,
     required this.agingCutoff,
   });
@@ -45,14 +46,14 @@ class DayProcessingClaimPriority {
 }
 
 class DayProcessingClaim {
-  const DayProcessingClaim({required this.job, required this.token});
+  const new({required this.job, required this.token});
 
   final DayProcessingJob job;
   final String token;
 }
 
 class DayProcessingIntentConflict implements Exception {
-  const DayProcessingIntentConflict(this.jobId);
+  const new(this.jobId);
 
   final String jobId;
 
@@ -65,7 +66,7 @@ class DayProcessingIntentConflict implements Exception {
 /// text satisfied it, or its recording was deleted and the job cancelled —
 /// before the claim holder reported back. The durable terminal state wins.
 class DayProcessingClaimRevokedException implements Exception {
-  const DayProcessingClaimRevokedException(this.jobId);
+  const new(this.jobId);
 
   final String jobId;
 
@@ -84,7 +85,7 @@ class DayProcessingClaimRevokedException implements Exception {
 /// fenced by `claim_token`, which together replace the mutex and atomic-rename
 /// machinery of the pre-0044 file store.
 class DayProcessingOutboxRepository {
-  DayProcessingOutboxRepository({
+  new({
     required this.db,
     DateTime Function()? now,
     String Function()? tokenFactory,

@@ -8,7 +8,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../mocks/mocks.dart';
 
-class _FakeLocationSettings extends Fake implements LocationSettings {}
+class _FakeLocationSettings extends Fake implements LocationSettings;
 
 Position _position({
   double altitude = 408,

@@ -7,7 +7,7 @@ enum PaletteJumpKind { task, entry, project, event, person }
 /// One thing the command palette can jump to by its title.
 @immutable
 class PaletteJumpTarget {
-  const PaletteJumpTarget({
+  const new({
     required this.entityId,
     required this.kind,
     required this.title,
@@ -35,5 +35,6 @@ class PaletteJumpTarget {
 }
 
 /// Finds what the palette can jump to for what was typed, best first.
-typedef PaletteJumpSearch =
-    Future<List<PaletteJumpTarget>> Function(String query);
+typedef PaletteJumpSearch = Future<List<PaletteJumpTarget>> Function(
+  String query,
+);

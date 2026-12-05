@@ -1,7 +1,7 @@
 part of 'create_goal_agent_page.dart';
 
 class _MeasurableTargetInput extends StatefulWidget {
-  const _MeasurableTargetInput({
+  const new({
     required this.measurableId,
     required this.value,
     required this.unitName,
@@ -58,7 +58,7 @@ class _MeasurableTargetInputState extends State<_MeasurableTargetInput> {
 }
 
 class _HealthTargetInput extends StatefulWidget {
-  const _HealthTargetInput({
+  const new({
     required this.dataType,
     required this.value,
     required this.unit,
@@ -111,7 +111,7 @@ class _HealthTargetInputState extends State<_HealthTargetInput> {
 }
 
 class _CategoryTimeTargetCard extends StatelessWidget {
-  const _CategoryTimeTargetCard({
+  const new({
     required this.categoryId,
     required this.categoryName,
     required this.value,
@@ -204,7 +204,7 @@ class _CategoryTimeTargetCard extends StatelessWidget {
 }
 
 class _CategoryTimeTargetInput extends StatefulWidget {
-  const _CategoryTimeTargetInput({
+  const new({
     required this.categoryId,
     required this.value,
     required this.errorText,
@@ -251,7 +251,7 @@ class _CategoryTimeTargetInputState extends State<_CategoryTimeTargetInput> {
 }
 
 class _LabelTimeTargetCard extends StatelessWidget {
-  const _LabelTimeTargetCard({
+  const new({
     required this.labelId,
     required this.labelName,
     required this.categories,
@@ -385,7 +385,7 @@ class _LabelTimeTargetCard extends StatelessWidget {
 }
 
 class _LabelTimeTargetInput extends StatefulWidget {
-  const _LabelTimeTargetInput({
+  const new({
     required this.labelId,
     required this.value,
     required this.errorText,

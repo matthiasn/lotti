@@ -30,7 +30,7 @@ final consumptionRepositoryProvider = Provider<ConsumptionRepository>(
 );
 
 class AiAttributionDetails {
-  const AiAttributionDetails({
+  const new({
     required this.attribution,
     required this.interactions,
   });

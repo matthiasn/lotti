@@ -96,16 +96,15 @@ void main() {
 
     AgentMessageEntity message(String id, String? payloadId) =>
         AgentDomainEntity.agentMessage(
-              id: id,
-              agentId: 'agent',
-              threadId: 'thread',
-              kind: AgentMessageKind.observation,
-              createdAt: at,
-              vectorClock: null,
-              contentEntryId: payloadId,
-              metadata: const AgentMessageMetadata(),
-            )
-            as AgentMessageEntity;
+          id: id,
+          agentId: 'agent',
+          threadId: 'thread',
+          kind: AgentMessageKind.observation,
+          createdAt: at,
+          vectorClock: null,
+          contentEntryId: payloadId,
+          metadata: const AgentMessageMetadata(),
+        ) as AgentMessageEntity;
 
     AgentDomainEntity payload(
       String id,

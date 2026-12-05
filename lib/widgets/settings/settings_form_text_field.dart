@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 /// validation, dirty tracking); the visual layer is
 /// [DesignSystemTextInput] — or [DesignSystemTextarea] when [multiline].
 class SettingsFormTextField extends StatefulWidget {
-  const SettingsFormTextField({
+  const new({
     required this.initialValue,
     required this.name,
     required this.labelText,

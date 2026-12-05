@@ -4,16 +4,15 @@ import 'package:lotti/services/domain_logging.dart';
 
 /// Callback that runs a paginated query for a given page key.
 /// Used by [JournalPagingController.refreshLoadedPages] to re-fetch data.
-typedef PageQueryFn =
-    Future<List<JournalEntity>> Function(
-      int pageKey, {
-      void Function(int? nextRawOffset)? setPostFilterNextRawOffset,
-    });
+typedef PageQueryFn = Future<List<JournalEntity>> Function(
+  int pageKey, {
+  void Function(int? nextRawOffset)? setPostFilterNextRawOffset,
+});
 
 /// Custom paging controller for journal/task lists that supports
 /// retained refreshes (replacing page content without losing scroll position).
 class JournalPagingController extends PagingController<int, JournalEntity> {
-  JournalPagingController({
+  new({
     required super.getNextPageKey,
     required super.fetchPage,
     required this._domainLogger,

@@ -268,22 +268,20 @@ extension _ImageAnalysisInputCases on _SkillInferenceTestSetup {
                   id: 'p-vision',
                   inferenceProviderType: c.type,
                 ),
-                imageRecognitionModel:
-                    AiConfig.model(
-                          id: 'vision-row',
-                          name: 'Vision',
-                          providerModelId: c.modelId,
-                          inferenceProviderId: 'p-vision',
-                          createdAt: DateTime(2024),
-                          inputModalities: const [
-                            Modality.text,
-                            Modality.image,
-                          ],
-                          outputModalities: const [Modality.text],
-                          isReasoningModel: true,
-                          geminiThinkingMode: c.saved,
-                        )
-                        as AiConfigModel,
+                imageRecognitionModel: AiConfig.model(
+                  id: 'vision-row',
+                  name: 'Vision',
+                  providerModelId: c.modelId,
+                  inferenceProviderId: 'p-vision',
+                  createdAt: DateTime(2024),
+                  inputModalities: const [
+                    Modality.text,
+                    Modality.image,
+                  ],
+                  outputModalities: const [Modality.text],
+                  isReasoningModel: true,
+                  geminiThinkingMode: c.saved,
+                ) as AiConfigModel,
               ),
               skill: testImageSkill,
               skillAssignment: const SkillAssignment(
@@ -675,16 +673,14 @@ extension _ImageAnalysisInputCases on _SkillInferenceTestSetup {
         final imageEntity = makeImageEntity();
         await createStubImageFile();
 
-        final overrideProvider =
-            AiConfig.inferenceProvider(
-                  id: 'p-override',
-                  baseUrl: 'https://override.example.com',
-                  name: 'Override Provider',
-                  inferenceProviderType: InferenceProviderType.openAi,
-                  apiKey: 'override-key',
-                  createdAt: DateTime(2024),
-                )
-                as AiConfigInferenceProvider;
+        final overrideProvider = AiConfig.inferenceProvider(
+          id: 'p-override',
+          baseUrl: 'https://override.example.com',
+          name: 'Override Provider',
+          inferenceProviderType: InferenceProviderType.openAi,
+          apiKey: 'override-key',
+          createdAt: DateTime(2024),
+        ) as AiConfigInferenceProvider;
         final overrideModel = AiConfig.model(
           id: 'override-model-id',
           name: 'Claude Sonnet Vision',

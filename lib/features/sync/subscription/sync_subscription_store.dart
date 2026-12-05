@@ -10,18 +10,17 @@ const String syncSubscriptionKey = 'LOTTI_SYNC_SUBSCRIPTION';
 /// service deactivates an account whose bundle is not confirmed within a day,
 /// so this is kept until the confirmation succeeds, across restarts.
 class PendingRotationProof {
-  const PendingRotationProof({
+  const new({
     required this.bundleId,
     required this.roomId,
     required this.challenge,
   });
 
-  factory PendingRotationProof.fromJson(Map<String, dynamic> json) =>
-      PendingRotationProof(
-        bundleId: json['bundleId'] as String,
-        roomId: json['roomId'] as String,
-        challenge: json['challenge'] as String,
-      );
+  factory fromJson(Map<String, dynamic> json) => PendingRotationProof(
+    bundleId: json['bundleId'] as String,
+    roomId: json['roomId'] as String,
+    challenge: json['challenge'] as String,
+  );
 
   final String bundleId;
   final String roomId;
@@ -37,14 +36,14 @@ class PendingRotationProof {
 /// Everything this install needs to pay for, claim, confirm and manage its
 /// subscription. Secrets only — no name, email or payment detail exists here.
 class SyncSubscriptionRecord {
-  const SyncSubscriptionRecord({
+  const new({
     required this.entitlement,
     required this.claimSecret,
     this.sessionId,
     this.pendingProof,
   });
 
-  factory SyncSubscriptionRecord.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     final proof = json['pendingProof'];
     return SyncSubscriptionRecord(
       entitlement: SyncEntitlement(
@@ -93,7 +92,7 @@ class SyncSubscriptionRecord {
 
 /// Reads and writes the [SyncSubscriptionRecord] in the OS keystore.
 class SyncSubscriptionStore {
-  const SyncSubscriptionStore(this._storage);
+  const new(this._storage);
 
   final SecureStorage _storage;
 

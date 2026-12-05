@@ -67,7 +67,7 @@ String directedRelationLabel(BuildContext context, DirectedRelation relation) {
 /// caller swaps `fromId`/`toId` before persisting, since a `blocks` link's
 /// `fromId` is always the blocker.
 class RelationshipTypeSelector extends StatelessWidget {
-  const RelationshipTypeSelector({
+  const new({
     required this.selected,
     required this.onChanged,
     super.key,

@@ -24,6 +24,9 @@ analyzer:
   exclude:
     - '**/*.g.dart'
     - '**/*.freezed.dart'
+    # flutter gen-l10n output: still emits the delegates Flutter 3.50 deprecated
+    # in favour of material_ui/cupertino_ui, and `dart fix` would break it.
+    - 'lib/l10n/app_localizations.dart'
     # Vendored fork of flutter_onnxruntime — analyzed/owned upstream, not by us.
     - 'third_party/**'
     - build/**

@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// Only the rendering lives here. Which of file, stand-in or nothing can be
 /// drawn — and noticing when that changes — is [JournalImageResolver]'s.
 class CoverArtThumbnail extends StatelessWidget {
-  const CoverArtThumbnail({
+  const new({
     required this.imageId,
     required this.size,
     this.cropX = 0.5,

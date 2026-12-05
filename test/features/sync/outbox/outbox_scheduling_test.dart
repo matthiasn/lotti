@@ -48,7 +48,7 @@ enum _GeneratedPriorityMessageKind {
 }
 
 class _GeneratedPriorityScenario {
-  const _GeneratedPriorityScenario({
+  const new({
     required this.kind,
     required this.statusIsUpdate,
     required this.counterSlot,

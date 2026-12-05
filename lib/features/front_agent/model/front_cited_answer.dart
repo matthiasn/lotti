@@ -7,7 +7,7 @@ import 'package:meta/meta.dart';
 /// name it, and the words of it the answer quotes.
 @immutable
 class FrontCitedSource {
-  const FrontCitedSource({
+  const new({
     required this.id,
     required this.kind,
     required this.label,
@@ -17,15 +17,14 @@ class FrontCitedSource {
   });
 
   /// From the piece of evidence the answer cites.
-  factory FrontCitedSource.fromEvidence(QueryEvidence evidence) =>
-      FrontCitedSource(
-        id: evidence.source.id,
-        kind: evidence.kind,
-        label: evidence.label,
-        date: evidence.sourceDate,
-        quote: evidence.quote.trim(),
-        transcript: evidence.textVersion.startsWith('transcript:'),
-      );
+  factory fromEvidence(QueryEvidence evidence) => FrontCitedSource(
+    id: evidence.source.id,
+    kind: evidence.kind,
+    label: evidence.label,
+    date: evidence.sourceDate,
+    quote: evidence.quote.trim(),
+    transcript: evidence.textVersion.startsWith('transcript:'),
+  );
 
   final String id;
   final QuerySourceKind kind;
@@ -74,7 +73,7 @@ class FrontCitedSource {
 /// One point of a journal answer and the entries it rests on.
 @immutable
 class FrontCitedPoint {
-  const FrontCitedPoint({required this.text, this.sources = const []});
+  const new({required this.text, this.sources = const []});
 
   final String text;
   final List<FrontCitedSource> sources;

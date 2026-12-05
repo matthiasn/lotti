@@ -44,7 +44,7 @@ enum DesignSystemModalActionBarLayout {
 /// their sheet padding here; bars embedded in an existing padded column leave
 /// it null.
 class DesignSystemModalActionBar extends StatelessWidget {
-  const DesignSystemModalActionBar({
+  const new({
     required this.primary,
     this.secondary = const [],
     this.padding,
@@ -95,7 +95,7 @@ class DesignSystemModalActionBar extends StatelessWidget {
 /// Groups the actions and hands them to [_ActionFlow], which decides between a
 /// single row and stacked groups by measuring the rendered labels.
 class _MeasuredActionLayout extends StatelessWidget {
-  const _MeasuredActionLayout({
+  const new({
     required this.primary,
     required this.secondary,
     required this.primaryFills,
@@ -136,7 +136,7 @@ class _MeasuredActionLayout extends StatelessWidget {
 /// by thresholding on the available width: a long translated label therefore
 /// wraps instead of overflowing the row or squeezing the primary to nothing.
 class _ActionFlow extends MultiChildRenderObjectWidget {
-  _ActionFlow({
+  new({
     required this.gutter,
     required this.runGap,
     required this.primaryFills,
@@ -182,11 +182,11 @@ class _ActionFlow extends MultiChildRenderObjectWidget {
   }
 }
 
-class _ActionFlowParentData extends ContainerBoxParentData<RenderBox> {}
+class _ActionFlowParentData extends ContainerBoxParentData<RenderBox>;
 
 /// The width each group wants, and whether both still fit on one row.
 class _FlowPlan {
-  const _FlowPlan({
+  const new({
     required this.availableWidth,
     required this.secondaryIntrinsic,
     required this.gap,
@@ -209,7 +209,7 @@ class _RenderActionFlow extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _ActionFlowParentData>,
         RenderBoxContainerDefaultsMixin<RenderBox, _ActionFlowParentData> {
-  _RenderActionFlow({
+  new({
     required this._gutter,
     required this._runGap,
     required this._primaryFills,
@@ -453,7 +453,7 @@ class _RenderActionFlow extends RenderBox
 }
 
 class _StackedActionLayout extends StatelessWidget {
-  const _StackedActionLayout({required this.primary, required this.secondary});
+  const new({required this.primary, required this.secondary});
 
   final Widget primary;
   final List<Widget> secondary;

@@ -10,7 +10,7 @@ import 'package:lotti/features/sync/matrix/sync_event_processor.dart';
 /// hook (wired in `MatrixService`) and surfaces them as numeric snapshots
 /// and textual diagnostics for the Matrix Stats UI.
 class MatrixStreamProcessor {
-  MatrixStreamProcessor({
+  new({
     MetricsCounters? metricsCounters,
     bool collectMetrics = false,
   }) : _collectMetrics = collectMetrics,

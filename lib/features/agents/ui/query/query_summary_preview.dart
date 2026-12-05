@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 /// The current owner report loaded on explicit inspection, without leaving chat.
 /// The hosting pane authorizes the owner before and after loading the report.
 class QuerySummaryPreview extends StatelessWidget {
-  const QuerySummaryPreview({
+  const new({
     required this.title,
     required this.report,
     super.key,

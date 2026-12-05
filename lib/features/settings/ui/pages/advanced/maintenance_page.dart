@@ -32,7 +32,7 @@ import 'package:material_ui/material_ui.dart';
 /// and delegates content to [MaintenanceBody] so the same widget can
 /// render inside the desktop settings detail pane.
 class MaintenancePage extends StatelessWidget {
-  const MaintenancePage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +51,7 @@ class MaintenancePage extends StatelessWidget {
 /// detail pane) get the same chrome-independent spacing — matching
 /// the `LoggingSettingsBody` pattern.
 class MaintenanceBody extends ConsumerStatefulWidget {
-  const MaintenanceBody({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<MaintenanceBody> createState() => _MaintenanceBodyState();
@@ -341,7 +341,7 @@ class _MaintenanceBodyState extends ConsumerState<MaintenanceBody>
 /// the change is visible immediately. Resets to off on every relaunch
 /// — the flag is never persisted.
 class _RepaintRainbowTile extends StatelessWidget {
-  const _RepaintRainbowTile({this.onHoverChanged});
+  const new({this.onHoverChanged});
 
   /// Reports pointer enter/leave to the parent list so the divider
   /// above this tile fades on hover in the same fashion as the dividers

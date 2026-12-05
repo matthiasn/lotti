@@ -41,7 +41,7 @@ import '../../helpers/person_timeline_fakes.dart';
 /// Serves a fixed duration ranking, so a sheet test names the chip it taps
 /// instead of standing up a database.
 class _FixedDurationSuggestions extends CheckInDurationSuggestionsController {
-  _FixedDurationSuggestions(this.values);
+  new(this.values);
   final List<Duration> values;
 
   @override

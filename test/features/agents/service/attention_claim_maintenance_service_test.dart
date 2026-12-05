@@ -123,24 +123,23 @@ void main() {
 Task _task({required TaskStatus status}) {
   final createdAt = DateTime(2026, 5, 29, 8);
   return JournalEntity.task(
-        meta: Metadata(
-          id: 'task-001',
-          createdAt: createdAt,
-          updatedAt: createdAt,
-          dateFrom: createdAt,
-          dateTo: createdAt,
-          categoryId: 'work',
-        ),
-        data: TaskData(
-          status: status,
-          dateFrom: createdAt,
-          dateTo: createdAt,
-          statusHistory: [status],
-          title: 'Finish taxes',
-          due: DateTime(2026, 5, 30),
-        ),
-      )
-      as Task;
+    meta: Metadata(
+      id: 'task-001',
+      createdAt: createdAt,
+      updatedAt: createdAt,
+      dateFrom: createdAt,
+      dateTo: createdAt,
+      categoryId: 'work',
+    ),
+    data: TaskData(
+      status: status,
+      dateFrom: createdAt,
+      dateTo: createdAt,
+      statusHistory: [status],
+      title: 'Finish taxes',
+      due: DateTime(2026, 5, 30),
+    ),
+  ) as Task;
 }
 
 TaskStatus _openStatus() {
@@ -172,27 +171,26 @@ AttentionRequestEntity _claim({
   required String agentId,
 }) {
   return AgentDomainEntity.attentionRequest(
-        id: id,
-        agentId: agentId,
-        kind: AttentionRequestKind.task,
-        title: 'Schedule taxes',
-        categoryId: 'work',
-        requestedMinutes: 90,
-        impact: 5,
-        urgency: 4,
-        energyFit: AttentionEnergyFit.high,
-        evidenceRefs: const [
-          AttentionEvidenceRef(
-            kind: AttentionEvidenceKind.task,
-            id: 'task-001',
-            label: 'Finish taxes',
-          ),
-        ],
-        targetId: 'task-001',
-        targetKind: 'task',
-        rationale: 'Deadline is close.',
-        createdAt: DateTime(2026, 5, 29, 8),
-        vectorClock: null,
-      )
-      as AttentionRequestEntity;
+    id: id,
+    agentId: agentId,
+    kind: AttentionRequestKind.task,
+    title: 'Schedule taxes',
+    categoryId: 'work',
+    requestedMinutes: 90,
+    impact: 5,
+    urgency: 4,
+    energyFit: AttentionEnergyFit.high,
+    evidenceRefs: const [
+      AttentionEvidenceRef(
+        kind: AttentionEvidenceKind.task,
+        id: 'task-001',
+        label: 'Finish taxes',
+      ),
+    ],
+    targetId: 'task-001',
+    targetKind: 'task',
+    rationale: 'Deadline is close.',
+    createdAt: DateTime(2026, 5, 29, 8),
+    vectorClock: null,
+  ) as AttentionRequestEntity;
 }

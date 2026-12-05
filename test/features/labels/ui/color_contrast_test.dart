@@ -37,8 +37,7 @@ void main() {
       expect(
         contrastLight >= 3.0 || contrastDark >= 3.0,
         isTrue,
-        reason:
-            'InputChip overlays should remain readable on light or dark surfaces',
+        reason: 'InputChip overlays should remain readable on light or dark surfaces',
       );
     }
   });

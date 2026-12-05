@@ -28,7 +28,7 @@ import 'package:material_ui/material_ui.dart';
 /// tokenised so the layout holds across the two viewport widths the
 /// page uses (mobile single column, desktop two columns).
 class AiProviderCard extends StatelessWidget {
-  const AiProviderCard({
+  const new({
     required this.provider,
     required this.modelCount,
     required this.status,
@@ -167,7 +167,7 @@ class AiProviderCard extends StatelessWidget {
 /// set-up one with the same display name — important when the user
 /// connects the same provider twice.
 class _CardHeaderRow extends StatelessWidget {
-  const _CardHeaderRow({
+  const new({
     required this.accent,
     required this.surface,
     required this.providerType,
@@ -211,7 +211,7 @@ class _CardHeaderRow extends StatelessWidget {
 /// "last used" for connected, the inline Fix link for invalid-key,
 /// the Ollama-running hint for offline.
 class _ProviderStatusRow extends StatelessWidget {
-  const _ProviderStatusRow({
+  const new({
     required this.status,
     required this.modelCount,
     required this.lastUsedLabel,
@@ -351,7 +351,7 @@ class _ProviderStatusRow extends StatelessWidget {
 }
 
 class _StatusDot extends StatelessWidget {
-  const _StatusDot({required this.color});
+  const new({required this.color});
 
   final Color color;
 

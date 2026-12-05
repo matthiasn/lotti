@@ -17,7 +17,7 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 class IncomingVerificationModal extends ConsumerStatefulWidget {
-  const IncomingVerificationModal(
+  const new(
     this.request, {
     super.key,
   });
@@ -211,7 +211,7 @@ class _IncomingVerificationModalState
 ///   then, if the peer has not cancelled it. Dropped, it could never be shown
 ///   again, and the launcher — which offers each device once — never asked.
 class IncomingVerificationWrapper extends ConsumerStatefulWidget {
-  const IncomingVerificationWrapper({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<IncomingVerificationWrapper> createState() =>

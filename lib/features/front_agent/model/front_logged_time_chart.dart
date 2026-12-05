@@ -9,7 +9,7 @@ import 'package:meta/meta.dart';
 /// when drawn, so private time stays hidden whenever private entries are.
 @immutable
 class FrontLoggedTimeChart {
-  const FrontLoggedTimeChart({
+  const new({
     required this.range,
     required this.categoryIds,
     this.namedCategoryIds = const {},

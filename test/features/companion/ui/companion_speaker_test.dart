@@ -43,7 +43,7 @@ String _surpriseFor(String subject) => CompanionLookRoll(
 
 /// The app-wide playback state, set by the test instead of a real voice.
 class _Playback extends TtsPlaybackController {
-  _Playback([this.initial = const TtsPlaybackState()]);
+  new([this.initial = const TtsPlaybackState()]);
 
   /// The state the voice is in before she appears.
   final TtsPlaybackState initial;
@@ -56,7 +56,7 @@ class _Playback extends TtsPlaybackController {
 }
 
 class _Settings extends TtsSettingsController {
-  _Settings(this.settings);
+  new(this.settings);
 
   final TtsSettings settings;
 

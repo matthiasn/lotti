@@ -13,7 +13,7 @@ import 'package:lotti/classes/g_counter.dart';
 final _slotsBase = DateTime(2026);
 
 class _GeneratedInferenceSetupScenario {
-  const _GeneratedInferenceSetupScenario({
+  const new({
     required this.mode,
     required this.origin,
     required this.baseProfileId,
@@ -82,7 +82,7 @@ extension _AnyInferenceSetup on glados.Any {
 /// to encode "absent", so the optional-present cross-product and the underlying
 /// values both vary, and each input dimension shrinks independently.
 class _GeneratedSlotsScenario {
-  const _GeneratedSlotsScenario({
+  const new({
     required this.oneOnOneOffset,
     required this.feedbackScanOffset,
     required this.dailyWakeOffset,

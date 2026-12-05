@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// prompting the user to rate the session. Pulses for ~10 seconds
 /// then remains visible (without pulsing) until a rating is saved.
 class PulsatingRateButton extends ConsumerWidget {
-  const PulsatingRateButton({
+  const new({
     required this.entryId,
     required this.sessionJustEnded,
     super.key,
@@ -62,7 +62,7 @@ class PulsatingRateButton extends ConsumerWidget {
 }
 
 class _AnimatedRateButton extends StatefulWidget {
-  const _AnimatedRateButton({required this.entryId});
+  const new({required this.entryId});
 
   /// Only built while the session has just ended, so it always pulses once.
   final String entryId;

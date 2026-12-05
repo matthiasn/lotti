@@ -8,7 +8,7 @@ final RegExp _sha256Pattern = RegExp(r'^[a-f0-9]{64}$');
 /// One store declaration captured in a backup manifest.
 @immutable
 class BackupManifestStore {
-  const BackupManifestStore({
+  const new({
     required this.id,
     required this.relativePath,
     required this.kind,
@@ -17,7 +17,7 @@ class BackupManifestStore {
     this.schemaVersion,
   });
 
-  factory BackupManifestStore.fromJson(Map<String, Object?> json) {
+  factory fromJson(Map<String, Object?> json) {
     final kind = _requiredEnum(json, 'kind', BackupStoreKind.values);
     return BackupManifestStore(
       id: _requiredString(json, 'id'),
@@ -86,20 +86,19 @@ class BackupManifestStore {
 /// One copied file and its content-integrity metadata.
 @immutable
 class BackupManifestFile {
-  const BackupManifestFile({
+  const new({
     required this.storeId,
     required this.relativePath,
     required this.sizeBytes,
     required this.sha256,
   });
 
-  factory BackupManifestFile.fromJson(Map<String, Object?> json) =>
-      BackupManifestFile(
-        storeId: _requiredString(json, 'storeId'),
-        relativePath: _requiredString(json, 'relativePath'),
-        sizeBytes: _requiredInt(json, 'sizeBytes'),
-        sha256: _requiredString(json, 'sha256'),
-      );
+  factory fromJson(Map<String, Object?> json) => BackupManifestFile(
+    storeId: _requiredString(json, 'storeId'),
+    relativePath: _requiredString(json, 'relativePath'),
+    sizeBytes: _requiredInt(json, 'sizeBytes'),
+    sha256: _requiredString(json, 'sha256'),
+  );
 
   /// Stable ID of the owning [BackupManifestStore].
   final String storeId;
@@ -138,7 +137,7 @@ class BackupManifestFile {
 @immutable
 class ProfileBackupManifest {
   /// Creates a manifest using the current format and catalog versions.
-  factory ProfileBackupManifest({
+  factory({
     required DateTime createdAt,
     required String appVersion,
     required String profileType,
@@ -154,7 +153,7 @@ class ProfileBackupManifest {
     files: files,
   );
 
-  const ProfileBackupManifest._({
+  const new _({
     required this.formatVersion,
     required this.catalogVersion,
     required this.createdAt,
@@ -164,7 +163,7 @@ class ProfileBackupManifest {
     required this.files,
   });
 
-  factory ProfileBackupManifest._validated({
+  factory _validated({
     required int formatVersion,
     required int catalogVersion,
     required DateTime createdAt,
@@ -265,7 +264,7 @@ class ProfileBackupManifest {
   }
 
   /// Parses and validates an untrusted manifest document.
-  factory ProfileBackupManifest.fromJson(Map<String, Object?> json) {
+  factory fromJson(Map<String, Object?> json) {
     final formatVersion = _requiredInt(json, 'formatVersion');
     if (formatVersion > currentFormatVersion) {
       throw UnsupportedError(

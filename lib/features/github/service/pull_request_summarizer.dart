@@ -115,7 +115,7 @@ String pullRequestSummaryInstructions(String? languageCode) {
 /// the consent. Either way it uses the model of the task's own agent, and
 /// sends only what the pull request entry holds.
 class PullRequestSummarizer {
-  PullRequestSummarizer({
+  new({
     required PullRequestRepository repository,
     required this._taskOf,
     required this._modelFor,

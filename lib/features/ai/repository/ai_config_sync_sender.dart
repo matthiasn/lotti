@@ -11,7 +11,7 @@ import 'package:lotti/features/ai/repository/ai_config_sync_ledger.dart';
 /// holds, or, with no [config], the hard deletion that [stamp] alone records.
 /// [vectorClock] is the clock held for the id (ADR 0136).
 class AiConfigResend {
-  const AiConfigResend({
+  const new({
     required this.id,
     this.config,
     this.stamp,
@@ -64,7 +64,7 @@ class AiConfigResend {
 /// would drop an owed id; and a flush that read an id's old version must not
 /// settle it after a newer write of that id failed to enqueue.
 class AiConfigSyncSender {
-  AiConfigSyncSender({
+  new({
     required SettingsDb? settingsDb,
     required this.enqueue,
     required this.resendOf,

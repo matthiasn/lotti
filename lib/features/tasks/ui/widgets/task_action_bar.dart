@@ -46,7 +46,7 @@ import 'package:material_ui/material_ui.dart';
 /// task header and agent summary card. Large accessibility text can wrap the
 /// remaining lead actions onto another line without clipping their hit targets.
 class TaskActionBar extends ConsumerStatefulWidget {
-  const TaskActionBar({
+  const new({
     required this.task,
     this.topSlot,
     this.bottomSlot,

@@ -12,7 +12,7 @@ import 'package:lotti/features/keyboard/ui/keyboard_focus_region.dart';
 
 /// Root of Lotti's in-application desktop command system.
 class AppCommandHost extends StatefulWidget {
-  const AppCommandHost({
+  const new({
     required this.handlers,
     required this.child,
     this.onActivity,
@@ -126,7 +126,7 @@ class _AppCommandHostState extends State<AppCommandHost> {
 }
 
 class _AppCommandAction extends ContextAction<AppCommandIntent> {
-  _AppCommandAction(this.controller);
+  new(this.controller);
 
   final AppCommandController controller;
 

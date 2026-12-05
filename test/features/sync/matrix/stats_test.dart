@@ -15,7 +15,7 @@ String _generatedStatsKey(_GeneratedStatsKeySlot slot) {
 }
 
 class _GeneratedStatsEntry {
-  const _GeneratedStatsEntry({
+  const new({
     required this.keySlot,
     required this.value,
   });
@@ -30,7 +30,7 @@ class _GeneratedStatsEntry {
 }
 
 class _GeneratedStatsScenario {
-  const _GeneratedStatsScenario({
+  const new({
     required this.entries,
     required this.sentCount,
   });

@@ -40,7 +40,7 @@ const _logTag = 'TemplateEvolutionWorkflow';
 
 /// Tracks in-memory state for an active evolution session.
 class ActiveEvolutionSession {
-  ActiveEvolutionSession({
+  new({
     required this.sessionId,
     required this.templateId,
     required this.conversationId,
@@ -76,7 +76,7 @@ class ActiveEvolutionSession {
 /// enable a 1-on-1 dialogue with the evolution agent, with tool-based
 /// proposals and notes.
 class TemplateEvolutionWorkflow {
-  TemplateEvolutionWorkflow({
+  new({
     required this.conversationRepository,
     required this.aiConfigRepository,
     required this.cloudInferenceRepository,

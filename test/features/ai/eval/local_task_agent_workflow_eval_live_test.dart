@@ -81,23 +81,20 @@ void main() {
         defaultType: InferenceProviderType.omlx,
       );
       final providerType = provider.inferenceProviderType;
-      final model =
-          AiConfig.model(
-                id: 'local-task-agent-workflow-model',
-                name: 'Local task-agent workflow eval model',
-                providerModelId:
-                    Platform
-                        .environment['LOCAL_TASK_AGENT_WORKFLOW_EVAL_MODEL'] ??
-                    _defaultModelId(providerType),
-                inferenceProviderId: provider.id,
-                createdAt: DateTime(2026, 6, 21),
-                inputModalities: const [Modality.text, Modality.image],
-                outputModalities: const [Modality.text],
-                isReasoningModel: true,
-                supportsFunctionCalling: true,
-                description: 'Live oMLX model under workflow eval.',
-              )
-              as AiConfigModel;
+      final model = AiConfig.model(
+        id: 'local-task-agent-workflow-model',
+        name: 'Local task-agent workflow eval model',
+        providerModelId:
+            Platform.environment['LOCAL_TASK_AGENT_WORKFLOW_EVAL_MODEL'] ??
+            _defaultModelId(providerType),
+        inferenceProviderId: provider.id,
+        createdAt: DateTime(2026, 6, 21),
+        inputModalities: const [Modality.text, Modality.image],
+        outputModalities: const [Modality.text],
+        isReasoningModel: true,
+        supportsFunctionCalling: true,
+        description: 'Live oMLX model under workflow eval.',
+      ) as AiConfigModel;
       final profile = AiConfigInferenceProfile(
         id: 'task-agent-workflow-profile',
         name: 'Task-agent workflow eval',
@@ -117,16 +114,14 @@ void main() {
         profileId: profile.id,
         now: now,
       );
-      final agentState =
-          AgentDomainEntity.agentState(
-                id: 'state-local-task-workflow-eval',
-                agentId: agentId,
-                revision: 1,
-                slots: const AgentSlots(activeTaskId: taskId),
-                updatedAt: now,
-                vectorClock: null,
-              )
-              as AgentStateEntity;
+      final agentState = AgentDomainEntity.agentState(
+        id: 'state-local-task-workflow-eval',
+        agentId: agentId,
+        revision: 1,
+        slots: const AgentSlots(activeTaskId: taskId),
+        updatedAt: now,
+        vectorClock: null,
+      ) as AgentStateEntity;
 
       final captured = <AgentDomainEntity>[];
       final mocks = _WorkflowMocks();
@@ -515,22 +510,21 @@ AgentIdentityEntity _evalAgentIdentity({
   required DateTime now,
 }) {
   return AgentDomainEntity.agent(
-        id: agentId,
-        agentId: agentId,
-        kind: 'task_agent',
-        displayName: 'Laura',
-        lifecycle: AgentLifecycle.active,
-        mode: AgentInteractionMode.autonomous,
-        allowedCategoryIds: const {'cat-local-eval'},
-        currentStateId: 'state-local-task-workflow-eval',
-        config: AgentConfig(
-          profileId: profileId,
-        ),
-        createdAt: now,
-        updatedAt: now,
-        vectorClock: null,
-      )
-      as AgentIdentityEntity;
+    id: agentId,
+    agentId: agentId,
+    kind: 'task_agent',
+    displayName: 'Laura',
+    lifecycle: AgentLifecycle.active,
+    mode: AgentInteractionMode.autonomous,
+    allowedCategoryIds: const {'cat-local-eval'},
+    currentStateId: 'state-local-task-workflow-eval',
+    config: AgentConfig(
+      profileId: profileId,
+    ),
+    createdAt: now,
+    updatedAt: now,
+    vectorClock: null,
+  ) as AgentIdentityEntity;
 }
 
 Task _evalTask({
@@ -616,7 +610,7 @@ const _projectContextJson = '''
 ''';
 
 class _WorkflowEvalReport {
-  _WorkflowEvalReport({
+  new({
     required this.provider,
     required this.model,
     required this.result,
@@ -635,7 +629,7 @@ class _WorkflowEvalReport {
     required this.jsonPath,
   });
 
-  factory _WorkflowEvalReport.fromCaptured({
+  factory fromCaptured({
     required AiConfigInferenceProvider provider,
     required AiConfigModel model,
     required WakeResult result,

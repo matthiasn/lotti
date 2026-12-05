@@ -344,30 +344,29 @@ Task _task({
   Duration? estimate,
 }) {
   return JournalEntity.task(
-        meta: Metadata(
-          id: id,
-          createdAt: DateTime(2026, 5, 20),
-          updatedAt: DateTime(2026, 5, 20),
-          dateFrom: DateTime(2026, 5, 20),
-          dateTo: DateTime(2026, 5, 20, 1),
-          categoryId: categoryId,
-        ),
-        data: TaskData(
-          status:
-              status ??
-              TaskStatus.open(
-                id: 'status-open',
-                createdAt: DateTime(2026, 5, 20),
-                utcOffset: 120,
-              ),
-          statusHistory: const [],
-          dateFrom: DateTime(2026, 5, 20),
-          dateTo: DateTime(2026, 5, 20, 1),
-          title: title,
-          estimate: estimate,
-        ),
-      )
-      as Task;
+    meta: Metadata(
+      id: id,
+      createdAt: DateTime(2026, 5, 20),
+      updatedAt: DateTime(2026, 5, 20),
+      dateFrom: DateTime(2026, 5, 20),
+      dateTo: DateTime(2026, 5, 20, 1),
+      categoryId: categoryId,
+    ),
+    data: TaskData(
+      status:
+          status ??
+          TaskStatus.open(
+            id: 'status-open',
+            createdAt: DateTime(2026, 5, 20),
+            utcOffset: 120,
+          ),
+      statusHistory: const [],
+      dateFrom: DateTime(2026, 5, 20),
+      dateTo: DateTime(2026, 5, 20, 1),
+      title: title,
+      estimate: estimate,
+    ),
+  ) as Task;
 }
 
 ParsedItemEntity _parsedItem({
@@ -376,18 +375,17 @@ ParsedItemEntity _parsedItem({
   DateTime? deletedAt,
 }) {
   return AgentDomainEntity.parsedItem(
-        id: id,
-        agentId: _agentId,
-        captureId: 'capture-001',
-        kind: ParsedItemKind.matched,
-        title: 'Prep demo',
-        categoryId: 'work',
-        confidence: ParsedItemConfidence.high,
-        confidenceScore: 0.9,
-        createdAt: _now,
-        vectorClock: null,
-        matchedTaskId: matchedTaskId,
-        deletedAt: deletedAt,
-      )
-      as ParsedItemEntity;
+    id: id,
+    agentId: _agentId,
+    captureId: 'capture-001',
+    kind: ParsedItemKind.matched,
+    title: 'Prep demo',
+    categoryId: 'work',
+    confidence: ParsedItemConfidence.high,
+    confidenceScore: 0.9,
+    createdAt: _now,
+    vectorClock: null,
+    matchedTaskId: matchedTaskId,
+    deletedAt: deletedAt,
+  ) as ParsedItemEntity;
 }

@@ -8,7 +8,7 @@ import 'package:lotti/features/lockdown/domain/lockdown_state.dart';
 /// Entries include deletion tombstones so retaining a quote never loses the
 /// source's most recent privacy metadata.
 class QueryAccessSnapshot {
-  const QueryAccessSnapshot({
+  const new({
     required this.showPrivate,
     required this.categories,
     required this.entries,
@@ -99,7 +99,7 @@ class QueryAccessSnapshot {
 }
 
 class QuerySourceAccess {
-  const QuerySourceAccess({
+  const new({
     required this.journal,
     required this.readLockdown,
   });

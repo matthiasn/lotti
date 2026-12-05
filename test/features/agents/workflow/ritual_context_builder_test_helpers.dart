@@ -6,7 +6,7 @@ import 'package:lotti/features/agents/workflow/ritual_context_builder.dart';
 import '../test_utils.dart';
 
 class GeneratedRitualFeedbackScenario {
-  const GeneratedRitualFeedbackScenario({
+  const new({
     required this.criticalNegativeCount,
     required this.criticalPositiveCount,
     required this.nonCriticalCount,

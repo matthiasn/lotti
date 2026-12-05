@@ -1015,11 +1015,9 @@ void main() {
         expect(File(expectedPath).existsSync(), isTrue);
 
         // Verify the enriched message has jsonPath set
-        final storedMessage =
-            SyncMessage.fromJson(
-                  json.decode(companion.message.value) as Map<String, dynamic>,
-                )
-                as SyncAgentEntity;
+        final storedMessage = SyncMessage.fromJson(
+          json.decode(companion.message.value) as Map<String, dynamic>,
+        ) as SyncAgentEntity;
         expect(storedMessage.jsonPath, '/agent_entities/agent-xyz.json');
 
         verify(
@@ -1071,11 +1069,9 @@ void main() {
         expect(File(expectedPath).existsSync(), isTrue);
 
         // Verify the enriched message has jsonPath set
-        final storedMessage =
-            SyncMessage.fromJson(
-                  json.decode(companion.message.value) as Map<String, dynamic>,
-                )
-                as SyncAgentLink;
+        final storedMessage = SyncMessage.fromJson(
+          json.decode(companion.message.value) as Map<String, dynamic>,
+        ) as SyncAgentLink;
         expect(storedMessage.jsonPath, '/agent_links/link-abc.json');
 
         verify(

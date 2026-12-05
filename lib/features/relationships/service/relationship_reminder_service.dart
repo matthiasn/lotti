@@ -36,7 +36,7 @@ class RelationshipReminderService
           RelationshipEntry,
           RelationshipCadenceDerivation
         > {
-  RelationshipReminderService({
+  new({
     required super.notificationRepository,
     required super.domainLogger,
     AppLocalizations Function()? messages,

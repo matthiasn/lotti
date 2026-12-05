@@ -18,7 +18,7 @@ import '../../../../widget_test_utils.dart';
 
 /// Runs one of the actions from a button, the way the person page does.
 class _Host extends ConsumerWidget {
-  const _Host(this.onPressed);
+  const new(this.onPressed);
 
   final void Function(BuildContext context, WidgetRef ref) onPressed;
 
@@ -50,26 +50,25 @@ void main() {
 
   Task task(String id, {String title = 'Prepare the call'}) =>
       JournalEntity.task(
-            meta: Metadata(
-              id: id,
-              createdAt: testDate,
-              updatedAt: testDate,
-              dateFrom: testDate,
-              dateTo: testDate,
-            ),
-            data: TaskData(
-              status: TaskStatus.open(
-                id: 'ts-$id',
-                createdAt: testDate,
-                utcOffset: 0,
-              ),
-              dateFrom: testDate,
-              dateTo: testDate,
-              statusHistory: const [],
-              title: title,
-            ),
-          )
-          as Task;
+        meta: Metadata(
+          id: id,
+          createdAt: testDate,
+          updatedAt: testDate,
+          dateFrom: testDate,
+          dateTo: testDate,
+        ),
+        data: TaskData(
+          status: TaskStatus.open(
+            id: 'ts-$id',
+            createdAt: testDate,
+            utcOffset: 0,
+          ),
+          dateFrom: testDate,
+          dateTo: testDate,
+          statusHistory: const [],
+          title: title,
+        ),
+      ) as Task;
 
   Future<void> pump(
     WidgetTester tester,

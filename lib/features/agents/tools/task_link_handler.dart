@@ -16,7 +16,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// regardless of which phrasing the user spoke. Exactly one edge is written
 /// per relationship (ADR 0042 decision 2).
 class TaskLinkHandler {
-  TaskLinkHandler({
+  new({
     required this._persistenceLogic,
     required this._journalDb,
     this._domainLogger,

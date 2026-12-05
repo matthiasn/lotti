@@ -38,7 +38,7 @@ const double kTimelineMaxIndentOfParentWidth = 0.5;
 /// outside them would resolve to NaN geometry in [horizontalInsets].
 @immutable
 class TimelineBlockSlot {
-  const TimelineBlockSlot({
+  const new({
     required this.block,
     required this.depth,
     required this.column,
@@ -240,7 +240,7 @@ DateTime _endOf(TimeBlock block) =>
 /// One level of the cascade: the blocks that started within one peer window
 /// of its [anchor], packed into columns.
 class _CascadeLevel {
-  _CascadeLevel({required this.anchor, required this.parentId});
+  new({required this.anchor, required this.parentId});
 
   /// Start of the level's first block; peers are judged against it, not
   /// against whichever peer came last, so a chain of near-starts cannot
@@ -284,7 +284,7 @@ class _CascadeLevel {
 }
 
 class _PlacedBlock {
-  const _PlacedBlock({
+  const new({
     required this.block,
     required this.order,
     required this.depth,

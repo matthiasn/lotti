@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' show ExploreConfig, Glados, any;
 import 'package:lotti/features/labels/utils/label_tool_parsing.dart';
+
 import 'label_tool_parsing_phase2_test_helpers.dart';
 
 void main() {

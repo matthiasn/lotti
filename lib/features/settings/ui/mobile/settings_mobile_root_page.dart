@@ -12,7 +12,7 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 /// + its hand-maintained `_SettingsItem` list and the collapsing
 /// `SliverBoxAdapterPage` header.
 class SettingsMobileRootPage extends ConsumerWidget {
-  const SettingsMobileRootPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

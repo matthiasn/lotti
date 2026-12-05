@@ -27,7 +27,7 @@ import 'package:material_ui/material_ui.dart';
 /// swells once and settles, so the eye finds the take it came back to. Not
 /// under reduced motion.
 class GlassRecordButton extends ConsumerStatefulWidget {
-  const GlassRecordButton({
+  const new({
     required this.linkedId,
     required this.onPressed,
     super.key,

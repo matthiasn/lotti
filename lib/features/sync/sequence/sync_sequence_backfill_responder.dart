@@ -13,7 +13,7 @@ import 'package:lotti/features/sync/sequence/sync_sequence_tracer.dart';
 /// that may shorten many hosts' watermarks clear the shared
 /// [SyncSequenceCache] watermark and materialized-bound maps.
 class SyncSequenceBackfillResponder {
-  SyncSequenceBackfillResponder({
+  new({
     required this._syncDatabase,
     required this._cache,
     required this._tracer,

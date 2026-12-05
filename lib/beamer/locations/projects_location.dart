@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 const String _reservedCreateSlug = 'create';
 
 class ProjectsLocation extends BeamLocation<BeamState> {
-  ProjectsLocation(RouteInformation super.routeInformation);
+  new(RouteInformation super.routeInformation);
 
   @override
   List<String> get pathPatterns => [

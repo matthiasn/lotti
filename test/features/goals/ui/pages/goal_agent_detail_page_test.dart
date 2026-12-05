@@ -114,22 +114,20 @@ void main() {
     }
   }
 
-  final goalIdentity =
-      AgentDomainEntity.agent(
-            id: 'goal-1',
-            agentId: 'goal-1',
-            kind: AgentKinds.goalAgent,
-            displayName: 'Move more',
-            lifecycle: AgentLifecycle.active,
-            mode: AgentInteractionMode.autonomous,
-            allowedCategoryIds: const {},
-            currentStateId: 'goal-1:state',
-            config: const AgentConfig(),
-            createdAt: DateTime(2026),
-            updatedAt: DateTime(2026),
-            vectorClock: null,
-          )
-          as AgentIdentityEntity;
+  final goalIdentity = AgentDomainEntity.agent(
+    id: 'goal-1',
+    agentId: 'goal-1',
+    kind: AgentKinds.goalAgent,
+    displayName: 'Move more',
+    lifecycle: AgentLifecycle.active,
+    mode: AgentInteractionMode.autonomous,
+    allowedCategoryIds: const {},
+    currentStateId: 'goal-1:state',
+    config: const AgentConfig(),
+    createdAt: DateTime(2026),
+    updatedAt: DateTime(2026),
+    vectorClock: null,
+  ) as AgentIdentityEntity;
   testWidgets('renders the health header and no-report hint without an empty '
       'timeline section', (tester) async {
     tester.view.physicalSize = const Size(390, 844);
@@ -142,26 +140,24 @@ void main() {
     final navigated = <String>[];
     beamToNamedOverride = navigated.add;
     addTearDown(() => beamToNamedOverride = null);
-    final spec =
-        AgentDomainEntity.goalSpecVersion(
-              id: 'goal-1:spec-v1',
-              agentId: 'goal-1',
-              version: 1,
-              status: GoalSpecVersionStatus.active,
-              authoredBy: 'user',
-              title: 'Move more',
-              statement: 'Average 10,000 steps per day over a rolling week.',
-              criteria: const GoalCriterion.metric(
-                criterionId: 'steps',
-                dataType: 'cumulative_step_count',
-                window: GoalWindow.rollingDays(count: 7),
-                aggregation: GoalAggregation.dailySumThenAverage,
-                target: 10000,
-              ),
-              createdAt: DateTime(2026, 8),
-              vectorClock: null,
-            )
-            as GoalSpecVersionEntity;
+    final spec = AgentDomainEntity.goalSpecVersion(
+      id: 'goal-1:spec-v1',
+      agentId: 'goal-1',
+      version: 1,
+      status: GoalSpecVersionStatus.active,
+      authoredBy: 'user',
+      title: 'Move more',
+      statement: 'Average 10,000 steps per day over a rolling week.',
+      criteria: const GoalCriterion.metric(
+        criterionId: 'steps',
+        dataType: 'cumulative_step_count',
+        window: GoalWindow.rollingDays(count: 7),
+        aggregation: GoalAggregation.dailySumThenAverage,
+        target: 10000,
+      ),
+      createdAt: DateTime(2026, 8),
+      vectorClock: null,
+    ) as GoalSpecVersionEntity;
 
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
@@ -368,26 +364,24 @@ void main() {
     when(
       () => healthImport.fetchHealthDataDelta(any()),
     ).thenAnswer((_) async {});
-    final spec =
-        AgentDomainEntity.goalSpecVersion(
-              id: 'goal-1:spec-v1',
-              agentId: 'goal-1',
-              version: 1,
-              status: GoalSpecVersionStatus.active,
-              authoredBy: 'user',
-              title: 'Move more',
-              statement: 'Average 10,000 steps per day over a rolling week.',
-              criteria: const GoalCriterion.metric(
-                criterionId: 'steps',
-                dataType: 'cumulative_step_count',
-                window: GoalWindow.rollingDays(count: 7),
-                aggregation: GoalAggregation.dailySumThenAverage,
-                target: 10000,
-              ),
-              createdAt: DateTime(2026, 8),
-              vectorClock: null,
-            )
-            as GoalSpecVersionEntity;
+    final spec = AgentDomainEntity.goalSpecVersion(
+      id: 'goal-1:spec-v1',
+      agentId: 'goal-1',
+      version: 1,
+      status: GoalSpecVersionStatus.active,
+      authoredBy: 'user',
+      title: 'Move more',
+      statement: 'Average 10,000 steps per day over a rolling week.',
+      criteria: const GoalCriterion.metric(
+        criterionId: 'steps',
+        dataType: 'cumulative_step_count',
+        window: GoalWindow.rollingDays(count: 7),
+        aggregation: GoalAggregation.dailySumThenAverage,
+        target: 10000,
+      ),
+      createdAt: DateTime(2026, 8),
+      vectorClock: null,
+    ) as GoalSpecVersionEntity;
 
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
@@ -985,38 +979,34 @@ void main() {
         // The executor future was allowed to finish after the cap: its
         // report lands by notification, with no completed outcome and no
         // fresh watermark.
-        report:
-            AgentDomainEntity.agentReport(
-                  id: 'report-late',
-                  agentId: 'goal-1',
-                  scope: AgentReportScopes.current,
-                  createdAt: DateTime(2026, 8, 16, 19, 12),
-                  vectorClock: null,
-                  oneLiner: 'Late but landed.',
-                  tldr: 'Late but landed.',
-                  content: 'The slow run finished after the cap.',
-                  provenance: const {'specVersionId': 'goal-1:spec-v1'},
-                )
-                as AgentReportEntity,
-        spec:
-            AgentDomainEntity.goalSpecVersion(
-                  id: 'goal-1:spec-v1',
-                  agentId: 'goal-1',
-                  version: 1,
-                  status: GoalSpecVersionStatus.active,
-                  authoredBy: 'user',
-                  title: 'Move more',
-                  statement: 'Walk this week.',
-                  criteria: const GoalCriterion.habit(
-                    criterionId: 'walk',
-                    habitId: 'walk',
-                    window: GoalWindow.rollingDays(count: 7),
-                    targetCount: 3,
-                  ),
-                  createdAt: DateTime(2026, 8),
-                  vectorClock: null,
-                )
-                as GoalSpecVersionEntity,
+        report: AgentDomainEntity.agentReport(
+          id: 'report-late',
+          agentId: 'goal-1',
+          scope: AgentReportScopes.current,
+          createdAt: DateTime(2026, 8, 16, 19, 12),
+          vectorClock: null,
+          oneLiner: 'Late but landed.',
+          tldr: 'Late but landed.',
+          content: 'The slow run finished after the cap.',
+          provenance: const {'specVersionId': 'goal-1:spec-v1'},
+        ) as AgentReportEntity,
+        spec: AgentDomainEntity.goalSpecVersion(
+          id: 'goal-1:spec-v1',
+          agentId: 'goal-1',
+          version: 1,
+          status: GoalSpecVersionStatus.active,
+          authoredBy: 'user',
+          title: 'Move more',
+          statement: 'Walk this week.',
+          criteria: const GoalCriterion.habit(
+            criterionId: 'walk',
+            habitId: 'walk',
+            window: GoalWindow.rollingDays(count: 7),
+            targetCount: 3,
+          ),
+          createdAt: DateTime(2026, 8),
+          vectorClock: null,
+        ) as GoalSpecVersionEntity,
       );
       await tester.pumpAndSettle();
       expect(find.text('Late but landed.'), findsOneWidget);
@@ -1044,17 +1034,15 @@ void main() {
         // The other device's successful refresh arrives by sync as agent
         // state whose freshness watermark (the successful run's START)
         // postdates this failure's start.
-        agentState:
-            AgentDomainEntity.agentState(
-                  id: 'goal-1:state',
-                  agentId: 'goal-1',
-                  slots: const AgentSlots(),
-                  updatedAt: DateTime(2026, 8, 16, 19, 30),
-                  vectorClock: null,
-                  reportFreshAt: DateTime(2026, 8, 16, 19, 30),
-                  reportStaleAt: DateTime(2026, 8, 16, 19, 13),
-                )
-                as AgentStateEntity,
+        agentState: AgentDomainEntity.agentState(
+          id: 'goal-1:state',
+          agentId: 'goal-1',
+          slots: const AgentSlots(),
+          updatedAt: DateTime(2026, 8, 16, 19, 30),
+          vectorClock: null,
+          reportFreshAt: DateTime(2026, 8, 16, 19, 30),
+          reportStaleAt: DateTime(2026, 8, 16, 19, 13),
+        ) as AgentStateEntity,
       );
       await tester.pumpAndSettle();
       expect(
@@ -1067,22 +1055,20 @@ void main() {
   testWidgets('a banner snoozed from the shell dock STAYS on its goal page, '
       'captioned with when it returns to the bar', (tester) async {
     final now = DateTime(2026, 8, 11, 12);
-    final snoozed =
-        AgentDomainEntity.goalNudge(
-              id: 'ad-goal-1',
-              agentId: 'goal-1',
-              status: NudgeStatus.active,
-              brief: const NudgeBrief(
-                headline: 'Two walks left this window.',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd',
-              createdAt: DateTime(2026, 8, 10),
-              updatedAt: DateTime(2026, 8, 10),
-              vectorClock: null,
-            )
-            as GoalNudgeEntity;
+    final snoozed = AgentDomainEntity.goalNudge(
+      id: 'ad-goal-1',
+      agentId: 'goal-1',
+      status: NudgeStatus.active,
+      brief: const NudgeBrief(
+        headline: 'Two walks left this window.',
+        tone: NudgeTone.nudge,
+        animation: NudgeBannerAnimation.steady,
+      ),
+      briefDigest: 'd',
+      createdAt: DateTime(2026, 8, 10),
+      updatedAt: DateTime(2026, 8, 10),
+      vectorClock: null,
+    ) as GoalNudgeEntity;
     await withClock(Clock.fixed(now), () async {
       await tester.pumpWidget(
         makeTestableWidgetNoScroll(
@@ -1311,17 +1297,15 @@ void main() {
           ).overrideWith((ref) async => {}),
           agentReportProvider('goal-1').overrideWith((ref) async => null),
           agentStateProvider('goal-1').overrideWith(
-            (ref) async =>
-                AgentDomainEntity.agentState(
-                      id: 'goal-1:state',
-                      agentId: 'goal-1',
-                      slots: const AgentSlots(),
-                      updatedAt: DateTime(2026, 8, 12, 18, 30),
-                      vectorClock: null,
-                      reportFreshAt: DateTime(2026, 8, 12, 18),
-                      reportStaleAt: DateTime(2026, 8, 12, 18, 30),
-                    )
-                    as AgentStateEntity,
+            (ref) async => AgentDomainEntity.agentState(
+              id: 'goal-1:state',
+              agentId: 'goal-1',
+              slots: const AgentSlots(),
+              updatedAt: DateTime(2026, 8, 12, 18, 30),
+              vectorClock: null,
+              reportFreshAt: DateTime(2026, 8, 12, 18),
+              reportStaleAt: DateTime(2026, 8, 12, 18, 30),
+            ) as AgentStateEntity,
           ),
         ],
       ),
@@ -1349,25 +1333,23 @@ void main() {
 
   testWidgets('a sections payload with nothing in it falls back to the flat '
       'text, and a malformed one does not crash the card', (tester) async {
-    final probeSpec =
-        AgentDomainEntity.goalSpecVersion(
-              id: 'goal-1:spec-probe',
-              agentId: 'goal-1',
-              version: 1,
-              status: GoalSpecVersionStatus.active,
-              authoredBy: 'user',
-              title: 'Move more',
-              statement: 'Walk this week.',
-              criteria: const GoalCriterion.habit(
-                criterionId: 'walk',
-                habitId: 'walk',
-                window: GoalWindow.rollingDays(count: 7),
-                targetCount: 3,
-              ),
-              createdAt: DateTime(2026, 8),
-              vectorClock: null,
-            )
-            as GoalSpecVersionEntity;
+    final probeSpec = AgentDomainEntity.goalSpecVersion(
+      id: 'goal-1:spec-probe',
+      agentId: 'goal-1',
+      version: 1,
+      status: GoalSpecVersionStatus.active,
+      authoredBy: 'user',
+      title: 'Move more',
+      statement: 'Walk this week.',
+      criteria: const GoalCriterion.habit(
+        criterionId: 'walk',
+        habitId: 'walk',
+        window: GoalWindow.rollingDays(count: 7),
+        targetCount: 3,
+      ),
+      createdAt: DateTime(2026, 8),
+      vectorClock: null,
+    ) as GoalSpecVersionEntity;
     Future<void> pump(Object? sections) => tester.pumpWidget(
       makeTestableWidgetNoScroll(
         const GoalAgentDetailPage(agentId: 'goal-1'),
@@ -1399,22 +1381,20 @@ void main() {
             'goal-1',
           ).overrideWith((ref) async => {}),
           agentReportProvider('goal-1').overrideWith(
-            (ref) async =>
-                AgentDomainEntity.agentReport(
-                      id: 'report-x',
-                      agentId: 'goal-1',
-                      scope: AgentReportScopes.current,
-                      createdAt: DateTime(2026, 8, 10),
-                      vectorClock: null,
-                      oneLiner: 'Two days in.',
-                      tldr: 'Two days in.',
-                      content: 'The rolling window is still filling up.',
-                      provenance: {
-                        'specVersionId': 'goal-1:spec-probe',
-                        GoalReportProvenanceKeys.sections: sections,
-                      },
-                    )
-                    as AgentReportEntity,
+            (ref) async => AgentDomainEntity.agentReport(
+              id: 'report-x',
+              agentId: 'goal-1',
+              scope: AgentReportScopes.current,
+              createdAt: DateTime(2026, 8, 10),
+              vectorClock: null,
+              oneLiner: 'Two days in.',
+              tldr: 'Two days in.',
+              content: 'The rolling window is still filling up.',
+              provenance: {
+                'specVersionId': 'goal-1:spec-probe',
+                GoalReportProvenanceKeys.sections: sections,
+              },
+            ) as AgentReportEntity,
           ),
         ],
       ),
@@ -1451,25 +1431,23 @@ void main() {
 
   testWidgets('a goal holding a criterion this version cannot read says so at '
       'the top and offers no edit (ADR 0145)', (tester) async {
-    final spec =
-        AgentDomainEntity.goalSpecVersion(
-              id: 'goal-1:spec-v1',
-              agentId: 'goal-1',
-              version: 1,
-              status: GoalSpecVersionStatus.active,
-              authoredBy: 'user',
-              title: 'Sleep better',
-              statement: 'Sleep better.',
-              criteria: const GoalCriterion.allOf(
-                criterionId: 'root',
-                criteria: [
-                  GoalCriterion.unsupported(criterionId: 'from-a-newer-build'),
-                ],
-              ),
-              createdAt: DateTime(2026, 8),
-              vectorClock: null,
-            )
-            as GoalSpecVersionEntity;
+    final spec = AgentDomainEntity.goalSpecVersion(
+      id: 'goal-1:spec-v1',
+      agentId: 'goal-1',
+      version: 1,
+      status: GoalSpecVersionStatus.active,
+      authoredBy: 'user',
+      title: 'Sleep better',
+      statement: 'Sleep better.',
+      criteria: const GoalCriterion.allOf(
+        criterionId: 'root',
+        criteria: [
+          GoalCriterion.unsupported(criterionId: 'from-a-newer-build'),
+        ],
+      ),
+      createdAt: DateTime(2026, 8),
+      vectorClock: null,
+    ) as GoalSpecVersionEntity;
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
         const GoalAgentDetailPage(agentId: 'goal-1'),
@@ -1588,38 +1566,34 @@ void main() {
 
   testWidgets('a published assessment silences the Not-enough-data chip, and '
       'a sectionless report still expands to its flat text', (tester) async {
-    final legacySpec =
-        AgentDomainEntity.goalSpecVersion(
-              id: 'goal-1:spec-v1',
-              agentId: 'goal-1',
-              version: 1,
-              status: GoalSpecVersionStatus.active,
-              authoredBy: 'user',
-              title: 'Move more',
-              statement: 'Walk this week.',
-              criteria: const GoalCriterion.habit(
-                criterionId: 'walk',
-                habitId: 'walk',
-                window: GoalWindow.rollingDays(count: 7),
-                targetCount: 3,
-              ),
-              createdAt: DateTime(2026, 8),
-              vectorClock: null,
-            )
-            as GoalSpecVersionEntity;
-    final legacyReport =
-        AgentDomainEntity.agentReport(
-              id: 'report-legacy',
-              agentId: 'goal-1',
-              scope: AgentReportScopes.current,
-              createdAt: DateTime(2026, 8, 10),
-              vectorClock: null,
-              oneLiner: 'Two days in.',
-              tldr: 'Two days in.',
-              content: 'The rolling window is still filling up.',
-              provenance: const {'specVersionId': 'goal-1:spec-v1'},
-            )
-            as AgentReportEntity;
+    final legacySpec = AgentDomainEntity.goalSpecVersion(
+      id: 'goal-1:spec-v1',
+      agentId: 'goal-1',
+      version: 1,
+      status: GoalSpecVersionStatus.active,
+      authoredBy: 'user',
+      title: 'Move more',
+      statement: 'Walk this week.',
+      criteria: const GoalCriterion.habit(
+        criterionId: 'walk',
+        habitId: 'walk',
+        window: GoalWindow.rollingDays(count: 7),
+        targetCount: 3,
+      ),
+      createdAt: DateTime(2026, 8),
+      vectorClock: null,
+    ) as GoalSpecVersionEntity;
+    final legacyReport = AgentDomainEntity.agentReport(
+      id: 'report-legacy',
+      agentId: 'goal-1',
+      scope: AgentReportScopes.current,
+      createdAt: DateTime(2026, 8, 10),
+      vectorClock: null,
+      oneLiner: 'Two days in.',
+      tldr: 'Two days in.',
+      content: 'The rolling window is still filling up.',
+      provenance: const {'specVersionId': 'goal-1:spec-v1'},
+    ) as AgentReportEntity;
 
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
@@ -1689,20 +1663,18 @@ void main() {
     addTearDown(tester.view.reset);
     final now = DateTime(2026, 8, 13, 12);
     var stateReads = 0;
-    var agentState =
-        AgentDomainEntity.agentState(
-              id: 'goal-1:state',
-              agentId: 'goal-1',
-              slots: const AgentSlots(),
-              updatedAt: now,
-              vectorClock: null,
-              nextWakeAt: now.add(
-                const Duration(minutes: 1, seconds: 30),
-              ),
-              reportFreshAt: now.subtract(const Duration(hours: 1)),
-              reportStaleAt: now,
-            )
-            as AgentStateEntity;
+    var agentState = AgentDomainEntity.agentState(
+      id: 'goal-1:state',
+      agentId: 'goal-1',
+      slots: const AgentSlots(),
+      updatedAt: now,
+      vectorClock: null,
+      nextWakeAt: now.add(
+        const Duration(minutes: 1, seconds: 30),
+      ),
+      reportFreshAt: now.subtract(const Duration(hours: 1)),
+      reportStaleAt: now,
+    ) as AgentStateEntity;
     final completionService = MockGoalHabitCompletionService();
     final goalService = MockGoalAgentService();
     when(
@@ -1949,57 +1921,53 @@ void main() {
     NudgeBannerEntry entry(String agentId, String headline) => (
       nudge: NudgeEntityView.of(
         AgentDomainEntity.goalNudge(
-              id: 'ad-$agentId-$headline',
-              agentId: agentId,
-              status: NudgeStatus.active,
-              brief: NudgeBrief(
-                headline: headline,
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd',
-              createdAt: DateTime(2026, 8, 10),
-              updatedAt: DateTime(2026, 8, 10),
-              vectorClock: null,
-            )
-            as GoalNudgeEntity,
+          id: 'ad-$agentId-$headline',
+          agentId: agentId,
+          status: NudgeStatus.active,
+          brief: NudgeBrief(
+            headline: headline,
+            tone: NudgeTone.nudge,
+            animation: NudgeBannerAnimation.steady,
+          ),
+          briefDigest: 'd',
+          createdAt: DateTime(2026, 8, 10),
+          updatedAt: DateTime(2026, 8, 10),
+          vectorClock: null,
+        ) as GoalNudgeEntity,
       )!,
       subjectTitle: agentId,
       kind: NudgeBannerKind.goal,
       tapRoute: '/goals/details/$agentId',
     );
-    final report =
-        AgentDomainEntity.agentReport(
-              id: 'report-goal-1',
-              agentId: 'goal-1',
-              scope: AgentReportScopes.current,
-              createdAt: DateTime(2026, 8, 10),
-              vectorClock: null,
-              oneLiner: 'Three walks remain before Sunday.',
-              tldr: '**Three walks** remain before Sunday.',
-              content:
-                  '## Full report\n\nThe current routine needs three walks.',
-              provenance: const {
-                GoalReportProvenanceKeys.sections: {
-                  GoalReportSectionKeys.reflection:
-                      'You said the stairs feel easier on cool mornings.',
-                  GoalReportSectionKeys.currentPeriod: 'One walk logged today.',
-                  GoalReportSectionKeys.rollingWindow: 'Two of three so far.',
-                  GoalReportSectionKeys.coverage: '',
-                  GoalReportSectionKeys.nextActions: ['Walk on Saturday.'],
-                },
-                // Two check-ins on one day name that day once; junk is
-                // skipped rather than breaking the caption.
-                GoalReportProvenanceKeys.checkInsAnswered: [
-                  '2026-08-09T12:00:00.000Z',
-                  '2026-08-08T12:00:00.000Z',
-                  '2026-08-09T13:00:00.000Z',
-                  'not a date',
-                  42,
-                ],
-              },
-            )
-            as AgentReportEntity;
+    final report = AgentDomainEntity.agentReport(
+      id: 'report-goal-1',
+      agentId: 'goal-1',
+      scope: AgentReportScopes.current,
+      createdAt: DateTime(2026, 8, 10),
+      vectorClock: null,
+      oneLiner: 'Three walks remain before Sunday.',
+      tldr: '**Three walks** remain before Sunday.',
+      content: '## Full report\n\nThe current routine needs three walks.',
+      provenance: const {
+        GoalReportProvenanceKeys.sections: {
+          GoalReportSectionKeys.reflection:
+              'You said the stairs feel easier on cool mornings.',
+          GoalReportSectionKeys.currentPeriod: 'One walk logged today.',
+          GoalReportSectionKeys.rollingWindow: 'Two of three so far.',
+          GoalReportSectionKeys.coverage: '',
+          GoalReportSectionKeys.nextActions: ['Walk on Saturday.'],
+        },
+        // Two check-ins on one day name that day once; junk is
+        // skipped rather than breaking the caption.
+        GoalReportProvenanceKeys.checkInsAnswered: [
+          '2026-08-09T12:00:00.000Z',
+          '2026-08-08T12:00:00.000Z',
+          '2026-08-09T13:00:00.000Z',
+          'not a date',
+          42,
+        ],
+      },
+    ) as AgentReportEntity;
     final delayedHistoricalReport = report.copyWith(
       id: 'report-delayed-history',
       createdAt: DateTime(2026, 8, 11),
@@ -2007,25 +1975,23 @@ void main() {
       tldr: 'Delayed historical report must not replace the head.',
       content: 'Delayed historical report must not replace the head.',
     );
-    final spec =
-        AgentDomainEntity.goalSpecVersion(
-              id: 'goal-1:spec-v1',
-              agentId: 'goal-1',
-              version: 1,
-              status: GoalSpecVersionStatus.active,
-              authoredBy: 'user',
-              title: 'Move more',
-              statement: 'Walk this week.',
-              criteria: const GoalCriterion.habit(
-                criterionId: 'walk',
-                habitId: 'walk',
-                window: GoalWindow.rollingDays(count: 7),
-                targetCount: 3,
-              ),
-              createdAt: DateTime(2026, 8),
-              vectorClock: null,
-            )
-            as GoalSpecVersionEntity;
+    final spec = AgentDomainEntity.goalSpecVersion(
+      id: 'goal-1:spec-v1',
+      agentId: 'goal-1',
+      version: 1,
+      status: GoalSpecVersionStatus.active,
+      authoredBy: 'user',
+      title: 'Move more',
+      statement: 'Walk this week.',
+      criteria: const GoalCriterion.habit(
+        criterionId: 'walk',
+        habitId: 'walk',
+        window: GoalWindow.rollingDays(count: 7),
+        targetCount: 3,
+      ),
+      createdAt: DateTime(2026, 8),
+      vectorClock: null,
+    ) as GoalSpecVersionEntity;
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
         const GoalAgentDetailPage(agentId: 'goal-1'),
@@ -2191,38 +2157,33 @@ void main() {
 
   testWidgets('the read card offers Show more alone, with no hover fill and '
       'no caption restating the automatic-updates switch', (tester) async {
-    final report =
-        AgentDomainEntity.agentReport(
-              id: 'report-goal-1',
-              agentId: 'goal-1',
-              scope: AgentReportScopes.current,
-              createdAt: DateTime(2026, 8, 10),
-              vectorClock: null,
-              oneLiner: 'Three walks remain before Sunday.',
-              tldr: '**Three walks** remain before Sunday.',
-              content:
-                  '## Full report\n\nThe current routine needs three walks.',
-            )
-            as AgentReportEntity;
-    final spec =
-        AgentDomainEntity.goalSpecVersion(
-              id: 'goal-1:spec-v1',
-              agentId: 'goal-1',
-              version: 1,
-              status: GoalSpecVersionStatus.active,
-              authoredBy: 'user',
-              title: 'Move more',
-              statement: 'Walk this week.',
-              criteria: const GoalCriterion.habit(
-                criterionId: 'walk',
-                habitId: 'walk',
-                window: GoalWindow.rollingDays(count: 7),
-                targetCount: 3,
-              ),
-              createdAt: DateTime(2026, 8),
-              vectorClock: null,
-            )
-            as GoalSpecVersionEntity;
+    final report = AgentDomainEntity.agentReport(
+      id: 'report-goal-1',
+      agentId: 'goal-1',
+      scope: AgentReportScopes.current,
+      createdAt: DateTime(2026, 8, 10),
+      vectorClock: null,
+      oneLiner: 'Three walks remain before Sunday.',
+      tldr: '**Three walks** remain before Sunday.',
+      content: '## Full report\n\nThe current routine needs three walks.',
+    ) as AgentReportEntity;
+    final spec = AgentDomainEntity.goalSpecVersion(
+      id: 'goal-1:spec-v1',
+      agentId: 'goal-1',
+      version: 1,
+      status: GoalSpecVersionStatus.active,
+      authoredBy: 'user',
+      title: 'Move more',
+      statement: 'Walk this week.',
+      criteria: const GoalCriterion.habit(
+        criterionId: 'walk',
+        habitId: 'walk',
+        window: GoalWindow.rollingDays(count: 7),
+        targetCount: 3,
+      ),
+      createdAt: DateTime(2026, 8),
+      vectorClock: null,
+    ) as GoalSpecVersionEntity;
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
         const GoalAgentDetailPage(agentId: 'goal-1'),
@@ -2293,25 +2254,23 @@ void main() {
 
   testWidgets("the agent's report and banners sit above the progress "
       'evidence — goal definition first, charts last', (tester) async {
-    final spec =
-        AgentDomainEntity.goalSpecVersion(
-              id: 'goal-1:spec-v1',
-              agentId: 'goal-1',
-              version: 1,
-              status: GoalSpecVersionStatus.active,
-              authoredBy: 'user',
-              title: 'Move more',
-              statement: 'Walk this week.',
-              criteria: const GoalCriterion.habit(
-                criterionId: 'walk',
-                habitId: 'walk',
-                window: GoalWindow.rollingDays(count: 7),
-                targetCount: 3,
-              ),
-              createdAt: DateTime(2026, 8),
-              vectorClock: null,
-            )
-            as GoalSpecVersionEntity;
+    final spec = AgentDomainEntity.goalSpecVersion(
+      id: 'goal-1:spec-v1',
+      agentId: 'goal-1',
+      version: 1,
+      status: GoalSpecVersionStatus.active,
+      authoredBy: 'user',
+      title: 'Move more',
+      statement: 'Walk this week.',
+      criteria: const GoalCriterion.habit(
+        criterionId: 'walk',
+        habitId: 'walk',
+        window: GoalWindow.rollingDays(count: 7),
+        targetCount: 3,
+      ),
+      createdAt: DateTime(2026, 8),
+      vectorClock: null,
+    ) as GoalSpecVersionEntity;
     final today = DateTime.utc(2026, 8, 11);
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
@@ -2388,25 +2347,23 @@ void main() {
       'the week strip and the read never share a row', (tester) async {
     const desktopSize = Size(1400, 1000);
     setTestSurfaceSize(tester, desktopSize);
-    final spec =
-        AgentDomainEntity.goalSpecVersion(
-              id: 'goal-1:spec-v1',
-              agentId: 'goal-1',
-              version: 1,
-              status: GoalSpecVersionStatus.active,
-              authoredBy: 'user',
-              title: 'Move more',
-              statement: 'Walk this week.',
-              criteria: const GoalCriterion.habit(
-                criterionId: 'walk',
-                habitId: 'walk',
-                window: GoalWindow.rollingDays(count: 7),
-                targetCount: 3,
-              ),
-              createdAt: DateTime(2026, 8),
-              vectorClock: null,
-            )
-            as GoalSpecVersionEntity;
+    final spec = AgentDomainEntity.goalSpecVersion(
+      id: 'goal-1:spec-v1',
+      agentId: 'goal-1',
+      version: 1,
+      status: GoalSpecVersionStatus.active,
+      authoredBy: 'user',
+      title: 'Move more',
+      statement: 'Walk this week.',
+      criteria: const GoalCriterion.habit(
+        criterionId: 'walk',
+        habitId: 'walk',
+        window: GoalWindow.rollingDays(count: 7),
+        targetCount: 3,
+      ),
+      createdAt: DateTime(2026, 8),
+      vectorClock: null,
+    ) as GoalSpecVersionEntity;
     final today = DateTime.utc(2026, 8, 11);
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
@@ -2517,43 +2474,39 @@ void main() {
     final navigated = <String>[];
     beamToNamedOverride = navigated.add;
     addTearDown(() => beamToNamedOverride = null);
-    final spec =
-        AgentDomainEntity.goalSpecVersion(
-              id: 'goal-1:spec-v1',
-              agentId: 'goal-1',
-              version: 1,
-              status: GoalSpecVersionStatus.active,
-              authoredBy: 'user',
-              title: 'Move more',
-              statement: 'Walk this week.',
-              criteria: const GoalCriterion.habit(
-                criterionId: 'walk',
-                habitId: 'walk',
-                window: GoalWindow.rollingDays(count: 7),
-                targetCount: 3,
-              ),
-              createdAt: DateTime(2026, 8),
-              vectorClock: null,
-            )
-            as GoalSpecVersionEntity;
+    final spec = AgentDomainEntity.goalSpecVersion(
+      id: 'goal-1:spec-v1',
+      agentId: 'goal-1',
+      version: 1,
+      status: GoalSpecVersionStatus.active,
+      authoredBy: 'user',
+      title: 'Move more',
+      statement: 'Walk this week.',
+      criteria: const GoalCriterion.habit(
+        criterionId: 'walk',
+        habitId: 'walk',
+        window: GoalWindow.rollingDays(count: 7),
+        targetCount: 3,
+      ),
+      createdAt: DateTime(2026, 8),
+      vectorClock: null,
+    ) as GoalSpecVersionEntity;
     final today = DateTime.utc(2026, 8, 11);
-    final banner =
-        AgentDomainEntity.goalNudge(
-              id: 'ad-goal-1',
-              agentId: 'goal-1',
-              status: NudgeStatus.active,
-              brief: const NudgeBrief(
-                headline: 'Two walks left this window.',
-                cta: 'Log today',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd',
-              createdAt: DateTime(2026, 8, 10),
-              updatedAt: DateTime(2026, 8, 10),
-              vectorClock: null,
-            )
-            as GoalNudgeEntity;
+    final banner = AgentDomainEntity.goalNudge(
+      id: 'ad-goal-1',
+      agentId: 'goal-1',
+      status: NudgeStatus.active,
+      brief: const NudgeBrief(
+        headline: 'Two walks left this window.',
+        cta: 'Log today',
+        tone: NudgeTone.nudge,
+        animation: NudgeBannerAnimation.steady,
+      ),
+      briefDigest: 'd',
+      createdAt: DateTime(2026, 8, 10),
+      updatedAt: DateTime(2026, 8, 10),
+      vectorClock: null,
+    ) as GoalNudgeEntity;
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
         const GoalAgentDetailPage(agentId: 'goal-1'),
@@ -2732,44 +2685,40 @@ void main() {
     final navigated = <String>[];
     beamToNamedOverride = navigated.add;
     addTearDown(() => beamToNamedOverride = null);
-    final spec =
-        AgentDomainEntity.goalSpecVersion(
-              id: 'goal-1:spec-v1',
-              agentId: 'goal-1',
-              version: 1,
-              status: GoalSpecVersionStatus.active,
-              authoredBy: 'user',
-              title: 'Move more',
-              statement: 'Average 10,000 steps.',
-              criteria: const GoalCriterion.metric(
-                criterionId: 'steps',
-                dataType: 'cumulative_step_count',
-                window: GoalWindow.rollingDays(count: 7),
-                aggregation: GoalAggregation.dailySumThenAverage,
-                target: 10000,
-              ),
-              createdAt: DateTime(2026, 8),
-              vectorClock: null,
-            )
-            as GoalSpecVersionEntity;
+    final spec = AgentDomainEntity.goalSpecVersion(
+      id: 'goal-1:spec-v1',
+      agentId: 'goal-1',
+      version: 1,
+      status: GoalSpecVersionStatus.active,
+      authoredBy: 'user',
+      title: 'Move more',
+      statement: 'Average 10,000 steps.',
+      criteria: const GoalCriterion.metric(
+        criterionId: 'steps',
+        dataType: 'cumulative_step_count',
+        window: GoalWindow.rollingDays(count: 7),
+        aggregation: GoalAggregation.dailySumThenAverage,
+        target: 10000,
+      ),
+      createdAt: DateTime(2026, 8),
+      vectorClock: null,
+    ) as GoalSpecVersionEntity;
     final today = DateTime.utc(2026, 8, 11);
-    final banner =
-        AgentDomainEntity.goalNudge(
-              id: 'ad-goal-1',
-              agentId: 'goal-1',
-              status: NudgeStatus.active,
-              brief: const NudgeBrief(
-                headline: 'Two averages left to move.',
-                cta: 'Log today',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd',
-              createdAt: DateTime(2026, 8, 10),
-              updatedAt: DateTime(2026, 8, 10),
-              vectorClock: null,
-            )
-            as GoalNudgeEntity;
+    final banner = AgentDomainEntity.goalNudge(
+      id: 'ad-goal-1',
+      agentId: 'goal-1',
+      status: NudgeStatus.active,
+      brief: const NudgeBrief(
+        headline: 'Two averages left to move.',
+        cta: 'Log today',
+        tone: NudgeTone.nudge,
+        animation: NudgeBannerAnimation.steady,
+      ),
+      briefDigest: 'd',
+      createdAt: DateTime(2026, 8, 10),
+      updatedAt: DateTime(2026, 8, 10),
+      vectorClock: null,
+    ) as GoalNudgeEntity;
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
         const GoalAgentDetailPage(agentId: 'goal-1'),
@@ -2911,23 +2860,21 @@ void main() {
     final navigated = <String>[];
     beamToNamedOverride = navigated.add;
     addTearDown(() => beamToNamedOverride = null);
-    final banner =
-        AgentDomainEntity.goalNudge(
-              id: 'ad-goal-1',
-              agentId: 'goal-1',
-              status: NudgeStatus.active,
-              brief: const NudgeBrief(
-                headline: 'Still warming up.',
-                cta: 'Log today',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd',
-              createdAt: DateTime(2026, 8, 10),
-              updatedAt: DateTime(2026, 8, 10),
-              vectorClock: null,
-            )
-            as GoalNudgeEntity;
+    final banner = AgentDomainEntity.goalNudge(
+      id: 'ad-goal-1',
+      agentId: 'goal-1',
+      status: NudgeStatus.active,
+      brief: const NudgeBrief(
+        headline: 'Still warming up.',
+        cta: 'Log today',
+        tone: NudgeTone.nudge,
+        animation: NudgeBannerAnimation.steady,
+      ),
+      briefDigest: 'd',
+      createdAt: DateTime(2026, 8, 10),
+      updatedAt: DateTime(2026, 8, 10),
+      vectorClock: null,
+    ) as GoalNudgeEntity;
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
         const GoalAgentDetailPage(agentId: 'goal-1'),
@@ -2997,21 +2944,20 @@ void main() {
     NudgeBannerEntry entry(String id, String headline, DateTime staleAt) => (
       nudge: NudgeEntityView.of(
         AgentDomainEntity.goalNudge(
-              id: id,
-              agentId: 'goal-1',
-              status: NudgeStatus.active,
-              brief: NudgeBrief(
-                headline: headline,
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd-$id',
-              createdAt: DateTime(2026, 8, 9),
-              updatedAt: DateTime(2026, 8, 9),
-              vectorClock: null,
-              staleAt: staleAt,
-            )
-            as GoalNudgeEntity,
+          id: id,
+          agentId: 'goal-1',
+          status: NudgeStatus.active,
+          brief: NudgeBrief(
+            headline: headline,
+            tone: NudgeTone.nudge,
+            animation: NudgeBannerAnimation.steady,
+          ),
+          briefDigest: 'd-$id',
+          createdAt: DateTime(2026, 8, 9),
+          updatedAt: DateTime(2026, 8, 9),
+          vectorClock: null,
+          staleAt: staleAt,
+        ) as GoalNudgeEntity,
       )!,
       subjectTitle: 'goal-1',
       kind: NudgeBannerKind.goal,
@@ -3120,22 +3066,20 @@ void main() {
 
   testWidgets('past ads never render on the dashboard — the retired-banner '
       'timeline is gone', (tester) async {
-    final past =
-        AgentDomainEntity.goalNudge(
-              id: 'ad-past',
-              agentId: 'goal-1',
-              status: NudgeStatus.dismissed,
-              brief: const NudgeBrief(
-                headline: 'Six days of quiet soles.',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd',
-              createdAt: DateTime(2026, 8, 9),
-              updatedAt: DateTime(2026, 8, 9),
-              vectorClock: null,
-            )
-            as GoalNudgeEntity;
+    final past = AgentDomainEntity.goalNudge(
+      id: 'ad-past',
+      agentId: 'goal-1',
+      status: NudgeStatus.dismissed,
+      brief: const NudgeBrief(
+        headline: 'Six days of quiet soles.',
+        tone: NudgeTone.nudge,
+        animation: NudgeBannerAnimation.steady,
+      ),
+      briefDigest: 'd',
+      createdAt: DateTime(2026, 8, 9),
+      updatedAt: DateTime(2026, 8, 9),
+      vectorClock: null,
+    ) as GoalNudgeEntity;
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
         const GoalAgentDetailPage(agentId: 'goal-1'),
@@ -3350,45 +3294,41 @@ void main() {
         outcome: HabitCompletionType.fail,
       ),
     ).thenAnswer((_) async => true);
-    final spec =
-        AgentDomainEntity.goalSpecVersion(
-              id: 'goal-1:spec-v1',
-              agentId: 'goal-1',
-              version: 1,
-              status: GoalSpecVersionStatus.active,
-              authoredBy: 'user',
-              title: 'Move more',
-              statement: 'Walk twice each rolling week.',
-              criteria: const GoalCriterion.habit(
-                criterionId: 'walk',
-                habitId: 'walk',
-                window: GoalWindow.rollingDays(count: 7),
-                targetCount: 2,
-              ),
-              createdAt: DateTime(2026),
-              vectorClock: null,
-            )
-            as GoalSpecVersionEntity;
+    final spec = AgentDomainEntity.goalSpecVersion(
+      id: 'goal-1:spec-v1',
+      agentId: 'goal-1',
+      version: 1,
+      status: GoalSpecVersionStatus.active,
+      authoredBy: 'user',
+      title: 'Move more',
+      statement: 'Walk twice each rolling week.',
+      criteria: const GoalCriterion.habit(
+        criterionId: 'walk',
+        habitId: 'walk',
+        window: GoalWindow.rollingDays(count: 7),
+        targetCount: 2,
+      ),
+      createdAt: DateTime(2026),
+      vectorClock: null,
+    ) as GoalSpecVersionEntity;
     GoalNudgeEntity history(
       String id,
       String headline,
       NudgeStatus status,
-    ) =>
-        AgentDomainEntity.goalNudge(
-              id: id,
-              agentId: 'goal-1',
-              status: status,
-              brief: NudgeBrief(
-                headline: headline,
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'digest-$id',
-              createdAt: DateTime(2026, 8, 10),
-              updatedAt: DateTime(2026, 8, 10),
-              vectorClock: null,
-            )
-            as GoalNudgeEntity;
+    ) => AgentDomainEntity.goalNudge(
+      id: id,
+      agentId: 'goal-1',
+      status: status,
+      brief: NudgeBrief(
+        headline: headline,
+        tone: NudgeTone.nudge,
+        animation: NudgeBannerAnimation.steady,
+      ),
+      briefDigest: 'digest-$id',
+      createdAt: DateTime(2026, 8, 10),
+      updatedAt: DateTime(2026, 8, 10),
+      vectorClock: null,
+    ) as GoalNudgeEntity;
     final today = DateTime.utc(2026, 8, 11);
     var progressReads = 0;
 
@@ -3638,25 +3578,23 @@ void main() {
               attainment: 1.0,
               reportOneLiner: null,
               pendingProposals: 0,
-              spec:
-                  AgentDomainEntity.goalSpecVersion(
-                        id: 'goal-1:spec-v1',
-                        agentId: 'goal-1',
-                        version: 1,
-                        status: GoalSpecVersionStatus.active,
-                        authoredBy: 'user',
-                        title: 'Move more',
-                        statement: 'Walk three times a week.',
-                        criteria: const GoalCriterion.habit(
-                          criterionId: 'walk',
-                          habitId: 'walk',
-                          window: GoalWindow.rollingDays(count: 7),
-                          targetCount: 3,
-                        ),
-                        createdAt: DateTime(2026, 8),
-                        vectorClock: null,
-                      )
-                      as GoalSpecVersionEntity,
+              spec: AgentDomainEntity.goalSpecVersion(
+                id: 'goal-1:spec-v1',
+                agentId: 'goal-1',
+                version: 1,
+                status: GoalSpecVersionStatus.active,
+                authoredBy: 'user',
+                title: 'Move more',
+                statement: 'Walk three times a week.',
+                criteria: const GoalCriterion.habit(
+                  criterionId: 'walk',
+                  habitId: 'walk',
+                  window: GoalWindow.rollingDays(count: 7),
+                  targetCount: 3,
+                ),
+                createdAt: DateTime(2026, 8),
+                vectorClock: null,
+              ) as GoalSpecVersionEntity,
               direction: null,
               deficit: null,
               buffer: null,
@@ -3808,11 +3746,9 @@ void main() {
           ),
         );
     await tester.pumpAndSettle();
-    final popScope =
-        tester.widget(
-              find.byWidgetPredicate((w) => w is PopScope),
-            )
-            as PopScope;
+    final popScope = tester.widget(
+      find.byWidgetPredicate((w) => w is PopScope),
+    ) as PopScope;
     expect(popScope.canPop, isTrue, reason: 'false kills the iOS gesture');
 
     await tester.state<NavigatorState>(find.byType(Navigator)).maybePop();
@@ -4181,26 +4117,24 @@ void main() {
     // deliberately retains the old one. The chart must gate AND scope from
     // the progress, or it flashes an empty chart scoped by habits the
     // visible rows do not show.
-    final spec =
-        AgentDomainEntity.goalSpecVersion(
-              id: 'goal-1:spec-v1',
-              agentId: 'goal-1',
-              version: 1,
-              status: GoalSpecVersionStatus.active,
-              authoredBy: 'user',
-              title: 'Move more',
-              statement: 'Walk this week.',
-              criteria: const GoalCriterion.metric(
-                criterionId: 'steps',
-                dataType: 'cumulative_step_count',
-                window: GoalWindow.rollingDays(count: 7),
-                aggregation: GoalAggregation.dailySumThenAverage,
-                target: 10000,
-              ),
-              createdAt: DateTime(2026, 8),
-              vectorClock: null,
-            )
-            as GoalSpecVersionEntity;
+    final spec = AgentDomainEntity.goalSpecVersion(
+      id: 'goal-1:spec-v1',
+      agentId: 'goal-1',
+      version: 1,
+      status: GoalSpecVersionStatus.active,
+      authoredBy: 'user',
+      title: 'Move more',
+      statement: 'Walk this week.',
+      criteria: const GoalCriterion.metric(
+        criterionId: 'steps',
+        dataType: 'cumulative_step_count',
+        window: GoalWindow.rollingDays(count: 7),
+        aggregation: GoalAggregation.dailySumThenAverage,
+        target: 10000,
+      ),
+      createdAt: DateTime(2026, 8),
+      vectorClock: null,
+    ) as GoalSpecVersionEntity;
     final today = DateTime.utc(2026, 8, 11);
     final progress30 = Completer<GoalProgressView?>();
     final progress90 = Completer<GoalProgressView?>();
@@ -4392,25 +4326,23 @@ void main() {
     final generatedAt = DateTime(2026, 8, 13, 12);
     // The report only counts as the standing read while it matches the
     // ACTIVE spec version.
-    final spec =
-        AgentDomainEntity.goalSpecVersion(
-              id: 'goal-1:spec-v1',
-              agentId: 'goal-1',
-              version: 1,
-              status: GoalSpecVersionStatus.active,
-              authoredBy: 'user',
-              title: 'Move more',
-              statement: 'Walk this week.',
-              criteria: const GoalCriterion.habit(
-                criterionId: 'walk',
-                habitId: 'walk',
-                window: GoalWindow.rollingDays(count: 7),
-                targetCount: 3,
-              ),
-              createdAt: DateTime(2026, 8),
-              vectorClock: null,
-            )
-            as GoalSpecVersionEntity;
+    final spec = AgentDomainEntity.goalSpecVersion(
+      id: 'goal-1:spec-v1',
+      agentId: 'goal-1',
+      version: 1,
+      status: GoalSpecVersionStatus.active,
+      authoredBy: 'user',
+      title: 'Move more',
+      statement: 'Walk this week.',
+      criteria: const GoalCriterion.habit(
+        criterionId: 'walk',
+        habitId: 'walk',
+        window: GoalWindow.rollingDays(count: 7),
+        targetCount: 3,
+      ),
+      createdAt: DateTime(2026, 8),
+      vectorClock: null,
+    ) as GoalSpecVersionEntity;
     await withClock(Clock(() => current), () async {
       await tester.pumpWidget(
         makeTestableWidgetNoScroll(
@@ -4449,21 +4381,19 @@ void main() {
               'goal-1',
             ).overrideWith((ref) async => {}),
             agentReportProvider('goal-1').overrideWith(
-              (ref) async =>
-                  AgentDomainEntity.agentReport(
-                        id: 'report-1',
-                        agentId: 'goal-1',
-                        scope: AgentReportScopes.current,
-                        createdAt: generatedAt,
-                        vectorClock: null,
-                        oneLiner: 'Seven for seven.',
-                        tldr: 'Seven for seven.',
-                        content: 'Seven for seven.',
-                        provenance: const {
-                          'specVersionId': 'goal-1:spec-v1',
-                        },
-                      )
-                      as AgentReportEntity,
+              (ref) async => AgentDomainEntity.agentReport(
+                id: 'report-1',
+                agentId: 'goal-1',
+                scope: AgentReportScopes.current,
+                createdAt: generatedAt,
+                vectorClock: null,
+                oneLiner: 'Seven for seven.',
+                tldr: 'Seven for seven.',
+                content: 'Seven for seven.',
+                provenance: const {
+                  'specVersionId': 'goal-1:spec-v1',
+                },
+              ) as AgentReportEntity,
             ),
           ],
         ),
@@ -4562,16 +4492,14 @@ void main() {
     tester,
   ) async {
     final now = DateTime(2026, 8, 13, 12);
-    final agentState =
-        AgentDomainEntity.agentState(
-              id: 'goal-1:state',
-              agentId: 'goal-1',
-              slots: const AgentSlots(),
-              updatedAt: now,
-              vectorClock: null,
-              reportStaleAt: now,
-            )
-            as AgentStateEntity;
+    final agentState = AgentDomainEntity.agentState(
+      id: 'goal-1:state',
+      agentId: 'goal-1',
+      slots: const AgentSlots(),
+      updatedAt: now,
+      vectorClock: null,
+      reportStaleAt: now,
+    ) as AgentStateEntity;
     await withClock(Clock.fixed(now), () async {
       await tester.pumpWidget(
         makeTestableWidgetNoScroll(
@@ -4621,35 +4549,31 @@ void main() {
     tester,
   ) async {
     final now = DateTime(2026, 8, 13, 12);
-    final spec =
-        AgentDomainEntity.goalSpecVersion(
-              id: 'goal-1:spec-v1',
-              agentId: 'goal-1',
-              version: 1,
-              status: GoalSpecVersionStatus.active,
-              authoredBy: 'user',
-              title: 'Move more',
-              statement: 'Walk this week.',
-              criteria: const GoalCriterion.habit(
-                criterionId: 'walk',
-                habitId: 'walk',
-                window: GoalWindow.rollingDays(count: 7),
-                targetCount: 3,
-              ),
-              createdAt: DateTime(2026, 8),
-              vectorClock: null,
-            )
-            as GoalSpecVersionEntity;
-    final agentState =
-        AgentDomainEntity.agentState(
-              id: 'goal-1:state',
-              agentId: 'goal-1',
-              slots: const AgentSlots(),
-              updatedAt: now,
-              vectorClock: null,
-              reportStaleAt: now,
-            )
-            as AgentStateEntity;
+    final spec = AgentDomainEntity.goalSpecVersion(
+      id: 'goal-1:spec-v1',
+      agentId: 'goal-1',
+      version: 1,
+      status: GoalSpecVersionStatus.active,
+      authoredBy: 'user',
+      title: 'Move more',
+      statement: 'Walk this week.',
+      criteria: const GoalCriterion.habit(
+        criterionId: 'walk',
+        habitId: 'walk',
+        window: GoalWindow.rollingDays(count: 7),
+        targetCount: 3,
+      ),
+      createdAt: DateTime(2026, 8),
+      vectorClock: null,
+    ) as GoalSpecVersionEntity;
+    final agentState = AgentDomainEntity.agentState(
+      id: 'goal-1:state',
+      agentId: 'goal-1',
+      slots: const AgentSlots(),
+      updatedAt: now,
+      vectorClock: null,
+      reportStaleAt: now,
+    ) as AgentStateEntity;
     await withClock(Clock.fixed(now), () async {
       await tester.pumpWidget(
         makeTestableWidgetNoScroll(
@@ -4693,20 +4617,18 @@ void main() {
               'goal-1',
             ).overrideWith((ref) async => {}),
             agentReportProvider('goal-1').overrideWith(
-              (ref) async =>
-                  AgentDomainEntity.agentReport(
-                        id: 'report-1',
-                        agentId: 'goal-1',
-                        scope: AgentReportScopes.current,
-                        createdAt: now.subtract(const Duration(hours: 3)),
-                        vectorClock: null,
-                        // No oneLiner/tldr: the legacy report shape.
-                        content: 'Two walks landed this week.',
-                        provenance: const {
-                          'specVersionId': 'goal-1:spec-v1',
-                        },
-                      )
-                      as AgentReportEntity,
+              (ref) async => AgentDomainEntity.agentReport(
+                id: 'report-1',
+                agentId: 'goal-1',
+                scope: AgentReportScopes.current,
+                createdAt: now.subtract(const Duration(hours: 3)),
+                vectorClock: null,
+                // No oneLiner/tldr: the legacy report shape.
+                content: 'Two walks landed this week.',
+                provenance: const {
+                  'specVersionId': 'goal-1:spec-v1',
+                },
+              ) as AgentReportEntity,
             ),
           ],
         ),
@@ -5040,43 +4962,39 @@ void main() {
     final navigated = <String>[];
     beamToNamedOverride = navigated.add;
     addTearDown(() => beamToNamedOverride = null);
-    final stepsSpec =
-        AgentDomainEntity.goalSpecVersion(
-              id: 'goal-1:spec-v1',
-              agentId: 'goal-1',
-              version: 1,
-              status: GoalSpecVersionStatus.active,
-              authoredBy: 'user',
-              title: 'Move more',
-              statement: 'Average 10,000 steps.',
-              criteria: const GoalCriterion.metric(
-                criterionId: 'steps',
-                dataType: 'cumulative_step_count',
-                window: GoalWindow.rollingDays(count: 7),
-                aggregation: GoalAggregation.dailySumThenAverage,
-                target: 10000,
-              ),
-              createdAt: DateTime(2026, 8),
-              vectorClock: null,
-            )
-            as GoalSpecVersionEntity;
-    final banner =
-        AgentDomainEntity.goalNudge(
-              id: 'ad-goal-1',
-              agentId: 'goal-1',
-              status: NudgeStatus.active,
-              brief: const NudgeBrief(
-                headline: 'Look at how the week went.',
-                cta: 'See progress',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd',
-              createdAt: DateTime(2026, 8, 10),
-              updatedAt: DateTime(2026, 8, 10),
-              vectorClock: null,
-            )
-            as GoalNudgeEntity;
+    final stepsSpec = AgentDomainEntity.goalSpecVersion(
+      id: 'goal-1:spec-v1',
+      agentId: 'goal-1',
+      version: 1,
+      status: GoalSpecVersionStatus.active,
+      authoredBy: 'user',
+      title: 'Move more',
+      statement: 'Average 10,000 steps.',
+      criteria: const GoalCriterion.metric(
+        criterionId: 'steps',
+        dataType: 'cumulative_step_count',
+        window: GoalWindow.rollingDays(count: 7),
+        aggregation: GoalAggregation.dailySumThenAverage,
+        target: 10000,
+      ),
+      createdAt: DateTime(2026, 8),
+      vectorClock: null,
+    ) as GoalSpecVersionEntity;
+    final banner = AgentDomainEntity.goalNudge(
+      id: 'ad-goal-1',
+      agentId: 'goal-1',
+      status: NudgeStatus.active,
+      brief: const NudgeBrief(
+        headline: 'Look at how the week went.',
+        cta: 'See progress',
+        tone: NudgeTone.nudge,
+        animation: NudgeBannerAnimation.steady,
+      ),
+      briefDigest: 'd',
+      createdAt: DateTime(2026, 8, 10),
+      updatedAt: DateTime(2026, 8, 10),
+      vectorClock: null,
+    ) as GoalNudgeEntity;
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
         const GoalAgentDetailPage(agentId: 'goal-1'),
@@ -5187,38 +5105,34 @@ void main() {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final spec =
-        AgentDomainEntity.goalSpecVersion(
-              id: 'goal-1:spec-v1',
-              agentId: 'goal-1',
-              version: 1,
-              status: GoalSpecVersionStatus.active,
-              authoredBy: 'user',
-              title: 'Move more',
-              statement: 'Walk this week.',
-              criteria: const GoalCriterion.habit(
-                criterionId: 'walk',
-                habitId: 'walk',
-                window: GoalWindow.rollingDays(count: 7),
-                targetCount: 3,
-              ),
-              createdAt: DateTime(2026, 8),
-              vectorClock: null,
-            )
-            as GoalSpecVersionEntity;
-    final report =
-        AgentDomainEntity.agentReport(
-              id: 'report-1',
-              agentId: 'goal-1',
-              scope: AgentReportScopes.current,
-              createdAt: DateTime(2026, 8, 10),
-              vectorClock: null,
-              oneLiner: 'One walk short of the week.',
-              tldr: 'One walk short of the week.',
-              content: 'Two walks logged; one more keeps the window green.',
-              provenance: const {'specVersionId': 'goal-1:spec-v1'},
-            )
-            as AgentReportEntity;
+    final spec = AgentDomainEntity.goalSpecVersion(
+      id: 'goal-1:spec-v1',
+      agentId: 'goal-1',
+      version: 1,
+      status: GoalSpecVersionStatus.active,
+      authoredBy: 'user',
+      title: 'Move more',
+      statement: 'Walk this week.',
+      criteria: const GoalCriterion.habit(
+        criterionId: 'walk',
+        habitId: 'walk',
+        window: GoalWindow.rollingDays(count: 7),
+        targetCount: 3,
+      ),
+      createdAt: DateTime(2026, 8),
+      vectorClock: null,
+    ) as GoalSpecVersionEntity;
+    final report = AgentDomainEntity.agentReport(
+      id: 'report-1',
+      agentId: 'goal-1',
+      scope: AgentReportScopes.current,
+      createdAt: DateTime(2026, 8, 10),
+      vectorClock: null,
+      oneLiner: 'One walk short of the week.',
+      tldr: 'One walk short of the week.',
+      content: 'Two walks logged; one more keeps the window green.',
+      provenance: const {'specVersionId': 'goal-1:spec-v1'},
+    ) as AgentReportEntity;
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
         const GoalAgentDetailPage(agentId: 'goal-1'),
@@ -5441,25 +5355,23 @@ void main() {
                 pendingProposals: 0,
                 // A spec the report predates the change of, so the page
                 // shows the report (it hides one written for another spec).
-                spec:
-                    AgentDomainEntity.goalSpecVersion(
-                          id: 'goal-1:spec-v1',
-                          agentId: 'goal-1',
-                          version: 1,
-                          status: GoalSpecVersionStatus.active,
-                          authoredBy: 'user',
-                          title: 'Stretch',
-                          statement: 'Stretch three times a week.',
-                          criteria: const GoalCriterion.habit(
-                            criterionId: 'c1',
-                            habitId: 'habit-stretch',
-                            window: GoalWindow.rollingDays(count: 7),
-                            targetCount: 3,
-                          ),
-                          createdAt: DateTime(2026),
-                          vectorClock: null,
-                        )
-                        as GoalSpecVersionEntity,
+                spec: AgentDomainEntity.goalSpecVersion(
+                  id: 'goal-1:spec-v1',
+                  agentId: 'goal-1',
+                  version: 1,
+                  status: GoalSpecVersionStatus.active,
+                  authoredBy: 'user',
+                  title: 'Stretch',
+                  statement: 'Stretch three times a week.',
+                  criteria: const GoalCriterion.habit(
+                    criterionId: 'c1',
+                    habitId: 'habit-stretch',
+                    window: GoalWindow.rollingDays(count: 7),
+                    targetCount: 3,
+                  ),
+                  createdAt: DateTime(2026),
+                  vectorClock: null,
+                ) as GoalSpecVersionEntity,
                 direction: null,
                 deficit: null,
                 buffer: null,

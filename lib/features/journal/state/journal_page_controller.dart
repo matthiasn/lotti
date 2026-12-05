@@ -38,8 +38,7 @@ journalPageControllerProvider =
 
 class JournalPageController extends Notifier<JournalPageState>
     with _JournalPageFilters {
-  // ignore: avoid_positional_boolean_parameters
-  JournalPageController([this._showTasks = false]);
+  new([this._showTasks = false]);
 
   // Storage keys
   static const tasksCategoryFiltersKey = 'TASKS_CATEGORY_FILTERS';

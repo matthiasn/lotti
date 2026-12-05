@@ -67,7 +67,7 @@ enum BackupSensitivity {
 
 /// One stable store or path policy in the profile backup contract.
 class ProfileBackupStore {
-  const ProfileBackupStore({
+  const new({
     required this.id,
     required this.relativePath,
     required this.kind,
@@ -103,7 +103,7 @@ class ProfileBackupStore {
 
 /// Fully resolved policy for one concrete file or directory.
 class BackupPathDecision {
-  const BackupPathDecision({
+  const new({
     required this.storeId,
     required this.kind,
     required this.treatment,
@@ -112,15 +112,14 @@ class BackupPathDecision {
     required this.rationale,
   });
 
-  factory BackupPathDecision.fromStore(ProfileBackupStore store) =>
-      BackupPathDecision(
-        storeId: store.id,
-        kind: store.kind,
-        treatment: store.treatment,
-        sensitivity: store.sensitivity,
-        required: store.required,
-        rationale: store.rationale,
-      );
+  factory fromStore(ProfileBackupStore store) => BackupPathDecision(
+    storeId: store.id,
+    kind: store.kind,
+    treatment: store.treatment,
+    sensitivity: store.sensitivity,
+    required: store.required,
+    rationale: store.rationale,
+  );
 
   /// Stable store identity used by the manifest.
   final String storeId;
@@ -281,8 +280,7 @@ abstract final class ProfileBackupCatalog {
       treatment: BackupPathTreatment.include,
       sensitivity: BackupSensitivity.credentials,
       required: false,
-      rationale:
-          'Contains Matrix login sessions and encryption state for real profiles.',
+      rationale: 'Contains Matrix login sessions and encryption state for real profiles.',
     ),
     ProfileBackupStore(
       id: 'audio-media',

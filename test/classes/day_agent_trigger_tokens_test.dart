@@ -443,7 +443,7 @@ void main() {
 enum _DayFamily { planning, drafting, refine, digest }
 
 class _TokenFamilies {
-  const _TokenFamilies({
+  const new({
     required this.captures,
     required this.decidedTasks,
     required this.decidedItems,
@@ -478,23 +478,24 @@ class _TokenFamilies {
 extension _AnyTokenFamilies on glados.Any {
   /// Distinct raw ids per family; they may be blank, padded or contain a
   /// colon, as ids from an older peer might.
-  glados.Generator<List<String>> get _ids => glados.ListAnys(this)
-      .listWithLengthInRange(
-        0,
-        5,
-        glados.AnyUtils(this).choose(const [
-          'dayplan-2026-08-08',
-          'dayplan-2026-08-09',
-          'a',
-          ' a',
-          'a ',
-          'b1',
-          'a:b',
-          '',
-          ' ',
-        ]),
-      )
-      .map((ids) => ids.toSet().toList());
+  glados.Generator<List<String>> get _ids =>
+      glados.ListAnys(this)
+          .listWithLengthInRange(
+            0,
+            5,
+            glados.AnyUtils(this).choose(const [
+              'dayplan-2026-08-08',
+              'dayplan-2026-08-09',
+              'a',
+              ' a',
+              'a ',
+              'b1',
+              'a:b',
+              '',
+              ' ',
+            ]),
+          )
+          .map((ids) => ids.toSet().toList());
 
   glados.Generator<_TokenFamilies> get tokenFamilies =>
       glados.CombinableAny(this).combine7(

@@ -66,7 +66,7 @@ class RetryPlan {
   ///
   /// Each step is a duration to elapse. Steps typically alternate between
   /// timeout boundaries and backoff delays.
-  RetryPlan(this.steps);
+  new(this.steps);
 
   /// The sequence of durations to elapse, in order.
   ///

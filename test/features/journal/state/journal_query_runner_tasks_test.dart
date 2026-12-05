@@ -916,7 +916,7 @@ void main() {
       final blank = await runner.meaningSearch(
         hDefaultParams(showTasks: true, query: '  '),
       );
-      getIt.unregister<VectorSearchRepository>();
+      await getIt.unregister<VectorSearchRepository>();
       expect(blank.ids, isEmpty);
       expect(blank.distances, isEmpty);
       final unregistered = await runner.meaningSearch(

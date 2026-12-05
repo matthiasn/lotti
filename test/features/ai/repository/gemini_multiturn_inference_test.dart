@@ -22,7 +22,7 @@ AiConfigInferenceProvider _provider() => AiConfigInferenceProvider(
 /// Streams scripted NDJSON lines for `:streamGenerateContent` and records the
 /// request path/body so we can assert the function routed through the sender.
 class _RecordingStreamClient extends http.BaseClient {
-  _RecordingStreamClient(this._lines, {this.statusCode = 200});
+  new(this._lines, {this.statusCode = 200});
 
   final List<String> _lines;
   final int statusCode;

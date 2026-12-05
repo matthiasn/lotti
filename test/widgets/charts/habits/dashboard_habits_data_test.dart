@@ -196,7 +196,7 @@ void main() {
 // ---------------------------------------------------------------------------
 
 class _HabitDeduplicationScenario {
-  const _HabitDeduplicationScenario({
+  const new({
     required this.rangeDays,
     required this.completionSpecs,
   });

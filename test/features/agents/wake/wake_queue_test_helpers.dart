@@ -40,7 +40,7 @@ String? generatedWakeQueueWorkspace(GeneratedWakeQueueWorkspaceSlot slot) =>
     };
 
 class GeneratedWakeQueueOperation {
-  const GeneratedWakeQueueOperation({
+  const new({
     required this.kind,
     required this.runKeySlot,
     required this.agentSlot,
@@ -72,7 +72,7 @@ class GeneratedWakeQueueOperation {
 }
 
 class GeneratedWakeQueueScenario {
-  const GeneratedWakeQueueScenario({required this.operations});
+  const new({required this.operations});
 
   final List<GeneratedWakeQueueOperation> operations;
 
@@ -83,7 +83,7 @@ class GeneratedWakeQueueScenario {
 }
 
 class GeneratedWakeQueueModelJob {
-  GeneratedWakeQueueModelJob({
+  new({
     required this.runKey,
     required this.agentId,
     required Set<String> triggerTokens,

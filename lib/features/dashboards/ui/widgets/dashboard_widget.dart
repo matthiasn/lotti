@@ -21,7 +21,7 @@ import 'package:material_ui/material_ui.dart';
 /// data. Optionally shows the dashboard name as a title and its description as a
 /// caption.
 class DashboardWidget extends ConsumerWidget {
-  const DashboardWidget({
+  const new({
     required this.rangeStart,
     required this.rangeEnd,
     required this.dashboardId,

@@ -579,17 +579,15 @@ void main() {
       'capture parse completion survives a legacy whole-row rewrite',
       () async {
         final completedAt = DateTime(2026, 3, 15, 10);
-        final capture =
-            AgentDomainEntity.capture(
-                  id: 'capture-1',
-                  agentId: 'agent-1',
-                  transcript: 'Original transcript',
-                  capturedAt: testDate,
-                  createdAt: testDate,
-                  vectorClock: const VectorClock({'modern': 1}),
-                  parseCompletedAt: completedAt,
-                )
-                as CaptureEntity;
+        final capture = AgentDomainEntity.capture(
+          id: 'capture-1',
+          agentId: 'agent-1',
+          transcript: 'Original transcript',
+          capturedAt: testDate,
+          createdAt: testDate,
+          vectorClock: const VectorClock({'modern': 1}),
+          parseCompletedAt: completedAt,
+        ) as CaptureEntity;
         await core.upsertEntity(capture);
 
         await core.upsertEntity(
@@ -608,17 +606,15 @@ void main() {
     );
 
     test('capture day survives a legacy whole-row rewrite', () async {
-      final capture =
-          AgentDomainEntity.capture(
-                id: 'capture-stable-day',
-                agentId: 'agent-1',
-                transcript: 'Original transcript',
-                capturedAt: DateTime(2026, 3, 15, 0, 30),
-                createdAt: testDate,
-                vectorClock: const VectorClock({'modern': 1}),
-                dayId: 'dayplan-2026-03-14',
-              )
-              as CaptureEntity;
+      final capture = AgentDomainEntity.capture(
+        id: 'capture-stable-day',
+        agentId: 'agent-1',
+        transcript: 'Original transcript',
+        capturedAt: DateTime(2026, 3, 15, 0, 30),
+        createdAt: testDate,
+        vectorClock: const VectorClock({'modern': 1}),
+        dayId: 'dayplan-2026-03-14',
+      ) as CaptureEntity;
       await core.upsertEntity(capture);
 
       await core.upsertEntity(
@@ -646,27 +642,25 @@ void main() {
     test(
       'upsertEntity of an attention request populates the claim projection',
       () async {
-        final claim =
-            AgentDomainEntity.attentionRequest(
-                  id: 'claim-1',
-                  agentId: 'agent-1',
-                  kind: AttentionRequestKind.task,
-                  title: 'Focus block',
-                  categoryId: 'work',
-                  requestedMinutes: 30,
-                  impact: 3,
-                  urgency: 3,
-                  energyFit: AttentionEnergyFit.neutral,
-                  evidenceRefs: const [],
-                  scopeKind: AttentionClaimScopeKind.dateRange,
-                  rangeStart: DateTime(2026, 3, 15, 9),
-                  rangeEnd: DateTime(2026, 3, 15, 12),
-                  targetId: 'task-1',
-                  targetKind: 'task',
-                  createdAt: testDate,
-                  vectorClock: const VectorClock({'node-1': 1}),
-                )
-                as AttentionRequestEntity;
+        final claim = AgentDomainEntity.attentionRequest(
+          id: 'claim-1',
+          agentId: 'agent-1',
+          kind: AttentionRequestKind.task,
+          title: 'Focus block',
+          categoryId: 'work',
+          requestedMinutes: 30,
+          impact: 3,
+          urgency: 3,
+          energyFit: AttentionEnergyFit.neutral,
+          evidenceRefs: const [],
+          scopeKind: AttentionClaimScopeKind.dateRange,
+          rangeStart: DateTime(2026, 3, 15, 9),
+          rangeEnd: DateTime(2026, 3, 15, 12),
+          targetId: 'task-1',
+          targetKind: 'task',
+          createdAt: testDate,
+          vectorClock: const VectorClock({'node-1': 1}),
+        ) as AttentionRequestEntity;
 
         await core.upsertEntity(claim);
 

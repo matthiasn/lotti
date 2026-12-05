@@ -32,7 +32,7 @@ const List<FontFeature> dayFigures = [FontFeature.tabularFigures()];
 /// and the mark centre on the first line of [child], whose line height is
 /// [firstLine] (bodySmall unless given).
 class DayRowScaffold extends StatelessWidget {
-  const DayRowScaffold({
+  const new({
     required this.time,
     required this.leading,
     required this.child,
@@ -252,7 +252,7 @@ class DayRowScaffold extends StatelessWidget {
 /// and every section header's summary, inset by [slotWidth] — ends on one
 /// right edge.
 class DayRowTrailing extends StatelessWidget {
-  const DayRowTrailing({this.figure, this.icon, super.key});
+  const new({this.figure, this.icon, super.key});
 
   /// The row's time, already formatted ("1h 30m"), or null for none.
   final String? figure;

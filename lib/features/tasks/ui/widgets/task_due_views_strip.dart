@@ -52,7 +52,7 @@ abstract final class TaskDueViewsStripKeys {
 /// the chip and the views sit on one line while they fit and wrap only when
 /// they do not. With a [leading] the lane is always rendered.
 class TaskDueViewsStrip extends ConsumerWidget {
-  const TaskDueViewsStrip({this.leading, super.key});
+  const new({this.leading, super.key});
 
   final Widget? leading;
 
@@ -116,7 +116,7 @@ class TaskDueViewsStrip extends ConsumerWidget {
 }
 
 class _DueViewPill extends StatelessWidget {
-  const _DueViewPill({
+  const new({
     required this.view,
     required this.count,
     required this.active,

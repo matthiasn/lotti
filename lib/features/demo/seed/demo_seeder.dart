@@ -28,7 +28,7 @@ import 'package:lotti/utils/onboarding_settings_keys.dart';
 /// stays absent in the demo because the `enable_whats_new` config flag
 /// defaults to off in the freshly seeded world.
 class DemoSeeder {
-  DemoSeeder({
+  new({
     required this.world,
     DateTime Function()? clock,
   }) : clock = clock ?? DateTime.now;

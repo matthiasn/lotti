@@ -1,7 +1,7 @@
 part of 'goal_progress_card.dart';
 
 class _MetricTrendSeries extends StatelessWidget {
-  const _MetricTrendSeries({required this.metric, required this.today});
+  const new({required this.metric, required this.today});
 
   final GoalMetricProgressView metric;
   final DateTime today;
@@ -128,7 +128,7 @@ LineChartBarData _metricAverageLine(
 }
 
 class _MetricHealthSeries extends StatelessWidget {
-  const _MetricHealthSeries({required this.metric});
+  const new({required this.metric});
 
   final GoalMetricProgressView metric;
 
@@ -167,7 +167,7 @@ class _MetricHealthSeries extends StatelessWidget {
 }
 
 class _MetricProgressSeries extends StatelessWidget {
-  const _MetricProgressSeries({required this.metric, this.scrollGroup});
+  const new({required this.metric, this.scrollGroup});
 
   final LinkedScrollGroup? scrollGroup;
 
@@ -481,7 +481,7 @@ class _MetricProgressSeries extends StatelessWidget {
 /// a card, and the numbers exist to give the silhouette a magnitude, not to
 /// support reading a value off the grid. Tapping a bar gives the exact figure.
 class _PlotValueAxis extends StatelessWidget {
-  const _PlotValueAxis({required this.axis});
+  const new({required this.axis});
 
   final NiceAxis axis;
 
@@ -505,7 +505,7 @@ class _PlotValueAxis extends StatelessWidget {
 /// axis ceiling would otherwise land on the clipped top edge, invisible in
 /// exactly the case it matters most — a goal that is still behind.
 class _TargetRule extends StatelessWidget {
-  const _TargetRule({
+  const new({
     required this.target,
     required this.axisMax,
     required this.height,
@@ -540,7 +540,7 @@ typedef _BarChrome = ({
 });
 
 class _CategoryBandSeries extends StatelessWidget {
-  const _CategoryBandSeries({required this.metric});
+  const new({required this.metric});
 
   final GoalMetricProgressView metric;
 
@@ -641,7 +641,7 @@ bool _startsInBand(DateTime date, GoalDailyTimeRange range) {
 }
 
 class _CategoryPatternCard extends StatelessWidget {
-  const _CategoryPatternCard({required this.metric});
+  const new({required this.metric});
 
   final GoalMetricProgressView metric;
 

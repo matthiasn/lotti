@@ -34,7 +34,7 @@ import 'package:material_ui/material_ui.dart';
 /// their `leadingWidth` with [widthFor] and pass [glass] to match the bar the
 /// cluster is sitting in.
 class TaskDetailDesktopLeading extends StatelessWidget {
-  const TaskDetailDesktopLeading({this.glass = false, super.key});
+  const new({this.glass = false, super.key});
 
   /// Whether the controls sit over cover art.
   ///
@@ -121,7 +121,7 @@ class TaskDetailDesktopLeading extends StatelessWidget {
 /// toggle reads as a sibling of the icons at the other end of the row rather
 /// than as a different species of control.
 class _ListPaneToggleGlyph extends StatelessWidget {
-  const _ListPaneToggleGlyph({
+  const new({
     required this.onPressed,
     required this.tooltip,
     required this.glass,
@@ -179,7 +179,7 @@ class _ListPaneToggleGlyph extends StatelessWidget {
 /// [taskId] decides the treatment: a task with cover art puts an image
 /// directly behind this corner, which is the one place glass belongs.
 class TaskDetailShowListButton extends ConsumerWidget {
-  const TaskDetailShowListButton({
+  const new({
     required this.onPressed,
     this.taskId,
     super.key,
@@ -218,7 +218,7 @@ bool taskHasCoverArt(WidgetRef ref, String? taskId) {
 /// all" decision, the width the bar reserves for it, and — since it is the app
 /// bar that knows whether the task has cover art behind it — [glass].
 class TaskDetailHideListButton extends StatelessWidget {
-  const TaskDetailHideListButton({this.glass = false, super.key});
+  const new({this.glass = false, super.key});
 
   /// Whether the button sits over cover art. See
   /// [TaskDetailDesktopLeading.glass].

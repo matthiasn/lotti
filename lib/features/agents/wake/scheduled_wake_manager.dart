@@ -38,7 +38,7 @@ class _HandledCheckSequence {
 /// record path below like every other [ScheduledWakeEntity]. A task agent's
 /// state schedule is a one-shot due-date check, cleared as it fires.
 class ScheduledWakeManager with AgentErrorLogging {
-  ScheduledWakeManager({
+  new({
     required this._repository,
     required this._orchestrator,
     required this._syncService,

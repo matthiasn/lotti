@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// import) — is [JournalImageFileResolver]'s: the card is handed its entry
 /// by the list, so it needs the file half of the resolver alone.
 class CardImageWidget extends StatelessWidget {
-  const CardImageWidget({
+  const new({
     required this.journalImage,
     required this.height,
     super.key,

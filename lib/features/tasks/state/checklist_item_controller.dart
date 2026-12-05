@@ -29,7 +29,7 @@ final checklistItemControllerProvider = AsyncNotifierProvider.autoDispose
 /// [updateTitle]: it fires a fire-and-forget correction capture (before→after
 /// title + category) so user rewordings become category-scoped AI guidance.
 class ChecklistItemController extends AsyncNotifier<ChecklistItem?> {
-  ChecklistItemController(this.params);
+  new(this.params);
 
   final ChecklistItemParams params;
   StreamSubscription<Set<String>>? _updateSubscription;

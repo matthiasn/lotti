@@ -17,7 +17,7 @@ import 'query_action_eval.dart';
 /// five-case query baseline remain unchanged. Every scenario starts from this
 /// same fixed state; only the declared language/timer variants differ.
 class QueryActionEvalFixture {
-  QueryActionEvalFixture(this.database);
+  new(this.database);
   final PenguinQueryDatabase database;
   static final now = DateTime(2026, 9, 13, 12);
   static const otherCategory = 'query-eval-other-category';

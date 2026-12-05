@@ -6,7 +6,7 @@ import 'package:super_clipboard/super_clipboard.dart';
 
 /// Abstraction over clipboard operations to enable mocking in tests.
 class AppClipboard {
-  const AppClipboard({required this.writePlainText});
+  const new({required this.writePlainText});
   final Future<void> Function(String text) writePlainText;
 }
 

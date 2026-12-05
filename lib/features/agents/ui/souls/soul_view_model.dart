@@ -7,7 +7,7 @@ import 'package:lotti/features/agents/state/soul_query_providers.dart';
 /// Hydrated up-front in [agentSoulRowVmsProvider] so the page can
 /// filter / sort on plain values without per-row async lookups.
 class SoulVm {
-  const SoulVm({
+  const new({
     required this.id,
     required this.displayName,
     required this.updatedAt,

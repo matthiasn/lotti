@@ -16,14 +16,13 @@ import 'package:material_ui/material_ui.dart';
 
 /// Saves a written check-in spanning `started` plus `timeSpent`. Returns
 /// whether it landed.
-typedef GoalCheckInTextSaver =
-    Future<bool> Function({
-      required String text,
-      required String goalEntryId,
-      required DateTime started,
-      required Duration timeSpent,
-      String? categoryId,
-    });
+typedef GoalCheckInTextSaver = Future<bool> Function({
+  required String text,
+  required String goalEntryId,
+  required DateTime started,
+  required Duration timeSpent,
+  String? categoryId,
+});
 
 /// The written check-in, in one sheet: the text field and the time the
 /// check-in counts for, running from the moment the sheet opens.
@@ -36,7 +35,7 @@ typedef GoalCheckInTextSaver =
 /// It saves to the goal row from [goalCaptureTargetProvider], never to the
 /// derived id; a goal row that could not be read says so, with *Try again*.
 class GoalCheckInComposer extends ConsumerStatefulWidget {
-  const GoalCheckInComposer({
+  const new({
     required this.agentId,
     required this.goalTitle,
     this.categoryId,
@@ -276,7 +275,7 @@ class _GoalCheckInComposerState extends ConsumerState<GoalCheckInComposer> {
 /// The writing session's read-out: the time this check-in will count for,
 /// running or paused, with the controls to pause it or set it by hand.
 class _SessionRow extends StatelessWidget {
-  const _SessionRow({
+  const new({
     required this.timeSpent,
     required this.running,
     required this.edited,

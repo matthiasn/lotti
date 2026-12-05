@@ -17,7 +17,7 @@ import 'package:material_ui/material_ui.dart';
 /// [TaskHierarchyCrumb].
 @immutable
 class DesktopTaskHeaderProject {
-  const DesktopTaskHeaderProject({required this.label});
+  const new({required this.label});
 
   final String label;
 }
@@ -26,7 +26,7 @@ class DesktopTaskHeaderProject {
 /// and the leading category-name segment.
 @immutable
 class DesktopTaskHeaderCategory {
-  const DesktopTaskHeaderCategory({
+  const new({
     required this.label,
     required this.color,
   });
@@ -42,7 +42,7 @@ enum DesktopTaskHeaderDueUrgency { normal, today, overdue }
 /// Due-date payload for the metadata row.
 @immutable
 class DesktopTaskHeaderDueDate {
-  const DesktopTaskHeaderDueDate({
+  const new({
     required this.label,
     this.urgency = DesktopTaskHeaderDueUrgency.normal,
   });
@@ -55,7 +55,7 @@ class DesktopTaskHeaderDueDate {
 /// Riverpod-aware connector or by fixtures (Widgetbook, tests).
 @immutable
 class DesktopTaskHeaderData {
-  const DesktopTaskHeaderData({
+  const new({
     required this.title,
     required this.priority,
     required this.status,
@@ -100,7 +100,7 @@ class DesktopTaskHeaderData {
 ///    always-visible pill lanes are gone — metadata is set once and rarely
 ///    changed, so it no longer wears button-styled chrome on the page.
 class DesktopTaskHeader extends StatefulWidget {
-  const DesktopTaskHeader({
+  const new({
     required this.data,
     required this.onTitleSaved,
     this.onOpenDetails,
@@ -374,7 +374,7 @@ class _DesktopTaskHeaderState extends State<DesktopTaskHeader> {
 /// with no category and a project. Gating on the category alone would hide
 /// membership the user has.
 class TaskHierarchyCrumb extends StatelessWidget {
-  const TaskHierarchyCrumb({
+  const new({
     required this.category,
     required this.project,
     required this.onCategoryTap,
@@ -484,7 +484,7 @@ class TaskHierarchyCrumb extends StatelessWidget {
 /// crumb's own ink from medium to high emphasis instead, which [builder]
 /// receives as the resolved color.
 class _CrumbSegment extends StatelessWidget {
-  const _CrumbSegment({required this.builder, this.onTap});
+  const new({required this.builder, this.onTap});
 
   final Widget Function(BuildContext context, Color inkColor) builder;
   final VoidCallback? onTap;

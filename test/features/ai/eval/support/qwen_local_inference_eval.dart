@@ -10,7 +10,7 @@ export 'qwen_local_eval_config.dart';
 export 'qwen_local_eval_report.dart';
 
 class QwenLocalInferenceEvalRunner {
-  QwenLocalInferenceEvalRunner({
+  new({
     required this.provider,
     required this.repository,
     this.temperature = 0,

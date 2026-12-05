@@ -83,19 +83,17 @@ extension _GoalOutputPersistence on GoalAgentWorkflow {
       for (final action in strategy.snoozeRequests) {
         final nudge = byId[action.adId];
         if (nudge == null || nudge.status != NudgeStatus.active) continue;
-        final updated =
-            snoozeNudgeBannerEntity(
-                  nudge: NudgeEntityView.of(nudge)!,
-                  now: now,
-                  until: action.until,
-                  returnUtcOffsetMinutes: action.returnUtcOffsetMinutes,
-                  eventId: const Uuid().v5(
-                    Namespace.url.value,
-                    'lotti://goal-agent/${nudge.id}/snooze/$runKey/'
-                    '${action.until.toUtc().toIso8601String()}',
-                  ),
-                )
-                as GoalNudgeEntity;
+        final updated = snoozeNudgeBannerEntity(
+          nudge: NudgeEntityView.of(nudge)!,
+          now: now,
+          until: action.until,
+          returnUtcOffsetMinutes: action.returnUtcOffsetMinutes,
+          eventId: const Uuid().v5(
+            Namespace.url.value,
+            'lotti://goal-agent/${nudge.id}/snooze/$runKey/'
+            '${action.until.toUtc().toIso8601String()}',
+          ),
+        ) as GoalNudgeEntity;
         await _syncService.upsertEntity(updated);
         // A single model turn may request several successive quiet deadlines
         // for one banner. Fold each write into the next so no append-only event

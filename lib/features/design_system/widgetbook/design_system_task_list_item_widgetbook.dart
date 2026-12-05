@@ -17,7 +17,7 @@ WidgetbookComponent buildDesignSystemTaskListItemWidgetbookComponent() {
 }
 
 class _TaskListItemOverviewPage extends StatelessWidget {
-  const _TaskListItemOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +36,7 @@ class _TaskListItemOverviewPage extends StatelessWidget {
 }
 
 class _TaskListItemSection extends StatelessWidget {
-  const _TaskListItemSection({
+  const new({
     required this.title,
     required this.child,
   });
@@ -61,7 +61,7 @@ class _TaskListItemSection extends StatelessWidget {
 }
 
 class _TaskListItemVariants extends StatelessWidget {
-  const _TaskListItemVariants();
+  const new();
 
   @override
   Widget build(BuildContext context) {

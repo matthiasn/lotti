@@ -20,7 +20,7 @@ enum TaskAgentAssignmentStatus {
 /// Structured result returned by [assignCategoryDefaultTaskAgent].
 class TaskAgentAssignmentResult {
   /// Creates a result.
-  const TaskAgentAssignmentResult({
+  const new({
     required this.status,
     this.agent,
     this.error,
@@ -28,15 +28,14 @@ class TaskAgentAssignmentResult {
   });
 
   /// Assignment created [agent].
-  const TaskAgentAssignmentResult.assigned(AgentIdentityEntity agent)
+  const new assigned(AgentIdentityEntity agent)
     : this(status: TaskAgentAssignmentStatus.assigned, agent: agent);
 
   /// Assignment was intentionally skipped.
-  const TaskAgentAssignmentResult.skipped()
-    : this(status: TaskAgentAssignmentStatus.skipped);
+  const new skipped() : this(status: TaskAgentAssignmentStatus.skipped);
 
   /// Assignment failed with [error].
-  const TaskAgentAssignmentResult.failed(Object error, StackTrace stackTrace)
+  const new failed(Object error, StackTrace stackTrace)
     : this(
         status: TaskAgentAssignmentStatus.failed,
         error: error,

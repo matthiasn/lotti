@@ -64,20 +64,19 @@ void main() {
 
   AgentIdentityEntity identity({AgentConfig config = const AgentConfig()}) =>
       AgentDomainEntity.agent(
-            id: agentId,
-            agentId: agentId,
-            kind: AgentKinds.relationshipAgent,
-            displayName: 'Anna',
-            lifecycle: AgentLifecycle.active,
-            mode: AgentInteractionMode.autonomous,
-            allowedCategoryIds: const {},
-            currentStateId: '$agentId:state',
-            config: config,
-            createdAt: DateTime(2026, 8, 16),
-            updatedAt: DateTime(2026, 8, 16),
-            vectorClock: null,
-          )
-          as AgentIdentityEntity;
+        id: agentId,
+        agentId: agentId,
+        kind: AgentKinds.relationshipAgent,
+        displayName: 'Anna',
+        lifecycle: AgentLifecycle.active,
+        mode: AgentInteractionMode.autonomous,
+        allowedCategoryIds: const {},
+        currentStateId: '$agentId:state',
+        config: config,
+        createdAt: DateTime(2026, 8, 16),
+        updatedAt: DateTime(2026, 8, 16),
+        vectorClock: null,
+      ) as AgentIdentityEntity;
 
   ProviderContainer container({List<Override> overrides = const []}) {
     final c = ProviderContainer(
@@ -474,50 +473,43 @@ void main() {
     late MockAgentRepository agentRepository;
     late MockJournalDb journalDb;
 
-    final meliousProvider =
-        AiConfig.inferenceProvider(
-              id: 'melious-provider',
-              baseUrl: 'https://api.melious.ai',
-              apiKey: 'key',
-              name: 'Melious',
-              createdAt: DateTime(2026),
-              inferenceProviderType: InferenceProviderType.melious,
-            )
-            as AiConfigInferenceProvider;
-    final ollamaProvider =
-        AiConfig.inferenceProvider(
-              id: 'ollama-provider',
-              baseUrl: 'http://localhost:11434',
-              apiKey: '',
-              name: 'Ollama',
-              createdAt: DateTime(2026),
-              inferenceProviderType: InferenceProviderType.ollama,
-            )
-            as AiConfigInferenceProvider;
+    final meliousProvider = AiConfig.inferenceProvider(
+      id: 'melious-provider',
+      baseUrl: 'https://api.melious.ai',
+      apiKey: 'key',
+      name: 'Melious',
+      createdAt: DateTime(2026),
+      inferenceProviderType: InferenceProviderType.melious,
+    ) as AiConfigInferenceProvider;
+    final ollamaProvider = AiConfig.inferenceProvider(
+      id: 'ollama-provider',
+      baseUrl: 'http://localhost:11434',
+      apiKey: '',
+      name: 'Ollama',
+      createdAt: DateTime(2026),
+      inferenceProviderType: InferenceProviderType.ollama,
+    ) as AiConfigInferenceProvider;
 
-    AiConfigModel model(String id, String providerId) =>
-        AiConfig.model(
-              id: id,
-              name: id,
-              providerModelId: id == 'model-glm' ? meliousGlm52ModelId : id,
-              inferenceProviderId: providerId,
-              createdAt: DateTime(2026),
-              inputModalities: const [Modality.text],
-              outputModalities: const [Modality.text],
-              isReasoningModel: true,
-              supportsFunctionCalling: true,
-              description: id,
-            )
-            as AiConfigModel;
+    AiConfigModel model(String id, String providerId) => AiConfig.model(
+      id: id,
+      name: id,
+      providerModelId: id == 'model-glm' ? meliousGlm52ModelId : id,
+      inferenceProviderId: providerId,
+      createdAt: DateTime(2026),
+      inputModalities: const [Modality.text],
+      outputModalities: const [Modality.text],
+      isReasoningModel: true,
+      supportsFunctionCalling: true,
+      description: id,
+    ) as AiConfigModel;
 
     AiConfigInferenceProfile profile(String thinkingModelId) =>
         AiConfig.inferenceProfile(
-              id: profileId,
-              name: 'My profile',
-              createdAt: DateTime(2026),
-              thinkingModelId: thinkingModelId,
-            )
-            as AiConfigInferenceProfile;
+          id: profileId,
+          name: 'My profile',
+          createdAt: DateTime(2026),
+          thinkingModelId: thinkingModelId,
+        ) as AiConfigInferenceProfile;
 
     RelationshipEntry person({String? withProfileId, String? categoryId}) =>
         RelationshipEntry(

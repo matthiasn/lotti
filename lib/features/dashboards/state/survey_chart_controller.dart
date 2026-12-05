@@ -32,7 +32,7 @@ surveyChartDataControllerProvider = AsyncNotifierProvider.autoDispose
     );
 
 class SurveyChartDataController extends AsyncNotifier<List<JournalEntity>> {
-  SurveyChartDataController(this._providerArgs);
+  new(this._providerArgs);
 
   final ({String surveyType, DateTime rangeStart, DateTime rangeEnd})
   _providerArgs;

@@ -30,7 +30,7 @@ enum CompanionCardForm {
     largeHeight: 440,
   );
 
-  const CompanionCardForm({
+  new({
     required this.settingsKey,
     required this.smallHeight,
     required this.largeHeight,
@@ -70,7 +70,7 @@ const companionCardPersistDebounce = Duration(milliseconds: 300);
 /// logical pixels.
 @immutable
 class CompanionCardPlacement {
-  const CompanionCardPlacement({
+  const new({
     required this.x,
     required this.y,
     required this.height,
@@ -116,7 +116,7 @@ companionCardControllerProvider =
     );
 
 class CompanionCardController extends Notifier<CompanionCardPlacement> {
-  CompanionCardController(this.form);
+  new(this.form);
 
   final CompanionCardForm form;
 

@@ -16,7 +16,7 @@ WidgetbookComponent buildDesignSystemBreadcrumbsWidgetbookComponent() {
 }
 
 class _BreadcrumbsOverviewPage extends StatelessWidget {
-  const _BreadcrumbsOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +48,7 @@ class _BreadcrumbsOverviewPage extends StatelessWidget {
 }
 
 class _BreadcrumbSection extends StatelessWidget {
-  const _BreadcrumbSection({
+  const new({
     required this.title,
     required this.child,
   });
@@ -73,7 +73,7 @@ class _BreadcrumbSection extends StatelessWidget {
 }
 
 class _BreadcrumbStateMatrix extends StatelessWidget {
-  const _BreadcrumbStateMatrix();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -95,7 +95,7 @@ class _BreadcrumbStateMatrix extends StatelessWidget {
 }
 
 class _BreadcrumbStateRow extends StatelessWidget {
-  const _BreadcrumbStateRow({
+  const new({
     required this.title,
     required this.selected,
   });
@@ -177,7 +177,7 @@ class _BreadcrumbStateRow extends StatelessWidget {
 }
 
 class _BreadcrumbStateTile extends StatelessWidget {
-  const _BreadcrumbStateTile({
+  const new({
     required this.label,
     required this.child,
   });
@@ -202,7 +202,7 @@ class _BreadcrumbStateTile extends StatelessWidget {
 }
 
 class _BreadcrumbTrailExample extends StatelessWidget {
-  const _BreadcrumbTrailExample({
+  const new({
     required this.labels,
   });
 

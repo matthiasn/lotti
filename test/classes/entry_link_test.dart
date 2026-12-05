@@ -763,7 +763,7 @@ enum _GeneratedEntryLinkKind {
 }
 
 class _GeneratedEntryLink {
-  const _GeneratedEntryLink({
+  const new({
     required this.kind,
     required this.idSlot,
     required this.fromSlot,

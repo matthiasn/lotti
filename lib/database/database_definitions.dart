@@ -570,29 +570,29 @@ typedef DefinitionStamp = ({DateTime? updatedAt, VectorClock? vectorClock});
 
 /// The recency gate's verdict on an incoming definition.
 sealed class _GateDecision {
-  const _GateDecision();
+  const new();
 }
 
 /// Write the incoming version as it is.
 final class _Write extends _GateDecision {
-  const _Write();
+  const new();
 }
 
 /// Write the incoming version under the join of both clocks.
 final class _WriteJoined extends _GateDecision {
-  const _WriteJoined(this.clock);
+  const new(this.clock);
 
   final VectorClock clock;
 }
 
 /// Keep the stored version, under the join of both clocks.
 final class _KeepJoined extends _GateDecision {
-  const _KeepJoined(this.clock);
+  const new(this.clock);
 
   final VectorClock clock;
 }
 
 /// Keep the stored version unchanged.
 final class _Keep extends _GateDecision {
-  const _Keep();
+  const new();
 }

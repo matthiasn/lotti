@@ -33,9 +33,9 @@ enum VclockStatus {
 /// does, the edits are concurrent and surface as a conflict. [merge] takes the
 /// per-node maximum to fold two clocks into one.
 class VectorClock extends Equatable {
-  const VectorClock(this.vclock);
+  const new(this.vclock);
 
-  factory VectorClock.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       VectorClock(Map<String, int>.from(json));
 
   final Map<String, int> vclock;

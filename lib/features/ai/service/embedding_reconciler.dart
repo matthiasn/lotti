@@ -42,7 +42,7 @@ import 'package:lotti/features/ai/service/embedding_processor.dart';
 /// [retireReportsOfDeletedTasks] write registers directly, each under its
 /// entry's lock.
 class EmbeddingReconciler {
-  EmbeddingReconciler({
+  new({
     required this._store,
     required this._journalDb,
     required this._modelId,

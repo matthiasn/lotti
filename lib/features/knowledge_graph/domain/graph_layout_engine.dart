@@ -20,7 +20,7 @@ import 'package:lotti/features/knowledge_graph/domain/graph_models.dart';
 
 /// Computed world-space positions, origin-centered.
 class GraphLayout {
-  const GraphLayout(this.positions);
+  const new(this.positions);
 
   final Map<String, Offset> positions;
 }

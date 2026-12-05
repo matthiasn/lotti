@@ -17,7 +17,7 @@ WidgetbookComponent buildDesignSystemTextareaWidgetbookComponent() {
 }
 
 class _TextareaOverviewPage extends StatelessWidget {
-  const _TextareaOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +36,7 @@ class _TextareaOverviewPage extends StatelessWidget {
 }
 
 class _TextareaSection extends StatelessWidget {
-  const _TextareaSection({
+  const new({
     required this.title,
     required this.child,
   });
@@ -61,7 +61,7 @@ class _TextareaSection extends StatelessWidget {
 }
 
 class _TextareaVariants extends StatelessWidget {
-  const _TextareaVariants();
+  const new();
 
   @override
   Widget build(BuildContext context) {

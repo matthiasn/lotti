@@ -20,7 +20,7 @@ import 'package:material_ui/material_ui.dart';
 /// Sizes here are fixed control / accessibility dimensions (not layout
 /// spacing); layout gaps around the control come from `tokens.spacing`.
 class DsAiDiscButton extends StatelessWidget {
-  const DsAiDiscButton({
+  const new({
     required this.icon,
     required this.label,
     required this.onPressed,

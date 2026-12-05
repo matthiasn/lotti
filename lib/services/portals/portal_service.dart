@@ -1,12 +1,13 @@
 import 'dart:async';
 import 'dart:io';
+
 import 'package:dbus/dbus.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/services/domain_logging.dart';
 
 /// Constants for XDG Desktop Portal communication
 class PortalConstants {
-  const PortalConstants._();
+  const new _();
 
   static const String portalBusName = 'org.freedesktop.portal.Desktop';
   static const String portalPath = '/org/freedesktop/portal/desktop';

@@ -68,7 +68,7 @@ part 'relationship_agent_workflow_resolve_relationship_agent_model_part.dart';
 /// refs are structurally absent, ADR 0041 §5) → one bounded conversation
 /// at temperature 0 → persist every accumulated output in one transaction.
 class RelationshipAgentWorkflow with AgentErrorLogging {
-  RelationshipAgentWorkflow({
+  new({
     required this._repository,
     required this._syncService,
     required this._phaseA,
@@ -753,19 +753,17 @@ class RelationshipAgentWorkflow with AgentErrorLogging {
       for (final action in strategy.snoozeRequests) {
         final nudge = byId[action.adId];
         if (nudge == null || nudge.status != NudgeStatus.active) continue;
-        final updated =
-            snoozeNudgeBannerEntity(
-                  nudge: NudgeEntityView.of(nudge)!,
-                  now: now,
-                  until: action.until,
-                  returnUtcOffsetMinutes: action.returnUtcOffsetMinutes,
-                  eventId: const Uuid().v5(
-                    Namespace.url.value,
-                    'lotti://relationship-agent/${nudge.id}/snooze/$runKey/'
-                    '${action.until.toUtc().toIso8601String()}',
-                  ),
-                )
-                as RelationshipNudgeEntity;
+        final updated = snoozeNudgeBannerEntity(
+          nudge: NudgeEntityView.of(nudge)!,
+          now: now,
+          until: action.until,
+          returnUtcOffsetMinutes: action.returnUtcOffsetMinutes,
+          eventId: const Uuid().v5(
+            Namespace.url.value,
+            'lotti://relationship-agent/${nudge.id}/snooze/$runKey/'
+            '${action.until.toUtc().toIso8601String()}',
+          ),
+        ) as RelationshipNudgeEntity;
         await _syncService.upsertEntity(updated);
         byId[action.adId] = updated;
       }

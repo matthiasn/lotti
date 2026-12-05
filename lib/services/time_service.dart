@@ -17,7 +17,7 @@ typedef PersistRunningTimer = Future<void> Function(JournalEntity entry);
 const runningTimerAutosaveInterval = Duration(minutes: 5);
 
 class TimeService {
-  TimeService({
+  new({
     this._persistTimerStop,
     this._autosave,
     this._autosaveInterval = runningTimerAutosaveInterval,

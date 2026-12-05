@@ -143,7 +143,7 @@ final _todayKey = DateTime.utc(2026, 7, 17);
 /// A fixed two-week window for the seals habit: krill logged most days, steps
 /// short of the target today.
 class _FixedSignalStatus extends HabitSignalStatusController {
-  _FixedSignalStatus(super.habitId);
+  new(super.habitId);
 
   @override
   Future<HabitSignalStatus?> build() async {
@@ -198,7 +198,7 @@ class _FixedSignalStatus extends HabitSignalStatusController {
 }
 
 class _FixedSuggestions extends MeasurableSuggestionsController {
-  _FixedSuggestions() : super('krill-rations');
+  new() : super('krill-rations');
 
   @override
   Future<List<num>?> build() async => [3, 5, 8];
@@ -236,7 +236,7 @@ final List<HabitDefinition> _habits = [
 ];
 
 class _FixedHeatmapController extends HabitHeatmapController {
-  _FixedHeatmapController(this.data);
+  new(this.data);
 
   final HabitHeatmapData data;
 

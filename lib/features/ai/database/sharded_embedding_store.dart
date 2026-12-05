@@ -42,7 +42,7 @@ typedef ObjectBoxOpsFactory = Future<ObjectBoxOps> Function(String directory);
 
 /// A shard: an [ObjectBoxEmbeddingStore] paired with its [ObjectBoxOps].
 class _Shard {
-  _Shard({required this.store, required this.ops});
+  new({required this.store, required this.ops});
 
   final ObjectBoxEmbeddingStore store;
   final ObjectBoxOps ops;
@@ -54,7 +54,7 @@ class _Shard {
 /// drowning out results from small ones. Searches fan out to the relevant
 /// shards and merge results globally.
 class ShardedEmbeddingStore implements EmbeddingStore {
-  ShardedEmbeddingStore._({
+  new _({
     required this._basePath,
     required this._opsFactory,
     this.distanceCutoff = 0.7,

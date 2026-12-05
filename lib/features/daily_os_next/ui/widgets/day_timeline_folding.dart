@@ -8,12 +8,12 @@ import 'package:lotti/utils/date_utils_extension.dart';
 /// Pure math extracted from `day_timeline.dart` so the clustering and
 /// position invariants are directly unit/property-testable.
 class TimelineFoldingState {
-  TimelineFoldingState({
+  new({
     required this.startHour,
     required this.endHour,
     required this.segments,
   });
-  factory TimelineFoldingState.fromBlocks({
+  factory fromBlocks({
     required List<TimeBlock> blocks,
     required DateTime dayDate,
     required int startHour,
@@ -217,7 +217,7 @@ class TimelineFoldingState {
 }
 
 sealed class TimelineRegion {
-  const TimelineRegion({
+  const new({
     required this.startHour,
     required this.endHour,
   });
@@ -233,7 +233,7 @@ sealed class TimelineRegion {
 }
 
 class TimelineVisibleRegion extends TimelineRegion {
-  const TimelineVisibleRegion({
+  const new({
     required super.startHour,
     required super.endHour,
   });
@@ -243,7 +243,7 @@ class TimelineVisibleRegion extends TimelineRegion {
 }
 
 class TimelineFoldRegion extends TimelineRegion {
-  const TimelineFoldRegion({
+  const new({
     required super.startHour,
     required super.endHour,
     required this.isExpanded,

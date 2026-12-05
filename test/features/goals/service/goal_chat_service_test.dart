@@ -36,20 +36,19 @@ void main() {
 
   AgentIdentityEntity goalIdentity(AgentLifecycle lifecycle) =>
       AgentDomainEntity.agent(
-            id: 'goal-1',
-            agentId: 'goal-1',
-            kind: AgentKinds.goalAgent,
-            displayName: 'Goal',
-            lifecycle: lifecycle,
-            mode: AgentInteractionMode.autonomous,
-            allowedCategoryIds: const {},
-            currentStateId: 'goal-1:state',
-            config: const AgentConfig(),
-            createdAt: DateTime(2026),
-            updatedAt: DateTime(2026),
-            vectorClock: null,
-          )
-          as AgentIdentityEntity;
+        id: 'goal-1',
+        agentId: 'goal-1',
+        kind: AgentKinds.goalAgent,
+        displayName: 'Goal',
+        lifecycle: lifecycle,
+        mode: AgentInteractionMode.autonomous,
+        allowedCategoryIds: const {},
+        currentStateId: 'goal-1:state',
+        config: const AgentConfig(),
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+        vectorClock: null,
+      ) as AgentIdentityEntity;
 
   late MockAgentSyncService syncService;
   late MockAgentRepository repository;
@@ -424,38 +423,34 @@ void main() {
     final recordId = goalChatRecoveryRecordId('goal-1', 'message-orphan');
     late Map<String, AgentDomainEntity> stored;
 
-    final orphan =
-        AgentDomainEntity.agentMessage(
-              id: 'message-orphan',
-              agentId: 'goal-1',
-              threadId: 'message-orphan',
-              kind: AgentMessageKind.user,
-              createdAt: now,
-              vectorClock: null,
-              contentEntryId: 'payload-orphan',
-              metadata: const AgentMessageMetadata(),
-            )
-            as AgentMessageEntity;
+    final orphan = AgentDomainEntity.agentMessage(
+      id: 'message-orphan',
+      agentId: 'goal-1',
+      threadId: 'message-orphan',
+      kind: AgentMessageKind.user,
+      createdAt: now,
+      vectorClock: null,
+      contentEntryId: 'payload-orphan',
+      metadata: const AgentMessageMetadata(),
+    ) as AgentMessageEntity;
 
     ScheduledWakeEntity recovery({
       required ScheduledWakeStatus status,
       required DateTime scheduledAt,
       DateTime? leaseUntil,
-    }) =>
-        AgentDomainEntity.scheduledWake(
-              id: recordId,
-              agentId: 'goal-1',
-              scheduledAt: scheduledAt,
-              status: status,
-              reason: WakeReason.userMessage.name,
-              updatedAt: now,
-              vectorClock: const VectorClock({'host-b': 4}),
-              workspaceKey: goalChatRecoveryWorkspaceKey('message-orphan'),
-              triggerTokens: const ['goal-chat-message:message-orphan'],
-              leaseHostId: leaseUntil == null ? null : 'host-b',
-              leaseUntil: leaseUntil,
-            )
-            as ScheduledWakeEntity;
+    }) => AgentDomainEntity.scheduledWake(
+      id: recordId,
+      agentId: 'goal-1',
+      scheduledAt: scheduledAt,
+      status: status,
+      reason: WakeReason.userMessage.name,
+      updatedAt: now,
+      vectorClock: const VectorClock({'host-b': 4}),
+      workspaceKey: goalChatRecoveryWorkspaceKey('message-orphan'),
+      triggerTokens: const ['goal-chat-message:message-orphan'],
+      leaseHostId: leaseUntil == null ? null : 'host-b',
+      leaseUntil: leaseUntil,
+    ) as ScheduledWakeEntity;
 
     setUp(() {
       stored = {};
@@ -607,9 +602,10 @@ void main() {
       // The local write path resolves it against the tombstone (ADR 0068):
       // it is the tombstone's successor, so the new record stands. From a
       // null clock the tombstone's later deadline would have kept it deleted.
-      final persisted =
-          resolveLocalAgentWrite(persisted: tombstone, write: written)
-              as ScheduledWakeEntity;
+      final persisted = resolveLocalAgentWrite(
+        persisted: tombstone,
+        write: written,
+      ) as ScheduledWakeEntity;
       expect(persisted.deletedAt, isNull);
       expect(persisted.status, ScheduledWakeStatus.pending);
       expect(persisted.scheduledAt, now.toUtc().add(goalChatRecoveryGrace));

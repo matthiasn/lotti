@@ -53,16 +53,15 @@ void main() {
         final testDate = DateTime(2024, 3, 15);
         final measurableTypes = [
           EntityDefinition.measurableDataType(
-                id: 'test-measurement-id',
-                createdAt: testDate,
-                updatedAt: testDate,
-                displayName: 'Test Measurement',
-                description: 'Test description',
-                unitName: 'kg',
-                version: 1,
-                vectorClock: const VectorClock({'user': 0}),
-              )
-              as MeasurableDataType,
+            id: 'test-measurement-id',
+            createdAt: testDate,
+            updatedAt: testDate,
+            displayName: 'Test Measurement',
+            description: 'Test description',
+            unitName: 'kg',
+            version: 1,
+            vectorClock: const VectorClock({'user': 0}),
+          ) as MeasurableDataType,
         ];
 
         when(
@@ -186,16 +185,15 @@ void main() {
         final testDate = DateTime(2024, 3, 15);
         final measurableTypes = [
           EntityDefinition.measurableDataType(
-                id: 'test-measurement-id',
-                createdAt: testDate,
-                updatedAt: testDate,
-                displayName: 'Test Measurement',
-                description: 'Test description',
-                unitName: 'kg',
-                version: 1,
-                vectorClock: const VectorClock({'user': 0}),
-              )
-              as MeasurableDataType,
+            id: 'test-measurement-id',
+            createdAt: testDate,
+            updatedAt: testDate,
+            displayName: 'Test Measurement',
+            description: 'Test description',
+            unitName: 'kg',
+            version: 1,
+            vectorClock: const VectorClock({'user': 0}),
+          ) as MeasurableDataType,
         ];
 
         when(
@@ -326,21 +324,19 @@ void main() {
         );
 
         final testDate = DateTime(2024, 3, 15);
-        final habitDefinition =
-            EntityDefinition.habit(
-                  id: 'test-habit-id',
-                  createdAt: testDate,
-                  updatedAt: testDate,
-                  name: 'Daily Exercise',
-                  description: 'Exercise for 30 minutes',
-                  habitSchedule: const HabitSchedule.daily(
-                    requiredCompletions: 1,
-                  ),
-                  vectorClock: const VectorClock({'user': 0}),
-                  active: true,
-                  private: false,
-                )
-                as HabitDefinition;
+        final habitDefinition = EntityDefinition.habit(
+          id: 'test-habit-id',
+          createdAt: testDate,
+          updatedAt: testDate,
+          name: 'Daily Exercise',
+          description: 'Exercise for 30 minutes',
+          habitSchedule: const HabitSchedule.daily(
+            requiredCompletions: 1,
+          ),
+          vectorClock: const VectorClock({'user': 0}),
+          active: true,
+          private: false,
+        ) as HabitDefinition;
 
         when(
           () => mockJournalDb.getHabitById('test-habit-id'),

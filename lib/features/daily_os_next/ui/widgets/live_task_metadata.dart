@@ -13,7 +13,7 @@ import 'package:lotti/services/db_notification.dart';
 /// Live task fields needed by Daily OS plan surfaces.
 class LiveTaskMetadata {
   /// Creates task metadata.
-  const LiveTaskMetadata({
+  const new({
     this.title,
     this.coverArtId,
     this.coverArtCropX = 0.5,

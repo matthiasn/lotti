@@ -31,7 +31,7 @@ Map<String, dynamic>? _agentDomainEntityToJson(
 /// A single entry in a batched backfill request.
 @freezed
 abstract class BackfillRequestEntry with _$BackfillRequestEntry {
-  const factory BackfillRequestEntry({
+  const factory({
     /// The host UUID that originated the missing entry
     required String hostId,
 
@@ -39,7 +39,7 @@ abstract class BackfillRequestEntry with _$BackfillRequestEntry {
     required int counter,
   }) = _BackfillRequestEntry;
 
-  factory BackfillRequestEntry.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$BackfillRequestEntryFromJson(json);
 }
 
@@ -47,7 +47,7 @@ abstract class BackfillRequestEntry with _$BackfillRequestEntry {
 /// the version the advertiser holds, a deletion as much as a live row.
 @freezed
 abstract class DeepBackfillRecord with _$DeepBackfillRecord {
-  const factory DeepBackfillRecord({
+  const factory({
     required String id,
     required VectorClock vectorClock,
 
@@ -65,14 +65,14 @@ abstract class DeepBackfillRecord with _$DeepBackfillRecord {
     @JsonKey(includeIfNull: false) List<String>? agentIds,
   }) = _DeepBackfillRecord;
 
-  factory DeepBackfillRecord.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$DeepBackfillRecordFromJson(json);
 }
 
 /// One record a deep-backfill request asks for.
 @freezed
 abstract class DeepBackfillRequestRecord with _$DeepBackfillRequestRecord {
-  const factory DeepBackfillRequestRecord({
+  const factory({
     required String id,
 
     /// The requester holds no row for the record at all, so the answer
@@ -85,19 +85,19 @@ abstract class DeepBackfillRequestRecord with _$DeepBackfillRequestRecord {
     @Default(false) bool media,
   }) = _DeepBackfillRequestRecord;
 
-  factory DeepBackfillRequestRecord.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$DeepBackfillRequestRecordFromJson(json);
 }
 
 /// Inclusive counter range used by onboarding terminal-coverage chunks.
 @freezed
 abstract class SyncCounterRange with _$SyncCounterRange {
-  const factory SyncCounterRange({
+  const factory({
     required int start,
     required int end,
   }) = _SyncCounterRange;
 
-  factory SyncCounterRange.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$SyncCounterRangeFromJson(json);
 }
 
@@ -130,7 +130,7 @@ enum AgentWakeCoordinationKind {
 /// `fromJson`/`toJson`.
 @freezed
 sealed class SyncMessage with _$SyncMessage {
-  const factory SyncMessage.journalEntity({
+  const factory journalEntity({
     required String id,
     required String jsonPath,
     required VectorClock? vectorClock,
@@ -168,7 +168,7 @@ sealed class SyncMessage with _$SyncMessage {
     bool? includeAttachments,
   }) = SyncJournalEntity;
 
-  const factory SyncMessage.entityDefinition({
+  const factory entityDefinition({
     required EntityDefinition entityDefinition,
     required SyncEntryStatus status,
 
@@ -179,7 +179,7 @@ sealed class SyncMessage with _$SyncMessage {
     String? originatingHostId,
   }) = SyncEntityDefinition;
 
-  const factory SyncMessage.entryLink({
+  const factory entryLink({
     required EntryLink entryLink,
     required SyncEntryStatus status,
 
@@ -208,7 +208,7 @@ sealed class SyncMessage with _$SyncMessage {
   /// it (ADR 0136). [originatingHostId] is the host that sent it: the writer,
   /// or the device answering a backfill request. Both are absent from
   /// builds before ADR 0136.
-  const factory SyncMessage.aiConfig({
+  const factory aiConfig({
     required AiConfig aiConfig,
     required SyncEntryStatus status,
     int? versionStamp,
@@ -221,7 +221,7 @@ sealed class SyncMessage with _$SyncMessage {
   /// Carries no vector clock — receivers upsert by `profile.hostId` and use
   /// `profile.updatedAt` for last-write-wins. Profiles are presence-style
   /// state, not journal data, so they don't participate in gap detection.
-  const factory SyncMessage.syncNodeProfile({
+  const factory syncNodeProfile({
     @SyncNodeProfileWireConverter() required SyncNodeProfile profile,
   }) = SyncSyncNodeProfile;
 
@@ -245,7 +245,7 @@ sealed class SyncMessage with _$SyncMessage {
   /// [versionStamp] is the stamp the deletion took, ordered against config
   /// versions like [SyncAiConfig.versionStamp]; absent from older senders.
   /// [vectorClock] and [originatingHostId] are as on [SyncAiConfig].
-  const factory SyncMessage.aiConfigDelete({
+  const factory aiConfigDelete({
     required String id,
     bool? hardDelete,
     int? versionStamp,
@@ -259,7 +259,7 @@ sealed class SyncMessage with _$SyncMessage {
   /// (`SavedTaskFiltersRepository`: `updatedAt`, ties broken by content), and
   /// self-echoes are dropped via the `fromSync` flag on the apply path.
   /// Derived task counts are never synced.
-  const factory SyncMessage.savedTaskFilter({
+  const factory savedTaskFilter({
     required SavedTaskFilter filter,
     required SyncEntryStatus status,
   }) = SyncSavedTaskFilter;
@@ -270,12 +270,12 @@ sealed class SyncMessage with _$SyncMessage {
   /// tombstone, so a delete and a concurrent edit settle the same way on every
   /// device (the later stamp wins, the delete on a tie). It is absent from
   /// builds that predate it, whose deletes apply unconditionally.
-  const factory SyncMessage.savedTaskFilterDelete({
+  const factory savedTaskFilterDelete({
     required String id,
     DateTime? deletedAt,
   }) = SyncSavedTaskFilterDelete;
 
-  const factory SyncMessage.configFlag({
+  const factory configFlag({
     required String name,
     required String description,
     required bool status,
@@ -284,7 +284,7 @@ sealed class SyncMessage with _$SyncMessage {
     String? originatingHostId,
   }) = SyncConfigFlag;
 
-  const factory SyncMessage.themingSelection({
+  const factory themingSelection({
     required String lightThemeName,
     required String darkThemeName,
     required String themeMode,
@@ -298,7 +298,7 @@ sealed class SyncMessage with _$SyncMessage {
   /// settings key under last-write-wins keyed on [updatedAt] (epoch millis),
   /// mirroring [SyncThemingSelection]. It is a device-preference value, not
   /// journal data, so it does not participate in gap detection.
-  const factory SyncMessage.dailyOsUserName({
+  const factory dailyOsUserName({
     required String userName,
     required int updatedAt,
     required SyncEntryStatus status,
@@ -314,7 +314,7 @@ sealed class SyncMessage with _$SyncMessage {
   /// [SyncDailyOsUserName]. A device preference, not journal data: no gap
   /// detection. A build that predates this variant cannot decode it and
   /// skips it.
-  const factory SyncMessage.companionCustomization({
+  const factory companionCustomization({
     required String customization,
     required int updatedAt,
     required SyncEntryStatus status,
@@ -328,14 +328,14 @@ sealed class SyncMessage with _$SyncMessage {
   /// Like an inference provider's key it travels end-to-end encrypted; the
   /// token is a [SyncSecret], so the message never prints it. A device
   /// preference, not journal data: no gap detection.
-  const factory SyncMessage.gitHubAccount({
+  const factory gitHubAccount({
     required int updatedAt,
     required SyncEntryStatus status,
     SyncSecret? token,
     String? login,
   }) = SyncGitHubAccount;
 
-  const factory SyncMessage.notification({
+  const factory notification({
     required String id,
     required String jsonPath,
     required VectorClock vectorClock,
@@ -344,7 +344,7 @@ sealed class SyncMessage with _$SyncMessage {
     List<VectorClock>? coveredVectorClocks,
   }) = SyncNotification;
 
-  const factory SyncMessage.notificationStateUpdate({
+  const factory notificationStateUpdate({
     required String id,
     required VectorClock vectorClock,
     required String originatingHostId,
@@ -373,7 +373,7 @@ sealed class SyncMessage with _$SyncMessage {
   /// [coveredVectorClocks] are the clocks of earlier versions of the
   /// register this one superseded before it was sent; receivers record a
   /// receipt for each.
-  const factory SyncMessage.embeddingVectors({
+  const factory embeddingVectors({
     required String id,
     required String entityId,
     required String entityType,
@@ -396,7 +396,7 @@ sealed class SyncMessage with _$SyncMessage {
   /// [recipientUserId] and [recipientDeviceId] persists the suppression lease
   /// and acknowledges it. [coverageUpperBounds] captures the highest sequence
   /// counter included in the snapshot for every origin host known to sender.
-  const factory SyncMessage.onboardingSnapshotBegin({
+  const factory onboardingSnapshotBegin({
     required int protocolVersion,
     required String roundId,
     required String senderHostId,
@@ -411,7 +411,7 @@ sealed class SyncMessage with _$SyncMessage {
   /// Confirms that the target device durably installed the suppression lease.
   /// The recipient host id lets the sender defer stale backfill requests from
   /// exactly that new device while the round is active.
-  const factory SyncMessage.onboardingSnapshotAccepted({
+  const factory onboardingSnapshotAccepted({
     required int protocolVersion,
     required String roundId,
     required String senderHostId,
@@ -424,7 +424,7 @@ sealed class SyncMessage with _$SyncMessage {
   /// Authoritative burned counters from the sender host, compressed into
   /// inclusive ranges and chunked so one Matrix event stays bounded.
   @JsonSerializable(explicitToJson: true)
-  const factory SyncMessage.onboardingTerminalCounters({
+  const factory onboardingTerminalCounters({
     required int protocolVersion,
     required String roundId,
     required String senderHostId,
@@ -436,7 +436,7 @@ sealed class SyncMessage with _$SyncMessage {
   /// Ordered barrier for a history round. It is queued at low priority after
   /// every history row, so receiving it means all sendable snapshot rows were
   /// dispatched or exhausted their outbox retries.
-  const factory SyncMessage.onboardingSnapshotEnd({
+  const factory onboardingSnapshotEnd({
     required int protocolVersion,
     required String roundId,
     required String senderHostId,
@@ -448,7 +448,7 @@ sealed class SyncMessage with _$SyncMessage {
   /// Request to backfill missing entries identified by host ID and counter.
   /// Broadcast to all devices; any device with the entries can respond.
   /// Batched to reduce message overhead (up to 100 entries per request).
-  const factory SyncMessage.backfillRequest({
+  const factory backfillRequest({
     /// List of missing entries to request, each with hostId and counter
     required List<BackfillRequestEntry> entries,
 
@@ -474,7 +474,7 @@ sealed class SyncMessage with _$SyncMessage {
   /// the lists are empty; inside an outbox bundle they ride inline in the
   /// bundle's own gzipped manifest.
   @JsonSerializable(explicitToJson: true)
-  const factory SyncMessage.deepBackfillInventory({
+  const factory deepBackfillInventory({
     /// The round this batch belongs to, for correlation in logs.
     required String roundId,
 
@@ -517,7 +517,7 @@ sealed class SyncMessage with _$SyncMessage {
   /// Only [targetHostId] answers; the answers are ordinary payload messages.
   /// Large record lists travel as an attachment, as for the inventory.
   @JsonSerializable(explicitToJson: true)
-  const factory SyncMessage.deepBackfillRequest({
+  const factory deepBackfillRequest({
     /// The requester's `VectorClockService` host UUID.
     required String requesterId,
 
@@ -535,7 +535,7 @@ sealed class SyncMessage with _$SyncMessage {
   /// If unresolvable is true, the originating host cannot resolve its own
   /// counter (e.g., it was superseded before being recorded).
   /// Otherwise, the actual entry will be sent via a separate SyncJournalEntity.
-  const factory SyncMessage.backfillResponse({
+  const factory backfillResponse({
     /// The host UUID that originated the entry
     required String hostId,
 
@@ -585,7 +585,7 @@ sealed class SyncMessage with _$SyncMessage {
   ///
   /// Carries no vector clock and is not sequence-tracked: it is a transient
   /// repair request, not journal state.
-  const factory SyncMessage.mediaRequest({
+  const factory mediaRequest({
     /// Ids of the journal entries whose media is missing on `requesterId`.
     required List<String> entryIds,
 
@@ -612,7 +612,7 @@ sealed class SyncMessage with _$SyncMessage {
   /// fail its decoder with an error the sync pipeline retries instead of
   /// skipping. Under a name it does not know, each version skips the other's.
   @FreezedUnionValue('agentWakeCoverage')
-  const factory SyncMessage.agentWakeCoordination({
+  const factory agentWakeCoordination({
     /// The agent whose wake this describes.
     required String agentId,
 
@@ -655,7 +655,7 @@ sealed class SyncMessage with _$SyncMessage {
     @Default(<String>[]) List<String> clocklessInputs,
   }) = SyncAgentWakeCoordination;
 
-  const factory SyncMessage.agentEntity({
+  const factory agentEntity({
     required SyncEntryStatus status,
     @JsonKey(toJson: _agentDomainEntityToJson) AgentDomainEntity? agentEntity,
     String? jsonPath,
@@ -673,7 +673,7 @@ sealed class SyncMessage with _$SyncMessage {
     List<VectorClock>? coveredVectorClocks,
   }) = SyncAgentEntity;
 
-  const factory SyncMessage.agentLink({
+  const factory agentLink({
     required SyncEntryStatus status,
     AgentLink? agentLink,
     String? jsonPath,
@@ -692,7 +692,7 @@ sealed class SyncMessage with _$SyncMessage {
   /// call). Append-only and tiny, so it rides **inline** in the envelope (like
   /// [SyncEntryLink]) rather than as a file attachment. Receivers upsert by
   /// `event.id` under vector-clock dominance; a replayed id is a no-op.
-  const factory SyncMessage.consumptionEvent({
+  const factory consumptionEvent({
     required AiConsumptionEvent event,
     required SyncEntryStatus status,
 
@@ -710,7 +710,7 @@ sealed class SyncMessage with _$SyncMessage {
   /// Outbound wake runs write many agent entities and links in one logical
   /// cycle. The bundle keeps the per-item sync semantics intact while allowing
   /// the outbox to send a single sync envelope for the completed wake.
-  const factory SyncMessage.agentBundle({
+  const factory agentBundle({
     required String agentId,
     required String wakeRunKey,
     @Default(<SyncAgentEntity>[]) List<SyncAgentEntity> entities,
@@ -727,13 +727,12 @@ sealed class SyncMessage with _$SyncMessage {
   /// order on the receiver, exactly as if delivered individually. Children
   /// must not themselves be `SyncOutboxBundle` (no nesting) and must not carry
   /// media attachments — attachments always travel alone.
-  const factory SyncMessage.outboxBundle({
+  const factory outboxBundle({
     required List<SyncMessage> children,
     String? jsonPath,
     String? attachmentEventId,
     String? originatingHostId,
   }) = SyncOutboxBundle;
 
-  factory SyncMessage.fromJson(Map<String, dynamic> json) =>
-      _$SyncMessageFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$SyncMessageFromJson(json);
 }

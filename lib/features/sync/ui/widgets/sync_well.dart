@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// [SyncFlowSection]: that card elevates with border and shadow, and a well
 /// is the opposite move.
 class SyncWell extends StatelessWidget {
-  const SyncWell({
+  const new({
     required this.child,
     super.key,
     this.padding,

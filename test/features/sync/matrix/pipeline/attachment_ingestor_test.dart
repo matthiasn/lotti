@@ -49,7 +49,7 @@ Event _makeEvent({
 }
 
 class _GeneratedAttachmentObservation {
-  const _GeneratedAttachmentObservation({
+  const new({
     required this.eventSlot,
     required this.pathSlot,
     required this.withLeadingSlash,
@@ -77,7 +77,7 @@ class _GeneratedAttachmentObservation {
 }
 
 class _GeneratedAttachmentReplayScenario {
-  const _GeneratedAttachmentReplayScenario({required this.observations});
+  const new({required this.observations});
 
   final List<_GeneratedAttachmentObservation> observations;
 
@@ -112,7 +112,7 @@ class _GeneratedAttachmentReplayScenario {
 }
 
 class _GeneratedDominanceObservation {
-  const _GeneratedDominanceObservation({
+  const new({
     required this.eventSlot,
     required this.pathSlot,
     required this.agentPayload,
@@ -156,7 +156,7 @@ class _GeneratedDominanceObservation {
 }
 
 class _GeneratedDominanceScenario {
-  const _GeneratedDominanceScenario({required this.observations});
+  const new({required this.observations});
 
   final List<_GeneratedDominanceObservation> observations;
 

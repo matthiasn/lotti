@@ -60,7 +60,7 @@ enum _GeneratedPlainTextChunk {
 }
 
 class _GeneratedPlainEntryText {
-  const _GeneratedPlainEntryText(this.chunks);
+  const new(this.chunks);
 
   final List<_GeneratedPlainTextChunk> chunks;
 

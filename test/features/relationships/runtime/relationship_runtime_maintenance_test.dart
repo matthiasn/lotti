@@ -65,22 +65,20 @@ void main() {
   AgentIdentityEntity identity({
     String kind = AgentKinds.relationshipAgent,
     AgentLifecycle lifecycle = AgentLifecycle.active,
-  }) =>
-      AgentDomainEntity.agent(
-            id: agentId,
-            agentId: agentId,
-            kind: kind,
-            displayName: 'Anna',
-            lifecycle: lifecycle,
-            mode: AgentInteractionMode.autonomous,
-            allowedCategoryIds: const {},
-            currentStateId: '$agentId:state',
-            config: const AgentConfig(),
-            createdAt: testDate,
-            updatedAt: testDate,
-            vectorClock: null,
-          )
-          as AgentIdentityEntity;
+  }) => AgentDomainEntity.agent(
+    id: agentId,
+    agentId: agentId,
+    kind: kind,
+    displayName: 'Anna',
+    lifecycle: lifecycle,
+    mode: AgentInteractionMode.autonomous,
+    allowedCategoryIds: const {},
+    currentStateId: '$agentId:state',
+    config: const AgentConfig(),
+    createdAt: testDate,
+    updatedAt: testDate,
+    vectorClock: null,
+  ) as AgentIdentityEntity;
 
   String cadenceRecordId() => scheduledWakeRecordId(
     agentId,
@@ -146,19 +144,17 @@ void main() {
       'off: the count is last-writer-wins across devices, the outcome '
       'watermarks are not (ADR 0115)', () async {
     final workspace = relationshipEscalationWorkspaceKey('2026-08-08');
-    final retry =
-        AgentDomainEntity.scheduledWake(
-              id: scheduledWakeRecordId(agentId, workspaceKey: workspace),
-              agentId: agentId,
-              scheduledAt: now.add(const Duration(hours: 8)),
-              status: ScheduledWakeStatus.pending,
-              reason: WakeReason.scheduled.name,
-              updatedAt: testDate,
-              vectorClock: null,
-              workspaceKey: workspace,
-              triggerTokens: [workspace],
-            )
-            as ScheduledWakeEntity;
+    final retry = AgentDomainEntity.scheduledWake(
+      id: scheduledWakeRecordId(agentId, workspaceKey: workspace),
+      agentId: agentId,
+      scheduledAt: now.add(const Duration(hours: 8)),
+      status: ScheduledWakeStatus.pending,
+      reason: WakeReason.scheduled.name,
+      updatedAt: testDate,
+      vectorClock: null,
+      workspaceKey: workspace,
+      triggerTokens: [workspace],
+    ) as ScheduledWakeEntity;
     when(() => repository.getAgentState(agentId)).thenAnswer(
       (_) async => makeTestState(
         agentId: agentId,
@@ -200,19 +196,17 @@ void main() {
       'brings its retry forward by the count, which only shortens a '
       'deadline (ADR 0115)', () async {
     final workspace = relationshipEscalationWorkspaceKey('2026-08-08');
-    final retry =
-        AgentDomainEntity.scheduledWake(
-              id: scheduledWakeRecordId(agentId, workspaceKey: workspace),
-              agentId: agentId,
-              scheduledAt: now.add(const Duration(hours: 8)),
-              status: ScheduledWakeStatus.pending,
-              reason: WakeReason.scheduled.name,
-              updatedAt: testDate,
-              vectorClock: null,
-              workspaceKey: workspace,
-              triggerTokens: [workspace],
-            )
-            as ScheduledWakeEntity;
+    final retry = AgentDomainEntity.scheduledWake(
+      id: scheduledWakeRecordId(agentId, workspaceKey: workspace),
+      agentId: agentId,
+      scheduledAt: now.add(const Duration(hours: 8)),
+      status: ScheduledWakeStatus.pending,
+      reason: WakeReason.scheduled.name,
+      updatedAt: testDate,
+      vectorClock: null,
+      workspaceKey: workspace,
+      triggerTokens: [workspace],
+    ) as ScheduledWakeEntity;
     // 1.1.35 stamped `lastWakeAt` either way and bumped the count; it never
     // wrote `lastWakeFailedAt`.
     when(() => repository.getAgentState(agentId)).thenAnswer(
@@ -260,21 +254,19 @@ void main() {
     () async {
       final workspace = relationshipEscalationWorkspaceKey('2026-08-08');
       var configured = false;
-      final retry =
-          AgentDomainEntity.scheduledWake(
-                id: scheduledWakeRecordId(agentId, workspaceKey: workspace),
-                agentId: agentId,
-                scheduledAt: now.add(const Duration(hours: 8)),
-                status: ScheduledWakeStatus.pending,
-                reason: WakeReason.scheduled.name,
-                updatedAt: testDate,
-                vectorClock: null,
-                workspaceKey: workspace,
-                triggerTokens: [workspace, 'baseline'],
-                leaseHostId: 'old-host',
-                leaseUntil: now.add(const Duration(minutes: 5)),
-              )
-              as ScheduledWakeEntity;
+      final retry = AgentDomainEntity.scheduledWake(
+        id: scheduledWakeRecordId(agentId, workspaceKey: workspace),
+        agentId: agentId,
+        scheduledAt: now.add(const Duration(hours: 8)),
+        status: ScheduledWakeStatus.pending,
+        reason: WakeReason.scheduled.name,
+        updatedAt: testDate,
+        vectorClock: null,
+        workspaceKey: workspace,
+        triggerTokens: [workspace, 'baseline'],
+        leaseHostId: 'old-host',
+        leaseUntil: now.add(const Duration(minutes: 5)),
+      ) as ScheduledWakeEntity;
       // Backed off: the last wake failed, by the outcome watermarks every
       // device agrees on — not by the failure count, which is
       // last-writer-wins with the row (ADR 0115).

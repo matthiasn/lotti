@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../widget_test_utils.dart';
 
 class _Playback extends TtsPlaybackController {
-  _Playback(this.initial);
+  new(this.initial);
 
   final TtsPlaybackState initial;
   int stops = 0;

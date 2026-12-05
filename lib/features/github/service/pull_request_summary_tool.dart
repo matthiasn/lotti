@@ -20,7 +20,7 @@ abstract final class PullRequestSummaryToolArgs {
 /// reason names what was wrong with its shape, never its content, so it is
 /// safe to log and to tell the model.
 class PullRequestSummaryToolException implements Exception {
-  const PullRequestSummaryToolException(this.reason);
+  const new(this.reason);
 
   final String reason;
 

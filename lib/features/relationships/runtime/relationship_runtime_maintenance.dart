@@ -26,7 +26,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// relationship must never take the others (or another feature's
 /// maintenance) down with it.
 class RelationshipRuntimeMaintenance implements AgentRuntimeMaintenance {
-  RelationshipRuntimeMaintenance({
+  new({
     required this._agentService,
     required this._repository,
     required this._syncService,

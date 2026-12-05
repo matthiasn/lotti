@@ -48,7 +48,7 @@ TextStyle chartAxisLabelStyle(BuildContext context) {
 /// [kChartLeftAxisWidth] so they sit under the plot. Every bar and line card
 /// now shows identical, aligned dates at all widths.
 class DashboardChartDateAxis extends StatelessWidget {
-  const DashboardChartDateAxis({
+  const new({
     required this.rangeStart,
     required this.rangeEnd,
     this.dateOnly = false,
@@ -103,7 +103,7 @@ class DashboardChartDateAxis extends StatelessWidget {
 /// medium-emphasis) instead of the legacy half-opacity grey, so axis numbers
 /// stay legible — including for low-vision readers — in both themes.
 class ChartLabel extends StatelessWidget {
-  const ChartLabel(this.text, {super.key});
+  const new(this.text, {super.key});
 
   final String text;
 
@@ -341,7 +341,7 @@ Widget leftTitleWidgets(double value, TitleMeta meta) {
 /// evenly-spaced values (0/5k/10k/15k rather than the raw data max), which is
 /// what makes the value axis trustworthy and readable.
 class NiceAxis {
-  const NiceAxis({
+  const new({
     required this.min,
     required this.max,
     required this.interval,

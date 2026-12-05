@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 /// Detail-pane content when no tree node is selected. Centered gear glyph + "Settings" headline + the
 /// "pick a section" sub-copy.
 class EmptyRoot extends StatelessWidget {
-  const EmptyRoot({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

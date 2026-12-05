@@ -17,14 +17,12 @@ void main() {
   setUp(setUpTestGetIt);
   tearDown(tearDownTestGetIt);
 
-  const chartConfig =
-      DashboardItem.workoutChart(
-            workoutType: 'running',
-            displayName: 'Running calories',
-            color: '#0000FF',
-            valueType: WorkoutValueType.energy,
-          )
-          as DashboardWorkoutItem;
+  const chartConfig = DashboardItem.workoutChart(
+    workoutType: 'running',
+    displayName: 'Running calories',
+    color: '#0000FF',
+    valueType: WorkoutValueType.energy,
+  ) as DashboardWorkoutItem;
 
   final rangeStart = DateTime(2024, 3);
   final rangeEnd = DateTime(2024, 3, 31);

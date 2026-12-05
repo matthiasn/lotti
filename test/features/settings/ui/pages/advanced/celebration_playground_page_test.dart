@@ -348,7 +348,7 @@ void main() {
 /// Minimal MaterialApp host (localizations + Overlay) without the scroll wrapper
 /// `makeTestableWidget` adds, since the page is itself a [Scaffold].
 class _Host extends StatelessWidget {
-  const _Host({required this.child});
+  const new({required this.child});
 
   final Widget child;
 

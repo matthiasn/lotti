@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 /// Widget displaying the progress of sequence log population.
 /// Extracted from SequenceLogPopulateModal to enable direct testing.
 class SequenceLogPopulateProgress extends StatelessWidget {
-  const SequenceLogPopulateProgress({
+  const new({
     required this.state,
     super.key,
   });

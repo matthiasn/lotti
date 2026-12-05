@@ -27,7 +27,7 @@ import 'package:material_ui/material_ui.dart';
 /// Each card's staleness hint is measured against `clock.now()`, so a pinned
 /// clock (tests, manual captures) pins which devices read as unused.
 class SyncDevicesList extends ConsumerStatefulWidget {
-  const SyncDevicesList({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<SyncDevicesList> createState() => _SyncDevicesListState();
@@ -364,7 +364,7 @@ class _SyncDevicesListState extends ConsumerState<SyncDevicesList> {
 /// already closed, this is what keeps the settings/history hand-off from
 /// being lost in Maintenance.
 class _JustJoinedBanner extends StatelessWidget {
-  const _JustJoinedBanner({required this.device, required this.onDismiss});
+  const new({required this.device, required this.onDismiss});
 
   final SyncDeviceInfo device;
   final VoidCallback onDismiss;

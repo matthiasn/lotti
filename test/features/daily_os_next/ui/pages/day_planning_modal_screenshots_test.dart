@@ -180,7 +180,7 @@ DraftPlan _refineDraft() {
 /// Pins a fixed [CaptureState] so the modal renders deterministically
 /// without the recorder/transcription stack.
 class _FakeCaptureController extends CaptureController {
-  _FakeCaptureController(this._initial);
+  new(this._initial);
 
   final CaptureState _initial;
 
@@ -207,7 +207,7 @@ class _FakeCaptureController extends CaptureController {
 /// Realistic, deterministic corpus for the manual's fictional Director of
 /// Interplanetary Penguin Logistics.
 class _ReviewAgent extends MockDayAgent {
-  _ReviewAgent()
+  new()
     : super(
         parseLatency: Duration.zero,
         pendingLatency: Duration.zero,

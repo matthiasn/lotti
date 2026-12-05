@@ -57,7 +57,7 @@ void Function(JournalEntity)? createAnalysisCallback(
 
 /// Constants for image import operations.
 class ImageImportConstants {
-  const ImageImportConstants._();
+  const new _();
 
   /// Supported image file extensions for import.
   static Set<String> get supportedExtensions =>

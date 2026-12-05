@@ -25,7 +25,7 @@ part 'profile_seeding_service_builders.dart';
 /// start with zero profiles, and each provider setup surfaces exactly its own
 /// profile(s) instead of the full bundled catalog.
 class ProfileSeedingService {
-  const ProfileSeedingService({
+  const new({
     required AiConfigRepository aiConfigRepository,
     required this._domainLogger,
   }) : _repo = aiConfigRepository;

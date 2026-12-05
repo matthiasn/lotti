@@ -26,10 +26,9 @@ import 'package:lotti/features/front_agent/workflow/front_agent_contract.dart';
 /// agent's own thread, by the message id the door recorded — attributed
 /// text, never relayed through the front agent (decision 2).
 class FrontChatThreadBuilder {
-  const FrontChatThreadBuilder({required AgentRepository repository})
-    : this._(repository);
+  const new({required AgentRepository repository}) : this._(repository);
 
-  const FrontChatThreadBuilder._(this._repository);
+  const new _(this._repository);
 
   final AgentRepository _repository;
 

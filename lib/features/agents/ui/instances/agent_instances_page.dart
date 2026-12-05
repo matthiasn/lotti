@@ -24,7 +24,7 @@ const String _sortName = 'name';
 /// Settings → Agents → Instances page. Adapts the domain VMs into the
 /// shared [AgentListingShell].
 class AgentInstancesPage extends ConsumerWidget {
-  const AgentInstancesPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -64,9 +64,9 @@ class AgentInstancesPage extends ConsumerWidget {
 /// the axis matcher / group functions can recover the typed enums
 /// without decoding localized pill labels.
 class _AdaptedRows {
-  const _AdaptedRows({required this.rows, required this.hints});
+  const new({required this.rows, required this.hints});
 
-  factory _AdaptedRows.from(List<InstanceVm> vms, AppLocalizations messages) {
+  factory from(List<InstanceVm> vms, AppLocalizations messages) {
     final rows = <AgentListRowData>[];
     final hints = <String, _RowHint>{};
     for (final vm in vms) {
@@ -87,7 +87,7 @@ class _AdaptedRows {
 }
 
 class _RowHint {
-  const _RowHint({
+  const new({
     required this.type,
     required this.status,
     required this.soulId,

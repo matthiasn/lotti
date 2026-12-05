@@ -31,7 +31,7 @@ const int _kDeltaScale = 1000000;
 /// figure that turns "am I trending the wrong way" into an at-a-glance answer.
 /// A caption below notes that cost/energy/CO₂e are cloud-model-only.
 class ImpactKpiRow extends StatelessWidget {
-  const ImpactKpiRow({
+  const new({
     required this.totals,
     required this.selectedMetric,
     required this.onSelectMetric,
@@ -173,7 +173,7 @@ class ImpactKpiRow extends StatelessWidget {
 /// a named baseline. Tapping selects the metric; the active tile carries a teal
 /// border + tint, matching the design-system segmented-toggle selected state.
 class _ImpactKpiTile extends StatelessWidget {
-  const _ImpactKpiTile({
+  const new({
     required this.label,
     required this.figure,
     required this.selected,
@@ -270,7 +270,7 @@ class _ImpactKpiTile extends StatelessWidget {
 /// The selected tile's trend line: the shared [InsightsDeltaChip] (arrow + sign
 /// + valence colour) followed by the named "vs …" baseline.
 class _DeltaLine extends StatelessWidget {
-  const _DeltaLine({
+  const new({
     required this.current,
     required this.previous,
     required this.valence,

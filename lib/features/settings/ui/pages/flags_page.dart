@@ -23,7 +23,7 @@ import 'package:material_ui/material_ui.dart';
 /// it scroll. [FlagsBody] applies its own internal horizontal +
 /// vertical padding so this wrapper passes [EdgeInsets.zero].
 class FlagsPage extends StatelessWidget {
-  const FlagsPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -78,7 +78,7 @@ bool _flagMatchesQuery(
 /// without the surrounding `SliverBoxAdapterPage` chrome. Hosts the
 /// keyword search bar plus the filtered, grouped flag list.
 class FlagsBody extends ConsumerStatefulWidget {
-  const FlagsBody({
+  const new({
     super.key,
     this.displayedGroups = configFlagGroups,
   });
@@ -236,7 +236,7 @@ class _FlagsBodyState extends ConsumerState<FlagsBody> {
 /// them here searches here first and now finds nothing. Pointing at their new
 /// home is what keeps the move from reading as a removal.
 class _FlagsEmptySearch extends StatelessWidget {
-  const _FlagsEmptySearch();
+  const new();
 
   @override
   Widget build(BuildContext context) {

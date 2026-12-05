@@ -27,7 +27,7 @@ import 'package:material_ui/material_ui.dart';
 ///      want to sync" sheet: it repairs data rather than selecting what to
 ///      send, and a row with no clock cannot be ordered by any peer.
 class AdvancedRecoveryGroup extends StatefulWidget {
-  const AdvancedRecoveryGroup({
+  const new({
     required this.stats,
     required this.skipped,
     required this.coordinator,
@@ -202,9 +202,10 @@ class _AdvancedRecoveryGroupState extends State<AdvancedRecoveryGroup>
         isBusy: stats.isProcessing,
         onPressed: controllerBusy
             ? null
-            : () => ProviderScope.containerOf(context)
-                  .read(backfillStatsControllerProvider.notifier)
-                  .triggerFullBackfill(),
+            : () =>
+                  ProviderScope.containerOf(context)
+                      .read(backfillStatsControllerProvider.notifier)
+                      .triggerFullBackfill(),
       ),
       _RecoveryAction(
         icon: LottiIcons.restore,
@@ -218,9 +219,10 @@ class _AdvancedRecoveryGroupState extends State<AdvancedRecoveryGroup>
         isBusy: stats.isResetting,
         onPressed: (controllerBusy || unresolvable == 0)
             ? null
-            : () => ProviderScope.containerOf(context)
-                  .read(backfillStatsControllerProvider.notifier)
-                  .resetUnresolvable(),
+            : () =>
+                  ProviderScope.containerOf(context)
+                      .read(backfillStatsControllerProvider.notifier)
+                      .resetUnresolvable(),
       ),
       _RecoveryAction(
         icon: LottiIcons.replay,
@@ -234,9 +236,10 @@ class _AdvancedRecoveryGroupState extends State<AdvancedRecoveryGroup>
         isBusy: stats.isReRequesting,
         onPressed: (controllerBusy || requested == 0)
             ? null
-            : () => ProviderScope.containerOf(context)
-                  .read(backfillStatsControllerProvider.notifier)
-                  .triggerReRequest(),
+            : () =>
+                  ProviderScope.containerOf(context)
+                      .read(backfillStatsControllerProvider.notifier)
+                      .triggerReRequest(),
       ),
       _RecoveryAction(
         icon: LottiIcons.people,
@@ -410,7 +413,7 @@ class _AdvancedRecoveryGroupState extends State<AdvancedRecoveryGroup>
 enum _RecoveryTone { primary, ghost, dangerGhost }
 
 class _RecoveryAction extends StatelessWidget {
-  const _RecoveryAction({
+  const new({
     required this.icon,
     required this.title,
     required this.description,

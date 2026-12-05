@@ -20,7 +20,7 @@ enum GeneratedVerificationStepKind {
 }
 
 class GeneratedVerificationTransition {
-  const GeneratedVerificationTransition({
+  const new({
     required this.kind,
     required this.canceled,
     required this.stateDone,
@@ -101,7 +101,7 @@ class GeneratedVerificationTransition {
 }
 
 class GeneratedVerificationScenario {
-  const GeneratedVerificationScenario(this.transitions);
+  const new(this.transitions);
 
   final List<GeneratedVerificationTransition> transitions;
 

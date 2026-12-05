@@ -32,7 +32,7 @@ part 'day_agent_service_internals.dart';
 /// Daily OS day-agent lifecycle management.
 class DayAgentService {
   /// Creates a Daily OS day-agent service.
-  DayAgentService({
+  new({
     required this.agentService,
     required this.repository,
     required this.orchestrator,
@@ -594,17 +594,15 @@ class DayAgentService {
     if (trimmed.isEmpty) return null;
     final now = clock.now();
     final captureId = 'refine_capture:${_uuid.v4()}';
-    final capture =
-        AgentDomainEntity.capture(
-              id: captureId,
-              agentId: agentId,
-              transcript: trimmed,
-              capturedAt: now,
-              createdAt: now,
-              vectorClock: null,
-              dayId: dayId,
-            )
-            as CaptureEntity;
+    final capture = AgentDomainEntity.capture(
+      id: captureId,
+      agentId: agentId,
+      transcript: trimmed,
+      capturedAt: now,
+      createdAt: now,
+      vectorClock: null,
+      dayId: dayId,
+    ) as CaptureEntity;
     await syncService.upsertEntity(capture);
     onPersistedStateChanged?.call(captureId);
     return captureId;
@@ -974,24 +972,23 @@ class DayAgentService {
 bool _noCoordinatorWork() => false;
 
 sealed class _DigestRecovery {
-  const _DigestRecovery();
+  const new();
 
-  const factory _DigestRecovery.advance() = _AdvanceDigest;
-  const factory _DigestRecovery.preserve() = _PreserveDigest;
-  const factory _DigestRecovery.retry(ScheduledWakeEntity record) =
-      _RetryDigest;
+  const factory advance() = _AdvanceDigest;
+  const factory preserve() = _PreserveDigest;
+  const factory retry(ScheduledWakeEntity record) = _RetryDigest;
 }
 
 final class _AdvanceDigest extends _DigestRecovery {
-  const _AdvanceDigest();
+  const new();
 }
 
 final class _PreserveDigest extends _DigestRecovery {
-  const _PreserveDigest();
+  const new();
 }
 
 final class _RetryDigest extends _DigestRecovery {
-  const _RetryDigest(this.record);
+  const new(this.record);
 
   final ScheduledWakeEntity record;
 }

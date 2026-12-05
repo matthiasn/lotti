@@ -197,7 +197,7 @@ class InferenceProviderModelPickerModal {
 /// modal's own full-width top bar) rather than capped/centred, so the rows
 /// don't float inside the dialog on wide layouts.
 class _PickerScrollView extends StatelessWidget {
-  const _PickerScrollView({required this.child});
+  const new({required this.child});
 
   final Widget child;
 
@@ -210,7 +210,7 @@ class _PickerScrollView extends StatelessWidget {
 /// Page 1 of the multi-provider flow: a one-tap "Current default" shortcut
 /// (when it exists) followed by the provider list.
 class _ProviderPage extends StatelessWidget {
-  const _ProviderPage({
+  const new({
     required this.providerOrder,
     required this.modelsByProvider,
     required this.providersById,
@@ -279,7 +279,7 @@ class _ProviderPage extends StatelessWidget {
 /// Page 2 of the multi-provider flow (and the whole body in the single-provider
 /// case): the model rows for one provider.
 class _ModelList extends StatelessWidget {
-  const _ModelList({
+  const new({
     required this.models,
     required this.providerType,
     required this.defaultModelId,
@@ -324,7 +324,7 @@ class _ModelList extends StatelessWidget {
 /// Uses the shared [ModalUtils.modalTitleStyle] so the branded page-2 header
 /// matches the plain page-1 title exactly.
 class _ProviderPageTitle extends StatelessWidget {
-  const _ProviderPageTitle({required this.provider});
+  const new({required this.provider});
 
   final AiConfigInferenceProvider? provider;
 
@@ -361,7 +361,7 @@ class _ProviderPageTitle extends StatelessWidget {
 /// provider list). [tightTop] trims the top padding so a second caption sits
 /// closer to the row above it.
 class _SectionLabel extends StatelessWidget {
-  const _SectionLabel({required this.text, this.tightTop = false});
+  const new({required this.text, this.tightTop = false});
 
   final String text;
   final bool tightTop;

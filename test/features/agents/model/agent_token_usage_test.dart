@@ -15,7 +15,7 @@ AgentLifecycle _generatedTokenLifecycle(_GeneratedTokenLifecycle lifecycle) {
 }
 
 class _GeneratedTokenSummary {
-  const _GeneratedTokenSummary({
+  const new({
     required this.modelSlot,
     required this.inputTokens,
     required this.outputTokens,
@@ -54,7 +54,7 @@ class _GeneratedTokenSummary {
 }
 
 class _GeneratedInstanceBreakdown {
-  const _GeneratedInstanceBreakdown({
+  const new({
     required this.lifecycle,
     required this.summaries,
   });

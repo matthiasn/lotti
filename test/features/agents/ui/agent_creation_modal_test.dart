@@ -17,7 +17,7 @@ import '../../../test_helper.dart';
 import '../test_utils.dart';
 
 class _FakeInferenceProfileController extends InferenceProfileController {
-  _FakeInferenceProfileController(this._profiles);
+  new(this._profiles);
 
   final List<AiConfig> _profiles;
 
@@ -27,7 +27,7 @@ class _FakeInferenceProfileController extends InferenceProfileController {
 
 /// Controller that emits from a [StreamController], enabling dynamic updates.
 class _DynamicInferenceProfileController extends InferenceProfileController {
-  _DynamicInferenceProfileController(this._streamController);
+  new(this._streamController);
 
   final StreamController<List<AiConfig>> _streamController;
 

@@ -6,10 +6,10 @@ import 'package:lotti/logic/health_workout_types.dart';
 /// Collected once per read so each series is queried a single time however
 /// often the tree references it.
 class SignalNeeds {
-  SignalNeeds();
+  new();
 
   /// Builds the needs of [rule] and everything below it.
-  factory SignalNeeds.of(AutoCompleteRule rule) => SignalNeeds()..collect(rule);
+  factory of(AutoCompleteRule rule) => SignalNeeds()..collect(rule);
 
   final quantitativeTypes = <String>{};
   final measurableIds = <String>{};

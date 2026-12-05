@@ -267,7 +267,7 @@ class _CapturedController extends CaptureController {
 }
 
 class _PendingParseAgent extends MockDayAgent {
-  _PendingParseAgent()
+  new()
     : super(
         parseLatency: Duration.zero,
         pendingLatency: Duration.zero,

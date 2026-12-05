@@ -197,7 +197,7 @@ void configureFrameworkErrorSuppression({
 enum _FrameworkErrorReportKind { full, summary, suppressed }
 
 class _FrameworkErrorReport {
-  const _FrameworkErrorReport({
+  const new({
     required this.kind,
     required this.fingerprint,
     required this.errorType,
@@ -213,7 +213,7 @@ class _FrameworkErrorReport {
 }
 
 class _FrameworkErrorState {
-  _FrameworkErrorState(
+  new(
     this.lastReportedAt, {
     required this.fingerprint,
     required this.errorType,
@@ -230,7 +230,7 @@ class _FrameworkErrorState {
 }
 
 class _FrameworkErrorLimiter {
-  _FrameworkErrorLimiter({
+  new({
     this.summaryEvery = _defaultFrameworkErrorSummaryEvery,
     this.summaryInterval = _defaultFrameworkErrorSummaryInterval,
     this.scheduleIntervalSummaries = true,
@@ -364,7 +364,7 @@ class _FrameworkErrorLimiter {
 }
 
 class _RepeatedFlutterFrameworkError {
-  const _RepeatedFlutterFrameworkError();
+  const new();
 
   @override
   String toString() => 'Repeated Flutter framework error';

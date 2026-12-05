@@ -32,7 +32,7 @@ enum ManualLanguage {
   danish('da'),
   swedish('sv');
 
-  const ManualLanguage(this.languageCode);
+  new(this.languageCode);
 
   final String languageCode;
 

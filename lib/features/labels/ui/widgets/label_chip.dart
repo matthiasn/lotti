@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// and the name (ellipsized on overflow). The tooltip and accessibility label
 /// expose the description when present, otherwise the name.
 class LabelChip extends StatelessWidget {
-  const LabelChip({
+  const new({
     required this.label,
     super.key,
   });

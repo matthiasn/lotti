@@ -68,7 +68,7 @@ enum _PreferenceSurface {
   keyboardShortcuts('/settings/keyboard-shortcuts'),
   celebrations('/settings/advanced/animations');
 
-  const _PreferenceSurface(this.route);
+  new(this.route);
 
   final String route;
 }

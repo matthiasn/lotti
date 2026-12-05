@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// stays visually continuous with what it replaced (no sizing token matches a
 /// 6px bar height).
 class TaskEstimateProgressBar extends StatelessWidget {
-  const TaskEstimateProgressBar({
+  const new({
     required this.tracked,
     required this.estimate,
     super.key,

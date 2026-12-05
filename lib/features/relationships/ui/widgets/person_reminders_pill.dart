@@ -27,7 +27,7 @@ import 'package:material_ui/material_ui.dart';
 /// Shown only for an enrolled person: someone without reminders is offered
 /// them by the briefing card, which asks how often before it turns them on.
 class PersonRemindersPill extends StatelessWidget {
-  const PersonRemindersPill({required this.relationship, super.key});
+  const new({required this.relationship, super.key});
 
   final RelationshipEntry relationship;
 
@@ -89,7 +89,7 @@ Future<void> showPersonRemindersSheet({
 /// through the same lazy-create call every enrolment door uses, so the new
 /// rhythm takes effect now rather than at the next daily tick.
 class PersonRemindersSheet extends ConsumerStatefulWidget {
-  const PersonRemindersSheet({required this.relationship, super.key});
+  const new({required this.relationship, super.key});
 
   final RelationshipEntry relationship;
 

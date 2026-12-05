@@ -32,7 +32,7 @@ import 'package:material_ui/material_ui.dart';
 /// confirmed fact is something already settled, so it reads as plain text
 /// with its rarer actions behind a menu.
 class AgentKnowledgePanel extends ConsumerWidget {
-  const AgentKnowledgePanel({required this.agentId, super.key});
+  const new({required this.agentId, super.key});
 
   /// Whose knowledge this is.
   final String agentId;
@@ -148,7 +148,7 @@ class AgentKnowledgePanel extends ConsumerWidget {
 
 /// A group's key — the label for the facts under it, not metadata to fade.
 class _GroupLabel extends StatelessWidget {
-  const _GroupLabel(this.label);
+  const new(this.label);
 
   final String label;
 
@@ -170,7 +170,7 @@ class _GroupLabel extends StatelessWidget {
 /// answer under it — Confirm the positive way forward, Forget the quiet way
 /// out.
 class _Proposal extends ConsumerWidget {
-  const _Proposal({required this.agentId, required this.entry});
+  const new({required this.agentId, required this.entry});
 
   final String agentId;
   final PlannerKnowledgeEntity entry;
@@ -209,7 +209,7 @@ class _Proposal extends ConsumerWidget {
 /// review, its tags — and Edit and Forget behind one menu, so a long list
 /// reads as facts rather than as rows of buttons.
 class _ConfirmedFact extends ConsumerWidget {
-  const _ConfirmedFact({required this.agentId, required this.entry});
+  const new({required this.agentId, required this.entry});
 
   final String agentId;
   final PlannerKnowledgeEntity entry;
@@ -373,7 +373,7 @@ Future<void> _retract(
 /// and closes only once that succeeds; a save that fails keeps the sheet
 /// open on the user's words with the reason under them.
 class _KnowledgeEditForm extends StatefulWidget {
-  const _KnowledgeEditForm({required this.entry, required this.onSave});
+  const new({required this.entry, required this.onSave});
 
   final PlannerKnowledgeEntity entry;
 

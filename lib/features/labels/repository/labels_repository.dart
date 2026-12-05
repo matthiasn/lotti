@@ -35,7 +35,7 @@ final labelsRepositoryProvider = Provider<LabelsRepository>((ref) {
 /// rejected suggestions are not re-proposed. See the feature README for the
 /// suppression coupling rules.
 class LabelsRepository {
-  LabelsRepository(
+  new(
     this._persistenceLogic,
     this._journalDb,
     this._entitiesCacheService,

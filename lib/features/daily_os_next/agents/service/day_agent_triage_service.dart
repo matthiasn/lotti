@@ -15,7 +15,7 @@ const _uuid = Uuid();
 /// the public method.
 class DayAgentTriageService {
   /// Creates the triage collaborator.
-  DayAgentTriageService({
+  new({
     required this.journalDb,
     required this.journalRepository,
     required this.reads,

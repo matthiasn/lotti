@@ -356,17 +356,16 @@ void main() {
         final since = DateTime.utc(2026, 7, 22, 9);
         ChangeSetEntity diff(String id, DateTime createdAt) =>
             AgentDomainEntity.changeSet(
-                  id: id,
-                  agentId: 'agent-1',
-                  taskId: 'day_agent_plan:dayplan-2026-07-22',
-                  threadId: 'thread-1',
-                  runKey: 'run-$id',
-                  status: ChangeSetStatus.pending,
-                  items: const [],
-                  createdAt: createdAt,
-                  vectorClock: null,
-                )
-                as ChangeSetEntity;
+              id: id,
+              agentId: 'agent-1',
+              taskId: 'day_agent_plan:dayplan-2026-07-22',
+              threadId: 'thread-1',
+              runKey: 'run-$id',
+              status: ChangeSetStatus.pending,
+              items: const [],
+              createdAt: createdAt,
+              vectorClock: null,
+            ) as ChangeSetEntity;
         when(
           () => planService.pendingPlanDiffsForDay(
             agentId: 'agent-1',
@@ -413,17 +412,16 @@ void main() {
       () async {
         ChangeSetEntity diff(String id, String runKey) =>
             AgentDomainEntity.changeSet(
-                  id: id,
-                  agentId: 'agent-1',
-                  taskId: 'day_agent_plan:dayplan-2026-07-22',
-                  threadId: 'thread-1',
-                  runKey: runKey,
-                  status: ChangeSetStatus.pending,
-                  items: const [],
-                  createdAt: DateTime.utc(2026, 7, 22),
-                  vectorClock: null,
-                )
-                as ChangeSetEntity;
+              id: id,
+              agentId: 'agent-1',
+              taskId: 'day_agent_plan:dayplan-2026-07-22',
+              threadId: 'thread-1',
+              runKey: runKey,
+              status: ChangeSetStatus.pending,
+              items: const [],
+              createdAt: DateTime.utc(2026, 7, 22),
+              vectorClock: null,
+            ) as ChangeSetEntity;
         when(
           () => planService.pendingPlanDiffsForDay(
             agentId: 'agent-1',

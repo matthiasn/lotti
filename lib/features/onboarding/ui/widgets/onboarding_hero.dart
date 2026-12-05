@@ -58,7 +58,7 @@ List<Color> onboardingAuroraColors(Color accent) {
 /// the API-key step passes the chosen provider's brand colour so the backdrop
 /// shifts to that provider's hue once the user has picked one.
 class OnboardingBackdrop extends StatelessWidget {
-  const OnboardingBackdrop({this.nodeCount = 26, this.accent, super.key});
+  const new({this.nodeCount = 26, this.accent, super.key});
 
   final int nodeCount;
   final Color? accent;
@@ -110,7 +110,7 @@ class OnboardingBackdrop extends StatelessWidget {
 /// Keeps later onboarding steps quiet enough for form controls: the organism is
 /// still alive, but it fades before it sits under titles, cards, and text fields.
 class _BackdropContentScrim extends StatelessWidget {
-  const _BackdropContentScrim({required this.tokens});
+  const new({required this.tokens});
 
   final DsTokens tokens;
 
@@ -198,7 +198,7 @@ Widget buildOnboardingHeroVisual(
 /// sync with transcription and image-generation progress. Only its footprint
 /// grows to the onboarding hero scale, using design-system spacing.
 class OnboardingThinkingBarsHero extends StatelessWidget {
-  const OnboardingThinkingBarsHero({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -233,7 +233,7 @@ BlendMode _onboardingAuroraBlendMode(Brightness brightness) =>
 /// `Colors.transparent` would interpolate transparent black into a light panel
 /// and produce a visible grey band before the stop becomes opaque.
 class _HeroArtworkFrame extends StatelessWidget {
-  const _HeroArtworkFrame({
+  const new({
     required this.backgroundColor,
     required this.artworkColor,
     required this.child,
@@ -290,7 +290,7 @@ String onboardingCompanionWelcomeLine(AppLocalizations messages) =>
 /// promise, the action stack and skip below; that stack leads with the demo
 /// when [onExploreDemo] is wired.
 class OnboardingHeroPanel extends StatelessWidget {
-  const OnboardingHeroPanel({
+  const new({
     required this.onConnect,
     required this.onSkip,
     this.onExploreDemo,
@@ -489,7 +489,7 @@ class OnboardingHeroPanel extends StatelessWidget {
 /// The three things onboarding asks for, numbered, each a title over a line
 /// saying what it is for.
 class _WelcomeSteps extends StatelessWidget {
-  const _WelcomeSteps({required this.steps});
+  const new({required this.steps});
 
   final List<(String title, String detail)> steps;
 

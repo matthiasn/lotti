@@ -21,7 +21,7 @@ enum _QuickRefinement { tooMuch, moveLighter, addBuffer }
 /// where you are. Saved or recoverable recordings remain one tap away on
 /// Activity.
 class DayPage extends ConsumerStatefulWidget {
-  const DayPage({
+  const new({
     required this.draft,
     this.hasPlan = true,
     this.onCheckIn,
@@ -60,7 +60,7 @@ class DayPage extends ConsumerStatefulWidget {
 /// accessibility text sizes, where they would crowd out the day), and the
 /// day's next step sits beside the field, in thumb reach.
 class _DayReviewFooter extends StatelessWidget {
-  const _DayReviewFooter({
+  const new({
     required this.draft,
     required this.onRefineWords,
     required this.onQuickRefinement,
@@ -102,7 +102,7 @@ class _DayReviewFooter extends StatelessWidget {
 
 /// The drafted plan's one-tap refinements, each sent to Refine as if said.
 class _QuickRefinementChips extends StatelessWidget {
-  const _QuickRefinementChips({required this.onSelected});
+  const new({required this.onSelected});
 
   final ValueChanged<_QuickRefinement> onSelected;
 
@@ -154,7 +154,7 @@ class _QuickRefinementChips extends StatelessWidget {
 /// shutdown. Either way it is the page's one filled button — the day's next
 /// step is always its primary action.
 class _DayStageAction extends StatelessWidget {
-  const _DayStageAction({
+  const new({
     required this.draft,
     required this.onCommit,
     required this.onShutdown,
@@ -184,7 +184,7 @@ class _DayStageAction extends StatelessWidget {
 /// Daily OS has no inference route yet the composer would lead nowhere, so
 /// the footer is the single "Set up Daily OS" action instead.
 class _NoPlanFooter extends StatelessWidget {
-  const _NoPlanFooter({
+  const new({
     required this.day,
     required this.onSubmitCheckIn,
     required this.onOpenSetup,
@@ -267,7 +267,7 @@ class _NoPlanFooter extends StatelessWidget {
 /// header: a glyph and its words in `alert.warning` ink, and the action that
 /// fixes it. No card of its own, so it does not compete with the briefing.
 class _DailyOsSetupNudge extends StatelessWidget {
-  const _DailyOsSetupNudge({
+  const new({
     required this.status,
     required this.onOpenSettings,
   });
@@ -337,7 +337,7 @@ class _DailyOsSetupNudge extends StatelessWidget {
 /// agenda, the activity and the composer share a left edge and a width on
 /// every tab instead of each finding its own. Non-binding on a phone.
 class _OnPageColumn extends StatelessWidget {
-  const _OnPageColumn({required this.child});
+  const new({required this.child});
 
   final Widget child;
 

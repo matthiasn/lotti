@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 /// month [items].
 @immutable
 class DesignSystemCalendarMonthRailSection {
-  const DesignSystemCalendarMonthRailSection({
+  const new({
     required this.yearLabel,
     required this.items,
   });
@@ -20,7 +20,7 @@ class DesignSystemCalendarMonthRailSection {
 /// current month; a null [onPressed] renders it disabled/dimmed.
 @immutable
 class DesignSystemCalendarMonthRailItem {
-  const DesignSystemCalendarMonthRailItem({
+  const new({
     required this.label,
     required this.selected,
     this.key,
@@ -41,7 +41,7 @@ class DesignSystemCalendarMonthRailItem {
 /// Renders each [DesignSystemCalendarMonthRailSection] as a year divider plus
 /// a column of hoverable, selectable month buttons.
 class CalendarMonthRail extends StatelessWidget {
-  const CalendarMonthRail({
+  const new({
     required this.monthSections,
     super.key,
   });
@@ -78,7 +78,7 @@ class CalendarMonthRail extends StatelessWidget {
 }
 
 class _CalendarYearDivider extends StatelessWidget {
-  const _CalendarYearDivider({
+  const new({
     required this.label,
   });
 
@@ -113,7 +113,7 @@ class _CalendarYearDivider extends StatelessWidget {
 }
 
 class _CalendarMonthRailButton extends StatefulWidget {
-  const _CalendarMonthRailButton({
+  const new({
     required this.item,
   });
 

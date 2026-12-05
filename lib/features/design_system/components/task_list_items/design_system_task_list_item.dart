@@ -29,7 +29,7 @@ enum DesignSystemTaskListItemVisualState {
 
 /// A category badge displayed alongside the task title.
 class DesignSystemTaskCategory {
-  const DesignSystemTaskCategory({
+  const new({
     required this.label,
     this.badgeTone = DesignSystemBadgeTone.primary,
   });
@@ -42,7 +42,7 @@ class DesignSystemTaskCategory {
 ///
 /// Designed to be stacked in a list with dividers between items.
 class DesignSystemTaskListItem extends StatelessWidget {
-  const DesignSystemTaskListItem({
+  const new({
     required this.title,
     required this.priority,
     required this.status,
@@ -108,7 +108,7 @@ class DesignSystemTaskListItem extends StatelessWidget {
 }
 
 class _TaskTitleContent extends StatelessWidget {
-  const _TaskTitleContent({
+  const new({
     required this.title,
     required this.spec,
     this.category,
@@ -232,7 +232,7 @@ List<InlineSpan> _taskMetadataSpans({
 }
 
 class _StatusIndicator extends StatelessWidget {
-  const _StatusIndicator({
+  const new({
     required this.status,
     required this.statusLabel,
     required this.spec,
@@ -273,7 +273,7 @@ class _StatusIndicator extends StatelessWidget {
 }
 
 class _TaskListItemSpec {
-  const _TaskListItemSpec({
+  const new({
     required this.itemGap,
     required this.metaGap,
     required this.metaIconGap,
@@ -286,7 +286,7 @@ class _TaskListItemSpec {
     required this.statusStyle,
   });
 
-  factory _TaskListItemSpec.fromTokens(DsTokens tokens) {
+  factory fromTokens(DsTokens tokens) {
     return _TaskListItemSpec(
       itemGap: tokens.spacing.step3,
       metaGap: tokens.spacing.step5,

@@ -67,7 +67,7 @@ JournalAudio _persistedAudio(AudioNote note, {String id = 'audio_001'}) {
 /// transcriber, a real file-backed outbox in a temp directory, and a
 /// persistence seam that records what reached the journal.
 class _Bench {
-  _Bench._({
+  new _({
     required this.recorder,
     required this.transcriber,
     required this.ampController,
@@ -77,7 +77,7 @@ class _Bench {
     required this.persistenceLogic,
   });
 
-  factory _Bench.create({bool persistSucceeds = true}) {
+  factory create({bool persistSucceeds = true}) {
     final recorder = MockAudioRecorderRepository();
     final transcriber = MockAudioTranscriptionService();
     final ampController = StreamController<Amplitude>.broadcast();
@@ -387,9 +387,8 @@ void main() {
     test('journal rejection surfaces audioPersistFailed and never touches '
         'the outbox', () async {
       bench = _Bench.create(persistSucceeds: false);
-      getIt
-        ..unregister<PersistenceLogic>()
-        ..registerSingleton<PersistenceLogic>(bench.persistenceLogic);
+      await getIt.unregister<PersistenceLogic>();
+      getIt.registerSingleton<PersistenceLogic>(bench.persistenceLogic);
       bench.stubTranscript('never used');
       final container = bench.aliveContainer(outbox: bench.outbox);
       addTearDown(container.dispose);
@@ -803,28 +802,24 @@ void main() {
 
     test('the profile transcription target is forwarded to the '
         'transcriber', () async {
-      final provider =
-          AiConfig.inferenceProvider(
-                id: 'p-profile',
-                baseUrl: 'http://localhost',
-                apiKey: 'k',
-                name: 'Profile Provider',
-                createdAt: _now,
-                inferenceProviderType: InferenceProviderType.genericOpenAi,
-              )
-              as AiConfigInferenceProvider;
-      final model =
-          AiConfig.model(
-                id: 'm-profile',
-                name: 'Profile Model',
-                providerModelId: 'profile-model',
-                inferenceProviderId: 'p-profile',
-                createdAt: _now,
-                inputModalities: const [Modality.audio],
-                outputModalities: const [Modality.text],
-                isReasoningModel: false,
-              )
-              as AiConfigModel;
+      final provider = AiConfig.inferenceProvider(
+        id: 'p-profile',
+        baseUrl: 'http://localhost',
+        apiKey: 'k',
+        name: 'Profile Provider',
+        createdAt: _now,
+        inferenceProviderType: InferenceProviderType.genericOpenAi,
+      ) as AiConfigInferenceProvider;
+      final model = AiConfig.model(
+        id: 'm-profile',
+        name: 'Profile Model',
+        providerModelId: 'profile-model',
+        inferenceProviderId: 'p-profile',
+        createdAt: _now,
+        inputModalities: const [Modality.audio],
+        outputModalities: const [Modality.text],
+        isReasoningModel: false,
+      ) as AiConfigModel;
       when(
         () => bench.transcriber.transcribe(any(), target: any(named: 'target')),
       ).thenAnswer((_) async => 'targeted transcript');
@@ -861,26 +856,24 @@ void main() {
         () async {
           AiConfigInferenceProvider provider(InferenceProviderType type) =>
               AiConfig.inferenceProvider(
-                    id: 'p-${type.name}',
-                    baseUrl: 'http://localhost',
-                    apiKey: 'k',
-                    name: type.name,
-                    createdAt: _now,
-                    inferenceProviderType: type,
-                  )
-                  as AiConfigInferenceProvider;
+                id: 'p-${type.name}',
+                baseUrl: 'http://localhost',
+                apiKey: 'k',
+                name: type.name,
+                createdAt: _now,
+                inferenceProviderType: type,
+              ) as AiConfigInferenceProvider;
           AiConfigModel model(String id, List<Modality> input) =>
               AiConfig.model(
-                    id: 'm-$id',
-                    name: id,
-                    providerModelId: id,
-                    inferenceProviderId: 'p',
-                    createdAt: _now,
-                    inputModalities: input,
-                    outputModalities: const [Modality.text],
-                    isReasoningModel: false,
-                  )
-                  as AiConfigModel;
+                id: 'm-$id',
+                name: id,
+                providerModelId: id,
+                inferenceProviderId: 'p',
+                createdAt: _now,
+                inputModalities: input,
+                outputModalities: const [Modality.text],
+                isReasoningModel: false,
+              ) as AiConfigModel;
           final whisper = (
             provider: provider(InferenceProviderType.whisper),
             model: model('whisper-large-v3', const [Modality.audio]),
@@ -1303,28 +1296,24 @@ void main() {
     test('a profile target and an attribution session travel to the '
         'transcriber together', () async {
       final attribution = _registerTranscriptAttribution();
-      final provider =
-          AiConfig.inferenceProvider(
-                id: 'p-profile',
-                baseUrl: 'http://localhost',
-                apiKey: 'k',
-                name: 'Profile Provider',
-                createdAt: _now,
-                inferenceProviderType: InferenceProviderType.genericOpenAi,
-              )
-              as AiConfigInferenceProvider;
-      final model =
-          AiConfig.model(
-                id: 'm-profile',
-                name: 'Profile Model',
-                providerModelId: 'profile-model',
-                inferenceProviderId: 'p-profile',
-                createdAt: _now,
-                inputModalities: const [Modality.audio],
-                outputModalities: const [Modality.text],
-                isReasoningModel: false,
-              )
-              as AiConfigModel;
+      final provider = AiConfig.inferenceProvider(
+        id: 'p-profile',
+        baseUrl: 'http://localhost',
+        apiKey: 'k',
+        name: 'Profile Provider',
+        createdAt: _now,
+        inferenceProviderType: InferenceProviderType.genericOpenAi,
+      ) as AiConfigInferenceProvider;
+      final model = AiConfig.model(
+        id: 'm-profile',
+        name: 'Profile Model',
+        providerModelId: 'profile-model',
+        inferenceProviderId: 'p-profile',
+        createdAt: _now,
+        inputModalities: const [Modality.audio],
+        outputModalities: const [Modality.text],
+        isReasoningModel: false,
+      ) as AiConfigModel;
       when(
         () => bench.transcriber.transcribe(
           any(),
@@ -1369,26 +1358,23 @@ void main() {
       _registerTranscriptAttribution();
       AiConfigInferenceProvider provider(InferenceProviderType type) =>
           AiConfig.inferenceProvider(
-                id: 'p-${type.name}',
-                baseUrl: 'http://localhost',
-                apiKey: 'k',
-                name: type.name,
-                createdAt: _now,
-                inferenceProviderType: type,
-              )
-              as AiConfigInferenceProvider;
-      AiConfigModel model(String id, List<Modality> input) =>
-          AiConfig.model(
-                id: 'm-$id',
-                name: id,
-                providerModelId: id,
-                inferenceProviderId: 'p',
-                createdAt: _now,
-                inputModalities: input,
-                outputModalities: const [Modality.text],
-                isReasoningModel: false,
-              )
-              as AiConfigModel;
+            id: 'p-${type.name}',
+            baseUrl: 'http://localhost',
+            apiKey: 'k',
+            name: type.name,
+            createdAt: _now,
+            inferenceProviderType: type,
+          ) as AiConfigInferenceProvider;
+      AiConfigModel model(String id, List<Modality> input) => AiConfig.model(
+        id: 'm-$id',
+        name: id,
+        providerModelId: id,
+        inferenceProviderId: 'p',
+        createdAt: _now,
+        inputModalities: input,
+        outputModalities: const [Modality.text],
+        isReasoningModel: false,
+      ) as AiConfigModel;
       final whisper = (
         provider: provider(InferenceProviderType.whisper),
         model: model('whisper-large-v3', const [Modality.audio]),
@@ -1524,7 +1510,7 @@ void main() {
           );
         }
         container.dispose();
-        getIt.unregister<TranscriptAttributionCoordinator>();
+        await getIt.unregister<TranscriptAttributionCoordinator>();
         attribution.unregister();
       }
     });

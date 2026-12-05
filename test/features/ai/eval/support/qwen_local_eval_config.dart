@@ -82,7 +82,7 @@ const defaultQwenLocalEvalScenarios = [
 ];
 
 class QwenLocalEvalProfile {
-  const QwenLocalEvalProfile({
+  const new({
     required this.name,
     required this.providerModelId,
     required this.modelClass,
@@ -102,7 +102,7 @@ class QwenLocalEvalProfile {
 }
 
 class QwenLocalEvalScenario {
-  const QwenLocalEvalScenario({
+  const new({
     required this.id,
     required this.userPrompt,
     required this.exposedToolNames,

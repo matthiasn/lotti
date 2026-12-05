@@ -12,7 +12,7 @@ import '../../helpers/test_people.dart';
 /// Serves a fixed People list, most recently contacted first — the order
 /// the real list arrives in, which the picker re-sorts by name.
 class _FixedPeople extends RelationshipsListController {
-  _FixedPeople(this.items);
+  new(this.items);
 
   final List<RelationshipListItem> items;
 

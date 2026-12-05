@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 /// upcoming-event date or a status). Shared by the overview cards and the
 /// detail hero so overlay chrome stays consistent.
 class EventOverlayPill extends StatelessWidget {
-  const EventOverlayPill({required this.label, this.dotColor, super.key});
+  const new({required this.label, this.dotColor, super.key});
 
   final String label;
   final Color? dotColor;

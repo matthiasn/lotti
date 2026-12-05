@@ -235,7 +235,7 @@ enum _GeneratedImagePathToken {
 }
 
 class _GeneratedAssetPathScenario {
-  const _GeneratedAssetPathScenario({
+  const new({
     required this.isAndroid,
     required this.includePlatformMarker,
     required this.prefixParts,
@@ -270,7 +270,7 @@ class _GeneratedAssetPathScenario {
 }
 
 class _GeneratedImagePathScenario {
-  const _GeneratedImagePathScenario({
+  const new({
     required this.directoryParts,
     required this.fileStem,
     required this.extension,

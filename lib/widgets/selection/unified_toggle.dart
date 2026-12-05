@@ -47,7 +47,7 @@ enum UnifiedToggleVariant {
 }
 
 class UnifiedToggle extends StatelessWidget {
-  const UnifiedToggle({
+  const new({
     required this.value,
     required this.onChanged,
     this.variant = UnifiedToggleVariant.normal,

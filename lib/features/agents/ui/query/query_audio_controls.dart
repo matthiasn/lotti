@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Explicit playback of a saved answer through the existing local TTS engine.
 class QueryAnswerSpeechButton extends ConsumerWidget {
-  const QueryAnswerSpeechButton({
+  const new({
     required this.chatKey,
     required this.answerId,
     super.key,
@@ -68,7 +68,7 @@ class QueryAnswerSpeechButton extends ConsumerWidget {
 /// Timing generation is an explicit action: opening a quote never uploads a
 /// recording. Existing timings can be played without an inference provider.
 class QueryEvidenceAudioControls extends ConsumerWidget {
-  const QueryEvidenceAudioControls({
+  const new({
     required this.chatKey,
     required this.actionId,
     required this.evidence,
@@ -199,7 +199,7 @@ class QueryEvidenceAudioControls extends ConsumerWidget {
 }
 
 class _AudioStatus extends StatelessWidget {
-  const _AudioStatus({required this.status, this.playingLabel});
+  const new({required this.status, this.playingLabel});
   final QueryAudioStatus status;
   final String? playingLabel;
   @override

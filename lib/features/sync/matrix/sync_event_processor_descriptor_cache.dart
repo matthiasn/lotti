@@ -2,7 +2,7 @@ part of 'sync_event_processor.dart';
 
 /// Download/decode failed before any local cache write was attempted.
 class _SyncDescriptorFetchException extends FileSystemException {
-  const _SyncDescriptorFetchException(super.message, super.path);
+  const new(super.message, super.path);
 }
 
 /// Descriptor-driven attachment fetching with in-flight deduplication —

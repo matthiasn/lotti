@@ -178,13 +178,11 @@ void main() {
       );
       expect(lightVisual, isA<OnboardingThinkingBarsHero>());
 
-      final darkVisual =
-          buildOnboardingHeroVisual(
-                OnboardingHeroStyle.constellation,
-                tokens: dsTokensDark,
-                brightness: Brightness.dark,
-              )
-              as NeuralConstellation;
+      final darkVisual = buildOnboardingHeroVisual(
+        OnboardingHeroStyle.constellation,
+        tokens: dsTokensDark,
+        brightness: Brightness.dark,
+      ) as NeuralConstellation;
       expect(darkVisual.nodeColor, dsTokensDark.colors.aiProvider.ollama.color);
       expect(
         darkVisual.lineColor,
@@ -243,13 +241,11 @@ void main() {
           blendMode: BlendMode.plus,
         ),
       ]) {
-        final crystallize =
-            buildOnboardingHeroVisual(
-                  OnboardingHeroStyle.crystallize,
-                  tokens: theme.tokens,
-                  brightness: theme.brightness,
-                )
-                as CrystallizeHero;
+        final crystallize = buildOnboardingHeroVisual(
+          OnboardingHeroStyle.crystallize,
+          tokens: theme.tokens,
+          brightness: theme.brightness,
+        ) as CrystallizeHero;
         expect(
           crystallize.cardColor,
           theme.tokens.colors.background.level02,
@@ -259,22 +255,18 @@ void main() {
           theme.tokens.colors.text.highEmphasis,
         );
 
-        final aurora =
-            buildOnboardingHeroVisual(
-                  OnboardingHeroStyle.aurora,
-                  tokens: theme.tokens,
-                  brightness: theme.brightness,
-                )
-                as AuroraHero;
+        final aurora = buildOnboardingHeroVisual(
+          OnboardingHeroStyle.aurora,
+          tokens: theme.tokens,
+          brightness: theme.brightness,
+        ) as AuroraHero;
         expect(aurora.blendMode, theme.blendMode);
 
-        final waveform =
-            buildOnboardingHeroVisual(
-                  OnboardingHeroStyle.waveform,
-                  tokens: theme.tokens,
-                  brightness: theme.brightness,
-                )
-                as WaveformTextHero;
+        final waveform = buildOnboardingHeroVisual(
+          OnboardingHeroStyle.waveform,
+          tokens: theme.tokens,
+          brightness: theme.brightness,
+        ) as WaveformTextHero;
         expect(
           waveform.textColor,
           theme.tokens.colors.text.highEmphasis,

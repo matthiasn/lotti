@@ -15,7 +15,7 @@ enum GeneratedPathSeparator {
 }
 
 class GeneratedPathSegment {
-  const GeneratedPathSegment({
+  const new({
     required this.seed,
     required this.shape,
   });
@@ -38,7 +38,7 @@ class GeneratedPathSegment {
 }
 
 class GeneratedAttachmentIndexKey {
-  const GeneratedAttachmentIndexKey({
+  const new({
     required this.segments,
     required this.leadingSeparatorCount,
     required this.leadingSeparator,
@@ -71,7 +71,7 @@ class GeneratedAttachmentIndexKey {
 }
 
 class GeneratedPayloadId {
-  const GeneratedPayloadId({
+  const new({
     required this.parts,
     required this.separator,
     required this.prefix,
@@ -172,7 +172,7 @@ extension AnyFileUtilsPath on glados.Any {
 // ---------------------------------------------------------------------------
 
 class GeneratedEntityScenario {
-  const GeneratedEntityScenario({required this.meta});
+  const new({required this.meta});
 
   final Metadata meta;
 

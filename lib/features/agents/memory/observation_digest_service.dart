@@ -22,7 +22,7 @@ import 'package:openai_dart/openai_dart.dart';
 /// the consumption log. The tool name is also what the retention sweep reads
 /// (`observationDigestToolNamesByKind`).
 class ObservationDigestKind {
-  const ObservationDigestKind({
+  const new({
     required this.toolName,
     required this.automationId,
     required this.automationDisplayName,
@@ -100,7 +100,7 @@ String observationMonth(DateTime at) {
 
 /// A stored digest of one month of the agent's observations.
 class ObservationDigest {
-  const ObservationDigest({
+  const new({
     required this.month,
     required this.noteIds,
     required this.text,
@@ -240,7 +240,7 @@ String observationDigestPlaceholder(int notes) =>
 /// additive context, and a digest that could not be read or written must
 /// not cost the wake.
 class ObservationDigestService {
-  ObservationDigestService({
+  new({
     required CloudInferenceRepository inferenceRepository,
     required this._repository,
     required this._syncService,

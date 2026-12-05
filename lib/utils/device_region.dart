@@ -18,7 +18,7 @@ const _deviceRegionChannel = MethodChannel(deviceRegionChannelName);
 /// fetched natively over [deviceRegionChannelName]. Every other platform
 /// carries the region in [Platform.localeName].
 class DeviceRegion {
-  const DeviceRegion({this.methodChannel = _deviceRegionChannel});
+  const new({this.methodChannel = _deviceRegionChannel});
 
   final MethodChannel methodChannel;
 

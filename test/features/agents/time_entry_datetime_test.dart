@@ -24,7 +24,7 @@ enum _TimezoneSuffixShape {
 }
 
 class _GeneratedLocalTimestamp {
-  const _GeneratedLocalTimestamp({
+  const new({
     required this.year,
     required this.month,
     required this.daySeed,
@@ -69,7 +69,7 @@ class _GeneratedLocalTimestamp {
 }
 
 class _GeneratedInvalidLocalTimestamp {
-  const _GeneratedInvalidLocalTimestamp({
+  const new({
     required this.shape,
     required this.year,
     required this.month,
@@ -127,7 +127,7 @@ class _GeneratedInvalidLocalTimestamp {
 }
 
 class _GeneratedTimezoneTimestamp {
-  const _GeneratedTimezoneTimestamp({
+  const new({
     required this.base,
     required this.suffixShape,
   });
@@ -155,7 +155,7 @@ class _GeneratedTimezoneTimestamp {
 }
 
 class _GeneratedTimeOfDay {
-  const _GeneratedTimeOfDay({
+  const new({
     required this.hour,
     required this.minute,
   });

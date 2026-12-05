@@ -14,7 +14,7 @@ import 'package:lotti/features/ai/skills/built_in_skills.dart';
 /// subject where it has something to say: an event lends its title, its time
 /// and its note, and the language its record is kept in.
 class ImageAnalysisFraming {
-  const ImageAnalysisFraming({
+  const new({
     required this.skill,
     required this.taskFramed,
     this.subjectContext,

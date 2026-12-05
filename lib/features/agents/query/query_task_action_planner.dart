@@ -16,7 +16,7 @@ import 'package:lotti/features/agents/workflow/change_set_builder.dart';
 
 /// Live task state offered to action planning, never a neighbour's raw notes.
 class QueryTaskActionContext {
-  const QueryTaskActionContext({
+  const new({
     required this.taskId,
     required this.input,
     required this.dependencies,
@@ -86,12 +86,11 @@ const _repairInstruction =
 /// planner keeps the model's answer and drops the actions, rather than
 /// failing the whole reply.
 class QueryTaskActionTargetUnavailable extends FormatException {
-  const QueryTaskActionTargetUnavailable()
-    : super('Task action target unavailable');
+  const new() : super('Task action target unavailable');
 }
 
 class QueryTaskActionPlanner {
-  const QueryTaskActionPlanner({required this.inference});
+  const new({required this.inference});
 
   final QueryTextInference inference;
 

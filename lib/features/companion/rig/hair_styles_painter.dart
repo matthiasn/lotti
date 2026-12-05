@@ -98,7 +98,7 @@ Color _lit(Offset at, Color base, CompanionPalette c) {
 /// The paints every coil of one layer is drawn with, made once per layer
 /// rather than per coil: a layer paints hundreds of coils every frame.
 class _CoilPaints {
-  _CoilPaints(CompanionPalette c)
+  new(CompanionPalette c)
     : shade = Paint()..color = c.hairShade.withValues(alpha: 0.5),
       light = Paint()
         ..color = c.hairLight.withValues(alpha: 0.6)

@@ -15,7 +15,7 @@ bool isGitHubRepoName(String repo) =>
 /// A GitHub repository: `owner/repo`.
 @immutable
 class GitHubRepository {
-  const GitHubRepository({required this.owner, required this.repo});
+  const new({required this.owner, required this.repo});
 
   final String owner;
   final String repo;

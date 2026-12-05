@@ -38,7 +38,7 @@ import 'package:lotti/database/sync_db.dart';
 /// as a fallback for direct/resync enqueue paths. The exact-binding LRU makes
 /// that normal double-call idempotent without weakening either call site.
 class SyncSequenceCache {
-  SyncSequenceCache(this._syncDatabase);
+  new(this._syncDatabase);
 
   final SyncDatabase _syncDatabase;
 

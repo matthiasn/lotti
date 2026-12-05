@@ -55,12 +55,11 @@ typedef ReadVectorClock = Future<VectorClock?> Function(String entityId);
 /// conversation history). It must return a [ToolExecutionResult] with at
 /// minimum the [ToolExecutionResult.success] and [ToolExecutionResult.output]
 /// fields populated.
-typedef ExecuteToolHandler =
-    Future<ToolExecutionResult> Function(
-      String toolName,
-      Map<String, dynamic> args,
-      ConversationManager manager,
-    );
+typedef ExecuteToolHandler = Future<ToolExecutionResult> Function(
+  String toolName,
+  Map<String, dynamic> args,
+  ConversationManager manager,
+);
 
 /// [ConversationStrategy] implementation for the Task Agent.
 ///
@@ -85,7 +84,7 @@ typedef ExecuteToolHandler =
 /// response (which may contain `<think>` tags or other reasoning) is captured
 /// separately via [recordFinalResponse] and can be persisted as a thought.
 class TaskAgentStrategy extends ConversationStrategy {
-  TaskAgentStrategy({
+  new({
     required this.executor,
     required this.syncService,
     required this._domainLogger,

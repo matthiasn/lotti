@@ -10,7 +10,7 @@ import 'package:lotti/features/habits/state/habits_state.dart';
 /// from the goal (not how many days "failed" an absolute bar), and a gentle
 /// gain-framed pointer ("kept X of Y") at the single habit most worth a focus.
 class HabitChartStats {
-  const HabitChartStats({
+  const new({
     required this.dailyRates,
     required this.rollingAverage,
     required this.currentAverage,

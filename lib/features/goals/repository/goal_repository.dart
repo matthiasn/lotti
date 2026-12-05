@@ -22,7 +22,7 @@ import 'package:lotti/logic/services/metadata_service.dart';
 /// [goalEntryUuidV5Input]) and an existing row is updated rather than
 /// duplicated.
 class GoalRepository {
-  GoalRepository({
+  new({
     required this._journalDb,
     required this._persistenceLogic,
     required this._metadataService,
@@ -171,16 +171,14 @@ class GoalRepository {
     if (trimmed.isEmpty) return null;
     final goal = await getGoalForAgent(agentId);
     if (goal == null) return null;
-    final entry =
-        JournalEntity.journalEntry(
-              entryText: EntryText(plainText: trimmed),
-              meta: await _persistenceLogic.createMetadata(
-                dateFrom: clock.now(),
-                categoryId: goal.meta.categoryId,
-                private: goal.meta.private,
-              ),
-            )
-            as JournalEntry;
+    final entry = JournalEntity.journalEntry(
+      entryText: EntryText(plainText: trimmed),
+      meta: await _persistenceLogic.createMetadata(
+        dateFrom: clock.now(),
+        categoryId: goal.meta.categoryId,
+        private: goal.meta.private,
+      ),
+    ) as JournalEntry;
     if (!(await _persistenceLogic.createDbEntity(entry) ?? false)) {
       return null;
     }

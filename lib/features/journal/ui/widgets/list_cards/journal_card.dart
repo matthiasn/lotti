@@ -36,7 +36,7 @@ part 'journal_card_habit_completion_content_state_part.dart';
 /// Resolves an entry to the slots of [_EntryCardScaffold]. One method per type
 /// keeps the per-type presentation explicit and testable.
 class _EntryCardContent extends StatelessWidget {
-  const _EntryCardContent({
+  const new({
     required this.item,
     required this.showLinkedDuration,
   });

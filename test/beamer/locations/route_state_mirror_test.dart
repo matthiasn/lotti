@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 /// Calls [mirrorRouteState] from inside a build, the way Beamer's delegate
 /// calls `buildPages`, and records what the listener beside it sees.
 class _MirrorsDuringBuild extends StatelessWidget {
-  const _MirrorsDuringBuild({required this.flag, required this.value});
+  const new({required this.flag, required this.value});
 
   final ValueNotifier<bool> flag;
   final bool value;

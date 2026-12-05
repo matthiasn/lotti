@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// object), while the body text stays `text.highEmphasis` — a callout's
 /// message must never depend on an alert hue for its legibility.
 class DesignSystemInlineCallout extends StatelessWidget {
-  const DesignSystemInlineCallout({
+  const new({
     required this.icon,
     required this.text,
     super.key,

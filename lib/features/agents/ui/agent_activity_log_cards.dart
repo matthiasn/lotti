@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 /// When expanded, renders the full [AgentReportEntity.content] via
 /// [AgentMarkdownView].
 class ReportSnapshotCard extends StatefulWidget {
-  const ReportSnapshotCard({
+  const new({
     required this.report,
     this.initiallyExpanded = false,
     super.key,
@@ -139,7 +139,7 @@ class _ReportSnapshotCardState extends State<ReportSnapshotCard> {
 }
 
 class MessageCard extends ConsumerStatefulWidget {
-  const MessageCard({
+  const new({
     required this.message,
     this.initiallyExpanded = false,
     super.key,
@@ -260,7 +260,7 @@ class _MessageCardState extends ConsumerState<MessageCard> {
 /// For action and toolResult kinds, content is rendered in monospace
 /// (selectable) to improve readability of JSON arguments and tool output.
 class _ExpandedPayload extends ConsumerWidget {
-  const _ExpandedPayload({
+  const new({
     required this.payloadId,
     required this.kind,
   });
@@ -322,7 +322,7 @@ class _ExpandedPayload extends ConsumerWidget {
 }
 
 class _KindBadge extends StatelessWidget {
-  const _KindBadge({required this.message});
+  const new({required this.message});
 
   final AgentMessageEntity message;
 

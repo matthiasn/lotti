@@ -53,7 +53,7 @@ class CompanionOutfitController extends Notifier<CompanionLook?> {
 /// all dress her the same; another subject, or another session, may draw
 /// another outfit.
 class CompanionLookRoll {
-  CompanionLookRoll({
+  new({
     required this.customization,
     required this.picked,
     required this.seed,

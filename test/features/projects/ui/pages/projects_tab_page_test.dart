@@ -56,7 +56,7 @@ import '../../test_utils.dart';
 
 /// Loading-state detail controller stub for the split-view swap test.
 class _StubProjectDetailController extends ProjectDetailController {
-  _StubProjectDetailController({this.project}) : super('p1');
+  new({this.project}) : super('p1');
 
   final ProjectEntry? project;
 
@@ -1622,77 +1622,82 @@ void main() {
       },
     );
 
-    testWidgets('project companion includes divider width at docking boundary', (
-      tester,
-    ) async {
-      const scope = QueryScope(kind: QueryScopeKind.project, id: 'p1');
-      const size = Size(1400, 900);
-      tester.view.physicalSize = size;
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
-      final nav = getIt<NavService>() as MockNavService;
-      final selected = ValueNotifier<String?>('p1');
-      addTearDown(selected.dispose);
-      when(() => nav.desktopSelectedProjectId).thenReturn(selected);
-      await pumpPage(
+    testWidgets(
+      'project companion includes divider width at docking boundary',
+      (
         tester,
-        groups: [buildWorkGroup()],
-        mediaQueryData: const MediaQueryData(size: size),
-        extraOverrides: [
-          queryChatEnabledProvider.overrideWithValue(true),
-          queryChatTargetProvider(scope).overrideWith(
-            (ref) async => const QueryChatTarget(
-              scope: scope,
-              label: 'Penguin habitat',
-              agent: null,
+      ) async {
+        const scope = QueryScope(kind: QueryScopeKind.project, id: 'p1');
+        const size = Size(1400, 900);
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final nav = getIt<NavService>() as MockNavService;
+        final selected = ValueNotifier<String?>('p1');
+        addTearDown(selected.dispose);
+        when(() => nav.desktopSelectedProjectId).thenReturn(selected);
+        await pumpPage(
+          tester,
+          groups: [buildWorkGroup()],
+          mediaQueryData: const MediaQueryData(size: size),
+          extraOverrides: [
+            queryChatEnabledProvider.overrideWithValue(true),
+            queryChatTargetProvider(scope).overrideWith(
+              (ref) async => const QueryChatTarget(
+                scope: scope,
+                label: 'Penguin habitat',
+                agent: null,
+              ),
             ),
-          ),
-          chatRecorderControllerProvider.overrideWith(
-            TranscriptEmittingController.new,
-          ),
-          projectDetailControllerProvider(
-            'p1',
-          ).overrideWith(_StubProjectDetailController.new),
-          projectDetailRecordProvider('p1').overrideWith((ref) async => null),
-        ],
-      );
-      final context = tester.element(find.byType(ProjectsTabPage));
-      final container = ProviderScope.containerOf(context);
-      final panes = container.read(paneWidthControllerProvider.notifier);
-      final dividerWidth = tester.getSize(find.byType(ResizableDivider)).width;
-      final fittingListWidth =
-          size.width -
-          QueryCompanion.minimumDockedWidth(context) -
-          dividerWidth;
-      panes.updateListPaneWidth(
-        fittingListWidth -
-            container.read(paneWidthControllerProvider).listPaneWidth,
-      );
-      container.read(queryPaneOpenProvider(scope).notifier).open = true;
-      await tester.pump();
-      await tester.pump();
-      expect(find.text('Device Sync'), findsOneWidget);
-      expect(find.byType(DraggableScrollableSheet), findsNothing);
+            chatRecorderControllerProvider.overrideWith(
+              TranscriptEmittingController.new,
+            ),
+            projectDetailControllerProvider(
+              'p1',
+            ).overrideWith(_StubProjectDetailController.new),
+            projectDetailRecordProvider('p1').overrideWith((ref) async => null),
+          ],
+        );
+        final context = tester.element(find.byType(ProjectsTabPage));
+        final container = ProviderScope.containerOf(context);
+        final panes = container.read(paneWidthControllerProvider.notifier);
+        final dividerWidth = tester
+            .getSize(find.byType(ResizableDivider))
+            .width;
+        final fittingListWidth =
+            size.width -
+            QueryCompanion.minimumDockedWidth(context) -
+            dividerWidth;
+        panes.updateListPaneWidth(
+          fittingListWidth -
+              container.read(paneWidthControllerProvider).listPaneWidth,
+        );
+        container.read(queryPaneOpenProvider(scope).notifier).open = true;
+        await tester.pump();
+        await tester.pump();
+        expect(find.text('Device Sync'), findsOneWidget);
+        expect(find.byType(DraggableScrollableSheet), findsNothing);
 
-      // One pixel less detail space must suppress the list, keeping chat docked.
-      panes.updateListPaneWidth(1);
-      await tester.pump();
-      await tester.pump();
-      expect(find.text('Device Sync'), findsNothing);
-      expect(find.byType(DraggableScrollableSheet), findsNothing);
-      expect(
-        container.read(paneWidthControllerProvider).listPaneCollapsed,
-        isFalse,
-      );
+        // One pixel less detail space must suppress the list, keeping chat docked.
+        panes.updateListPaneWidth(1);
+        await tester.pump();
+        await tester.pump();
+        expect(find.text('Device Sync'), findsNothing);
+        expect(find.byType(DraggableScrollableSheet), findsNothing);
+        expect(
+          container.read(paneWidthControllerProvider).listPaneCollapsed,
+          isFalse,
+        );
 
-      panes.updateListPaneWidth(-1);
-      await tester.pump();
-      await tester.pump();
-      expect(find.text('Device Sync'), findsOneWidget);
-      expect(find.byType(DraggableScrollableSheet), findsNothing);
-      expect(container.read(queryPaneOpenProvider(scope)), isTrue);
-      await tester.pumpWidget(const SizedBox.shrink());
-    });
+        panes.updateListPaneWidth(-1);
+        await tester.pump();
+        await tester.pump();
+        expect(find.text('Device Sync'), findsOneWidget);
+        expect(find.byType(DraggableScrollableSheet), findsNothing);
+        expect(container.read(queryPaneOpenProvider(scope)), isTrue);
+        await tester.pumpWidget(const SizedBox.shrink());
+      },
+    );
 
     for (final useSearch in [false, true]) {
       testWidgets('project companion restores its list (search=$useSearch)', (

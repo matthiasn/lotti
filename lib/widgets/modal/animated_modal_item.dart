@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// A wrapper widget that provides hover and tap animations for modal items
 class AnimatedModalItem extends StatefulWidget {
-  const AnimatedModalItem({
+  const new({
     required this.child,
     required this.onTap,
     this.isDisabled = false,

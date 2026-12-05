@@ -34,7 +34,7 @@ AiConfigRepository aiConfigRepository(Ref ref) {
 }
 
 class AiConfigRepository {
-  AiConfigRepository(
+  new(
     this._db, {
     SettingsDb? settingsDb,
     this._vectorClockService,

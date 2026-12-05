@@ -8,7 +8,7 @@ import 'package:lotti/services/domain_logging.dart';
 ///
 /// Reports whether processing succeeded and whether it changed persisted data.
 class TaskTitleResult {
-  const TaskTitleResult({
+  const new({
     required this.success,
     required this.message,
     this.error,
@@ -71,7 +71,7 @@ class TaskTitleHandler {
   /// - [journalRepository]: Repository for persisting task updates.
   /// - [onTaskUpdated]: Optional callback invoked when the task is updated.
   ///   Use this to synchronise state across multiple handlers.
-  TaskTitleHandler({
+  new({
     required this.task,
     required this.journalRepository,
     required this._domainLogger,

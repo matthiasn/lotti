@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 /// remains immediate. Reduced-motion settings also resolve the transition
 /// immediately.
 class SizeFadeEntrance extends StatefulWidget {
-  const SizeFadeEntrance({
+  const new({
     required this.child,
     this.animate = true,
     this.duration = MotionDurations.medium2,

@@ -18,7 +18,7 @@ import 'schema_fixtures.dart';
 /// steps and before the commit: what the file would carry if the process
 /// died right after that commit, before Drift's own stamp.
 class _StampProbingDb extends JournalDb {
-  _StampProbingDb({required super.overriddenFilename});
+  new({required super.overriddenFilename});
 
   int? versionInsideTransaction;
 
@@ -109,7 +109,7 @@ WHERE type = 'Task'
             const MethodChannel('plugins.flutter.io/path_provider'),
             null,
           );
-      getIt.unregister<Directory>();
+      await getIt.unregister<Directory>();
       if (previousDirectory != null) {
         getIt.registerSingleton<Directory>(previousDirectory!);
       }

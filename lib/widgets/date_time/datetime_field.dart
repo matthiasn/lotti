@@ -8,7 +8,7 @@ import 'package:lotti/widgets/modal/modal_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DateTimeField extends StatefulWidget {
-  const DateTimeField({
+  const new({
     required this.dateTime,
     required this.labelText,
     required this.setDateTime,

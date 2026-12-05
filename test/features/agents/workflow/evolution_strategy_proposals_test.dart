@@ -7,6 +7,7 @@ import 'package:lotti/features/agents/genui/genui_bridge.dart';
 import 'package:lotti/features/agents/workflow/evolution_strategy.dart';
 import 'package:lotti/features/ai/conversation/conversation_manager.dart';
 import 'package:openai_dart/openai_dart.dart';
+
 import 'evolution_strategy_test_helpers.dart';
 
 void main() {
@@ -578,7 +579,7 @@ void main() {
 /// A bridge whose surface rendering always fails, as a malformed component
 /// payload does inside the GenUI processor.
 class _ThrowingGenUiBridge extends GenUiBridge {
-  _ThrowingGenUiBridge()
+  new()
     : super(processor: EvolutionSurfaces(catalogs: [buildEvolutionCatalog()]));
 
   @override

@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// (which render [SettingsHeaderBar] via the sliver `SettingsPageHeader`).
 /// The body scrolls underneath; the title never shrinks.
 class SettingsMobileShell extends StatelessWidget {
-  const SettingsMobileShell({
+  const new({
     required this.title,
     required this.child,
     this.showBack = false,

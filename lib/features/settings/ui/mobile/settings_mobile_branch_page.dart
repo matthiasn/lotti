@@ -14,7 +14,7 @@ import 'package:lotti/features/settings/ui/settings_tree_builder.dart';
 /// `buildSettingsTree`, the one definition the desktop tree-nav renders too.
 /// AI and Agents have pages of their own and are not rendered through here.
 class SettingsMobileBranchPage extends ConsumerWidget {
-  const SettingsMobileBranchPage({required this.branchId, super.key});
+  const new({required this.branchId, super.key});
 
   /// Tree node id of the branch to render, e.g. `definitions`.
   final String branchId;

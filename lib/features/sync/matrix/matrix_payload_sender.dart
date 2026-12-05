@@ -38,7 +38,7 @@ typedef _FileSendResult = ({String? eventId, bool succeeded});
 /// sender constructs one of these from its own dependencies and delegates the
 /// per-payload upload work to it; the sender keeps the wire envelope logic.
 class MatrixPayloadSender {
-  MatrixPayloadSender({
+  new({
     required this.loggingService,
     required this.journalDb,
     required this.documentsDirectory,

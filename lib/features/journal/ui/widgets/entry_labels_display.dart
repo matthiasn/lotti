@@ -35,7 +35,7 @@ List<LabelDefinition> visibleEntryLabels(List<String> labelIds) {
 /// - Display mode: Shows labels as chips (for list cards)
 /// - Interactive mode: Includes edit button to open label selector
 class EntryLabelsDisplay extends ConsumerWidget {
-  const EntryLabelsDisplay({
+  const new({
     required this.entryId,
     this.showEditButton = false,
     this.showHeader = false,

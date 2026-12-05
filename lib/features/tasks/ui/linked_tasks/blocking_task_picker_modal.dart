@@ -26,7 +26,7 @@ import 'package:material_ui/material_ui.dart';
 /// `DesktopTaskHeaderConnector._showStatusPicker`), so dismissing this modal
 /// via the standard close button persists nothing further.
 class BlockingTaskPickerModal extends ConsumerWidget {
-  const BlockingTaskPickerModal({required this.blockedTaskId, super.key});
+  const new({required this.blockedTaskId, super.key});
 
   /// The task that just became Blocked — the new link's `toId`.
   final String blockedTaskId;

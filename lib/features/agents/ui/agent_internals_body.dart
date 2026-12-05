@@ -34,7 +34,7 @@ enum AgentInternalsTab { stats, reports, conversations, observations, activity }
 /// detail page or inside the right-side internals panel surfaced from
 /// the AI summary card.
 class AgentInternalsBody extends StatefulWidget {
-  const AgentInternalsBody({
+  const new({
     required this.agentId,
     required this.lifecycle,
     required this.stateAsync,
@@ -125,7 +125,7 @@ class _AgentInternalsBodyState extends State<AgentInternalsBody>
 
 /// Stats tab content: token usage, template, controls, and state info.
 class _StatsTab extends StatelessWidget {
-  const _StatsTab({
+  const new({
     required this.agentId,
     required this.lifecycle,
     required this.stateAsync,
@@ -158,7 +158,7 @@ class _StatsTab extends StatelessWidget {
 
 /// Shows the agent state info (revision, wake count, failures, dates).
 class _AgentStateSection extends StatelessWidget {
-  const _AgentStateSection({required this.stateAsync});
+  const new({required this.stateAsync});
 
   final AsyncValue<AgentDomainEntity?> stateAsync;
 
@@ -233,7 +233,7 @@ class _AgentStateSection extends StatelessWidget {
 
 /// Shows the template assigned to this agent, if any.
 class _TemplateSection extends ConsumerWidget {
-  const _TemplateSection({required this.agentId});
+  const new({required this.agentId});
 
   final String agentId;
 
@@ -315,7 +315,7 @@ class _TemplateSection extends ConsumerWidget {
 
 /// Shows and allows changing the inference profile for this agent.
 class _ProfileSection extends ConsumerWidget {
-  const _ProfileSection({required this.agentId, this.subjectEntityId});
+  const new({required this.agentId, this.subjectEntityId});
 
   final String agentId;
   final String? subjectEntityId;
@@ -429,7 +429,7 @@ class _ProfileSection extends ConsumerWidget {
 }
 
 class _StateRow extends StatelessWidget {
-  const _StateRow({
+  const new({
     required this.label,
     required this.value,
   });

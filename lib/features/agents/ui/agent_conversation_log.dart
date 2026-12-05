@@ -27,7 +27,7 @@ import 'package:material_ui/material_ui.dart';
 /// produced during that wake cycle (if any). Threads are sorted
 /// most-recent-first.
 class AgentConversationLog extends ConsumerWidget {
-  const AgentConversationLog({
+  const new({
     required this.agentId,
     super.key,
   });
@@ -121,7 +121,7 @@ class AgentConversationLog extends ConsumerWidget {
 /// conversation once expanded, so the row never holds two. A thread whose
 /// wake was aborted, by the stop or by the run timeout, is marked *Stopped*.
 class _ThreadTile extends ConsumerStatefulWidget {
-  const _ThreadTile({
+  const new({
     required this.threadId,
     required this.messages,
     required this.agentId,
@@ -279,7 +279,7 @@ String _formatDuration(Duration d) {
 
 /// Inline report card shown at the end of a conversation thread.
 class _ThreadReportCard extends StatelessWidget {
-  const _ThreadReportCard({required this.report});
+  const new({required this.report});
 
   final AgentReportEntity report;
 

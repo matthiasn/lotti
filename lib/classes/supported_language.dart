@@ -46,7 +46,7 @@ enum SupportedLanguage {
   pcm('pcm', 'Nigerian Pidgin'),
   yo('yo', 'Yoruba');
 
-  const SupportedLanguage(this.code, this.name);
+  new(this.code, this.name);
   final String code;
   final String name;
 

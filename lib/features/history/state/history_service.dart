@@ -8,7 +8,7 @@ import 'package:lotti/features/history/state/history_title_resolver.dart';
 /// One page of history, newest first, and where the next one starts.
 @immutable
 class HistoryPage {
-  const HistoryPage({required this.items, required this.nextBeforeId});
+  const new({required this.items, required this.nextBeforeId});
 
   final List<ResolvedHistoryEntry> items;
 
@@ -24,7 +24,7 @@ class HistoryPage {
 /// The log is append-only: [record] adds a row, [delete] removes one for
 /// good, nothing rewrites one.
 class HistoryService {
-  HistoryService({
+  new({
     required this._db,
     required HistoryTitleResolver titleResolver,
   }) : _titles = titleResolver;

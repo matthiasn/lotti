@@ -65,14 +65,14 @@ class ThumbHash {
   /// short for the header, a length that disagrees with the term counts the
   /// header announces, or a zero DCT extent that would decode to an empty
   /// raster.
-  ThumbHash(Uint8List bytes) : bytes = _validated(bytes);
+  new(Uint8List bytes) : bytes = _validated(bytes);
 
   /// Parses the base64 form [toBase64] writes.
   ///
   /// Accepts missing padding and the URL-safe alphabet as well, so a hash
   /// pasted from any tool round-trips. Throws a [FormatException] for
   /// anything that is not base64 or does not decode to a ThumbHash.
-  factory ThumbHash.fromBase64(String encoded) =>
+  factory fromBase64(String encoded) =>
       ThumbHash(base64.decode(base64.normalize(encoded)));
 
   /// Encodes a straight-alpha RGBA raster, row-major, `width × height × 4`
@@ -81,7 +81,7 @@ class ThumbHash {
   /// Both edges must lie within `1..thumbHashMaxInputExtent`; anything else,
   /// or a byte count that does not match the dimensions, is an
   /// [ArgumentError].
-  factory ThumbHash.encode({
+  factory encode({
     required int width,
     required int height,
     required Uint8List rgba,
@@ -134,7 +134,7 @@ class ThumbHash {
 /// A decoded [ThumbHash]: straight-alpha RGBA bytes, row-major.
 @immutable
 class ThumbHashPixels {
-  const ThumbHashPixels({
+  const new({
     required this.width,
     required this.height,
     required this.rgba,

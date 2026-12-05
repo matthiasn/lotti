@@ -13,7 +13,7 @@ enum ConflictStatusTone { resolved, unresolved }
 /// View model for a single conflicts-list row. Pure data: no Riverpod, no
 /// Widgets, no theme `Color` lookups. The widget renders from this.
 class ConflictListItemViewModel {
-  const ConflictListItemViewModel({
+  const new({
     required this.timestampLabel,
     required this.statusLabel,
     required this.statusTone,
@@ -23,7 +23,7 @@ class ConflictListItemViewModel {
     required this.semanticsLabel,
   });
 
-  factory ConflictListItemViewModel.fromConflict({
+  factory fromConflict({
     required BuildContext context,
     required Conflict conflict,
   }) {

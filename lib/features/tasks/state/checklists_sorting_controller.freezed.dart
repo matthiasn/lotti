@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'checklists_sorting_controller.dart';
@@ -9,6 +9,7 @@ part of 'checklists_sorting_controller.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -28,16 +29,21 @@ $ChecklistsSortingStateCopyWith<ChecklistsSortingState> get copyWith => _$Checkl
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChecklistsSortingState&&(identical(other.isSorting, isSorting) || other.isSorting == isSorting)&&const DeepCollectionEquality().equals(other.preExpansionStates, preExpansionStates));
+  final _this = this as ChecklistsSortingState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ChecklistsSortingState&&(identical(other.isSorting, _this.isSorting) || other.isSorting == _this.isSorting)&&const DeepCollectionEquality().equals(other.preExpansionStates, _this.preExpansionStates));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,isSorting,const DeepCollectionEquality().hash(preExpansionStates));
+int get hashCode {
+  final _this = this as ChecklistsSortingState;
+  return Object.hash(runtimeType,_this.isSorting,const DeepCollectionEquality().hash(_this.preExpansionStates));
+}
 
 @override
 String toString() {
-  return 'ChecklistsSortingState(isSorting: $isSorting, preExpansionStates: $preExpansionStates)';
+  final _this = this as ChecklistsSortingState;
+  return 'ChecklistsSortingState(isSorting: ${_this.isSorting}, preExpansionStates: ${_this.preExpansionStates})';
 }
 
 
@@ -66,7 +72,7 @@ class _$ChecklistsSortingStateCopyWithImpl<$Res>
 /// Create a copy of ChecklistsSortingState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? isSorting = null,Object? preExpansionStates = null,}) {
-  return _then(_self.copyWith(
+  return _then(ChecklistsSortingState(
 isSorting: null == isSorting ? _self.isSorting : isSorting // ignore: cast_nullable_to_non_nullable
 as bool,preExpansionStates: null == preExpansionStates ? _self.preExpansionStates : preExpansionStates // ignore: cast_nullable_to_non_nullable
 as Map<String, bool>,
@@ -210,7 +216,7 @@ return $default(_that.isSorting,_that.preExpansionStates);case _:
 
 
 class _ChecklistsSortingState implements ChecklistsSortingState {
-  const _ChecklistsSortingState({this.isSorting = false, final  Map<String, bool> preExpansionStates = const <String, bool>{}}): _preExpansionStates = preExpansionStates;
+  const _ChecklistsSortingState({this.isSorting = false,  Map<String, bool> preExpansionStates = const <String, bool>{}}): _preExpansionStates = preExpansionStates;
   
 
 /// Whether sorting mode is currently active.
@@ -237,16 +243,18 @@ _$ChecklistsSortingStateCopyWith<_ChecklistsSortingState> get copyWith => __$Che
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChecklistsSortingState&&(identical(other.isSorting, isSorting) || other.isSorting == isSorting)&&const DeepCollectionEquality().equals(other._preExpansionStates, _preExpansionStates));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ChecklistsSortingState&&(identical(other.isSorting, isSorting) || other.isSorting == isSorting)&&const DeepCollectionEquality().equals(other.preExpansionStates, _preExpansionStates));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,isSorting,const DeepCollectionEquality().hash(_preExpansionStates));
+int get hashCode {
+    return Object.hash(runtimeType,isSorting,const DeepCollectionEquality().hash(_preExpansionStates));
+}
 
 @override
 String toString() {
-  return 'ChecklistsSortingState(isSorting: $isSorting, preExpansionStates: $preExpansionStates)';
+    return 'ChecklistsSortingState(isSorting: $isSorting, preExpansionStates: $preExpansionStates)';
 }
 
 

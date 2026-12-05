@@ -34,7 +34,7 @@ const ValueKey<String> screenshotBoundaryKey = ValueKey<String>(
 /// verdicts transfer to devices; capture stays at pixelRatio 2 for sane
 /// file sizes.
 class ScreenshotDevice {
-  const ScreenshotDevice(this.name, this.size, this.devicePixelRatio);
+  const new(this.name, this.size, this.devicePixelRatio);
 
   final String name;
   final Size size;

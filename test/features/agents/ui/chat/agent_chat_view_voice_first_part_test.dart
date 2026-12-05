@@ -14,7 +14,7 @@ import '../../../../widget_test_utils.dart';
 
 /// A recorder whose state the test sets, and whose stop and cancel it counts.
 class _Recorder extends ChatRecorderController {
-  _Recorder(this._initial);
+  new(this._initial);
 
   final ChatRecorderStatus _initial;
   int stops = 0;

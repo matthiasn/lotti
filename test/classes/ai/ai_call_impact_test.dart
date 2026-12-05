@@ -217,7 +217,7 @@ MeliousCallImpact _makeImpact({
 /// (negative/zero seed) or a quarter-integer double / seeded string, so the
 /// expected parse result is computed exactly.
 class _ImpactSpec {
-  const _ImpactSpec({
+  const new({
     required this.energyQuarters,
     required this.carbonQuarters,
     required this.waterQuarters,

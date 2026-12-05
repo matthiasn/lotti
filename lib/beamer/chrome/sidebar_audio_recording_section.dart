@@ -26,7 +26,7 @@ bool sidebarAudioRecordingVisible(WidgetRef ref) => takeAwayFromHome(ref.watch);
 /// back to where the take started ([RecordingSession.returnToOrigin]), where
 /// the take's own recorder shows; Stop saves it ([RecordingSession.stop]).
 class SidebarAudioRecordingSection extends ConsumerWidget {
-  const SidebarAudioRecordingSection({super.key});
+  const new({super.key});
 
   /// Matches `SidebarTimerSection.animationDuration` so the audio and timer
   /// cards collapse with the same rhythm.
@@ -59,7 +59,7 @@ class SidebarAudioRecordingSection extends ConsumerWidget {
 }
 
 class _SidebarAudioRecordingCard extends ConsumerWidget {
-  const _SidebarAudioRecordingCard({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -115,7 +115,7 @@ class _SidebarAudioRecordingCard extends ConsumerWidget {
 }
 
 class _StopAudioRecordingButton extends StatelessWidget {
-  const _StopAudioRecordingButton({required this.onStop});
+  const new({required this.onStop});
 
   final Future<void> Function() onStop;
 

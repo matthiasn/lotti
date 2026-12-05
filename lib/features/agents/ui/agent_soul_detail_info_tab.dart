@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Info tab: version history + assigned templates + delete action.
 class InfoTabContent extends ConsumerWidget {
-  const InfoTabContent({
+  const new({
     required this.soulId,
     required this.onDelete,
     super.key,
@@ -56,7 +56,7 @@ class InfoTabContent extends ConsumerWidget {
 }
 
 class _VersionHistorySection extends ConsumerWidget {
-  const _VersionHistorySection({required this.soulId});
+  const new({required this.soulId});
 
   final String soulId;
 
@@ -112,7 +112,7 @@ class _VersionHistorySection extends ConsumerWidget {
 }
 
 class _VersionTile extends ConsumerWidget {
-  const _VersionTile({
+  const new({
     required this.version,
     required this.soulId,
     required this.isActive,
@@ -203,7 +203,7 @@ class _VersionTile extends ConsumerWidget {
 }
 
 class _SoulEvolutionHistorySection extends ConsumerWidget {
-  const _SoulEvolutionHistorySection({required this.soulId});
+  const new({required this.soulId});
 
   final String soulId;
 
@@ -254,7 +254,7 @@ class _SoulEvolutionHistorySection extends ConsumerWidget {
 }
 
 class _AssignedTemplatesSection extends ConsumerWidget {
-  const _AssignedTemplatesSection({required this.soulId});
+  const new({required this.soulId});
 
   final String soulId;
 
@@ -297,7 +297,7 @@ class _AssignedTemplatesSection extends ConsumerWidget {
 }
 
 class _AssignedTemplateTile extends ConsumerWidget {
-  const _AssignedTemplateTile({required this.templateId});
+  const new({required this.templateId});
 
   final String templateId;
 

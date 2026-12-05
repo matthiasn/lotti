@@ -35,7 +35,7 @@ import 'package:matrix/matrix.dart';
 /// sustained burst does not overflow `kBootstrapAttachmentConcurrency` even
 /// if pages arrive faster than individual attachments complete.
 class AttachmentAwareBootstrapSink implements BootstrapSink {
-  AttachmentAwareBootstrapSink({
+  new({
     required this._inner,
     required this._processAttachment,
     int concurrency = SyncTuning.bootstrapAttachmentConcurrency,

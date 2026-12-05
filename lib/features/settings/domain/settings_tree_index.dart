@@ -14,7 +14,7 @@ class SettingsTreeIndex {
   /// assertion fires to surface this during development; in release
   /// the last occurrence wins. Either way the collision is first printed
   /// via [debugPrint], so the regression is still visible in logs.
-  factory SettingsTreeIndex.build(List<SettingsNode> tree) {
+  factory build(List<SettingsNode> tree) {
     final byId = <String, SettingsNode>{};
     final ancestors = <String, List<String>>{};
     void walk(List<SettingsNode> nodes, List<String> parents) {
@@ -40,7 +40,7 @@ class SettingsTreeIndex {
     return SettingsTreeIndex._(byId, ancestors);
   }
 
-  SettingsTreeIndex._(this._byId, this._ancestors);
+  new _(this._byId, this._ancestors);
 
   /// Flat id → node map across every depth of the source tree.
   final Map<String, SettingsNode> _byId;

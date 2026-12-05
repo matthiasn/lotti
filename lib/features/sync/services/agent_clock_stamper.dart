@@ -15,7 +15,7 @@ import 'package:lotti/services/vector_clock_service.dart';
 /// it was read, and that older version would then win on every device. A
 /// row that has a clock by now is left as it is.
 class AgentClockStamper {
-  AgentClockStamper({
+  new({
     required this._agentRepository,
     required this._vectorClockService,
     required this._outboxService,

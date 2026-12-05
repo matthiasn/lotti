@@ -79,8 +79,8 @@ const _hostAckTimeout = Duration(minutes: 2);
 
 /// Where the walk and the host script hand files to each other: a directory
 /// in the app's sandbox, which on a simulator is a plain directory on the
-/// host. [holdForHost] names it on every line it prints, so the script needs
-/// no other way of finding it.
+/// host. [holdForHost] names it on every line it prints and leaves its
+/// request files in it.
 Directory hostHandoffDirectory() => Directory(
   p.join(Directory.systemTemp.path, 'lotti-store-capture'),
 )..createSync(recursive: true);
@@ -105,7 +105,13 @@ Future<void> holdForHost(String marker, String name) async {
   if (!Platform.isIOS) return;
   final ackDir = hostHandoffDirectory();
   final ack = File(p.join(ackDir.path, '$name.done'));
+  final request = File(p.join(ackDir.path, '$name.request'));
   if (ack.existsSync()) ack.deleteSync();
+  // The request file is the channel `ios.sh` polls: Flutter 3.50's
+  // `flutter drive` stopped relaying the simulator app's output, so the line
+  // below no longer reaches the script. It stays for ios_preview.sh, which
+  // still reads the drive output.
+  request.writeAsStringSync('$marker $name ${ackDir.path}');
   debugPrint('$marker $name ${ackDir.path}');
   final deadline = DateTime.now().add(_hostAckTimeout);
   while (!ack.existsSync()) {

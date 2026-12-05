@@ -66,7 +66,7 @@ DayAgentLearningCard _gentleNudgeCard({
 /// diffs, and summarizing recent drafting patterns.
 class DayAgentPlanWriter {
   /// Creates the plan writer collaborator.
-  DayAgentPlanWriter({
+  new({
     required this.agentRepository,
     required this.syncService,
     required this.journalDb,
@@ -202,19 +202,18 @@ class DayAgentPlanWriter {
       updatedItems[index] = item.withStatus(newItemStatus);
       decisions.add(
         AgentDomainEntity.changeDecision(
-              id: '${changeSet.id}:decision:$index',
-              agentId: agentId,
-              changeSetId: changeSet.id,
-              itemIndex: index,
-              toolName: item.toolName,
-              verdict: newVerdict,
-              createdAt: now,
-              vectorClock: null,
-              taskId: plan.id,
-              humanSummary: item.humanSummary,
-              args: item.args,
-            )
-            as ChangeDecisionEntity,
+          id: '${changeSet.id}:decision:$index',
+          agentId: agentId,
+          changeSetId: changeSet.id,
+          itemIndex: index,
+          toolName: item.toolName,
+          verdict: newVerdict,
+          createdAt: now,
+          vectorClock: null,
+          taskId: plan.id,
+          humanSummary: item.humanSummary,
+          args: item.args,
+        ) as ChangeDecisionEntity,
       );
     }
 
@@ -500,38 +499,36 @@ class DayAgentPlanWriter {
       }
       final scheduledMinutes = scheduledMinutesFor(blocks);
       final pinnedTasks = pinnedTasksFor(blocks);
-      preparedPlan =
-          AgentDomainEntity.dayPlan(
-                id: dayAgentPlanEntityId(dayId),
-                agentId: agentId,
-                dayId: dayId,
-                captureId: captureId,
-                // Provenance for the durable draft job: which wake wrote this.
-                // Without it the executor can only ask "was a plan touched
-                // after I asked?", which a concurrent wake's write answers just
-                // as well as this job's own.
-                runKey: runKey,
-                planDate: localDay(planDate),
-                data: DayPlanData(
-                  planDate: localDay(planDate),
-                  status: const DayPlanStatus.draft(),
-                  dayLabel: blankToNull(dayLabel),
-                  plannedBlocks: blocks,
-                  pinnedTasks: pinnedTasks,
-                ),
-                energyBands: bands,
-                capacityMinutes: capacityMinutes,
-                scheduledMinutes: scheduledMinutes,
-                createdAt: existing?.createdAt ?? now,
-                updatedAt: now,
-                // Seed from the persisted register so the sync layer's
-                // next-clock stamp causally DOMINATES the prior plan (same
-                // discipline as _writeDaySummary and the rollup rewrite);
-                // null would downgrade a redraft to wall-clock LWW against
-                // any revision that synced in meanwhile.
-                vectorClock: existing?.vectorClock,
-              )
-              as DayPlanEntity;
+      preparedPlan = AgentDomainEntity.dayPlan(
+        id: dayAgentPlanEntityId(dayId),
+        agentId: agentId,
+        dayId: dayId,
+        captureId: captureId,
+        // Provenance for the durable draft job: which wake wrote this.
+        // Without it the executor can only ask "was a plan touched
+        // after I asked?", which a concurrent wake's write answers just
+        // as well as this job's own.
+        runKey: runKey,
+        planDate: localDay(planDate),
+        data: DayPlanData(
+          planDate: localDay(planDate),
+          status: const DayPlanStatus.draft(),
+          dayLabel: blankToNull(dayLabel),
+          plannedBlocks: blocks,
+          pinnedTasks: pinnedTasks,
+        ),
+        energyBands: bands,
+        capacityMinutes: capacityMinutes,
+        scheduledMinutes: scheduledMinutes,
+        createdAt: existing?.createdAt ?? now,
+        updatedAt: now,
+        // Seed from the persisted register so the sync layer's
+        // next-clock stamp causally DOMINATES the prior plan (same
+        // discipline as _writeDaySummary and the rollup rewrite);
+        // null would downgrade a redraft to wall-clock LWW against
+        // any revision that synced in meanwhile.
+        vectorClock: existing?.vectorClock,
+      ) as DayPlanEntity;
     }
 
     final plan = await syncService.runInTransaction(() async {

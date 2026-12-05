@@ -32,7 +32,7 @@ const _allowedImageHostSuffixes = [
 /// DashScope's native SSE streaming API rather than the OpenAI-compatible
 /// endpoint used for text/audio/vision models.
 class DashScopeInferenceRepository {
-  DashScopeInferenceRepository({
+  new({
     required this._domainLogger,
     http.Client? httpClient,
   }) : _httpClient = httpClient ?? http.Client();

@@ -51,7 +51,7 @@ const _logSub = 'queue.coordinator';
 /// - Drain stranded rows whenever the current room changes (F6).
 /// - Expose the queue (for depth signals).
 class QueuePipelineCoordinator implements SyncQueueControl {
-  QueuePipelineCoordinator({
+  new({
     required SyncDatabase syncDb,
     required SyncKeyValueStore settingsDb,
     required this._sessionManager,

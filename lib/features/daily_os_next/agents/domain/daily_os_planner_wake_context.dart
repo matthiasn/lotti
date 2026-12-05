@@ -8,7 +8,7 @@ import 'package:lotti/classes/day_agent_trigger_tokens.dart';
 /// IDs extracted deterministically from the trigger tokens.
 class DailyOsPlannerWakeContext {
   /// Creates a wake context for an already-resolved [dayId] workspace.
-  DailyOsPlannerWakeContext({
+  new({
     required this.dayId,
     required this.triggerTokens,
     this.captureIds = const [],
@@ -22,7 +22,7 @@ class DailyOsPlannerWakeContext {
   ///
   /// Payload IDs are extracted with the deterministic helpers from
   /// `day_agent_trigger_tokens.dart`.
-  factory DailyOsPlannerWakeContext.fromTokens({
+  factory fromTokens({
     required String dayId,
     required Set<String> triggerTokens,
   }) {

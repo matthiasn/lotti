@@ -126,7 +126,7 @@ void main() {
 }
 
 class _Snapshot implements AppCommandContextSnapshot {
-  _Snapshot({this.onInvoke});
+  new({this.onInvoke});
 
   final VoidCallback? onInvoke;
   final List<AppCommandId> invoked = [];

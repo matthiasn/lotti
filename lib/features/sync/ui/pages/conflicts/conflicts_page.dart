@@ -18,14 +18,14 @@ enum _ConflictListFilter {
 /// The conflicts list as a desktop settings panel: the pane's breadcrumb
 /// names it, so it drops its title bar and keeps the pinned filters.
 class ConflictsBody extends StatelessWidget {
-  const ConflictsBody({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) => const ConflictsPage(showTitle: false);
 }
 
 class ConflictsPage extends ConsumerStatefulWidget {
-  const ConflictsPage({this.showTitle = true, super.key});
+  const new({this.showTitle = true, super.key});
 
   /// See [SyncListScaffold.showTitle].
   final bool showTitle;

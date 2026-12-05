@@ -95,7 +95,7 @@ AppLocalizations _messages(WidgetTester tester) =>
 const _briefingId = 'journal-project-waddle-briefing';
 
 class _ManualJournalPageController extends JournalPageController {
-  _ManualJournalPageController(this._snapshot);
+  new(this._snapshot);
 
   final JournalPageState _snapshot;
 
@@ -107,7 +107,7 @@ class _ManualJournalPageController extends JournalPageController {
 }
 
 class _ManualEntryController extends FakeEntryController {
-  _ManualEntryController(this.entity) : super(entity);
+  new(this.entity) : super(entity);
 
   final JournalEntity entity;
 
@@ -129,7 +129,7 @@ class _ManualEntryController extends FakeEntryController {
 /// launcher docked over its bottom edge, carrying the logbook's create
 /// action exactly as the app shell hands it over.
 class _LogbookUnderLauncher extends ConsumerWidget {
-  const _LogbookUnderLauncher();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

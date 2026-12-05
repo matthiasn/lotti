@@ -1087,7 +1087,7 @@ QrFrame _qrFrame(
 }
 
 class _FakeQrCamera implements QrCamera {
-  _FakeQrCamera({this.startError, this.disposeError});
+  new({this.startError, this.disposeError});
 
   final Exception? startError;
   final Exception? disposeError;
@@ -1135,7 +1135,7 @@ class _FakeQrCamera implements QrCamera {
 }
 
 class _FakeCameraPlatform extends CameraPlatform {
-  _FakeCameraPlatform({
+  new({
     this.cameras = const [
       CameraDescription(
         name: 'webcam',

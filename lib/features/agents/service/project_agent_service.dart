@@ -31,7 +31,7 @@ export 'package:lotti/logic/repositories/project_agent_mutation_coordinator.dart
 /// Mirrors `TaskAgentService` but manages project-scoped agents that monitor
 /// linked tasks and produce project-level reports and recommendations.
 class ProjectAgentService {
-  ProjectAgentService({
+  new({
     required this.agentService,
     required this.repository,
     required this.orchestrator,

@@ -57,7 +57,7 @@ enum DayStatusReason {
 @immutable
 class DayDirectiveCommitment {
   /// Creates a directive commitment.
-  const DayDirectiveCommitment({
+  const new({
     required this.id,
     required this.source,
     required this.title,
@@ -68,7 +68,7 @@ class DayDirectiveCommitment {
   });
 
   /// Creates a commitment from JSON.
-  factory DayDirectiveCommitment.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     return DayDirectiveCommitment(
       id: json['id'] as String,
       source: DayCommitmentSource.values.byName(json['source'] as String),
@@ -151,14 +151,14 @@ class DayDirectiveCommitment {
 @immutable
 class DayCapacityBudget {
   /// Creates a capacity budget.
-  const DayCapacityBudget({
+  const new({
     required this.availableMinutes,
     this.alreadyScheduledMinutes = 0,
     this.energyBands = const [],
   });
 
   /// Creates a capacity budget from JSON.
-  factory DayCapacityBudget.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     return DayCapacityBudget(
       availableMinutes: json['availableMinutes'] as int,
       alreadyScheduledMinutes: json['alreadyScheduledMinutes'] as int? ?? 0,
@@ -214,7 +214,7 @@ class DayCapacityBudget {
 @immutable
 class DayCarryOverItem {
   /// Creates a carry-over item.
-  const DayCarryOverItem({
+  const new({
     required this.title,
     required this.reason,
     this.taskId,
@@ -222,7 +222,7 @@ class DayCarryOverItem {
   });
 
   /// Creates a carry-over item from JSON.
-  factory DayCarryOverItem.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     return DayCarryOverItem(
       title: json['title'] as String,
       reason: json['reason'] as String,

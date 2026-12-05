@@ -17,7 +17,7 @@ WidgetbookComponent buildDesignSystemTimePickerWidgetbookComponent() {
 }
 
 class _TimePickerOverviewPage extends StatelessWidget {
-  const _TimePickerOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -36,7 +36,7 @@ class _TimePickerOverviewPage extends StatelessWidget {
 }
 
 class _TimePickerSection extends StatelessWidget {
-  const _TimePickerSection({
+  const new({
     required this.title,
     required this.child,
   });
@@ -61,7 +61,7 @@ class _TimePickerSection extends StatelessWidget {
 }
 
 class _TimePickerFormats extends StatelessWidget {
-  const _TimePickerFormats();
+  const new();
 
   @override
   Widget build(BuildContext context) {

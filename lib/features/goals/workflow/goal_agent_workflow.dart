@@ -120,7 +120,7 @@ typedef _GoalCheckInCompactionState = ({
 /// one transaction. A wake that produces no tool calls writes nothing but
 /// its thought — the €0-no-op discipline carried into the paid tier.
 class GoalAgentWorkflow with AgentErrorLogging {
-  GoalAgentWorkflow({
+  new({
     required this._repository,
     required this._syncService,
     required this._phaseA,

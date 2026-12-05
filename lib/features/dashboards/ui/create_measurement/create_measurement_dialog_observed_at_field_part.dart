@@ -4,7 +4,7 @@ part of 'create_measurement_dialog.dart';
 /// trailing edit-calendar glyph so it never reads as a locked, read-only value,
 /// and opens the shared date/time picker on tap.
 class _ObservedAtField extends StatelessWidget {
-  const _ObservedAtField({
+  const new({
     required this.dateTime,
     required this.focusNode,
     required this.autofocus,

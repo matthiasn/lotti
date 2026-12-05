@@ -30,7 +30,7 @@ const List<EntryLinkType> relationshipSelectorTypes = [
 /// means.
 @immutable
 class DirectedRelation {
-  const DirectedRelation(this.type, {this.inverse = false});
+  const new(this.type, {this.inverse = false});
 
   final EntryLinkType type;
 
@@ -158,7 +158,7 @@ class DirectedRelation {
 /// it as "No tasks found".
 @immutable
 class ExistingRelation {
-  const ExistingRelation({required this.taskId, required this.relation});
+  const new({required this.taskId, required this.relation});
 
   final String taskId;
   final DirectedRelation relation;

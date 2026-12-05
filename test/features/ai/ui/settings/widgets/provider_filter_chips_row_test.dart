@@ -13,7 +13,7 @@ import '../../../../../widget_test_utils.dart';
 
 // Test controller for overriding provider data
 class TestAiConfigByTypeController extends AiConfigByTypeController {
-  TestAiConfigByTypeController(this.providers);
+  new(this.providers);
 
   final List<AiConfig> providers;
 

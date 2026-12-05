@@ -20,7 +20,7 @@ import 'package:uuid/uuid.dart';
 
 /// The exact creation snapshot, before any asynchronous follow-up can edit it.
 class RelationshipTaskCreationResult extends ToolExecutionResult {
-  RelationshipTaskCreationResult(this.task)
+  new(this.task)
     : super(
         success: true,
         output: 'Created and linked task',
@@ -43,7 +43,7 @@ class RelationshipTaskCreationResult extends ToolExecutionResult {
 /// proposal on every device. The rule is the relationships concept's for
 /// every runtime read: a display preference never scopes one.
 class RelationshipToolDispatcher {
-  RelationshipToolDispatcher({
+  new({
     required this.relationshipRepository,
     required this.persistenceLogic,
     required this.entitiesCacheService,

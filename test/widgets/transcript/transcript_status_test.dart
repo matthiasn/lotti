@@ -126,7 +126,7 @@ void main() {
 
 /// A minimal host for the mixin: counts its builds and arms what it is told.
 class _GraceHost extends StatefulWidget {
-  const _GraceHost({required this.deadline, required this.onBuild});
+  const new({required this.deadline, required this.onBuild});
 
   final DateTime? deadline;
   final VoidCallback onBuild;

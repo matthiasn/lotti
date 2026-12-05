@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// optional [subtitle]/[icon]) render through the shared settings form
 /// language.
 class FormSwitch extends StatelessWidget {
-  const FormSwitch({
+  const new({
     required this.initialValue,
     required this.name,
     required this.title,

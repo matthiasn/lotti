@@ -26,7 +26,7 @@ linkedFromEntriesControllerProvider = AsyncNotifierProvider.autoDispose
     );
 
 class LinkedFromEntriesController extends AsyncNotifier<List<JournalEntity>> {
-  LinkedFromEntriesController([this.id = '']);
+  new([this.id = '']);
 
   final String id;
 

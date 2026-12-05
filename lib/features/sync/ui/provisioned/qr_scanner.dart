@@ -26,7 +26,7 @@ enum QrFramePixelFormat {
   /// copied.
   luminance(1);
 
-  const QrFramePixelFormat(this.bytesPerPixel);
+  new(this.bytesPerPixel);
 
   final int bytesPerPixel;
 }
@@ -34,7 +34,7 @@ enum QrFramePixelFormat {
 /// A sendable, decoder-ready copy of one camera frame.
 @immutable
 class QrFrame {
-  const QrFrame({
+  const new({
     required this.bytes,
     required this.width,
     required this.height,
@@ -118,7 +118,7 @@ typedef QrDecoder = Future<String?> Function(QrFrame frame);
 /// failures are logged to [LogDomain.sync] via `domainLoggerProvider`; a
 /// denied camera permission is a warning, not an error.
 class QrScanner extends ConsumerStatefulWidget {
-  const QrScanner({
+  const new({
     required this.onDetect,
     required this.unavailableBuilder,
     super.key,
@@ -371,7 +371,7 @@ class _QrScannerState extends ConsumerState<QrScanner>
 }
 
 class _CameraQrCamera implements QrCamera {
-  _CameraQrCamera(this._controller);
+  new(this._controller);
 
   final CameraController _controller;
   VoidCallback? _cameraErrorListener;
@@ -491,7 +491,7 @@ class _CameraQrCamera implements QrCamera {
 /// tight constraints override, squashing the picture. Laying it out at its
 /// own ratio and scaling that to cover keeps the image undistorted.
 class _CoverCameraPreview extends StatelessWidget {
-  const _CoverCameraPreview({required this.controller});
+  const new({required this.controller});
 
   final CameraController controller;
 

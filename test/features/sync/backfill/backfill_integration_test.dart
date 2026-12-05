@@ -693,20 +693,17 @@ void main() {
         // envelope clock. The immutable attachment still decodes payload VC 5,
         // so counter 30 is unproven and must not create rows or gaps. The
         // proven covered clocks resolve the delayed counter-2 hint first.
-        final wirePayload =
-            SyncMessage.fromJson(
-                  jsonDecode(
-                        jsonEncode(
-                          outboundPayload.copyWith(
-                            vectorClock: const VectorClock({aliceHostId: 30}),
-                            coveredVectorClocks: coveredClocks,
-                            attachmentEventId: 'matrix-payload-event-5',
-                          ),
-                        ),
-                      )
-                      as Map<String, dynamic>,
-                )
-                as SyncJournalEntity;
+        final wirePayload = SyncMessage.fromJson(
+          jsonDecode(
+            jsonEncode(
+              outboundPayload.copyWith(
+                vectorClock: const VectorClock({aliceHostId: 30}),
+                coveredVectorClocks: coveredClocks,
+                attachmentEventId: 'matrix-payload-event-5',
+              ),
+            ),
+          ) as Map<String, dynamic>,
+        ) as SyncJournalEntity;
         expect(wirePayload.attachmentEventId, 'matrix-payload-event-5');
         await bobJournalDb.upsertJournalDbEntity(toDbEntity(payload));
 

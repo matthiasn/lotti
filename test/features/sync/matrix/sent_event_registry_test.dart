@@ -6,7 +6,7 @@ import 'package:glados/glados.dart' as glados;
 import 'package:lotti/features/sync/matrix/sent_event_registry.dart';
 
 class _MutableClock extends Clock {
-  _MutableClock(DateTime seed) : _now = seed;
+  new(DateTime seed) : _now = seed;
 
   DateTime _now;
 
@@ -21,7 +21,7 @@ class _MutableClock extends Clock {
 enum _OperationKind { register, consume, advance }
 
 class _Operation {
-  const _Operation({
+  const new({
     required this.kind,
     required this.eventSlot,
     required this.advanceSeconds,
@@ -42,7 +42,7 @@ class _Operation {
 }
 
 class _Scenario {
-  const _Scenario({required this.maxEntries, required this.operations});
+  const new({required this.maxEntries, required this.operations});
 
   final int maxEntries;
   final List<_Operation> operations;
@@ -53,7 +53,7 @@ class _Scenario {
 }
 
 class _ExpectedRegistry {
-  _ExpectedRegistry({required this.ttlSeconds, required this.maxEntries});
+  new({required this.ttlSeconds, required this.maxEntries});
 
   final int ttlSeconds;
   final int maxEntries;

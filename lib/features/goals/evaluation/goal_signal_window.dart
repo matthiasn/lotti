@@ -7,7 +7,7 @@ import 'package:lotti/classes/goal_window.dart';
 /// order equal-timestamp samples identically; model-facing payloads expose
 /// timestamp and value only.
 class GoalMetricObservation {
-  const GoalMetricObservation({
+  const new({
     required this.recordedAt,
     required this.value,
     this.tieBreaker = '',
@@ -22,7 +22,7 @@ class GoalMetricObservation {
 /// goal agent. It is deliberately not a success verdict: the deterministic
 /// evaluator and, later, a user-approved daily assessment own that decision.
 class GoalCategoryTimeSession {
-  const GoalCategoryTimeSession({
+  const new({
     required this.categoryId,
     required this.dateFrom,
     required this.dateTo,
@@ -43,7 +43,7 @@ class GoalCategoryTimeSession {
 /// Evidence may extend before the current evaluation window for longitudinal
 /// coaching, but it never replaces the deterministic current-window verdict.
 class GoalLabelTimeEntryEvidence {
-  const GoalLabelTimeEntryEvidence({
+  const new({
     required this.entryId,
     required this.labelId,
     required this.dateFrom,
@@ -74,7 +74,7 @@ class GoalLabelTimeEntryEvidence {
 /// is missing signal, not a sedentary day. The evaluator decides what
 /// absence means per aggregation and via data coverage.
 class GoalSignalWindow {
-  const GoalSignalWindow({
+  const new({
     this.quantitativeDailySums = const {},
     this.quantitativeObservationsByType = const {},
     this.habitSuccessesByDay = const {},

@@ -5,7 +5,7 @@ import 'package:lotti/features/profiles/service/profile_switcher.dart';
 /// ProviderScope, so it survives generation rebuilds and can be reached
 /// from any generation's widgets.
 class ProfileSwitcherScope extends InheritedWidget {
-  const ProfileSwitcherScope({
+  const new({
     required this.switcher,
     required super.child,
     super.key,

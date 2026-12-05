@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// Use the default constructor to watch the [agentRecentMessagesProvider],
 /// or [AgentActivityLog.fromMessages] to render a pre-fetched list.
 class AgentActivityLog extends ConsumerWidget {
-  const AgentActivityLog({
+  const new({
     required this.agentId,
     super.key,
   }) : _preloadedMessages = null,
@@ -25,7 +25,7 @@ class AgentActivityLog extends ConsumerWidget {
   ///
   /// When [expandToolCalls] is true, action and toolResult messages are
   /// initially expanded so the user can see arguments and results at a glance.
-  const AgentActivityLog.fromMessages({
+  const new fromMessages({
     required this.agentId,
     required List<AgentMessageEntity> messages,
     this.expandToolCalls = false,
@@ -117,7 +117,7 @@ class AgentActivityLog extends ConsumerWidget {
 /// card with its payload text immediately visible, so the user can scan
 /// the agent's insights without expanding individual cards.
 class AgentObservationLog extends ConsumerWidget {
-  const AgentObservationLog({
+  const new({
     required this.agentId,
     super.key,
   });
@@ -191,7 +191,7 @@ class AgentObservationLog extends ConsumerWidget {
 /// Each card shows the report's timestamp and, when expanded, the full
 /// markdown content. Most recent report is expanded by default.
 class AgentReportHistoryLog extends ConsumerWidget {
-  const AgentReportHistoryLog({
+  const new({
     required this.agentId,
     super.key,
   });

@@ -20,7 +20,7 @@ abstract final class TaskDocumentVersionLineKeys {
 /// [taskDocumentAuthorLine]). Neutral throughout: the agent's violet stays
 /// on its spark.
 class TaskDocumentVersionLine extends StatelessWidget {
-  const TaskDocumentVersionLine({
+  const new({
     required this.version,
     this.current = false,
     super.key,

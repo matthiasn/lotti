@@ -638,7 +638,7 @@ void main() {
 }
 
 class _RecordedRequest {
-  const _RecordedRequest({
+  const new({
     required this.model,
     required this.toolNames,
   });
@@ -648,7 +648,7 @@ class _RecordedRequest {
 }
 
 class _FakeInferenceRepository extends InferenceRepositoryInterface {
-  _FakeInferenceRepository(this.responses, {this.error});
+  new(this.responses, {this.error});
 
   final List<CreateChatCompletionStreamResponse> responses;
   final Object? error;

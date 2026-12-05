@@ -14,9 +14,9 @@ import 'package:material_ui/material_ui.dart';
 /// The outcome of a design-system calendar modal.
 @immutable
 class DesignSystemDatePickerResult {
-  const DesignSystemDatePickerResult.selected(this.date) : cleared = false;
+  const new selected(this.date) : cleared = false;
 
-  const DesignSystemDatePickerResult.cleared() : date = null, cleared = true;
+  const new cleared() : date = null, cleared = true;
 
   final DateTime? date;
   final bool cleared;
@@ -81,7 +81,7 @@ Future<DesignSystemDatePickerResult?> showDesignSystemDatePicker({
 
 /// Token-backed frame shared by date/time picker sections.
 class DesignSystemPickerSection extends StatelessWidget {
-  const DesignSystemPickerSection({required this.child, super.key});
+  const new({required this.child, super.key});
 
   final Widget child;
 
@@ -104,7 +104,7 @@ class DesignSystemPickerSection extends StatelessWidget {
 /// The token-backed calendar content shared by standalone and multi-page
 /// date-picking sheets.
 class DesignSystemCalendarPicker extends ConsumerWidget {
-  const DesignSystemCalendarPicker({
+  const new({
     required this.selectedDate,
     required this.firstDate,
     required this.lastDate,
@@ -177,7 +177,7 @@ class DesignSystemCalendarPicker extends ConsumerWidget {
 const designSystemDatePickerTodayKey = Key('ds_date_picker_today');
 
 class _SelectedDateHeader extends StatelessWidget {
-  const _SelectedDateHeader({required this.date, this.onTodayPressed});
+  const new({required this.date, this.onTodayPressed});
 
   final DateTime date;
   final VoidCallback? onTodayPressed;
@@ -211,7 +211,7 @@ class _SelectedDateHeader extends StatelessWidget {
 
 /// Calendar footer shared by standalone and embedded date-picker pages.
 class DesignSystemDatePickerActionBar extends StatelessWidget {
-  const DesignSystemDatePickerActionBar({
+  const new({
     required this.onClear,
     required this.onDone,
     super.key,

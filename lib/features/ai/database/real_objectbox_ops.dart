@@ -8,7 +8,7 @@ import 'package:lotti/objectbox.g.dart';
 
 /// Production [ObjectBoxOps] backed by a real ObjectBox [Store].
 class RealObjectBoxOps implements ObjectBoxOps {
-  RealObjectBoxOps(this._store)
+  new(this._store)
     : _box = _store.box<EmbeddingChunkEntity>(),
       _registers = _store.box<EmbeddingRegisterEntity>();
 

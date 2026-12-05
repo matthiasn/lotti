@@ -74,7 +74,7 @@ import 'task_details_page_test_helpers.dart';
 
 /// Serves a fixed entry so a link target resolves without a database.
 class _FixedEntryController extends EntryController {
-  _FixedEntryController(this._entry);
+  new(this._entry);
 
   final JournalEntity _entry;
 
@@ -2060,10 +2060,8 @@ void main() {
         // a single AsyncData the way the real controller's update-stream
         // listener does — no AsyncLoading in between to seed the baseline.
         (container.read(
-                  taskLinkGroupsControllerProvider(testTask.meta.id).notifier,
-                )
-                as ControllableTaskLinkGroupsController)
-            .push(hLinkGroups(count: 2));
+          taskLinkGroupsControllerProvider(testTask.meta.id).notifier,
+        ) as ControllableTaskLinkGroupsController).push(hLinkGroups(count: 2));
         for (var frame = 0; frame < 6; frame++) {
           await tester.pump(const Duration(milliseconds: 50));
           expect(

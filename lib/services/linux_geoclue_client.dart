@@ -34,7 +34,7 @@ abstract class GeoClueDBus {
 }
 
 class _RealGeoClueDBus implements GeoClueDBus {
-  _RealGeoClueDBus();
+  new();
 
   // Nullable + lazy so just constructing the client does not connect to
   // the system bus. close() must NOT trigger initialization, hence the
@@ -97,7 +97,7 @@ class _RealGeoClueDBus implements GeoClueDBus {
 /// app-id, which is empty for unsandboxed callers and the Start call is
 /// rejected with `Access denied`.
 class LinuxGeoClueClient {
-  LinuxGeoClueClient({required this.desktopId, GeoClueDBus? bus})
+  new({required this.desktopId, GeoClueDBus? bus})
     : _bus = bus ?? _RealGeoClueDBus();
 
   /// Desktop file basename (without `.desktop`). GeoClue's GNOME agent

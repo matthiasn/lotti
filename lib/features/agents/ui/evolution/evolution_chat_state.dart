@@ -27,7 +27,7 @@ evolutionChatStateProvider = AsyncNotifierProvider.autoDispose
     );
 
 class EvolutionChatState extends AsyncNotifier<EvolutionChatData> {
-  EvolutionChatState([this.templateId = '']);
+  new([this.templateId = '']);
 
   final String templateId;
 

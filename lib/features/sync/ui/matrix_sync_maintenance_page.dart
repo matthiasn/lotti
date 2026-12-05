@@ -20,7 +20,7 @@ import 'package:material_ui/material_ui.dart';
 /// [MatrixSyncMaintenanceBody] so the same widget can render inside
 /// the desktop settings detail pane.
 class MatrixSyncMaintenancePage extends StatelessWidget {
-  const MatrixSyncMaintenancePage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +46,7 @@ class MatrixSyncMaintenancePage extends StatelessWidget {
 /// Advanced → Maintenance list this page mirrors — see
 /// [HoverDividerIndex].
 class MatrixSyncMaintenanceBody extends ConsumerStatefulWidget {
-  const MatrixSyncMaintenanceBody({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<MatrixSyncMaintenanceBody> createState() =>

@@ -17,7 +17,7 @@ typedef CompanionSwatch<T> = ({T value, Color colour, String label});
 /// The swatches are illustration colours, hers, not interface colours; the
 /// ring and the gaps are the design system's.
 class CompanionSwatchRow<T> extends StatelessWidget {
-  const CompanionSwatchRow({
+  const new({
     required this.swatches,
     required this.selected,
     required this.onSelected,

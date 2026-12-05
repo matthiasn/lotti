@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// destination as the "Inspect agent" menu entry).
 class DayAgentStatusChip extends ConsumerWidget {
   /// Creates the status chip for [date].
-  const DayAgentStatusChip({
+  const new({
     required this.date,
     required this.onInspectAgent,
     super.key,

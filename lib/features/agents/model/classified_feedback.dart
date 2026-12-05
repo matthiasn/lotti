@@ -7,7 +7,7 @@ part 'classified_feedback.g.dart';
 /// A single classified feedback item extracted from agent data.
 @Freezed(fromJson: false, toJson: true)
 abstract class ClassifiedFeedbackItem with _$ClassifiedFeedbackItem {
-  const factory ClassifiedFeedbackItem({
+  const factory({
     required FeedbackSentiment sentiment,
     required FeedbackCategory category,
 
@@ -37,7 +37,7 @@ abstract class ClassifiedFeedbackItem with _$ClassifiedFeedbackItem {
 /// Aggregated feedback for a time window.
 @freezed
 abstract class ClassifiedFeedback with _$ClassifiedFeedback {
-  const factory ClassifiedFeedback({
+  const factory({
     required List<ClassifiedFeedbackItem> items,
     required DateTime windowStart,
     required DateTime windowEnd,

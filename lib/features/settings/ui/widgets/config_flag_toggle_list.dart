@@ -20,7 +20,7 @@ import 'package:material_ui/material_ui.dart';
 /// reflects what was stored rather than what was tapped. The card itself is
 /// [SettingsToggleList], the shape Settings → Notifications renders too.
 class ConfigFlagToggleList extends ConsumerWidget {
-  const ConfigFlagToggleList({required this.flags, this.labels, super.key});
+  const new({required this.flags, this.labels, super.key});
 
   /// Rows to render, in display order.
   final List<ConfigFlag> flags;

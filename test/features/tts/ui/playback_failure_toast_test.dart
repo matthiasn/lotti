@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/tts/state/tts_audio_player.dart';
@@ -6,13 +5,14 @@ import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/features/tts/state/tts_model_repository.dart';
 import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:lotti/features/tts/ui/playback_failure_toast.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../mocks/mocks.dart';
 import '../../../test_helper.dart';
 import '../test_utils.dart';
 
 class _Host extends ConsumerWidget {
-  const _Host();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

@@ -5,7 +5,7 @@ part of 'goal_agent_detail_page.dart';
 /// foot of the dashboard, so what the agent SAYS outranks how it is kept
 /// fresh everywhere above the fold.
 class _GoalReportCard extends StatefulWidget {
-  const _GoalReportCard({
+  const new({
     required this.report,
     required this.fallback,
     required this.fallbackMuted,
@@ -230,7 +230,7 @@ enum _GoalDetailMenuAction {
 }
 
 class _GoalActionsMenuButton extends ConsumerWidget {
-  const _GoalActionsMenuButton({
+  const new({
     required this.agentId,
     required this.agentName,
     required this.canEdit,
@@ -402,7 +402,7 @@ List<DateTime>? _answeredOf(AgentReportEntity? report) {
 /// section the model left empty is simply absent rather than a heading with
 /// nothing beneath it.
 class _GoalReportSections extends StatelessWidget {
-  const _GoalReportSections({required this.sections});
+  const new({required this.sections});
 
   final Map<String, Object?> sections;
 
@@ -443,7 +443,7 @@ class _GoalReportSections extends StatelessWidget {
 /// and each expanded section — so they read as separate blocks rather than
 /// one run of text.
 class _GoalReportRule extends StatelessWidget {
-  const _GoalReportRule();
+  const new();
 
   @override
   Widget build(BuildContext context) {

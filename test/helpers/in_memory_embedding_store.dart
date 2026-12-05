@@ -5,7 +5,7 @@ import 'package:lotti/features/ai/database/embedding_store.dart';
 
 /// One entity's stored chunk set, as [InMemoryEmbeddingStore] keeps it.
 class StoredEmbeddings {
-  StoredEmbeddings({
+  new({
     required this.entityType,
     required this.modelId,
     required this.contentHash,

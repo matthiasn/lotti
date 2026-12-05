@@ -32,7 +32,7 @@ import '../../../mocks/mocks.dart';
 import '../../ai_consumption/test_utils.dart';
 
 class _ChatStreamProbe {
-  _ChatStreamProbe({required this.content});
+  new({required this.content});
 
   final String content;
   final requests = <CreateChatCompletionRequest>[];
@@ -268,14 +268,13 @@ void main() {
 
     AiConfigInferenceProvider meliousProvider() {
       return AiConfig.inferenceProvider(
-            id: 'provider-melious',
-            name: 'Melious.ai',
-            baseUrl: baseUrl,
-            apiKey: apiKey,
-            createdAt: DateTime(2024, 3, 15),
-            inferenceProviderType: InferenceProviderType.melious,
-          )
-          as AiConfigInferenceProvider;
+        id: 'provider-melious',
+        name: 'Melious.ai',
+        baseUrl: baseUrl,
+        apiKey: apiKey,
+        createdAt: DateTime(2024, 3, 15),
+        inferenceProviderType: InferenceProviderType.melious,
+      ) as AiConfigInferenceProvider;
     }
 
     test('listModels fetches include_meta and maps capabilities', () async {

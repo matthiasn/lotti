@@ -7,7 +7,7 @@ import 'package:lotti/features/ai/util/image_processing_utils.dart';
 /// [processedImages] from `processSelectedImages`.
 class FakeReferenceImageSelectionController
     extends ReferenceImageSelectionController {
-  FakeReferenceImageSelectionController(
+  new(
     this._fixedState, {
     String taskId = '',
     this.processedImages = const [],

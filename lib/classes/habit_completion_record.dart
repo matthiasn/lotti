@@ -19,7 +19,7 @@ import 'package:lotti/classes/entity_definitions.dart';
 /// entirely. See `docs/perf/2026-08-01_slow-queries-investigation.md`.
 @immutable
 class HabitCompletionRecord {
-  const HabitCompletionRecord({
+  const new({
     required this.habitId,
     required this.dateFrom,
     this.completionType,

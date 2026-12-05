@@ -32,7 +32,7 @@ UnlinkedPullRequest pr(
 );
 
 class _Source implements PullRequestLinkSource {
-  _Source(this.result);
+  new(this.result);
 
   final UnlinkedPullRequestsResult result;
 
@@ -204,14 +204,12 @@ void main() {
         ),
       );
 
-      final json =
-          jsonDecode(
-                withClock(
-                  Clock.fixed(DateTime.utc(2026, 11)),
-                  () => renderTaskPullRequestListing(listing),
-                ),
-              )
-              as Map<String, dynamic>;
+      final json = jsonDecode(
+        withClock(
+          Clock.fixed(DateTime.utc(2026, 11)),
+          () => renderTaskPullRequestListing(listing),
+        ),
+      ) as Map<String, dynamic>;
 
       expect(json['repository'], 'penguin/colony');
       expect(json['unlinkedOpenPullRequests'], 12);

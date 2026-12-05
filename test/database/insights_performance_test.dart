@@ -31,7 +31,7 @@ void main() {
 
   tearDown(() async {
     await db.close();
-    getIt.unregister<Directory>();
+    await getIt.unregister<Directory>();
     if (previousDirectory != null) {
       getIt.registerSingleton<Directory>(previousDirectory!);
     }

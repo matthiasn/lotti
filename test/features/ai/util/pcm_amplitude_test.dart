@@ -15,7 +15,7 @@ import 'package:glados/glados.dart'
 import 'package:lotti/features/ai/util/pcm_amplitude.dart';
 
 class _GeneratedPcmScenario {
-  const _GeneratedPcmScenario({
+  const new({
     required this.samples,
     required this.floorDbfsTenths,
     required this.trailingByte,

@@ -59,17 +59,15 @@ void main() {
 
       final ref = container.read(testRefProvider);
       repository = CloudInferenceRepository(ref, httpClient: mockHttpClient);
-      ollamaProvider =
-          AiConfig.inferenceProvider(
-                id: 'ollama-provider',
-                name: 'Ollama Provider',
-                baseUrl: baseUrl,
-                apiKey: '',
-                // Ollama doesn't use API keys
-                createdAt: DateTime(2024, 3, 15, 10, 30),
-                inferenceProviderType: InferenceProviderType.ollama,
-              )
-              as AiConfigInferenceProvider;
+      ollamaProvider = AiConfig.inferenceProvider(
+        id: 'ollama-provider',
+        name: 'Ollama Provider',
+        baseUrl: baseUrl,
+        apiKey: '',
+        // Ollama doesn't use API keys
+        createdAt: DateTime(2024, 3, 15, 10, 30),
+        inferenceProviderType: InferenceProviderType.ollama,
+      ) as AiConfigInferenceProvider;
     });
 
     tearDown(() async {
@@ -186,16 +184,14 @@ void main() {
 
         final ref = testContainer.read(testRefProvider);
         repository = CloudInferenceRepository(ref, httpClient: mockHttpClient);
-        ollamaProvider =
-            AiConfig.inferenceProvider(
-                  id: 'ollama-provider',
-                  name: 'Ollama Provider',
-                  baseUrl: baseUrl,
-                  apiKey: '',
-                  createdAt: DateTime(2024, 3, 15, 10, 30),
-                  inferenceProviderType: InferenceProviderType.ollama,
-                )
-                as AiConfigInferenceProvider;
+        ollamaProvider = AiConfig.inferenceProvider(
+          id: 'ollama-provider',
+          name: 'Ollama Provider',
+          baseUrl: baseUrl,
+          apiKey: '',
+          createdAt: DateTime(2024, 3, 15, 10, 30),
+          inferenceProviderType: InferenceProviderType.ollama,
+        ) as AiConfigInferenceProvider;
 
         // Mock both warmUpModel call and generate call
         // The OllamaInferenceRepository will make both calls
@@ -692,12 +688,12 @@ void main() {
 }
 
 // Simple mock for general use
-class MockStreamedResponse extends Mock implements http.StreamedResponse {}
+class MockStreamedResponse extends Mock implements http.StreamedResponse;
 
 // Special mock with hardcoded stream for installation progress tests
 class MockInstallProgressResponse extends Mock
     implements http.StreamedResponse {
-  MockInstallProgressResponse({this.statusCode = httpStatusOk});
+  new({this.statusCode = httpStatusOk});
 
   @override
   final int statusCode;

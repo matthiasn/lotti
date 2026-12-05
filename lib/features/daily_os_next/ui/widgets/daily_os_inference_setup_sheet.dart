@@ -35,7 +35,7 @@ abstract final class DailyOsInferenceSetupSheet {
 }
 
 class _DailyOsInferenceSetupSheetBody extends ConsumerStatefulWidget {
-  const _DailyOsInferenceSetupSheetBody({required this.messenger});
+  const new({required this.messenger});
 
   final ScaffoldMessengerState messenger;
 

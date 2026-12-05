@@ -238,18 +238,16 @@ void main() {
       );
 
       // The stub around a kind an updated build knows decodes as that kind.
-      final habit =
-          jsonDecode(
-                jsonEncode(
-                  const GoalCriterion.habit(
-                    criterionId: 'walk',
-                    habitId: 'h1',
-                    window: GoalWindow.calendarWeek(),
-                    targetCount: 3,
-                  ),
-                ),
-              )
-              as Map<String, dynamic>;
+      final habit = jsonDecode(
+        jsonEncode(
+          const GoalCriterion.habit(
+            criterionId: 'walk',
+            habitId: 'h1',
+            window: GoalWindow.calendarWeek(),
+            targetCount: 3,
+          ),
+        ),
+      ) as Map<String, dynamic>;
       expect(
         GoalCriterion.fromJson({
           'runtimeType': 'habit',

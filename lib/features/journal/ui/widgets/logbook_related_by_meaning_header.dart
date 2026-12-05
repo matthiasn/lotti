@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 /// than by its words. They follow the word matches (ADR 0149), so the
 /// heading marks where the exact matches end.
 class LogbookRelatedByMeaningHeader extends StatelessWidget {
-  const LogbookRelatedByMeaningHeader({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

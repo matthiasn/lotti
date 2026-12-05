@@ -8,7 +8,7 @@ import 'package:openai_dart/openai_dart.dart';
 /// `createSurface` message and feeds it to the [EvolutionSurfaces]. The model
 /// never writes A2UI itself.
 class GenUiBridge {
-  GenUiBridge({required this.processor});
+  new({required this.processor});
 
   final EvolutionSurfaces processor;
 
@@ -172,7 +172,7 @@ class GenUiBridge {
 /// A `render_surface` call the bridge did not draw, with the reason the
 /// model is told.
 class GenUiBridgeException implements Exception {
-  const GenUiBridgeException(this.message);
+  const new(this.message);
 
   final String message;
 

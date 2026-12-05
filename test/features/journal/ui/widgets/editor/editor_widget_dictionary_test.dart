@@ -293,12 +293,10 @@ void main() {
       final rawEditorState = tester.state<QuillRawEditorState>(
         find.byType(QuillRawEditor),
       );
-      final toolbar =
-          freshEditor.config.contextMenuBuilder!(
-                tester.element(find.byType(QuillEditor)),
-                rawEditorState,
-              )
-              as AdaptiveTextSelectionToolbar;
+      final toolbar = freshEditor.config.contextMenuBuilder!(
+        tester.element(find.byType(QuillEditor)),
+        rawEditorState,
+      ) as AdaptiveTextSelectionToolbar;
       final dictionaryButtonItem = (toolbar.buttonItems ?? []).firstWhere(
         (item) => item.label == messages.addToDictionary,
       );

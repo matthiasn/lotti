@@ -34,7 +34,7 @@ int _settleTimers(FakeAsync async) =>
 /// Built inside the test's `fakeAsync` zone, so the settle timers it creates
 /// run on the fake clock.
 class _Bench {
-  _Bench(
+  new(
     FakeAsync async, {
     Future<List<RecentSearch>> Function()? load,
     Future<void> Function()? save,

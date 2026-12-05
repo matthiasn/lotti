@@ -107,22 +107,20 @@ void main() {
   );
 
   DayPlanEntity seedPlan(List<PlannedBlock> blocks) {
-    final plan =
-        AgentDomainEntity.dayPlan(
-              id: 'day_agent_plan:$_dayId',
-              agentId: _agentId,
-              dayId: _dayId,
-              planDate: DateTime(2026, 5, 25),
-              data: DayPlanData(
-                planDate: DateTime(2026, 5, 25),
-                status: const DayPlanStatus.draft(),
-                plannedBlocks: blocks,
-              ),
-              createdAt: _now,
-              updatedAt: _now,
-              vectorClock: null,
-            )
-            as DayPlanEntity;
+    final plan = AgentDomainEntity.dayPlan(
+      id: 'day_agent_plan:$_dayId',
+      agentId: _agentId,
+      dayId: _dayId,
+      planDate: DateTime(2026, 5, 25),
+      data: DayPlanData(
+        planDate: DateTime(2026, 5, 25),
+        status: const DayPlanStatus.draft(),
+        plannedBlocks: blocks,
+      ),
+      createdAt: _now,
+      updatedAt: _now,
+      vectorClock: null,
+    ) as DayPlanEntity;
     entities[plan.id] = plan;
     return plan;
   }

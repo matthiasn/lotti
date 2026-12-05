@@ -12,7 +12,7 @@ import 'package:clock/clock.dart';
 /// stops reporting, and the mouth has to stop with it rather than run on
 /// through the words.
 class PlayheadClock {
-  PlayheadClock({this.maxLead = const Duration(milliseconds: 250)});
+  new({this.maxLead = const Duration(milliseconds: 250)});
 
   /// How far past the latest report the clock may run.
   final Duration maxLead;

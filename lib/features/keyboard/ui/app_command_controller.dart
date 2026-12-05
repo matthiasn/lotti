@@ -7,17 +7,16 @@ import 'package:lotti/features/keyboard/domain/app_command_catalog.dart';
 import 'package:lotti/features/keyboard/domain/app_command_handler.dart';
 import 'package:lotti/features/keyboard/ui/app_command_scope.dart';
 
-typedef AppCommandErrorHandler =
-    void Function(
-      AppCommandId id,
-      Object error,
-      StackTrace stackTrace,
-    );
+typedef AppCommandErrorHandler = void Function(
+  AppCommandId id,
+  Object error,
+  StackTrace stackTrace,
+);
 
 /// Resolves and invokes commands against focused, captured, or last-active
 /// command scopes.
 class AppCommandController extends ChangeNotifier {
-  AppCommandController({this.onError});
+  new({this.onError});
 
   AppCommandErrorHandler? onError;
   final Set<AppCommandId> _inFlight = {};
@@ -117,7 +116,7 @@ class AppCommandController extends ChangeNotifier {
 }
 
 class _AppCommandContextSnapshot implements AppCommandContextSnapshot {
-  const _AppCommandContextSnapshot(this._controller, this._node);
+  const new(this._controller, this._node);
 
   final AppCommandController _controller;
   final AppCommandScopeNode? _node;
@@ -132,7 +131,7 @@ class _AppCommandContextSnapshot implements AppCommandContextSnapshot {
 
 class AppCommandControllerProvider
     extends InheritedNotifier<AppCommandController> {
-  const AppCommandControllerProvider({
+  const new({
     required AppCommandController controller,
     required this.platform,
     required super.child,

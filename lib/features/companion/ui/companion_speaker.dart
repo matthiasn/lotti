@@ -38,7 +38,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// per-frame playhead is read straight from the playback state, never
 /// watched.
 class CompanionSpeaker extends ConsumerStatefulWidget {
-  const CompanionSpeaker({
+  const new({
     required this.sourceId,
     this.mood = CompanionMood.calm,
     this.framing = CompanionFraming.full,

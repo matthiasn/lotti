@@ -13,7 +13,7 @@ import 'package:lotti/utils/cache_extension.dart';
 /// [copyWith] deliberately reuses the same controller so the stream survives
 /// state updates.
 class ActiveInferenceData {
-  ActiveInferenceData({
+  new({
     required this.entityId,
     required this.promptId,
     this.progressText = '',
@@ -69,7 +69,7 @@ activeInferenceControllerProvider = NotifierProvider.autoDispose
     );
 
 class ActiveInferenceController extends Notifier<ActiveInferenceData?> {
-  ActiveInferenceController(this._providerArgs);
+  new(this._providerArgs);
 
   final ({String entityId, AiResponseType aiResponseType}) _providerArgs;
   String get entityId => _providerArgs.entityId;

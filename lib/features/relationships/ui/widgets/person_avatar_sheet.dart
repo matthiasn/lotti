@@ -15,8 +15,9 @@ import 'package:material_ui/material_ui.dart';
 /// One of the avatar sheet's flows — [PersonPhotoActions.chooseAvatar],
 /// [PersonPhotoActions.adjustAvatar] or [PersonPhotoActions.removeAvatar] —
 /// as the value a row pops the sheet with.
-typedef PersonPhotoFlow =
-    Future<PersonPhotoOutcome> Function(RelationshipEntry person);
+typedef PersonPhotoFlow = Future<PersonPhotoOutcome> Function(
+  RelationshipEntry person,
+);
 
 /// Opens the sheet under a person's avatar (design 2026-09-08 turn 2): the
 /// privacy line, then *Choose from library*, and — once there is a photo —
@@ -86,7 +87,7 @@ Future<PersonPhotoOutcome?> showPersonAvatarSheet({
 /// stands for, and runs nothing itself: [showPersonAvatarSheet] runs the
 /// flow once the sheet is gone.
 class PersonAvatarSheet extends ConsumerWidget {
-  const PersonAvatarSheet({
+  const new({
     required this.relationship,
     required this.pageContext,
     this.actions,

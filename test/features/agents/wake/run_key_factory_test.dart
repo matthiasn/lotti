@@ -21,7 +21,7 @@ String _generatedRunKeyRef(_GeneratedRunKeyRefSlot slot) =>
     'generated-ref-${slot.name}';
 
 class _GeneratedRunKeyCanonicalizationScenario {
-  const _GeneratedRunKeyCanonicalizationScenario({
+  const new({
     required this.tokens,
     required this.refs,
     required this.seed,

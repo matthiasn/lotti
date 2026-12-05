@@ -16,7 +16,7 @@ import 'package:flutter/widgets.dart';
 /// (`showDialog`, `ModalUtils.showWoltModal`) for new modals; this is for the
 /// overlays that must stay in the page, such as the mobile navigation drawer.
 class OverlayEscapeScope extends StatefulWidget {
-  const OverlayEscapeScope({
+  const new({
     required this.active,
     required this.onDismiss,
     required this.child,

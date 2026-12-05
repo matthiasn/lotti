@@ -723,7 +723,7 @@ void main() {
 
 /// The voice, playing or not, recording what it was asked to stop.
 class _Voice extends TtsPlaybackController {
-  _Voice(this._initial);
+  new(this._initial);
 
   final TtsPlaybackState _initial;
   final stoppedSources = <String?>[];

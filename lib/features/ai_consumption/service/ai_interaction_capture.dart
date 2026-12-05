@@ -15,7 +15,7 @@ import 'package:uuid/uuid.dart';
 
 /// Provider usage values observed on a streamed response chunk.
 class AiCapturedUsage {
-  const AiCapturedUsage({
+  const new({
     this.inputTokens,
     this.outputTokens,
     this.cachedInputTokens,
@@ -32,7 +32,7 @@ class AiCapturedUsage {
 
 /// Ownership and causal fields stamped on each child interaction.
 class AiCapturedContext {
-  const AiCapturedContext({
+  const new({
     this.parentId,
     this.entryId,
     this.agentId,
@@ -62,7 +62,7 @@ class AiCapturedContext {
 /// Carrier and carrier-less funnels use this boundary so every backend
 /// invocation has a consumption event linked to its logical attribution.
 class AiInteractionCapture {
-  const AiInteractionCapture(
+  const new(
     this._attributionService,
     this._identityResolver,
     this._domainLogger, [

@@ -2159,12 +2159,10 @@ void main() {
       final contents = body['contents'] as List<dynamic>;
 
       // Find the model message with function call and verify signature
-      final modelMessage =
-          contents.firstWhere(
-                (dynamic c) => (c as Map<String, dynamic>)['role'] == 'model',
-                orElse: () => <String, dynamic>{},
-              )
-              as Map<String, dynamic>;
+      final modelMessage = contents.firstWhere(
+        (dynamic c) => (c as Map<String, dynamic>)['role'] == 'model',
+        orElse: () => <String, dynamic>{},
+      ) as Map<String, dynamic>;
 
       expect(modelMessage, isNotEmpty);
       final parts = modelMessage['parts'] as List<dynamic>;
@@ -3240,7 +3238,7 @@ void main() {
 
 /// Simple response client for non-streaming tests
 class _SimpleResponseClient extends http.BaseClient {
-  _SimpleResponseClient({required this.response});
+  new({required this.response});
 
   final String response;
 
@@ -3260,7 +3258,7 @@ class _SimpleResponseClient extends http.BaseClient {
 
 /// Error client for testing error handling
 class _ErrorClient extends http.BaseClient {
-  _ErrorClient({required this.statusCode, required this.body});
+  new({required this.statusCode, required this.body});
 
   final int statusCode;
   final String body;
@@ -3281,7 +3279,7 @@ class _ErrorClient extends http.BaseClient {
 
 /// Test client with Retry-After header support
 class _RetryWithHeaderClient extends http.BaseClient {
-  _RetryWithHeaderClient({
+  new({
     required this.statusCodes,
     required this.responses,
     this.retryAfterSeconds,
@@ -3321,7 +3319,7 @@ class _RetryWithHeaderClient extends http.BaseClient {
 
 /// Test client that allows controlling retry behavior
 class _RetryTestClient extends http.BaseClient {
-  _RetryTestClient({
+  new({
     required this.statusCodes,
     required this.responses,
     this.onRequest,
@@ -3354,7 +3352,7 @@ class _RetryTestClient extends http.BaseClient {
 
 /// Test client that captures request details for verification
 class _RequestCapturingClient extends http.BaseClient {
-  _RequestCapturingClient({
+  new({
     required this.onRequest,
     required this.response,
   });
@@ -3380,7 +3378,7 @@ class _RequestCapturingClient extends http.BaseClient {
 /// Wraps another client and injects a non-numeric "retry-after" header on the
 /// first 429 response. Used to cover the `int.tryParse` fallback path.
 class _NonNumericRetryAfterClient extends http.BaseClient {
-  _NonNumericRetryAfterClient({required this.inner});
+  new({required this.inner});
 
   final http.BaseClient inner;
   var _injected = false;
@@ -3409,7 +3407,7 @@ class _NonNumericRetryAfterClient extends http.BaseClient {
 /// Client that throws [TimeoutException] for the first N attempts, then
 /// returns a successful response.
 class _TimeoutThenSuccessClient extends http.BaseClient {
-  _TimeoutThenSuccessClient({
+  new({
     required this.timeoutAttempts,
     required this.successResponse,
     this.onRequest,
@@ -3439,7 +3437,7 @@ class _TimeoutThenSuccessClient extends http.BaseClient {
 
 /// Client that always throws [TimeoutException]. Used to exhaust max retries.
 class _AlwaysTimeoutClient extends http.BaseClient {
-  _AlwaysTimeoutClient({this.onRequest});
+  new({this.onRequest});
 
   final void Function()? onRequest;
 

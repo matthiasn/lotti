@@ -40,7 +40,7 @@ const texts = <String, String>{
 };
 
 class Sample {
-  Sample(this.provider, this.model, this.mode, this.text);
+  new(this.provider, this.model, this.mode, this.text);
   final String provider;
   final String model;
   final String mode;
@@ -80,7 +80,7 @@ class Sample {
 /// Follows a growing WAV or raw PCM byte stream: when its first audio byte
 /// arrived and, for a player started then, the longest it would starve.
 class AudioClock {
-  AudioClock(this._stopwatch, {required this.wav});
+  new(this._stopwatch, {required this.wav});
   final Stopwatch _stopwatch;
   final bool wav;
   final _header = BytesBuilder();

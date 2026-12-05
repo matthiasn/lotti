@@ -11,7 +11,7 @@ import 'package:lotti/features/ai/service/text_chunker.dart';
 /// `GoalCheckInSource` precedent.
 @immutable
 class GoalCharterEntry {
-  const GoalCharterEntry({
+  const new({
     required this.entryId,
     required this.writtenAt,
     required this.text,
@@ -19,7 +19,7 @@ class GoalCharterEntry {
 
   /// The charter entry a journal [entry] stands for: its words — a note's
   /// text, a recording's transcript — trimmed, and the moment it was written.
-  GoalCharterEntry.of(JournalEntity entry)
+  new of(JournalEntity entry)
     : entryId = entry.meta.id,
       writtenAt = entry.meta.dateFrom,
       text = entry.entryText?.plainText.trim() ?? '';
@@ -33,8 +33,9 @@ class GoalCharterEntry {
 }
 
 /// Resolves the charter of a goal, in the order it was written.
-typedef GoalCharterReader =
-    Future<List<GoalCharterEntry>> Function(String agentId);
+typedef GoalCharterReader = Future<List<GoalCharterEntry>> Function(
+  String agentId,
+);
 
 /// How many tokens of charter one wake may carry, out of the ≤8k a cold goal
 /// wake targets (ADR 0057). Generous for a statement of purpose — roughly

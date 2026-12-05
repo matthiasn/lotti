@@ -16,7 +16,7 @@ WidgetbookComponent buildDesignSystemBrandingWidgetbookComponent() {
 }
 
 class _BrandingOverviewPage extends StatelessWidget {
-  const _BrandingOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {

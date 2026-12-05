@@ -48,39 +48,34 @@ Checklist _makeChecklist({
   String id = 'checklist-1',
   String title = 'Test Checklist',
   List<String> linkedItems = const ['item-1', 'item-2'],
-}) =>
-    JournalEntity.checklist(
-          meta: _makeMeta(id),
-          data: ChecklistData(
-            title: title,
-            linkedChecklistItems: linkedItems,
-            linkedTasks: const ['task-1'],
-          ),
-        )
-        as Checklist;
+}) => JournalEntity.checklist(
+  meta: _makeMeta(id),
+  data: ChecklistData(
+    title: title,
+    linkedChecklistItems: linkedItems,
+    linkedTasks: const ['task-1'],
+  ),
+) as Checklist;
 
 ChecklistItem _makeItem({
   String id = 'item-1',
   String title = 'Buy milk',
   bool isChecked = false,
-}) =>
-    JournalEntity.checklistItem(
-          meta: _makeMeta(id),
-          data: ChecklistItemData(
-            title: title,
-            isChecked: isChecked,
-            linkedChecklists: const ['checklist-1'],
-          ),
-        )
-        as ChecklistItem;
+}) => JournalEntity.checklistItem(
+  meta: _makeMeta(id),
+  data: ChecklistItemData(
+    title: title,
+    isChecked: isChecked,
+    linkedChecklists: const ['checklist-1'],
+  ),
+) as ChecklistItem;
 
 // ---------------------------------------------------------------------------
 // Fake controllers
 // ---------------------------------------------------------------------------
 
 class _FakeChecklistController extends ChecklistController {
-  _FakeChecklistController(this._checklist)
-    : super(const (id: 'fake', taskId: null));
+  new(this._checklist) : super(const (id: 'fake', taskId: null));
 
   final Checklist? _checklist;
 
@@ -129,7 +124,7 @@ class _FakeChecklistController extends ChecklistController {
 /// An item controller that throws on [build], exercising the
 /// [ChecklistCardWrapper._resolveItems] error handler (lines 66-67, 69).
 class _ThrowingChecklistItemController extends ChecklistItemController {
-  _ThrowingChecklistItemController() : super(const (id: 'fake', taskId: null));
+  new() : super(const (id: 'fake', taskId: null));
 
   @override
   Future<ChecklistItem?> build() async =>
@@ -137,8 +132,7 @@ class _ThrowingChecklistItemController extends ChecklistItemController {
 }
 
 class _FakeChecklistItemController extends ChecklistItemController {
-  _FakeChecklistItemController(this._item)
-    : super(const (id: 'fake', taskId: null));
+  new(this._item) : super(const (id: 'fake', taskId: null));
 
   final ChecklistItem? _item;
 
@@ -147,8 +141,7 @@ class _FakeChecklistItemController extends ChecklistItemController {
 }
 
 class _FakeCompletionRateController extends ChecklistCompletionRateController {
-  _FakeCompletionRateController(this._rate)
-    : super(const (id: 'fake', taskId: null));
+  new(this._rate) : super(const (id: 'fake', taskId: null));
 
   final double _rate;
 
@@ -157,8 +150,7 @@ class _FakeCompletionRateController extends ChecklistCompletionRateController {
 }
 
 class _FakeCompletionController extends ChecklistCompletionController {
-  _FakeCompletionController(this._state)
-    : super(const (id: 'fake', taskId: null));
+  new(this._state) : super(const (id: 'fake', taskId: null));
 
   final ChecklistCompletionState _state;
 
@@ -227,7 +219,6 @@ Future<({_ClipboardSpy clip, _FakeChecklistController controller})> _pump(
   List<Override> extraItemOverrides = const [],
   String? categoryId,
   bool? initiallyExpanded,
-  // ignore: avoid_positional_boolean_parameters
   void Function(String, bool)? onExpansionChanged,
 }) async {
   final cl = checklist ?? _makeChecklist();
@@ -679,12 +670,10 @@ void main() {
           title: 'My Checklist',
         );
         // Give the checklist a categoryId via the meta.
-        final clWithCat =
-            JournalEntity.checklist(
-                  meta: _makeMeta(cl.id).copyWith(categoryId: 'cat-42'),
-                  data: cl.data,
-                )
-                as Checklist;
+        final clWithCat = JournalEntity.checklist(
+          meta: _makeMeta(cl.id).copyWith(categoryId: 'cat-42'),
+          data: cl.data,
+        ) as Checklist;
 
         final result = await _pump(
           tester,

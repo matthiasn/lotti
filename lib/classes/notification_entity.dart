@@ -27,7 +27,7 @@ abstract final class NotificationKinds {
 
 @freezed
 sealed class NotificationEntity with _$NotificationEntity {
-  const factory NotificationEntity.taskSuggestion({
+  const factory taskSuggestion({
     required NotificationMeta meta,
     required String linkedTaskId,
     required int suggestionCount,
@@ -35,7 +35,7 @@ sealed class NotificationEntity with _$NotificationEntity {
     required String body,
   }) = TaskSuggestionNotification;
 
-  const factory NotificationEntity.taskOverdue({
+  const factory taskOverdue({
     required NotificationMeta meta,
     required String linkedTaskId,
     required String title,
@@ -53,7 +53,7 @@ sealed class NotificationEntity with _$NotificationEntity {
   /// then sync as-is, so a two-device/two-locale setup shows the armer's
   /// language on both. Deliberate: the alternative is re-rendering copy on
   /// read, which the two task variants do not do either.
-  const factory NotificationEntity.relationshipCheckIn({
+  const factory relationshipCheckIn({
     required NotificationMeta meta,
     required String linkedRelationshipId,
     required String title,
@@ -70,7 +70,7 @@ sealed class NotificationEntity with _$NotificationEntity {
   ///
   /// [title] and [body] are baked in the completing device's locale (see the
   /// check-in variant for why).
-  const factory NotificationEntity.habitAutoCompleted({
+  const factory habitAutoCompleted({
     required NotificationMeta meta,
     required List<String> linkedHabitIds,
     required String dayKey,
@@ -88,7 +88,7 @@ sealed class NotificationEntity with _$NotificationEntity {
   ///
   /// [title] and [body] are baked in the arming device's locale (see the
   /// check-in variant for why).
-  const factory NotificationEntity.goalOffTrack({
+  const factory goalOffTrack({
     required NotificationMeta meta,
     required String linkedGoalAgentId,
     required String title,
@@ -102,7 +102,7 @@ sealed class NotificationEntity with _$NotificationEntity {
   /// ledger it reports on never leaves this device, and "open Lotti to try
   /// again" is only true here. [dayId] is the day the job planned; one row
   /// per outcome, and a later outcome for the same day retracts the earlier.
-  const factory NotificationEntity.dayPlanOutcome({
+  const factory dayPlanOutcome({
     required NotificationMeta meta,
     required String dayId,
     required bool succeeded,
@@ -117,20 +117,20 @@ sealed class NotificationEntity with _$NotificationEntity {
   /// and the list the row opens is this device's. [conflictCount] is what the
   /// body says; the row is linked to [syncConflictsSubjectId] so a later burst
   /// can retract the earlier one.
-  const factory NotificationEntity.syncConflict({
+  const factory syncConflict({
     required NotificationMeta meta,
     required int conflictCount,
     required String title,
     required String body,
   }) = SyncConflictNotification;
 
-  factory NotificationEntity.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$NotificationEntityFromJson(json);
 }
 
 @freezed
 abstract class NotificationMeta with _$NotificationMeta {
-  const factory NotificationMeta({
+  const factory({
     required String id,
     required DateTime createdAt,
     required DateTime updatedAt,
@@ -150,7 +150,7 @@ abstract class NotificationMeta with _$NotificationMeta {
     VectorClock? contentVectorClock,
   }) = _NotificationMeta;
 
-  factory NotificationMeta.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$NotificationMetaFromJson(json);
 }
 

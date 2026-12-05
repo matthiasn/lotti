@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// - Support for icons, titles, descriptions
 /// - Customizable selection indicators
 class SelectionOption extends StatelessWidget {
-  const SelectionOption({
+  const new({
     required this.title,
     required this.icon,
     required this.isSelected,
@@ -158,7 +158,7 @@ class SelectionOption extends StatelessWidget {
 
 /// Default selection indicator (checkmark when selected, empty circle when not)
 class _DefaultSelectionIndicator extends StatelessWidget {
-  const _DefaultSelectionIndicator({
+  const new({
     required this.isSelected,
   });
 

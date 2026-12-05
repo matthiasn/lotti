@@ -65,7 +65,7 @@ Future<ProjectEntry?> showProjectCreateModal({
 /// matching template exists. On success it pops the enclosing modal with the
 /// created [ProjectEntry]; on failure it surfaces a toast and stays open.
 class ProjectCreateForm extends ConsumerStatefulWidget {
-  const ProjectCreateForm({
+  const new({
     this.categoryId,
     this.initialTitle,
     super.key,
@@ -133,22 +133,20 @@ class _ProjectCreateFormState extends ConsumerState<ProjectCreateForm> {
         categoryId: categoryId,
       );
 
-      final project =
-          JournalEntity.project(
-                meta: meta,
-                data: ProjectData(
-                  title: title,
-                  status: ProjectStatus.open(
-                    id: uuid.v1(),
-                    createdAt: now,
-                    utcOffset: now.timeZoneOffset.inMinutes,
-                  ),
-                  dateFrom: now,
-                  dateTo: now,
-                  targetDate: _targetDate,
-                ),
-              )
-              as ProjectEntry;
+      final project = JournalEntity.project(
+        meta: meta,
+        data: ProjectData(
+          title: title,
+          status: ProjectStatus.open(
+            id: uuid.v1(),
+            createdAt: now,
+            utcOffset: now.timeZoneOffset.inMinutes,
+          ),
+          dateFrom: now,
+          dateTo: now,
+          targetDate: _targetDate,
+        ),
+      ) as ProjectEntry;
 
       final created = await repository.createProject(project: project);
 

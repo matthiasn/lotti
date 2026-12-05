@@ -66,7 +66,7 @@ enum _GeneratedProcessorLabelToken {
 }
 
 class _GeneratedProcessorCandidate {
-  const _GeneratedProcessorCandidate({
+  const new({
     required this.token,
     required this.rawShape,
   });
@@ -106,7 +106,7 @@ class _GeneratedProcessorCandidate {
 }
 
 class _GeneratedProcessorScenario {
-  const _GeneratedProcessorScenario({
+  const new({
     required this.candidates,
     required this.existingCount,
     required this.flags,
@@ -536,18 +536,16 @@ void main() {
           ]),
         );
         // The telemetry counts what the write did, not what was asked.
-        final telemetry =
-            jsonDecode(
-                  verify(
-                        () => mockLogging.log(
-                          any<LogDomain>(),
-                          captureAny<String>(),
-                          subDomain: 'processor',
-                        ),
-                      ).captured.single
-                      as String,
-                )
-                as Map<String, dynamic>;
+        final telemetry = jsonDecode(
+          verify(
+                () => mockLogging.log(
+                  any<LogDomain>(),
+                  captureAny<String>(),
+                  subDomain: 'processor',
+                ),
+              ).captured.single
+              as String,
+        ) as Map<String, dynamic>;
         expect(telemetry['assigned'], added?.length ?? 0);
         expect(
           (telemetry['skipped'] as Map<String, dynamic>)[reason],

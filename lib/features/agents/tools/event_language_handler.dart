@@ -7,7 +7,7 @@ import 'package:lotti/services/domain_logging.dart';
 
 /// What became of an event agent's `set_event_language` call.
 class EventLanguageResult {
-  const EventLanguageResult({
+  const new({
     required this.success,
     required this.message,
     this.didWrite = false,
@@ -34,7 +34,7 @@ class EventLanguageResult {
 /// conditional on the stored row (`JournalRepository.changeEventData`), so a
 /// language the user picked between the agent's read and its write is kept.
 class EventLanguageHandler {
-  EventLanguageHandler({
+  new({
     required this.eventId,
     required this.journalRepository,
     required this._domainLogger,

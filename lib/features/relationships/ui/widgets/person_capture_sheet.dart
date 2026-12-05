@@ -66,7 +66,7 @@ Future<void> showPersonCaptureSheet({
 /// The sheet's body: one capture, from the recorder to the filing, driven
 /// by [personCaptureNext].
 class PersonCaptureFlowView extends ConsumerStatefulWidget {
-  const PersonCaptureFlowView({
+  const new({
     required this.person,
     this.recordedAudioId,
     this.sortAgain,
@@ -388,7 +388,7 @@ class _PersonCaptureFlowViewState extends ConsumerState<PersonCaptureFlowView> {
 /// The recorder, and nothing else: the sheet's title says who the capture
 /// is about, and the recorder is the app's one recorder.
 class _Recording extends StatelessWidget {
-  const _Recording({
+  const new({
     required this.person,
     required this.onRecorded,
     required this.onDiscarded,
@@ -413,7 +413,7 @@ class _Recording extends StatelessWidget {
 /// Work under way: the app's AI-running bars over what is running — the
 /// animation a task wears while its recording is transcribed.
 class _Working extends StatelessWidget {
-  const _Working({required this.text, super.key});
+  const new({required this.text, super.key});
 
   final String text;
 
@@ -445,7 +445,7 @@ class _Working extends StatelessWidget {
 /// How a capture ended short of filing: in one plain sentence, under a
 /// title when there is one.
 class _Ending extends StatelessWidget {
-  const _Ending({required this.text, this.title});
+  const new({required this.text, this.title});
 
   final String text;
   final String? title;

@@ -11,12 +11,11 @@ import 'package:material_ui/material_ui.dart';
 
 /// Opens the recorder against a goal. Resolves with the created audio
 /// entry's id, or null when the recording was discarded.
-typedef GoalCheckInRecorderOpener =
-    Future<String?> Function(
-      BuildContext context, {
-      required String goalEntryId,
-      String? categoryId,
-    });
+typedef GoalCheckInRecorderOpener = Future<String?> Function(
+  BuildContext context, {
+  required String goalEntryId,
+  String? categoryId,
+});
 
 /// The voice half of the reflection sheet's Note block.
 ///
@@ -29,7 +28,7 @@ typedef GoalCheckInRecorderOpener =
 /// that is what they are: a voice note attached to a reflection is a check-in,
 /// and giving it a second home would put the same recording on the rail twice.
 class GoalReflectionVoiceNotes extends ConsumerWidget {
-  const GoalReflectionVoiceNotes({
+  const new({
     required this.agentId,
     required this.day,
     this.enabled = true,

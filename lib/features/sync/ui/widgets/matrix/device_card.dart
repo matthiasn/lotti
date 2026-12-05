@@ -36,7 +36,7 @@ const double kDeviceCardWideBreakpoint = 420;
 /// only the weight changes — a quiet outlined button on healthy cards
 /// escalating to the large danger primary on a card excluded from sync.
 class DeviceCard extends ConsumerStatefulWidget {
-  const DeviceCard(
+  const new(
     this.device, {
     required this.refreshListCallback,
     required this.now,
@@ -467,7 +467,7 @@ class _DeviceCardState extends ConsumerState<DeviceCard> {
 /// roster reads as a grid of machines rather than rows of prose. The current
 /// session gets its own platform's silhouette; peers get the generic pair.
 class _DeviceIconTile extends StatelessWidget {
-  const _DeviceIconTile({required this.device});
+  const new({required this.device});
 
   final SyncDeviceInfo device;
 

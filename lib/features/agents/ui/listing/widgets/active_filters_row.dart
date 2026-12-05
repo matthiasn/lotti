@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// Removable chip row shown below the toolbar when at least one filter
 /// (any axis selection or search) is active.
 class ActiveFiltersRow extends StatelessWidget {
-  const ActiveFiltersRow({
+  const new({
     required this.state,
     required this.axes,
     required this.onChanged,

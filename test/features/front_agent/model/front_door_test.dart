@@ -152,9 +152,9 @@ void main() {
         evidence: [evidence],
         dependencies: const [source],
       );
-      final stored =
-          jsonDecode(jsonEncode(record(outcome: answer).toJson()))
-              as Map<String, Object?>;
+      final stored = jsonDecode(
+        jsonEncode(record(outcome: answer).toJson()),
+      ) as Map<String, Object?>;
 
       final back =
           FrontDoorRecord.fromJson(stored)!.outcome! as FrontDoorAnswer;

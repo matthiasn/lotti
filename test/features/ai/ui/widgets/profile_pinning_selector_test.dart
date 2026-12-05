@@ -25,16 +25,15 @@ AiConfigModel _model({
   String? id,
 }) {
   return AiConfig.model(
-        id: id ?? providerModelId,
-        name: providerModelId,
-        providerModelId: providerModelId,
-        inferenceProviderId: inferenceProviderId,
-        createdAt: _kCreatedAt,
-        inputModalities: const [Modality.text],
-        outputModalities: const [Modality.text],
-        isReasoningModel: false,
-      )
-      as AiConfigModel;
+    id: id ?? providerModelId,
+    name: providerModelId,
+    providerModelId: providerModelId,
+    inferenceProviderId: inferenceProviderId,
+    createdAt: _kCreatedAt,
+    inputModalities: const [Modality.text],
+    outputModalities: const [Modality.text],
+    isReasoningModel: false,
+  ) as AiConfigModel;
 }
 
 AiConfigInferenceProvider _provider({
@@ -42,14 +41,13 @@ AiConfigInferenceProvider _provider({
   required InferenceProviderType type,
 }) {
   return AiConfig.inferenceProvider(
-        id: id,
-        baseUrl: '',
-        apiKey: '',
-        name: type.name,
-        inferenceProviderType: type,
-        createdAt: _kCreatedAt,
-      )
-      as AiConfigInferenceProvider;
+    id: id,
+    baseUrl: '',
+    apiKey: '',
+    name: type.name,
+    inferenceProviderType: type,
+    createdAt: _kCreatedAt,
+  ) as AiConfigInferenceProvider;
 }
 
 SyncNodeProfile _node({

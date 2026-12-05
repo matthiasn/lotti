@@ -16,7 +16,7 @@ import 'package:path/path.dart' as path;
 /// old store could leave behind and keeps the newest readable state of each,
 /// rather than trusting one filename convention.
 class DayProcessingLegacyFileStore {
-  DayProcessingLegacyFileStore({required this.rootDirectory});
+  new({required this.rootDirectory});
 
   final Directory rootDirectory;
 

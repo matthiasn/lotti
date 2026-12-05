@@ -12,8 +12,10 @@ import 'package:lotti/features/daily_os_next/services/day_processing_outbox_repo
 enum DayProcessingRunResult { idle, succeeded, deferred, failed }
 
 typedef DayAudioTranscribe = Future<String> Function(String audioPath);
-typedef DayTranscriptAttach =
-    Future<bool> Function(DayProcessingJob job, String transcript);
+typedef DayTranscriptAttach = Future<bool> Function(
+  DayProcessingJob job,
+  String transcript,
+);
 
 /// The three durable agent-wake job kinds (ADR 0032 phase 1), as distinct
 /// from [DayProcessingJobKind.transcribeAudio]. Exposed so callers composing
@@ -27,7 +29,7 @@ const Set<DayProcessingJobKind> dayAgentJobKinds = {
 
 /// Claims and executes device-local Daily OS derived work.
 class DayProcessingOutboxProcessor {
-  DayProcessingOutboxProcessor({
+  new({
     required this.repository,
     required this.transcribe,
     required this.attachTranscript,

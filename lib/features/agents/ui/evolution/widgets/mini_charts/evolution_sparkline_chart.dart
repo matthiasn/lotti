@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// Renders a line chart with area fill, ~60px tall, no labels or tooltips.
 /// With a single data point, shows a dot. Returns [SizedBox.shrink] when empty.
 class EvolutionSparklineChart extends StatelessWidget {
-  const EvolutionSparklineChart({
+  const new({
     required this.buckets,
     super.key,
   });

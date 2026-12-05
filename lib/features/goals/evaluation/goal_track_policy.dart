@@ -8,7 +8,7 @@ import 'package:lotti/features/goals/evaluation/goal_evaluation.dart';
 /// report merely restates it. Ordering of the rules is load-bearing and
 /// documented on [derive].
 class GoalTrackPolicy {
-  const GoalTrackPolicy({
+  const new({
     this.offTrackThreshold = 0.8,
     this.minDataCoverage = 0.5,
     this.priorBadPeriodsForOffTrack = 1,

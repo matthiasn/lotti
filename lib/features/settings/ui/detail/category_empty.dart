@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// own icon + title + description, followed by the "pick a sub-
 /// setting" helper line.
 class CategoryEmpty extends StatelessWidget {
-  const CategoryEmpty({required this.node, super.key});
+  const new({required this.node, super.key});
 
   final SettingsNode node;
 

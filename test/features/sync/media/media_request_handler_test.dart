@@ -138,10 +138,9 @@ void main() {
 
     await handler.handleMediaRequest(
       const SyncMessage.mediaRequest(
-            entryIds: ['img-1', 'aud-1'],
-            requesterId: 'host-a',
-          )
-          as SyncMediaRequest,
+        entryIds: ['img-1', 'aud-1'],
+        requesterId: 'host-a',
+      ) as SyncMediaRequest,
     );
 
     expect(answers.map((a) => a.id), ['img-1', 'aud-1']);
@@ -156,14 +155,12 @@ void main() {
   });
 
   group('an entry the request addresses to another holder', () {
-    SyncMediaRequest addressedToHostC() =>
-        const SyncMessage.mediaRequest(
-              entryIds: ['img-1', 'aud-1'],
-              requesterId: 'host-a',
-              // img-1 is host-c's to answer; aud-1 names this device.
-              holders: {'img-1': 'host-c', 'aud-1': 'host-b'},
-            )
-            as SyncMediaRequest;
+    SyncMediaRequest addressedToHostC() => const SyncMessage.mediaRequest(
+      entryIds: ['img-1', 'aud-1'],
+      requesterId: 'host-a',
+      // img-1 is host-c's to answer; aud-1 names this device.
+      holders: {'img-1': 'host-c', 'aud-1': 'host-b'},
+    ) as SyncMediaRequest;
 
     setUp(() {
       haveEntities({
@@ -275,11 +272,10 @@ void main() {
 
     await handler.handleMediaRequest(
       const SyncMessage.mediaRequest(
-            entryIds: ['img-1'],
-            // Same host as vectorClockService.getHost().
-            requesterId: 'host-b',
-          )
-          as SyncMediaRequest,
+        entryIds: ['img-1'],
+        // Same host as vectorClockService.getHost().
+        requesterId: 'host-b',
+      ) as SyncMediaRequest,
     );
 
     expect(answers, isEmpty);
@@ -301,10 +297,9 @@ void main() {
 
     await handler.handleMediaRequest(
       const SyncMessage.mediaRequest(
-            entryIds: ['no-blob', 'empty-blob', 'text-1', 'unknown'],
-            requesterId: 'host-a',
-          )
-          as SyncMediaRequest,
+        entryIds: ['no-blob', 'empty-blob', 'text-1', 'unknown'],
+        requesterId: 'host-a',
+      ) as SyncMediaRequest,
     );
 
     expect(answers, isEmpty);
@@ -329,10 +324,9 @@ void main() {
 
     await boundedHandler.handleMediaRequest(
       SyncMessage.mediaRequest(
-            entryIds: [for (var i = 0; i < 10; i++) 'e-$i'],
-            requesterId: 'host-a',
-          )
-          as SyncMediaRequest,
+        entryIds: [for (var i = 0; i < 10; i++) 'e-$i'],
+        requesterId: 'host-a',
+      ) as SyncMediaRequest,
     );
 
     expect(

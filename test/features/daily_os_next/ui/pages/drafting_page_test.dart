@@ -50,7 +50,7 @@ LearningCard _card({String overline = 'YESTERDAY'}) => LearningCard(
 );
 
 class _FakeAgent implements DayAgentInterface {
-  _FakeAgent({
+  new({
     Completer<List<LearningCard>>? learnings,
     Completer<DraftPlan>? draft,
   }) : learnings = learnings ?? Completer<List<LearningCard>>(),

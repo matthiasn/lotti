@@ -46,7 +46,7 @@ enum GeneratedProjectActivityFailureSlot {
 final hGeneratedProjectActivityNow = DateTime(2026, 4, 3, 15, 45);
 
 class GeneratedProjectActivitySpec {
-  const GeneratedProjectActivitySpec({
+  const new({
     required this.linkSlot,
     required this.stateSlot,
     required this.failureSlot,
@@ -175,7 +175,7 @@ class GeneratedProjectActivitySpec {
 }
 
 class GeneratedProjectActivityScenario {
-  const GeneratedProjectActivityScenario({
+  const new({
     required this.affectedSlot,
     required this.specs,
   });
@@ -292,7 +292,7 @@ extension AnyGeneratedProjectActivityScenario on glados.Any {
 }
 
 class GeneratedProjectActivityBench {
-  factory GeneratedProjectActivityBench(
+  factory(
     GeneratedProjectActivityScenario scenario,
   ) {
     final notifications = MockUpdateNotifications();
@@ -389,7 +389,7 @@ class GeneratedProjectActivityBench {
     );
   }
 
-  GeneratedProjectActivityBench._({
+  new _({
     required this.notifications,
     required this.repository,
     required this.projectRepository,

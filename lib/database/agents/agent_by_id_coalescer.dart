@@ -2,8 +2,9 @@ import 'dart:async';
 
 /// Signature of the batched read the coalescer folds single-id loads into.
 /// Returns the found values keyed by id; absent ids are simply missing.
-typedef AgentByIdsLoader<V> =
-    Future<Map<String, V>> Function(Iterable<String> ids);
+typedef AgentByIdsLoader<V> = Future<Map<String, V>> Function(
+  Iterable<String> ids,
+);
 
 /// Coalesces concurrent single-id reads against the agent database into one
 /// batched read.
@@ -63,7 +64,7 @@ typedef AgentByIdsLoader<V> =
 /// concurrent. Nothing is delayed by more than a microtask, so no caller pays
 /// latency for the batching.
 class AgentByIdCoalescer<V extends Object> {
-  AgentByIdCoalescer(this._loadByIds);
+  new(this._loadByIds);
 
   final AgentByIdsLoader<V> _loadByIds;
 

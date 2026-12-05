@@ -57,7 +57,7 @@ part 'category_details_form_sections.dart';
 /// without a category agent maintaining a category report it had nothing
 /// category-level to answer from.
 class CategoryDetailsPage extends ConsumerStatefulWidget {
-  const CategoryDetailsPage({
+  const new({
     this.categoryId,
     super.key,
   });

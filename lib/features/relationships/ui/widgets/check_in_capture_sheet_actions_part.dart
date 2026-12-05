@@ -12,7 +12,7 @@ part of 'check_in_capture_sheet.dart';
 /// Discard a finger apart and different fates. Reads the form through its
 /// [handle].
 class CheckInStickyActions extends StatelessWidget {
-  const CheckInStickyActions({
+  const new({
     required this.handle,
     this.dialog = false,
     super.key,
@@ -256,7 +256,7 @@ class CheckInStickyActions extends StatelessWidget {
 /// layout and after every layout that changes it, so the reserve under the
 /// last field follows the bar that is actually there.
 class _BarHeightReporter extends StatefulWidget {
-  const _BarHeightReporter({required this.onHeight, required this.child});
+  const new({required this.onHeight, required this.child});
 
   final ValueChanged<double> onHeight;
   final Widget child;
@@ -294,7 +294,7 @@ class _BarHeightReporterState extends State<_BarHeightReporter> {
 /// when it stacked taller on a narrow phone. While a take runs the bar is
 /// gone, so the reserve is only a group's gap under the recorder.
 class _BarReserve extends StatelessWidget {
-  const _BarReserve({required this.handle});
+  const new({required this.handle});
 
   final CheckInFormHandle handle;
 

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'day_audio_context.dart';
@@ -9,6 +9,7 @@ part of 'day_audio_context.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $DayAudioContextCopyWith<DayAudioContext> get copyWith => _$DayAudioContextCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DayAudioContext&&(identical(other.dayId, dayId) || other.dayId == dayId)&&(identical(other.planDate, planDate) || other.planDate == planDate)&&(identical(other.recordingSessionId, recordingSessionId) || other.recordingSessionId == recordingSessionId)&&(identical(other.activityEntryId, activityEntryId) || other.activityEntryId == activityEntryId)&&(identical(other.processingJobId, processingJobId) || other.processingJobId == processingJobId)&&(identical(other.capturedAt, capturedAt) || other.capturedAt == capturedAt)&&(identical(other.intent, intent) || other.intent == intent)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion)&&(identical(other.originHostId, originHostId) || other.originHostId == originHostId)&&(identical(other.continuationOperationId, continuationOperationId) || other.continuationOperationId == continuationOperationId)&&(identical(other.baselineRevisionId, baselineRevisionId) || other.baselineRevisionId == baselineRevisionId));
+  final _this = this as DayAudioContext;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is DayAudioContext&&(identical(other.dayId, _this.dayId) || other.dayId == _this.dayId)&&(identical(other.planDate, _this.planDate) || other.planDate == _this.planDate)&&(identical(other.recordingSessionId, _this.recordingSessionId) || other.recordingSessionId == _this.recordingSessionId)&&(identical(other.activityEntryId, _this.activityEntryId) || other.activityEntryId == _this.activityEntryId)&&(identical(other.processingJobId, _this.processingJobId) || other.processingJobId == _this.processingJobId)&&(identical(other.capturedAt, _this.capturedAt) || other.capturedAt == _this.capturedAt)&&(identical(other.intent, _this.intent) || other.intent == _this.intent)&&(identical(other.schemaVersion, _this.schemaVersion) || other.schemaVersion == _this.schemaVersion)&&(identical(other.originHostId, _this.originHostId) || other.originHostId == _this.originHostId)&&(identical(other.continuationOperationId, _this.continuationOperationId) || other.continuationOperationId == _this.continuationOperationId)&&(identical(other.baselineRevisionId, _this.baselineRevisionId) || other.baselineRevisionId == _this.baselineRevisionId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,dayId,planDate,recordingSessionId,activityEntryId,processingJobId,capturedAt,intent,schemaVersion,originHostId,continuationOperationId,baselineRevisionId);
+int get hashCode {
+  final _this = this as DayAudioContext;
+  return Object.hash(runtimeType,_this.dayId,_this.planDate,_this.recordingSessionId,_this.activityEntryId,_this.processingJobId,_this.capturedAt,_this.intent,_this.schemaVersion,_this.originHostId,_this.continuationOperationId,_this.baselineRevisionId);
+}
 
 @override
 String toString() {
-  return 'DayAudioContext(dayId: $dayId, planDate: $planDate, recordingSessionId: $recordingSessionId, activityEntryId: $activityEntryId, processingJobId: $processingJobId, capturedAt: $capturedAt, intent: $intent, schemaVersion: $schemaVersion, originHostId: $originHostId, continuationOperationId: $continuationOperationId, baselineRevisionId: $baselineRevisionId)';
+  final _this = this as DayAudioContext;
+  return 'DayAudioContext(dayId: ${_this.dayId}, planDate: ${_this.planDate}, recordingSessionId: ${_this.recordingSessionId}, activityEntryId: ${_this.activityEntryId}, processingJobId: ${_this.processingJobId}, capturedAt: ${_this.capturedAt}, intent: ${_this.intent}, schemaVersion: ${_this.schemaVersion}, originHostId: ${_this.originHostId}, continuationOperationId: ${_this.continuationOperationId}, baselineRevisionId: ${_this.baselineRevisionId})';
 }
 
 
@@ -66,7 +72,7 @@ class _$DayAudioContextCopyWithImpl<$Res>
 /// Create a copy of DayAudioContext
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? dayId = null,Object? planDate = null,Object? recordingSessionId = null,Object? activityEntryId = null,Object? processingJobId = null,Object? capturedAt = null,Object? intent = null,Object? schemaVersion = null,Object? originHostId = freezed,Object? continuationOperationId = freezed,Object? baselineRevisionId = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(DayAudioContext(
 dayId: null == dayId ? _self.dayId : dayId // ignore: cast_nullable_to_non_nullable
 as String,planDate: null == planDate ? _self.planDate : planDate // ignore: cast_nullable_to_non_nullable
 as DateTime,recordingSessionId: null == recordingSessionId ? _self.recordingSessionId : recordingSessionId // ignore: cast_nullable_to_non_nullable
@@ -247,16 +253,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _DayAudioContext&&(identical(other.dayId, dayId) || other.dayId == dayId)&&(identical(other.planDate, planDate) || other.planDate == planDate)&&(identical(other.recordingSessionId, recordingSessionId) || other.recordingSessionId == recordingSessionId)&&(identical(other.activityEntryId, activityEntryId) || other.activityEntryId == activityEntryId)&&(identical(other.processingJobId, processingJobId) || other.processingJobId == processingJobId)&&(identical(other.capturedAt, capturedAt) || other.capturedAt == capturedAt)&&(identical(other.intent, intent) || other.intent == intent)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion)&&(identical(other.originHostId, originHostId) || other.originHostId == originHostId)&&(identical(other.continuationOperationId, continuationOperationId) || other.continuationOperationId == continuationOperationId)&&(identical(other.baselineRevisionId, baselineRevisionId) || other.baselineRevisionId == baselineRevisionId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _DayAudioContext&&(identical(other.dayId, dayId) || other.dayId == dayId)&&(identical(other.planDate, planDate) || other.planDate == planDate)&&(identical(other.recordingSessionId, recordingSessionId) || other.recordingSessionId == recordingSessionId)&&(identical(other.activityEntryId, activityEntryId) || other.activityEntryId == activityEntryId)&&(identical(other.processingJobId, processingJobId) || other.processingJobId == processingJobId)&&(identical(other.capturedAt, capturedAt) || other.capturedAt == capturedAt)&&(identical(other.intent, intent) || other.intent == intent)&&(identical(other.schemaVersion, schemaVersion) || other.schemaVersion == schemaVersion)&&(identical(other.originHostId, originHostId) || other.originHostId == originHostId)&&(identical(other.continuationOperationId, continuationOperationId) || other.continuationOperationId == continuationOperationId)&&(identical(other.baselineRevisionId, baselineRevisionId) || other.baselineRevisionId == baselineRevisionId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,dayId,planDate,recordingSessionId,activityEntryId,processingJobId,capturedAt,intent,schemaVersion,originHostId,continuationOperationId,baselineRevisionId);
+int get hashCode {
+    return Object.hash(runtimeType,dayId,planDate,recordingSessionId,activityEntryId,processingJobId,capturedAt,intent,schemaVersion,originHostId,continuationOperationId,baselineRevisionId);
+}
 
 @override
 String toString() {
-  return 'DayAudioContext(dayId: $dayId, planDate: $planDate, recordingSessionId: $recordingSessionId, activityEntryId: $activityEntryId, processingJobId: $processingJobId, capturedAt: $capturedAt, intent: $intent, schemaVersion: $schemaVersion, originHostId: $originHostId, continuationOperationId: $continuationOperationId, baselineRevisionId: $baselineRevisionId)';
+    return 'DayAudioContext(dayId: $dayId, planDate: $planDate, recordingSessionId: $recordingSessionId, activityEntryId: $activityEntryId, processingJobId: $processingJobId, capturedAt: $capturedAt, intent: $intent, schemaVersion: $schemaVersion, originHostId: $originHostId, continuationOperationId: $continuationOperationId, baselineRevisionId: $baselineRevisionId)';
 }
 
 

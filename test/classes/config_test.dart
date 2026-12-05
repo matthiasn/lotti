@@ -164,7 +164,7 @@ void main() {
 }
 
 class _GeneratedMatrixConfig {
-  const _GeneratedMatrixConfig({
+  const new({
     required this.homeServerSlot,
     required this.userSlot,
     required this.passwordSlot,
@@ -190,7 +190,7 @@ class _GeneratedMatrixConfig {
 }
 
 class _GeneratedSyncProvisioningBundle {
-  const _GeneratedSyncProvisioningBundle({
+  const new({
     required this.version,
     required this.kind,
     required this.homeServerSlot,

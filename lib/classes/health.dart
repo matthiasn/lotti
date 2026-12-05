@@ -5,7 +5,7 @@ part 'health.g.dart';
 
 @freezed
 sealed class QuantitativeData with _$QuantitativeData {
-  const factory QuantitativeData.cumulativeQuantityData({
+  const factory cumulativeQuantityData({
     required DateTime dateFrom,
     required DateTime dateTo,
     required num value,
@@ -15,7 +15,7 @@ sealed class QuantitativeData with _$QuantitativeData {
     String? platformType,
   }) = CumulativeQuantityData;
 
-  const factory QuantitativeData.discreteQuantityData({
+  const factory discreteQuantityData({
     required DateTime dateFrom,
     required DateTime dateTo,
     required num value,
@@ -28,6 +28,6 @@ sealed class QuantitativeData with _$QuantitativeData {
     String? deviceId,
   }) = DiscreteQuantityData;
 
-  factory QuantitativeData.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$QuantitativeDataFromJson(json);
 }

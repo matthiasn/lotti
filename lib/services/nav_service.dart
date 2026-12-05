@@ -16,7 +16,7 @@ part 'nav_service_nav_state_snapshot_part.dart';
 part 'nav_service_task_document_part.dart';
 
 class NavService with _DesktopTaskDocumentPane {
-  NavService({
+  new({
     required TabDelegates tabDelegates,
     JournalDb? journalDb,
     SettingsDb? settingsDb,

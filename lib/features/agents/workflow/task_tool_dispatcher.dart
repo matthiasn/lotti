@@ -29,7 +29,7 @@ import 'package:lotti/services/time_service.dart';
 /// Extracted from [TaskAgentWorkflow] to reduce file size and improve
 /// testability of tool dispatch logic independently of the wake cycle.
 class TaskToolDispatcher {
-  TaskToolDispatcher({
+  new({
     required this.journalDb,
     required this.journalRepository,
     required this.checklistRepository,

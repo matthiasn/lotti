@@ -26,7 +26,7 @@ import '../test_utils.dart';
 
 /// Test mock for ConversationRepository that controls the conversation flow.
 class _TestConversationRepository extends ConversationRepository {
-  _TestConversationRepository({this.assistantResponse});
+  new({this.assistantResponse});
 
   final String? assistantResponse;
   final List<String> deletedIds = [];

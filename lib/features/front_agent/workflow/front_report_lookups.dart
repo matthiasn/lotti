@@ -7,8 +7,9 @@ import 'package:lotti/features/front_agent/workflow/front_agent_contract.dart';
 
 /// The newest usable report of each task, by task id; a task without one is
 /// left out.
-typedef FrontTaskReportReader =
-    Future<Map<String, AgentReportEntity>> Function(List<String> taskIds);
+typedef FrontTaskReportReader = Future<Map<String, AgentReportEntity>> Function(
+  List<String> taskIds,
+);
 
 /// What one `read_report` call is answered: what she is told, and whether
 /// the call was taken — a refused one is logged as an error.
@@ -18,7 +19,7 @@ typedef FrontReportAnswer = ({String response, bool accepted});
 /// tasks, section by section, which her reply may then quote with
 /// `ReportSections` ([quotes]).
 class FrontReportLookups {
-  FrontReportLookups({this.reader});
+  new({this.reader});
 
   /// Null when no reports are wired (tests, evals): reading is then
   /// unavailable.

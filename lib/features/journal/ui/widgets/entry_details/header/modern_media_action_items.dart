@@ -21,7 +21,7 @@ import 'package:share_plus/share_plus.dart';
 typedef MediaFileRevealCallback = Future<void> Function(String filePath);
 
 class ModernSpeechItem extends ConsumerWidget {
-  const ModernSpeechItem({
+  const new({
     required this.entryId,
     required this.pageIndexNotifier,
     super.key,
@@ -51,7 +51,7 @@ class ModernSpeechItem extends ConsumerWidget {
 
 /// Reveals image and audio files in the platform file manager.
 class ModernShowInFileManagerItem extends ConsumerWidget {
-  const ModernShowInFileManagerItem({
+  const new({
     required this.entryId,
     this.fileActions = const MediaFileActions(),
     this.platform,
@@ -143,7 +143,7 @@ void _captureMediaFileActionException(
 
 /// Modern styled share action item
 class ModernShareItem extends ConsumerWidget {
-  const ModernShareItem({
+  const new({
     required this.entryId,
     super.key,
   });

@@ -18,7 +18,7 @@ export 'package:lotti/features/agents/model/seeded_directive_content.dart';
 /// Each entry is scoped to a [kind] so that task-agent-specific changes
 /// are not surfaced during improver/meta-improver rituals.
 class SeedDirectiveChange {
-  const SeedDirectiveChange({
+  const new({
     required this.date,
     required this.kind,
     required this.description,

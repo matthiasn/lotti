@@ -6,7 +6,7 @@ part 'recording_origin.freezed.dart';
 /// and take the user back there in one tap.
 @freezed
 abstract class RecordingOrigin with _$RecordingOrigin {
-  const factory RecordingOrigin({
+  const factory({
     /// The app route on screen when the take started, as the navigation
     /// service reports it (`/tasks/<id>`, `/calendar`, …).
     required String route,

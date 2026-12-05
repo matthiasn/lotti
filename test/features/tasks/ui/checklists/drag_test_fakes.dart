@@ -7,7 +7,7 @@ import 'package:super_drag_and_drop/super_drag_and_drop.dart';
 
 /// Minimal [DropSession] fake exposing a fixed item list.
 class FakeDndDropSession extends Fake implements DropSession {
-  FakeDndDropSession({required this.itemList});
+  new({required this.itemList});
 
   final List<DropItem> itemList;
 
@@ -21,7 +21,7 @@ class FakeDndDropSession extends Fake implements DropSession {
 
 /// Minimal [DropItem] fake carrying local data only.
 class FakeDndDropItem extends Fake implements DropItem {
-  FakeDndDropItem({this.testLocalData});
+  new({this.testLocalData});
 
   final Object? testLocalData;
 
@@ -35,4 +35,4 @@ class FakeDndDropItem extends Fake implements DropItem {
 
 /// Minimal [DragSession] fake. The production `dragItemProvider` ignores
 /// the session entirely, so an empty stand-in suffices.
-class FakeDndDragSession extends Fake implements DragSession {}
+class FakeDndDragSession extends Fake implements DragSession;

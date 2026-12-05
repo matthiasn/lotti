@@ -17,7 +17,7 @@ import 'package:openai_dart/openai_dart.dart';
 /// an independently testable unit; the repository keeps the mockable public
 /// surface and delegates here.
 class OllamaApiClient {
-  OllamaApiClient({
+  new({
     required this._httpClient,
     required this._domainLogger,
   });
@@ -592,8 +592,7 @@ class OllamaApiClient {
         context: 'model installation',
         timeoutErrorMessage:
             'Model installation timed out after ${installTimeout.inMinutes} minutes. This may be due to a slow connection or a large model. Please check your internet connection and try again.',
-        networkErrorMessage:
-            'Network error during model installation. Please check your connection and that the Ollama server is running.',
+        networkErrorMessage: 'Network error during model installation. Please check your connection and that the Ollama server is running.',
       );
     } on OllamaTransportException catch (e) {
       throw OllamaInstallException(
@@ -762,7 +761,7 @@ CreateChatCompletionStreamResponse _contentChunk(String content) {
 /// callers that show or log it see no change; [timedOut] is what lets a caller
 /// tell the two apart without parsing that text.
 class OllamaTransportException implements Exception {
-  const OllamaTransportException({
+  const new({
     required this.timedOut,
     required this.message,
   });
@@ -789,7 +788,7 @@ enum OllamaInstallFailure {
 /// A model install that failed for a known [failure] — words for it are the
 /// UI's job, in the user's language.
 class OllamaInstallException implements Exception {
-  const OllamaInstallException(this.failure, {this.statusCode});
+  const new(this.failure, {this.statusCode});
 
   final OllamaInstallFailure failure;
 
@@ -803,7 +802,7 @@ class OllamaInstallException implements Exception {
 }
 
 class ModelNotInstalledException implements Exception {
-  const ModelNotInstalledException(this.modelName);
+  const new(this.modelName);
 
   final String modelName;
 
@@ -814,7 +813,7 @@ class ModelNotInstalledException implements Exception {
 
 /// Progress information for model installation
 class OllamaPullProgress {
-  const OllamaPullProgress({
+  const new({
     required this.status,
     required this.progress,
   });

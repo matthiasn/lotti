@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'geolocation.dart';
@@ -9,6 +9,7 @@ part of 'geolocation.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -28,16 +29,21 @@ $GeolocationCopyWith<Geolocation> get copyWith => _$GeolocationCopyWithImpl<Geol
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is Geolocation&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.geohashString, geohashString) || other.geohashString == geohashString)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.accuracy, accuracy) || other.accuracy == accuracy)&&(identical(other.speed, speed) || other.speed == speed)&&(identical(other.speedAccuracy, speedAccuracy) || other.speedAccuracy == speedAccuracy)&&(identical(other.heading, heading) || other.heading == heading)&&(identical(other.headingAccuracy, headingAccuracy) || other.headingAccuracy == headingAccuracy)&&(identical(other.altitude, altitude) || other.altitude == altitude));
+  final _this = this as Geolocation;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is Geolocation&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.latitude, _this.latitude) || other.latitude == _this.latitude)&&(identical(other.longitude, _this.longitude) || other.longitude == _this.longitude)&&(identical(other.geohashString, _this.geohashString) || other.geohashString == _this.geohashString)&&(identical(other.utcOffset, _this.utcOffset) || other.utcOffset == _this.utcOffset)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.accuracy, _this.accuracy) || other.accuracy == _this.accuracy)&&(identical(other.speed, _this.speed) || other.speed == _this.speed)&&(identical(other.speedAccuracy, _this.speedAccuracy) || other.speedAccuracy == _this.speedAccuracy)&&(identical(other.heading, _this.heading) || other.heading == _this.heading)&&(identical(other.headingAccuracy, _this.headingAccuracy) || other.headingAccuracy == _this.headingAccuracy)&&(identical(other.altitude, _this.altitude) || other.altitude == _this.altitude));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,createdAt,latitude,longitude,geohashString,utcOffset,timezone,accuracy,speed,speedAccuracy,heading,headingAccuracy,altitude);
+int get hashCode {
+  final _this = this as Geolocation;
+  return Object.hash(runtimeType,_this.createdAt,_this.latitude,_this.longitude,_this.geohashString,_this.utcOffset,_this.timezone,_this.accuracy,_this.speed,_this.speedAccuracy,_this.heading,_this.headingAccuracy,_this.altitude);
+}
 
 @override
 String toString() {
-  return 'Geolocation(createdAt: $createdAt, latitude: $latitude, longitude: $longitude, geohashString: $geohashString, utcOffset: $utcOffset, timezone: $timezone, accuracy: $accuracy, speed: $speed, speedAccuracy: $speedAccuracy, heading: $heading, headingAccuracy: $headingAccuracy, altitude: $altitude)';
+  final _this = this as Geolocation;
+  return 'Geolocation(createdAt: ${_this.createdAt}, latitude: ${_this.latitude}, longitude: ${_this.longitude}, geohashString: ${_this.geohashString}, utcOffset: ${_this.utcOffset}, timezone: ${_this.timezone}, accuracy: ${_this.accuracy}, speed: ${_this.speed}, speedAccuracy: ${_this.speedAccuracy}, heading: ${_this.heading}, headingAccuracy: ${_this.headingAccuracy}, altitude: ${_this.altitude})';
 }
 
 
@@ -66,7 +72,7 @@ class _$GeolocationCopyWithImpl<$Res>
 /// Create a copy of Geolocation
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? createdAt = null,Object? latitude = null,Object? longitude = null,Object? geohashString = null,Object? utcOffset = freezed,Object? timezone = freezed,Object? accuracy = freezed,Object? speed = freezed,Object? speedAccuracy = freezed,Object? heading = freezed,Object? headingAccuracy = freezed,Object? altitude = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(Geolocation(
 createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
 as DateTime,latitude: null == latitude ? _self.latitude : latitude // ignore: cast_nullable_to_non_nullable
 as double,longitude: null == longitude ? _self.longitude : longitude // ignore: cast_nullable_to_non_nullable
@@ -249,16 +255,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Geolocation&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.geohashString, geohashString) || other.geohashString == geohashString)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.accuracy, accuracy) || other.accuracy == accuracy)&&(identical(other.speed, speed) || other.speed == speed)&&(identical(other.speedAccuracy, speedAccuracy) || other.speedAccuracy == speedAccuracy)&&(identical(other.heading, heading) || other.heading == heading)&&(identical(other.headingAccuracy, headingAccuracy) || other.headingAccuracy == headingAccuracy)&&(identical(other.altitude, altitude) || other.altitude == altitude));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Geolocation&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.latitude, latitude) || other.latitude == latitude)&&(identical(other.longitude, longitude) || other.longitude == longitude)&&(identical(other.geohashString, geohashString) || other.geohashString == geohashString)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.accuracy, accuracy) || other.accuracy == accuracy)&&(identical(other.speed, speed) || other.speed == speed)&&(identical(other.speedAccuracy, speedAccuracy) || other.speedAccuracy == speedAccuracy)&&(identical(other.heading, heading) || other.heading == heading)&&(identical(other.headingAccuracy, headingAccuracy) || other.headingAccuracy == headingAccuracy)&&(identical(other.altitude, altitude) || other.altitude == altitude));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,createdAt,latitude,longitude,geohashString,utcOffset,timezone,accuracy,speed,speedAccuracy,heading,headingAccuracy,altitude);
+int get hashCode {
+    return Object.hash(runtimeType,createdAt,latitude,longitude,geohashString,utcOffset,timezone,accuracy,speed,speedAccuracy,heading,headingAccuracy,altitude);
+}
 
 @override
 String toString() {
-  return 'Geolocation(createdAt: $createdAt, latitude: $latitude, longitude: $longitude, geohashString: $geohashString, utcOffset: $utcOffset, timezone: $timezone, accuracy: $accuracy, speed: $speed, speedAccuracy: $speedAccuracy, heading: $heading, headingAccuracy: $headingAccuracy, altitude: $altitude)';
+    return 'Geolocation(createdAt: $createdAt, latitude: $latitude, longitude: $longitude, geohashString: $geohashString, utcOffset: $utcOffset, timezone: $timezone, accuracy: $accuracy, speed: $speed, speedAccuracy: $speedAccuracy, heading: $heading, headingAccuracy: $headingAccuracy, altitude: $altitude)';
 }
 
 

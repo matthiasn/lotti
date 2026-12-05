@@ -17,7 +17,7 @@ const int profileBackupChunkSize = 64 * 1024;
 
 /// A bundle that is not a Lotti backup, or one this build cannot read.
 class ProfileBackupBundleFormatException implements Exception {
-  const ProfileBackupBundleFormatException(this.message);
+  const new(this.message);
 
   final String message;
 
@@ -28,7 +28,7 @@ class ProfileBackupBundleFormatException implements Exception {
 /// Argon2id cost parameters for deriving a key from a passphrase.
 @immutable
 class BackupKdfParameters {
-  const BackupKdfParameters({
+  const new({
     required this.memoryKiB,
     required this.iterations,
     required this.parallelism,
@@ -91,14 +91,14 @@ class BackupKdfParameters {
 /// the payload chunks authenticate.
 @immutable
 class BackupKeySlot {
-  const BackupKeySlot({
+  const new({
     required this.salt,
     required this.kdf,
     required this.nonce,
     required this.wrappedKey,
   });
 
-  factory BackupKeySlot.fromJson(Object? json) {
+  factory fromJson(Object? json) {
     final map = _map(json, 'key slot');
     if (map['kind'] != kindPassphrase) {
       throw ProfileBackupBundleFormatException(
@@ -166,13 +166,13 @@ class BackupKeySlot {
 /// encrypted manifest.
 @immutable
 class ProfileBackupBundleHeader {
-  const ProfileBackupBundleHeader({
+  const new({
     required this.bundleId,
     required this.keySlots,
     this.chunkSize = profileBackupChunkSize,
   });
 
-  factory ProfileBackupBundleHeader.fromBytes(Uint8List bytes) {
+  factory fromBytes(Uint8List bytes) {
     final Object? decoded;
     try {
       decoded = jsonDecode(utf8.decode(bytes));

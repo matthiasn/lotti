@@ -16,7 +16,7 @@ enum _WorkoutRule { any, duration, distance, energy }
 /// with its rule, the add row, and — with two or more signals — how they
 /// combine.
 class HabitSignalCard extends StatelessWidget {
-  const HabitSignalCard({
+  const new({
     required this.form,
     required this.measurablesById,
     required this.onChanged,
@@ -204,7 +204,7 @@ class HabitSignalCard extends StatelessWidget {
 }
 
 class _Card extends StatelessWidget {
-  const _Card({required this.children});
+  const new({required this.children});
   final List<Widget> children;
 
   @override
@@ -229,7 +229,7 @@ class _Card extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  const _Row({
+  const new({
     required this.icon,
     required this.title,
     required this.caption,
@@ -332,7 +332,7 @@ class _Row extends StatelessWidget {
 /// The per-row rule: a segmented mode plus a threshold for the bounded
 /// modes. Workouts pick a dimension instead of a direction.
 class _RuleEditor extends StatefulWidget {
-  const _RuleEditor({
+  const new({
     required this.signal,
     required this.unit,
     required this.onChanged,

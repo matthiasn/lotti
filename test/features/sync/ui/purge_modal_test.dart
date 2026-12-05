@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../widget_test_utils.dart';
 
 class _TestPurgeController extends PurgeController {
-  _TestPurgeController(this.initialState);
+  new(this.initialState);
 
   final PurgeState initialState;
   final Completer<void> _operationCompleter = Completer<void>();

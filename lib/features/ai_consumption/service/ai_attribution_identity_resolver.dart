@@ -7,7 +7,7 @@ const _localAiPrincipalIdSettingsKey = 'aiAttributionLocalPrincipalId';
 
 /// Resolves stable creator snapshots at the start of an AI run.
 class AiAttributionIdentityResolver {
-  factory AiAttributionIdentityResolver(
+  factory(
     SettingsDb settingsDb, {
     String? Function()? matrixUserId,
     Uuid uuid = const Uuid(),
@@ -17,7 +17,7 @@ class AiAttributionIdentityResolver {
     uuid,
   );
 
-  AiAttributionIdentityResolver._(
+  new _(
     this._settingsDb,
     this._matrixUserId,
     this._uuid,

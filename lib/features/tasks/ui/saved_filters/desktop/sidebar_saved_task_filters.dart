@@ -49,7 +49,7 @@ abstract final class SidebarSavedTaskFiltersKeys {
 /// The same list rides the mobile drawer's Tasks row, which passes
 /// [onApplied] to close itself once a choice has landed.
 class SidebarSavedTaskFilters extends ConsumerStatefulWidget {
-  const SidebarSavedTaskFilters({this.onApplied, super.key});
+  const new({this.onApplied, super.key});
 
   static const int initialVisibleFilterCount = 5;
 
@@ -195,7 +195,7 @@ class _SidebarSavedTaskFiltersState
 }
 
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.onManage});
+  const new({required this.onManage});
 
   final VoidCallback onManage;
 
@@ -260,7 +260,7 @@ class _SectionHeader extends StatelessWidget {
 }
 
 class _FilterRow extends StatelessWidget {
-  const _FilterRow({
+  const new({
     required this.label,
     required this.semanticsLabel,
     required this.count,
@@ -371,7 +371,7 @@ class _FilterRow extends StatelessWidget {
 }
 
 class _AllTasksIcon extends StatelessWidget {
-  const _AllTasksIcon();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -385,7 +385,7 @@ class _AllTasksIcon extends StatelessWidget {
 }
 
 class _CategoryMarker extends StatelessWidget {
-  const _CategoryMarker({this.color});
+  const new({this.color});
 
   final Color? color;
 
@@ -408,7 +408,7 @@ class _CategoryMarker extends StatelessWidget {
 }
 
 class _DisclosureRow extends StatelessWidget {
-  const _DisclosureRow({
+  const new({
     required this.label,
     required this.icon,
     required this.onTap,

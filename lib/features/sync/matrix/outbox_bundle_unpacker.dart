@@ -10,7 +10,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// recursively run through the parent processor's prepare phase so apply
 /// can reuse the existing per-type pipeline by iterating [children].
 class PreparedOutboxSyncBundle {
-  PreparedOutboxSyncBundle({required this.children, this.incomplete = false});
+  new({required this.children, this.incomplete = false});
 
   final List<PreparedSyncEvent> children;
 
@@ -26,7 +26,7 @@ class PreparedOutboxSyncBundle {
 /// deserialized with new nullable fields; carrying the pair as one value
 /// makes it impossible to attach one child's presence data to another.
 class OutboxBundleChildEnvelope {
-  OutboxBundleChildEnvelope({
+  new({
     required this.syncMessage,
     required this.rawJson,
   });
@@ -41,7 +41,7 @@ class OutboxBundleChildEnvelope {
 /// A resolved sidecar manifest: every child envelope paired with its raw
 /// JSON, plus the manifest's own [jsonPath].
 class ResolvedOutboxSyncBundle {
-  ResolvedOutboxSyncBundle({
+  new({
     required this.children,
     required this.jsonPath,
     this.incomplete = false,
@@ -78,16 +78,16 @@ typedef OutboxBundleSidecarResolver =
 
 /// Runs the parent processor's per-type prepare on a single child of an
 /// outbox bundle. Returns the resolved [PreparedSyncEvent] for that child.
-typedef OutboxBundleChildPreparer =
-    Future<PreparedSyncEvent> Function(
-      SyncEnvelope envelope,
-      SyncMessage syncMessage,
-      Map<String, dynamic>? rawMessageJson,
-    );
+typedef OutboxBundleChildPreparer = Future<PreparedSyncEvent> Function(
+  SyncEnvelope envelope,
+  SyncMessage syncMessage,
+  Map<String, dynamic>? rawMessageJson,
+);
 
 /// Runs the parent processor's per-type apply on a single child.
-typedef OutboxBundleChildApplier =
-    Future<void> Function(PreparedSyncEvent prepared);
+typedef OutboxBundleChildApplier = Future<void> Function(
+  PreparedSyncEvent prepared,
+);
 
 /// Trace hook reused from the parent processor so unpacker logs land in
 /// the same `processor.*` subdomain stream.
@@ -101,7 +101,7 @@ typedef OutboxBundleTrace = void Function(String message, {String? subDomain});
 /// per-child interaction with the host processor flows through the
 /// callbacks passed to [prepare] and [apply].
 class OutboxBundleUnpacker {
-  OutboxBundleUnpacker({
+  new({
     required this.loggingService,
     required this.trace,
   });

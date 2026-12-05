@@ -337,7 +337,7 @@ void main() {
           ),
         ).thenReturn(null);
         if (getIt.isRegistered<DomainLogger>()) {
-          getIt.unregister<DomainLogger>();
+          await getIt.unregister<DomainLogger>();
         }
         getIt.registerSingleton<DomainLogger>(mockLogger);
 

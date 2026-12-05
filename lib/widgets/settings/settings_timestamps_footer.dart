@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// neither — and a missing one simply leaves its line out; with both missing
 /// the footer renders nothing at all.
 class SettingsTimestampsFooter extends StatelessWidget {
-  const SettingsTimestampsFooter({
+  const new({
     required this.createdAt,
     required this.updatedAt,
     super.key,

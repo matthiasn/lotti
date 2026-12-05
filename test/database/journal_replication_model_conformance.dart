@@ -27,9 +27,9 @@ enum _ReplicaOp {
 }
 
 class _ReplicaStep {
-  const _ReplicaStep(this.op, this.device, this.arg);
+  const new(this.op, this.device, this.arg);
 
-  factory _ReplicaStep.decode(int code) => _ReplicaStep(
+  factory decode(int code) => _ReplicaStep(
     _ReplicaOp.values[code % _ReplicaOp.values.length],
     (code ~/ _ReplicaOp.values.length) % 3,
     code ~/ (_ReplicaOp.values.length * 3),
@@ -46,17 +46,18 @@ class _ReplicaStep {
 }
 
 extension _AnyReplicaTrace on glados.Any {
-  glados.Generator<List<_ReplicaStep>> get replicaTrace => glados.ListAnys(this)
-      .listWithLengthInRange(
-        1,
-        18,
-        glados.IntAnys(
-          this,
-        ).intInRange(0, _ReplicaOp.values.length * 3 * 8),
-      )
-      .map(
-        (codes) => [for (final code in codes) _ReplicaStep.decode(code)],
-      );
+  glados.Generator<List<_ReplicaStep>> get replicaTrace =>
+      glados.ListAnys(this)
+          .listWithLengthInRange(
+            1,
+            18,
+            glados.IntAnys(
+              this,
+            ).intInRange(0, _ReplicaOp.values.length * 3 * 8),
+          )
+          .map(
+            (codes) => [for (final code in codes) _ReplicaStep.decode(code)],
+          );
 }
 
 /// Local writes per trace, as the model bounds them (`MaxWrites`), plus two:
@@ -80,7 +81,7 @@ bool _clockLeq(VectorClock? a, VectorClock? b) {
 }
 
 class _ReplicaBench {
-  _ReplicaBench(this.dbs);
+  new(this.dbs);
 
   final List<JournalDb> dbs;
   static const hosts = ['hA', 'hB', 'hC'];

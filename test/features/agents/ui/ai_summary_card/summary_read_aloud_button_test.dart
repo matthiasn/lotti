@@ -23,7 +23,7 @@ import '../../test_data/entity_factories.dart';
 /// The app-wide playback state, set by the test, recording what the button
 /// asks of the voice.
 class _Playback extends TtsPlaybackController {
-  _Playback(this.initial);
+  new(this.initial);
 
   final TtsPlaybackState initial;
   final spoken = <({String sourceId, String text})>[];

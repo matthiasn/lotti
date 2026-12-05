@@ -458,18 +458,16 @@ void main() {
       // `UnrecoverableSyncPayloadException` and skips the event, so the row is
       // dropped with a log rather than retried forever — the mixed-fleet
       // degradation path this variant relies on.
-      final json =
-          jsonDecode(
-                jsonEncode(
-                  _checkIn(
-                    id: 'c',
-                    linkedRelationshipId: 'r',
-                    title: 'x',
-                    body: 'y',
-                  ).toJson(),
-                ),
-              )
-              as Map<String, dynamic>;
+      final json = jsonDecode(
+        jsonEncode(
+          _checkIn(
+            id: 'c',
+            linkedRelationshipId: 'r',
+            title: 'x',
+            body: 'y',
+          ).toJson(),
+        ),
+      ) as Map<String, dynamic>;
       json['runtimeType'] = 'somethingFromTheFuture';
 
       expect(() => NotificationEntity.fromJson(json), throwsA(isA<Object>()));
@@ -580,7 +578,7 @@ void main() {
 }
 
 class _GeneratedEntity {
-  const _GeneratedEntity({
+  const new({
     required this.variantSlot,
     required this.idSlot,
     required this.suggestionCountSlot,

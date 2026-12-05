@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// attached, minus the claim to be an AI surface. The relationship
 /// briefing's non-agent face is built the same way.
 class EventPassiveSummaryCard extends StatelessWidget {
-  const EventPassiveSummaryCard({required this.summary, super.key});
+  const new({required this.summary, super.key});
 
   final String summary;
 

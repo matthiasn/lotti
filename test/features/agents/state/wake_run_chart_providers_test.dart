@@ -476,20 +476,19 @@ Task _makeTask({
   required List<TaskStatus> statusHistory,
 }) {
   return JournalEntity.task(
-        meta: Metadata(
-          id: id,
-          createdAt: createdAt,
-          updatedAt: createdAt,
-          dateFrom: createdAt,
-          dateTo: createdAt,
-        ),
-        data: TaskData(
-          status: statusHistory.last,
-          dateFrom: createdAt,
-          dateTo: createdAt,
-          statusHistory: statusHistory,
-          title: 'Test Task',
-        ),
-      )
-      as Task;
+    meta: Metadata(
+      id: id,
+      createdAt: createdAt,
+      updatedAt: createdAt,
+      dateFrom: createdAt,
+      dateTo: createdAt,
+    ),
+    data: TaskData(
+      status: statusHistory.last,
+      dateFrom: createdAt,
+      dateTo: createdAt,
+      statusHistory: statusHistory,
+      title: 'Test Task',
+    ),
+  ) as Task;
 }

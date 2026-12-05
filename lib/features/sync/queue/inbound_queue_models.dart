@@ -13,7 +13,7 @@ const untrustedReason = 'untrusted';
 /// filteredOutByType + deferredPendingDecryption + rejectedUntrusted` always
 /// equals the number of events passed in.
 class EnqueueResult {
-  const EnqueueResult({
+  const new({
     required this.accepted,
     required this.duplicatesDropped,
     required this.filteredOutByType,
@@ -76,7 +76,7 @@ enum RetryReason {
 /// what the apply path reads; the queue itself does not keep SDK objects
 /// alive, and applying needs no live `Room` (ADR 0142, step 3).
 class InboundQueueEntry {
-  const InboundQueueEntry({
+  const new({
     required this.queueId,
     required this.eventId,
     required this.roomId,
@@ -88,17 +88,16 @@ class InboundQueueEntry {
   });
 
   /// Hydrates an entry from its database [row].
-  factory InboundQueueEntry.fromRow(InboundEventQueueItem row) =>
-      InboundQueueEntry(
-        queueId: row.queueId,
-        eventId: row.eventId,
-        roomId: row.roomId,
-        originTs: row.originTs,
-        enqueuedAt: row.enqueuedAt,
-        attempts: row.attempts,
-        rawJson: row.rawJson,
-        descriptorAttempts: row.descriptorAttempts,
-      );
+  factory fromRow(InboundEventQueueItem row) => InboundQueueEntry(
+    queueId: row.queueId,
+    eventId: row.eventId,
+    roomId: row.roomId,
+    originTs: row.originTs,
+    enqueuedAt: row.enqueuedAt,
+    attempts: row.attempts,
+    rawJson: row.rawJson,
+    descriptorAttempts: row.descriptorAttempts,
+  );
 
   final int queueId;
   final String eventId;
@@ -125,7 +124,7 @@ class InboundQueueEntry {
 /// Lightweight depth snapshot emitted on the queue's depth-change stream so UI
 /// and back-pressure logic can react without re-querying the database.
 class QueueDepthSignal {
-  const QueueDepthSignal({
+  const new({
     required this.total,
     this.abandoned = 0,
   });
@@ -145,7 +144,7 @@ class QueueDepthSignal {
 /// carries the `applied`/`abandoned`/`retrying` ledger counts for diagnostics
 /// and the Sync Settings UI.
 class QueueStats {
-  const QueueStats({
+  const new({
     required this.total,
     required this.byProducer,
     required this.oldestEnqueuedAt,

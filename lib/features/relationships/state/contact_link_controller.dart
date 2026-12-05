@@ -37,7 +37,7 @@ enum ContactLinkOutcome {
 /// background re-sync — a contact that changes on the device does not change
 /// the person here until the user asks for it again.
 class ContactLinkController {
-  ContactLinkController(this._ref);
+  new(this._ref);
 
   final Ref _ref;
 

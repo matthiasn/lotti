@@ -46,7 +46,7 @@ enum _GeneratedFeedbackDecisionSummarySlot {
 }
 
 class _GeneratedFeedbackDecisionSpec {
-  const _GeneratedFeedbackDecisionSpec({
+  const new({
     required this.timeSlot,
     required this.verdict,
     required this.toolSlot,
@@ -250,7 +250,7 @@ class _GeneratedFeedbackDecisionSpec {
 }
 
 class _GeneratedFeedbackDecisionScenario {
-  const _GeneratedFeedbackDecisionScenario({required this.decisions});
+  const new({required this.decisions});
 
   final List<_GeneratedFeedbackDecisionSpec> decisions;
 
@@ -291,7 +291,7 @@ class _GeneratedFeedbackDecisionScenario {
 }
 
 class _ExpectedFeedbackDecisionModel {
-  const _ExpectedFeedbackDecisionModel({
+  const new({
     required this.classifiedItems,
     required this.totalDecisionsScanned,
     required this.suppressedChecklistRejectionCount,
@@ -309,7 +309,7 @@ class _ExpectedFeedbackDecisionModel {
 }
 
 class _ExpectedFeedbackDecisionItem {
-  const _ExpectedFeedbackDecisionItem({
+  const new({
     required this.id,
     required this.agentId,
     required this.sentiment,

@@ -281,7 +281,7 @@ void main() {
 /// while inheriting the rest of UpdateNotifications' behavior. Used to feed
 /// stream errors into the listener.
 class _FaultySyncNotifications extends UpdateNotifications {
-  _FaultySyncNotifications(this._source);
+  new(this._source);
 
   final StreamController<Set<String>> _source;
 

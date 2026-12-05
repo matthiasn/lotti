@@ -15,7 +15,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// escapes.
 class DailyOsRuntimeMaintenance implements AgentRuntimeMaintenance {
   /// Wraps the [DayAgentService] the repairs run against.
-  DailyOsRuntimeMaintenance({required this.dayAgents, this.domainLogger});
+  new({required this.dayAgents, this.domainLogger});
 
   /// The Daily OS agent service owning day retirement and the digest wake.
   final DayAgentService dayAgents;

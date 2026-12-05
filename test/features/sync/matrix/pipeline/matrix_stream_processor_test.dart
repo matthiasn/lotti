@@ -29,7 +29,7 @@ enum _GeneratedConflictStatus {
 }
 
 class _GeneratedApplyDiagnostics {
-  const _GeneratedApplyDiagnostics({
+  const new({
     required this.payloadType,
     required this.applied,
     required this.skipReason,
@@ -111,7 +111,7 @@ class _GeneratedApplyDiagnostics {
 }
 
 class _GeneratedProcessorScenario {
-  const _GeneratedProcessorScenario({
+  const new({
     required this.counterCollect,
     required this.processorCollect,
     required this.lastIgnoredMax,
@@ -138,7 +138,7 @@ class _GeneratedProcessorScenario {
 }
 
 class _ExpectedProcessorMetrics {
-  _ExpectedProcessorMetrics({
+  new({
     required this.counterCollect,
     required this.processorCollect,
     required this.lastIgnoredMax,

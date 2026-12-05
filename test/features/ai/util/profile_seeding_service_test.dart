@@ -1008,17 +1008,15 @@ void main() {
       String? transcriptionModelId,
       String? imageRecognitionModelId,
       String? imageGenerationModelId,
-    }) =>
-        AiConfig.inferenceProfile(
-              id: 'profile-slots',
-              name: 'Slots',
-              thinkingModelId: 'thinking-model',
-              transcriptionModelId: transcriptionModelId,
-              imageRecognitionModelId: imageRecognitionModelId,
-              imageGenerationModelId: imageGenerationModelId,
-              createdAt: DateTime(2026),
-            )
-            as AiConfigInferenceProfile;
+    }) => AiConfig.inferenceProfile(
+      id: 'profile-slots',
+      name: 'Slots',
+      thinkingModelId: 'thinking-model',
+      transcriptionModelId: transcriptionModelId,
+      imageRecognitionModelId: imageRecognitionModelId,
+      imageGenerationModelId: imageGenerationModelId,
+      createdAt: DateTime(2026),
+    ) as AiConfigInferenceProfile;
 
     test('every skill type maps to exactly its required model slot', () {
       final empty = buildProfile();

@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Stateful card that renders star ratings for each feedback category.
 class CategoryRatingsCard extends StatefulWidget {
-  const CategoryRatingsCard({
+  const new({
     required this.categories,
     required this.onSubmit,
     super.key,

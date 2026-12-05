@@ -10,7 +10,7 @@ import 'package:uuid/uuid.dart';
 
 /// Raised by the durable-knowledge service for an invalid argument.
 class AgentKnowledgeException implements Exception {
-  const AgentKnowledgeException(this.message);
+  const new(this.message);
 
   final String message;
 
@@ -35,7 +35,7 @@ class AgentKnowledgeException implements Exception {
 /// (ADR 0022 Decision 10) is realized by the Head selection in
 /// `activePlannerKnowledge`; this service just appends/updates entries.
 class AgentKnowledgeService {
-  AgentKnowledgeService({
+  new({
     required this.agentRepository,
     required this.syncService,
     required this.domainLogger,
@@ -89,29 +89,27 @@ class AgentKnowledgeService {
     final now = clock.now();
     final active = await _activeFor(agentId);
     final prior = active.where((e) => e.key == key).firstOrNull;
-    final entry =
-        AgentDomainEntity.plannerKnowledge(
-              id: 'planner_knowledge_${_uuid.v4()}',
-              agentId: agentId,
-              key: key,
-              hook: hook,
-              statementText: statement,
-              source: source,
-              status: userConfirmed
-                  ? KnowledgeStatus.confirmed
-                  : KnowledgeStatus.proposed,
-              createdAt: now,
-              updatedAt: now,
-              vectorClock: null,
-              value: value,
-              scope: resolvedScope,
-              tags: _normalizeTags(tags),
-              // Only the panel's confirm() or a caller vouching for the
-              // user's own words sets it (ADR 0022 Decision 10).
-              confirmedAt: userConfirmed ? now : null,
-              supersedesId: prior?.id,
-            )
-            as PlannerKnowledgeEntity;
+    final entry = AgentDomainEntity.plannerKnowledge(
+      id: 'planner_knowledge_${_uuid.v4()}',
+      agentId: agentId,
+      key: key,
+      hook: hook,
+      statementText: statement,
+      source: source,
+      status: userConfirmed
+          ? KnowledgeStatus.confirmed
+          : KnowledgeStatus.proposed,
+      createdAt: now,
+      updatedAt: now,
+      vectorClock: null,
+      value: value,
+      scope: resolvedScope,
+      tags: _normalizeTags(tags),
+      // Only the panel's confirm() or a caller vouching for the
+      // user's own words sets it (ADR 0022 Decision 10).
+      confirmedAt: userConfirmed ? now : null,
+      supersedesId: prior?.id,
+    ) as PlannerKnowledgeEntity;
     await syncService.upsertEntity(entry);
     onPersistedStateChanged?.call(agentId);
     domainLogger.log(

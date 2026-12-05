@@ -18,7 +18,7 @@ import '../../../helpers/service_overrides.dart';
 import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
 
-class FakeHabitDefinitionLocal extends Fake implements HabitDefinition {}
+class FakeHabitDefinitionLocal extends Fake implements HabitDefinition;
 
 void main() {
   setUpAll(() {

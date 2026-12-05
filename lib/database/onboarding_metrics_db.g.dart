@@ -552,15 +552,15 @@ abstract class _$OnboardingMetricsDb extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM onboarding_events ORDER BY created_at ASC, id ASC',
       variables: [],
-      readsFrom: {onboardingEvents},
-    ).asyncMap(onboardingEvents.mapFromRow);
+      readsFrom: {this.onboardingEvents},
+    ).asyncMap(this.onboardingEvents.mapFromRow);
   }
 
   Selectable<DateTime?> firstOnboardingEventTime(String eventName) {
     return customSelect(
       'SELECT MIN(created_at) AS ts FROM onboarding_events WHERE event_name = ?1',
       variables: [Variable<String>(eventName)],
-      readsFrom: {onboardingEvents},
+      readsFrom: {this.onboardingEvents},
     ).map((QueryRow row) => row.readNullable<DateTime>('ts'));
   }
 
@@ -816,7 +816,16 @@ class $OnboardingEventsTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<OnboardingEvents, OnboardingEventRow>(table),
+                  BaseReferences<
+                    _$OnboardingMetricsDb,
+                    OnboardingEvents,
+                    OnboardingEventRow
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),

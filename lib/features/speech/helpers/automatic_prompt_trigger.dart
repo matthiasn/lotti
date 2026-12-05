@@ -27,7 +27,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// not answer it — a goal filed in no category, or in one whose automatic
 /// inference is off — its agent's automatic-updates switch decides instead.
 class AutomaticPromptTrigger {
-  AutomaticPromptTrigger({
+  new({
     required this.ref,
     required this.loggingService,
   });

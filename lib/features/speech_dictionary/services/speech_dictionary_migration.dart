@@ -27,7 +27,7 @@ final DateTime kMigratedEntryStamp = DateTime.fromMillisecondsSinceEpoch(
 /// The legacy lists are read, never cleared, so a device that migrates later
 /// still finds them.
 class SpeechDictionaryMigration {
-  SpeechDictionaryMigration({
+  new({
     required this._journalDb,
     required this._persistenceLogic,
     required this._domainLogger,

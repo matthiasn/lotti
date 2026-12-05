@@ -3,7 +3,7 @@ import 'package:health/health.dart';
 import 'package:lotti/services/health_service.dart';
 import 'package:mocktail/mocktail.dart';
 
-class MockHealth extends Mock implements Health {}
+class MockHealth extends Mock implements Health;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

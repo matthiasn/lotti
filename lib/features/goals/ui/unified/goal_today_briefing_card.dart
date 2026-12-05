@@ -28,7 +28,7 @@ import 'package:material_ui/material_ui.dart';
 /// stack before a word of them does; the status mark on the title's line
 /// still says it in words.
 class GoalTodayBriefingCard extends ConsumerWidget {
-  const GoalTodayBriefingCard({required this.identities, super.key});
+  const new({required this.identities, super.key});
 
   final List<AgentIdentityEntity> identities;
 
@@ -102,7 +102,7 @@ UnifiedGoalStatus? _statusOf(GoalTodayBriefingItem item) =>
     unifiedGoalStatusChip(item.status, hasStandingAssessment: true);
 
 class _BriefingRow extends StatelessWidget {
-  const _BriefingRow({required this.item});
+  const new({required this.item});
 
   final GoalTodayBriefingItem item;
 
@@ -174,7 +174,7 @@ class _BriefingRow extends StatelessWidget {
 /// inflects the step, so that it no longer appears verbatim, keeps the whole
 /// line regular rather than emphasising the wrong words.
 class _NextStep extends StatelessWidget {
-  const _NextStep({required this.step});
+  const new({required this.step});
 
   final String step;
 

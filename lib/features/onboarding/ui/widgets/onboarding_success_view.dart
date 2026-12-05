@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// modal's scroll view; strings + the continue callback are injected so it
 /// renders identically under the real flow and in isolation for review.
 class OnboardingSuccessView extends StatefulWidget {
-  const OnboardingSuccessView({
+  const new({
     required this.accent,
     required this.title,
     required this.subtitle,
@@ -156,7 +156,7 @@ class _OnboardingSuccessViewState extends State<OnboardingSuccessView>
 }
 
 class _CheckMark extends StatelessWidget {
-  const _CheckMark({
+  const new({
     required this.size,
     required this.accent,
     required this.iconColor,

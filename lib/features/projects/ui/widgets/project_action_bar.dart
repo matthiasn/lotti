@@ -38,7 +38,7 @@ import 'package:material_ui/material_ui.dart';
 /// buttons fit any phone; the row is a [Wrap], so large text folds them
 /// onto another line.
 class ProjectActionBar extends ConsumerWidget {
-  const ProjectActionBar({required this.project, super.key});
+  const new({required this.project, super.key});
 
   /// The project whose page hosts the bar.
   final ProjectEntry project;

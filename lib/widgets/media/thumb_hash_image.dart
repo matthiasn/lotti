@@ -14,7 +14,7 @@ import 'package:lotti/utils/thumbhash.dart';
 /// blur comes from.
 @immutable
 class ThumbHashImage extends ImageProvider<ThumbHashImage> {
-  const ThumbHashImage(this.thumbHash);
+  const new(this.thumbHash);
 
   final ThumbHash thumbHash;
 
@@ -80,7 +80,7 @@ class ThumbHashImage extends ImageProvider<ThumbHashImage> {
 /// reported either, because nobody is left to hear it.
 @visibleForTesting
 class ThumbHashStreamCompleter extends ImageStreamCompleter {
-  ThumbHashStreamCompleter(
+  new(
     Future<ImageInfo> frame, {
     String? debugLabel,
     InformationCollector? informationCollector,

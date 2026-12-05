@@ -63,8 +63,10 @@ Future<Duration?> showGoalCheckInDurationPicker({
 }
 
 /// Stores a corrected time on a check-in entry. Returns whether it landed.
-typedef GoalCheckInTimeWriter =
-    Future<bool> Function(JournalEntity entity, Duration timeSpent);
+typedef GoalCheckInTimeWriter = Future<bool> Function(
+  JournalEntity entity,
+  Duration timeSpent,
+);
 
 /// The real writer: the check-in keeps its start and ends [timeSpent] later,
 /// so the beat stays where it is on the rail and only its length changes.
@@ -82,7 +84,7 @@ Future<bool> writeGoalCheckInTime(
 /// the one place to correct it. A check-in with no time yet offers to add
 /// some instead of claiming "0 min".
 class GoalCheckInTimeChip extends ConsumerWidget {
-  const GoalCheckInTimeChip({
+  const new({
     required this.checkIn,
     this.writeTime,
     this.pickDuration = showGoalCheckInDurationPicker,

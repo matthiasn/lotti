@@ -22,7 +22,7 @@ const Key desktopSidebarToggleKey = Key('desktop-sidebar-toggle');
 
 /// A navigation destination displayed in the [DesktopNavigationSidebar].
 class DesktopSidebarDestination {
-  const DesktopSidebarDestination({
+  const new({
     required this.label,
     required this.iconBuilder,
     this.trailingBuilder,
@@ -82,7 +82,7 @@ const kCollapsedSidebarWidth = 72.0;
 /// sidebar. Drag-to-resize is expected to be disabled by the parent while
 /// collapsed (see `ResizableDivider.enabled`).
 class DesktopNavigationSidebar extends StatelessWidget {
-  const DesktopNavigationSidebar({
+  const new({
     required this.destinations,
     required this.activeIndex,
     required this.onDestinationSelected,
@@ -382,7 +382,7 @@ class DesktopNavigationSidebar extends StatelessWidget {
 /// can always be scrolled clear of the fade rather than being stuck half
 /// dissolved at the end of the list.
 class _ScrollRegion extends StatefulWidget {
-  const _ScrollRegion({
+  const new({
     required this.gutter,
     required this.fadesOut,
     required this.child,
@@ -465,7 +465,7 @@ class _ScrollRegionState extends State<_ScrollRegion> {
 /// assistive tech announces it as unavailable instead of silently ignoring
 /// taps.
 class _SidebarLogoRow extends StatelessWidget {
-  const _SidebarLogoRow({
+  const new({
     required this.collapsed,
     required this.showToggle,
     this.onToggle,
@@ -532,7 +532,7 @@ class _SidebarLogoRow extends StatelessWidget {
 /// affordance stays undiscoverable to an audience; the tap ink and the
 /// accessible name are the only tells.
 class _SidebarLogoMenuTrigger extends StatelessWidget {
-  const _SidebarLogoMenuTrigger({
+  const new({
     required this.items,
     this.header,
     this.semanticsLabel,
@@ -572,7 +572,7 @@ class _SidebarLogoMenuTrigger extends StatelessWidget {
 /// Filled 30×30 tile housing the sidebar-panel toggle glyph. Matches the
 /// Figma "Icon" node on both the open and closed Sidebar variants.
 class _SidebarToggleTile extends StatelessWidget {
-  const _SidebarToggleTile({
+  const new({
     required this.tooltip,
     required this.tokens,
     this.onPressed,
@@ -629,7 +629,7 @@ class _SidebarToggleTile extends StatelessWidget {
 /// mockup dictates stroke width, corner radius, and pane position, so we
 /// honour them exactly.
 class _SidebarPanelGlyph extends StatelessWidget {
-  const _SidebarPanelGlyph({required this.color});
+  const new({required this.color});
 
   final Color color;
 
@@ -646,7 +646,7 @@ class _SidebarPanelGlyph extends StatelessWidget {
 }
 
 class _SidebarPanelPainter extends CustomPainter {
-  const _SidebarPanelPainter({required this.color});
+  const new({required this.color});
 
   final Color color;
 
@@ -694,7 +694,7 @@ class _SidebarPanelPainter extends CustomPainter {
 }
 
 class _DesktopSidebarNavItem extends StatelessWidget {
-  const _DesktopSidebarNavItem({
+  const new({
     required this.destination,
     required this.active,
     required this.collapsed,
@@ -766,7 +766,7 @@ const double _iconColumnWidth = 32;
 double _rowInset(DsTokens tokens) => tokens.spacing.step4;
 
 class _ExpandedRowContent extends StatelessWidget {
-  const _ExpandedRowContent({
+  const new({
     required this.destination,
     required this.active,
   });
@@ -868,7 +868,7 @@ class _ExpandedRowContent extends StatelessWidget {
 }
 
 class _CollapsedRowContent extends StatelessWidget {
-  const _CollapsedRowContent({
+  const new({
     required this.destination,
     required this.active,
   });

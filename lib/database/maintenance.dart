@@ -20,7 +20,7 @@ class Maintenance {
   /// without them). `fts5Db` is the current search
   /// index; `replaceFts5Db` swaps in a fresh one and returns it.
   /// `integrityStores` lists the databases this build has, in check order.
-  Maintenance({
+  new({
     required JournalDb journalDb,
     required DomainLogger domainLogger,
     required this._editorDb,

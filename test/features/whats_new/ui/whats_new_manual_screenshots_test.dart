@@ -174,7 +174,7 @@ class _ManualWhatsNewController extends WhatsNewController {
 }
 
 class _WhatsNewLaunchHost extends ConsumerStatefulWidget {
-  const _WhatsNewLaunchHost();
+  const new();
 
   @override
   ConsumerState<_WhatsNewLaunchHost> createState() =>

@@ -20,7 +20,7 @@ import 'package:material_ui/material_ui.dart';
 /// covers that); shows an explicit "newest N" caption when the page is at the
 /// [kConsumptionLedgerLimit] cap, so truncation is never silent.
 class ImpactCallLedger extends ConsumerWidget {
-  const ImpactCallLedger({
+  const new({
     required this.range,
     this.modelFilter,
     this.categoryFilter,
@@ -99,7 +99,7 @@ class ImpactCallLedger extends ConsumerWidget {
 }
 
 class _LedgerGroup {
-  const _LedgerGroup({required this.attributionId, required this.events});
+  const new({required this.attributionId, required this.events});
 
   final String? attributionId;
   final List<AiConsumptionEvent> events;
@@ -123,7 +123,7 @@ List<_LedgerGroup> _groupEvents(List<AiConsumptionEvent> events) {
 }
 
 class _AttributionLedgerGroup extends StatelessWidget {
-  const _AttributionLedgerGroup({required this.group});
+  const new({required this.group});
 
   final _LedgerGroup group;
 
@@ -223,7 +223,7 @@ const double _kLedgerStackedMaxWidth = 480;
 
 /// One call: type icon · model + type/time line · trailing metrics.
 class _LedgerRow extends StatelessWidget {
-  const _LedgerRow({required this.event});
+  const new({required this.event});
 
   final AiConsumptionEvent event;
 

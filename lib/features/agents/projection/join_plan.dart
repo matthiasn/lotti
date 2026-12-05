@@ -39,7 +39,7 @@ bool isJoinComplete({
 /// a null plan means "do not join this wake".
 class JoinPlan extends Equatable {
   /// Wraps a plan. Callers obtain instances from [planJoin].
-  const JoinPlan({required this.joinId, required this.parentIds});
+  const new({required this.joinId, required this.parentIds});
 
   /// Content-addressed id of the join node ([computeJoinId] over [parentIds]).
   final String joinId;

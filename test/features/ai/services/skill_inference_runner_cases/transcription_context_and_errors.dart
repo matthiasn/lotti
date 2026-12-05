@@ -166,16 +166,14 @@ extension _TranscriptionContextAndErrorsCases on _SkillInferenceTestSetup {
         final audioEntity = makeAudioEntity();
         await createStubAudioFile();
 
-        final overrideProvider =
-            AiConfig.inferenceProvider(
-                  id: 'p-override',
-                  baseUrl: 'https://override.example.com',
-                  name: 'Override Provider',
-                  inferenceProviderType: InferenceProviderType.openAi,
-                  apiKey: 'override-key',
-                  createdAt: DateTime(2024),
-                )
-                as AiConfigInferenceProvider;
+        final overrideProvider = AiConfig.inferenceProvider(
+          id: 'p-override',
+          baseUrl: 'https://override.example.com',
+          name: 'Override Provider',
+          inferenceProviderType: InferenceProviderType.openAi,
+          apiKey: 'override-key',
+          createdAt: DateTime(2024),
+        ) as AiConfigInferenceProvider;
         final overrideModel = AiConfig.model(
           id: 'override-model-id',
           name: 'Mistral Cloud',

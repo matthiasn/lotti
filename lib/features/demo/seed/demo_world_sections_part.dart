@@ -4,56 +4,52 @@ part of 'demo_world.dart';
 // verbatim: each takes the factory's helpers (which close over its clock,
 // category and translation) under the names the section always used.
 
-typedef _TaskBuilder =
-    Task Function({
-      required String id,
-      required String title,
-      required String description,
-      required TaskStatus status,
-      required TaskPriority priority,
-      required DateTime? due,
-      required String? coverArtId,
-      required List<String> labelIds,
-      required Duration estimate,
-      List<String>? checklistIds,
-      String categoryId,
-      DateTime? createdAt,
-      DateTime? dateFrom,
-    });
+typedef _TaskBuilder = Task Function({
+  required String id,
+  required String title,
+  required String description,
+  required TaskStatus status,
+  required TaskPriority priority,
+  required DateTime? due,
+  required String? coverArtId,
+  required List<String> labelIds,
+  required Duration estimate,
+  List<String>? checklistIds,
+  String categoryId,
+  DateTime? createdAt,
+  DateTime? dateFrom,
+});
 
 typedef _StatusAt = TaskStatus Function(String slug, int daysBack);
 
-typedef _NoteBuilder =
-    JournalEntry Function({
-      required String id,
-      required String text,
-      required DateTime from,
-      DateTime? to,
-      String categoryId,
-    });
+typedef _NoteBuilder = JournalEntry Function({
+  required String id,
+  required String text,
+  required DateTime from,
+  DateTime? to,
+  String categoryId,
+});
 
-typedef _TimeRecordBuilder =
-    JournalEntry Function({
-      required String id,
-      required String text,
-      required int weekdaysBack,
-      required int hour,
-      required Duration duration,
-      String categoryId,
-    });
+typedef _TimeRecordBuilder = JournalEntry Function({
+  required String id,
+  required String text,
+  required int weekdaysBack,
+  required int hour,
+  required Duration duration,
+  String categoryId,
+});
 
-typedef _HabitBuilder =
-    HabitDefinition Function({
-      required String id,
-      required String name,
-      required String description,
-      String? categoryId,
-      HabitSchedule? schedule,
-      DateTime? activeFrom,
-      bool priority,
-      bool private,
-      bool active,
-    });
+typedef _HabitBuilder = HabitDefinition Function({
+  required String id,
+  required String name,
+  required String description,
+  String? categoryId,
+  HabitSchedule? schedule,
+  DateTime? activeFrom,
+  bool priority,
+  bool private,
+  bool active,
+});
 
 List<JournalEntry> _penguinNotes({
   required DemoSeedText t,
@@ -486,14 +482,13 @@ List<HabitDefinition> _penguinHabits({
   ];
 }
 
-typedef _CompletionBuilder =
-    HabitCompletionEntry Function({
-      required String habitId,
-      required int daysAgo,
-      required HabitCompletionType type,
-      required int hour,
-      String categoryId,
-    });
+typedef _CompletionBuilder = HabitCompletionEntry Function({
+  required String habitId,
+  required int daysAgo,
+  required HabitCompletionType type,
+  required int hour,
+  String categoryId,
+});
 
 /// The habits' lived-in history: a near-unbroken roll call with one
 /// skipped day, a patchier seal walk with a genuine failure, both stopping

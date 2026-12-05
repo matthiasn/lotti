@@ -26,12 +26,12 @@ import 'package:lotti/classes/relationship_data.dart';
 class CoverCropGeometry {
   /// [viewport] must have an area; a zero side is a layout that has not
   /// happened yet, and a host waits for it rather than dividing by it.
-  const CoverCropGeometry({required this.imageSize, required this.viewport});
+  const new({required this.imageSize, required this.viewport});
 
   /// A circle of [diameter] — the avatar's case. The circle is inscribed in
   /// the square, and a square that shows picture everywhere does so inside
   /// the circle too.
-  factory CoverCropGeometry.circle({
+  factory circle({
     required Size imageSize,
     required double diameter,
   }) =>

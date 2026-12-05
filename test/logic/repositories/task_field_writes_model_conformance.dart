@@ -107,9 +107,9 @@ enum _FieldOp {
 }
 
 class _FieldStep {
-  const _FieldStep(this.op, this.arg);
+  const new(this.op, this.arg);
 
-  factory _FieldStep.decode(int code) => _FieldStep(
+  factory decode(int code) => _FieldStep(
     _FieldOp.values[code % _FieldOp.values.length],
     code ~/ _FieldOp.values.length,
   );
@@ -127,15 +127,16 @@ class _FieldStep {
 const _maxArg = 12;
 
 extension _AnyFieldTrace on glados.Any {
-  glados.Generator<List<_FieldStep>> get fieldTrace => glados.ListAnys(this)
-      .listWithLengthInRange(
-        1,
-        14,
-        glados.IntAnys(
-          this,
-        ).intInRange(0, _FieldOp.values.length * _maxArg),
-      )
-      .map((codes) => [for (final code in codes) _FieldStep.decode(code)]);
+  glados.Generator<List<_FieldStep>> get fieldTrace =>
+      glados.ListAnys(this)
+          .listWithLengthInRange(
+            1,
+            14,
+            glados.IntAnys(
+              this,
+            ).intInRange(0, _FieldOp.values.length * _maxArg),
+          )
+          .map((codes) => [for (final code in codes) _FieldStep.decode(code)]);
 }
 
 /// Statuses the screen sets, and some the agent applies on the user's
@@ -148,7 +149,7 @@ const List<TaskPriority> _priorities = TaskPriority.values;
 /// A [JournalDb] that can land the other device's version right after a
 /// writer's read of the task — between the read and the write built on it.
 class _RacingJournalDb extends JournalDb {
-  _RacingJournalDb() : super(inMemoryDatabase: true);
+  new() : super(inMemoryDatabase: true);
 
   ({String id, int skip, Future<void> Function() land})? _armed;
 
@@ -185,7 +186,7 @@ _Fields _fieldsOf(TaskData data) => (
 );
 
 class _FieldBench {
-  _FieldBench(this.db);
+  new(this.db);
 
   final _RacingJournalDb db;
   final PersistenceLogic persistence = getIt<PersistenceLogic>();

@@ -370,20 +370,18 @@ void main() {
       tester,
     ) async {
       setTestSurfaceSize(tester, const Size(1024, 900));
-      final learned =
-          AgentDomainEntity.plannerKnowledge(
-                id: 'k-krill',
-                agentId: 'daily_os_planner',
-                key: 'krill-mornings',
-                hook: 'hook',
-                statementText: 'Krill deliveries go better before 10am',
-                source: KnowledgeSource.agentInferred,
-                status: KnowledgeStatus.confirmed,
-                createdAt: DateTime(2026, 5, 20),
-                updatedAt: DateTime(2026, 5, 20),
-                vectorClock: null,
-              )
-              as PlannerKnowledgeEntity;
+      final learned = AgentDomainEntity.plannerKnowledge(
+        id: 'k-krill',
+        agentId: 'daily_os_planner',
+        key: 'krill-mornings',
+        hook: 'hook',
+        statementText: 'Krill deliveries go better before 10am',
+        source: KnowledgeSource.agentInferred,
+        status: KnowledgeStatus.confirmed,
+        createdAt: DateTime(2026, 5, 20),
+        updatedAt: DateTime(2026, 5, 20),
+        vectorClock: null,
+      ) as PlannerKnowledgeEntity;
       await tester.pumpWidget(
         wrapDayPage(
           DayPage(draft: draftedPlan()),

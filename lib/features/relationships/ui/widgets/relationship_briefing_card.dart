@@ -51,7 +51,7 @@ part 'relationship_briefing_card_relationship_briefing_card_state_part.dart';
 /// footer with one quiet text action on the leading edge, one primary on
 /// the trailing edge, and the meta line beneath.
 class _AgentCard extends StatelessWidget {
-  const _AgentCard({
+  const new({
     required this.state,
     required this.announceArrival,
     required this.item,

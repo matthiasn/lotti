@@ -26,7 +26,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// The launch rules are model-checked in `specs/tla/VerificationLaunch.tla`.
 class AutoVerificationLauncher extends ConsumerStatefulWidget {
-  const AutoVerificationLauncher({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<AutoVerificationLauncher> createState() =>

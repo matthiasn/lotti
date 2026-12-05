@@ -6,12 +6,11 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// [toggle] opens the menu when closed and closes it when open; [isOpen]
 /// reflects the current state so the trigger can render a pressed look.
-typedef DesignSystemContextMenuTriggerBuilder =
-    Widget Function(
-      BuildContext context, {
-      required VoidCallback toggle,
-      required bool isOpen,
-    });
+typedef DesignSystemContextMenuTriggerBuilder = Widget Function(
+  BuildContext context, {
+  required VoidCallback toggle,
+  required bool isOpen,
+});
 
 /// Opens a [DesignSystemContextMenu] in a dismiss-on-outside-tap popover
 /// (via [MenuAnchor]) beneath a caller-supplied trigger.
@@ -30,7 +29,7 @@ typedef DesignSystemContextMenuTriggerBuilder =
 /// image — passes its own [controller] and calls `open(position:)` on it
 /// with the offset within the trigger.
 class DesignSystemContextMenuAnchor extends StatefulWidget {
-  const DesignSystemContextMenuAnchor({
+  const new({
     required this.items,
     required this.builder,
     this.controller,

@@ -284,38 +284,42 @@ void main() {
         ]);
       });
 
-      test('stamp failure rolls back payload and cache before a retry', () async {
-        await db!.applyConfigFlagVersion(before, updatedAt: 100);
-        await db!.customStatement(
-          'CREATE TRIGGER reject_flag_stamp BEFORE INSERT ON config_flag_versions '
-          "WHEN NEW.name = 'versioned' BEGIN "
-          "SELECT RAISE(ABORT, 'injected flag stamp failure'); END",
-        );
-        addTearDown(
-          () => db!.customStatement('DROP TRIGGER IF EXISTS reject_flag_stamp'),
-        );
-        await expectLater(
-          db!.applyConfigFlagVersion(after, updatedAt: 200),
-          throwsA(isA<Exception>()),
-        );
-        expect(await db!.getConfigFlagByName(before.name), before);
-        final row = await (db!.select(
-          db!.configFlags,
-        )..where((row) => row.name.equals(before.name))).getSingle();
-        expect(row, before);
-        final stamp = await db!
-            .customSelect(
-              "SELECT updated_at FROM config_flag_versions WHERE name = 'versioned'",
-            )
-            .getSingle();
-        expect(stamp.read<int>('updated_at'), 100);
-        await db!.customStatement('DROP TRIGGER reject_flag_stamp');
-        expect(
-          (await db!.applyConfigFlagVersion(after, updatedAt: 200)).applied,
-          isTrue,
-        );
-        expect(await db!.getConfigFlagByName(before.name), after);
-      });
+      test(
+        'stamp failure rolls back payload and cache before a retry',
+        () async {
+          await db!.applyConfigFlagVersion(before, updatedAt: 100);
+          await db!.customStatement(
+            'CREATE TRIGGER reject_flag_stamp BEFORE INSERT ON config_flag_versions '
+            "WHEN NEW.name = 'versioned' BEGIN "
+            "SELECT RAISE(ABORT, 'injected flag stamp failure'); END",
+          );
+          addTearDown(
+            () =>
+                db!.customStatement('DROP TRIGGER IF EXISTS reject_flag_stamp'),
+          );
+          await expectLater(
+            db!.applyConfigFlagVersion(after, updatedAt: 200),
+            throwsA(isA<Exception>()),
+          );
+          expect(await db!.getConfigFlagByName(before.name), before);
+          final row = await (db!.select(
+            db!.configFlags,
+          )..where((row) => row.name.equals(before.name))).getSingle();
+          expect(row, before);
+          final stamp = await db!
+              .customSelect(
+                "SELECT updated_at FROM config_flag_versions WHERE name = 'versioned'",
+              )
+              .getSingle();
+          expect(stamp.read<int>('updated_at'), 100);
+          await db!.customStatement('DROP TRIGGER reject_flag_stamp');
+          expect(
+            (await db!.applyConfigFlagVersion(after, updatedAt: 200)).applied,
+            isTrue,
+          );
+          expect(await db!.getConfigFlagByName(before.name), after);
+        },
+      );
 
       test(
         'status wins a stamp tie before description and flags stay independent',
@@ -658,7 +662,7 @@ void main() {
 /// Forces the lazy config-flag bootstrap to fail so the stream error path
 /// in `watchConfigFlags` is exercised.
 class _BootstrapThrowingJournalDb extends JournalDb {
-  _BootstrapThrowingJournalDb() : super(inMemoryDatabase: true);
+  new() : super(inMemoryDatabase: true);
 
   @override
   drift.Selectable<ConfigFlag> listConfigFlags() {
@@ -671,7 +675,7 @@ class _BootstrapThrowingJournalDb extends JournalDb {
 /// bootstrap future's failure-reset path is exercised; flipping
 /// [failBootstrap] lets the same instance recover afterwards.
 class _FlakyBootstrapJournalDb extends JournalDb {
-  _FlakyBootstrapJournalDb() : super(inMemoryDatabase: true);
+  new() : super(inMemoryDatabase: true);
 
   bool failBootstrap = true;
 

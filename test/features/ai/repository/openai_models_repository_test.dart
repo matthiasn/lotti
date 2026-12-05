@@ -413,7 +413,7 @@ void main() {
 
 /// A stand-in transport error for the "unexpected exception" path.
 class SocketishError implements Exception {
-  const SocketishError();
+  const new();
   @override
   String toString() => 'SocketishError';
 }

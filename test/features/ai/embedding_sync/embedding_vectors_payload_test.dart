@@ -24,9 +24,9 @@ void main() {
   });
 
   test('records the width and stores each value as little-endian float32', () {
-    final json =
-        jsonDecode(utf8.decode(encodeEmbeddingVectors([_ramp(1)])))
-            as Map<String, dynamic>;
+    final json = jsonDecode(
+      utf8.decode(encodeEmbeddingVectors([_ramp(1)])),
+    ) as Map<String, dynamic>;
     final raw = base64Decode(
       (json['chunks'] as List<dynamic>).single as String,
     );

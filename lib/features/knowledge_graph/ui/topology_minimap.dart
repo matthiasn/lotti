@@ -7,7 +7,7 @@ import 'package:lotti/features/knowledge_graph/ui/graph_visual_spec.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TopologyMiniMap extends StatelessWidget {
-  const TopologyMiniMap({
+  const new({
     required this.scenario,
     required this.layout,
     required this.focusId,
@@ -83,9 +83,9 @@ class TopologyMiniMap extends StatelessWidget {
 
 @immutable
 class TopologyTransform {
-  const TopologyTransform({required this.scale, required this.offset});
+  const new({required this.scale, required this.offset});
 
-  factory TopologyTransform.fit({
+  factory fit({
     required Map<String, Offset> positions,
     required Size size,
     required double inset,
@@ -155,7 +155,7 @@ String? nearestTopologyNode({
 }
 
 class TopologyMiniMapPainter extends CustomPainter {
-  const TopologyMiniMapPainter({
+  const new({
     required this.scenario,
     required this.positions,
     required this.focusId,

@@ -6748,8 +6748,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM config_flags',
       variables: [],
-      readsFrom: {configFlags},
-    ).asyncMap(configFlags.mapFromRow);
+      readsFrom: {this.configFlags},
+    ).asyncMap(this.configFlags.mapFromRow);
   }
 
   Selectable<JournalDbEntity> filteredJournal(
@@ -6788,8 +6788,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
         for (var $ in privateStatuses) Variable<bool>($),
         for (var $ in flaggedStatuses) Variable<int>($),
       ],
-      readsFrom: {journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> filteredJournalFast(
@@ -6814,8 +6814,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
         for (var $ in types) Variable<String>($),
         for (var $ in privateStatuses) Variable<bool>($),
       ],
-      readsFrom: {journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> filteredJournalFastAllPrivate(
@@ -6833,8 +6833,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
         Variable<int>(offset),
         for (var $ in types) Variable<String>($),
       ],
-      readsFrom: {journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> filteredJournalByCategories(
@@ -6877,8 +6877,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
         for (var $ in flaggedStatuses) Variable<int>($),
         for (var $ in categories) Variable<String>($),
       ],
-      readsFrom: {journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> filteredJournalByCategoriesFast(
@@ -6907,8 +6907,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
         for (var $ in privateStatuses) Variable<bool>($),
         for (var $ in categories) Variable<String>($),
       ],
-      readsFrom: {journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> filteredJournalByCategoriesFastAllPrivate(
@@ -6930,8 +6930,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
         for (var $ in types) Variable<String>($),
         for (var $ in categories) Variable<String>($),
       ],
-      readsFrom: {journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> filteredJournalByIds(
@@ -6974,8 +6974,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
         for (var $ in privateStatuses) Variable<bool>($),
         for (var $ in flaggedStatuses) Variable<int>($),
       ],
-      readsFrom: {journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> sortedCalenderEntriesInRange(
@@ -6985,8 +6985,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM journal WHERE type IN (\'JournalEntry\', \'WorkoutEntry\', \'JournalEvent\', \'CheckIn\') AND deleted = FALSE AND private IN (0, (SELECT status FROM config_flags WHERE name = \'private\')) AND date_from >= ?1 AND date_to <= ?2 ORDER BY date_from DESC',
       variables: [Variable<DateTime>(rangeStart), Variable<DateTime>(rangeEnd)],
-      readsFrom: {journal, configFlags},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal, this.configFlags},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> filteredTasks(
@@ -7043,8 +7043,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
         for (var $ in labelIds) Variable<String>($),
         for (var $ in priorities) Variable<String>($),
       ],
-      readsFrom: {journal, labeled},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal, this.labeled},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> filteredTasksFastAllPrivateAllStarred(
@@ -7069,8 +7069,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
         for (var $ in taskStatuses) Variable<String>($),
         for (var $ in categories) Variable<String>($),
       ],
-      readsFrom: {journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity>
@@ -7100,8 +7100,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
         for (var $ in categories) Variable<String>($),
         for (var $ in priorities) Variable<String>($),
       ],
-      readsFrom: {journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> filteredTasksFast(
@@ -7140,8 +7140,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
         for (var $ in taskStatuses) Variable<String>($),
         for (var $ in categories) Variable<String>($),
       ],
-      readsFrom: {journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> filteredTasksFastWithPriorities(
@@ -7184,8 +7184,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
         for (var $ in categories) Variable<String>($),
         for (var $ in priorities) Variable<String>($),
       ],
-      readsFrom: {journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> filteredTasks2(
@@ -7246,8 +7246,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
         for (var $ in labelIds) Variable<String>($),
         for (var $ in priorities) Variable<String>($),
       ],
-      readsFrom: {journal, labeled},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal, this.labeled},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> filteredTasksAllPrivateAllStarred(
@@ -7290,8 +7290,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
         for (var $ in labelIds) Variable<String>($),
         for (var $ in priorities) Variable<String>($),
       ],
-      readsFrom: {journal, labeled},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal, this.labeled},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> filteredTasksByDate(
@@ -7348,8 +7348,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
         for (var $ in labelIds) Variable<String>($),
         for (var $ in priorities) Variable<String>($),
       ],
-      readsFrom: {journal, labeled},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal, this.labeled},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> filteredTasksByDateAllPrivateAllStarred(
@@ -7392,8 +7392,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
         for (var $ in labelIds) Variable<String>($),
         for (var $ in priorities) Variable<String>($),
       ],
-      readsFrom: {journal, labeled},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal, this.labeled},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> filteredTasksByDateFastAllPrivateAllStarred(
@@ -7418,8 +7418,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
         for (var $ in taskStatuses) Variable<String>($),
         for (var $ in categories) Variable<String>($),
       ],
-      readsFrom: {journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity>
@@ -7449,8 +7449,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
         for (var $ in categories) Variable<String>($),
         for (var $ in priorities) Variable<String>($),
       ],
-      readsFrom: {journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> filteredTasksByDateFast(
@@ -7489,8 +7489,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
         for (var $ in taskStatuses) Variable<String>($),
         for (var $ in categories) Variable<String>($),
       ],
-      readsFrom: {journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> filteredTasksByDateFastWithPriorities(
@@ -7533,8 +7533,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
         for (var $ in categories) Variable<String>($),
         for (var $ in priorities) Variable<String>($),
       ],
-      readsFrom: {journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> filteredTasksByDate2(
@@ -7595,16 +7595,16 @@ abstract class _$JournalDb extends GeneratedDatabase {
         for (var $ in labelIds) Variable<String>($),
         for (var $ in priorities) Variable<String>($),
       ],
-      readsFrom: {journal, labeled},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal, this.labeled},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> emptyJournalSelection() {
     return customSelect(
       'SELECT * FROM journal WHERE 1 = 0',
       variables: [],
-      readsFrom: {journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> orderedJournalInterval(
@@ -7621,40 +7621,40 @@ abstract class _$JournalDb extends GeneratedDatabase {
         Variable<int>(limit),
         Variable<int>(offset),
       ],
-      readsFrom: {journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<Conflict> conflictsByStatus(int status, int limit) {
     return customSelect(
       'SELECT * FROM conflicts WHERE status = ?1 ORDER BY created_at DESC LIMIT ?2',
       variables: [Variable<int>(status), Variable<int>(limit)],
-      readsFrom: {conflicts},
-    ).asyncMap(conflicts.mapFromRow);
+      readsFrom: {this.conflicts},
+    ).asyncMap(this.conflicts.mapFromRow);
   }
 
   Selectable<Conflict> conflictsById(String id) {
     return customSelect(
       'SELECT * FROM conflicts WHERE id = ?1 ORDER BY created_at DESC, version_key ASC',
       variables: [Variable<String>(id)],
-      readsFrom: {conflicts},
-    ).asyncMap(conflicts.mapFromRow);
+      readsFrom: {this.conflicts},
+    ).asyncMap(this.conflicts.mapFromRow);
   }
 
   Selectable<MeasurableDbEntity> activeMeasurableTypes() {
     return customSelect(
       'SELECT * FROM measurable_types WHERE deleted = FALSE AND private IN (0, (SELECT status FROM config_flags WHERE name = \'private\'))',
       variables: [],
-      readsFrom: {measurableTypes, configFlags},
-    ).asyncMap(measurableTypes.mapFromRow);
+      readsFrom: {this.measurableTypes, this.configFlags},
+    ).asyncMap(this.measurableTypes.mapFromRow);
   }
 
   Selectable<MeasurableDbEntity> measurableTypeById(String id) {
     return customSelect(
       'SELECT * FROM measurable_types WHERE deleted = FALSE AND id = ?1 AND private IN (0, (SELECT status FROM config_flags WHERE name = \'private\'))',
       variables: [Variable<String>(id)],
-      readsFrom: {measurableTypes, configFlags},
-    ).asyncMap(measurableTypes.mapFromRow);
+      readsFrom: {this.measurableTypes, this.configFlags},
+    ).asyncMap(this.measurableTypes.mapFromRow);
   }
 
   Selectable<JournalDbEntity> measurementsByType(
@@ -7669,8 +7669,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
         Variable<DateTime>(rangeStart),
         Variable<DateTime>(rangeEnd),
       ],
-      readsFrom: {journal, configFlags},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal, this.configFlags},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> measurementsByTypeAllPrivate(
@@ -7685,8 +7685,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
         Variable<DateTime>(rangeStart),
         Variable<DateTime>(rangeEnd),
       ],
-      readsFrom: {journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> habitCompletionsByHabitId(
@@ -7701,8 +7701,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
         Variable<DateTime>(rangeStart),
         Variable<DateTime>(rangeEnd),
       ],
-      readsFrom: {journal, configFlags},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal, this.configFlags},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> habitCompletionsByHabitIdAllPrivate(
@@ -7717,8 +7717,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
         Variable<DateTime>(rangeStart),
         Variable<DateTime>(rangeEnd),
       ],
-      readsFrom: {journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> quantitativeByType(
@@ -7733,8 +7733,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
         Variable<DateTime>(rangeStart),
         Variable<DateTime>(rangeEnd),
       ],
-      readsFrom: {journal, configFlags},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal, this.configFlags},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> quantitativeByTypeAllPrivate(
@@ -7749,32 +7749,32 @@ abstract class _$JournalDb extends GeneratedDatabase {
         Variable<DateTime>(rangeStart),
         Variable<DateTime>(rangeEnd),
       ],
-      readsFrom: {journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> latestQuantByType(String? subtype) {
     return customSelect(
       'SELECT * FROM journal WHERE type = \'QuantitativeEntry\' AND subtype = ?1 AND deleted = FALSE ORDER BY date_from DESC LIMIT 1',
       variables: [Variable<String>(subtype)],
-      readsFrom: {journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> workouts(DateTime rangeStart, DateTime rangeEnd) {
     return customSelect(
       'SELECT * FROM journal WHERE type = \'WorkoutEntry\' AND date_from >= ?1 AND date_to <= ?2 AND deleted = FALSE AND private IN (0, (SELECT status FROM config_flags WHERE name = \'private\')) ORDER BY date_from DESC',
       variables: [Variable<DateTime>(rangeStart), Variable<DateTime>(rangeEnd)],
-      readsFrom: {journal, configFlags},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal, this.configFlags},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> findLatestWorkout() {
     return customSelect(
       'SELECT * FROM journal WHERE type = \'WorkoutEntry\' AND deleted = FALSE ORDER BY date_to DESC LIMIT 1',
       variables: [],
-      readsFrom: {journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> workoutsByType(
@@ -7789,15 +7789,15 @@ abstract class _$JournalDb extends GeneratedDatabase {
         Variable<DateTime>(rangeStart),
         Variable<DateTime>(rangeEnd),
       ],
-      readsFrom: {journal, configFlags},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal, this.configFlags},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<String?> workoutTypes() {
     return customSelect(
       'SELECT DISTINCT subtype FROM journal WHERE type = \'WorkoutEntry\' AND subtype IS NOT NULL AND deleted = FALSE AND private IN (0, (SELECT status FROM config_flags WHERE name = \'private\')) ORDER BY subtype ASC',
       variables: [],
-      readsFrom: {journal, configFlags},
+      readsFrom: {this.journal, this.configFlags},
     ).map((QueryRow row) => row.readNullable<String>('subtype'));
   }
 
@@ -7813,15 +7813,15 @@ abstract class _$JournalDb extends GeneratedDatabase {
         Variable<DateTime>(rangeStart),
         Variable<DateTime>(rangeEnd),
       ],
-      readsFrom: {journal, configFlags},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal, this.configFlags},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<int> countJournalEntries() {
     return customSelect(
       'SELECT COUNT(*) AS _c0 FROM journal WHERE deleted = FALSE',
       variables: [],
-      readsFrom: {journal},
+      readsFrom: {this.journal},
     ).map((QueryRow row) => row.read<int>('_c0'));
   }
 
@@ -7829,7 +7829,7 @@ abstract class _$JournalDb extends GeneratedDatabase {
     return customSelect(
       'SELECT COUNT(*) AS _c0 FROM journal WHERE deleted = FALSE AND flag = 1 AND private IN (0, (SELECT status FROM config_flags WHERE name = \'private\'))',
       variables: [],
-      readsFrom: {journal, configFlags},
+      readsFrom: {this.journal, this.configFlags},
     ).map((QueryRow row) => row.read<int>('_c0'));
   }
 
@@ -7854,7 +7854,7 @@ abstract class _$JournalDb extends GeneratedDatabase {
         for (var $ in privateStatuses) Variable<bool>($),
         for (var $ in taskStatuses) Variable<String>($),
       ],
-      readsFrom: {journal},
+      readsFrom: {this.journal},
     ).map((QueryRow row) => row.read<int>('_c0'));
   }
 
@@ -7862,7 +7862,7 @@ abstract class _$JournalDb extends GeneratedDatabase {
     return customSelect(
       'SELECT category, COUNT(*) AS task_count FROM journal WHERE deleted = FALSE AND type = \'Task\' AND task = 1 AND category != \'\' AND private IN (0, (SELECT status FROM config_flags WHERE name = \'private\')) GROUP BY category',
       variables: [],
-      readsFrom: {journal, configFlags},
+      readsFrom: {this.journal, this.configFlags},
     ).map(
       (QueryRow row) => CountTasksGroupedByCategoryResult(
         category: row.read<String>('category'),
@@ -7914,7 +7914,7 @@ abstract class _$JournalDb extends GeneratedDatabase {
         for (var $ in labelIds) Variable<String>($),
         for (var $ in priorities) Variable<String>($),
       ],
-      readsFrom: {journal, labeled},
+      readsFrom: {this.journal, this.labeled},
     ).map((QueryRow row) => row.read<int>('_c0'));
   }
 
@@ -7961,7 +7961,7 @@ abstract class _$JournalDb extends GeneratedDatabase {
         for (var $ in labelIds) Variable<String>($),
         for (var $ in priorities) Variable<String>($),
       ],
-      readsFrom: {journal, labeled},
+      readsFrom: {this.journal, this.labeled},
     ).map((QueryRow row) => row.read<String>('id'));
   }
 
@@ -7969,48 +7969,48 @@ abstract class _$JournalDb extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM dashboard_definitions WHERE private IN (0, (SELECT status FROM config_flags WHERE name = \'private\')) AND deleted = FALSE ORDER BY name COLLATE NOCASE',
       variables: [],
-      readsFrom: {dashboardDefinitions, configFlags},
-    ).asyncMap(dashboardDefinitions.mapFromRow);
+      readsFrom: {this.dashboardDefinitions, this.configFlags},
+    ).asyncMap(this.dashboardDefinitions.mapFromRow);
   }
 
   Selectable<DashboardDefinitionDbEntity> dashboardById(String id) {
     return customSelect(
       'SELECT * FROM dashboard_definitions WHERE private IN (0, (SELECT status FROM config_flags WHERE name = \'private\')) AND id = ?1 AND deleted = FALSE',
       variables: [Variable<String>(id)],
-      readsFrom: {dashboardDefinitions, configFlags},
-    ).asyncMap(dashboardDefinitions.mapFromRow);
+      readsFrom: {this.dashboardDefinitions, this.configFlags},
+    ).asyncMap(this.dashboardDefinitions.mapFromRow);
   }
 
   Selectable<HabitDefinitionDbEntity> allHabitDefinitions() {
     return customSelect(
       'SELECT * FROM habit_definitions WHERE private IN (0, (SELECT status FROM config_flags WHERE name = \'private\')) AND deleted = FALSE',
       variables: [],
-      readsFrom: {habitDefinitions, configFlags},
-    ).asyncMap(habitDefinitions.mapFromRow);
+      readsFrom: {this.habitDefinitions, this.configFlags},
+    ).asyncMap(this.habitDefinitions.mapFromRow);
   }
 
   Selectable<HabitDefinitionDbEntity> allHabitDefinitionsAllPrivate() {
     return customSelect(
       'SELECT * FROM habit_definitions WHERE deleted = FALSE',
       variables: [],
-      readsFrom: {habitDefinitions},
-    ).asyncMap(habitDefinitions.mapFromRow);
+      readsFrom: {this.habitDefinitions},
+    ).asyncMap(this.habitDefinitions.mapFromRow);
   }
 
   Selectable<HabitDefinitionDbEntity> habitById(String id) {
     return customSelect(
       'SELECT * FROM habit_definitions WHERE deleted = FALSE AND id = ?1 AND private IN (0, (SELECT status FROM config_flags WHERE name = \'private\'))',
       variables: [Variable<String>(id)],
-      readsFrom: {habitDefinitions, configFlags},
-    ).asyncMap(habitDefinitions.mapFromRow);
+      readsFrom: {this.habitDefinitions, this.configFlags},
+    ).asyncMap(this.habitDefinitions.mapFromRow);
   }
 
   Selectable<CategoryDefinitionDbEntity> allCategoryDefinitions() {
     return customSelect(
       'SELECT * FROM category_definitions WHERE private IN (0, (SELECT status FROM config_flags WHERE name = \'private\')) AND deleted = FALSE ORDER BY name COLLATE NOCASE',
       variables: [],
-      readsFrom: {categoryDefinitions, configFlags},
-    ).asyncMap(categoryDefinitions.mapFromRow);
+      readsFrom: {this.categoryDefinitions, this.configFlags},
+    ).asyncMap(this.categoryDefinitions.mapFromRow);
   }
 
   Selectable<CategoryDefinitionDbEntity>
@@ -8018,24 +8018,24 @@ abstract class _$JournalDb extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM category_definitions WHERE deleted = FALSE ORDER BY name COLLATE NOCASE',
       variables: [],
-      readsFrom: {categoryDefinitions},
-    ).asyncMap(categoryDefinitions.mapFromRow);
+      readsFrom: {this.categoryDefinitions},
+    ).asyncMap(this.categoryDefinitions.mapFromRow);
   }
 
   Selectable<CategoryDefinitionDbEntity> categoryById(String id) {
     return customSelect(
       'SELECT * FROM category_definitions WHERE deleted = FALSE AND id = ?1 AND private IN (0, (SELECT status FROM config_flags WHERE name = \'private\'))',
       variables: [Variable<String>(id)],
-      readsFrom: {categoryDefinitions, configFlags},
-    ).asyncMap(categoryDefinitions.mapFromRow);
+      readsFrom: {this.categoryDefinitions, this.configFlags},
+    ).asyncMap(this.categoryDefinitions.mapFromRow);
   }
 
   Selectable<LabelDefinitionDbEntity> allLabelDefinitions() {
     return customSelect(
       'SELECT * FROM label_definitions WHERE deleted = FALSE ORDER BY name COLLATE NOCASE',
       variables: [],
-      readsFrom: {labelDefinitions},
-    ).asyncMap(labelDefinitions.mapFromRow);
+      readsFrom: {this.labelDefinitions},
+    ).asyncMap(this.labelDefinitions.mapFromRow);
   }
 
   Selectable<LabelDefinitionDbEntity> allLabelDefinitionsByPrivateStatuses(
@@ -8050,16 +8050,16 @@ abstract class _$JournalDb extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM label_definitions WHERE deleted = FALSE AND private IN ($expandedprivateStatuses) ORDER BY name COLLATE NOCASE',
       variables: [for (var $ in privateStatuses) Variable<bool>($)],
-      readsFrom: {labelDefinitions},
-    ).asyncMap(labelDefinitions.mapFromRow);
+      readsFrom: {this.labelDefinitions},
+    ).asyncMap(this.labelDefinitions.mapFromRow);
   }
 
   Selectable<LabelDefinitionDbEntity> labelDefinitionById(String id) {
     return customSelect(
       'SELECT * FROM label_definitions WHERE deleted = FALSE AND id = ?1',
       variables: [Variable<String>(id)],
-      readsFrom: {labelDefinitions},
-    ).asyncMap(labelDefinitions.mapFromRow);
+      readsFrom: {this.labelDefinitions},
+    ).asyncMap(this.labelDefinitions.mapFromRow);
   }
 
   Selectable<LabelDefinitionDbEntity> labelDefinitionByIdByPrivateStatuses(
@@ -8078,16 +8078,16 @@ abstract class _$JournalDb extends GeneratedDatabase {
         Variable<String>(id),
         for (var $ in privateStatuses) Variable<bool>($),
       ],
-      readsFrom: {labelDefinitions},
-    ).asyncMap(labelDefinitions.mapFromRow);
+      readsFrom: {this.labelDefinitions},
+    ).asyncMap(this.labelDefinitions.mapFromRow);
   }
 
   Selectable<SpeechDictionaryEntryDbEntity> allSpeechDictionaryEntries() {
     return customSelect(
       'SELECT * FROM speech_dictionary_entries WHERE deleted = FALSE ORDER BY term COLLATE NOCASE',
       variables: [],
-      readsFrom: {speechDictionaryEntries},
-    ).asyncMap(speechDictionaryEntries.mapFromRow);
+      readsFrom: {this.speechDictionaryEntries},
+    ).asyncMap(this.speechDictionaryEntries.mapFromRow);
   }
 
   Selectable<SpeechDictionaryEntryDbEntity>
@@ -8095,8 +8095,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM speech_dictionary_entries',
       variables: [],
-      readsFrom: {speechDictionaryEntries},
-    ).asyncMap(speechDictionaryEntries.mapFromRow);
+      readsFrom: {this.speechDictionaryEntries},
+    ).asyncMap(this.speechDictionaryEntries.mapFromRow);
   }
 
   Selectable<SpeechDictionaryEntryDbEntity>
@@ -8104,15 +8104,15 @@ abstract class _$JournalDb extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM speech_dictionary_entries WHERE id = ?1',
       variables: [Variable<String>(id)],
-      readsFrom: {speechDictionaryEntries},
-    ).asyncMap(speechDictionaryEntries.mapFromRow);
+      readsFrom: {this.speechDictionaryEntries},
+    ).asyncMap(this.speechDictionaryEntries.mapFromRow);
   }
 
   Selectable<String> labeledForJournal(String journalId) {
     return customSelect(
       'SELECT label_id FROM labeled WHERE journal_id = ?1',
       variables: [Variable<String>(journalId)],
-      readsFrom: {labeled},
+      readsFrom: {this.labeled},
     ).map((QueryRow row) => row.read<String>('label_id'));
   }
 
@@ -8120,7 +8120,7 @@ abstract class _$JournalDb extends GeneratedDatabase {
     return customUpdate(
       'DELETE FROM labeled WHERE journal_id = ?1 AND label_id = ?2',
       variables: [Variable<String>(journalId), Variable<String>(labelId)],
-      updates: {labeled},
+      updates: {this.labeled},
       updateKind: UpdateKind.delete,
     );
   }
@@ -8141,16 +8141,16 @@ abstract class _$JournalDb extends GeneratedDatabase {
         Variable<String>(fromId),
         for (var $ in privateStatuses) Variable<bool>($),
       ],
-      readsFrom: {linkedEntries, journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.linkedEntries, this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> linkedJournalEntitiesAllPrivate(String fromId) {
     return customSelect(
       'SELECT journal.* FROM linked_entries INNER JOIN journal ON journal.id = linked_entries.to_id WHERE linked_entries.from_id = ?1 AND linked_entries.hidden = FALSE AND journal.deleted = FALSE ORDER BY journal.date_from DESC',
       variables: [Variable<String>(fromId)],
-      readsFrom: {linkedEntries, journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.linkedEntries, this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<String> journalEntityIdsByDateFromDesc(
@@ -8171,7 +8171,7 @@ abstract class _$JournalDb extends GeneratedDatabase {
         for (var $ in ids) Variable<String>($),
         for (var $ in privateStatuses) Variable<bool>($),
       ],
-      readsFrom: {journal},
+      readsFrom: {this.journal},
     ).map((QueryRow row) => row.read<String>('id'));
   }
 
@@ -8184,7 +8184,7 @@ abstract class _$JournalDb extends GeneratedDatabase {
     return customSelect(
       'SELECT id FROM journal WHERE deleted = FALSE AND id IN ($expandedids) ORDER BY date_from DESC',
       variables: [for (var $ in ids) Variable<String>($)],
-      readsFrom: {journal},
+      readsFrom: {this.journal},
     ).map((QueryRow row) => row.read<String>('id'));
   }
 
@@ -8192,7 +8192,7 @@ abstract class _$JournalDb extends GeneratedDatabase {
     return customSelect(
       'SELECT id FROM journal WHERE deleted = FALSE AND category = ?1 AND private IN (0, (SELECT status FROM config_flags WHERE name = \'private\')) ORDER BY date_from DESC',
       variables: [Variable<String>(categoryId)],
-      readsFrom: {journal, configFlags},
+      readsFrom: {this.journal, this.configFlags},
     ).map((QueryRow row) => row.read<String>('id'));
   }
 
@@ -8203,8 +8203,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM linked_entries WHERE to_id IN ($expandedtoIds) AND json_extract(serialized, \'\$.deletedAt\') IS NULL',
       variables: [for (var $ in toIds) Variable<String>($)],
-      readsFrom: {linkedEntries},
-    ).asyncMap(linkedEntries.mapFromRow);
+      readsFrom: {this.linkedEntries},
+    ).asyncMap(this.linkedEntries.mapFromRow);
   }
 
   Selectable<LinkedDbEntry> linksFromIds(List<String> fromIds) {
@@ -8214,8 +8214,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM linked_entries WHERE from_id IN ($expandedfromIds) AND hidden = FALSE',
       variables: [for (var $ in fromIds) Variable<String>($)],
-      readsFrom: {linkedEntries},
-    ).asyncMap(linkedEntries.mapFromRow);
+      readsFrom: {this.linkedEntries},
+    ).asyncMap(this.linkedEntries.mapFromRow);
   }
 
   Selectable<JournalDbEntity> entriesForIds(List<String> ids) {
@@ -8225,8 +8225,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM journal WHERE id IN ($expandedids)',
       variables: [for (var $ in ids) Variable<String>($)],
-      readsFrom: {journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> journalEntitiesByIdsUnordered(
@@ -8247,8 +8247,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
         for (var $ in ids) Variable<String>($),
         for (var $ in privateStatuses) Variable<bool>($),
       ],
-      readsFrom: {journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> journalEntitiesByIdsUnorderedAllPrivate(
@@ -8260,15 +8260,15 @@ abstract class _$JournalDb extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM journal WHERE deleted = FALSE AND id IN ($expandedids)',
       variables: [for (var $ in ids) Variable<String>($)],
-      readsFrom: {journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<String> parentLinkedEntityIds(String toId) {
     return customSelect(
       'SELECT from_id FROM linked_entries WHERE to_id = ?1 AND json_extract(serialized, \'\$.deletedAt\') IS NULL',
       variables: [Variable<String>(toId)],
-      readsFrom: {linkedEntries},
+      readsFrom: {this.linkedEntries},
     ).map((QueryRow row) => row.read<String>('from_id'));
   }
 
@@ -8282,8 +8282,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
         Variable<String>(fromId),
         for (var $ in hidden) Variable<bool>($),
       ],
-      readsFrom: {linkedEntries},
-    ).asyncMap(linkedEntries.mapFromRow);
+      readsFrom: {this.linkedEntries},
+    ).asyncMap(this.linkedEntries.mapFromRow);
   }
 
   Selectable<PullRequestAssignmentsResult> pullRequestAssignments(
@@ -8295,7 +8295,7 @@ abstract class _$JournalDb extends GeneratedDatabase {
     return customSelect(
       'SELECT pr.subtype AS pr_key, pr.id AS entry_id, task.id AS task_id FROM journal AS pr INNER JOIN linked_entries ON linked_entries.to_id = pr.id INNER JOIN journal AS task ON task.id = linked_entries.from_id WHERE pr.type = \'PullRequest\' AND pr.subtype IN ($expandedkeys) AND pr.deleted = FALSE AND json_extract(linked_entries.serialized, \'\$.deletedAt\') IS NULL AND task.deleted = FALSE AND task.type = \'Task\' AND task.task = TRUE',
       variables: [for (var $ in keys) Variable<String>($)],
-      readsFrom: {journal, linkedEntries},
+      readsFrom: {this.journal, this.linkedEntries},
     ).map(
       (QueryRow row) => PullRequestAssignmentsResult(
         prKey: row.readNullable<String>('pr_key'),
@@ -8309,8 +8309,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
     return customSelect(
       'SELECT journal.* FROM linked_entries INNER JOIN journal ON journal.id = linked_entries.from_id WHERE linked_entries.to_id = ?1 AND json_extract(linked_entries.serialized, \'\$.deletedAt\') IS NULL AND journal.deleted = FALSE ORDER BY journal.date_from DESC',
       variables: [Variable<String>(toId)],
-      readsFrom: {linkedEntries, journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.linkedEntries, this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> linkedToJournalEntitiesByPrivateStatuses(
@@ -8329,8 +8329,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
         Variable<String>(toId),
         for (var $ in privateStatuses) Variable<bool>($),
       ],
-      readsFrom: {linkedEntries, journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.linkedEntries, this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> workEntriesInDateRange(
@@ -8355,8 +8355,8 @@ abstract class _$JournalDb extends GeneratedDatabase {
         for (var $ in types) Variable<String>($),
         for (var $ in categoryIds) Variable<String>($),
       ],
-      readsFrom: {journal, configFlags},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal, this.configFlags},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> ratingForTimeEntry(
@@ -8366,16 +8366,16 @@ abstract class _$JournalDb extends GeneratedDatabase {
     return customSelect(
       'SELECT j.* FROM journal AS j INNER JOIN linked_entries AS le ON j.id = le.from_id WHERE le.to_id = ?1 AND le.type = \'RatingLink\' AND COALESCE(NULLIF(j.subtype, \'\'), \'session\') = ?2 AND COALESCE(le.hidden, FALSE) = FALSE AND j.deleted = FALSE ORDER BY j.updated_at DESC LIMIT 1',
       variables: [Variable<String>(targetId), Variable<String>(catalogId)],
-      readsFrom: {journal, linkedEntries},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal, this.linkedEntries},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> projectsForCategory(String categoryId) {
     return customSelect(
       'SELECT * FROM journal WHERE type = \'Project\' AND category = ?1 AND deleted = FALSE ORDER BY date_from DESC',
       variables: [Variable<String>(categoryId)],
-      readsFrom: {journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> projectsForCategoryByPrivateStatuses(
@@ -8394,16 +8394,16 @@ abstract class _$JournalDb extends GeneratedDatabase {
         Variable<String>(categoryId),
         for (var $ in privateStatuses) Variable<bool>($),
       ],
-      readsFrom: {journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> tasksForProject(String? projectId) {
     return customSelect(
       'SELECT * FROM journal WHERE project_id = ?1 AND deleted = FALSE AND type = \'Task\' AND task = 1 ORDER BY task_priority_rank ASC, date_from DESC',
       variables: [Variable<String>(projectId)],
-      readsFrom: {journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<JournalDbEntity> tasksForProjectByPrivateStatuses(
@@ -8422,16 +8422,16 @@ abstract class _$JournalDb extends GeneratedDatabase {
         Variable<String>(projectId),
         for (var $ in privateStatuses) Variable<bool>($),
       ],
-      readsFrom: {journal},
-    ).asyncMap(journal.mapFromRow);
+      readsFrom: {this.journal},
+    ).asyncMap(this.journal.mapFromRow);
   }
 
   Selectable<LinkedDbEntry> projectLinkForTask(String taskId) {
     return customSelect(
       'SELECT * FROM linked_entries WHERE to_id = ?1 AND type = \'ProjectLink\' AND COALESCE(hidden, FALSE) = FALSE ORDER BY COALESCE(updated_at, created_at) DESC, id DESC LIMIT 1',
       variables: [Variable<String>(taskId)],
-      readsFrom: {linkedEntries},
-    ).asyncMap(linkedEntries.mapFromRow);
+      readsFrom: {this.linkedEntries},
+    ).asyncMap(this.linkedEntries.mapFromRow);
   }
 
   @override
@@ -8522,68 +8522,66 @@ abstract class _$JournalDb extends GeneratedDatabase {
   ]);
 }
 
-typedef $JournalCreateCompanionBuilder =
-    JournalCompanion Function({
-      required String id,
-      required DateTime createdAt,
-      required DateTime updatedAt,
-      required DateTime dateFrom,
-      required DateTime dateTo,
-      Value<bool> deleted,
-      Value<bool> starred,
-      Value<bool> private,
-      Value<bool> task,
-      Value<String?> taskStatus,
-      Value<String?> taskPriority,
-      Value<int?> taskPriorityRank,
-      Value<int> flag,
-      required String type,
-      Value<String?> subtype,
-      required String serialized,
-      Value<int> schemaVersion,
-      Value<String?> plainText,
-      Value<double?> latitude,
-      Value<double?> longitude,
-      Value<String?> geohashString,
-      Value<int?> geohashInt,
-      Value<String> category,
-      Value<String?> projectId,
-      Value<String?> dayId,
-      Value<String?> recordingSessionId,
-      Value<DateTime?> dueAt,
-      Value<int> rowid,
-    });
-typedef $JournalUpdateCompanionBuilder =
-    JournalCompanion Function({
-      Value<String> id,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<DateTime> dateFrom,
-      Value<DateTime> dateTo,
-      Value<bool> deleted,
-      Value<bool> starred,
-      Value<bool> private,
-      Value<bool> task,
-      Value<String?> taskStatus,
-      Value<String?> taskPriority,
-      Value<int?> taskPriorityRank,
-      Value<int> flag,
-      Value<String> type,
-      Value<String?> subtype,
-      Value<String> serialized,
-      Value<int> schemaVersion,
-      Value<String?> plainText,
-      Value<double?> latitude,
-      Value<double?> longitude,
-      Value<String?> geohashString,
-      Value<int?> geohashInt,
-      Value<String> category,
-      Value<String?> projectId,
-      Value<String?> dayId,
-      Value<String?> recordingSessionId,
-      Value<DateTime?> dueAt,
-      Value<int> rowid,
-    });
+typedef $JournalCreateCompanionBuilder = JournalCompanion Function({
+  required String id,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  required DateTime dateFrom,
+  required DateTime dateTo,
+  Value<bool> deleted,
+  Value<bool> starred,
+  Value<bool> private,
+  Value<bool> task,
+  Value<String?> taskStatus,
+  Value<String?> taskPriority,
+  Value<int?> taskPriorityRank,
+  Value<int> flag,
+  required String type,
+  Value<String?> subtype,
+  required String serialized,
+  Value<int> schemaVersion,
+  Value<String?> plainText,
+  Value<double?> latitude,
+  Value<double?> longitude,
+  Value<String?> geohashString,
+  Value<int?> geohashInt,
+  Value<String> category,
+  Value<String?> projectId,
+  Value<String?> dayId,
+  Value<String?> recordingSessionId,
+  Value<DateTime?> dueAt,
+  Value<int> rowid,
+});
+typedef $JournalUpdateCompanionBuilder = JournalCompanion Function({
+  Value<String> id,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<DateTime> dateFrom,
+  Value<DateTime> dateTo,
+  Value<bool> deleted,
+  Value<bool> starred,
+  Value<bool> private,
+  Value<bool> task,
+  Value<String?> taskStatus,
+  Value<String?> taskPriority,
+  Value<int?> taskPriorityRank,
+  Value<int> flag,
+  Value<String> type,
+  Value<String?> subtype,
+  Value<String> serialized,
+  Value<int> schemaVersion,
+  Value<String?> plainText,
+  Value<double?> latitude,
+  Value<double?> longitude,
+  Value<String?> geohashString,
+  Value<int?> geohashInt,
+  Value<String> category,
+  Value<String?> projectId,
+  Value<String?> dayId,
+  Value<String?> recordingSessionId,
+  Value<DateTime?> dueAt,
+  Value<int> rowid,
+});
 
 class $JournalFilterComposer extends Composer<_$JournalDb, Journal> {
   $JournalFilterComposer({
@@ -9129,7 +9127,16 @@ class $JournalTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<Journal, JournalDbEntity>(table),
+                  BaseReferences<_$JournalDb, Journal, JournalDbEntity>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -9150,28 +9157,26 @@ typedef $JournalProcessedTableManager =
       JournalDbEntity,
       PrefetchHooks Function()
     >;
-typedef $ConflictsCreateCompanionBuilder =
-    ConflictsCompanion Function({
-      required String id,
-      Value<String> versionKey,
-      required DateTime createdAt,
-      required DateTime updatedAt,
-      required String serialized,
-      Value<int> schemaVersion,
-      required int status,
-      Value<int> rowid,
-    });
-typedef $ConflictsUpdateCompanionBuilder =
-    ConflictsCompanion Function({
-      Value<String> id,
-      Value<String> versionKey,
-      Value<DateTime> createdAt,
-      Value<DateTime> updatedAt,
-      Value<String> serialized,
-      Value<int> schemaVersion,
-      Value<int> status,
-      Value<int> rowid,
-    });
+typedef $ConflictsCreateCompanionBuilder = ConflictsCompanion Function({
+  required String id,
+  Value<String> versionKey,
+  required DateTime createdAt,
+  required DateTime updatedAt,
+  required String serialized,
+  Value<int> schemaVersion,
+  required int status,
+  Value<int> rowid,
+});
+typedef $ConflictsUpdateCompanionBuilder = ConflictsCompanion Function({
+  Value<String> id,
+  Value<String> versionKey,
+  Value<DateTime> createdAt,
+  Value<DateTime> updatedAt,
+  Value<String> serialized,
+  Value<int> schemaVersion,
+  Value<int> status,
+  Value<int> rowid,
+});
 
 class $ConflictsFilterComposer extends Composer<_$JournalDb, Conflicts> {
   $ConflictsFilterComposer({
@@ -9364,7 +9369,16 @@ class $ConflictsTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<Conflicts, Conflict>(table),
+                  BaseReferences<_$JournalDb, Conflicts, Conflict>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -9641,7 +9655,16 @@ class $MeasurableTypesTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<MeasurableTypes, MeasurableDbEntity>(table),
+                  BaseReferences<
+                    _$JournalDb,
+                    MeasurableTypes,
+                    MeasurableDbEntity
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -9904,7 +9927,16 @@ class $HabitDefinitionsTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<HabitDefinitions, HabitDefinitionDbEntity>(table),
+                  BaseReferences<
+                    _$JournalDb,
+                    HabitDefinitions,
+                    HabitDefinitionDbEntity
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -10167,7 +10199,18 @@ class $CategoryDefinitionsTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<CategoryDefinitions, CategoryDefinitionDbEntity>(
+                    table,
+                  ),
+                  BaseReferences<
+                    _$JournalDb,
+                    CategoryDefinitions,
+                    CategoryDefinitionDbEntity
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -10434,7 +10477,16 @@ class $LabelDefinitionsTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<LabelDefinitions, LabelDefinitionDbEntity>(table),
+                  BaseReferences<
+                    _$JournalDb,
+                    LabelDefinitions,
+                    LabelDefinitionDbEntity
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -10664,7 +10716,19 @@ class $SpeechDictionaryEntriesTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<
+                    SpeechDictionaryEntries,
+                    SpeechDictionaryEntryDbEntity
+                  >(table),
+                  BaseReferences<
+                    _$JournalDb,
+                    SpeechDictionaryEntries,
+                    SpeechDictionaryEntryDbEntity
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -10952,7 +11016,19 @@ class $DashboardDefinitionsTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<
+                    DashboardDefinitions,
+                    DashboardDefinitionDbEntity
+                  >(table),
+                  BaseReferences<
+                    _$JournalDb,
+                    DashboardDefinitions,
+                    DashboardDefinitionDbEntity
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -10980,20 +11056,18 @@ typedef $DashboardDefinitionsProcessedTableManager =
       DashboardDefinitionDbEntity,
       PrefetchHooks Function()
     >;
-typedef $ConfigFlagsCreateCompanionBuilder =
-    ConfigFlagsCompanion Function({
-      required String name,
-      required String description,
-      Value<bool> status,
-      Value<int> rowid,
-    });
-typedef $ConfigFlagsUpdateCompanionBuilder =
-    ConfigFlagsCompanion Function({
-      Value<String> name,
-      Value<String> description,
-      Value<bool> status,
-      Value<int> rowid,
-    });
+typedef $ConfigFlagsCreateCompanionBuilder = ConfigFlagsCompanion Function({
+  required String name,
+  required String description,
+  Value<bool> status,
+  Value<int> rowid,
+});
+typedef $ConfigFlagsUpdateCompanionBuilder = ConfigFlagsCompanion Function({
+  Value<String> name,
+  Value<String> description,
+  Value<bool> status,
+  Value<int> rowid,
+});
 
 class $ConfigFlagsFilterComposer extends Composer<_$JournalDb, ConfigFlags> {
   $ConfigFlagsFilterComposer({
@@ -11115,7 +11189,16 @@ class $ConfigFlagsTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<ConfigFlags, ConfigFlag>(table),
+                  BaseReferences<_$JournalDb, ConfigFlags, ConfigFlag>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -11255,7 +11338,16 @@ class $ConfigFlagVersionsTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<ConfigFlagVersions, ConfigFlagVersion>(table),
+                  BaseReferences<
+                    _$JournalDb,
+                    ConfigFlagVersions,
+                    ConfigFlagVersion
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -11279,20 +11371,18 @@ typedef $ConfigFlagVersionsProcessedTableManager =
       ConfigFlagVersion,
       PrefetchHooks Function()
     >;
-typedef $LabeledCreateCompanionBuilder =
-    LabeledCompanion Function({
-      required String id,
-      required String journalId,
-      required String labelId,
-      Value<int> rowid,
-    });
-typedef $LabeledUpdateCompanionBuilder =
-    LabeledCompanion Function({
-      Value<String> id,
-      Value<String> journalId,
-      Value<String> labelId,
-      Value<int> rowid,
-    });
+typedef $LabeledCreateCompanionBuilder = LabeledCompanion Function({
+  required String id,
+  required String journalId,
+  required String labelId,
+  Value<int> rowid,
+});
+typedef $LabeledUpdateCompanionBuilder = LabeledCompanion Function({
+  Value<String> id,
+  Value<String> journalId,
+  Value<String> labelId,
+  Value<int> rowid,
+});
 
 class $LabeledFilterComposer extends Composer<_$JournalDb, Labeled> {
   $LabeledFilterComposer({
@@ -11411,7 +11501,16 @@ class $LabeledTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<Labeled, LabeledWith>(table),
+                  BaseReferences<_$JournalDb, Labeled, LabeledWith>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -11432,30 +11531,28 @@ typedef $LabeledProcessedTableManager =
       LabeledWith,
       PrefetchHooks Function()
     >;
-typedef $LinkedEntriesCreateCompanionBuilder =
-    LinkedEntriesCompanion Function({
-      required String id,
-      required String fromId,
-      required String toId,
-      required String type,
-      required String serialized,
-      Value<bool?> hidden,
-      Value<DateTime?> createdAt,
-      Value<DateTime?> updatedAt,
-      Value<int> rowid,
-    });
-typedef $LinkedEntriesUpdateCompanionBuilder =
-    LinkedEntriesCompanion Function({
-      Value<String> id,
-      Value<String> fromId,
-      Value<String> toId,
-      Value<String> type,
-      Value<String> serialized,
-      Value<bool?> hidden,
-      Value<DateTime?> createdAt,
-      Value<DateTime?> updatedAt,
-      Value<int> rowid,
-    });
+typedef $LinkedEntriesCreateCompanionBuilder = LinkedEntriesCompanion Function({
+  required String id,
+  required String fromId,
+  required String toId,
+  required String type,
+  required String serialized,
+  Value<bool?> hidden,
+  Value<DateTime?> createdAt,
+  Value<DateTime?> updatedAt,
+  Value<int> rowid,
+});
+typedef $LinkedEntriesUpdateCompanionBuilder = LinkedEntriesCompanion Function({
+  Value<String> id,
+  Value<String> fromId,
+  Value<String> toId,
+  Value<String> type,
+  Value<String> serialized,
+  Value<bool?> hidden,
+  Value<DateTime?> createdAt,
+  Value<DateTime?> updatedAt,
+  Value<int> rowid,
+});
 
 class $LinkedEntriesFilterComposer
     extends Composer<_$JournalDb, LinkedEntries> {
@@ -11667,7 +11764,16 @@ class $LinkedEntriesTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<LinkedEntries, LinkedDbEntry>(table),
+                  BaseReferences<_$JournalDb, LinkedEntries, LinkedDbEntry>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -11812,7 +11918,16 @@ class $EntryLinkLossesTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<EntryLinkLosses, EntryLinkLossDbEntry>(table),
+                  BaseReferences<
+                    _$JournalDb,
+                    EntryLinkLosses,
+                    EntryLinkLossDbEntry
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),

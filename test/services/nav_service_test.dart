@@ -37,7 +37,7 @@ enum _GeneratedNavPathKind {
 }
 
 class _GeneratedNavPath {
-  const _GeneratedNavPath({
+  const new({
     required this.kind,
     required this.seed,
   });
@@ -75,7 +75,7 @@ class _GeneratedNavPath {
 }
 
 class _GeneratedNavScenario {
-  const _GeneratedNavScenario({
+  const new({
     required this.dailyOs,
     required this.projects,
     required this.unifiedGoals,
@@ -175,7 +175,7 @@ extension _AnyGeneratedNavScenario on glados.Any {
 /// stream controllers (one per flag-gated destination) into a fresh
 /// NavService and registers teardown.
 class _NavFlagBench {
-  _NavFlagBench({bool registerTeardown = true, SettingsDb? settingsDb}) {
+  new({bool registerTeardown = true, SettingsDb? settingsDb}) {
     this.settingsDb = settingsDb ?? SettingsDb(inMemoryDatabase: true);
     final journalDb = mockJournalDbWithMeasurableTypes([]);
 

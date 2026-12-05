@@ -1,3 +1,7 @@
+// `legacy` is Flutter's own material library, kept on purpose: dependencies
+// such as flutter_quill still take its types, and the bridge maps to them.
+// ignore_for_file: deprecated_member_use
+
 import 'package:flutter/material.dart' as legacy;
 import 'package:gpt_markdown/gpt_markdown.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -11,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// mapped to `heading.heading3` / `subtitle.subtitle1` / `subtitle.subtitle2`,
 /// and a compact, non-interactive checkbox style mirroring the checklist row.
 class AgentMarkdownView extends StatelessWidget {
-  const AgentMarkdownView(
+  const new(
     this.text, {
     this.style,
     this.maxLines,

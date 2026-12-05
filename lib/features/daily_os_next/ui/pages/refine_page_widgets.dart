@@ -1,7 +1,7 @@
 part of 'refine_page.dart';
 
 class _RefinementPanel extends ConsumerWidget {
-  const _RefinementPanel({
+  const new({
     required this.draft,
     required this.state,
   });
@@ -130,7 +130,7 @@ class _RefinementPanel extends ConsumerWidget {
 }
 
 class _StatusLine extends StatelessWidget {
-  const _StatusLine({required this.state});
+  const new({required this.state});
 
   final RefineState state;
 
@@ -173,7 +173,7 @@ class _StatusLine extends StatelessWidget {
 }
 
 class _ProblemNotice extends StatelessWidget {
-  const _ProblemNotice({
+  const new({
     required this.problem,
   });
 
@@ -217,7 +217,7 @@ class _ProblemNotice extends StatelessWidget {
 }
 
 class _TranscriptReview extends ConsumerWidget {
-  const _TranscriptReview({required this.draft, required this.transcript});
+  const new({required this.draft, required this.transcript});
 
   final DraftPlan draft;
   final String transcript;
@@ -263,7 +263,7 @@ class _TranscriptReview extends ConsumerWidget {
 }
 
 class _TranscriptCard extends StatelessWidget {
-  const _TranscriptCard({required this.transcript, required this.listening});
+  const new({required this.transcript, required this.listening});
 
   final String transcript;
   final bool listening;
@@ -290,7 +290,7 @@ class _TranscriptCard extends StatelessWidget {
 }
 
 class _ActionRow extends ConsumerWidget {
-  const _ActionRow({required this.draft});
+  const new({required this.draft});
 
   final DraftPlan draft;
 

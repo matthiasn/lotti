@@ -50,7 +50,7 @@ Iterable<List<String>> chunkForStatement(List<String> ids, int size) sync* {
 }
 
 class AgentRepoRetention {
-  AgentRepoRetention(this._db);
+  new(this._db);
 
   final AgentDatabase _db;
 

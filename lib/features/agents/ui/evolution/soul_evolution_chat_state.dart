@@ -28,7 +28,7 @@ soulEvolutionChatStateProvider = AsyncNotifierProvider.autoDispose
     );
 
 class SoulEvolutionChatState extends AsyncNotifier<EvolutionChatData> {
-  SoulEvolutionChatState([this.soulId = '']);
+  new([this.soulId = '']);
 
   final String soulId;
 

@@ -31,7 +31,7 @@ const goalAgentEvalKind = 'lotti.goalAgentInferenceEvalReport';
 
 /// A recorded tool call.
 class GoalAgentEvalToolCall {
-  const GoalAgentEvalToolCall({
+  const new({
     required this.name,
     required this.argumentsJson,
     this.exchangeIndex = 0,
@@ -82,7 +82,7 @@ enum GoalAgentEvalFailureCategory {
 
 /// One (model, scenario) outcome.
 class GoalAgentEvalCaseResult implements AgentEvalCostCase {
-  const GoalAgentEvalCaseResult({
+  const new({
     required this.modelId,
     required this.scenario,
     required this.toolCalls,
@@ -166,7 +166,7 @@ class GoalAgentEvalCaseResult implements AgentEvalCostCase {
 /// The report: matrix, failures and cost — including the headline
 /// cost-per-goal-month extrapolation.
 class GoalAgentEvalReport {
-  const GoalAgentEvalReport({
+  const new({
     required this.provider,
     required this.modelIds,
     required this.scenarios,
@@ -278,7 +278,7 @@ class GoalAgentEvalReport {
 /// back as recoverable errors (confirming a fabricated tool would make the
 /// harness measure something the app never does).
 class GoalAgentEvalStrategy extends ConversationStrategy {
-  GoalAgentEvalStrategy({this.memoryHits = const []});
+  new({this.memoryHits = const []});
 
   /// What `search_goal_memory` finds on this wake, answered in production's
   /// format and budgets (`formatMemorySearchResult`). Empty answers as
@@ -806,7 +806,7 @@ String goalAgentEvalWakeRunKey(String modelId, String scenarioId) =>
     'goal-eval:$scenarioId:$modelId';
 
 class GoalAgentInferenceEvalRunner {
-  GoalAgentInferenceEvalRunner({
+  new({
     required this.provider,
     required this.conversationRepository,
     required this.inferenceRepository,

@@ -125,7 +125,7 @@ void main() {
 /// `positivePicks` / `negativePicks` distinct keywords by seed and joins them
 /// with neutral filler, with seed-driven casing.
 class _SentimentScenario {
-  _SentimentScenario(int positivePicks, int negativePicks, int seed) {
+  new(int positivePicks, int negativePicks, int seed) {
     const positives = positiveSentimentKeywords;
     const negatives = negativeSentimentKeywords;
     final parts = <String>[
@@ -154,7 +154,7 @@ class _SentimentScenario {
 /// variant of one explanatory key, nested at a seed-chosen depth inside
 /// maps/lists. The variants must classify identically.
 class _ExplanatoryArgsScenario {
-  _ExplanatoryArgsScenario(
+  new(
     int keyPick,
     int depth,
     int seed, {

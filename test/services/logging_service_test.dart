@@ -828,8 +828,7 @@ void main() {
             expect(
               sink.writes,
               hasLength(3),
-              reason:
-                  'one initial write, one aggregate loss summary, one retained error',
+              reason: 'one initial write, one aggregate loss summary, one retained error',
             );
             expect(sink.writes[1], contains('dropped=100'));
             expect(sink.writes.last, 'critical failure\n');

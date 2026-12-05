@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 /// action, so every selector speaks one visual language (instead of mixing
 /// custom pills with a default-Material `SegmentedButton`).
 class InsightsPillButton extends StatelessWidget {
-  const InsightsPillButton({
+  const new({
     required this.label,
     required this.active,
     required this.onTap,

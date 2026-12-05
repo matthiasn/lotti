@@ -139,7 +139,7 @@ class SelectPlanCapture extends QueryInterceptor {
 /// of [SelectPlanCapture] for `UPDATE … (SELECT …)` statements, whose
 /// subquery plan a select interceptor never sees.
 class UpdatePlanCapture extends QueryInterceptor {
-  UpdatePlanCapture(this.statementPattern);
+  new(this.statementPattern);
 
   final Pattern statementPattern;
   final List<String> _plans = [];

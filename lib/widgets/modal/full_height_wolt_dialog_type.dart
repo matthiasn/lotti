@@ -7,7 +7,7 @@ import 'package:wolt_modal_sheet/wolt_modal_sheet.dart';
 /// time-wheel flows need the remaining screen height so their scrollable
 /// content can clear a sticky action footer on shorter desktop windows.
 class FullHeightWoltDialogType extends WoltDialogType {
-  const FullHeightWoltDialogType();
+  const new();
 
   @override
   BoxConstraints layoutModal(Size availableSize) {

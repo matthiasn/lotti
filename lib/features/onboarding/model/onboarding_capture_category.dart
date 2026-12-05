@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 /// the first-task step so the user chooses *which* area the task lands in.
 @immutable
 class OnboardingCaptureCategory {
-  const OnboardingCaptureCategory({required this.id, required this.label});
+  const new({required this.id, required this.label});
 
   final String id;
   final String label;

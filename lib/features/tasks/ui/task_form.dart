@@ -69,7 +69,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Renders nothing until the entry loads as a task.
 class TaskForm extends ConsumerWidget {
-  const TaskForm({
+  const new({
     required this.taskId,
     this.suggestionsFocusKey,
     this.pullRequestsFocusKey,

@@ -21,7 +21,7 @@ import 'package:lotti/services/vector_clock_service.dart';
 /// after recording), and the [SyncSequenceMissingNotifier] (deferred
 /// missing-entries nudge).
 class SyncSequenceReceiver {
-  SyncSequenceReceiver({
+  new({
     required this._syncDatabase,
     required this._vectorClockService,
     required this._cache,

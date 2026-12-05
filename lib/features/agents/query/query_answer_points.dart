@@ -5,7 +5,7 @@ import 'package:meta/meta.dart';
 /// rests on, numbered from 1 as the answer cites them.
 @immutable
 class QueryAnswerPoint {
-  const QueryAnswerPoint({required this.text, required this.sources});
+  const new({required this.text, required this.sources});
 
   /// The point's words, its citations taken out.
   final String text;

@@ -38,7 +38,7 @@ Future<void> showAppCommandPalette(
 }
 
 class _CommandPaletteDialog extends StatelessWidget {
-  const _CommandPaletteDialog({required this.snapshot, this.jumpSearch});
+  const new({required this.snapshot, this.jumpSearch});
 
   final AppCommandContextSnapshot snapshot;
   final PaletteJumpSearch? jumpSearch;

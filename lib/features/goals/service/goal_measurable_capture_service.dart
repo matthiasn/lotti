@@ -15,7 +15,7 @@ abstract final class GoalMeasurableCaptureToolNames {
 }
 
 class GoalMeasurableCaptureService {
-  GoalMeasurableCaptureService(
+  new(
     this._syncService,
     this._persistenceLogic,
     this._journalDb,
@@ -134,5 +134,5 @@ class GoalMeasurableCaptureService {
 }
 
 class _MeasurementCaptureAborted implements Exception {
-  const _MeasurementCaptureAborted();
+  const new();
 }

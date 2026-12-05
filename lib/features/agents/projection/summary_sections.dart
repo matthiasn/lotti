@@ -32,7 +32,7 @@ const int summaryFoldBatchTokens = 12000;
 
 /// One finished stretch of a log's summary.
 class SummarySection extends Equatable {
-  const SummarySection({
+  const new({
     required this.from,
     required this.to,
     required this.text,
@@ -71,7 +71,7 @@ class SummarySection extends Equatable {
 /// A log's summary as sections: the [frozen] ones, oldest first, and the
 /// [open] one the next fold extends.
 class SummarySections extends Equatable {
-  const SummarySections({
+  const new({
     this.frozen = const [],
     this.open = '',
     this.openFrom,
@@ -79,14 +79,14 @@ class SummarySections extends Equatable {
 
   /// A summary written before sections existed: its whole text is the open
   /// section, and the next fold that takes it past the limit freezes it.
-  const SummarySections.legacy(String text)
+  const new legacy(String text)
     : frozen = const [],
       open = text,
       openFrom = null;
 
   /// Reads the sections a checkpoint payload stores, or its legacy
   /// [summaryText] when it stores none.
-  factory SummarySections.fromPayload(
+  factory fromPayload(
     Map<String, Object?> content, {
     required String summaryText,
   }) {
@@ -143,11 +143,10 @@ typedef FoldedSource = ({RenderedSource source, DateTime at});
 
 /// Writes one section's text from [sources], extending [priorSummary] when
 /// there is one — the summarizer, which a fold calls once per batch.
-typedef SummarySectionWriter =
-    Future<String> Function({
-      required List<RenderedSource> sources,
-      String? priorSummary,
-    });
+typedef SummarySectionWriter = Future<String> Function({
+  required List<RenderedSource> sources,
+  String? priorSummary,
+});
 
 int _words(String text) =>
     text.trim().isEmpty ? 0 : text.trim().split(RegExp(r'\s+')).length;

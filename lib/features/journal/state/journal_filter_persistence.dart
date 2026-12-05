@@ -11,7 +11,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// Owns the dedup optimisation: tracks the last-persisted value per key and
 /// skips writes when nothing has changed.
 class JournalFilterPersistence {
-  JournalFilterPersistence(
+  new(
     this._settingsDb, {
     required this._domainLogger,
   });

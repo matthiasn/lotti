@@ -35,7 +35,7 @@ import 'package:openai_dart/openai_dart.dart';
 /// Its log lines carry tool names, ids, counts and lengths only — never
 /// argument values, checklist item titles or task titles.
 class AiToolCallProcessor {
-  AiToolCallProcessor({
+  new({
     required this.ref,
     required this.clock,
     required this.autoChecklistServiceResolver,

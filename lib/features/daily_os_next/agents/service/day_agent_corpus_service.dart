@@ -17,7 +17,7 @@ import 'package:lotti/utils/day_agent_capture_helpers.dart';
 /// service only shapes the day agent's rows and blockers from it.
 class DayAgentCorpusService {
   /// Creates the corpus collaborator.
-  DayAgentCorpusService({
+  new({
     required this.journalDb,
     required this.fts5Db,
     required this.reads,

@@ -144,7 +144,7 @@ Future<File> generateTestOptimizer({
 /// set of files that reach a mention, walked backwards from the mentions so a
 /// cycle cannot hide one.
 class _TagMentions {
-  _TagMentions(String testRoot, Set<String> tags) {
+  new(String testRoot, Set<String> tags) {
     if (tags.isEmpty) return;
     final importers = <String, Set<String>>{};
     final pending = <String>[];

@@ -20,8 +20,7 @@ void main() {
           child: OnboardingSuccessView(
             accent: accent,
             title: "You're all set",
-            subtitle:
-                'Your AI brain is connected and ready to turn your words into tasks.',
+            subtitle: 'Your AI brain is connected and ready to turn your words into tasks.',
             continueLabel: 'Get started',
             onContinue: () {},
           ),

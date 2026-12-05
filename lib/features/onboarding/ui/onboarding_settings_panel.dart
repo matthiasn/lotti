@@ -27,7 +27,7 @@ import 'package:material_ui/material_ui.dart';
 /// delegates content to [OnboardingSettingsBody], mirroring
 /// `OnboardingMetricsPage`.
 class OnboardingSettingsPage extends StatelessWidget {
-  const OnboardingSettingsPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -57,7 +57,7 @@ class OnboardingSettingsPage extends StatelessWidget {
 /// `ProfileSwitcherScope`; hosts without one (bare tests) simply don't show
 /// the demo section unless [demoGateway] is injected.
 class OnboardingSettingsBody extends ConsumerStatefulWidget {
-  const OnboardingSettingsBody({this.demoGateway, super.key});
+  const new({this.demoGateway, super.key});
 
   /// Test seam; production resolves via the ambient `ProfileSwitcherScope`.
   final DemoModeGateway? demoGateway;

@@ -104,7 +104,7 @@ abstract final class FrontReplyData {
 /// bound to.
 @immutable
 class FrontReplySurface {
-  const FrontReplySurface(this.message);
+  const new(this.message);
 
   /// Builds the surface of reply [surfaceId] from [components] — each a
   /// `{component, …properties}` map as the reply reader checked it, without
@@ -115,7 +115,7 @@ class FrontReplySurface {
   /// none ([closedTasks], [loggedTime], [pullRequests]); the window of a due
   /// answer ([due]) labels the reply's task cards only when it has exactly
   /// one list, since separate lists are named by her own words.
-  factory FrontReplySurface.compose({
+  factory compose({
     required String surfaceId,
     required List<Map<String, Object?>> components,
     FrontDueSection? due,
@@ -170,7 +170,7 @@ class FrontReplySurface {
   /// alone: a `CitedPoints` bound to the points at `/answer`, so each claim
   /// is drawn with the entries it rests on rather than as Markdown with
   /// footnote numbers.
-  factory FrontReplySurface.citedAnswer({
+  factory citedAnswer({
     required String surfaceId,
     required List<FrontCitedPoint> points,
   }) => FrontReplySurface({
@@ -200,7 +200,7 @@ class FrontReplySurface {
   /// one `InboxWays` naming the [ways] she picked for its words. The app
   /// composes it from what the item's record keeps; the card adds the ways
   /// that are never hers to leave out and runs each.
-  factory FrontReplySurface.inboxWays({
+  factory inboxWays({
     required String surfaceId,
     required List<FrontInboxWay> ways,
   }) => FrontReplySurface({

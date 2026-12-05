@@ -8,12 +8,11 @@ import 'package:lotti/classes/onboarding_event.dart';
 /// particular `dailyOsTaskMaterialized` is documented to carry a 1–5 count
 /// bucket; keeping those parameters on the seam means the wiring layer that
 /// binds this to the real recorder cannot silently drop them.
-typedef DailyOsOnboardingEventSink =
-    void Function(
-      OnboardingEventName event, {
-      String? reason,
-      int? valueBucket,
-    });
+typedef DailyOsOnboardingEventSink = void Function(
+  OnboardingEventName event, {
+  String? reason,
+  int? valueBucket,
+});
 
 /// One Daily OS onboarding walkthrough session.
 ///
@@ -31,7 +30,7 @@ typedef DailyOsOnboardingEventSink =
 /// callback carries `reason` / `valueBucket` (see [DailyOsOnboardingEventSink])
 /// so attribute-bearing events survive that wiring intact.
 class DailyOsOnboardingSession {
-  DailyOsOnboardingSession({
+  new({
     required this.sessionId,
     required this.targetDate,
     DailyOsOnboardingEventSink? onEvent,

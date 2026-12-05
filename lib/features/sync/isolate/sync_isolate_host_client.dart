@@ -17,7 +17,7 @@ import 'package:lotti/services/vector_clock_service.dart';
 /// adapters below, which implement the stack's narrow store interfaces over
 /// this client; the stack itself does not know it is talking across a port.
 class SyncIsolateHostClient {
-  SyncIsolateHostClient(
+  new(
     this._host, {
     this.timeout = const Duration(seconds: 30),
   });
@@ -79,7 +79,7 @@ class SyncIsolateHostClient {
 
 /// The settings keys the stack reads and writes, answered by the host.
 class HostKeyValueStore implements SyncKeyValueStore {
-  const HostKeyValueStore(this._host);
+  const new(this._host);
 
   final SyncIsolateHostClient _host;
 
@@ -99,7 +99,7 @@ class HostKeyValueStore implements SyncKeyValueStore {
 
 /// The journal rows the sender reads, answered by the host.
 class HostPayloadSource implements SyncPayloadSource {
-  const HostPayloadSource(this._host);
+  const new(this._host);
 
   final SyncIsolateHostClient _host;
 
@@ -125,7 +125,7 @@ class HostPayloadSource implements SyncPayloadSource {
 
 /// This device's vector-clock host id, answered by the host.
 class HostIdSource implements SyncHostIdSource {
-  const HostIdSource(this._host);
+  const new(this._host);
 
   final SyncIsolateHostClient _host;
 

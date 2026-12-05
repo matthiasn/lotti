@@ -15,7 +15,7 @@ import 'package:lotti/widgets/charts/utils.dart';
 /// shades; it is `0` when nothing was active (a day before any habit existed),
 /// which the grid renders as a quiet neutral, never as a miss.
 class HeatmapDay extends Equatable {
-  const HeatmapDay({
+  const new({
     required this.ymd,
     required this.successCount,
     required this.activeCount,
@@ -217,7 +217,7 @@ int _streakFromOutcomes(
 /// before the initial recompute — after that the controller never republishes a
 /// loading state, so a background refresh never blanks the grid.
 class HabitHeatmapData extends Equatable {
-  const HabitHeatmapData({
+  const new({
     required this.days,
     required this.hasHabits,
     required this.isLoading,
@@ -225,7 +225,7 @@ class HabitHeatmapData extends Equatable {
     this.daysAll,
   });
 
-  factory HabitHeatmapData.empty() =>
+  factory empty() =>
       const HabitHeatmapData(days: [], hasHabits: false, isLoading: true);
 
   final List<HeatmapDay> days;

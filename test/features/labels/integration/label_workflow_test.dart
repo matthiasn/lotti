@@ -80,9 +80,8 @@ void main() {
     // to break the next file that registers its own — GetIt throws on a
     // duplicate registration, and under the whole-suite bundle "the next file"
     // is whatever the run happens to order after this one.
-    getIt
-      ..unregister<JournalDb>()
-      ..unregister<Directory>();
+    await getIt.unregister<JournalDb>();
+    await getIt.unregister<Directory>();
     if (previousDirectory != null) {
       getIt.registerSingleton<Directory>(previousDirectory!);
     }

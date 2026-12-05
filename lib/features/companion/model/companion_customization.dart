@@ -13,7 +13,7 @@ import 'package:lotti/features/companion/model/companion_reaction.dart';
 /// [CompanionSass.cheeky] — a tease, never a scold.
 @immutable
 class CompanionCustomization {
-  const CompanionCustomization({
+  const new({
     this.character = CompanionSpecies.grandma,
     this.skinTone = CompanionSkinTone.tone1,
     this.hairStyle = CompanionHairStyle.bun,
@@ -29,7 +29,7 @@ class CompanionCustomization {
   /// does an outfit that no longer exists or belongs to another character.
   /// An animal stored as the character reads as Lotti: only a human is
   /// chosen here.
-  factory CompanionCustomization.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     T part<T extends Enum>(List<T> values, Object? name, T fallback) =>
         values.asNameMap()[name] ?? fallback;
     final character = part(

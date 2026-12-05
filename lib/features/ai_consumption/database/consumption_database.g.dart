@@ -2975,15 +2975,15 @@ abstract class _$ConsumptionDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT * FROM consumption_events WHERE id = ?1',
       variables: [Variable<String>(id)],
-      readsFrom: {consumptionEvents},
-    ).asyncMap(consumptionEvents.mapFromRow);
+      readsFrom: {this.consumptionEvents},
+    ).asyncMap(this.consumptionEvents.mapFromRow);
   }
 
   Selectable<String?> getConsumptionEventVectorClockById(String id) {
     return customSelect(
       'SELECT json_extract(serialized, \'\$.vectorClock\') AS vector_clock FROM consumption_events WHERE id = ?1',
       variables: [Variable<String>(id)],
-      readsFrom: {consumptionEvents},
+      readsFrom: {this.consumptionEvents},
     ).map((QueryRow row) => row.readNullable<String>('vector_clock'));
   }
 
@@ -2991,7 +2991,7 @@ abstract class _$ConsumptionDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT COUNT(*) AS call_count, COUNT(energy_kwh) AS impact_call_count, CAST(COALESCE(SUM(input_tokens), 0) AS INT) AS input_tokens, CAST(COALESCE(SUM(output_tokens), 0) AS INT) AS output_tokens, CAST(COALESCE(SUM(cached_input_tokens), 0) AS INT) AS cached_input_tokens, CAST(COALESCE(SUM(thoughts_tokens), 0) AS INT) AS thoughts_tokens, CAST(COALESCE(SUM(total_tokens), 0) AS INT) AS total_tokens, COALESCE(SUM(credits), 0.0) AS credits, COALESCE(SUM(energy_kwh), 0.0) AS energy_kwh, COALESCE(SUM(carbon_g_co2), 0.0) AS carbon_g_co2, COALESCE(SUM(water_liters), 0.0) AS water_liters, CAST(COALESCE(SUM(duration_ms), 0) AS INT) AS duration_ms FROM consumption_events WHERE task_id = ?1',
       variables: [Variable<String>(taskId)],
-      readsFrom: {consumptionEvents},
+      readsFrom: {this.consumptionEvents},
     ).map(
       (QueryRow row) => SumConsumptionByTaskResult(
         callCount: row.read<int>('call_count'),
@@ -3016,7 +3016,7 @@ abstract class _$ConsumptionDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT COUNT(*) AS call_count, COUNT(energy_kwh) AS impact_call_count, CAST(COALESCE(SUM(input_tokens), 0) AS INT) AS input_tokens, CAST(COALESCE(SUM(output_tokens), 0) AS INT) AS output_tokens, CAST(COALESCE(SUM(cached_input_tokens), 0) AS INT) AS cached_input_tokens, CAST(COALESCE(SUM(thoughts_tokens), 0) AS INT) AS thoughts_tokens, CAST(COALESCE(SUM(total_tokens), 0) AS INT) AS total_tokens, COALESCE(SUM(credits), 0.0) AS credits, COALESCE(SUM(energy_kwh), 0.0) AS energy_kwh, COALESCE(SUM(carbon_g_co2), 0.0) AS carbon_g_co2, COALESCE(SUM(water_liters), 0.0) AS water_liters, CAST(COALESCE(SUM(duration_ms), 0) AS INT) AS duration_ms FROM consumption_events WHERE agent_id = ?1',
       variables: [Variable<String>(agentId)],
-      readsFrom: {consumptionEvents},
+      readsFrom: {this.consumptionEvents},
     ).map(
       (QueryRow row) => SumConsumptionByAgentResult(
         callCount: row.read<int>('call_count'),
@@ -3042,7 +3042,7 @@ abstract class _$ConsumptionDatabase extends GeneratedDatabase {
     return customSelect(
       'SELECT COUNT(*) AS call_count, COUNT(energy_kwh) AS impact_call_count, CAST(COALESCE(SUM(input_tokens), 0) AS INT) AS input_tokens, CAST(COALESCE(SUM(output_tokens), 0) AS INT) AS output_tokens, CAST(COALESCE(SUM(cached_input_tokens), 0) AS INT) AS cached_input_tokens, CAST(COALESCE(SUM(thoughts_tokens), 0) AS INT) AS thoughts_tokens, CAST(COALESCE(SUM(total_tokens), 0) AS INT) AS total_tokens, COALESCE(SUM(credits), 0.0) AS credits, COALESCE(SUM(energy_kwh), 0.0) AS energy_kwh, COALESCE(SUM(carbon_g_co2), 0.0) AS carbon_g_co2, COALESCE(SUM(water_liters), 0.0) AS water_liters, CAST(COALESCE(SUM(duration_ms), 0) AS INT) AS duration_ms FROM consumption_events WHERE agent_id = ?1 AND wake_run_key = ?2',
       variables: [Variable<String>(agentId), Variable<String>(wakeRunKey)],
-      readsFrom: {consumptionEvents},
+      readsFrom: {this.consumptionEvents},
     ).map(
       (QueryRow row) => SumConsumptionByAgentRunResult(
         callCount: row.read<int>('call_count'),
@@ -3853,7 +3853,16 @@ class $ConsumptionEventsTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<ConsumptionEvents, ConsumptionEvent>(table),
+                  BaseReferences<
+                    _$ConsumptionDatabase,
+                    ConsumptionEvents,
+                    ConsumptionEvent
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),
@@ -4315,7 +4324,16 @@ class $AiWorkAttributionsTableManager
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
-              .map((e) => (e.readTable(table), BaseReferences(db, table, e)))
+              .map(
+                (e) => (
+                  e.readTable<AiWorkAttributions, AiWorkAttribution>(table),
+                  BaseReferences<
+                    _$ConsumptionDatabase,
+                    AiWorkAttributions,
+                    AiWorkAttribution
+                  >(db, table, e),
+                ),
+              )
               .toList(),
           prefetchHooksCallback: null,
         ),

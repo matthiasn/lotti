@@ -14,7 +14,7 @@ import 'package:lotti/services/logging_domains.dart';
 /// which is what turns ten thousand "wake failed in 18136ms for [id:95a30c]"
 /// lines into one bucket with a count.
 class LogDigestBuilder {
-  const LogDigestBuilder({
+  const new({
     this.redactor = const LogRedactor(),
     this.maxIssues = 25,
     this.maxSlowQueries = 15,
@@ -240,7 +240,7 @@ class LogDigestBuilder {
 }
 
 class _IssueAccumulator {
-  _IssueAccumulator({
+  new({
     required this.domain,
     required this.level,
     required this.subDomain,
@@ -279,7 +279,7 @@ class _IssueAccumulator {
 }
 
 class _SlowQueryAccumulator {
-  _SlowQueryAccumulator({
+  new({
     required this.databaseName,
     required this.statement,
     required this.operation,

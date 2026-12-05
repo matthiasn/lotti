@@ -35,8 +35,7 @@ WidgetbookComponent buildDesktopTaskHeaderWidgetbookComponent() {
         builder: (_) => _HeaderFrame(
           child: DesktopTaskHeader(
             data: _fixtureData(
-              title:
-                  'Payment confirmation across all platforms including deep integration with the Lotti mobile release and the downstream QA pipeline',
+              title: 'Payment confirmation across all platforms including deep integration with the Lotti mobile release and the downstream QA pipeline',
             ),
             onTitleSaved: _noop,
           ),
@@ -164,7 +163,7 @@ DesktopTaskHeaderData _fixtureData({
 /// Wraps the header in the page surface (level01) and a fixed-width
 /// viewport that matches the Figma 1280px desktop layout.
 class _HeaderFrame extends StatelessWidget {
-  const _HeaderFrame({required this.child});
+  const new({required this.child});
 
   final Widget child;
 
@@ -187,7 +186,7 @@ class _HeaderFrame extends StatelessWidget {
 }
 
 class _HeaderPlayground extends StatefulWidget {
-  const _HeaderPlayground();
+  const new();
 
   @override
   State<_HeaderPlayground> createState() => _HeaderPlaygroundState();
@@ -293,7 +292,7 @@ class _HeaderPlaygroundState extends State<_HeaderPlayground> {
 }
 
 class _Controls extends StatelessWidget {
-  const _Controls({
+  const new({
     required this.priority,
     required this.onPriorityChanged,
     required this.statusIndex,
@@ -412,7 +411,7 @@ class _Controls extends StatelessWidget {
 }
 
 class _Dropdown<T> extends StatelessWidget {
-  const _Dropdown({
+  const new({
     required this.label,
     required this.value,
     required this.items,
@@ -450,7 +449,7 @@ class _Dropdown<T> extends StatelessWidget {
 }
 
 class _Toggle extends StatelessWidget {
-  const _Toggle({
+  const new({
     required this.label,
     required this.value,
     required this.onChanged,

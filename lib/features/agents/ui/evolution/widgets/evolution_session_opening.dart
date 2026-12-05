@@ -39,7 +39,7 @@ bool shouldShowSessionOpening(EvolutionChatData data) {
 /// page. It now says what is happening, centred in the column the
 /// conversation will occupy.
 class EvolutionSessionOpening extends StatelessWidget {
-  const EvolutionSessionOpening({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

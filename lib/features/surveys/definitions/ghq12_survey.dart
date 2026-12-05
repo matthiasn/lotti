@@ -3,8 +3,7 @@ import 'package:research_package/model.dart';
 final ghq12InstructionStep = RPInstructionStep(
   identifier: 'ghq12Instructions',
   title: 'The General Health Questionnaire (GHQ) 12',
-  text:
-      'The next questions are about how you have been feeling over the last few weeks.',
+  text: 'The next questions are about how you have been feeling over the last few weeks.',
   footnote: 'Goldberg, D. P. (1972). General Health Questionnaire-12 (GHQ-12)',
 );
 

@@ -162,29 +162,25 @@ void main() {
   );
 
   group('dailyOsTranscriptionTargetProvider', () {
-    AiConfigInferenceProvider profileProvider() =>
-        AiConfig.inferenceProvider(
-              id: 'p-profile',
-              baseUrl: 'http://localhost',
-              apiKey: 'k',
-              name: 'Profile Provider',
-              createdAt: DateTime(2026, 7, 21),
-              inferenceProviderType: InferenceProviderType.genericOpenAi,
-            )
-            as AiConfigInferenceProvider;
+    AiConfigInferenceProvider profileProvider() => AiConfig.inferenceProvider(
+      id: 'p-profile',
+      baseUrl: 'http://localhost',
+      apiKey: 'k',
+      name: 'Profile Provider',
+      createdAt: DateTime(2026, 7, 21),
+      inferenceProviderType: InferenceProviderType.genericOpenAi,
+    ) as AiConfigInferenceProvider;
 
-    AiConfigModel profileModel() =>
-        AiConfig.model(
-              id: 'm-profile',
-              name: 'Profile Model',
-              providerModelId: 'profile-model',
-              inferenceProviderId: 'p-profile',
-              createdAt: DateTime(2026, 7, 21),
-              inputModalities: const [Modality.audio],
-              outputModalities: const [Modality.text],
-              isReasoningModel: false,
-            )
-            as AiConfigModel;
+    AiConfigModel profileModel() => AiConfig.model(
+      id: 'm-profile',
+      name: 'Profile Model',
+      providerModelId: 'profile-model',
+      inferenceProviderId: 'p-profile',
+      createdAt: DateTime(2026, 7, 21),
+      inputModalities: const [Modality.audio],
+      outputModalities: const [Modality.text],
+      isReasoningModel: false,
+    ) as AiConfigModel;
 
     test('resolves the planner profile transcription slot', () async {
       final resolver = MockProfileResolver();
@@ -251,30 +247,26 @@ void main() {
   });
 
   group('dailyOsTranscriptCorrectionTargetProvider', () {
-    AiConfigInferenceProvider provider(String id) =>
-        AiConfig.inferenceProvider(
-              id: id,
-              baseUrl: 'http://localhost',
-              apiKey: 'k',
-              name: 'Provider $id',
-              createdAt: DateTime(2026, 7, 21),
-              inferenceProviderType: InferenceProviderType.genericOpenAi,
-            )
-            as AiConfigInferenceProvider;
+    AiConfigInferenceProvider provider(String id) => AiConfig.inferenceProvider(
+      id: id,
+      baseUrl: 'http://localhost',
+      apiKey: 'k',
+      name: 'Provider $id',
+      createdAt: DateTime(2026, 7, 21),
+      inferenceProviderType: InferenceProviderType.genericOpenAi,
+    ) as AiConfigInferenceProvider;
 
-    AiConfigModel model(String id, {required bool tools}) =>
-        AiConfig.model(
-              id: id,
-              name: 'Model $id',
-              providerModelId: id,
-              inferenceProviderId: 'p-$id',
-              createdAt: DateTime(2026, 7, 21),
-              inputModalities: const [Modality.text],
-              outputModalities: const [Modality.text],
-              isReasoningModel: false,
-              supportsFunctionCalling: tools,
-            )
-            as AiConfigModel;
+    AiConfigModel model(String id, {required bool tools}) => AiConfig.model(
+      id: id,
+      name: 'Model $id',
+      providerModelId: id,
+      inferenceProviderId: 'p-$id',
+      createdAt: DateTime(2026, 7, 21),
+      inputModalities: const [Modality.text],
+      outputModalities: const [Modality.text],
+      isReasoningModel: false,
+      supportsFunctionCalling: tools,
+    ) as AiConfigModel;
 
     Future<DailyOsTranscriptionTarget?> targetFor(
       ResolvedProfile? profile,
@@ -362,27 +354,24 @@ void main() {
   group('correctHeardTranscript', () {
     AiConfigInferenceProvider provider(InferenceProviderType type) =>
         AiConfig.inferenceProvider(
-              id: 'p-${type.name}',
-              baseUrl: 'http://localhost',
-              apiKey: 'k',
-              name: type.name,
-              createdAt: DateTime(2026, 7, 21),
-              inferenceProviderType: type,
-            )
-            as AiConfigInferenceProvider;
+          id: 'p-${type.name}',
+          baseUrl: 'http://localhost',
+          apiKey: 'k',
+          name: type.name,
+          createdAt: DateTime(2026, 7, 21),
+          inferenceProviderType: type,
+        ) as AiConfigInferenceProvider;
 
-    AiConfigModel model(String providerModelId) =>
-        AiConfig.model(
-              id: 'm-$providerModelId',
-              name: providerModelId,
-              providerModelId: providerModelId,
-              inferenceProviderId: 'p',
-              createdAt: DateTime(2026, 7, 21),
-              inputModalities: const [Modality.audio],
-              outputModalities: const [Modality.text],
-              isReasoningModel: false,
-            )
-            as AiConfigModel;
+    AiConfigModel model(String providerModelId) => AiConfig.model(
+      id: 'm-$providerModelId',
+      name: providerModelId,
+      providerModelId: providerModelId,
+      inferenceProviderId: 'p',
+      createdAt: DateTime(2026, 7, 21),
+      inputModalities: const [Modality.audio],
+      outputModalities: const [Modality.text],
+      isReasoningModel: false,
+    ) as AiConfigModel;
 
     final whisper = (
       provider: provider(InferenceProviderType.whisper),

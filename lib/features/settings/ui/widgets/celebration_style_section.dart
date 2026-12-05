@@ -15,7 +15,7 @@ enum _CelebrationSurface { tasks, habits, checklists }
 /// Resolves a surface to its localized label, current variant, and setter, so
 /// the section can drive any surface through one code path.
 class _SurfaceBinding {
-  const _SurfaceBinding({
+  const new({
     required this.surface,
     required this.label,
     required this.selection,
@@ -36,7 +36,7 @@ class _SurfaceBinding {
 ///
 /// Greyed and inert when [enabled] is false (the master switch is off).
 class CelebrationStyleSection extends ConsumerStatefulWidget {
-  const CelebrationStyleSection({this.enabled = true, super.key});
+  const new({this.enabled = true, super.key});
 
   final bool enabled;
 

@@ -22,7 +22,7 @@ import 'package:material_ui/material_ui.dart';
 /// )
 /// ```
 class ConfigErrorState extends StatelessWidget {
-  const ConfigErrorState({
+  const new({
     required this.error,
     this.onRetry,
     super.key,

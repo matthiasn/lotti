@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// to something the picker could not use; [onValidityChanged] tells the form,
 /// so it cannot save the last valid value while the field shows other text.
 class GitHubRepositoryField extends StatefulWidget {
-  const GitHubRepositoryField({
+  const new({
     required this.repository,
     required this.onChanged,
     required this.onValidityChanged,

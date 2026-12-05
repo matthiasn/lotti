@@ -18,7 +18,7 @@ typedef _Derivation = ({String episodeKey, DateTime fireAt});
 /// base checks before writing; [categorised] false leaves the base's own
 /// default category in place.
 class _Producer extends NotificationEpisodeProducer<_Subject, _Derivation> {
-  _Producer({
+  new({
     required super.notificationRepository,
     required super.domainLogger,
     this.rowKind = NotificationKinds.relationshipCheckIn,

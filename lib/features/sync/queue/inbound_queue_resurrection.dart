@@ -11,7 +11,7 @@ const _logSubResurrect = 'queue.resurrect';
 /// paths, reason, or wholesale. The queue keeps thin delegators so
 /// `MockInboundQueue` keeps intercepting the public API.
 class InboundQueueResurrection {
-  InboundQueueResurrection({
+  new({
     required this._db,
     required this._logging,
     required this._onDepthChanged,

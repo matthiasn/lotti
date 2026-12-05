@@ -32,7 +32,7 @@ const double _persistentTitleScrollThreshold = 48;
 /// surfaces the task title in `subtitle2` so it stays on screen — matching
 /// the title typography used by the task list cards.
 class TaskCompactAppBar extends ConsumerWidget {
-  const TaskCompactAppBar({
+  const new({
     required this.task,
     super.key,
   });
@@ -131,7 +131,7 @@ class TaskCompactAppBar extends ConsumerWidget {
 /// expandable bar so the back arrow and the list-pane toggle are visually
 /// identical whether the task has cover art or not.
 class _TaskBackLeading extends StatelessWidget {
-  const _TaskBackLeading({required this.isDesktop});
+  const new({required this.isDesktop});
 
   final bool isDesktop;
 
@@ -145,7 +145,7 @@ class _TaskBackLeading extends StatelessWidget {
 }
 
 class _CompactTitle extends StatelessWidget {
-  const _CompactTitle({required this.task, super.key});
+  const new({required this.task, super.key});
 
   final Task task;
 

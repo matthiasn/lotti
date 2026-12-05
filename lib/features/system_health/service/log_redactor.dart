@@ -11,7 +11,7 @@
 /// UUIDs keep their first six characters, the same form `DomainLogger`
 /// itself writes for ids it sanitises.
 class LogRedactor {
-  const LogRedactor();
+  const new();
 
   static final RegExp _email = RegExp(
     r'[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}',

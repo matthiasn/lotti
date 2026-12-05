@@ -191,8 +191,7 @@ void main() {
       expect(
         counter.selects,
         2,
-        reason:
-            'One privacy flag lookup and one task query, independent of results',
+        reason: 'One privacy flag lookup and one task query, independent of results',
       );
     }, timeout: timeout);
   }

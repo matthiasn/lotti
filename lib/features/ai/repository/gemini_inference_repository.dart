@@ -50,12 +50,12 @@ export 'package:lotti/features/ai/repository/gemini_inference_payloads.dart'
 /// [GeminiUtils] for URI and request body construction and for minimal
 /// framing cleanup.
 class GeminiInferenceRepository {
-  GeminiInferenceRepository({
+  new({
     required DomainLogger domainLogger,
     http.Client? httpClient,
   }) : this._(httpClient ?? http.Client(), domainLogger);
 
-  GeminiInferenceRepository._(http.Client httpClient, DomainLogger domainLogger)
+  new _(http.Client httpClient, DomainLogger domainLogger)
     : _httpClient = httpClient,
       _domainLogger = domainLogger,
       _streamSender = GeminiStreamSender(

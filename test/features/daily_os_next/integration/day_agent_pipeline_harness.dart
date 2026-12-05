@@ -67,7 +67,7 @@ import '../services/day_processing_test_db.dart';
 ///  * `../eval/day_planning_full_journey_live_test.dart` — live submitted
 ///    capture, durable parse, selected-item draft, and coordinator digest.
 class DayAgentPipelineHarness {
-  DayAgentPipelineHarness._({
+  new _({
     required this.root,
     required this.agentRepository,
     required this.syncService,
@@ -102,7 +102,7 @@ class DayAgentPipelineHarness {
   /// With [logToStdout] the otherwise-swallowed domain logs are printed —
   /// useful for live eval runs where the model's behavior is the thing
   /// under observation.
-  factory DayAgentPipelineHarness.create({
+  factory create({
     required DateTime now,
     required ConversationRepository conversationRepository,
     required CloudInferenceRepository cloudInferenceRepository,
@@ -165,18 +165,17 @@ class DayAgentPipelineHarness {
     // consumed for prompt rendering by DayAgentWorkflow).
     agentRepository.seed([
       AgentDomainEntity.agentTemplate(
-            id: dayAgentTemplateId,
-            agentId: dayAgentTemplateId,
-            displayName: 'Shepherd',
-            kind: AgentTemplateKind.dayAgent,
-            modelId: model.providerModelId,
-            categoryIds: const {},
-            profileId: profile.id,
-            createdAt: now,
-            updatedAt: now,
-            vectorClock: null,
-          )
-          as AgentTemplateEntity,
+        id: dayAgentTemplateId,
+        agentId: dayAgentTemplateId,
+        displayName: 'Shepherd',
+        kind: AgentTemplateKind.dayAgent,
+        modelId: model.providerModelId,
+        categoryIds: const {},
+        profileId: profile.id,
+        createdAt: now,
+        updatedAt: now,
+        vectorClock: null,
+      ) as AgentTemplateEntity,
     ]);
     when(() => templateService.getTemplateForAgent(any())).thenAnswer(
       (_) async => makeTestTemplate(
@@ -483,7 +482,7 @@ class DayAgentPipelineHarness {
 /// (plan drafts, refine diffs) are visible to later reads in the same test
 /// — real read-after-write semantics without a real Matrix/sqlite backend.
 class DelegatingAgentSyncService extends MockAgentSyncService {
-  DelegatingAgentSyncService(this._repository);
+  new(this._repository);
 
   final PipelineAgentRepository _repository;
 

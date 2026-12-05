@@ -18,7 +18,7 @@ import 'package:lotti/features/ai_consumption/model/consumption_aggregation_mode
 /// stamp vector clocks and enqueue outbound messages; the inbound sync path
 /// writes here directly to avoid an echo loop.
 class ConsumptionRepository {
-  ConsumptionRepository(this._db);
+  new(this._db);
 
   final db.ConsumptionDatabase _db;
 

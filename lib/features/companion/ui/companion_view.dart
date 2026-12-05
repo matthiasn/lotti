@@ -62,7 +62,7 @@ class CompanionController {
 /// [CompanionAnimator] and only the painted pose changes. What changes
 /// rarely — the [look], the [mood], what she says — comes in as parameters.
 class CompanionView extends StatefulWidget {
-  const CompanionView({
+  const new({
     this.look = CompanionLook.grandma,
     this.mood = CompanionMood.calm,
     this.framing = CompanionFraming.full,

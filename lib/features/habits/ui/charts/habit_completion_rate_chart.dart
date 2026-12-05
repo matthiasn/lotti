@@ -22,7 +22,7 @@ import 'package:material_ui/material_ui.dart';
 /// headline for that day's success/skip/fail split (tap again to clear).
 class HabitCompletionRateChart extends ConsumerWidget
     implements PreferredSizeWidget {
-  const HabitCompletionRateChart({
+  const new({
     this.habitIds,
     this.showsHeadline = true,
     super.key,
@@ -345,7 +345,7 @@ class HabitCompletionRateChart extends ConsumerWidget
 /// While a day is selected (hover on desktop, tap on mobile) the block shows
 /// that day's success/skip/fail split instead, so the plot below never moves.
 class HabitCompletionRateSummary extends ConsumerWidget {
-  const HabitCompletionRateSummary({required this.habitIds, super.key});
+  const new({required this.habitIds, super.key});
 
   /// The habits the figures are computed over; null reads the whole roster.
   final Set<String>? habitIds;
@@ -445,7 +445,7 @@ class HabitCompletionRateSummary extends ConsumerWidget {
 /// than a pill of its own: at caption weight it qualifies the verdict beside
 /// it instead of competing with the rate above.
 class _SummaryTrend extends StatelessWidget {
-  const _SummaryTrend({required this.delta});
+  const new({required this.delta});
 
   final int delta;
 
@@ -494,7 +494,7 @@ class _SummaryTrend extends StatelessWidget {
 /// the right. The laggard "opportunity" line lives separately, below the chart
 /// (see [_LaggardFootnote]).
 class _ChartHeadline extends StatelessWidget {
-  const _ChartHeadline({required this.stats});
+  const new({required this.stats});
 
   final HabitChartStats stats;
 
@@ -560,7 +560,7 @@ class _ChartHeadline extends StatelessWidget {
 /// "On track". Separate from the trend chip — one answers "where am I against
 /// the goal", the other "which way am I moving".
 class _GoalChip extends StatelessWidget {
-  const _GoalChip({required this.stats});
+  const new({required this.stats});
 
   final HabitChartStats stats;
 
@@ -596,7 +596,7 @@ class _GoalChip extends StatelessWidget {
 /// `radii.m` box filled with [color] at 14% alpha. Only the padding and child
 /// differ between the two.
 class _ChartPill extends StatelessWidget {
-  const _ChartPill({
+  const new({
     required this.color,
     required this.padding,
     required this.child,
@@ -625,7 +625,7 @@ class _ChartPill extends StatelessWidget {
 /// with an opportunity glyph; only built when [HabitChartStats.laggardName] is
 /// set (a below-target habit active at least half the window).
 class _LaggardFootnote extends StatelessWidget {
-  const _LaggardFootnote({required this.stats});
+  const new({required this.stats});
 
   final HabitChartStats stats;
 
@@ -667,7 +667,7 @@ class _LaggardFootnote extends StatelessWidget {
 /// The filled chip gives the positive signal enough weight to balance the
 /// headline number on the opposite side of the row.
 class _TrendChip extends StatelessWidget {
-  const _TrendChip({required this.delta});
+  const new({required this.delta});
 
   final int delta;
 
@@ -735,7 +735,7 @@ Widget leftTitleWidgets(double value, TitleMeta meta) {
 }
 
 class InfoLabel extends StatelessWidget {
-  const InfoLabel(this.text, {super.key});
+  const new(this.text, {super.key});
 
   final String text;
 

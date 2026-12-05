@@ -22,7 +22,7 @@ enum AudioRecorderStatus {
 /// UI components to display recording status, audio levels, and controls.
 @freezed
 abstract class AudioRecorderState with _$AudioRecorderState {
-  factory AudioRecorderState({
+  factory({
     /// Current status of the recorder.
     required AudioRecorderStatus status,
 

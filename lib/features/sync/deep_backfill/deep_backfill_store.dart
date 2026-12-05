@@ -20,7 +20,7 @@ typedef DeepBackfillRow = ({
 /// row of an id range — so diffing a batch of any size costs one query per
 /// table, never one per record.
 abstract class DeepBackfillStore {
-  const DeepBackfillStore();
+  const new();
 
   /// The payload type these records travel as.
   SyncSequencePayloadType get payloadType;
@@ -102,7 +102,7 @@ abstract class DeepBackfillStore {
 /// [table], [source], [clockSql] and [agentIdsSql] are constants of the
 /// store, never input.
 class DeepBackfillTableQueries {
-  const DeepBackfillTableQueries({
+  const new({
     required this.db,
     required this.table,
     required this.clockSql,

@@ -16,15 +16,15 @@ import 'package:lotti/classes/vector_clock.dart';
 /// re-implementing it. The difference is purely semantic: a G-counter's
 /// observable quantity is the *sum* of entries, not a per-node causal offset.
 class GCounter extends Equatable {
-  const GCounter(this.byHost);
+  const new(this.byHost);
 
   /// The zero counter — usable as a `const` default (e.g. freezed `@Default`).
-  const GCounter.empty() : byHost = const {};
+  const new empty() : byHost = const {};
 
   /// Decodes the per-host map. Values are coerced via `(v as num).toInt()`
   /// rather than `Map<String,int>.from`, since some JSON parsers surface integer
   /// counts as `double` (e.g. on web) and a raw `int` cast would throw.
-  factory GCounter.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       GCounter(json.map((k, v) => MapEntry(k, (v as num).toInt())));
 
   /// Per-host counts. Each entry is grow-only; the total is [value].

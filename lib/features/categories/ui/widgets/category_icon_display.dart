@@ -19,7 +19,7 @@ import 'package:material_ui/material_ui.dart';
 /// )
 /// ```
 class CategoryIconDisplay extends StatelessWidget {
-  const CategoryIconDisplay({
+  const new({
     required this.category,
     super.key,
     this.showBorder = true,

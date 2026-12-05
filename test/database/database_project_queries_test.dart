@@ -21,7 +21,7 @@ import 'test_utils.dart';
 /// fetch, so a test can assert that concurrent callers collapse into one
 /// wave instead of fanning out a query per task row.
 class _CountingProjectForTaskJournalDb extends JournalDb {
-  _CountingProjectForTaskJournalDb() : super(inMemoryDatabase: true);
+  new() : super(inMemoryDatabase: true);
 
   int fetchCount = 0;
   Set<String> lastMergedIds = const <String>{};
@@ -917,13 +917,11 @@ void main() {
             timestamp: base,
             categoryId: 'cat-existing',
           );
-          final deletedProjectBase =
-              buildProjectEntry(
-                    id: 'proj-existing-deleted',
-                    timestamp: base.add(const Duration(minutes: 1)),
-                    categoryId: 'cat-existing',
-                  )
-                  as ProjectEntry;
+          final deletedProjectBase = buildProjectEntry(
+            id: 'proj-existing-deleted',
+            timestamp: base.add(const Duration(minutes: 1)),
+            categoryId: 'cat-existing',
+          ) as ProjectEntry;
           final deletedProject = deletedProjectBase.copyWith(
             meta: deletedProjectBase.meta.copyWith(
               deletedAt: base.add(const Duration(minutes: 2)),
@@ -1021,18 +1019,16 @@ void main() {
             ),
             categoryId: 'cat-lookup',
           );
-          final deletedTaskBase =
-              buildTaskEntry(
-                    id: 'task-deleted-project',
-                    timestamp: base.add(const Duration(minutes: 4)),
-                    status: TaskStatus.open(
-                      id: 'ts-deleted-project',
-                      createdAt: base.add(const Duration(minutes: 4)),
-                      utcOffset: 0,
-                    ),
-                    categoryId: 'cat-lookup',
-                  )
-                  as Task;
+          final deletedTaskBase = buildTaskEntry(
+            id: 'task-deleted-project',
+            timestamp: base.add(const Duration(minutes: 4)),
+            status: TaskStatus.open(
+              id: 'ts-deleted-project',
+              createdAt: base.add(const Duration(minutes: 4)),
+              utcOffset: 0,
+            ),
+            categoryId: 'cat-lookup',
+          ) as Task;
           final deletedTask = deletedTaskBase.copyWith(
             meta: deletedTaskBase.meta.copyWith(
               deletedAt: base.add(const Duration(minutes: 5)),
@@ -1235,13 +1231,11 @@ void main() {
             timestamp: base.add(const Duration(hours: 1)),
             categoryId: 'cat-vis-other',
           );
-          final deletedBase =
-              buildProjectEntry(
-                    id: 'proj-vis-deleted',
-                    timestamp: base.add(const Duration(hours: 3)),
-                    categoryId: 'cat-vis',
-                  )
-                  as ProjectEntry;
+          final deletedBase = buildProjectEntry(
+            id: 'proj-vis-deleted',
+            timestamp: base.add(const Duration(hours: 3)),
+            categoryId: 'cat-vis',
+          ) as ProjectEntry;
           final deletedProject = deletedBase.copyWith(
             meta: deletedBase.meta.copyWith(
               deletedAt: base.add(const Duration(hours: 4)),

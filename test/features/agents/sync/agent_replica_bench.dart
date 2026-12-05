@@ -84,7 +84,7 @@ class ReplicaNetwork {
 /// One device of a [ReplicaNetwork]: an [AgentTestDevice] whose accepted
 /// messages go onto the network.
 class AgentReplica {
-  AgentReplica._(this.host, this.network, this._reads) {
+  new _(this.host, this.network, this._reads) {
     device = AgentTestDevice(
       host,
       background: false,

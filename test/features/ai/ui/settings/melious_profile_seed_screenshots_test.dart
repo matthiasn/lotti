@@ -138,16 +138,14 @@ void main() {
     );
 
     // A usable Melious provider — the gate `seedDefaults()` checks.
-    final provider =
-        AiConfig.inferenceProvider(
-              id: _meliousProviderId,
-              name: 'Melious.ai',
-              apiKey: 'capture-key',
-              baseUrl: 'https://api.melious.ai/v1',
-              inferenceProviderType: InferenceProviderType.melious,
-              createdAt: DateTime(2026),
-            )
-            as AiConfigInferenceProvider;
+    final provider = AiConfig.inferenceProvider(
+      id: _meliousProviderId,
+      name: 'Melious.ai',
+      apiKey: 'capture-key',
+      baseUrl: 'https://api.melious.ai/v1',
+      inferenceProviderType: InferenceProviderType.melious,
+      createdAt: DateTime(2026),
+    ) as AiConfigInferenceProvider;
     store[provider.id] = provider;
 
     // The rows model prepopulation would have created for that provider,

@@ -470,17 +470,15 @@ void main() {
     late MockDomainLogger logger;
     late ProviderContainer container;
 
-    final slot =
-        AgentDomainEntity.scheduledWake(
-              id: 'slot-next',
-              agentId: 'project-agent',
-              scheduledAt: DateTime.utc(2026, 10, 3),
-              status: ScheduledWakeStatus.pending,
-              reason: 'scheduled',
-              updatedAt: DateTime(2026, 10, 2),
-              vectorClock: null,
-            )
-            as ScheduledWakeEntity;
+    final slot = AgentDomainEntity.scheduledWake(
+      id: 'slot-next',
+      agentId: 'project-agent',
+      scheduledAt: DateTime.utc(2026, 10, 3),
+      status: ScheduledWakeStatus.pending,
+      reason: 'scheduled',
+      updatedAt: DateTime(2026, 10, 2),
+      vectorClock: null,
+    ) as ScheduledWakeEntity;
 
     WakeRunCompletion completion({
       Object? error,

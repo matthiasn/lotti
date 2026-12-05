@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 /// This controller exposes the animation state for testing purposes
 /// while maintaining encapsulation of the animation logic.
 class AnimatedModalItemController extends ChangeNotifier {
-  AnimatedModalItemController({
+  new({
     required TickerProvider vsync,
     Duration hoverDuration = const Duration(milliseconds: 200),
     Duration tapDuration = const Duration(milliseconds: 150),

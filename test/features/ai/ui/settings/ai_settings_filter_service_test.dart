@@ -123,7 +123,7 @@ String _generatedSearch(_GeneratedAiSearchSlot slot) {
 }
 
 class _GeneratedAiModelSpec {
-  const _GeneratedAiModelSpec({
+  const new({
     required this.providerSlot,
     required this.nameSlot,
     required this.descriptionSlot,
@@ -141,17 +141,16 @@ class _GeneratedAiModelSpec {
 
   AiConfigModel modelAt(int index) {
     return AiConfig.model(
-          id: 'generated-model-$index-$seed',
-          name: _generatedText(nameSlot, seed) ?? 'Generated model $seed',
-          description: _generatedText(descriptionSlot, seed),
-          providerModelId: 'provider-model-$index-$seed',
-          inferenceProviderId: _generatedProviderId(providerSlot),
-          createdAt: DateTime(2024, 3, 15),
-          inputModalities: _generatedModalities(modalitiesSlot),
-          outputModalities: const [Modality.text],
-          isReasoningModel: reasoning,
-        )
-        as AiConfigModel;
+      id: 'generated-model-$index-$seed',
+      name: _generatedText(nameSlot, seed) ?? 'Generated model $seed',
+      description: _generatedText(descriptionSlot, seed),
+      providerModelId: 'provider-model-$index-$seed',
+      inferenceProviderId: _generatedProviderId(providerSlot),
+      createdAt: DateTime(2024, 3, 15),
+      inputModalities: _generatedModalities(modalitiesSlot),
+      outputModalities: const [Modality.text],
+      isReasoningModel: reasoning,
+    ) as AiConfigModel;
   }
 
   @override
@@ -164,7 +163,7 @@ class _GeneratedAiModelSpec {
 }
 
 class _GeneratedAiFilterScenario {
-  const _GeneratedAiFilterScenario({
+  const new({
     required this.modelSpecs,
     required this.providerFilter,
     required this.capabilityFilter,
@@ -280,64 +279,59 @@ void main() {
 
       testProviders = [
         AiConfig.inferenceProvider(
-              id: 'anthropic-provider',
-              name: 'Anthropic Provider',
-              description: 'Claude models provider',
-              inferenceProviderType: InferenceProviderType.anthropic,
-              apiKey: 'test-key',
-              baseUrl: 'https://api.anthropic.com',
-              createdAt: DateTime(2024, 3, 15),
-            )
-            as AiConfigInferenceProvider,
+          id: 'anthropic-provider',
+          name: 'Anthropic Provider',
+          description: 'Claude models provider',
+          inferenceProviderType: InferenceProviderType.anthropic,
+          apiKey: 'test-key',
+          baseUrl: 'https://api.anthropic.com',
+          createdAt: DateTime(2024, 3, 15),
+        ) as AiConfigInferenceProvider,
         AiConfig.inferenceProvider(
-              id: 'openai-provider',
-              name: 'OpenAI Provider',
-              description: 'GPT models provider',
-              inferenceProviderType: InferenceProviderType.openAi,
-              apiKey: 'test-key',
-              baseUrl: 'https://api.openai.com',
-              createdAt: DateTime(2024, 3, 15),
-            )
-            as AiConfigInferenceProvider,
+          id: 'openai-provider',
+          name: 'OpenAI Provider',
+          description: 'GPT models provider',
+          inferenceProviderType: InferenceProviderType.openAi,
+          apiKey: 'test-key',
+          baseUrl: 'https://api.openai.com',
+          createdAt: DateTime(2024, 3, 15),
+        ) as AiConfigInferenceProvider,
       ];
 
       testModels = [
         AiConfig.model(
-              id: 'claude-model',
-              name: 'Claude Sonnet 3.5',
-              description: 'Fast and capable model',
-              providerModelId: 'claude-3-5-sonnet-20241022',
-              inferenceProviderId: 'anthropic-provider',
-              createdAt: DateTime(2024, 3, 15),
-              inputModalities: [Modality.text, Modality.image],
-              outputModalities: [Modality.text],
-              isReasoningModel: false,
-            )
-            as AiConfigModel,
+          id: 'claude-model',
+          name: 'Claude Sonnet 3.5',
+          description: 'Fast and capable model',
+          providerModelId: 'claude-3-5-sonnet-20241022',
+          inferenceProviderId: 'anthropic-provider',
+          createdAt: DateTime(2024, 3, 15),
+          inputModalities: [Modality.text, Modality.image],
+          outputModalities: [Modality.text],
+          isReasoningModel: false,
+        ) as AiConfigModel,
         AiConfig.model(
-              id: 'gpt-model',
-              name: 'GPT-4',
-              description: 'Powerful reasoning model',
-              providerModelId: 'gpt-4',
-              inferenceProviderId: 'openai-provider',
-              createdAt: DateTime(2024, 3, 15),
-              inputModalities: [Modality.text],
-              outputModalities: [Modality.text],
-              isReasoningModel: true,
-            )
-            as AiConfigModel,
+          id: 'gpt-model',
+          name: 'GPT-4',
+          description: 'Powerful reasoning model',
+          providerModelId: 'gpt-4',
+          inferenceProviderId: 'openai-provider',
+          createdAt: DateTime(2024, 3, 15),
+          inputModalities: [Modality.text],
+          outputModalities: [Modality.text],
+          isReasoningModel: true,
+        ) as AiConfigModel,
         AiConfig.model(
-              id: 'multimodal-model',
-              name: 'Multimodal Model',
-              description: 'Vision and audio capable',
-              providerModelId: 'multimodal-1',
-              inferenceProviderId: 'anthropic-provider',
-              createdAt: DateTime(2024, 3, 15),
-              inputModalities: [Modality.text, Modality.image, Modality.audio],
-              outputModalities: [Modality.text],
-              isReasoningModel: false,
-            )
-            as AiConfigModel,
+          id: 'multimodal-model',
+          name: 'Multimodal Model',
+          description: 'Vision and audio capable',
+          providerModelId: 'multimodal-1',
+          inferenceProviderId: 'anthropic-provider',
+          createdAt: DateTime(2024, 3, 15),
+          inputModalities: [Modality.text, Modality.image, Modality.audio],
+          outputModalities: [Modality.text],
+          isReasoningModel: false,
+        ) as AiConfigModel,
       ];
     });
 
@@ -380,16 +374,14 @@ void main() {
       });
 
       test('handles providers without description', () {
-        final providerWithoutDescription =
-            AiConfig.inferenceProvider(
-                  id: 'test-provider',
-                  name: 'Test Provider',
-                  inferenceProviderType: InferenceProviderType.genericOpenAi,
-                  apiKey: 'test-key',
-                  baseUrl: 'https://api.test.com',
-                  createdAt: DateTime(2024, 3, 15),
-                )
-                as AiConfigInferenceProvider;
+        final providerWithoutDescription = AiConfig.inferenceProvider(
+          id: 'test-provider',
+          name: 'Test Provider',
+          inferenceProviderType: InferenceProviderType.genericOpenAi,
+          apiKey: 'test-key',
+          baseUrl: 'https://api.test.com',
+          createdAt: DateTime(2024, 3, 15),
+        ) as AiConfigInferenceProvider;
 
         final providers = [...testProviders, providerWithoutDescription];
         final filterState = AiSettingsFilterState.initial().copyWith(

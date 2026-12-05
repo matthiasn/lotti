@@ -32,7 +32,7 @@ const String elevenLabsVoiceCatalogKeyPrefix = 'TTS_ELEVENLABS_VOICES_';
 /// account or base URL never answers from the old account's voices, whose
 /// ids — a cloned voice's above all — the new account may not have.
 class CloudVoiceCatalogRepository {
-  CloudVoiceCatalogRepository({
+  new({
     required this._settingsDb,
     required this._clients,
   });

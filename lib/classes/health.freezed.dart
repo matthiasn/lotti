@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'health.dart';
@@ -9,6 +9,7 @@ part of 'health.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 QuantitativeData _$QuantitativeDataFromJson(
@@ -51,16 +52,21 @@ $QuantitativeDataCopyWith<QuantitativeData> get copyWith => _$QuantitativeDataCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is QuantitativeData&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&(identical(other.value, value) || other.value == value)&&(identical(other.dataType, dataType) || other.dataType == dataType)&&(identical(other.unit, unit) || other.unit == unit)&&(identical(other.deviceType, deviceType) || other.deviceType == deviceType)&&(identical(other.platformType, platformType) || other.platformType == platformType));
+  final _this = this as QuantitativeData;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is QuantitativeData&&(identical(other.dateFrom, _this.dateFrom) || other.dateFrom == _this.dateFrom)&&(identical(other.dateTo, _this.dateTo) || other.dateTo == _this.dateTo)&&(identical(other.value, _this.value) || other.value == _this.value)&&(identical(other.dataType, _this.dataType) || other.dataType == _this.dataType)&&(identical(other.unit, _this.unit) || other.unit == _this.unit)&&(identical(other.deviceType, _this.deviceType) || other.deviceType == _this.deviceType)&&(identical(other.platformType, _this.platformType) || other.platformType == _this.platformType));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,dateFrom,dateTo,value,dataType,unit,deviceType,platformType);
+int get hashCode {
+  final _this = this as QuantitativeData;
+  return Object.hash(runtimeType,_this.dateFrom,_this.dateTo,_this.value,_this.dataType,_this.unit,_this.deviceType,_this.platformType);
+}
 
 @override
 String toString() {
-  return 'QuantitativeData(dateFrom: $dateFrom, dateTo: $dateTo, value: $value, dataType: $dataType, unit: $unit, deviceType: $deviceType, platformType: $platformType)';
+  final _this = this as QuantitativeData;
+  return 'QuantitativeData(dateFrom: ${_this.dateFrom}, dateTo: ${_this.dateTo}, value: ${_this.value}, dataType: ${_this.dataType}, unit: ${_this.unit}, deviceType: ${_this.deviceType}, platformType: ${_this.platformType})';
 }
 
 
@@ -238,7 +244,7 @@ return discreteQuantityData(_that.dateFrom,_that.dateTo,_that.value,_that.dataTy
 @JsonSerializable()
 
 class CumulativeQuantityData implements QuantitativeData {
-  const CumulativeQuantityData({required this.dateFrom, required this.dateTo, required this.value, required this.dataType, required this.unit, this.deviceType, this.platformType, final  String? $type}): $type = $type ?? 'cumulativeQuantityData';
+  const CumulativeQuantityData({required this.dateFrom, required this.dateTo, required this.value, required this.dataType, required this.unit, this.deviceType, this.platformType,  String? $type}): $type = $type ?? 'cumulativeQuantityData';
   factory CumulativeQuantityData.fromJson(Map<String, dynamic> json) => _$CumulativeQuantityDataFromJson(json);
 
 @override final  DateTime dateFrom;
@@ -266,16 +272,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CumulativeQuantityData&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&(identical(other.value, value) || other.value == value)&&(identical(other.dataType, dataType) || other.dataType == dataType)&&(identical(other.unit, unit) || other.unit == unit)&&(identical(other.deviceType, deviceType) || other.deviceType == deviceType)&&(identical(other.platformType, platformType) || other.platformType == platformType));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is CumulativeQuantityData&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&(identical(other.value, value) || other.value == value)&&(identical(other.dataType, dataType) || other.dataType == dataType)&&(identical(other.unit, unit) || other.unit == unit)&&(identical(other.deviceType, deviceType) || other.deviceType == deviceType)&&(identical(other.platformType, platformType) || other.platformType == platformType));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,dateFrom,dateTo,value,dataType,unit,deviceType,platformType);
+int get hashCode {
+    return Object.hash(runtimeType,dateFrom,dateTo,value,dataType,unit,deviceType,platformType);
+}
 
 @override
 String toString() {
-  return 'QuantitativeData.cumulativeQuantityData(dateFrom: $dateFrom, dateTo: $dateTo, value: $value, dataType: $dataType, unit: $unit, deviceType: $deviceType, platformType: $platformType)';
+    return 'QuantitativeData.cumulativeQuantityData(dateFrom: $dateFrom, dateTo: $dateTo, value: $value, dataType: $dataType, unit: $unit, deviceType: $deviceType, platformType: $platformType)';
 }
 
 
@@ -323,7 +331,7 @@ as String?,
 @JsonSerializable()
 
 class DiscreteQuantityData implements QuantitativeData {
-  const DiscreteQuantityData({required this.dateFrom, required this.dateTo, required this.value, required this.dataType, required this.unit, this.deviceType, this.platformType, this.sourceName, this.sourceId, this.deviceId, final  String? $type}): $type = $type ?? 'discreteQuantityData';
+  const DiscreteQuantityData({required this.dateFrom, required this.dateTo, required this.value, required this.dataType, required this.unit, this.deviceType, this.platformType, this.sourceName, this.sourceId, this.deviceId,  String? $type}): $type = $type ?? 'discreteQuantityData';
   factory DiscreteQuantityData.fromJson(Map<String, dynamic> json) => _$DiscreteQuantityDataFromJson(json);
 
 @override final  DateTime dateFrom;
@@ -354,16 +362,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is DiscreteQuantityData&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&(identical(other.value, value) || other.value == value)&&(identical(other.dataType, dataType) || other.dataType == dataType)&&(identical(other.unit, unit) || other.unit == unit)&&(identical(other.deviceType, deviceType) || other.deviceType == deviceType)&&(identical(other.platformType, platformType) || other.platformType == platformType)&&(identical(other.sourceName, sourceName) || other.sourceName == sourceName)&&(identical(other.sourceId, sourceId) || other.sourceId == sourceId)&&(identical(other.deviceId, deviceId) || other.deviceId == deviceId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is DiscreteQuantityData&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&(identical(other.value, value) || other.value == value)&&(identical(other.dataType, dataType) || other.dataType == dataType)&&(identical(other.unit, unit) || other.unit == unit)&&(identical(other.deviceType, deviceType) || other.deviceType == deviceType)&&(identical(other.platformType, platformType) || other.platformType == platformType)&&(identical(other.sourceName, sourceName) || other.sourceName == sourceName)&&(identical(other.sourceId, sourceId) || other.sourceId == sourceId)&&(identical(other.deviceId, deviceId) || other.deviceId == deviceId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,dateFrom,dateTo,value,dataType,unit,deviceType,platformType,sourceName,sourceId,deviceId);
+int get hashCode {
+    return Object.hash(runtimeType,dateFrom,dateTo,value,dataType,unit,deviceType,platformType,sourceName,sourceId,deviceId);
+}
 
 @override
 String toString() {
-  return 'QuantitativeData.discreteQuantityData(dateFrom: $dateFrom, dateTo: $dateTo, value: $value, dataType: $dataType, unit: $unit, deviceType: $deviceType, platformType: $platformType, sourceName: $sourceName, sourceId: $sourceId, deviceId: $deviceId)';
+    return 'QuantitativeData.discreteQuantityData(dateFrom: $dateFrom, dateTo: $dateTo, value: $value, dataType: $dataType, unit: $unit, deviceType: $deviceType, platformType: $platformType, sourceName: $sourceName, sourceId: $sourceId, deviceId: $deviceId)';
 }
 
 

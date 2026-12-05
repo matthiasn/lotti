@@ -45,22 +45,20 @@ void main() {
     String id, {
     String kind = AgentKinds.goalAgent,
     AgentLifecycle lifecycle = AgentLifecycle.active,
-  }) =>
-      AgentDomainEntity.agent(
-            id: id,
-            agentId: id,
-            kind: kind,
-            displayName: id,
-            lifecycle: lifecycle,
-            mode: AgentInteractionMode.autonomous,
-            allowedCategoryIds: const {},
-            currentStateId: '$id:state',
-            config: const AgentConfig(),
-            createdAt: DateTime(2026),
-            updatedAt: DateTime(2026),
-            vectorClock: null,
-          )
-          as AgentIdentityEntity;
+  }) => AgentDomainEntity.agent(
+    id: id,
+    agentId: id,
+    kind: kind,
+    displayName: id,
+    lifecycle: lifecycle,
+    mode: AgentInteractionMode.autonomous,
+    allowedCategoryIds: const {},
+    currentStateId: '$id:state',
+    config: const AgentConfig(),
+    createdAt: DateTime(2026),
+    updatedAt: DateTime(2026),
+    vectorClock: null,
+  ) as AgentIdentityEntity;
 
   late MockAgentService agentService;
   late MockAgentRepository repository;
@@ -149,20 +147,19 @@ void main() {
     () {
       AgentIdentityEntity goal(String id, AgentLifecycle lifecycle) =>
           AgentDomainEntity.agent(
-                id: id,
-                agentId: id,
-                kind: AgentKinds.goalAgent,
-                displayName: id,
-                lifecycle: lifecycle,
-                mode: AgentInteractionMode.autonomous,
-                allowedCategoryIds: const {},
-                currentStateId: '$id:state',
-                config: const AgentConfig(),
-                createdAt: DateTime(2026),
-                updatedAt: DateTime(2026),
-                vectorClock: null,
-              )
-              as AgentIdentityEntity;
+            id: id,
+            agentId: id,
+            kind: AgentKinds.goalAgent,
+            displayName: id,
+            lifecycle: lifecycle,
+            mode: AgentInteractionMode.autonomous,
+            allowedCategoryIds: const {},
+            currentStateId: '$id:state',
+            config: const AgentConfig(),
+            createdAt: DateTime(2026),
+            updatedAt: DateTime(2026),
+            vectorClock: null,
+          ) as AgentIdentityEntity;
 
       test('a dormant or destroyed goal still gets its durable row', () async {
         // These are exactly the goals a restore without the agent database
@@ -242,20 +239,19 @@ void main() {
       test('a non-goal identity is ignored entirely', () async {
         await maintenance.onIdentityReceived(
           AgentDomainEntity.agent(
-                id: 'task-1',
-                agentId: 'task-1',
-                kind: AgentKinds.taskAgent,
-                displayName: 'task',
-                lifecycle: AgentLifecycle.active,
-                mode: AgentInteractionMode.autonomous,
-                allowedCategoryIds: const {},
-                currentStateId: 'task-1:state',
-                config: const AgentConfig(),
-                createdAt: DateTime(2026),
-                updatedAt: DateTime(2026),
-                vectorClock: null,
-              )
-              as AgentIdentityEntity,
+            id: 'task-1',
+            agentId: 'task-1',
+            kind: AgentKinds.taskAgent,
+            displayName: 'task',
+            lifecycle: AgentLifecycle.active,
+            mode: AgentInteractionMode.autonomous,
+            allowedCategoryIds: const {},
+            currentStateId: 'task-1:state',
+            config: const AgentConfig(),
+            createdAt: DateTime(2026),
+            updatedAt: DateTime(2026),
+            vectorClock: null,
+          ) as AgentIdentityEntity,
         );
 
         verifyNever(() => mirror.mirrorHead(any()));

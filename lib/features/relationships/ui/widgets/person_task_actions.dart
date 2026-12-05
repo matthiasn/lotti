@@ -23,7 +23,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// A task created here inherits the person's category and `private` flag.
 class PersonTaskActions {
-  const PersonTaskActions({
+  const new({
     required this.relationshipId,
     required this.linkedTaskIds,
     required this.personName,

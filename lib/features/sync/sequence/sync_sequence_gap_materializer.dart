@@ -12,7 +12,7 @@ import 'package:lotti/features/sync/tuning.dart';
 /// Large-gap materialization and covered-counter bookkeeping for the sync
 /// sequence log — the heavy lifting behind the receive path.
 class SyncSequenceGapMaterializer {
-  SyncSequenceGapMaterializer({
+  new({
     required this._syncDatabase,
     required this._cache,
     required this._tracer,

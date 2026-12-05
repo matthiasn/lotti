@@ -33,7 +33,7 @@ enum _GeneratedMediaKind {
 }
 
 class _GeneratedMediaFile {
-  const _GeneratedMediaFile({
+  const new({
     required this.kind,
     required this.seed,
     required this.uppercaseExtension,
@@ -85,7 +85,7 @@ class _GeneratedMediaFile {
 }
 
 class _GeneratedMediaDropScenario {
-  const _GeneratedMediaDropScenario({required this.files});
+  const new({required this.files});
 
   final List<_GeneratedMediaFile> files;
 
@@ -149,16 +149,16 @@ void main() {
     tempDir = await Directory.systemTemp.createTemp('media_import_test_');
 
     if (getIt.isRegistered<DomainLogger>()) {
-      getIt.unregister<DomainLogger>();
+      await getIt.unregister<DomainLogger>();
     }
     if (getIt.isRegistered<PersistenceLogic>()) {
-      getIt.unregister<PersistenceLogic>();
+      await getIt.unregister<PersistenceLogic>();
     }
     if (getIt.isRegistered<JournalDb>()) {
-      getIt.unregister<JournalDb>();
+      await getIt.unregister<JournalDb>();
     }
     if (getIt.isRegistered<Directory>()) {
-      getIt.unregister<Directory>();
+      await getIt.unregister<Directory>();
     }
     getIt
       ..registerSingleton<DomainLogger>(mockLoggingService)
@@ -218,16 +218,16 @@ void main() {
     } catch (_) {}
 
     if (getIt.isRegistered<DomainLogger>()) {
-      getIt.unregister<DomainLogger>();
+      await getIt.unregister<DomainLogger>();
     }
     if (getIt.isRegistered<PersistenceLogic>()) {
-      getIt.unregister<PersistenceLogic>();
+      await getIt.unregister<PersistenceLogic>();
     }
     if (getIt.isRegistered<JournalDb>()) {
-      getIt.unregister<JournalDb>();
+      await getIt.unregister<JournalDb>();
     }
     if (getIt.isRegistered<Directory>()) {
-      getIt.unregister<Directory>();
+      await getIt.unregister<Directory>();
     }
   });
 

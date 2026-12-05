@@ -9,7 +9,7 @@ import '../../../mocks/mocks.dart';
 /// Models the server descriptor returned by successful mocked file uploads.
 /// Tests can replace the client's response to inject malformed wire events.
 class MatrixUploadTestStub {
-  MatrixUploadTestStub(MockRoom room) {
+  new(MockRoom room) {
     when(() => room.client).thenReturn(client);
     when(
       () => client.getOneRoomEvent(any(), any()),

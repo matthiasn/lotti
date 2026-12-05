@@ -39,24 +39,23 @@ Task _task({
   DateTime? due,
 }) {
   return JournalEntity.task(
-        meta: Metadata(
-          id: id,
-          createdAt: DateTime(2026, 5, 20),
-          updatedAt: DateTime(2026, 5, 20),
-          dateFrom: DateTime(2026, 5, 20),
-          dateTo: DateTime(2026, 5, 20, 1),
-          categoryId: categoryId,
-        ),
-        data: TaskData(
-          status: status,
-          statusHistory: [status],
-          dateFrom: DateTime(2026, 5, 20),
-          dateTo: DateTime(2026, 5, 20, 1),
-          title: title,
-          due: due,
-        ),
-      )
-      as Task;
+    meta: Metadata(
+      id: id,
+      createdAt: DateTime(2026, 5, 20),
+      updatedAt: DateTime(2026, 5, 20),
+      dateFrom: DateTime(2026, 5, 20),
+      dateTo: DateTime(2026, 5, 20, 1),
+      categoryId: categoryId,
+    ),
+    data: TaskData(
+      status: status,
+      statusHistory: [status],
+      dateFrom: DateTime(2026, 5, 20),
+      dateTo: DateTime(2026, 5, 20, 1),
+      title: title,
+      due: due,
+    ),
+  ) as Task;
 }
 
 TaskStatus _openStatus() => TaskStatus.open(
@@ -83,17 +82,16 @@ CaptureEntity _capture({
   DateTime? deletedAt,
 }) {
   return AgentDomainEntity.capture(
-        id: id,
-        agentId: _agentId,
-        transcript: 'Nothing much on today.',
-        capturedAt: DateTime(2026, 5, 25, 8, 45),
-        createdAt: _now,
-        vectorClock: null,
-        dayId: 'dayplan-2026-05-25',
-        parseCompletedAt: parseCompletedAt,
-        deletedAt: deletedAt,
-      )
-      as CaptureEntity;
+    id: id,
+    agentId: _agentId,
+    transcript: 'Nothing much on today.',
+    capturedAt: DateTime(2026, 5, 25, 8, 45),
+    createdAt: _now,
+    vectorClock: null,
+    dayId: 'dayplan-2026-05-25',
+    parseCompletedAt: parseCompletedAt,
+    deletedAt: deletedAt,
+  ) as CaptureEntity;
 }
 
 /// Shape of a single `taskFactory` invocation captured by the test bench.
@@ -383,17 +381,15 @@ void main() {
     test(
       'retryCapture re-enqueues a persisted capture after restart',
       () async {
-        final capture =
-            AgentDomainEntity.capture(
-                  id: 'capture-retry',
-                  agentId: _agentId,
-                  transcript: 'Retained gym check-in',
-                  capturedAt: DateTime(2026, 5, 25, 8, 45),
-                  createdAt: _now,
-                  vectorClock: null,
-                  dayId: 'dayplan-2026-05-25',
-                )
-                as CaptureEntity;
+        final capture = AgentDomainEntity.capture(
+          id: 'capture-retry',
+          agentId: _agentId,
+          transcript: 'Retained gym check-in',
+          capturedAt: DateTime(2026, 5, 25, 8, 45),
+          createdAt: _now,
+          vectorClock: null,
+          dayId: 'dayplan-2026-05-25',
+        ) as CaptureEntity;
         agentEntities[capture.id] = capture;
 
         final retried = await createService().retryCapture(capture.id);
@@ -412,31 +408,27 @@ void main() {
     );
 
     test('retryCapture preserves an already parsed capture', () async {
-      final capture =
-          AgentDomainEntity.capture(
-                id: 'capture-reviewed',
-                agentId: _agentId,
-                transcript: 'Already reviewed',
-                capturedAt: DateTime(2026, 5, 25, 8, 45),
-                createdAt: _now,
-                vectorClock: null,
-                dayId: 'dayplan-2026-05-25',
-              )
-              as CaptureEntity;
-      final parsed =
-          AgentDomainEntity.parsedItem(
-                id: 'parsed-reviewed',
-                agentId: _agentId,
-                captureId: capture.id,
-                kind: ParsedItemKind.newTask,
-                title: 'Reviewed item',
-                categoryId: 'work',
-                confidence: ParsedItemConfidence.high,
-                confidenceScore: 0.9,
-                createdAt: _now,
-                vectorClock: null,
-              )
-              as ParsedItemEntity;
+      final capture = AgentDomainEntity.capture(
+        id: 'capture-reviewed',
+        agentId: _agentId,
+        transcript: 'Already reviewed',
+        capturedAt: DateTime(2026, 5, 25, 8, 45),
+        createdAt: _now,
+        vectorClock: null,
+        dayId: 'dayplan-2026-05-25',
+      ) as CaptureEntity;
+      final parsed = AgentDomainEntity.parsedItem(
+        id: 'parsed-reviewed',
+        agentId: _agentId,
+        captureId: capture.id,
+        kind: ParsedItemKind.newTask,
+        title: 'Reviewed item',
+        categoryId: 'work',
+        confidence: ParsedItemConfidence.high,
+        confidenceScore: 0.9,
+        createdAt: _now,
+        vectorClock: null,
+      ) as ParsedItemEntity;
       agentEntities
         ..[capture.id] = capture
         ..[parsed.id] = parsed;
@@ -463,18 +455,16 @@ void main() {
     });
 
     test('retryCapture preserves a completed empty parse', () async {
-      final capture =
-          AgentDomainEntity.capture(
-                id: 'capture-empty',
-                agentId: _agentId,
-                transcript: 'Nothing much on today.',
-                capturedAt: DateTime(2026, 5, 25, 8, 45),
-                createdAt: _now,
-                vectorClock: null,
-                dayId: 'dayplan-2026-05-25',
-                parseCompletedAt: DateTime(2026, 5, 25, 8, 46),
-              )
-              as CaptureEntity;
+      final capture = AgentDomainEntity.capture(
+        id: 'capture-empty',
+        agentId: _agentId,
+        transcript: 'Nothing much on today.',
+        capturedAt: DateTime(2026, 5, 25, 8, 45),
+        createdAt: _now,
+        vectorClock: null,
+        dayId: 'dayplan-2026-05-25',
+        parseCompletedAt: DateTime(2026, 5, 25, 8, 46),
+      ) as CaptureEntity;
       agentEntities[capture.id] = capture;
 
       expect(await createService().retryCapture(capture.id), isTrue);
@@ -647,20 +637,18 @@ void main() {
 
       test('accepts a legacy capture with a linked parsed item', () async {
         final capture = _capture(id: 'capture-legacy-complete');
-        final parsedItem =
-            AgentDomainEntity.parsedItem(
-                  id: 'parsed-legacy',
-                  agentId: _agentId,
-                  captureId: capture.id,
-                  kind: ParsedItemKind.newTask,
-                  title: 'Buy milk',
-                  categoryId: 'work',
-                  confidence: ParsedItemConfidence.high,
-                  confidenceScore: 0.9,
-                  createdAt: _now,
-                  vectorClock: null,
-                )
-                as ParsedItemEntity;
+        final parsedItem = AgentDomainEntity.parsedItem(
+          id: 'parsed-legacy',
+          agentId: _agentId,
+          captureId: capture.id,
+          kind: ParsedItemKind.newTask,
+          title: 'Buy milk',
+          categoryId: 'work',
+          confidence: ParsedItemConfidence.high,
+          confidenceScore: 0.9,
+          createdAt: _now,
+          vectorClock: null,
+        ) as ParsedItemEntity;
         agentEntities
           ..[capture.id] = capture
           ..[parsedItem.id] = parsedItem;
@@ -686,20 +674,18 @@ void main() {
     test(
       'parsedItemsForCapture returns linked items in created order',
       () async {
-        final parsedLater =
-            AgentDomainEntity.parsedItem(
-                  id: 'parsed-later',
-                  agentId: _agentId,
-                  captureId: 'capture-1',
-                  kind: ParsedItemKind.newTask,
-                  title: 'Later',
-                  categoryId: 'work',
-                  confidence: ParsedItemConfidence.low,
-                  confidenceScore: 0.1,
-                  createdAt: DateTime(2026, 5, 25, 9, 2),
-                  vectorClock: null,
-                )
-                as ParsedItemEntity;
+        final parsedLater = AgentDomainEntity.parsedItem(
+          id: 'parsed-later',
+          agentId: _agentId,
+          captureId: 'capture-1',
+          kind: ParsedItemKind.newTask,
+          title: 'Later',
+          categoryId: 'work',
+          confidence: ParsedItemConfidence.low,
+          confidenceScore: 0.1,
+          createdAt: DateTime(2026, 5, 25, 9, 2),
+          vectorClock: null,
+        ) as ParsedItemEntity;
         final parsedEarlier = parsedLater.copyWith(
           id: 'parsed-earlier',
           title: 'Earlier',
@@ -835,16 +821,14 @@ void main() {
     test(
       'persistParsedItems stores thresholded items and task links',
       () async {
-        final capture =
-            AgentDomainEntity.capture(
-                  id: 'capture-1',
-                  agentId: _agentId,
-                  transcript: 'demo prep, milk, inbox',
-                  capturedAt: _now,
-                  createdAt: _now,
-                  vectorClock: null,
-                )
-                as CaptureEntity;
+        final capture = AgentDomainEntity.capture(
+          id: 'capture-1',
+          agentId: _agentId,
+          transcript: 'demo prep, milk, inbox',
+          capturedAt: _now,
+          createdAt: _now,
+          vectorClock: null,
+        ) as CaptureEntity;
         agentEntities[capture.id] = capture;
         journalEntities['task-1'] = _task(
           id: 'task-1',
@@ -904,31 +888,27 @@ void main() {
     test(
       'persistParsedItems replaces previous parsed items and task links',
       () async {
-        final capture =
-            AgentDomainEntity.capture(
-                  id: 'capture-1',
-                  agentId: _agentId,
-                  transcript: 'demo prep',
-                  capturedAt: _now,
-                  createdAt: _now,
-                  vectorClock: null,
-                )
-                as CaptureEntity;
-        final oldItem =
-            AgentDomainEntity.parsedItem(
-                  id: 'parsed-old',
-                  agentId: _agentId,
-                  captureId: capture.id,
-                  kind: ParsedItemKind.matched,
-                  title: 'Old',
-                  categoryId: 'work',
-                  confidence: ParsedItemConfidence.high,
-                  confidenceScore: 0.9,
-                  createdAt: _now,
-                  vectorClock: null,
-                  matchedTaskId: 'task-old',
-                )
-                as ParsedItemEntity;
+        final capture = AgentDomainEntity.capture(
+          id: 'capture-1',
+          agentId: _agentId,
+          transcript: 'demo prep',
+          capturedAt: _now,
+          createdAt: _now,
+          vectorClock: null,
+        ) as CaptureEntity;
+        final oldItem = AgentDomainEntity.parsedItem(
+          id: 'parsed-old',
+          agentId: _agentId,
+          captureId: capture.id,
+          kind: ParsedItemKind.matched,
+          title: 'Old',
+          categoryId: 'work',
+          confidence: ParsedItemConfidence.high,
+          confidenceScore: 0.9,
+          createdAt: _now,
+          vectorClock: null,
+          matchedTaskId: 'task-old',
+        ) as ParsedItemEntity;
         agentEntities
           ..[capture.id] = capture
           ..[oldItem.id] = oldItem;
@@ -984,20 +964,18 @@ void main() {
     );
 
     test('linkCapturePhraseToTask replaces existing task links', () async {
-      final parsedItem =
-          AgentDomainEntity.parsedItem(
-                id: 'parsed-1',
-                agentId: _agentId,
-                captureId: 'capture-1',
-                kind: ParsedItemKind.newTask,
-                title: 'Prep demo',
-                categoryId: 'work',
-                confidence: ParsedItemConfidence.low,
-                confidenceScore: 0.2,
-                createdAt: _now,
-                vectorClock: null,
-              )
-              as ParsedItemEntity;
+      final parsedItem = AgentDomainEntity.parsedItem(
+        id: 'parsed-1',
+        agentId: _agentId,
+        captureId: 'capture-1',
+        kind: ParsedItemKind.newTask,
+        title: 'Prep demo',
+        categoryId: 'work',
+        confidence: ParsedItemConfidence.low,
+        confidenceScore: 0.2,
+        createdAt: _now,
+        vectorClock: null,
+      ) as ParsedItemEntity;
       agentEntities[parsedItem.id] = parsedItem;
       journalEntities['task-1'] = _task(
         id: 'task-1',
@@ -1030,21 +1008,19 @@ void main() {
     });
 
     test('breakCaptureLink removes links and resets item to new', () async {
-      final parsedItem =
-          AgentDomainEntity.parsedItem(
-                id: 'parsed-1',
-                agentId: _agentId,
-                captureId: 'capture-1',
-                kind: ParsedItemKind.matched,
-                title: 'Prep demo',
-                categoryId: 'work',
-                confidence: ParsedItemConfidence.high,
-                confidenceScore: 0.9,
-                createdAt: _now,
-                vectorClock: null,
-                matchedTaskId: 'task-1',
-              )
-              as ParsedItemEntity;
+      final parsedItem = AgentDomainEntity.parsedItem(
+        id: 'parsed-1',
+        agentId: _agentId,
+        captureId: 'capture-1',
+        kind: ParsedItemKind.matched,
+        title: 'Prep demo',
+        categoryId: 'work',
+        confidence: ParsedItemConfidence.high,
+        confidenceScore: 0.9,
+        createdAt: _now,
+        vectorClock: null,
+        matchedTaskId: 'task-1',
+      ) as ParsedItemEntity;
       agentEntities[parsedItem.id] = parsedItem;
       linksByFromAndType['parsed-1:${AgentLinkTypes.parsedItemToTask}'] = [
         AgentLink.parsedItemToTask(
@@ -1240,16 +1216,14 @@ void main() {
     );
 
     test('executeTool returns JSON for parse_capture_to_items', () async {
-      final capture =
-          AgentDomainEntity.capture(
-                id: 'capture-1',
-                agentId: _agentId,
-                transcript: 'prep demo',
-                capturedAt: _now,
-                createdAt: _now,
-                vectorClock: null,
-              )
-              as CaptureEntity;
+      final capture = AgentDomainEntity.capture(
+        id: 'capture-1',
+        agentId: _agentId,
+        transcript: 'prep demo',
+        capturedAt: _now,
+        createdAt: _now,
+        vectorClock: null,
+      ) as CaptureEntity;
       agentEntities[capture.id] = capture;
 
       final result = await createService().executeTool(
@@ -1279,20 +1253,18 @@ void main() {
     test(
       'executeTool creates a task and links the parsed capture item',
       () async {
-        final parsed =
-            AgentDomainEntity.parsedItem(
-                  id: 'parsed-1',
-                  agentId: _agentId,
-                  captureId: 'capture-1',
-                  kind: ParsedItemKind.newTask,
-                  title: 'Buy milk',
-                  categoryId: 'work',
-                  confidence: ParsedItemConfidence.low,
-                  confidenceScore: 0.1,
-                  createdAt: _now,
-                  vectorClock: null,
-                )
-                as ParsedItemEntity;
+        final parsed = AgentDomainEntity.parsedItem(
+          id: 'parsed-1',
+          agentId: _agentId,
+          captureId: 'capture-1',
+          kind: ParsedItemKind.newTask,
+          title: 'Buy milk',
+          categoryId: 'work',
+          confidence: ParsedItemConfidence.low,
+          confidenceScore: 0.1,
+          createdAt: _now,
+          vectorClock: null,
+        ) as ParsedItemEntity;
         agentEntities[parsed.id] = parsed;
 
         final result = await withClock(Clock.fixed(_now), () {
@@ -1416,25 +1388,23 @@ void main() {
     });
 
     ParsedItemEntity seedNewTaskParsedItem({String? matchedTaskId}) {
-      final parsedItem =
-          AgentDomainEntity.parsedItem(
-                id: 'parsed-1',
-                agentId: _agentId,
-                captureId: 'capture-1',
-                kind: matchedTaskId == null
-                    ? ParsedItemKind.newTask
-                    : ParsedItemKind.matched,
-                title: 'Prep demo',
-                categoryId: 'work',
-                confidence: matchedTaskId == null
-                    ? ParsedItemConfidence.low
-                    : ParsedItemConfidence.high,
-                confidenceScore: 0.2,
-                createdAt: _now,
-                vectorClock: null,
-                matchedTaskId: matchedTaskId,
-              )
-              as ParsedItemEntity;
+      final parsedItem = AgentDomainEntity.parsedItem(
+        id: 'parsed-1',
+        agentId: _agentId,
+        captureId: 'capture-1',
+        kind: matchedTaskId == null
+            ? ParsedItemKind.newTask
+            : ParsedItemKind.matched,
+        title: 'Prep demo',
+        categoryId: 'work',
+        confidence: matchedTaskId == null
+            ? ParsedItemConfidence.low
+            : ParsedItemConfidence.high,
+        confidenceScore: 0.2,
+        createdAt: _now,
+        vectorClock: null,
+        matchedTaskId: matchedTaskId,
+      ) as ParsedItemEntity;
       agentEntities[parsedItem.id] = parsedItem;
       return parsedItem;
     }
@@ -1572,16 +1542,14 @@ void main() {
           kind: AgentKinds.dayAgent,
           allowedCategoryIds: {'work'},
         );
-        final capture =
-            AgentDomainEntity.capture(
-                  id: 'capture-cutover',
-                  agentId: dailyOsPlannerAgentId,
-                  transcript: 'demo prep',
-                  capturedAt: _now,
-                  createdAt: _now,
-                  vectorClock: null,
-                )
-                as CaptureEntity;
+        final capture = AgentDomainEntity.capture(
+          id: 'capture-cutover',
+          agentId: dailyOsPlannerAgentId,
+          transcript: 'demo prep',
+          capturedAt: _now,
+          createdAt: _now,
+          vectorClock: null,
+        ) as CaptureEntity;
         agentEntities[capture.id] = capture;
 
         final items = await createService().persistParsedItems(
@@ -1611,16 +1579,14 @@ void main() {
           kind: AgentKinds.dayAgent,
           allowedCategoryIds: {'work'},
         );
-        final capture =
-            AgentDomainEntity.capture(
-                  id: 'capture-foreign',
-                  agentId: 'task_agent:task-9',
-                  transcript: 'demo prep',
-                  capturedAt: _now,
-                  createdAt: _now,
-                  vectorClock: null,
-                )
-                as CaptureEntity;
+        final capture = AgentDomainEntity.capture(
+          id: 'capture-foreign',
+          agentId: 'task_agent:task-9',
+          transcript: 'demo prep',
+          capturedAt: _now,
+          createdAt: _now,
+          vectorClock: null,
+        ) as CaptureEntity;
         agentEntities[capture.id] = capture;
 
         await expectLater(
@@ -1671,16 +1637,14 @@ void main() {
     test(
       'persistParsedItems demotes invalid matched task to a new item',
       () async {
-        final capture =
-            AgentDomainEntity.capture(
-                  id: 'capture-1',
-                  agentId: _agentId,
-                  transcript: 'prep',
-                  capturedAt: _now,
-                  createdAt: _now,
-                  vectorClock: null,
-                )
-                as CaptureEntity;
+        final capture = AgentDomainEntity.capture(
+          id: 'capture-1',
+          agentId: _agentId,
+          transcript: 'prep',
+          capturedAt: _now,
+          createdAt: _now,
+          vectorClock: null,
+        ) as CaptureEntity;
         agentEntities[capture.id] = capture;
 
         final items = await createService().persistParsedItems(
@@ -1706,16 +1670,14 @@ void main() {
     );
 
     test('persistParsedItems skips items with a disallowed category', () async {
-      final capture =
-          AgentDomainEntity.capture(
-                id: 'capture-1',
-                agentId: _agentId,
-                transcript: 'prep',
-                capturedAt: _now,
-                createdAt: _now,
-                vectorClock: null,
-              )
-              as CaptureEntity;
+      final capture = AgentDomainEntity.capture(
+        id: 'capture-1',
+        agentId: _agentId,
+        transcript: 'prep',
+        capturedAt: _now,
+        createdAt: _now,
+        vectorClock: null,
+      ) as CaptureEntity;
       agentEntities[capture.id] = capture;
 
       final items = await createService().persistParsedItems(
@@ -1851,16 +1813,14 @@ void main() {
     );
 
     test('persistParsedItems rejects an unknown kind value', () async {
-      final capture =
-          AgentDomainEntity.capture(
-                id: 'capture-1',
-                agentId: _agentId,
-                transcript: 'prep',
-                capturedAt: _now,
-                createdAt: _now,
-                vectorClock: null,
-              )
-              as CaptureEntity;
+      final capture = AgentDomainEntity.capture(
+        id: 'capture-1',
+        agentId: _agentId,
+        transcript: 'prep',
+        capturedAt: _now,
+        createdAt: _now,
+        vectorClock: null,
+      ) as CaptureEntity;
       agentEntities[capture.id] = capture;
 
       await expectLater(
@@ -1881,16 +1841,14 @@ void main() {
     });
 
     test('persistParsedItems rejects items with an invalid score', () async {
-      final capture =
-          AgentDomainEntity.capture(
-                id: 'capture-1',
-                agentId: _agentId,
-                transcript: 'prep',
-                capturedAt: _now,
-                createdAt: _now,
-                vectorClock: null,
-              )
-              as CaptureEntity;
+      final capture = AgentDomainEntity.capture(
+        id: 'capture-1',
+        agentId: _agentId,
+        transcript: 'prep',
+        capturedAt: _now,
+        createdAt: _now,
+        vectorClock: null,
+      ) as CaptureEntity;
       agentEntities[capture.id] = capture;
 
       await expectLater(
@@ -1923,20 +1881,18 @@ void main() {
     );
 
     test('linkCapturePhraseToTask rejects when the task is missing', () async {
-      final parsedItem =
-          AgentDomainEntity.parsedItem(
-                id: 'parsed-1',
-                agentId: _agentId,
-                captureId: 'capture-1',
-                kind: ParsedItemKind.newTask,
-                title: 'Prep demo',
-                categoryId: 'work',
-                confidence: ParsedItemConfidence.low,
-                confidenceScore: 0.2,
-                createdAt: _now,
-                vectorClock: null,
-              )
-              as ParsedItemEntity;
+      final parsedItem = AgentDomainEntity.parsedItem(
+        id: 'parsed-1',
+        agentId: _agentId,
+        captureId: 'capture-1',
+        kind: ParsedItemKind.newTask,
+        title: 'Prep demo',
+        categoryId: 'work',
+        confidence: ParsedItemConfidence.low,
+        confidenceScore: 0.2,
+        createdAt: _now,
+        vectorClock: null,
+      ) as ParsedItemEntity;
       agentEntities[parsedItem.id] = parsedItem;
 
       await expectLater(
@@ -2053,25 +2009,23 @@ void main() {
       };
 
       for (final entry in statuses.entries) {
-        journalEntities[entry.key] =
-            JournalEntity.task(
-                  meta: Metadata(
-                    id: entry.key,
-                    createdAt: DateTime(2026, 5, 24),
-                    updatedAt: DateTime(2026, 5, 24),
-                    dateFrom: DateTime(2026, 5, 24),
-                    dateTo: DateTime(2026, 5, 24, 1),
-                    categoryId: 'work',
-                  ),
-                  data: TaskData(
-                    status: entry.value,
-                    statusHistory: [entry.value],
-                    dateFrom: DateTime(2026, 5, 24),
-                    dateTo: DateTime(2026, 5, 24, 1),
-                    title: 'Blocked',
-                  ),
-                )
-                as Task;
+        journalEntities[entry.key] = JournalEntity.task(
+          meta: Metadata(
+            id: entry.key,
+            createdAt: DateTime(2026, 5, 24),
+            updatedAt: DateTime(2026, 5, 24),
+            dateFrom: DateTime(2026, 5, 24),
+            dateTo: DateTime(2026, 5, 24, 1),
+            categoryId: 'work',
+          ),
+          data: TaskData(
+            status: entry.value,
+            statusHistory: [entry.value],
+            dateFrom: DateTime(2026, 5, 24),
+            dateTo: DateTime(2026, 5, 24, 1),
+            title: 'Blocked',
+          ),
+        ) as Task;
 
         final task = await withClock(Clock.fixed(_now), () {
           return createService().applyTriage(
@@ -2281,16 +2235,14 @@ void main() {
     test(
       'parsed estimateMinutes ignores fractional numbers from the model',
       () async {
-        final capture =
-            AgentDomainEntity.capture(
-                  id: 'capture-1',
-                  agentId: _agentId,
-                  transcript: 'prep',
-                  capturedAt: _now,
-                  createdAt: _now,
-                  vectorClock: null,
-                )
-                as CaptureEntity;
+        final capture = AgentDomainEntity.capture(
+          id: 'capture-1',
+          agentId: _agentId,
+          transcript: 'prep',
+          capturedAt: _now,
+          createdAt: _now,
+          vectorClock: null,
+        ) as CaptureEntity;
         agentEntities[capture.id] = capture;
 
         final items = await createService().persistParsedItems(
@@ -2331,20 +2283,18 @@ void main() {
       'parsedItemsForCapture breaks createdAt ties by id (alphabetical)',
       () async {
         final sharedTime = DateTime(2026, 5, 25, 9);
-        final itemB =
-            AgentDomainEntity.parsedItem(
-                  id: 'parsed-b',
-                  agentId: _agentId,
-                  captureId: 'capture-tiebreak',
-                  kind: ParsedItemKind.newTask,
-                  title: 'Item B',
-                  categoryId: 'work',
-                  confidence: ParsedItemConfidence.low,
-                  confidenceScore: 0.1,
-                  createdAt: sharedTime,
-                  vectorClock: null,
-                )
-                as ParsedItemEntity;
+        final itemB = AgentDomainEntity.parsedItem(
+          id: 'parsed-b',
+          agentId: _agentId,
+          captureId: 'capture-tiebreak',
+          kind: ParsedItemKind.newTask,
+          title: 'Item B',
+          categoryId: 'work',
+          confidence: ParsedItemConfidence.low,
+          confidenceScore: 0.1,
+          createdAt: sharedTime,
+          vectorClock: null,
+        ) as ParsedItemEntity;
         final itemA = itemB.copyWith(id: 'parsed-a', title: 'Item A');
         agentEntities
           ..[itemB.id] = itemB
@@ -2422,21 +2372,19 @@ void main() {
     test(
       'linkCapturePhraseToTask preserves kind when item is already matched',
       () async {
-        final parsedItem =
-            AgentDomainEntity.parsedItem(
-                  id: 'parsed-matched',
-                  agentId: _agentId,
-                  captureId: 'capture-1',
-                  kind: ParsedItemKind.matched,
-                  title: 'Prep demo',
-                  categoryId: 'work',
-                  confidence: ParsedItemConfidence.medium,
-                  confidenceScore: 0.6,
-                  createdAt: _now,
-                  vectorClock: null,
-                  matchedTaskId: 'task-old',
-                )
-                as ParsedItemEntity;
+        final parsedItem = AgentDomainEntity.parsedItem(
+          id: 'parsed-matched',
+          agentId: _agentId,
+          captureId: 'capture-1',
+          kind: ParsedItemKind.matched,
+          title: 'Prep demo',
+          categoryId: 'work',
+          confidence: ParsedItemConfidence.medium,
+          confidenceScore: 0.6,
+          createdAt: _now,
+          vectorClock: null,
+          matchedTaskId: 'task-old',
+        ) as ParsedItemEntity;
         agentEntities[parsedItem.id] = parsedItem;
         journalEntities['task-new'] = _task(
           id: 'task-new',
@@ -2583,18 +2531,16 @@ void main() {
     test(
       'createTaskFromPhrase passes defaultProfileId from category to factory',
       () async {
-        final category =
-            EntityDefinition.categoryDefinition(
-                  id: 'work',
-                  createdAt: _now,
-                  updatedAt: _now,
-                  name: 'Work',
-                  vectorClock: null,
-                  private: false,
-                  active: true,
-                  defaultProfileId: 'profile-work',
-                )
-                as CategoryDefinition;
+        final category = EntityDefinition.categoryDefinition(
+          id: 'work',
+          createdAt: _now,
+          updatedAt: _now,
+          name: 'Work',
+          vectorClock: null,
+          private: false,
+          active: true,
+          defaultProfileId: 'profile-work',
+        ) as CategoryDefinition;
         when(() => journalDb.getCategoryById('work')).thenAnswer(
           (_) async => category,
         );
@@ -2616,19 +2562,17 @@ void main() {
     test(
       'createTaskFromPhrase assigns category default task agent',
       () async {
-        final category =
-            EntityDefinition.categoryDefinition(
-                  id: 'work',
-                  createdAt: _now,
-                  updatedAt: _now,
-                  name: 'Work',
-                  vectorClock: null,
-                  private: false,
-                  active: true,
-                  defaultProfileId: 'profile-work',
-                  defaultTemplateId: 'template-work',
-                )
-                as CategoryDefinition;
+        final category = EntityDefinition.categoryDefinition(
+          id: 'work',
+          createdAt: _now,
+          updatedAt: _now,
+          name: 'Work',
+          vectorClock: null,
+          private: false,
+          active: true,
+          defaultProfileId: 'profile-work',
+          defaultTemplateId: 'template-work',
+        ) as CategoryDefinition;
         when(() => journalDb.getCategoryById('work')).thenAnswer(
           (_) async => category,
         );
@@ -2678,18 +2622,16 @@ void main() {
     test(
       'createTaskFromPhrase still succeeds when agent assignment fails',
       () async {
-        final category =
-            EntityDefinition.categoryDefinition(
-                  id: 'work',
-                  createdAt: _now,
-                  updatedAt: _now,
-                  name: 'Work',
-                  vectorClock: null,
-                  private: false,
-                  active: true,
-                  defaultTemplateId: 'template-work',
-                )
-                as CategoryDefinition;
+        final category = EntityDefinition.categoryDefinition(
+          id: 'work',
+          createdAt: _now,
+          updatedAt: _now,
+          name: 'Work',
+          vectorClock: null,
+          private: false,
+          active: true,
+          defaultTemplateId: 'template-work',
+        ) as CategoryDefinition;
         when(() => journalDb.getCategoryById('work')).thenAnswer(
           (_) async => category,
         );
@@ -2834,15 +2776,14 @@ void main() {
           fts5Db: fts5Db,
           outbox: outbox,
           domainLogger: domainLogger,
-          taskFactory:
-              ({
-                required String title,
-                required String categoryId,
-                required DateTime now,
-                int? estimateMinutes,
-                DateTime? due,
-                String? profileId,
-              }) async => null,
+          taskFactory: ({
+            required String title,
+            required String categoryId,
+            required DateTime now,
+            int? estimateMinutes,
+            DateTime? due,
+            String? profileId,
+          }) async => null,
           onPersistedStateChanged: notifications.add,
         );
 
@@ -2870,23 +2811,21 @@ void main() {
         // production _defaultTaskFactory (getIt<PersistenceLogic>()) is used.
         final persistenceLogic = MockPersistenceLogic();
         if (getIt.isRegistered<PersistenceLogic>()) {
-          getIt.unregister<PersistenceLogic>();
+          await getIt.unregister<PersistenceLogic>();
         }
         getIt.registerSingleton<PersistenceLogic>(persistenceLogic);
         addTearDown(() => getIt.unregister<PersistenceLogic>());
 
-        final category =
-            EntityDefinition.categoryDefinition(
-                  id: 'work',
-                  createdAt: _now,
-                  updatedAt: _now,
-                  name: 'Work',
-                  vectorClock: null,
-                  private: false,
-                  active: true,
-                  defaultProfileId: 'profile-work',
-                )
-                as CategoryDefinition;
+        final category = EntityDefinition.categoryDefinition(
+          id: 'work',
+          createdAt: _now,
+          updatedAt: _now,
+          name: 'Work',
+          vectorClock: null,
+          private: false,
+          active: true,
+          defaultProfileId: 'profile-work',
+        ) as CategoryDefinition;
         when(() => journalDb.getCategoryById('work')).thenAnswer(
           (_) async => category,
         );
@@ -2978,16 +2917,14 @@ void main() {
     test(
       'executeTool parse_capture_to_items rejects a non-list items value',
       () async {
-        final capture =
-            AgentDomainEntity.capture(
-                  id: 'capture-1',
-                  agentId: _agentId,
-                  transcript: 'test',
-                  capturedAt: _now,
-                  createdAt: _now,
-                  vectorClock: null,
-                )
-                as CaptureEntity;
+        final capture = AgentDomainEntity.capture(
+          id: 'capture-1',
+          agentId: _agentId,
+          transcript: 'test',
+          capturedAt: _now,
+          createdAt: _now,
+          vectorClock: null,
+        ) as CaptureEntity;
         agentEntities[capture.id] = capture;
 
         final result = await createService().executeTool(
@@ -3010,16 +2947,14 @@ void main() {
         // only one a competent model has for a transcript like "Nothing much
         // on today." Rejecting it left no compliant move: invent an item, or
         // skip the call and trip the forced retry.
-        final capture =
-            AgentDomainEntity.capture(
-                  id: 'capture-1',
-                  agentId: _agentId,
-                  transcript: 'Nothing much on today.',
-                  capturedAt: _now,
-                  createdAt: _now,
-                  vectorClock: null,
-                )
-                as CaptureEntity;
+        final capture = AgentDomainEntity.capture(
+          id: 'capture-1',
+          agentId: _agentId,
+          transcript: 'Nothing much on today.',
+          capturedAt: _now,
+          createdAt: _now,
+          vectorClock: null,
+        ) as CaptureEntity;
         agentEntities[capture.id] = capture;
 
         final result = await withClock(Clock.fixed(_now), () {
@@ -3054,16 +2989,14 @@ void main() {
         // replaces the capture's items wholesale, so a model correcting itself
         // to "nothing here" must not leave the earlier queue in the reconcile
         // panel.
-        final capture =
-            AgentDomainEntity.capture(
-                  id: 'capture-1',
-                  agentId: _agentId,
-                  transcript: 'Nothing much on today.',
-                  capturedAt: _now,
-                  createdAt: _now,
-                  vectorClock: null,
-                )
-                as CaptureEntity;
+        final capture = AgentDomainEntity.capture(
+          id: 'capture-1',
+          agentId: _agentId,
+          transcript: 'Nothing much on today.',
+          capturedAt: _now,
+          createdAt: _now,
+          vectorClock: null,
+        ) as CaptureEntity;
         agentEntities[capture.id] = capture;
         final service = createService();
 
@@ -3166,16 +3099,14 @@ void main() {
     test(
       'persistParsedItems demotes a matched-but-closed task to newTask',
       () async {
-        final capture =
-            AgentDomainEntity.capture(
-                  id: 'capture-1',
-                  agentId: _agentId,
-                  transcript: 'prep',
-                  capturedAt: _now,
-                  createdAt: _now,
-                  vectorClock: null,
-                )
-                as CaptureEntity;
+        final capture = AgentDomainEntity.capture(
+          id: 'capture-1',
+          agentId: _agentId,
+          transcript: 'prep',
+          capturedAt: _now,
+          createdAt: _now,
+          vectorClock: null,
+        ) as CaptureEntity;
         agentEntities[capture.id] = capture;
         journalEntities['task-done'] = _task(
           id: 'task-done',
@@ -3209,16 +3140,14 @@ void main() {
       'persistParsedItems promotes kind to matched when auto-link succeeds '
       'and model omits kind',
       () async {
-        final capture =
-            AgentDomainEntity.capture(
-                  id: 'capture-1',
-                  agentId: _agentId,
-                  transcript: 'prep',
-                  capturedAt: _now,
-                  createdAt: _now,
-                  vectorClock: null,
-                )
-                as CaptureEntity;
+        final capture = AgentDomainEntity.capture(
+          id: 'capture-1',
+          agentId: _agentId,
+          transcript: 'prep',
+          capturedAt: _now,
+          createdAt: _now,
+          vectorClock: null,
+        ) as CaptureEntity;
         agentEntities[capture.id] = capture;
         journalEntities['task-1'] = _task(
           id: 'task-1',

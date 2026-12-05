@@ -33,7 +33,7 @@ abstract final class TaskDocumentsSectionKeys {
 /// document page, and its Copy action puts the current version's markdown
 /// on the clipboard.
 class TaskDocumentsSection extends ConsumerWidget {
-  const TaskDocumentsSection({required this.taskId, super.key});
+  const new({required this.taskId, super.key});
 
   final String taskId;
 
@@ -108,7 +108,7 @@ class TaskDocumentsSection extends ConsumerWidget {
 /// Tapping the row opens the document page; the Copy action copies the
 /// current version's markdown, and is offered only once there is one.
 class TaskDocumentRow extends ConsumerWidget {
-  const TaskDocumentRow({
+  const new({
     required this.taskId,
     required this.document,
     super.key,

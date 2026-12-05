@@ -60,22 +60,20 @@ void main() {
   late List<AgentDomainEntity> upserts;
   late RelationshipAgentWorkflow workflow;
 
-  AgentIdentityEntity identity() =>
-      AgentDomainEntity.agent(
-            id: agentId,
-            agentId: agentId,
-            kind: AgentKinds.relationshipAgent,
-            displayName: 'Anna',
-            lifecycle: AgentLifecycle.active,
-            mode: AgentInteractionMode.autonomous,
-            allowedCategoryIds: const {},
-            currentStateId: '$agentId:state',
-            config: const AgentConfig(),
-            createdAt: testDate,
-            updatedAt: testDate,
-            vectorClock: null,
-          )
-          as AgentIdentityEntity;
+  AgentIdentityEntity identity() => AgentDomainEntity.agent(
+    id: agentId,
+    agentId: agentId,
+    kind: AgentKinds.relationshipAgent,
+    displayName: 'Anna',
+    lifecycle: AgentLifecycle.active,
+    mode: AgentInteractionMode.autonomous,
+    allowedCategoryIds: const {},
+    currentStateId: '$agentId:state',
+    config: const AgentConfig(),
+    createdAt: testDate,
+    updatedAt: testDate,
+    vectorClock: null,
+  ) as AgentIdentityEntity;
 
   Metadata meta(String id, {DateTime? dateFrom, DateTime? deletedAt}) =>
       Metadata(
@@ -119,30 +117,26 @@ void main() {
     ),
   );
 
-  final meliousProvider =
-      AiConfig.inferenceProvider(
-            id: 'melious-provider',
-            baseUrl: 'https://api.melious.ai',
-            apiKey: 'key',
-            name: 'Melious',
-            createdAt: DateTime(2026),
-            inferenceProviderType: InferenceProviderType.melious,
-          )
-          as AiConfigInferenceProvider;
-  final glmModel =
-      AiConfig.model(
-            id: 'model-glm',
-            name: 'GLM 5.2',
-            providerModelId: 'glm-5.2',
-            inferenceProviderId: 'melious-provider',
-            createdAt: DateTime(2026),
-            inputModalities: const [Modality.text],
-            outputModalities: const [Modality.text],
-            isReasoningModel: true,
-            supportsFunctionCalling: true,
-            description: 'glm',
-          )
-          as AiConfigModel;
+  final meliousProvider = AiConfig.inferenceProvider(
+    id: 'melious-provider',
+    baseUrl: 'https://api.melious.ai',
+    apiKey: 'key',
+    name: 'Melious',
+    createdAt: DateTime(2026),
+    inferenceProviderType: InferenceProviderType.melious,
+  ) as AiConfigInferenceProvider;
+  final glmModel = AiConfig.model(
+    id: 'model-glm',
+    name: 'GLM 5.2',
+    providerModelId: 'glm-5.2',
+    inferenceProviderId: 'melious-provider',
+    createdAt: DateTime(2026),
+    inputModalities: const [Modality.text],
+    outputModalities: const [Modality.text],
+    isReasoningModel: true,
+    supportsFunctionCalling: true,
+    description: 'glm',
+  ) as AiConfigModel;
 
   void stubGlmResolution() {
     when(
@@ -346,18 +340,17 @@ void main() {
   test('a refresh armed for evidence that has changed since stands down '
       'without inference', () async {
     stubGlmResolution();
-    conversationRepository.sendMessageDelegate =
-        ({
-          required conversationId,
-          required message,
-          required model,
-          required provider,
-          required inferenceRepo,
-          tools,
-          toolChoice,
-          temperature = 0,
-          strategy,
-        }) async => null;
+    conversationRepository.sendMessageDelegate = ({
+      required conversationId,
+      required message,
+      required model,
+      required provider,
+      required inferenceRepo,
+      tools,
+      toolChoice,
+      temperature = 0,
+      strategy,
+    }) async => null;
 
     final result = await run(
       tokens: {
@@ -531,18 +524,17 @@ void main() {
     );
     conversationRepository
       ..maxDelegateCalls = 1
-      ..sendMessageDelegate =
-          ({
-            required conversationId,
-            required message,
-            required model,
-            required provider,
-            required inferenceRepo,
-            tools,
-            toolChoice,
-            temperature = 0,
-            strategy,
-          }) async => null;
+      ..sendMessageDelegate = ({
+        required conversationId,
+        required message,
+        required model,
+        required provider,
+        required inferenceRepo,
+        tools,
+        toolChoice,
+        temperature = 0,
+        strategy,
+      }) async => null;
 
     await run(tokens: {relationshipReportRefreshTriggerToken});
 
@@ -656,18 +648,17 @@ void main() {
     ).thenAnswer(
       (_) async => [
         AgentDomainEntity.agentMessage(
-              id: id,
-              agentId: agentId,
-              threadId: id,
-              kind: AgentMessageKind.action,
-              createdAt: DateTime(2026, 3, 2),
-              vectorClock: null,
-              metadata: const AgentMessageMetadata(
-                toolName: relationshipObservationDigestToolName,
-              ),
-              contentEntryId: '$id:payload',
-            )
-            as AgentMessageEntity,
+          id: id,
+          agentId: agentId,
+          threadId: id,
+          kind: AgentMessageKind.action,
+          createdAt: DateTime(2026, 3, 2),
+          vectorClock: null,
+          metadata: const AgentMessageMetadata(
+            toolName: relationshipObservationDigestToolName,
+          ),
+          contentEntryId: '$id:payload',
+        ) as AgentMessageEntity,
       ],
     );
     when(() => repository.getEntity('$id:payload')).thenAnswer(
@@ -865,16 +856,14 @@ void main() {
         ),
       ).thenAnswer((_) async => [checkIn('c-2', DateTime(2026, 8, 15, 18))]);
       when(() => repository.getLatestReport(any(), any())).thenAnswer(
-        (_) async =>
-            AgentDomainEntity.agentReport(
-                  id: 'report-0',
-                  agentId: agentId,
-                  scope: AgentReportScopes.current,
-                  createdAt: DateTime(2026, 8, 15, 20),
-                  vectorClock: null,
-                  content: 'covered',
-                )
-                as AgentReportEntity,
+        (_) async => AgentDomainEntity.agentReport(
+          id: 'report-0',
+          agentId: agentId,
+          scope: AgentReportScopes.current,
+          createdAt: DateTime(2026, 8, 15, 20),
+          vectorClock: null,
+          content: 'covered',
+        ) as AgentReportEntity,
       );
       final result = await run(
         tokens: {relationshipEscalationWorkspaceKey('2026-08-08')},
@@ -998,16 +987,14 @@ void main() {
       dueDayUtc: DateTime.utc(2026, 8, 8),
       dueDayKey: '2026-08-08',
     );
-    final covered =
-        AgentDomainEntity.agentReport(
-              id: 'report-0',
-              agentId: agentId,
-              scope: AgentReportScopes.current,
-              createdAt: DateTime.utc(2026, 8, 15, 20),
-              vectorClock: null,
-              content: 'covered',
-            )
-            as AgentReportEntity;
+    final covered = AgentDomainEntity.agentReport(
+      id: 'report-0',
+      agentId: agentId,
+      scope: AgentReportScopes.current,
+      createdAt: DateTime.utc(2026, 8, 15, 20),
+      vectorClock: null,
+      content: 'covered',
+    ) as AgentReportEntity;
 
     test('stands down when the cadence is not due and the briefing covers '
         'the evidence', () {
@@ -1416,28 +1403,25 @@ void main() {
 
     AgentReportEntity publishedReport(String dueDayKey) =>
         AgentDomainEntity.agentReport(
-              id: 'report-published',
-              agentId: agentId,
-              scope: AgentReportScopes.current,
-              createdAt: testDate,
-              vectorClock: null,
-              content: 'standing',
-              provenance: <String, Object?>{'dueDayKey': dueDayKey},
-            )
-            as AgentReportEntity;
+          id: 'report-published',
+          agentId: agentId,
+          scope: AgentReportScopes.current,
+          createdAt: testDate,
+          vectorClock: null,
+          content: 'standing',
+          provenance: <String, Object?>{'dueDayKey': dueDayKey},
+        ) as AgentReportEntity;
 
     void stubHeadPointingAt(AgentReportEntity report) {
       when(() => repository.getReportHead(any(), any())).thenAnswer(
-        (_) async =>
-            AgentDomainEntity.agentReportHead(
-                  id: 'head-1',
-                  agentId: agentId,
-                  scope: AgentReportScopes.current,
-                  reportId: report.id,
-                  updatedAt: testDate,
-                  vectorClock: null,
-                )
-                as AgentReportHeadEntity,
+        (_) async => AgentDomainEntity.agentReportHead(
+          id: 'head-1',
+          agentId: agentId,
+          scope: AgentReportScopes.current,
+          reportId: report.id,
+          updatedAt: testDate,
+          vectorClock: null,
+        ) as AgentReportHeadEntity,
       );
       when(
         () => repository.getEntity(report.id),
@@ -1521,18 +1505,16 @@ void main() {
         'despite the equal stamp — it carries the head it replaces (ADR 0068 '
         'addendum)', () async {
       final published = publishedReport('2026-08-08');
-      final stored =
-          AgentDomainEntity.agentReportHead(
-                id: 'head-1',
-                agentId: agentId,
-                scope: AgentReportScopes.current,
-                reportId: published.id,
-                // The first briefing for this due day stamped the same
-                // instant this one will.
-                updatedAt: DateTime.utc(2026, 8, 8, 23, 59, 59),
-                vectorClock: const VectorClock({'peer': 4}),
-              )
-              as AgentReportHeadEntity;
+      final stored = AgentDomainEntity.agentReportHead(
+        id: 'head-1',
+        agentId: agentId,
+        scope: AgentReportScopes.current,
+        reportId: published.id,
+        // The first briefing for this due day stamped the same
+        // instant this one will.
+        updatedAt: DateTime.utc(2026, 8, 8, 23, 59, 59),
+        vectorClock: const VectorClock({'peer': 4}),
+      ) as AgentReportHeadEntity;
       when(
         () => repository.getReportHead(any(), any()),
       ).thenAnswer((_) async => stored);
@@ -1546,9 +1528,10 @@ void main() {
       final head = upserts.whereType<AgentReportHeadEntity>().single;
       expect(head.updatedAt, stored.updatedAt);
       // What AgentSyncService persists for this write over the stored head.
-      final resolved =
-          resolveLocalAgentWrite(persisted: stored, write: head)
-              as AgentReportHeadEntity;
+      final resolved = resolveLocalAgentWrite(
+        persisted: stored,
+        write: head,
+      ) as AgentReportHeadEntity;
       expect(
         resolved.reportId,
         upserts.whereType<AgentReportEntity>().single.id,
@@ -1572,14 +1555,13 @@ void main() {
         'pin the head forever', () async {
       stubHeadPointingAt(
         AgentDomainEntity.agentReport(
-              id: 'report-legacy',
-              agentId: agentId,
-              scope: AgentReportScopes.current,
-              createdAt: testDate,
-              vectorClock: null,
-              content: 'standing',
-            )
-            as AgentReportEntity,
+          id: 'report-legacy',
+          agentId: agentId,
+          scope: AgentReportScopes.current,
+          createdAt: testDate,
+          vectorClock: null,
+          content: 'standing',
+        ) as AgentReportEntity,
       );
 
       final result = await publishBriefing();
@@ -1970,18 +1952,16 @@ void main() {
   AgentMessageEntity sourceTurn({
     String? owner,
     String? contentEntryId = 'payload-1',
-  }) =>
-      AgentDomainEntity.agentMessage(
-            id: 'msg-1',
-            agentId: owner ?? agentId,
-            threadId: 'thread-0',
-            kind: AgentMessageKind.user,
-            createdAt: testDate,
-            vectorClock: null,
-            contentEntryId: contentEntryId,
-            metadata: const AgentMessageMetadata(),
-          )
-          as AgentMessageEntity;
+  }) => AgentDomainEntity.agentMessage(
+    id: 'msg-1',
+    agentId: owner ?? agentId,
+    threadId: 'thread-0',
+    kind: AgentMessageKind.user,
+    createdAt: testDate,
+    vectorClock: null,
+    contentEntryId: contentEntryId,
+    metadata: const AgentMessageMetadata(),
+  ) as AgentMessageEntity;
 
   Future<WakeResult> runUserMessage() => withClock(
     Clock.fixed(now),
@@ -2021,15 +2001,13 @@ void main() {
       () => repository.getEntity('msg-1'),
     ).thenAnswer((_) async => sourceTurn());
     when(() => repository.getEntity('payload-1')).thenAnswer(
-      (_) async =>
-          AgentDomainEntity.agentMessagePayload(
-                id: 'payload-1',
-                agentId: agentId,
-                createdAt: testDate,
-                vectorClock: null,
-                content: const <String, Object?>{'text': '  How is Anna?  '},
-              )
-              as AgentMessagePayloadEntity,
+      (_) async => AgentDomainEntity.agentMessagePayload(
+        id: 'payload-1',
+        agentId: agentId,
+        createdAt: testDate,
+        vectorClock: null,
+        content: const <String, Object?>{'text': '  How is Anna?  '},
+      ) as AgentMessagePayloadEntity,
     );
     // No provider stubs: the delegated interactive run reaches the model
     // resolution step and fails THERE — proof the €0 gates admitted it.
@@ -2044,15 +2022,13 @@ void main() {
       () => repository.getEntity('msg-1'),
     ).thenAnswer((_) async => sourceTurn());
     when(() => repository.getEntity('payload-1')).thenAnswer(
-      (_) async =>
-          AgentDomainEntity.agentMessagePayload(
-                id: 'payload-1',
-                agentId: agentId,
-                createdAt: testDate,
-                vectorClock: null,
-                content: const <String, Object?>{'text': 'How is Anna?'},
-              )
-              as AgentMessagePayloadEntity,
+      (_) async => AgentDomainEntity.agentMessagePayload(
+        id: 'payload-1',
+        agentId: agentId,
+        createdAt: testDate,
+        vectorClock: null,
+        content: const <String, Object?>{'text': 'How is Anna?'},
+      ) as AgentMessagePayloadEntity,
     );
     stubGlmResolution();
     conversationRepository.sendMessageDelegate =
@@ -2300,18 +2276,17 @@ void main() {
   test('an interactive turn that never produces a visible reply fails '
       'loudly instead of silently swallowing the user message', () async {
     stubGlmResolution();
-    conversationRepository.sendMessageDelegate =
-        ({
-          required conversationId,
-          required message,
-          required model,
-          required provider,
-          required inferenceRepo,
-          tools,
-          toolChoice,
-          temperature = 0,
-          strategy,
-        }) async => null;
+    conversationRepository.sendMessageDelegate = ({
+      required conversationId,
+      required message,
+      required model,
+      required provider,
+      required inferenceRepo,
+      tools,
+      toolChoice,
+      temperature = 0,
+      strategy,
+    }) async => null;
 
     final result = await run(pendingUserMessage: 'How is Anna?');
     expect(result.success, isFalse);
@@ -2567,20 +2542,18 @@ void main() {
     // The configured model catalogue holds ONLY the profile's model — the
     // default melious route cannot resolve, so success proves the
     // person-profile route was taken.
-    final claudeModel =
-        AiConfig.model(
-              id: 'model-claude',
-              name: 'Claude',
-              providerModelId: 'claude-x',
-              inferenceProviderId: 'anthropic-provider',
-              createdAt: DateTime(2026),
-              inputModalities: const [Modality.text],
-              outputModalities: const [Modality.text],
-              isReasoningModel: true,
-              supportsFunctionCalling: true,
-              description: 'claude',
-            )
-            as AiConfigModel;
+    final claudeModel = AiConfig.model(
+      id: 'model-claude',
+      name: 'Claude',
+      providerModelId: 'claude-x',
+      inferenceProviderId: 'anthropic-provider',
+      createdAt: DateTime(2026),
+      inputModalities: const [Modality.text],
+      outputModalities: const [Modality.text],
+      isReasoningModel: true,
+      supportsFunctionCalling: true,
+      description: 'claude',
+    ) as AiConfigModel;
     when(
       () => aiConfigRepository.getConfigsByType(AiConfigType.model),
     ).thenAnswer((_) async => [claudeModel]);
@@ -2630,30 +2603,26 @@ void main() {
   });
 
   group('resolveRelationshipAgentModel — the chain (ADR 0040 Decision 6)', () {
-    final anthropicProvider =
-        AiConfig.inferenceProvider(
-              id: 'anthropic-provider',
-              baseUrl: 'https://api.anthropic.com',
-              apiKey: 'key',
-              name: 'Anthropic',
-              createdAt: DateTime(2026),
-              inferenceProviderType: InferenceProviderType.anthropic,
-            )
-            as AiConfigInferenceProvider;
-    final claudeModel =
-        AiConfig.model(
-              id: 'model-claude',
-              name: 'Claude',
-              providerModelId: 'claude-x',
-              inferenceProviderId: 'anthropic-provider',
-              createdAt: DateTime(2026),
-              inputModalities: const [Modality.text],
-              outputModalities: const [Modality.text],
-              isReasoningModel: true,
-              supportsFunctionCalling: true,
-              description: 'claude',
-            )
-            as AiConfigModel;
+    final anthropicProvider = AiConfig.inferenceProvider(
+      id: 'anthropic-provider',
+      baseUrl: 'https://api.anthropic.com',
+      apiKey: 'key',
+      name: 'Anthropic',
+      createdAt: DateTime(2026),
+      inferenceProviderType: InferenceProviderType.anthropic,
+    ) as AiConfigInferenceProvider;
+    final claudeModel = AiConfig.model(
+      id: 'model-claude',
+      name: 'Claude',
+      providerModelId: 'claude-x',
+      inferenceProviderId: 'anthropic-provider',
+      createdAt: DateTime(2026),
+      inputModalities: const [Modality.text],
+      outputModalities: const [Modality.text],
+      isReasoningModel: true,
+      supportsFunctionCalling: true,
+      description: 'claude',
+    ) as AiConfigModel;
 
     RelationshipEntry personInCategory({String? profileId}) =>
         relationship(profileId: profileId).copyWith(
@@ -3361,18 +3330,17 @@ void main() {
         ),
       ).thenAnswer((_) async => closed);
       stubGlmResolution();
-      conversationRepository.sendMessageDelegate =
-          ({
-            required conversationId,
-            required message,
-            required model,
-            required provider,
-            required inferenceRepo,
-            tools,
-            toolChoice,
-            temperature = 0,
-            strategy,
-          }) async => throw Exception('provider exploded');
+      conversationRepository.sendMessageDelegate = ({
+        required conversationId,
+        required message,
+        required model,
+        required provider,
+        required inferenceRepo,
+        tools,
+        toolChoice,
+        temperature = 0,
+        strategy,
+      }) async => throw Exception('provider exploded');
 
       final result = await run(
         tokens: {relationshipEscalationWorkspaceKey('2026-08-08')},
@@ -3393,18 +3361,16 @@ void main() {
       int failures = 0,
       DateTime? lastWakeAt,
       DateTime? lastWakeFailedAt,
-    }) =>
-        AgentDomainEntity.agentState(
-              id: '$agentId:state',
-              agentId: agentId,
-              slots: const AgentSlots(),
-              updatedAt: testDate,
-              vectorClock: null,
-              consecutiveFailureCount: failures,
-              lastWakeAt: lastWakeAt,
-              lastWakeFailedAt: lastWakeFailedAt,
-            )
-            as AgentStateEntity;
+    }) => AgentDomainEntity.agentState(
+      id: '$agentId:state',
+      agentId: agentId,
+      slots: const AgentSlots(),
+      updatedAt: testDate,
+      vectorClock: null,
+      consecutiveFailureCount: failures,
+      lastWakeAt: lastWakeAt,
+      lastWakeFailedAt: lastWakeFailedAt,
+    ) as AgentStateEntity;
 
     test(
       'missing configuration backs off exponentially with a one-day cap',
@@ -3469,18 +3435,17 @@ void main() {
 
     void explodingModel() {
       stubGlmResolution();
-      conversationRepository.sendMessageDelegate =
-          ({
-            required conversationId,
-            required message,
-            required model,
-            required provider,
-            required inferenceRepo,
-            tools,
-            toolChoice,
-            temperature = 0,
-            strategy,
-          }) async => throw Exception('provider exploded');
+      conversationRepository.sendMessageDelegate = ({
+        required conversationId,
+        required message,
+        required model,
+        required provider,
+        required inferenceRepo,
+        tools,
+        toolChoice,
+        temperature = 0,
+        strategy,
+      }) async => throw Exception('provider exploded');
     }
 
     AgentStateEntity stamped() => upserts.whereType<AgentStateEntity>().single;

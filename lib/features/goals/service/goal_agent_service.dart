@@ -29,7 +29,7 @@ import 'package:lotti/services/db_notification.dart';
 /// leaves this method live — subscribed to its signals and armed with its
 /// first cadence tick.
 class GoalAgentService {
-  GoalAgentService({
+  new({
     required this._agentService,
     required this._repository,
     required this._syncService,
@@ -142,24 +142,22 @@ class GoalAgentService {
           agentId: agentId,
         );
         final versionId = '${identity.agentId}:spec-v1';
-        spec =
-            AgentDomainEntity.goalSpecVersion(
-                  id: versionId,
-                  agentId: identity.agentId,
-                  version: 1,
-                  status: GoalSpecVersionStatus.active,
-                  authoredBy: 'user',
-                  title: title,
-                  statement: statement,
-                  criteria: criteria,
-                  createdAt: now,
-                  vectorClock: null,
-                  startDate: startDate,
-                  targetDate: targetDate,
-                  rationale: rationale,
-                  checkInsAreSubstance: checkInsAreSubstance,
-                )
-                as GoalSpecVersionEntity;
+        spec = AgentDomainEntity.goalSpecVersion(
+          id: versionId,
+          agentId: identity.agentId,
+          version: 1,
+          status: GoalSpecVersionStatus.active,
+          authoredBy: 'user',
+          title: title,
+          statement: statement,
+          criteria: criteria,
+          createdAt: now,
+          vectorClock: null,
+          startDate: startDate,
+          targetDate: targetDate,
+          rationale: rationale,
+          checkInsAreSubstance: checkInsAreSubstance,
+        ) as GoalSpecVersionEntity;
         await _syncService.upsertEntity(spec);
         await _syncService.upsertEntity(
           AgentDomainEntity.goalSpecHead(

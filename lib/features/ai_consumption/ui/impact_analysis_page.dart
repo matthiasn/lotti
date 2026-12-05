@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// Thin route host around [ImpactAnalysisBody]; the Settings `ai-usage` panel
 /// embeds the body directly, so all dashboard behavior lives there.
 class ImpactAnalysisPage extends StatelessWidget {
-  const ImpactAnalysisPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {

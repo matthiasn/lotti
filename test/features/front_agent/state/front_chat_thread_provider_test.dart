@@ -18,7 +18,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../mocks/mocks.dart';
 
 class _CountingBuilder extends FrontChatThreadBuilder {
-  _CountingBuilder(this.specialists) : super(repository: MockAgentRepository());
+  new(this.specialists) : super(repository: MockAgentRepository());
 
   final Set<String> specialists;
   int builds = 0;

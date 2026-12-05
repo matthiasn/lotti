@@ -15,7 +15,7 @@ import 'package:openai_dart/openai_dart.dart';
 /// - Thought signatures for multi-turn function calling
 /// - Signature collection from responses
 class CloudInferenceWrapper implements InferenceRepositoryInterface {
-  CloudInferenceWrapper({
+  new({
     required this.cloudRepository,
     this.geminiThinkingMode,
     this.reasoningEffort,

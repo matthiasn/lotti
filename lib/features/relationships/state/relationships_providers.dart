@@ -127,8 +127,7 @@ typedef RelationshipDetail = ({
 /// a session that browsed many people would otherwise accumulate a listener
 /// per visited id.
 class RelationshipDetailController extends AsyncNotifier<RelationshipDetail?> {
-  RelationshipDetailController([String? relationshipId])
-    : _relationshipId = relationshipId ?? '';
+  new([String? relationshipId]) : _relationshipId = relationshipId ?? '';
 
   final String _relationshipId;
   StreamSubscription<Set<String>>? _subscription;

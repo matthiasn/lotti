@@ -17,7 +17,7 @@ import 'package:lotti/database/agents/agent_repository.dart'
 /// [AgentRepoCore.getEntitiesByIds] so the synced log remains the source of
 /// truth.
 class AgentAttentionProjection {
-  AgentAttentionProjection(this._db, this._core);
+  new(this._db, this._core);
 
   final AgentDatabase _db;
   final AgentRepoCore _core;

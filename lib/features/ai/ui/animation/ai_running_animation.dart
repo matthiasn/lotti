@@ -59,7 +59,7 @@ void _listenForInferenceErrors({
 /// `default*` statics expose the shared shader defaults so other surfaces
 /// can match this look.
 class AiRunningDecoderBars extends ConsumerWidget {
-  const AiRunningDecoderBars({
+  const new({
     required this.entryId,
     required this.responseTypes,
     this.height = defaultHeight,
@@ -143,7 +143,7 @@ class AiRunningDecoderBars extends ConsumerWidget {
 /// lifts, then grow in; bars in, or on their way in, keep going. A host whose own motion would run into the
 /// bars' growth — the task bar's Stop flying home — holds them for it.
 class AiRunningHold extends InheritedWidget {
-  const AiRunningHold({required this.held, required super.child, super.key});
+  const new({required this.held, required super.child, super.key});
 
   final bool held;
 
@@ -169,7 +169,7 @@ class AiRunningHold extends InheritedWidget {
 /// bar — can show the same "AI is thinking" shader driven by their own
 /// busy signal.
 class AiThinkingShaderPresence extends StatefulWidget {
-  const AiThinkingShaderPresence({
+  const new({
     required this.isRunning,
     this.height = AiRunningDecoderBars.defaultHeight,
     this.speed = AiRunningDecoderBars.defaultSpeed,

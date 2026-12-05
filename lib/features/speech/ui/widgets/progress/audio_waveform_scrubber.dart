@@ -19,7 +19,7 @@ const double kAudioWaveformTargetBarSpacing = 3;
 /// Displays a tappable/dragable waveform visualization mirroring the progress
 /// bar semantics.
 class AudioWaveformScrubber extends StatefulWidget {
-  const AudioWaveformScrubber({
+  const new({
     required this.amplitudes,
     required this.progress,
     required this.buffered,
@@ -221,7 +221,7 @@ class _AudioWaveformScrubberState extends State<AudioWaveformScrubber> {
 }
 
 class _WaveformPainter extends CustomPainter {
-  _WaveformPainter({
+  new({
     required this.amplitudes,
     required this.progressRatio,
     required this.bufferedRatio,

@@ -8,7 +8,7 @@ import 'package:openai_dart/openai_dart.dart';
 /// - Handles multi-turn interactions
 /// - Flexible for various use cases
 class ConversationManager {
-  ConversationManager({
+  new({
     this.maxTurns = 20,
     this.maxHistorySize = 100,
   });

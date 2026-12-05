@@ -23,7 +23,7 @@ import 'package:material_ui/material_ui.dart';
 /// spinner would otherwise each contribute their own node, and none of them
 /// would say `button`.
 class DesignSystemIconAction extends StatelessWidget {
-  const DesignSystemIconAction({
+  const new({
     required this.icon,
     required this.tooltip,
     required this.onPressed,

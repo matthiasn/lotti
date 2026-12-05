@@ -1,7 +1,7 @@
 part of 'ai_shader_animations_widgetbook.dart';
 
 class _ThinkingShaderConfig {
-  const _ThinkingShaderConfig({
+  const new({
     required this.width,
     required this.height,
     required this.speed,

@@ -141,7 +141,7 @@ void main() {
 // ---------------------------------------------------------------------------
 
 class _GeneratedEntryText {
-  const _GeneratedEntryText({
+  const new({
     required this.plainTextSlot,
     required this.markdownSlot,
     required this.quillSlot,

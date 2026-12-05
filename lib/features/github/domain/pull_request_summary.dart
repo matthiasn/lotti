@@ -15,7 +15,7 @@ const pullRequestTldrMaxChars = 1200;
 /// The two tiers of a pull request summary.
 @immutable
 class PullRequestSummary {
-  const PullRequestSummary({required this.oneLiner, required this.tldr});
+  const new({required this.oneLiner, required this.tldr});
 
   /// One sentence, the subtitle of the pull request in the task; null for a
   /// summary that has only a TL;DR.

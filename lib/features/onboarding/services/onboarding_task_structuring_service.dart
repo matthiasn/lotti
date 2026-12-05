@@ -18,7 +18,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// simple action that implies no sub-steps.
 @immutable
 class OnboardingStructuredTask {
-  const OnboardingStructuredTask({
+  const new({
     required this.title,
     required this.checklistItems,
   });
@@ -63,7 +63,7 @@ enum OnboardingStructuringFailure {
 /// Raised when a transcript could not be structured. The [failure] reason is
 /// safe to record as a funnel dimension.
 class OnboardingStructuringException implements Exception {
-  const OnboardingStructuringException(this.failure);
+  const new(this.failure);
 
   final OnboardingStructuringFailure failure;
 
@@ -80,7 +80,7 @@ class OnboardingStructuringException implements Exception {
 /// caller materialises the result into a real task separately so the failure
 /// path can soft-land on a title-only task.
 class OnboardingTaskStructuringService {
-  OnboardingTaskStructuringService({
+  new({
     required this._cloudInferenceRepository,
     required this._aiConfigRepository,
     required this._categoryRepository,

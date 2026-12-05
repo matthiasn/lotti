@@ -10,7 +10,7 @@ import 'package:lotti/features/github/service/pull_request_service.dart';
 /// [PullRequestService.link] the picker uses, so a pull request another task
 /// took meanwhile is refused (`specs/tla/PullRequestAssignment.tla`).
 class PullRequestLinkSuggestions implements PullRequestLinkSource {
-  PullRequestLinkSuggestions({
+  new({
     required PullRequestRepository repository,
     required this._service,
     required Future<bool> Function() hasToken,

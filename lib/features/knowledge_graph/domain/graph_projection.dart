@@ -2,7 +2,7 @@ import 'package:lotti/features/knowledge_graph/domain/graph_models.dart';
 
 /// Filters applied before a raw graph is projected into the bounded local view.
 class GraphProjectionFilters {
-  const GraphProjectionFilters({
+  const new({
     this.edgeKinds = const {},
     this.nodeTypes = const {},
     this.categoryIds = const {},
@@ -47,7 +47,7 @@ class GraphProjectionFilters {
 /// A bounded graph for the main canvas plus the raw membership of collapsed
 /// display nodes.
 class GraphProjection {
-  const GraphProjection({
+  const new({
     required this.scenario,
     required this.aggregateMembers,
     required this.visibleRawIds,
@@ -73,7 +73,7 @@ String graphAggregateId({
 ].join(':');
 
 class _Neighbor {
-  const _Neighbor(this.node, this.edge);
+  const new(this.node, this.edge);
 
   final GraphNode node;
   final GraphEdge edge;

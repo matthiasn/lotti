@@ -16,7 +16,7 @@ String _generatedMetricKey(_GeneratedMetricKeySlot slot) {
 }
 
 class _GeneratedMetricEntry {
-  const _GeneratedMetricEntry({
+  const new({
     required this.keySlot,
     required this.value,
   });
@@ -33,7 +33,7 @@ class _GeneratedMetricEntry {
 }
 
 class _GeneratedMetricsScenario {
-  const _GeneratedMetricsScenario({
+  const new({
     required this.entries,
     required this.sentCount,
   });

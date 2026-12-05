@@ -13,7 +13,7 @@ const double _kBorderAlpha = 0.12;
 /// clear affordance, and a dropdown chevron. The actual picking happens
 /// in whatever modal [onTap] opens.
 class SettingsPickerField extends StatelessWidget {
-  const SettingsPickerField({
+  const new({
     required this.onTap,
     this.label,
     this.valueText,

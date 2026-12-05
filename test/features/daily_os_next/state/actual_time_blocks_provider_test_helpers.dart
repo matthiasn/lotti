@@ -38,18 +38,17 @@ JournalEntry hEntry({
   DateTime? deletedAt,
 }) {
   return JournalEntity.journalEntry(
-        meta: Metadata(
-          id: id,
-          createdAt: day,
-          updatedAt: day,
-          dateFrom: day.add(Duration(hours: startHour)),
-          dateTo: day.add(Duration(hours: endHour)),
-          categoryId: categoryId,
-          deletedAt: deletedAt,
-        ),
-        entryText: text == null ? null : EntryText(plainText: text),
-      )
-      as JournalEntry;
+    meta: Metadata(
+      id: id,
+      createdAt: day,
+      updatedAt: day,
+      dateFrom: day.add(Duration(hours: startHour)),
+      dateTo: day.add(Duration(hours: endHour)),
+      categoryId: categoryId,
+      deletedAt: deletedAt,
+    ),
+    entryText: text == null ? null : EntryText(plainText: text),
+  ) as JournalEntry;
 }
 
 Task hTask({
@@ -59,27 +58,26 @@ Task hTask({
   required DateTime day,
 }) {
   return JournalEntity.task(
-        meta: Metadata(
-          id: id,
-          createdAt: day,
-          updatedAt: day,
-          dateFrom: day,
-          dateTo: day,
-          categoryId: categoryId,
-        ),
-        data: TaskData(
-          status: TaskStatus.open(
-            id: '$id-status',
-            createdAt: day,
-            utcOffset: 0,
-          ),
-          dateFrom: day,
-          dateTo: day,
-          statusHistory: const [],
-          title: title,
-        ),
-      )
-      as Task;
+    meta: Metadata(
+      id: id,
+      createdAt: day,
+      updatedAt: day,
+      dateFrom: day,
+      dateTo: day,
+      categoryId: categoryId,
+    ),
+    data: TaskData(
+      status: TaskStatus.open(
+        id: '$id-status',
+        createdAt: day,
+        utcOffset: 0,
+      ),
+      dateFrom: day,
+      dateTo: day,
+      statusHistory: const [],
+      title: title,
+    ),
+  ) as Task;
 }
 
 CategoryDefinition hCategory({
@@ -114,25 +112,24 @@ WorkoutEntry hWorkout({
   final start = day.add(Duration(hours: startHour));
   final end = start.add(Duration(minutes: minutes));
   return JournalEntity.workout(
-        meta: Metadata(
-          id: id,
-          createdAt: end,
-          updatedAt: end,
-          dateFrom: start,
-          dateTo: end,
-        ),
-        data: WorkoutData(
-          dateFrom: start,
-          dateTo: end,
-          id: id,
-          workoutType: workoutType,
-          energy: 180,
-          distance: 3400,
-          source: 'com.apple.health',
-        ),
-        entryText: text == null ? null : EntryText(plainText: text),
-      )
-      as WorkoutEntry;
+    meta: Metadata(
+      id: id,
+      createdAt: end,
+      updatedAt: end,
+      dateFrom: start,
+      dateTo: end,
+    ),
+    data: WorkoutData(
+      dateFrom: start,
+      dateTo: end,
+      id: id,
+      workoutType: workoutType,
+      energy: 180,
+      distance: 3400,
+      source: 'com.apple.health',
+    ),
+    entryText: text == null ? null : EntryText(plainText: text),
+  ) as WorkoutEntry;
 }
 
 /// An event the way the events page stores it: the span on `meta` (the date
@@ -149,18 +146,17 @@ JournalEvent hEvent({
   String? text,
 }) {
   return JournalEntity.event(
-        meta: Metadata(
-          id: id,
-          createdAt: day,
-          updatedAt: day,
-          dateFrom: day.add(Duration(hours: startHour)),
-          dateTo: day.add(Duration(hours: endHour)),
-          categoryId: categoryId,
-        ),
-        data: EventData(title: title, stars: 0, status: status),
-        entryText: text == null ? null : EntryText(plainText: text),
-      )
-      as JournalEvent;
+    meta: Metadata(
+      id: id,
+      createdAt: day,
+      updatedAt: day,
+      dateFrom: day.add(Duration(hours: startHour)),
+      dateTo: day.add(Duration(hours: endHour)),
+      categoryId: categoryId,
+    ),
+    data: EventData(title: title, stars: 0, status: status),
+    entryText: text == null ? null : EntryText(plainText: text),
+  ) as JournalEvent;
 }
 
 /// Reads the day's Actual lane the way the surfaces do — under a live

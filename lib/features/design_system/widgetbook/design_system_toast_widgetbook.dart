@@ -16,7 +16,7 @@ WidgetbookComponent buildDesignSystemToastWidgetbookComponent() {
 }
 
 class _ToastOverviewPage extends StatelessWidget {
-  const _ToastOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -138,7 +138,7 @@ class _ToastOverviewPage extends StatelessWidget {
 }
 
 class _ToastSection extends StatelessWidget {
-  const _ToastSection({
+  const new({
     required this.title,
     required this.child,
   });

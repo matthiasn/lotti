@@ -7,7 +7,7 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_se
 /// resolve the planner identity without depending on each other.
 class DayAgentCaptureReads {
   /// Creates the shared capture reads collaborator.
-  DayAgentCaptureReads({required this.agentRepository});
+  new({required this.agentRepository});
 
   /// Agent entity/link repository.
   final AgentRepository agentRepository;

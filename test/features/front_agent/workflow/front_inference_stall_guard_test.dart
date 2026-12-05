@@ -28,16 +28,14 @@ void main() {
   late int retries;
   late int calls;
   late int cancelled;
-  final provider =
-      AiConfig.inferenceProvider(
-            id: 'p',
-            baseUrl: 'https://example.invalid',
-            apiKey: 'k',
-            name: 'p',
-            createdAt: DateTime(2026, 11, 9),
-            inferenceProviderType: InferenceProviderType.mistral,
-          )
-          as AiConfigInferenceProvider;
+  final provider = AiConfig.inferenceProvider(
+    id: 'p',
+    baseUrl: 'https://example.invalid',
+    apiKey: 'k',
+    name: 'p',
+    createdAt: DateTime(2026, 11, 9),
+    inferenceProviderType: InferenceProviderType.mistral,
+  ) as AiConfigInferenceProvider;
 
   setUp(() {
     delegate = MockInferenceRepositoryInterface();

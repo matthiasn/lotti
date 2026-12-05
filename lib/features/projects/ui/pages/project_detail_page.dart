@@ -52,7 +52,7 @@ import 'package:material_ui/material_ui.dart';
 /// This is the desktop/settings editor; the read-first mobile/desktop detail
 /// surface is `ProjectDetailsPage`.
 class ProjectDetailPage extends ConsumerStatefulWidget {
-  const ProjectDetailPage({
+  const new({
     required this.projectId,
     this.categoryId,
     this.returnPath,
@@ -396,7 +396,7 @@ class _ProjectDetailPageState extends ConsumerState<ProjectDetailPage> {
 }
 
 class _ProjectEditorContent extends StatelessWidget {
-  const _ProjectEditorContent({
+  const new({
     required this.state,
     required this.titleController,
     required this.descriptionController,

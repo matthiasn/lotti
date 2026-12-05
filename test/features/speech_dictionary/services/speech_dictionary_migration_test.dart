@@ -31,7 +31,7 @@ CategoryDefinition _category(
 /// A device: its own journal, migrating through a persistence layer that
 /// seeds straight through that journal's recency gate, as the real one does.
 class _Device {
-  _Device(this.logger)
+  new(this.logger)
     : db = JournalDb(inMemoryDatabase: true),
       persistence = MockPersistenceLogic() {
     when(() => persistence.seedEntityDefinition(any())).thenAnswer(

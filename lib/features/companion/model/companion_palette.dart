@@ -12,7 +12,7 @@ import 'package:flutter/foundation.dart';
 /// not come from the design system's tokens.
 @immutable
 class CompanionPalette {
-  const CompanionPalette({
+  const new({
     this.hair = const Color(0xFFD9D6D1),
     this.hairBack = const Color(0xFFB9B5B0),
     this.hairShade = const Color(0xFFA39E98),

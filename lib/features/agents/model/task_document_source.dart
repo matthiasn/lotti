@@ -2,7 +2,7 @@
 /// called, and which version it shows — not its text, which is read on
 /// request ([TaskDocumentSource.read], ADR 0167 decision 7).
 class TaskDocumentSummary {
-  const TaskDocumentSummary({
+  const new({
     required this.id,
     required this.title,
     this.versionId,
@@ -31,7 +31,7 @@ class TaskDocumentSummary {
 
 /// The text of the version a document shows, with what identifies it.
 class TaskDocumentText {
-  const TaskDocumentText({
+  const new({
     required this.summary,
     required this.markdown,
   });
@@ -44,13 +44,13 @@ class TaskDocumentText {
 
 /// What writing an agent's version of a document came to.
 sealed class TaskDocumentApplyOutcome {
-  const TaskDocumentApplyOutcome();
+  const new();
 }
 
 /// The text is the document's current version: written now, or already, by
 /// an earlier application of the same write.
 class TaskDocumentApplied extends TaskDocumentApplyOutcome {
-  const TaskDocumentApplied({
+  const new({
     required this.documentId,
     required this.versionId,
   });
@@ -63,7 +63,7 @@ class TaskDocumentApplied extends TaskDocumentApplyOutcome {
 /// same way — the document moved on past the version the text was written
 /// against, or was deleted.
 class TaskDocumentApplyRefused extends TaskDocumentApplyOutcome {
-  const TaskDocumentApplyRefused({
+  const new({
     required this.reason,
     required this.permanent,
   });

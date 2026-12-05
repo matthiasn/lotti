@@ -6,9 +6,9 @@ import 'package:lotti/services/secure_storage.dart';
 /// credential store. The in-memory constructor exists solely for isolated
 /// database tests and is never used by an installed application.
 class AiApiKeyStorage {
-  AiApiKeyStorage(SecureStorage storage) : _storage = storage, _values = null;
+  new(SecureStorage storage) : _storage = storage, _values = null;
 
-  AiApiKeyStorage.inMemory() : _storage = null, _values = <String, String>{};
+  new inMemory() : _storage = null, _values = <String, String>{};
 
   final SecureStorage? _storage;
   final Map<String, String>? _values;

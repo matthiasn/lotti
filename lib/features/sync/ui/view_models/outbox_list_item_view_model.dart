@@ -9,7 +9,7 @@ import 'package:lotti/utils/entry_tools.dart';
 import 'package:material_ui/material_ui.dart';
 
 class OutboxListItemViewModel {
-  const OutboxListItemViewModel({
+  const new({
     required this.timestampLabel,
     required this.payloadKindLabel,
     required this.retriesLabel,
@@ -17,7 +17,7 @@ class OutboxListItemViewModel {
     this.subjectValue,
     this.payloadSizeLabel,
   });
-  factory OutboxListItemViewModel.fromItem({
+  factory fromItem({
     required BuildContext context,
     required OutboxItem item,
   }) {

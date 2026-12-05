@@ -20,7 +20,7 @@ import '../mocks/mocks.dart';
 import '../widget_test_utils.dart';
 
 class _FakeLinuxBackend implements LinuxLocationBackend {
-  _FakeLinuxBackend({this.result, this.error, this.closeError});
+  new({this.result, this.error, this.closeError});
 
   PortalLocation? result;
   Exception? error;
@@ -62,7 +62,7 @@ Future<Geolocation?> fakeIpGeolocationProvider({
   );
 }
 
-class FakeException extends Fake implements Exception {}
+class FakeException extends Fake implements Exception;
 
 /// The platforms [DeviceLocation] distinguishes, pinned so every branch runs
 /// on whatever host executes the suite.

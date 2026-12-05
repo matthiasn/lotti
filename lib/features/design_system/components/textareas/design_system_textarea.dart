@@ -16,7 +16,7 @@ enum DesignSystemTextareaSize {
 /// surface a counter, supply [errorText] to switch to the error state, and use
 /// [enabled] to toggle interactivity.
 class DesignSystemTextarea extends StatefulWidget {
-  const DesignSystemTextarea({
+  const new({
     this.controller,
     this.initialValue,
     this.fieldKey,
@@ -254,7 +254,7 @@ class _DesignSystemTextareaState extends State<DesignSystemTextarea> {
 }
 
 class _TextareaSpec {
-  const _TextareaSpec({
+  const new({
     required this.borderRadius,
     required this.contentPadding,
     required this.labelGap,
@@ -267,7 +267,7 @@ class _TextareaSpec {
     required this.counterStyle,
   });
 
-  factory _TextareaSpec.fromTokens(
+  factory fromTokens(
     DsTokens tokens,
     DesignSystemTextareaSize size,
   ) {

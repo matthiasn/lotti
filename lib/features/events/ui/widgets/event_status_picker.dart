@@ -48,7 +48,7 @@ Future<EventStatus?> showEventStatusPicker({
 /// trailing check on [current]. Tapping a row pops the route with that status,
 /// or with `null` when it is [current], which leaves nothing to change.
 class EventStatusModalContent extends StatelessWidget {
-  const EventStatusModalContent({required this.current, super.key});
+  const new({required this.current, super.key});
 
   final EventStatus current;
 

@@ -13,7 +13,7 @@ import 'package:lotti/features/sync/sequence/sync_sequence_tracer.dart';
 /// This is the single owner of the mutable depth/pending flags so the receive
 /// collaborator and the facade observe the same notification state.
 class SyncSequenceMissingNotifier {
-  SyncSequenceMissingNotifier({required this._tracer});
+  new({required this._tracer});
 
   final SyncSequenceTracer _tracer;
 

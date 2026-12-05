@@ -398,7 +398,7 @@ void main() {
 /// A fake [EmbeddingBackfillController] that returns a fixed state
 /// and does nothing when [backfillCategories] is called.
 class _FakeBackfillController extends EmbeddingBackfillController {
-  _FakeBackfillController(this._state);
+  new(this._state);
 
   final EmbeddingBackfillState _state;
 

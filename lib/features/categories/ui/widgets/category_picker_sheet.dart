@@ -33,19 +33,19 @@ const String _kCategoryPickerClearSentinel = '__category_picker_clear__';
 /// resolves to `null`). Use [CategorySingleResultX.categoryOrNull] when the
 /// distinction between cleared and dismissed does not matter.
 sealed class CategorySingleResult {
-  const CategorySingleResult();
+  const new();
 }
 
 /// The user picked [category].
 class CategoryPicked extends CategorySingleResult {
-  const CategoryPicked(this.category);
+  const new(this.category);
 
   final CategoryDefinition category;
 }
 
 /// The user explicitly cleared the category assignment ("none").
 class CategoryCleared extends CategorySingleResult {
-  const CategoryCleared();
+  const new();
 }
 
 extension CategorySingleResultX on CategorySingleResult? {
@@ -190,7 +190,7 @@ CategoryMultiResult resolveCategoryMultiResult({
 /// may construct it with an external [stagedNotifier] and
 /// `reserveFooterInset: false`.
 class CategoryPickerSheet extends ConsumerStatefulWidget {
-  const CategoryPickerSheet({
+  const new({
     required this.mode,
     required this.options,
     this.currentCategoryId,

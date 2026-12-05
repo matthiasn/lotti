@@ -1,7 +1,7 @@
 part of 'design_system_task_filter_sheet.dart';
 
 class _TaskFilterNavigationField extends StatelessWidget {
-  const _TaskFilterNavigationField({
+  const new({
     required this.field,
     required this.onTap,
     this.focusNode,
@@ -36,7 +36,7 @@ class _TaskFilterNavigationField extends StatelessWidget {
 }
 
 class _TaskFilterChoiceSection extends StatelessWidget {
-  const _TaskFilterChoiceSection({
+  const new({
     required this.label,
     required this.children,
     this.compact = false,
@@ -66,7 +66,7 @@ class _TaskFilterChoiceSection extends StatelessWidget {
 }
 
 class _TaskFilterPriorityGlyph extends StatelessWidget {
-  const _TaskFilterPriorityGlyph({required this.glyph})
+  const new({required this.glyph})
     : assert(
         glyph != DesignSystemTaskFilterGlyph.none,
         'Priority glyph widgets require a visible glyph.',
@@ -89,7 +89,7 @@ class _TaskFilterPriorityGlyph extends StatelessWidget {
 }
 
 class _TaskFilterSectionLabel extends StatelessWidget {
-  const _TaskFilterSectionLabel({required this.text});
+  const new({required this.text});
 
   final String text;
 
@@ -106,7 +106,7 @@ class _TaskFilterSectionLabel extends StatelessWidget {
 }
 
 class _TaskFilterToggleGroup extends StatelessWidget {
-  const _TaskFilterToggleGroup({
+  const new({
     required this.toggles,
     required this.onChanged,
   });

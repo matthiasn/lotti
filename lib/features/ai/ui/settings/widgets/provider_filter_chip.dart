@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 /// - Dark/light theme support
 /// - Optional selection state
 class ProviderFilterChip extends ConsumerWidget {
-  const ProviderFilterChip({
+  const new({
     required this.providerId,
     required this.isSelected,
     required this.onTap,

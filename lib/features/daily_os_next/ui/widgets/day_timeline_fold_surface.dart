@@ -31,7 +31,7 @@ String formatTimelineHourLabel(BuildContext context, int hour) {
 }
 
 class FoldRegionLayer extends StatelessWidget {
-  const FoldRegionLayer({
+  const new({
     required this.foldingState,
     required this.pxPerMinute,
     required this.onToggleFoldRegion,
@@ -67,7 +67,7 @@ class FoldRegionLayer extends StatelessWidget {
 }
 
 class _FoldRegionToggle extends StatelessWidget {
-  const _FoldRegionToggle({
+  const new({
     required this.region,
     required this.pxPerMinute,
     required this.onTap,
@@ -144,7 +144,7 @@ class _FoldRegionToggle extends StatelessWidget {
 }
 
 class _CompressedFoldSurface extends StatelessWidget {
-  const _CompressedFoldSurface({
+  const new({
     required this.region,
     required this.label,
   });
@@ -184,7 +184,7 @@ class _CompressedFoldSurface extends StatelessWidget {
 /// stays one long-press (or hover) away as the pill's tooltip, so what the
 /// ellipsis takes is never lost.
 class _FoldRangePill extends StatelessWidget {
-  const _FoldRangePill({required this.icon, required this.label});
+  const new({required this.icon, required this.label});
 
   final IconData icon;
   final String label;
@@ -234,7 +234,7 @@ class _FoldRangePill extends StatelessWidget {
 }
 
 class _CompressedFoldPainter extends CustomPainter {
-  const _CompressedFoldPainter({
+  const new({
     required this.hourCount,
     required this.hourHeight,
     required this.foldDepth,

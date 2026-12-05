@@ -16,7 +16,7 @@ WidgetbookComponent buildDesignSystemSplitButtonWidgetbookComponent() {
 }
 
 class _SplitButtonOverviewPage extends StatelessWidget {
-  const _SplitButtonOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +40,7 @@ class _SplitButtonOverviewPage extends StatelessWidget {
 }
 
 class _SplitButtonSection extends StatelessWidget {
-  const _SplitButtonSection({
+  const new({
     required this.title,
     required this.child,
   });
@@ -65,7 +65,7 @@ class _SplitButtonSection extends StatelessWidget {
 }
 
 class _SplitButtonSizeScale extends StatelessWidget {
-  const _SplitButtonSizeScale();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +88,7 @@ class _SplitButtonSizeScale extends StatelessWidget {
 }
 
 class _SplitButtonVariantMatrix extends StatelessWidget {
-  const _SplitButtonVariantMatrix();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -119,7 +119,7 @@ class _SplitButtonVariantMatrix extends StatelessWidget {
 }
 
 class _SplitButtonMatrixRow extends StatelessWidget {
-  const _SplitButtonMatrixRow({
+  const new({
     required this.label,
     required this.size,
     this.initiallyOpen = false,
@@ -152,7 +152,7 @@ class _SplitButtonMatrixRow extends StatelessWidget {
 }
 
 class _SplitButtonPreview extends StatefulWidget {
-  const _SplitButtonPreview({
+  const new({
     required this.size,
     this.initiallyOpen = false,
   });
@@ -197,7 +197,7 @@ class _SplitButtonPreviewState extends State<_SplitButtonPreview> {
 }
 
 class _SplitButtonMenu extends StatelessWidget {
-  const _SplitButtonMenu({required this.tokens});
+  const new({required this.tokens});
 
   final DsTokens tokens;
 

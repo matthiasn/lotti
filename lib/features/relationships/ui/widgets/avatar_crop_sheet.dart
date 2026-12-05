@@ -56,7 +56,7 @@ EdgeInsets _sheetPadding(BuildContext context) {
 /// The pinned bar: *Use photo* commits the framing the form is publishing
 /// through [handle]; Cancel pops with nothing.
 class AvatarCropStickyActions extends StatelessWidget {
-  const AvatarCropStickyActions({required this.handle, super.key});
+  const new({required this.handle, super.key});
 
   final ValueListenable<AvatarCrop> handle;
 
@@ -96,7 +96,7 @@ const double _wheelPixelsPerE = 300;
 /// mask on top, and the live preview. Publishes every change through
 /// [handle]; commits nothing.
 class AvatarCropForm extends StatefulWidget {
-  const AvatarCropForm({
+  const new({
     required this.relationship,
     required this.imageId,
     required this.handle,
@@ -304,7 +304,7 @@ class _AvatarCropFormState extends State<AvatarCropForm> {
 /// Dims everything outside the inscribed circle with the app's own modal
 /// scrim, so the user sees both what the circle keeps and what it drops.
 class _CircleMaskPainter extends CustomPainter {
-  const _CircleMaskPainter({required this.scrim});
+  const new({required this.scrim});
 
   final Color scrim;
 

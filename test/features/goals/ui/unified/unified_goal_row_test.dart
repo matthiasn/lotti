@@ -42,51 +42,49 @@ void main() {
 
   AgentIdentityEntity identity(String id, String name) =>
       AgentDomainEntity.agent(
-            id: id,
-            agentId: id,
-            kind: AgentKinds.goalAgent,
-            displayName: name,
-            lifecycle: AgentLifecycle.active,
-            mode: AgentInteractionMode.autonomous,
-            allowedCategoryIds: const {},
-            currentStateId: '$id:state',
-            config: const AgentConfig(),
-            createdAt: DateTime(2026),
-            updatedAt: DateTime(2026),
-            vectorClock: null,
-          )
-          as AgentIdentityEntity;
+        id: id,
+        agentId: id,
+        kind: AgentKinds.goalAgent,
+        displayName: name,
+        lifecycle: AgentLifecycle.active,
+        mode: AgentInteractionMode.autonomous,
+        allowedCategoryIds: const {},
+        currentStateId: '$id:state',
+        config: const AgentConfig(),
+        createdAt: DateTime(2026),
+        updatedAt: DateTime(2026),
+        vectorClock: null,
+      ) as AgentIdentityEntity;
 
   GoalSpecVersionEntity spec(String agentId) =>
       AgentDomainEntity.goalSpecVersion(
-            id: '$agentId:spec-v1',
-            agentId: agentId,
-            version: 1,
-            status: GoalSpecVersionStatus.active,
-            authoredBy: 'user',
-            title: 'Fitness',
-            statement: 'Stay in motion.',
-            criteria: GoalCriterion.allOf(
-              criterionId: 'root',
-              criteria: [
-                GoalCriterion.habit(
-                  criterionId: 'c1',
-                  habitId: habitFlossing.id,
-                  window: const GoalWindow.rollingDays(count: 7),
-                  targetCount: 4,
-                ),
-                GoalCriterion.habit(
-                  criterionId: 'c2',
-                  habitId: habitFlossingDueLater.id,
-                  window: const GoalWindow.rollingDays(count: 7),
-                  targetCount: 4,
-                ),
-              ],
+        id: '$agentId:spec-v1',
+        agentId: agentId,
+        version: 1,
+        status: GoalSpecVersionStatus.active,
+        authoredBy: 'user',
+        title: 'Fitness',
+        statement: 'Stay in motion.',
+        criteria: GoalCriterion.allOf(
+          criterionId: 'root',
+          criteria: [
+            GoalCriterion.habit(
+              criterionId: 'c1',
+              habitId: habitFlossing.id,
+              window: const GoalWindow.rollingDays(count: 7),
+              targetCount: 4,
             ),
-            createdAt: DateTime(2026),
-            vectorClock: null,
-          )
-          as GoalSpecVersionEntity;
+            GoalCriterion.habit(
+              criterionId: 'c2',
+              habitId: habitFlossingDueLater.id,
+              window: const GoalWindow.rollingDays(count: 7),
+              targetCount: 4,
+            ),
+          ],
+        ),
+        createdAt: DateTime(2026),
+        vectorClock: null,
+      ) as GoalSpecVersionEntity;
 
   GoalAgentHealth health({
     required String agentId,

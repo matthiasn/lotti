@@ -25,7 +25,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// — and a later outcome for the same day retracts the earlier one, the way
 /// the single OS notification id used to replace it.
 class DayPlanReadyNotifier {
-  DayPlanReadyNotifier({
+  new({
     NotificationRepository? notificationRepository,
     AppLocalizations Function()? messages,
     bool Function()? isAppInForeground,

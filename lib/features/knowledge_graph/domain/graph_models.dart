@@ -74,7 +74,7 @@ enum GraphEdgeKind {
 
 /// A node in a scenario graph.
 class GraphNode {
-  const GraphNode({
+  const new({
     required this.id,
     required this.type,
     required this.label,
@@ -139,7 +139,7 @@ class GraphNode {
 
 /// A directed, typed edge.
 class GraphEdge {
-  const GraphEdge({
+  const new({
     required this.fromId,
     required this.toId,
     required this.kind,
@@ -153,7 +153,7 @@ class GraphEdge {
 /// A self-contained scenario: a focus node (the task being explored) plus its
 /// ego-network.
 class GraphScenario {
-  const GraphScenario({
+  const new({
     required this.name,
     required this.seedId,
     required this.nodes,

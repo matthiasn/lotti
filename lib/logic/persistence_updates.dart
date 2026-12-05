@@ -20,7 +20,7 @@ import 'package:lotti/utils/file_utils.dart';
 /// label-preserving [updateJournalEntity], the core [updateDbEntity] writer
 /// and the definition-op wrappers.
 class PersistenceUpdates extends PersistenceCollaboratorBase {
-  PersistenceUpdates(super.logic, super.services);
+  new(super.logic, super.services);
 
   Future<bool> updateJournalEntityText(
     String journalEntityId,

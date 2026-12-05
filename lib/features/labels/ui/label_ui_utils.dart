@@ -5,7 +5,7 @@ import 'package:lotti/classes/entity_definitions.dart';
 /// plus [availableIds], the ids that belong to the task's category. The UI
 /// uses [availableIds] to flag assigned-but-out-of-category labels.
 class LabelListBuildResult {
-  const LabelListBuildResult({
+  const new({
     required this.items,
     required this.availableIds,
   });

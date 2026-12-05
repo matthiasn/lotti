@@ -398,15 +398,13 @@ void main() {
   });
 
   group('FrontPersonPreview', () {
-    final call =
-        JournalEntity.checkIn(
-              meta: testRelationship.meta.copyWith(id: 'check-in'),
-              data: CheckInData(
-                relationshipId: testRelationship.meta.id,
-                interactionType: CheckInInteractionType.call,
-              ),
-            )
-            as CheckInEntry;
+    final call = JournalEntity.checkIn(
+      meta: testRelationship.meta.copyWith(id: 'check-in'),
+      data: CheckInData(
+        relationshipId: testRelationship.meta.id,
+        interactionType: CheckInInteractionType.call,
+      ),
+    ) as CheckInEntry;
 
     test('is a person preview of the person it carries', () {
       final preview = FrontPersonPreview(person: testRelationship);

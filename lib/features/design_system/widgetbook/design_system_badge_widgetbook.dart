@@ -16,7 +16,7 @@ WidgetbookComponent buildDesignSystemBadgeWidgetbookComponent() {
 }
 
 class _BadgeOverviewPage extends StatelessWidget {
-  const _BadgeOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -40,7 +40,7 @@ class _BadgeOverviewPage extends StatelessWidget {
 }
 
 class _BadgeSection extends StatelessWidget {
-  const _BadgeSection({
+  const new({
     required this.title,
     required this.child,
   });
@@ -65,7 +65,7 @@ class _BadgeSection extends StatelessWidget {
 }
 
 class _BadgeTypeScale extends StatelessWidget {
-  const _BadgeTypeScale();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -88,7 +88,7 @@ class _BadgeTypeScale extends StatelessWidget {
 }
 
 class _BadgeStatusMatrix extends StatelessWidget {
-  const _BadgeStatusMatrix();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -145,7 +145,7 @@ class _BadgeStatusMatrix extends StatelessWidget {
 }
 
 class _BadgeMatrixRow extends StatelessWidget {
-  const _BadgeMatrixRow({
+  const new({
     required this.label,
     required this.children,
   });

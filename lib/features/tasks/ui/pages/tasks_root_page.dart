@@ -39,7 +39,7 @@ import 'package:lotti/providers/service_providers.dart';
 /// where the pane is at least [kTaskMetaColumnMinHostWidth] wide. Narrower
 /// than that, the metadata stays in its fly-out.
 class TasksRootPage extends ConsumerStatefulWidget {
-  const TasksRootPage({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<TasksRootPage> createState() => _TasksRootPageState();
@@ -253,7 +253,7 @@ class _TasksRootPageState extends ConsumerState<TasksRootPage> {
 /// affordance over it while the list is hidden, and — when the pane is wide
 /// enough — the persistent [TaskMetaColumn] beside it.
 class _TasksDetailPane extends StatelessWidget {
-  const _TasksDetailPane({
+  const new({
     required this.stackDepth,
     required this.detail,
     required this.metaColumnTaskId,
@@ -314,7 +314,7 @@ class _TasksDetailPane extends StatelessWidget {
 }
 
 class _TaskPaneBody extends StatelessWidget {
-  const _TaskPaneBody({
+  const new({
     required this.stackDepth,
     required this.detail,
     required this.selectedTaskId,
@@ -369,7 +369,7 @@ class _TaskPaneBody extends StatelessWidget {
 /// tickers paused and out of focus — so closing the document returns to the
 /// task as it was, scroll position and all.
 class _TaskWithDocument extends ConsumerWidget {
-  const _TaskWithDocument({required this.taskId, super.key});
+  const new({required this.taskId, super.key});
 
   final String taskId;
 

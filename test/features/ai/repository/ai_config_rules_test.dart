@@ -12,18 +12,16 @@ void main() {
     InferenceProviderType type = InferenceProviderType.genericOpenAi,
     bool apiKeyCleared = false,
     DateTime? deletedAt,
-  }) =>
-      AiConfig.inferenceProvider(
-            id: id,
-            baseUrl: baseUrl,
-            apiKey: apiKey,
-            name: 'Provider',
-            createdAt: created,
-            inferenceProviderType: type,
-            apiKeyCleared: apiKeyCleared,
-            deletedAt: deletedAt,
-          )
-          as AiConfigInferenceProvider;
+  }) => AiConfig.inferenceProvider(
+    id: id,
+    baseUrl: baseUrl,
+    apiKey: apiKey,
+    name: 'Provider',
+    createdAt: created,
+    inferenceProviderType: type,
+    apiKeyCleared: apiKeyCleared,
+    deletedAt: deletedAt,
+  ) as AiConfigInferenceProvider;
 
   AiConfig model({String providerId = 'provider-1'}) => AiConfig.model(
     id: 'model-1',

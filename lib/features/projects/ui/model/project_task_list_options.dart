@@ -20,7 +20,7 @@ enum ProjectTaskSortBy {
 /// shows the first time.
 @immutable
 class ProjectTaskListOptions {
-  const ProjectTaskListOptions({
+  const new({
     this.groupBy = ProjectTaskGroupBy.creationMonth,
     this.sortBy = ProjectTaskSortBy.actionability,
     this.keepDoneInGroups = false,
@@ -29,7 +29,7 @@ class ProjectTaskListOptions {
 
   /// Tolerant of unknown or missing values: a preference written by a newer
   /// build, or by hand, falls back field by field instead of failing.
-  factory ProjectTaskListOptions.fromJson(Map<String, dynamic> json) {
+  factory fromJson(Map<String, dynamic> json) {
     T pick<T extends Enum>(List<T> values, Object? raw, T fallback) =>
         values.firstWhere((v) => v.name == raw, orElse: () => fallback);
     final collapsed = json['collapsedGroups'];

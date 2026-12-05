@@ -45,7 +45,7 @@ export 'package:lotti/features/dashboards/ui/settings/edit_dashboard_page.dart';
 /// `EditDashboardPage`. See [popOnClose] for the route-pop vs. beam-to-list
 /// navigation split.
 class DashboardDefinitionPage extends StatefulWidget {
-  const DashboardDefinitionPage({
+  const new({
     required this.dashboard,
     super.key,
     this.formKey,
@@ -604,7 +604,7 @@ class _DashboardDefinitionPageState extends State<DashboardDefinitionPage> {
 }
 
 class _DashboardEditorHintRow extends StatelessWidget {
-  const _DashboardEditorHintRow({
+  const new({
     required this.icon,
     required this.text,
   });

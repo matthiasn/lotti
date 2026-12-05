@@ -113,7 +113,7 @@ void main() {
 // ---------------------------------------------------------------------------
 
 class _GeneratedGeolocation {
-  const _GeneratedGeolocation({
+  const new({
     required this.dateSlot,
     required this.latSlot,
     required this.lonSlot,

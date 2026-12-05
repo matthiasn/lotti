@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// `/dashboards/<id>`. `showDivider` draws the inter-row separator (omitted on
 /// the last row).
 class DashboardCard extends StatelessWidget {
-  const DashboardCard({
+  const new({
     required this.dashboard,
     required this.showDivider,
     super.key,

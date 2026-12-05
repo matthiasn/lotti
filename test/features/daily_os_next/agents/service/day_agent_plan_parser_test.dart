@@ -1193,7 +1193,7 @@ PlannedBlock _baselineBlock({
 /// the minute before a five-minute mark, the last minutes before midnight, and
 /// sub-second offsets past the hour.
 class _WindowScenario {
-  _WindowScenario(this.hour, this.minute, this.second, this.capacityMinutes);
+  new(this.hour, this.minute, this.second, this.capacityMinutes);
 
   final int hour;
   final int minute;
@@ -1224,7 +1224,7 @@ final List<int> _minutes = List<int>.generate(60, (i) => i);
 
 /// One generated block/task category pairing.
 class _CategoryPick {
-  _CategoryPick(this.taskId, this.fallback, this.mappedTaskId, this.mapped);
+  new(this.taskId, this.fallback, this.mappedTaskId, this.mapped);
 
   /// The id the block references.
   final String? taskId;

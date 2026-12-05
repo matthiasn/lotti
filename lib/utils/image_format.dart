@@ -12,7 +12,7 @@ enum ImageFormat {
   // RIFF....WEBP: the four bytes after the size are checked separately.
   webp('webp', 'image/webp', [0x52, 0x49, 0x46, 0x46]);
 
-  const ImageFormat(this.extension, this.mimeType, this._signature);
+  new(this.extension, this.mimeType, this._signature);
 
   /// The file extension the app stores this format under.
   final String extension;

@@ -49,7 +49,7 @@ import 'package:material_ui/material_ui.dart';
 /// [Wrap], so large accessibility text folds the chips onto another line
 /// instead of clipping their hit targets.
 class EntryActionBar extends ConsumerWidget {
-  const EntryActionBar({
+  const new({
     required this.entry,
     this.route,
     this.topSlot,

@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 /// builds its banners eagerly, and a below-the-fold banner with a repeating
 /// headline animation would otherwise burn frame work the user cannot see.
 class NudgeBannerExposureTracker extends ConsumerStatefulWidget {
-  const NudgeBannerExposureTracker({
+  const new({
     required this.nudgeId,
     required this.child,
     super.key,

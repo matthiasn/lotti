@@ -10,7 +10,7 @@ part of 'knowledge_graph_view.dart';
 /// panel slot; the post-frame rebuild activates the navigator in the normal
 /// build phase.
 class _DeferredEntryDetailSidebar extends StatefulWidget {
-  const _DeferredEntryDetailSidebar({
+  const new({
     required this.entryId,
     required this.onClose,
     required this.tokens,
@@ -50,7 +50,7 @@ class _DeferredEntryDetailSidebarState
 }
 
 class _TitleCard extends StatelessWidget {
-  const _TitleCard({
+  const new({
     required this.focus,
     required this.total,
     required this.explorable,
@@ -99,7 +99,7 @@ class _TitleCard extends StatelessWidget {
 }
 
 class _LegendBar extends StatelessWidget {
-  const _LegendBar({
+  const new({
     required this.scenario,
     required this.style,
     required this.categoryNames,
@@ -182,7 +182,7 @@ class _LegendBar extends StatelessWidget {
 }
 
 class _LegendItem extends StatelessWidget {
-  const _LegendItem({
+  const new({
     required this.label,
     required this.swatch,
     required this.tokens,
@@ -213,7 +213,7 @@ class _LegendItem extends StatelessWidget {
 /// A row of circles of given (diameter, color) — keys the size and brightness
 /// encodings in the legend.
 class _DotsSwatch extends StatelessWidget {
-  const _DotsSwatch({required this.dots});
+  const new({required this.dots});
 
   final List<(double, Color)> dots;
 
@@ -238,7 +238,7 @@ class _DotsSwatch extends StatelessWidget {
 
 /// Back + recenter controls for the walk (only shown in explorable worlds).
 class _Controls extends StatelessWidget {
-  const _Controls({
+  const new({
     required this.canGoBack,
     required this.canGoForward,
     required this.onBack,
@@ -288,7 +288,7 @@ class _Controls extends StatelessWidget {
 }
 
 class _CircleButton extends StatelessWidget {
-  const _CircleButton({
+  const new({
     required this.icon,
     required this.tooltip,
     required this.enabled,
@@ -329,7 +329,7 @@ class _CircleButton extends StatelessWidget {
 }
 
 class _EdgeSwatchPainter extends CustomPainter {
-  _EdgeSwatchPainter({required this.visual});
+  new({required this.visual});
 
   final EdgeVisual visual;
 

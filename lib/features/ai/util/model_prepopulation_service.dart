@@ -15,7 +15,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// Service that handles automatic population of known models
 /// for newly created inference providers.
 class ModelPrepopulationService {
-  ModelPrepopulationService({
+  new({
     required this._domainLogger,
     AiConfigRepository? repository,
   }) : _repository = repository ?? getIt<AiConfigRepository>();

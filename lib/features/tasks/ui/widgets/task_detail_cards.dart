@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// Showcase card displaying the AI-generated task summary on a dark accented
 /// surface, with a title row and a "read more" pill above the summary text.
 class AiSummaryCard extends StatelessWidget {
-  const AiSummaryCard({required this.summary, super.key});
+  const new({required this.summary, super.key});
 
   final String summary;
 
@@ -77,7 +77,7 @@ class AiSummaryCard extends StatelessWidget {
 /// Showcase card rendering the task description text under a "Description"
 /// header with collapse and overflow-menu icons in the trailing slot.
 class DescriptionCard extends StatelessWidget {
-  const DescriptionCard({required this.description, super.key});
+  const new({required this.description, super.key});
 
   final String description;
 
@@ -113,7 +113,7 @@ class DescriptionCard extends StatelessWidget {
 /// Showcase card listing the record's time-tracker entries, with the total
 /// tracked duration shown in the header. Entries are separated by dividers.
 class TimeTrackerCard extends StatelessWidget {
-  const TimeTrackerCard({required this.record, super.key});
+  const new({required this.record, super.key});
 
   final TaskRecord record;
 
@@ -162,7 +162,7 @@ class TimeTrackerCard extends StatelessWidget {
 }
 
 class _TimeEntryTile extends StatelessWidget {
-  const _TimeEntryTile({required this.entry});
+  const new({required this.entry});
 
   final TaskShowcaseTimeEntry entry;
 
@@ -244,7 +244,7 @@ class _TimeEntryTile extends StatelessWidget {
 /// a completed/total count in the header, open/all filter pills, and an
 /// "add item" affordance at the bottom.
 class ChecklistCard extends StatelessWidget {
-  const ChecklistCard({required this.record, super.key});
+  const new({required this.record, super.key});
 
   final TaskRecord record;
 
@@ -354,7 +354,7 @@ class ChecklistCard extends StatelessWidget {
 /// duration, a play button, waveform, and transcript preview — with the
 /// recording count in the header. Entries are separated by dividers.
 class AudioCard extends StatelessWidget {
-  const AudioCard({required this.entries, super.key});
+  const new({required this.entries, super.key});
 
   final List<TaskShowcaseAudioEntry> entries;
 
@@ -383,7 +383,7 @@ class AudioCard extends StatelessWidget {
 }
 
 class _AudioEntryTile extends StatelessWidget {
-  const _AudioEntryTile({required this.entry});
+  const new({required this.entry});
 
   final TaskShowcaseAudioEntry entry;
 

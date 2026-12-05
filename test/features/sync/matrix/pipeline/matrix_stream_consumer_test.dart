@@ -13,9 +13,9 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../mocks/mocks.dart';
 
-class _FakeRoom extends Fake implements Room {}
+class _FakeRoom extends Fake implements Room;
 
-class _FakeClient extends Fake implements Client {}
+class _FakeClient extends Fake implements Client;
 
 enum _GeneratedConsumerStartKind {
   skipped,
@@ -29,7 +29,7 @@ enum _GeneratedConsumerStartKind {
 enum _GeneratedConsumerTimestampKind { present, missing }
 
 class _GeneratedConsumerScenario {
-  const _GeneratedConsumerScenario({
+  const new({
     required this.initCalls,
     required this.disposeCalls,
     required this.startKind,

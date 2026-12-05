@@ -56,7 +56,7 @@ import 'package:meta/meta.dart';
 /// [VectorClockService.reserveNextVectorClock] outside a scope must finalize
 /// the returned reservation themselves.
 class VcReservation {
-  VcReservation._(
+  new _(
     this.vc,
     this._counter,
     this._hostId,
@@ -181,7 +181,7 @@ class VectorClockService implements SyncHostIdSource {
   /// the service is created before sync is wired, and a minimally wired
   /// service (a unit test seeding the counter) has neither. Each returns null
   /// while its service is absent, which skips the ledger write or the log.
-  VectorClockService({
+  new({
     required SettingsDb settingsDb,
     SyncDatabase? Function()? syncDatabase,
     DomainLogger? Function()? domainLogger,

@@ -53,7 +53,7 @@ enum OwnCounterSettlement {
 /// being responded to repeatedly across multiple request cycles (N-device
 /// amplification prevention).
 class BackfillResponseHandler {
-  BackfillResponseHandler({
+  new({
     required this._journalDb,
     required this._sequenceLogService,
     required this._outboxService,

@@ -18,7 +18,7 @@ WidgetbookComponent buildDesignSystemConfirmationModalWidgetbookComponent() {
 }
 
 class _ConfirmationModalOverviewPage extends StatelessWidget {
-  const _ConfirmationModalOverviewPage();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -36,8 +36,7 @@ class _ConfirmationModalOverviewPage extends StatelessWidget {
               onPressed: () => showConfirmationModal(
                 context: context,
                 title: 'Discard recording?',
-                message:
-                    'This recording will be deleted. No audio entry, transcript, or task summary will be created.',
+                message: 'This recording will be deleted. No audio entry, transcript, or task summary will be created.',
                 cancelLabel: 'Keep recording',
                 confirmLabel: 'Discard',
               ),

@@ -84,8 +84,7 @@ void main() {
                             'needsHomeEvidence': false,
                           }
                         : {
-                            'answer':
-                                'The Penguin feeder summary records the lower-pressure setting.',
+                            'answer': 'The Penguin feeder summary records the lower-pressure setting.',
                             'ownerIds': ['task'],
                             'unresolved': false,
                             'conclusion': 'This must not enter shared memory.',

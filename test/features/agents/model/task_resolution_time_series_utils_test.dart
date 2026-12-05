@@ -6,7 +6,7 @@ import 'package:lotti/features/agents/model/task_resolution_time_series_utils.da
 final _generatedResolutionBase = DateTime(2026, 5, 19, 8);
 
 class _GeneratedResolutionEntrySpec {
-  const _GeneratedResolutionEntrySpec({
+  const new({
     required this.resolved,
     required this.createdDayOffset,
     required this.createdMinuteOffset,
@@ -45,7 +45,7 @@ class _GeneratedResolutionEntrySpec {
 }
 
 class _GeneratedResolutionScenario {
-  const _GeneratedResolutionScenario({required this.entries});
+  const new({required this.entries});
 
   final List<_GeneratedResolutionEntrySpec> entries;
 

@@ -16,7 +16,7 @@ import '../mocks/mocks.dart';
 /// Holds the mocks registered during [setUpTestGetIt] so tests can access
 /// them for stubbing without re-creating or looking them up.
 class TestGetItMocks {
-  TestGetItMocks({
+  new({
     required this.journalDb,
     required this.updateNotifications,
     required this.settingsDb,

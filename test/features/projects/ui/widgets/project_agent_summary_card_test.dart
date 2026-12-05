@@ -37,22 +37,20 @@ import '../../../agents/test_utils.dart';
 import '../../test_utils.dart';
 
 void main() {
-  AgentIdentityEntity makeIdentity() =>
-      AgentDomainEntity.agent(
-            id: 'identity-1',
-            agentId: 'agent-1',
-            kind: AgentKinds.projectAgent,
-            displayName: 'Project Agent',
-            lifecycle: AgentLifecycle.active,
-            mode: AgentInteractionMode.autonomous,
-            allowedCategoryIds: const {'cat-1'},
-            currentStateId: 'state-1',
-            config: const AgentConfig(),
-            createdAt: DateTime(2026, 4),
-            updatedAt: DateTime(2026, 4),
-            vectorClock: null,
-          )
-          as AgentIdentityEntity;
+  AgentIdentityEntity makeIdentity() => AgentDomainEntity.agent(
+    id: 'identity-1',
+    agentId: 'agent-1',
+    kind: AgentKinds.projectAgent,
+    displayName: 'Project Agent',
+    lifecycle: AgentLifecycle.active,
+    mode: AgentInteractionMode.autonomous,
+    allowedCategoryIds: const {'cat-1'},
+    currentStateId: 'state-1',
+    config: const AgentConfig(),
+    createdAt: DateTime(2026, 4),
+    updatedAt: DateTime(2026, 4),
+    vectorClock: null,
+  ) as AgentIdentityEntity;
 
   testWidgets('uses task-agent chrome and report body, maintenance behind '
       'the internals panel', (
@@ -64,8 +62,7 @@ void main() {
         rationale: 'The launch path needs attention.',
       ),
       aiSummary: 'Review the feeder task before launch.',
-      reportContent:
-          'Review the feeder task before launch.\n\nThe remaining work is sequenced.',
+      reportContent: 'Review the feeder task before launch.\n\nThe remaining work is sequenced.',
     );
 
     await tester.pumpWidget(

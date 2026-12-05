@@ -38,7 +38,7 @@ linkableTasksExistProvider = AsyncNotifierProvider.autoDispose
     );
 
 class LinkableTasksController extends AsyncNotifier<bool> {
-  LinkableTasksController([this.taskId = '']);
+  new([this.taskId = '']);
 
   final String taskId;
 

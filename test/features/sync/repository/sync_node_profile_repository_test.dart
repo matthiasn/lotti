@@ -451,7 +451,7 @@ void main() {
 // ---------------------------------------------------------------------------
 
 class _Upsert {
-  const _Upsert({
+  const new({
     required this.hostId,
     required this.displayName,
     required this.updatedAt,

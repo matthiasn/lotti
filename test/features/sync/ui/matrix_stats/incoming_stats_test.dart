@@ -14,14 +14,14 @@ import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 
 class _FakeMatrixStatsController extends MatrixStatsController {
-  _FakeMatrixStatsController(this.stats);
+  new(this.stats);
   final MatrixStats stats;
   @override
   Future<MatrixStats> build() async => stats;
 }
 
 class _LoadingMatrixStatsController extends MatrixStatsController {
-  _LoadingMatrixStatsController(this.future);
+  new(this.future);
   @override
   final Future<MatrixStats> future;
   @override

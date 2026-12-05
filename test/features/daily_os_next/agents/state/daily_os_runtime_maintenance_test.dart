@@ -47,20 +47,19 @@ void main() {
       await expectLater(
         maintenance.onIdentityReceived(
           AgentDomainEntity.agent(
-                id: 'day-1',
-                agentId: 'day-1',
-                kind: 'day_agent',
-                displayName: 'Day',
-                lifecycle: AgentLifecycle.active,
-                mode: AgentInteractionMode.autonomous,
-                allowedCategoryIds: const {},
-                currentStateId: 'day-1:state',
-                config: const AgentConfig(),
-                createdAt: DateTime(2026),
-                updatedAt: DateTime(2026),
-                vectorClock: null,
-              )
-              as AgentIdentityEntity,
+            id: 'day-1',
+            agentId: 'day-1',
+            kind: 'day_agent',
+            displayName: 'Day',
+            lifecycle: AgentLifecycle.active,
+            mode: AgentInteractionMode.autonomous,
+            allowedCategoryIds: const {},
+            currentStateId: 'day-1:state',
+            config: const AgentConfig(),
+            createdAt: DateTime(2026),
+            updatedAt: DateTime(2026),
+            vectorClock: null,
+          ) as AgentIdentityEntity,
         ),
         completes,
       );

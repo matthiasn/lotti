@@ -5,18 +5,16 @@ extension _PromptGenerationRoutingCases on _SkillInferenceTestSetup {
     test(
       'uses multimodal inference and forwards every selected task image',
       () async {
-        final visionModel =
-            AiConfig.model(
-                  id: 'vision-model',
-                  name: 'Vision model',
-                  providerModelId: 'models/gemini-flash',
-                  inferenceProviderId: 'p-flash',
-                  createdAt: DateTime(2024),
-                  inputModalities: const [Modality.text, Modality.image],
-                  outputModalities: const [Modality.text],
-                  isReasoningModel: true,
-                )
-                as AiConfigModel;
+        final visionModel = AiConfig.model(
+          id: 'vision-model',
+          name: 'Vision model',
+          providerModelId: 'models/gemini-flash',
+          inferenceProviderId: 'p-flash',
+          createdAt: DateTime(2024),
+          inputModalities: const [Modality.text, Modality.image],
+          outputModalities: const [Modality.text],
+          isReasoningModel: true,
+        ) as AiConfigModel;
         final textEntry = makeTextEntry(
           id: 'text-with-images',
           markdown: 'Rebuild this interface.',
@@ -113,18 +111,16 @@ extension _PromptGenerationRoutingCases on _SkillInferenceTestSetup {
       'drops selected images when a stale override falls back to a '
       'text-only profile model',
       () async {
-        final textModel =
-            AiConfig.model(
-                  id: 'text-model',
-                  name: 'Text-only model',
-                  providerModelId: 'models/gemini-flash',
-                  inferenceProviderId: 'p-flash',
-                  createdAt: DateTime(2024),
-                  inputModalities: const [Modality.text],
-                  outputModalities: const [Modality.text],
-                  isReasoningModel: true,
-                )
-                as AiConfigModel;
+        final textModel = AiConfig.model(
+          id: 'text-model',
+          name: 'Text-only model',
+          providerModelId: 'models/gemini-flash',
+          inferenceProviderId: 'p-flash',
+          createdAt: DateTime(2024),
+          inputModalities: const [Modality.text],
+          outputModalities: const [Modality.text],
+          isReasoningModel: true,
+        ) as AiConfigModel;
         final textEntry = makeTextEntry(
           id: 'text-stale-vision',
           markdown: 'Describe the implementation.',
@@ -292,18 +288,16 @@ extension _PromptGenerationRoutingCases on _SkillInferenceTestSetup {
           id: 'p-mistral-ocr',
           inferenceProviderType: InferenceProviderType.mistral,
         );
-        final ocrModel =
-            AiConfig.model(
-                  id: 'ocr-model',
-                  name: 'Mistral OCR',
-                  providerModelId: 'mistral-ocr-latest',
-                  inferenceProviderId: ocrProvider.id,
-                  createdAt: DateTime(2024),
-                  inputModalities: const [Modality.text, Modality.image],
-                  outputModalities: const [Modality.text],
-                  isReasoningModel: false,
-                )
-                as AiConfigModel;
+        final ocrModel = AiConfig.model(
+          id: 'ocr-model',
+          name: 'Mistral OCR',
+          providerModelId: 'mistral-ocr-latest',
+          inferenceProviderId: ocrProvider.id,
+          createdAt: DateTime(2024),
+          inputModalities: const [Modality.text, Modality.image],
+          outputModalities: const [Modality.text],
+          isReasoningModel: false,
+        ) as AiConfigModel;
         final textEntry = makeTextEntry(
           id: 'text-ocr-model',
           markdown: 'Generate an implementation prompt.',
@@ -382,28 +376,26 @@ extension _PromptGenerationRoutingCases on _SkillInferenceTestSetup {
 
   void registerPromptGenerationModelSelection() {
     test('uses high-end thinking model when configured', () async {
-      final audioEntity =
-          JournalEntity.journalAudio(
-                meta: Metadata(
-                  id: 'audio-prompt',
-                  createdAt: DateTime(2024),
-                  updatedAt: DateTime(2024),
-                  dateFrom: DateTime(2024),
-                  dateTo: DateTime(2024),
-                ),
-                data: AudioData(
-                  dateFrom: DateTime(2024),
-                  dateTo: DateTime(2024),
-                  duration: const Duration(minutes: 1),
-                  audioDirectory: '/audio/',
-                  audioFile: 'test.aac',
-                ),
-                entryText: const EntryText(
-                  plainText: 'Fix the login bug',
-                  markdown: 'Fix the login bug',
-                ),
-              )
-              as JournalAudio;
+      final audioEntity = JournalEntity.journalAudio(
+        meta: Metadata(
+          id: 'audio-prompt',
+          createdAt: DateTime(2024),
+          updatedAt: DateTime(2024),
+          dateFrom: DateTime(2024),
+          dateTo: DateTime(2024),
+        ),
+        data: AudioData(
+          dateFrom: DateTime(2024),
+          dateTo: DateTime(2024),
+          duration: const Duration(minutes: 1),
+          audioDirectory: '/audio/',
+          audioFile: 'test.aac',
+        ),
+        entryText: const EntryText(
+          plainText: 'Fix the login bug',
+          markdown: 'Fix the login bug',
+        ),
+      ) as JournalAudio;
 
       final highEndProvider = testInferenceProvider(id: 'p-pro');
 
@@ -468,28 +460,26 @@ extension _PromptGenerationRoutingCases on _SkillInferenceTestSetup {
     });
 
     test('falls back to thinking model when high-end not set', () async {
-      final audioEntity =
-          JournalEntity.journalAudio(
-                meta: Metadata(
-                  id: 'audio-fallback',
-                  createdAt: DateTime(2024),
-                  updatedAt: DateTime(2024),
-                  dateFrom: DateTime(2024),
-                  dateTo: DateTime(2024),
-                ),
-                data: AudioData(
-                  dateFrom: DateTime(2024),
-                  dateTo: DateTime(2024),
-                  duration: const Duration(minutes: 1),
-                  audioDirectory: '/audio/',
-                  audioFile: 'test.aac',
-                ),
-                entryText: const EntryText(
-                  plainText: 'Some transcript',
-                  markdown: 'Some transcript',
-                ),
-              )
-              as JournalAudio;
+      final audioEntity = JournalEntity.journalAudio(
+        meta: Metadata(
+          id: 'audio-fallback',
+          createdAt: DateTime(2024),
+          updatedAt: DateTime(2024),
+          dateFrom: DateTime(2024),
+          dateTo: DateTime(2024),
+        ),
+        data: AudioData(
+          dateFrom: DateTime(2024),
+          dateTo: DateTime(2024),
+          duration: const Duration(minutes: 1),
+          audioDirectory: '/audio/',
+          audioFile: 'test.aac',
+        ),
+        entryText: const EntryText(
+          plainText: 'Some transcript',
+          markdown: 'Some transcript',
+        ),
+      ) as JournalAudio;
 
       when(
         () => mockAiInputRepo.getEntity('audio-fallback'),

@@ -36,7 +36,7 @@ import 'package:lotti/services/domain_logging.dart';
 typedef ImageEntryResult = ({JournalEntity entry, bool created});
 
 class JournalRepository {
-  JournalRepository(this._services);
+  new(this._services);
 
   final JournalRepositoryServices _services;
 

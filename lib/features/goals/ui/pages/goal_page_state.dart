@@ -28,7 +28,7 @@ enum GoalPageStateKind {
 /// title over a Material spinner or a bare line of text, which gave a failed
 /// read no way forward and a deleted goal no explanation beyond one line.
 class GoalPageState extends StatelessWidget {
-  const GoalPageState({
+  const new({
     required this.kind,
     required this.onBack,
     this.onRetry,

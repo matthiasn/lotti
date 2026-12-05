@@ -21,14 +21,13 @@ typedef SyncIsolateEntry = void Function(SyncIsolateBoot boot);
 
 /// Builds the worker's Matrix stack; injectable so tests run the worker
 /// without native libraries or a client.
-typedef SyncIsolateStackFactory =
-    Future<SyncIsolateStack> Function({
-      required SyncIsolateConfig config,
-      required SyncDatabase db,
-      required SyncIsolateHostClient host,
-      required DomainLogger logger,
-      required void Function(SyncIsolateEvent event) emit,
-    });
+typedef SyncIsolateStackFactory = Future<SyncIsolateStack> Function({
+  required SyncIsolateConfig config,
+  required SyncDatabase db,
+  required SyncIsolateHostClient host,
+  required DomainLogger logger,
+  required void Function(SyncIsolateEvent event) emit,
+});
 
 /// Production entry point of the sync isolate.
 ///
@@ -55,7 +54,7 @@ Future<void> syncIsolateEntry(SyncIsolateBoot boot) =>
 /// The worker behind [syncIsolateEntry]; public so a test can run it with an
 /// injected stack factory.
 class SyncIsolateWorker {
-  SyncIsolateWorker(
+  new(
     this._boot, {
     this._composeStack = SyncIsolateStack.compose,
   }) : _logger = HostForwardingDomainLogger(_boot.host);
@@ -216,8 +215,7 @@ class SyncIsolateWorker {
 ///
 /// Public for its test; the worker is the only production user.
 class HostForwardingDomainLogger extends DomainLogger {
-  HostForwardingDomainLogger(this._host)
-    : super(loggingService: LoggingService());
+  new(this._host) : super(loggingService: LoggingService());
 
   final SendPort _host;
 

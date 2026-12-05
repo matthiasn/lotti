@@ -58,7 +58,7 @@ import 'package:material_ui/material_ui.dart';
 /// to a target entry or the AI suggestions, and accepts dropped media via
 /// [MediaDropTarget] to link and (optionally) analyze it.
 class TaskDetailsPage extends ConsumerStatefulWidget {
-  const TaskDetailsPage({
+  const new({
     required this.taskId,
     super.key,
   });
@@ -898,7 +898,7 @@ class _TaskDetailsPageState extends ConsumerState<TaskDetailsPage>
 /// long title or a large text scale grows the sliver and scrolls normally
 /// instead of clipping.
 class _FirstSliver extends StatefulWidget {
-  const _FirstSliver({required this.child, required this.fillRemaining});
+  const new({required this.child, required this.fillRemaining});
 
   final Widget child;
   final bool fillRemaining;

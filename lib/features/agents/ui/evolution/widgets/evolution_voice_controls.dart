@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// Waveform bars with cancel/stop buttons during batch recording,
 /// styled for the evolution dark/cyan theme.
 class EvolutionVoiceControls extends ConsumerWidget {
-  const EvolutionVoiceControls({
+  const new({
     required this.onCancel,
     required this.onStop,
     super.key,

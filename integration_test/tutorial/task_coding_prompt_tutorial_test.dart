@@ -60,7 +60,7 @@ const _profileId = 'tutorial-prompt-profile';
 /// markdown response after a short delay — long enough that the "generating"
 /// state is visible on camera, short enough to keep the build fast.
 class _FakeCloudInferenceRepository extends CloudInferenceRepository {
-  _FakeCloudInferenceRepository(this._response, super.ref);
+  new(this._response, super.ref);
 
   final String _response;
 

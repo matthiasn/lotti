@@ -29,7 +29,7 @@ import 'package:material_ui/material_ui.dart';
 /// reports failures into [DemoCopyFailureNotices] and the freshly mounted
 /// scaffold of the REAL generation toasts them here.
 class DemoModeScaffold extends ConsumerStatefulWidget {
-  const DemoModeScaffold({
+  const new({
     required this.child,
     this.sheetContext,
     this.gateway,
@@ -155,7 +155,7 @@ class _DemoModeScaffoldState extends ConsumerState<DemoModeScaffold> {
 /// The whole strip opens the exit sheet; the trailing button is the explicit
 /// affordance for the same action.
 class DemoModeBanner extends StatelessWidget {
-  const DemoModeBanner({this.sheetContext, this.gateway, super.key});
+  const new({this.sheetContext, this.gateway, super.key});
 
   /// Decorative only, and deliberately NOT an ARB value: a literal in the
   /// catalogs would invite translators to move, replace or drop it.
@@ -265,7 +265,7 @@ class DemoModeBanner extends StatelessWidget {
 }
 
 class _DemoMediaProgressLine extends StatelessWidget {
-  const _DemoMediaProgressLine();
+  const new();
 
   @override
   Widget build(BuildContext context) {

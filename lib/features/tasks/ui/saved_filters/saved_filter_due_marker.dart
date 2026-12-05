@@ -22,7 +22,7 @@ import 'package:material_ui/material_ui.dart';
 /// [savedFilterDueMarkerSemantics] to the row's own label so a screen reader
 /// hears the same fact.
 class SavedFilterDueMarker extends StatelessWidget {
-  const SavedFilterDueMarker({required this.urgency, super.key});
+  const new({required this.urgency, super.key});
 
   /// Null (still loading) and [DueDateUrgency.normal] both render nothing.
   final DueDateUrgency? urgency;

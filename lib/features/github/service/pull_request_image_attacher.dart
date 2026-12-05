@@ -12,15 +12,14 @@ import 'package:path/path.dart' as p;
 /// Imports image bytes as a journal image entry: [importPastedImages] by
 /// default, which saves the bytes, writes the entry, links it to
 /// `linkedId` and starts analysis through `analysisTrigger`.
-typedef PastedImageImport =
-    Future<ImportedImage?> Function({
-      required Uint8List data,
-      required String fileExtension,
-      String? linkedId,
-      String? categoryId,
-      ImageAnalysisTrigger? analysisTrigger,
-      bool linkCollapsed,
-    });
+typedef PastedImageImport = Future<ImportedImage?> Function({
+  required Uint8List data,
+  required String fileExtension,
+  String? linkedId,
+  String? categoryId,
+  ImageAnalysisTrigger? analysisTrigger,
+  bool linkCollapsed,
+});
 
 /// Records an image of a pull request description on the task that holds
 /// the pull request, as an image entry like one the user pasted.
@@ -31,7 +30,7 @@ typedef PastedImageImport =
 /// analysis, and only then. Nothing else in the description is ever
 /// analysed: the user chose this image.
 class PullRequestImageAttacher {
-  PullRequestImageAttacher({
+  new({
     required this.categoryOf,
     this.analysisTrigger,
     this.logger,

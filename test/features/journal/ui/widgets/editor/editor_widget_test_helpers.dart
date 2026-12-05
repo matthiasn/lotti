@@ -19,7 +19,7 @@ import '../../../../../helpers/service_overrides.dart';
 import '../../../../../widget_test_utils.dart';
 
 class TestEntryController extends EntryController {
-  TestEntryController({required this.showToolbar, this.onSave});
+  new({required this.showToolbar, this.onSave});
 
   final bool showToolbar;
   final VoidCallback? onSave;

@@ -91,7 +91,7 @@ List<AiConfig> _generatedConfigBatch(_GeneratedConfigBatchSlot slot) {
 }
 
 class _GeneratedConfigStreamScenario {
-  const _GeneratedConfigStreamScenario({
+  const new({
     required this.typeSlot,
     required this.batchSlots,
   });

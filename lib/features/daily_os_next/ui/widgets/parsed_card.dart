@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// - Foot row: kind · category · estimate · time-anchor · confidence when
 ///   confidence is not high.
 class ParsedCard extends StatelessWidget {
-  const ParsedCard({
+  const new({
     required this.item,
     required this.onBreakLink,
     super.key,
@@ -72,7 +72,7 @@ class ParsedCard extends StatelessWidget {
 }
 
 class _KindBadge extends StatelessWidget {
-  const _KindBadge({required this.kind});
+  const new({required this.kind});
 
   final ParsedItemKind kind;
 
@@ -123,7 +123,7 @@ class _KindBadge extends StatelessWidget {
 }
 
 class _SpokenPhraseLine extends StatelessWidget {
-  const _SpokenPhraseLine({required this.phrase});
+  const new({required this.phrase});
 
   final String phrase;
 
@@ -141,7 +141,7 @@ class _SpokenPhraseLine extends StatelessWidget {
 }
 
 class _MatchedTaskChip extends StatelessWidget {
-  const _MatchedTaskChip({
+  const new({
     required this.title,
     required this.warning,
     required this.onBreak,
@@ -222,7 +222,7 @@ class _MatchedTaskChip extends StatelessWidget {
 }
 
 class _ProposedUpdateLine extends StatelessWidget {
-  const _ProposedUpdateLine({required this.update});
+  const new({required this.update});
 
   final String update;
 
@@ -252,7 +252,7 @@ class _ProposedUpdateLine extends StatelessWidget {
 }
 
 class _FootRow extends StatelessWidget {
-  const _FootRow({required this.item});
+  const new({required this.item});
 
   final ParsedItem item;
 
@@ -277,7 +277,7 @@ class _FootRow extends StatelessWidget {
 }
 
 class _EstimateChip extends StatelessWidget {
-  const _EstimateChip({required this.minutes});
+  const new({required this.minutes});
 
   final int minutes;
 
@@ -307,7 +307,7 @@ class _EstimateChip extends StatelessWidget {
 }
 
 class _TimeAnchorChip extends StatelessWidget {
-  const _TimeAnchorChip({required this.anchor});
+  const new({required this.anchor});
 
   final String anchor;
 
@@ -341,7 +341,7 @@ class _TimeAnchorChip extends StatelessWidget {
 }
 
 class _LowConfidenceTag extends StatelessWidget {
-  const _LowConfidenceTag();
+  const new();
 
   @override
   Widget build(BuildContext context) {

@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Unified AI popup menu that shows available skills for the current entity
 class UnifiedAiPopUpMenu extends ConsumerWidget {
-  const UnifiedAiPopUpMenu({
+  const new({
     required this.journalEntity,
     required this.linkedFromId,
     this.iconColor,

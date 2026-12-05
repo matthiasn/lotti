@@ -304,16 +304,14 @@ void main() {
           // its own stale conclusions creates a feedback loop (a wrong
           // "learning" re-published verbatim every wake). With a report present,
           // neither the prose nor the first-wake bootstrap section appears.
-          final report =
-              AgentDomainEntity.agentReport(
-                    id: 'rpt-1',
-                    agentId: agentId,
-                    scope: 'current',
-                    createdAt: testDate,
-                    vectorClock: null,
-                    content: '# My Report\nAll good.',
-                  )
-                  as AgentReportEntity;
+          final report = AgentDomainEntity.agentReport(
+            id: 'rpt-1',
+            agentId: agentId,
+            scope: 'current',
+            createdAt: testDate,
+            vectorClock: null,
+            content: '# My Report\nAll good.',
+          ) as AgentReportEntity;
 
           final message = await executeAndCaptureMessage(lastReport: report);
 
@@ -586,18 +584,16 @@ void main() {
       );
 
       test('includes observation text in user message', () async {
-        final obs =
-            AgentDomainEntity.agentMessage(
-                  id: 'obs-1',
-                  agentId: agentId,
-                  threadId: threadId,
-                  kind: AgentMessageKind.observation,
-                  createdAt: DateTime(2024, 6, 15, 9),
-                  vectorClock: null,
-                  contentEntryId: 'payload-obs-1',
-                  metadata: const AgentMessageMetadata(runKey: runKey),
-                )
-                as AgentMessageEntity;
+        final obs = AgentDomainEntity.agentMessage(
+          id: 'obs-1',
+          agentId: agentId,
+          threadId: threadId,
+          kind: AgentMessageKind.observation,
+          createdAt: DateTime(2024, 6, 15, 9),
+          vectorClock: null,
+          contentEntryId: 'payload-obs-1',
+          metadata: const AgentMessageMetadata(runKey: runKey),
+        ) as AgentMessageEntity;
 
         final payload = AgentDomainEntity.agentMessagePayload(
           id: 'payload-obs-1',
@@ -621,18 +617,16 @@ void main() {
       test(
         'leaves out an observation with missing payload',
         () async {
-          final obs =
-              AgentDomainEntity.agentMessage(
-                    id: 'obs-2',
-                    agentId: agentId,
-                    threadId: threadId,
-                    kind: AgentMessageKind.observation,
-                    createdAt: DateTime(2024, 6, 15, 9),
-                    vectorClock: null,
-                    contentEntryId: 'missing-payload',
-                    metadata: const AgentMessageMetadata(runKey: runKey),
-                  )
-                  as AgentMessageEntity;
+          final obs = AgentDomainEntity.agentMessage(
+            id: 'obs-2',
+            agentId: agentId,
+            threadId: threadId,
+            kind: AgentMessageKind.observation,
+            createdAt: DateTime(2024, 6, 15, 9),
+            vectorClock: null,
+            contentEntryId: 'missing-payload',
+            metadata: const AgentMessageMetadata(runKey: runKey),
+          ) as AgentMessageEntity;
 
           when(
             () => mockAgentRepository.getEntity('missing-payload'),
@@ -649,17 +643,15 @@ void main() {
       test(
         'leaves out an observation with null contentEntryId',
         () async {
-          final obs =
-              AgentDomainEntity.agentMessage(
-                    id: 'obs-3',
-                    agentId: agentId,
-                    threadId: threadId,
-                    kind: AgentMessageKind.observation,
-                    createdAt: DateTime(2024, 6, 15, 9),
-                    vectorClock: null,
-                    metadata: const AgentMessageMetadata(runKey: runKey),
-                  )
-                  as AgentMessageEntity;
+          final obs = AgentDomainEntity.agentMessage(
+            id: 'obs-3',
+            agentId: agentId,
+            threadId: threadId,
+            kind: AgentMessageKind.observation,
+            createdAt: DateTime(2024, 6, 15, 9),
+            vectorClock: null,
+            metadata: const AgentMessageMetadata(runKey: runKey),
+          ) as AgentMessageEntity;
 
           final message = await executeAndCaptureMessage(observations: [obs]);
 
@@ -672,18 +664,16 @@ void main() {
       test(
         'includes linked tasks and uses linked task-agent report instead of summary',
         () async {
-          final linkedReport =
-              AgentDomainEntity.agentReport(
-                    id: 'linked-report-1',
-                    agentId: 'linked-agent-1',
-                    scope: 'current',
-                    createdAt: DateTime(2024, 6, 14, 8),
-                    vectorClock: null,
-                    oneLiner: 'Linked task is on track.',
-                    tldr: 'Linked task TLDR: integration nearly done.',
-                    content: '## Linked Agent Report\nFrom task agent.',
-                  )
-                  as AgentReportEntity;
+          final linkedReport = AgentDomainEntity.agentReport(
+            id: 'linked-report-1',
+            agentId: 'linked-agent-1',
+            scope: 'current',
+            createdAt: DateTime(2024, 6, 14, 8),
+            vectorClock: null,
+            oneLiner: 'Linked task is on track.',
+            tldr: 'Linked task TLDR: integration nearly done.',
+            content: '## Linked Agent Report\nFrom task agent.',
+          ) as AgentReportEntity;
           final link = AgentLink.agentTask(
             id: 'link-1',
             fromId: 'linked-agent-1',
@@ -1256,18 +1246,16 @@ void main() {
       test(
         'leaves out an observation with empty string text payload',
         () async {
-          final obs =
-              AgentDomainEntity.agentMessage(
-                    id: 'obs-empty',
-                    agentId: agentId,
-                    threadId: threadId,
-                    kind: AgentMessageKind.observation,
-                    createdAt: DateTime(2024, 6, 15, 9),
-                    vectorClock: null,
-                    contentEntryId: 'payload-empty-text',
-                    metadata: const AgentMessageMetadata(runKey: runKey),
-                  )
-                  as AgentMessageEntity;
+          final obs = AgentDomainEntity.agentMessage(
+            id: 'obs-empty',
+            agentId: agentId,
+            threadId: threadId,
+            kind: AgentMessageKind.observation,
+            createdAt: DateTime(2024, 6, 15, 9),
+            vectorClock: null,
+            contentEntryId: 'payload-empty-text',
+            metadata: const AgentMessageMetadata(runKey: runKey),
+          ) as AgentMessageEntity;
 
           final payload = AgentDomainEntity.agentMessagePayload(
             id: 'payload-empty-text',
@@ -1292,18 +1280,16 @@ void main() {
       test(
         'leaves out an observation with non-string text payload',
         () async {
-          final obs =
-              AgentDomainEntity.agentMessage(
-                    id: 'obs-wrong-type',
-                    agentId: agentId,
-                    threadId: threadId,
-                    kind: AgentMessageKind.observation,
-                    createdAt: DateTime(2024, 6, 15, 9),
-                    vectorClock: null,
-                    contentEntryId: 'payload-wrong-type',
-                    metadata: const AgentMessageMetadata(runKey: runKey),
-                  )
-                  as AgentMessageEntity;
+          final obs = AgentDomainEntity.agentMessage(
+            id: 'obs-wrong-type',
+            agentId: agentId,
+            threadId: threadId,
+            kind: AgentMessageKind.observation,
+            createdAt: DateTime(2024, 6, 15, 9),
+            vectorClock: null,
+            contentEntryId: 'payload-wrong-type',
+            metadata: const AgentMessageMetadata(runKey: runKey),
+          ) as AgentMessageEntity;
 
           final payload = AgentDomainEntity.agentMessagePayload(
             id: 'payload-wrong-type',
@@ -1326,35 +1312,33 @@ void main() {
       );
 
       test('renders active attention requests into the user message', () async {
-        final claim =
-            AgentDomainEntity.attentionRequest(
-                  id: 'attn-1',
-                  agentId: agentId,
-                  kind: AttentionRequestKind.task,
-                  title: 'Finish tax packet',
-                  categoryId: 'work',
-                  requestedMinutes: 90,
-                  impact: 5,
-                  urgency: 4,
-                  energyFit: AttentionEnergyFit.high,
-                  evidenceRefs: const [
-                    AttentionEvidenceRef(
-                      kind: AttentionEvidenceKind.task,
-                      id: 'task-9',
-                      label: 'Tax packet',
-                    ),
-                  ],
-                  scopeKind: AttentionClaimScopeKind.dateRange,
-                  earliestStart: DateTime.utc(2026, 5, 25, 9),
-                  latestEnd: DateTime.utc(2026, 5, 25, 17),
-                  deadline: DateTime.utc(2026, 5, 26, 12),
-                  targetId: taskId,
-                  targetKind: 'task',
-                  rationale: 'Due soon and still needs a focused block.',
-                  createdAt: DateTime.utc(2026, 5, 24, 8),
-                  vectorClock: null,
-                )
-                as AttentionRequestEntity;
+        final claim = AgentDomainEntity.attentionRequest(
+          id: 'attn-1',
+          agentId: agentId,
+          kind: AttentionRequestKind.task,
+          title: 'Finish tax packet',
+          categoryId: 'work',
+          requestedMinutes: 90,
+          impact: 5,
+          urgency: 4,
+          energyFit: AttentionEnergyFit.high,
+          evidenceRefs: const [
+            AttentionEvidenceRef(
+              kind: AttentionEvidenceKind.task,
+              id: 'task-9',
+              label: 'Tax packet',
+            ),
+          ],
+          scopeKind: AttentionClaimScopeKind.dateRange,
+          earliestStart: DateTime.utc(2026, 5, 25, 9),
+          latestEnd: DateTime.utc(2026, 5, 25, 17),
+          deadline: DateTime.utc(2026, 5, 26, 12),
+          targetId: taskId,
+          targetKind: 'task',
+          rationale: 'Due soon and still needs a focused block.',
+          createdAt: DateTime.utc(2026, 5, 24, 8),
+          vectorClock: null,
+        ) as AttentionRequestEntity;
 
         final message = await executeAndCaptureMessage(
           attentionClaims: [claim],
@@ -1376,31 +1360,29 @@ void main() {
 
       test('satisfies own active attention requests for done tasks', () async {
         final now = DateTime(2026, 5, 26, 8);
-        final claim =
-            AgentDomainEntity.attentionRequest(
-                  id: 'attn-done',
-                  agentId: agentId,
-                  kind: AttentionRequestKind.task,
-                  title: 'Finish tax packet',
-                  categoryId: 'work',
-                  requestedMinutes: 90,
-                  impact: 5,
-                  urgency: 4,
-                  energyFit: AttentionEnergyFit.high,
-                  evidenceRefs: const [
-                    AttentionEvidenceRef(
-                      kind: AttentionEvidenceKind.task,
-                      id: 'task-9',
-                      label: 'Tax packet',
-                    ),
-                  ],
-                  targetId: taskId,
-                  targetKind: 'task',
-                  rationale: 'Due soon and still needs a focused block.',
-                  createdAt: DateTime.utc(2026, 5, 24, 8),
-                  vectorClock: null,
-                )
-                as AttentionRequestEntity;
+        final claim = AgentDomainEntity.attentionRequest(
+          id: 'attn-done',
+          agentId: agentId,
+          kind: AttentionRequestKind.task,
+          title: 'Finish tax packet',
+          categoryId: 'work',
+          requestedMinutes: 90,
+          impact: 5,
+          urgency: 4,
+          energyFit: AttentionEnergyFit.high,
+          evidenceRefs: const [
+            AttentionEvidenceRef(
+              kind: AttentionEvidenceKind.task,
+              id: 'task-9',
+              label: 'Tax packet',
+            ),
+          ],
+          targetId: taskId,
+          targetKind: 'task',
+          rationale: 'Due soon and still needs a focused block.',
+          createdAt: DateTime.utc(2026, 5, 24, 8),
+          vectorClock: null,
+        ) as AttentionRequestEntity;
         final upserts = <AgentDomainEntity>[];
         when(() => mockSyncService.upsertEntity(any())).thenAnswer((
           invocation,
@@ -1786,16 +1768,15 @@ void main() {
           // Index 0 = newest (hour 24), index 24 = oldest (hour 0).
           final hour = 24 - i;
           return AgentDomainEntity.agentMessage(
-                id: 'obs-$hour',
-                agentId: agentId,
-                threadId: threadId,
-                kind: AgentMessageKind.observation,
-                createdAt: DateTime(2024, 6, 15, hour),
-                vectorClock: null,
-                contentEntryId: 'pay-$hour',
-                metadata: const AgentMessageMetadata(runKey: runKey),
-              )
-              as AgentMessageEntity;
+            id: 'obs-$hour',
+            agentId: agentId,
+            threadId: threadId,
+            kind: AgentMessageKind.observation,
+            createdAt: DateTime(2024, 6, 15, hour),
+            vectorClock: null,
+            contentEntryId: 'pay-$hour',
+            metadata: const AgentMessageMetadata(runKey: runKey),
+          ) as AgentMessageEntity;
         });
 
         // Stub all payloads.
@@ -1828,44 +1809,38 @@ void main() {
 
       test('includes prior critical observations section '
           'with grievances and excellence', () async {
-        final grievanceObs =
-            AgentDomainEntity.agentMessage(
-                  id: 'obs-grievance',
-                  agentId: agentId,
-                  threadId: threadId,
-                  kind: AgentMessageKind.observation,
-                  createdAt: DateTime(2024, 6, 14, 8),
-                  vectorClock: null,
-                  contentEntryId: 'pay-grievance',
-                  metadata: const AgentMessageMetadata(runKey: runKey),
-                )
-                as AgentMessageEntity;
+        final grievanceObs = AgentDomainEntity.agentMessage(
+          id: 'obs-grievance',
+          agentId: agentId,
+          threadId: threadId,
+          kind: AgentMessageKind.observation,
+          createdAt: DateTime(2024, 6, 14, 8),
+          vectorClock: null,
+          contentEntryId: 'pay-grievance',
+          metadata: const AgentMessageMetadata(runKey: runKey),
+        ) as AgentMessageEntity;
 
-        final excellenceObs =
-            AgentDomainEntity.agentMessage(
-                  id: 'obs-excellence',
-                  agentId: agentId,
-                  threadId: threadId,
-                  kind: AgentMessageKind.observation,
-                  createdAt: DateTime(2024, 6, 14, 9),
-                  vectorClock: null,
-                  contentEntryId: 'pay-excellence',
-                  metadata: const AgentMessageMetadata(runKey: runKey),
-                )
-                as AgentMessageEntity;
+        final excellenceObs = AgentDomainEntity.agentMessage(
+          id: 'obs-excellence',
+          agentId: agentId,
+          threadId: threadId,
+          kind: AgentMessageKind.observation,
+          createdAt: DateTime(2024, 6, 14, 9),
+          vectorClock: null,
+          contentEntryId: 'pay-excellence',
+          metadata: const AgentMessageMetadata(runKey: runKey),
+        ) as AgentMessageEntity;
 
-        final routineObs =
-            AgentDomainEntity.agentMessage(
-                  id: 'obs-routine',
-                  agentId: agentId,
-                  threadId: threadId,
-                  kind: AgentMessageKind.observation,
-                  createdAt: DateTime(2024, 6, 14, 10),
-                  vectorClock: null,
-                  contentEntryId: 'pay-routine',
-                  metadata: const AgentMessageMetadata(runKey: runKey),
-                )
-                as AgentMessageEntity;
+        final routineObs = AgentDomainEntity.agentMessage(
+          id: 'obs-routine',
+          agentId: agentId,
+          threadId: threadId,
+          kind: AgentMessageKind.observation,
+          createdAt: DateTime(2024, 6, 14, 10),
+          vectorClock: null,
+          contentEntryId: 'pay-routine',
+          metadata: const AgentMessageMetadata(runKey: runKey),
+        ) as AgentMessageEntity;
 
         when(() => mockAgentRepository.getEntity('pay-grievance')).thenAnswer((
           _,
@@ -1943,18 +1918,16 @@ void main() {
       test(
         'omits critical section when no critical observations exist',
         () async {
-          final routineObs =
-              AgentDomainEntity.agentMessage(
-                    id: 'obs-routine',
-                    agentId: agentId,
-                    threadId: threadId,
-                    kind: AgentMessageKind.observation,
-                    createdAt: DateTime(2024, 6, 14, 10),
-                    vectorClock: null,
-                    contentEntryId: 'pay-routine',
-                    metadata: const AgentMessageMetadata(runKey: runKey),
-                  )
-                  as AgentMessageEntity;
+          final routineObs = AgentDomainEntity.agentMessage(
+            id: 'obs-routine',
+            agentId: agentId,
+            threadId: threadId,
+            kind: AgentMessageKind.observation,
+            createdAt: DateTime(2024, 6, 14, 10),
+            vectorClock: null,
+            contentEntryId: 'pay-routine',
+            metadata: const AgentMessageMetadata(runKey: runKey),
+          ) as AgentMessageEntity;
 
           when(() => mockAgentRepository.getEntity('pay-routine')).thenAnswer((
             _,
@@ -1985,18 +1958,16 @@ void main() {
 
       test('critical section appears before Agent Journal '
           'in message order', () async {
-        final critObs =
-            AgentDomainEntity.agentMessage(
-                  id: 'obs-crit',
-                  agentId: agentId,
-                  threadId: threadId,
-                  kind: AgentMessageKind.observation,
-                  createdAt: DateTime(2024, 6, 14, 8),
-                  vectorClock: null,
-                  contentEntryId: 'pay-crit',
-                  metadata: const AgentMessageMetadata(runKey: runKey),
-                )
-                as AgentMessageEntity;
+        final critObs = AgentDomainEntity.agentMessage(
+          id: 'obs-crit',
+          agentId: agentId,
+          threadId: threadId,
+          kind: AgentMessageKind.observation,
+          createdAt: DateTime(2024, 6, 14, 8),
+          vectorClock: null,
+          contentEntryId: 'pay-crit',
+          metadata: const AgentMessageMetadata(runKey: runKey),
+        ) as AgentMessageEntity;
 
         when(() => mockAgentRepository.getEntity('pay-crit')).thenAnswer((
           _,
@@ -2024,18 +1995,16 @@ void main() {
 
       test('handles payload resolution errors gracefully '
           'in critical observation filtering', () async {
-        final obs =
-            AgentDomainEntity.agentMessage(
-                  id: 'obs-err',
-                  agentId: agentId,
-                  threadId: threadId,
-                  kind: AgentMessageKind.observation,
-                  createdAt: DateTime(2024, 6, 14, 8),
-                  vectorClock: null,
-                  contentEntryId: 'pay-err',
-                  metadata: const AgentMessageMetadata(runKey: runKey),
-                )
-                as AgentMessageEntity;
+        final obs = AgentDomainEntity.agentMessage(
+          id: 'obs-err',
+          agentId: agentId,
+          threadId: threadId,
+          kind: AgentMessageKind.observation,
+          createdAt: DateTime(2024, 6, 14, 8),
+          vectorClock: null,
+          contentEntryId: 'pay-err',
+          metadata: const AgentMessageMetadata(runKey: runKey),
+        ) as AgentMessageEntity;
 
         when(
           () => mockAgentRepository.getEntity('pay-err'),
@@ -2053,18 +2022,16 @@ void main() {
       test(
         'treats template_improvement as grievance in critical section',
         () async {
-          final obs =
-              AgentDomainEntity.agentMessage(
-                    id: 'obs-tmpl',
-                    agentId: agentId,
-                    threadId: threadId,
-                    kind: AgentMessageKind.observation,
-                    createdAt: DateTime(2024, 6, 14, 8),
-                    vectorClock: null,
-                    contentEntryId: 'pay-tmpl',
-                    metadata: const AgentMessageMetadata(runKey: runKey),
-                  )
-                  as AgentMessageEntity;
+          final obs = AgentDomainEntity.agentMessage(
+            id: 'obs-tmpl',
+            agentId: agentId,
+            threadId: threadId,
+            kind: AgentMessageKind.observation,
+            createdAt: DateTime(2024, 6, 14, 8),
+            vectorClock: null,
+            contentEntryId: 'pay-tmpl',
+            metadata: const AgentMessageMetadata(runKey: runKey),
+          ) as AgentMessageEntity;
 
           when(() => mockAgentRepository.getEntity('pay-tmpl')).thenAnswer((
             _,
@@ -2093,18 +2060,16 @@ void main() {
       );
 
       test('skips critical observations with empty text', () async {
-        final obs =
-            AgentDomainEntity.agentMessage(
-                  id: 'obs-empty',
-                  agentId: agentId,
-                  threadId: threadId,
-                  kind: AgentMessageKind.observation,
-                  createdAt: DateTime(2024, 6, 14, 8),
-                  vectorClock: null,
-                  contentEntryId: 'pay-empty',
-                  metadata: const AgentMessageMetadata(runKey: runKey),
-                )
-                as AgentMessageEntity;
+        final obs = AgentDomainEntity.agentMessage(
+          id: 'obs-empty',
+          agentId: agentId,
+          threadId: threadId,
+          kind: AgentMessageKind.observation,
+          createdAt: DateTime(2024, 6, 14, 8),
+          vectorClock: null,
+          contentEntryId: 'pay-empty',
+          metadata: const AgentMessageMetadata(runKey: runKey),
+        ) as AgentMessageEntity;
 
         when(() => mockAgentRepository.getEntity('pay-empty')).thenAnswer((
           _,
@@ -2135,16 +2100,15 @@ void main() {
           final hour =
               19 - i; // Index 0 = newest (hour 19), index 19 = oldest (hour 0).
           return AgentDomainEntity.agentMessage(
-                id: 'obs-exact-$hour',
-                agentId: agentId,
-                threadId: threadId,
-                kind: AgentMessageKind.observation,
-                createdAt: DateTime(2024, 6, 15, hour),
-                vectorClock: null,
-                contentEntryId: 'pay-exact-$hour',
-                metadata: const AgentMessageMetadata(runKey: runKey),
-              )
-              as AgentMessageEntity;
+            id: 'obs-exact-$hour',
+            agentId: agentId,
+            threadId: threadId,
+            kind: AgentMessageKind.observation,
+            createdAt: DateTime(2024, 6, 15, hour),
+            vectorClock: null,
+            contentEntryId: 'pay-exact-$hour',
+            metadata: const AgentMessageMetadata(runKey: runKey),
+          ) as AgentMessageEntity;
         });
 
         // Stub all 20 payloads.
@@ -2179,16 +2143,15 @@ void main() {
           final hour =
               20 - i; // Index 0 = newest (hour 20), index 20 = oldest (hour 0).
           return AgentDomainEntity.agentMessage(
-                id: 'obs-boundary-$hour',
-                agentId: agentId,
-                threadId: threadId,
-                kind: AgentMessageKind.observation,
-                createdAt: DateTime(2024, 6, 15, hour),
-                vectorClock: null,
-                contentEntryId: 'pay-boundary-$hour',
-                metadata: const AgentMessageMetadata(runKey: runKey),
-              )
-              as AgentMessageEntity;
+            id: 'obs-boundary-$hour',
+            agentId: agentId,
+            threadId: threadId,
+            kind: AgentMessageKind.observation,
+            createdAt: DateTime(2024, 6, 15, hour),
+            vectorClock: null,
+            contentEntryId: 'pay-boundary-$hour',
+            metadata: const AgentMessageMetadata(runKey: runKey),
+          ) as AgentMessageEntity;
         });
 
         // Stub all 21 payloads.

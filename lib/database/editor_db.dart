@@ -18,7 +18,7 @@ const String _draftStatusArchived = 'ARCHIVED';
 
 @DriftDatabase(include: {'editor_db.drift'})
 class EditorDb extends _$EditorDb {
-  EditorDb({
+  new({
     this.inMemoryDatabase = false,
     Future<Directory> Function()? documentsDirectoryProvider,
     Future<Directory> Function()? tempDirectoryProvider,

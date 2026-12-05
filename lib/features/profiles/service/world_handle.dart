@@ -31,7 +31,7 @@ import 'package:lotti/features/ai_consumption/database/consumption_database.dart
 /// Writes go through the DB-level APIs plus the explicit JSON sidecar seam;
 /// entities are expected to arrive with fully formed metadata.
 class WorldHandle {
-  WorldHandle._({
+  new _({
     required this.root,
     required this.journalDb,
     required this.settingsDb,
@@ -46,7 +46,7 @@ class WorldHandle {
     required this.aiConfigDb,
   });
 
-  factory WorldHandle.open(Directory root) {
+  factory open(Directory root) {
     Future<Directory> provider() async => root;
     return WorldHandle._(
       root: root,

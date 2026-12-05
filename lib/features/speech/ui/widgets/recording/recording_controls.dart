@@ -34,7 +34,7 @@ TextStyle recordingTitleStyle(DsTokens tokens) =>
 /// column as wide as the transport row, every gap a design-system step, so
 /// each host reads the same.
 class RecordingStage extends StatelessWidget {
-  const RecordingStage({
+  const new({
     required this.state,
     required this.controls,
     this.levelSemanticsLabel,
@@ -99,7 +99,7 @@ class RecordingStage extends StatelessWidget {
 /// too, so silence ages the loud bars out — holds still while paused, and
 /// starts empty for each new take.
 class RecordingLevelLine extends StatefulWidget {
-  const RecordingLevelLine({required this.state, this.width, super.key});
+  const new({required this.state, this.width, super.key});
 
   /// How many samples the line keeps: more than the transport row is ever
   /// wide.
@@ -163,7 +163,7 @@ class _RecordingLevelLineState extends State<RecordingLevelLine> {
 /// strip keeps them — so the tray opened from the strip has its controls
 /// where the strip had them.
 class RecordingTransportControls extends StatelessWidget {
-  const RecordingTransportControls({
+  const new({
     required this.paused,
     required this.progress,
     required this.onDiscard,
@@ -278,7 +278,7 @@ VoidCallback? _felt(
 /// Fades a control to the design system's disabled alpha while it takes no
 /// tap, and names it as one button.
 class _Control extends ConsumerWidget {
-  const _Control({
+  const new({
     required this.label,
     required this.onTap,
     required this.child,
@@ -321,7 +321,7 @@ class _Control extends ConsumerWidget {
 /// [emphasized], it is the accent disc instead: resume, while a take is
 /// paused and Stop has stepped back, is the one thing to press.
 class RecordingRingButton extends StatelessWidget {
-  const RecordingRingButton({
+  const new({
     required this.label,
     required this.icon,
     required this.onTap,
@@ -379,7 +379,7 @@ class RecordingRingButton extends StatelessWidget {
 /// while the take is paused. Here the whole pill stops the take, so it is
 /// one button, named *Stop*, whose value is the time.
 class RecordingStopPill extends ConsumerWidget {
-  const RecordingStopPill({
+  const new({
     required this.paused,
     required this.progress,
     required this.progressSemanticsLabel,
@@ -431,7 +431,7 @@ class RecordingStopPill extends ConsumerWidget {
 /// task's action bar). Neutral while the take is paused, as the pill is.
 /// One button, named *Stop*, whose value is the time.
 class RecordingStopButton extends ConsumerWidget {
-  const RecordingStopButton({
+  const new({
     required this.paused,
     required this.progressSemanticsLabel,
     required this.onTap,

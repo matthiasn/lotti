@@ -16,14 +16,13 @@ SoulDocumentEntity makeTestSoulDocument({
   VectorClock? vectorClock,
 }) {
   return AgentDomainEntity.soulDocument(
-        id: id,
-        agentId: agentId,
-        displayName: displayName,
-        createdAt: createdAt ?? kAgentTestDate,
-        updatedAt: updatedAt ?? kAgentTestDate,
-        vectorClock: vectorClock,
-      )
-      as SoulDocumentEntity;
+    id: id,
+    agentId: agentId,
+    displayName: displayName,
+    createdAt: createdAt ?? kAgentTestDate,
+    updatedAt: updatedAt ?? kAgentTestDate,
+    vectorClock: vectorClock,
+  ) as SoulDocumentEntity;
 }
 
 SoulDocumentVersionEntity makeTestSoulDocumentVersion({
@@ -42,21 +41,20 @@ SoulDocumentVersionEntity makeTestSoulDocumentVersion({
   VectorClock? vectorClock,
 }) {
   return AgentDomainEntity.soulDocumentVersion(
-        id: id,
-        agentId: agentId,
-        version: version,
-        status: status,
-        authoredBy: authoredBy,
-        createdAt: createdAt ?? kAgentTestDate,
-        vectorClock: vectorClock,
-        voiceDirective: voiceDirective,
-        toneBounds: toneBounds,
-        coachingStyle: coachingStyle,
-        antiSycophancyPolicy: antiSycophancyPolicy,
-        sourceSessionId: sourceSessionId,
-        diffFromVersionId: diffFromVersionId,
-      )
-      as SoulDocumentVersionEntity;
+    id: id,
+    agentId: agentId,
+    version: version,
+    status: status,
+    authoredBy: authoredBy,
+    createdAt: createdAt ?? kAgentTestDate,
+    vectorClock: vectorClock,
+    voiceDirective: voiceDirective,
+    toneBounds: toneBounds,
+    coachingStyle: coachingStyle,
+    antiSycophancyPolicy: antiSycophancyPolicy,
+    sourceSessionId: sourceSessionId,
+    diffFromVersionId: diffFromVersionId,
+  ) as SoulDocumentVersionEntity;
 }
 
 SoulDocumentHeadEntity makeTestSoulDocumentHead({
@@ -67,13 +65,12 @@ SoulDocumentHeadEntity makeTestSoulDocumentHead({
   VectorClock? vectorClock,
 }) {
   return AgentDomainEntity.soulDocumentHead(
-        id: id,
-        agentId: agentId,
-        versionId: versionId,
-        updatedAt: updatedAt ?? kAgentTestDate,
-        vectorClock: vectorClock,
-      )
-      as SoulDocumentHeadEntity;
+    id: id,
+    agentId: agentId,
+    versionId: versionId,
+    updatedAt: updatedAt ?? kAgentTestDate,
+    vectorClock: vectorClock,
+  ) as SoulDocumentHeadEntity;
 }
 
 SoulAssignmentLink makeTestSoulAssignmentLink({
@@ -85,12 +82,11 @@ SoulAssignmentLink makeTestSoulAssignmentLink({
   VectorClock? vectorClock,
 }) {
   return AgentLink.soulAssignment(
-        id: id,
-        fromId: fromId,
-        toId: toId,
-        createdAt: createdAt ?? kAgentTestDate,
-        updatedAt: updatedAt ?? kAgentTestDate,
-        vectorClock: vectorClock,
-      )
-      as SoulAssignmentLink;
+    id: id,
+    fromId: fromId,
+    toId: toId,
+    createdAt: createdAt ?? kAgentTestDate,
+    updatedAt: updatedAt ?? kAgentTestDate,
+    vectorClock: vectorClock,
+  ) as SoulAssignmentLink;
 }

@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// Used both in the AI Settings profiles tab and the standalone
 /// inference profile management page.
 class ProfileCard extends StatelessWidget {
-  const ProfileCard({
+  const new({
     required this.profile,
     required this.onTap,
     super.key,
@@ -109,7 +109,7 @@ class ProfileCard extends StatelessWidget {
 
 /// A row displaying a model slot label and its model ID.
 class ProfileSlotRow extends StatelessWidget {
-  const ProfileSlotRow({required this.label, required this.modelId, super.key});
+  const new({required this.label, required this.modelId, super.key});
 
   /// The slot label (e.g. "Thinking").
   final String label;

@@ -15,7 +15,7 @@ class ChecklistCompletionFunctions {
 @freezed
 abstract class ChecklistCompletionSuggestion
     with _$ChecklistCompletionSuggestion {
-  const factory ChecklistCompletionSuggestion({
+  const factory({
     required String checklistItemId,
     required String reason,
     @JsonKey(unknownEnumValue: ChecklistCompletionConfidence.low)

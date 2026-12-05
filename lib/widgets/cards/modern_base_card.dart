@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// - Flexible content area
 /// - Optional custom shadow overrides for bespoke styling
 class ModernBaseCard extends StatelessWidget {
-  const ModernBaseCard({
+  const new({
     required this.child,
     this.onTap,
     this.backgroundColor,

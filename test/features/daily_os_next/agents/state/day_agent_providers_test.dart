@@ -339,19 +339,17 @@ void main() {
           kind: AgentKinds.dayAgent,
           allowedCategoryIds: {'work'},
         );
-        final category =
-            EntityDefinition.categoryDefinition(
-                  id: 'work',
-                  createdAt: DateTime(2026, 5, 25, 8),
-                  updatedAt: DateTime(2026, 5, 25, 8),
-                  name: 'Work',
-                  vectorClock: null,
-                  private: false,
-                  active: true,
-                  defaultProfileId: 'profile-work',
-                  defaultTemplateId: 'template-work',
-                )
-                as CategoryDefinition;
+        final category = EntityDefinition.categoryDefinition(
+          id: 'work',
+          createdAt: DateTime(2026, 5, 25, 8),
+          updatedAt: DateTime(2026, 5, 25, 8),
+          name: 'Work',
+          vectorClock: null,
+          private: false,
+          active: true,
+          defaultProfileId: 'profile-work',
+          defaultTemplateId: 'template-work',
+        ) as CategoryDefinition;
         when(() => repository.getEntity(agentId)).thenAnswer(
           (_) async => identity,
         );
@@ -604,21 +602,19 @@ void main() {
         agentId: 'day-agent-001',
         kind: AgentKinds.dayAgent,
       );
-      final plan =
-          AgentDomainEntity.dayPlan(
-                id: 'day_agent_plan:dayplan-2026-05-25',
-                agentId: 'day-agent-001',
-                dayId: 'dayplan-2026-05-25',
-                planDate: DateTime(2026, 5, 25),
-                data: DayPlanData(
-                  planDate: DateTime(2026, 5, 25),
-                  status: const DayPlanStatus.draft(),
-                ),
-                createdAt: DateTime(2026, 5, 25, 8),
-                updatedAt: DateTime(2026, 5, 25, 8),
-                vectorClock: null,
-              )
-              as DayPlanEntity;
+      final plan = AgentDomainEntity.dayPlan(
+        id: 'day_agent_plan:dayplan-2026-05-25',
+        agentId: 'day-agent-001',
+        dayId: 'dayplan-2026-05-25',
+        planDate: DateTime(2026, 5, 25),
+        data: DayPlanData(
+          planDate: DateTime(2026, 5, 25),
+          status: const DayPlanStatus.draft(),
+        ),
+        createdAt: DateTime(2026, 5, 25, 8),
+        updatedAt: DateTime(2026, 5, 25, 8),
+        vectorClock: null,
+      ) as DayPlanEntity;
       when(
         () => service.getDayAgentForDate(date),
       ).thenAnswer((_) async => agent);

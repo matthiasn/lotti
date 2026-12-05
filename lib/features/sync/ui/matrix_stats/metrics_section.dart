@@ -7,7 +7,7 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SyncMetricsSection extends StatelessWidget {
-  const SyncMetricsSection({
+  const new({
     required this.metrics,
     required this.lastUpdated,
     required this.onForceRescan,

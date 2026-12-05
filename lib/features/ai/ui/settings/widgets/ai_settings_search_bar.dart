@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 /// settings search shares one token-styled component with the rest of the
 /// app. [isCompact] maps to [DesignSystemSearchSize.small].
 class AiSettingsSearchBar extends StatelessWidget {
-  const AiSettingsSearchBar({
+  const new({
     required this.controller,
     required this.hintText,
     this.onChanged,

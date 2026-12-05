@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// mutually exclusive group with its selected state — bold type and a teal
 /// border say "selected" to the eye and nothing to a screen reader.
 class DsChoicePills<T> extends StatelessWidget {
-  const DsChoicePills({
+  const new({
     required this.value,
     required this.values,
     required this.labelFor,

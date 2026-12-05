@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// create mode the field autofocuses and changes are tracked via the
 /// controller only ([onChanged] is not invoked).
 class CategoryNameField extends StatelessWidget {
-  const CategoryNameField({
+  const new({
     required this.controller,
     required this.isCreateMode,
     this.onChanged,

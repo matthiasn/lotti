@@ -12,7 +12,7 @@ const _dayId = 'dayplan-2026-11-04';
 
 /// A clock the test advances by hand.
 class _Clock {
-  _Clock(this.now);
+  new(this.now);
 
   DateTime now;
 

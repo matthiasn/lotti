@@ -13,8 +13,8 @@ enum ModelFormError {
 
 /// The model's display name. Must be at least 3 characters.
 class ModelName extends FormzInput<String, ModelFormError> {
-  const ModelName.pure([super.value = '']) : super.pure();
-  const ModelName.dirty([super.value = '']) : super.dirty();
+  const new pure([super.value = '']) : super.pure();
+  const new dirty([super.value = '']) : super.dirty();
 
   @override
   ModelFormError? validator(String value) {
@@ -25,8 +25,8 @@ class ModelName extends FormzInput<String, ModelFormError> {
 /// The provider-side model identifier sent on the wire (e.g.
 /// `gemini-2.5-flash`). Must be at least 3 characters.
 class ProviderModelId extends FormzInput<String, ModelFormError> {
-  const ProviderModelId.pure([super.value = '']) : super.pure();
-  const ProviderModelId.dirty([super.value = '']) : super.dirty();
+  const new pure([super.value = '']) : super.pure();
+  const new dirty([super.value = '']) : super.dirty();
 
   @override
   ModelFormError? validator(String value) {
@@ -36,8 +36,8 @@ class ProviderModelId extends FormzInput<String, ModelFormError> {
 
 /// The model's optional free-text description. Always valid.
 class ModelDescription extends FormzInput<String, String> {
-  const ModelDescription.pure([super.value = '']) : super.pure();
-  const ModelDescription.dirty([super.value = '']) : super.dirty();
+  const new pure([super.value = '']) : super.pure();
+  const new dirty([super.value = '']) : super.dirty();
 
   @override
   String? validator(String value) {
@@ -48,8 +48,8 @@ class ModelDescription extends FormzInput<String, String> {
 /// Optional cap on completion tokens, entered as text. Empty is valid; any
 /// non-empty value must parse to a positive integer.
 class MaxCompletionTokens extends FormzInput<String, ModelFormError> {
-  const MaxCompletionTokens.pure([super.value = '']) : super.pure();
-  const MaxCompletionTokens.dirty([super.value = '']) : super.dirty();
+  const new pure([super.value = '']) : super.pure();
+  const new dirty([super.value = '']) : super.dirty();
 
   @override
   ModelFormError? validator(String value) {
@@ -68,7 +68,7 @@ class MaxCompletionTokens extends FormzInput<String, ModelFormError> {
 /// [toAiConfig].
 // Form state class
 class InferenceModelFormState with FormzMixin {
-  InferenceModelFormState({
+  new({
     this.id,
     this.name = const ModelName.pure(),
     this.providerModelId = const ProviderModelId.pure(),

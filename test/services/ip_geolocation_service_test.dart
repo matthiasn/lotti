@@ -12,9 +12,9 @@ import 'package:mocktail/mocktail.dart';
 
 import '../mocks/mocks.dart';
 
-class FakeUri extends Fake implements Uri {}
+class FakeUri extends Fake implements Uri;
 
-class FakeException extends Fake implements Exception {}
+class FakeException extends Fake implements Exception;
 
 void main() {
   late MockDomainLogger mockDomainLogger;

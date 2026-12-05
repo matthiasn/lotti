@@ -483,7 +483,7 @@ final goalChangeSetConfirmationServiceProvider =
 /// agent came, went or was renamed. A goal agent's own writes still reach
 /// the source through its per-agent watch.
 class _GoalBannerAgents extends Equatable {
-  _GoalBannerAgents(List<AgentIdentityEntity> agents)
+  new(List<AgentIdentityEntity> agents)
     : agents = [
         for (final agent in agents)
           (agentId: agent.agentId, displayName: agent.displayName),

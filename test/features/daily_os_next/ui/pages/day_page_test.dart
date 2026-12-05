@@ -1322,7 +1322,7 @@ void main() {
         when(() => mockNav.settingsDelegate).thenReturn(settingsDelegate);
         when(() => mockNav.persistNamedRoute(any())).thenAnswer((_) async {});
         if (getIt.isRegistered<nav_service.NavService>()) {
-          getIt.unregister<nav_service.NavService>();
+          await getIt.unregister<nav_service.NavService>();
         }
         getIt.registerSingleton<nav_service.NavService>(mockNav);
         addTearDown(() => getIt.unregister<nav_service.NavService>());

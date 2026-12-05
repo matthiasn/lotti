@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// shadow, no gradient) so the logbook detail page can share the same surface
 /// without depending on the tasks feature.
 class TaskDetailSectionCard extends StatelessWidget {
-  const TaskDetailSectionCard({
+  const new({
     required this.child,
     this.onTap,
     this.padding,

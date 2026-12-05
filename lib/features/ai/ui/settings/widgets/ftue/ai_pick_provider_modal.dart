@@ -20,22 +20,21 @@ enum AiPickProviderResultKind { confirmed, dontShowAgain, cancelled }
 
 @immutable
 class AiPickProviderResult {
-  const AiPickProviderResult._({required this.kind, this.providerType});
+  const new _({required this.kind, this.providerType});
 
   /// User picked [providerType] and tapped Continue.
-  const AiPickProviderResult.confirmed(InferenceProviderType providerType)
+  const new confirmed(InferenceProviderType providerType)
     : this._(
         kind: AiPickProviderResultKind.confirmed,
         providerType: providerType,
       );
 
   /// User tapped "Don't show again".
-  const AiPickProviderResult.dontShowAgain()
+  const new dontShowAgain()
     : this._(kind: AiPickProviderResultKind.dontShowAgain);
 
   /// Modal dismissed without picking a provider.
-  const AiPickProviderResult.cancelled()
-    : this._(kind: AiPickProviderResultKind.cancelled);
+  const new cancelled() : this._(kind: AiPickProviderResultKind.cancelled);
 
   final AiPickProviderResultKind kind;
   final InferenceProviderType? providerType;
@@ -48,7 +47,7 @@ class AiPickProviderResult {
 /// without having to pump the widget tree.
 @immutable
 class AiPickProviderTileSpec {
-  const AiPickProviderTileSpec({
+  const new({
     required this.providerType,
     this.badge,
     this.disabled = false,
@@ -93,7 +92,7 @@ enum AiPickProviderBadge { recommended, newcomer, desktopOnly }
 /// }
 /// ```
 class AiPickProviderModal extends StatefulWidget {
-  const AiPickProviderModal({
+  const new({
     required this.tiles,
     required this.initialSelection,
     this.showFtueChrome = true,
@@ -332,7 +331,7 @@ class _AiPickProviderModalState extends State<AiPickProviderModal> {
 }
 
 class _ProviderTile extends StatelessWidget {
-  const _ProviderTile({
+  const new({
     required this.spec,
     required this.selected,
     required this.onTap,
@@ -445,7 +444,7 @@ class _ProviderTile extends StatelessWidget {
 }
 
 class _PickProviderBadge extends StatelessWidget {
-  const _PickProviderBadge({required this.badge});
+  const new({required this.badge});
 
   final AiPickProviderBadge badge;
 
@@ -471,7 +470,7 @@ class _PickProviderBadge extends StatelessWidget {
 }
 
 class _RadioIndicator extends StatelessWidget {
-  const _RadioIndicator({required this.selected, required this.accent});
+  const new({required this.selected, required this.accent});
 
   final bool selected;
   final Color accent;

@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// A saved, verified passage. Current source metadata controls access and
 /// historical-status labels; the stored text itself is never silently replaced.
 class QueryEvidenceCard extends ConsumerStatefulWidget {
-  const QueryEvidenceCard({
+  const new({
     required this.evidence,
     required this.number,
     required this.access,

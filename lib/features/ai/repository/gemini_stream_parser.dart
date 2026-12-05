@@ -19,7 +19,7 @@ import 'package:lotti/features/ai/repository/gemini_utils.dart';
 ///
 /// The parser maintains internal buffer state between calls.
 class GeminiStreamParser {
-  GeminiStreamParser({this.maxBufferSize = 64 * 1024});
+  new({this.maxBufferSize = 64 * 1024});
 
   /// Maximum number of characters the internal buffer may hold.
   /// Defaults to 64KB to prevent unbounded growth when upstream framing is noisy.

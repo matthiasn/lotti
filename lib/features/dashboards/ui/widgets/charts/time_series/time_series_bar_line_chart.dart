@@ -17,7 +17,7 @@ import 'package:material_ui/material_ui.dart';
 /// overlay values available to one shared tooltip without drawing a second
 /// actual-data line over the bars.
 class TimeSeriesBarLineChart extends StatelessWidget {
-  const TimeSeriesBarLineChart({
+  const new({
     required this.barData,
     required this.lineData,
     required this.rangeStart,

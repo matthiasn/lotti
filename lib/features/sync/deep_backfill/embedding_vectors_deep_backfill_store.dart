@@ -13,7 +13,7 @@ import 'package:lotti/features/sync/embedding_vectors/embedding_vectors_sync.dar
 /// the page's own schedule. A device that does not store vectors — the
 /// pipeline absent, or a flag off — takes no part.
 class EmbeddingVectorsDeepBackfillStore extends DeepBackfillStore {
-  EmbeddingVectorsDeepBackfillStore(this._vectors);
+  new(this._vectors);
 
   final EmbeddingVectorsSync _vectors;
 

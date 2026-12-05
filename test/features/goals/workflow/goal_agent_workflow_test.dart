@@ -56,7 +56,7 @@ import '../../agents/test_data/entity_factories.dart';
 import '../../agents/workflow/task_agent_workflow_test_helpers.dart';
 
 class _FakeReader extends GoalSignalReader {
-  _FakeReader([this.window = const GoalSignalWindow()])
+  new([this.window = const GoalSignalWindow()])
     : super(journalDb: MockJournalDb());
 
   final GoalSignalWindow window;
@@ -183,30 +183,26 @@ void main() {
     kind: AgentKinds.goalAgent,
   );
 
-  final meliousProvider =
-      AiConfig.inferenceProvider(
-            id: 'melious-provider',
-            baseUrl: 'https://api.melious.ai',
-            apiKey: 'key',
-            name: 'Melious',
-            createdAt: DateTime(2026),
-            inferenceProviderType: InferenceProviderType.melious,
-          )
-          as AiConfigInferenceProvider;
-  final glmModel =
-      AiConfig.model(
-            id: 'model-glm',
-            name: 'GLM 5.2',
-            providerModelId: 'glm-5.2',
-            inferenceProviderId: 'melious-provider',
-            createdAt: DateTime(2026),
-            inputModalities: const [Modality.text],
-            outputModalities: const [Modality.text],
-            isReasoningModel: true,
-            supportsFunctionCalling: true,
-            description: 'glm',
-          )
-          as AiConfigModel;
+  final meliousProvider = AiConfig.inferenceProvider(
+    id: 'melious-provider',
+    baseUrl: 'https://api.melious.ai',
+    apiKey: 'key',
+    name: 'Melious',
+    createdAt: DateTime(2026),
+    inferenceProviderType: InferenceProviderType.melious,
+  ) as AiConfigInferenceProvider;
+  final glmModel = AiConfig.model(
+    id: 'model-glm',
+    name: 'GLM 5.2',
+    providerModelId: 'glm-5.2',
+    inferenceProviderId: 'melious-provider',
+    createdAt: DateTime(2026),
+    inputModalities: const [Modality.text],
+    outputModalities: const [Modality.text],
+    isReasoningModel: true,
+    supportsFunctionCalling: true,
+    description: 'glm',
+  ) as AiConfigModel;
 
   void stubSpec({
     DateTime? startDate,
@@ -248,20 +244,18 @@ void main() {
     );
   }
 
-  final deepseekModel =
-      AiConfig.model(
-            id: 'model-deepseek',
-            name: 'DeepSeek V4.1 Flash',
-            providerModelId: meliousDeepseekV41FlashModelId,
-            inferenceProviderId: 'melious-provider',
-            createdAt: DateTime(2026),
-            inputModalities: const [Modality.text],
-            outputModalities: const [Modality.text],
-            isReasoningModel: true,
-            supportsFunctionCalling: true,
-            description: 'deepseek',
-          )
-          as AiConfigModel;
+  final deepseekModel = AiConfig.model(
+    id: 'model-deepseek',
+    name: 'DeepSeek V4.1 Flash',
+    providerModelId: meliousDeepseekV41FlashModelId,
+    inferenceProviderId: 'melious-provider',
+    createdAt: DateTime(2026),
+    inputModalities: const [Modality.text],
+    outputModalities: const [Modality.text],
+    isReasoningModel: true,
+    supportsFunctionCalling: true,
+    description: 'deepseek',
+  ) as AiConfigModel;
 
   void stubDeepseekResolution() {
     when(
@@ -826,18 +820,17 @@ void main() {
     );
     conversationRepository
       ..maxDelegateCalls = 2
-      ..sendMessageDelegate =
-          ({
-            required conversationId,
-            required message,
-            required model,
-            required provider,
-            required inferenceRepo,
-            tools,
-            toolChoice,
-            temperature = 0.7,
-            strategy,
-          }) async => null;
+      ..sendMessageDelegate = ({
+        required conversationId,
+        required message,
+        required model,
+        required provider,
+        required inferenceRepo,
+        tools,
+        toolChoice,
+        temperature = 0.7,
+        strategy,
+      }) async => null;
 
     final result = await workflow.executeUserMessage(
       agentIdentity: identity,
@@ -869,31 +862,29 @@ void main() {
       cloudInferenceRepository,
       aiConfigRepository,
     );
-    final library =
-        AgentDomainEntity.goalNudge(
-              id: 'ad-sardines',
-              agentId: agentId,
-              status: NudgeStatus.retired,
-              brief: const NudgeBrief(
-                headline: 'Sardine run at dawn.',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd-sardines',
-              createdAt: DateTime(2026, 8),
-              updatedAt: DateTime(2026, 8),
-              vectorClock: null,
-              // A top rating is what puts a retired ad in the reusable
-              // library, so its id is a legal rerun target.
-              ratings: [
-                NudgeRating(
-                  activation: 1,
-                  ratedAt: DateTime(2026, 8, 2),
-                  rating: 5,
-                ),
-              ],
-            )
-            as GoalNudgeEntity;
+    final library = AgentDomainEntity.goalNudge(
+      id: 'ad-sardines',
+      agentId: agentId,
+      status: NudgeStatus.retired,
+      brief: const NudgeBrief(
+        headline: 'Sardine run at dawn.',
+        tone: NudgeTone.nudge,
+        animation: NudgeBannerAnimation.steady,
+      ),
+      briefDigest: 'd-sardines',
+      createdAt: DateTime(2026, 8),
+      updatedAt: DateTime(2026, 8),
+      vectorClock: null,
+      // A top rating is what puts a retired ad in the reusable
+      // library, so its id is a legal rerun target.
+      ratings: [
+        NudgeRating(
+          activation: 1,
+          ratedAt: DateTime(2026, 8, 2),
+          rating: 5,
+        ),
+      ],
+    ) as GoalNudgeEntity;
     when(
       () => repository.getEntitiesByAgentId(
         agentId,
@@ -1095,22 +1086,20 @@ void main() {
       cloudInferenceRepository,
       aiConfigRepository,
     );
-    final active =
-        AgentDomainEntity.goalNudge(
-              id: 'ad-active',
-              agentId: agentId,
-              status: NudgeStatus.active,
-              brief: const NudgeBrief(
-                headline: 'Walk today.',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'active-digest',
-              createdAt: now.subtract(const Duration(hours: 1)),
-              updatedAt: now.subtract(const Duration(hours: 1)),
-              vectorClock: null,
-            )
-            as GoalNudgeEntity;
+    final active = AgentDomainEntity.goalNudge(
+      id: 'ad-active',
+      agentId: agentId,
+      status: NudgeStatus.active,
+      brief: const NudgeBrief(
+        headline: 'Walk today.',
+        tone: NudgeTone.nudge,
+        animation: NudgeBannerAnimation.steady,
+      ),
+      briefDigest: 'active-digest',
+      createdAt: now.subtract(const Duration(hours: 1)),
+      updatedAt: now.subtract(const Duration(hours: 1)),
+      vectorClock: null,
+    ) as GoalNudgeEntity;
     when(
       () => repository.getEntitiesByAgentId(
         agentId,
@@ -1214,17 +1203,16 @@ void main() {
     ).thenAnswer(
       (_) async => [
         AgentDomainEntity.goalNudge(
-              id: 'dismissed-today',
-              agentId: agentId,
-              status: NudgeStatus.dismissed,
-              brief: dismissedBrief,
-              briefDigest: goalBriefDigest(dismissedBrief),
-              createdAt: now.subtract(const Duration(hours: 2)),
-              updatedAt: now.subtract(const Duration(hours: 1)),
-              vectorClock: null,
-              dismissedAt: now.subtract(const Duration(hours: 1)),
-            )
-            as GoalNudgeEntity,
+          id: 'dismissed-today',
+          agentId: agentId,
+          status: NudgeStatus.dismissed,
+          brief: dismissedBrief,
+          briefDigest: goalBriefDigest(dismissedBrief),
+          createdAt: now.subtract(const Duration(hours: 2)),
+          updatedAt: now.subtract(const Duration(hours: 1)),
+          vectorClock: null,
+          dismissedAt: now.subtract(const Duration(hours: 1)),
+        ) as GoalNudgeEntity,
       ],
     );
 
@@ -2144,16 +2132,15 @@ void main() {
         (_) async => [
           for (final id in chat.keys)
             AgentDomainEntity.agentMessage(
-                  id: id,
-                  agentId: agentId,
-                  threadId: id,
-                  kind: AgentMessageKind.user,
-                  createdAt: chatAt,
-                  vectorClock: null,
-                  metadata: const AgentMessageMetadata(),
-                  contentEntryId: '$id:payload',
-                )
-                as AgentMessageEntity,
+              id: id,
+              agentId: agentId,
+              threadId: id,
+              kind: AgentMessageKind.user,
+              createdAt: chatAt,
+              vectorClock: null,
+              metadata: const AgentMessageMetadata(),
+              contentEntryId: '$id:payload',
+            ) as AgentMessageEntity,
         ],
       );
       when(() => repository.getEntitiesByIds(any())).thenAnswer(
@@ -2708,28 +2695,26 @@ void main() {
     GoalNudgeEntity questionNudge({
       String id = 'question-banner',
       bool question = true,
-    }) =>
-        AgentDomainEntity.goalNudge(
-              id: id,
-              agentId: agentId,
-              status: NudgeStatus.active,
-              brief: const NudgeBrief(
-                headline: 'A question about your week',
-                tone: NudgeTone.encourage,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'digest',
-              createdAt: now.subtract(const Duration(hours: 2)),
-              updatedAt: now.subtract(const Duration(hours: 2)),
-              activatedAt: now.subtract(const Duration(hours: 2)),
-              staleAt: now.add(const Duration(hours: 70)),
-              vectorClock: null,
-              provenance: {
-                'specVersionId': '$agentId:spec-v1',
-                if (question) goalNudgeTriggerKey: goalNudgeQuestionTrigger,
-              },
-            )
-            as GoalNudgeEntity;
+    }) => AgentDomainEntity.goalNudge(
+      id: id,
+      agentId: agentId,
+      status: NudgeStatus.active,
+      brief: const NudgeBrief(
+        headline: 'A question about your week',
+        tone: NudgeTone.encourage,
+        animation: NudgeBannerAnimation.steady,
+      ),
+      briefDigest: 'digest',
+      createdAt: now.subtract(const Duration(hours: 2)),
+      updatedAt: now.subtract(const Duration(hours: 2)),
+      activatedAt: now.subtract(const Duration(hours: 2)),
+      staleAt: now.add(const Duration(hours: 70)),
+      vectorClock: null,
+      provenance: {
+        'specVersionId': '$agentId:spec-v1',
+        if (question) goalNudgeTriggerKey: goalNudgeQuestionTrigger,
+      },
+    ) as GoalNudgeEntity;
 
     void stubNudges(List<GoalNudgeEntity> nudges) => when(
       () => repository.getEntitiesByAgentId(
@@ -2822,19 +2807,18 @@ void main() {
       ).thenAnswer(
         (_) async => [
           AgentDomainEntity.agentMessage(
-                id: 'earlier-question',
-                agentId: agentId,
-                threadId: 't',
-                kind: AgentMessageKind.action,
-                createdAt: now.subtract(const Duration(days: 2)),
-                vectorClock: null,
-                contentEntryId: 'earlier-question:payload',
-                metadata: AgentMessageMetadata(
-                  toolName: AgentConversationToolNames.replyToUser,
-                  operationId: goalQuestionOperationId('earlier-run'),
-                ),
-              )
-              as AgentMessageEntity,
+            id: 'earlier-question',
+            agentId: agentId,
+            threadId: 't',
+            kind: AgentMessageKind.action,
+            createdAt: now.subtract(const Duration(days: 2)),
+            vectorClock: null,
+            contentEntryId: 'earlier-question:payload',
+            metadata: AgentMessageMetadata(
+              toolName: AgentConversationToolNames.replyToUser,
+              operationId: goalQuestionOperationId('earlier-run'),
+            ),
+          ) as AgentMessageEntity,
         ],
       );
       final offered = converseWith(null);
@@ -3332,18 +3316,17 @@ void main() {
           ),
         ],
       );
-      conversationRepository.sendMessageDelegate =
-          ({
-            required conversationId,
-            required message,
-            required model,
-            required provider,
-            required inferenceRepo,
-            tools,
-            toolChoice,
-            temperature = 0.7,
-            strategy,
-          }) async => null;
+      conversationRepository.sendMessageDelegate = ({
+        required conversationId,
+        required message,
+        required model,
+        required provider,
+        required inferenceRepo,
+        tools,
+        toolChoice,
+        temperature = 0.7,
+        strategy,
+      }) async => null;
 
       final result = await run();
 
@@ -3782,9 +3765,9 @@ void main() {
       cloudInferenceRepository: cloudInferenceRepository,
       aiConfigRepository: aiConfigRepository,
     );
-    final version =
-        await repository.getEntity('$agentId:spec-v1')
-            as GoalSpecVersionEntity?;
+    final version = await repository.getEntity(
+      '$agentId:spec-v1',
+    ) as GoalSpecVersionEntity?;
     final past = await phaseA.deriveWakeFacts(
       agentId: agentId,
       version: version!,
@@ -3822,18 +3805,17 @@ void main() {
         type: AgentEntityTypes.goalNudge,
       ),
     ).thenAnswer((_) async => [todaysBanner]);
-    conversationRepository.sendMessageDelegate =
-        ({
-          required conversationId,
-          required message,
-          required model,
-          required provider,
-          required inferenceRepo,
-          tools,
-          toolChoice,
-          temperature = 0.7,
-          strategy,
-        }) async => const InferenceUsage(inputTokens: 400, outputTokens: 20);
+    conversationRepository.sendMessageDelegate = ({
+      required conversationId,
+      required message,
+      required model,
+      required provider,
+      required inferenceRepo,
+      tools,
+      toolChoice,
+      temperature = 0.7,
+      strategy,
+    }) async => const InferenceUsage(inputTokens: 400, outputTokens: 20);
 
     await run(triggerTokens: const {'goal-escalation:2026-08-08'});
 
@@ -3878,18 +3860,16 @@ void main() {
         type: AgentEntityTypes.goalNudge,
       ),
     ).thenAnswer((_) async => [dismissedTransitionBanner]);
-    final source =
-        AgentDomainEntity.agentMessage(
-              id: 'message-1',
-              agentId: agentId,
-              threadId: 'message-1',
-              kind: AgentMessageKind.user,
-              createdAt: now,
-              vectorClock: null,
-              contentEntryId: 'payload-1',
-              metadata: const AgentMessageMetadata(),
-            )
-            as AgentMessageEntity;
+    final source = AgentDomainEntity.agentMessage(
+      id: 'message-1',
+      agentId: agentId,
+      threadId: 'message-1',
+      kind: AgentMessageKind.user,
+      createdAt: now,
+      vectorClock: null,
+      contentEntryId: 'payload-1',
+      metadata: const AgentMessageMetadata(),
+    ) as AgentMessageEntity;
     when(
       () => repository.getEntity('message-1'),
     ).thenAnswer((_) async => source);
@@ -3902,33 +3882,29 @@ void main() {
         content: const {'text': 'yes now'},
       ),
     );
-    final priorUser =
-        AgentDomainEntity.agentMessage(
-              id: 'prior-user',
-              agentId: agentId,
-              threadId: 'prior-thread',
-              kind: AgentMessageKind.user,
-              createdAt: now.subtract(const Duration(minutes: 2)),
-              vectorClock: null,
-              contentEntryId: 'prior-user-payload',
-              metadata: const AgentMessageMetadata(),
-            )
-            as AgentMessageEntity;
-    final priorReply =
-        AgentDomainEntity.agentMessage(
-              id: 'prior-reply',
-              agentId: agentId,
-              threadId: 'prior-thread',
-              kind: AgentMessageKind.action,
-              createdAt: now.subtract(const Duration(minutes: 1)),
-              vectorClock: null,
-              contentEntryId: 'prior-reply-payload',
-              metadata: const AgentMessageMetadata(
-                toolName: AgentConversationToolNames.replyToUser,
-                operationId: 'prior-user',
-              ),
-            )
-            as AgentMessageEntity;
+    final priorUser = AgentDomainEntity.agentMessage(
+      id: 'prior-user',
+      agentId: agentId,
+      threadId: 'prior-thread',
+      kind: AgentMessageKind.user,
+      createdAt: now.subtract(const Duration(minutes: 2)),
+      vectorClock: null,
+      contentEntryId: 'prior-user-payload',
+      metadata: const AgentMessageMetadata(),
+    ) as AgentMessageEntity;
+    final priorReply = AgentDomainEntity.agentMessage(
+      id: 'prior-reply',
+      agentId: agentId,
+      threadId: 'prior-thread',
+      kind: AgentMessageKind.action,
+      createdAt: now.subtract(const Duration(minutes: 1)),
+      vectorClock: null,
+      contentEntryId: 'prior-reply-payload',
+      metadata: const AgentMessageMetadata(
+        toolName: AgentConversationToolNames.replyToUser,
+        operationId: 'prior-user',
+      ),
+    ) as AgentMessageEntity;
     // A later reply at the same instant (ties break on id) that carried no
     // visible text must be skipped, so the affirmation still resolves
     // against the banner offer above it.
@@ -4451,27 +4427,25 @@ void main() {
     when(
       () => repository.getLatestReport(agentId, AgentReportScopes.current),
     ).thenAnswer(
-      (_) async =>
-          AgentDomainEntity.agentReport(
-                id: 'report-yesterday',
-                agentId: agentId,
-                scope: AgentReportScopes.current,
-                createdAt: now.subtract(const Duration(days: 1)),
-                vectorClock: null,
-                content: 'Yesterday.',
-                tldr: 'One walk short of pace.',
-                provenance: {
-                  'periodKey': '2026-08-08',
-                  'specVersionId': '$agentId:spec-v1',
-                  GoalReportProvenanceKeys.sections: {
-                    GoalReportSectionKeys.currentPeriod: 'No walk yet.',
-                    GoalReportSectionKeys.nextActions: [
-                      'Walk after lunch on Monday.',
-                    ],
-                  },
-                },
-              )
-              as AgentReportEntity,
+      (_) async => AgentDomainEntity.agentReport(
+        id: 'report-yesterday',
+        agentId: agentId,
+        scope: AgentReportScopes.current,
+        createdAt: now.subtract(const Duration(days: 1)),
+        vectorClock: null,
+        content: 'Yesterday.',
+        tldr: 'One walk short of pace.',
+        provenance: {
+          'periodKey': '2026-08-08',
+          'specVersionId': '$agentId:spec-v1',
+          GoalReportProvenanceKeys.sections: {
+            GoalReportSectionKeys.currentPeriod: 'No walk yet.',
+            GoalReportSectionKeys.nextActions: [
+              'Walk after lunch on Monday.',
+            ],
+          },
+        },
+      ) as AgentReportEntity,
     );
     conversationRepository.maxDelegateCalls = 2;
     var calls = 0;
@@ -4516,21 +4490,19 @@ void main() {
     when(
       () => repository.getLatestReport(agentId, AgentReportScopes.current),
     ).thenAnswer(
-      (_) async =>
-          AgentDomainEntity.agentReport(
-                id: 'report-today',
-                agentId: agentId,
-                scope: AgentReportScopes.current,
-                createdAt: now,
-                vectorClock: null,
-                content: 'Today.',
-                provenance: {
-                  'periodKey': '2026-08-09',
-                  'specVersionId': '$agentId:spec-v1',
-                  'trackStatus': GoalTrackStatus.insufficientData.name,
-                },
-              )
-              as AgentReportEntity,
+      (_) async => AgentDomainEntity.agentReport(
+        id: 'report-today',
+        agentId: agentId,
+        scope: AgentReportScopes.current,
+        createdAt: now,
+        vectorClock: null,
+        content: 'Today.',
+        provenance: {
+          'periodKey': '2026-08-09',
+          'specVersionId': '$agentId:spec-v1',
+          'trackStatus': GoalTrackStatus.insufficientData.name,
+        },
+      ) as AgentReportEntity,
     );
     final messages = <String>[];
     conversationRepository.sendMessageDelegate =
@@ -4605,14 +4577,12 @@ void main() {
       kind: AgentKinds.goalAgent,
       config: const AgentConfig(profileId: 'profile-deepseek'),
     );
-    final deepseekProfile =
-        AiConfig.inferenceProfile(
-              id: 'profile-deepseek',
-              name: 'DeepSeek profile',
-              createdAt: DateTime(2026),
-              thinkingModelId: meliousDeepseekV41FlashModelId,
-            )
-            as AiConfigInferenceProfile;
+    final deepseekProfile = AiConfig.inferenceProfile(
+      id: 'profile-deepseek',
+      name: 'DeepSeek profile',
+      createdAt: DateTime(2026),
+      thinkingModelId: meliousDeepseekV41FlashModelId,
+    ) as AiConfigInferenceProfile;
     when(
       () => aiConfigRepository.getConfigById('profile-deepseek'),
     ).thenAnswer((_) async => deepseekProfile);
@@ -4683,16 +4653,14 @@ void main() {
       'clock running ahead still moves — ADR 0068 addendum', () async {
     stubSpec();
     stubGlmResolution();
-    final existingHead =
-        AgentDomainEntity.agentReportHead(
-              id: 'head-existing',
-              agentId: agentId,
-              scope: AgentReportScopes.current,
-              reportId: 'report-previous',
-              updatedAt: DateTime.utc(2099),
-              vectorClock: const VectorClock({'peer': 4}),
-            )
-            as AgentReportHeadEntity;
+    final existingHead = AgentDomainEntity.agentReportHead(
+      id: 'head-existing',
+      agentId: agentId,
+      scope: AgentReportScopes.current,
+      reportId: 'report-previous',
+      updatedAt: DateTime.utc(2099),
+      vectorClock: const VectorClock({'peer': 4}),
+    ) as AgentReportHeadEntity;
     when(
       () => repository.getReportHead(agentId, AgentReportScopes.current),
     ).thenAnswer((_) async => existingHead);
@@ -4729,9 +4697,10 @@ void main() {
     final head = upserts.whereType<AgentReportHeadEntity>().single;
     expect(head.id, 'head-existing');
     // What AgentSyncService persists for this write over the stored head.
-    final resolved =
-        resolveLocalAgentWrite(persisted: existingHead, write: head)
-            as AgentReportHeadEntity;
+    final resolved = resolveLocalAgentWrite(
+      persisted: existingHead,
+      write: head,
+    ) as AgentReportHeadEntity;
     expect(resolved.reportId, head.reportId);
     expect(resolved.reportId, isNot('report-previous'));
   });
@@ -4798,24 +4767,22 @@ void main() {
       NudgeStatus status, {
       DateTime? staleAt,
       Map<String, String> provenance = const {},
-    }) =>
-        AgentDomainEntity.goalNudge(
-              id: id,
-              agentId: agentId,
-              status: status,
-              brief: const NudgeBrief(
-                headline: 'h',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd',
-              createdAt: DateTime(2026, 8),
-              updatedAt: DateTime(2026, 8),
-              staleAt: staleAt,
-              vectorClock: null,
-              provenance: provenance,
-            )
-            as GoalNudgeEntity;
+    }) => AgentDomainEntity.goalNudge(
+      id: id,
+      agentId: agentId,
+      status: status,
+      brief: const NudgeBrief(
+        headline: 'h',
+        tone: NudgeTone.nudge,
+        animation: NudgeBannerAnimation.steady,
+      ),
+      briefDigest: 'd',
+      createdAt: DateTime(2026, 8),
+      updatedAt: DateTime(2026, 8),
+      staleAt: staleAt,
+      vectorClock: null,
+      provenance: provenance,
+    ) as GoalNudgeEntity;
 
     final strategy = GoalAgentStrategy(
       domainLogger: MockDomainLogger(),
@@ -4923,9 +4890,9 @@ void main() {
     await withClock(
       fixedClock,
       () async {
-        final version =
-            await repository.getEntity('$agentId:spec-v1')
-                as GoalSpecVersionEntity?;
+        final version = await repository.getEntity(
+          '$agentId:spec-v1',
+        ) as GoalSpecVersionEntity?;
         await workflow.persistOutputs(
           agentId: agentId,
           runKey: 'run-1',
@@ -5009,59 +4976,53 @@ void main() {
       kind: AgentKinds.goalAgent,
       config: const AgentConfig(profileId: 'profile-1'),
     );
-    final profile =
-        AiConfig.inferenceProfile(
-              id: 'profile-1',
-              name: 'Goals profile',
-              createdAt: DateTime(2026),
-              thinkingModelId: 'glm-5.2',
-            )
-            as AiConfigInferenceProfile;
+    final profile = AiConfig.inferenceProfile(
+      id: 'profile-1',
+      name: 'Goals profile',
+      createdAt: DateTime(2026),
+      thinkingModelId: 'glm-5.2',
+    ) as AiConfigInferenceProfile;
     when(
       () => aiConfigRepository.getConfigById('profile-1'),
     ).thenAnswer((_) async => profile);
     stubGlmResolution();
 
     // A retired, top-rated ad → offered as reusable, so its id is legal.
-    final reusable =
-        AgentDomainEntity.goalNudge(
-              id: 'ad-top',
-              agentId: agentId,
-              status: NudgeStatus.retired,
-              brief: const NudgeBrief(
-                headline: 'h',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd',
-              createdAt: DateTime(2026, 8),
-              updatedAt: DateTime(2026, 8),
-              vectorClock: null,
-              ratings: [
-                NudgeRating(
-                  activation: 1,
-                  ratedAt: DateTime(2026, 8, 2),
-                  rating: 5,
-                ),
-              ],
-            )
-            as GoalNudgeEntity;
-    final activeAd =
-        AgentDomainEntity.goalNudge(
-              id: 'ad-live',
-              agentId: agentId,
-              status: NudgeStatus.active,
-              brief: const NudgeBrief(
-                headline: 'live',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd2',
-              createdAt: DateTime(2026, 8),
-              updatedAt: DateTime(2026, 8),
-              vectorClock: null,
-            )
-            as GoalNudgeEntity;
+    final reusable = AgentDomainEntity.goalNudge(
+      id: 'ad-top',
+      agentId: agentId,
+      status: NudgeStatus.retired,
+      brief: const NudgeBrief(
+        headline: 'h',
+        tone: NudgeTone.nudge,
+        animation: NudgeBannerAnimation.steady,
+      ),
+      briefDigest: 'd',
+      createdAt: DateTime(2026, 8),
+      updatedAt: DateTime(2026, 8),
+      vectorClock: null,
+      ratings: [
+        NudgeRating(
+          activation: 1,
+          ratedAt: DateTime(2026, 8, 2),
+          rating: 5,
+        ),
+      ],
+    ) as GoalNudgeEntity;
+    final activeAd = AgentDomainEntity.goalNudge(
+      id: 'ad-live',
+      agentId: agentId,
+      status: NudgeStatus.active,
+      brief: const NudgeBrief(
+        headline: 'live',
+        tone: NudgeTone.nudge,
+        animation: NudgeBannerAnimation.steady,
+      ),
+      briefDigest: 'd2',
+      createdAt: DateTime(2026, 8),
+      updatedAt: DateTime(2026, 8),
+      vectorClock: null,
+    ) as GoalNudgeEntity;
     when(
       () => repository.getEntitiesByAgentId(
         agentId,
@@ -5079,16 +5040,15 @@ void main() {
     ).thenAnswer(
       (_) async => [
         AgentDomainEntity.agentMessage(
-              id: 'msg-1',
-              agentId: agentId,
-              threadId: 'old-thread',
-              kind: AgentMessageKind.observation,
-              createdAt: DateTime(2026, 8),
-              vectorClock: null,
-              contentEntryId: 'payload-1',
-              metadata: const AgentMessageMetadata(runKey: 'old-run'),
-            )
-            as AgentMessageEntity,
+          id: 'msg-1',
+          agentId: agentId,
+          threadId: 'old-thread',
+          kind: AgentMessageKind.observation,
+          createdAt: DateTime(2026, 8),
+          vectorClock: null,
+          contentEntryId: 'payload-1',
+          metadata: const AgentMessageMetadata(runKey: 'old-run'),
+        ) as AgentMessageEntity,
       ],
     );
     // Recalled in one batched read (no per-note lookups).
@@ -5289,18 +5249,17 @@ void main() {
     stubGlmResolution();
     conversationRepository
       ..maxDelegateCalls = 2
-      ..sendMessageDelegate =
-          ({
-            required conversationId,
-            required message,
-            required model,
-            required provider,
-            required inferenceRepo,
-            tools,
-            toolChoice,
-            temperature = 0.7,
-            strategy,
-          }) async => null;
+      ..sendMessageDelegate = ({
+        required conversationId,
+        required message,
+        required model,
+        required provider,
+        required inferenceRepo,
+        tools,
+        toolChoice,
+        temperature = 0.7,
+        strategy,
+      }) async => null;
 
     final result = await run();
     expect(result.success, isTrue);
@@ -5641,9 +5600,9 @@ void main() {
     stubSpec();
     _stubBadPrior(repository, agentId, now);
     // The wake derived against v1, but a revision landed v2 meanwhile.
-    final version =
-        await repository.getEntity('$agentId:spec-v1')
-            as GoalSpecVersionEntity?;
+    final version = await repository.getEntity(
+      '$agentId:spec-v1',
+    ) as GoalSpecVersionEntity?;
     final derivation = await _offTrackDerivation(repository, version!, now);
     when(() => repository.getEntity(goalSpecHeadId(agentId))).thenAnswer(
       (_) async => AgentDomainEntity.goalSpecHead(
@@ -5705,9 +5664,9 @@ void main() {
     () async {
       stubSpec();
       _stubBadPrior(repository, agentId, now);
-      final version =
-          await repository.getEntity('$agentId:spec-v1')
-              as GoalSpecVersionEntity?;
+      final version = await repository.getEntity(
+        '$agentId:spec-v1',
+      ) as GoalSpecVersionEntity?;
       final derivation = await _offTrackDerivation(repository, version!, now);
       when(() => repository.getEntity(goalSpecHeadId(agentId))).thenAnswer(
         (_) async => AgentDomainEntity.goalSpecHead(
@@ -5770,26 +5729,24 @@ void main() {
       'but touches NO banners and never advances the head', () async {
     stubSpec();
     _stubBadPrior(repository, agentId, now);
-    final staleVersion =
-        AgentDomainEntity.goalSpecVersion(
-              id: '$agentId:spec-v0',
-              agentId: agentId,
-              version: 0,
-              status: GoalSpecVersionStatus.superseded,
-              authoredBy: 'user',
-              title: 'Steps (original)',
-              statement: 'x',
-              criteria: const GoalCriterion.metric(
-                criterionId: 'steps',
-                dataType: 'cumulative_step_count',
-                window: GoalWindow.rollingDays(count: 7),
-                aggregation: GoalAggregation.dailySumThenAverage,
-                target: 10000,
-              ),
-              createdAt: DateTime(2026, 7),
-              vectorClock: null,
-            )
-            as GoalSpecVersionEntity;
+    final staleVersion = AgentDomainEntity.goalSpecVersion(
+      id: '$agentId:spec-v0',
+      agentId: agentId,
+      version: 0,
+      status: GoalSpecVersionStatus.superseded,
+      authoredBy: 'user',
+      title: 'Steps (original)',
+      statement: 'x',
+      criteria: const GoalCriterion.metric(
+        criterionId: 'steps',
+        dataType: 'cumulative_step_count',
+        window: GoalWindow.rollingDays(count: 7),
+        aggregation: GoalAggregation.dailySumThenAverage,
+        target: 10000,
+      ),
+      createdAt: DateTime(2026, 7),
+      vectorClock: null,
+    ) as GoalSpecVersionEntity;
     // Ad-ineligible historical facts over a CURRENT active banner: the
     // deterministic recovery retire must not fire across spec versions.
     final derivation = await _onTrackDerivation(repository, staleVersion, now);
@@ -5801,20 +5758,19 @@ void main() {
     ).thenAnswer(
       (_) async => [
         AgentDomainEntity.goalNudge(
-              id: 'ad-current',
-              agentId: agentId,
-              status: NudgeStatus.active,
-              brief: const NudgeBrief(
-                headline: 'The revised goal still needs you.',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd',
-              createdAt: DateTime(2026, 8),
-              updatedAt: DateTime(2026, 8),
-              vectorClock: null,
-            )
-            as GoalNudgeEntity,
+          id: 'ad-current',
+          agentId: agentId,
+          status: NudgeStatus.active,
+          brief: const NudgeBrief(
+            headline: 'The revised goal still needs you.',
+            tone: NudgeTone.nudge,
+            animation: NudgeBannerAnimation.steady,
+          ),
+          briefDigest: 'd',
+          createdAt: DateTime(2026, 8),
+          updatedAt: DateTime(2026, 8),
+          vectorClock: null,
+        ) as GoalNudgeEntity,
       ],
     );
     final strategy = GoalAgentStrategy(
@@ -5875,26 +5831,25 @@ void main() {
       'model calling retire_goal_ad', () async {
     stubSpec();
     _stubBadPrior(repository, agentId, now);
-    final version =
-        await repository.getEntity('$agentId:spec-v1')
-            as GoalSpecVersionEntity?;
+    final version = await repository.getEntity(
+      '$agentId:spec-v1',
+    ) as GoalSpecVersionEntity?;
     final derivation = await _onTrackDerivation(repository, version!, now);
     GoalNudgeEntity recoveryRow(String id, NudgeStatus status) =>
         AgentDomainEntity.goalNudge(
-              id: id,
-              agentId: agentId,
-              status: status,
-              brief: const NudgeBrief(
-                headline: 'Still on the couch?',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd-$id',
-              createdAt: DateTime(2026, 8),
-              updatedAt: DateTime(2026, 8),
-              vectorClock: null,
-            )
-            as GoalNudgeEntity;
+          id: id,
+          agentId: agentId,
+          status: status,
+          brief: const NudgeBrief(
+            headline: 'Still on the couch?',
+            tone: NudgeTone.nudge,
+            animation: NudgeBannerAnimation.steady,
+          ),
+          briefDigest: 'd-$id',
+          createdAt: DateTime(2026, 8),
+          updatedAt: DateTime(2026, 8),
+          vectorClock: null,
+        ) as GoalNudgeEntity;
     when(
       () => repository.getEntitiesByAgentId(
         agentId,
@@ -5953,9 +5908,9 @@ void main() {
       'banner retires and no new one is raised — it stays down for the '
       'day', () async {
     stubSpec();
-    final version =
-        await repository.getEntity('$agentId:spec-v1')
-            as GoalSpecVersionEntity?;
+    final version = await repository.getEntity(
+      '$agentId:spec-v1',
+    ) as GoalSpecVersionEntity?;
     // A weak week, but today's 10,500 steps clear today's 10,000.
     final derivation = await GoalAgentPhaseA(
       repository: repository,
@@ -6048,23 +6003,21 @@ void main() {
 
   test('persistOutputs: an active dismissal cooldown suppresses creates '
       'and reruns; duplicate brief digests collapse to one row', () async {
-    final recentlyDismissed =
-        AgentDomainEntity.goalNudge(
-              id: 'ad-quiet',
-              agentId: agentId,
-              status: NudgeStatus.dismissed,
-              brief: const NudgeBrief(
-                headline: 'dismissed',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd-quiet',
-              createdAt: DateTime(2026, 8),
-              updatedAt: DateTime(2026, 8),
-              vectorClock: null,
-              dismissedAt: now.subtract(const Duration(hours: 2)),
-            )
-            as GoalNudgeEntity;
+    final recentlyDismissed = AgentDomainEntity.goalNudge(
+      id: 'ad-quiet',
+      agentId: agentId,
+      status: NudgeStatus.dismissed,
+      brief: const NudgeBrief(
+        headline: 'dismissed',
+        tone: NudgeTone.nudge,
+        animation: NudgeBannerAnimation.steady,
+      ),
+      briefDigest: 'd-quiet',
+      createdAt: DateTime(2026, 8),
+      updatedAt: DateTime(2026, 8),
+      vectorClock: null,
+      dismissedAt: now.subtract(const Duration(hours: 2)),
+    ) as GoalNudgeEntity;
 
     Future<GoalAgentStrategy> loaded(
       List<Map<String, dynamic>> creations,
@@ -6089,9 +6042,9 @@ void main() {
 
     stubSpec();
     _stubBadPrior(repository, agentId, now);
-    final version =
-        await repository.getEntity('$agentId:spec-v1')
-            as GoalSpecVersionEntity?;
+    final version = await repository.getEntity(
+      '$agentId:spec-v1',
+    ) as GoalSpecVersionEntity?;
     final derivation = await _offTrackDerivation(
       repository,
       version!,
@@ -6185,16 +6138,15 @@ void main() {
         ).thenAnswer(
           (_) async => [
             AgentDomainEntity.goalNudge(
-                  id: 'ad-old-copy',
-                  agentId: agentId,
-                  status: NudgeStatus.retired,
-                  brief: sameWords,
-                  briefDigest: goalBriefDigest(sameWords),
-                  createdAt: DateTime(2026, 8),
-                  updatedAt: DateTime(2026, 8),
-                  vectorClock: null,
-                )
-                as GoalNudgeEntity,
+              id: 'ad-old-copy',
+              agentId: agentId,
+              status: NudgeStatus.retired,
+              brief: sameWords,
+              briefDigest: goalBriefDigest(sameWords),
+              createdAt: DateTime(2026, 8),
+              updatedAt: DateTime(2026, 8),
+              vectorClock: null,
+            ) as GoalNudgeEntity,
           ],
         );
         return workflow.persistOutputs(
@@ -6216,9 +6168,9 @@ void main() {
       'cooldown, replaces a rated banner, and permits recovery copy', () async {
     stubSpec();
     _stubBadPrior(repository, agentId, now);
-    final version =
-        await repository.getEntity('$agentId:spec-v1')
-            as GoalSpecVersionEntity?;
+    final version = await repository.getEntity(
+      '$agentId:spec-v1',
+    ) as GoalSpecVersionEntity?;
     final derivation = await _offTrackDerivation(repository, version!, now);
 
     Future<GoalAgentStrategy> creating(String headline) async {
@@ -6243,23 +6195,21 @@ void main() {
       return strategy;
     }
 
-    final dismissed =
-        AgentDomainEntity.goalNudge(
-              id: 'ad-dismissed',
-              agentId: agentId,
-              status: NudgeStatus.dismissed,
-              brief: const NudgeBrief(
-                headline: 'Quiet now.',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'dismissed-digest',
-              createdAt: now.subtract(const Duration(hours: 3)),
-              updatedAt: now.subtract(const Duration(hours: 1)),
-              vectorClock: null,
-              dismissedAt: now.subtract(const Duration(hours: 1)),
-            )
-            as GoalNudgeEntity;
+    final dismissed = AgentDomainEntity.goalNudge(
+      id: 'ad-dismissed',
+      agentId: agentId,
+      status: NudgeStatus.dismissed,
+      brief: const NudgeBrief(
+        headline: 'Quiet now.',
+        tone: NudgeTone.nudge,
+        animation: NudgeBannerAnimation.steady,
+      ),
+      briefDigest: 'dismissed-digest',
+      createdAt: now.subtract(const Duration(hours: 3)),
+      updatedAt: now.subtract(const Duration(hours: 1)),
+      vectorClock: null,
+      dismissedAt: now.subtract(const Duration(hours: 1)),
+    ) as GoalNudgeEntity;
     when(
       () => repository.getEntitiesByAgentId(
         agentId,
@@ -6297,26 +6247,24 @@ void main() {
       tone: NudgeTone.nudge,
       animation: NudgeBannerAnimation.steady,
     );
-    final ratedActive =
-        AgentDomainEntity.goalNudge(
-              id: 'ad-rated-active',
-              agentId: agentId,
-              status: NudgeStatus.active,
-              brief: ratedBrief,
-              briefDigest: goalBriefDigest(ratedBrief),
-              createdAt: now.subtract(const Duration(hours: 3)),
-              updatedAt: now.subtract(const Duration(hours: 1)),
-              vectorClock: null,
-              activatedAt: now.subtract(const Duration(hours: 3)),
-              ratings: [
-                NudgeRating(
-                  activation: 1,
-                  ratedAt: now.subtract(const Duration(hours: 1)),
-                  rating: 4,
-                ),
-              ],
-            )
-            as GoalNudgeEntity;
+    final ratedActive = AgentDomainEntity.goalNudge(
+      id: 'ad-rated-active',
+      agentId: agentId,
+      status: NudgeStatus.active,
+      brief: ratedBrief,
+      briefDigest: goalBriefDigest(ratedBrief),
+      createdAt: now.subtract(const Duration(hours: 3)),
+      updatedAt: now.subtract(const Duration(hours: 1)),
+      vectorClock: null,
+      activatedAt: now.subtract(const Duration(hours: 3)),
+      ratings: [
+        NudgeRating(
+          activation: 1,
+          ratedAt: now.subtract(const Duration(hours: 1)),
+          rating: 4,
+        ),
+      ],
+    ) as GoalNudgeEntity;
     when(
       () => repository.getEntitiesByAgentId(
         agentId,
@@ -6432,29 +6380,28 @@ void main() {
       'not', () async {
     stubSpec();
     _stubBadPrior(repository, agentId, now);
-    final version =
-        await repository.getEntity('$agentId:spec-v1')
-            as GoalSpecVersionEntity?;
+    final version = await repository.getEntity(
+      '$agentId:spec-v1',
+    ) as GoalSpecVersionEntity?;
     final derivation = await _offTrackDerivation(repository, version!, now);
 
     GoalNudgeEntity freshRow(String id, String specVersionId) =>
         AgentDomainEntity.goalNudge(
-              id: id,
-              agentId: agentId,
-              status: NudgeStatus.active,
-              brief: const NudgeBrief(
-                headline: 'h',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd-$id',
-              createdAt: now,
-              updatedAt: now,
-              activatedAt: now,
-              vectorClock: null,
-              provenance: {'specVersionId': specVersionId},
-            )
-            as GoalNudgeEntity;
+          id: id,
+          agentId: agentId,
+          status: NudgeStatus.active,
+          brief: const NudgeBrief(
+            headline: 'h',
+            tone: NudgeTone.nudge,
+            animation: NudgeBannerAnimation.steady,
+          ),
+          briefDigest: 'd-$id',
+          createdAt: now,
+          updatedAt: now,
+          activatedAt: now,
+          vectorClock: null,
+          provenance: {'specVersionId': specVersionId},
+        ) as GoalNudgeEntity;
 
     Future<GoalAgentStrategy> creating() async {
       final strategy = GoalAgentStrategy(
@@ -6543,26 +6490,24 @@ void main() {
       'ad', () async {
     stubSpec();
     _stubBadPrior(repository, agentId, now);
-    final staleVersion =
-        AgentDomainEntity.goalSpecVersion(
-              id: '$agentId:spec-v0',
-              agentId: agentId,
-              version: 0,
-              status: GoalSpecVersionStatus.superseded,
-              authoredBy: 'user',
-              title: 'Steps (original)',
-              statement: 'x',
-              criteria: const GoalCriterion.metric(
-                criterionId: 'steps',
-                dataType: 'cumulative_step_count',
-                window: GoalWindow.rollingDays(count: 7),
-                aggregation: GoalAggregation.dailySumThenAverage,
-                target: 10000,
-              ),
-              createdAt: DateTime(2026, 7),
-              vectorClock: null,
-            )
-            as GoalSpecVersionEntity;
+    final staleVersion = AgentDomainEntity.goalSpecVersion(
+      id: '$agentId:spec-v0',
+      agentId: agentId,
+      version: 0,
+      status: GoalSpecVersionStatus.superseded,
+      authoredBy: 'user',
+      title: 'Steps (original)',
+      statement: 'x',
+      criteria: const GoalCriterion.metric(
+        criterionId: 'steps',
+        dataType: 'cumulative_step_count',
+        window: GoalWindow.rollingDays(count: 7),
+        aggregation: GoalAggregation.dailySumThenAverage,
+        target: 10000,
+      ),
+      createdAt: DateTime(2026, 7),
+      vectorClock: null,
+    ) as GoalSpecVersionEntity;
     final derivation = await _offTrackDerivation(repository, staleVersion, now);
 
     final strategy = GoalAgentStrategy(
@@ -6609,26 +6554,24 @@ void main() {
       'proposals — approving one would distort the newer goal', () async {
     stubSpec();
     _stubBadPrior(repository, agentId, now);
-    final staleVersion =
-        AgentDomainEntity.goalSpecVersion(
-              id: '$agentId:spec-v0',
-              agentId: agentId,
-              version: 0,
-              status: GoalSpecVersionStatus.superseded,
-              authoredBy: 'user',
-              title: 'Steps (original)',
-              statement: 'x',
-              criteria: const GoalCriterion.metric(
-                criterionId: 'steps',
-                dataType: 'cumulative_step_count',
-                window: GoalWindow.rollingDays(count: 7),
-                aggregation: GoalAggregation.dailySumThenAverage,
-                target: 10000,
-              ),
-              createdAt: DateTime(2026, 7),
-              vectorClock: null,
-            )
-            as GoalSpecVersionEntity;
+    final staleVersion = AgentDomainEntity.goalSpecVersion(
+      id: '$agentId:spec-v0',
+      agentId: agentId,
+      version: 0,
+      status: GoalSpecVersionStatus.superseded,
+      authoredBy: 'user',
+      title: 'Steps (original)',
+      statement: 'x',
+      criteria: const GoalCriterion.metric(
+        criterionId: 'steps',
+        dataType: 'cumulative_step_count',
+        window: GoalWindow.rollingDays(count: 7),
+        aggregation: GoalAggregation.dailySumThenAverage,
+        target: 10000,
+      ),
+      createdAt: DateTime(2026, 7),
+      vectorClock: null,
+    ) as GoalSpecVersionEntity;
     final derivation = await _offTrackDerivation(repository, staleVersion, now);
 
     final strategy = GoalAgentStrategy(
@@ -6675,9 +6618,9 @@ void main() {
       'left untouched', () async {
     stubSpec();
     _stubBadPrior(repository, agentId, now);
-    final version =
-        await repository.getEntity('$agentId:spec-v1')
-            as GoalSpecVersionEntity?;
+    final version = await repository.getEntity(
+      '$agentId:spec-v1',
+    ) as GoalSpecVersionEntity?;
     final derivation = await _offTrackDerivation(repository, version!, now);
 
     Future<GoalAgentStrategy> creating(String headline) async {
@@ -7027,17 +6970,15 @@ void main() {
     when(
       () => repository.getLatestReport(agentId, AgentReportScopes.current),
     ).thenAnswer(
-      (_) async =>
-          AgentDomainEntity.agentReport(
-                id: 'report-new',
-                agentId: agentId,
-                scope: AgentReportScopes.current,
-                createdAt: now,
-                vectorClock: null,
-                content: 'current standing',
-                provenance: const <String, Object?>{'periodKey': '2026-08-09'},
-              )
-              as AgentReportEntity,
+      (_) async => AgentDomainEntity.agentReport(
+        id: 'report-new',
+        agentId: agentId,
+        scope: AgentReportScopes.current,
+        createdAt: now,
+        vectorClock: null,
+        content: 'current standing',
+        provenance: const <String, Object?>{'periodKey': '2026-08-09'},
+      ) as AgentReportEntity,
     );
     when(
       () => repository.getEntitiesByAgentId(
@@ -7047,9 +6988,9 @@ void main() {
     ).thenAnswer((_) async => []);
 
     stubSpec();
-    final version =
-        await repository.getEntity('$agentId:spec-v1')
-            as GoalSpecVersionEntity?;
+    final version = await repository.getEntity(
+      '$agentId:spec-v1',
+    ) as GoalSpecVersionEntity?;
     final oldDerivation =
         await GoalAgentPhaseA(
           repository: repository,
@@ -7079,23 +7020,21 @@ void main() {
 
   test('a fresh active ad blocks a second create, but the retire+create '
       'swap stays legal', () async {
-    GoalNudgeEntity activeRow(String id) =>
-        AgentDomainEntity.goalNudge(
-              id: id,
-              agentId: agentId,
-              status: NudgeStatus.active,
-              brief: const NudgeBrief(
-                headline: 'live',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd-$id',
-              createdAt: DateTime(2026, 8),
-              updatedAt: DateTime(2026, 8),
-              vectorClock: null,
-              activatedAt: now.subtract(const Duration(hours: 2)),
-            )
-            as GoalNudgeEntity;
+    GoalNudgeEntity activeRow(String id) => AgentDomainEntity.goalNudge(
+      id: id,
+      agentId: agentId,
+      status: NudgeStatus.active,
+      brief: const NudgeBrief(
+        headline: 'live',
+        tone: NudgeTone.nudge,
+        animation: NudgeBannerAnimation.steady,
+      ),
+      briefDigest: 'd-$id',
+      createdAt: DateTime(2026, 8),
+      updatedAt: DateTime(2026, 8),
+      vectorClock: null,
+      activatedAt: now.subtract(const Duration(hours: 2)),
+    ) as GoalNudgeEntity;
     when(
       () => repository.getEntitiesByAgentId(
         agentId,
@@ -7108,9 +7047,9 @@ void main() {
 
     stubSpec();
     _stubBadPrior(repository, agentId, now);
-    final version =
-        await repository.getEntity('$agentId:spec-v1')
-            as GoalSpecVersionEntity?;
+    final version = await repository.getEntity(
+      '$agentId:spec-v1',
+    ) as GoalSpecVersionEntity?;
     final derivation = await _offTrackDerivation(repository, version!, now);
 
     Future<GoalAgentStrategy> strategyWith(
@@ -7187,39 +7126,35 @@ void main() {
 
   test('persistOutputs: a rerun while a fresh active ad is showing is '
       'suppressed and logged, leaving both rows untouched', () async {
-    final live =
-        AgentDomainEntity.goalNudge(
-              id: 'ad-live',
-              agentId: agentId,
-              status: NudgeStatus.active,
-              brief: const NudgeBrief(
-                headline: 'The krill will not catch themselves.',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd-live',
-              createdAt: DateTime(2026, 8),
-              updatedAt: DateTime(2026, 8),
-              vectorClock: null,
-              activatedAt: now.subtract(const Duration(hours: 2)),
-            )
-            as GoalNudgeEntity;
-    final library =
-        AgentDomainEntity.goalNudge(
-              id: 'ad-sardines',
-              agentId: agentId,
-              status: NudgeStatus.retired,
-              brief: const NudgeBrief(
-                headline: 'Sardine run at dawn.',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd-sardines',
-              createdAt: DateTime(2026, 8),
-              updatedAt: DateTime(2026, 8),
-              vectorClock: null,
-            )
-            as GoalNudgeEntity;
+    final live = AgentDomainEntity.goalNudge(
+      id: 'ad-live',
+      agentId: agentId,
+      status: NudgeStatus.active,
+      brief: const NudgeBrief(
+        headline: 'The krill will not catch themselves.',
+        tone: NudgeTone.nudge,
+        animation: NudgeBannerAnimation.steady,
+      ),
+      briefDigest: 'd-live',
+      createdAt: DateTime(2026, 8),
+      updatedAt: DateTime(2026, 8),
+      vectorClock: null,
+      activatedAt: now.subtract(const Duration(hours: 2)),
+    ) as GoalNudgeEntity;
+    final library = AgentDomainEntity.goalNudge(
+      id: 'ad-sardines',
+      agentId: agentId,
+      status: NudgeStatus.retired,
+      brief: const NudgeBrief(
+        headline: 'Sardine run at dawn.',
+        tone: NudgeTone.nudge,
+        animation: NudgeBannerAnimation.steady,
+      ),
+      briefDigest: 'd-sardines',
+      createdAt: DateTime(2026, 8),
+      updatedAt: DateTime(2026, 8),
+      vectorClock: null,
+    ) as GoalNudgeEntity;
     when(
       () => repository.getEntitiesByAgentId(
         agentId,
@@ -7229,9 +7164,9 @@ void main() {
 
     stubSpec();
     _stubBadPrior(repository, agentId, now);
-    final version =
-        await repository.getEntity('$agentId:spec-v1')
-            as GoalSpecVersionEntity?;
+    final version = await repository.getEntity(
+      '$agentId:spec-v1',
+    ) as GoalSpecVersionEntity?;
     final derivation = await _offTrackDerivation(repository, version!, now);
 
     final logger = MockDomainLogger();
@@ -7548,24 +7483,23 @@ void main() {
     ).thenAnswer(
       (_) async => [
         AgentDomainEntity.goalNudge(
-              id: 'question-live',
-              agentId: agentId,
-              status: NudgeStatus.active,
-              brief: const NudgeBrief(
-                headline: 'Your agent has a question',
-                tone: NudgeTone.encourage,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd-question',
-              createdAt: DateTime(2026, 8),
-              updatedAt: DateTime(2026, 8),
-              vectorClock: null,
-              activatedAt: now.subtract(const Duration(hours: 2)),
-              provenance: const {
-                goalNudgeTriggerKey: goalNudgeQuestionTrigger,
-              },
-            )
-            as GoalNudgeEntity,
+          id: 'question-live',
+          agentId: agentId,
+          status: NudgeStatus.active,
+          brief: const NudgeBrief(
+            headline: 'Your agent has a question',
+            tone: NudgeTone.encourage,
+            animation: NudgeBannerAnimation.steady,
+          ),
+          briefDigest: 'd-question',
+          createdAt: DateTime(2026, 8),
+          updatedAt: DateTime(2026, 8),
+          vectorClock: null,
+          activatedAt: now.subtract(const Duration(hours: 2)),
+          provenance: const {
+            goalNudgeTriggerKey: goalNudgeQuestionTrigger,
+          },
+        ) as GoalNudgeEntity,
       ],
     );
     final calls = <String>[];
@@ -7626,21 +7560,20 @@ void main() {
     ).thenAnswer(
       (_) async => [
         AgentDomainEntity.goalNudge(
-              id: 'ad-live',
-              agentId: agentId,
-              status: NudgeStatus.active,
-              brief: const NudgeBrief(
-                headline: 'live',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd-live',
-              createdAt: DateTime(2026, 8),
-              updatedAt: DateTime(2026, 8),
-              vectorClock: null,
-              activatedAt: now.subtract(const Duration(hours: 2)),
-            )
-            as GoalNudgeEntity,
+          id: 'ad-live',
+          agentId: agentId,
+          status: NudgeStatus.active,
+          brief: const NudgeBrief(
+            headline: 'live',
+            tone: NudgeTone.nudge,
+            animation: NudgeBannerAnimation.steady,
+          ),
+          briefDigest: 'd-live',
+          createdAt: DateTime(2026, 8),
+          updatedAt: DateTime(2026, 8),
+          vectorClock: null,
+          activatedAt: now.subtract(const Duration(hours: 2)),
+        ) as GoalNudgeEntity,
       ],
     );
     var calls = 0;
@@ -7753,9 +7686,9 @@ void main() {
   test('persistOutputs: an ineligible status suppresses ads, an atRisk '
       'worsening trend permits them, and banner copy is sanitized', () async {
     stubSpec();
-    final version =
-        await repository.getEntity('$agentId:spec-v1')
-            as GoalSpecVersionEntity?;
+    final version = await repository.getEntity(
+      '$agentId:spec-v1',
+    ) as GoalSpecVersionEntity?;
     when(
       () => repository.getEntitiesByAgentId(
         agentId,
@@ -7794,22 +7727,20 @@ void main() {
 
     // insufficientData (default fake reader): the model's ad is refused —
     // and a rerun of a retired library ad is refused the same way.
-    final retiredLibraryAd =
-        AgentDomainEntity.goalNudge(
-              id: 'ad-lib',
-              agentId: agentId,
-              status: NudgeStatus.retired,
-              brief: const NudgeBrief(
-                headline: 'old',
-                tone: NudgeTone.nudge,
-                animation: NudgeBannerAnimation.steady,
-              ),
-              briefDigest: 'd-lib',
-              createdAt: DateTime(2026, 8),
-              updatedAt: DateTime(2026, 8),
-              vectorClock: null,
-            )
-            as GoalNudgeEntity;
+    final retiredLibraryAd = AgentDomainEntity.goalNudge(
+      id: 'ad-lib',
+      agentId: agentId,
+      status: NudgeStatus.retired,
+      brief: const NudgeBrief(
+        headline: 'old',
+        tone: NudgeTone.nudge,
+        animation: NudgeBannerAnimation.steady,
+      ),
+      briefDigest: 'd-lib',
+      createdAt: DateTime(2026, 8),
+      updatedAt: DateTime(2026, 8),
+      vectorClock: null,
+    ) as GoalNudgeEntity;
     when(
       () => repository.getEntitiesByAgentId(
         agentId,
@@ -7885,19 +7816,18 @@ void main() {
       periodKey: firstAtRisk.periodKey,
       priors: [
         AgentDomainEntity.goalProgress(
-              id: goalProgressId(agentId, '2026-08-08'),
-              agentId: agentId,
-              periodKey: '2026-08-08',
-              trackStatus: GoalTrackStatus.atRisk,
-              attainment: firstAtRisk.facts.evaluation.attainment,
-              dataCoverage: 1,
-              satisfied: false,
-              specVersionId: version.id,
-              createdAt: now.subtract(const Duration(days: 1)),
-              updatedAt: now.subtract(const Duration(days: 1)),
-              vectorClock: null,
-            )
-            as GoalProgressEntity,
+          id: goalProgressId(agentId, '2026-08-08'),
+          agentId: agentId,
+          periodKey: '2026-08-08',
+          trackStatus: GoalTrackStatus.atRisk,
+          attainment: firstAtRisk.facts.evaluation.attainment,
+          dataCoverage: 1,
+          satisfied: false,
+          specVersionId: version.id,
+          createdAt: now.subtract(const Duration(days: 1)),
+          updatedAt: now.subtract(const Duration(days: 1)),
+          vectorClock: null,
+        ) as GoalProgressEntity,
       ],
       existingToday: firstAtRisk.existingToday,
     );
@@ -8145,9 +8075,9 @@ void main() {
       ),
     ).thenAnswer((_) async => []);
     stubSpec();
-    final version =
-        await repository.getEntity('$agentId:spec-v1')
-            as GoalSpecVersionEntity?;
+    final version = await repository.getEntity(
+      '$agentId:spec-v1',
+    ) as GoalSpecVersionEntity?;
     final oldDerivation =
         await GoalAgentPhaseA(
           repository: repository,

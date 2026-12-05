@@ -15,7 +15,7 @@ import 'package:lotti/services/vector_clock_service.dart';
 /// broadcast — so callers can invoke [broadcastIfChanged] without coordinating
 /// against each other.
 class SyncNodeProfileBroadcaster {
-  SyncNodeProfileBroadcaster({
+  new({
     required this._repository,
     required this._probe,
     required this._vectorClockService,

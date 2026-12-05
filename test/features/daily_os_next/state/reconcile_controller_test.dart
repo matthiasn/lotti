@@ -443,7 +443,7 @@ void main() {
 /// Base for the scripted agents below: zero latencies and a fixed clock so
 /// each subclass only overrides the method under test.
 class _ZeroLatencyAgent extends MockDayAgent {
-  _ZeroLatencyAgent()
+  new()
     : super(
         parseLatency: Duration.zero,
         pendingLatency: Duration.zero,
@@ -478,7 +478,7 @@ class _DateRecordingDayAgent extends _ZeroLatencyAgent {
 }
 
 class _SeededPreferencesController extends DailyOsPreferencesController {
-  _SeededPreferencesController(this.excludedCategoryIds);
+  new(this.excludedCategoryIds);
 
   final Set<String> excludedCategoryIds;
 

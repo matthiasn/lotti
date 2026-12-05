@@ -324,7 +324,7 @@ void main() {
 }
 
 class _StatefulListPane extends StatefulWidget {
-  const _StatefulListPane({required this.focusNode});
+  const new({required this.focusNode});
 
   final FocusNode focusNode;
 

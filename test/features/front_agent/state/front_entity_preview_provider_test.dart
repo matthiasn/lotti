@@ -226,14 +226,12 @@ void main() {
 
       Future<FrontProjectPreview?> readCensus() async =>
           await read(FrontEntityKind.project, 'census') as FrontProjectPreview?;
-      Future<FrontProjectPreview?> again() async =>
-          await container.read(
-                frontEntityPreviewProvider((
-                  FrontEntityKind.project,
-                  'census',
-                )).future,
-              )
-              as FrontProjectPreview?;
+      Future<FrontProjectPreview?> again() async => await container.read(
+        frontEntityPreviewProvider((
+          FrontEntityKind.project,
+          'census',
+        )).future,
+      ) as FrontProjectPreview?;
 
       test('is the project with how many of its tasks are done, as its page '
           'counts them, and reads no task preview', () async {
@@ -313,19 +311,17 @@ void main() {
 
     group('a person', () {
       final anna = testRelationship.meta.id;
-      CheckInEntry checkIn(String id, DateTime at) =>
-          JournalEntity.checkIn(
-                meta: testRelationship.meta.copyWith(
-                  id: id,
-                  dateFrom: at,
-                  dateTo: at,
-                ),
-                data: CheckInData(
-                  relationshipId: anna,
-                  interactionType: CheckInInteractionType.call,
-                ),
-              )
-              as CheckInEntry;
+      CheckInEntry checkIn(String id, DateTime at) => JournalEntity.checkIn(
+        meta: testRelationship.meta.copyWith(
+          id: id,
+          dateFrom: at,
+          dateTo: at,
+        ),
+        data: CheckInData(
+          relationshipId: anna,
+          interactionType: CheckInInteractionType.call,
+        ),
+      ) as CheckInEntry;
 
       setUp(() {
         when(
@@ -378,8 +374,10 @@ void main() {
       test('follows the person: a check-in about them shows', () async {
         stubEntity(anna, testRelationship);
         expect(
-          (await read(FrontEntityKind.person, anna) as FrontPersonPreview?)
-              ?.lastCheckIn,
+          (await read(
+            FrontEntityKind.person,
+            anna,
+          ) as FrontPersonPreview?)?.lastCheckIn,
           isNull,
         );
 
@@ -392,13 +390,11 @@ void main() {
 
         expect(
           (await container.read(
-                    frontEntityPreviewProvider((
-                      FrontEntityKind.person,
-                      anna,
-                    )).future,
-                  )
-                  as FrontPersonPreview?)
-              ?.lastCheckIn,
+            frontEntityPreviewProvider((
+              FrontEntityKind.person,
+              anna,
+            )).future,
+          ) as FrontPersonPreview?)?.lastCheckIn,
           call,
         );
       });
@@ -447,9 +443,10 @@ void main() {
           block('Standup', 10, type: TimeBlockType.cal),
         ]);
 
-        final preview =
-            await read(FrontEntityKind.dayPlan, '2026-11-09')
-                as FrontDayPlanPreview?;
+        final preview = await read(
+          FrontEntityKind.dayPlan,
+          '2026-11-09',
+        ) as FrontDayPlanPreview?;
 
         expect(planReads, [day]);
         expect(preview?.day, day);
@@ -502,21 +499,20 @@ void main() {
 
       test('follows the plan as it changes', () async {
         plans[day] = plan([block('Audit', 14)]);
-        final first =
-            await read(FrontEntityKind.dayPlan, '2026-11-09')
-                as FrontDayPlanPreview?;
+        final first = await read(
+          FrontEntityKind.dayPlan,
+          '2026-11-09',
+        ) as FrontDayPlanPreview?;
         expect(first?.blocks.single.title, 'Audit');
 
         plans[day] = plan([block('Audit, moved', 15)]);
         container.invalidate(currentDraftPlanProvider(day));
-        final again =
-            await container.read(
-                  frontEntityPreviewProvider((
-                    FrontEntityKind.dayPlan,
-                    '2026-11-09',
-                  )).future,
-                )
-                as FrontDayPlanPreview?;
+        final again = await container.read(
+          frontEntityPreviewProvider((
+            FrontEntityKind.dayPlan,
+            '2026-11-09',
+          )).future,
+        ) as FrontDayPlanPreview?;
 
         expect(again?.blocks.single.title, 'Audit, moved');
       });
@@ -692,7 +688,7 @@ void main() {
 
 /// A task's linked AI responses, fixed.
 class _FixedResponses extends LinkedAiResponsesController {
-  _FixedResponses(super.entryId, this._responses);
+  new(super.entryId, this._responses);
 
   final List<AiResponseEntry> _responses;
 

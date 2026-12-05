@@ -114,7 +114,7 @@ String _dayId(int index) =>
 String _projectId(int index) => 'project-$index';
 
 class _GeneratedPendingWakeRowSpec {
-  const _GeneratedPendingWakeRowSpec({
+  const new({
     required this.typeSlot,
     required this.subjectSlot,
     required this.titleSlot,
@@ -135,7 +135,7 @@ class _GeneratedPendingWakeRowSpec {
 }
 
 class _GeneratedPendingWakeRowsScenario {
-  const _GeneratedPendingWakeRowsScenario({required this.specs});
+  const new({required this.specs});
 
   final List<_GeneratedPendingWakeRowSpec> specs;
 
@@ -179,9 +179,10 @@ extension _AnyGeneratedPendingWakeRowsScenario on glados.Any {
       );
 
   glados.Generator<_GeneratedPendingWakeRowsScenario>
-  get pendingWakeRowsScenario => glados.ListAnys(this)
-      .listWithLengthInRange(0, 35, pendingWakeRowSpec)
-      .map((specs) => _GeneratedPendingWakeRowsScenario(specs: specs));
+  get pendingWakeRowsScenario =>
+      glados.ListAnys(this)
+          .listWithLengthInRange(0, 35, pendingWakeRowSpec)
+          .map((specs) => _GeneratedPendingWakeRowsScenario(specs: specs));
 }
 
 void main() {

@@ -63,7 +63,7 @@ enum GeneratedLegacyIdShape {
 }
 
 class GeneratedLabelCandidate {
-  const GeneratedLabelCandidate({
+  const new({
     required this.shape,
     required this.idShape,
     required this.confidenceShape,
@@ -175,7 +175,7 @@ class GeneratedLabelCandidate {
 }
 
 class GeneratedLegacyLabelCandidate {
-  const GeneratedLegacyLabelCandidate({
+  const new({
     required this.shape,
     required this.value,
   });
@@ -203,7 +203,7 @@ class GeneratedLegacyLabelCandidate {
 }
 
 class GeneratedLegacyLabelPayload {
-  const GeneratedLegacyLabelPayload({
+  const new({
     required this.shape,
     required this.items,
   });
@@ -249,7 +249,7 @@ class GeneratedLegacyLabelPayload {
 }
 
 class ExpectedLabelParseResult {
-  const ExpectedLabelParseResult({
+  const new({
     required this.selectedIds,
     required this.droppedLow,
     required this.confidenceBreakdown,

@@ -5,7 +5,7 @@ import 'package:lotti/services/logging_domains.dart';
 
 /// What one analysis run covers.
 class SystemHealthRequest {
-  const SystemHealthRequest({
+  const new({
     required this.range,
     required this.domains,
     required this.includeSlowQueries,
@@ -41,7 +41,7 @@ enum SystemHealthFindingsSource {
 
 /// The outcome of one analysis run.
 class SystemHealthReport {
-  const SystemHealthReport({
+  const new({
     required this.request,
     required this.generatedAt,
     required this.digest,
@@ -95,7 +95,7 @@ class SystemHealthReport {
 /// later restores one from the newest saved file, where the request and the
 /// digest objects are gone but the text is all that is needed.
 class SystemHealthReportDocument {
-  const SystemHealthReportDocument({
+  const new({
     required this.markdown,
     required this.summaryMarkdown,
     required this.digestMarkdown,
@@ -106,7 +106,7 @@ class SystemHealthReportDocument {
   });
 
   /// Splits a saved full report back into its summary and digest.
-  factory SystemHealthReportDocument.fromMarkdown(
+  factory fromMarkdown(
     String markdown, {
     required DateTime generatedAt,
     String? path,

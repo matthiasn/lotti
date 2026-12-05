@@ -24,7 +24,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// Every per-agent repair is individually contained — one broken goal must
 /// never take the others (or another feature's maintenance) down with it.
 class GoalRuntimeMaintenance implements AgentRuntimeMaintenance {
-  GoalRuntimeMaintenance({
+  new({
     required this._agentService,
     required this._repository,
     required this._syncService,

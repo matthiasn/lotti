@@ -128,7 +128,7 @@ ResolvedPaneWidth resolvedPaneWidth({
 /// and there is no need for a separate "lastExpandedSidebarWidth" slot.
 @immutable
 class PaneWidths {
-  const PaneWidths({
+  const new({
     this.sidebarWidth = defaultSidebarWidth,
     this.listPaneWidth = defaultListPaneWidth,
     this.journalListPaneWidth = defaultJournalListPaneWidth,

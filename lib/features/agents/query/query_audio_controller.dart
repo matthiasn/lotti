@@ -45,11 +45,11 @@ enum QueryAudioStatus {
 }
 
 class _StaleAudioTiming implements Exception {
-  const _StaleAudioTiming();
+  const new();
 }
 
 class QueryAudioState {
-  const QueryAudioState({
+  const new({
     this.actionId,
     this.status = QueryAudioStatus.idle,
     this.excerpt,
@@ -81,7 +81,7 @@ queryAudioControllerProvider = NotifierProvider.autoDispose
     );
 
 class QueryAudioController extends Notifier<QueryAudioState> {
-  QueryAudioController(this.key);
+  new(this.key);
   final QueryAudioChatKey key;
   QueryCancellation? _run;
   QueryEvidence? _activeEvidence;

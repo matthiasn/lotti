@@ -56,7 +56,7 @@ import 'package:material_ui/material_ui.dart';
 /// float above the bar rather than at the window's bottom edge, which the bar
 /// would cover.
 class EventDetailPage extends ConsumerWidget {
-  const EventDetailPage({required this.eventId, super.key});
+  const new({required this.eventId, super.key});
 
   final String eventId;
 

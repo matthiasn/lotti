@@ -14,7 +14,7 @@ export 'package:lotti/features/ai/ui/settings/widgets/v2/ai_provider_card.dart';
 /// provider cards, profile cards, and model rows — shared across the
 /// three card libraries in this directory.
 class AiProviderIconTile extends StatelessWidget {
-  const AiProviderIconTile({
+  const new({
     required this.accent,
     required this.surface,
     required this.providerType,

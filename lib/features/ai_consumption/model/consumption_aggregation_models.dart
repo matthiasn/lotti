@@ -14,7 +14,7 @@ import 'package:meta/meta.dart';
 /// of M calls".
 @immutable
 class ConsumptionTotals {
-  const ConsumptionTotals({
+  const new({
     required this.callCount,
     required this.impactCallCount,
     required this.inputTokens,
@@ -114,7 +114,7 @@ class ConsumptionTotals {
 /// time buckets).
 @immutable
 class ConsumptionMetrics {
-  const ConsumptionMetrics({
+  const new({
     this.callCount = 0,
     this.inputTokens = 0,
     this.outputTokens = 0,
@@ -189,7 +189,7 @@ class ConsumptionMetrics {
 /// metrics (with `callCount` 1).
 @immutable
 class ConsumptionMetricRow {
-  const ConsumptionMetricRow({
+  const new({
     required this.createdAt,
     required this.categoryId,
     required this.metrics,
@@ -227,12 +227,12 @@ class ConsumptionMetricRow {
 /// reported without pretending to know the country.
 @immutable
 class ConsumptionLocationKey {
-  const ConsumptionLocationKey({
+  const new({
     required this.countryCode,
     required this.dataCenter,
   });
 
-  factory ConsumptionLocationKey.fromDataCenter(String dataCenter) {
+  factory fromDataCenter(String dataCenter) {
     final normalized = dataCenter.trim().toUpperCase();
     return ConsumptionLocationKey(
       countryCode: _countryCodeFromDataCenter(normalized),
@@ -270,7 +270,7 @@ String? _countryCodeFromDataCenter(String dataCenter) {
 /// visible instead of silently dropped.
 @immutable
 class ConsumptionLocationMetrics {
-  const ConsumptionLocationMetrics({
+  const new({
     required this.metrics,
     this.renewablePercentSum = 0,
     this.renewableSampleCount = 0,
@@ -340,7 +340,7 @@ class ConsumptionLocationMetrics {
 /// provider short-circuit an unchanged refetch.
 @immutable
 class ConsumptionDayBuckets {
-  const ConsumptionDayBuckets({
+  const new({
     required this.windowStartDay,
     required this.days,
     this.modelDays = const {},

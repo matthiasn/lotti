@@ -30,26 +30,24 @@ void main() {
     int activationCount = 1,
     GCounter visibleMs = const GCounter.empty(),
     DateTime? firstShownAt,
-  }) =>
-      AgentDomainEntity.goalNudge(
-            id: 'ad-1',
-            agentId: 'goal-1',
-            status: status,
-            brief: const NudgeBrief(
-              headline: 'Your shoes filed a missing person report.',
-              tone: NudgeTone.nudge,
-              animation: NudgeBannerAnimation.pulse,
-            ),
-            briefDigest: 'd',
-            createdAt: DateTime(2026, 8, 9),
-            updatedAt: DateTime(2026, 8, 9),
-            vectorClock: null,
-            ratings: ratings,
-            activationCount: activationCount,
-            totalVisibleMs: visibleMs,
-            firstShownAt: firstShownAt,
-          )
-          as GoalNudgeEntity;
+  }) => AgentDomainEntity.goalNudge(
+    id: 'ad-1',
+    agentId: 'goal-1',
+    status: status,
+    brief: const NudgeBrief(
+      headline: 'Your shoes filed a missing person report.',
+      tone: NudgeTone.nudge,
+      animation: NudgeBannerAnimation.pulse,
+    ),
+    briefDigest: 'd',
+    createdAt: DateTime(2026, 8, 9),
+    updatedAt: DateTime(2026, 8, 9),
+    vectorClock: null,
+    ratings: ratings,
+    activationCount: activationCount,
+    totalVisibleMs: visibleMs,
+    firstShownAt: firstShownAt,
+  ) as GoalNudgeEntity;
 
   setUp(() {
     repository = MockAgentRepository();

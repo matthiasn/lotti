@@ -4,7 +4,7 @@ import 'package:glados/glados.dart' as glados;
 import 'package:lotti/logic/media/exif_data_extractor.dart';
 
 class _GeneratedRationalScenario {
-  const _GeneratedRationalScenario({
+  const new({
     required this.numerator,
     required this.denominator,
   });
@@ -25,7 +25,7 @@ class _GeneratedRationalScenario {
 }
 
 class _GeneratedGpsCoordinateScenario {
-  const _GeneratedGpsCoordinateScenario({
+  const new({
     required this.degrees,
     required this.minutes,
     required this.secondsMillis,
@@ -57,7 +57,7 @@ class _GeneratedGpsCoordinateScenario {
 }
 
 class _GeneratedExifDateScenario {
-  const _GeneratedExifDateScenario({
+  const new({
     required this.year,
     required this.monthSeed,
     required this.daySeed,

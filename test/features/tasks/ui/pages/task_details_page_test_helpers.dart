@@ -75,7 +75,7 @@ List<Override> hLinkedEntriesOverrides({int count = 6, int linesEach = 6}) {
 /// Serves a fixed link list, bypassing the repository fetch and its
 /// update-stream subscription.
 class _StaticLinkedEntriesController extends LinkedEntriesController {
-  _StaticLinkedEntriesController(this._links);
+  new(this._links);
 
   final List<EntryLink> _links;
 
@@ -86,7 +86,7 @@ class _StaticLinkedEntriesController extends LinkedEntriesController {
 /// Resolves a linked entry straight from memory, so the below-card list has
 /// real height without a Drift-level mock graph behind every row.
 class _StaticEntryController extends EntryController {
-  _StaticEntryController(this._entry);
+  new(this._entry);
 
   final JournalEntity _entry;
 
@@ -177,7 +177,7 @@ class LinkedTaskTypedNotifier extends Notifier<bool> {
   @override
   bool build() => false;
 
-  // ignore: use_setters_to_change_properties, avoid_positional_boolean_parameters
+  // ignore: use_setters_to_change_properties
   void set(bool value) => state = value;
 }
 

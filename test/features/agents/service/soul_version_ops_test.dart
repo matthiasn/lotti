@@ -146,9 +146,10 @@ void main() {
       );
       expect((captured[2] as SoulDocumentHeadEntity).id, head.id);
       // What AgentSyncService persists for this move over the stored head.
-      final resolved =
-          resolveLocalAgentWrite(persisted: head, write: captured[2])
-              as SoulDocumentHeadEntity;
+      final resolved = resolveLocalAgentWrite(
+        persisted: head,
+        write: captured[2],
+      ) as SoulDocumentHeadEntity;
       expect(resolved.versionId, newVersion.id);
     });
 
@@ -190,9 +191,10 @@ void main() {
         () => mockSync.upsertEntity(captureAny()),
       ).captured.whereType<SoulDocumentHeadEntity>().single;
       // What AgentSyncService persists for this move over the stored head.
-      final resolved =
-          resolveLocalAgentWrite(persisted: head, write: moved)
-              as SoulDocumentHeadEntity;
+      final resolved = resolveLocalAgentWrite(
+        persisted: head,
+        write: moved,
+      ) as SoulDocumentHeadEntity;
       expect(resolved.versionId, newVersion.id);
     });
 

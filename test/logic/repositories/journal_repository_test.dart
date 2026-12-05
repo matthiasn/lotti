@@ -339,14 +339,13 @@ void main() {
           () => mockJournalDb.journalEntityById('rel-1'),
         ).thenAnswer((_) async => relationship);
         final cascade = _RecordingCascade(deleteResult: false);
-        getIt
-          ..unregister<RelationshipCascadeFactory>()
-          ..registerSingleton<RelationshipCascadeFactory>(
-            (journalRepository, persistenceLogic) {
-              expect(journalRepository, same(repository));
-              return cascade;
-            },
-          );
+        await getIt.unregister<RelationshipCascadeFactory>();
+        getIt.registerSingleton<RelationshipCascadeFactory>(
+          (journalRepository, persistenceLogic) {
+            expect(journalRepository, same(repository));
+            return cascade;
+          },
+        );
 
         final result = await repository.deleteJournalEntity('rel-1');
 
@@ -376,15 +375,13 @@ void main() {
             ),
           ),
         );
-        final checkIn =
-            JournalEntity.checkIn(
-                  meta: testMeta(id: 'check-1'),
-                  data: const CheckInData(
-                    relationshipId: 'rel-1',
-                    interactionType: CheckInInteractionType.call,
-                  ),
-                )
-                as CheckInEntry;
+        final checkIn = JournalEntity.checkIn(
+          meta: testMeta(id: 'check-1'),
+          data: const CheckInData(
+            relationshipId: 'rel-1',
+            interactionType: CheckInInteractionType.call,
+          ),
+        ) as CheckInEntry;
         when(
           () => mockJournalDb.journalEntityById('rel-1'),
         ).thenAnswer((_) async => relationship);
@@ -2659,22 +2656,20 @@ void main() {
         String? avatarImageId,
         AvatarCrop? avatarCrop,
         String? bannerImageId,
-      }) =>
-          JournalEntity.relationship(
-                meta: testMeta(id: 'rel-1'),
-                data: RelationshipData(
-                  title: 'Anna',
-                  avatarImageId: avatarImageId,
-                  avatarCrop: avatarCrop,
-                  bannerImageId: bannerImageId,
-                  status: RelationshipStatus.active(
-                    id: 'status-1',
-                    createdAt: dateTime2023,
-                    utcOffset: 0,
-                  ),
-                ),
-              )
-              as RelationshipEntry;
+      }) => JournalEntity.relationship(
+        meta: testMeta(id: 'rel-1'),
+        data: RelationshipData(
+          title: 'Anna',
+          avatarImageId: avatarImageId,
+          avatarCrop: avatarCrop,
+          bannerImageId: bannerImageId,
+          status: RelationshipStatus.active(
+            id: 'status-1',
+            createdAt: dateTime2023,
+            utcOffset: 0,
+          ),
+        ),
+      ) as RelationshipEntry;
 
       JournalDbEntity dbEntityFor(RelationshipEntry entry) => JournalDbEntity(
         id: entry.meta.id,
@@ -4813,7 +4808,7 @@ void main() {
 /// One simulated device for the cross-device link tests: its own database,
 /// its own vector-clock host and an outbox that keeps what it would send.
 class _Device {
-  _Device._(this.db, this.clock, this._outbox);
+  new _(this.db, this.clock, this._outbox);
 
   /// Where the journal-entity messages below say their entity lives; the
   /// shared loader stub answers it with `fallbackJournalEntity`.
@@ -4892,7 +4887,7 @@ class _Device {
 
 /// Records what the journal layer asks of the people it cascades into.
 class _RecordingCascade implements RelationshipCascade {
-  _RecordingCascade({required this.deleteResult});
+  new({required this.deleteResult});
 
   final bool deleteResult;
   final deleted = <String>[];

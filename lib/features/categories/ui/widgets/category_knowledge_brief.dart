@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// field, so the label lives in semantics only — the same shape as the speech
 /// dictionary beside it.
 class CategoryKnowledgeBrief extends StatefulWidget {
-  const CategoryKnowledgeBrief({
+  const new({
     required this.brief,
     required this.onChanged,
     super.key,

@@ -16,7 +16,7 @@ part 'design_system_task_filter_sheet_widgets.dart';
 
 /// Filter overview content for the root page of a multi-page Wolt flow.
 class DesignSystemTaskFilterSheet extends StatelessWidget {
-  const DesignSystemTaskFilterSheet({
+  const new({
     required this.state,
     required this.onChanged,
     this.onFieldPressed,

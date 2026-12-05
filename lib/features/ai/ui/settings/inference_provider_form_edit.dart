@@ -79,7 +79,7 @@ final _dynamicKnownModelsProvider = FutureProvider.autoDispose
 /// so we don't allocate a new controller per build the way an
 /// `AbsorbPointer(AiTextField(...))` pattern would.
 class ProviderTypeField extends StatelessWidget {
-  const ProviderTypeField({
+  const new({
     required this.label,
     required this.value,
     required this.icon,
@@ -173,7 +173,7 @@ class ProviderTypeField extends StatelessWidget {
 
 /// Section showing available known models that can be added to this provider.
 class AvailableModelsSection extends ConsumerWidget {
-  const AvailableModelsSection({
+  const new({
     required this.providerId,
     required this.providerType,
     super.key,
@@ -249,7 +249,7 @@ class AvailableModelsSection extends ConsumerWidget {
 }
 
 class _DynamicAvailableModelsSection extends ConsumerStatefulWidget {
-  const _DynamicAvailableModelsSection({
+  const new({
     required this.providerId,
   });
 
@@ -378,7 +378,7 @@ class _DynamicAvailableModelsSectionState
 /// line styled to sit as a peer of the token-based "Models · N" section title,
 /// instead of the legacy iconed [AiFormSection] card.
 class _DynamicCatalogHeader extends StatelessWidget {
-  const _DynamicCatalogHeader({required this.title, required this.description});
+  const new({required this.title, required this.description});
 
   final String title;
   final String description;
@@ -445,7 +445,7 @@ List<KnownModel> _filterDynamicModels(
 }
 
 class _DynamicModelsNoMatches extends StatelessWidget {
-  const _DynamicModelsNoMatches({required this.tokens});
+  const new({required this.tokens});
 
   final DsTokens tokens;
 
@@ -464,7 +464,7 @@ class _DynamicModelsNoMatches extends StatelessWidget {
 }
 
 class _DynamicModelsColumn extends StatelessWidget {
-  const _DynamicModelsColumn({
+  const new({
     required this.models,
     required this.existingConfigs,
     required this.providerId,
@@ -496,7 +496,7 @@ class _DynamicModelsColumn extends StatelessWidget {
 }
 
 class _DynamicModelsScrollableList extends StatelessWidget {
-  const _DynamicModelsScrollableList({
+  const new({
     required this.models,
     required this.existingConfigs,
     required this.providerId,
@@ -532,7 +532,7 @@ class _DynamicModelsScrollableList extends StatelessWidget {
 }
 
 class _DynamicModelsLoading extends StatelessWidget {
-  const _DynamicModelsLoading({required this.tokens});
+  const new({required this.tokens});
 
   final DsTokens tokens;
 
@@ -548,7 +548,7 @@ class _DynamicModelsLoading extends StatelessWidget {
 }
 
 class _DynamicModelsError extends ConsumerWidget {
-  const _DynamicModelsError({
+  const new({
     required this.providerId,
     required this.error,
   });
@@ -618,7 +618,7 @@ String _dynamicModelsErrorDetail(Object error) {
 /// Tile displaying a catalog model with an add button, or — once installed —
 /// an "Added" badge plus a remove control so the action stays reversible.
 class _KnownModelTile extends ConsumerStatefulWidget {
-  const _KnownModelTile({
+  const new({
     required this.knownModel,
     required this.providerId,
     required this.addedConfig,
@@ -889,7 +889,7 @@ class _KnownModelTileState extends ConsumerState<_KnownModelTile> {
 /// The circular add / remove affordance on a catalog tile. Flat token-tinted
 /// circle wrapped in an [IconButton] so it keeps the 48px Material hit area.
 class _TileTrailingAction extends StatelessWidget {
-  const _TileTrailingAction({
+  const new({
     required this.isAdded,
     required this.isBusy,
     required this.onAdd,

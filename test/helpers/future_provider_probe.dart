@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 /// disposal. Use with real container lifecycle changes and controlled futures
 /// to avoid a vacuous "no provider error" assertion after invalidation.
 class FutureProviderProbe<T> {
-  FutureProviderProbe(FutureProvider<T> original) {
+  new(FutureProvider<T> original) {
     provider = FutureProvider.autoDispose((ref) async {
       try {
         // The public provider future stops observing a disposed computation.

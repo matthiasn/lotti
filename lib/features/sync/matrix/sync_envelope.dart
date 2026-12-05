@@ -29,7 +29,7 @@ abstract interface class SyncEnvelope {
 /// A [SyncEnvelope] held as plain values — immutable, and safe to send over
 /// an isolate port.
 final class StoredSyncEnvelope implements SyncEnvelope {
-  const StoredSyncEnvelope({
+  const new({
     required this.eventId,
     required this.roomId,
     required this.senderId,
@@ -43,7 +43,7 @@ final class StoredSyncEnvelope implements SyncEnvelope {
   /// The body is read the way `Event.text` reads it: a missing or non-string
   /// `body` is the empty string, which the processor then rejects as
   /// undecodable rather than throwing here.
-  factory StoredSyncEnvelope.fromStoredJson(
+  factory fromStoredJson(
     Map<String, dynamic> json, {
     required String roomId,
   }) {

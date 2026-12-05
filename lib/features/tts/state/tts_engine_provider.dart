@@ -11,7 +11,7 @@ import 'package:lotti/features/tts/engine/tts_engine.dart';
 /// gracefully (showing an unavailable state) instead of crashing when the
 /// real engine isn't registered yet.
 class UnavailableTtsEngine implements TtsEngine {
-  const UnavailableTtsEngine();
+  const new();
 
   @override
   bool get isSupported => false;

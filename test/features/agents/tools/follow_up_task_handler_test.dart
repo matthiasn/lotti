@@ -34,7 +34,7 @@ enum _GeneratedFollowUpDueDateShape {
 }
 
 class _GeneratedFollowUpDueDateScenario {
-  const _GeneratedFollowUpDueDateScenario({
+  const new({
     required this.shape,
     required this.year,
     required this.month,
@@ -1108,22 +1108,20 @@ void main() {
             awaitContent: any(named: 'awaitContent'),
           ),
         ).thenAnswer(
-          (_) async =>
-              AgentDomainEntity.agent(
-                    id: 'agent-id',
-                    agentId: 'agent-id',
-                    kind: 'task_agent',
-                    displayName: 'Auto-Assigned Agent',
-                    lifecycle: AgentLifecycle.active,
-                    mode: AgentInteractionMode.autonomous,
-                    allowedCategoryIds: {},
-                    currentStateId: 'state-1',
-                    config: const AgentConfig(),
-                    createdAt: DateTime(2024),
-                    updatedAt: DateTime(2024),
-                    vectorClock: null,
-                  )
-                  as AgentIdentityEntity,
+          (_) async => AgentDomainEntity.agent(
+            id: 'agent-id',
+            agentId: 'agent-id',
+            kind: 'task_agent',
+            displayName: 'Auto-Assigned Agent',
+            lifecycle: AgentLifecycle.active,
+            mode: AgentInteractionMode.autonomous,
+            allowedCategoryIds: {},
+            currentStateId: 'state-1',
+            config: const AgentConfig(),
+            createdAt: DateTime(2024),
+            updatedAt: DateTime(2024),
+            vectorClock: null,
+          ) as AgentIdentityEntity,
         );
       });
 
@@ -1215,22 +1213,20 @@ void main() {
             when(
               () => mockTaskAgentService.getTaskAgentForTask(taskId),
             ).thenAnswer(
-              (_) async =>
-                  AgentDomainEntity.agent(
-                        id: 'earlier-agent',
-                        agentId: 'earlier-agent',
-                        kind: 'task_agent',
-                        displayName: 'Earlier Agent',
-                        lifecycle: AgentLifecycle.active,
-                        mode: AgentInteractionMode.autonomous,
-                        allowedCategoryIds: {categoryId},
-                        currentStateId: 'state-1',
-                        config: const AgentConfig(),
-                        createdAt: DateTime(2024),
-                        updatedAt: DateTime(2024),
-                        vectorClock: null,
-                      )
-                      as AgentIdentityEntity,
+              (_) async => AgentDomainEntity.agent(
+                id: 'earlier-agent',
+                agentId: 'earlier-agent',
+                kind: 'task_agent',
+                displayName: 'Earlier Agent',
+                lifecycle: AgentLifecycle.active,
+                mode: AgentInteractionMode.autonomous,
+                allowedCategoryIds: {categoryId},
+                currentStateId: 'state-1',
+                config: const AgentConfig(),
+                createdAt: DateTime(2024),
+                updatedAt: DateTime(2024),
+                vectorClock: null,
+              ) as AgentIdentityEntity,
             );
           }
 

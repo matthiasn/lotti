@@ -142,7 +142,7 @@ enum _GeneratedProcessorPostSendObservation {
 }
 
 class _GeneratedProcessorScenario {
-  const _GeneratedProcessorScenario({
+  const new({
     required this.rowCount,
     required this.payloadShape,
     required this.sendOutcome,

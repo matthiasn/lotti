@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 /// A small rounded-square swatch filled with [color] (corner radius `size/4`).
 /// Reused wherever a bare color chip is needed.
 class ColorIcon extends StatelessWidget {
-  const ColorIcon(
+  const new(
     this.color, {
     this.size = 20.0,
     super.key,

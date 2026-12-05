@@ -23,7 +23,7 @@ import '../../tts/test_utils.dart';
 
 /// Her saved customization, loaded or not, recording what was set.
 class _Custom extends CompanionCustomizationController {
-  _Custom({required this.speaks, required this.isLoaded});
+  new({required this.speaks, required this.isLoaded});
 
   final bool speaks;
   final bool isLoaded;
@@ -45,7 +45,7 @@ class _Custom extends CompanionCustomizationController {
 
 /// The read-aloud settings at a given speed, recording every speed set.
 class _Speed extends TtsSettingsController {
-  _Speed(this.initial);
+  new(this.initial);
 
   final double initial;
   final saved = <double>[];

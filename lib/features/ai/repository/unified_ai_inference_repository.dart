@@ -49,7 +49,7 @@ part 'unified_ai_inference_repository_internals.dart';
 
 /// Result of audio preparation containing base64 data and format
 class PreparedAudio {
-  const PreparedAudio({
+  const new({
     required this.base64,
     required this.format,
   });
@@ -62,7 +62,7 @@ class PreparedAudio {
 /// This replaces the specialized controllers and provides a generic way
 /// to run any configured AI prompt
 class UnifiedAiInferenceRepository {
-  UnifiedAiInferenceRepository(this.ref, {DateTime Function()? clock})
+  new(this.ref, {DateTime Function()? clock})
     : _clock = clock ?? DateTime.now,
       _domainLogger = ref.read(domainLoggerProvider) {
     final resolver = TaskSummaryResolver.fromRegisteredAgentDatabase(
@@ -212,18 +212,18 @@ class UnifiedAiInferenceRepository {
       );
 
       // Get the model configuration
-      final model =
-          await aiConfigRepo.getConfigById(promptConfig.defaultModelId)
-              as AiConfigModel?;
+      final model = await aiConfigRepo.getConfigById(
+        promptConfig.defaultModelId,
+      ) as AiConfigModel?;
 
       if (model == null) {
         throw Exception('Model not found: ${promptConfig.defaultModelId}');
       }
 
       // Get the inference provider
-      final provider =
-          await aiConfigRepo.getConfigById(model.inferenceProviderId)
-              as AiConfigInferenceProvider?;
+      final provider = await aiConfigRepo.getConfigById(
+        model.inferenceProviderId,
+      ) as AiConfigInferenceProvider?;
 
       if (provider == null) {
         throw Exception('Provider not found: ${model.inferenceProviderId}');

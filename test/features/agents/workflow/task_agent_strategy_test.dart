@@ -31,7 +31,7 @@ import '../test_utils.dart';
 enum _GeneratedMigrationTargetShape { missing, hallucinated, explicit }
 
 class _GeneratedSplitSequenceScenario {
-  const _GeneratedSplitSequenceScenario({
+  const new({
     required this.titleSeed,
     required this.itemCount,
     required this.flags,
@@ -5325,16 +5325,14 @@ void main() {
       test(
         'set_task_title auto-applies when current title is null',
         () async {
-          const emptyTitleSnapshot =
-              (
-                    title: null,
-                    status: 'IN PROGRESS',
-                    priority: 'P1',
-                    estimateMinutes: 120,
-                    dueDate: '2026-03-15',
-                    languageCode: 'en',
-                  )
-                  as TaskMetadataSnapshot;
+          const emptyTitleSnapshot = (
+            title: null,
+            status: 'IN PROGRESS',
+            priority: 'P1',
+            estimateMinutes: 120,
+            dueDate: '2026-03-15',
+            languageCode: 'en',
+          ) as TaskMetadataSnapshot;
           final (:strategy, :builder) = _createStrategy(
             executor: mockExecutor,
             syncService: mockSyncService,
@@ -5403,16 +5401,14 @@ void main() {
       test(
         'set_task_title auto-applies when current title is whitespace-only',
         () async {
-          const blankTitleSnapshot =
-              (
-                    title: '   ',
-                    status: 'IN PROGRESS',
-                    priority: 'P1',
-                    estimateMinutes: 120,
-                    dueDate: '2026-03-15',
-                    languageCode: 'en',
-                  )
-                  as TaskMetadataSnapshot;
+          const blankTitleSnapshot = (
+            title: '   ',
+            status: 'IN PROGRESS',
+            priority: 'P1',
+            estimateMinutes: 120,
+            dueDate: '2026-03-15',
+            languageCode: 'en',
+          ) as TaskMetadataSnapshot;
           final (:strategy, :builder) = _createStrategy(
             executor: mockExecutor,
             syncService: mockSyncService,
@@ -5470,16 +5466,14 @@ void main() {
         'set_task_title falls back to a proposal when initial auto-apply is '
         'policy denied',
         () async {
-          const emptyTitleSnapshot =
-              (
-                    title: null,
-                    status: 'IN PROGRESS',
-                    priority: 'P1',
-                    estimateMinutes: 120,
-                    dueDate: '2026-03-15',
-                    languageCode: 'en',
-                  )
-                  as TaskMetadataSnapshot;
+          const emptyTitleSnapshot = (
+            title: null,
+            status: 'IN PROGRESS',
+            priority: 'P1',
+            estimateMinutes: 120,
+            dueDate: '2026-03-15',
+            languageCode: 'en',
+          ) as TaskMetadataSnapshot;
           final (:strategy, :builder) = _createStrategy(
             executor: mockExecutor,
             syncService: mockSyncService,
@@ -5602,14 +5596,13 @@ void main() {
             resolveTaskMetadata: () async {
               resolveCount += 1;
               return (
-                    title: resolveCount == 1 ? null : 'PR Review for Ibad',
-                    status: 'IN PROGRESS',
-                    priority: 'P1',
-                    estimateMinutes: 120,
-                    dueDate: '2026-03-15',
-                    languageCode: 'en',
-                  )
-                  as TaskMetadataSnapshot;
+                title: resolveCount == 1 ? null : 'PR Review for Ibad',
+                status: 'IN PROGRESS',
+                priority: 'P1',
+                estimateMinutes: 120,
+                dueDate: '2026-03-15',
+                languageCode: 'en',
+              ) as TaskMetadataSnapshot;
             },
           );
 
@@ -5723,14 +5716,13 @@ void main() {
             syncService: mockSyncService,
             resolveTaskMetadata: () async {
               return (
-                    title: currentTitle.isEmpty ? null : currentTitle,
-                    status: 'IN PROGRESS',
-                    priority: 'P1',
-                    estimateMinutes: 120,
-                    dueDate: '2026-03-15',
-                    languageCode: 'en',
-                  )
-                  as TaskMetadataSnapshot;
+                title: currentTitle.isEmpty ? null : currentTitle,
+                status: 'IN PROGRESS',
+                priority: 'P1',
+                estimateMinutes: 120,
+                dueDate: '2026-03-15',
+                languageCode: 'en',
+              ) as TaskMetadataSnapshot;
             },
           );
 
@@ -6038,16 +6030,14 @@ void main() {
       test(
         'set_task_language auto-applies when current language is null',
         () async {
-          const emptyLanguageSnapshot =
-              (
-                    title: 'Buy groceries',
-                    status: 'IN PROGRESS',
-                    priority: 'P1',
-                    estimateMinutes: 120,
-                    dueDate: '2026-03-15',
-                    languageCode: null,
-                  )
-                  as TaskMetadataSnapshot;
+          const emptyLanguageSnapshot = (
+            title: 'Buy groceries',
+            status: 'IN PROGRESS',
+            priority: 'P1',
+            estimateMinutes: 120,
+            dueDate: '2026-03-15',
+            languageCode: null,
+          ) as TaskMetadataSnapshot;
           final (:strategy, :builder) = _createStrategy(
             executor: mockExecutor,
             syncService: mockSyncService,
@@ -6171,16 +6161,13 @@ void main() {
             syncService: mockSyncService,
             resolveTaskMetadata: () async {
               return (
-                    title: 'Buy groceries',
-                    status: 'IN PROGRESS',
-                    priority: 'P1',
-                    estimateMinutes: 120,
-                    dueDate: '2026-03-15',
-                    languageCode: currentLanguage.isEmpty
-                        ? null
-                        : currentLanguage,
-                  )
-                  as TaskMetadataSnapshot;
+                title: 'Buy groceries',
+                status: 'IN PROGRESS',
+                priority: 'P1',
+                estimateMinutes: 120,
+                dueDate: '2026-03-15',
+                languageCode: currentLanguage.isEmpty ? null : currentLanguage,
+              ) as TaskMetadataSnapshot;
             },
           );
 
@@ -7319,7 +7306,7 @@ extension _AnyToolArgsObject on glados.Any {
 
 /// Captures every call and returns a scripted response list.
 class _FakeRetractionService implements SuggestionRetractionService {
-  _FakeRetractionService({required this.responses, this.staged = const []});
+  new({required this.responses, this.staged = const []});
 
   final List<RetractionResult> Function(List<RetractionRequest>) responses;
 
@@ -7363,7 +7350,7 @@ class _FakeRetractionService implements SuggestionRetractionService {
 }
 
 class _CapturedRetract {
-  const _CapturedRetract({
+  const new({
     required this.agentId,
     required this.taskId,
     required this.requests,

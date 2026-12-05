@@ -28,7 +28,7 @@ enum EventCoverScrim {
 /// arrives; decoding it early would park the failed load in the image cache,
 /// where every later card for that photo would find it.
 class EventCoverImage extends StatefulWidget {
-  const EventCoverImage({
+  const new({
     required this.image,
     required this.fallbackColor,
     this.cropX = 0.5,
@@ -168,7 +168,7 @@ class _EventCoverImageState extends State<EventCoverImage>
 }
 
 class _Fallback extends StatelessWidget {
-  const _Fallback({required this.color, required this.icon});
+  const new({required this.color, required this.icon});
 
   final Color color;
   final IconData icon;

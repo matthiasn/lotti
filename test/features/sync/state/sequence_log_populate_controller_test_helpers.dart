@@ -7,7 +7,7 @@ import 'package:mocktail/mocktail.dart';
 
 // Fake types for mocktail fallback
 class FakeEntryStream extends Fake
-    implements Stream<List<({String id, Map<String, int>? vectorClock})>> {}
+    implements Stream<List<({String id, Map<String, int>? vectorClock})>>;
 
 enum GeneratedSequenceFailureTarget {
   none,
@@ -25,7 +25,7 @@ const generatedPopulatePhases = <SequenceLogPopulatePhase>[
 ];
 
 class GeneratedSequenceLogScenario {
-  const GeneratedSequenceLogScenario({
+  const new({
     required this.counts,
     required this.progressSlots,
     required this.failureTarget,

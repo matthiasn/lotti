@@ -13,9 +13,9 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../mocks/mocks.dart';
 
-class _MockSessionManager extends Mock implements MatrixSessionManager {}
+class _MockSessionManager extends Mock implements MatrixSessionManager;
 
-class _MockRoomManager extends Mock implements SyncRoomManager {}
+class _MockRoomManager extends Mock implements SyncRoomManager;
 
 enum _GeneratedSignalOperationKind {
   currentLimited,
@@ -27,7 +27,7 @@ enum _GeneratedSignalOperationKind {
 }
 
 class _GeneratedSignalOperation {
-  const _GeneratedSignalOperation({
+  const new({
     required this.kind,
     required this.elapsedMs,
     required this.slot,
@@ -57,7 +57,7 @@ class _GeneratedSignalOperation {
 }
 
 class _GeneratedSignalScenario {
-  const _GeneratedSignalScenario({required this.operations});
+  const new({required this.operations});
 
   final List<_GeneratedSignalOperation> operations;
 

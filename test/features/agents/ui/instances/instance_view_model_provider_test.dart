@@ -70,7 +70,7 @@ AgentLifecycle _expectedEvolutionLifecycle(_GeneratedEvolutionStatusSlot slot) {
 }
 
 class _GeneratedEvolutionStatusScenario {
-  const _GeneratedEvolutionStatusScenario({required this.statusSlots});
+  const new({required this.statusSlots});
 
   final List<_GeneratedEvolutionStatusSlot> statusSlots;
 
@@ -88,13 +88,14 @@ extension _AnyGeneratedInstanceViewModelScenario on glados.Any {
       glados.AnyUtils(this).choose(_GeneratedEvolutionStatusSlot.values);
 
   glados.Generator<_GeneratedEvolutionStatusScenario>
-  get evolutionStatusScenario => glados.ListAnys(this)
-      .listWithLengthInRange(0, 35, evolutionStatusSlot)
-      .map(
-        (statusSlots) => _GeneratedEvolutionStatusScenario(
-          statusSlots: statusSlots,
-        ),
-      );
+  get evolutionStatusScenario =>
+      glados.ListAnys(this)
+          .listWithLengthInRange(0, 35, evolutionStatusSlot)
+          .map(
+            (statusSlots) => _GeneratedEvolutionStatusScenario(
+              statusSlots: statusSlots,
+            ),
+          );
 }
 
 void main() {

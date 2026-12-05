@@ -52,7 +52,7 @@ import '../../../../test_data/test_data.dart';
 import '../../../../widget_test_utils.dart';
 
 class _MockGoalSpecRevisionService extends Mock
-    implements GoalSpecRevisionService {}
+    implements GoalSpecRevisionService;
 
 HabitDefinition _habit(
   String id,
@@ -121,21 +121,19 @@ GoalSpecVersionEntity _spec({
       ),
     ],
   ),
-}) =>
-    AgentDomainEntity.goalSpecVersion(
-          id: 'goal-1:spec-v$version',
-          agentId: 'goal-1',
-          version: version,
-          status: GoalSpecVersionStatus.active,
-          authoredBy: 'user',
-          title: 'Weekly movement',
-          statement: 'Gym and run every week',
-          criteria: criteria,
-          createdAt: DateTime(2026, 8, 11),
-          vectorClock: null,
-          checkInsAreSubstance: checkInsAreSubstance,
-        )
-        as GoalSpecVersionEntity;
+}) => AgentDomainEntity.goalSpecVersion(
+  id: 'goal-1:spec-v$version',
+  agentId: 'goal-1',
+  version: version,
+  status: GoalSpecVersionStatus.active,
+  authoredBy: 'user',
+  title: 'Weekly movement',
+  statement: 'Gym and run every week',
+  criteria: criteria,
+  createdAt: DateTime(2026, 8, 11),
+  vectorClock: null,
+  checkInsAreSubstance: checkInsAreSubstance,
+) as GoalSpecVersionEntity;
 
 Iterable<GoalCriterion> _criterionLeaves(GoalCriterion criterion) sync* {
   switch (criterion) {
@@ -156,22 +154,20 @@ Iterable<GoalCriterion> _criterionLeaves(GoalCriterion criterion) sync* {
   }
 }
 
-final _identity =
-    AgentDomainEntity.agent(
-          id: 'goal-1',
-          agentId: 'goal-1',
-          kind: AgentKinds.goalAgent,
-          displayName: 'Juno',
-          lifecycle: AgentLifecycle.active,
-          mode: AgentInteractionMode.autonomous,
-          allowedCategoryIds: const {},
-          currentStateId: 'goal-1:state',
-          config: const AgentConfig(),
-          createdAt: DateTime(2026),
-          updatedAt: DateTime(2026),
-          vectorClock: null,
-        )
-        as AgentIdentityEntity;
+final _identity = AgentDomainEntity.agent(
+  id: 'goal-1',
+  agentId: 'goal-1',
+  kind: AgentKinds.goalAgent,
+  displayName: 'Juno',
+  lifecycle: AgentLifecycle.active,
+  mode: AgentInteractionMode.autonomous,
+  allowedCategoryIds: const {},
+  currentStateId: 'goal-1:state',
+  config: const AgentConfig(),
+  createdAt: DateTime(2026),
+  updatedAt: DateTime(2026),
+  vectorClock: null,
+) as AgentIdentityEntity;
 
 void main() {
   setUpAll(() {

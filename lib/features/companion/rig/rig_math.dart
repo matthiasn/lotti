@@ -57,7 +57,7 @@ double noise1(double t, double seed) =>
 /// A damped spring (semi-implicit Euler, fixed substeps). Overshoot and
 /// settle come from [zeta] below 1, speed from [freq] in Hz.
 class Spring {
-  Spring(this.x, {this.freq = 2.5, this.zeta = 0.75});
+  new(this.x, {this.freq = 2.5, this.zeta = 0.75});
 
   double x;
   double v = 0;
@@ -78,7 +78,7 @@ class Spring {
 
 /// Rotation about the origin, then translation: a bone's frame.
 class Affine {
-  const Affine(this.origin, this.angle);
+  const new(this.origin, this.angle);
 
   final Offset origin;
   final double angle;

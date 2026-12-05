@@ -48,7 +48,7 @@ double settingsHeaderContentHeight(
 /// the bottom hairline so a header with a `bottom` accessory can place the
 /// divider beneath the accessory rather than under the title.
 class SettingsHeaderBar extends ConsumerWidget {
-  const SettingsHeaderBar({
+  const new({
     required this.title,
     this.subtitle,
     this.showBackButton = false,

@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// opens the multi-category picker and commits the chosen set via
 /// [HabitsController.setSelectedCategoryIds] (only when the selection changed).
 class HabitsFilter extends ConsumerWidget {
-  const HabitsFilter({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

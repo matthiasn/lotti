@@ -6,7 +6,7 @@ import 'package:objectbox/objectbox.dart';
 
 @Entity()
 class EmbeddingChunkEntity {
-  EmbeddingChunkEntity({
+  new({
     required this.embeddingKey,
     required this.entityId,
     required this.chunkIndex,
@@ -67,7 +67,7 @@ class EmbeddingChunkEntity {
 /// [deleted] set.
 @Entity()
 class EmbeddingRegisterEntity {
-  EmbeddingRegisterEntity({
+  new({
     required this.registerId,
     required this.entityId,
     required this.modelId,

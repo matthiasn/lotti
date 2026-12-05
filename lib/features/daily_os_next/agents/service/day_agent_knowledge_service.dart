@@ -11,7 +11,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// `proposed` for the "What I've learned" panel to confirm — capture
 /// transcripts reach the planner's prompt, so its model never confirms.
 class DayAgentKnowledgeService extends AgentKnowledgeService {
-  DayAgentKnowledgeService({
+  new({
     required super.agentRepository,
     required super.syncService,
     required super.domainLogger,

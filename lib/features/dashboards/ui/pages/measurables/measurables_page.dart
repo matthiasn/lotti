@@ -28,7 +28,7 @@ measurableDataTypesStreamProvider =
 /// The list as a desktop settings panel: no header of its own — the detail
 /// pane's breadcrumb names it — and the create button beside the search.
 class MeasurablesBody extends StatelessWidget {
-  const MeasurablesBody({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) =>
@@ -41,7 +41,7 @@ class MeasurablesBody extends StatelessWidget {
 /// shared [DefinitionsListPage] shell; rows beam to the per-type editor and
 /// the create button to `/settings/measurables/create`.
 class MeasurablesPage extends ConsumerWidget {
-  const MeasurablesPage({this.showHeader = true, super.key});
+  const new({this.showHeader = true, super.key});
 
   /// See [DefinitionsListPage.showHeader].
   final bool showHeader;
@@ -69,7 +69,7 @@ class MeasurablesPage extends ConsumerWidget {
 }
 
 class _MeasurableListItem extends StatelessWidget {
-  const _MeasurableListItem({
+  const new({
     required this.item,
     required this.divider,
   });

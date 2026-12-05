@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// a remediation suggestion, and surfaces a retry affordance that invokes
 /// [onRetry] when provided. Used inside the AI progress/error modals.
 class AiErrorDisplay extends StatefulWidget {
-  const AiErrorDisplay({
+  const new({
     required this.error,
     this.onRetry,
     super.key,

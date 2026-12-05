@@ -14,7 +14,7 @@ typedef StringCallback = void Function(String?);
 
 /// Local submit intent for Enter; Primary+S is supplied by [AppCommandScope].
 class _SubmitIntent extends Intent {
-  const _SubmitIntent();
+  const new();
 }
 
 /// Single/multi-line text field for editing a title (e.g. a task or checklist
@@ -28,7 +28,7 @@ class _SubmitIntent extends Intent {
 /// which re-asserts focus and re-shows the keyboard so the user can keep
 /// typing. Picks up external [initialValue] changes via `didUpdateWidget`.
 class TitleTextField extends StatefulWidget {
-  const TitleTextField({
+  const new({
     required this.onSave,
     this.onCancel,
     this.focusNode,

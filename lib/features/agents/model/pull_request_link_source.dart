@@ -4,7 +4,7 @@ import 'package:meta/meta.dart';
 /// the task agent may suggest linking to its task.
 @immutable
 class UnlinkedPullRequest {
-  const UnlinkedPullRequest({
+  const new({
     required this.owner,
     required this.repo,
     required this.number,
@@ -37,13 +37,13 @@ class UnlinkedPullRequest {
 
 /// What listing a task's unlinked pull requests came to.
 sealed class UnlinkedPullRequestsResult {
-  const UnlinkedPullRequestsResult();
+  const new();
 }
 
 /// The open pull requests of [repository] (`owner/repo`) that no task holds,
 /// newest first.
 final class UnlinkedPullRequestsListed extends UnlinkedPullRequestsResult {
-  const UnlinkedPullRequestsListed(this.repository, this.pullRequests);
+  const new(this.repository, this.pullRequests);
 
   final String repository;
   final List<UnlinkedPullRequest> pullRequests;
@@ -52,19 +52,19 @@ final class UnlinkedPullRequestsListed extends UnlinkedPullRequestsResult {
 /// Why nothing could be listed: no repository, no token, or GitHub failing.
 /// [reason] is an English sentence for the agent and the log.
 final class UnlinkedPullRequestsUnavailable extends UnlinkedPullRequestsResult {
-  const UnlinkedPullRequestsUnavailable(this.reason);
+  const new(this.reason);
 
   final String reason;
 }
 
 /// What a confirmed link came to.
 sealed class PullRequestLinkConfirmation {
-  const PullRequestLinkConfirmation();
+  const new();
 }
 
 /// The pull request is linked to the task: by this attempt, or before it.
 final class PullRequestLinkSucceeded extends PullRequestLinkConfirmation {
-  const PullRequestLinkSucceeded({this.alreadyLinked = false});
+  const new({this.alreadyLinked = false});
 
   final bool alreadyLinked;
 }
@@ -72,7 +72,7 @@ final class PullRequestLinkSucceeded extends PullRequestLinkConfirmation {
 /// Nothing was linked. [reason] is an English sentence for the change
 /// history and the log.
 final class PullRequestLinkRefused extends PullRequestLinkConfirmation {
-  const PullRequestLinkRefused(this.reason);
+  const new(this.reason);
 
   final String reason;
 }

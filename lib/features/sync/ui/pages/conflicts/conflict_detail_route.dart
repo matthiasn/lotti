@@ -25,7 +25,7 @@ import 'package:material_ui/material_ui.dart';
 /// once that one is resolved, the oldest still unresolved. Resolving one
 /// writes the merge of that pair, and the next is decided against it.
 class ConflictDetailRoute extends ConsumerStatefulWidget {
-  const ConflictDetailRoute({
+  const new({
     required this.conflictId,
     this.versionKey,
     super.key,
@@ -198,7 +198,7 @@ Conflict pickConflictVersion(List<Conflict> rows, String? versionKey) {
 }
 
 class _Scaffold extends StatelessWidget {
-  const _Scaffold({
+  const new({
     required this.diff,
     required this.service,
     required this.pair,
@@ -230,7 +230,7 @@ class _Scaffold extends StatelessWidget {
 }
 
 class _ErrorBody extends StatelessWidget {
-  const _ErrorBody({required this.error});
+  const new({required this.error});
 
   final Object? error;
 

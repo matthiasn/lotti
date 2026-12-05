@@ -7,7 +7,7 @@ import 'package:lotti/features/journal/ui/pages/entry_details_page.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
-class _MockBuildContext extends Mock implements BuildContext {}
+class _MockBuildContext extends Mock implements BuildContext;
 
 void main() {
   group('EventsLocation', () {

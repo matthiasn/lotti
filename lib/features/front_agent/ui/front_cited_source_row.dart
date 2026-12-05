@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// of it the answer quotes, opening the entry on a tap. Led by the
 /// [number] its citations wear when the answer's words cite it by number.
 class FrontCitedSourceRow extends StatelessWidget {
-  const FrontCitedSourceRow({
+  const new({
     required this.source,
     required this.onOpen,
     this.number,

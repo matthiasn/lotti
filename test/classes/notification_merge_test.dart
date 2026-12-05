@@ -3,6 +3,7 @@ import 'package:glados/glados.dart' as glados;
 import 'package:lotti/classes/notification_entity.dart';
 import 'package:lotti/classes/notification_merge.dart';
 import 'package:lotti/classes/vector_clock.dart';
+
 import 'notification_merge_test_helpers.dart';
 
 void main() {

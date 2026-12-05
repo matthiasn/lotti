@@ -23,7 +23,7 @@ enum DesignSystemTimelineTileTone {
 /// marks the row, it does not carry it, and the full chip out-weighed the
 /// meta line it leads.
 class DesignSystemTimelineTile extends StatelessWidget {
-  const DesignSystemTimelineTile({
+  const new({
     required this.icon,
     this.tone = DesignSystemTimelineTileTone.neutral,
     super.key,
@@ -73,7 +73,7 @@ class DesignSystemTimelineTile extends StatelessWidget {
 /// a glyph and fragments of text, and a screen reader must hear one sentence
 /// for it ("Call with Pip, Saturday 1 August, 11 minutes").
 class DesignSystemTimelineRow extends StatelessWidget {
-  DesignSystemTimelineRow({
+  new({
     required this.leading,
     required this.meta,
     required this.semanticsLabel,

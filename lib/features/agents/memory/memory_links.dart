@@ -46,7 +46,7 @@ LinkRelation? linkRelationFromWire(String wire) {
 /// memory [entryId].
 class MemoryLink extends Equatable {
   /// Creates a link.
-  const MemoryLink({required this.relation, required this.entryId});
+  const new({required this.relation, required this.entryId});
 
   /// The relationship this note asserts to [entryId].
   final LinkRelation relation;
@@ -87,7 +87,7 @@ List<MemoryLink> parseMemoryLinks(String content) {
 /// it).
 class ResolvedMemoryLink extends Equatable {
   /// Creates a resolved link.
-  const ResolvedMemoryLink({
+  const new({
     required this.link,
     required this.exists,
     required this.liveEntryId,

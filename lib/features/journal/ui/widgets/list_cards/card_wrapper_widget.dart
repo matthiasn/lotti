@@ -22,7 +22,7 @@ import 'package:material_ui/material_ui.dart';
 /// tapping a row navigates away, so nothing stays selected and the highlight is
 /// skipped entirely.
 class CardWrapperWidget extends ConsumerWidget {
-  const CardWrapperWidget({
+  const new({
     required this.item,
     this.vectorDistance,
     super.key,
@@ -85,8 +85,7 @@ class CardWrapperWidget extends ConsumerWidget {
 }
 
 class _DistanceBadge extends StatelessWidget {
-  const _DistanceBadge({required this.distance})
-    : super(key: const Key('distanceBadge'));
+  const new({required this.distance}) : super(key: const Key('distanceBadge'));
 
   final double distance;
 

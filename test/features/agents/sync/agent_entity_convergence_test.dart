@@ -115,13 +115,10 @@ void main() {
       );
 
       _expectOneRowInEveryOrder(base, [dismissed, snoozed, seen]);
-      final row =
-          [dismissed, seen, snoozed].fold<AgentDomainEntity>(
-                base,
-                (held, v) =>
-                    resolveAgentEntityVersions(local: held, incoming: v),
-              )
-              as GoalNudgeEntity;
+      final row = [dismissed, seen, snoozed].fold<AgentDomainEntity>(
+        base,
+        (held, v) => resolveAgentEntityVersions(local: held, incoming: v),
+      ) as GoalNudgeEntity;
       expect(row.dismissedForDayAt, isNull);
       expect(row.snoozedUntil, at(62));
     });
@@ -203,17 +200,15 @@ void main() {
     test('a successor an older client wrote without the event order keeps '
         "the stored event's order", () {
       final base = _nudgeSeed();
-      final snoozed =
-          _stamped(
-                snoozeNudgeBannerEntity(
-                  nudge: NudgeEntityView.of(base)!,
-                  now: at(1),
-                  until: at(61),
-                  eventId: 'b-snooze',
-                ),
-                {'A': 1, 'B': 2},
-              )
-              as GoalNudgeEntity;
+      final snoozed = _stamped(
+        snoozeNudgeBannerEntity(
+          nudge: NudgeEntityView.of(base)!,
+          now: at(1),
+          until: at(61),
+          eventId: 'b-snooze',
+        ),
+        {'A': 1, 'B': 2},
+      ) as GoalNudgeEntity;
       // An older client read the row, dropped the field it does not know,
       // and recorded an impression on top: a successor of the snoozed row.
       final rewritten = _stamped(
@@ -227,9 +222,10 @@ void main() {
         {'A': 1, 'B': 2, 'C': 1},
       );
 
-      final row =
-          resolveAgentEntityVersions(local: snoozed, incoming: rewritten)
-              as GoalNudgeEntity;
+      final row = resolveAgentEntityVersions(
+        local: snoozed,
+        incoming: rewritten,
+      ) as GoalNudgeEntity;
 
       expect(row.snoozeHistory.single.order, 1);
       expect(row.impressionCount.value, 1);
@@ -237,38 +233,34 @@ void main() {
 
     test('a relationship nudge restores both kinds of stripped event order, '
         'and leaves an event the stored row never had as it is', () {
-      final base =
-          AgentDomainEntity.relationshipNudge(
-                id: 'rn-2',
-                agentId: 'agent-1',
-                status: NudgeStatus.active,
-                brief: const NudgeBrief(
-                  headline: 'Write to Ben?',
-                  tone: NudgeTone.nudge,
-                  animation: NudgeBannerAnimation.pulse,
-                ),
-                briefDigest: 'digest-2',
-                createdAt: t0,
-                updatedAt: t0,
-                vectorClock: const VectorClock({'A': 1}),
-              )
-              as RelationshipNudgeEntity;
+      final base = AgentDomainEntity.relationshipNudge(
+        id: 'rn-2',
+        agentId: 'agent-1',
+        status: NudgeStatus.active,
+        brief: const NudgeBrief(
+          headline: 'Write to Ben?',
+          tone: NudgeTone.nudge,
+          animation: NudgeBannerAnimation.pulse,
+        ),
+        briefDigest: 'digest-2',
+        createdAt: t0,
+        updatedAt: t0,
+        vectorClock: const VectorClock({'A': 1}),
+      ) as RelationshipNudgeEntity;
       final dismissed = dismissNudgeBannerForDayEntity(
         nudge: NudgeEntityView.of(base)!,
         now: at(1),
         eventId: 'b-dismiss',
       );
-      final stored =
-          _stamped(
-                snoozeNudgeBannerEntity(
-                  nudge: NudgeEntityView.of(dismissed)!,
-                  now: at(2),
-                  until: at(62),
-                  eventId: 'b-snooze',
-                ),
-                {'A': 1, 'B': 2},
-              )
-              as RelationshipNudgeEntity;
+      final stored = _stamped(
+        snoozeNudgeBannerEntity(
+          nudge: NudgeEntityView.of(dismissed)!,
+          now: at(2),
+          until: at(62),
+          eventId: 'b-snooze',
+        ),
+        {'A': 1, 'B': 2},
+      ) as RelationshipNudgeEntity;
       final legacy = stored.snoozeHistory.single.copyWith(
         id: 'legacy',
         order: null,
@@ -293,9 +285,10 @@ void main() {
         {'A': 1, 'B': 2, 'C': 1},
       );
 
-      final row =
-          resolveAgentEntityVersions(local: stored, incoming: rewritten)
-              as RelationshipNudgeEntity;
+      final row = resolveAgentEntityVersions(
+        local: stored,
+        incoming: rewritten,
+      ) as RelationshipNudgeEntity;
 
       expect(
         {for (final e in row.dismissalHistory) e.id: e.order},
@@ -310,17 +303,15 @@ void main() {
     test('the stripped order comes back whichever of the rewrite and its '
         'ordered predecessor arrives first', () {
       final base = _nudgeSeed();
-      final snoozed =
-          _stamped(
-                snoozeNudgeBannerEntity(
-                  nudge: NudgeEntityView.of(base)!,
-                  now: at(1),
-                  until: at(61),
-                  eventId: 'b-snooze',
-                ),
-                {'A': 1, 'B': 2},
-              )
-              as GoalNudgeEntity;
+      final snoozed = _stamped(
+        snoozeNudgeBannerEntity(
+          nudge: NudgeEntityView.of(base)!,
+          now: at(1),
+          until: at(61),
+          eventId: 'b-snooze',
+        ),
+        {'A': 1, 'B': 2},
+      ) as GoalNudgeEntity;
       final rewritten = _stamped(
         snoozed.copyWith(
           snoozeHistory: [
@@ -331,13 +322,10 @@ void main() {
         {'A': 1, 'B': 2, 'C': 1},
       );
 
-      final rewriteFirst =
-          [rewritten, snoozed].fold<AgentDomainEntity>(
-                base,
-                (held, v) =>
-                    resolveAgentEntityVersions(local: held, incoming: v),
-              )
-              as GoalNudgeEntity;
+      final rewriteFirst = [rewritten, snoozed].fold<AgentDomainEntity>(
+        base,
+        (held, v) => resolveAgentEntityVersions(local: held, incoming: v),
+      ) as GoalNudgeEntity;
 
       expect(rewriteFirst.snoozeHistory.single.order, 1);
       _expectOneRowInEveryOrder(base, [snoozed, rewritten]);
@@ -413,31 +401,32 @@ void main() {
         "winner's own fields, not by what the merge joins", () {
       RelationshipNudgeEntity relationship(String reason, String host) =>
           AgentDomainEntity.relationshipNudge(
-                id: 'rn-1',
-                agentId: 'agent-1',
-                status: NudgeStatus.active,
-                brief: const NudgeBrief(
-                  headline: 'Call Ana?',
-                  tone: NudgeTone.nudge,
-                  animation: NudgeBannerAnimation.pulse,
-                ),
-                briefDigest: 'digest-1',
-                createdAt: t0,
-                updatedAt: at(5),
-                vectorClock: VectorClock({'A': 1, host: 2}),
-                reasonSummary: reason,
-                impressionCount: const GCounter.empty().increment(host),
-              )
-              as RelationshipNudgeEntity;
+            id: 'rn-1',
+            agentId: 'agent-1',
+            status: NudgeStatus.active,
+            brief: const NudgeBrief(
+              headline: 'Call Ana?',
+              tone: NudgeTone.nudge,
+              animation: NudgeBannerAnimation.pulse,
+            ),
+            briefDigest: 'digest-1',
+            createdAt: t0,
+            updatedAt: at(5),
+            vectorClock: VectorClock({'A': 1, host: 2}),
+            reasonSummary: reason,
+            impressionCount: const GCounter.empty().increment(host),
+          ) as RelationshipNudgeEntity;
       final onB = relationship('b', 'B');
       final onC = relationship('c', 'C');
 
-      final bc =
-          resolveAgentEntityVersions(local: onB, incoming: onC)
-              as RelationshipNudgeEntity;
-      final cb =
-          resolveAgentEntityVersions(local: onC, incoming: onB)
-              as RelationshipNudgeEntity;
+      final bc = resolveAgentEntityVersions(
+        local: onB,
+        incoming: onC,
+      ) as RelationshipNudgeEntity;
+      final cb = resolveAgentEntityVersions(
+        local: onC,
+        incoming: onB,
+      ) as RelationshipNudgeEntity;
 
       expect(bc, cb);
       expect(bc.reasonSummary, 'c');
@@ -536,12 +525,11 @@ void nothingLost(
 
 /// What a write changes, given the row the host holds, its wall clock and
 /// its name. The result keeps the held row's clock: the write is built on it.
-typedef _Mutation =
-    AgentDomainEntity Function(
-      AgentDomainEntity held,
-      DateTime now,
-      String host,
-    );
+typedef _Mutation = AgentDomainEntity Function(
+  AgentDomainEntity held,
+  DateTime now,
+  String host,
+);
 
 final DateTime _epoch = RealisticHistory.epoch;
 
@@ -551,22 +539,20 @@ ChangeItem _proposal(String name) => ChangeItem(
   humanSummary: 'Add $name',
 );
 
-GoalNudgeEntity _nudgeSeed() =>
-    AgentDomainEntity.goalNudge(
-          id: 'nudge-1',
-          agentId: 'agent-1',
-          status: NudgeStatus.active,
-          brief: const NudgeBrief(
-            headline: 'Ten minutes on the draft?',
-            tone: NudgeTone.nudge,
-            animation: NudgeBannerAnimation.pulse,
-          ),
-          briefDigest: 'digest-1',
-          createdAt: _epoch,
-          updatedAt: _epoch,
-          vectorClock: const VectorClock({'A': 1}),
-        )
-        as GoalNudgeEntity;
+GoalNudgeEntity _nudgeSeed() => AgentDomainEntity.goalNudge(
+  id: 'nudge-1',
+  agentId: 'agent-1',
+  status: NudgeStatus.active,
+  brief: const NudgeBrief(
+    headline: 'Ten minutes on the draft?',
+    tone: NudgeTone.nudge,
+    animation: NudgeBannerAnimation.pulse,
+  ),
+  briefDigest: 'digest-1',
+  createdAt: _epoch,
+  updatedAt: _epoch,
+  vectorClock: const VectorClock({'A': 1}),
+) as GoalNudgeEntity;
 
 final List<(String, AgentDomainEntity Function(), List<_Mutation>)> _cases = [
   (

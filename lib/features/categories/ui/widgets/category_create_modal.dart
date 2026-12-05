@@ -35,7 +35,7 @@ double pickerSquareWidthFor(double available) {
 }
 
 class CategoryCreateModal extends ConsumerStatefulWidget {
-  const CategoryCreateModal({
+  const new({
     required this.onCategoryCreated,
     required this.initialName,
     this.initialColor,

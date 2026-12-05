@@ -17,7 +17,7 @@ import 'package:material_ui/material_ui.dart';
 /// route-agnostic is what lets the same widget render the root and every
 /// branch hub, and makes it trivial to screenshot in isolation.
 class SettingsMobileTreePage extends StatelessWidget {
-  const SettingsMobileTreePage({
+  const new({
     required this.title,
     required this.nodes,
     required this.onNodeTap,

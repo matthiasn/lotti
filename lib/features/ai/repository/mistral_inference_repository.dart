@@ -24,7 +24,7 @@ import 'package:openai_dart/openai_dart.dart';
 /// differences, particularly for tool calls where the content field may be
 /// returned as an array instead of a string.
 class MistralInferenceRepository {
-  MistralInferenceRepository({
+  new({
     required this._domainLogger,
     http.Client? httpClient,
     AudioToTemporaryMp3Encoder? audioToTemporaryMp3Encoder,
@@ -991,7 +991,7 @@ final Map<String, KnownModel> _knownMistralModels = {
 
 /// Exception thrown when Mistral operations fail.
 class MistralInferenceException implements Exception {
-  MistralInferenceException(this.message);
+  new(this.message);
 
   final String message;
 

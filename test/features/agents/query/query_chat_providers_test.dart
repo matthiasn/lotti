@@ -491,9 +491,9 @@ void main() {
                 invocation.namedArguments[#systemMessage],
                 allOf(startsWith('inspect'), contains('device clock')),
               );
-              final input =
-                  jsonDecode(invocation.positionalArguments.single as String)
-                      as Map<String, dynamic>;
+              final input = jsonDecode(
+                invocation.positionalArguments.single as String,
+              ) as Map<String, dynamic>;
               expect(input['source'], 'Only the feeder note');
               expect(input['currentTime'], isA<Map<String, dynamic>>());
               expect(input.keys, unorderedEquals(['source', 'currentTime']));

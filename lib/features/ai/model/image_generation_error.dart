@@ -8,7 +8,7 @@
 /// provider said rather than an invented description. `null` when the failure
 /// did not originate from a provider response (e.g. a network timeout).
 class ImageGenerationException implements Exception {
-  ImageGenerationException(this.message, {this.providerReason});
+  new(this.message, {this.providerReason});
 
   /// Human-readable, log-friendly description including provider diagnostics.
   final String message;

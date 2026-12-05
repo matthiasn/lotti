@@ -183,20 +183,18 @@ void main() {
       String? oneLiner = 'The line.',
       AiResponseType type = AiResponseType.audioSummary,
       DateTime? deletedAt,
-    }) =>
-        JournalEntity.aiResponse(
-              meta: meta(id).copyWith(dateFrom: at, deletedAt: deletedAt),
-              data: AiResponseData(
-                model: 'model',
-                systemMessage: '',
-                prompt: '',
-                thoughts: '',
-                response: 'A longer summary.',
-                type: type,
-                oneLiner: oneLiner,
-              ),
-            )
-            as AiResponseEntry;
+    }) => JournalEntity.aiResponse(
+      meta: meta(id).copyWith(dateFrom: at, deletedAt: deletedAt),
+      data: AiResponseData(
+        model: 'model',
+        systemMessage: '',
+        prompt: '',
+        thoughts: '',
+        response: 'A longer summary.',
+        type: type,
+        oneLiner: oneLiner,
+      ),
+    ) as AiResponseEntry;
 
     setUp(() async {
       final entities = <JournalEntity>[
@@ -565,12 +563,10 @@ void main() {
       when(
         () => persistence.updateDbEntity(any()),
       ).thenAnswer((_) async => null);
-      final note =
-          JournalEntity.journalEntry(
-                meta: meta('note-1'),
-                entryText: const EntryText(plainText: 'Gift: a scarf'),
-              )
-              as JournalEntry;
+      final note = JournalEntity.journalEntry(
+        meta: meta('note-1'),
+        entryText: const EntryText(plainText: 'Gift: a scarf'),
+      ) as JournalEntry;
 
       final deleted = await withClock(
         Clock.fixed(at),
@@ -875,12 +871,10 @@ void main() {
   group('setPinned', () {
     test('stars or unstars the note and saves it', () async {
       // A note always has words: one emptied in its sheet is deleted there.
-      final note =
-          JournalEntity.journalEntry(
-                meta: meta('note', starred: false),
-                entryText: const EntryText(plainText: 'Loves krill.'),
-              )
-              as JournalEntry;
+      final note = JournalEntity.journalEntry(
+        meta: meta('note', starred: false),
+        entryText: const EntryText(plainText: 'Loves krill.'),
+      ) as JournalEntry;
       when(() => persistence.updateMetadata(any())).thenAnswer(
         (call) async => call.positionalArguments.first as Metadata,
       );

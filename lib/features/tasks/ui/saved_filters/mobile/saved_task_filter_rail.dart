@@ -52,7 +52,7 @@ abstract final class SavedTaskFilterRailKeys {
 /// is the most common escape hatch, and when "All" *is* the active selection it
 /// doubles as the anchor rather than being rendered twice.
 class SavedTaskFilterRail extends ConsumerWidget {
-  const SavedTaskFilterRail({super.key});
+  const new({super.key});
 
   /// Hard cap on MRU quick-jump pills regardless of available width.
   static const int maxMruPills = 2;
@@ -525,7 +525,7 @@ class SavedTaskFilterRail extends ConsumerWidget {
 /// the complete sheet; the ≥48dp tap target comes from the padded [InkWell]
 /// wrapper, never a mutated pill height.
 class _SavedButton extends StatelessWidget {
-  const _SavedButton({required this.onTap});
+  const new({required this.onTap});
 
   final VoidCallback onTap;
 
@@ -584,7 +584,7 @@ class _SavedButton extends StatelessWidget {
 /// active / "Custom" pills already use, and NOT the muted dashed ghost-chip skin
 /// reserved for true empty/placeholder states. Wrapped in a ≥48dp tap target.
 class _SaveChip extends StatelessWidget {
-  const _SaveChip({required this.onTap, this.labelled = true});
+  const new({required this.onTap, this.labelled = true});
 
   final VoidCallback onTap;
 

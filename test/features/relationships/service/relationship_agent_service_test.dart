@@ -35,24 +35,22 @@ void main() {
     AgentLifecycle lifecycle = AgentLifecycle.active,
     DateTime? userStoppedAt,
     AgentLifecycle? userStopLifecycle,
-  }) =>
-      AgentDomainEntity.agent(
-            id: agentId,
-            agentId: agentId,
-            kind: AgentKinds.relationshipAgent,
-            displayName: 'Anna',
-            lifecycle: lifecycle,
-            userStoppedAt: userStoppedAt,
-            userStopLifecycle: userStopLifecycle,
-            mode: AgentInteractionMode.autonomous,
-            allowedCategoryIds: const {},
-            currentStateId: '$agentId:state',
-            config: const AgentConfig(automaticUpdatesEnabled: true),
-            createdAt: testDate,
-            updatedAt: testDate,
-            vectorClock: null,
-          )
-          as AgentIdentityEntity;
+  }) => AgentDomainEntity.agent(
+    id: agentId,
+    agentId: agentId,
+    kind: AgentKinds.relationshipAgent,
+    displayName: 'Anna',
+    lifecycle: lifecycle,
+    userStoppedAt: userStoppedAt,
+    userStopLifecycle: userStopLifecycle,
+    mode: AgentInteractionMode.autonomous,
+    allowedCategoryIds: const {},
+    currentStateId: '$agentId:state',
+    config: const AgentConfig(automaticUpdatesEnabled: true),
+    createdAt: testDate,
+    updatedAt: testDate,
+    vectorClock: null,
+  ) as AgentIdentityEntity;
 
   RelationshipEntry relationship({
     String title = 'Anna',

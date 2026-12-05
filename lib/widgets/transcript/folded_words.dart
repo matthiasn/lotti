@@ -23,7 +23,7 @@ import 'package:material_ui/material_ui.dart';
 /// and a row above the viewport suddenly shorter, which moves the history
 /// under them. Folded rows are dropped as usual; there is nothing to keep.
 class FoldedWords extends StatefulWidget {
-  const FoldedWords({
+  const new({
     required this.id,
     required this.words,
     this.summary,

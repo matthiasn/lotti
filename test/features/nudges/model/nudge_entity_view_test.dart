@@ -27,52 +27,49 @@ void main() {
     rating: 4,
   );
 
-  GoalNudgeEntity goalNudge() =>
-      AgentDomainEntity.goalNudge(
-            id: 'g-1',
-            agentId: 'goal-1',
-            status: NudgeStatus.active,
-            brief: const NudgeBrief(
-              headline: 'Move.',
-              tone: NudgeTone.nudge,
-              animation: NudgeBannerAnimation.steady,
-            ),
-            briefDigest: 'dg',
-            createdAt: DateTime.utc(2026, 8, 12),
-            updatedAt: DateTime.utc(2026, 8, 13),
-            vectorClock: null,
-            activatedAt: DateTime.utc(2026, 8, 12, 6),
-            staleAt: DateTime.utc(2026, 8, 15),
-            snoozedUntil: snooze.snoozedUntil,
-            dismissedForDayAt: dismissal.dismissedAt,
-            activationCount: 2,
-            snoozeHistory: [snooze],
-            dismissalHistory: [dismissal],
-            ratings: [rating],
-            totalVisibleMs: const GCounter({'phone': 500}),
-            impressionCount: const GCounter({'phone': 2}),
-            firstShownAt: DateTime.utc(2026, 8, 12, 7),
-            provenance: const {'specVersionId': 'spec-1'},
-          )
-          as GoalNudgeEntity;
+  GoalNudgeEntity goalNudge() => AgentDomainEntity.goalNudge(
+    id: 'g-1',
+    agentId: 'goal-1',
+    status: NudgeStatus.active,
+    brief: const NudgeBrief(
+      headline: 'Move.',
+      tone: NudgeTone.nudge,
+      animation: NudgeBannerAnimation.steady,
+    ),
+    briefDigest: 'dg',
+    createdAt: DateTime.utc(2026, 8, 12),
+    updatedAt: DateTime.utc(2026, 8, 13),
+    vectorClock: null,
+    activatedAt: DateTime.utc(2026, 8, 12, 6),
+    staleAt: DateTime.utc(2026, 8, 15),
+    snoozedUntil: snooze.snoozedUntil,
+    dismissedForDayAt: dismissal.dismissedAt,
+    activationCount: 2,
+    snoozeHistory: [snooze],
+    dismissalHistory: [dismissal],
+    ratings: [rating],
+    totalVisibleMs: const GCounter({'phone': 500}),
+    impressionCount: const GCounter({'phone': 2}),
+    firstShownAt: DateTime.utc(2026, 8, 12, 7),
+    provenance: const {'specVersionId': 'spec-1'},
+  ) as GoalNudgeEntity;
 
   RelationshipNudgeEntity relationshipNudge() =>
       AgentDomainEntity.relationshipNudge(
-            id: 'r-1',
-            agentId: 'relationship-1',
-            status: NudgeStatus.ready,
-            brief: const NudgeBrief(
-              headline: 'Check in with Anna.',
-              tone: NudgeTone.encourage,
-              animation: NudgeBannerAnimation.typewriter,
-            ),
-            briefDigest: 'dr',
-            createdAt: DateTime.utc(2026, 8, 12),
-            updatedAt: DateTime.utc(2026, 8, 13),
-            vectorClock: null,
-            ratings: [rating],
-          )
-          as RelationshipNudgeEntity;
+        id: 'r-1',
+        agentId: 'relationship-1',
+        status: NudgeStatus.ready,
+        brief: const NudgeBrief(
+          headline: 'Check in with Anna.',
+          tone: NudgeTone.encourage,
+          animation: NudgeBannerAnimation.typewriter,
+        ),
+        briefDigest: 'dr',
+        createdAt: DateTime.utc(2026, 8, 12),
+        updatedAt: DateTime.utc(2026, 8, 13),
+        vectorClock: null,
+        ratings: [rating],
+      ) as RelationshipNudgeEntity;
 
   test('of() wraps exactly the nudge variants and nothing else', () {
     expect(NudgeEntityView.of(goalNudge()), isNotNull);

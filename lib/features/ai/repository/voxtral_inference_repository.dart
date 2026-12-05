@@ -13,7 +13,7 @@ import 'package:openai_dart/openai_dart.dart';
 /// Voxtral instance with OpenAI-compatible API. Voxtral supports up to
 /// 30 minutes of audio transcription with 9 languages.
 class VoxtralInferenceRepository {
-  VoxtralInferenceRepository({
+  new({
     required this._domainLogger,
     http.Client? httpClient,
   }) : _httpClient = httpClient ?? http.Client();
@@ -446,7 +446,7 @@ ChatCompletionFinishReason _chatFinishReasonFromApi(String finishReason) {
 
 /// Exception thrown when Voxtral operations fail
 class VoxtralInferenceException implements Exception {
-  VoxtralInferenceException(this.message);
+  new(this.message);
 
   final String message;
 
@@ -456,7 +456,7 @@ class VoxtralInferenceException implements Exception {
 
 /// Exception thrown when Voxtral model is not available
 class VoxtralModelNotAvailableException extends VoxtralInferenceException {
-  VoxtralModelNotAvailableException(super.message);
+  new(super.message);
 
   @override
   String toString() => 'VoxtralModelNotAvailableException: $message';

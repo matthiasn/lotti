@@ -12,7 +12,7 @@ import 'package:uuid/uuid.dart';
 
 /// Attribution result that direct transcript writers persist and then finalize.
 class PreparedTranscriptAttribution {
-  const PreparedTranscriptAttribution({
+  const new({
     required this.transcriptId,
     required this.attribution,
   });
@@ -23,7 +23,7 @@ class PreparedTranscriptAttribution {
 
 /// In-memory transcript capture created before provider/native inference starts.
 class TranscriptAttributionSession {
-  const TranscriptAttributionSession({
+  const new({
     required this.transcriptId,
     required this.pending,
     required this.providerName,
@@ -44,7 +44,7 @@ class TranscriptAttributionSession {
 
 /// Coordinates pre-call transcript capture and carrier publication.
 class TranscriptAttributionCoordinator {
-  const TranscriptAttributionCoordinator(
+  const new(
     this._attributionService,
     this._identityResolver,
   );

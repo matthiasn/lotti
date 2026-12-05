@@ -1,5 +1,3 @@
-//ignore_for_file: avoid_positional_boolean_parameters
-
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -11,7 +9,7 @@ import 'package:lotti/features/journal/state/linked_entries_controller.dart';
 /// Riverpod notifier override pinning the include-hidden toggle to a fixed
 /// value (a fake, not a mocktail Mock — it overrides the real notifier).
 class FakeIncludeHiddenController extends IncludeHiddenController {
-  FakeIncludeHiddenController(this._value);
+  new(this._value);
   final bool _value;
 
   @override
@@ -22,7 +20,7 @@ class FakeIncludeHiddenController extends IncludeHiddenController {
 /// provider can run without registering a journal repository or stubbing
 /// async loads.
 class StaticLinksController extends LinkedEntriesController {
-  StaticLinksController(this._links);
+  new(this._links);
   final List<EntryLink> _links;
 
   @override

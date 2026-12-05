@@ -19,14 +19,12 @@ import 'package:lotti/services/domain_logging.dart';
 /// The claim and standing-agreement inputs a day planner needs for a window,
 /// returned by [AgentRepository.getAttentionPlanningInputsForWindow].
 class AttentionPlanningInputs {
-  const AttentionPlanningInputs({
+  const new({
     required this.claims,
     required this.standingAgreements,
   });
 
-  const AttentionPlanningInputs.empty()
-    : claims = const [],
-      standingAgreements = const [];
+  const new empty() : claims = const [], standingAgreements = const [];
 
   final List<AttentionRequestEntity> claims;
   final List<StandingAgreementEntity> standingAgreements;
@@ -57,7 +55,7 @@ class AttentionPlanningInputs {
 /// plain Drift data classes and are read and written directly without an
 /// intermediate domain conversion.
 class AgentRepository {
-  AgentRepository(AgentDatabase db, {DomainLogger? domainLogger})
+  new(AgentDatabase db, {DomainLogger? domainLogger})
     : _core = AgentRepoCore(db),
       _links = AgentRepoLinks(db, domainLogger),
       _retention = AgentRepoRetention(db),

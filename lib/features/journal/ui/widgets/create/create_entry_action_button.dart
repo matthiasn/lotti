@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// created from a single-category feed lands in that category; it is null
 /// whenever the feed spans none or several.
 class FloatingAddActionButton extends ConsumerWidget {
-  const FloatingAddActionButton({
+  const new({
     this.categoryId,
     super.key,
   });

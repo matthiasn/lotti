@@ -960,7 +960,7 @@ void main() {
 }
 
 class _ButtonInteractionHarness extends StatelessWidget {
-  const _ButtonInteractionHarness({
+  const new({
     required this.enabled,
   });
 

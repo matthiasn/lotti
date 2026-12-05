@@ -13,7 +13,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../mocks/mocks.dart';
 
-class _MockInboundQueue extends Mock implements InboundQueue {}
+class _MockInboundQueue extends Mock implements InboundQueue;
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

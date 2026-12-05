@@ -17,7 +17,7 @@ enum TtsButtonMode { idle, preparing, playing }
 /// [TtsButtonMode.playing], a determinate progress arc from [progress].
 /// Reduced-motion renders the preparing ring static.
 class TtsPlayButton extends StatelessWidget {
-  const TtsPlayButton({
+  const new({
     required this.mode,
     required this.onPlay,
     required this.onStop,

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'task.dart';
@@ -9,6 +9,7 @@ part of 'task.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 TaskStatus _$TaskStatusFromJson(
@@ -71,16 +72,21 @@ $TaskStatusCopyWith<TaskStatus> get copyWith => _$TaskStatusCopyWithImpl<TaskSta
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskStatus&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+  final _this = this as TaskStatus;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskStatus&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.utcOffset, _this.utcOffset) || other.utcOffset == _this.utcOffset)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.geolocation, _this.geolocation) || other.geolocation == _this.geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt,utcOffset,timezone,geolocation);
+int get hashCode {
+  final _this = this as TaskStatus;
+  return Object.hash(runtimeType,_this.id,_this.createdAt,_this.utcOffset,_this.timezone,_this.geolocation);
+}
 
 @override
 String toString() {
-  return 'TaskStatus(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, timezone: $timezone, geolocation: $geolocation)';
+  final _this = this as TaskStatus;
+  return 'TaskStatus(id: ${_this.id}, createdAt: ${_this.createdAt}, utcOffset: ${_this.utcOffset}, timezone: ${_this.timezone}, geolocation: ${_this.geolocation})';
 }
 
 
@@ -298,7 +304,7 @@ return rejected(_that.id,_that.createdAt,_that.utcOffset,_that.timezone,_that.ge
 @JsonSerializable()
 
 class TaskOpen implements TaskStatus {
-  const TaskOpen({required this.id, required this.createdAt, required this.utcOffset, this.timezone, this.geolocation, final  String? $type}): $type = $type ?? 'open';
+  const TaskOpen({required this.id, required this.createdAt, required this.utcOffset, this.timezone, this.geolocation,  String? $type}): $type = $type ?? 'open';
   factory TaskOpen.fromJson(Map<String, dynamic> json) => _$TaskOpenFromJson(json);
 
 @override final  String id;
@@ -324,16 +330,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskOpen&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskOpen&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt,utcOffset,timezone,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,id,createdAt,utcOffset,timezone,geolocation);
+}
 
 @override
 String toString() {
-  return 'TaskStatus.open(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, timezone: $timezone, geolocation: $geolocation)';
+    return 'TaskStatus.open(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, timezone: $timezone, geolocation: $geolocation)';
 }
 
 
@@ -391,7 +399,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class TaskInProgress implements TaskStatus {
-  const TaskInProgress({required this.id, required this.createdAt, required this.utcOffset, this.timezone, this.geolocation, final  String? $type}): $type = $type ?? 'inProgress';
+  const TaskInProgress({required this.id, required this.createdAt, required this.utcOffset, this.timezone, this.geolocation,  String? $type}): $type = $type ?? 'inProgress';
   factory TaskInProgress.fromJson(Map<String, dynamic> json) => _$TaskInProgressFromJson(json);
 
 @override final  String id;
@@ -417,16 +425,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskInProgress&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskInProgress&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt,utcOffset,timezone,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,id,createdAt,utcOffset,timezone,geolocation);
+}
 
 @override
 String toString() {
-  return 'TaskStatus.inProgress(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, timezone: $timezone, geolocation: $geolocation)';
+    return 'TaskStatus.inProgress(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, timezone: $timezone, geolocation: $geolocation)';
 }
 
 
@@ -484,7 +494,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class TaskGroomed implements TaskStatus {
-  const TaskGroomed({required this.id, required this.createdAt, required this.utcOffset, this.timezone, this.geolocation, final  String? $type}): $type = $type ?? 'groomed';
+  const TaskGroomed({required this.id, required this.createdAt, required this.utcOffset, this.timezone, this.geolocation,  String? $type}): $type = $type ?? 'groomed';
   factory TaskGroomed.fromJson(Map<String, dynamic> json) => _$TaskGroomedFromJson(json);
 
 @override final  String id;
@@ -510,16 +520,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskGroomed&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskGroomed&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt,utcOffset,timezone,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,id,createdAt,utcOffset,timezone,geolocation);
+}
 
 @override
 String toString() {
-  return 'TaskStatus.groomed(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, timezone: $timezone, geolocation: $geolocation)';
+    return 'TaskStatus.groomed(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, timezone: $timezone, geolocation: $geolocation)';
 }
 
 
@@ -577,7 +589,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class TaskBlocked implements TaskStatus {
-  const TaskBlocked({required this.id, required this.createdAt, required this.utcOffset, required this.reason, this.timezone, this.geolocation, final  String? $type}): $type = $type ?? 'blocked';
+  const TaskBlocked({required this.id, required this.createdAt, required this.utcOffset, required this.reason, this.timezone, this.geolocation,  String? $type}): $type = $type ?? 'blocked';
   factory TaskBlocked.fromJson(Map<String, dynamic> json) => _$TaskBlockedFromJson(json);
 
 @override final  String id;
@@ -604,16 +616,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskBlocked&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskBlocked&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt,utcOffset,reason,timezone,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,id,createdAt,utcOffset,reason,timezone,geolocation);
+}
 
 @override
 String toString() {
-  return 'TaskStatus.blocked(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, reason: $reason, timezone: $timezone, geolocation: $geolocation)';
+    return 'TaskStatus.blocked(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, reason: $reason, timezone: $timezone, geolocation: $geolocation)';
 }
 
 
@@ -672,7 +686,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class TaskOnHold implements TaskStatus {
-  const TaskOnHold({required this.id, required this.createdAt, required this.utcOffset, required this.reason, this.timezone, this.geolocation, final  String? $type}): $type = $type ?? 'onHold';
+  const TaskOnHold({required this.id, required this.createdAt, required this.utcOffset, required this.reason, this.timezone, this.geolocation,  String? $type}): $type = $type ?? 'onHold';
   factory TaskOnHold.fromJson(Map<String, dynamic> json) => _$TaskOnHoldFromJson(json);
 
 @override final  String id;
@@ -699,16 +713,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskOnHold&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskOnHold&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt,utcOffset,reason,timezone,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,id,createdAt,utcOffset,reason,timezone,geolocation);
+}
 
 @override
 String toString() {
-  return 'TaskStatus.onHold(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, reason: $reason, timezone: $timezone, geolocation: $geolocation)';
+    return 'TaskStatus.onHold(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, reason: $reason, timezone: $timezone, geolocation: $geolocation)';
 }
 
 
@@ -767,7 +783,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class TaskDone implements TaskStatus {
-  const TaskDone({required this.id, required this.createdAt, required this.utcOffset, this.timezone, this.geolocation, final  String? $type}): $type = $type ?? 'done';
+  const TaskDone({required this.id, required this.createdAt, required this.utcOffset, this.timezone, this.geolocation,  String? $type}): $type = $type ?? 'done';
   factory TaskDone.fromJson(Map<String, dynamic> json) => _$TaskDoneFromJson(json);
 
 @override final  String id;
@@ -793,16 +809,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskDone&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskDone&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt,utcOffset,timezone,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,id,createdAt,utcOffset,timezone,geolocation);
+}
 
 @override
 String toString() {
-  return 'TaskStatus.done(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, timezone: $timezone, geolocation: $geolocation)';
+    return 'TaskStatus.done(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, timezone: $timezone, geolocation: $geolocation)';
 }
 
 
@@ -860,7 +878,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class TaskRejected implements TaskStatus {
-  const TaskRejected({required this.id, required this.createdAt, required this.utcOffset, this.timezone, this.geolocation, final  String? $type}): $type = $type ?? 'rejected';
+  const TaskRejected({required this.id, required this.createdAt, required this.utcOffset, this.timezone, this.geolocation,  String? $type}): $type = $type ?? 'rejected';
   factory TaskRejected.fromJson(Map<String, dynamic> json) => _$TaskRejectedFromJson(json);
 
 @override final  String id;
@@ -886,16 +904,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskRejected&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskRejected&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt,utcOffset,timezone,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,id,createdAt,utcOffset,timezone,geolocation);
+}
 
 @override
 String toString() {
-  return 'TaskStatus.rejected(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, timezone: $timezone, geolocation: $geolocation)';
+    return 'TaskStatus.rejected(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, timezone: $timezone, geolocation: $geolocation)';
 }
 
 
@@ -991,16 +1011,21 @@ $TaskDataCopyWith<TaskData> get copyWith => _$TaskDataCopyWithImpl<TaskData>(thi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskData&&(identical(other.status, status) || other.status == status)&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&const DeepCollectionEquality().equals(other.statusHistory, statusHistory)&&(identical(other.title, title) || other.title == title)&&(identical(other.due, due) || other.due == due)&&(identical(other.estimate, estimate) || other.estimate == estimate)&&const DeepCollectionEquality().equals(other.checklistIds, checklistIds)&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode)&&(identical(other.languageSource, languageSource) || other.languageSource == languageSource)&&const DeepCollectionEquality().equals(other.aiSuppressedLabelIds, aiSuppressedLabelIds)&&(identical(other.priority, priority) || other.priority == priority)&&(identical(other.coverArtId, coverArtId) || other.coverArtId == coverArtId)&&(identical(other.coverArtCropX, coverArtCropX) || other.coverArtCropX == coverArtCropX)&&(identical(other.profileId, profileId) || other.profileId == profileId)&&const DeepCollectionEquality().equals(other.appliedChangeEffects, appliedChangeEffects)&&(identical(other.tracksPullRequests, tracksPullRequests) || other.tracksPullRequests == tracksPullRequests));
+  final _this = this as TaskData;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskData&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.dateFrom, _this.dateFrom) || other.dateFrom == _this.dateFrom)&&(identical(other.dateTo, _this.dateTo) || other.dateTo == _this.dateTo)&&const DeepCollectionEquality().equals(other.statusHistory, _this.statusHistory)&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.due, _this.due) || other.due == _this.due)&&(identical(other.estimate, _this.estimate) || other.estimate == _this.estimate)&&const DeepCollectionEquality().equals(other.checklistIds, _this.checklistIds)&&(identical(other.languageCode, _this.languageCode) || other.languageCode == _this.languageCode)&&(identical(other.languageSource, _this.languageSource) || other.languageSource == _this.languageSource)&&const DeepCollectionEquality().equals(other.aiSuppressedLabelIds, _this.aiSuppressedLabelIds)&&(identical(other.priority, _this.priority) || other.priority == _this.priority)&&(identical(other.coverArtId, _this.coverArtId) || other.coverArtId == _this.coverArtId)&&(identical(other.coverArtCropX, _this.coverArtCropX) || other.coverArtCropX == _this.coverArtCropX)&&(identical(other.profileId, _this.profileId) || other.profileId == _this.profileId)&&const DeepCollectionEquality().equals(other.appliedChangeEffects, _this.appliedChangeEffects)&&(identical(other.tracksPullRequests, _this.tracksPullRequests) || other.tracksPullRequests == _this.tracksPullRequests));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,status,dateFrom,dateTo,const DeepCollectionEquality().hash(statusHistory),title,due,estimate,const DeepCollectionEquality().hash(checklistIds),languageCode,languageSource,const DeepCollectionEquality().hash(aiSuppressedLabelIds),priority,coverArtId,coverArtCropX,profileId,const DeepCollectionEquality().hash(appliedChangeEffects),tracksPullRequests);
+int get hashCode {
+  final _this = this as TaskData;
+  return Object.hash(runtimeType,_this.status,_this.dateFrom,_this.dateTo,const DeepCollectionEquality().hash(_this.statusHistory),_this.title,_this.due,_this.estimate,const DeepCollectionEquality().hash(_this.checklistIds),_this.languageCode,_this.languageSource,const DeepCollectionEquality().hash(_this.aiSuppressedLabelIds),_this.priority,_this.coverArtId,_this.coverArtCropX,_this.profileId,const DeepCollectionEquality().hash(_this.appliedChangeEffects),_this.tracksPullRequests);
+}
 
 @override
 String toString() {
-  return 'TaskData(status: $status, dateFrom: $dateFrom, dateTo: $dateTo, statusHistory: $statusHistory, title: $title, due: $due, estimate: $estimate, checklistIds: $checklistIds, languageCode: $languageCode, languageSource: $languageSource, aiSuppressedLabelIds: $aiSuppressedLabelIds, priority: $priority, coverArtId: $coverArtId, coverArtCropX: $coverArtCropX, profileId: $profileId, appliedChangeEffects: $appliedChangeEffects, tracksPullRequests: $tracksPullRequests)';
+  final _this = this as TaskData;
+  return 'TaskData(status: ${_this.status}, dateFrom: ${_this.dateFrom}, dateTo: ${_this.dateTo}, statusHistory: ${_this.statusHistory}, title: ${_this.title}, due: ${_this.due}, estimate: ${_this.estimate}, checklistIds: ${_this.checklistIds}, languageCode: ${_this.languageCode}, languageSource: ${_this.languageSource}, aiSuppressedLabelIds: ${_this.aiSuppressedLabelIds}, priority: ${_this.priority}, coverArtId: ${_this.coverArtId}, coverArtCropX: ${_this.coverArtCropX}, profileId: ${_this.profileId}, appliedChangeEffects: ${_this.appliedChangeEffects}, tracksPullRequests: ${_this.tracksPullRequests})';
 }
 
 
@@ -1029,7 +1054,7 @@ class _$TaskDataCopyWithImpl<$Res>
 /// Create a copy of TaskData
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? status = null,Object? dateFrom = null,Object? dateTo = null,Object? statusHistory = null,Object? title = null,Object? due = freezed,Object? estimate = freezed,Object? checklistIds = freezed,Object? languageCode = freezed,Object? languageSource = null,Object? aiSuppressedLabelIds = freezed,Object? priority = null,Object? coverArtId = freezed,Object? coverArtCropX = null,Object? profileId = freezed,Object? appliedChangeEffects = freezed,Object? tracksPullRequests = null,}) {
-  return _then(_self.copyWith(
+  return _then(TaskData(
 status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as TaskStatus,dateFrom: null == dateFrom ? _self.dateFrom : dateFrom // ignore: cast_nullable_to_non_nullable
 as DateTime,dateTo: null == dateTo ? _self.dateTo : dateTo // ignore: cast_nullable_to_non_nullable
@@ -1197,7 +1222,7 @@ return $default(_that.status,_that.dateFrom,_that.dateTo,_that.statusHistory,_th
 @JsonSerializable()
 
 class _TaskData implements TaskData {
-  const _TaskData({required this.status, required this.dateFrom, required this.dateTo, required final  List<TaskStatus> statusHistory, required this.title, this.due, this.estimate, final  List<String>? checklistIds, this.languageCode, @JsonKey(unknownEnumValue: ChangeSource.user) this.languageSource = ChangeSource.user, final  Set<String>? aiSuppressedLabelIds, this.priority = TaskPriority.p2Medium, this.coverArtId, this.coverArtCropX = 0.5, this.profileId, final  Set<String>? appliedChangeEffects, this.tracksPullRequests = false}): _statusHistory = statusHistory,_checklistIds = checklistIds,_aiSuppressedLabelIds = aiSuppressedLabelIds,_appliedChangeEffects = appliedChangeEffects;
+  const _TaskData({required this.status, required this.dateFrom, required this.dateTo, required  List<TaskStatus> statusHistory, required this.title, this.due, this.estimate,  List<String>? checklistIds, this.languageCode, @JsonKey(unknownEnumValue: ChangeSource.user) this.languageSource = ChangeSource.user,  Set<String>? aiSuppressedLabelIds, this.priority = TaskPriority.p2Medium, this.coverArtId, this.coverArtCropX = 0.5, this.profileId,  Set<String>? appliedChangeEffects, this.tracksPullRequests = false}): _statusHistory = statusHistory,_checklistIds = checklistIds,_aiSuppressedLabelIds = aiSuppressedLabelIds,_appliedChangeEffects = appliedChangeEffects;
   factory _TaskData.fromJson(Map<String, dynamic> json) => _$TaskDataFromJson(json);
 
 @override final  TaskStatus status;
@@ -1296,16 +1321,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TaskData&&(identical(other.status, status) || other.status == status)&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&const DeepCollectionEquality().equals(other._statusHistory, _statusHistory)&&(identical(other.title, title) || other.title == title)&&(identical(other.due, due) || other.due == due)&&(identical(other.estimate, estimate) || other.estimate == estimate)&&const DeepCollectionEquality().equals(other._checklistIds, _checklistIds)&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode)&&(identical(other.languageSource, languageSource) || other.languageSource == languageSource)&&const DeepCollectionEquality().equals(other._aiSuppressedLabelIds, _aiSuppressedLabelIds)&&(identical(other.priority, priority) || other.priority == priority)&&(identical(other.coverArtId, coverArtId) || other.coverArtId == coverArtId)&&(identical(other.coverArtCropX, coverArtCropX) || other.coverArtCropX == coverArtCropX)&&(identical(other.profileId, profileId) || other.profileId == profileId)&&const DeepCollectionEquality().equals(other._appliedChangeEffects, _appliedChangeEffects)&&(identical(other.tracksPullRequests, tracksPullRequests) || other.tracksPullRequests == tracksPullRequests));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TaskData&&(identical(other.status, status) || other.status == status)&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&const DeepCollectionEquality().equals(other.statusHistory, _statusHistory)&&(identical(other.title, title) || other.title == title)&&(identical(other.due, due) || other.due == due)&&(identical(other.estimate, estimate) || other.estimate == estimate)&&const DeepCollectionEquality().equals(other.checklistIds, _checklistIds)&&(identical(other.languageCode, languageCode) || other.languageCode == languageCode)&&(identical(other.languageSource, languageSource) || other.languageSource == languageSource)&&const DeepCollectionEquality().equals(other.aiSuppressedLabelIds, _aiSuppressedLabelIds)&&(identical(other.priority, priority) || other.priority == priority)&&(identical(other.coverArtId, coverArtId) || other.coverArtId == coverArtId)&&(identical(other.coverArtCropX, coverArtCropX) || other.coverArtCropX == coverArtCropX)&&(identical(other.profileId, profileId) || other.profileId == profileId)&&const DeepCollectionEquality().equals(other.appliedChangeEffects, _appliedChangeEffects)&&(identical(other.tracksPullRequests, tracksPullRequests) || other.tracksPullRequests == tracksPullRequests));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,status,dateFrom,dateTo,const DeepCollectionEquality().hash(_statusHistory),title,due,estimate,const DeepCollectionEquality().hash(_checklistIds),languageCode,languageSource,const DeepCollectionEquality().hash(_aiSuppressedLabelIds),priority,coverArtId,coverArtCropX,profileId,const DeepCollectionEquality().hash(_appliedChangeEffects),tracksPullRequests);
+int get hashCode {
+    return Object.hash(runtimeType,status,dateFrom,dateTo,const DeepCollectionEquality().hash(_statusHistory),title,due,estimate,const DeepCollectionEquality().hash(_checklistIds),languageCode,languageSource,const DeepCollectionEquality().hash(_aiSuppressedLabelIds),priority,coverArtId,coverArtCropX,profileId,const DeepCollectionEquality().hash(_appliedChangeEffects),tracksPullRequests);
+}
 
 @override
 String toString() {
-  return 'TaskData(status: $status, dateFrom: $dateFrom, dateTo: $dateTo, statusHistory: $statusHistory, title: $title, due: $due, estimate: $estimate, checklistIds: $checklistIds, languageCode: $languageCode, languageSource: $languageSource, aiSuppressedLabelIds: $aiSuppressedLabelIds, priority: $priority, coverArtId: $coverArtId, coverArtCropX: $coverArtCropX, profileId: $profileId, appliedChangeEffects: $appliedChangeEffects, tracksPullRequests: $tracksPullRequests)';
+    return 'TaskData(status: $status, dateFrom: $dateFrom, dateTo: $dateTo, statusHistory: $statusHistory, title: $title, due: $due, estimate: $estimate, checklistIds: $checklistIds, languageCode: $languageCode, languageSource: $languageSource, aiSuppressedLabelIds: $aiSuppressedLabelIds, priority: $priority, coverArtId: $coverArtId, coverArtCropX: $coverArtCropX, profileId: $profileId, appliedChangeEffects: $appliedChangeEffects, tracksPullRequests: $tracksPullRequests)';
 }
 
 

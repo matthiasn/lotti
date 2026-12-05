@@ -13,7 +13,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:lotti/features/knowledge_graph/domain/graph_models.dart';
 
 class GraphMotionController extends ChangeNotifier {
-  GraphMotionController({required TickerProvider vsync}) {
+  new({required TickerProvider vsync}) {
     _ticker = vsync.createTicker(_tick);
   }
 
@@ -298,7 +298,7 @@ class _MotionBody {
 }
 
 class _ForceEdge {
-  const _ForceEdge(this.fromId, this.toId, this.restLength);
+  const new(this.fromId, this.toId, this.restLength);
 
   final String fromId;
   final String toId;

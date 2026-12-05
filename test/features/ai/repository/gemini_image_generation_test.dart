@@ -40,7 +40,7 @@ String _imageResponse({
 
 /// Captures the last POST and replies with a scripted status/body.
 class _CapturingClient extends http.BaseClient {
-  _CapturingClient({required this.statusCode, required this.body});
+  new({required this.statusCode, required this.body});
 
   final int statusCode;
   final String body;

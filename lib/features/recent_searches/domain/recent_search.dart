@@ -13,7 +13,7 @@ enum RecentSearchSurface {
   projects('projects'),
   habits('habits');
 
-  const RecentSearchSurface(this.wireName);
+  new(this.wireName);
 
   /// The name persisted in the settings row. Decoupled from [name] so a Dart
   /// rename cannot orphan stored history.
@@ -32,7 +32,7 @@ enum RecentSearchSurface {
 /// One remembered search: what was typed, and where.
 @immutable
 class RecentSearch {
-  const RecentSearch({required this.surface, required this.query});
+  const new({required this.surface, required this.query});
 
   final RecentSearchSurface surface;
 

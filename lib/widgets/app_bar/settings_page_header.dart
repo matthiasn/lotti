@@ -21,7 +21,7 @@ import 'package:material_ui/material_ui.dart';
 /// [SettingsHeaderBar]), never inside the delegate's `build`; see
 /// [_SettingsHeaderSurface] for why that distinction matters.
 class SettingsPageHeader extends StatelessWidget {
-  const SettingsPageHeader({
+  const new({
     required this.title,
     this.subtitle,
     this.pinned = true,
@@ -81,7 +81,7 @@ class SettingsPageHeader extends StatelessWidget {
 }
 
 class _SettingsHeaderDelegate extends SliverPersistentHeaderDelegate {
-  _SettingsHeaderDelegate({
+  new({
     required this.extent,
     required this.topInset,
     required this.barHeight,
@@ -161,7 +161,7 @@ class _SettingsHeaderDelegate extends SliverPersistentHeaderDelegate {
 /// `knowledge/features/design_system/tokens-and-theming.md`, under "Read
 /// tokens in a widget, never in a sliver delegate's `build`".
 class _SettingsHeaderSurface extends StatelessWidget {
-  const _SettingsHeaderSurface({required this.child});
+  const new({required this.child});
 
   final Widget child;
 

@@ -14,7 +14,7 @@ import 'package:lotti/features/tts/engine/text_preprocessing.dart';
 
 /// Tokenized batch: padded token ids and the matching padding mask.
 class TokenizedText {
-  const TokenizedText({required this.textIds, required this.textMask});
+  const new({required this.textIds, required this.textMask});
 
   /// `[batch][maxLen]` token ids, zero-padded.
   final List<List<int>> textIds;
@@ -25,7 +25,7 @@ class TokenizedText {
 
 /// Maps Unicode code points to model token ids.
 class UnicodeProcessor {
-  const UnicodeProcessor.fromIndexer(this.indexer);
+  const new fromIndexer(this.indexer);
 
   /// code point → token id.
   final Map<int, int> indexer;

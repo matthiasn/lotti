@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// construction; kept as a separate page class so the form's existing
 /// `existingProfile`-taking constructor stays unchanged.
 class InferenceProfileDetailPage extends ConsumerWidget {
-  const InferenceProfileDetailPage({required this.profileId, super.key});
+  const new({required this.profileId, super.key});
 
   final String profileId;
 

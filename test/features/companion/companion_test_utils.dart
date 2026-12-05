@@ -12,7 +12,7 @@ import 'package:flutter/painting.dart';
 /// widget test body — see test/README.md, "Image decoding never completes
 /// inside testWidgets".
 class Raster {
-  Raster._(this.width, this.height, this._bytes);
+  new _(this.width, this.height, this._bytes);
 
   final int width;
   final int height;

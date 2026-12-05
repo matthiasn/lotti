@@ -37,7 +37,7 @@ taskProgressControllerProvider = AsyncNotifierProvider.autoDispose
     );
 
 class TaskProgressController extends AsyncNotifier<TaskProgressState?> {
-  TaskProgressController([this.id = '']);
+  new([this.id = '']);
 
   final String id;
 

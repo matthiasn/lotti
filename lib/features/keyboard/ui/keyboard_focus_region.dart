@@ -44,7 +44,7 @@ class KeyboardFocusRegionController extends ChangeNotifier {
 
 class KeyboardFocusRegionRegistry
     extends InheritedNotifier<KeyboardFocusRegionController> {
-  const KeyboardFocusRegionRegistry({
+  const new({
     required KeyboardFocusRegionController controller,
     required super.child,
     super.key,
@@ -58,7 +58,7 @@ class KeyboardFocusRegionRegistry
 /// A desktop pane that participates in F6 traversal and remembers its last
 /// focused descendant.
 class KeyboardFocusRegion extends StatefulWidget {
-  const KeyboardFocusRegion({
+  const new({
     required this.debugLabel,
     required this.child,
     this.preferredFocusNode,
@@ -128,7 +128,7 @@ class _KeyboardFocusRegionState extends State<KeyboardFocusRegion> {
 }
 
 class _KeyboardFocusRegionNode {
-  _KeyboardFocusRegionNode({
+  new({
     required this.scopeNode,
     required this.preferredFocusNode,
     required this.regionId,

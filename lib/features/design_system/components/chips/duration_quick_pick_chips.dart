@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// ([labelOf], [semanticsLabelOf]) — a task estimate and a check-in length
 /// share the shape, not the words.
 class DurationQuickPickChips extends StatelessWidget {
-  const DurationQuickPickChips({
+  const new({
     required this.suggestions,
     required this.placeholder,
     required this.current,
@@ -93,7 +93,7 @@ class DurationQuickPickChips extends StatelessWidget {
 }
 
 class _DurationChip extends StatelessWidget {
-  const _DurationChip({
+  const new({
     required this.label,
     required this.semanticsLabel,
     required this.accent,

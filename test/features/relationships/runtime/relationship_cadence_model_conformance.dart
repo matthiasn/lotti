@@ -67,9 +67,9 @@ enum _CadenceOp {
 }
 
 class _CadenceStep {
-  const _CadenceStep(this.op, this.device, [this.arg = 0]);
+  const new(this.op, this.device, [this.arg = 0]);
 
-  factory _CadenceStep.decode(int code) => _CadenceStep(
+  factory decode(int code) => _CadenceStep(
     _CadenceOp.values[code % _CadenceOp.values.length],
     (code ~/ _CadenceOp.values.length) % 2,
     code ~/ (_CadenceOp.values.length * 2),
@@ -86,15 +86,17 @@ class _CadenceStep {
 }
 
 extension _AnyCadenceTrace on glados.Any {
-  glados.Generator<List<_CadenceStep>> get cadenceTrace => glados.ListAnys(this)
-      .listWithLengthInRange(
-        1,
-        20,
-        glados.IntAnys(this).intInRange(0, _CadenceOp.values.length * 2 * 3),
-      )
-      .map(
-        (codes) => [for (final code in codes) _CadenceStep.decode(code)],
-      );
+  glados.Generator<List<_CadenceStep>> get cadenceTrace =>
+      glados.ListAnys(this)
+          .listWithLengthInRange(
+            1,
+            20,
+            glados.IntAnys(this)
+                .intInRange(0, _CadenceOp.values.length * 2 * 3),
+          )
+          .map(
+            (codes) => [for (final code in codes) _CadenceStep.decode(code)],
+          );
 }
 
 const _cadencePersonId = 'person-1';
@@ -190,7 +192,7 @@ AgentDomainEntity _agentEntityReadIn(
 /// One version of a check-in as its writer stored it, with the instant the
 /// writer meant — the truth the model's properties are checked against.
 class _CheckInVersion {
-  const _CheckInVersion(this.entry, this.version, this.trueUpdatedAt);
+  const new(this.entry, this.version, this.trueUpdatedAt);
 
   final CheckInEntry entry;
   final int version;
@@ -198,7 +200,7 @@ class _CheckInVersion {
 }
 
 class _CadenceDevice {
-  _CadenceDevice(ReplicaNetwork network, this.host, this.zone, this.world) {
+  new(ReplicaNetwork network, this.host, this.zone, this.world) {
     replica = network.join(
       host,
       reads: (entity) => _agentEntityReadIn(zone, entity),
@@ -316,7 +318,7 @@ class _CadenceDevice {
 }
 
 class _CadenceWorld {
-  _CadenceWorld() {
+  new() {
     devices = [
       _CadenceDevice(network, 'hBerlin', tz.getLocation('Europe/Berlin'), this),
       _CadenceDevice(network, 'hTokyo', tz.getLocation('Asia/Tokyo'), this),

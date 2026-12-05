@@ -31,7 +31,7 @@ export 'package:lotti/logic/persistence_logic_contract.dart'
 class PersistenceLogic implements PersistenceLogicContract {
   /// [services] are handed to every collaborator; the composition root
   /// builds them (`buildPersistenceServices`).
-  PersistenceLogic({required PersistenceServices services}) {
+  new({required PersistenceServices services}) {
     _create = PersistenceCreateOps(this, services);
     _definitions = PersistenceDefinitionOps(this, services);
     _updateOps = PersistenceUpdateOps(this, services);

@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// the prefix-under-test. Non-matching keys are built from a disjoint namespace
 /// so a generated "other" key can never accidentally start with the prefix.
 class _GeneratedKey {
-  const _GeneratedKey({required this.id, required this.matches});
+  const new({required this.id, required this.matches});
 
   final int id;
   final bool matches;

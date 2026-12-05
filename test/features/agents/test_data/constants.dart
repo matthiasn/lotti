@@ -13,13 +13,11 @@ const kTestAgentId = 'agent-001';
 const kTestSoulId = 'soul-001';
 
 /// Default task metadata snapshot for redundancy-filter tests.
-const kTestTaskMetadataSnapshot =
-    (
-          title: 'Fix login bug',
-          status: 'IN PROGRESS',
-          priority: 'P1',
-          estimateMinutes: 120,
-          dueDate: '2026-03-15',
-          languageCode: 'en',
-        )
-        as TaskMetadataSnapshot;
+const kTestTaskMetadataSnapshot = (
+  title: 'Fix login bug',
+  status: 'IN PROGRESS',
+  priority: 'P1',
+  estimateMinutes: 120,
+  dueDate: '2026-03-15',
+  languageCode: 'en',
+) as TaskMetadataSnapshot;

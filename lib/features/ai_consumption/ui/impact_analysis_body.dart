@@ -60,7 +60,7 @@ enum ImpactBreakdownView { both, category, model }
 /// and window switches never flash a loading shell over the established
 /// dashboard (the header/stepper always tracks the live selection).
 class ImpactAnalysisBody extends ConsumerStatefulWidget {
-  const ImpactAnalysisBody({this.showTitle = true, super.key});
+  const new({this.showTitle = true, super.key});
 
   /// Whether the body draws its own "AI Impact" page title. The dashboard
   /// page has no app bar and needs it; the Settings detail pane already
@@ -230,7 +230,7 @@ class _ImpactAnalysisBodyState extends ConsumerState<ImpactAnalysisBody> {
 /// keepPreviousData across year-boundary loads.
 @immutable
 class _ImpactDashboardData {
-  const _ImpactDashboardData({required this.selection, required this.buckets});
+  const new({required this.selection, required this.buckets});
 
   final InsightsPeriodSelection selection;
   final ConsumptionDayBuckets buckets;
@@ -258,7 +258,7 @@ String _previousPeriodLabel(
 }
 
 class _DashboardContent extends StatelessWidget {
-  const _DashboardContent({
+  const new({
     required this.showTitle,
     required this.selection,
     required this.data,
@@ -679,7 +679,7 @@ class _DashboardContent extends StatelessWidget {
 /// By model. "By model" hides every category name, so its screenshot is safe to
 /// share. Scrolls horizontally on tight panes (the repo's wide-content rule).
 class _BreakdownViewPicker extends StatelessWidget {
-  const _BreakdownViewPicker({required this.view, required this.onSelect});
+  const new({required this.view, required this.onSelect});
 
   final ImpactBreakdownView view;
   final ValueChanged<ImpactBreakdownView> onSelect;
@@ -712,7 +712,7 @@ class _BreakdownViewPicker extends StatelessWidget {
 /// scope is active — a drilled bucket and/or an isolated series. Tapping it
 /// (or its close icon) clears that scope.
 class _LedgerFilterChip extends StatelessWidget {
-  const _LedgerFilterChip({required this.label, required this.onClear});
+  const new({required this.label, required this.onClear});
 
   final String label;
   final VoidCallback onClear;
@@ -780,7 +780,7 @@ class _LedgerFilterChip extends StatelessWidget {
 /// window load fails — the project's "background refresh uses a subtle
 /// affordance, never an error shell" rule.
 class _StaleDataNotice extends StatelessWidget {
-  const _StaleDataNotice();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -812,7 +812,7 @@ class _StaleDataNotice extends StatelessWidget {
 /// Calm empty state for a period with no AI consumption: icon plus a short
 /// explanation, in the dashboard's card idiom.
 class _EmptyState extends StatelessWidget {
-  const _EmptyState({required this.title, required this.body});
+  const new({required this.title, required this.body});
 
   final String title;
   final String body;

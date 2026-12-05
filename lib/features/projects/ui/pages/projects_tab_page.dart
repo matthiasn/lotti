@@ -60,7 +60,7 @@ import 'package:material_ui/material_ui.dart';
 /// offers a create-project FAB. Scrolling pings [UserActivityService] to keep
 /// the session active.
 class ProjectsTabPage extends ConsumerStatefulWidget {
-  const ProjectsTabPage({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<ProjectsTabPage> createState() => _ProjectsTabPageState();
@@ -235,7 +235,7 @@ class _ProjectsTabPageState extends ConsumerState<ProjectsTabPage> {
 final _noProjectSelectionNotifier = ValueNotifier<String?>(null);
 
 class _ProjectsDetailPane extends StatelessWidget {
-  const _ProjectsDetailPane({required this.projectId, super.key});
+  const new({required this.projectId, super.key});
 
   final String projectId;
 
@@ -272,7 +272,7 @@ class _ProjectsDetailPane extends StatelessWidget {
 }
 
 class _ProjectsListScaffold extends ConsumerWidget {
-  const _ProjectsListScaffold({
+  const new({
     required this.scrollController,
     required this.searchFocusNode,
   });
@@ -476,7 +476,7 @@ class _ProjectsListScaffold extends ConsumerWidget {
 }
 
 class _ProjectsViewControls extends ConsumerWidget {
-  const _ProjectsViewControls();
+  const new();
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -541,7 +541,7 @@ String _sortModeLabel(BuildContext context, ProjectsSortMode mode) =>
 /// (out-of-date, status and category). Each chip removes its filter when tapped or when
 /// its ✕ is pressed. Hidden entirely when no filters are active.
 class _ProjectsTabActiveFilters extends ConsumerWidget {
-  const _ProjectsTabActiveFilters({required this.categories});
+  const new({required this.categories});
 
   final List<CategoryDefinition> categories;
 

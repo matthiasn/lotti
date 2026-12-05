@@ -13,7 +13,7 @@ import '../../../../test_helper.dart';
 /// Serves a fixed ranking, so a test states the lengths it asserts about
 /// instead of standing up a database.
 class _FixedSuggestions extends CheckInDurationSuggestionsController {
-  _FixedSuggestions(this.values);
+  new(this.values);
   final List<Duration> values;
 
   @override

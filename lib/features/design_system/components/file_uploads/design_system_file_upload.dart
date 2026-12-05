@@ -17,7 +17,7 @@ enum DesignSystemFileUploadDropZoneVisualState {
 
 /// A dashed-border drop zone that invites the user to upload a file.
 class DesignSystemFileUploadDropZone extends StatefulWidget {
-  const DesignSystemFileUploadDropZone({
+  const new({
     required this.clickToUploadLabel,
     required this.dragAndDropLabel,
     required this.hintText,
@@ -165,7 +165,7 @@ class _DesignSystemFileUploadDropZoneState
 
 /// Status of an individual file in the upload list.
 class _DropZoneSpec {
-  const _DropZoneSpec({
+  const new({
     required this.borderRadius,
     required this.borderWidth,
     required this.dashLength,
@@ -180,7 +180,7 @@ class _DropZoneSpec {
     required this.hintStyle,
   });
 
-  factory _DropZoneSpec.fromTokens(DsTokens tokens) {
+  factory fromTokens(DsTokens tokens) {
     return _DropZoneSpec(
       borderRadius: tokens.radii.s,
       borderWidth: 1.5,

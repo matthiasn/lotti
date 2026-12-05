@@ -136,7 +136,7 @@ String _groupTitle(BuildContext context, _KnobGroup group) => switch (group) {
 /// globally wherever the variant plays; the live preview reflects the working
 /// values as you drag and re-fires the burst when you release a slider.
 class CelebrationPlaygroundPage extends ConsumerStatefulWidget {
-  const CelebrationPlaygroundPage({
+  const new({
     required this.variant,
     this.previewSampleTitles,
     super.key,
@@ -453,7 +453,7 @@ SliderThemeData _sliderTheme(BuildContext context) {
 
 /// One labelled slider for a [CelebrationSliderSpec], showing the current value.
 class _KnobSlider extends StatelessWidget {
-  const _KnobSlider({
+  const new({
     required this.label,
     required this.spec,
     required this.value,
@@ -595,7 +595,7 @@ class _KnobSlider extends StatelessWidget {
 /// controller while the dialog is still animating out. Pops the parsed value
 /// (or null on cancel); the caller clamps to the knob's range.
 class _ValueEditorDialog extends StatefulWidget {
-  const _ValueEditorDialog({
+  const new({
     required this.label,
     required this.spec,
     required this.value,

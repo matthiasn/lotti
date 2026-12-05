@@ -43,12 +43,12 @@ Future<_FakeNavService> _installFakeNav({
     nav.desktopSelectedSettingsRoute.value = initialRoute;
   }
   if (getIt.isRegistered<NavService>()) {
-    getIt.unregister<NavService>();
+    await getIt.unregister<NavService>();
   }
   getIt.registerSingleton<NavService>(nav);
   addTearDown(() async {
     if (getIt.isRegistered<NavService>()) {
-      getIt.unregister<NavService>();
+      await getIt.unregister<NavService>();
     }
     nav.desktopSelectedSettingsRoute.dispose();
   });

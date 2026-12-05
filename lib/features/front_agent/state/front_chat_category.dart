@@ -9,7 +9,7 @@ import 'package:lotti/features/front_agent/state/front_mention_categories.dart';
 /// picked in; a null [categoryId] is "Everything".
 @immutable
 class FrontChatCategoryPick {
-  const FrontChatCategoryPick({
+  const new({
     required this.conversationId,
     required this.categoryId,
   });

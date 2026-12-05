@@ -10,7 +10,7 @@ import 'package:lotti/themes/colors.dart';
 import 'package:lotti/utils/date_utils_extension.dart';
 
 class HabitResult extends Equatable {
-  const HabitResult({
+  const new({
     required this.dayString,
     required this.completionType,
   });

@@ -2,7 +2,7 @@ import 'package:lotti/widgets/app_bar/title_app_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EmptyScaffoldWithTitle extends StatelessWidget {
-  const EmptyScaffoldWithTitle(
+  const new(
     this.title, {
     super.key,
     this.body,

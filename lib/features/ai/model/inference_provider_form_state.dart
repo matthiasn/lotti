@@ -15,8 +15,8 @@ enum ProviderFormError {
 
 /// The provider's display name. Must be at least 3 characters.
 class ApiKeyName extends FormzInput<String, ProviderFormError> {
-  const ApiKeyName.pure([super.value = '']) : super.pure();
-  const ApiKeyName.dirty([super.value = '']) : super.dirty();
+  const new pure([super.value = '']) : super.pure();
+  const new dirty([super.value = '']) : super.dirty();
 
   @override
   ProviderFormError? validator(String value) {
@@ -29,9 +29,8 @@ class ApiKeyName extends FormzInput<String, ProviderFormError> {
 /// FastWhisper, Whisper) — hence the [providerType] is carried alongside the
 /// value so the validator knows whether to enforce the requirement.
 class ApiKeyValue extends FormzInput<String, ProviderFormError> {
-  const ApiKeyValue.pure([super.value = '', this.providerType]) : super.pure();
-  const ApiKeyValue.dirty([super.value = '', this.providerType])
-    : super.dirty();
+  const new pure([super.value = '', this.providerType]) : super.pure();
+  const new dirty([super.value = '', this.providerType]) : super.dirty();
 
   final InferenceProviderType? providerType;
 
@@ -47,8 +46,8 @@ class ApiKeyValue extends FormzInput<String, ProviderFormError> {
 
 /// The provider's optional free-text description. Always valid.
 class DescriptionValue extends FormzInput<String, ProviderFormError> {
-  const DescriptionValue.pure([super.value = '']) : super.pure();
-  const DescriptionValue.dirty([super.value = '']) : super.dirty();
+  const new pure([super.value = '']) : super.pure();
+  const new dirty([super.value = '']) : super.dirty();
 
   @override
   ProviderFormError? validator(String value) {
@@ -76,8 +75,8 @@ bool isWellFormedInferenceBaseUrl(String value) {
 /// The provider's API base URL. Optional (empty is valid); when set it must
 /// satisfy [isWellFormedInferenceBaseUrl].
 class BaseUrl extends FormzInput<String, ProviderFormError> {
-  const BaseUrl.pure([super.value = '']) : super.pure();
-  const BaseUrl.dirty([super.value = '']) : super.dirty();
+  const new pure([super.value = '']) : super.pure();
+  const new dirty([super.value = '']) : super.dirty();
 
   @override
   ProviderFormError? validator(String value) {
@@ -94,7 +93,7 @@ class BaseUrl extends FormzInput<String, ProviderFormError> {
 /// [inferenceProviderType]. Convert to the persisted entity with [toAiConfig].
 // Form state class
 class InferenceProviderFormState with FormzMixin {
-  InferenceProviderFormState({
+  new({
     this.id,
     this.name = const ApiKeyName.pure(),
     this.apiKey = const ApiKeyValue.pure(),

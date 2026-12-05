@@ -13,7 +13,7 @@ import 'package:flutter/foundation.dart';
 /// wake budgeted at 8k (ADR 0057).
 @immutable
 class GoalCheckInSummary {
-  const GoalCheckInSummary({
+  const new({
     required this.id,
     required this.sourceEntryId,
     required this.recordedAt,

@@ -34,7 +34,7 @@ typedef DeepBackfillResend = Future<void> Function(String serialized);
 /// SQL expression, and the record's JSON in `serialized`. The records merge
 /// rather than conflict, and carry no media, so only the payload is resent.
 class TableDeepBackfillStore extends DeepBackfillStore {
-  const TableDeepBackfillStore({
+  const new({
     required this.payloadType,
     required this.queries,
     required this.resend,
@@ -106,7 +106,7 @@ class TableDeepBackfillStore extends DeepBackfillStore {
 /// deletion's clock; an open conflict is a row of `conflicts`, one per entry
 /// and version (ADR 0092), and travels like the row.
 class JournalDeepBackfillStore extends DeepBackfillStore {
-  JournalDeepBackfillStore({
+  new({
     required JournalDb journalDb,
     required OutboxService outboxService,
     required Directory documentsDirectory,

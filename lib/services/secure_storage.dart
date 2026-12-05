@@ -34,7 +34,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 /// Writes, deletes and cache-missing reads run one at a time, so a repair
 /// never resurrects a key a concurrent delete just removed.
 class SecureStorage {
-  SecureStorage({bool? singleBundle, this._logging})
+  new({bool? singleBundle, this._logging})
     : singleBundle = singleBundle ?? Platform.isLinux;
 
   /// Marks a value stored base64url-encoded, on a [singleBundle] keystore

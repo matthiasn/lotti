@@ -11,7 +11,7 @@ import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 /// [commitDay] — and returns configurable results. Every other interface
 /// member is a benign default stub.
 class RecordingDayAgent implements DayAgentInterface {
-  RecordingDayAgent({
+  new({
     this.diff,
     this.acceptedPlan,
     this.proposeError,

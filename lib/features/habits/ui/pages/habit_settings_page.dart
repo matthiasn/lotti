@@ -22,7 +22,7 @@ final StreamProvider<List<HabitDefinition>> habitDefinitionsStreamProvider =
 /// detail pane's breadcrumb names it — and the create button beside the
 /// search.
 class HabitSettingsBody extends StatelessWidget {
-  const HabitSettingsBody({this.initialSearchTerm, super.key});
+  const new({this.initialSearchTerm, super.key});
 
   /// See [HabitSettingsPage.initialSearchTerm].
   final String? initialSearchTerm;
@@ -41,7 +41,7 @@ class HabitSettingsBody extends StatelessWidget {
 /// create button to `/settings/habits/create`. [initialSearchTerm] seeds
 /// the filter from deep links like `/settings/habits/search/<term>`.
 class HabitSettingsPage extends ConsumerWidget {
-  const HabitSettingsPage({
+  const new({
     this.initialSearchTerm,
     this.showHeader = true,
     super.key,
@@ -76,7 +76,7 @@ class HabitSettingsPage extends ConsumerWidget {
 }
 
 class _HabitListItem extends StatelessWidget {
-  const _HabitListItem({
+  const new({
     required this.habit,
     required this.divider,
   });

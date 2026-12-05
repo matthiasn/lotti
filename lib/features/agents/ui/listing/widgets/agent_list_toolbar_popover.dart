@@ -6,7 +6,7 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FiltersPopoverPanel extends StatefulWidget {
-  const FiltersPopoverPanel({
+  const new({
     required this.tokens,
     required this.state,
     required this.onChanged,
@@ -81,7 +81,7 @@ class _FiltersPopoverPanelState extends State<FiltersPopoverPanel> {
 }
 
 class _PopHeader extends StatelessWidget {
-  const _PopHeader({
+  const new({
     required this.label,
     required this.showClear,
     required this.onClear,
@@ -135,7 +135,7 @@ class _PopHeader extends StatelessWidget {
 }
 
 class PopRow extends StatelessWidget {
-  const PopRow({
+  const new({
     required this.label,
     required this.selected,
     this.count,
@@ -221,7 +221,7 @@ class PopRow extends StatelessWidget {
 }
 
 class _SoulSwatch extends StatelessWidget {
-  const _SoulSwatch({required this.hue});
+  const new({required this.hue});
   final int hue;
 
   @override

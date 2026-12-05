@@ -17,7 +17,7 @@ const String _sortOldest = 'oldest';
 /// [AgentListingShell]. Souls have no filterable typed axes today, so
 /// only search + sort are exposed.
 class AgentSoulsPage extends ConsumerWidget {
-  const AgentSoulsPage({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

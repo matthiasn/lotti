@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// Every preset degrades to plain text when the platform asks for
 /// reduced motion — the animation is a garnish, never the content.
 class NudgeBannerAnimatedText extends StatefulWidget {
-  const NudgeBannerAnimatedText({
+  const new({
     required this.text,
     required this.animation,
     required this.style,

@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// Watches the entry via `entryControllerProvider` and renders nothing for
 /// non-audio entries or entries without transcripts.
 class TranscriptsList extends ConsumerWidget {
-  const TranscriptsList({
+  const new({
     required this.entryId,
     super.key,
   });

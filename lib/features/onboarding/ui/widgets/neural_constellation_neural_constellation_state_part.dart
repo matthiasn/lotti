@@ -20,7 +20,7 @@ part of 'neural_constellation.dart';
 /// Under reduced motion the animation controller never runs and a single static
 /// frame is painted.
 class NeuralConstellation extends StatefulWidget {
-  const NeuralConstellation({
+  const new({
     required this.nodeColor,
     required this.lineColor,
     required this.pulseColor,
@@ -475,7 +475,7 @@ class _NeuralConstellationState extends State<NeuralConstellation>
 /// A single drifting node. Public for seam-continuity tests.
 @visibleForTesting
 class NeuralNode {
-  const NeuralNode({
+  const new({
     required this.base,
     required this.driftX,
     required this.driftY,
@@ -557,7 +557,7 @@ double neuralBranchProgressAt(
 }
 
 class _NeuralBranch {
-  const _NeuralBranch(this.from, this.to);
+  const new(this.from, this.to);
 
   final int from;
   final int to;

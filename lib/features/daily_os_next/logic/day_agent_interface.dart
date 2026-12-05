@@ -249,7 +249,7 @@ abstract class DayAgentInterface {
 /// [DayAgentInterface.createTaskForBlock] created the task but could not link
 /// the block to it. The task exists ([taskId]); the block stays as it was.
 class CreatedTaskNotLinkedException implements Exception {
-  const CreatedTaskNotLinkedException(this.taskId);
+  const new(this.taskId);
 
   final String taskId;
 

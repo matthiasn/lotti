@@ -24,7 +24,7 @@ import 'package:material_ui/material_ui.dart';
 /// returns to the stop glyph once the agent is idle, so the same control
 /// serves the agent's next wake.
 class AgentStopWakeButton extends ConsumerStatefulWidget {
-  const AgentStopWakeButton({required this.agentId, super.key});
+  const new({required this.agentId, super.key});
 
   final String agentId;
 

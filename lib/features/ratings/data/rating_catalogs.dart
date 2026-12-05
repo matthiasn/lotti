@@ -2,10 +2,9 @@ import 'package:lotti/classes/rating_question.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 
 /// Factory function that produces a localized list of rating questions.
-typedef CatalogFactory =
-    List<RatingQuestion> Function(
-      AppLocalizations messages,
-    );
+typedef CatalogFactory = List<RatingQuestion> Function(
+  AppLocalizations messages,
+);
 
 /// The `catalogId` of session ratings — the end-of-session rating of a time
 /// recording.

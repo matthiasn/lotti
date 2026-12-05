@@ -24,7 +24,7 @@ import 'package:material_ui/material_ui.dart';
 /// The user can dismiss the modal at any time without stopping the background
 /// generation, which continues via `SkillInferenceRunner.runImageGeneration`.
 class CoverArtSkillModal extends ConsumerStatefulWidget {
-  const CoverArtSkillModal({
+  const new({
     required this.entityId,
     required this.skillId,
     required this.linkedTaskId,
@@ -147,7 +147,7 @@ class _CoverArtSkillModalState extends ConsumerState<CoverArtSkillModal> {
 /// The user can dismiss the modal at any time — the generation continues
 /// via `ref.keepAlive()` in `triggerSkillProvider`.
 class _CoverArtProgressView extends ConsumerStatefulWidget {
-  const _CoverArtProgressView({
+  const new({
     required this.linkedTaskId,
     required this.referenceImageCount,
   });

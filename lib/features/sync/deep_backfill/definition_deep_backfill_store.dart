@@ -16,7 +16,7 @@ import 'package:lotti/services/outbox_service.dart';
 /// store reads as a single table ordered by id. A deletion is a row with
 /// `deletedAt` set; definitions merge rather than conflict.
 class DefinitionDeepBackfillStore extends DeepBackfillStore {
-  DefinitionDeepBackfillStore({
+  new({
     required JournalDb journalDb,
     required this._outboxService,
   }) : _tables = [

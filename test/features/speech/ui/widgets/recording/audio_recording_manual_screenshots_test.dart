@@ -44,7 +44,7 @@ AppLocalizations _messages(WidgetTester tester) =>
     AppLocalizations.of(tester.element(find.byType(Scaffold).first))!;
 
 class _FixedAudioRecorderController extends AudioRecorderController {
-  _FixedAudioRecorderController(this.fixedState);
+  new(this.fixedState);
 
   final AudioRecorderState fixedState;
 

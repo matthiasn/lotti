@@ -6,7 +6,7 @@ import 'package:http/http.dart' as http;
 /// client plus URL-routing variants for multi-call scenarios. Shared so
 /// sibling SSE-style suites can reuse them instead of redefining.
 class FakeStreamClient extends http.BaseClient {
-  FakeStreamClient(this._statusCode, this._lines);
+  new(this._statusCode, this._lines);
 
   final int _statusCode;
   final List<String> _lines;
@@ -26,7 +26,7 @@ class FakeStreamClient extends http.BaseClient {
 }
 
 class RoutingFakeClient extends http.BaseClient {
-  RoutingFakeClient({
+  new({
     required this.streamLines,
     required this.fallbackBody,
   });
@@ -66,7 +66,7 @@ class RoutingFakeClient extends http.BaseClient {
 }
 
 class RoutingErrorClient extends http.BaseClient {
-  RoutingErrorClient({
+  new({
     required this.streamLines,
   });
 
@@ -101,7 +101,7 @@ class RoutingErrorClient extends http.BaseClient {
 }
 
 class RoutingCountingClient extends http.BaseClient {
-  RoutingCountingClient({
+  new({
     required this.streamLines,
     required this.fallbackBody,
   });

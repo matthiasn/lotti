@@ -7,13 +7,13 @@ part 'audio_transcript_timing.g.dart';
 /// start. Text is the recognizer's wording, never a replacement for a note.
 @freezed
 abstract class AudioTimedSegment with _$AudioTimedSegment {
-  const factory AudioTimedSegment({
+  const factory({
     required String text,
     required int startMilliseconds,
     required int endMilliseconds,
   }) = _AudioTimedSegment;
 
-  factory AudioTimedSegment.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$AudioTimedSegmentFromJson(json);
 }
 
@@ -22,7 +22,7 @@ abstract class AudioTimedSegment with _$AudioTimedSegment {
 /// or make a new machine transcript supersede the user's wording.
 @freezed
 abstract class AudioTranscriptTiming with _$AudioTranscriptTiming {
-  const factory AudioTranscriptTiming({
+  const factory({
     required DateTime createdAt,
     required String audioSha256,
     required String sourceFingerprint,
@@ -32,6 +32,6 @@ abstract class AudioTranscriptTiming with _$AudioTranscriptTiming {
     required List<AudioTimedSegment> segments,
   }) = _AudioTranscriptTiming;
 
-  factory AudioTranscriptTiming.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$AudioTranscriptTimingFromJson(json);
 }

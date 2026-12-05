@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// [onTap] opens the picker; null shows the value without the affordance of
 /// a change — a host still reading the current one.
 class DesignSystemPickerField extends StatefulWidget {
-  const DesignSystemPickerField({
+  const new({
     required this.label,
     required this.value,
     required this.placeholder,

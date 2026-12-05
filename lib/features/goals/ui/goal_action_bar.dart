@@ -39,7 +39,7 @@ import 'package:material_ui/material_ui.dart';
 /// The host page must use `Scaffold.extendBody: true` so the content paints
 /// behind the strip, and keep its last content clear of it.
 class GoalActionBar extends ConsumerStatefulWidget {
-  const GoalActionBar({
+  const new({
     required this.agentId,
     required this.route,
     required this.onWrite,
@@ -216,7 +216,7 @@ class _GoalActionBarState extends ConsumerState<GoalActionBar> {
 /// is never answering a prompt that looks like their own words (the Two
 /// Voices rule) — with a way to put it away.
 class _QuestionBubble extends StatelessWidget {
-  const _QuestionBubble({required this.question, required this.onDismiss});
+  const new({required this.question, required this.onDismiss});
 
   final String question;
   final VoidCallback onDismiss;

@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// via [backgroundTopInset]/[backgroundBottomInset]/[backgroundBorderRadius];
 /// [rowKey]/[backgroundKey] expose the row and its background for testing.
 class GroupedCardRowSurface extends StatefulWidget {
-  const GroupedCardRowSurface({
+  const new({
     required this.selected,
     required this.hoverColor,
     required this.selectedColor,

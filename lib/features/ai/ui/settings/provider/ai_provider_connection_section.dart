@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// form. Rows that don't apply to the provider type (e.g. base URL for a
 /// provider that doesn't use one) are omitted.
 class ConnectionSection extends StatelessWidget {
-  const ConnectionSection({
+  const new({
     required this.provider,
     required this.onEdit,
     super.key,
@@ -98,7 +98,7 @@ String maskApiKey(String key) {
 }
 
 class _ConnectionRow extends StatelessWidget {
-  const _ConnectionRow({
+  const new({
     required this.label,
     required this.value,
     required this.isMissing,

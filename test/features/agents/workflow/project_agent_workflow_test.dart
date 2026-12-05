@@ -77,40 +77,34 @@ void main() {
     directives: 'You are a project oversight agent.',
   );
 
-  final geminiProvider =
-      AiConfig.inferenceProvider(
-            id: 'gemini-provider-001',
-            baseUrl: 'https://generativelanguage.googleapis.com',
-            apiKey: 'test-api-key',
-            name: 'Gemini',
-            createdAt: DateTime(2024),
-            inferenceProviderType: InferenceProviderType.gemini,
-          )
-          as AiConfigInferenceProvider;
+  final geminiProvider = AiConfig.inferenceProvider(
+    id: 'gemini-provider-001',
+    baseUrl: 'https://generativelanguage.googleapis.com',
+    apiKey: 'test-api-key',
+    name: 'Gemini',
+    createdAt: DateTime(2024),
+    inferenceProviderType: InferenceProviderType.gemini,
+  ) as AiConfigInferenceProvider;
 
-  final testProfile =
-      AiConfig.inferenceProfile(
-            id: 'profile-001',
-            name: 'Test Profile',
-            createdAt: DateTime(2024),
-            thinkingModelId: 'models/test-model-v1',
-          )
-          as AiConfigInferenceProfile;
+  final testProfile = AiConfig.inferenceProfile(
+    id: 'profile-001',
+    name: 'Test Profile',
+    createdAt: DateTime(2024),
+    thinkingModelId: 'models/test-model-v1',
+  ) as AiConfigInferenceProfile;
 
-  final testModel =
-      AiConfig.model(
-            id: 'model-001',
-            name: 'Test Model',
-            providerModelId: 'models/test-model-v1',
-            inferenceProviderId: 'gemini-provider-001',
-            createdAt: DateTime(2024),
-            inputModalities: const [Modality.text],
-            outputModalities: const [Modality.text],
-            isReasoningModel: true,
-            supportsFunctionCalling: true,
-            description: 'Test model',
-          )
-          as AiConfigModel;
+  final testModel = AiConfig.model(
+    id: 'model-001',
+    name: 'Test Model',
+    providerModelId: 'models/test-model-v1',
+    inferenceProviderId: 'gemini-provider-001',
+    createdAt: DateTime(2024),
+    inputModalities: const [Modality.text],
+    outputModalities: const [Modality.text],
+    isReasoningModel: true,
+    supportsFunctionCalling: true,
+    description: 'Test model',
+  ) as AiConfigModel;
 
   /// Agents the workflow asked to arm their next update slot.
   final armedAgentIds = <String>[];
@@ -1520,19 +1514,17 @@ void main() {
             ),
           ).thenAnswer((_) async => soulVersion);
 
-          mockConversationRepository.sendMessageDelegate =
-              ({
-                required conversationId,
-                required message,
-                required model,
-                required provider,
-                required inferenceRepo,
-                tools,
-                toolChoice,
-                temperature = 0.7,
-                strategy,
-              }) async =>
-                  const InferenceUsage(inputTokens: 40, outputTokens: 20);
+          mockConversationRepository.sendMessageDelegate = ({
+            required conversationId,
+            required message,
+            required model,
+            required provider,
+            required inferenceRepo,
+            tools,
+            toolChoice,
+            temperature = 0.7,
+            strategy,
+          }) async => const InferenceUsage(inputTokens: 40, outputTokens: 20);
 
           final soulWorkflow = buildWorkflow(
             soulDocumentService: mockSoulService,
@@ -2839,17 +2831,15 @@ void main() {
       test('uses existing report head ID when updating, and carries its clock '
           'so a head stamped by a clock running ahead still moves — ADR 0068 '
           'addendum', () async {
-        final existingHead =
-            AgentDomainEntity.agentReportHead(
-                  id: 'existing-head-id',
-                  agentId: agentId,
-                  scope: AgentReportScopes.current,
-                  reportId: 'old-report-id',
-                  // A peer whose clock runs ahead stamped the stored head.
-                  updatedAt: DateTime(2099),
-                  vectorClock: const VectorClock({'peer': 4}),
-                )
-                as AgentReportHeadEntity;
+        final existingHead = AgentDomainEntity.agentReportHead(
+          id: 'existing-head-id',
+          agentId: agentId,
+          scope: AgentReportScopes.current,
+          reportId: 'old-report-id',
+          // A peer whose clock runs ahead stamped the stored head.
+          updatedAt: DateTime(2099),
+          vectorClock: const VectorClock({'peer': 4}),
+        ) as AgentReportHeadEntity;
 
         when(
           () => mockAgentRepository.getReportHead(agentId, 'current'),
@@ -2916,9 +2906,10 @@ void main() {
         expect(heads, hasLength(1));
         expect(heads.first.id, 'existing-head-id');
         // What AgentSyncService persists for this write over the stored head.
-        final resolved =
-            resolveLocalAgentWrite(persisted: existingHead, write: heads.first)
-                as AgentReportHeadEntity;
+        final resolved = resolveLocalAgentWrite(
+          persisted: existingHead,
+          write: heads.first,
+        ) as AgentReportHeadEntity;
         expect(resolved.reportId, heads.first.reportId);
         expect(resolved.reportId, isNot('old-report-id'));
       });
@@ -4000,17 +3991,16 @@ void main() {
 
         ChangeSetEntity pendingSet(ChangeItem item) =>
             AgentDomainEntity.changeSet(
-                  id: 'set-previous',
-                  agentId: agentId,
-                  taskId: projectId,
-                  threadId: 'thread-previous',
-                  runKey: 'run-previous',
-                  status: ChangeSetStatus.pending,
-                  items: [item],
-                  createdAt: DateTime(2026, 3, 19),
-                  vectorClock: null,
-                )
-                as ChangeSetEntity;
+              id: 'set-previous',
+              agentId: agentId,
+              taskId: projectId,
+              threadId: 'thread-previous',
+              runKey: 'run-previous',
+              status: ChangeSetStatus.pending,
+              items: [item],
+              createdAt: DateTime(2026, 3, 19),
+              vectorClock: null,
+            ) as ChangeSetEntity;
 
         void stubLedger(ProposalLedger ledger) {
           when(

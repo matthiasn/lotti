@@ -3,7 +3,7 @@ import 'package:lotti/widgets/day_indicators/day_mark.dart';
 
 @immutable
 class GoalAssessmentRecord {
-  const GoalAssessmentRecord({
+  const new({
     required this.id,
     required this.day,
     required this.specVersionId,

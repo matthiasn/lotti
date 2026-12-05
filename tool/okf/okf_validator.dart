@@ -45,7 +45,7 @@ const Severity _houseRule = Severity.error;
 /// A single problem found in a bundle.
 class OkfIssue {
   /// Creates an issue at [path], optionally anchored to a 1-based [line].
-  const OkfIssue({
+  const new({
     required this.severity,
     required this.path,
     required this.message,
@@ -78,7 +78,7 @@ class OkfIssue {
 /// The outcome of validating a whole bundle.
 class OkfValidationResult {
   /// Wraps [issues] found across [conceptCount] concept documents.
-  const OkfValidationResult({
+  const new({
     required this.issues,
     required this.conceptCount,
   });
@@ -238,7 +238,7 @@ final _referenceDefinitionPattern = RegExp(
 /// which callers report differently from a block that fails to parse.
 class OkfDocument {
   /// Creates a parsed view of a concept file.
-  const OkfDocument({required this.frontmatterYaml, required this.body});
+  const new({required this.frontmatterYaml, required this.body});
 
   /// The text between the opening and closing `---`, or `null` when absent.
   final String? frontmatterYaml;

@@ -50,13 +50,11 @@ void main() {
 
     test('a 1.1.30 completion, which carries no report verdict, counts as '
         'a refreshed report', () {
-      final decoded =
-          SyncMessage.fromJson(
-                Map.of(wire)
-                  ..remove('reportUpdated')
-                  ..remove('clocklessInputs'),
-              )
-              as SyncAgentWakeCoordination;
+      final decoded = SyncMessage.fromJson(
+        Map.of(wire)
+          ..remove('reportUpdated')
+          ..remove('clocklessInputs'),
+      ) as SyncAgentWakeCoordination;
 
       expect(decoded.reportUpdated, isTrue);
       expect(decoded.clocklessInputs, isEmpty);
@@ -142,15 +140,13 @@ void main() {
 
     test('an inventory without ranges or lists reads as unbounded and '
         'empty', () {
-      final decoded =
-          SyncMessage.fromJson(const {
-                'runtimeType': 'deepBackfillInventory',
-                'roundId': 'round-1',
-                'hostId': 'host-a',
-                'payloadType': 'journalEntity',
-                'batch': 0,
-              })
-              as SyncDeepBackfillInventory;
+      final decoded = SyncMessage.fromJson(const {
+        'runtimeType': 'deepBackfillInventory',
+        'roundId': 'round-1',
+        'hostId': 'host-a',
+        'payloadType': 'journalEntity',
+        'batch': 0,
+      }) as SyncDeepBackfillInventory;
 
       expect(decoded.rangeStart, isNull);
       expect(decoded.rangeEnd, isNull);
@@ -320,15 +316,13 @@ void main() {
     });
 
     test('round-trip preserves all fields', () {
-      const original =
-          SyncMessage.themingSelection(
-                lightThemeName: 'Indigo',
-                darkThemeName: 'Shark',
-                themeMode: 'light',
-                updatedAt: 9876543210,
-                status: SyncEntryStatus.initial,
-              )
-              as SyncThemingSelection;
+      const original = SyncMessage.themingSelection(
+        lightThemeName: 'Indigo',
+        darkThemeName: 'Shark',
+        themeMode: 'light',
+        updatedAt: 9876543210,
+        status: SyncEntryStatus.initial,
+      ) as SyncThemingSelection;
 
       final json = original.toJson();
       final decoded = SyncMessage.fromJson(json) as SyncThemingSelection;
@@ -398,13 +392,11 @@ void main() {
     });
 
     test('round-trip preserves all fields', () {
-      const original =
-          SyncMessage.dailyOsUserName(
-                userName: 'Sam',
-                updatedAt: 9876543210,
-                status: SyncEntryStatus.initial,
-              )
-              as SyncDailyOsUserName;
+      const original = SyncMessage.dailyOsUserName(
+        userName: 'Sam',
+        updatedAt: 9876543210,
+        status: SyncEntryStatus.initial,
+      ) as SyncDailyOsUserName;
 
       final decoded =
           SyncMessage.fromJson(original.toJson()) as SyncDailyOsUserName;
@@ -432,13 +424,11 @@ void main() {
     });
 
     test('round-trip preserves all fields', () {
-      const original =
-          SyncMessage.companionCustomization(
-                customization: '{"skinTone":"tone4"}',
-                updatedAt: 9876543210,
-                status: SyncEntryStatus.initial,
-              )
-              as SyncCompanionCustomization;
+      const original = SyncMessage.companionCustomization(
+        customization: '{"skinTone":"tone4"}',
+        updatedAt: 9876543210,
+        status: SyncEntryStatus.initial,
+      ) as SyncCompanionCustomization;
 
       final decoded =
           SyncMessage.fromJson(original.toJson()) as SyncCompanionCustomization;
@@ -469,9 +459,9 @@ void main() {
       final message = SyncMessage.syncNodeProfile(profile: profile);
 
       final json = jsonEncode(message.toJson());
-      final decoded =
-          SyncMessage.fromJson(jsonDecode(json) as Map<String, dynamic>)
-              as SyncSyncNodeProfile;
+      final decoded = SyncMessage.fromJson(
+        jsonDecode(json) as Map<String, dynamic>,
+      ) as SyncSyncNodeProfile;
 
       expect(decoded.profile.hostId, 'host-uuid-abc');
       expect(decoded.profile.displayName, 'Studio Mac');
@@ -493,13 +483,11 @@ void main() {
         capabilities: const [NodeCapability.sherpa, NodeCapability.ollamaLlm],
         updatedAt: updatedAt,
       );
-      final json =
-          jsonDecode(
-                jsonEncode(
-                  SyncMessage.syncNodeProfile(profile: profile).toJson(),
-                ),
-              )
-              as Map<String, dynamic>;
+      final json = jsonDecode(
+        jsonEncode(
+          SyncMessage.syncNodeProfile(profile: profile).toJson(),
+        ),
+      ) as Map<String, dynamic>;
       final wireProfile = json['profile'] as Map<String, dynamic>;
       expect(wireProfile['capabilities'], ['ollamaLlm']);
       expect(wireProfile['capabilitiesV2'], ['sherpa', 'ollamaLlm']);
@@ -885,12 +873,10 @@ void main() {
         status: SyncEntryStatus.update,
       );
 
-      final identity =
-          hRoundTripAgentEntity(
-                msg,
-                expectStatus: SyncEntryStatus.update,
-              )
-              as AgentIdentityEntity;
+      final identity = hRoundTripAgentEntity(
+        msg,
+        expectStatus: SyncEntryStatus.update,
+      ) as AgentIdentityEntity;
       expect(identity.vectorClock, isNull);
     });
   });

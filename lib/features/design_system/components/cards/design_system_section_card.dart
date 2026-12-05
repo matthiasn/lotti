@@ -24,7 +24,7 @@ import 'package:material_ui/material_ui.dart';
 /// neutral surface. The edge is decoration: the state it colours must also be
 /// said in the card's content.
 class DesignSystemSectionCard extends StatelessWidget {
-  const DesignSystemSectionCard({
+  const new({
     required this.child,
     this.onTap,
     this.padding,

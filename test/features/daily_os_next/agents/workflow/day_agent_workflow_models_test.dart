@@ -1215,7 +1215,7 @@ CreateChatCompletionStreamResponse _usageChunk({
 );
 
 class _StreamInferenceRepository implements InferenceRepositoryInterface {
-  const _StreamInferenceRepository(this.stream);
+  const new(this.stream);
 
   final Stream<CreateChatCompletionStreamResponse> stream;
 
@@ -1248,7 +1248,7 @@ class _StreamInferenceRepository implements InferenceRepositoryInterface {
 }
 
 class _SequenceInferenceRepository implements InferenceRepositoryInterface {
-  _SequenceInferenceRepository(this.streams);
+  new(this.streams);
 
   final List<Stream<CreateChatCompletionStreamResponse>> streams;
   var _next = 0;
@@ -1284,7 +1284,7 @@ class _SequenceInferenceRepository implements InferenceRepositoryInterface {
 }
 
 class _RecordingInferenceRepository implements InferenceRepositoryInterface {
-  _RecordingInferenceRepository(this.streams);
+  new(this.streams);
 
   final List<Stream<CreateChatCompletionStreamResponse>> streams;
   final List<int?> maxCompletionTokens = [];

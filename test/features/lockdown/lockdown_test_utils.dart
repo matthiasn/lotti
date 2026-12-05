@@ -9,7 +9,7 @@ import 'package:lotti/features/lockdown/state/lockdown_controller.dart';
 /// from [initial] and lets a test flip it through [current] without any
 /// GetIt registration.
 class TestLockdownController extends LockdownController {
-  TestLockdownController([this.initial = LockdownState.inactive]);
+  new([this.initial = LockdownState.inactive]);
 
   final LockdownState initial;
 

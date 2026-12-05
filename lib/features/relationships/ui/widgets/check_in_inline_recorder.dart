@@ -16,7 +16,7 @@ import 'package:material_ui/material_ui.dart';
 /// [InlineRecorder] for the recorder's contract, including what being
 /// unmounted mid-take means.
 class CheckInInlineRecorder extends StatelessWidget {
-  const CheckInInlineRecorder({
+  const new({
     required this.linkedId,
     required this.onRecorded,
     required this.onDiscarded,

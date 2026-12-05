@@ -41,16 +41,14 @@ void main() {
       // Drive a method that uses the injected http client. The 403 stub
       // proves the call reached the overridden client and surfaced its
       // status code through the repository's error path.
-      final provider =
-          AiConfig.inferenceProvider(
-                id: 'gemini-test',
-                name: 'Gemini Test',
-                baseUrl: 'https://gemini.example.invalid',
-                apiKey: 'test-key',
-                createdAt: DateTime(2024, 3, 15),
-                inferenceProviderType: InferenceProviderType.gemini,
-              )
-              as AiConfigInferenceProvider;
+      final provider = AiConfig.inferenceProvider(
+        id: 'gemini-test',
+        name: 'Gemini Test',
+        baseUrl: 'https://gemini.example.invalid',
+        apiKey: 'test-key',
+        createdAt: DateTime(2024, 3, 15),
+        inferenceProviderType: InferenceProviderType.gemini,
+      ) as AiConfigInferenceProvider;
 
       await expectLater(
         repository.generateImage(

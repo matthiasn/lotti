@@ -1070,7 +1070,7 @@ void main() {
 /// A builder whose answer is fixed: the planned actions, on the question it
 /// was asked.
 class _PlannedAnswerBuilder extends Fake implements QueryAnswerBuilder {
-  _PlannedAnswerBuilder(this.planned);
+  new(this.planned);
 
   final List<ChangeItem> planned;
 

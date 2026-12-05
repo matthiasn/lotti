@@ -24,7 +24,7 @@ enum _OutboxListFilter { waiting, failed, sent }
 /// A full page with its own header on a phone; [OutboxMonitorBody] embeds it
 /// in the desktop settings detail pane without the title bar.
 class OutboxMonitorPage extends StatefulWidget {
-  const OutboxMonitorPage({this.showTitle = true, super.key});
+  const new({this.showTitle = true, super.key});
 
   /// See [SyncListScaffold.showTitle].
   final bool showTitle;
@@ -36,7 +36,7 @@ class OutboxMonitorPage extends StatefulWidget {
 /// The outbox monitor as a desktop settings panel: the pane's breadcrumb
 /// names it, so it drops its title bar and keeps the pinned filters.
 class OutboxMonitorBody extends StatelessWidget {
-  const OutboxMonitorBody({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) =>
@@ -262,7 +262,7 @@ class _OutboxMonitorPageState extends State<OutboxMonitorPage> {
 }
 
 class _OutboxCounts {
-  const _OutboxCounts({
+  const new({
     required this.pending,
     required this.sending,
     required this.error,
@@ -277,7 +277,7 @@ class _OutboxCounts {
 /// distinguish "offline" from "failed"), with a one-tap Retry-all when items
 /// have failed.
 class _OutboxHeader extends ConsumerWidget {
-  const _OutboxHeader({required this.counts, required this.onRetryAll});
+  const new({required this.counts, required this.onRetryAll});
 
   final _OutboxCounts counts;
   final VoidCallback onRetryAll;

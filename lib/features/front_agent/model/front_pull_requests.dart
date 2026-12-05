@@ -92,7 +92,7 @@ int? _epochDayOf(Object? value) {
 /// merged on GitHub, in UTC, and its size as its last refresh saw it.
 @immutable
 class FrontPullRequest {
-  const FrontPullRequest({
+  const new({
     required this.key,
     required this.title,
     this.taskId,
@@ -123,7 +123,7 @@ class FrontPullRequest {
 /// zero. What her chart draws, per day and as running totals.
 @immutable
 class FrontPullRequestDays {
-  const FrontPullRequestDays({
+  const new({
     required this.days,
     required this.opened,
     required this.additions,
@@ -177,7 +177,7 @@ FrontPullRequestDays frontPullRequestDays(
 /// entries do.
 @immutable
 class FrontPullRequestChart {
-  const FrontPullRequestChart({
+  const new({
     required this.range,
     required this.categoryIds,
     this.authorLogin,
@@ -239,7 +239,7 @@ class FrontPullRequestChart {
 /// What one `summarize_pull_requests` found in its days: the pull requests
 /// opened there and those merged there, and how many it could not place.
 class FrontPullRequests {
-  const FrontPullRequests({
+  const new({
     required this.chart,
     required this.pullRequests,
     this.period,
@@ -385,7 +385,7 @@ List<FrontPullRequestCard> frontPullRequestCardsFromJson(Object? json) => [
 /// holds it, as the turn may see that task.
 @immutable
 class FrontFoundPullRequest {
-  const FrontFoundPullRequest({
+  const new({
     required this.key,
     required this.title,
     required this.task,

@@ -21,7 +21,7 @@ enum FrontTaskStart {
   groomed('GROOMED'),
   inProgress('IN PROGRESS');
 
-  const FrontTaskStart(this.dbStatus);
+  new(this.dbStatus);
 
   /// The status as `taskStatusFromString` reads it.
   final String dbStatus;
@@ -52,7 +52,7 @@ enum FrontTaskExtra {
 /// understood it.
 @immutable
 class FrontTaskChoices {
-  const FrontTaskChoices({
+  const new({
     required this.start,
     required this.priority,
     this.due,
@@ -61,7 +61,7 @@ class FrontTaskChoices {
 
   /// What [draft] says, or the defaults for a task made of bare words:
   /// open, medium priority, no due day, no cover art.
-  factory FrontTaskChoices.of(FrontTaskDraft? draft) => FrontTaskChoices(
+  factory of(FrontTaskDraft? draft) => FrontTaskChoices(
     start: draft?.status ?? FrontTaskStart.open,
     priority: draft?.priority ?? TaskPriority.p2Medium,
     due: draft?.due,
@@ -111,7 +111,7 @@ class FrontTaskChoices {
 /// the model counted back from — so neither a slow inference nor a tap
 /// hours later moves when the user said the work began.
 class FrontTaskDraft {
-  const FrontTaskDraft({
+  const new({
     required this.title,
     this.instructions,
     this.categoryId,

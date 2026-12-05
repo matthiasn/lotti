@@ -216,58 +216,61 @@ void main() {
     },
   );
 
-  test('updates state when time service emits a linked journal entity', () async {
-    // Set up initial state
-    await container.read(taskProgressControllerProvider(testTaskId).future);
+  test(
+    'updates state when time service emits a linked journal entity',
+    () async {
+      // Set up initial state
+      await container.read(taskProgressControllerProvider(testTaskId).future);
 
-    // Mock the linkedFrom property
-    final mockTask = MockTask(date: DateTime(2022, 7, 7));
-    when(() => mockTimeService.linkedFrom).thenReturn(mockTask);
+      // Mock the linkedFrom property
+      final mockTask = MockTask(date: DateTime(2022, 7, 7));
+      when(() => mockTimeService.linkedFrom).thenReturn(mockTask);
 
-    // Create a test journal entity
-    final testDateTime = DateTime(2022, 7, 7, 16);
-    final testJournalEntity = JournalEntity.journalEntry(
-      meta: Metadata(
-        id: 'entry3',
-        createdAt: testDateTime,
-        updatedAt: testDateTime,
-        dateFrom: testDateTime,
-        dateTo: testDateTime.add(const Duration(minutes: 20)),
-      ),
-    );
-
-    // Prepare updated time ranges and progress
-    final expectedTimeRanges = Map<String, TimeRange>.from(testTimeRanges);
-    expectedTimeRanges['entry3'] = TimeRange(
-      start: testDateTime,
-      end: testDateTime.add(const Duration(minutes: 20)),
-    );
-
-    final updatedProgress = TaskProgressState(
-      progress: const Duration(minutes: 75) + const Duration(minutes: 20),
-      estimate: testEstimate,
-    );
-
-    // Set up repository to return expected values when called with expectedTimeRanges
-    when(
-      () => mockRepository.getTaskProgress(
-        timeRanges: expectedTimeRanges,
-        estimate: testEstimate,
-      ),
-    ).thenReturn(updatedProgress);
-
-    fakeAsync((async) {
-      // Emit a journal entity from the time service
-      timeServiceStreamController.add(testJournalEntity);
-      async.flushMicrotasks();
-
-      // Ensure the state was updated
-      final state = container.read(
-        taskProgressControllerProvider(testTaskId),
+      // Create a test journal entity
+      final testDateTime = DateTime(2022, 7, 7, 16);
+      final testJournalEntity = JournalEntity.journalEntry(
+        meta: Metadata(
+          id: 'entry3',
+          createdAt: testDateTime,
+          updatedAt: testDateTime,
+          dateFrom: testDateTime,
+          dateTo: testDateTime.add(const Duration(minutes: 20)),
+        ),
       );
-      expect(state.value?.estimate, equals(testEstimate));
-    });
-  });
+
+      // Prepare updated time ranges and progress
+      final expectedTimeRanges = Map<String, TimeRange>.from(testTimeRanges);
+      expectedTimeRanges['entry3'] = TimeRange(
+        start: testDateTime,
+        end: testDateTime.add(const Duration(minutes: 20)),
+      );
+
+      final updatedProgress = TaskProgressState(
+        progress: const Duration(minutes: 75) + const Duration(minutes: 20),
+        estimate: testEstimate,
+      );
+
+      // Set up repository to return expected values when called with expectedTimeRanges
+      when(
+        () => mockRepository.getTaskProgress(
+          timeRanges: expectedTimeRanges,
+          estimate: testEstimate,
+        ),
+      ).thenReturn(updatedProgress);
+
+      fakeAsync((async) {
+        // Emit a journal entity from the time service
+        timeServiceStreamController.add(testJournalEntity);
+        async.flushMicrotasks();
+
+        // Ensure the state was updated
+        final state = container.read(
+          taskProgressControllerProvider(testTaskId),
+        );
+        expect(state.value?.estimate, equals(testEstimate));
+      });
+    },
+  );
 
   test('ignores time service events for unrelated tasks', () async {
     // Set up initial state

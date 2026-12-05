@@ -25,7 +25,7 @@ const _kMobileScreenGap = 32.0;
 /// driven by the mock `projectListDetailShowcaseControllerProvider`. This is a
 /// design preview only; it does not touch real project data or navigation.
 class ProjectMobileListDetailShowcase extends ConsumerStatefulWidget {
-  const ProjectMobileListDetailShowcase({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<ProjectMobileListDetailShowcase> createState() =>
@@ -112,7 +112,7 @@ class _ProjectMobileListDetailShowcaseState
 }
 
 class _ProjectMobileListScreen extends StatelessWidget {
-  const _ProjectMobileListScreen({
+  const new({
     required this.state,
     required this.onSearchChanged,
     required this.onSearchCleared,
@@ -238,7 +238,7 @@ class _ProjectMobileListScreen extends StatelessWidget {
 }
 
 class _ProjectMobileDetailScreen extends StatefulWidget {
-  const _ProjectMobileDetailScreen({
+  const new({
     required this.record,
     required this.currentTime,
     this.onBack,
@@ -279,7 +279,7 @@ class _ProjectMobileDetailScreenState
 }
 
 class _ProfileAccessoryButton extends StatelessWidget {
-  const _ProfileAccessoryButton();
+  const new();
 
   @override
   Widget build(BuildContext context) {

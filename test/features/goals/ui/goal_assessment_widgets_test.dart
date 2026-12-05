@@ -15,8 +15,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../widget_test_utils.dart';
 
-class _MockGoalAssessmentService extends Mock
-    implements GoalAssessmentService {}
+class _MockGoalAssessmentService extends Mock implements GoalAssessmentService;
 
 void main() {
   setUpAll(() {

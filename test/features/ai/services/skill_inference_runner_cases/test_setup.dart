@@ -55,43 +55,37 @@ class _SkillInferenceTestSetup {
   late Directory tempDir;
   late ProviderContainer container;
 
-  final testSkill =
-      AiConfig.skill(
-            id: 'skill-transcribe',
-            name: 'Test Transcription',
-            skillType: SkillType.transcription,
-            requiredInputModalities: const [Modality.audio],
-            systemInstructions: 'Transcribe the audio.',
-            userInstructions: 'Please transcribe.',
-            createdAt: DateTime(2024),
-          )
-          as AiConfigSkill;
+  final testSkill = AiConfig.skill(
+    id: 'skill-transcribe',
+    name: 'Test Transcription',
+    skillType: SkillType.transcription,
+    requiredInputModalities: const [Modality.audio],
+    systemInstructions: 'Transcribe the audio.',
+    userInstructions: 'Please transcribe.',
+    createdAt: DateTime(2024),
+  ) as AiConfigSkill;
 
-  final testImageSkill =
-      AiConfig.skill(
-            id: 'skill-vision',
-            name: 'Test Image Analysis',
-            skillType: SkillType.imageAnalysis,
-            requiredInputModalities: const [Modality.image],
-            systemInstructions: 'Analyze the image.',
-            userInstructions: 'Please describe.',
-            createdAt: DateTime(2024),
-          )
-          as AiConfigSkill;
+  final testImageSkill = AiConfig.skill(
+    id: 'skill-vision',
+    name: 'Test Image Analysis',
+    skillType: SkillType.imageAnalysis,
+    requiredInputModalities: const [Modality.image],
+    systemInstructions: 'Analyze the image.',
+    userInstructions: 'Please describe.',
+    createdAt: DateTime(2024),
+  ) as AiConfigSkill;
 
-  final testPromptGenSkill =
-      AiConfig.skill(
-            id: 'skill-prompt-gen',
-            name: 'Generate Coding Prompt',
-            skillType: SkillType.promptGeneration,
-            requiredInputModalities: const [Modality.audio],
-            contextPolicy: ContextPolicy.fullTask,
-            systemInstructions: 'You are a prompt engineer.',
-            userInstructions: 'Generate a coding prompt.',
-            useReasoning: true,
-            createdAt: DateTime(2024),
-          )
-          as AiConfigSkill;
+  final testPromptGenSkill = AiConfig.skill(
+    id: 'skill-prompt-gen',
+    name: 'Generate Coding Prompt',
+    skillType: SkillType.promptGeneration,
+    requiredInputModalities: const [Modality.audio],
+    contextPolicy: ContextPolicy.fullTask,
+    systemInstructions: 'You are a prompt engineer.',
+    userInstructions: 'Generate a coding prompt.',
+    useReasoning: true,
+    createdAt: DateTime(2024),
+  ) as AiConfigSkill;
 
   AutomationResult makePromptGenerationResult({
     AiConfigSkill? skill,
@@ -181,29 +175,28 @@ class _SkillInferenceTestSetup {
     String? categoryId,
   }) {
     return JournalEntity.journalAudio(
-          meta: Metadata(
-            id: id,
-            createdAt: DateTime(2024),
-            updatedAt: DateTime(2024),
-            dateFrom: DateTime(2024),
-            dateTo: DateTime(2024),
-            categoryId: categoryId,
-          ),
-          data: AudioData(
-            dateFrom: DateTime(2024),
-            dateTo: DateTime(2024),
-            duration: const Duration(minutes: 1),
-            audioDirectory: audioDirectory,
-            audioFile: audioFile,
-          ),
-          entryText: (plainText == null && markdown == null)
-              ? null
-              : EntryText(
-                  plainText: plainText ?? '',
-                  markdown: markdown,
-                ),
-        )
-        as JournalAudio;
+      meta: Metadata(
+        id: id,
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
+        dateFrom: DateTime(2024),
+        dateTo: DateTime(2024),
+        categoryId: categoryId,
+      ),
+      data: AudioData(
+        dateFrom: DateTime(2024),
+        dateTo: DateTime(2024),
+        duration: const Duration(minutes: 1),
+        audioDirectory: audioDirectory,
+        audioFile: audioFile,
+      ),
+      entryText: (plainText == null && markdown == null)
+          ? null
+          : EntryText(
+              plainText: plainText ?? '',
+              markdown: markdown,
+            ),
+    ) as JournalAudio;
   }
 
   JournalEntry makeTextEntry({
@@ -213,22 +206,21 @@ class _SkillInferenceTestSetup {
     String? categoryId,
   }) {
     return JournalEntity.journalEntry(
-          meta: Metadata(
-            id: id,
-            createdAt: DateTime(2024),
-            updatedAt: DateTime(2024),
-            dateFrom: DateTime(2024),
-            dateTo: DateTime(2024),
-            categoryId: categoryId,
-          ),
-          entryText: (markdown == null && plainText == null)
-              ? null
-              : EntryText(
-                  plainText: plainText ?? '',
-                  markdown: markdown,
-                ),
-        )
-        as JournalEntry;
+      meta: Metadata(
+        id: id,
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
+        dateFrom: DateTime(2024),
+        dateTo: DateTime(2024),
+        categoryId: categoryId,
+      ),
+      entryText: (markdown == null && plainText == null)
+          ? null
+          : EntryText(
+              plainText: plainText ?? '',
+              markdown: markdown,
+            ),
+    ) as JournalEntry;
   }
 
   JournalImage makeImageEntity({
@@ -237,21 +229,20 @@ class _SkillInferenceTestSetup {
     String imageFile = 'test.jpg',
   }) {
     return JournalEntity.journalImage(
-          meta: Metadata(
-            id: id,
-            createdAt: DateTime(2024),
-            updatedAt: DateTime(2024),
-            dateFrom: DateTime(2024),
-            dateTo: DateTime(2024),
-          ),
-          data: ImageData(
-            imageId: id,
-            imageFile: imageFile,
-            imageDirectory: imageDirectory,
-            capturedAt: DateTime(2024),
-          ),
-        )
-        as JournalImage;
+      meta: Metadata(
+        id: id,
+        createdAt: DateTime(2024),
+        updatedAt: DateTime(2024),
+        dateFrom: DateTime(2024),
+        dateTo: DateTime(2024),
+      ),
+      data: ImageData(
+        imageId: id,
+        imageFile: imageFile,
+        imageDirectory: imageDirectory,
+        capturedAt: DateTime(2024),
+      ),
+    ) as JournalImage;
   }
 
   /// Creates a stream response chunk with the given content. Providers report
@@ -294,18 +285,16 @@ class _SkillInferenceTestSetup {
 
   void stubLoggingEvent() => _stubLoggingEventFor(mockLoggingService);
 
-  final testImageGenSkill =
-      AiConfig.skill(
-            id: 'skill-image-gen',
-            name: 'Generate Cover Art',
-            skillType: SkillType.imageGeneration,
-            requiredInputModalities: const [Modality.text],
-            contextPolicy: ContextPolicy.fullTask,
-            systemInstructions: 'You are a visual artist.',
-            userInstructions: 'Generate a cover art image.',
-            createdAt: DateTime(2024),
-          )
-          as AiConfigSkill;
+  final testImageGenSkill = AiConfig.skill(
+    id: 'skill-image-gen',
+    name: 'Generate Cover Art',
+    skillType: SkillType.imageGeneration,
+    requiredInputModalities: const [Modality.text],
+    contextPolicy: ContextPolicy.fullTask,
+    systemInstructions: 'You are a visual artist.',
+    userInstructions: 'Generate a cover art image.',
+    createdAt: DateTime(2024),
+  ) as AiConfigSkill;
 
   AutomationResult makeImageGenResult() {
     return AutomationResult(

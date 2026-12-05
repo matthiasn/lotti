@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// when `showChart` is set, the corresponding survey chart for the entry's
 /// survey type.
 class SurveySummary extends StatelessWidget {
-  const SurveySummary(
+  const new(
     this.surveyEntry, {
     super.key,
     this.showChart = true,

@@ -9,7 +9,7 @@ import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 import 'drag_test_fakes.dart';
 
-class MockPerformDropEvent extends Mock implements PerformDropEvent {}
+class MockPerformDropEvent extends Mock implements PerformDropEvent;
 
 /// Fake DropSession that avoids Mock inheritance issues with Diagnosticable
 void main() {

@@ -44,7 +44,7 @@ const _saved = <SavedTaskFilter>[
 ];
 
 class _StubSavedController extends SavedTaskFiltersController {
-  _StubSavedController(this.seed);
+  new(this.seed);
 
   final List<SavedTaskFilter> seed;
 
@@ -53,7 +53,7 @@ class _StubSavedController extends SavedTaskFiltersController {
 }
 
 class _StubPinnedOnly extends SavedTaskFiltersPinnedOnlyController {
-  _StubPinnedOnly({required this.pinnedOnly});
+  new({required this.pinnedOnly});
 
   final bool pinnedOnly;
 
@@ -64,7 +64,7 @@ class _StubPinnedOnly extends SavedTaskFiltersPinnedOnlyController {
 /// Holds every batch filter update open until [release], so a test can act
 /// while a tapped filter is still landing.
 class _GatedJournalPageController extends FakeJournalPageController {
-  _GatedJournalPageController() : super(const JournalPageState());
+  new() : super(const JournalPageState());
 
   final _gate = Completer<void>();
 

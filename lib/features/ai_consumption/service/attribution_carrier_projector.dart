@@ -5,7 +5,7 @@ import 'package:lotti/features/ai_consumption/repository/consumption_repository.
 
 /// Rebuilds the local attribution read model from existing sync carriers.
 class AttributionCarrierProjector {
-  const AttributionCarrierProjector(this._repository);
+  const new(this._repository);
 
   final ConsumptionRepository _repository;
 

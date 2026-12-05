@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Shows streaming transcription progress with partial text.
 class EvolutionTranscriptionProgress extends StatelessWidget {
-  const EvolutionTranscriptionProgress({
+  const new({
     required this.partialTranscript,
     super.key,
   });

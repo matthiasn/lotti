@@ -146,7 +146,7 @@ Map<String, dynamic> generatedSuggestionArgs(
 }
 
 class GeneratedSuggestionItemSpec {
-  const GeneratedSuggestionItemSpec({
+  const new({
     required this.fingerprintSlot,
     required this.statusSlot,
   });
@@ -173,7 +173,7 @@ class GeneratedSuggestionItemSpec {
 }
 
 class GeneratedSuggestionChangeSetSpec {
-  const GeneratedSuggestionChangeSetSpec({
+  const new({
     required this.createdAtSlot,
     required this.items,
   });
@@ -211,7 +211,7 @@ class GeneratedSuggestionChangeSetSpec {
 }
 
 class GeneratedSuggestionActivitySpec {
-  const GeneratedSuggestionActivitySpec({
+  const new({
     required this.fingerprintSlot,
     required this.verdictSlot,
     required this.createdAtSlot,
@@ -254,7 +254,7 @@ class GeneratedSuggestionActivitySpec {
 }
 
 class GeneratedUnifiedSuggestionScenario {
-  const GeneratedUnifiedSuggestionScenario({
+  const new({
     required this.changeSets,
     required this.activity,
   });
@@ -340,7 +340,7 @@ enum GeneratedEditKind { otherTool, timeEntryEdit, legacyRunningTimer }
 
 /// Spec for one entry in the supersede-filter property input list.
 class GeneratedTimeEntryEditSpec {
-  const GeneratedTimeEntryEditSpec({
+  const new({
     required this.kind,
     required this.entrySlot,
     required this.fieldMask,

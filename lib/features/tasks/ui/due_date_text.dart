@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// Supports tapping to toggle between absolute (e.g., "Dec 24, 2025") and
 /// relative (e.g., "Due in 5 days") date display.
 class DueDateText extends StatefulWidget {
-  const DueDateText({
+  const new({
     required this.dueDate,
     super.key,
   });

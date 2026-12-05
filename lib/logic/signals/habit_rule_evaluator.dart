@@ -75,7 +75,7 @@ List<AutoCompleteRule> _normalizeChoiceChildren(
 /// evaluated day itself has an entry, which is what "any entry" rules use.
 @immutable
 class HabitLeafVerdict {
-  const HabitLeafVerdict({
+  const new({
     required this.rule,
     required this.satisfied,
     required this.present,
@@ -123,7 +123,7 @@ class HabitLeafVerdict {
 
 /// The outcome of evaluating a whole rule tree for one day.
 class HabitRuleVerdict {
-  const HabitRuleVerdict({required this.satisfied, required this.leaves});
+  const new({required this.satisfied, required this.leaves});
 
   final bool satisfied;
 
@@ -150,7 +150,7 @@ class HabitRuleVerdict {
 /// - habit: another habit's latest completion that day was a success;
 /// - `and` / `or` / `multiple(successes)` combine their children.
 class HabitRuleEvaluator {
-  const HabitRuleEvaluator();
+  const new();
 
   HabitRuleVerdict evaluate({
     required AutoCompleteRule rule,

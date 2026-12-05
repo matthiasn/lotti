@@ -47,7 +47,7 @@ typedef _ProfileSlotValue = ({
 /// [_modelOverrideConfigs] plus a corresponding dispatch branch in
 /// the skill inference runner.
 class _SkillModelOverrideConfig {
-  const _SkillModelOverrideConfig({
+  const new({
     required this.modality,
     required this.slotAccessor,
     required this.titleSelector,
@@ -562,7 +562,7 @@ class UnifiedAiModal {
 
 /// List of available AI skills for the current entity.
 class UnifiedAiSkillsList extends ConsumerStatefulWidget {
-  const UnifiedAiSkillsList({
+  const new({
     required this.journalEntity,
     required this.onSkillSelected,
     this.linkedFromId,
@@ -654,7 +654,7 @@ class _UnifiedAiSkillsListState extends ConsumerState<UnifiedAiSkillsList> {
 /// Subtle section header for the AI popup menu, aligned with the design
 /// system caption typography.
 class _SectionHeader extends StatelessWidget {
-  const _SectionHeader({required this.title});
+  const new({required this.title});
 
   final String title;
 

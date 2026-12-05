@@ -28,7 +28,7 @@ import 'package:material_ui/material_ui.dart';
 /// here the reader changes rather than reads, and because it belongs to the
 /// agent as a whole rather than to any one tab's log.
 class AgentInternalsPanel extends ConsumerWidget {
-  const AgentInternalsPanel({
+  const new({
     required this.agentId,
     required this.agentName,
     this.maintenance,
@@ -177,7 +177,7 @@ class AgentInternalsPanel extends ConsumerWidget {
 }
 
 class _Header extends StatelessWidget {
-  const _Header({
+  const new({
     required this.agentId,
     required this.title,
     required this.subtitle,

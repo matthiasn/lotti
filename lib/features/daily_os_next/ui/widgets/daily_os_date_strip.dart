@@ -68,7 +68,7 @@ DateTime _later(DateTime a, DateTime b) => a.isBefore(b) ? b : a;
 /// either; on a phone it is left out altogether and the picker's own
 /// Today action is the way back.
 class DailyOsDateStrip extends StatelessWidget {
-  const DailyOsDateStrip({
+  const new({
     required this.selected,
     required this.isToday,
     required this.onPrev,

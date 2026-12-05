@@ -39,7 +39,7 @@ Future<void> showPersonNoteSheet({
 
 /// The note sheet's body: the words, the pin, and the sheet's actions.
 class PersonNoteForm extends ConsumerStatefulWidget {
-  const PersonNoteForm({required this.person, this.note, super.key});
+  const new({required this.person, this.note, super.key});
 
   final RelationshipEntry person;
 

@@ -111,7 +111,7 @@ part 'goal_agent_detail_page_report_part.dart';
 /// durable conversation as a non-modal right-overlay drawer; mobile opens
 /// the same projection as a pushed page.
 class GoalAgentDetailPage extends ConsumerStatefulWidget {
-  const GoalAgentDetailPage({required this.agentId, super.key});
+  const new({required this.agentId, super.key});
 
   final String agentId;
 

@@ -627,7 +627,7 @@ void main() {
       () async {
         // Drop SettingsDb so the persist path is skipped entirely.
         if (getIt.isRegistered<SettingsDb>()) {
-          getIt.unregister<SettingsDb>();
+          await getIt.unregister<SettingsDb>();
         }
 
         await container

@@ -5,7 +5,7 @@ import 'package:lotti/features/sync/ui/matrix_stats/message_counts_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 class IncomingStats extends ConsumerStatefulWidget {
-  const IncomingStats({super.key});
+  const new({super.key});
 
   @override
   ConsumerState<IncomingStats> createState() => _IncomingStatsState();

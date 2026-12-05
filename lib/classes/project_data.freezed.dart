@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'project_data.dart';
@@ -9,6 +9,7 @@ part of 'project_data.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 ProjectStatus _$ProjectStatusFromJson(
@@ -67,16 +68,21 @@ $ProjectStatusCopyWith<ProjectStatus> get copyWith => _$ProjectStatusCopyWithImp
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectStatus&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+  final _this = this as ProjectStatus;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectStatus&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt)&&(identical(other.utcOffset, _this.utcOffset) || other.utcOffset == _this.utcOffset)&&(identical(other.timezone, _this.timezone) || other.timezone == _this.timezone)&&(identical(other.geolocation, _this.geolocation) || other.geolocation == _this.geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt,utcOffset,timezone,geolocation);
+int get hashCode {
+  final _this = this as ProjectStatus;
+  return Object.hash(runtimeType,_this.id,_this.createdAt,_this.utcOffset,_this.timezone,_this.geolocation);
+}
 
 @override
 String toString() {
-  return 'ProjectStatus(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, timezone: $timezone, geolocation: $geolocation)';
+  final _this = this as ProjectStatus;
+  return 'ProjectStatus(id: ${_this.id}, createdAt: ${_this.createdAt}, utcOffset: ${_this.utcOffset}, timezone: ${_this.timezone}, geolocation: ${_this.geolocation})';
 }
 
 
@@ -288,7 +294,7 @@ return archived(_that.id,_that.createdAt,_that.utcOffset,_that.timezone,_that.ge
 @JsonSerializable()
 
 class ProjectOpen implements ProjectStatus {
-  const ProjectOpen({required this.id, required this.createdAt, required this.utcOffset, this.timezone, this.geolocation, final  String? $type}): $type = $type ?? 'open';
+  const ProjectOpen({required this.id, required this.createdAt, required this.utcOffset, this.timezone, this.geolocation,  String? $type}): $type = $type ?? 'open';
   factory ProjectOpen.fromJson(Map<String, dynamic> json) => _$ProjectOpenFromJson(json);
 
 @override final  String id;
@@ -314,16 +320,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectOpen&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectOpen&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt,utcOffset,timezone,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,id,createdAt,utcOffset,timezone,geolocation);
+}
 
 @override
 String toString() {
-  return 'ProjectStatus.open(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, timezone: $timezone, geolocation: $geolocation)';
+    return 'ProjectStatus.open(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, timezone: $timezone, geolocation: $geolocation)';
 }
 
 
@@ -381,7 +389,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class ProjectActive implements ProjectStatus {
-  const ProjectActive({required this.id, required this.createdAt, required this.utcOffset, this.timezone, this.geolocation, final  String? $type}): $type = $type ?? 'active';
+  const ProjectActive({required this.id, required this.createdAt, required this.utcOffset, this.timezone, this.geolocation,  String? $type}): $type = $type ?? 'active';
   factory ProjectActive.fromJson(Map<String, dynamic> json) => _$ProjectActiveFromJson(json);
 
 @override final  String id;
@@ -407,16 +415,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectActive&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectActive&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt,utcOffset,timezone,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,id,createdAt,utcOffset,timezone,geolocation);
+}
 
 @override
 String toString() {
-  return 'ProjectStatus.active(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, timezone: $timezone, geolocation: $geolocation)';
+    return 'ProjectStatus.active(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, timezone: $timezone, geolocation: $geolocation)';
 }
 
 
@@ -474,7 +484,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class ProjectMonitoring implements ProjectStatus {
-  const ProjectMonitoring({required this.id, required this.createdAt, required this.utcOffset, this.timezone, this.geolocation, final  String? $type}): $type = $type ?? 'monitoring';
+  const ProjectMonitoring({required this.id, required this.createdAt, required this.utcOffset, this.timezone, this.geolocation,  String? $type}): $type = $type ?? 'monitoring';
   factory ProjectMonitoring.fromJson(Map<String, dynamic> json) => _$ProjectMonitoringFromJson(json);
 
 @override final  String id;
@@ -500,16 +510,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectMonitoring&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectMonitoring&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt,utcOffset,timezone,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,id,createdAt,utcOffset,timezone,geolocation);
+}
 
 @override
 String toString() {
-  return 'ProjectStatus.monitoring(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, timezone: $timezone, geolocation: $geolocation)';
+    return 'ProjectStatus.monitoring(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, timezone: $timezone, geolocation: $geolocation)';
 }
 
 
@@ -567,7 +579,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class ProjectOnHold implements ProjectStatus {
-  const ProjectOnHold({required this.id, required this.createdAt, required this.utcOffset, required this.reason, this.timezone, this.geolocation, final  String? $type}): $type = $type ?? 'onHold';
+  const ProjectOnHold({required this.id, required this.createdAt, required this.utcOffset, required this.reason, this.timezone, this.geolocation,  String? $type}): $type = $type ?? 'onHold';
   factory ProjectOnHold.fromJson(Map<String, dynamic> json) => _$ProjectOnHoldFromJson(json);
 
 @override final  String id;
@@ -594,16 +606,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectOnHold&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectOnHold&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.reason, reason) || other.reason == reason)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt,utcOffset,reason,timezone,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,id,createdAt,utcOffset,reason,timezone,geolocation);
+}
 
 @override
 String toString() {
-  return 'ProjectStatus.onHold(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, reason: $reason, timezone: $timezone, geolocation: $geolocation)';
+    return 'ProjectStatus.onHold(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, reason: $reason, timezone: $timezone, geolocation: $geolocation)';
 }
 
 
@@ -662,7 +676,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class ProjectCompleted implements ProjectStatus {
-  const ProjectCompleted({required this.id, required this.createdAt, required this.utcOffset, this.timezone, this.geolocation, final  String? $type}): $type = $type ?? 'completed';
+  const ProjectCompleted({required this.id, required this.createdAt, required this.utcOffset, this.timezone, this.geolocation,  String? $type}): $type = $type ?? 'completed';
   factory ProjectCompleted.fromJson(Map<String, dynamic> json) => _$ProjectCompletedFromJson(json);
 
 @override final  String id;
@@ -688,16 +702,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectCompleted&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectCompleted&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt,utcOffset,timezone,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,id,createdAt,utcOffset,timezone,geolocation);
+}
 
 @override
 String toString() {
-  return 'ProjectStatus.completed(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, timezone: $timezone, geolocation: $geolocation)';
+    return 'ProjectStatus.completed(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, timezone: $timezone, geolocation: $geolocation)';
 }
 
 
@@ -755,7 +771,7 @@ $GeolocationCopyWith<$Res>? get geolocation {
 @JsonSerializable()
 
 class ProjectArchived implements ProjectStatus {
-  const ProjectArchived({required this.id, required this.createdAt, required this.utcOffset, this.timezone, this.geolocation, final  String? $type}): $type = $type ?? 'archived';
+  const ProjectArchived({required this.id, required this.createdAt, required this.utcOffset, this.timezone, this.geolocation,  String? $type}): $type = $type ?? 'archived';
   factory ProjectArchived.fromJson(Map<String, dynamic> json) => _$ProjectArchivedFromJson(json);
 
 @override final  String id;
@@ -781,16 +797,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectArchived&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectArchived&&(identical(other.id, id) || other.id == id)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt)&&(identical(other.utcOffset, utcOffset) || other.utcOffset == utcOffset)&&(identical(other.timezone, timezone) || other.timezone == timezone)&&(identical(other.geolocation, geolocation) || other.geolocation == geolocation));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,createdAt,utcOffset,timezone,geolocation);
+int get hashCode {
+    return Object.hash(runtimeType,id,createdAt,utcOffset,timezone,geolocation);
+}
 
 @override
 String toString() {
-  return 'ProjectStatus.archived(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, timezone: $timezone, geolocation: $geolocation)';
+    return 'ProjectStatus.archived(id: $id, createdAt: $createdAt, utcOffset: $utcOffset, timezone: $timezone, geolocation: $geolocation)';
 }
 
 
@@ -864,16 +882,21 @@ $ProjectDataCopyWith<ProjectData> get copyWith => _$ProjectDataCopyWithImpl<Proj
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectData&&(identical(other.title, title) || other.title == title)&&(identical(other.status, status) || other.status == status)&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&const DeepCollectionEquality().equals(other.statusHistory, statusHistory)&&(identical(other.targetDate, targetDate) || other.targetDate == targetDate)&&(identical(other.profileId, profileId) || other.profileId == profileId)&&(identical(other.coverArtId, coverArtId) || other.coverArtId == coverArtId)&&(identical(other.coverArtCropX, coverArtCropX) || other.coverArtCropX == coverArtCropX));
+  final _this = this as ProjectData;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProjectData&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.status, _this.status) || other.status == _this.status)&&(identical(other.dateFrom, _this.dateFrom) || other.dateFrom == _this.dateFrom)&&(identical(other.dateTo, _this.dateTo) || other.dateTo == _this.dateTo)&&const DeepCollectionEquality().equals(other.statusHistory, _this.statusHistory)&&(identical(other.targetDate, _this.targetDate) || other.targetDate == _this.targetDate)&&(identical(other.profileId, _this.profileId) || other.profileId == _this.profileId)&&(identical(other.coverArtId, _this.coverArtId) || other.coverArtId == _this.coverArtId)&&(identical(other.coverArtCropX, _this.coverArtCropX) || other.coverArtCropX == _this.coverArtCropX));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,title,status,dateFrom,dateTo,const DeepCollectionEquality().hash(statusHistory),targetDate,profileId,coverArtId,coverArtCropX);
+int get hashCode {
+  final _this = this as ProjectData;
+  return Object.hash(runtimeType,_this.title,_this.status,_this.dateFrom,_this.dateTo,const DeepCollectionEquality().hash(_this.statusHistory),_this.targetDate,_this.profileId,_this.coverArtId,_this.coverArtCropX);
+}
 
 @override
 String toString() {
-  return 'ProjectData(title: $title, status: $status, dateFrom: $dateFrom, dateTo: $dateTo, statusHistory: $statusHistory, targetDate: $targetDate, profileId: $profileId, coverArtId: $coverArtId, coverArtCropX: $coverArtCropX)';
+  final _this = this as ProjectData;
+  return 'ProjectData(title: ${_this.title}, status: ${_this.status}, dateFrom: ${_this.dateFrom}, dateTo: ${_this.dateTo}, statusHistory: ${_this.statusHistory}, targetDate: ${_this.targetDate}, profileId: ${_this.profileId}, coverArtId: ${_this.coverArtId}, coverArtCropX: ${_this.coverArtCropX})';
 }
 
 
@@ -902,7 +925,7 @@ class _$ProjectDataCopyWithImpl<$Res>
 /// Create a copy of ProjectData
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? title = null,Object? status = null,Object? dateFrom = null,Object? dateTo = null,Object? statusHistory = null,Object? targetDate = freezed,Object? profileId = freezed,Object? coverArtId = freezed,Object? coverArtCropX = null,}) {
-  return _then(_self.copyWith(
+  return _then(ProjectData(
 title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,status: null == status ? _self.status : status // ignore: cast_nullable_to_non_nullable
 as ProjectStatus,dateFrom: null == dateFrom ? _self.dateFrom : dateFrom // ignore: cast_nullable_to_non_nullable
@@ -1062,7 +1085,7 @@ return $default(_that.title,_that.status,_that.dateFrom,_that.dateTo,_that.statu
 @JsonSerializable()
 
 class _ProjectData implements ProjectData {
-  const _ProjectData({required this.title, required this.status, required this.dateFrom, required this.dateTo, final  List<ProjectStatus> statusHistory = const [], this.targetDate, this.profileId, this.coverArtId, this.coverArtCropX = 0.5}): _statusHistory = statusHistory;
+  const _ProjectData({required this.title, required this.status, required this.dateFrom, required this.dateTo,  List<ProjectStatus> statusHistory = const [], this.targetDate, this.profileId, this.coverArtId, this.coverArtCropX = 0.5}): _statusHistory = statusHistory;
   factory _ProjectData.fromJson(Map<String, dynamic> json) => _$ProjectDataFromJson(json);
 
 @override final  String title;
@@ -1097,16 +1120,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProjectData&&(identical(other.title, title) || other.title == title)&&(identical(other.status, status) || other.status == status)&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&const DeepCollectionEquality().equals(other._statusHistory, _statusHistory)&&(identical(other.targetDate, targetDate) || other.targetDate == targetDate)&&(identical(other.profileId, profileId) || other.profileId == profileId)&&(identical(other.coverArtId, coverArtId) || other.coverArtId == coverArtId)&&(identical(other.coverArtCropX, coverArtCropX) || other.coverArtCropX == coverArtCropX));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ProjectData&&(identical(other.title, title) || other.title == title)&&(identical(other.status, status) || other.status == status)&&(identical(other.dateFrom, dateFrom) || other.dateFrom == dateFrom)&&(identical(other.dateTo, dateTo) || other.dateTo == dateTo)&&const DeepCollectionEquality().equals(other.statusHistory, _statusHistory)&&(identical(other.targetDate, targetDate) || other.targetDate == targetDate)&&(identical(other.profileId, profileId) || other.profileId == profileId)&&(identical(other.coverArtId, coverArtId) || other.coverArtId == coverArtId)&&(identical(other.coverArtCropX, coverArtCropX) || other.coverArtCropX == coverArtCropX));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,title,status,dateFrom,dateTo,const DeepCollectionEquality().hash(_statusHistory),targetDate,profileId,coverArtId,coverArtCropX);
+int get hashCode {
+    return Object.hash(runtimeType,title,status,dateFrom,dateTo,const DeepCollectionEquality().hash(_statusHistory),targetDate,profileId,coverArtId,coverArtCropX);
+}
 
 @override
 String toString() {
-  return 'ProjectData(title: $title, status: $status, dateFrom: $dateFrom, dateTo: $dateTo, statusHistory: $statusHistory, targetDate: $targetDate, profileId: $profileId, coverArtId: $coverArtId, coverArtCropX: $coverArtCropX)';
+    return 'ProjectData(title: $title, status: $status, dateFrom: $dateFrom, dateTo: $dateTo, statusHistory: $statusHistory, targetDate: $targetDate, profileId: $profileId, coverArtId: $coverArtId, coverArtCropX: $coverArtCropX)';
 }
 
 

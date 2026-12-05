@@ -107,7 +107,7 @@ String markdownImageHost(String imageUrl) {
 /// broken-image glyph and [label], in the low-emphasis ink, read by a screen
 /// reader as the label alone.
 class MarkdownImageNotice extends StatelessWidget {
-  const MarkdownImageNotice({required this.label, super.key});
+  const new({required this.label, super.key});
 
   final String label;
 

@@ -284,7 +284,7 @@ class _CapturingContactLauncher implements ContactLauncher {
 /// The device-local post-call marker, seeded for the one capture that shows
 /// the offer and empty for every other.
 class _StubPendingInteractionStore implements PendingInteractionStore {
-  _StubPendingInteractionStore([this._pending]);
+  new([this._pending]);
 
   final PendingInteraction? _pending;
 
@@ -306,7 +306,7 @@ class _StubPendingInteractionStore implements PendingInteractionStore {
 
 /// An address book with a handful of penguins in it, for the import capture.
 class _StubContactsService implements ContactsService {
-  _StubContactsService(this.contacts);
+  new(this.contacts);
 
   final List<ImportedContact> contacts;
 
@@ -333,7 +333,7 @@ class _StubContactsService implements ContactsService {
 /// the app opens it in rather than as a detached widget.
 /// Serves fixed linked responses: the summary a capture's sort wrote.
 class _FixedResponses extends LinkedAiResponsesController {
-  _FixedResponses(super.entryId, this.responses);
+  new(super.entryId, this.responses);
 
   final List<AiResponseEntry> responses;
 
@@ -351,7 +351,7 @@ Future<void> _pushEditor(BuildContext context, String? relationshipId) =>
     );
 
 class _ModalHost extends StatelessWidget {
-  const _ModalHost({required this.open});
+  const new({required this.open});
 
   final Future<void> Function(BuildContext context) open;
 
@@ -515,25 +515,23 @@ void main() {
     String title, {
     TaskStatus? status,
     DateTime? due,
-  }) =>
-      JournalEntity.task(
-            meta: meta(id),
-            data: TaskData(
-              status:
-                  status ??
-                  TaskStatus.open(
-                    id: 'ts-$id',
-                    createdAt: _now,
-                    utcOffset: 0,
-                  ),
-              dateFrom: _now,
-              dateTo: _now,
-              statusHistory: const [],
-              title: title,
-              due: due,
-            ),
-          )
-          as Task;
+  }) => JournalEntity.task(
+    meta: meta(id),
+    data: TaskData(
+      status:
+          status ??
+          TaskStatus.open(
+            id: 'ts-$id',
+            createdAt: _now,
+            utcOffset: 0,
+          ),
+      dateFrom: _now,
+      dateTo: _now,
+      statusHistory: const [],
+      title: title,
+      due: due,
+    ),
+  ) as Task;
 
   // Pip is the person every detail capture is about: enrolled, weekly, and
   // twelve days since the last call — five days over, so the header, the
@@ -767,28 +765,27 @@ void main() {
 
   AgentReportEntity briefing({DateTime? createdAt, String band = 'thriving'}) =>
       AgentDomainEntity.agentReport(
-            id: 'report-pip',
-            agentId: agentId,
-            scope: AgentReportScopes.current,
-            createdAt: createdAt ?? _now.subtract(const Duration(hours: 3)),
-            vectorClock: null,
-            content:
-                'Pip has been steady across three check-ins. The launch '
-                'slip is the live thread; the krill contract is the thing '
-                'they asked you to carry.\n\n'
-                '- Two calls and one visit since July.\n'
-                '- Sentiment has not dipped below neutral.\n'
-                '- The pad-3 decision is settled — leave it alone.',
-            tldr:
-                'Pip is in good spirits but the krill contract deadline is '
-                'the thing to bring up.',
-            provenance: {
-              RelationshipReportProvenanceKeys.healthBand: band,
-              RelationshipReportProvenanceKeys.healthRationale:
-                  'Three check-ins in five weeks, none strained.',
-            },
-          )
-          as AgentReportEntity;
+        id: 'report-pip',
+        agentId: agentId,
+        scope: AgentReportScopes.current,
+        createdAt: createdAt ?? _now.subtract(const Duration(hours: 3)),
+        vectorClock: null,
+        content:
+            'Pip has been steady across three check-ins. The launch '
+            'slip is the live thread; the krill contract is the thing '
+            'they asked you to carry.\n\n'
+            '- Two calls and one visit since July.\n'
+            '- Sentiment has not dipped below neutral.\n'
+            '- The pad-3 decision is settled — leave it alone.',
+        tldr:
+            'Pip is in good spirits but the krill contract deadline is '
+            'the thing to bring up.',
+        provenance: {
+          RelationshipReportProvenanceKeys.healthBand: band,
+          RelationshipReportProvenanceKeys.healthRationale:
+              'Three check-ins in five weeks, none strained.',
+        },
+      ) as AgentReportEntity;
 
   ResolvedAgentSetup resolvedSetup() => ResolvedAgentSetup(
     status: AgentSetupResolutionStatus.resolved,
@@ -954,24 +951,23 @@ void main() {
     linkedAiResponsesControllerProvider('pip-voice-note').overrideWith(
       () => _FixedResponses('pip-voice-note', [
         JournalEntity.aiResponse(
-              meta: Metadata(
-                id: 'pip-voice-note-summary',
-                createdAt: _now,
-                updatedAt: _now,
-                dateFrom: _now,
-                dateTo: _now,
-              ),
-              data: const AiResponseData(
-                model: 'glm-5.2',
-                systemMessage: '',
-                prompt: '',
-                thoughts: '',
-                response: 'The crew wants a send-off after the launch.',
-                oneLiner: 'The crew wants a send-off after the launch.',
-                type: AiResponseType.audioSummary,
-              ),
-            )
-            as AiResponseEntry,
+          meta: Metadata(
+            id: 'pip-voice-note-summary',
+            createdAt: _now,
+            updatedAt: _now,
+            dateFrom: _now,
+            dateTo: _now,
+          ),
+          data: const AiResponseData(
+            model: 'glm-5.2',
+            systemMessage: '',
+            prompt: '',
+            thoughts: '',
+            response: 'The crew wants a send-off after the launch.',
+            oneLiner: 'The crew wants a send-off after the launch.',
+            type: AiResponseType.audioSummary,
+          ),
+        ) as AiResponseEntry,
       ]),
     ),
     // The launch call's recording carries the one line a spoken check-in
@@ -979,28 +975,27 @@ void main() {
     linkedAiResponsesControllerProvider('take-pip-3').overrideWith(
       () => _FixedResponses('take-pip-3', [
         JournalEntity.aiResponse(
-              meta: Metadata(
-                id: 'take-pip-3-summary',
-                createdAt: _now,
-                updatedAt: _now,
-                dateFrom: _now,
-                dateTo: _now,
-              ),
-              data: const AiResponseData(
-                model: 'glm-5.2',
-                systemMessage: '',
-                prompt: '',
-                thoughts: '',
-                response:
-                    'The launch slips a week; Pip wants the krill '
-                    'contract signed first.',
-                oneLiner:
-                    'The launch slips a week; Pip wants the krill '
-                    'contract signed first.',
-                type: AiResponseType.audioSummary,
-              ),
-            )
-            as AiResponseEntry,
+          meta: Metadata(
+            id: 'take-pip-3-summary',
+            createdAt: _now,
+            updatedAt: _now,
+            dateFrom: _now,
+            dateTo: _now,
+          ),
+          data: const AiResponseData(
+            model: 'glm-5.2',
+            systemMessage: '',
+            prompt: '',
+            thoughts: '',
+            response:
+                'The launch slips a week; Pip wants the krill '
+                'contract signed first.',
+            oneLiner:
+                'The launch slips a week; Pip wants the krill '
+                'contract signed first.',
+            type: AiResponseType.audioSummary,
+          ),
+        ) as AiResponseEntry,
       ]),
     ),
     agentReportProvider(agentId).overrideWith((ref) async => report),
@@ -3454,7 +3449,7 @@ void main() {
 /// launcher docked over its bottom edge, carrying the list's create action
 /// exactly as the app shell hands it over.
 class _PeopleUnderLauncher extends StatelessWidget {
-  const _PeopleUnderLauncher();
+  const new();
 
   @override
   Widget build(BuildContext context) {

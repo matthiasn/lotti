@@ -16,7 +16,7 @@ enum DesignSystemCalendarDateCardVisualState {
 /// tokens via [CalendarPickerGeometry], and dims itself when [onPressed] is
 /// null. Pass [forcedState] to pin a visual state for showcases/tests.
 class DesignSystemCalendarDateCard extends StatefulWidget {
-  const DesignSystemCalendarDateCard({
+  const new({
     required this.weekdayLabel,
     required this.dayLabel,
     required this.selected,
@@ -155,14 +155,14 @@ class _DesignSystemCalendarDateCardState
 }
 
 class _CalendarDateCardStyleSpec {
-  const _CalendarDateCardStyleSpec({
+  const new({
     required this.backgroundColor,
     required this.weekdayColor,
     required this.dayColor,
     this.borderColor,
   });
 
-  factory _CalendarDateCardStyleSpec.fromTokens({
+  factory fromTokens({
     required DsTokens tokens,
     required bool selected,
     required DesignSystemCalendarDateCardVisualState visualState,

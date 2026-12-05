@@ -102,7 +102,7 @@ AudioRecorderState _recordingRecorderState({required String linkedId}) =>
 /// Fallback shell so mocktail's `any<BuildContext>()` matcher has a
 /// valid prototype value for null safety. The instance is never
 /// interacted with — it only needs to exist.
-class _FakeBuildContext extends Fake implements BuildContext {}
+class _FakeBuildContext extends Fake implements BuildContext;
 
 /// Builds a timer entry whose dateTo - dateFrom == [elapsed]. Used to
 /// drive the live-elapsed-time readout the bar shows while tracking.

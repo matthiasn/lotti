@@ -59,8 +59,7 @@ import '../../../../../widget_test_utils.dart';
 /// Fake completion controller bound to the checklist fixture id, so the
 /// checklist card can surface its `done/total` progress chip + bar.
 class _FakeChecklistCompletion extends ChecklistCompletionController {
-  _FakeChecklistCompletion()
-    : super(const (id: 'test-checklist-id', taskId: null));
+  new() : super(const (id: 'test-checklist-id', taskId: null));
 
   @override
   Future<ChecklistCompletionState> build() async =>
@@ -71,8 +70,7 @@ class _FakeChecklistCompletion extends ChecklistCompletionController {
 /// completion counts still loading — used to verify the chip + bar are reserved
 /// from the entity's item count before the async counts arrive.
 class _LoadingChecklistCompletion extends ChecklistCompletionController {
-  _LoadingChecklistCompletion()
-    : super(const (id: 'test-checklist-id', taskId: null));
+  new() : super(const (id: 'test-checklist-id', taskId: null));
 
   @override
   Future<ChecklistCompletionState> build() =>

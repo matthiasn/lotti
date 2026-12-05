@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// workout type plus the formatted energy/duration text. Pass `showChart:
 /// false` for the compact list-card variant.
 class WorkoutSummary extends StatelessWidget {
-  const WorkoutSummary(
+  const new(
     this.workoutEntry, {
     this.showChart = true,
     super.key,

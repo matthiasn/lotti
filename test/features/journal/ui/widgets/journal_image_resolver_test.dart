@@ -315,13 +315,11 @@ void main() {
   group('boundedFileImage', () {
     test('caps each axis to its own bound at the pixel ratio, keeping the '
         'aspect ratio — a banner strip is wide, not square', () {
-      final provider =
-          boundedFileImage(
-                '/p/a.jpg',
-                bounds: const Size(402, 96),
-                devicePixelRatio: 2,
-              )
-              as ResizeImage;
+      final provider = boundedFileImage(
+        '/p/a.jpg',
+        bounds: const Size(402, 96),
+        devicePixelRatio: 2,
+      ) as ResizeImage;
       expect(provider.width, 804);
       expect(provider.height, 192);
       expect(provider.policy, ResizeImagePolicy.fit);
@@ -336,9 +334,11 @@ void main() {
       (Size(1000000000, 0.2), 10000, 1),
     ]) {
       test('$bounds decodes at $width x $height', () {
-        final provider =
-            boundedFileImage('/p/a.jpg', bounds: bounds, devicePixelRatio: 1)
-                as ResizeImage;
+        final provider = boundedFileImage(
+          '/p/a.jpg',
+          bounds: bounds,
+          devicePixelRatio: 1,
+        ) as ResizeImage;
         expect((provider.width, provider.height), (width, height));
       });
     }
@@ -362,9 +362,11 @@ void main() {
   group('cappedFileImage', () {
     test('caps both axes to the slot at the device pixel ratio, keeping the '
         'aspect ratio', () {
-      final provider =
-          cappedFileImage('/p/a.jpg', size: 40, devicePixelRatio: 3)
-              as ResizeImage;
+      final provider = cappedFileImage(
+        '/p/a.jpg',
+        size: 40,
+        devicePixelRatio: 3,
+      ) as ResizeImage;
       expect(provider.width, 120);
       expect(provider.height, 120);
       expect(
@@ -375,20 +377,20 @@ void main() {
     });
 
     test('rounds the cap and never lets it reach zero', () {
-      final provider =
-          cappedFileImage('/p/a.jpg', size: 0.2, devicePixelRatio: 1)
-              as ResizeImage;
+      final provider = cappedFileImage(
+        '/p/a.jpg',
+        size: 0.2,
+        devicePixelRatio: 1,
+      ) as ResizeImage;
       expect(provider.width, 1);
     });
 
     test("clamps an absurd slot to the decoder's ceiling", () {
-      final provider =
-          cappedFileImage(
-                '/p/a.jpg',
-                size: 1000000000,
-                devicePixelRatio: 4,
-              )
-              as ResizeImage;
+      final provider = cappedFileImage(
+        '/p/a.jpg',
+        size: 1000000000,
+        devicePixelRatio: 4,
+      ) as ResizeImage;
       expect(provider.width, 10000);
     });
 

@@ -14,7 +14,7 @@ import 'package:uuid/uuid.dart';
 /// Audio stays on this device; a missing model fails without downloading or
 /// selecting another provider. The archived recording is never modified.
 class SherpaTranscriptionRepository {
-  SherpaTranscriptionRepository({
+  new({
     required this.models,
     this.decode = runSherpaWorker,
     this.convert = convertM4aBytesToTemporaryWav,

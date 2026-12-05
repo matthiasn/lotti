@@ -24,7 +24,7 @@ abstract interface class TtsAudioFocus {
 
 /// The focus on a desktop, which has no audio session to claim: nothing.
 class NoTtsAudioFocus implements TtsAudioFocus {
-  const NoTtsAudioFocus();
+  const new();
 
   @override
   Future<void> acquire() async {}
@@ -62,7 +62,7 @@ final AudioSessionConfiguration ttsAudioSessionConfiguration =
 /// voice to play as it did before — in the foreground — and never stops it
 /// from speaking. Its failures are logged, not thrown.
 class SessionTtsAudioFocus implements TtsAudioFocus {
-  SessionTtsAudioFocus({
+  new({
     Future<AudioSession> Function()? session,
     this.logger,
   }) : _session = session ?? (() => AudioSession.instance);

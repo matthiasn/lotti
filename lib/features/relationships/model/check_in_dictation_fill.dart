@@ -8,7 +8,7 @@ enum CheckInContextField { type, start, duration }
 /// What the composer's context chips hold: how, when and for how long.
 @immutable
 class CheckInContext {
-  const CheckInContext({
+  const new({
     required this.type,
     required this.start,
     required this.duration,
@@ -34,7 +34,7 @@ class CheckInContext {
 
 /// The chips after a dictation filled them, and which ones it filled.
 class CheckInDictationFill {
-  const CheckInDictationFill({required this.context, required this.filled});
+  const new({required this.context, required this.filled});
 
   final CheckInContext context;
   final Set<CheckInContextField> filled;

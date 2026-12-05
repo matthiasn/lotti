@@ -51,7 +51,7 @@ const domainGlyphAllowlist = <String>{
 
 /// One file's outstanding debt.
 class FileDebt {
-  const FileDebt(this.path, this.count);
+  const new(this.path, this.count);
 
   final String path;
   final int count;
@@ -59,7 +59,7 @@ class FileDebt {
 
 /// A single rule violation, phrased as something the reader can act on.
 class IconViolation {
-  const IconViolation(this.path, this.message);
+  const new(this.path, this.message);
 
   final String path;
   final String message;
@@ -70,7 +70,7 @@ class IconViolation {
 
 /// The result of a scan: what each file still owes, and what broke the rules.
 class GuardResult {
-  const GuardResult(this.debt, this.violations);
+  const new(this.debt, this.violations);
 
   final Map<String, int> debt;
   final List<IconViolation> violations;

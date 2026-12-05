@@ -8,19 +8,19 @@ part of 'sync_isolate_protocol.dart';
 /// Something the worker asks the host. Each query has exactly one reply; the
 /// result type each one answers with is documented on it.
 sealed class SyncIsolateHostQuery {
-  const SyncIsolateHostQuery();
+  const new();
 }
 
 /// The settings value under [key]. Answered with `String?`.
 final class SyncIsolateHostSettingsGet extends SyncIsolateHostQuery {
-  const SyncIsolateHostSettingsGet(this.key);
+  const new(this.key);
 
   final String key;
 }
 
 /// Stores [value] under [key]. Answered with the `int` the store reports.
 final class SyncIsolateHostSettingsSet extends SyncIsolateHostQuery {
-  const SyncIsolateHostSettingsSet(this.key, this.value);
+  const new(this.key, this.value);
 
   final String key;
   final String value;
@@ -28,7 +28,7 @@ final class SyncIsolateHostSettingsSet extends SyncIsolateHostQuery {
 
 /// Removes [key]. Answered with `null`.
 final class SyncIsolateHostSettingsRemove extends SyncIsolateHostQuery {
-  const SyncIsolateHostSettingsRemove(this.key);
+  const new(this.key);
 
   final String key;
 }
@@ -36,7 +36,7 @@ final class SyncIsolateHostSettingsRemove extends SyncIsolateHostQuery {
 /// The journal rows for [ids], deleted ones included. Answered with
 /// `Map<String, JournalEntity>`.
 final class SyncIsolateHostJournalEntities extends SyncIsolateHostQuery {
-  const SyncIsolateHostJournalEntities(this.ids);
+  const new(this.ids);
 
   final List<String> ids;
 }
@@ -44,7 +44,7 @@ final class SyncIsolateHostJournalEntities extends SyncIsolateHostQuery {
 /// The open conflict version of [id] stamped [vectorClock]. Answered with
 /// `JournalEntity?`.
 final class SyncIsolateHostOpenConflictVersion extends SyncIsolateHostQuery {
-  const SyncIsolateHostOpenConflictVersion({
+  const new({
     required this.id,
     required this.vectorClock,
   });
@@ -55,21 +55,21 @@ final class SyncIsolateHostOpenConflictVersion extends SyncIsolateHostQuery {
 
 /// A journal config flag. Answered with `bool`.
 final class SyncIsolateHostConfigFlag extends SyncIsolateHostQuery {
-  const SyncIsolateHostConfigFlag(this.flagName);
+  const new(this.flagName);
 
   final String flagName;
 }
 
 /// This device's vector-clock host id. Answered with `String?`.
 final class SyncIsolateHostVectorClockHost extends SyncIsolateHostQuery {
-  const SyncIsolateHostVectorClockHost();
+  const new();
 }
 
 /// Whether the local agent record at [relativePath] already dominates
 /// [incomingVectorClock], so ingestion may skip the download. Answered with
 /// `bool`.
 final class SyncIsolateHostLocalVcDominates extends SyncIsolateHostQuery {
-  const SyncIsolateHostLocalVcDominates({
+  const new({
     required this.relativePath,
     required this.incomingVectorClock,
   });
@@ -81,7 +81,7 @@ final class SyncIsolateHostLocalVcDominates extends SyncIsolateHostQuery {
 /// A [query] on its way to the host, numbered so its reply finds the worker
 /// waiting for it.
 final class SyncIsolateHostRequest {
-  const SyncIsolateHostRequest({required this.requestId, required this.query});
+  const new({required this.requestId, required this.query});
 
   final int requestId;
   final SyncIsolateHostQuery query;
@@ -89,10 +89,9 @@ final class SyncIsolateHostRequest {
 
 /// The host's answer to the request numbered [requestId].
 final class SyncIsolateHostReply {
-  const SyncIsolateHostReply.success(this.requestId, this.result)
-    : failure = null;
+  const new success(this.requestId, this.result) : failure = null;
 
-  const SyncIsolateHostReply.failure(
+  const new failure(
     this.requestId,
     SyncIsolateFailure this.failure,
   ) : result = null;

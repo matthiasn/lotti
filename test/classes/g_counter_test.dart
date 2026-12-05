@@ -10,23 +10,24 @@ const _hostCount = 4;
 
 extension _AnyGCounter on glados.Any {
   /// An arbitrary G-counter over hosts `h0..h{n-1}` with small counts.
-  glados.Generator<GCounter> get gCounter => glados.ListAnys(this)
-      .listWithLengthInRange(
-        0,
-        6,
-        glados.CombinableAny(this).combine2(
-          glados.IntAnys(this).intInRange(0, _hostCount),
-          glados.IntAnys(this).intInRange(0, 30),
-          (int host, int count) => MapEntry('h$host', count),
-        ),
-      )
-      .map((entries) {
-        final byHost = <String, int>{};
-        for (final entry in entries) {
-          byHost[entry.key] = (byHost[entry.key] ?? 0) + entry.value;
-        }
-        return GCounter(byHost);
-      });
+  glados.Generator<GCounter> get gCounter =>
+      glados.ListAnys(this)
+          .listWithLengthInRange(
+            0,
+            6,
+            glados.CombinableAny(this).combine2(
+              glados.IntAnys(this).intInRange(0, _hostCount),
+              glados.IntAnys(this).intInRange(0, 30),
+              (int host, int count) => MapEntry('h$host', count),
+            ),
+          )
+          .map((entries) {
+            final byHost = <String, int>{};
+            for (final entry in entries) {
+              byHost[entry.key] = (byHost[entry.key] ?? 0) + entry.value;
+            }
+            return GCounter(byHost);
+          });
 
   /// A list of replica indices (`0..{_hostCount-1}`) — one entry per increment,
   /// naming which replica made it. Models N increments spread across devices.

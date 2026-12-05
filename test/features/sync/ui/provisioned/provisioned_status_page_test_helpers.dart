@@ -3,7 +3,7 @@ import 'package:lotti/features/sync/state/matrix_unverified_provider.dart';
 import 'package:lotti/features/sync/state/sync_devices_provider.dart';
 
 class FakeMatrixUnverifiedController extends MatrixUnverifiedController {
-  FakeMatrixUnverifiedController(this.devices);
+  new(this.devices);
 
   final List<SyncDeviceInfo> devices;
 
@@ -12,7 +12,7 @@ class FakeMatrixUnverifiedController extends MatrixUnverifiedController {
 }
 
 class FakeSyncDevicesController extends SyncDevicesController {
-  FakeSyncDevicesController(this.devices);
+  new(this.devices);
 
   final List<SyncDeviceInfo> devices;
 
@@ -23,7 +23,7 @@ class FakeSyncDevicesController extends SyncDevicesController {
 /// Counts how many times [build] runs so tests can assert that the provider
 /// was invalidated (re-built) by code under test.
 class CountingMatrixUnverifiedController extends MatrixUnverifiedController {
-  CountingMatrixUnverifiedController(this.devices, this.buildCount);
+  new(this.devices, this.buildCount);
 
   final List<SyncDeviceInfo> devices;
   final List<int> buildCount;

@@ -7,7 +7,7 @@ import 'package:lotti/features/sync/isolate/sync_isolate_protocol.dart';
 import 'package:lotti/features/sync/matrix/pipeline/attachment_descriptor.dart';
 import 'package:mocktail/mocktail.dart';
 
-class _MockIsolateSyncService extends Mock implements IsolateSyncService {}
+class _MockIsolateSyncService extends Mock implements IsolateSyncService;
 
 /// The apply step's two client lookups as commands to the worker.
 void main() {

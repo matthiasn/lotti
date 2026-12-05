@@ -28,16 +28,16 @@ part 'provisioning_controller.freezed.dart';
 /// minted handover string for chaining a further device.
 @freezed
 sealed class ProvisioningState with _$ProvisioningState {
-  const factory ProvisioningState.initial() = _Initial;
-  const factory ProvisioningState.bundleDecoded(
+  const factory initial() = _Initial;
+  const factory bundleDecoded(
     SyncProvisioningBundle bundle,
   ) = _BundleDecoded;
-  const factory ProvisioningState.loggingIn() = _LoggingIn;
-  const factory ProvisioningState.joiningRoom() = _JoiningRoom;
-  const factory ProvisioningState.rotatingPassword() = _RotatingPassword;
-  const factory ProvisioningState.ready(String handoverBase64) = _Ready;
-  const factory ProvisioningState.done() = _Done;
-  const factory ProvisioningState.error(ProvisioningError error) = _Error;
+  const factory loggingIn() = _LoggingIn;
+  const factory joiningRoom() = _JoiningRoom;
+  const factory rotatingPassword() = _RotatingPassword;
+  const factory ready(String handoverBase64) = _Ready;
+  const factory done() = _Done;
+  const factory error(ProvisioningError error) = _Error;
 }
 
 /// Unsigned bundle schema version. Bumped from 1 to 2 when the `kind`
@@ -53,7 +53,7 @@ provisioningControllerProvider =
     );
 
 class ProvisioningController extends Notifier<ProvisioningState> {
-  ProvisioningController({
+  new({
     OnboardingSyncService? onboardingSyncService,
     Future<Ed25519> Function()? ed25519Loader,
     this._trust = kLottiSyncBundleTrust,

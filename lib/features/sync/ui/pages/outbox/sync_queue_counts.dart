@@ -26,7 +26,7 @@ import 'package:material_ui/material_ui.dart';
 /// accessible label keeps the exact figure — a screen reader has no width
 /// problem to solve.
 class SyncQueueCounts extends ConsumerWidget {
-  const SyncQueueCounts({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -93,7 +93,7 @@ class SyncQueueCounts extends ConsumerWidget {
 
 /// One direction's queue depth, rendered as quiet metadata.
 class _SyncQueueCount extends StatelessWidget {
-  const _SyncQueueCount({
+  const new({
     required this.label,
     required this.semanticLabel,
   });

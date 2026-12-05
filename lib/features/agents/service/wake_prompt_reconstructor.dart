@@ -32,7 +32,7 @@ class WakePromptReconstructor {
   /// features that own those payload formats (see
   /// [promptLogWrapRenderersProvider]). Defaults to empty, which reconstructs
   /// every record with [renderPlainPromptLogWrap].
-  WakePromptReconstructor({
+  new({
     required this.syncService,
     this.domainLogger,
     this.wrapRenderers = const <String, PromptLogWrapRenderer>{},

@@ -39,7 +39,7 @@ part 'real_day_agent_projection.dart';
 /// `ensureReflectionEntry`, `recordCarryoverDecision` and
 /// `generateTomorrowNote` call [DayAgentShutdownService].
 class RealDayAgent implements DayAgentInterface {
-  RealDayAgent({
+  new({
     required this.captureService,
     required this.planService,
     required this.dayAgentService,
@@ -700,7 +700,7 @@ class RealDayAgent implements DayAgentInterface {
 /// real error states instead of being papered over with placeholder
 /// blocks.
 class DayAgentInteractionException implements Exception {
-  const DayAgentInteractionException(this.message);
+  const new(this.message);
 
   final String message;
 

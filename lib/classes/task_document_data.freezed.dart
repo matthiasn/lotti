@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'task_document_data.dart';
@@ -9,6 +9,7 @@ part of 'task_document_data.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 
@@ -31,16 +32,21 @@ $TaskDocumentDataCopyWith<TaskDocumentData> get copyWith => _$TaskDocumentDataCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskDocumentData&&(identical(other.title, title) || other.title == title)&&(identical(other.current, current) || other.current == current));
+  final _this = this as TaskDocumentData;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskDocumentData&&(identical(other.title, _this.title) || other.title == _this.title)&&(identical(other.current, _this.current) || other.current == _this.current));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,title,current);
+int get hashCode {
+  final _this = this as TaskDocumentData;
+  return Object.hash(runtimeType,_this.title,_this.current);
+}
 
 @override
 String toString() {
-  return 'TaskDocumentData(title: $title, current: $current)';
+  final _this = this as TaskDocumentData;
+  return 'TaskDocumentData(title: ${_this.title}, current: ${_this.current})';
 }
 
 
@@ -69,7 +75,7 @@ class _$TaskDocumentDataCopyWithImpl<$Res>
 /// Create a copy of TaskDocumentData
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? title = null,Object? current = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(TaskDocumentData(
 title: null == title ? _self.title : title // ignore: cast_nullable_to_non_nullable
 as String,current: freezed == current ? _self.current : current // ignore: cast_nullable_to_non_nullable
 as TaskDocumentVersionRef?,
@@ -247,16 +253,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TaskDocumentData&&(identical(other.title, title) || other.title == title)&&(identical(other.current, current) || other.current == current));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TaskDocumentData&&(identical(other.title, title) || other.title == title)&&(identical(other.current, current) || other.current == current));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,title,current);
+int get hashCode {
+    return Object.hash(runtimeType,title,current);
+}
 
 @override
 String toString() {
-  return 'TaskDocumentData(title: $title, current: $current)';
+    return 'TaskDocumentData(title: $title, current: $current)';
 }
 
 
@@ -327,16 +335,21 @@ $TaskDocumentVersionRefCopyWith<TaskDocumentVersionRef> get copyWith => _$TaskDo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskDocumentVersionRef&&(identical(other.id, id) || other.id == id)&&(identical(other.number, number) || other.number == number)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+  final _this = this as TaskDocumentVersionRef;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskDocumentVersionRef&&(identical(other.id, _this.id) || other.id == _this.id)&&(identical(other.number, _this.number) || other.number == _this.number)&&(identical(other.createdAt, _this.createdAt) || other.createdAt == _this.createdAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,number,createdAt);
+int get hashCode {
+  final _this = this as TaskDocumentVersionRef;
+  return Object.hash(runtimeType,_this.id,_this.number,_this.createdAt);
+}
 
 @override
 String toString() {
-  return 'TaskDocumentVersionRef(id: $id, number: $number, createdAt: $createdAt)';
+  final _this = this as TaskDocumentVersionRef;
+  return 'TaskDocumentVersionRef(id: ${_this.id}, number: ${_this.number}, createdAt: ${_this.createdAt})';
 }
 
 
@@ -365,7 +378,7 @@ class _$TaskDocumentVersionRefCopyWithImpl<$Res>
 /// Create a copy of TaskDocumentVersionRef
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? id = null,Object? number = null,Object? createdAt = null,}) {
-  return _then(_self.copyWith(
+  return _then(TaskDocumentVersionRef(
 id: null == id ? _self.id : id // ignore: cast_nullable_to_non_nullable
 as String,number: null == number ? _self.number : number // ignore: cast_nullable_to_non_nullable
 as int,createdAt: null == createdAt ? _self.createdAt : createdAt // ignore: cast_nullable_to_non_nullable
@@ -533,16 +546,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TaskDocumentVersionRef&&(identical(other.id, id) || other.id == id)&&(identical(other.number, number) || other.number == number)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TaskDocumentVersionRef&&(identical(other.id, id) || other.id == id)&&(identical(other.number, number) || other.number == number)&&(identical(other.createdAt, createdAt) || other.createdAt == createdAt));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,id,number,createdAt);
+int get hashCode {
+    return Object.hash(runtimeType,id,number,createdAt);
+}
 
 @override
 String toString() {
-  return 'TaskDocumentVersionRef(id: $id, number: $number, createdAt: $createdAt)';
+    return 'TaskDocumentVersionRef(id: $id, number: $number, createdAt: $createdAt)';
 }
 
 
@@ -593,12 +608,12 @@ mixin _$TaskDocumentVersionData {
 /// still orders them (see [TaskDocumentVersionRef]).
  int get number;/// The document's full text, as markdown.
  String get markdown;@JsonKey(unknownEnumValue: TaskDocumentAuthor.user) TaskDocumentAuthor get author;/// The version this one was written over; null for a first version.
- String? get baseVersionId;/// What changed, in a sentence: the agent's summary of its proposal, or
+ String? get baseVersionId;/// What changed, in a sentence: the agent's summary of its version, or
 /// empty for a hand edit.
- String? get changeSummary;/// For an agent version, the effect key of the change item it was
-/// confirmed from (`ChangeItem.effectKeyIn`, `<changeSetId>:<index>`
-/// unless reopened): its provenance, the same on every device that
-/// applied the confirmation.
+ String? get changeSummary;/// For an agent version written from task chat, the effect key of the
+/// change item it was applied from (`ChangeItem.effectKeyIn`,
+/// `<changeSetId>:<index>` unless reopened): its provenance, the same on
+/// every device that applied it. Null for one a task agent wake wrote.
  String? get changeEffectKey;/// For a restore, the older version whose text this repeats.
  String? get restoredFromVersionId;
 /// Create a copy of TaskDocumentVersionData
@@ -613,16 +628,21 @@ $TaskDocumentVersionDataCopyWith<TaskDocumentVersionData> get copyWith => _$Task
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskDocumentVersionData&&(identical(other.documentId, documentId) || other.documentId == documentId)&&(identical(other.number, number) || other.number == number)&&(identical(other.markdown, markdown) || other.markdown == markdown)&&(identical(other.author, author) || other.author == author)&&(identical(other.baseVersionId, baseVersionId) || other.baseVersionId == baseVersionId)&&(identical(other.changeSummary, changeSummary) || other.changeSummary == changeSummary)&&(identical(other.changeEffectKey, changeEffectKey) || other.changeEffectKey == changeEffectKey)&&(identical(other.restoredFromVersionId, restoredFromVersionId) || other.restoredFromVersionId == restoredFromVersionId));
+  final _this = this as TaskDocumentVersionData;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is TaskDocumentVersionData&&(identical(other.documentId, _this.documentId) || other.documentId == _this.documentId)&&(identical(other.number, _this.number) || other.number == _this.number)&&(identical(other.markdown, _this.markdown) || other.markdown == _this.markdown)&&(identical(other.author, _this.author) || other.author == _this.author)&&(identical(other.baseVersionId, _this.baseVersionId) || other.baseVersionId == _this.baseVersionId)&&(identical(other.changeSummary, _this.changeSummary) || other.changeSummary == _this.changeSummary)&&(identical(other.changeEffectKey, _this.changeEffectKey) || other.changeEffectKey == _this.changeEffectKey)&&(identical(other.restoredFromVersionId, _this.restoredFromVersionId) || other.restoredFromVersionId == _this.restoredFromVersionId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,documentId,number,markdown,author,baseVersionId,changeSummary,changeEffectKey,restoredFromVersionId);
+int get hashCode {
+  final _this = this as TaskDocumentVersionData;
+  return Object.hash(runtimeType,_this.documentId,_this.number,_this.markdown,_this.author,_this.baseVersionId,_this.changeSummary,_this.changeEffectKey,_this.restoredFromVersionId);
+}
 
 @override
 String toString() {
-  return 'TaskDocumentVersionData(documentId: $documentId, number: $number, markdown: $markdown, author: $author, baseVersionId: $baseVersionId, changeSummary: $changeSummary, changeEffectKey: $changeEffectKey, restoredFromVersionId: $restoredFromVersionId)';
+  final _this = this as TaskDocumentVersionData;
+  return 'TaskDocumentVersionData(documentId: ${_this.documentId}, number: ${_this.number}, markdown: ${_this.markdown}, author: ${_this.author}, baseVersionId: ${_this.baseVersionId}, changeSummary: ${_this.changeSummary}, changeEffectKey: ${_this.changeEffectKey}, restoredFromVersionId: ${_this.restoredFromVersionId})';
 }
 
 
@@ -651,7 +671,7 @@ class _$TaskDocumentVersionDataCopyWithImpl<$Res>
 /// Create a copy of TaskDocumentVersionData
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? documentId = null,Object? number = null,Object? markdown = null,Object? author = null,Object? baseVersionId = freezed,Object? changeSummary = freezed,Object? changeEffectKey = freezed,Object? restoredFromVersionId = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(TaskDocumentVersionData(
 documentId: null == documentId ? _self.documentId : documentId // ignore: cast_nullable_to_non_nullable
 as String,number: null == number ? _self.number : number // ignore: cast_nullable_to_non_nullable
 as int,markdown: null == markdown ? _self.markdown : markdown // ignore: cast_nullable_to_non_nullable
@@ -816,13 +836,13 @@ class _TaskDocumentVersionData implements TaskDocumentVersionData {
 @override@JsonKey(unknownEnumValue: TaskDocumentAuthor.user) final  TaskDocumentAuthor author;
 /// The version this one was written over; null for a first version.
 @override final  String? baseVersionId;
-/// What changed, in a sentence: the agent's summary of its proposal, or
+/// What changed, in a sentence: the agent's summary of its version, or
 /// empty for a hand edit.
 @override final  String? changeSummary;
-/// For an agent version, the effect key of the change item it was
-/// confirmed from (`ChangeItem.effectKeyIn`, `<changeSetId>:<index>`
-/// unless reopened): its provenance, the same on every device that
-/// applied the confirmation.
+/// For an agent version written from task chat, the effect key of the
+/// change item it was applied from (`ChangeItem.effectKeyIn`,
+/// `<changeSetId>:<index>` unless reopened): its provenance, the same on
+/// every device that applied it. Null for one a task agent wake wrote.
 @override final  String? changeEffectKey;
 /// For a restore, the older version whose text this repeats.
 @override final  String? restoredFromVersionId;
@@ -840,16 +860,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _TaskDocumentVersionData&&(identical(other.documentId, documentId) || other.documentId == documentId)&&(identical(other.number, number) || other.number == number)&&(identical(other.markdown, markdown) || other.markdown == markdown)&&(identical(other.author, author) || other.author == author)&&(identical(other.baseVersionId, baseVersionId) || other.baseVersionId == baseVersionId)&&(identical(other.changeSummary, changeSummary) || other.changeSummary == changeSummary)&&(identical(other.changeEffectKey, changeEffectKey) || other.changeEffectKey == changeEffectKey)&&(identical(other.restoredFromVersionId, restoredFromVersionId) || other.restoredFromVersionId == restoredFromVersionId));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _TaskDocumentVersionData&&(identical(other.documentId, documentId) || other.documentId == documentId)&&(identical(other.number, number) || other.number == number)&&(identical(other.markdown, markdown) || other.markdown == markdown)&&(identical(other.author, author) || other.author == author)&&(identical(other.baseVersionId, baseVersionId) || other.baseVersionId == baseVersionId)&&(identical(other.changeSummary, changeSummary) || other.changeSummary == changeSummary)&&(identical(other.changeEffectKey, changeEffectKey) || other.changeEffectKey == changeEffectKey)&&(identical(other.restoredFromVersionId, restoredFromVersionId) || other.restoredFromVersionId == restoredFromVersionId));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,documentId,number,markdown,author,baseVersionId,changeSummary,changeEffectKey,restoredFromVersionId);
+int get hashCode {
+    return Object.hash(runtimeType,documentId,number,markdown,author,baseVersionId,changeSummary,changeEffectKey,restoredFromVersionId);
+}
 
 @override
 String toString() {
-  return 'TaskDocumentVersionData(documentId: $documentId, number: $number, markdown: $markdown, author: $author, baseVersionId: $baseVersionId, changeSummary: $changeSummary, changeEffectKey: $changeEffectKey, restoredFromVersionId: $restoredFromVersionId)';
+    return 'TaskDocumentVersionData(documentId: $documentId, number: $number, markdown: $markdown, author: $author, baseVersionId: $baseVersionId, changeSummary: $changeSummary, changeEffectKey: $changeEffectKey, restoredFromVersionId: $restoredFromVersionId)';
 }
 
 

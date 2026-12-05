@@ -26,7 +26,7 @@ import 'package:material_ui/material_ui.dart';
 /// [onSaved]. This is the inline/modal counterpart to the full-page
 /// `LabelDetailsPage`.
 class LabelEditorSheet extends ConsumerStatefulWidget {
-  const LabelEditorSheet({
+  const new({
     this.label,
     this.onSaved,
     this.initialName,

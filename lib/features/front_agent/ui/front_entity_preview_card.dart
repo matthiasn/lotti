@@ -65,7 +65,7 @@ abstract final class FrontEntityPreviewKeys {
 /// also shows what is being generated for it: its cover while it is drawn,
 /// and the coding prompt written for it.
 class FrontEntityPreviewList extends StatelessWidget {
-  const FrontEntityPreviewList({
+  const new({
     required this.references,
     required this.onOpen,
     this.showsGenerated = false,
@@ -137,7 +137,7 @@ class FrontEntityPreviewList extends StatelessWidget {
 /// takes it, and the coding prompt's summary sits under the task once it is
 /// written — the full prompt is on the task's page, a tap away.
 class FrontEntityPreviewCompactCard extends ConsumerWidget {
-  const FrontEntityPreviewCompactCard({
+  const new({
     required this.reference,
     required this.onTap,
     this.showsGenerated = false,
@@ -192,7 +192,7 @@ class FrontEntityPreviewCompactCard extends ConsumerWidget {
 /// current as it changes. A tap opens it. Until it has loaded, or if it is
 /// gone, the title it was made with stands alone, and still opens it.
 class FrontEntityPreviewRichCard extends ConsumerWidget {
-  const FrontEntityPreviewRichCard({
+  const new({
     required this.reference,
     required this.onTap,
     super.key,
@@ -222,7 +222,7 @@ class FrontEntityPreviewRichCard extends ConsumerWidget {
 /// opens it. Until it has loaded, or if it is gone, its title stands alone,
 /// and still opens it.
 class FrontEntityPreviewProjectCard extends ConsumerWidget {
-  const FrontEntityPreviewProjectCard({
+  const new({
     required this.reference,
     required this.onTap,
     super.key,
@@ -269,7 +269,7 @@ class FrontEntityPreviewProjectCard extends ConsumerWidget {
 /// change. A tap opens them. Until they have loaded, or if they are gone,
 /// their name stands alone, and still opens them.
 class FrontEntityPreviewPersonCard extends ConsumerWidget {
-  const FrontEntityPreviewPersonCard({
+  const new({
     required this.reference,
     required this.onTap,
     super.key,
@@ -302,7 +302,7 @@ class FrontEntityPreviewPersonCard extends ConsumerWidget {
 /// writes exactly what it would there. A task without a category has no
 /// project to move to, as on its page.
 class _TaskQuickActions extends ConsumerStatefulWidget {
-  const _TaskQuickActions({required this.task, required this.child});
+  const new({required this.task, required this.child});
 
   final FrontTaskPreview task;
   final Widget child;
@@ -391,7 +391,7 @@ class _TaskQuickActionsState extends ConsumerState<_TaskQuickActions> {
 /// A preview card's surface: the card colour, the medium radius and a
 /// hairline border.
 class _PreviewSurface extends StatelessWidget {
-  const _PreviewSurface({required this.child});
+  const new({required this.child});
 
   final Widget child;
 
@@ -419,7 +419,7 @@ class _PreviewSurface extends StatelessWidget {
 /// kind's glyph, still opening it: what a card shows before its preview has
 /// loaded and after the entity is gone.
 class _TitleOnly extends StatelessWidget {
-  const _TitleOnly({required this.reference, required this.onTap});
+  const new({required this.reference, required this.onTap});
 
   final FrontEntityReference reference;
   final VoidCallback onTap;
@@ -449,7 +449,7 @@ class _TitleOnly extends StatelessWidget {
 
 /// A task's card content, from its live [task] preview.
 class _TaskPreviewContent extends ConsumerWidget {
-  const _TaskPreviewContent({
+  const new({
     required this.task,
     required this.onTap,
     this.note,
@@ -618,7 +618,7 @@ class _TaskPreviewContent extends ConsumerWidget {
 /// as the plan changes. A tap opens the day. Until it has loaded, or once
 /// the day has no plan, the words that changed it stand alone.
 class FrontEntityPreviewDayCard extends ConsumerWidget {
-  const FrontEntityPreviewDayCard({
+  const new({
     required this.reference,
     required this.onTap,
     super.key,
@@ -727,7 +727,7 @@ class FrontEntityPreviewDayCard extends ConsumerWidget {
 /// The quiet label over a list of due tasks: the window her answer read —
 /// due today, overdue, or due through a later day.
 class FrontDueSectionLabel extends StatelessWidget {
-  const FrontDueSectionLabel({required this.section, super.key});
+  const new({required this.section, super.key});
 
   final FrontDueSection section;
 
@@ -758,7 +758,7 @@ class FrontDueSectionLabel extends StatelessWidget {
 }
 
 class _Chevron extends StatelessWidget {
-  const _Chevron();
+  const new();
 
   @override
   Widget build(BuildContext context) => Icon(

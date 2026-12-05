@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'provisioning_controller.dart';
@@ -9,6 +9,7 @@ part of 'provisioning_controller.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -20,7 +21,7 @@ mixin _$ProvisioningState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ProvisioningState);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is ProvisioningState);
 }
 
 
@@ -29,7 +30,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'ProvisioningState()';
+    return 'ProvisioningState()';
 }
 
 
@@ -221,7 +222,7 @@ class _Initial implements ProvisioningState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Initial);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Initial);
 }
 
 
@@ -230,7 +231,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'ProvisioningState.initial()';
+    return 'ProvisioningState.initial()';
 }
 
 
@@ -258,16 +259,18 @@ _$BundleDecodedCopyWith<_BundleDecoded> get copyWith => __$BundleDecodedCopyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _BundleDecoded&&(identical(other.bundle, bundle) || other.bundle == bundle));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _BundleDecoded&&(identical(other.bundle, bundle) || other.bundle == bundle));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,bundle);
+int get hashCode {
+    return Object.hash(runtimeType,bundle);
+}
 
 @override
 String toString() {
-  return 'ProvisioningState.bundleDecoded(bundle: $bundle)';
+    return 'ProvisioningState.bundleDecoded(bundle: $bundle)';
 }
 
 
@@ -328,7 +331,7 @@ class _LoggingIn implements ProvisioningState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoggingIn);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _LoggingIn);
 }
 
 
@@ -337,7 +340,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'ProvisioningState.loggingIn()';
+    return 'ProvisioningState.loggingIn()';
 }
 
 
@@ -360,7 +363,7 @@ class _JoiningRoom implements ProvisioningState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _JoiningRoom);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _JoiningRoom);
 }
 
 
@@ -369,7 +372,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'ProvisioningState.joiningRoom()';
+    return 'ProvisioningState.joiningRoom()';
 }
 
 
@@ -392,7 +395,7 @@ class _RotatingPassword implements ProvisioningState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _RotatingPassword);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _RotatingPassword);
 }
 
 
@@ -401,7 +404,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'ProvisioningState.rotatingPassword()';
+    return 'ProvisioningState.rotatingPassword()';
 }
 
 
@@ -429,16 +432,18 @@ _$ReadyCopyWith<_Ready> get copyWith => __$ReadyCopyWithImpl<_Ready>(this, _$ide
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Ready&&(identical(other.handoverBase64, handoverBase64) || other.handoverBase64 == handoverBase64));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Ready&&(identical(other.handoverBase64, handoverBase64) || other.handoverBase64 == handoverBase64));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,handoverBase64);
+int get hashCode {
+    return Object.hash(runtimeType,handoverBase64);
+}
 
 @override
 String toString() {
-  return 'ProvisioningState.ready(handoverBase64: $handoverBase64)';
+    return 'ProvisioningState.ready(handoverBase64: $handoverBase64)';
 }
 
 
@@ -490,7 +495,7 @@ class _Done implements ProvisioningState {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Done);
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Done);
 }
 
 
@@ -499,7 +504,7 @@ int get hashCode => runtimeType.hashCode;
 
 @override
 String toString() {
-  return 'ProvisioningState.done()';
+    return 'ProvisioningState.done()';
 }
 
 
@@ -527,16 +532,18 @@ _$ErrorCopyWith<_Error> get copyWith => __$ErrorCopyWithImpl<_Error>(this, _$ide
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _Error&&(identical(other.error, error) || other.error == error));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _Error&&(identical(other.error, error) || other.error == error));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,error);
+int get hashCode {
+    return Object.hash(runtimeType,error);
+}
 
 @override
 String toString() {
-  return 'ProvisioningState.error(error: $error)';
+    return 'ProvisioningState.error(error: $error)';
 }
 
 

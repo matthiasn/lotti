@@ -24,16 +24,15 @@ import 'package:meta/meta.dart';
 /// Closes the running profile, runs the work, and restarts it — with a
 /// health check and a rollback when the work replaced the profile's files.
 /// [ProfileSwitcher.runWithGenerationClosed] in production.
-typedef RestoringGenerationRunner =
-    Future<void> Function(
-      Future<void> Function(ClosedProfileGeneration closed) whileClosed, {
-      Future<void> Function()? verifyRestarted,
-      Future<void> Function()? rollBack,
-    });
+typedef RestoringGenerationRunner = Future<void> Function(
+  Future<void> Function(ClosedProfileGeneration closed) whileClosed, {
+  Future<void> Function()? verifyRestarted,
+  Future<void> Function()? rollBack,
+});
 
 /// A restore, backup or profile switch is already running.
 class ProfileRestoreBusyException implements Exception {
-  const ProfileRestoreBusyException();
+  const new();
 
   @override
   String toString() =>
@@ -87,7 +86,7 @@ Future<void> verifyProfileDatabasesOpen({GetIt? serviceLocator}) async {
 /// A crash anywhere between 2 and 4 is finished or undone at the next launch
 /// by `ProfileRootSwap.recover`.
 class ProfileRestoreCoordinator {
-  ProfileRestoreCoordinator({
+  new({
     required this._runClosed,
     ProfileContext Function()? currentProfile,
     ProfileRestorePreflight? preflight,

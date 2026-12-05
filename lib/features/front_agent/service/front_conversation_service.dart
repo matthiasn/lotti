@@ -22,12 +22,12 @@ import 'package:uuid/uuid.dart';
 /// front agent's headless journal questions, which have no lifecycle
 /// events, are never taken for a conversation here.
 class FrontConversationService {
-  const FrontConversationService({
+  const new({
     required AgentRepository repository,
     required AgentSyncService syncService,
   }) : this._(repository, syncService);
 
-  const FrontConversationService._(this._repository, this._sync);
+  const new _(this._repository, this._sync);
 
   final AgentRepository _repository;
   final AgentSyncService _sync;

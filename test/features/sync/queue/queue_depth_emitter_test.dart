@@ -21,7 +21,7 @@ QueueStats _stats({
 /// Shared bench: a [QueueDepthEmitter] over a swappable stats snapshot
 /// with a call counter and a collected emission list.
 class _EmitterBench {
-  _EmitterBench({QueueStats? initial}) : current = initial ?? _stats() {
+  new({QueueStats? initial}) : current = initial ?? _stats() {
     emitter = QueueDepthEmitter(
       loadStats: () async {
         loadCalls++;

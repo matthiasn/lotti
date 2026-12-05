@@ -30,7 +30,7 @@ SliverWoltModalSheetPage subscribePage({
 }
 
 class SubscribeBody extends ConsumerWidget {
-  const SubscribeBody({required this.pageIndexNotifier, super.key});
+  const new({required this.pageIndexNotifier, super.key});
 
   final ValueNotifier<int> pageIndexNotifier;
 
@@ -88,7 +88,7 @@ class SubscribeBody extends ConsumerWidget {
 }
 
 class _PlanChoice extends StatelessWidget {
-  const _PlanChoice({
+  const new({
     required this.onChoose,
     this.notice,
     this.noticeIsError = false,
@@ -158,7 +158,7 @@ class _PlanChoice extends StatelessWidget {
 }
 
 class _AwaitingPayment extends StatelessWidget {
-  const _AwaitingPayment({
+  const new({
     required this.canReopen,
     required this.onReopen,
     required this.onCancel,
@@ -200,7 +200,7 @@ class _AwaitingPayment extends StatelessWidget {
 }
 
 class _Progress extends StatelessWidget {
-  const _Progress(this.message);
+  const new(this.message);
 
   final String message;
 

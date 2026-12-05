@@ -32,7 +32,7 @@ import 'package:openai_dart/openai_dart.dart';
 /// Each message is persisted to `agent.sqlite` as an [AgentMessageEntity].
 class ProjectAgentStrategy extends ConversationStrategy
     with AgentMessageRecording {
-  ProjectAgentStrategy({
+  new({
     required this.syncService,
     required this.domainLogger,
     required this.agentId,

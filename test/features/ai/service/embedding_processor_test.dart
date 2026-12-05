@@ -37,7 +37,7 @@ enum _GeneratedEmbeddingEntityShape {
 enum _GeneratedStoredCategoryShape { none, same, different }
 
 class _GeneratedEmbeddingScenario {
-  const _GeneratedEmbeddingScenario({
+  const new({
     required this.entityShape,
     required this.storedCategoryShape,
     required this.hashMatches,
@@ -185,7 +185,7 @@ enum _GeneratedAgentReportMetadataSlot {
 }
 
 class _GeneratedAgentReportScenario {
-  const _GeneratedAgentReportScenario({
+  const new({
     required this.contentShape,
     required this.failureShape,
     required this.metadataSlot,
@@ -271,7 +271,7 @@ class _GeneratedAgentReportScenario {
 }
 
 class _CapturedAgentReportWrite {
-  const _CapturedAgentReportWrite({
+  const new({
     required this.entityId,
     required this.entityType,
     required this.modelId,
@@ -407,7 +407,7 @@ void _stubEntity(MockJournalDb db, JournalEntity entity) {
 
 /// What the store holds for one id.
 class _StoredRow {
-  _StoredRow({
+  new({
     required this.hash,
     required this.categoryId,
     required this.taskId,

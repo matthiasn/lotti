@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 /// [LanguageDropdown] over the [TranscriptsList] for the audio entry
 /// identified by [entryId].
 class SpeechModalContent extends StatelessWidget {
-  const SpeechModalContent({
+  const new({
     required this.entryId,
     super.key,
   });

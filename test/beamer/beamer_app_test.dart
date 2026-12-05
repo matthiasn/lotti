@@ -184,7 +184,7 @@ class _LoadingThemingController extends ThemingController {
 }
 
 class _AppScreenLocation extends BeamLocation<BeamState> {
-  _AppScreenLocation(super.routeInformation);
+  new(super.routeInformation);
 
   @override
   List<BeamPage> buildPages(BuildContext context, BeamState state) {
@@ -205,7 +205,7 @@ class _AppScreenLocation extends BeamLocation<BeamState> {
 /// production, but no real settings page — with its getIt dependency
 /// fan-out — is ever built.
 class _TestSettingsLocation extends SettingsLocation {
-  _TestSettingsLocation(super.routeInformation);
+  new(super.routeInformation);
 
   @override
   List<BeamPage> buildPages(BuildContext context, BeamState state) {
@@ -223,7 +223,7 @@ class _TestSettingsLocation extends SettingsLocation {
 /// but neither the real list page nor the detail page — with their provider
 /// and getIt dependency fan-out — is ever built.
 class _TestProjectsLocation extends ProjectsLocation {
-  _TestProjectsLocation(super.routeInformation);
+  new(super.routeInformation);
 
   @override
   List<BeamPage> buildPages(BuildContext context, BeamState state) {
@@ -241,7 +241,7 @@ class _TestProjectsLocation extends ProjectsLocation {
 /// but none of the People pages — with their provider and getIt dependency
 /// fan-out — is ever built.
 class _TestRelationshipsLocation extends RelationshipsLocation {
-  _TestRelationshipsLocation(super.routeInformation);
+  new(super.routeInformation);
 
   /// Mirrors production's *stack* — list, then detail, then chat — with inert
   /// children. The shape matters: the back arrow pops a page rather than
@@ -275,7 +275,7 @@ class _TestRelationshipsLocation extends RelationshipsLocation {
 /// but none of the goal pages — with their provider and getIt dependency
 /// fan-out — is ever built.
 class _TestGoalsLocation extends GoalsLocation {
-  _TestGoalsLocation(super.routeInformation);
+  new(super.routeInformation);
 
   @override
   List<BeamPage> buildPages(BuildContext context, BeamState state) {
@@ -292,7 +292,7 @@ class _TestGoalsLocation extends GoalsLocation {
 /// therefore [habitsRouteHidesBottomNav]) behaves exactly like production,
 /// without building the habits dashboard or editor dependency trees.
 class _TestHabitsLocation extends HabitsLocation {
-  _TestHabitsLocation(super.routeInformation);
+  new(super.routeInformation);
 
   @override
   List<BeamPage> buildPages(BuildContext context, BeamState state) {
@@ -309,7 +309,7 @@ class _TestHabitsLocation extends HabitsLocation {
 /// therefore [isEventDetailRoute]) behaves exactly like production, without
 /// building the events overview or event page dependency trees.
 class _TestEventsLocation extends EventsLocation {
-  _TestEventsLocation(super.routeInformation);
+  new(super.routeInformation);
 
   @override
   List<BeamPage> buildPages(BuildContext context, BeamState state) {
@@ -325,7 +325,7 @@ class _TestEventsLocation extends EventsLocation {
 /// A real [JournalLocation] — its path patterns decide whether a route is an
 /// entry's page — that renders an empty page instead of the logbook.
 class _TestJournalLocation extends JournalLocation {
-  _TestJournalLocation(super.routeInformation);
+  new(super.routeInformation);
 
   @override
   List<BeamPage> buildPages(BuildContext context, BeamState state) {
@@ -353,7 +353,7 @@ Future<BeamerDelegate> _createEmptyDelegate(String initialPath) async {
 
 /// Simulates the same task image retained in two independent tab histories.
 class _HeroTestLocation extends EmptyTestLocation {
-  _HeroTestLocation(super.routeInformation, {required this.label});
+  new(super.routeInformation, {required this.label});
 
   final String label;
 
@@ -3057,8 +3057,7 @@ void main() {
         expect(
           find.byType(SidebarActivitySummary),
           findsOneWidget,
-          reason:
-              'SidebarActivitySummary should be wired into the desktop sidebar.',
+          reason: 'SidebarActivitySummary should be wired into the desktop sidebar.',
         );
 
         await tester.pumpWidget(const SizedBox.shrink());
@@ -7688,7 +7687,7 @@ void main() {
 }
 
 class _ArbitraryLocation extends BeamLocation<BeamState> {
-  _ArbitraryLocation(super.routeInformation);
+  new(super.routeInformation);
 
   @override
   List<BeamPage> buildPages(BuildContext context, BeamState state) => const [
@@ -7700,7 +7699,7 @@ class _ArbitraryLocation extends BeamLocation<BeamState> {
 }
 
 class _StubSavedTaskFiltersController extends SavedTaskFiltersController {
-  _StubSavedTaskFiltersController(this._seed);
+  new(this._seed);
   final List<SavedTaskFilter> _seed;
 
   @override
@@ -7711,7 +7710,7 @@ class _StubSavedTaskFiltersController extends SavedTaskFiltersController {
 /// [updateSidebarWidth] to spy callbacks so tests can verify the lambdas
 /// wired in the desktop layout builder of [AppScreen].
 class _SpyPaneWidthController extends PaneWidthController {
-  _SpyPaneWidthController({
+  new({
     this.onToggle,
     this.onDrag,
   });
@@ -7740,7 +7739,7 @@ class _FollowSystemManualLanguageController extends ManualLanguageController {
 /// invocations instead of touching `SettingsDb`, so tests can assert
 /// `_showOnboardingWelcome`'s wiring without needing a real `SettingsDb`.
 class _CountingOnboardingWelcomeCadence extends OnboardingWelcomeCadence {
-  _CountingOnboardingWelcomeCadence({this.onRecordShown, this.onMarkCompleted});
+  new({this.onRecordShown, this.onMarkCompleted});
 
   final void Function()? onRecordShown;
   final void Function()? onMarkCompleted;
@@ -7785,7 +7784,7 @@ class _DailyOsEligible extends Notifier<bool> {
 /// Counts `recordShown` without touching SettingsDb — proves the Daily OS
 /// onboarding auto-show arm ran.
 class _CountingDailyOsOnboardingCadence extends DailyOsOnboardingCadence {
-  _CountingDailyOsOnboardingCadence({this.onRecordShown});
+  new({this.onRecordShown});
 
   final void Function()? onRecordShown;
 

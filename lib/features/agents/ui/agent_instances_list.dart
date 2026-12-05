@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// `lib/features/agents/ui/instances/`. This shell stays for the
 /// existing import path (`agent_instances_list.dart`).
 class AgentInstancesList extends StatelessWidget {
-  const AgentInstancesList({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) => const AgentInstancesPage();

@@ -10,7 +10,7 @@ import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RitualSessionHistoryCard extends StatelessWidget {
-  const RitualSessionHistoryCard({
+  const new({
     required this.entry,
     super.key,
   });
@@ -164,7 +164,7 @@ String _ratingLabelForKey(BuildContext context, String key) {
 }
 
 class _StatusRow extends StatelessWidget {
-  const _StatusRow({required this.status});
+  const new({required this.status});
 
   final EvolutionSessionStatus status;
 
@@ -203,7 +203,7 @@ class _StatusRow extends StatelessWidget {
 }
 
 class _RatingChip extends StatelessWidget {
-  const _RatingChip({
+  const new({
     required this.label,
     required this.rating,
   });
@@ -230,7 +230,7 @@ class _RatingChip extends StatelessWidget {
 }
 
 class _Section extends StatelessWidget {
-  const _Section({
+  const new({
     required this.title,
     required this.child,
   });
@@ -262,7 +262,7 @@ class _Section extends StatelessWidget {
 }
 
 class _TranscriptTurn extends StatelessWidget {
-  const _TranscriptTurn({
+  const new({
     required this.role,
     required this.text,
   });

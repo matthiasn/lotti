@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// grammar (glyph + `subtitle1` title), so every split view's idle pane
 /// speaks the same typographic ramp as the list zero-states.
 class DesktopDetailEmptyState extends StatelessWidget {
-  const DesktopDetailEmptyState({
+  const new({
     required this.message,
     this.icon = LottiIcons.touch,
     super.key,

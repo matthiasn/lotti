@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// [onTap] opens (the page wires it to `LanguageSelectionModalContent`).
 /// It's independent of Riverpod for better testability.
 class CategoryLanguageDropdown extends StatelessWidget {
-  const CategoryLanguageDropdown({
+  const new({
     required this.languageCode,
     required this.onTap,
     super.key,

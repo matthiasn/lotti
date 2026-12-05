@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// reader needs to interpret them. It previously read *Performance* over a
 /// subtitle that was printed verbatim a second time in the page's hero.
 class RitualSummaryCard extends StatelessWidget {
-  const RitualSummaryCard({
+  const new({
     required this.metrics,
     this.compact = false,
     super.key,
@@ -83,7 +83,7 @@ class RitualSummaryCard extends StatelessWidget {
 /// inside a card read as three cards, and the middle label wrapped to two
 /// lines while its neighbours did not, which is what made the row look ragged.
 class _Metric extends StatelessWidget {
-  const _Metric({
+  const new({
     required this.label,
     required this.value,
   });

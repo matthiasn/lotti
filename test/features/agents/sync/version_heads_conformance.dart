@@ -51,9 +51,9 @@ abstract class VersionedDocument {
 enum _HeadOp { edit, rollback, deliver }
 
 class _HeadStep {
-  const _HeadStep(this.op, this.device, this.arg);
+  const new(this.op, this.device, this.arg);
 
-  factory _HeadStep.decode(int code) => _HeadStep(
+  factory decode(int code) => _HeadStep(
     // Deliveries are twice as common: an edit writes several rows.
     switch (code % 4) {
       0 => _HeadOp.edit,
@@ -86,7 +86,7 @@ extension _AnyHeadTrace on glados.Any {
 const _maxEditsPerDevice = 3;
 
 class _HeadBench {
-  _HeadBench(this.doc) {
+  new(this.doc) {
     devices = [network.join('hA'), network.join('hB')];
   }
 

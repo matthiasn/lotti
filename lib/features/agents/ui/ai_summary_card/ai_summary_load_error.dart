@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 /// quiet line that says so, with a way to try again — instead of the card
 /// silently vanishing as if the task had no agent at all.
 class AiSummaryLoadError extends StatelessWidget {
-  const AiSummaryLoadError({required this.onRetry, super.key});
+  const new({required this.onRetry, super.key});
 
   final VoidCallback onRetry;
 

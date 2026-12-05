@@ -33,7 +33,7 @@ import '../../../widget_test_utils.dart';
 /// Canned probe so the API-key step's live verification resolves without a
 /// network call (mirrors the onboarding welcome modal test).
 class _FakeProbe extends ConnectionProbe {
-  _FakeProbe(this.result);
+  new(this.result);
   final ConnectionCheckState result;
   @override
   Future<ConnectionCheckState> probe({

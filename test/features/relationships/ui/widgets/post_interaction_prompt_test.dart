@@ -29,7 +29,7 @@ import '../../helpers/check_in_speech_fakes.dart';
 /// In-memory stand-in for the settings-backed marker store, so the prompt's
 /// reads and clears are both scriptable and observable.
 class _FakePendingInteractionStore implements PendingInteractionStore {
-  _FakePendingInteractionStore([this._pending]);
+  new([this._pending]);
 
   PendingInteraction? _pending;
   int clearCount = 0;

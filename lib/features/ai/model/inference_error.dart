@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Custom error types for AI inference operations
 class InferenceError implements Exception {
-  InferenceError({
+  new({
     required this.message,
     required this.type,
     this.originalError,

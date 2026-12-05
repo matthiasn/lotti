@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// shared toolbar. The unfiltered count names what the page lists through
 /// [countLabel]; a narrowed count reads "N of M" on every page.
 class AgentListToolbar extends StatelessWidget {
-  const AgentListToolbar({
+  const new({
     required this.state,
     required this.onChanged,
     required this.totalBeforeFilter,
@@ -156,7 +156,7 @@ class AgentListToolbar extends StatelessWidget {
 // ── Buttons ─────────────────────────────────────────────────────────────────
 
 class _ToolbarButton extends StatelessWidget {
-  const _ToolbarButton({
+  const new({
     required this.icon,
     required this.onTap,
     required this.child,
@@ -217,7 +217,7 @@ class _ToolbarButton extends StatelessWidget {
 }
 
 class _FiltersButton extends StatelessWidget {
-  const _FiltersButton({
+  const new({
     required this.state,
     required this.onChanged,
     required this.axes,
@@ -247,7 +247,7 @@ class _FiltersButton extends StatelessWidget {
 }
 
 class _GroupByButton extends StatelessWidget {
-  const _GroupByButton({
+  const new({
     required this.state,
     required this.onChanged,
     required this.axes,
@@ -291,7 +291,7 @@ class _GroupByButton extends StatelessWidget {
 }
 
 class _SortButton extends StatelessWidget {
-  const _SortButton({
+  const new({
     required this.state,
     required this.onChanged,
     required this.axes,
@@ -323,7 +323,7 @@ class _SortButton extends StatelessWidget {
 }
 
 class _CountBadge extends StatelessWidget {
-  const _CountBadge({required this.count});
+  const new({required this.count});
   final int count;
 
   @override

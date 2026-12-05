@@ -12,7 +12,7 @@ import 'package:lotti/classes/sync_sequence_payload_type.dart';
 // ---------------------------------------------------------------------------
 
 class GeneratedThemingSelection {
-  const GeneratedThemingSelection({
+  const new({
     required this.lightThemeName,
     required this.darkThemeName,
     required this.themeMode,
@@ -38,7 +38,7 @@ class GeneratedThemingSelection {
 }
 
 class GeneratedBackfillRequest {
-  GeneratedBackfillRequest({
+  new({
     required this.requesterId,
     required this.entries,
   });
@@ -55,7 +55,7 @@ class GeneratedBackfillRequest {
 }
 
 class GeneratedBackfillResponse {
-  const GeneratedBackfillResponse({
+  const new({
     required this.hostId,
     required this.counter,
     required this.deleted,
@@ -81,7 +81,7 @@ class GeneratedBackfillResponse {
 }
 
 class GeneratedAiConfigDelete {
-  const GeneratedAiConfigDelete({required this.id});
+  const new({required this.id});
 
   final String id;
 

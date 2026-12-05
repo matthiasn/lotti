@@ -16,12 +16,12 @@ import 'package:openai_dart/openai_dart.dart';
 import '../../../mocks/mocks.dart';
 
 class _FakeCreateChatCompletionRequest extends Fake
-    implements CreateChatCompletionRequest {}
+    implements CreateChatCompletionRequest;
 
-class _FakeGeminiThinkingConfig extends Fake implements GeminiThinkingConfig {}
+class _FakeGeminiThinkingConfig extends Fake implements GeminiThinkingConfig;
 
 class _FakeMeliousInferenceRepository extends MeliousInferenceRepository {
-  _FakeMeliousInferenceRepository() : super(domainLogger: MockDomainLogger());
+  new() : super(domainLogger: MockDomainLogger());
 
   final textCalls =
       <
@@ -100,7 +100,7 @@ class _FakeMeliousInferenceRepository extends MeliousInferenceRepository {
 }
 
 class _FakeMistralInferenceRepository extends MistralInferenceRepository {
-  _FakeMistralInferenceRepository() : super(domainLogger: MockDomainLogger());
+  new() : super(domainLogger: MockDomainLogger());
 
   final textCalls =
       <
@@ -178,7 +178,7 @@ class _FakeMistralInferenceRepository extends MistralInferenceRepository {
 }
 
 class _FakeMistralOcrRepository extends MistralOcrRepository {
-  _FakeMistralOcrRepository() : super(domainLogger: MockDomainLogger());
+  new() : super(domainLogger: MockDomainLogger());
 
   final calls =
       <({String model, String baseUrl, String apiKey, List<String> images})>[];
@@ -236,14 +236,13 @@ void main() {
 
   AiConfigInferenceProvider providerOfType(InferenceProviderType type) {
     return AiConfig.inferenceProvider(
-          id: 'provider-$type',
-          name: 'Provider',
-          baseUrl: baseUrl,
-          apiKey: apiKey,
-          createdAt: DateTime(2024, 3, 15),
-          inferenceProviderType: type,
-        )
-        as AiConfigInferenceProvider;
+      id: 'provider-$type',
+      name: 'Provider',
+      baseUrl: baseUrl,
+      apiKey: apiKey,
+      createdAt: DateTime(2024, 3, 15),
+      inferenceProviderType: type,
+    ) as AiConfigInferenceProvider;
   }
 
   CreateChatCompletionStreamResponse chunk(String content) {

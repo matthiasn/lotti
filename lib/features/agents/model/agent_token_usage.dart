@@ -8,7 +8,7 @@ import 'package:meta/meta.dart';
 /// summing their token counts.
 @immutable
 class AgentTokenUsageSummary {
-  const AgentTokenUsageSummary({
+  const new({
     required this.modelId,
     this.inputTokens = 0,
     this.outputTokens = 0,
@@ -76,7 +76,7 @@ class AgentTokenUsageSummary {
 /// as the aggregate table.
 @immutable
 class InstanceTokenBreakdown {
-  const InstanceTokenBreakdown({
+  const new({
     required this.agentId,
     required this.displayName,
     required this.lifecycle,

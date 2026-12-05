@@ -36,7 +36,7 @@ class TimelineSlotExtents {
 
 /// Reports the size its [child] is laid out at.
 class MeasuredSlot extends SingleChildRenderObjectWidget {
-  const MeasuredSlot({required this.onSize, super.child, super.key});
+  const new({required this.onSize, super.child, super.key});
 
   final ValueChanged<Size> onSize;
 
@@ -56,7 +56,7 @@ class MeasuredSlot extends SingleChildRenderObjectWidget {
 }
 
 class _RenderMeasuredSlot extends RenderProxyBox {
-  _RenderMeasuredSlot(this.onSize);
+  new(this.onSize);
 
   ValueChanged<Size> onSize;
 
@@ -76,7 +76,7 @@ class _RenderMeasuredSlot extends RenderProxyBox {
 /// to it — the page claimed many times its real length: the scrollbar thumb
 /// shrank and leapt, and dragging it or jumping to the end overshot.
 class TimelineChildDelegate extends SliverChildBuilderDelegate {
-  TimelineChildDelegate(
+  new(
     super.builder, {
     required this.extents,
     required int super.childCount,

@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'entry_state.dart';
@@ -9,6 +9,7 @@ part of 'entry_state.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -25,16 +26,21 @@ $EntryStateCopyWith<EntryState> get copyWith => _$EntryStateCopyWithImpl<EntrySt
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EntryState&&(identical(other.entryId, entryId) || other.entryId == entryId)&&(identical(other.entry, entry) || other.entry == entry)&&(identical(other.showMap, showMap) || other.showMap == showMap)&&(identical(other.isFocused, isFocused) || other.isFocused == isFocused)&&(identical(other.shouldShowEditorToolBar, shouldShowEditorToolBar) || other.shouldShowEditorToolBar == shouldShowEditorToolBar)&&(identical(other.formKey, formKey) || other.formKey == formKey));
+  final _this = this as EntryState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EntryState&&(identical(other.entryId, _this.entryId) || other.entryId == _this.entryId)&&(identical(other.entry, _this.entry) || other.entry == _this.entry)&&(identical(other.showMap, _this.showMap) || other.showMap == _this.showMap)&&(identical(other.isFocused, _this.isFocused) || other.isFocused == _this.isFocused)&&(identical(other.shouldShowEditorToolBar, _this.shouldShowEditorToolBar) || other.shouldShowEditorToolBar == _this.shouldShowEditorToolBar)&&(identical(other.formKey, _this.formKey) || other.formKey == _this.formKey));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,entryId,entry,showMap,isFocused,shouldShowEditorToolBar,formKey);
+int get hashCode {
+  final _this = this as EntryState;
+  return Object.hash(runtimeType,_this.entryId,_this.entry,_this.showMap,_this.isFocused,_this.shouldShowEditorToolBar,_this.formKey);
+}
 
 @override
 String toString() {
-  return 'EntryState(entryId: $entryId, entry: $entry, showMap: $showMap, isFocused: $isFocused, shouldShowEditorToolBar: $shouldShowEditorToolBar, formKey: $formKey)';
+  final _this = this as EntryState;
+  return 'EntryState(entryId: ${_this.entryId}, entry: ${_this.entry}, showMap: ${_this.showMap}, isFocused: ${_this.isFocused}, shouldShowEditorToolBar: ${_this.shouldShowEditorToolBar}, formKey: ${_this.formKey})';
 }
 
 
@@ -243,16 +249,18 @@ _$EntryStateSavedCopyWith<_EntryStateSaved> get copyWith => __$EntryStateSavedCo
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _EntryStateSaved&&(identical(other.entryId, entryId) || other.entryId == entryId)&&(identical(other.entry, entry) || other.entry == entry)&&(identical(other.showMap, showMap) || other.showMap == showMap)&&(identical(other.isFocused, isFocused) || other.isFocused == isFocused)&&(identical(other.shouldShowEditorToolBar, shouldShowEditorToolBar) || other.shouldShowEditorToolBar == shouldShowEditorToolBar)&&(identical(other.formKey, formKey) || other.formKey == formKey));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EntryStateSaved&&(identical(other.entryId, entryId) || other.entryId == entryId)&&(identical(other.entry, entry) || other.entry == entry)&&(identical(other.showMap, showMap) || other.showMap == showMap)&&(identical(other.isFocused, isFocused) || other.isFocused == isFocused)&&(identical(other.shouldShowEditorToolBar, shouldShowEditorToolBar) || other.shouldShowEditorToolBar == shouldShowEditorToolBar)&&(identical(other.formKey, formKey) || other.formKey == formKey));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,entryId,entry,showMap,isFocused,shouldShowEditorToolBar,formKey);
+int get hashCode {
+    return Object.hash(runtimeType,entryId,entry,showMap,isFocused,shouldShowEditorToolBar,formKey);
+}
 
 @override
 String toString() {
-  return 'EntryState.saved(entryId: $entryId, entry: $entry, showMap: $showMap, isFocused: $isFocused, shouldShowEditorToolBar: $shouldShowEditorToolBar, formKey: $formKey)';
+    return 'EntryState.saved(entryId: $entryId, entry: $entry, showMap: $showMap, isFocused: $isFocused, shouldShowEditorToolBar: $shouldShowEditorToolBar, formKey: $formKey)';
 }
 
 
@@ -331,16 +339,18 @@ $EntryStateDirtyCopyWith<EntryStateDirty> get copyWith => _$EntryStateDirtyCopyW
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EntryStateDirty&&(identical(other.entryId, entryId) || other.entryId == entryId)&&(identical(other.entry, entry) || other.entry == entry)&&(identical(other.showMap, showMap) || other.showMap == showMap)&&(identical(other.isFocused, isFocused) || other.isFocused == isFocused)&&(identical(other.shouldShowEditorToolBar, shouldShowEditorToolBar) || other.shouldShowEditorToolBar == shouldShowEditorToolBar)&&(identical(other.formKey, formKey) || other.formKey == formKey));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is EntryStateDirty&&(identical(other.entryId, entryId) || other.entryId == entryId)&&(identical(other.entry, entry) || other.entry == entry)&&(identical(other.showMap, showMap) || other.showMap == showMap)&&(identical(other.isFocused, isFocused) || other.isFocused == isFocused)&&(identical(other.shouldShowEditorToolBar, shouldShowEditorToolBar) || other.shouldShowEditorToolBar == shouldShowEditorToolBar)&&(identical(other.formKey, formKey) || other.formKey == formKey));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,entryId,entry,showMap,isFocused,shouldShowEditorToolBar,formKey);
+int get hashCode {
+    return Object.hash(runtimeType,entryId,entry,showMap,isFocused,shouldShowEditorToolBar,formKey);
+}
 
 @override
 String toString() {
-  return 'EntryState.dirty(entryId: $entryId, entry: $entry, showMap: $showMap, isFocused: $isFocused, shouldShowEditorToolBar: $shouldShowEditorToolBar, formKey: $formKey)';
+    return 'EntryState.dirty(entryId: $entryId, entry: $entry, showMap: $showMap, isFocused: $isFocused, shouldShowEditorToolBar: $shouldShowEditorToolBar, formKey: $formKey)';
 }
 
 

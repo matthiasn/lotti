@@ -11,7 +11,7 @@ import 'package:lotti/features/front_agent/model/front_reply_surface.dart';
 /// labelled it.
 @immutable
 class FrontAskOption {
-  const FrontAskOption({
+  const new({
     required this.kind,
     required this.id,
     required this.label,
@@ -38,7 +38,7 @@ class FrontAskOption {
 /// has landed in the agent's thread.
 @immutable
 class FrontDoorEntry {
-  const FrontDoorEntry({
+  const new({
     required this.doorId,
     required this.record,
     this.specialistReply,
@@ -68,7 +68,7 @@ String frontDoorWaysSurfaceId(String doorId) => 'ways:$doorId';
 
 @immutable
 class FrontChatThread {
-  const FrontChatThread({
+  const new({
     required this.messages,
     this.optionsByMessageId = const {},
     this.doorsByMessageId = const {},

@@ -89,7 +89,7 @@ Future<void> _insertEntries(JournalDb db, List<JournalEntity> entries) async {
 }
 
 class _ThrowingMaintenance extends Maintenance {
-  _ThrowingMaintenance()
+  new()
     : super(
         journalDb: getIt<JournalDb>(),
         domainLogger: getIt<DomainLogger>(),
@@ -113,7 +113,7 @@ class _ThrowingMaintenance extends Maintenance {
 
 /// A file-backed agent database that records whether it was closed.
 class _ClosureTrackingAgentDb extends AgentDatabase {
-  _ClosureTrackingAgentDb(Directory directory)
+  new(Directory directory)
     : super(
         background: false,
         documentsDirectoryProvider: () async => directory,
@@ -496,9 +496,8 @@ void main() {
           StateError('quick_check unavailable'),
         );
         final real = getIt<JournalDb>();
-        getIt
-          ..unregister<JournalDb>()
-          ..registerSingleton<JournalDb>(failing);
+        await getIt.unregister<JournalDb>();
+        getIt.registerSingleton<JournalDb>(failing);
         addTearDown(() {
           getIt
             ..unregister<JournalDb>()

@@ -40,7 +40,11 @@ jobs:
     # macos-26 (Xcode 26) for its simulator roster, which carries the default
     # device names above; uploads build on xcode-27 (flutter-ios-testflight.yml).
     runs-on: macos-26
-    timeout-minutes: 90
+    # Room for two hung drives (900s each, see LOTTI_DRIVE_TIMEOUT in ios.sh):
+    # flutter's simulator log reader sometimes fails on this runner, a drive
+    # then never finds its VM service, and the script retries it once. Two of
+    # four drives hung on one run, which with the builds needs about 100 min.
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
 

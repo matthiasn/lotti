@@ -11,7 +11,7 @@ import 'package:material_ui/material_ui.dart';
 /// string so the agent layer stays platform-agnostic; this widget is
 /// the single place that lifts it into a Flutter [Color].
 class CategoryChip extends StatelessWidget {
-  const CategoryChip({required this.category, super.key});
+  const new({required this.category, super.key});
 
   final DayAgentCategory category;
 

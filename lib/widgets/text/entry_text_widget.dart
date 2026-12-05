@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 /// figures. Lines without a colon render entirely in the value style. Always
 /// left-aligned so values line up under the card's content gutter.
 class EntryTextWidget extends StatelessWidget {
-  const EntryTextWidget(
+  const new(
     this.text, {
     super.key,
     this.maxLines = 5,
@@ -62,7 +62,7 @@ class EntryTextWidget extends StatelessWidget {
 }
 
 class _ValueLine extends StatelessWidget {
-  const _ValueLine({
+  const new({
     required this.line,
     required this.labelStyle,
     required this.valueStyle,

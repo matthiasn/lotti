@@ -45,7 +45,7 @@ final testRefProvider = Provider<Ref>((ref) => ref);
 
 /// Shared mock classes for AI feature tests
 class MockAiConfigByTypeController extends AiConfigByTypeController {
-  MockAiConfigByTypeController(this._configs);
+  new(this._configs);
 
   final List<AiConfig> _configs;
 
@@ -71,15 +71,14 @@ class AiTestDataFactory {
     String baseUrl = 'https://api.test.com',
   }) {
     return AiConfig.inferenceProvider(
-          id: id,
-          name: name,
-          description: description,
-          inferenceProviderType: type,
-          apiKey: apiKey,
-          baseUrl: baseUrl,
-          createdAt: DateTime.fromMillisecondsSinceEpoch(0),
-        )
-        as AiConfigInferenceProvider;
+      id: id,
+      name: name,
+      description: description,
+      inferenceProviderType: type,
+      apiKey: apiKey,
+      baseUrl: baseUrl,
+      createdAt: DateTime.fromMillisecondsSinceEpoch(0),
+    ) as AiConfigInferenceProvider;
   }
 
   static AiConfigModel createTestModel({
@@ -94,18 +93,17 @@ class AiTestDataFactory {
     bool supportsFunctionCalling = false,
   }) {
     return AiConfig.model(
-          id: id,
-          name: name,
-          description: description,
-          providerModelId: providerModelId,
-          inferenceProviderId: inferenceProviderId,
-          createdAt: DateTime.fromMillisecondsSinceEpoch(0),
-          inputModalities: inputModalities,
-          outputModalities: outputModalities,
-          isReasoningModel: isReasoningModel,
-          supportsFunctionCalling: supportsFunctionCalling,
-        )
-        as AiConfigModel;
+      id: id,
+      name: name,
+      description: description,
+      providerModelId: providerModelId,
+      inferenceProviderId: inferenceProviderId,
+      createdAt: DateTime.fromMillisecondsSinceEpoch(0),
+      inputModalities: inputModalities,
+      outputModalities: outputModalities,
+      isReasoningModel: isReasoningModel,
+      supportsFunctionCalling: supportsFunctionCalling,
+    ) as AiConfigModel;
   }
 
   static AiConfigPrompt createTestPrompt({
@@ -122,19 +120,18 @@ class AiTestDataFactory {
     AiResponseType aiResponseType = AiResponseType.taskSummary,
   }) {
     return AiConfig.prompt(
-          id: id,
-          name: name,
-          description: description,
-          systemMessage: systemMessage,
-          userMessage: userMessage,
-          defaultModelId: defaultModelId,
-          modelIds: modelIds,
-          createdAt: DateTime.fromMillisecondsSinceEpoch(0),
-          useReasoning: useReasoning,
-          requiredInputData: requiredInputData,
-          aiResponseType: aiResponseType,
-        )
-        as AiConfigPrompt;
+      id: id,
+      name: name,
+      description: description,
+      systemMessage: systemMessage,
+      userMessage: userMessage,
+      defaultModelId: defaultModelId,
+      modelIds: modelIds,
+      createdAt: DateTime.fromMillisecondsSinceEpoch(0),
+      useReasoning: useReasoning,
+      requiredInputData: requiredInputData,
+      aiResponseType: aiResponseType,
+    ) as AiConfigPrompt;
   }
 
   static AiConfigInferenceProfile createTestProfile({
@@ -175,19 +172,18 @@ class AiTestDataFactory {
     bool useReasoning = false,
   }) {
     return AiConfig.skill(
-          id: id,
-          name: name,
-          description: description,
-          createdAt: DateTime.fromMillisecondsSinceEpoch(0),
-          skillType: skillType,
-          requiredInputModalities: requiredInputModalities,
-          systemInstructions: systemInstructions,
-          userInstructions: userInstructions,
-          contextPolicy: contextPolicy,
-          isPreconfigured: isPreconfigured,
-          useReasoning: useReasoning,
-        )
-        as AiConfigSkill;
+      id: id,
+      name: name,
+      description: description,
+      createdAt: DateTime.fromMillisecondsSinceEpoch(0),
+      skillType: skillType,
+      requiredInputModalities: requiredInputModalities,
+      systemInstructions: systemInstructions,
+      userInstructions: userInstructions,
+      contextPolicy: contextPolicy,
+      isPreconfigured: isPreconfigured,
+      useReasoning: useReasoning,
+    ) as AiConfigSkill;
   }
 
   static List<AiConfig> createMixedTestConfigs() {

@@ -7,7 +7,7 @@ import '../../categories/test_utils.dart';
 /// screenshot tests. Everything derives from a fixed `now` so renders are
 /// reproducible.
 class InsightsScenario {
-  const InsightsScenario({required this.categories, required this.rows});
+  const new({required this.categories, required this.rows});
 
   final List<CategoryDefinition> categories;
   final List<InsightsTimeRow> rows;

@@ -13,7 +13,7 @@ import '../../widget_test_utils.dart';
 
 /// A picture whose single frame arrives when the test says so.
 class _ControlledImage extends ImageProvider<_ControlledImage> {
-  _ControlledImage(this.name);
+  new(this.name);
 
   final String name;
   final Completer<ImageInfo> _frame = Completer<ImageInfo>();

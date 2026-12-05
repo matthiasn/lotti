@@ -7,7 +7,7 @@ import 'package:lotti/features/agents/model/agent_automation_policy.dart';
 enum _GeneratedSetupShape { legacy, configured, disabled }
 
 class _GeneratedAutomationScenario {
-  const _GeneratedAutomationScenario({
+  const new({
     required this.setupShape,
     required this.lifecycle,
     required this.preference,

@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// container with optional [title]/[trailing] header row and configurable
 /// [padding].
 class TaskShowcaseCard extends StatelessWidget {
-  const TaskShowcaseCard({
+  const new({
     required this.child,
     this.title,
     this.trailing,
@@ -71,7 +71,7 @@ class TaskShowcaseCard extends StatelessWidget {
 /// Decorative gradient hero banner ([height] tall) with overlaid shapes and a
 /// painted "handshake bridge" motif; purely presentational showcase artwork.
 class TaskShowcaseHeroBanner extends StatelessWidget {
-  const TaskShowcaseHeroBanner({
+  const new({
     this.height = 180,
     super.key,
   });
@@ -180,7 +180,7 @@ class TaskShowcaseHeroBanner extends StatelessWidget {
 }
 
 class _TaskShowcaseHandshakeBridge extends StatelessWidget {
-  const _TaskShowcaseHandshakeBridge();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -250,7 +250,7 @@ class _TaskShowcaseBridgePainter extends CustomPainter {
 /// Desktop showcase top bar: a bottom-bordered row with [title], a
 /// notifications icon, and an avatar.
 class TaskShowcaseDesktopTopBar extends StatelessWidget {
-  const TaskShowcaseDesktopTopBar({
+  const new({
     required this.title,
     super.key,
   });
@@ -296,7 +296,7 @@ class TaskShowcaseDesktopTopBar extends StatelessWidget {
 /// quick-action affordances (timer, checklist, image, mic, …) with the
 /// design-system FAB overlaid at the trailing edge.
 class TaskShowcaseDesktopActionBar extends StatelessWidget {
-  const TaskShowcaseDesktopActionBar({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -372,7 +372,7 @@ class TaskShowcaseDesktopActionBar extends StatelessWidget {
 }
 
 class _TaskShowcaseDetailFab extends StatelessWidget {
-  const _TaskShowcaseDetailFab();
+  const new();
 
   @override
   Widget build(BuildContext context) {
@@ -413,7 +413,7 @@ class _TaskShowcaseDetailFab extends StatelessWidget {
 }
 
 class _TaskShowcaseRoundAction extends StatelessWidget {
-  const _TaskShowcaseRoundAction({required this.icon});
+  const new({required this.icon});
 
   final IconData icon;
 
@@ -437,7 +437,7 @@ class _TaskShowcaseRoundAction extends StatelessWidget {
 
 /// Circular frosted surface housing an avatar; the showcase's profile button.
 class TaskShowcaseProfileButton extends StatelessWidget {
-  const TaskShowcaseProfileButton({super.key});
+  const new({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -458,7 +458,7 @@ class TaskShowcaseProfileButton extends StatelessWidget {
 /// Static audio waveform visualization: one accent-colored bar per entry in
 /// [samples], with bar height scaled by the sample value.
 class TaskShowcaseWaveform extends StatelessWidget {
-  const TaskShowcaseWaveform({
+  const new({
     required this.samples,
     super.key,
   });

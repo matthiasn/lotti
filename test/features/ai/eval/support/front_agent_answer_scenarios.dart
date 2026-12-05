@@ -4,7 +4,7 @@ import 'package:lotti/features/front_agent/model/front_reply_surface.dart';
 
 /// What one question should come back as.
 class FrontAnswerScenario {
-  const FrontAnswerScenario({
+  const new({
     required this.id,
     required this.input,
     this.wants = const {},
@@ -137,12 +137,11 @@ final Map<String, AgentReportEntity> frontAnswerReports = {
 
 AgentReportEntity _report(String id, List<AgentReportSection> sections) =>
     AgentDomainEntity.agentReport(
-          id: id,
-          agentId: 'agent-$id',
-          scope: 'current',
-          createdAt: DateTime(2026, 11, 20, 9),
-          vectorClock: null,
-          content: renderAgentReportSectionsMarkdown(sections),
-          sections: sections,
-        )
-        as AgentReportEntity;
+      id: id,
+      agentId: 'agent-$id',
+      scope: 'current',
+      createdAt: DateTime(2026, 11, 20, 9),
+      vectorClock: null,
+      content: renderAgentReportSectionsMarkdown(sections),
+      sections: sections,
+    ) as AgentReportEntity;

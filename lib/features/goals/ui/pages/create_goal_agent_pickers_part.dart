@@ -1,7 +1,7 @@
 part of 'create_goal_agent_page.dart';
 
 class _DimensionSourcePicker extends StatefulWidget {
-  const _DimensionSourcePicker({
+  const new({
     required this.habits,
     required this.habitsFailed,
     required this.measurables,
@@ -417,7 +417,7 @@ class _DimensionSourcePickerState extends State<_DimensionSourcePicker> {
 }
 
 class _CompositeRulePicker extends StatefulWidget {
-  const _CompositeRulePicker({
+  const new({
     required this.value,
     required this.requiredSuccesses,
     required this.dimensionCount,
@@ -544,7 +544,7 @@ class _CompositeRulePickerState extends State<_CompositeRulePicker> {
 }
 
 class _HabitTargetStepper extends StatelessWidget {
-  const _HabitTargetStepper({
+  const new({
     required this.habitId,
     required this.value,
     required this.onChanged,

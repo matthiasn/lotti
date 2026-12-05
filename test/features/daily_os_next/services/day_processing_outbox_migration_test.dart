@@ -222,7 +222,7 @@ void main() {
     test('reports the stall rather than failing silently', () async {
       final logger = MockDomainLogger();
       if (getIt.isRegistered<DomainLogger>()) {
-        getIt.unregister<DomainLogger>();
+        await getIt.unregister<DomainLogger>();
       }
       getIt.registerSingleton<DomainLogger>(logger);
       addTearDown(() => getIt.unregister<DomainLogger>());
@@ -248,7 +248,7 @@ void main() {
 /// A legacy store that reveals one more job on every read, so verification can
 /// never reach a stable pass.
 class _EndlesslyGrowingStore extends DayProcessingLegacyFileStore {
-  _EndlesslyGrowingStore(Directory root) : super(rootDirectory: root);
+  new(Directory root) : super(rootDirectory: root);
 
   int _reads = 0;
 

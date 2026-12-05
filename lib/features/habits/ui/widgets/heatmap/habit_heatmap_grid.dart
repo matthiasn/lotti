@@ -20,7 +20,7 @@ import 'package:material_ui/material_ui.dart';
 /// screen-reader label (date + "n of m done"); empty days are a quiet neutral,
 /// never a miss.
 class HabitHeatmapGrid extends StatelessWidget {
-  const HabitHeatmapGrid({
+  const new({
     required this.columns,
     required this.firstDayOfWeekIndex,
     super.key,
@@ -115,7 +115,7 @@ class HabitHeatmapGrid extends StatelessWidget {
 /// never collide (unlike Tue/Thu's shared "T"), placed at whatever rows they
 /// fall on for the region's first day of week, so the gutter stays uncluttered.
 class _WeekdayGutter extends StatelessWidget {
-  const _WeekdayGutter({
+  const new({
     required this.firstDayOfWeekIndex,
     required this.cellSize,
     required this.gap,
@@ -168,7 +168,7 @@ class _WeekdayGutter extends StatelessWidget {
 /// One week: an optional month label above seven stacked day cells (or blanks
 /// for the leading/trailing padding of the oldest/newest weeks).
 class _WeekColumn extends StatelessWidget {
-  const _WeekColumn({
+  const new({
     required this.column,
     required this.cellSize,
     required this.gap,
@@ -219,7 +219,7 @@ class _WeekColumn extends StatelessWidget {
 /// neutral when nothing was done, ringed when it is today. In-range days expose
 /// a tooltip + semantics label so the value never depends on colour alone.
 class _HeatmapCell extends StatelessWidget {
-  const _HeatmapCell({required this.day, required this.size});
+  const new({required this.day, required this.size});
 
   final HeatmapDay day;
   final double size;

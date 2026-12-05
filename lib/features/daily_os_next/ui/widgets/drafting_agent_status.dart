@@ -21,7 +21,7 @@ import 'package:material_ui/material_ui.dart';
 /// is shown whenever it began: reopening drafting attaches to that in-flight
 /// work. While [active], the elapsed times tick once a second.
 class DraftingAgentStatus extends ConsumerStatefulWidget {
-  const DraftingAgentStatus({
+  const new({
     required this.dayId,
     required this.requestedAt,
     required this.active,
@@ -222,7 +222,7 @@ String _tenthsOfSeconds(BuildContext context, Duration duration) =>
 /// the attempt counter. Low emphasis — the status line above stays the
 /// element the eye lands on.
 class _AgentInternals extends StatelessWidget {
-  const _AgentInternals({
+  const new({
     required this.wake,
     required this.attempt,
     required this.now,
@@ -358,7 +358,7 @@ class _AgentInternals extends StatelessWidget {
 }
 
 class _StageChips extends StatelessWidget {
-  const _StageChips({required this.activeIndex});
+  const new({required this.activeIndex});
 
   final int activeIndex;
 
@@ -388,7 +388,7 @@ class _StageChips extends StatelessWidget {
 enum _StageChipState { done, active, pending }
 
 class _StageChip extends StatelessWidget {
-  const _StageChip({required this.label, required this.state});
+  const new({required this.label, required this.state});
 
   final String label;
   final _StageChipState state;

@@ -20,7 +20,7 @@ import 'package:lotti/utils/cache_extension.dart';
 /// a missing task more often means a sync gap than a deliberate removal.
 @immutable
 class TaskBlockersResult {
-  const TaskBlockersResult({
+  const new({
     required this.openBlockers,
     required this.unresolvedCount,
     this.cycleBlockerIds = const {},
@@ -82,7 +82,7 @@ taskBlockersControllerProvider = AsyncNotifierProvider.autoDispose
     );
 
 class TaskBlockersController extends AsyncNotifier<TaskBlockersResult> {
-  TaskBlockersController([this.taskId = '']);
+  new([this.taskId = '']);
 
   final String taskId;
 

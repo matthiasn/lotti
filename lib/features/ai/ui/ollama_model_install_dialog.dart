@@ -16,7 +16,7 @@ import 'package:lotti/services/domain_logging.dart';
 import 'package:material_ui/material_ui.dart';
 
 class OllamaModelInstallDialog extends ConsumerStatefulWidget {
-  const OllamaModelInstallDialog({
+  const new({
     required this.modelName,
     this.onModelInstalled,
     super.key,

@@ -27,7 +27,7 @@ import 'package:material_ui/material_ui.dart';
 /// [TaskAiCostIndicator.inDetails] — for surfaces that already *are* those
 /// details — is a plain read-out with no tap.
 class TaskAiCostIndicator extends ConsumerStatefulWidget {
-  const TaskAiCostIndicator({
+  const new({
     required this.taskId,
     this.density = AiCostDensity.compact,
     this.foregroundColor,
@@ -35,7 +35,7 @@ class TaskAiCostIndicator extends ConsumerStatefulWidget {
     super.key,
   }) : _hostedInDetails = false;
 
-  const TaskAiCostIndicator.inDetails({
+  const new inDetails({
     required this.taskId,
     this.density = AiCostDensity.compact,
     this.foregroundColor,

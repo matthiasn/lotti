@@ -37,7 +37,7 @@ String goalHealthDirectionLabel(
 
 /// A separate trend pill for the goal's direction of travel.
 class GoalHealthDirectionChip extends StatelessWidget {
-  const GoalHealthDirectionChip({required this.direction, super.key});
+  const new({required this.direction, super.key});
 
   final GoalHealthDirection direction;
 

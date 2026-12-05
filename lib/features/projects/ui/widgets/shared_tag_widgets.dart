@@ -14,7 +14,7 @@ import 'package:material_ui/material_ui.dart';
 /// Compact meta-tag pill showing a project's health [band] (icon + label) in
 /// the band's accent color, for the detail header's meta-tag row.
 class ProjectHealthBandTag extends StatelessWidget {
-  const ProjectHealthBandTag({
+  const new({
     required this.band,
     super.key,
   });
@@ -38,7 +38,7 @@ class ProjectHealthBandTag extends StatelessWidget {
 /// A pill showing the project status icon and label, optionally larger with
 /// an expand chevron.
 class ProjectStatusPill extends StatelessWidget {
-  const ProjectStatusPill({
+  const new({
     required this.status,
     this.large = false,
     this.onTap,
@@ -137,7 +137,7 @@ class ProjectStatusPill extends StatelessWidget {
 /// date, category, status). Supports an optional `isPlaceholder` style that
 /// uses muted text and an optional `onTap` that wraps the pill in an InkWell.
 class OutlinedMetaTag extends StatelessWidget {
-  const OutlinedMetaTag({
+  const new({
     required this.icon,
     required this.label,
     this.onTap,
@@ -207,7 +207,7 @@ class OutlinedMetaTag extends StatelessWidget {
 
 /// A compact status icon + label used in the project list row.
 class ProjectStatusLabel extends StatelessWidget {
-  const ProjectStatusLabel({required this.status, super.key});
+  const new({required this.status, super.key});
 
   final ProjectStatus status;
 
@@ -236,7 +236,7 @@ class ProjectStatusLabel extends StatelessWidget {
 }
 
 class _ProjectStatusIcon extends StatelessWidget {
-  const _ProjectStatusIcon({
+  const new({
     required this.status,
     required this.size,
     required this.color,
@@ -274,7 +274,7 @@ class _ProjectStatusIcon extends StatelessWidget {
 
 /// A pill showing a task's status icon and localised label.
 class TaskStatePill extends StatelessWidget {
-  const TaskStatePill({
+  const new({
     required this.status,
     this.compact = false,
     super.key,
@@ -366,7 +366,7 @@ class TaskStatePill extends StatelessWidget {
 /// digits stay centred on both axes at every width, and [semanticsLabel]
 /// gives the bare number a meaning for screen readers.
 class CountDotBadge extends StatelessWidget {
-  const CountDotBadge({required this.count, this.semanticsLabel, super.key});
+  const new({required this.count, this.semanticsLabel, super.key});
 
   final int count;
 

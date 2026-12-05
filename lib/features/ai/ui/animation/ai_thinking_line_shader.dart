@@ -12,7 +12,7 @@ import 'package:material_ui/material_ui.dart';
 /// back to a CPU-painted approximation ([AiThinkingLineFallbackPainter]).
 /// [timeOverride] / [programLoader] exist for deterministic golden tests.
 class AiThinkingLineShader extends StatefulWidget {
-  const AiThinkingLineShader({
+  const new({
     required this.width,
     required this.height,
     required this.primaryColor,
@@ -167,7 +167,7 @@ class _AiThinkingLineShaderState extends State<AiThinkingLineShader>
 /// shader uniforms from the animation params and paints it over the canvas.
 @visibleForTesting
 class AiThinkingLineShaderPainter extends CustomPainter {
-  AiThinkingLineShaderPainter({
+  new({
     required this.program,
     required this.time,
     required this.speed,
@@ -241,7 +241,7 @@ class AiThinkingLineShaderPainter extends CustomPainter {
 /// GLSL shader is unavailable (load failure or unsupported platform).
 @visibleForTesting
 class AiThinkingLineFallbackPainter extends CustomPainter {
-  AiThinkingLineFallbackPainter({
+  new({
     required this.time,
     required this.speed,
     required this.amplitude,

@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// Compact 30-day wake activity chart with date labels.
 class EvolutionWakeActivityChart extends StatelessWidget {
-  const EvolutionWakeActivityChart({
+  const new({
     required this.buckets,
     super.key,
   });

@@ -99,7 +99,7 @@ NudgeBannerSnoozeDuration nudgeBannerSnoozeDurationFor(Duration duration) =>
 /// principle, retargeted at text).
 @freezed
 abstract class NudgeBrief with _$NudgeBrief {
-  const factory NudgeBrief({
+  const factory({
     required String headline,
     required NudgeTone tone,
     required NudgeBannerAnimation animation,
@@ -108,8 +108,7 @@ abstract class NudgeBrief with _$NudgeBrief {
     String? cta,
   }) = _NudgeBrief;
 
-  factory NudgeBrief.fromJson(Map<String, dynamic> json) =>
-      _$NudgeBriefFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$NudgeBriefFromJson(json);
 }
 
 /// One rating-prompt outcome for one activation of a nudge banner.
@@ -122,7 +121,7 @@ abstract class NudgeBrief with _$NudgeBrief {
 /// suppressing the next run.
 @freezed
 abstract class NudgeRating with _$NudgeRating {
-  const factory NudgeRating({
+  const factory({
     /// Which run of this banner the outcome belongs to (1-based).
     @JsonKey(fromJson: _decodeActivation) required int activation,
     required DateTime ratedAt,
@@ -132,8 +131,7 @@ abstract class NudgeRating with _$NudgeRating {
     @Default(false) bool skipped,
   }) = _NudgeRating;
 
-  factory NudgeRating.fromJson(Map<String, dynamic> json) =>
-      _$NudgeRatingFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$NudgeRatingFromJson(json);
 }
 
 /// One durable snooze interaction for one banner activation.
@@ -145,7 +143,7 @@ abstract class NudgeRating with _$NudgeRating {
 /// requested with another explicit offset.
 @freezed
 abstract class NudgeSnooze with _$NudgeSnooze {
-  const factory NudgeSnooze({
+  const factory({
     required String id,
     @JsonKey(fromJson: _decodeActivation) required int activation,
     required DateTime snoozedAt,
@@ -169,10 +167,9 @@ abstract class NudgeSnooze with _$NudgeSnooze {
     int? order,
   }) = _NudgeSnooze;
 
-  const NudgeSnooze._();
+  const new _();
 
-  factory NudgeSnooze.fromJson(Map<String, dynamic> json) =>
-      _$NudgeSnoozeFromJson(json);
+  factory fromJson(Map<String, dynamic> json) => _$NudgeSnoozeFromJson(json);
 
   /// The recorded local wall-clock value represented as a zone-free UTC
   /// [DateTime], so consumers can read its components without applying the
@@ -195,7 +192,7 @@ abstract class NudgeSnooze with _$NudgeSnooze {
 /// the pattern.
 @freezed
 abstract class NudgeDayDismissal with _$NudgeDayDismissal {
-  const factory NudgeDayDismissal({
+  const factory({
     required String id,
     @JsonKey(fromJson: _decodeActivation) required int activation,
     required DateTime dismissedAt,
@@ -206,9 +203,9 @@ abstract class NudgeDayDismissal with _$NudgeDayDismissal {
     int? order,
   }) = _NudgeDayDismissal;
 
-  const NudgeDayDismissal._();
+  const new _();
 
-  factory NudgeDayDismissal.fromJson(Map<String, dynamic> json) =>
+  factory fromJson(Map<String, dynamic> json) =>
       _$NudgeDayDismissalFromJson(json);
 
   DateTime get dismissedAtLocal =>

@@ -41,7 +41,7 @@ class AgentEvent extends Equatable {
   /// parent ordering or repeated parents are the same logical event and compare
   /// equal — otherwise the same graph synced from two devices would falsely
   /// trip duplicate-id rejection in `canonicalOrder`.
-  AgentEvent({
+  new({
     required this.id,
     required this.hostId,
     required this.vectorClock,

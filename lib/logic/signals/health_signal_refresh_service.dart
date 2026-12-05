@@ -11,7 +11,7 @@ import 'package:lotti/services/domain_logging.dart';
 /// owns the platform-type mapping and failure containment they share, without
 /// making the always-available Habits feature depend on the Goals feature.
 class HealthSignalRefreshService {
-  HealthSignalRefreshService(
+  new(
     this._healthImport, [
     this._domainLogger,
     this._logSubDomain = 'healthSignalRefresh',

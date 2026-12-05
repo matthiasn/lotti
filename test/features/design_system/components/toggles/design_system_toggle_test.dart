@@ -508,7 +508,7 @@ void main() {
 }
 
 class _ToggleHarness extends StatefulWidget {
-  const _ToggleHarness();
+  const new();
 
   @override
   State<_ToggleHarness> createState() => _ToggleHarnessState();
@@ -528,7 +528,7 @@ class _ToggleHarnessState extends State<_ToggleHarness> {
 }
 
 class _ToggleEnabledHarness extends StatelessWidget {
-  const _ToggleEnabledHarness({
+  const new({
     required this.enabled,
   });
 

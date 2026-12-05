@@ -18,7 +18,7 @@ import 'package:material_ui/material_ui.dart';
 /// plots weight, despite the configured BMI type's misleading display name) and
 /// shows the in-range min–max weight as a trailing readout.
 class BmiChartInfoWidget extends ConsumerWidget {
-  const BmiChartInfoWidget({
+  const new({
     required this.minInRange,
     required this.maxInRange,
     this.embedded = false,
@@ -63,7 +63,7 @@ class BmiChartInfoWidget extends ConsumerWidget {
 /// chart), not BMI: it always watches `HealthDataType.WEIGHT` observations and
 /// surfaces the in-range min/max weight in its header.
 class DashboardHealthBmiChart extends ConsumerWidget {
-  const DashboardHealthBmiChart({
+  const new({
     required this.rangeStart,
     required this.rangeEnd,
     this.embedded = false,

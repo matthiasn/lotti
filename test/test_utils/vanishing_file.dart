@@ -7,7 +7,7 @@ import 'package:mocktail/mocktail.dart';
 /// check-then-stat race a concurrent delete opens between `existsSync` and
 /// `lengthSync`.
 class VanishingFile extends Fake implements File {
-  VanishingFile(this.path);
+  new(this.path);
 
   @override
   final String path;

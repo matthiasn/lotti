@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// Use `TextViewerWidgetNonScrollable` instead for list cards, where a fixed
 /// height with a fade-out is wanted rather than internal scrolling.
 class TextViewerWidget extends StatefulWidget {
-  const TextViewerWidget({
+  const new({
     required this.entryText,
     required this.maxHeight,
     super.key,

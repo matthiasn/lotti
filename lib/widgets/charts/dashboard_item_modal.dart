@@ -6,7 +6,7 @@ import 'package:lotti/widgets/aggregation_label.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DashboardItemModal extends StatelessWidget {
-  const DashboardItemModal({
+  const new({
     required this.index,
     required this.item,
     required this.updateItemFn,

@@ -90,7 +90,7 @@ Future<void> showTaskDocumentHistory(
 /// version opens scrolled to its top, and the list comes back where it was
 /// left.
 class TaskDocumentHistory extends ConsumerStatefulWidget {
-  const TaskDocumentHistory({
+  const new({
     required this.documentKey,
     required this.open,
     super.key,
@@ -282,7 +282,7 @@ bool _opens(TaskDocumentVersionEntry version, String? currentId) =>
 /// Nothing while the list is on show, or for a first version that is also
 /// the current one: there is nothing to restore or compare.
 class TaskDocumentVersionActions extends ConsumerWidget {
-  const TaskDocumentVersionActions({
+  const new({
     required this.documentKey,
     required this.open,
     super.key,

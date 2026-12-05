@@ -26,7 +26,7 @@ import 'eval_models.dart';
 /// A task as the scenario seeds it, in the shape the corpus builder reads.
 @immutable
 class EvalTaskSpec {
-  const EvalTaskSpec({
+  const new({
     required this.id,
     required this.title,
     this.estimateMinutes,
@@ -58,7 +58,7 @@ const String evalDefaultCategoryId = 'cat-work';
 /// One day the planner is asked to handle.
 @immutable
 class EvalScenario {
-  const EvalScenario({
+  const new({
     required this.id,
     required this.intent,
     required this.tasks,
@@ -320,7 +320,7 @@ int evalWholeHourOf(String value, {required String field}) {
 /// A [TaskDependencyResolver] that answers from a fixture instead of the
 /// journal, so blocked-work scenarios do not need real typed links.
 class EvalFixtureDependencyResolver implements TaskDependencyResolver {
-  EvalFixtureDependencyResolver(this.blockedStatus);
+  new(this.blockedStatus);
 
   final Map<String, List<ResolvedBlocker>> blockedStatus;
 

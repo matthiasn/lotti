@@ -1,6 +1,6 @@
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // coverage:ignore-file
-// ignore_for_file: type=lint
+// ignore_for_file: type=lint, type=warning, deprecated_member_use, deprecated_member_use_from_same_package
 // ignore_for_file: unused_element, deprecated_member_use, deprecated_member_use_from_same_package, use_function_type_syntax_for_parameters, unnecessary_const, avoid_init_to_null, invalid_override_different_default_values_named, prefer_expression_function_bodies, annotate_overrides, invalid_annotation_target, unnecessary_question_mark
 
 part of 'reference_image_selection_controller.dart';
@@ -9,6 +9,7 @@ part of 'reference_image_selection_controller.dart';
 // FreezedGenerator
 // **************************************************************************
 
+// GENERATED CODE - DO NOT MODIFY BY HAND
 // dart format off
 T _$identity<T>(T value) => value;
 /// @nodoc
@@ -27,16 +28,21 @@ $ReferenceImageSelectionStateCopyWith<ReferenceImageSelectionState> get copyWith
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReferenceImageSelectionState&&const DeepCollectionEquality().equals(other.availableImages, availableImages)&&const DeepCollectionEquality().equals(other.selectedImageIds, selectedImageIds)&&const DeepCollectionEquality().equals(other.linkedTaskImageIds, linkedTaskImageIds)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isProcessing, isProcessing) || other.isProcessing == isProcessing)&&(identical(other.errorCode, errorCode) || other.errorCode == errorCode)&&(identical(other.errorDetail, errorDetail) || other.errorDetail == errorDetail));
+  final _this = this as ReferenceImageSelectionState;
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ReferenceImageSelectionState&&const DeepCollectionEquality().equals(other.availableImages, _this.availableImages)&&const DeepCollectionEquality().equals(other.selectedImageIds, _this.selectedImageIds)&&const DeepCollectionEquality().equals(other.linkedTaskImageIds, _this.linkedTaskImageIds)&&(identical(other.isLoading, _this.isLoading) || other.isLoading == _this.isLoading)&&(identical(other.isProcessing, _this.isProcessing) || other.isProcessing == _this.isProcessing)&&(identical(other.errorCode, _this.errorCode) || other.errorCode == _this.errorCode)&&(identical(other.errorDetail, _this.errorDetail) || other.errorDetail == _this.errorDetail));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(availableImages),const DeepCollectionEquality().hash(selectedImageIds),const DeepCollectionEquality().hash(linkedTaskImageIds),isLoading,isProcessing,errorCode,errorDetail);
+int get hashCode {
+  final _this = this as ReferenceImageSelectionState;
+  return Object.hash(runtimeType,const DeepCollectionEquality().hash(_this.availableImages),const DeepCollectionEquality().hash(_this.selectedImageIds),const DeepCollectionEquality().hash(_this.linkedTaskImageIds),_this.isLoading,_this.isProcessing,_this.errorCode,_this.errorDetail);
+}
 
 @override
 String toString() {
-  return 'ReferenceImageSelectionState(availableImages: $availableImages, selectedImageIds: $selectedImageIds, linkedTaskImageIds: $linkedTaskImageIds, isLoading: $isLoading, isProcessing: $isProcessing, errorCode: $errorCode, errorDetail: $errorDetail)';
+  final _this = this as ReferenceImageSelectionState;
+  return 'ReferenceImageSelectionState(availableImages: ${_this.availableImages}, selectedImageIds: ${_this.selectedImageIds}, linkedTaskImageIds: ${_this.linkedTaskImageIds}, isLoading: ${_this.isLoading}, isProcessing: ${_this.isProcessing}, errorCode: ${_this.errorCode}, errorDetail: ${_this.errorDetail})';
 }
 
 
@@ -65,7 +71,7 @@ class _$ReferenceImageSelectionStateCopyWithImpl<$Res>
 /// Create a copy of ReferenceImageSelectionState
 /// with the given fields replaced by the non-null parameter values.
 @pragma('vm:prefer-inline') @override $Res call({Object? availableImages = null,Object? selectedImageIds = null,Object? linkedTaskImageIds = null,Object? isLoading = null,Object? isProcessing = null,Object? errorCode = freezed,Object? errorDetail = freezed,}) {
-  return _then(_self.copyWith(
+  return _then(ReferenceImageSelectionState(
 availableImages: null == availableImages ? _self.availableImages : availableImages // ignore: cast_nullable_to_non_nullable
 as List<JournalImage>,selectedImageIds: null == selectedImageIds ? _self.selectedImageIds : selectedImageIds // ignore: cast_nullable_to_non_nullable
 as Set<String>,linkedTaskImageIds: null == linkedTaskImageIds ? _self.linkedTaskImageIds : linkedTaskImageIds // ignore: cast_nullable_to_non_nullable
@@ -208,7 +214,7 @@ return $default(_that.availableImages,_that.selectedImageIds,_that.linkedTaskIma
 
 
 class _ReferenceImageSelectionState implements ReferenceImageSelectionState {
-  const _ReferenceImageSelectionState({final  List<JournalImage> availableImages = const [], final  Set<String> selectedImageIds = const {}, final  Set<String> linkedTaskImageIds = const {}, this.isLoading = false, this.isProcessing = false, this.errorCode, this.errorDetail}): _availableImages = availableImages,_selectedImageIds = selectedImageIds,_linkedTaskImageIds = linkedTaskImageIds;
+  const _ReferenceImageSelectionState({ List<JournalImage> availableImages = const [],  Set<String> selectedImageIds = const {},  Set<String> linkedTaskImageIds = const {}, this.isLoading = false, this.isProcessing = false, this.errorCode, this.errorDetail}): _availableImages = availableImages,_selectedImageIds = selectedImageIds,_linkedTaskImageIds = linkedTaskImageIds;
   
 
  final  List<JournalImage> _availableImages;
@@ -249,16 +255,18 @@ _$ReferenceImageSelectionStateCopyWith<_ReferenceImageSelectionState> get copyWi
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ReferenceImageSelectionState&&const DeepCollectionEquality().equals(other._availableImages, _availableImages)&&const DeepCollectionEquality().equals(other._selectedImageIds, _selectedImageIds)&&const DeepCollectionEquality().equals(other._linkedTaskImageIds, _linkedTaskImageIds)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isProcessing, isProcessing) || other.isProcessing == isProcessing)&&(identical(other.errorCode, errorCode) || other.errorCode == errorCode)&&(identical(other.errorDetail, errorDetail) || other.errorDetail == errorDetail));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _ReferenceImageSelectionState&&const DeepCollectionEquality().equals(other.availableImages, _availableImages)&&const DeepCollectionEquality().equals(other.selectedImageIds, _selectedImageIds)&&const DeepCollectionEquality().equals(other.linkedTaskImageIds, _linkedTaskImageIds)&&(identical(other.isLoading, isLoading) || other.isLoading == isLoading)&&(identical(other.isProcessing, isProcessing) || other.isProcessing == isProcessing)&&(identical(other.errorCode, errorCode) || other.errorCode == errorCode)&&(identical(other.errorDetail, errorDetail) || other.errorDetail == errorDetail));
 }
 
 
 @override
-int get hashCode => Object.hash(runtimeType,const DeepCollectionEquality().hash(_availableImages),const DeepCollectionEquality().hash(_selectedImageIds),const DeepCollectionEquality().hash(_linkedTaskImageIds),isLoading,isProcessing,errorCode,errorDetail);
+int get hashCode {
+    return Object.hash(runtimeType,const DeepCollectionEquality().hash(_availableImages),const DeepCollectionEquality().hash(_selectedImageIds),const DeepCollectionEquality().hash(_linkedTaskImageIds),isLoading,isProcessing,errorCode,errorDetail);
+}
 
 @override
 String toString() {
-  return 'ReferenceImageSelectionState(availableImages: $availableImages, selectedImageIds: $selectedImageIds, linkedTaskImageIds: $linkedTaskImageIds, isLoading: $isLoading, isProcessing: $isProcessing, errorCode: $errorCode, errorDetail: $errorDetail)';
+    return 'ReferenceImageSelectionState(availableImages: $availableImages, selectedImageIds: $selectedImageIds, linkedTaskImageIds: $linkedTaskImageIds, isLoading: $isLoading, isProcessing: $isProcessing, errorCode: $errorCode, errorDetail: $errorDetail)';
 }
 
 

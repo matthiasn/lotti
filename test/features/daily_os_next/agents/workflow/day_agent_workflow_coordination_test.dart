@@ -164,17 +164,15 @@ void main() {
         () => repository.getMessagesByKind(agentId, AgentMessageKind.summary),
       ).thenAnswer((_) async => []);
       when(() => repository.getLinksFrom(agentId)).thenAnswer((_) async => []);
-      final capture =
-          AgentDomainEntity.capture(
-                id: 'cap-1',
-                agentId: agentId,
-                transcript: 'morning planning capture',
-                capturedAt: DateTime.utc(2026, 5, 24, 23),
-                createdAt: DateTime.utc(2026, 5, 25, 7, 1),
-                vectorClock: null,
-                dayId: dayId,
-              )
-              as CaptureEntity;
+      final capture = AgentDomainEntity.capture(
+        id: 'cap-1',
+        agentId: agentId,
+        transcript: 'morning planning capture',
+        capturedAt: DateTime.utc(2026, 5, 24, 23),
+        createdAt: DateTime.utc(2026, 5, 25, 7, 1),
+        vectorClock: null,
+        dayId: dayId,
+      ) as CaptureEntity;
       // The substrate loads only lightweight metadata; the transcript is
       // resolved lazily (tail only) via getEntity.
       when(
@@ -348,51 +346,47 @@ void main() {
       ).thenAnswer((_) async => []);
       when(() => repository.getLinksFrom(agentId)).thenAnswer((_) async => []);
 
-      final claim =
-          AgentDomainEntity.attentionRequest(
-                id: 'attn-claim-1',
-                agentId: 'task-agent-7',
-                kind: AttentionRequestKind.task,
-                title: 'Finish tax packet',
-                categoryId: 'work',
-                requestedMinutes: 90,
-                impact: 5,
-                urgency: 4,
-                energyFit: AttentionEnergyFit.high,
-                evidenceRefs: const [
-                  AttentionEvidenceRef(
-                    kind: AttentionEvidenceKind.task,
-                    id: 'task-9',
-                    label: 'Tax packet',
-                  ),
-                ],
-                scopeKind: AttentionClaimScopeKind.dateRange,
-                earliestStart: DateTime.utc(2026, 5, 25, 9),
-                latestEnd: DateTime.utc(2026, 5, 25, 17),
-                deadline: DateTime.utc(2026, 5, 26, 12),
-                targetId: 'task-9',
-                targetKind: 'task',
-                rationale: 'Due soon and still needs a focused block.',
-                createdAt: DateTime.utc(2026, 5, 24, 8),
-                vectorClock: null,
-              )
-              as AttentionRequestEntity;
-      final agreement =
-          AgentDomainEntity.standingAgreement(
-                id: 'agreement-1',
-                agentId: 'soul-agent-2',
-                title: 'Exercise three times a week',
-                scope: StandingAgreementScope.fitness,
-                cadence: StandingAgreementCadence.weekly,
-                categoryId: 'health',
-                minCount: 3,
-                priority: 2,
-                rationale: 'Keep weekly movement consistent.',
-                createdAt: DateTime.utc(2026, 5, 1, 8),
-                updatedAt: DateTime.utc(2026, 5, 1, 8),
-                vectorClock: null,
-              )
-              as StandingAgreementEntity;
+      final claim = AgentDomainEntity.attentionRequest(
+        id: 'attn-claim-1',
+        agentId: 'task-agent-7',
+        kind: AttentionRequestKind.task,
+        title: 'Finish tax packet',
+        categoryId: 'work',
+        requestedMinutes: 90,
+        impact: 5,
+        urgency: 4,
+        energyFit: AttentionEnergyFit.high,
+        evidenceRefs: const [
+          AttentionEvidenceRef(
+            kind: AttentionEvidenceKind.task,
+            id: 'task-9',
+            label: 'Tax packet',
+          ),
+        ],
+        scopeKind: AttentionClaimScopeKind.dateRange,
+        earliestStart: DateTime.utc(2026, 5, 25, 9),
+        latestEnd: DateTime.utc(2026, 5, 25, 17),
+        deadline: DateTime.utc(2026, 5, 26, 12),
+        targetId: 'task-9',
+        targetKind: 'task',
+        rationale: 'Due soon and still needs a focused block.',
+        createdAt: DateTime.utc(2026, 5, 24, 8),
+        vectorClock: null,
+      ) as AttentionRequestEntity;
+      final agreement = AgentDomainEntity.standingAgreement(
+        id: 'agreement-1',
+        agentId: 'soul-agent-2',
+        title: 'Exercise three times a week',
+        scope: StandingAgreementScope.fitness,
+        cadence: StandingAgreementCadence.weekly,
+        categoryId: 'health',
+        minCount: 3,
+        priority: 2,
+        rationale: 'Keep weekly movement consistent.',
+        createdAt: DateTime.utc(2026, 5, 1, 8),
+        updatedAt: DateTime.utc(2026, 5, 1, 8),
+        vectorClock: null,
+      ) as StandingAgreementEntity;
       when(
         () => repository.getAttentionPlanningInputsForWindow(
           start: any(named: 'start'),
@@ -1161,20 +1155,19 @@ void main() {
           (_) async => AttentionPlanningInputs(
             claims: [
               AgentDomainEntity.attentionRequest(
-                    id: 'claim-digest',
-                    agentId: 'task-agent',
-                    kind: AttentionRequestKind.task,
-                    title: 'Tax packet',
-                    categoryId: 'work',
-                    requestedMinutes: 45,
-                    impact: 3,
-                    urgency: 3,
-                    energyFit: AttentionEnergyFit.high,
-                    evidenceRefs: const [],
-                    createdAt: DateTime.utc(2026, 5, 24),
-                    vectorClock: null,
-                  )
-                  as AttentionRequestEntity,
+                id: 'claim-digest',
+                agentId: 'task-agent',
+                kind: AttentionRequestKind.task,
+                title: 'Tax packet',
+                categoryId: 'work',
+                requestedMinutes: 45,
+                impact: 3,
+                urgency: 3,
+                energyFit: AttentionEnergyFit.high,
+                evidenceRefs: const [],
+                createdAt: DateTime.utc(2026, 5, 24),
+                vectorClock: null,
+              ) as AttentionRequestEntity,
             ],
             standingAgreements: const [],
           ),

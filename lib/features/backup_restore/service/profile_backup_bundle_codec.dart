@@ -16,7 +16,7 @@ import 'package:pointycastle/export.dart';
 /// The passphrase does not unlock the bundle — or its key slot was damaged,
 /// which is indistinguishable by design.
 class ProfileBackupWrongPassphraseException implements Exception {
-  const ProfileBackupWrongPassphraseException();
+  const new();
 
   @override
   String toString() =>
@@ -27,7 +27,7 @@ class ProfileBackupWrongPassphraseException implements Exception {
 /// The passphrase is too short to protect a file anyone who obtains it can
 /// attack offline.
 class ProfileBackupWeakPassphraseException implements Exception {
-  const ProfileBackupWeakPassphraseException();
+  const new();
 
   @override
   String toString() =>
@@ -38,7 +38,7 @@ class ProfileBackupWeakPassphraseException implements Exception {
 /// The bundle was unlocked but its content is damaged, truncated, reordered
 /// or does not match its manifest.
 class ProfileBackupBundleCorruptException implements Exception {
-  const ProfileBackupBundleCorruptException(this.message);
+  const new(this.message);
 
   final String message;
 
@@ -74,7 +74,7 @@ class ProfileBackupBundleCorruptException implements Exception {
 ///
 /// All work runs synchronously inside a background isolate.
 class ProfileBackupBundleCodec {
-  ProfileBackupBundleCodec({
+  new({
     this._kdf = BackupKdfParameters.recommended,
     DateTime Function()? now,
     @visibleForTesting this.afterWrite,
@@ -293,7 +293,7 @@ Uint8List? _open(
 /// held back until more data arrives, so the chunk that ends the stream is
 /// always the one marked final.
 class _ChunkSealer {
-  _ChunkSealer(this._out, this._key, this._aad);
+  new(this._out, this._key, this._aad);
 
   final RandomAccessFile _out;
   final Uint8List _key;
@@ -444,7 +444,7 @@ class _DigestCollector implements Sink<hashing.Digest> {
 
 /// Pulls authenticated plaintext out of the chunk stream on demand.
 class _PlainReader {
-  _PlainReader(this._file, this._key, this._aad, this._remaining);
+  new(this._file, this._key, this._aad, this._remaining);
 
   final RandomAccessFile _file;
   final Uint8List _key;

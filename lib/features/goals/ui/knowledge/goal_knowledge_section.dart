@@ -15,7 +15,7 @@ import 'package:material_ui/material_ui.dart';
 /// the facts are never silently out of reach. It owns the gap above it, so
 /// rendering nothing leaves no hole in the page.
 class GoalKnowledgeSection extends ConsumerWidget {
-  const GoalKnowledgeSection({required this.agentId, super.key});
+  const new({required this.agentId, super.key});
 
   final String agentId;
 

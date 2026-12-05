@@ -26,18 +26,16 @@ enum ImageExportStatus {
 /// [savedName] is only populated for [ImageExportStatus.savedToFile], where the
 /// viewer echoes the chosen file name back to the user.
 class ImageExportResult {
-  const ImageExportResult(this.status, {this.savedName});
+  const new(this.status, {this.savedName});
 
-  const ImageExportResult.savedToFile(String name)
+  const new savedToFile(String name)
     : this(ImageExportStatus.savedToFile, savedName: name);
 
-  const ImageExportResult.savedToGallery()
-    : this(ImageExportStatus.savedToGallery);
+  const new savedToGallery() : this(ImageExportStatus.savedToGallery);
 
-  const ImageExportResult.cancelled() : this(ImageExportStatus.cancelled);
+  const new cancelled() : this(ImageExportStatus.cancelled);
 
-  const ImageExportResult.permissionDenied()
-    : this(ImageExportStatus.permissionDenied);
+  const new permissionDenied() : this(ImageExportStatus.permissionDenied);
 
   final ImageExportStatus status;
 

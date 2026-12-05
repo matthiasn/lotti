@@ -8,20 +8,18 @@ AgentReportEntity _report({
   String? tldr,
   String content = '',
   Map<String, Object?>? sections,
-}) =>
-    AgentDomainEntity.agentReport(
-          id: 'report-1',
-          agentId: 'goal-1',
-          scope: 'current',
-          createdAt: DateTime(2026, 8, 11),
-          vectorClock: null,
-          content: content,
-          tldr: tldr,
-          provenance: {
-            GoalReportProvenanceKeys.sections: ?sections,
-          },
-        )
-        as AgentReportEntity;
+}) => AgentDomainEntity.agentReport(
+  id: 'report-1',
+  agentId: 'goal-1',
+  scope: 'current',
+  createdAt: DateTime(2026, 8, 11),
+  vectorClock: null,
+  content: content,
+  tldr: tldr,
+  provenance: {
+    GoalReportProvenanceKeys.sections: ?sections,
+  },
+) as AgentReportEntity;
 
 void main() {
   final messages = AppLocalizationsEn();

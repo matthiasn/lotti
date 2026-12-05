@@ -5,7 +5,7 @@ import 'package:lotti/classes/vector_clock.dart';
 /// Generated counters, one per node; -1 leaves the node out of the clock, so
 /// a generated clock mixes absent nodes with nodes at counter 0.
 class _GeneratedClockBuckets {
-  const _GeneratedClockBuckets(this.counters);
+  const new(this.counters);
 
   final List<int> counters;
 
@@ -25,7 +25,7 @@ class _GeneratedClockBuckets {
 }
 
 class _GeneratedClockPair {
-  const _GeneratedClockPair({
+  const new({
     required this.a,
     required this.b,
   });
@@ -38,7 +38,7 @@ class _GeneratedClockPair {
 }
 
 class _GeneratedClockTriple {
-  const _GeneratedClockTriple({
+  const new({
     required this.a,
     required this.b,
     required this.c,
@@ -53,7 +53,7 @@ class _GeneratedClockTriple {
 }
 
 class _GeneratedInvalidClockPair {
-  const _GeneratedInvalidClockPair({
+  const new({
     required this.valid,
     required this.invalidSlot,
   });

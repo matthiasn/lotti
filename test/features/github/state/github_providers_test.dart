@@ -1504,15 +1504,14 @@ void main() {
           modelId: 'model',
           provider: testInferenceProvider(apiKey: 'k-1'),
         ),
-        generate:
-            ({
-              required prompt,
-              required systemMessage,
-              required model,
-              required taskId,
-              required categoryId,
-              required manual,
-            }) async => answer,
+        generate: ({
+          required prompt,
+          required systemMessage,
+          required model,
+          required taskId,
+          required categoryId,
+          required manual,
+        }) async => answer,
       );
       final c = ProviderContainer(
         overrides: withServiceOverrides([

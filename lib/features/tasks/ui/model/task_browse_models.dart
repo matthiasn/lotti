@@ -27,43 +27,38 @@ enum TaskBrowseSectionKind {
 /// [date]/[priority] payload depends on the kind. Day-based keys are normalized
 /// to midnight so two tasks on the same calendar day share one section.
 class TaskBrowseSectionKey {
-  const TaskBrowseSectionKey._({
+  const new _({
     required this.kind,
     this.date,
     this.priority,
   });
 
-  TaskBrowseSectionKey.createdDate(DateTime date)
+  new createdDate(DateTime date)
     : this._(
         kind: TaskBrowseSectionKind.createdDate,
         date: DateTime(date.year, date.month, date.day),
       );
 
-  TaskBrowseSectionKey.dueDate(DateTime date)
+  new dueDate(DateTime date)
     : this._(
         kind: TaskBrowseSectionKind.dueDate,
         date: DateTime(date.year, date.month, date.day),
       );
 
-  const TaskBrowseSectionKey.dueToday()
-    : this._(kind: TaskBrowseSectionKind.dueToday);
+  const new dueToday() : this._(kind: TaskBrowseSectionKind.dueToday);
 
-  const TaskBrowseSectionKey.dueTomorrow()
-    : this._(kind: TaskBrowseSectionKind.dueTomorrow);
+  const new dueTomorrow() : this._(kind: TaskBrowseSectionKind.dueTomorrow);
 
-  const TaskBrowseSectionKey.dueYesterday()
-    : this._(kind: TaskBrowseSectionKind.dueYesterday);
+  const new dueYesterday() : this._(kind: TaskBrowseSectionKind.dueYesterday);
 
-  const TaskBrowseSectionKey.noDueDate()
-    : this._(kind: TaskBrowseSectionKind.noDueDate);
+  const new noDueDate() : this._(kind: TaskBrowseSectionKind.noDueDate);
 
-  const TaskBrowseSectionKey.results()
-    : this._(kind: TaskBrowseSectionKind.results);
+  const new results() : this._(kind: TaskBrowseSectionKind.results);
 
-  const TaskBrowseSectionKey.relatedByMeaning()
+  const new relatedByMeaning()
     : this._(kind: TaskBrowseSectionKind.relatedByMeaning);
 
-  const TaskBrowseSectionKey.priority(TaskPriority priority)
+  const new priority(TaskPriority priority)
     : this._(
         kind: TaskBrowseSectionKind.priority,
         priority: priority,
@@ -92,7 +87,7 @@ class TaskBrowseSectionKey {
 /// builder uses these flags to draw grouped cards and section headers without
 /// re-deriving boundaries in the widget tree.
 class TaskBrowseEntry {
-  const TaskBrowseEntry({
+  const new({
     required this.task,
     required this.sectionKey,
     required this.showSectionHeader,

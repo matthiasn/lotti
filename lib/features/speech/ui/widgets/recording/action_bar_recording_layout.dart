@@ -19,7 +19,7 @@ enum ActionBarRecordingSlot { actions, between, row }
 class ActionBarRecordingLayout
     extends
         SlottedMultiChildRenderObjectWidget<ActionBarRecordingSlot, RenderBox> {
-  const ActionBarRecordingLayout({
+  const new({
     required this.actions,
     required this.gap,
     this.between,
@@ -57,7 +57,7 @@ class ActionBarRecordingLayout
 
 class RenderActionBarRecordingLayout extends RenderBox
     with SlottedContainerRenderObjectMixin<ActionBarRecordingSlot, RenderBox> {
-  RenderActionBarRecordingLayout({required this._gap});
+  new({required this._gap});
 
   double _gap;
   double get gap => _gap;

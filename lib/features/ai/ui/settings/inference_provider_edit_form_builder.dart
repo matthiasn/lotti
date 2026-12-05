@@ -127,11 +127,10 @@ extension _InferenceProviderEditPageForm on _InferenceProviderEditPageState {
               // it would leave a phantom void of whitespace between the
               // base-URL field and the privacy hint.
               if (ref.watch(
-                    connectionVerifierControllerProvider(
-                      formState.inferenceProviderType,
-                    ),
-                  )
-                  is! ConnectionCheckIdle)
+                connectionVerifierControllerProvider(
+                  formState.inferenceProviderType,
+                ),
+              ) is! ConnectionCheckIdle)
                 SizedBox(height: tokens.spacing.step5),
               ConnectionStatusStrip(
                 providerType: formState.inferenceProviderType,

@@ -16,7 +16,7 @@ import 'package:lotti/providers/update_notifications_providers.dart';
 /// that replaces the action row once a decision is made.
 @immutable
 class ReconcileData {
-  const ReconcileData({
+  const new({
     required this.parsed,
     required this.pending,
     required this.triageDecisions,
@@ -50,7 +50,7 @@ final reconcileControllerProvider = AsyncNotifierProvider.autoDispose
 /// time-of-day passed in.
 @immutable
 class ReconcileParams {
-  ReconcileParams({
+  new({
     required this.captureId,
     required DateTime dayDate,
   }) : dayDate = DateTime(dayDate.year, dayDate.month, dayDate.day);
@@ -84,7 +84,7 @@ final reconcileCaptureUpdateProvider = StreamProvider.autoDispose
 /// [DayAgentInterface] so the path matches what the real agent layer
 /// will use later.
 class ReconcileController extends AsyncNotifier<ReconcileData> {
-  ReconcileController(this.params);
+  new(this.params);
 
   final ReconcileParams params;
   late DayAgentInterface _agent;

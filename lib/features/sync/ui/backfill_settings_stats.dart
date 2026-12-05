@@ -10,7 +10,7 @@ import 'package:material_ui/material_ui.dart';
 /// Two welded cells in a single rounded rectangle: inbound queue and
 /// missing count. The missing value turns warning when > 0.
 class StatusRow extends StatelessWidget {
-  const StatusRow({
+  const new({
     required this.inbound,
     required this.missing,
     super.key,
@@ -66,7 +66,7 @@ class StatusRow extends StatelessWidget {
 }
 
 class _StatusCell extends StatelessWidget {
-  const _StatusCell({
+  const new({
     required this.icon,
     required this.label,
     required this.value,
@@ -126,7 +126,7 @@ class _StatusCell extends StatelessWidget {
 /// Sync statistics ledger card. Header (chart icon · title · device
 /// count meta · refresh) above nine leader-dot rows.
 class SyncStatsCard extends StatelessWidget {
-  const SyncStatsCard({
+  const new({
     required this.stats,
     required this.missingCount,
     required this.skippedCount,
@@ -225,7 +225,7 @@ class SyncStatsCard extends StatelessWidget {
 }
 
 class _Ledger extends StatelessWidget {
-  const _Ledger({
+  const new({
     required this.stats,
     required this.missingCount,
     required this.skippedCount,
@@ -363,7 +363,7 @@ class _Ledger extends StatelessWidget {
 /// so they never count as missing, and they are what a lower embedding
 /// count than a peer's is made of.
 class RecordCountsCard extends StatelessWidget {
-  const RecordCountsCard({
+  const new({
     required this.counts,
     required this.isLoading,
     this.heldEmbeddingVersions = 0,
@@ -463,7 +463,7 @@ class RecordCountsCard extends StatelessWidget {
 /// One leader-dotted row: label on the left, dotted line filling the
 /// gap, tabular value on the right.
 class _LedgerRow extends StatelessWidget {
-  const _LedgerRow({
+  const new({
     required this.label,
     required this.value,
     required this.color,
@@ -527,7 +527,7 @@ class _LedgerRow extends StatelessWidget {
 }
 
 class _DottedLeaderPainter extends CustomPainter {
-  const _DottedLeaderPainter({required this.color});
+  const new({required this.color});
 
   final Color color;
 

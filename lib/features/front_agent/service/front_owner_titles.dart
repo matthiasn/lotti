@@ -10,12 +10,12 @@ import 'package:lotti/features/front_agent/model/front_dispatch.dart';
 /// Stored on the door record so the thread can say where a segment went
 /// without a lookup, even once the owner is renamed or gone.
 class FrontOwnerTitles {
-  const FrontOwnerTitles({
+  const new({
     required JournalDb journalDb,
     required AgentRepository agentRepository,
   }) : this._(journalDb, agentRepository);
 
-  const FrontOwnerTitles._(this._journalDb, this._agentRepository);
+  const new _(this._journalDb, this._agentRepository);
 
   final JournalDb _journalDb;
   final AgentRepository _agentRepository;

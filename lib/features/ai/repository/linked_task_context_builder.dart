@@ -13,7 +13,7 @@ import 'package:lotti/widgets/charts/utils.dart';
 /// Extracted from `AiInputRepository` so the batching strategy can be
 /// tested in isolation with mocked collaborators.
 class LinkedTaskContextBuilder {
-  LinkedTaskContextBuilder({
+  new({
     required this._db,
     required this._taskSummaryResolver,
     required this._entitiesCache,
