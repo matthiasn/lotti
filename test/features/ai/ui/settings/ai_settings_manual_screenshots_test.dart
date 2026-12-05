@@ -733,8 +733,14 @@ void main() {
             find.text(_t('Waddle Command 70B', 'Watschelkommando 70B')),
             findsOneWidget,
           );
-          expect(find.text('OpenRouter'), findsOneWidget);
-          expect(find.text('Ollama'), findsOneWidget);
+          expect(
+            find.text(_t('Mission Control Router', 'Missionskontroll-Router')),
+            findsOneWidget,
+          );
+          expect(
+            find.text(_t('Habitat Local Lab', 'Lokales Habitat-Labor')),
+            findsOneWidget,
+          );
           await captureScreenshot(
             tester,
             'ai_model_picker_${viewport}_$theme',
