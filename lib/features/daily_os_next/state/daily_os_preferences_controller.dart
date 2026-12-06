@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:clock/clock.dart';
 import 'package:easy_debounce/easy_debounce.dart';
@@ -8,7 +7,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/sync/sync_message.dart';
 import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow_models.dart';
-import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
@@ -20,20 +18,17 @@ import 'package:lotti/utils/daily_os_preferences_keys.dart';
 export 'package:lotti/utils/daily_os_preferences_keys.dart';
 
 /// User-scoped Daily OS settings, persisted in [SettingsDb]: the greeting
-/// name, the set of category ids excluded from the day flow, how long one day
-/// draft may take, and one-shot coachmark flags. Immutable; mutated through
+/// name, how long one day draft may take, and one-shot coachmark flags. Immutable; mutated through
 /// [DailyOsPreferencesController].
 @immutable
 class DailyOsPreferences {
-  new({
+  const new({
     this.userName = '',
-    Set<String> excludedCategoryIds = const <String>{},
     this.timelineGesturesLearned = false,
     this.draftTimeout = DayAgentInferenceTimeoutPolicy.defaultDraft,
-  }) : excludedCategoryIds = Set<String>.unmodifiable(excludedCategoryIds);
+  });
 
   final String userName;
-  final Set<String> excludedCategoryIds;
 
   /// One-shot coachmark: true once the user has paged the timeline lanes,
   /// pinch-zoomed, or toggled the lane mode — the "Swipe for actual ·
@@ -47,21 +42,13 @@ class DailyOsPreferences {
 
   bool get hasUserName => userName.trim().isNotEmpty;
 
-  bool allowsCategory(DayAgentCategory category) =>
-      !excludedCategoryIds.contains(category.id);
-
-  bool allowsCategoryId(String categoryId) =>
-      !excludedCategoryIds.contains(categoryId);
-
   DailyOsPreferences copyWith({
     String? userName,
-    Set<String>? excludedCategoryIds,
     bool? timelineGesturesLearned,
     Duration? draftTimeout,
   }) {
     return DailyOsPreferences(
       userName: userName ?? this.userName,
-      excludedCategoryIds: excludedCategoryIds ?? this.excludedCategoryIds,
       timelineGesturesLearned:
           timelineGesturesLearned ?? this.timelineGesturesLearned,
       draftTimeout: draftTimeout ?? this.draftTimeout,
@@ -81,13 +68,12 @@ class DailyOsPreferences {
 /// `settingsNotification`) reloads the name here under last-write-wins. On load,
 /// a name that exists locally but was never published — a pre-sync name, or one
 /// edited while the outbox was unavailable — is bootstrapped once so it still
-/// reaches other devices without a re-edit. The excluded-category set and
-/// coachmark flags remain device-local.
+/// reaches other devices without a re-edit. The coachmark flags remain
+/// device-local.
 class DailyOsPreferencesController extends Notifier<DailyOsPreferences> {
   late DomainLogger _logger;
 
   bool _userNameEdited = false;
-  bool _categoriesEdited = false;
   bool _draftTimeoutEdited = false;
 
   /// Whether the stored values have been applied. Until then the shown state
@@ -122,7 +108,7 @@ class DailyOsPreferencesController extends Notifier<DailyOsPreferences> {
     // load window is not missed.
     _watchSyncedUserName();
     unawaited(_load());
-    return DailyOsPreferences();
+    return const DailyOsPreferences();
   }
 
   Future<void> _load() async {
@@ -132,7 +118,6 @@ class DailyOsPreferencesController extends Notifier<DailyOsPreferences> {
         dailyOsUserNameSettingsKey,
         dailyOsUserNameUpdatedAtSettingsKey,
         dailyOsUserNameSyncedAtSettingsKey,
-        dailyOsExcludedCategoryIdsSettingsKey,
         dailyOsTimelineGesturesLearnedSettingsKey,
         dailyOsDraftTimeoutSecondsSettingsKey,
       ],
@@ -143,13 +128,6 @@ class DailyOsPreferencesController extends Notifier<DailyOsPreferences> {
     if (!_userNameEdited) {
       next = next.copyWith(
         userName: values[dailyOsUserNameSettingsKey]?.trim() ?? '',
-      );
-    }
-    if (!_categoriesEdited) {
-      next = next.copyWith(
-        excludedCategoryIds: _decodeCategoryIds(
-          values[dailyOsExcludedCategoryIdsSettingsKey],
-        ),
       );
     }
     if (!_draftTimeoutEdited) {
@@ -385,36 +363,11 @@ class DailyOsPreferencesController extends Notifier<DailyOsPreferences> {
     }
   }
 
-  void setIncludedCategoryIds({
-    required Set<String> includedCategoryIds,
-    required Iterable<String> allCategoryIds,
-  }) {
-    _categoriesEdited = true;
-    final allIds = allCategoryIds.toSet();
-    final next = allIds.difference(includedCategoryIds.intersection(allIds));
-    state = state.copyWith(excludedCategoryIds: next);
-    _save(
-      dailyOsExcludedCategoryIdsSettingsKey,
-      jsonEncode(next.toList()..sort()),
-    );
-  }
-
   /// Starts the write of [key] and returns it, or null when no settings
   /// store is wired. Callers that do not need the outcome ignore the result.
   Future<int>? _save(String key, String value) {
     if (!getIt.isRegistered<SettingsDb>()) return null;
     return ref.read(settingsDbProvider).saveSettingsItem(key, value);
-  }
-
-  Set<String> _decodeCategoryIds(String? raw) {
-    if (raw == null || raw.trim().isEmpty) return const <String>{};
-    try {
-      final decoded = jsonDecode(raw);
-      if (decoded is! List) return const <String>{};
-      return decoded.whereType<String>().toSet();
-    } catch (_) {
-      return const <String>{};
-    }
   }
 }
 

@@ -84,14 +84,14 @@
       "status": "verified"
     },
     {
-      "id": "daily-os-refine",
-      "title": "Daily OS refine",
+      "id": "daily-os-plan",
+      "title": "Daily OS planning chat",
       "kind": "route-page",
       "source": "lib/beamer/locations/calendar_location.dart",
-      "sourcePattern": "'/calendar/refine/:date'",
-      "locator": "/calendar/refine/:date",
+      "sourcePattern": "'/calendar/plan/:date'",
+      "locator": "/calendar/plan/:date",
       "routes": [
-        "/calendar/refine/:date"
+        "/calendar/plan/:date"
       ],
       "page": "plan-and-capture/daily-os",
       "status": "verified"
@@ -108,19 +108,6 @@
       ],
       "page": "plan-and-capture/daily-os",
       "status": "verified"
-    },
-    {
-      "id": "daily-os-evening-plan",
-      "title": "Daily OS evening plan",
-      "kind": "route-page",
-      "source": "lib/beamer/locations/calendar_location.dart",
-      "sourcePattern": "'/calendar/plan/:date'",
-      "locator": "/calendar/plan/:date",
-      "routes": [
-        "/calendar/plan/:date"
-      ],
-      "page": "plan-and-capture/daily-os",
-      "status": "planned"
     },
     {
       "id": "projects-list",
@@ -1257,11 +1244,11 @@
     },
     {
       "id": "workflow-daily-os-planning",
-      "title": "Daily OS capture and reconciliation",
+      "title": "Daily OS planning chat",
       "kind": "workflow",
-      "source": "lib/features/daily_os_next/ui/pages/day_planning_modal.dart",
-      "sourcePattern": "showDayPlanningModal",
-      "locator": "Daily OS → Speak or type a check-in",
+      "source": "lib/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart",
+      "sourcePattern": "class DayPlannerChatPane ",
+      "locator": "Daily OS → Ask your planner",
       "page": "plan-and-capture/daily-os",
       "status": "verified"
     },

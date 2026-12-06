@@ -4872,21 +4872,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsDayViewPanelShow => 'Afișați vizualizarea zilei';
 
   @override
-  String get dailyOsEveningPlanAdd => 'Adăugați';
-
-  @override
-  String get dailyOsEveningPlanBannerMorning => 'Primul dvs. pas de astăzi';
-
-  @override
-  String get dailyOsEveningPlanBannerMorningCta => 'Deschideți planul';
-
-  @override
-  String get dailyOsEveningPlanBannerResume => 'Planul dvs. este încă o ciornă';
-
-  @override
-  String get dailyOsEveningPlanBannerResumeCta => 'Finalizați-l';
-
-  @override
   String get dailyOsEveningPlanBannerStart =>
       'Planificați ziua de mâine, 3 minute';
 
@@ -4894,209 +4879,11 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsEveningPlanBannerStartCta => 'Planificați acum';
 
   @override
-  String dailyOsEveningPlanBudget(String planned, String free) {
-    return '$planned planificate din $free libere';
-  }
-
-  @override
-  String dailyOsEveningPlanBudgetNoFree(String planned) {
-    return 'Planificat: $planned';
-  }
-
-  @override
-  String dailyOsEveningPlanBudgetOver(
-    String planned,
-    String free,
-    String over,
-  ) {
-    return '$planned planificate din $free libere · $over în plus';
-  }
-
-  @override
-  String get dailyOsEveningPlanCapContinue => 'Continuați';
-
-  @override
-  String get dailyOsEveningPlanCapReached =>
-      'A fost deja o sesiune lungă. Continuăm?';
-
-  @override
-  String get dailyOsEveningPlanChange => 'Modificați';
-
-  @override
-  String get dailyOsEveningPlanChangePlan => 'Modificați planul';
-
-  @override
-  String get dailyOsEveningPlanChipDue => 'scadent';
-
-  @override
-  String get dailyOsEveningPlanChipGoal => 'obiectiv';
-
-  @override
-  String get dailyOsEveningPlanComposerHint => 'Răspundeți vocal sau în scris';
-
-  @override
-  String dailyOsEveningPlanCueAfter(String title) {
-    return 'După $title';
-  }
-
-  @override
-  String get dailyOsEveningPlanCueAfterCoffee => 'După cafea';
-
-  @override
-  String get dailyOsEveningPlanCueAfterLunch => 'După prânz';
-
-  @override
-  String get dailyOsEveningPlanCueFirstThing => 'La prima oră';
-
-  @override
-  String dailyOsEveningPlanEstimateQuestion(String title) {
-    return 'Cam cât timp pentru $title?';
-  }
-
-  @override
-  String get dailyOsEveningPlanEstimateTitle => 'Estimare';
-
-  @override
-  String get dailyOsEveningPlanFailureNoModel =>
-      'Fără un model nu pot citi răspunsurile rostite sau scrise. Cardurile funcționează în continuare.';
-
-  @override
-  String get dailyOsEveningPlanFailureNotSaved =>
-      'Această modificare nu a fost salvată. Încercați din nou.';
-
-  @override
-  String get dailyOsEveningPlanFailureNotUnderstood =>
-      'Nu am înțeles. Cuvintele dvs. sunt încă aici: încercați din nou sau folosiți cardul.';
-
-  @override
-  String get dailyOsEveningPlanFirstStepHint =>
-      'Aproximativ două minute, de ex. deschiderea fișierului';
-
-  @override
-  String get dailyOsEveningPlanFirstStepLabel => 'Primul pas mic';
-
-  @override
-  String dailyOsEveningPlanFurtherLimit(int count) {
-    return 'Sunt $count – suficient pentru o zi. Debifați una pentru a o schimba.';
-  }
-
-  @override
-  String get dailyOsEveningPlanFurtherNone => 'Nimic altceva';
-
-  @override
-  String get dailyOsEveningPlanFurtherQuestion =>
-      'Ce altceva mai încape? Cel mult două sau trei.';
-
-  @override
-  String get dailyOsEveningPlanFurtherTitle => 'Ce altceva';
-
-  @override
   String get dailyOsEveningPlanGoalStatement =>
       'În fiecare seară, ziua următoare primește un plan: o sarcină obligatorie și încă câteva.';
 
   @override
   String get dailyOsEveningPlanGoalTitle => 'Ziua de mâine este planificată';
-
-  @override
-  String get dailyOsEveningPlanLeftoverDrop => 'Renunțați';
-
-  @override
-  String get dailyOsEveningPlanLeftoverMove => 'Altă zi';
-
-  @override
-  String dailyOsEveningPlanLeftoverMovedTo(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return 'Mutat pe $dateString';
-  }
-
-  @override
-  String get dailyOsEveningPlanLeftoversQuestion =>
-      'Au rămas câteva lucruri nerezolvate. Ce facem cu fiecare?';
-
-  @override
-  String dailyOsEveningPlanLeftoversSummary(
-    int tomorrow,
-    int moved,
-    int dropped,
-  ) {
-    return '$tomorrow mâine · $moved mutate · $dropped abandonate';
-  }
-
-  @override
-  String get dailyOsEveningPlanLeftoversTitle => 'Rămase';
-
-  @override
-  String get dailyOsEveningPlanLeftoverTomorrow => 'Mâine';
-
-  @override
-  String get dailyOsEveningPlanMustDoLabel => 'Obligatoriu';
-
-  @override
-  String get dailyOsEveningPlanMustDoQuestion =>
-      'Care este singurul lucru care trebuie să se întâmple?';
-
-  @override
-  String dailyOsEveningPlanOpener(String day) {
-    return 'La ce vă gândiți pentru $day?';
-  }
-
-  @override
-  String get dailyOsEveningPlanOpenSource => 'Deschideți';
-
-  @override
-  String get dailyOsEveningPlanOutcomeDone => 'Făcut';
-
-  @override
-  String get dailyOsEveningPlanOutcomeDropped => 'Abandonat';
-
-  @override
-  String get dailyOsEveningPlanOutcomeMoved => 'Mutat';
-
-  @override
-  String dailyOsEveningPlanPageTitle(String day) {
-    return 'Plan pentru $day';
-  }
-
-  @override
-  String dailyOsEveningPlanReadBackFurther(String items) {
-    return 'De asemenea planificat: $items.';
-  }
-
-  @override
-  String dailyOsEveningPlanReadBackMustDo(
-    String title,
-    String cue,
-    String step,
-  ) {
-    return 'Sarcina dvs. obligatorie: $title. Început: $cue. Primul pas: $step.';
-  }
-
-  @override
-  String dailyOsEveningPlanReadBackTotal(String planned, String free) {
-    return 'Sunt $planned din $free libere.';
-  }
-
-  @override
-  String get dailyOsEveningPlanRemindOfferAction =>
-      'Amintiți-mi în fiecare seară';
-
-  @override
-  String get dailyOsEveningPlanRemindOfferBody =>
-      'Vi-l voi propune o dată în fiecare seară. Îl puteți dezactiva din setările Daily OS.';
-
-  @override
-  String get dailyOsEveningPlanRemindOfferTitle =>
-      'Doriți acest lucru în fiecare seară?';
-
-  @override
-  String dailyOsEveningPlanRemoveItem(String title) {
-    return 'Eliminați $title';
-  }
-
-  @override
-  String get dailyOsEveningPlanSave => 'Salvați planul';
 
   @override
   String get dailyOsEveningPlanSettingsDescription =>
@@ -5117,43 +4904,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsEveningPlanSettingsReminder => 'Propuneți cel târziu la';
 
   @override
-  String get dailyOsEveningPlanSkipToCards => 'Treceți la carduri';
-
-  @override
-  String get dailyOsEveningPlanSomethingElse => 'Altceva';
-
-  @override
-  String get dailyOsEveningPlanSomethingElseHint => 'Cu propriile cuvinte';
-
-  @override
-  String dailyOsEveningPlanSpaceAppointments(String day, String appointments) {
-    return 'Întâlniri $day: $appointments.';
-  }
-
-  @override
-  String dailyOsEveningPlanSpaceFree(String free) {
-    return 'Aproximativ $free libere.';
-  }
-
-  @override
-  String dailyOsEveningPlanSpaceNoAppointments(String day) {
-    return 'Nicio întâlnire $day.';
-  }
-
-  @override
   String get dailyOsEveningPlanStartNow => 'Planificați ziua de mâine';
-
-  @override
-  String get dailyOsEveningPlanStartQuestion =>
-      'Când începeți și care este primul pas mic?';
-
-  @override
-  String dailyOsEveningPlanStartSummary(String cue, String step) {
-    return '$cue: $step';
-  }
-
-  @override
-  String get dailyOsEveningPlanStartTitle => 'Început';
 
   @override
   String get dailyOsEveningPlanTitle => 'Planul de seară';
@@ -5546,81 +5297,13 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get dailyOsNextCaptureCaptured => 'Am înțeles.';
-
-  @override
   String get dailyOsNextCaptureDoneCta => 'Gata';
-
-  @override
-  String get dailyOsNextCaptureErrorAudioPersistFailed =>
-      'Înregistrarea dvs. nu a putut fi salvată.';
-
-  @override
-  String get dailyOsNextCaptureErrorMicrophonePermissionDenied =>
-      'Permisiunea pentru microfon a fost refuzată.';
-
-  @override
-  String get dailyOsNextCaptureErrorNoAudioRecorded =>
-      'Nu s-a înregistrat niciun audio.';
-
-  @override
-  String get dailyOsNextCaptureErrorRecordingSavedPendingTranscription =>
-      'Înregistrarea dvs. este salvată. Transcrierea nu a putut fi finalizată.';
-
-  @override
-  String get dailyOsNextCaptureErrorRecordingStartFailed =>
-      'Înregistrarea nu a putut porni.';
-
-  @override
-  String get dailyOsNextCaptureHeadlineCaptured => 'Arată corect?';
-
-  @override
-  String get dailyOsNextCaptureHeadlineLead => 'La ce vă gândiți';
-
-  @override
-  String get dailyOsNextCaptureHeadlineListening => 'Vă ascult.';
-
-  @override
-  String get dailyOsNextCaptureHeadlineTail => 'pentru astăzi?';
-
-  @override
-  String dailyOsNextCaptureHeadlineTailForDate(String date) {
-    return 'pentru $date?';
-  }
-
-  @override
-  String get dailyOsNextCaptureHeadlineTailTomorrow => 'pentru mâine?';
-
-  @override
-  String get dailyOsNextCaptureHeadlineTailYesterday => 'pentru ieri?';
-
-  @override
-  String get dailyOsNextCaptureHeadlineTranscribing => 'Se notează…';
 
   @override
   String get dailyOsNextCaptureIdleClick => 'Faceți clic pentru a vorbi';
 
   @override
-  String get dailyOsNextCaptureIdleExample =>
-      '„Dimineață muncă concentrată, o plimbare după prânz, e-mailuri până la cinci.”';
-
-  @override
-  String get dailyOsNextCaptureIdleHint =>
-      'Apăsați pentru a vorbi · tastați în schimb';
-
-  @override
   String get dailyOsNextCaptureIdleTalk => 'Apăsați pentru a vorbi';
-
-  @override
-  String get dailyOsNextCaptureListeningStatus => 'Se ascultă…';
-
-  @override
-  String dailyOsNextCapturePastPrompt(String date) {
-    return 'Mai doriți să înregistrați ceva din $date?';
-  }
-
-  @override
-  String get dailyOsNextCaptureReconcileCta => 'Verificați';
 
   @override
   String get dailyOsNextCaptureRecordingSavedStatus => 'Înregistrare salvată';
@@ -5629,47 +5312,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextCapturesPanelTitle => 'Capturi';
 
   @override
-  String get dailyOsNextCaptureTranscribing => 'Se transcrie…';
-
-  @override
-  String get dailyOsNextCaptureTranscriptHint =>
-      'Corectați orice a înțeles greșit transcrierea înainte de planificare.';
-
-  @override
-  String get dailyOsNextCaptureTranscriptLabel => 'Verificați transcrierea';
-
-  @override
-  String get dailyOsNextCaptureTypeInstead => 'Tastați în schimb';
-
-  @override
   String get dailyOsNextCaptureVoiceButtonReset => 'Reîncepeți';
 
   @override
-  String get dailyOsNextCaptureVoiceButtonStart => 'Începeți ascultarea';
-
-  @override
-  String get dailyOsNextCaptureVoiceButtonStop => 'Opriți ascultarea';
-
-  @override
   String get dailyOsNextCategoryFilterAll => 'Toate categoriile';
-
-  @override
-  String get dailyOsNextCategoryFilterDescription =>
-      'Doar categoriile activate pentru planificarea zilei sunt folosite pentru procesarea automată Daily OS.';
-
-  @override
-  String get dailyOsNextCategoryFilterEmpty =>
-      'Nu există încă categorii activate pentru planificarea zilei.';
-
-  @override
-  String get dailyOsNextCategoryFilterIncludeAll => 'Includeți toate';
-
-  @override
-  String get dailyOsNextCategoryFilterTitle => 'Categorii de procesare';
-
-  @override
-  String get dailyOsNextCategoryFilterTooltip =>
-      'Alegeți categoriile de procesare Daily OS';
 
   @override
   String get dailyOsNextCommitDone => 'Plan confirmat';
@@ -5695,10 +5341,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextDayBack => 'Înapoi';
 
   @override
-  String get dailyOsNextDayComposerCheckInHint =>
-      'Spuneți sau scrieți un check‑in';
-
-  @override
   String get dailyOsNextDayDeleteDialogBody =>
       'Blocurile schițate pentru această zi vor fi eliminate. Capturile dvs. și înregistrările audio rămân în jurnal.';
 
@@ -5710,9 +5352,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get dailyOsNextDayDeleteDialogTitle => 'Ștergeți acest plan?';
-
-  @override
-  String get dailyOsNextDayLockInCta => 'Fixează';
 
   @override
   String get dailyOsNextDayMenuDeletePlan => 'Ștergere plan';
@@ -5741,9 +5380,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextDayRelationYesterday => 'Ieri';
 
   @override
-  String get dailyOsNextDayStartCheckIn => 'Începeți check-in-ul';
-
-  @override
   String get dailyOsNextDayTitle => 'Ziua dvs.';
 
   @override
@@ -5753,128 +5389,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextDayWrapUpCta => 'Încheie';
 
   @override
-  String get dailyOsNextDraftingBackToDecisions => 'Înapoi la decizii';
-
-  @override
-  String get dailyOsNextDraftingHeader => 'Schițez ziua dvs.…';
-
-  @override
-  String dailyOsNextDraftingInternalsAttempt(int attempt, int max) {
-    return 'Încercarea $attempt din $max';
-  }
-
-  @override
-  String dailyOsNextDraftingInternalsLastError(String error) {
-    return 'Ultima încercare: $error';
-  }
-
-  @override
-  String get dailyOsNextDraftingInternalsModel => 'Model';
-
-  @override
-  String get dailyOsNextDraftingInternalsTime => 'Timp';
-
-  @override
-  String get dailyOsNextDraftingInternalsTokens => 'Tokenuri';
-
-  @override
-  String dailyOsNextDraftingInternalsTokensValue(String input, String output) {
-    return '$input la intrare · $output la ieșire';
-  }
-
-  @override
-  String get dailyOsNextDraftingInternalsTools => 'Apeluri de instrumente';
-
-  @override
-  String get dailyOsNextDraftingNudgeAccept => 'Da, protejează dimineața';
-
-  @override
-  String get dailyOsNextDraftingNudgeDecline => 'Nu astăzi';
-
-  @override
-  String get dailyOsNextDraftingProgressBlocks => 'Se schițează blocurile';
-
-  @override
-  String get dailyOsNextDraftingProgressQueued => 'În coadă';
-
-  @override
-  String get dailyOsNextDraftingProgressReading => 'Se citește check-in-ul';
-
-  @override
-  String get dailyOsNextDraftingProgressSaving => 'Se salvează planul';
-
-  @override
-  String get dailyOsNextDraftingRecoveryBody =>
-      'Wake-ul nu a produs un plan. Încercați din nou sau reveniți și ajustați deciziile înainte de planificare.';
-
-  @override
-  String get dailyOsNextDraftingRecoveryTitle => 'Planificarea s-a blocat';
-
-  @override
   String get dailyOsNextDraftingRetry => 'Încercați din nou';
-
-  @override
-  String dailyOsNextDraftingSeconds(String seconds) {
-    return '$seconds s';
-  }
-
-  @override
-  String get dailyOsNextDraftingStepContext =>
-      'Se citesc check-in-ul și sarcinile dumneavoastră…';
-
-  @override
-  String get dailyOsNextDraftingStepDone => 'Plan gata';
-
-  @override
-  String get dailyOsNextDraftingStepFailed => 'Această încercare a eșuat';
-
-  @override
-  String get dailyOsNextDraftingStepMemory =>
-      'Se compactează memoria agentului…';
-
-  @override
-  String dailyOsNextDraftingStepModel(int count) {
-    return 'Se așteaptă modelul, apelul $count…';
-  }
-
-  @override
-  String get dailyOsNextDraftingStepPrompt => 'Se asamblează promptul…';
-
-  @override
-  String dailyOsNextDraftingStepRetrying(String seconds) {
-    return 'O nouă încercare în $seconds s…';
-  }
-
-  @override
-  String get dailyOsNextDraftingStepSaving =>
-      'Se salvează planul dumneavoastră…';
-
-  @override
-  String dailyOsNextDraftingStepTool(String tool) {
-    return 'Se rulează $tool…';
-  }
-
-  @override
-  String get dailyOsNextDraftingStepWaiting =>
-      'Se așteaptă pornirea agentului…';
-
-  @override
-  String get dailyOsNextDraftingTimingContext => 'context';
-
-  @override
-  String get dailyOsNextDraftingTimingMemory => 'memorie';
-
-  @override
-  String get dailyOsNextDraftingTimingModel => 'model';
-
-  @override
-  String get dailyOsNextDraftingTimingPrompt => 'prompt';
-
-  @override
-  String get dailyOsNextDraftingTimingSaving => 'salvare';
-
-  @override
-  String get dailyOsNextDraftingTimingTools => 'instrumente';
 
   @override
   String get dailyOsNextEditTitleHint => 'Editați titlul';
@@ -5882,20 +5397,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get dailyOsNextGenericError =>
       'Ceva nu a mers bine. Încercați din nou în câteva momente.';
-
-  @override
-  String get dailyOsNextGreetingAfternoon => 'Bună după-amiaza.';
-
-  @override
-  String get dailyOsNextGreetingEvening => 'Bună seara.';
-
-  @override
-  String dailyOsNextGreetingHiName(String name) {
-    return 'Bună, $name';
-  }
-
-  @override
-  String get dailyOsNextGreetingMorning => 'Bună dimineața.';
 
   @override
   String dailyOsNextKnowledgeNudge(int count) {
@@ -5908,9 +5409,6 @@ class AppLocalizationsRo extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get dailyOsNextParsedCardBreakLinkTooltip => 'Desface legătura';
 
   @override
   String get dailyOsNextPlanChangesFailedNotificationBody =>
@@ -5954,63 +5452,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextPlanViewDay => 'Ziua';
 
   @override
-  String get dailyOsNextReconcileBadgeMatched => 'Legat';
-
-  @override
-  String get dailyOsNextReconcileBadgeNew => 'Nou';
-
-  @override
-  String get dailyOsNextReconcileBadgeUpdate => 'Actualizare';
-
-  @override
-  String get dailyOsNextReconcileBuildDayCta => 'Construiți ziua mea';
-
-  @override
-  String get dailyOsNextReconcileDecideOverline => 'De decis';
-
-  @override
-  String dailyOsNextReconcileDecisionProgress(int decided, int total) {
-    return '$decided din $total revizuite';
-  }
-
-  @override
-  String get dailyOsNextReconcileDefaultBehaviorHint =>
-      'Revizuiți cardurile înainte de a construi ziua. Acțiunile alese intră în plan; cardurile lăsate neatinse rămân așa cum sunt.';
-
-  @override
-  String dailyOsNextReconcileError(String detail) {
-    return 'Ceva nu a mers bine: $detail';
-  }
-
-  @override
-  String get dailyOsNextReconcileHeadline => 'Iată ce am auzit.';
-
-  @override
-  String get dailyOsNextReconcileHeardEmpty =>
-      'Cardurile capturii vor apărea aici după finalizarea parsării.';
-
-  @override
-  String get dailyOsNextReconcileHeardOverline => 'Auzit';
-
-  @override
-  String get dailyOsNextReconcileLowConfidence => 'încredere scăzută';
-
-  @override
-  String get dailyOsNextReconcileProcessing =>
-      'Reascult și potrivesc totul cu ziua dvs.…';
-
-  @override
-  String get dailyOsNextReconcileReRecord => 'Reînregistrare';
-
-  @override
-  String get dailyOsNextReconcileVoiceHint =>
-      'Revizuiți deciziile înainte de a vă construi ziua';
-
-  @override
   String get dailyOsNextRefineAccept => 'Acceptă';
-
-  @override
-  String get dailyOsNextRefineCurrentPlan => 'Planul curent';
 
   @override
   String get dailyOsNextRefineDiffAdded => 'Adăugat';
@@ -6022,75 +5464,11 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextRefineDiffMoved => 'Mutat';
 
   @override
-  String get dailyOsNextRefineHeadlineDiffReady => 'Iată ce aș schimba.';
-
-  @override
-  String get dailyOsNextRefineHeadlineIdle => 'Ce ar trebui schimbat?';
-
-  @override
-  String get dailyOsNextRefineHeadlineThinking => 'Se reface planul dvs.…';
-
-  @override
-  String get dailyOsNextRefineKeepChanges => 'Păstrați modificările';
-
-  @override
-  String get dailyOsNextRefineKeepTalking => 'Continuați să vorbiți';
-
-  @override
-  String get dailyOsNextRefineNoChanges =>
-      'Nu au venit modificări ale planului. Reformulați și încercați din nou.';
-
-  @override
-  String get dailyOsNextRefineOverline => 'Ajustare';
-
-  @override
-  String get dailyOsNextRefineRevert => 'Anulați';
-
-  @override
-  String get dailyOsNextRefineStatusAccepted => 'Fixat.';
-
-  @override
-  String get dailyOsNextRefineStatusDiffReady => 'Iată ce s-a schimbat.';
-
-  @override
-  String get dailyOsNextRefineStatusIdle => 'Apăsați pentru a vorbi.';
-
-  @override
-  String get dailyOsNextRefineStatusListening => 'Ascult…';
-
-  @override
-  String get dailyOsNextRefineStatusThinking => 'Reorganizez planul…';
-
-  @override
-  String get dailyOsNextRefineTitle => 'Reglează planul';
-
-  @override
   String get dailyOsNextRenameFailed =>
       'Redenumirea nu a reușit — încercați din nou.';
 
   @override
-  String get dailyOsNextReviewAddBuffer => 'Adăugați rezervă';
-
-  @override
-  String get dailyOsNextReviewAddBufferPrompt =>
-      'Adăugați o rezervă realistă între blocurile planificate, mai ales la tranziții și după munca solicitantă.';
-
-  @override
   String get dailyOsNextReviewLooksGood => 'Arată bine';
-
-  @override
-  String get dailyOsNextReviewMoveLighter => 'Mutați ce e mai ușor';
-
-  @override
-  String get dailyOsNextReviewMoveLighterPrompt =>
-      'Mutați munca mai ușoară sau cu energie mai redusă mai târziu și păstrați cea mai bună fereastră de concentrare pentru sarcina cea mai solicitantă.';
-
-  @override
-  String get dailyOsNextReviewTooMuch => 'Prea mult';
-
-  @override
-  String get dailyOsNextReviewTooMuchPrompt =>
-      'Acest plan este prea mult pentru astăzi. Reduceți încărcarea, protejați spațiul de respiro și păstrați doar cele mai importante blocuri.';
 
   @override
   String get dailyOsNextShutdownCarryoverDrop => 'Renunță';
@@ -6205,53 +5583,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextShutdownTomorrowOverline => 'Pentru mâine';
 
   @override
-  String dailyOsNextStateDueOnDate(String date) {
-    return 'Scadent pe $date';
-  }
-
-  @override
-  String get dailyOsNextStateDueToday => 'Scadent astăzi';
-
-  @override
-  String dailyOsNextStateInProgress(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'În progres · $count sesiuni',
-      one: 'În progres · 1 sesiune',
-      zero: 'În progres',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String dailyOsNextStateOverdue(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'Întârziat · $days zile',
-      one: 'Întârziat · 1 zi',
-      zero: 'Întârziat',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String dailyOsNextStateOverdueOnDate(int days, String date) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'Întârziat cu $days zile pe $date',
-      one: 'Întârziat cu 1 zi pe $date',
-      zero: 'Întârziat pe $date',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get dailyOsNextStateRecurringMissed => 'Recurent · ratat';
-
-  @override
   String get dailyOsNextTimelineActual => 'Real';
 
   @override
@@ -6315,39 +5646,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextTimeSpentTitle => 'Azi până acum';
 
   @override
-  String get dailyOsNextTimeSpentTitlePast => 'Timp înregistrat';
-
-  @override
-  String get dailyOsNextTriageConfirmDefer => 'Amânat';
-
-  @override
-  String get dailyOsNextTriageConfirmDone => 'Marcat ca finalizat';
-
-  @override
-  String get dailyOsNextTriageConfirmDoNow => 'Făcut imediat';
-
-  @override
-  String get dailyOsNextTriageConfirmDrop => 'Renunțat';
-
-  @override
-  String get dailyOsNextTriageConfirmToday => 'Adăugat la astăzi';
-
-  @override
-  String get dailyOsNextTriageDefer => 'Amână';
-
-  @override
-  String get dailyOsNextTriageDone => 'Finalizat';
-
-  @override
-  String get dailyOsNextTriageDoNow => 'Fă acum';
-
-  @override
-  String get dailyOsNextTriageDrop => 'Renunță';
-
-  @override
-  String get dailyOsNextTriageToday => 'Astăzi';
-
-  @override
   String get dailyOsNextUncommitFailed =>
       'Anularea nu a reușit — planul rămâne confirmat.';
 
@@ -6363,28 +5661,26 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get dailyOsOnboardingCoachCapture => 'Spuneți ce vă preocupă.';
+  String get dailyOsPlannerChatClose => 'Închideți chatul';
 
   @override
-  String get dailyOsOnboardingCoachDrafting =>
-      'Planificatorul creează sarcinile noi și așază munca în ziua dvs.';
+  String get dailyOsPlannerChatEmpty =>
+      'Spuneți-mi ce ar trebui să cuprindă această zi. Pregătesc planul alături de dumneavoastră și îl schimb pe măsură ce vorbim.';
 
   @override
-  String get dailyOsOnboardingCoachReconcile =>
-      'Alegeți ce se potrivește pentru azi. Elementele noi devin sarcini când construiți ziua.';
+  String get dailyOsPlannerChatHint => 'Spuneți-mi de ce are nevoie ziua…';
 
   @override
-  String get dailyOsOnboardingSpotlightAction => 'Încercați';
+  String get dailyOsPlannerChatOpen => 'Întrebați planificatorul';
 
   @override
-  String get dailyOsOnboardingSpotlightDismiss => 'Nu acum';
+  String get dailyOsPlannerChatProposed => 'Modificări propuse';
 
   @override
-  String get dailyOsOnboardingSpotlightMessage =>
-      'Atingeți aici și spuneți ce vă preocupă – transform totul într-o sarcină și vă construiesc ziua în jurul ei.';
+  String get dailyOsPlannerChatSending => 'Planific…';
 
   @override
-  String get dailyOsOnboardingSpotlightTitle => 'Transformați vorbele în plan';
+  String get dailyOsPlannerChatTitle => 'Planificator';
 
   @override
   String get dailyOsSettingsChooseModelDescription =>

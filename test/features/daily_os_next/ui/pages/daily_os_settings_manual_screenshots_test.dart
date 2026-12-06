@@ -45,7 +45,7 @@ String _t(String en, String de) => manualScreenshotText(en: en, de: de);
 
 class _PreferencesController extends DailyOsPreferencesController {
   @override
-  DailyOsPreferences build() => DailyOsPreferences(
+  DailyOsPreferences build() => const DailyOsPreferences(
     userName: 'Director Aurora',
   );
 }

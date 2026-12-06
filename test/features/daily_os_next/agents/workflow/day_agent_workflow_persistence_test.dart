@@ -1,5 +1,6 @@
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/features/agents/sync/agent_concurrent_resolver.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_agent_chat_context_service.dart';
 
 import 'day_agent_workflow_test_harness.dart';
 
@@ -8,6 +9,92 @@ void main() {
 
   // Owns wake-result persistence, scheduling cleanup, and failure accounting.
   group('DayAgentWorkflow', () {
+    group('the day planning chat', () {
+      late MockDayAgentChatContextService chatContextService;
+
+      setUp(() {
+        chatContextService = MockDayAgentChatContextService();
+        when(
+          () => chatContextService.load(
+            agentId: agentId,
+            planDate: any(named: 'planDate'),
+            now: any(named: 'now'),
+            pendingMessageIds: ['msg-1'],
+            plan: any(named: 'plan'),
+          ),
+        ).thenAnswer(
+          (_) async => const DayChatContext(
+            pendingMessages: ['Move lunch later'],
+            dialogue: [],
+            appointments: [],
+            leftovers: [],
+          ),
+        );
+        conversationRepository.toolCalls = [
+          toolCall(
+            id: 'reply-call',
+            name: DayAgentToolNames.replyToUser,
+            args: {'message': 'Lunch moves to 13:00.'},
+          ),
+        ];
+      });
+
+      test("a chat wake reads the user's words and writes the planner's "
+          'answer as the reply the chat shows, under stable ids', () async {
+        final result = await execute(
+          workflow(chatContextService: chatContextService),
+          triggerTokens: {
+            dayAgentChatMessageToken('msg-1'),
+            dayAgentPlanningDayToken(dayId),
+          },
+        );
+
+        expect(result.success, isTrue);
+        expect(
+          sentPrompt().json(DayAgentPromptTags.dayChat),
+          containsPair('pendingUserMessages', ['Move lunch later']),
+        );
+        final reply = upsertedEntities
+            .whereType<AgentMessageEntity>()
+            .singleWhere(
+              (m) =>
+                  m.kind == AgentMessageKind.action &&
+                  m.metadata.toolName == AgentConversationToolNames.replyToUser,
+            );
+        expect(reply.id, dayChatReplyId(agentId, runKey, 'reply'));
+        expect(reply.metadata.runKey, runKey);
+        expect(reply.metadata.operationId, 'msg-1');
+        final payload = upsertedEntities
+            .whereType<AgentMessagePayloadEntity>()
+            .singleWhere((p) => p.id == reply.contentEntryId);
+        expect(payload.content['text'], 'Lunch moves to 13:00.');
+      });
+
+      test('a wake that answers no chat turn writes no reply', () async {
+        final result = await execute(
+          workflow(chatContextService: chatContextService),
+        );
+
+        expect(result.success, isTrue);
+        expect(
+          upsertedEntities.whereType<AgentMessageEntity>().where(
+            (m) =>
+                m.metadata.toolName == AgentConversationToolNames.replyToUser,
+          ),
+          isEmpty,
+        );
+        verifyNever(
+          () => chatContextService.load(
+            agentId: any(named: 'agentId'),
+            planDate: any(named: 'planDate'),
+            now: any(named: 'now'),
+            pendingMessageIds: any(named: 'pendingMessageIds'),
+            plan: any(named: 'plan'),
+          ),
+        );
+      });
+    });
+
     test('persists no observation entities when none were recorded', () async {
       // A wake where the model calls no record_observations leaves
       // strategy.extractObservations() empty; _persistObservations must then

@@ -113,7 +113,7 @@ void main() {
           ),
           dailyOsPreferencesControllerProvider.overrideWith(
             () => _PreferencesController(
-              DailyOsPreferences(userName: 'Alex'),
+              const DailyOsPreferences(userName: 'Alex'),
             ),
           ),
         ],

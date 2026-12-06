@@ -17,7 +17,6 @@ final _forDate = DateTime(2026, 5, 25);
 class _CardAgent extends MockDayAgent {
   new()
     : super(
-        parseLatency: Duration.zero,
         pendingLatency: Duration.zero,
         triageLatency: Duration.zero,
         draftLatency: Duration.zero,

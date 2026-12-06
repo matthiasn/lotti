@@ -1,7 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
-import 'package:lotti/features/daily_os_next/logic/evening_plan_session.dart';
 import 'package:lotti/features/daily_os_next/services/evening_plan_prompts.dart';
 import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
 import 'package:lotti/features/daily_os_next/ui/daily_os_next_routes.dart';

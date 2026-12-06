@@ -8,14 +8,13 @@ import 'package:clock/clock.dart';
 import 'package:flutter/rendering.dart';
 import 'package:intl/intl.dart';
 import 'package:lotti/features/agents/ui/agent_surface_menu.dart';
-import 'package:lotti/features/daily_os_next/logic/evening_plan_session.dart';
+import 'package:lotti/features/daily_os_next/services/evening_plan_prompts.dart';
 import 'package:lotti/features/daily_os_next/ui/daily_os_next_routes.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agent_status_chip.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_week_strip.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/knowledge_nudge.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/plan_view_toggle.dart';
-import 'package:lotti/features/daily_os_next/ui/widgets/processing_category_filter_button.dart';
 import 'package:lotti/features/daily_os_next/util/day_arithmetic.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu.dart';
@@ -159,7 +158,6 @@ class DayHeader extends StatelessWidget {
                 onInspectAgent: onInspectAgent,
               ),
             ),
-            const ProcessingCategoryFilterButton(),
             AgentSurfaceMenuButton(
               semanticsLabel: context.messages.dailyOsNextDayMoreTooltip,
               items: [

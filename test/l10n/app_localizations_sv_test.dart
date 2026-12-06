@@ -26,11 +26,8 @@ void main() {
       expect(messages.aiProviderCardStatusConnected(1), 'Ansluten · 1 modell');
     });
 
-    test('uses Swedish labels for drafts, task states, and due dates', () {
+    test('uses Swedish labels for drafts and due dates', () {
       expect(messages.aiProviderConnectSaveAsDraft, 'Spara som utkast');
-      expect(messages.dailyOsNextStateInProgress(0), 'Pågående');
-      expect(messages.dailyOsNextStateOverdue(0), 'Försenad');
-      expect(messages.dailyOsNextStateDueOnDate('4 juli'), 'Förfaller: 4 juli');
       expect(messages.projectShowcaseDueDate('4 juli'), 'Förfaller: 4 juli');
       expect(messages.taskDueDateWithDate('4 juli'), 'Förfaller: 4 juli');
       expect(messages.taskDueInDays(2), 'Förfaller om 2 dagar');

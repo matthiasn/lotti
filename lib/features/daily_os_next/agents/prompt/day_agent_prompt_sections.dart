@@ -66,6 +66,10 @@ abstract final class DayAgentPromptTags {
   /// Refine baseline plan (JSON).
   static const refine = 'refine';
 
+  /// The day's planning chat (JSON): the user's words this wake answers,
+  /// the dialogue before them, appointments, leftovers and the plan.
+  static const dayChat = 'day_chat';
+
   /// Weekly rollup registers (ADR 0032 digest pooling, JSON): planned vs
   /// recorded minutes per category and days-with-plans for the last complete
   /// weeks, newest first. Present only on coordinator digest wakes.
@@ -108,6 +112,7 @@ abstract final class DayAgentPromptTags {
     capture,
     drafting,
     refine,
+    dayChat,
     recentWeeks,
     digest,
     recentObservations,

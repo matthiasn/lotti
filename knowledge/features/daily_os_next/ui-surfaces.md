@@ -1,7 +1,7 @@
 ---
 type: Feature Module
 title: Daily OS UI surfaces
-description: The Day page — its masthead and week strip — the anchored voice template, timeline editing, the briefing strip, and the onboarding walkthrough substrate.
+description: The Day page — its masthead and week strip — the planning chat beside it, timeline editing, the briefing strip, and the onboarding walkthrough substrate.
 resource: ../../../lib/features/daily_os_next/ui
 tags: [daily-os, ui, voice, timeline, onboarding]
 status: stable
@@ -42,100 +42,29 @@ sources:
     last_modified: 2026-09-16
 ---
 
-# The planning modal
+# The planning chat
 
-The Capture → Reconcile → Drafting ritual runs inside a full-height
-**day-planning modal** — a Wolt multi-page sheet pushed on the root navigator. It
-is a full-height bottom sheet on phones (covering the bottom nav) and a
-right-anchored full-height **side panel** on wide screens (45% of the window
-clamped to 480–720 px), so the day surface stays visible beside the conversation.
+A day is planned by talking to its planner (see
+[planning chat](planning-chat.md) for the turn and the wake). The Day page
+hosts the conversation:
 
-It opens from the empty surface's check-in composer and, on a planned day, from
-the footer's "What should change?" composer and its quick refinements.
-Each step submits against the selected date for day-agent routing. On create, the
-Drafting step closes the whole modal once the plan is ready and invalidates
-`currentDraftPlanProvider` so the root re-renders.
+- **Beside the day on a wide window.** When the page is at least
+  `kProseMeasureWidth + kAgentChatSheetWidth` wide, an open chat docks as a
+  right column `kAgentChatSheetWidth` wide, behind a one-pixel divider, so the
+  plan it changes stays in view. The column's close button closes it.
+- **Over the day on a narrow one.** Below that width the page pushes
+  `DayPlannerChatPage` instead and clears the open flag, so a window widened
+  later does not bring the chat back unasked; going back closes it.
+- The open flag, `dayPlannerChatOpenProvider`, lives in memory and survives
+  day changes: stepping to tomorrow with the chat docked shows tomorrow's chat.
 
-## The anchored voice template
+The pane is the shared `AgentChatView` with its voice-first composer, so the
+chat's recorder is the planning recorder. Changes the planner proposes to a
+committed day wait under the thread as `DiffRow`s with Accept and Reject each.
 
-Capture and Refine share one layout:
-
-```text
-headline (state narrator)        ← copy cross-fades in place
-middle zone                      ← transcript / editor / plan / diff rows
-waveform slot · orb · caption    ← fixed height, orb stays put
-sticky glass action bar          ← never empty; all actions live here
-```
-
-**The orb never moves between phases.** The live transcript grows *upward* from
-just above it inside the bounded middle zone (bottom-pinned, reverse-scrolled,
-top fade); the editable transcript takes the same zone after capture; Refine's
-idle zone shows read-only current-plan rows. On viewports shorter than the
-template's minimum the body scrolls from a bottom anchor rather than overflowing,
-so the orb, caption and sticky actions remain reachable.
-
-`CaptureState` keeps two live audio signals while the mic is open: normalized
-`amplitudes` for the compact waveform bars and raw `dbfs` for the voice button's
-ring and core swell. `VoiceButton` draws its ring frame, sized by the level,
-**only during `listening`**.
-
-The glyph is bound to the state machine — mic (idle/error), an inverted stop mark
-(listening: the filled teal disc drops away and the stop square is drawn in the
-button's teal, inside its ring frame), dimmed mic (transcribing), outlined mic
-(captured — demoted so the advance CTA carries primary weight). Presses scale the
-core down with an overshoot release, and the ink ripple paints *above* the
-gradient so taps read as alive.
-
-**The sticky glass bar is populated in every phase**: idle/error → "Type
-instead"; listening → a teal "Done" pill mirroring the orb's stop action in the
-thumb zone; transcribing → a quiet "Cancel"; captured → "Re-record" + "Review".
-On the desktop side panel the pills render at intrinsic width aligned to the
-trailing edge instead of stretching edge-to-edge, and bar content is capped at the
-560 px content width.
-
-Capture supports **both voice and typed intake**: the idle copy exposes a real
-"type instead" action that moves the controller directly to the editable
-transcript state without opening the microphone. Opening Capture for a previous
-selected date renders a prompt asking whether there is still time to track for
-that concrete day. The captured-state editor is a grow-with-content textarea, so
-multiline recognition uses the available middle zone instead of stopping after an
-arbitrary five or six lines.
-
-## Making the wait honest
-
-- **Reconcile's first frame is never visually idle.** `ReconcileLoadingView`
-  renders the decoder-bars shader plus localized "Listening back and matching your
-  day…" copy immediately after Review is pressed. *Build my day* stays disabled
-  until parsed and pending decisions resolve. The modal owns **one** indicator in
-  the body — no duplicate footer animation.
-- **The Drafting wait is a hero thinking moment, not skeleton shimmer**: the
-  decoder-bars shader over `DraftingAgentStatus`, with yesterday's learning
-  cards below as real content to read. **Everything under the shader is read
-  from the running wake, nothing is scripted**: one status line names the step
-  the wake is in and how long it has been there ("Waiting for the model, call
-  2… · 8 s", "Running draft_day_plan…", "Retrying in 7 s…"); four chips (queued →
-  reading → drafting → saving) follow the real step; a low-emphasis internals
-  block lists the resolved model, input/output tokens, time per step, the tool
-  calls, and — after a failed attempt — "Attempt n of 5" with the outbox's last
-  error. The source is `dayAgentLiveStatusProvider`, fed by the wake trace and
-  the outbox's job outcomes (see [wake prompt](wake-prompt.md#the-wake-trace));
-  a finished wake or settled outcome older than the request's `requestedAt` is
-  ignored, so a re-draft never shows the previous run's numbers, while a wake
-  still running (or an attempt still waiting to retry) is shown whenever it
-  began — reopening drafting attaches to that in-flight job. If draft creation fails before
-  auto-advance, `DraftingErrorRecovery` keeps the user in context with Retry and
-  Back-to-decisions actions. The drafting step has no sticky bar while active — it
-  offers no actions and auto-advances.
-- **Refine** runs on the same template: idle shows the current plan where the
-  spoken words will land, diff rows render in the middle zone with inline
-  accept/reject, and the bar carries "Revert" (enabled once a diff is pending) and
-  a confirm pill that says what it does: "Keep changes" while a diff is pending
-  (it accepts every open row, then closes), "Done" otherwise (it just closes).
-  "Looks good" is the Day footer's commit and appears nowhere else. Words sent
-  from the Day footer's composer, and its quick-refinement chips, open Refine
-  and immediately submit that prompt through the normal diff/accept/revert path, so
-  "Too much", "Move lighter" and "Add buffer" are **shortcuts over the same
-  user-gated machinery**, not a separate path.
+It opens from the Day footer's **Ask your planner**, from the route
+`/calendar/plan/:date`, and from **Use** on a recording kept on the Activity
+tab, which sends that recording's words.
 
 # The Day surface
 
@@ -277,8 +206,7 @@ is bounded to 3 rows on desktop / 2 on mobile; earlier sessions fold into the
 card's first row, "N earlier sessions", which unfolds them in place and keeps
 the most recent sessions visible.
 
-Capture pins it at the top of its column with a date-neutral title for non-today
-dates; the Activity tab sets it between its "Needs you" and "Handled" groups,
+The Activity tab sets it between its "Needs you" and "Handled" groups,
 and the Agenda shows it under the "No plan yet" row on a day without a plan.
 
 The Day timeline's **Actual** lane is the same recorded time, one block per
@@ -566,7 +494,7 @@ worded caption summary ("3 left · 2h 45m", "2 waiting", "4 handled"), inset as
 the rows are and short of their chevron slot (`DayRowTrailing.slotWidth`), so
 every summary ends on the figures' edge, `step2` above its card.
 
-The briefing, every tab's content and the composer share one reading column,
+The briefing, every tab's content and the footer share one reading column,
 capped at `kDetailContentMaxWidth` and aligned to the start. Vertically: `step4`
 from the header to the briefing, the review nudge hanging under it on the rows'
 text edge, then `sectionGap` to the first section. On a phone, Agenda and
@@ -596,7 +524,7 @@ keyed by item id.
 - **States.** In progress: "Now" and the teal edge. Done: low-emphasis words
   struck through, the check as its mark, no reason.
 - **No plan is one row** under the same header: "No plan yet for today.", a
-  chevron when the page can start the check-in, and the day's "Today so far"
+  chevron that opens the day's planning chat, and the day's "Today so far"
   beneath.
 
 ## The Activity list
@@ -642,7 +570,7 @@ editor built from design-system form sections, inputs, buttons and the shared
 glass footer.
 
 - **Standalone blocks** can change title, category and time atomically. The
-  picker uses the same strict `filterDayPlanCategories` universe as Capture, and
+  picker offers the strict `filterDayPlanCategories` universe, and
   the persistence boundary **revalidates that opt-in before writing**.
 - **Task-linked blocks** have read-only title and category fields — the task is
   their source of truth — and the modal submits no identity fields for them. It
@@ -666,24 +594,15 @@ direct manipulation on planned non-calendar blocks: drag the body to move, or th
 top/bottom handles to resize. Preview motion is optimistic and snaps to
 fifteen-minute increments within the plan day.
 
-On a planned day the footer is one `DayComposer` — "What should change?", with
-`AudioCaptureIntent.dayRefine` and the field cleared once the words are sent.
-On a drafted day its header row carries the three quick refinements as one
-horizontally scrolling chip row; at large accessibility text sizes
-(`kDailyOsHideCoachingScale`) the chips are dropped so the field keeps its
-height, and while a take records or transcribes they hide with the field, so
-no chip opens Refine over the shared recorder. The day's stage action sits in
-the input's bottom row, beside the mic (`DesignSystemChatInput.leading`) — the
-sticky bottom bar is where a screen's primary action lives, in thumb reach on
-a phone: *Looks good* while drafted, *Wrap up* (the shutdown) once committed.
-Either is the large primary `DesignSystemButton` — the page's one filled
-action — and it shows while the field is empty and nothing records; words take
-its place. The chips are `DesignSystemChip`s at `compactPillTouch`: outlined,
-caption labels, and the 48 pt target a footer chip owes a thumb. When Daily OS
+The footer carries the day's actions, right-aligned in an `OverflowBar` that
+wraps them onto a second line rather than overflowing at large text sizes or
+beside the docked chat: **Ask your planner**, which opens the
+[planning chat](#the-planning-chat), and the day's stage action — *Looks good*
+while drafted, *Wrap up* (the shutdown) once committed — as the large primary
+`DesignSystemButton`, the page's one filled action, in thumb reach on a phone.
+When Daily OS
 has no inference route the footer is instead a single primary
 `DesignSystemButton`, *Set up Daily OS*.
-The field keeps the full width either way, and nothing stacks under the card
-at large text on a narrow phone.
 When the timeline itself receives less height than its toolbar requires, the
 toolbar yields and the scrollable timeline takes the available space.
 
@@ -770,7 +689,7 @@ including category hues on text — so a stray link blue cannot creep back.
 
 Daily OS follows the calm system through the design-system helpers:
 `calmEyebrowStyle` (11/600/0.04em) for every overline, `calmPageTitleStyle`
-(23/600) for page titles, `calmDisplayStyle` (26/600) for the Capture and Reconcile
+(23/600) for page titles, `calmDisplayStyle` (26/600) for display
 headlines, and `calmGreetingStyle` (12/500) for quiet helper lines.
 
 **No Daily OS surface uses the legacy 12/700/+8-tracking overline token
@@ -793,13 +712,14 @@ stateDiagram-v2
   [*] --> Draft: draft_day_plan
   Draft --> Committed: Looks good (commitDay)
   Committed --> Draft: toast Undo (uncommitDay)
-  Draft --> Draft: Refine diff accepted
-  Committed --> Committed: Refine diff accepted
+  Draft --> Draft: draft_day_plan from a chat turn
+  Committed --> Committed: proposed change accepted
 ```
 
 - **Commit** flips `DayPlanStatus.draft` → `committed` and every `drafted`
-  block to `committed`; the stage action becomes *Wrap up* and the quick
-  refinement chips go, because both follow `DayState.drafted`. Re-committing is a no-op.
+  block to `committed`; the stage action becomes *Wrap up*, and from then on
+  the planner proposes changes instead of redrafting (see
+  [planning chat](planning-chat.md)). Re-committing is a no-op.
 - **Undo** walks it back: `committed` blocks return to `drafted`; blocks already
   `inProgress`, `completed` or `dropped` keep their state, because they record
   what happened. Undoing a draft is a no-op.
@@ -812,20 +732,19 @@ agenda the user had just approved and was removed.
 
 # The onboarding walkthrough
 
-A first-time user lands on a real but unexplained empty `DayPage` with one "Speak
-a check-in" CTA. The walkthrough teaches that **real** ritual in place rather than
-simulating it.
+A first-time user lands on a real but unexplained empty `DayPage`. The
+walkthrough was built to teach the check-in ritual in place, with a spotlight
+over the empty Day's call to action and coach strips inside the planning
+modal. **Both of those surfaces were removed with the ritual** (ADR 0181); what
+remains is the substrate that decides whether and when to run a walkthrough,
+waiting to be pointed at the planning chat.
 
-**Status: dark launch.** Phases 0–2c are implemented end to end — a session
-coordinates it, `AppScreen` auto-arms it (sequenced behind What's New and the FTUE
-welcome), the spotlight mounts over the empty-Day CTA, coach strips render inside
-the create modal, and the modal's typed result drives completion or a skip. The
-walkthrough config flag seeds **off**. Candidate eligibility also requires the
-separate `enable_daily_os_page` rollout flag, so an install whose Daily OS
-destination is hidden cannot be auto-invited into it. Both flag dependencies
-are watched streams, so changing either advanced toggle re-evaluates the
-long-lived eligibility provider without an app restart. Still deferred: the
-completion celebration beat and the Settings replay entry.
+**Status: dark launch, nothing on screen.** The walkthrough config flag seeds
+**off**, and candidate eligibility also requires the separate
+`enable_daily_os_page` rollout flag. Both are watched streams, so changing
+either toggle re-evaluates the eligibility provider without a restart. An armed
+session shows nothing and records no *Shown* event, because the widget that
+recorded it is gone.
 
 | Piece | Role |
 |-------|------|
@@ -835,12 +754,7 @@ completion celebration beat and the Settings replay entry.
 | `DailyOsOnboardingCadence` | `recordShown()` / `markCompleted()`, persisted under a private `SettingsDb` key prefix (four shows within fourteen days) |
 | `AgentRepository.countEntitiesByType` | The "has a plan ever existed" query. Deliberately **includes soft-deleted tombstones** and counts across planner identities, so a returning user who deleted their only plan is not mistaken for a new user |
 | Daily OS event vocabulary | Six `dailyOs*` events reuse the shared metrics DB but are excluded from `OnboardingFunnelState`, so they never shift the general FTUE metrics |
-| `DayPlanningResult` + `attributeCreatedTaskIds` | `showDayPlanningModal` resolves to a typed result: `DayPlanningCreated`, `DayPlanningAdapted`, or `null`. Attribution reconstructs created task ids from `ParsedItem.matchedTaskId` transitions — best-effort, empty when it cannot be established |
-| `initialTranscript` on both intents | Words said elsewhere open the planning already given: `DayPlanningAdapt` sends them to Refine at once, `DayPlanningCreate` types them into the capture (after the first frame, through `startTyping` + `updateTranscript`) for the user to continue. The companion's day door uses both ([front agent](../front_agent.md)) |
-| `DailyOsOnboardingSession` / `…SessionController` | Stable id, target date, tips-visible state, and exactly-once guards for stage and skip events. Sessions do not carry an origin; the deferred Settings replay entry will need an explicit entry-point contract when it is implemented |
-| `DailyOsOnboardingSpotlight` | Presentational full-screen overlay: dims the surface, cuts a highlight hole around a measured target rect, floats a glass card with one primary action. Attention ring pulses under normal motion, static under reduced motion. Copy, callbacks and rect all injected |
-| `DailyOsOnboardingCoachStrip` / `…CoachSlot` | A static glass banner narrating one modal beat; the slot renders it only while a session is active and records its stage event once on mount. Collapses to nothing for normal users |
-| `DayCheckInSpotlightHost` | Mounts the spotlight over the measured CTA while a session is active. "Try it" opens the **real** modal, a dismissal records the skip. Inert for normal users |
+| `DailyOsOnboardingSession` / `…SessionController` | Stable id, target date, tips-visible state, and exactly-once guards for stage and skip events |
 
 The whole substrate is built so that **for a normal user every piece collapses to
 nothing** — the walkthrough adds no widget, no query and no metric when no session

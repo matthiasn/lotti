@@ -281,6 +281,7 @@ DayAgentWorkflow workflow({
   MockDayAgentKnowledgeService? knowledgeService,
   MockDayAgentWeekContextService? weekContextService,
   MockDayAgentDirectiveService? directiveService,
+  MockDayAgentChatContextService? chatContextService,
   TaskDependencyResolver? dependencyResolver,
   DayAudioEntryContextService? dayAudioEntryContextService,
   DayAgentOutputTokenBudgetPolicy outputTokenBudgets =
@@ -300,6 +301,7 @@ DayAgentWorkflow workflow({
     knowledgeService: knowledgeService,
     weekContextService: weekContextService,
     directiveService: directiveService,
+    chatContextService: chatContextService,
     dependencyResolver: dependencyResolver,
     dayAudioEntryContextService: dayAudioEntryContextService,
     outputTokenBudgets: outputTokenBudgets,

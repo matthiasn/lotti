@@ -16,7 +16,7 @@ import 'package:openai_dart/openai_dart.dart';
 import 'package:uuid/uuid.dart';
 
 /// Model-facing mode of one day-agent wake.
-enum DayAgentWakeKind { capture, draft, refine, digest, general }
+enum DayAgentWakeKind { capture, draft, refine, chat, digest, general }
 
 /// Maximum provider-stream lifetime for each wake kind.
 ///
@@ -34,6 +34,7 @@ class DayAgentInferenceTimeoutPolicy {
     this.capture = const Duration(seconds: 20),
     this.draft = defaultDraft,
     this.refine = const Duration(seconds: 30),
+    this.chat = const Duration(seconds: 90),
     this.digest = const Duration(seconds: 60),
     this.general = const Duration(seconds: 60),
   });
@@ -64,6 +65,9 @@ class DayAgentInferenceTimeoutPolicy {
   final Duration capture;
   final Duration draft;
   final Duration refine;
+
+  /// A chat turn may answer, draft the whole day or propose a change.
+  final Duration chat;
   final Duration digest;
   final Duration general;
 
@@ -71,6 +75,7 @@ class DayAgentInferenceTimeoutPolicy {
     DayAgentWakeKind.capture => capture,
     DayAgentWakeKind.draft => draft,
     DayAgentWakeKind.refine => refine,
+    DayAgentWakeKind.chat => chat,
     DayAgentWakeKind.digest => digest,
     DayAgentWakeKind.general => general,
   };
@@ -94,6 +99,7 @@ class DayAgentOutputTokenBudgetPolicy {
     this.capture = 4096,
     this.draft = 8192,
     this.refine = 4096,
+    this.chat = 8192,
     this.digest = 16384,
     this.general = 4096,
   });
@@ -101,6 +107,9 @@ class DayAgentOutputTokenBudgetPolicy {
   final int capture;
   final int draft;
   final int refine;
+
+  /// A chat turn may serialize a whole day's blocks, like a draft.
+  final int chat;
   final int digest;
   final int general;
 
@@ -108,6 +117,7 @@ class DayAgentOutputTokenBudgetPolicy {
     DayAgentWakeKind.capture => capture,
     DayAgentWakeKind.draft => draft,
     DayAgentWakeKind.refine => refine,
+    DayAgentWakeKind.chat => chat,
     DayAgentWakeKind.digest => digest,
     DayAgentWakeKind.general => general,
   };

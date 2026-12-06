@@ -668,14 +668,12 @@ class _FrontChatThreadViewState extends ConsumerState<FrontChatThreadView> {
         door.doorId,
         () => ref.read(frontNewProjectProvider)(context, door.record.text),
       ),
-      // A change to today opens the Daily OS planning with the words given:
-      // refining today's plan, or planning the day when there is none. The
-      // plan changes only when the user accepts there; then the door
-      // settles.
-      onPlanDay: (door) => controller.planDay(
-        door.doorId,
-        () => ref.read(frontDayPlannerProvider)(context, door.record.text),
-      ),
+      // A change to today is said in today's planning chat, opened beside
+      // the day: the planner drafts or proposes from the words there.
+      onPlanDay: (door) => controller.planDay(door.doorId, () {
+        onClose();
+        return ref.read(frontDayPlannerProvider)(door.record.text);
+      }),
       // A source a journal answer cites opens on its own page.
       onOpenEvidence: (evidence) {
         final id = evidence.source.id;

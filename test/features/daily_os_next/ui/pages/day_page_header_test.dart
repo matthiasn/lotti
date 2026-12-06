@@ -7,6 +7,7 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/knowledge/agent_knowledge_providers.dart';
+import 'package:lotti/features/agents/ui/agent_surface_menu.dart';
 import 'package:lotti/features/agents/ui/knowledge/agent_knowledge_panel.dart';
 import 'package:lotti/features/companion/animation/mouth_track.dart';
 import 'package:lotti/features/companion/state/spoken_track.dart';
@@ -17,7 +18,6 @@ import 'package:lotti/features/daily_os_next/ui/pages/day_page_header.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agent_status_chip.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_week_strip.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/plan_view_toggle.dart';
-import 'package:lotti/features/daily_os_next/ui/widgets/processing_category_filter_button.dart';
 import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
@@ -61,7 +61,7 @@ void main() {
 
         final masthead = tester.getRect(_masthead);
         final filter = tester.getRect(
-          find.byType(ProcessingCategoryFilterButton),
+          find.byType(AgentSurfaceMenuButton),
         );
         final strip = tester.getRect(find.byType(DayWeekStrip));
         final toggle = tester.getRect(find.byType(PlanViewToggle));
@@ -111,7 +111,7 @@ void main() {
             DayPage(draft: draftedPlan(), navigation: _navigation()),
             mediaQueryData: phoneMediaQueryData.copyWith(
               size: const Size(390, 900),
-              textScaler: const TextScaler.linear(1.3),
+              textScaler: const TextScaler.linear(1.6),
             ),
             overrides: [
               dayAgentPersonaStateProvider.overrideWith(
@@ -127,7 +127,7 @@ void main() {
         final strip = tester.getRect(find.byType(DayWeekStrip));
         final toggle = tester.getRect(find.byType(PlanViewToggle));
         final actions = tester.getRect(
-          find.byType(ProcessingCategoryFilterButton),
+          find.byType(AgentSurfaceMenuButton),
         );
         expect(actions.top, greaterThanOrEqualTo(masthead.bottom));
         expect(actions.top, greaterThanOrEqualTo(strip.bottom));
@@ -177,7 +177,7 @@ void main() {
             ),
           );
           final filter = tester.getRect(
-            find.byType(ProcessingCategoryFilterButton),
+            find.byType(AgentSurfaceMenuButton),
           );
           final title = tester.getRect(find.text('May 26'));
           final toggle = tester.getRect(find.byType(PlanViewToggle));

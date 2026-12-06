@@ -58,7 +58,6 @@ import 'package:lotti/features/ai/state/consts.dart';
 import 'package:lotti/features/ai_consumption/service/ai_attribution_service.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_config.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_shutdown_models.dart';
-import 'package:lotti/features/daily_os_next/logic/evening_plan_session.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_job.dart';
 import 'package:lotti/features/goals/model/goal_checkin_weight.dart';
 import 'package:lotti/features/history/domain/history_entry.dart';
@@ -447,7 +446,6 @@ void registerAllFallbackValues() {
   );
   registerFallbackValue(WakeInitiator.user);
   registerFallbackValue(EveningPlanData(planDate: DateTime(2024)));
-  registerFallbackValue(const EveningPlanContext());
   // The change `PersistenceLogic.updateTask` and
   // `JournalRepository.updateTask` apply to the stored task data.
   registerFallbackValue((TaskData stored) => stored);

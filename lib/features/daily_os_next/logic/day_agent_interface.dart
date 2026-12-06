@@ -9,23 +9,6 @@ import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 /// `DayAgentShutdownService`. Tests use a scripted implementation that lives
 /// under `test/`.
 abstract class DayAgentInterface {
-  /// Tool: `submit_capture`. Persist the spoken/typed check-in.
-  /// Returns the capture id used by subsequent reconciliation calls.
-  ///
-  /// [audioId] is the optional `JournalAudio.meta.id` of the persisted
-  /// recording. When set it is forwarded as the capture's `audioRef`
-  /// so the agent layer can find the underlying audio.
-  ///
-  /// [dayDate] identifies the selected planning workspace independently of
-  /// [capturedAt]. This matters when a retained recording is used while
-  /// viewing a past or future day.
-  Future<CaptureId> submitCapture({
-    required String transcript,
-    required DateTime capturedAt,
-    required DateTime dayDate,
-    String? audioId,
-  });
-
   /// Returns the currently persisted [DraftPlan] for [date], if any.
   /// Used to route directly to the Day view on app open when a plan
   /// already exists, instead of forcing the user back through Capture.
@@ -39,77 +22,9 @@ abstract class DayAgentInterface {
   /// no plan existed or the agent did not exist for this date.
   Future<bool> deletePlanForDate(DateTime date);
 
-  /// Tool: `parse_capture_to_items`. Tokenize the transcript into
-  /// editable structured items, each tagged with NEW / MATCHED /
-  /// UPDATE and a confidence level.
-  Future<List<ParsedItem>> parseCaptureToItems(CaptureId id);
-
-  /// Tool: `surface_pending_decisions`. Items the agent thinks
-  /// the user should decide on today: overdue, in-progress carries,
-  /// missed recurring, due today.
-  Future<List<PendingItem>> surfacePendingDecisions({DateTime? forDate});
-
-  /// Tool: `break_capture_link`. Remove the link between a parsed
-  /// MATCHED item and the task it was pointed at. The card returns
-  /// to its NEW-task shape.
-  Future<ParsedItem> breakCaptureLink(String parsedItemId);
-
-  /// Tool: `apply_triage`. Record the user's triage decision for a
-  /// pending item (or for a NEW parsed item the user wants to keep).
-  Future<TriageResult> applyTriage({
-    required String taskId,
-    required TriageAction action,
-    DateTime? deferTo,
-  });
-
-  /// Tool: `draft_day_plan`. Compose a day plan from the chosen
-  /// capture items plus today's calendar events (deferred — caller
-  /// passes `calendarBlocks: const []`).
-  ///
-  /// Returns the placed blocks, the day's energy bands, and capacity
-  /// metadata. Every block of [TimeBlockType.ai] carries a verbatim
-  /// `reason` string — surfaced in the agenda why tooltip.
-  ///
-  /// [isCancelled] lets long-running implementations (the real agent
-  /// polls the DB for up to a minute waiting for the drafting wake to
-  /// land a plan) abort cleanly when the calling controller has been
-  /// disposed. Callers typically wire this to `() => !ref.mounted`.
-  Future<DraftPlan> draftDayPlan({
-    required CaptureId captureId,
-    required List<String> decidedTaskIds,
-    required DateTime dayDate,
-    List<String> decidedCaptureItemIds = const [],
-    List<TimeBlock> calendarBlocks = const [],
-    bool Function()? isCancelled,
-  });
-
-  /// Tool: `summarize_recent_patterns`. Pulls a small set of learning
-  /// cards (yesterday, this-week-so-far, gentle nudge) the Drafting
-  /// screen renders in the right column while the plan is being
-  /// composed.
-  Future<List<LearningCard>> summarizeRecentPatterns({
-    required DateTime asOf,
-    int lookbackDays = 7,
-  });
-
-  /// Tool: `propose_plan_diff`. Re-shape the current plan based on a
-  /// spoken (or typed) refinement request. The returned [PlanDiff]
-  /// carries both the change list and the resulting plan so the UI
-  /// can render the day "with changes applied in place" plus a diff
-  /// row list on the right.
-  ///
-  /// In the real agent layer this is persisted as a
-  /// `ChangeSetEntity` so it survives a refresh; the mock keeps it
-  /// in-memory.
-  ///
-  /// [isCancelled] lets the polling loop in the real adapter exit
-  /// early when the calling controller has been disposed — same shape
-  /// as on [draftDayPlan].
-  Future<PlanDiff> proposePlanDiff({
-    required DraftPlan currentPlan,
-    required String voiceTranscript,
-    bool Function()? isCancelled,
-  });
+  /// The changes the planner proposed to [date]'s committed plan that still
+  /// wait for the user's verdict, oldest first.
+  Future<List<PlanDiff>> pendingDiffsForDate(DateTime date);
 
   /// User verdict (UI-only, not an agent tool): apply the proposed
   /// [PlanDiff] — the

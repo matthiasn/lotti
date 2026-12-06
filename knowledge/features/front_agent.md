@@ -1761,16 +1761,15 @@ before that was kept falls back on a task door's destination — with
 nothing written in between.
 **Change today** (`FrontDoorDay`) is a tap that hands the words over
 rather than writing them: the pane calls `frontDayPlannerProvider`
-(`front_door_wizards.dart`), which opens the Daily OS planning
-(`showDayPlanningModal`) over her — `DayPlanningAdapt` with the words sent
-at once when today has a plan, `DayPlanningCreate` with them typed into the
-capture when it has none. The plan changes only when the user accepts its
-proposed changes there; a planning that ends in a plan settles the door
-on that day (`FrontChatController.planDay` → `markDayPlanned` →
+(`front_door_wizards.dart`), which says them in today's Daily OS planning
+chat (`DayPlannerChatController.sendText`) and opens the Day page on that
+chat (the `/calendar/plan/:date` route). The planner answers there with its
+own tools — a draft for a day without a committed plan, proposed changes the
+user accepts or rejects for a committed one — so the plan changes only
+through the chat. Handing over settles the door on today at once
+(`FrontChatController.planDay` → `markDayPlanned` →
 `FrontDoorDayPlanned(day)`, whose *Open* selects that day on the Daily OS
-surface before going there), and one closed leaves it waiting. The door is
-busy from the tap until the planning closes, so a second tap opens no
-second planning; *New project…* (`newProject`) is held the same way. Undoing it is the Daily OS's own revert.
+surface before going there). Undoing it is the Daily OS's own revert.
 **New project…** opens the project form titled with the words
 (`frontNewProjectProvider`); a project it creates settles the item
 (`markProjectCreated` → `FrontDoorProjectCreated`, *Open* goes to the

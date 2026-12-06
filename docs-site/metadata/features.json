@@ -15,10 +15,9 @@
       "status": "verified",
       "screenshotCases": [
         "daily-os/settings",
-        "daily-os/capture-review",
-        "daily-os/reconcile",
+        "daily-os/planner-chat",
         "daily-os/agenda",
-        "daily-os/refine",
+        "daily-os/plan-change",
         "daily-os/timeline",
         "daily-os/arrange",
         "daily-os/block-editor",

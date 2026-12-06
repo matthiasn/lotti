@@ -89,6 +89,18 @@ const dayAgentDecidedCaptureItemPrefix = 'decided_capture_item:';
 /// such as `raise_day_status`.
 const dayAgentProcessingJobPrefix = 'processing_job:';
 
+/// Prefix of the token that wakes a day's planner to answer a message the
+/// user wrote in that day's planning chat.
+const dayAgentChatMessagePrefix = 'day_chat_message:';
+
+/// Trigger token for the day-chat message [messageId].
+String dayAgentChatMessageToken(String messageId) =>
+    '$dayAgentChatMessagePrefix$messageId';
+
+/// Every day-chat message id advertised on a trigger-token set, sorted.
+List<String> chatMessageIdsFromTriggerTokens(Set<String> triggerTokens) =>
+    _idsForPrefix(triggerTokens, dayAgentChatMessagePrefix)..sort();
+
 /// Creates the planning-day workspace trigger token for [dayId].
 String dayAgentPlanningDayToken(String dayId) {
   return '$dayAgentPlanningDayPrefix$dayId';

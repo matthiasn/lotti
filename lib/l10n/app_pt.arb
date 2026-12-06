@@ -2263,78 +2263,16 @@
   "dailyOsDayPlan": "Plano do dia",
   "dailyOsDayViewPanelHide": "Ocultar a vista do dia",
   "dailyOsDayViewPanelShow": "Mostrar a vista do dia",
-  "dailyOsEveningPlanAdd": "Adicionar",
-  "dailyOsEveningPlanBannerMorning": "O teu primeiro passo de hoje",
-  "dailyOsEveningPlanBannerMorningCta": "Abrir o plano",
-  "dailyOsEveningPlanBannerResume": "O teu plano ainda é um rascunho",
-  "dailyOsEveningPlanBannerResumeCta": "Terminar",
   "dailyOsEveningPlanBannerStart": "Planeia amanhã, 3 minutos",
   "dailyOsEveningPlanBannerStartCta": "Planear agora",
-  "dailyOsEveningPlanBudget": "{planned} planeados de {free} livres",
-  "dailyOsEveningPlanBudgetNoFree": "Planeado: {planned}",
-  "dailyOsEveningPlanBudgetOver": "{planned} planeados de {free} livres · {over} a mais",
-  "dailyOsEveningPlanCapContinue": "Continuar",
-  "dailyOsEveningPlanCapReached": "Já foi uma sessão longa. Continuamos?",
-  "dailyOsEveningPlanChange": "Alterar",
-  "dailyOsEveningPlanChangePlan": "Alterar plano",
-  "dailyOsEveningPlanChipDue": "a vencer",
-  "dailyOsEveningPlanChipGoal": "objetivo",
-  "dailyOsEveningPlanComposerHint": "Responde por voz ou texto",
-  "dailyOsEveningPlanCueAfter": "Depois de {title}",
-  "dailyOsEveningPlanCueAfterCoffee": "Depois do café",
-  "dailyOsEveningPlanCueAfterLunch": "Depois do almoço",
-  "dailyOsEveningPlanCueFirstThing": "Logo de manhã",
-  "dailyOsEveningPlanEstimateQuestion": "Quanto tempo, mais ou menos, para {title}?",
-  "dailyOsEveningPlanEstimateTitle": "Estimativa",
-  "dailyOsEveningPlanFailureNoModel": "Sem um modelo não consigo ler respostas faladas ou escritas. Os cartões continuam a funcionar.",
-  "dailyOsEveningPlanFailureNotSaved": "Essa alteração não foi guardada. Tenta outra vez.",
-  "dailyOsEveningPlanFailureNotUnderstood": "Não percebi. As tuas palavras continuam aqui: tenta outra vez ou usa o cartão.",
-  "dailyOsEveningPlanFirstStepHint": "Cerca de dois minutos, p. ex. abrir o ficheiro",
-  "dailyOsEveningPlanFirstStepLabel": "Primeiro pequeno passo",
-  "dailyOsEveningPlanFurtherLimit": "Já são {count}, o suficiente para um dia. Desmarca uma para trocar.",
-  "dailyOsEveningPlanFurtherNone": "Mais nada",
-  "dailyOsEveningPlanFurtherQuestion": "Que mais cabe? Duas ou três no máximo.",
-  "dailyOsEveningPlanFurtherTitle": "Que mais",
   "dailyOsEveningPlanGoalStatement": "Todas as noites, o dia seguinte recebe um plano: uma tarefa obrigatória e mais algumas.",
   "dailyOsEveningPlanGoalTitle": "O dia de amanhã está planeado",
-  "dailyOsEveningPlanLeftoverDrop": "Deixar cair",
-  "dailyOsEveningPlanLeftoverMove": "Outro dia",
-  "dailyOsEveningPlanLeftoverMovedTo": "Movido para {date}",
-  "dailyOsEveningPlanLeftoversQuestion": "Ficaram coisas por fazer. O que fazemos com cada uma?",
-  "dailyOsEveningPlanLeftoversSummary": "{tomorrow} amanhã · {moved} movidos · {dropped} deixados cair",
-  "dailyOsEveningPlanLeftoversTitle": "Pendentes",
-  "dailyOsEveningPlanLeftoverTomorrow": "Amanhã",
-  "dailyOsEveningPlanMustDoLabel": "Obrigatória",
-  "dailyOsEveningPlanMustDoQuestion": "Qual é a única coisa que tem mesmo de acontecer?",
-  "dailyOsEveningPlanOpener": "O que tens em mente para {day}?",
-  "dailyOsEveningPlanOpenSource": "Abrir",
-  "dailyOsEveningPlanOutcomeDone": "Feito",
-  "dailyOsEveningPlanOutcomeDropped": "Deixado cair",
-  "dailyOsEveningPlanOutcomeMoved": "Movido",
-  "dailyOsEveningPlanPageTitle": "Plano para {day}",
-  "dailyOsEveningPlanReadBackFurther": "Também planeado: {items}.",
-  "dailyOsEveningPlanReadBackMustDo": "A tua tarefa obrigatória: {title}. Início: {cue}. Primeiro passo: {step}.",
-  "dailyOsEveningPlanReadBackTotal": "São {planned} de {free} livres.",
-  "dailyOsEveningPlanRemindOfferAction": "Lembra-me todas as noites",
-  "dailyOsEveningPlanRemindOfferBody": "Vou propor-to uma vez por noite. Podes desativá-lo nas definições do Daily OS.",
-  "dailyOsEveningPlanRemindOfferTitle": "Queres isto todas as noites?",
-  "dailyOsEveningPlanRemoveItem": "Remover {title}",
-  "dailyOsEveningPlanSave": "Guardar plano",
   "dailyOsEveningPlanSettingsDescription": "Uma conversa curta que planeia o dia seguinte: uma tarefa obrigatória, mais algumas e um primeiro passo.",
   "dailyOsEveningPlanSettingsEnable": "Propor todas as noites",
   "dailyOsEveningPlanSettingsEnableDescription": "Adiciona um objetivo que fica cumprido em cada dia em que guardas um plano.",
   "dailyOsEveningPlanSettingsFollow": "Propor logo que este objetivo esteja cumprido no dia",
   "dailyOsEveningPlanSettingsReminder": "Propor o mais tardar às",
-  "dailyOsEveningPlanSkipToCards": "Ir para os cartões",
-  "dailyOsEveningPlanSomethingElse": "Outra coisa",
-  "dailyOsEveningPlanSomethingElseHint": "Por palavras tuas",
-  "dailyOsEveningPlanSpaceAppointments": "Compromissos ({day}): {appointments}.",
-  "dailyOsEveningPlanSpaceFree": "Cerca de {free} livres.",
-  "dailyOsEveningPlanSpaceNoAppointments": "Sem compromissos: {day}.",
   "dailyOsEveningPlanStartNow": "Planear amanhã",
-  "dailyOsEveningPlanStartQuestion": "Quando começas, e qual é o primeiro pequeno passo?",
-  "dailyOsEveningPlanStartSummary": "{cue}: {step}",
-  "dailyOsEveningPlanStartTitle": "Início",
   "dailyOsEveningPlanTitle": "Plano da noite",
   "dailyOsNextActivityActionFailed": "Essa ação não terminou. A tua gravação continua segura – tenta novamente.",
   "dailyOsNextActivityAgentActionFailed": "A ação não chegou ao fim. Não se perdeu nada — tenta de novo.",
@@ -2602,57 +2540,13 @@
       }
     }
   },
-  "dailyOsNextCaptureCaptured": "Entendi.",
   "dailyOsNextCaptureDoneCta": "Concluído",
-  "dailyOsNextCaptureErrorAudioPersistFailed": "Não foi possível guardar a gravação.",
-  "dailyOsNextCaptureErrorMicrophonePermissionDenied": "A permissão do microfone foi negada.",
-  "dailyOsNextCaptureErrorNoAudioRecorded": "Nenhum áudio foi gravado.",
-  "dailyOsNextCaptureErrorRecordingSavedPendingTranscription": "A tua gravação está guardada. Não foi possível concluir a transcrição.",
-  "dailyOsNextCaptureErrorRecordingStartFailed": "A gravação não pôde ser iniciada.",
-  "dailyOsNextCaptureHeadlineCaptured": "Isso parece certo?",
-  "dailyOsNextCaptureHeadlineLead": "O que tens em mente",
-  "dailyOsNextCaptureHeadlineListening": "Estou ouvindo.",
-  "dailyOsNextCaptureHeadlineTail": "para hoje?",
-  "dailyOsNextCaptureHeadlineTailForDate": "para {date}?",
-  "@dailyOsNextCaptureHeadlineTailForDate": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsNextCaptureHeadlineTailTomorrow": "para amanhã?",
-  "dailyOsNextCaptureHeadlineTailYesterday": "para ontem?",
-  "dailyOsNextCaptureHeadlineTranscribing": "Escrevendo isso…",
   "dailyOsNextCaptureIdleClick": "Clique para falar",
-  "dailyOsNextCaptureIdleExample": "“Trabalho intenso esta manhã, uma caminhada depois do almoço, e-mails antes das cinco.”",
-  "dailyOsNextCaptureIdleHint": "Toque para falar · digite em vez disso",
   "dailyOsNextCaptureIdleTalk": "Toque para falar",
-  "dailyOsNextCaptureListeningStatus": "Ouvindo…",
-  "dailyOsNextCapturePastPrompt": "Há algo que você ainda queira acompanhar a partir de {date}?",
-  "@dailyOsNextCapturePastPrompt": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsNextCaptureReconcileCta": "Revisão",
   "dailyOsNextCaptureRecordingSavedStatus": "Gravação guardada",
   "dailyOsNextCapturesPanelTitle": "Capturas",
-  "dailyOsNextCaptureTranscribing": "Transcrevendo…",
-  "dailyOsNextCaptureTranscriptHint": "Corrija qualquer coisa errada na transcrição antes de planejar.",
-  "dailyOsNextCaptureTranscriptLabel": "Rever a transcrição",
-  "dailyOsNextCaptureTypeInstead": "Digite em vez disso",
   "dailyOsNextCaptureVoiceButtonReset": "Recomeçar",
-  "dailyOsNextCaptureVoiceButtonStart": "Comece a ouvir",
-  "dailyOsNextCaptureVoiceButtonStop": "Pare de ouvir",
   "dailyOsNextCategoryFilterAll": "Todas as categorias",
-  "dailyOsNextCategoryFilterDescription": "Somente categorias habilitadas para planejamento diário são exibidas para processamento automatizado do Daily OS.",
-  "dailyOsNextCategoryFilterEmpty": "Nenhuma categoria habilitada para planejamento do dia ainda.",
-  "dailyOsNextCategoryFilterIncludeAll": "Incluir tudo",
-  "dailyOsNextCategoryFilterTitle": "Categorias de processamento",
-  "dailyOsNextCategoryFilterTooltip": "Escolhe as categorias que o Daily OS processa",
   "dailyOsNextCommitDone": "Plano confirmado",
   "dailyOsNextCommitFailed": "Não foi possível confirmar o plano.",
   "dailyOsNextDayAgentStatusAttention": "Precisa de atenção",
@@ -2660,12 +2554,10 @@
   "dailyOsNextDayAgentStatusWorking": "A planear…",
   "dailyOsNextDayAgentTokensToday": "{tokens} tokens gastos a planear este dia",
   "dailyOsNextDayBack": "Voltar",
-  "dailyOsNextDayComposerCheckInHint": "Fala ou escreve um check‑in",
   "dailyOsNextDayDeleteDialogBody": "Os blocos elaborados para este dia serão removidos. As capturas e suas gravações de áudio permanecem em seu diário.",
   "dailyOsNextDayDeleteDialogCancel": "Cancelar",
   "dailyOsNextDayDeleteDialogConfirm": "Excluir",
   "dailyOsNextDayDeleteDialogTitle": "Excluir este plano?",
-  "dailyOsNextDayLockInCta": "Bloquear",
   "dailyOsNextDayMenuDeletePlan": "Excluir plano",
   "dailyOsNextDayMenuInspectAgent": "Inspecionar agente",
   "dailyOsNextDayMenuSettings": "Definições do Daily OS",
@@ -2687,58 +2579,12 @@
   "dailyOsNextDayRelationToday": "Hoje",
   "dailyOsNextDayRelationTomorrow": "Amanhã",
   "dailyOsNextDayRelationYesterday": "Ontem",
-  "dailyOsNextDayStartCheckIn": "Começar check-in",
   "dailyOsNextDayTitle": "O teu dia",
   "dailyOsNextDayWhyChipLabel": "Por quê",
   "dailyOsNextDayWrapUpCta": "Concluir",
-  "dailyOsNextDraftingBackToDecisions": "Voltar às decisões",
-  "dailyOsNextDraftingHeader": "A preparar o teu dia…",
-  "dailyOsNextDraftingInternalsAttempt": "Tentativa {attempt} de {max}",
-  "dailyOsNextDraftingInternalsLastError": "Última tentativa: {error}",
-  "dailyOsNextDraftingInternalsModel": "Modelo",
-  "dailyOsNextDraftingInternalsTime": "Tempo",
-  "dailyOsNextDraftingInternalsTokens": "Tokens",
-  "dailyOsNextDraftingInternalsTokensValue": "{input} de entrada · {output} de saída",
-  "dailyOsNextDraftingInternalsTools": "Chamadas a ferramentas",
-  "dailyOsNextDraftingNudgeAccept": "Sim, proteja as manhãs",
-  "dailyOsNextDraftingNudgeDecline": "Hoje não",
-  "dailyOsNextDraftingProgressBlocks": "Blocos de desenho",
-  "dailyOsNextDraftingProgressQueued": "Na fila",
-  "dailyOsNextDraftingProgressReading": "Check-in de leitura",
-  "dailyOsNextDraftingProgressSaving": "Plano de poupança",
-  "dailyOsNextDraftingRecoveryBody": "O velório não produziu um plano. Tente novamente ou volte e ajuste as decisões antes de redigir.",
-  "dailyOsNextDraftingRecoveryTitle": "Rascunho parado",
   "dailyOsNextDraftingRetry": "Tente novamente",
-  "dailyOsNextDraftingSeconds": "{seconds} s",
-  "dailyOsNextDraftingStepContext": "A ler o teu check-in e as tuas tarefas…",
-  "dailyOsNextDraftingStepDone": "Plano pronto",
-  "dailyOsNextDraftingStepFailed": "Esta tentativa falhou",
-  "dailyOsNextDraftingStepMemory": "A compactar a memória do agente…",
-  "dailyOsNextDraftingStepModel": "À espera do modelo, chamada {count}…",
-  "dailyOsNextDraftingStepPrompt": "A montar o prompt…",
-  "dailyOsNextDraftingStepRetrying": "Nova tentativa dentro de {seconds} s…",
-  "dailyOsNextDraftingStepSaving": "A guardar o teu plano…",
-  "dailyOsNextDraftingStepTool": "A executar {tool}…",
-  "dailyOsNextDraftingStepWaiting": "À espera de que o agente comece…",
-  "dailyOsNextDraftingTimingContext": "contexto",
-  "dailyOsNextDraftingTimingMemory": "memória",
-  "dailyOsNextDraftingTimingModel": "modelo",
-  "dailyOsNextDraftingTimingPrompt": "prompt",
-  "dailyOsNextDraftingTimingSaving": "gravação",
-  "dailyOsNextDraftingTimingTools": "ferramentas",
   "dailyOsNextEditTitleHint": "Editar título",
   "dailyOsNextGenericError": "Algo deu errado. Tente novamente em alguns instantes.",
-  "dailyOsNextGreetingAfternoon": "Boa tarde.",
-  "dailyOsNextGreetingEvening": "Boa noite.",
-  "dailyOsNextGreetingHiName": "Olá {name}",
-  "@dailyOsNextGreetingHiName": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsNextGreetingMorning": "Bom dia.",
   "dailyOsNextKnowledgeNudge": "{count, plural, one{1 coisa que notei — revê} other{{count} coisas que notei — revê}}",
   "@dailyOsNextKnowledgeNudge": {
     "placeholders": {
@@ -2747,7 +2593,6 @@
       }
     }
   },
-  "dailyOsNextParsedCardBreakLinkTooltip": "Quebrar link",
   "dailyOsNextPlanChangesFailedNotificationBody": "Abre o Lotti para ver o que aconteceu e tenta novamente.",
   "dailyOsNextPlanChangesFailedNotificationTitle": "As alterações ao plano não terminaram",
   "dailyOsNextPlanChangesReadyNotificationBody": "As alterações propostas aguardam a tua revisão.",
@@ -2759,66 +2604,12 @@
   "dailyOsNextPlanViewActivity": "Atividade",
   "dailyOsNextPlanViewAgenda": "Agenda",
   "dailyOsNextPlanViewDay": "Dia",
-  "dailyOsNextReconcileBadgeMatched": "Vinculado",
-  "dailyOsNextReconcileBadgeNew": "Novo",
-  "dailyOsNextReconcileBadgeUpdate": "Atualização",
-  "dailyOsNextReconcileBuildDayCta": "Construa meu dia",
-  "dailyOsNextReconcileDecideOverline": "Para decidir",
-  "dailyOsNextReconcileDecisionProgress": "{decided} de {total} avaliados",
-  "@dailyOsNextReconcileDecisionProgress": {
-    "placeholders": {
-      "decided": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "dailyOsNextReconcileDefaultBehaviorHint": "Revise os cartões antes de construir o seu dia. As ações escolhidas contribuem para o plano; as cartas deixadas sozinhas permanecem como estão.",
-  "dailyOsNextReconcileError": "Algo deu errado: {detail}",
-  "@dailyOsNextReconcileError": {
-    "placeholders": {
-      "detail": {
-        "type": "String",
-        "example": "Network unreachable"
-      }
-    }
-  },
-  "dailyOsNextReconcileHeadline": "Aqui está o que ouvi.",
-  "dailyOsNextReconcileHeardEmpty": "Os cartões de captura aparecerão aqui assim que a análise terminar.",
-  "dailyOsNextReconcileHeardOverline": "Ouvido",
-  "dailyOsNextReconcileLowConfidence": "baixa confiança",
-  "dailyOsNextReconcileProcessing": "Ouvindo e combinando com o seu dia…",
-  "dailyOsNextReconcileReRecord": "Regravar",
-  "dailyOsNextReconcileVoiceHint": "Revise as decisões antes de construir o seu dia",
   "dailyOsNextRefineAccept": "Aceitar",
-  "dailyOsNextRefineCurrentPlan": "Plano atual",
   "dailyOsNextRefineDiffAdded": "Adicionado",
   "dailyOsNextRefineDiffDropped": "Removido",
   "dailyOsNextRefineDiffMoved": "Movido",
-  "dailyOsNextRefineHeadlineDiffReady": "Aqui está o que eu mudaria.",
-  "dailyOsNextRefineHeadlineIdle": "O que deveria mudar?",
-  "dailyOsNextRefineHeadlineThinking": "A reformular o teu plano…",
-  "dailyOsNextRefineKeepChanges": "Manter alterações",
-  "dailyOsNextRefineKeepTalking": "Continue falando",
-  "dailyOsNextRefineNoChanges": "Nenhuma mudança de plano voltou. Reformule-o e tente novamente.",
-  "dailyOsNextRefineOverline": "Ajuste",
-  "dailyOsNextRefineRevert": "Reverter",
-  "dailyOsNextRefineStatusAccepted": "Trancado.",
-  "dailyOsNextRefineStatusDiffReady": "Aqui está o que mudou.",
-  "dailyOsNextRefineStatusIdle": "Toque para falar.",
-  "dailyOsNextRefineStatusListening": "Ouvindo…",
-  "dailyOsNextRefineStatusThinking": "Reelaborando o plano…",
-  "dailyOsNextRefineTitle": "Refinar o plano",
   "dailyOsNextRenameFailed": "Não foi possível renomear. Tente novamente.",
-  "dailyOsNextReviewAddBuffer": "Adicionar buffer",
-  "dailyOsNextReviewAddBufferPrompt": "Adicione um buffer realista entre os blocos planejados, especialmente em torno de transições e após trabalhos exigentes.",
   "dailyOsNextReviewLooksGood": "Parece bom",
-  "dailyOsNextReviewMoveLighter": "Mova-se com mais leveza",
-  "dailyOsNextReviewMoveLighterPrompt": "Mova o trabalho mais leve ou de menor energia para mais tarde e mantenha a janela de foco mais forte para a tarefa mais exigente.",
-  "dailyOsNextReviewTooMuch": "Demais",
-  "dailyOsNextReviewTooMuchPrompt": "Este plano é demais para hoje. Reduza a carga, proteja o espaço para respirar e guarde apenas os blocos mais importantes.",
   "dailyOsNextShutdownCarryoverDrop": "Soltar",
   "dailyOsNextShutdownCarryoverDropped": "Caiu",
   "dailyOsNextShutdownCarryoverEmpty": "Nada a transferir.",
@@ -2865,46 +2656,6 @@
   "dailyOsNextShutdownTomorrowError": "Não foi possível escrever a nota para amanhã.",
   "dailyOsNextShutdownTomorrowNoProvider": "Configure um provedor de IA para receber uma nota para amanhã.",
   "dailyOsNextShutdownTomorrowOverline": "Para amanhã",
-  "dailyOsNextStateDueOnDate": "Vencimento em {date}",
-  "@dailyOsNextStateDueOnDate": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsNextStateDueToday": "Vencimento hoje",
-  "dailyOsNextStateInProgress": "{count, plural, =0{Em andamento} =1{Em andamento · 1 sessão} other{Em andamento · {count} sessões}}",
-  "@dailyOsNextStateInProgress": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
-  "dailyOsNextStateOverdue": "{days, plural, =0{Atrasado} =1{Atrasado · 1 dia} other{Atrasado · {days} dias}}",
-  "@dailyOsNextStateOverdue": {
-    "placeholders": {
-      "days": {
-        "type": "int",
-        "example": "3"
-      }
-    }
-  },
-  "dailyOsNextStateOverdueOnDate": "{days, plural, =0{Atrasado em {date}} =1{Atrasado em 1 dia em {date}} other{Atrasado em {days} dias em {date}}}",
-  "@dailyOsNextStateOverdueOnDate": {
-    "placeholders": {
-      "days": {
-        "type": "int",
-        "example": "3"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsNextStateRecurringMissed": "Recorrente · perdido",
   "dailyOsNextTimelineActual": "Real",
   "dailyOsNextTimelineArrange": "Organizar blocos",
   "dailyOsNextTimelineArrangeShort": "Organizar",
@@ -2956,17 +2707,6 @@
     }
   },
   "dailyOsNextTimeSpentTitle": "Hoje até agora",
-  "dailyOsNextTimeSpentTitlePast": "Tempo registrado",
-  "dailyOsNextTriageConfirmDefer": "Adiado",
-  "dailyOsNextTriageConfirmDone": "Marcado como concluído",
-  "dailyOsNextTriageConfirmDoNow": "Feito agora",
-  "dailyOsNextTriageConfirmDrop": "Caiu",
-  "dailyOsNextTriageConfirmToday": "Adicionado a hoje",
-  "dailyOsNextTriageDefer": "Adiar",
-  "dailyOsNextTriageDone": "Concluído",
-  "dailyOsNextTriageDoNow": "Faça agora",
-  "dailyOsNextTriageDrop": "Soltar",
-  "dailyOsNextTriageToday": "Hoje",
   "dailyOsNextUncommitFailed": "Não foi possível desfazer: o plano continua confirmado.",
   "dailyOsNextWeekStripNextWeek": "Próxima semana",
   "dailyOsNextWeekStripPreviousWeek": "Semana anterior",
@@ -2980,13 +2720,13 @@
       }
     }
   },
-  "dailyOsOnboardingCoachCapture": "Diga o que está chamando sua atenção.",
-  "dailyOsOnboardingCoachDrafting": "O planejador está criando novas tarefas e adaptando o trabalho ao seu dia.",
-  "dailyOsOnboardingCoachReconcile": "Escolha o que pertence hoje. Novos itens se tornam tarefas quando você constrói o dia.",
-  "dailyOsOnboardingSpotlightAction": "Experimente",
-  "dailyOsOnboardingSpotlightDismiss": "Agora não",
-  "dailyOsOnboardingSpotlightMessage": "Toque aqui e diga o que você está pensando – vou transformar isso em uma tarefa e construir o seu dia em torno disso.",
-  "dailyOsOnboardingSpotlightTitle": "Transforme a conversa em um plano",
+  "dailyOsPlannerChatClose": "Fechar o chat",
+  "dailyOsPlannerChatEmpty": "Diz-me o que este dia deve ter. Preparo o plano ao teu lado e mudo-o enquanto falamos.",
+  "dailyOsPlannerChatHint": "Diz-me do que o dia precisa…",
+  "dailyOsPlannerChatOpen": "Pergunta ao teu planejador",
+  "dailyOsPlannerChatProposed": "Alterações propostas",
+  "dailyOsPlannerChatSending": "A planear…",
+  "dailyOsPlannerChatTitle": "Planejador",
   "dailyOsSettingsChooseModelDescription": "Substitua apenas o modelo de pensamento do planejador.",
   "dailyOsSettingsChooseModelTitle": "Escolha a substituição do modelo",
   "dailyOsSettingsChooseProfileDescription": "Substitua o perfil de inferência completo deste planejador.",

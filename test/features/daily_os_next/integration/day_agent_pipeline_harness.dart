@@ -32,7 +32,9 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_service.da
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_week_context_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_audio_entry_context_service.dart';
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow.dart';
+import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/logic/real_day_agent.dart';
+import 'package:lotti/features/daily_os_next/services/day_processing_job.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_outbox_processor.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_outbox_repository.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_runtime.dart';
@@ -45,6 +47,7 @@ import '../../../mocks/mocks.dart';
 import '../../agents/sync/in_memory_agent_repository.dart';
 import '../../agents/test_data/template_factories.dart';
 import '../services/day_processing_test_db.dart';
+import 'day_agent_journey_support.dart';
 
 /// Wires the full ADR 0032 durable draft/refine pipeline out of real
 /// production classes — [DayProcessingOutboxRepository] (real,
@@ -82,6 +85,7 @@ class DayAgentPipelineHarness {
     required this.dayAgentService,
     required this.dayWorkflow,
     required this.planService,
+    required this.captureService,
     required this.journalRepository,
   });
 
@@ -408,18 +412,17 @@ class DayAgentPipelineHarness {
     final runtime = DayProcessingRuntime(
       repository: outbox,
       drain: () => processor.drain(kinds: dayAgentJobKinds),
+      // Hermetic: no platform connectivity channel.
+      connectivityChanges: const Stream.empty(),
     )..start();
     runtimeRef = runtime;
 
     final realDayAgent = RealDayAgent(
-      captureService: captureService,
       planService: planService,
       dayAgentService: dayAgentService,
       journalDb: journalDb,
       // The pipeline under test never reaches Shutdown.
       shutdownService: MockDayAgentShutdownService(),
-      outbox: outbox,
-      nudgeProcessing: () => unawaited(runtime.nudge()),
     );
 
     return DayAgentPipelineHarness._(
@@ -437,6 +440,7 @@ class DayAgentPipelineHarness {
       dayAgentService: dayAgentService,
       dayWorkflow: dayWorkflow,
       planService: planService,
+      captureService: captureService,
       journalRepository: journalRepository,
     );
   }
@@ -462,6 +466,9 @@ class DayAgentPipelineHarness {
   /// [DayPlanEntity] (and its `PlannedBlock`s) through the production read
   /// path rather than reaching into the repository.
   final DayAgentPlanService planService;
+
+  /// The capture service, for captures and the items parsed from them.
+  final DayAgentCaptureService captureService;
 
   /// Journal writer, exposed so a caller that maintains its own task store can
   /// make updates actually mutate it — the default stub only reports success.
@@ -690,5 +697,78 @@ class PipelineAgentRepository extends InMemoryAgentRepository {
     return limit < 0 || matches.length <= limit
         ? matches
         : matches.sublist(0, limit);
+  }
+}
+
+/// Drives the durable capture, draft and refine jobs the way the retired
+/// planning screens did, so the pipeline can be exercised end to end.
+extension DayAgentPipelineDriver on DayAgentPipelineHarness {
+  /// Stores [transcript] as a capture of [dayDate]'s agent, which queues its
+  /// parse job. Returns the capture id.
+  Future<String> submitCapture({
+    required String transcript,
+    required DateTime capturedAt,
+    required DateTime dayDate,
+  }) async {
+    final identity = await dayAgentService.getOrCreateDayAgentForDate(dayDate);
+    final capture = await captureService.submitCapture(
+      agentId: identity.agentId,
+      transcript: transcript,
+      capturedAt: capturedAt,
+      dayId: dayAgentIdForDate(dayDate),
+    );
+    return capture.id;
+  }
+
+  /// Drafts [dayDate] through its durable draft job and returns the drafted
+  /// plan as the Day page reads it; throws when the job did not succeed.
+  Future<DraftPlan> draftDayPlan({
+    required DateTime dayDate,
+    String captureId = '',
+    List<String> decidedTaskIds = const [],
+    List<String> decidedCaptureItemIds = const [],
+  }) async {
+    final job = await outbox.enqueueDraftPlan(
+      dayId: dayAgentIdForDate(dayDate),
+      payload: DraftPlanPayload(
+        captureId: captureId,
+        decidedTaskIds: decidedTaskIds,
+        decidedCaptureItemIds: decidedCaptureItemIds,
+      ),
+    );
+    await _settle(job.id);
+    return (await realDayAgent.currentPlanForDate(dayDate))!;
+  }
+
+  /// Refines [dayDate]'s plan with [transcript] through its durable refine
+  /// job and returns the change it proposed.
+  Future<PlanDiff> proposePlanDiff({
+    required DateTime dayDate,
+    required String transcript,
+  }) async {
+    final dayId = dayAgentIdForDate(dayDate);
+    final identity = await dayAgentService.getDayAgentForDate(dayDate);
+    final transcriptCaptureId = await dayAgentService.persistRefineCapture(
+      agentId: identity!.agentId,
+      dayId: dayId,
+      transcript: transcript,
+    );
+    final job = await outbox.enqueueRefinePlan(
+      dayId: dayId,
+      transcriptCaptureId: transcriptCaptureId,
+    );
+    final settled = await _settle(job.id);
+    return (await realDayAgent.pendingDiffsForDate(
+      dayDate,
+    )).singleWhere((diff) => diff.id == settled.resultEntityId);
+  }
+
+  Future<DayProcessingJob> _settle(String jobId) async {
+    unawaited(runtime.nudge());
+    final job = await waitForTerminalDayProcessingJob(outbox, jobId);
+    if (job.status != DayProcessingJobStatus.succeeded) {
+      throw StateError('Job $jobId ended ${job.status.name}: ${job.lastError}');
+    }
+    return job;
   }
 }

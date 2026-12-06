@@ -13,7 +13,6 @@ final _nextDay = DateTime(2026, 5, 26);
 class _RecordingAgent extends MockDayAgent {
   new()
     : super(
-        parseLatency: Duration.zero,
         pendingLatency: Duration.zero,
         triageLatency: Duration.zero,
         summarizeLatency: Duration.zero,

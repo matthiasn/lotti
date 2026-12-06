@@ -6,22 +6,18 @@ import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 /// Canonical recording fake for [DayAgentInterface], shared by the
 /// daily_os_next page tests (capture / day / refine / commit).
 ///
-/// Records the arguments of the mutating calls — [submitCapture],
-/// [deletePlanForDate], [proposePlanDiff], [acceptDiff], [revertDiff],
-/// [commitDay] — and returns configurable results. Every other interface
+/// Records the arguments of the mutating calls — [deletePlanForDate],
+/// [acceptDiff], [revertDiff], [commitDay] — and returns configurable
+/// results. Every other interface
 /// member is a benign default stub.
 class RecordingDayAgent implements DayAgentInterface {
   new({
     this.diff,
     this.acceptedPlan,
-    this.proposeError,
-    this.proposeGate,
     this.acceptGate,
     this.renameError,
     this.editError,
     this.editErrorOnCall,
-    this.submitResult = const CaptureId('cap'),
-    this.draftPlanBuilder,
     this.commitError,
     this.uncommitError,
     this.blockActionError,
@@ -89,8 +85,7 @@ class RecordingDayAgent implements DayAgentInterface {
     return (plan: created, taskId: 'task-for-$blockId');
   }
 
-  /// Diff returned by [proposePlanDiff]; when null, a no-change diff
-  /// echoing the current plan is fabricated.
+  /// The pending change [pendingDiffsForDate] reports, when set.
   final PlanDiff? diff;
 
   /// Plan returned by [acceptDiff]; defaults to the accepted diff's
@@ -102,9 +97,6 @@ class RecordingDayAgent implements DayAgentInterface {
 
   /// When set, [uncommitDay] throws this error.
   final Error? uncommitError;
-
-  /// When set, [proposePlanDiff] throws this error (after [proposeGate]).
-  final Error? proposeError;
 
   /// When set, [renameBlock] throws this error.
   final Error? renameError;
@@ -139,35 +131,15 @@ class RecordingDayAgent implements DayAgentInterface {
   /// Most recent plan returned by [editBlock].
   DraftPlan? lastEditedPlan;
 
-  /// When set, [proposePlanDiff] blocks on this future before returning,
-  /// keeping callers pinned in their "thinking" phase so tests can observe
-  /// the transient state.
-  final Future<void>? proposeGate;
-
   /// When set, [acceptDiff] blocks on this future before returning, keeping
   /// a whole-diff accept or a per-row resolve in flight.
   final Future<void>? acceptGate;
 
-  /// Result of [submitCapture].
-  final CaptureId submitResult;
-
-  /// Result of [draftDayPlan]; defaults to an empty plan for the requested
-  /// day.
-  final DraftPlan Function(DateTime dayDate)? draftPlanBuilder;
-
   // ---- Recorded state ----
-
-  String? capturedTranscript;
-  String? capturedAudioId;
-  DateTime? capturedAt;
-  DateTime? capturedDayDate;
-  int submitCount = 0;
 
   DateTime? deletedFor;
   int deleteCount = 0;
 
-  int proposeCount = 0;
-  String? proposedTranscript;
   PlanDiff? capturedDiff;
   List<int>? acceptIndices;
   List<int>? revertIndices;
@@ -180,45 +152,10 @@ class RecordingDayAgent implements DayAgentInterface {
   // ---- Recorded members ----
 
   @override
-  Future<CaptureId> submitCapture({
-    required String transcript,
-    required DateTime capturedAt,
-    required DateTime dayDate,
-    String? audioId,
-  }) async {
-    capturedTranscript = transcript;
-    capturedAudioId = audioId;
-    this.capturedAt = capturedAt;
-    capturedDayDate = dayDate;
-    submitCount++;
-    return submitResult;
-  }
-
-  @override
   Future<bool> deletePlanForDate(DateTime date) async {
     deletedFor = date;
     deleteCount++;
     return true;
-  }
-
-  @override
-  Future<PlanDiff> proposePlanDiff({
-    required DraftPlan currentPlan,
-    required String voiceTranscript,
-    bool Function()? isCancelled,
-  }) async {
-    proposeCount++;
-    proposedTranscript = voiceTranscript;
-    final gate = proposeGate;
-    if (gate != null) await gate;
-    final error = proposeError;
-    if (error != null) throw error;
-    return diff ??
-        PlanDiff(
-          id: 'd',
-          changes: const [],
-          updatedPlan: currentPlan,
-        );
   }
 
   @override
@@ -324,47 +261,7 @@ class RecordingDayAgent implements DayAgentInterface {
   Future<DraftPlan?> currentPlanForDate(DateTime date) async => null;
 
   @override
-  Future<List<ParsedItem>> parseCaptureToItems(CaptureId id) async => const [];
-
-  @override
-  Future<List<PendingItem>> surfacePendingDecisions({
-    DateTime? forDate,
-  }) async => const [];
-
-  @override
-  Future<ParsedItem> breakCaptureLink(String parsedItemId) async =>
-      throw UnimplementedError();
-
-  @override
-  Future<TriageResult> applyTriage({
-    required String taskId,
-    required TriageAction action,
-    DateTime? deferTo,
-  }) async => TriageResult(action: action);
-
-  @override
-  Future<DraftPlan> draftDayPlan({
-    required CaptureId captureId,
-    required List<String> decidedTaskIds,
-    required DateTime dayDate,
-    List<String> decidedCaptureItemIds = const [],
-    List<TimeBlock> calendarBlocks = const [],
-    bool Function()? isCancelled,
-  }) async =>
-      draftPlanBuilder?.call(dayDate) ??
-      DraftPlan(
-        dayDate: dayDate,
-        blocks: const [],
-        bands: const [],
-        capacityMinutes: 0,
-        scheduledMinutes: 0,
-      );
-
-  @override
-  Future<List<LearningCard>> summarizeRecentPatterns({
-    required DateTime asOf,
-    int lookbackDays = 7,
-  }) async => const [];
+  Future<List<PlanDiff>> pendingDiffsForDate(DateTime date) async => [?diff];
 
   @override
   Future<

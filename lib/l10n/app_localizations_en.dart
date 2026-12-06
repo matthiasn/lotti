@@ -4782,122 +4782,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsDayViewPanelShow => 'Show day view';
 
   @override
-  String get dailyOsEveningPlanAdd => 'Add';
-
-  @override
-  String get dailyOsEveningPlanBannerMorning => 'Your first step today';
-
-  @override
-  String get dailyOsEveningPlanBannerMorningCta => 'Open plan';
-
-  @override
-  String get dailyOsEveningPlanBannerResume => 'Your plan is still a draft';
-
-  @override
-  String get dailyOsEveningPlanBannerResumeCta => 'Finish it';
-
-  @override
   String get dailyOsEveningPlanBannerStart => 'Plan tomorrow, 3 minutes';
 
   @override
   String get dailyOsEveningPlanBannerStartCta => 'Plan now';
-
-  @override
-  String dailyOsEveningPlanBudget(String planned, String free) {
-    return 'Planned $planned of $free free';
-  }
-
-  @override
-  String dailyOsEveningPlanBudgetNoFree(String planned) {
-    return 'Planned: $planned';
-  }
-
-  @override
-  String dailyOsEveningPlanBudgetOver(
-    String planned,
-    String free,
-    String over,
-  ) {
-    return 'Planned $planned of $free free · over by $over';
-  }
-
-  @override
-  String get dailyOsEveningPlanCapContinue => 'Go on';
-
-  @override
-  String get dailyOsEveningPlanCapReached =>
-      'This has been a long session. Go on?';
-
-  @override
-  String get dailyOsEveningPlanChange => 'Change';
-
-  @override
-  String get dailyOsEveningPlanChangePlan => 'Change plan';
-
-  @override
-  String get dailyOsEveningPlanChipDue => 'due';
-
-  @override
-  String get dailyOsEveningPlanChipGoal => 'goal';
-
-  @override
-  String get dailyOsEveningPlanComposerHint => 'Answer by voice or text';
-
-  @override
-  String dailyOsEveningPlanCueAfter(String title) {
-    return 'After $title';
-  }
-
-  @override
-  String get dailyOsEveningPlanCueAfterCoffee => 'After coffee';
-
-  @override
-  String get dailyOsEveningPlanCueAfterLunch => 'After lunch';
-
-  @override
-  String get dailyOsEveningPlanCueFirstThing => 'First thing in the morning';
-
-  @override
-  String dailyOsEveningPlanEstimateQuestion(String title) {
-    return 'Roughly how long for $title?';
-  }
-
-  @override
-  String get dailyOsEveningPlanEstimateTitle => 'Estimate';
-
-  @override
-  String get dailyOsEveningPlanFailureNoModel =>
-      'I can\'t read spoken or typed answers without a model. The cards still work.';
-
-  @override
-  String get dailyOsEveningPlanFailureNotSaved =>
-      'That change wasn\'t saved. Try it again.';
-
-  @override
-  String get dailyOsEveningPlanFailureNotUnderstood =>
-      'I didn\'t get that. Your words are still here: try again or use the card.';
-
-  @override
-  String get dailyOsEveningPlanFirstStepHint =>
-      'About two minutes, e.g. open the file';
-
-  @override
-  String get dailyOsEveningPlanFirstStepLabel => 'First small step';
-
-  @override
-  String dailyOsEveningPlanFurtherLimit(int count) {
-    return 'That is $count — enough for one day. Untick one to swap.';
-  }
-
-  @override
-  String get dailyOsEveningPlanFurtherNone => 'Nothing else';
-
-  @override
-  String get dailyOsEveningPlanFurtherQuestion =>
-      'What else fits? Two or three at most.';
-
-  @override
-  String get dailyOsEveningPlanFurtherTitle => 'What else';
 
   @override
   String get dailyOsEveningPlanGoalStatement =>
@@ -4905,105 +4793,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dailyOsEveningPlanGoalTitle => 'Tomorrow is planned';
-
-  @override
-  String get dailyOsEveningPlanLeftoverDrop => 'Drop';
-
-  @override
-  String get dailyOsEveningPlanLeftoverMove => 'Another day';
-
-  @override
-  String dailyOsEveningPlanLeftoverMovedTo(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return 'Moved to $dateString';
-  }
-
-  @override
-  String get dailyOsEveningPlanLeftoversQuestion =>
-      'A few things are still open. What happens with each?';
-
-  @override
-  String dailyOsEveningPlanLeftoversSummary(
-    int tomorrow,
-    int moved,
-    int dropped,
-  ) {
-    return '$tomorrow tomorrow · $moved moved · $dropped dropped';
-  }
-
-  @override
-  String get dailyOsEveningPlanLeftoversTitle => 'Leftovers';
-
-  @override
-  String get dailyOsEveningPlanLeftoverTomorrow => 'Tomorrow';
-
-  @override
-  String get dailyOsEveningPlanMustDoLabel => 'Must-do';
-
-  @override
-  String get dailyOsEveningPlanMustDoQuestion =>
-      'What is the one thing that has to happen?';
-
-  @override
-  String dailyOsEveningPlanOpener(String day) {
-    return 'What\'s on your mind for $day?';
-  }
-
-  @override
-  String get dailyOsEveningPlanOpenSource => 'Open';
-
-  @override
-  String get dailyOsEveningPlanOutcomeDone => 'Done';
-
-  @override
-  String get dailyOsEveningPlanOutcomeDropped => 'Dropped';
-
-  @override
-  String get dailyOsEveningPlanOutcomeMoved => 'Moved';
-
-  @override
-  String dailyOsEveningPlanPageTitle(String day) {
-    return 'Plan for $day';
-  }
-
-  @override
-  String dailyOsEveningPlanReadBackFurther(String items) {
-    return 'Also planned: $items.';
-  }
-
-  @override
-  String dailyOsEveningPlanReadBackMustDo(
-    String title,
-    String cue,
-    String step,
-  ) {
-    return 'Your must-do: $title. Start: $cue. First step: $step.';
-  }
-
-  @override
-  String dailyOsEveningPlanReadBackTotal(String planned, String free) {
-    return 'That is $planned of $free free.';
-  }
-
-  @override
-  String get dailyOsEveningPlanRemindOfferAction => 'Remind me every evening';
-
-  @override
-  String get dailyOsEveningPlanRemindOfferBody =>
-      'I\'ll offer it once each evening. You can turn it off in the Daily OS settings.';
-
-  @override
-  String get dailyOsEveningPlanRemindOfferTitle => 'Want this every evening?';
-
-  @override
-  String dailyOsEveningPlanRemoveItem(String title) {
-    return 'Remove $title';
-  }
-
-  @override
-  String get dailyOsEveningPlanSave => 'Save plan';
 
   @override
   String get dailyOsEveningPlanSettingsDescription =>
@@ -5024,43 +4813,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsEveningPlanSettingsReminder => 'Offer it at the latest at';
 
   @override
-  String get dailyOsEveningPlanSkipToCards => 'Skip to cards';
-
-  @override
-  String get dailyOsEveningPlanSomethingElse => 'Something else';
-
-  @override
-  String get dailyOsEveningPlanSomethingElseHint => 'In your own words';
-
-  @override
-  String dailyOsEveningPlanSpaceAppointments(String day, String appointments) {
-    return 'On $day: $appointments.';
-  }
-
-  @override
-  String dailyOsEveningPlanSpaceFree(String free) {
-    return 'About $free free.';
-  }
-
-  @override
-  String dailyOsEveningPlanSpaceNoAppointments(String day) {
-    return 'No appointments on $day.';
-  }
-
-  @override
   String get dailyOsEveningPlanStartNow => 'Plan tomorrow';
-
-  @override
-  String get dailyOsEveningPlanStartQuestion =>
-      'When do you start, and what is the first small step?';
-
-  @override
-  String dailyOsEveningPlanStartSummary(String cue, String step) {
-    return '$cue: $step';
-  }
-
-  @override
-  String get dailyOsEveningPlanStartTitle => 'Start';
 
   @override
   String get dailyOsEveningPlanTitle => 'Evening plan';
@@ -5421,79 +5174,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get dailyOsNextCaptureCaptured => 'Got it.';
-
-  @override
   String get dailyOsNextCaptureDoneCta => 'Done';
-
-  @override
-  String get dailyOsNextCaptureErrorAudioPersistFailed =>
-      'The recording couldn\'t be saved.';
-
-  @override
-  String get dailyOsNextCaptureErrorMicrophonePermissionDenied =>
-      'Microphone permission was denied.';
-
-  @override
-  String get dailyOsNextCaptureErrorNoAudioRecorded => 'No audio was recorded.';
-
-  @override
-  String get dailyOsNextCaptureErrorRecordingSavedPendingTranscription =>
-      'Your recording is saved. Transcription couldn\'t finish.';
-
-  @override
-  String get dailyOsNextCaptureErrorRecordingStartFailed =>
-      'Recording could not start.';
-
-  @override
-  String get dailyOsNextCaptureHeadlineCaptured => 'Does this look right?';
-
-  @override
-  String get dailyOsNextCaptureHeadlineLead => 'What’s on your mind';
-
-  @override
-  String get dailyOsNextCaptureHeadlineListening => 'I’m listening.';
-
-  @override
-  String get dailyOsNextCaptureHeadlineTail => 'for today?';
-
-  @override
-  String dailyOsNextCaptureHeadlineTailForDate(String date) {
-    return 'for $date?';
-  }
-
-  @override
-  String get dailyOsNextCaptureHeadlineTailTomorrow => 'for tomorrow?';
-
-  @override
-  String get dailyOsNextCaptureHeadlineTailYesterday => 'for yesterday?';
-
-  @override
-  String get dailyOsNextCaptureHeadlineTranscribing => 'Writing that down…';
 
   @override
   String get dailyOsNextCaptureIdleClick => 'Click to talk';
 
   @override
-  String get dailyOsNextCaptureIdleExample =>
-      '“Deep work this morning, a walk after lunch, emails before five.”';
-
-  @override
-  String get dailyOsNextCaptureIdleHint => 'Tap to talk · type instead';
-
-  @override
   String get dailyOsNextCaptureIdleTalk => 'Tap to talk';
-
-  @override
-  String get dailyOsNextCaptureListeningStatus => 'Listening…';
-
-  @override
-  String dailyOsNextCapturePastPrompt(String date) {
-    return 'Anything you still want to track from $date?';
-  }
-
-  @override
-  String get dailyOsNextCaptureReconcileCta => 'Review';
 
   @override
   String get dailyOsNextCaptureRecordingSavedStatus => 'Recording saved';
@@ -5502,47 +5189,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsNextCapturesPanelTitle => 'Captures';
 
   @override
-  String get dailyOsNextCaptureTranscribing => 'Transcribing…';
-
-  @override
-  String get dailyOsNextCaptureTranscriptHint =>
-      'Fix anything the transcript got wrong before planning.';
-
-  @override
-  String get dailyOsNextCaptureTranscriptLabel => 'Review transcript';
-
-  @override
-  String get dailyOsNextCaptureTypeInstead => 'Type instead';
-
-  @override
   String get dailyOsNextCaptureVoiceButtonReset => 'Start over';
 
   @override
-  String get dailyOsNextCaptureVoiceButtonStart => 'Start listening';
-
-  @override
-  String get dailyOsNextCaptureVoiceButtonStop => 'Stop listening';
-
-  @override
   String get dailyOsNextCategoryFilterAll => 'All categories';
-
-  @override
-  String get dailyOsNextCategoryFilterDescription =>
-      'Only categories enabled for day planning are surfaced for Daily OS automated processing.';
-
-  @override
-  String get dailyOsNextCategoryFilterEmpty =>
-      'No categories enabled for day planning yet.';
-
-  @override
-  String get dailyOsNextCategoryFilterIncludeAll => 'Include all';
-
-  @override
-  String get dailyOsNextCategoryFilterTitle => 'Processing categories';
-
-  @override
-  String get dailyOsNextCategoryFilterTooltip =>
-      'Choose Daily OS processing categories';
 
   @override
   String get dailyOsNextCommitDone => 'Plan committed';
@@ -5568,9 +5218,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsNextDayBack => 'Back';
 
   @override
-  String get dailyOsNextDayComposerCheckInHint => 'Talk or type a check‑in';
-
-  @override
   String get dailyOsNextDayDeleteDialogBody =>
       'The drafted blocks for this day will be removed. Captures and their audio recordings stay in your journal.';
 
@@ -5582,9 +5229,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dailyOsNextDayDeleteDialogTitle => 'Delete this plan?';
-
-  @override
-  String get dailyOsNextDayLockInCta => 'Lock in';
 
   @override
   String get dailyOsNextDayMenuDeletePlan => 'Delete plan';
@@ -5613,9 +5257,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsNextDayRelationYesterday => 'Yesterday';
 
   @override
-  String get dailyOsNextDayStartCheckIn => 'Start check-in';
-
-  @override
   String get dailyOsNextDayTitle => 'Your day';
 
   @override
@@ -5625,126 +5266,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsNextDayWrapUpCta => 'Wrap up';
 
   @override
-  String get dailyOsNextDraftingBackToDecisions => 'Back to decisions';
-
-  @override
-  String get dailyOsNextDraftingHeader => 'Drafting your day…';
-
-  @override
-  String dailyOsNextDraftingInternalsAttempt(int attempt, int max) {
-    return 'Attempt $attempt of $max';
-  }
-
-  @override
-  String dailyOsNextDraftingInternalsLastError(String error) {
-    return 'Last attempt: $error';
-  }
-
-  @override
-  String get dailyOsNextDraftingInternalsModel => 'Model';
-
-  @override
-  String get dailyOsNextDraftingInternalsTime => 'Time';
-
-  @override
-  String get dailyOsNextDraftingInternalsTokens => 'Tokens';
-
-  @override
-  String dailyOsNextDraftingInternalsTokensValue(String input, String output) {
-    return '$input in · $output out';
-  }
-
-  @override
-  String get dailyOsNextDraftingInternalsTools => 'Tool calls';
-
-  @override
-  String get dailyOsNextDraftingNudgeAccept => 'Yes, protect mornings';
-
-  @override
-  String get dailyOsNextDraftingNudgeDecline => 'Not today';
-
-  @override
-  String get dailyOsNextDraftingProgressBlocks => 'Drafting blocks';
-
-  @override
-  String get dailyOsNextDraftingProgressQueued => 'Queued';
-
-  @override
-  String get dailyOsNextDraftingProgressReading => 'Reading check-in';
-
-  @override
-  String get dailyOsNextDraftingProgressSaving => 'Saving plan';
-
-  @override
-  String get dailyOsNextDraftingRecoveryBody =>
-      'The wake did not produce a plan. Try again, or go back and adjust the decisions before drafting.';
-
-  @override
-  String get dailyOsNextDraftingRecoveryTitle => 'Drafting stalled';
-
-  @override
   String get dailyOsNextDraftingRetry => 'Try again';
-
-  @override
-  String dailyOsNextDraftingSeconds(String seconds) {
-    return '$seconds s';
-  }
-
-  @override
-  String get dailyOsNextDraftingStepContext =>
-      'Reading your check-in and tasks…';
-
-  @override
-  String get dailyOsNextDraftingStepDone => 'Plan ready';
-
-  @override
-  String get dailyOsNextDraftingStepFailed => 'This attempt failed';
-
-  @override
-  String get dailyOsNextDraftingStepMemory => 'Compacting the agent\'s memory…';
-
-  @override
-  String dailyOsNextDraftingStepModel(int count) {
-    return 'Waiting for the model, call $count…';
-  }
-
-  @override
-  String get dailyOsNextDraftingStepPrompt => 'Assembling the prompt…';
-
-  @override
-  String dailyOsNextDraftingStepRetrying(String seconds) {
-    return 'Retrying in $seconds s…';
-  }
-
-  @override
-  String get dailyOsNextDraftingStepSaving => 'Saving your plan…';
-
-  @override
-  String dailyOsNextDraftingStepTool(String tool) {
-    return 'Running $tool…';
-  }
-
-  @override
-  String get dailyOsNextDraftingStepWaiting =>
-      'Waiting for the agent to start…';
-
-  @override
-  String get dailyOsNextDraftingTimingContext => 'context';
-
-  @override
-  String get dailyOsNextDraftingTimingMemory => 'memory';
-
-  @override
-  String get dailyOsNextDraftingTimingModel => 'model';
-
-  @override
-  String get dailyOsNextDraftingTimingPrompt => 'prompt';
-
-  @override
-  String get dailyOsNextDraftingTimingSaving => 'saving';
-
-  @override
-  String get dailyOsNextDraftingTimingTools => 'tools';
 
   @override
   String get dailyOsNextEditTitleHint => 'Edit title';
@@ -5752,20 +5274,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get dailyOsNextGenericError =>
       'Something went wrong. Try again in a moment.';
-
-  @override
-  String get dailyOsNextGreetingAfternoon => 'Good afternoon.';
-
-  @override
-  String get dailyOsNextGreetingEvening => 'Good evening.';
-
-  @override
-  String dailyOsNextGreetingHiName(String name) {
-    return 'Hi $name';
-  }
-
-  @override
-  String get dailyOsNextGreetingMorning => 'Good morning.';
 
   @override
   String dailyOsNextKnowledgeNudge(int count) {
@@ -5777,9 +5285,6 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get dailyOsNextParsedCardBreakLinkTooltip => 'Break link';
 
   @override
   String get dailyOsNextPlanChangesFailedNotificationBody =>
@@ -5822,63 +5327,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsNextPlanViewDay => 'Day';
 
   @override
-  String get dailyOsNextReconcileBadgeMatched => 'Matched';
-
-  @override
-  String get dailyOsNextReconcileBadgeNew => 'New';
-
-  @override
-  String get dailyOsNextReconcileBadgeUpdate => 'Update';
-
-  @override
-  String get dailyOsNextReconcileBuildDayCta => 'Build my day';
-
-  @override
-  String get dailyOsNextReconcileDecideOverline => 'Worth deciding on';
-
-  @override
-  String dailyOsNextReconcileDecisionProgress(int decided, int total) {
-    return '$decided of $total reviewed';
-  }
-
-  @override
-  String get dailyOsNextReconcileDefaultBehaviorHint =>
-      'Review the cards before building your day. Chosen actions feed into the plan; cards left alone stay as they are.';
-
-  @override
-  String dailyOsNextReconcileError(String detail) {
-    return 'Something went wrong: $detail';
-  }
-
-  @override
-  String get dailyOsNextReconcileHeadline => 'Here’s what I heard.';
-
-  @override
-  String get dailyOsNextReconcileHeardEmpty =>
-      'Capture cards will appear here once parsing finishes.';
-
-  @override
-  String get dailyOsNextReconcileHeardOverline => 'Heard';
-
-  @override
-  String get dailyOsNextReconcileLowConfidence => 'low confidence';
-
-  @override
-  String get dailyOsNextReconcileProcessing =>
-      'Listening back and matching your day…';
-
-  @override
-  String get dailyOsNextReconcileReRecord => 'Re-record';
-
-  @override
-  String get dailyOsNextReconcileVoiceHint =>
-      'Review decisions before building your day';
-
-  @override
   String get dailyOsNextRefineAccept => 'Accept';
-
-  @override
-  String get dailyOsNextRefineCurrentPlan => 'Current plan';
 
   @override
   String get dailyOsNextRefineDiffAdded => 'Added';
@@ -5890,74 +5339,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsNextRefineDiffMoved => 'Moved';
 
   @override
-  String get dailyOsNextRefineHeadlineDiffReady => 'Here’s what I’d change.';
-
-  @override
-  String get dailyOsNextRefineHeadlineIdle => 'What should change?';
-
-  @override
-  String get dailyOsNextRefineHeadlineThinking => 'Reworking your plan…';
-
-  @override
-  String get dailyOsNextRefineKeepChanges => 'Keep changes';
-
-  @override
-  String get dailyOsNextRefineKeepTalking => 'Keep talking';
-
-  @override
-  String get dailyOsNextRefineNoChanges =>
-      'No plan changes came back. Reword it and try again.';
-
-  @override
-  String get dailyOsNextRefineOverline => 'Refinement';
-
-  @override
-  String get dailyOsNextRefineRevert => 'Revert';
-
-  @override
-  String get dailyOsNextRefineStatusAccepted => 'Locked in.';
-
-  @override
-  String get dailyOsNextRefineStatusDiffReady => 'Here\'s what changed.';
-
-  @override
-  String get dailyOsNextRefineStatusIdle => 'Tap to talk.';
-
-  @override
-  String get dailyOsNextRefineStatusListening => 'Listening…';
-
-  @override
-  String get dailyOsNextRefineStatusThinking => 'Reworking the plan…';
-
-  @override
-  String get dailyOsNextRefineTitle => 'Refine the plan';
-
-  @override
   String get dailyOsNextRenameFailed => 'Couldn\'t rename — try again.';
 
   @override
-  String get dailyOsNextReviewAddBuffer => 'Add buffer';
-
-  @override
-  String get dailyOsNextReviewAddBufferPrompt =>
-      'Add a realistic buffer between the planned blocks, especially around transitions and after demanding work.';
-
-  @override
   String get dailyOsNextReviewLooksGood => 'Looks good';
-
-  @override
-  String get dailyOsNextReviewMoveLighter => 'Move lighter';
-
-  @override
-  String get dailyOsNextReviewMoveLighterPrompt =>
-      'Move the lighter or lower-energy work later, and keep the strongest focus window for the most demanding task.';
-
-  @override
-  String get dailyOsNextReviewTooMuch => 'Too much';
-
-  @override
-  String get dailyOsNextReviewTooMuchPrompt =>
-      'This plan is too much for today. Reduce the load, protect breathing room, and keep only the most important blocks.';
 
   @override
   String get dailyOsNextShutdownCarryoverDrop => 'Drop';
@@ -6071,53 +5456,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsNextShutdownTomorrowOverline => 'For tomorrow';
 
   @override
-  String dailyOsNextStateDueOnDate(String date) {
-    return 'Due $date';
-  }
-
-  @override
-  String get dailyOsNextStateDueToday => 'Due today';
-
-  @override
-  String dailyOsNextStateInProgress(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'In progress · $count sessions',
-      one: 'In progress · 1 session',
-      zero: 'In progress',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String dailyOsNextStateOverdue(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'Overdue · $days days',
-      one: 'Overdue · 1 day',
-      zero: 'Overdue',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String dailyOsNextStateOverdueOnDate(int days, String date) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'Overdue by $days days on $date',
-      one: 'Overdue by 1 day on $date',
-      zero: 'Overdue on $date',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get dailyOsNextStateRecurringMissed => 'Recurring · missed';
-
-  @override
   String get dailyOsNextTimelineActual => 'Actual';
 
   @override
@@ -6172,39 +5510,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dailyOsNextTimeSpentTitle => 'Today so far';
 
   @override
-  String get dailyOsNextTimeSpentTitlePast => 'Time spent';
-
-  @override
-  String get dailyOsNextTriageConfirmDefer => 'Deferred';
-
-  @override
-  String get dailyOsNextTriageConfirmDone => 'Marked done';
-
-  @override
-  String get dailyOsNextTriageConfirmDoNow => 'Done now';
-
-  @override
-  String get dailyOsNextTriageConfirmDrop => 'Dropped';
-
-  @override
-  String get dailyOsNextTriageConfirmToday => 'Added to today';
-
-  @override
-  String get dailyOsNextTriageDefer => 'Defer';
-
-  @override
-  String get dailyOsNextTriageDone => 'Done';
-
-  @override
-  String get dailyOsNextTriageDoNow => 'Do now';
-
-  @override
-  String get dailyOsNextTriageDrop => 'Drop';
-
-  @override
-  String get dailyOsNextTriageToday => 'Today';
-
-  @override
   String get dailyOsNextUncommitFailed =>
       'Couldn\'t undo — the plan stays committed.';
 
@@ -6220,29 +5525,26 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get dailyOsOnboardingCoachCapture =>
-      'Say what\'s pulling at your attention.';
+  String get dailyOsPlannerChatClose => 'Close the chat';
 
   @override
-  String get dailyOsOnboardingCoachDrafting =>
-      'The planner is creating any new tasks and fitting the work into your day.';
+  String get dailyOsPlannerChatEmpty =>
+      'Tell me what this day should hold. I\'ll draft the plan beside you and change it as we talk.';
 
   @override
-  String get dailyOsOnboardingCoachReconcile =>
-      'Choose what belongs in today. New items become tasks when you build the day.';
+  String get dailyOsPlannerChatHint => 'Tell me what the day needs…';
 
   @override
-  String get dailyOsOnboardingSpotlightAction => 'Try it';
+  String get dailyOsPlannerChatOpen => 'Ask your planner';
 
   @override
-  String get dailyOsOnboardingSpotlightDismiss => 'Not now';
+  String get dailyOsPlannerChatProposed => 'Proposed changes';
 
   @override
-  String get dailyOsOnboardingSpotlightMessage =>
-      'Tap here and say what\'s on your mind — I\'ll turn it into a task and build your day around it.';
+  String get dailyOsPlannerChatSending => 'Planning…';
 
   @override
-  String get dailyOsOnboardingSpotlightTitle => 'Turn talk into a plan';
+  String get dailyOsPlannerChatTitle => 'Planner';
 
   @override
   String get dailyOsSettingsChooseModelDescription =>

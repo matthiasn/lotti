@@ -3,18 +3,17 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
+import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/classes/entity_definitions.dart';
-import 'package:lotti/classes/evening_plan.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/nudge_models.dart';
-import 'package:lotti/features/daily_os_next/agents/domain/day_agent_slots.dart';
 import 'package:lotti/features/daily_os_next/services/evening_plan_prompts.dart';
-import 'package:lotti/features/nudges/logic/nudge_private_copy.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
+import '../../../test_data/test_data.dart';
 import '../../agents/agent_test_device.dart';
 import '../../agents/test_data/entity_factories.dart';
 
@@ -25,32 +24,8 @@ final String _dayId = dayAgentIdForDate(_planDay);
 const EveningPlanPromptCopy _copy = (
   startHeadline: 'Plan tomorrow, 3 minutes',
   startCta: 'Plan now',
-  resumeHeadline: 'Your plan is still a draft',
-  resumeCta: 'Finish it',
-  morningHeadline: 'Your first step today',
-  morningCta: 'Open plan',
   goalTitle: 'Tomorrow is planned',
   goalStatement: 'Every evening, the next day gets a plan.',
-);
-
-EveningPlanData _plan({
-  DateTime? confirmedAt,
-  EveningPlanItemOutcome outcome = EveningPlanItemOutcome.open,
-  bool withMustDo = true,
-}) => EveningPlanData(
-  planDate: _planDay,
-  confirmedAt: confirmedAt,
-  items: [
-    if (withMustDo)
-      EveningPlanItem(
-        id: 'must',
-        title: 'Tax return',
-        estimateMinutes: 60,
-        startCue: 'After coffee',
-        firstStep: 'Open the folder',
-        outcome: outcome,
-      ),
-  ],
 );
 
 void main() {
@@ -99,6 +74,13 @@ void main() {
         outcome: any(named: 'outcome'),
       ),
     ).thenAnswer((_) async => true);
+    when(
+      () => journalDb.getHabitCompletionsByHabitIdIncludingPrivate(
+        habitId: any(named: 'habitId'),
+        rangeStart: any(named: 'rangeStart'),
+        rangeEnd: any(named: 'rangeEnd'),
+      ),
+    ).thenAnswer((_) async => []);
     prompts = EveningPlanPrompts(
       agentRepository: device.repository,
       syncService: device.sync,
@@ -127,19 +109,23 @@ void main() {
     ),
   );
 
-  Future<EveningPlanEntity> storePlan(EveningPlanData data) async {
-    final entity = AgentDomainEntity.eveningPlan(
-      id: eveningPlanEntityId(_dayId),
+  /// The plan day's day plan, as the planner stores it.
+  Future<void> storeDayPlan() => device.sync.upsertEntity(
+    makeTestDayPlan(
       agentId: dailyOsPlannerAgentId,
       dayId: _dayId,
-      data: data,
-      createdAt: _evening,
-      updatedAt: _evening,
-      vectorClock: null,
-    ) as EveningPlanEntity;
-    await device.sync.upsertEntity(entity);
-    return entity;
-  }
+      planDate: _planDay,
+    ),
+  );
+
+  void verifyNoCompletion() => verifyNever(
+    () => habitCompletions.record(
+      agentId: any(named: 'agentId'),
+      habitId: any(named: 'habitId'),
+      day: any(named: 'day'),
+      outcome: any(named: 'outcome'),
+    ),
+  );
 
   group('the planning goal', () {
     test('setting up creates a daily habit and a goal that counts it, with '
@@ -247,106 +233,27 @@ void main() {
       },
     );
 
-    test('is not raised over a plan that exists, draft or confirmed', () async {
-      await storePlan(_plan());
+    test('is not raised over a day plan that exists', () async {
+      await storeDayPlan();
 
       expect(await at(_evening, () => prompts.raiseStart(_evening)), isFalse);
       expect(await nudge(EveningPlanPromptKind.start), isNull);
     });
   });
 
-  test('a must-do checked off and opened again brings its first step back '
-      'as the same row', () async {
-    final plan = await storePlan(_plan(confirmedAt: _evening));
-    await at(_evening, () => prompts.onConfirmed(plan));
-    final first = (await nudge(EveningPlanPromptKind.morning))!;
-    final checkedOff = DateTime(2024, 3, 16, 9);
-    await at(
-      checkedOff,
-      () => prompts.onConfirmed(
-        plan.copyWith(
-          data: _plan(
-            confirmedAt: checkedOff,
-            outcome: EveningPlanItemOutcome.done,
-          ),
-        ),
-      ),
-    );
-    expect(
-      (await nudge(EveningPlanPromptKind.morning))!.status,
-      NudgeStatus.retired,
-    );
-    final reopened = DateTime(2024, 3, 16, 9, 5);
-
-    await at(
-      reopened,
-      () => prompts.onConfirmed(
-        plan.copyWith(data: _plan(confirmedAt: reopened)),
-      ),
-    );
-
-    final back = (await nudge(EveningPlanPromptKind.morning))!;
-    expect(back.id, first.id);
-    expect(back.status, NudgeStatus.active);
-    expect(back.retiredAt, isNull);
-    expect(back.createdAt, first.createdAt);
-    expect(back.updatedAt.toLocal(), reopened);
-    expect(back.staleAt, first.staleAt);
-  });
-
-  group('a draft left open', () {
-    test('turns the offer to plan into the offer to finish, through the plan '
-        'day', () async {
+  group('a planned day', () {
+    test('takes the offer to plan down and checks the planning goal off for '
+        'its evening', () async {
+      await storePlanningGoal();
       await at(_evening, () => prompts.raiseStart(_evening));
+      await storeDayPlan();
 
-      await at(_evening, () => prompts.onDraftLeft(_plan()));
+      await at(_evening, () => prompts.onDayPlanned(_planDay));
 
       expect(
         (await nudge(EveningPlanPromptKind.start))!.status,
         NudgeStatus.retired,
       );
-      final resume = (await nudge(EveningPlanPromptKind.resume))!;
-      expect(resume.status, NudgeStatus.active);
-      expect(resume.brief.headline, 'Your plan is still a draft');
-      expect(resume.staleAt!.toLocal(), DateTime(2024, 3, 17));
-    });
-
-    test('is offered once: leaving it again does not bring back a dismissed '
-        'offer', () async {
-      await at(_evening, () => prompts.onDraftLeft(_plan()));
-      final first = (await nudge(EveningPlanPromptKind.resume))!;
-      await device.sync.upsertEntity(
-        first.copyWith(status: NudgeStatus.dismissed),
-      );
-
-      await at(_evening, () => prompts.onDraftLeft(_plan()));
-
-      expect(
-        (await nudge(EveningPlanPromptKind.resume))!.status,
-        NudgeStatus.dismissed,
-      );
-    });
-
-    test('a confirmed plan is no draft', () async {
-      await at(
-        _evening,
-        () => prompts.onDraftLeft(_plan(confirmedAt: _evening)),
-      );
-
-      expect(await nudge(EveningPlanPromptKind.resume), isNull);
-    });
-  });
-
-  group('a confirmed plan', () {
-    test('checks the planning goal off for its evening, takes the offers '
-        'down and puts up the first step for the plan day', () async {
-      await storePlanningGoal();
-      await at(_evening, () => prompts.raiseStart(_evening));
-      await at(_evening, () => prompts.onDraftLeft(_plan()));
-      final plan = await storePlan(_plan(confirmedAt: _evening));
-
-      await at(_evening, () => prompts.onConfirmed(plan));
-
       verify(
         () => habitCompletions.record(
           agentId: eveningPlanningGoalAgentId,
@@ -355,84 +262,34 @@ void main() {
           outcome: HabitCompletionType.success,
         ),
       ).called(1);
-      expect(
-        (await nudge(EveningPlanPromptKind.resume))!.status,
-        NudgeStatus.retired,
-      );
-      final morning = (await nudge(EveningPlanPromptKind.morning))!;
-      expect(morning.status, NudgeStatus.active);
-      expect(morning.brief.headline, 'Your first step today');
-      expect(morning.brief.cta, 'Open plan');
-      // The user's own words ride as the private copy.
-      expect(morning.provenance[nudgePrivateHeadlineKey], 'Tax return');
-      expect(
-        morning.provenance[nudgePrivateTaglineKey],
-        'After coffee · Open the folder',
-      );
-      expect(morning.staleAt!.toLocal(), DateTime(2024, 3, 17));
     });
 
-    test('a later change is no second completion, and a must-do that is no '
-        'longer open takes the first step down', () async {
+    test('an evening already checked off is not checked off again', () async {
       await storePlanningGoal();
-      final plan = await storePlan(_plan(confirmedAt: _evening));
-      await at(_evening, () => prompts.onConfirmed(plan));
-      final morningOfPlanDay = DateTime(2024, 3, 16, 9);
-
-      await at(
-        morningOfPlanDay,
-        () => prompts.onConfirmed(
-          plan.copyWith(
-            data: _plan(
-              confirmedAt: morningOfPlanDay,
-              outcome: EveningPlanItemOutcome.done,
-            ),
-          ),
+      await storeDayPlan();
+      when(
+        () => journalDb.getHabitCompletionsByHabitIdIncludingPrivate(
+          habitId: eveningPlanningHabitId,
+          rangeStart: DateTime(2024, 3, 15),
+          rangeEnd: _planDay,
         ),
-      );
+      ).thenAnswer((_) async => [testHabitCompletionEntry]);
 
-      verify(
-        () => habitCompletions.record(
-          agentId: any(named: 'agentId'),
-          habitId: any(named: 'habitId'),
-          day: any(named: 'day'),
-          outcome: any(named: 'outcome'),
-        ),
-      ).called(1);
-      expect(
-        (await nudge(EveningPlanPromptKind.morning))!.status,
-        NudgeStatus.retired,
-      );
-    });
+      await at(_evening, () => prompts.onDayPlanned(_planDay));
 
-    test('without the planning goal nothing is checked off, and the first '
-        'step still goes up', () async {
-      final plan = await storePlan(_plan(confirmedAt: _evening));
-
-      await at(_evening, () => prompts.onConfirmed(plan));
-
-      verifyNever(
-        () => habitCompletions.record(
-          agentId: any(named: 'agentId'),
-          habitId: any(named: 'habitId'),
-          day: any(named: 'day'),
-          outcome: any(named: 'outcome'),
-        ),
-      );
-      expect(
-        (await nudge(EveningPlanPromptKind.morning))!.status,
-        NudgeStatus.active,
-      );
+      verifyNoCompletion();
     });
 
     test(
-      'a plan finished on its own morning counts for the evening before',
+      'a plan made on its own morning counts for the evening before',
       () async {
         await storePlanningGoal();
-        final morning = DateTime(2024, 3, 16, 8);
-        final plan = await storePlan(_plan(confirmedAt: morning));
+        await storeDayPlan();
 
-        await at(morning, () => prompts.onConfirmed(plan));
+        await at(
+          DateTime(2024, 3, 16, 8),
+          () => prompts.onDayPlanned(_planDay),
+        );
 
         verify(
           () => habitCompletions.record(
@@ -445,25 +302,40 @@ void main() {
       },
     );
 
-    test(
-      'the same plan confirmed again leaves a snoozed first step alone',
-      () async {
-        final plan = await storePlan(_plan(confirmedAt: _evening));
-        await at(_evening, () => prompts.onConfirmed(plan));
-        final before = changes;
+    test('without the planning goal the offer still comes down and nothing '
+        'is checked off', () async {
+      await at(_evening, () => prompts.raiseStart(_evening));
+      await storeDayPlan();
 
-        await at(_evening, () => prompts.onConfirmed(plan));
+      await at(_evening, () => prompts.onDayPlanned(_planDay));
 
-        expect(changes, before);
-      },
-    );
+      expect(
+        (await nudge(EveningPlanPromptKind.start))!.status,
+        NudgeStatus.retired,
+      );
+      verifyNoCompletion();
+    });
+
+    test('a day without a plan yet changes nothing', () async {
+      await storePlanningGoal();
+      await at(_evening, () => prompts.raiseStart(_evening));
+      final before = changes;
+
+      await at(_evening, () => prompts.onDayPlanned(_planDay));
+
+      expect(
+        (await nudge(EveningPlanPromptKind.start))!.status,
+        NudgeStatus.active,
+      );
+      expect(changes, before);
+      verifyNoCompletion();
+    });
   });
 
   test(
     'eveningPlanNudges lists the plan banners and no other planner row',
     () async {
       await at(_evening, () => prompts.raiseStart(_evening));
-      await storePlan(_plan());
       await device.sync.upsertEntity(
         AgentDomainEntity.goalNudge(
           id: 'other-nudge',

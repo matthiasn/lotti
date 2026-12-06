@@ -6,55 +6,6 @@ part of 'real_day_agent.dart';
 /// same-library extensions retain access to the agent's private
 /// fields and statics.
 extension RealDayAgentProjection on RealDayAgent {
-  Future<ParsedItem> _projectParsedItem(ParsedItemEntity entity) async {
-    final category = await _resolveCategory(entity.categoryId);
-    return ParsedItem(
-      id: entity.id,
-      kind: entity.kind,
-      title: entity.title,
-      category: category,
-      confidence: entity.confidence,
-      spokenPhrase: entity.spokenPhrase,
-      matchedTaskId: entity.matchedTaskId,
-      matchedTaskTitle: await _lookupTaskTitle(entity.matchedTaskId),
-      estimateMinutes: entity.estimateMinutes,
-      timeAnchor: entity.timeAnchor,
-      proposedUpdate: entity.proposedUpdate,
-    );
-  }
-
-  Future<PendingItem> _projectPendingItem(
-    DayAgentPendingItem item, {
-    required DateTime selectedDay,
-    required DateTime today,
-  }) async {
-    final category = await _resolveCategory(item.categoryId);
-    final reason = _projectPendingReason(item.kind);
-    return PendingItem(
-      taskId: item.taskId,
-      title: item.title,
-      category: category,
-      reason: reason,
-      overdueByDays: reason == PendingItemReason.overdue && item.due != null
-          ? daysBetween(item.due!, selectedDay)
-          : null,
-      referenceDate: selectedDay == today ? null : selectedDay,
-    );
-  }
-
-  PendingItemReason _projectPendingReason(DayAgentPendingKind kind) {
-    switch (kind) {
-      case DayAgentPendingKind.overdue:
-        return PendingItemReason.overdue;
-      case DayAgentPendingKind.inProgress:
-        return PendingItemReason.inProgress;
-      case DayAgentPendingKind.missedRecurring:
-        return PendingItemReason.missedRecurring;
-      case DayAgentPendingKind.dueToday:
-        return PendingItemReason.dueToday;
-    }
-  }
-
   Future<DayAgentCategory> _resolveCategory(String? categoryId) async {
     if (categoryId == null || categoryId.isEmpty) {
       return RealDayAgent._fallbackCategory;
@@ -76,34 +27,6 @@ extension RealDayAgentProjection on RealDayAgent {
         ? raw.substring(0, 6)
         : (raw.isEmpty ? RealDayAgent._fallbackCategory.colorHex : raw);
     return DayAgentCategory(id: def.id, name: def.name, colorHex: colorHex);
-  }
-
-  Future<String?> _lookupTaskTitle(String? taskId) async {
-    if (taskId == null || taskId.isEmpty) return null;
-    final entity = await journalDb.journalEntityById(taskId);
-    return entity is Task ? entity.data.title : null;
-  }
-
-  LearningCard _projectLearningCard(DayAgentLearningCard card) {
-    return LearningCard(
-      overline: card.overline,
-      summary: card.summary,
-      bullets: [for (final bullet in card.bullets) _projectBullet(bullet)],
-      kind: card.kind == 'nudge'
-          ? LearningCardKind.nudge
-          : LearningCardKind.standard,
-    );
-  }
-
-  LearningBullet _projectBullet(DayAgentLearningBullet bullet) {
-    return LearningBullet(
-      text: bullet.text,
-      tone: switch (bullet.tone) {
-        DayAgentLearningBulletTone.info => LearningBulletTone.info,
-        DayAgentLearningBulletTone.positive => LearningBulletTone.positive,
-        DayAgentLearningBulletTone.warning => LearningBulletTone.warning,
-      },
-    );
   }
 
   Future<DraftPlan> _projectDayPlan(
@@ -340,6 +263,13 @@ extension RealDayAgentProjection on RealDayAgent {
       fromEnd: existing?.end,
       toStart: toStart,
       toEnd: toEnd,
+      decision: switch (item.status) {
+        ChangeItemStatus.confirmed => PlanDiffChangeDecision.accepted,
+        ChangeItemStatus.rejected ||
+        ChangeItemStatus.retracted => PlanDiffChangeDecision.rejected,
+        ChangeItemStatus.pending ||
+        ChangeItemStatus.deferred => PlanDiffChangeDecision.pending,
+      },
     );
   }
 }

@@ -1,113 +1,35 @@
 import 'package:lotti/features/daily_os_next/logic/day_agent_interface.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 
-import 'mock_day_agent_capture.dart';
 import 'mock_day_agent_planning.dart';
 
-/// Scripted [DayAgentInterface] for the Capture + Reconcile preview.
-///
-/// Replaces the real `DayAgentWorkflow` until the agentic backend
-/// described in `docs/implementation_plans/2026-05-25_day_agent_layer.md`
-/// ships. Returns a stable, demoable shape so the UI work can land
-/// independently. Every call carries an artificial latency so the
-/// loading states render in real conditions.
-///
-/// A thin facade over two scripted collaborators: [MockDayAgentCapture]
-/// (capture/reconcile/draft) and [MockDayAgentPlanning] (refine/shutdown).
-/// The capture collaborator keeps its own in-memory "broken link" tracker
-/// so the `breakCaptureLink` action visibly mutates the returned parsed
-/// items across calls.
+/// Scripted [DayAgentInterface] for widget tests: no plan, no pending
+/// changes, and a scripted planning/shutdown half ([MockDayAgentPlanning])
+/// with an artificial latency so loading states render.
 class MockDayAgent implements DayAgentInterface {
-  /// Creates a scripted day agent and wires its collaborators.
+  /// Creates a scripted day agent and wires its planning collaborator.
   new({
-    Duration parseLatency = const Duration(milliseconds: 220),
     Duration pendingLatency = const Duration(milliseconds: 180),
     Duration triageLatency = const Duration(milliseconds: 120),
     Duration draftLatency = const Duration(milliseconds: 400),
     Duration summarizeLatency = const Duration(milliseconds: 120),
-  }) : _capture = MockDayAgentCapture(
-         parseLatency: parseLatency,
-         pendingLatency: pendingLatency,
-         triageLatency: triageLatency,
-         draftLatency: draftLatency,
-       ),
-       _planning = MockDayAgentPlanning(
+  }) : _planning = MockDayAgentPlanning(
          draftLatency: draftLatency,
          triageLatency: triageLatency,
          summarizeLatency: summarizeLatency,
          pendingLatency: pendingLatency,
        );
 
-  final MockDayAgentCapture _capture;
   final MockDayAgentPlanning _planning;
 
   @override
-  Future<CaptureId> submitCapture({
-    required String transcript,
-    required DateTime capturedAt,
-    required DateTime dayDate,
-    String? audioId,
-  }) => _capture.submitCapture(
-    transcript: transcript,
-    capturedAt: capturedAt,
-    dayDate: dayDate,
-    audioId: audioId,
-  );
+  Future<DraftPlan?> currentPlanForDate(DateTime date) async => null;
 
   @override
-  Future<DraftPlan?> currentPlanForDate(DateTime date) =>
-      _capture.currentPlanForDate(date);
+  Future<List<PlanDiff>> pendingDiffsForDate(DateTime date) async => const [];
 
   @override
-  Future<bool> deletePlanForDate(DateTime date) =>
-      _capture.deletePlanForDate(date);
-
-  @override
-  Future<List<ParsedItem>> parseCaptureToItems(CaptureId id) =>
-      _capture.parseCaptureToItems(id);
-
-  @override
-  Future<List<PendingItem>> surfacePendingDecisions({DateTime? forDate}) =>
-      _capture.surfacePendingDecisions(forDate: forDate);
-
-  @override
-  Future<ParsedItem> breakCaptureLink(String parsedItemId) =>
-      _capture.breakCaptureLink(parsedItemId);
-
-  @override
-  Future<TriageResult> applyTriage({
-    required String taskId,
-    required TriageAction action,
-    DateTime? deferTo,
-  }) => _capture.applyTriage(taskId: taskId, action: action, deferTo: deferTo);
-
-  @override
-  Future<DraftPlan> draftDayPlan({
-    required CaptureId captureId,
-    required List<String> decidedTaskIds,
-    required DateTime dayDate,
-    List<String> decidedCaptureItemIds = const [],
-    List<TimeBlock> calendarBlocks = const [],
-    bool Function()? isCancelled,
-  }) => _capture.draftDayPlan(
-    captureId: captureId,
-    decidedTaskIds: decidedTaskIds,
-    dayDate: dayDate,
-    decidedCaptureItemIds: decidedCaptureItemIds,
-    calendarBlocks: calendarBlocks,
-    isCancelled: isCancelled,
-  );
-
-  @override
-  Future<PlanDiff> proposePlanDiff({
-    required DraftPlan currentPlan,
-    required String voiceTranscript,
-    bool Function()? isCancelled,
-  }) => _planning.proposePlanDiff(
-    currentPlan: currentPlan,
-    voiceTranscript: voiceTranscript,
-    isCancelled: isCancelled,
-  );
+  Future<bool> deletePlanForDate(DateTime date) async => true;
 
   @override
   Future<DraftPlan> acceptDiff(
@@ -124,15 +46,6 @@ class MockDayAgent implements DayAgentInterface {
     diff: diff,
     originalPlan: originalPlan,
     itemIndices: itemIndices,
-  );
-
-  @override
-  Future<List<LearningCard>> summarizeRecentPatterns({
-    required DateTime asOf,
-    int lookbackDays = 7,
-  }) => _planning.summarizeRecentPatterns(
-    asOf: asOf,
-    lookbackDays: lookbackDays,
   );
 
   @override

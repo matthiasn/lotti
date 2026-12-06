@@ -5,11 +5,9 @@ import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get_it/get_it.dart';
-import 'package:glados/glados.dart' as glados;
 import 'package:lotti/classes/sync/sync_message.dart';
 import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow_models.dart';
-import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_preferences_controller.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -37,72 +35,6 @@ void main() {
         );
       });
     }
-
-    test('allowsCategory / allowsCategoryId reflect the excluded set', () {
-      final prefs = DailyOsPreferences(
-        excludedCategoryIds: const {'cat_health'},
-      );
-      const excluded = DayAgentCategory(
-        id: 'cat_health',
-        name: 'Health',
-        colorHex: 'FF0000',
-      );
-      const allowed = DayAgentCategory(
-        id: 'cat_work',
-        name: 'Work',
-        colorHex: '00FF00',
-      );
-
-      expect(prefs.allowsCategory(excluded), isFalse);
-      expect(prefs.allowsCategory(allowed), isTrue);
-      expect(prefs.allowsCategoryId('cat_health'), isFalse);
-      expect(prefs.allowsCategoryId('cat_work'), isTrue);
-    });
-
-    // The two predicates must agree for the same id, and both must mirror
-    // membership in the excluded set, regardless of how the set was built.
-    glados.Glados2(
-      // Candidate category id drawn from a pool that overlaps the excluded
-      // pool below, so both the allowed and excluded branches are exercised.
-      glados.AnyUtils(
-        glados.any,
-      ).choose(const ['cat_work', 'cat_health', 'cat_meals', 'cat_other']),
-      // Excluded set built from arbitrary subsets of a shared id pool.
-      glados.ListAnys(glados.any).listWithLengthInRange(
-        0,
-        4,
-        glados.AnyUtils(
-          glados.any,
-        ).choose(const ['cat_work', 'cat_health', 'cat_meals']),
-      ),
-      glados.ExploreConfig(numRuns: 120),
-    ).test(
-      'allowsCategory(c) == allowsCategoryId(c.id) and both track exclusion',
-      (categoryId, excludedList) {
-        final excluded = excludedList.toSet();
-        final prefs = DailyOsPreferences(excludedCategoryIds: excluded);
-        final category = DayAgentCategory(
-          id: categoryId,
-          name: 'name',
-          colorHex: 'FF0000',
-        );
-        final reason = 'id=$categoryId excluded=$excluded';
-
-        // The two predicates are different surfaces of the same rule.
-        expect(
-          prefs.allowsCategory(category),
-          prefs.allowsCategoryId(categoryId),
-          reason: reason,
-        );
-        // And the rule is exactly "not in the excluded set".
-        expect(
-          prefs.allowsCategoryId(categoryId),
-          !excluded.contains(categoryId),
-          reason: reason,
-        );
-      },
-      tags: 'glados',
-    );
   });
 
   group('DailyOsPreferencesController', () {
@@ -122,12 +54,9 @@ void main() {
       await tearDownTestGetIt();
     });
 
-    test('loads persisted name and excluded categories', () async {
+    test('loads the persisted name', () async {
       when(() => mocks.settingsDb.itemsByKeys(any())).thenAnswer(
-        (_) async => const {
-          dailyOsUserNameSettingsKey: 'Daily OS User',
-          dailyOsExcludedCategoryIdsSettingsKey: '["cat_health"]',
-        },
+        (_) async => const {dailyOsUserNameSettingsKey: 'Daily OS User'},
       );
 
       container.read(dailyOsPreferencesControllerProvider);
@@ -135,7 +64,6 @@ void main() {
 
       final state = container.read(dailyOsPreferencesControllerProvider);
       expect(state.userName, 'Daily OS User');
-      expect(state.excludedCategoryIds, {'cat_health'});
     });
 
     test('setUserName trims and persists the display name', () {
@@ -150,28 +78,6 @@ void main() {
           {dailyOsUserNameSettingsKey: 'Daily OS User'},
           stampKey: dailyOsUserNameUpdatedAtSettingsKey,
           timestamp: any(named: 'timestamp'),
-        ),
-      ).called(1);
-    });
-
-    test('setIncludedCategoryIds persists omitted actual categories', () {
-      container
-          .read(dailyOsPreferencesControllerProvider.notifier)
-          .setIncludedCategoryIds(
-            includedCategoryIds: {'cat_work', 'cat_health'},
-            allCategoryIds: {'cat_work', 'cat_health', 'cat_meals'},
-          );
-
-      expect(
-        container
-            .read(dailyOsPreferencesControllerProvider)
-            .excludedCategoryIds,
-        {'cat_meals'},
-      );
-      verify(
-        () => mocks.settingsDb.saveSettingsItem(
-          dailyOsExcludedCategoryIdsSettingsKey,
-          '["cat_meals"]',
         ),
       ).called(1);
     });

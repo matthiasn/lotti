@@ -18,7 +18,7 @@ import '../../agents/test_utils.dart';
 
 class _PreferencesController extends DailyOsPreferencesController {
   @override
-  DailyOsPreferences build() => DailyOsPreferences(userName: 'Alex');
+  DailyOsPreferences build() => const DailyOsPreferences(userName: 'Alex');
 }
 
 AiConfigInferenceProvider _provider({

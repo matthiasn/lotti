@@ -85,8 +85,8 @@ Widget wrapDayPage(
       dailyOsActualTimeBlocksProvider.overrideWith(
         (ref, date) async => actualBlocks,
       ),
-      // RefinePage builds a CaptureController; stub so it doesn't read
-      // the realtime service providers during dispose.
+      // The Daily OS recorder; stubbed so it doesn't read the realtime
+      // service providers during dispose.
       captureControllerProvider.overrideWith(stubCaptureController),
       dailyOsSetupStatusProvider.overrideWith(
         (ref) => setupStatus == null

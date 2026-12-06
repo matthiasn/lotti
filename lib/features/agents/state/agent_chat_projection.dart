@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
+import 'package:lotti/database/agents/agent_repository.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 
@@ -47,7 +48,19 @@ Future<List<AgentChatMessage>> agentChatProjection(
   String agentId,
 ) async {
   ref.watch(agentUpdateStreamProvider(agentId));
-  final repository = ref.watch(agentRepositoryProvider);
+  return loadAgentChatMessages(ref.watch(agentRepositoryProvider), agentId);
+}
+
+/// The visible conversation of [agentId]: the user's turns and the agent's
+/// `reply_to_user` answers, oldest first, at most the newest [limit].
+///
+/// The one reading of an agent chat — the chat view's projection and an
+/// agent's own recall of its dialogue both go through it.
+Future<List<AgentChatMessage>> loadAgentChatMessages(
+  AgentRepository repository,
+  String agentId, {
+  int limit = 50,
+}) async {
   final entities = await repository.getEntitiesByAgentId(
     agentId,
     type: AgentEntityTypes.agentMessage,
@@ -72,9 +85,9 @@ Future<List<AgentChatMessage>> agentChatProjection(
           final byTime = a.createdAt.compareTo(b.createdAt);
           return byTime != 0 ? byTime : a.id.compareTo(b.id);
         });
-  final selected = visible.length <= 50
+  final selected = visible.length <= limit
       ? visible
-      : visible.sublist(visible.length - 50);
+      : visible.sublist(visible.length - limit);
   final projected = <AgentChatMessage>[];
   for (final message in selected) {
     final payloadId = message.contentEntryId;

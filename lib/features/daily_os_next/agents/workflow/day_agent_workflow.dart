@@ -20,6 +20,7 @@ import 'package:lotti/features/agents/service/soul_document_service.dart';
 import 'package:lotti/features/agents/sync/agent_log_compactor.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/agents/util/agent_error_logging.dart';
+import 'package:lotti/features/agents/util/text_utils.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
 import 'package:lotti/features/agents/workflow/agent_template_context.dart';
 import 'package:lotti/features/agents/workflow/agent_wake_memory.dart';
@@ -44,6 +45,7 @@ import 'package:lotti/features/daily_os_next/agents/domain/day_agent_wake_progre
 import 'package:lotti/features/daily_os_next/agents/domain/week_context.dart';
 import 'package:lotti/features/daily_os_next/agents/prompt/day_agent_prompt_sections.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_service.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_agent_chat_context_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_directive_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_knowledge_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_parser.dart'
@@ -67,6 +69,7 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:meta/meta.dart';
 import 'package:openai_dart/openai_dart.dart';
+import 'package:uuid/uuid.dart';
 
 part 'day_agent_context_builder.dart';
 part 'day_agent_persistence.dart';
@@ -97,6 +100,7 @@ class DayAgentWorkflow with AgentErrorLogging {
     this.knowledgeService,
     this.weekContextService,
     this.directiveService,
+    this.chatContextService,
     this.dependencyResolver,
     this.soulDocumentService,
     this.dayAudioEntryContextService,
@@ -150,6 +154,9 @@ class DayAgentWorkflow with AgentErrorLogging {
   /// Directive backend: the coordinator-only `issue_day_directive` tool and
   /// the per-day `<day_directive>` prompt read (ADR 0032 phase 3).
   final DayAgentDirectiveService? directiveService;
+
+  /// The day's planning chat, read for a wake that answers it.
+  final DayAgentChatContextService? chatContextService;
 
   /// Batch one-hop blocker resolver (ADR 0043) — the sole source of truth
   /// for both the corpus's `blockedBy` annotation and the prompt's
@@ -372,6 +379,7 @@ class DayAgentWorkflow with AgentErrorLogging {
         !wakeContext.isDigestWake &&
         !wakeContext.isDraftingWake &&
         !wakeContext.isRefineWake &&
+        !wakeContext.isChatWake &&
         isStalePlannerDay(resolvedDayId, now)) {
       logInfo(
         'skipped stale planning_day wake for $resolvedDayId — day finished, '
@@ -479,6 +487,12 @@ class DayAgentWorkflow with AgentErrorLogging {
       agentIdentity: agentIdentity,
       wakeContext: wakeContext,
     );
+    final chatContext = await _chatContext(
+      agentIdentity: agentIdentity,
+      wakeContext: wakeContext,
+      planDate: dayDate,
+      now: now,
+    );
     final attentionPlanning = await _attentionPlanningContext(dayDate);
     final directive = await _directiveContext(resolvedDayId);
     final dayAudioEntries = await _dayAudioEntries(resolvedDayId);
@@ -519,6 +533,8 @@ class DayAgentWorkflow with AgentErrorLogging {
         ? DayAgentWakeKind.draft
         : wakeContext.isRefineWake
         ? DayAgentWakeKind.refine
+        : wakeContext.isChatWake
+        ? DayAgentWakeKind.chat
         : wakeContext.isDigestWake
         ? DayAgentWakeKind.digest
         : DayAgentWakeKind.general;
@@ -538,6 +554,7 @@ class DayAgentWorkflow with AgentErrorLogging {
       captureContext: captureContext,
       draftingContext: draftingContext,
       refineContext: refineContext,
+      chatContext: chatContext,
       attentionPlanning: attentionPlanning,
       directive: directive,
       recentWeeksContext: recentWeeksContext,
@@ -689,7 +706,8 @@ class DayAgentWorkflow with AgentErrorLogging {
             dayId: resolvedDayId,
             processingJobId: wakeContext.processingJobId,
             planningSnapshotAt: planningSnapshotAt,
-            planningBaselinePlan: draftingContext?.baselinePlan,
+            planningBaselinePlan:
+                draftingContext?.baselinePlan ?? chatContext?.plan,
             toolName: toolName,
             args: args,
           ),
@@ -796,6 +814,14 @@ class DayAgentWorkflow with AgentErrorLogging {
           threadId: threadId,
           runKey: runKey,
           thoughtText: strategy.finalResponse,
+          now: now,
+        );
+        await _persistChatReply(
+          agentId: agentId,
+          threadId: threadId,
+          runKey: runKey,
+          wakeContext: wakeContext,
+          reply: strategy.replyToUser,
           now: now,
         );
         await persistAgentObservations(

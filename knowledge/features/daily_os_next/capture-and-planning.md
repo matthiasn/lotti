@@ -1,7 +1,7 @@
 ---
 type: Feature Module
 title: Capture and planning
-description: The Capture/Reconcile/Draft/Refine tools, batch-first durable voice capture, and the review fence that stops machine text overwriting the user's own words.
+description: The day agent's tool surface and wake modes, the draft and refine write paths, batch-first durable voice capture, and the review fence that stops machine text overwriting the user's own words.
 resource: ../../../lib/features/daily_os_next/agents/service
 tags: [daily-os, capture, planning, transcription, tools]
 status: stable
@@ -36,6 +36,12 @@ sources:
 
 # The tool surface
 
+A day is planned in its [planning chat](planning-chat.md): a chat wake calls
+`draft_day_plan` or `propose_plan_diff` directly, then `reply_to_user`. The
+capture → parse → draft → refine wakes below are the older path. **Nothing in
+the app enqueues them any more** (ADR 0181): jobs already queued on a device
+still drain, and the [planner evaluation](evaluation.md) still drives them.
+
 `DayAgentStrategy` handles private observations itself and delegates the rest
 through the workflow handler:
 
@@ -48,6 +54,7 @@ through the workflow handler:
 | Planning | draft and refine tools, plus `summarize_recent_patterns` |
 | Week context | `write_day_summary` |
 | Coordination | `issue_day_directive` (coordinator only), `raise_day_status` |
+| Chat | `reply_to_user` (chat wakes only) |
 
 `DayAgentCaptureService` owns the direct Capture/Reconcile mutations.
 **`apply_triage` and `create_task_from_phrase` both enforce the planner
@@ -78,6 +85,7 @@ Each user-facing wake now has a narrow tool surface:
 
 | Wake | Tools exposed |
 |---|---|
+| Planning chat | `draft_day_plan`, `propose_plan_diff`, `create_task_from_phrase`, `match_to_corpus`, `search_memory`, private observations, `propose_knowledge`, `raise_day_status`, and `reply_to_user`, which no other wake gets; see [planning chat](planning-chat.md) |
 | Capture submitted | `parse_capture_to_items` only |
 | Drafting | `create_task_from_phrase`, `raise_day_status`, `draft_day_plan` |
 | Refine | `create_task_from_phrase`, `propose_plan_diff`, durable knowledge/recall, `write_day_summary`, and `raise_day_status` |
@@ -539,7 +547,10 @@ stop is fenced by the same epoch check.
 There is **no streaming/realtime transcription path and no live transcript**. The
 orb caption carries listening/transcribing status and the waveform freezes dimmed
 in its slot — deliberately no inference-bars animation on the recorder surface.
-The Reconcile step is where the wait is made visible.
+
+Within the app this recorder (`CaptureController`) now backs only onboarding's
+first-task step; the planning chat records through the shared agent chat
+composer.
 
 # The review fence
 
@@ -595,8 +606,8 @@ plan exists.
 
 It remains available offline and keeps the prior list visible during background
 refresh. A saved recording can be played, retried, deleted (cancel job, then
-soft-delete the journal entry), edited in place, or routed into the
-Reconcile/Refine flow.
+soft-delete the journal entry), edited in place, or used: **Use** says its
+words in the day's [planning chat](planning-chat.md).
 
 **A submitted capture remains a visible durable continuation handle**: reopening
 it re-enqueues parsing after a process restart. Missing local audio is reported to

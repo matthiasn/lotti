@@ -14,6 +14,7 @@ class DailyOsPlannerWakeContext {
     this.captureIds = const [],
     this.decidedTaskIds = const [],
     this.decidedCaptureItemIds = const [],
+    this.chatMessageIds = const [],
     this.processingJobId,
   });
 
@@ -34,6 +35,7 @@ class DailyOsPlannerWakeContext {
       decidedCaptureItemIds: decidedCaptureItemIdsFromTriggerTokens(
         triggerTokens,
       ),
+      chatMessageIds: chatMessageIdsFromTriggerTokens(triggerTokens),
       processingJobId: processingJobIdFromTriggerTokens(triggerTokens),
     );
   }
@@ -53,6 +55,10 @@ class DailyOsPlannerWakeContext {
   /// Decided parsed-capture-item IDs advertised on the wake.
   final List<String> decidedCaptureItemIds;
 
+  /// Messages the user wrote in the day's planning chat that this wake
+  /// answers, sorted.
+  final List<String> chatMessageIds;
+
   /// Durable outbox job whose attempt opened this wake, when present.
   ///
   /// Retries of the same job carry the same id. Side effects that can occur
@@ -64,6 +70,9 @@ class DailyOsPlannerWakeContext {
 
   /// Whether the wake requests a refine for this context's day workspace.
   bool get isRefineWake => hasRefineTokenForDay(triggerTokens, dayId);
+
+  /// Whether the wake answers the user in the day's planning chat.
+  bool get isChatWake => chatMessageIds.isNotEmpty;
 
   /// Whether this is a coordinator digest wake anchored to this context's
   /// day (ADR 0032 phase 3).

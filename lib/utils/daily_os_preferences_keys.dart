@@ -18,9 +18,6 @@ const dailyOsUserNameUpdatedAtSettingsKey = 'DAILY_OS_USER_NAME_UPDATED_AT';
 /// an existing or offline-set name reaches other devices without a re-edit.
 const dailyOsUserNameSyncedAtSettingsKey = 'DAILY_OS_USER_NAME_SYNCED_AT';
 
-/// Key for the JSON-encoded set of category ids excluded from the day flow.
-const dailyOsExcludedCategoryIdsSettingsKey = 'DAILY_OS_EXCLUDED_CATEGORY_IDS';
-
 /// One-shot coachmark flag: the timeline gesture hint has been retired.
 const dailyOsTimelineGesturesLearnedSettingsKey =
     'DAILY_OS_TIMELINE_GESTURES_LEARNED';

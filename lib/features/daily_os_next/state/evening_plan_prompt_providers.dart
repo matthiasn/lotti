@@ -5,20 +5,49 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/nudge_models.dart';
-import 'package:lotti/features/agents/state/agent_query_providers.dart';
-import 'package:lotti/features/daily_os_next/logic/evening_plan_session.dart';
+import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/daily_os_next/services/evening_plan_prompts.dart';
-import 'package:lotti/features/daily_os_next/state/evening_plan_providers.dart';
 import 'package:lotti/features/daily_os_next/ui/daily_os_next_routes.dart';
 import 'package:lotti/features/goals/service/goal_follow_service.dart';
+import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
+import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/nudges/logic/nudge_banner_snooze.dart';
 import 'package:lotti/features/nudges/model/nudge_banner_entry.dart';
 import 'package:lotti/features/nudges/model/nudge_entity_view.dart';
 import 'package:lotti/l10n/device_messages.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/logging_domains.dart';
 import 'package:lotti/utils/daily_os_preferences_keys.dart';
+
+/// The UI notification the evening's banners refresh on.
+const eveningPlanNotification = 'EVENING_PLAN';
+
+/// The planning goal and the "plan tomorrow" banner.
+final eveningPlanPromptsProvider = Provider<EveningPlanPrompts>(
+  (ref) => EveningPlanPrompts(
+    agentRepository: ref.watch(agentRepositoryProvider),
+    syncService: ref.watch(agentSyncServiceProvider),
+    journalDb: ref.watch(journalDbProvider),
+    persistenceLogic: ref.read(persistenceLogicProvider),
+    goalAgentService: ref.watch(goalAgentServiceProvider),
+    habitCompletions: ref.watch(goalHabitCompletionServiceProvider),
+    copy: () {
+      final messages = deviceMessages();
+      return (
+        startHeadline: messages.dailyOsEveningPlanBannerStart,
+        startCta: messages.dailyOsEveningPlanBannerStartCta,
+        goalTitle: messages.dailyOsEveningPlanGoalTitle,
+        goalStatement: messages.dailyOsEveningPlanGoalStatement,
+      );
+    },
+    onChanged: () => ref.read(updateNotificationsProvider).notifyUiOnly({
+      eveningPlanNotification,
+    }),
+  ),
+  name: 'eveningPlanPromptsProvider',
+);
 
 /// When the evening's banner is raised if nothing raised it earlier: 20:30.
 const int eveningPlanDefaultReminderMinutes = 20 * 60 + 30;
@@ -201,9 +230,8 @@ Future<void> eveningPlanFollowedGoalDone(
   await ref.read(eveningPlanPromptsProvider).raiseStart(clock.now());
 }
 
-/// The evening plan's banners for the shared dock, newest first: the offer
-/// to plan, the offer to finish a draft, and — from the plan day on — its
-/// first step. Each opens the planning chat of its day. Registered in
+/// The evening's banners for the shared dock, newest first: the offer to
+/// plan tomorrow, which opens that day's planning chat. Registered in
 /// `app_bootstrap.dart` (`nudgeBannerSourcesProvider`).
 final FutureProvider<List<NudgeBannerEntry>> activeEveningPlanNudgesProvider =
     FutureProvider.autoDispose<List<NudgeBannerEntry>>((ref) async {
@@ -221,7 +249,6 @@ final FutureProvider<List<NudgeBannerEntry>> activeEveningPlanNudgesProvider =
         ref.watch(agentRepositoryProvider),
       );
       final now = clock.now();
-      final currentPlanDay = eveningPlanDateFor(now);
       final subject = deviceMessages().dailyOsEveningPlanTitle;
       final entries = <NudgeBannerEntry>[];
       DateTime? nextDeadline;
@@ -238,19 +265,6 @@ final FutureProvider<List<NudgeBannerEntry>> activeEveningPlanNudgesProvider =
         if (planDate == null) continue;
         considerDeadline(nudge.staleAt);
         if (nudge.staleAt != null && !now.isBefore(nudge.staleAt!)) continue;
-        if (nudge.provenance[eveningPlanPromptKindKey] ==
-            EveningPlanPromptKind.morning.name) {
-          // The first step belongs to the plan day, not to the evening it
-          // was planned on.
-          final from = DateTime(
-            planDate.year,
-            planDate.month,
-            planDate.day,
-            eveningPlanEveningEndHour,
-          );
-          considerDeadline(from);
-          if (!planDate.isBefore(currentPlanDay)) continue;
-        }
         final view = NudgeEntityView.of(nudge)!;
         // Snoozes and "not today" only quiet the dock, which applies them
         // itself; the deadlines refresh it when they pass.

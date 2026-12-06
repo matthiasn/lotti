@@ -116,6 +116,12 @@ class DayAgentStrategy extends ConversationStrategy {
   /// Final assistant text response captured for private thought persistence.
   String? get finalResponse => _finalResponse;
 
+  String? _replyToUser;
+
+  /// The answer to the user's chat turn, from `reply_to_user`, when the
+  /// model sent one. The workflow persists it as the chat's reply row.
+  String? get replyToUser => _replyToUser;
+
   @override
   Future<ConversationAction> processToolCalls({
     required List<ToolCall> toolCalls,
@@ -138,6 +144,23 @@ class DayAgentStrategy extends ConversationStrategy {
           toolName: toolName,
           errorMessage: errorMsg,
         );
+        continue;
+      }
+
+      if (toolName == DayAgentToolNames.replyToUser) {
+        // Not logged as a generic action: the workflow writes the one reply
+        // row the chat shows, under a stable id.
+        final message = args['message'];
+        final String response;
+        if (message is! String || message.trim().isEmpty) {
+          response = 'Error: reply_to_user needs a non-empty message.';
+        } else if (_replyToUser != null) {
+          response = 'Error: reply_to_user may be called once per wake.';
+        } else {
+          _replyToUser = message.trim();
+          response = 'Reply delivered.';
+        }
+        manager.addToolResponse(toolCallId: call.id, response: response);
         continue;
       }
 

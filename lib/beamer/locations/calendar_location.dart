@@ -1,18 +1,14 @@
 import 'package:beamer/beamer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/beamer/locations/route_state_mirror.dart';
-import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
-import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
+import 'package:lotti/features/daily_os_next/state/selected_date_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/daily_os_next_routes.dart';
-import 'package:lotti/features/daily_os_next/ui/pages/capture_page.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/daily_os_next_root.dart';
-import 'package:lotti/features/daily_os_next/ui/pages/evening_plan_page.dart';
-import 'package:lotti/features/daily_os_next/ui/pages/refine_page.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/shutdown_page.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/insights/ui/time_analysis_page.dart';
 import 'package:lotti/get_it.dart';
-import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,7 +19,6 @@ class CalendarLocation extends BeamLocation<BeamState> {
   List<String> get pathPatterns => [
     '/calendar',
     '/calendar/time',
-    '/calendar/refine/:date',
     '/calendar/shutdown/:date',
     '/calendar/plan/:date',
   ];
@@ -102,7 +97,7 @@ _dailyOsNextRouteFrom(Uri uri) {
   return (target: target, date: date, datePath: segments[2]);
 }
 
-class _DailyOsNextRoutePage extends ConsumerWidget {
+class _DailyOsNextRoutePage extends StatelessWidget {
   const new({
     required this.target,
     required this.date,
@@ -112,82 +107,41 @@ class _DailyOsNextRoutePage extends ConsumerWidget {
   final DateTime date;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // The evening plan is its own record: it needs no drafted day plan.
-    if (target == DailyOsNextRouteTarget.plan) {
-      return EveningPlanPage(planDate: date);
-    }
-    final asyncPlan = ref.watch(currentDraftPlanProvider(date));
-    if (asyncPlan.hasValue) return _buildSurface(asyncPlan.requireValue);
-    if (asyncPlan.hasError) {
-      return _DailyOsNextRouteErrorPage(error: asyncPlan.error!);
-    }
-    return const _DailyOsNextRouteLoadingPage();
-  }
-
-  Widget _buildSurface(DraftPlan? plan) {
-    if (plan == null) {
-      return CapturePage(forDate: date);
-    }
-    return switch (target) {
-      DailyOsNextRouteTarget.refine => RefinePage(draft: plan),
-      DailyOsNextRouteTarget.shutdown => ShutdownPage(forDate: date),
-      DailyOsNextRouteTarget.plan => EveningPlanPage(planDate: date),
-    };
-  }
+  Widget build(BuildContext context) => switch (target) {
+    DailyOsNextRouteTarget.shutdown => ShutdownPage(forDate: date),
+    DailyOsNextRouteTarget.plan => _PlanningChatRedirect(date: date),
+  };
 }
 
-class _DailyOsNextRouteLoadingPage extends StatelessWidget {
-  const new();
+/// `/calendar/plan/<date>` — a banner's way to a day's planning chat: picks
+/// the day, opens its chat, and goes back to the Daily OS surface, which
+/// shows the chat beside the day or over it.
+class _PlanningChatRedirect extends ConsumerStatefulWidget {
+  const new({required this.date});
+
+  final DateTime date;
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.designTokens.colors.background.level01,
-      appBar: _dailyOsNextRouteAppBar(context),
-      body: const Center(child: CircularProgressIndicator()),
-    );
-  }
+  ConsumerState<_PlanningChatRedirect> createState() =>
+      _PlanningChatRedirectState();
 }
 
-AppBar _dailyOsNextRouteAppBar(BuildContext context) {
-  final tokens = context.designTokens;
-  return AppBar(
-    backgroundColor: tokens.colors.background.level01,
-    elevation: 0,
-    leading: IconButton(
-      icon: const Icon(LottiIcons.back),
-      tooltip: context.messages.dailyOsNextDayBack,
-      onPressed: () => Navigator.of(context).maybePop(),
-    ),
+class _PlanningChatRedirectState extends ConsumerState<_PlanningChatRedirect> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      ref.read(dailyOsNextSelectedDateProvider.notifier).select(widget.date);
+      ref.read(dayPlannerChatOpenProvider.notifier).open();
+      beamToNamed('/calendar');
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: context.designTokens.colors.background.level01,
   );
-}
-
-class _DailyOsNextRouteErrorPage extends StatelessWidget {
-  const new({required this.error});
-
-  final Object error;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.designTokens;
-    return Scaffold(
-      backgroundColor: tokens.colors.background.level01,
-      appBar: _dailyOsNextRouteAppBar(context),
-      body: Center(
-        child: Padding(
-          padding: EdgeInsets.all(tokens.spacing.step6),
-          child: Text(
-            context.messages.dailyOsNextReconcileError(error.toString()),
-            style: tokens.typography.styles.body.bodyMedium.copyWith(
-              color: tokens.colors.text.mediumEmphasis,
-            ),
-            textAlign: TextAlign.center,
-          ),
-        ),
-      ),
-    );
-  }
 }
 
 /// The calendar tab's root surface: the agentic DailyOS.

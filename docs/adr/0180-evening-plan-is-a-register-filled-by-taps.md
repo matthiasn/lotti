@@ -1,6 +1,6 @@
 # ADR 0180: The Evening Plan Is a Register That Taps Fill
 
-- Status: Proposed
+- Status: Superseded by [ADR 0181](./0181-each-days-plan-is-a-chat-with-its-planner.md)
 - Date: 2026-12-04
 - Concepts: [evening plan](../../knowledge/features/daily_os_next/evening-plan.md), [goal agents](../../knowledge/features/goals.md), [banner nudges](../../knowledge/features/nudges.md)
 

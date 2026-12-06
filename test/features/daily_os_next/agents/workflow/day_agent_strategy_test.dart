@@ -159,6 +159,53 @@ void main() {
       tags: 'glados',
     );
 
+    test('reply_to_user keeps one trimmed answer per wake, logs no generic '
+        'action, and refuses an empty or second reply', () async {
+      final sut = strategy();
+
+      await sut.processToolCalls(
+        toolCalls: [
+          _toolCall(
+            name: DayAgentToolNames.replyToUser,
+            args: {'message': '   '},
+          ),
+          _toolCall(
+            id: 'call-2',
+            name: DayAgentToolNames.replyToUser,
+            args: {'message': '  Drafted your day.  '},
+          ),
+          _toolCall(
+            id: 'call-3',
+            name: DayAgentToolNames.replyToUser,
+            args: {'message': 'Again'},
+          ),
+        ],
+        manager: manager,
+      );
+
+      expect(sut.replyToUser, 'Drafted your day.');
+      String responseTo(String id) =>
+          verify(
+                () => manager.addToolResponse(
+                  toolCallId: id,
+                  response: captureAny(named: 'response'),
+                ),
+              ).captured.single
+              as String;
+      expect(responseTo('call-1'), contains('non-empty message'));
+      expect(responseTo('call-2'), 'Reply delivered.');
+      expect(responseTo('call-3'), contains('once per wake'));
+      // The workflow writes the one reply row the chat shows; the strategy
+      // logs no action for it.
+      final written = verify(
+        () => syncService.upsertEntity(captureAny()),
+      ).captured.whereType<AgentMessageEntity>();
+      expect(
+        written.where((m) => m.kind == AgentMessageKind.action),
+        isEmpty,
+      );
+    });
+
     test('rejects empty observation lists', () async {
       final sut = strategy();
 

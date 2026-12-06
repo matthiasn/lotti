@@ -1,9 +1,11 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
-import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
-import 'package:lotti/features/daily_os_next/ui/pages/day_planning_modal.dart';
+import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
+import 'package:lotti/features/daily_os_next/ui/daily_os_next_routes.dart';
 import 'package:lotti/features/projects/ui/widgets/project_create_modal.dart';
+import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The ways out of a door that open another feature's own form with the
@@ -11,39 +13,27 @@ import 'package:material_ui/material_ui.dart';
 /// records what came of it. Each is a provider, so the pane can be tested
 /// without the form behind it.
 
-/// Takes [words] the user told the companion about today into the Daily OS
-/// planning, opened over her; resolves the day a plan was accepted for, or
-/// null when none was.
-typedef FrontDayPlanner = Future<DateTime?> Function(
-  BuildContext context,
-  String words,
-);
+/// Takes [words] the user told the companion about today into today's
+/// planning chat; resolves the day the words went to.
+typedef FrontDayPlanner = Future<DateTime?> Function(String words);
 
-/// The day door's tap: today's plan refined with the words, or the day
-/// planned from them when it has no plan yet. The plan changes only when
-/// the user accepts in the Daily OS's own review (decision 1).
+/// The day door's tap: the words are said in today's planning chat, which
+/// opens beside the day — the planner drafts or proposes from them there,
+/// and the plan changes only when the user accepts (decision 1).
 final frontDayPlannerProvider = Provider<FrontDayPlanner>(
-  (ref) => (context, words) async {
+  (ref) => (words) async {
     final now = clock.now();
     final today = DateTime(now.year, now.month, now.day);
-    final plan = await ref.read(dayAgentProvider).currentPlanForDate(today);
-    if (!context.mounted) return null;
-    final planned = await showDayPlanningModal(
-      context: context,
-      dayDate: today,
-      intent: frontDayPlanningIntent(plan, words),
+    unawaited(
+      ref
+          .read(dayPlannerChatControllerProvider(today).notifier)
+          .sendText(words),
     );
-    return planned == null ? null : today;
+    beamToNamed(dailyOsNextRoutePath(DailyOsNextRouteTarget.plan, today));
+    return today;
   },
   name: 'frontDayPlannerProvider',
 );
-
-/// What the planning opens to: refining [plan] with [words] sent at once,
-/// or — with no plan yet — the capture of a new one with [words] typed in.
-DayPlanningIntent frontDayPlanningIntent(DraftPlan? plan, String words) =>
-    plan == null
-    ? DayPlanningCreate(initialTranscript: words)
-    : DayPlanningAdapt(plan, initialTranscript: words);
 
 /// Opens the project form with [words] as its title; resolves the id of
 /// the project it created, or null when the user closed it.

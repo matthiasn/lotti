@@ -97,6 +97,7 @@ extension DayAgentPromptBuilder on DayAgentWorkflow {
     );
     final isDraftWake = wakeContext.isDraftingWake;
     final isRefineWake = wakeContext.isRefineWake;
+    final isChatWake = wakeContext.isChatWake;
     final isDigestWake =
         wakeContext.isDigestWake && agentId == dailyOsPlannerAgentId;
     final isPlanningWake = !isCaptureWake && !isDigestWake;
@@ -230,6 +231,29 @@ Drafting rules:
 $dayAgentDraftTerminalRule
 
 $dayAgentDraftExample''' : ''}
+${isChatWake ? '''
+
+Day chat rules:
+- This wake answers the user in the day's planning chat: the `<day_chat>`
+  section carries their words (`pendingUserMessages`), the conversation so
+  far, the day's appointments, what the previous day left open, and the plan
+  as it stands. This chat is how the day gets planned — evening planning of
+  tomorrow, the morning check-in and any change during the day.
+- Act on what they asked with your plan tools before you answer:
+  - While `planCommitted` is false, call `draft_day_plan` with the complete
+    block list — the current plan's blocks you keep plus the changes. Place
+    appointments as they are; never move or drop one.
+  - Once `planCommitted` is true, call `propose_plan_diff` with the change;
+    the user accepts or reverts it in the chat, so never claim it is applied.
+  - For work they name that has no task yet, call `create_task_from_phrase`
+    first and use the returned `taskId`. `match_to_corpus` finds an existing
+    task for a phrase.
+- Then call `reply_to_user` exactly once, in the user's language: say in one
+  or two sentences what you drafted or proposed, and ask at most one
+  question — the one that moves the plan on (what matters most, what to
+  carry over, what to drop). Do not repeat the plan block by block; the user
+  sees it beside the chat. When `preferredName` is set, address them by it.
+- When they only ask something, answer it without touching the plan.''' : ''}
 ${isRefineWake ? '''
 
 Refine rules:
@@ -384,6 +408,9 @@ ${const JsonEncoder.withIndent('  ').convert(config.toJson())}''' : ''}'''
     required DailyOsPlannerWakeContext wakeContext,
     required CaptureContext? captureContext,
   }) {
+    if (toolName == DayAgentToolNames.replyToUser) {
+      return wakeContext.isChatWake;
+    }
     if (_requiresCaptureParse(
       wakeContext: wakeContext,
       captureContext: captureContext,
@@ -415,6 +442,21 @@ ${const JsonEncoder.withIndent('  ').convert(config.toJson())}''' : ''}'''
         DayAgentToolNames.recordObservations,
         DayAgentToolNames.searchMemory,
         DayAgentToolNames.writeDaySummary,
+        DayAgentToolNames.raiseDayStatus,
+      }.contains(toolName);
+    }
+    if (wakeContext.isChatWake) {
+      // A chat turn plans the day with the user: draft it, or propose a
+      // change to a committed plan, materialise work they name, and answer.
+      return const {
+        DayAgentToolNames.replyToUser,
+        DayAgentToolNames.createTaskFromPhrase,
+        DayAgentToolNames.draftDayPlan,
+        DayAgentToolNames.proposePlanDiff,
+        DayAgentToolNames.matchToCorpus,
+        DayAgentToolNames.searchMemory,
+        DayAgentToolNames.recordObservations,
+        DayAgentToolNames.proposeKnowledge,
         DayAgentToolNames.raiseDayStatus,
       }.contains(toolName);
     }

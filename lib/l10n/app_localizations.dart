@@ -8069,36 +8069,6 @@ abstract class AppLocalizations {
   /// **'Show day view'**
   String get dailyOsDayViewPanelShow;
 
-  /// No description provided for @dailyOsEveningPlanAdd.
-  ///
-  /// In en, this message translates to:
-  /// **'Add'**
-  String get dailyOsEveningPlanAdd;
-
-  /// No description provided for @dailyOsEveningPlanBannerMorning.
-  ///
-  /// In en, this message translates to:
-  /// **'Your first step today'**
-  String get dailyOsEveningPlanBannerMorning;
-
-  /// No description provided for @dailyOsEveningPlanBannerMorningCta.
-  ///
-  /// In en, this message translates to:
-  /// **'Open plan'**
-  String get dailyOsEveningPlanBannerMorningCta;
-
-  /// No description provided for @dailyOsEveningPlanBannerResume.
-  ///
-  /// In en, this message translates to:
-  /// **'Your plan is still a draft'**
-  String get dailyOsEveningPlanBannerResume;
-
-  /// No description provided for @dailyOsEveningPlanBannerResumeCta.
-  ///
-  /// In en, this message translates to:
-  /// **'Finish it'**
-  String get dailyOsEveningPlanBannerResumeCta;
-
   /// No description provided for @dailyOsEveningPlanBannerStart.
   ///
   /// In en, this message translates to:
@@ -8111,156 +8081,6 @@ abstract class AppLocalizations {
   /// **'Plan now'**
   String get dailyOsEveningPlanBannerStartCta;
 
-  /// No description provided for @dailyOsEveningPlanBudget.
-  ///
-  /// In en, this message translates to:
-  /// **'Planned {planned} of {free} free'**
-  String dailyOsEveningPlanBudget(String planned, String free);
-
-  /// No description provided for @dailyOsEveningPlanBudgetNoFree.
-  ///
-  /// In en, this message translates to:
-  /// **'Planned: {planned}'**
-  String dailyOsEveningPlanBudgetNoFree(String planned);
-
-  /// No description provided for @dailyOsEveningPlanBudgetOver.
-  ///
-  /// In en, this message translates to:
-  /// **'Planned {planned} of {free} free · over by {over}'**
-  String dailyOsEveningPlanBudgetOver(String planned, String free, String over);
-
-  /// No description provided for @dailyOsEveningPlanCapContinue.
-  ///
-  /// In en, this message translates to:
-  /// **'Go on'**
-  String get dailyOsEveningPlanCapContinue;
-
-  /// No description provided for @dailyOsEveningPlanCapReached.
-  ///
-  /// In en, this message translates to:
-  /// **'This has been a long session. Go on?'**
-  String get dailyOsEveningPlanCapReached;
-
-  /// No description provided for @dailyOsEveningPlanChange.
-  ///
-  /// In en, this message translates to:
-  /// **'Change'**
-  String get dailyOsEveningPlanChange;
-
-  /// No description provided for @dailyOsEveningPlanChangePlan.
-  ///
-  /// In en, this message translates to:
-  /// **'Change plan'**
-  String get dailyOsEveningPlanChangePlan;
-
-  /// No description provided for @dailyOsEveningPlanChipDue.
-  ///
-  /// In en, this message translates to:
-  /// **'due'**
-  String get dailyOsEveningPlanChipDue;
-
-  /// No description provided for @dailyOsEveningPlanChipGoal.
-  ///
-  /// In en, this message translates to:
-  /// **'goal'**
-  String get dailyOsEveningPlanChipGoal;
-
-  /// No description provided for @dailyOsEveningPlanComposerHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Answer by voice or text'**
-  String get dailyOsEveningPlanComposerHint;
-
-  /// No description provided for @dailyOsEveningPlanCueAfter.
-  ///
-  /// In en, this message translates to:
-  /// **'After {title}'**
-  String dailyOsEveningPlanCueAfter(String title);
-
-  /// No description provided for @dailyOsEveningPlanCueAfterCoffee.
-  ///
-  /// In en, this message translates to:
-  /// **'After coffee'**
-  String get dailyOsEveningPlanCueAfterCoffee;
-
-  /// No description provided for @dailyOsEveningPlanCueAfterLunch.
-  ///
-  /// In en, this message translates to:
-  /// **'After lunch'**
-  String get dailyOsEveningPlanCueAfterLunch;
-
-  /// No description provided for @dailyOsEveningPlanCueFirstThing.
-  ///
-  /// In en, this message translates to:
-  /// **'First thing in the morning'**
-  String get dailyOsEveningPlanCueFirstThing;
-
-  /// No description provided for @dailyOsEveningPlanEstimateQuestion.
-  ///
-  /// In en, this message translates to:
-  /// **'Roughly how long for {title}?'**
-  String dailyOsEveningPlanEstimateQuestion(String title);
-
-  /// No description provided for @dailyOsEveningPlanEstimateTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Estimate'**
-  String get dailyOsEveningPlanEstimateTitle;
-
-  /// No description provided for @dailyOsEveningPlanFailureNoModel.
-  ///
-  /// In en, this message translates to:
-  /// **'I can\'t read spoken or typed answers without a model. The cards still work.'**
-  String get dailyOsEveningPlanFailureNoModel;
-
-  /// No description provided for @dailyOsEveningPlanFailureNotSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'That change wasn\'t saved. Try it again.'**
-  String get dailyOsEveningPlanFailureNotSaved;
-
-  /// No description provided for @dailyOsEveningPlanFailureNotUnderstood.
-  ///
-  /// In en, this message translates to:
-  /// **'I didn\'t get that. Your words are still here: try again or use the card.'**
-  String get dailyOsEveningPlanFailureNotUnderstood;
-
-  /// No description provided for @dailyOsEveningPlanFirstStepHint.
-  ///
-  /// In en, this message translates to:
-  /// **'About two minutes, e.g. open the file'**
-  String get dailyOsEveningPlanFirstStepHint;
-
-  /// No description provided for @dailyOsEveningPlanFirstStepLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'First small step'**
-  String get dailyOsEveningPlanFirstStepLabel;
-
-  /// No description provided for @dailyOsEveningPlanFurtherLimit.
-  ///
-  /// In en, this message translates to:
-  /// **'That is {count} — enough for one day. Untick one to swap.'**
-  String dailyOsEveningPlanFurtherLimit(int count);
-
-  /// No description provided for @dailyOsEveningPlanFurtherNone.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing else'**
-  String get dailyOsEveningPlanFurtherNone;
-
-  /// No description provided for @dailyOsEveningPlanFurtherQuestion.
-  ///
-  /// In en, this message translates to:
-  /// **'What else fits? Two or three at most.'**
-  String get dailyOsEveningPlanFurtherQuestion;
-
-  /// No description provided for @dailyOsEveningPlanFurtherTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'What else'**
-  String get dailyOsEveningPlanFurtherTitle;
-
   /// No description provided for @dailyOsEveningPlanGoalStatement.
   ///
   /// In en, this message translates to:
@@ -8272,152 +8092,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Tomorrow is planned'**
   String get dailyOsEveningPlanGoalTitle;
-
-  /// No description provided for @dailyOsEveningPlanLeftoverDrop.
-  ///
-  /// In en, this message translates to:
-  /// **'Drop'**
-  String get dailyOsEveningPlanLeftoverDrop;
-
-  /// No description provided for @dailyOsEveningPlanLeftoverMove.
-  ///
-  /// In en, this message translates to:
-  /// **'Another day'**
-  String get dailyOsEveningPlanLeftoverMove;
-
-  /// No description provided for @dailyOsEveningPlanLeftoverMovedTo.
-  ///
-  /// In en, this message translates to:
-  /// **'Moved to {date}'**
-  String dailyOsEveningPlanLeftoverMovedTo(DateTime date);
-
-  /// No description provided for @dailyOsEveningPlanLeftoversQuestion.
-  ///
-  /// In en, this message translates to:
-  /// **'A few things are still open. What happens with each?'**
-  String get dailyOsEveningPlanLeftoversQuestion;
-
-  /// No description provided for @dailyOsEveningPlanLeftoversSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'{tomorrow} tomorrow · {moved} moved · {dropped} dropped'**
-  String dailyOsEveningPlanLeftoversSummary(
-    int tomorrow,
-    int moved,
-    int dropped,
-  );
-
-  /// No description provided for @dailyOsEveningPlanLeftoversTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Leftovers'**
-  String get dailyOsEveningPlanLeftoversTitle;
-
-  /// No description provided for @dailyOsEveningPlanLeftoverTomorrow.
-  ///
-  /// In en, this message translates to:
-  /// **'Tomorrow'**
-  String get dailyOsEveningPlanLeftoverTomorrow;
-
-  /// No description provided for @dailyOsEveningPlanMustDoLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Must-do'**
-  String get dailyOsEveningPlanMustDoLabel;
-
-  /// No description provided for @dailyOsEveningPlanMustDoQuestion.
-  ///
-  /// In en, this message translates to:
-  /// **'What is the one thing that has to happen?'**
-  String get dailyOsEveningPlanMustDoQuestion;
-
-  /// No description provided for @dailyOsEveningPlanOpener.
-  ///
-  /// In en, this message translates to:
-  /// **'What\'s on your mind for {day}?'**
-  String dailyOsEveningPlanOpener(String day);
-
-  /// No description provided for @dailyOsEveningPlanOpenSource.
-  ///
-  /// In en, this message translates to:
-  /// **'Open'**
-  String get dailyOsEveningPlanOpenSource;
-
-  /// No description provided for @dailyOsEveningPlanOutcomeDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Done'**
-  String get dailyOsEveningPlanOutcomeDone;
-
-  /// No description provided for @dailyOsEveningPlanOutcomeDropped.
-  ///
-  /// In en, this message translates to:
-  /// **'Dropped'**
-  String get dailyOsEveningPlanOutcomeDropped;
-
-  /// No description provided for @dailyOsEveningPlanOutcomeMoved.
-  ///
-  /// In en, this message translates to:
-  /// **'Moved'**
-  String get dailyOsEveningPlanOutcomeMoved;
-
-  /// No description provided for @dailyOsEveningPlanPageTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Plan for {day}'**
-  String dailyOsEveningPlanPageTitle(String day);
-
-  /// No description provided for @dailyOsEveningPlanReadBackFurther.
-  ///
-  /// In en, this message translates to:
-  /// **'Also planned: {items}.'**
-  String dailyOsEveningPlanReadBackFurther(String items);
-
-  /// No description provided for @dailyOsEveningPlanReadBackMustDo.
-  ///
-  /// In en, this message translates to:
-  /// **'Your must-do: {title}. Start: {cue}. First step: {step}.'**
-  String dailyOsEveningPlanReadBackMustDo(
-    String title,
-    String cue,
-    String step,
-  );
-
-  /// No description provided for @dailyOsEveningPlanReadBackTotal.
-  ///
-  /// In en, this message translates to:
-  /// **'That is {planned} of {free} free.'**
-  String dailyOsEveningPlanReadBackTotal(String planned, String free);
-
-  /// No description provided for @dailyOsEveningPlanRemindOfferAction.
-  ///
-  /// In en, this message translates to:
-  /// **'Remind me every evening'**
-  String get dailyOsEveningPlanRemindOfferAction;
-
-  /// No description provided for @dailyOsEveningPlanRemindOfferBody.
-  ///
-  /// In en, this message translates to:
-  /// **'I\'ll offer it once each evening. You can turn it off in the Daily OS settings.'**
-  String get dailyOsEveningPlanRemindOfferBody;
-
-  /// No description provided for @dailyOsEveningPlanRemindOfferTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Want this every evening?'**
-  String get dailyOsEveningPlanRemindOfferTitle;
-
-  /// No description provided for @dailyOsEveningPlanRemoveItem.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove {title}'**
-  String dailyOsEveningPlanRemoveItem(String title);
-
-  /// No description provided for @dailyOsEveningPlanSave.
-  ///
-  /// In en, this message translates to:
-  /// **'Save plan'**
-  String get dailyOsEveningPlanSave;
 
   /// No description provided for @dailyOsEveningPlanSettingsDescription.
   ///
@@ -8449,65 +8123,11 @@ abstract class AppLocalizations {
   /// **'Offer it at the latest at'**
   String get dailyOsEveningPlanSettingsReminder;
 
-  /// No description provided for @dailyOsEveningPlanSkipToCards.
-  ///
-  /// In en, this message translates to:
-  /// **'Skip to cards'**
-  String get dailyOsEveningPlanSkipToCards;
-
-  /// No description provided for @dailyOsEveningPlanSomethingElse.
-  ///
-  /// In en, this message translates to:
-  /// **'Something else'**
-  String get dailyOsEveningPlanSomethingElse;
-
-  /// No description provided for @dailyOsEveningPlanSomethingElseHint.
-  ///
-  /// In en, this message translates to:
-  /// **'In your own words'**
-  String get dailyOsEveningPlanSomethingElseHint;
-
-  /// No description provided for @dailyOsEveningPlanSpaceAppointments.
-  ///
-  /// In en, this message translates to:
-  /// **'On {day}: {appointments}.'**
-  String dailyOsEveningPlanSpaceAppointments(String day, String appointments);
-
-  /// No description provided for @dailyOsEveningPlanSpaceFree.
-  ///
-  /// In en, this message translates to:
-  /// **'About {free} free.'**
-  String dailyOsEveningPlanSpaceFree(String free);
-
-  /// No description provided for @dailyOsEveningPlanSpaceNoAppointments.
-  ///
-  /// In en, this message translates to:
-  /// **'No appointments on {day}.'**
-  String dailyOsEveningPlanSpaceNoAppointments(String day);
-
   /// No description provided for @dailyOsEveningPlanStartNow.
   ///
   /// In en, this message translates to:
   /// **'Plan tomorrow'**
   String get dailyOsEveningPlanStartNow;
-
-  /// No description provided for @dailyOsEveningPlanStartQuestion.
-  ///
-  /// In en, this message translates to:
-  /// **'When do you start, and what is the first small step?'**
-  String get dailyOsEveningPlanStartQuestion;
-
-  /// No description provided for @dailyOsEveningPlanStartSummary.
-  ///
-  /// In en, this message translates to:
-  /// **'{cue}: {step}'**
-  String dailyOsEveningPlanStartSummary(String cue, String step);
-
-  /// No description provided for @dailyOsEveningPlanStartTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Start'**
-  String get dailyOsEveningPlanStartTitle;
 
   /// No description provided for @dailyOsEveningPlanTitle.
   ///
@@ -9061,95 +8681,11 @@ abstract class AppLocalizations {
   /// **'{duration} tracked'**
   String dailyOsNextBriefingTrackedCaption(String duration);
 
-  /// No description provided for @dailyOsNextCaptureCaptured.
-  ///
-  /// In en, this message translates to:
-  /// **'Got it.'**
-  String get dailyOsNextCaptureCaptured;
-
   /// No description provided for @dailyOsNextCaptureDoneCta.
   ///
   /// In en, this message translates to:
   /// **'Done'**
   String get dailyOsNextCaptureDoneCta;
-
-  /// No description provided for @dailyOsNextCaptureErrorAudioPersistFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'The recording couldn\'t be saved.'**
-  String get dailyOsNextCaptureErrorAudioPersistFailed;
-
-  /// No description provided for @dailyOsNextCaptureErrorMicrophonePermissionDenied.
-  ///
-  /// In en, this message translates to:
-  /// **'Microphone permission was denied.'**
-  String get dailyOsNextCaptureErrorMicrophonePermissionDenied;
-
-  /// No description provided for @dailyOsNextCaptureErrorNoAudioRecorded.
-  ///
-  /// In en, this message translates to:
-  /// **'No audio was recorded.'**
-  String get dailyOsNextCaptureErrorNoAudioRecorded;
-
-  /// No description provided for @dailyOsNextCaptureErrorRecordingSavedPendingTranscription.
-  ///
-  /// In en, this message translates to:
-  /// **'Your recording is saved. Transcription couldn\'t finish.'**
-  String get dailyOsNextCaptureErrorRecordingSavedPendingTranscription;
-
-  /// No description provided for @dailyOsNextCaptureErrorRecordingStartFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Recording could not start.'**
-  String get dailyOsNextCaptureErrorRecordingStartFailed;
-
-  /// No description provided for @dailyOsNextCaptureHeadlineCaptured.
-  ///
-  /// In en, this message translates to:
-  /// **'Does this look right?'**
-  String get dailyOsNextCaptureHeadlineCaptured;
-
-  /// No description provided for @dailyOsNextCaptureHeadlineLead.
-  ///
-  /// In en, this message translates to:
-  /// **'What’s on your mind'**
-  String get dailyOsNextCaptureHeadlineLead;
-
-  /// No description provided for @dailyOsNextCaptureHeadlineListening.
-  ///
-  /// In en, this message translates to:
-  /// **'I’m listening.'**
-  String get dailyOsNextCaptureHeadlineListening;
-
-  /// No description provided for @dailyOsNextCaptureHeadlineTail.
-  ///
-  /// In en, this message translates to:
-  /// **'for today?'**
-  String get dailyOsNextCaptureHeadlineTail;
-
-  /// No description provided for @dailyOsNextCaptureHeadlineTailForDate.
-  ///
-  /// In en, this message translates to:
-  /// **'for {date}?'**
-  String dailyOsNextCaptureHeadlineTailForDate(String date);
-
-  /// No description provided for @dailyOsNextCaptureHeadlineTailTomorrow.
-  ///
-  /// In en, this message translates to:
-  /// **'for tomorrow?'**
-  String get dailyOsNextCaptureHeadlineTailTomorrow;
-
-  /// No description provided for @dailyOsNextCaptureHeadlineTailYesterday.
-  ///
-  /// In en, this message translates to:
-  /// **'for yesterday?'**
-  String get dailyOsNextCaptureHeadlineTailYesterday;
-
-  /// No description provided for @dailyOsNextCaptureHeadlineTranscribing.
-  ///
-  /// In en, this message translates to:
-  /// **'Writing that down…'**
-  String get dailyOsNextCaptureHeadlineTranscribing;
 
   /// No description provided for @dailyOsNextCaptureIdleClick.
   ///
@@ -9157,41 +8693,11 @@ abstract class AppLocalizations {
   /// **'Click to talk'**
   String get dailyOsNextCaptureIdleClick;
 
-  /// No description provided for @dailyOsNextCaptureIdleExample.
-  ///
-  /// In en, this message translates to:
-  /// **'“Deep work this morning, a walk after lunch, emails before five.”'**
-  String get dailyOsNextCaptureIdleExample;
-
-  /// No description provided for @dailyOsNextCaptureIdleHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap to talk · type instead'**
-  String get dailyOsNextCaptureIdleHint;
-
   /// No description provided for @dailyOsNextCaptureIdleTalk.
   ///
   /// In en, this message translates to:
   /// **'Tap to talk'**
   String get dailyOsNextCaptureIdleTalk;
-
-  /// No description provided for @dailyOsNextCaptureListeningStatus.
-  ///
-  /// In en, this message translates to:
-  /// **'Listening…'**
-  String get dailyOsNextCaptureListeningStatus;
-
-  /// No description provided for @dailyOsNextCapturePastPrompt.
-  ///
-  /// In en, this message translates to:
-  /// **'Anything you still want to track from {date}?'**
-  String dailyOsNextCapturePastPrompt(String date);
-
-  /// No description provided for @dailyOsNextCaptureReconcileCta.
-  ///
-  /// In en, this message translates to:
-  /// **'Review'**
-  String get dailyOsNextCaptureReconcileCta;
 
   /// No description provided for @dailyOsNextCaptureRecordingSavedStatus.
   ///
@@ -9205,83 +8711,17 @@ abstract class AppLocalizations {
   /// **'Captures'**
   String get dailyOsNextCapturesPanelTitle;
 
-  /// No description provided for @dailyOsNextCaptureTranscribing.
-  ///
-  /// In en, this message translates to:
-  /// **'Transcribing…'**
-  String get dailyOsNextCaptureTranscribing;
-
-  /// No description provided for @dailyOsNextCaptureTranscriptHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Fix anything the transcript got wrong before planning.'**
-  String get dailyOsNextCaptureTranscriptHint;
-
-  /// No description provided for @dailyOsNextCaptureTranscriptLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Review transcript'**
-  String get dailyOsNextCaptureTranscriptLabel;
-
-  /// No description provided for @dailyOsNextCaptureTypeInstead.
-  ///
-  /// In en, this message translates to:
-  /// **'Type instead'**
-  String get dailyOsNextCaptureTypeInstead;
-
   /// No description provided for @dailyOsNextCaptureVoiceButtonReset.
   ///
   /// In en, this message translates to:
   /// **'Start over'**
   String get dailyOsNextCaptureVoiceButtonReset;
 
-  /// No description provided for @dailyOsNextCaptureVoiceButtonStart.
-  ///
-  /// In en, this message translates to:
-  /// **'Start listening'**
-  String get dailyOsNextCaptureVoiceButtonStart;
-
-  /// No description provided for @dailyOsNextCaptureVoiceButtonStop.
-  ///
-  /// In en, this message translates to:
-  /// **'Stop listening'**
-  String get dailyOsNextCaptureVoiceButtonStop;
-
   /// No description provided for @dailyOsNextCategoryFilterAll.
   ///
   /// In en, this message translates to:
   /// **'All categories'**
   String get dailyOsNextCategoryFilterAll;
-
-  /// No description provided for @dailyOsNextCategoryFilterDescription.
-  ///
-  /// In en, this message translates to:
-  /// **'Only categories enabled for day planning are surfaced for Daily OS automated processing.'**
-  String get dailyOsNextCategoryFilterDescription;
-
-  /// No description provided for @dailyOsNextCategoryFilterEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No categories enabled for day planning yet.'**
-  String get dailyOsNextCategoryFilterEmpty;
-
-  /// No description provided for @dailyOsNextCategoryFilterIncludeAll.
-  ///
-  /// In en, this message translates to:
-  /// **'Include all'**
-  String get dailyOsNextCategoryFilterIncludeAll;
-
-  /// No description provided for @dailyOsNextCategoryFilterTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Processing categories'**
-  String get dailyOsNextCategoryFilterTitle;
-
-  /// No description provided for @dailyOsNextCategoryFilterTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Choose Daily OS processing categories'**
-  String get dailyOsNextCategoryFilterTooltip;
 
   /// No description provided for @dailyOsNextCommitDone.
   ///
@@ -9325,12 +8765,6 @@ abstract class AppLocalizations {
   /// **'Back'**
   String get dailyOsNextDayBack;
 
-  /// No description provided for @dailyOsNextDayComposerCheckInHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Talk or type a check‑in'**
-  String get dailyOsNextDayComposerCheckInHint;
-
   /// No description provided for @dailyOsNextDayDeleteDialogBody.
   ///
   /// In en, this message translates to:
@@ -9354,12 +8788,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Delete this plan?'**
   String get dailyOsNextDayDeleteDialogTitle;
-
-  /// No description provided for @dailyOsNextDayLockInCta.
-  ///
-  /// In en, this message translates to:
-  /// **'Lock in'**
-  String get dailyOsNextDayLockInCta;
 
   /// No description provided for @dailyOsNextDayMenuDeletePlan.
   ///
@@ -9409,12 +8837,6 @@ abstract class AppLocalizations {
   /// **'Yesterday'**
   String get dailyOsNextDayRelationYesterday;
 
-  /// No description provided for @dailyOsNextDayStartCheckIn.
-  ///
-  /// In en, this message translates to:
-  /// **'Start check-in'**
-  String get dailyOsNextDayStartCheckIn;
-
   /// No description provided for @dailyOsNextDayTitle.
   ///
   /// In en, this message translates to:
@@ -9433,215 +8855,11 @@ abstract class AppLocalizations {
   /// **'Wrap up'**
   String get dailyOsNextDayWrapUpCta;
 
-  /// No description provided for @dailyOsNextDraftingBackToDecisions.
-  ///
-  /// In en, this message translates to:
-  /// **'Back to decisions'**
-  String get dailyOsNextDraftingBackToDecisions;
-
-  /// No description provided for @dailyOsNextDraftingHeader.
-  ///
-  /// In en, this message translates to:
-  /// **'Drafting your day…'**
-  String get dailyOsNextDraftingHeader;
-
-  /// No description provided for @dailyOsNextDraftingInternalsAttempt.
-  ///
-  /// In en, this message translates to:
-  /// **'Attempt {attempt} of {max}'**
-  String dailyOsNextDraftingInternalsAttempt(int attempt, int max);
-
-  /// No description provided for @dailyOsNextDraftingInternalsLastError.
-  ///
-  /// In en, this message translates to:
-  /// **'Last attempt: {error}'**
-  String dailyOsNextDraftingInternalsLastError(String error);
-
-  /// No description provided for @dailyOsNextDraftingInternalsModel.
-  ///
-  /// In en, this message translates to:
-  /// **'Model'**
-  String get dailyOsNextDraftingInternalsModel;
-
-  /// No description provided for @dailyOsNextDraftingInternalsTime.
-  ///
-  /// In en, this message translates to:
-  /// **'Time'**
-  String get dailyOsNextDraftingInternalsTime;
-
-  /// No description provided for @dailyOsNextDraftingInternalsTokens.
-  ///
-  /// In en, this message translates to:
-  /// **'Tokens'**
-  String get dailyOsNextDraftingInternalsTokens;
-
-  /// No description provided for @dailyOsNextDraftingInternalsTokensValue.
-  ///
-  /// In en, this message translates to:
-  /// **'{input} in · {output} out'**
-  String dailyOsNextDraftingInternalsTokensValue(String input, String output);
-
-  /// No description provided for @dailyOsNextDraftingInternalsTools.
-  ///
-  /// In en, this message translates to:
-  /// **'Tool calls'**
-  String get dailyOsNextDraftingInternalsTools;
-
-  /// No description provided for @dailyOsNextDraftingNudgeAccept.
-  ///
-  /// In en, this message translates to:
-  /// **'Yes, protect mornings'**
-  String get dailyOsNextDraftingNudgeAccept;
-
-  /// No description provided for @dailyOsNextDraftingNudgeDecline.
-  ///
-  /// In en, this message translates to:
-  /// **'Not today'**
-  String get dailyOsNextDraftingNudgeDecline;
-
-  /// No description provided for @dailyOsNextDraftingProgressBlocks.
-  ///
-  /// In en, this message translates to:
-  /// **'Drafting blocks'**
-  String get dailyOsNextDraftingProgressBlocks;
-
-  /// No description provided for @dailyOsNextDraftingProgressQueued.
-  ///
-  /// In en, this message translates to:
-  /// **'Queued'**
-  String get dailyOsNextDraftingProgressQueued;
-
-  /// No description provided for @dailyOsNextDraftingProgressReading.
-  ///
-  /// In en, this message translates to:
-  /// **'Reading check-in'**
-  String get dailyOsNextDraftingProgressReading;
-
-  /// No description provided for @dailyOsNextDraftingProgressSaving.
-  ///
-  /// In en, this message translates to:
-  /// **'Saving plan'**
-  String get dailyOsNextDraftingProgressSaving;
-
-  /// No description provided for @dailyOsNextDraftingRecoveryBody.
-  ///
-  /// In en, this message translates to:
-  /// **'The wake did not produce a plan. Try again, or go back and adjust the decisions before drafting.'**
-  String get dailyOsNextDraftingRecoveryBody;
-
-  /// No description provided for @dailyOsNextDraftingRecoveryTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Drafting stalled'**
-  String get dailyOsNextDraftingRecoveryTitle;
-
   /// No description provided for @dailyOsNextDraftingRetry.
   ///
   /// In en, this message translates to:
   /// **'Try again'**
   String get dailyOsNextDraftingRetry;
-
-  /// No description provided for @dailyOsNextDraftingSeconds.
-  ///
-  /// In en, this message translates to:
-  /// **'{seconds} s'**
-  String dailyOsNextDraftingSeconds(String seconds);
-
-  /// No description provided for @dailyOsNextDraftingStepContext.
-  ///
-  /// In en, this message translates to:
-  /// **'Reading your check-in and tasks…'**
-  String get dailyOsNextDraftingStepContext;
-
-  /// No description provided for @dailyOsNextDraftingStepDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Plan ready'**
-  String get dailyOsNextDraftingStepDone;
-
-  /// No description provided for @dailyOsNextDraftingStepFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'This attempt failed'**
-  String get dailyOsNextDraftingStepFailed;
-
-  /// No description provided for @dailyOsNextDraftingStepMemory.
-  ///
-  /// In en, this message translates to:
-  /// **'Compacting the agent\'s memory…'**
-  String get dailyOsNextDraftingStepMemory;
-
-  /// No description provided for @dailyOsNextDraftingStepModel.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting for the model, call {count}…'**
-  String dailyOsNextDraftingStepModel(int count);
-
-  /// No description provided for @dailyOsNextDraftingStepPrompt.
-  ///
-  /// In en, this message translates to:
-  /// **'Assembling the prompt…'**
-  String get dailyOsNextDraftingStepPrompt;
-
-  /// No description provided for @dailyOsNextDraftingStepRetrying.
-  ///
-  /// In en, this message translates to:
-  /// **'Retrying in {seconds} s…'**
-  String dailyOsNextDraftingStepRetrying(String seconds);
-
-  /// No description provided for @dailyOsNextDraftingStepSaving.
-  ///
-  /// In en, this message translates to:
-  /// **'Saving your plan…'**
-  String get dailyOsNextDraftingStepSaving;
-
-  /// No description provided for @dailyOsNextDraftingStepTool.
-  ///
-  /// In en, this message translates to:
-  /// **'Running {tool}…'**
-  String dailyOsNextDraftingStepTool(String tool);
-
-  /// No description provided for @dailyOsNextDraftingStepWaiting.
-  ///
-  /// In en, this message translates to:
-  /// **'Waiting for the agent to start…'**
-  String get dailyOsNextDraftingStepWaiting;
-
-  /// No description provided for @dailyOsNextDraftingTimingContext.
-  ///
-  /// In en, this message translates to:
-  /// **'context'**
-  String get dailyOsNextDraftingTimingContext;
-
-  /// No description provided for @dailyOsNextDraftingTimingMemory.
-  ///
-  /// In en, this message translates to:
-  /// **'memory'**
-  String get dailyOsNextDraftingTimingMemory;
-
-  /// No description provided for @dailyOsNextDraftingTimingModel.
-  ///
-  /// In en, this message translates to:
-  /// **'model'**
-  String get dailyOsNextDraftingTimingModel;
-
-  /// No description provided for @dailyOsNextDraftingTimingPrompt.
-  ///
-  /// In en, this message translates to:
-  /// **'prompt'**
-  String get dailyOsNextDraftingTimingPrompt;
-
-  /// No description provided for @dailyOsNextDraftingTimingSaving.
-  ///
-  /// In en, this message translates to:
-  /// **'saving'**
-  String get dailyOsNextDraftingTimingSaving;
-
-  /// No description provided for @dailyOsNextDraftingTimingTools.
-  ///
-  /// In en, this message translates to:
-  /// **'tools'**
-  String get dailyOsNextDraftingTimingTools;
 
   /// No description provided for @dailyOsNextEditTitleHint.
   ///
@@ -9655,41 +8873,11 @@ abstract class AppLocalizations {
   /// **'Something went wrong. Try again in a moment.'**
   String get dailyOsNextGenericError;
 
-  /// No description provided for @dailyOsNextGreetingAfternoon.
-  ///
-  /// In en, this message translates to:
-  /// **'Good afternoon.'**
-  String get dailyOsNextGreetingAfternoon;
-
-  /// No description provided for @dailyOsNextGreetingEvening.
-  ///
-  /// In en, this message translates to:
-  /// **'Good evening.'**
-  String get dailyOsNextGreetingEvening;
-
-  /// No description provided for @dailyOsNextGreetingHiName.
-  ///
-  /// In en, this message translates to:
-  /// **'Hi {name}'**
-  String dailyOsNextGreetingHiName(String name);
-
-  /// No description provided for @dailyOsNextGreetingMorning.
-  ///
-  /// In en, this message translates to:
-  /// **'Good morning.'**
-  String get dailyOsNextGreetingMorning;
-
   /// No description provided for @dailyOsNextKnowledgeNudge.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, one{1 thing I noticed — review} other{{count} things I noticed — review}}'**
   String dailyOsNextKnowledgeNudge(int count);
-
-  /// No description provided for @dailyOsNextParsedCardBreakLinkTooltip.
-  ///
-  /// In en, this message translates to:
-  /// **'Break link'**
-  String get dailyOsNextParsedCardBreakLinkTooltip;
 
   /// No description provided for @dailyOsNextPlanChangesFailedNotificationBody.
   ///
@@ -9757,107 +8945,11 @@ abstract class AppLocalizations {
   /// **'Day'**
   String get dailyOsNextPlanViewDay;
 
-  /// No description provided for @dailyOsNextReconcileBadgeMatched.
-  ///
-  /// In en, this message translates to:
-  /// **'Matched'**
-  String get dailyOsNextReconcileBadgeMatched;
-
-  /// No description provided for @dailyOsNextReconcileBadgeNew.
-  ///
-  /// In en, this message translates to:
-  /// **'New'**
-  String get dailyOsNextReconcileBadgeNew;
-
-  /// No description provided for @dailyOsNextReconcileBadgeUpdate.
-  ///
-  /// In en, this message translates to:
-  /// **'Update'**
-  String get dailyOsNextReconcileBadgeUpdate;
-
-  /// No description provided for @dailyOsNextReconcileBuildDayCta.
-  ///
-  /// In en, this message translates to:
-  /// **'Build my day'**
-  String get dailyOsNextReconcileBuildDayCta;
-
-  /// No description provided for @dailyOsNextReconcileDecideOverline.
-  ///
-  /// In en, this message translates to:
-  /// **'Worth deciding on'**
-  String get dailyOsNextReconcileDecideOverline;
-
-  /// No description provided for @dailyOsNextReconcileDecisionProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'{decided} of {total} reviewed'**
-  String dailyOsNextReconcileDecisionProgress(int decided, int total);
-
-  /// No description provided for @dailyOsNextReconcileDefaultBehaviorHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Review the cards before building your day. Chosen actions feed into the plan; cards left alone stay as they are.'**
-  String get dailyOsNextReconcileDefaultBehaviorHint;
-
-  /// No description provided for @dailyOsNextReconcileError.
-  ///
-  /// In en, this message translates to:
-  /// **'Something went wrong: {detail}'**
-  String dailyOsNextReconcileError(String detail);
-
-  /// No description provided for @dailyOsNextReconcileHeadline.
-  ///
-  /// In en, this message translates to:
-  /// **'Here’s what I heard.'**
-  String get dailyOsNextReconcileHeadline;
-
-  /// No description provided for @dailyOsNextReconcileHeardEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Capture cards will appear here once parsing finishes.'**
-  String get dailyOsNextReconcileHeardEmpty;
-
-  /// No description provided for @dailyOsNextReconcileHeardOverline.
-  ///
-  /// In en, this message translates to:
-  /// **'Heard'**
-  String get dailyOsNextReconcileHeardOverline;
-
-  /// No description provided for @dailyOsNextReconcileLowConfidence.
-  ///
-  /// In en, this message translates to:
-  /// **'low confidence'**
-  String get dailyOsNextReconcileLowConfidence;
-
-  /// No description provided for @dailyOsNextReconcileProcessing.
-  ///
-  /// In en, this message translates to:
-  /// **'Listening back and matching your day…'**
-  String get dailyOsNextReconcileProcessing;
-
-  /// No description provided for @dailyOsNextReconcileReRecord.
-  ///
-  /// In en, this message translates to:
-  /// **'Re-record'**
-  String get dailyOsNextReconcileReRecord;
-
-  /// No description provided for @dailyOsNextReconcileVoiceHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Review decisions before building your day'**
-  String get dailyOsNextReconcileVoiceHint;
-
   /// No description provided for @dailyOsNextRefineAccept.
   ///
   /// In en, this message translates to:
   /// **'Accept'**
   String get dailyOsNextRefineAccept;
-
-  /// No description provided for @dailyOsNextRefineCurrentPlan.
-  ///
-  /// In en, this message translates to:
-  /// **'Current plan'**
-  String get dailyOsNextRefineCurrentPlan;
 
   /// No description provided for @dailyOsNextRefineDiffAdded.
   ///
@@ -9877,137 +8969,17 @@ abstract class AppLocalizations {
   /// **'Moved'**
   String get dailyOsNextRefineDiffMoved;
 
-  /// No description provided for @dailyOsNextRefineHeadlineDiffReady.
-  ///
-  /// In en, this message translates to:
-  /// **'Here’s what I’d change.'**
-  String get dailyOsNextRefineHeadlineDiffReady;
-
-  /// No description provided for @dailyOsNextRefineHeadlineIdle.
-  ///
-  /// In en, this message translates to:
-  /// **'What should change?'**
-  String get dailyOsNextRefineHeadlineIdle;
-
-  /// No description provided for @dailyOsNextRefineHeadlineThinking.
-  ///
-  /// In en, this message translates to:
-  /// **'Reworking your plan…'**
-  String get dailyOsNextRefineHeadlineThinking;
-
-  /// No description provided for @dailyOsNextRefineKeepChanges.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep changes'**
-  String get dailyOsNextRefineKeepChanges;
-
-  /// No description provided for @dailyOsNextRefineKeepTalking.
-  ///
-  /// In en, this message translates to:
-  /// **'Keep talking'**
-  String get dailyOsNextRefineKeepTalking;
-
-  /// No description provided for @dailyOsNextRefineNoChanges.
-  ///
-  /// In en, this message translates to:
-  /// **'No plan changes came back. Reword it and try again.'**
-  String get dailyOsNextRefineNoChanges;
-
-  /// No description provided for @dailyOsNextRefineOverline.
-  ///
-  /// In en, this message translates to:
-  /// **'Refinement'**
-  String get dailyOsNextRefineOverline;
-
-  /// No description provided for @dailyOsNextRefineRevert.
-  ///
-  /// In en, this message translates to:
-  /// **'Revert'**
-  String get dailyOsNextRefineRevert;
-
-  /// No description provided for @dailyOsNextRefineStatusAccepted.
-  ///
-  /// In en, this message translates to:
-  /// **'Locked in.'**
-  String get dailyOsNextRefineStatusAccepted;
-
-  /// No description provided for @dailyOsNextRefineStatusDiffReady.
-  ///
-  /// In en, this message translates to:
-  /// **'Here\'s what changed.'**
-  String get dailyOsNextRefineStatusDiffReady;
-
-  /// No description provided for @dailyOsNextRefineStatusIdle.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap to talk.'**
-  String get dailyOsNextRefineStatusIdle;
-
-  /// No description provided for @dailyOsNextRefineStatusListening.
-  ///
-  /// In en, this message translates to:
-  /// **'Listening…'**
-  String get dailyOsNextRefineStatusListening;
-
-  /// No description provided for @dailyOsNextRefineStatusThinking.
-  ///
-  /// In en, this message translates to:
-  /// **'Reworking the plan…'**
-  String get dailyOsNextRefineStatusThinking;
-
-  /// No description provided for @dailyOsNextRefineTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Refine the plan'**
-  String get dailyOsNextRefineTitle;
-
   /// No description provided for @dailyOsNextRenameFailed.
   ///
   /// In en, this message translates to:
   /// **'Couldn\'t rename — try again.'**
   String get dailyOsNextRenameFailed;
 
-  /// No description provided for @dailyOsNextReviewAddBuffer.
-  ///
-  /// In en, this message translates to:
-  /// **'Add buffer'**
-  String get dailyOsNextReviewAddBuffer;
-
-  /// No description provided for @dailyOsNextReviewAddBufferPrompt.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a realistic buffer between the planned blocks, especially around transitions and after demanding work.'**
-  String get dailyOsNextReviewAddBufferPrompt;
-
   /// No description provided for @dailyOsNextReviewLooksGood.
   ///
   /// In en, this message translates to:
   /// **'Looks good'**
   String get dailyOsNextReviewLooksGood;
-
-  /// No description provided for @dailyOsNextReviewMoveLighter.
-  ///
-  /// In en, this message translates to:
-  /// **'Move lighter'**
-  String get dailyOsNextReviewMoveLighter;
-
-  /// No description provided for @dailyOsNextReviewMoveLighterPrompt.
-  ///
-  /// In en, this message translates to:
-  /// **'Move the lighter or lower-energy work later, and keep the strongest focus window for the most demanding task.'**
-  String get dailyOsNextReviewMoveLighterPrompt;
-
-  /// No description provided for @dailyOsNextReviewTooMuch.
-  ///
-  /// In en, this message translates to:
-  /// **'Too much'**
-  String get dailyOsNextReviewTooMuch;
-
-  /// No description provided for @dailyOsNextReviewTooMuchPrompt.
-  ///
-  /// In en, this message translates to:
-  /// **'This plan is too much for today. Reduce the load, protect breathing room, and keep only the most important blocks.'**
-  String get dailyOsNextReviewTooMuchPrompt;
 
   /// No description provided for @dailyOsNextShutdownCarryoverDrop.
   ///
@@ -10189,42 +9161,6 @@ abstract class AppLocalizations {
   /// **'For tomorrow'**
   String get dailyOsNextShutdownTomorrowOverline;
 
-  /// No description provided for @dailyOsNextStateDueOnDate.
-  ///
-  /// In en, this message translates to:
-  /// **'Due {date}'**
-  String dailyOsNextStateDueOnDate(String date);
-
-  /// No description provided for @dailyOsNextStateDueToday.
-  ///
-  /// In en, this message translates to:
-  /// **'Due today'**
-  String get dailyOsNextStateDueToday;
-
-  /// No description provided for @dailyOsNextStateInProgress.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =0{In progress} =1{In progress · 1 session} other{In progress · {count} sessions}}'**
-  String dailyOsNextStateInProgress(int count);
-
-  /// No description provided for @dailyOsNextStateOverdue.
-  ///
-  /// In en, this message translates to:
-  /// **'{days, plural, =0{Overdue} =1{Overdue · 1 day} other{Overdue · {days} days}}'**
-  String dailyOsNextStateOverdue(int days);
-
-  /// No description provided for @dailyOsNextStateOverdueOnDate.
-  ///
-  /// In en, this message translates to:
-  /// **'{days, plural, =0{Overdue on {date}} =1{Overdue by 1 day on {date}} other{Overdue by {days} days on {date}}}'**
-  String dailyOsNextStateOverdueOnDate(int days, String date);
-
-  /// No description provided for @dailyOsNextStateRecurringMissed.
-  ///
-  /// In en, this message translates to:
-  /// **'Recurring · missed'**
-  String get dailyOsNextStateRecurringMissed;
-
   /// No description provided for @dailyOsNextTimelineActual.
   ///
   /// In en, this message translates to:
@@ -10309,72 +9245,6 @@ abstract class AppLocalizations {
   /// **'Today so far'**
   String get dailyOsNextTimeSpentTitle;
 
-  /// No description provided for @dailyOsNextTimeSpentTitlePast.
-  ///
-  /// In en, this message translates to:
-  /// **'Time spent'**
-  String get dailyOsNextTimeSpentTitlePast;
-
-  /// No description provided for @dailyOsNextTriageConfirmDefer.
-  ///
-  /// In en, this message translates to:
-  /// **'Deferred'**
-  String get dailyOsNextTriageConfirmDefer;
-
-  /// No description provided for @dailyOsNextTriageConfirmDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Marked done'**
-  String get dailyOsNextTriageConfirmDone;
-
-  /// No description provided for @dailyOsNextTriageConfirmDoNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Done now'**
-  String get dailyOsNextTriageConfirmDoNow;
-
-  /// No description provided for @dailyOsNextTriageConfirmDrop.
-  ///
-  /// In en, this message translates to:
-  /// **'Dropped'**
-  String get dailyOsNextTriageConfirmDrop;
-
-  /// No description provided for @dailyOsNextTriageConfirmToday.
-  ///
-  /// In en, this message translates to:
-  /// **'Added to today'**
-  String get dailyOsNextTriageConfirmToday;
-
-  /// No description provided for @dailyOsNextTriageDefer.
-  ///
-  /// In en, this message translates to:
-  /// **'Defer'**
-  String get dailyOsNextTriageDefer;
-
-  /// No description provided for @dailyOsNextTriageDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Done'**
-  String get dailyOsNextTriageDone;
-
-  /// No description provided for @dailyOsNextTriageDoNow.
-  ///
-  /// In en, this message translates to:
-  /// **'Do now'**
-  String get dailyOsNextTriageDoNow;
-
-  /// No description provided for @dailyOsNextTriageDrop.
-  ///
-  /// In en, this message translates to:
-  /// **'Drop'**
-  String get dailyOsNextTriageDrop;
-
-  /// No description provided for @dailyOsNextTriageToday.
-  ///
-  /// In en, this message translates to:
-  /// **'Today'**
-  String get dailyOsNextTriageToday;
-
   /// No description provided for @dailyOsNextUncommitFailed.
   ///
   /// In en, this message translates to:
@@ -10399,47 +9269,47 @@ abstract class AppLocalizations {
   /// **'Select {date}'**
   String dailyOsNextWeekStripSelectDay(String date);
 
-  /// No description provided for @dailyOsOnboardingCoachCapture.
+  /// No description provided for @dailyOsPlannerChatClose.
   ///
   /// In en, this message translates to:
-  /// **'Say what\'s pulling at your attention.'**
-  String get dailyOsOnboardingCoachCapture;
+  /// **'Close the chat'**
+  String get dailyOsPlannerChatClose;
 
-  /// No description provided for @dailyOsOnboardingCoachDrafting.
+  /// No description provided for @dailyOsPlannerChatEmpty.
   ///
   /// In en, this message translates to:
-  /// **'The planner is creating any new tasks and fitting the work into your day.'**
-  String get dailyOsOnboardingCoachDrafting;
+  /// **'Tell me what this day should hold. I\'ll draft the plan beside you and change it as we talk.'**
+  String get dailyOsPlannerChatEmpty;
 
-  /// No description provided for @dailyOsOnboardingCoachReconcile.
+  /// No description provided for @dailyOsPlannerChatHint.
   ///
   /// In en, this message translates to:
-  /// **'Choose what belongs in today. New items become tasks when you build the day.'**
-  String get dailyOsOnboardingCoachReconcile;
+  /// **'Tell me what the day needs…'**
+  String get dailyOsPlannerChatHint;
 
-  /// No description provided for @dailyOsOnboardingSpotlightAction.
+  /// No description provided for @dailyOsPlannerChatOpen.
   ///
   /// In en, this message translates to:
-  /// **'Try it'**
-  String get dailyOsOnboardingSpotlightAction;
+  /// **'Ask your planner'**
+  String get dailyOsPlannerChatOpen;
 
-  /// No description provided for @dailyOsOnboardingSpotlightDismiss.
+  /// No description provided for @dailyOsPlannerChatProposed.
   ///
   /// In en, this message translates to:
-  /// **'Not now'**
-  String get dailyOsOnboardingSpotlightDismiss;
+  /// **'Proposed changes'**
+  String get dailyOsPlannerChatProposed;
 
-  /// No description provided for @dailyOsOnboardingSpotlightMessage.
+  /// No description provided for @dailyOsPlannerChatSending.
   ///
   /// In en, this message translates to:
-  /// **'Tap here and say what\'s on your mind — I\'ll turn it into a task and build your day around it.'**
-  String get dailyOsOnboardingSpotlightMessage;
+  /// **'Planning…'**
+  String get dailyOsPlannerChatSending;
 
-  /// No description provided for @dailyOsOnboardingSpotlightTitle.
+  /// No description provided for @dailyOsPlannerChatTitle.
   ///
   /// In en, this message translates to:
-  /// **'Turn talk into a plan'**
-  String get dailyOsOnboardingSpotlightTitle;
+  /// **'Planner'**
+  String get dailyOsPlannerChatTitle;
 
   /// No description provided for @dailyOsSettingsChooseModelDescription.
   ///

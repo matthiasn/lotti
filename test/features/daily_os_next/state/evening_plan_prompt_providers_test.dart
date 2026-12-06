@@ -10,7 +10,6 @@ import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/nudge_models.dart';
 import 'package:lotti/features/daily_os_next/services/evening_plan_prompts.dart';
 import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
-import 'package:lotti/features/daily_os_next/state/evening_plan_providers.dart';
 import 'package:lotti/features/goals/service/goal_follow_service.dart';
 import 'package:lotti/features/nudges/model/nudge_banner_entry.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
@@ -433,41 +432,20 @@ void main() {
       });
     });
 
-    test('holds the first step back until its day has begun', () {
-      nudges = [
-        _nudge(EveningPlanPromptKind.morning, staleAt: DateTime(2024, 3, 17)),
-      ];
-      runAt(DateTime(2024, 3, 15, 21, 30), (async) {
-        final container = world()
-          ..listen(activeEveningPlanNudgesProvider, (_, _) {});
-        async.flushMicrotasks();
-        expect(entriesOf(container), isEmpty);
-
-        // Still the evening before, past midnight.
-        async
-          ..elapse(const Duration(hours: 4))
-          ..flushMicrotasks();
-        expect(entriesOf(container), isEmpty);
-
-        async
-          ..elapse(const Duration(hours: 3))
-          ..flushMicrotasks();
-        expect(
-          entriesOf(container).single.nudge.brief.headline,
-          'Banner morning',
-        );
-        container.dispose();
-      });
-    });
-
     test('lists the newest banner first, and leaves "not today" to the '
         'dock', () {
       nudges = [
         _nudge(EveningPlanPromptKind.start, staleAt: DateTime(2024, 3, 16)),
         _nudge(
-          EveningPlanPromptKind.resume,
+          EveningPlanPromptKind.start,
           staleAt: DateTime(2024, 3, 17),
+          day: '2024-03-17',
         ).copyWith(
+          brief: const NudgeBrief(
+            headline: 'Banner later',
+            tone: NudgeTone.nudge,
+            animation: NudgeBannerAnimation.steady,
+          ),
           activatedAt: DateTime(2024, 3, 15, 20, 30),
           dismissedForDayAt: DateTime(2024, 3, 15, 20, 45),
         ),
@@ -479,7 +457,7 @@ void main() {
 
         expect(
           entriesOf(container).map((entry) => entry.nudge.brief.headline),
-          ['Banner resume', 'Banner start'],
+          ['Banner later', 'Banner start'],
         );
         container.dispose();
       });
@@ -493,7 +471,7 @@ void main() {
           status: NudgeStatus.retired,
         ),
         _nudge(
-          EveningPlanPromptKind.resume,
+          EveningPlanPromptKind.start,
           staleAt: DateTime(2024, 3, 17),
           day: 'not-a-day',
         ),

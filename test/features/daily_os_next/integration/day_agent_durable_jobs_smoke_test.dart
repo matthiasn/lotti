@@ -114,9 +114,7 @@ void main() {
         ),
       ]);
 
-      final draft = await harness.realDayAgent.draftDayPlan(
-        captureId: const CaptureId(''),
-        decidedTaskIds: const [],
+      final draft = await harness.draftDayPlan(
         dayDate: dayDate,
       );
 
@@ -164,9 +162,9 @@ void main() {
         ),
       ]);
 
-      final diff = await harness.realDayAgent.proposePlanDiff(
-        currentPlan: draft,
-        voiceTranscript: 'add a stretch break around 11',
+      final diff = await harness.proposePlanDiff(
+        dayDate: draft.dayDate,
+        transcript: 'add a stretch break around 11',
       );
 
       expect(diff.changes, hasLength(1));
@@ -229,18 +227,20 @@ void main() {
           selectedTaskIds: denseRestOfDayScenario.decidedTaskIds,
         ),
       );
-      final captureId = await harness.realDayAgent.submitCapture(
+      final captureId = await harness.submitCapture(
         transcript: denseRestOfDayScenario.captureTranscript!,
         capturedAt: dayDate.add(const Duration(hours: 8)),
         dayDate: dayDate,
       );
       final parseJob = await waitForTerminalDayProcessingJob(
         harness.outbox,
-        DayProcessingOutboxRepository.parseJobId(captureId.value),
+        DayProcessingOutboxRepository.parseJobId(captureId),
       );
       expect(parseJob.status, DayProcessingJobStatus.succeeded);
 
-      final parsed = await harness.realDayAgent.parseCaptureToItems(captureId);
+      final parsed = await harness.captureService.parsedItemsForCapture(
+        captureId,
+      );
       expect(parsed, hasLength(denseRestOfDayScenario.decidedTaskIds.length));
       expect(
         parsed.map((item) => item.matchedTaskId),
@@ -257,7 +257,7 @@ void main() {
           name: DayAgentToolNames.draftDayPlan,
           args: {
             'dayId': dayId,
-            'captureId': captureId.value,
+            'captureId': captureId,
             'decidedTaskIds': denseRestOfDayScenario.decidedTaskIds,
             'blocks': [
               _block(
@@ -326,7 +326,7 @@ void main() {
           },
         ),
       ]);
-      final draft = await harness.realDayAgent.draftDayPlan(
+      final draft = await harness.draftDayPlan(
         captureId: captureId,
         decidedTaskIds: denseRestOfDayScenario.decidedTaskIds,
         dayDate: dayDate,
@@ -443,14 +443,14 @@ void main() {
           selectedTaskIds: overcommittedRestOfDayScenario.decidedTaskIds,
         ),
       );
-      final captureId = await harness.realDayAgent.submitCapture(
+      final captureId = await harness.submitCapture(
         transcript: overcommittedRestOfDayScenario.captureTranscript!,
         capturedAt: dayDate.add(const Duration(hours: 12)),
         dayDate: dayDate,
       );
       final parseJob = await waitForTerminalDayProcessingJob(
         harness.outbox,
-        DayProcessingOutboxRepository.parseJobId(captureId.value),
+        DayProcessingOutboxRepository.parseJobId(captureId),
       );
       expect(parseJob.status, DayProcessingJobStatus.succeeded);
 
@@ -465,7 +465,7 @@ void main() {
           name: DayAgentToolNames.draftDayPlan,
           args: {
             'dayId': dayId,
-            'captureId': captureId.value,
+            'captureId': captureId,
             'decidedTaskIds': overcommittedRestOfDayScenario.decidedTaskIds,
             'blocks': [
               _block(
@@ -536,7 +536,7 @@ void main() {
           name: DayAgentToolNames.draftDayPlan,
           args: {
             'dayId': dayId,
-            'captureId': captureId.value,
+            'captureId': captureId,
             'decidedTaskIds': overcommittedRestOfDayScenario.decidedTaskIds,
             'blocks': [
               _block(
@@ -578,7 +578,7 @@ void main() {
           },
         ),
       ]);
-      final draft = await harness.realDayAgent.draftDayPlan(
+      final draft = await harness.draftDayPlan(
         captureId: captureId,
         decidedTaskIds: overcommittedRestOfDayScenario.decidedTaskIds,
         dayDate: dayDate,
@@ -742,8 +742,7 @@ void main() {
             },
           ),
         ]);
-        final draft = await lateHarness.realDayAgent.draftDayPlan(
-          captureId: const CaptureId(''),
+        final draft = await lateHarness.draftDayPlan(
           decidedTaskIds: overcommittedRestOfDayScenario.decidedTaskIds,
           dayDate: dayDate,
         );
@@ -867,9 +866,7 @@ void main() {
           },
         ),
       ]);
-      final draft = await harness.realDayAgent.draftDayPlan(
-        captureId: const CaptureId(''),
-        decidedTaskIds: const [],
+      final draft = await harness.draftDayPlan(
         dayDate: dayDate,
       );
       expect(draft.blocks.single.title, 'Gym session');
