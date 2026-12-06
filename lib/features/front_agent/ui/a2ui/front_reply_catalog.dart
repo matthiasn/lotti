@@ -336,42 +336,46 @@ final ComponentImplementation _citedPoints = _fromLookup(
   },
 );
 
-final _quickReplies = ComponentImplementation(
-  name: FrontReplyComponents.quickReplies,
-  schema: S.object(
-    properties: {
-      'options': S.list(
-        description: 'Short replies the user can tap',
-        items: S.string(),
-      ),
-    },
-    required: ['options'],
-  ),
-  builder: (context, node, props, _) {
-    final scope = FrontReplyScope.of(context);
-    final tokens = context.designTokens;
-    return Wrap(
-      key: _key(context, node),
-      spacing: tokens.spacing.step2,
-      runSpacing: tokens.spacing.step2,
-      children: [
-        for (final option in props.list('options').whereType<String>())
-          DesignSystemChip(
-            key: ValueKey('front-quick-reply-$option'),
-            label: option,
-            size: DesignSystemChipSize.compactPillTouch,
-            outlined: true,
-            onPressed: scope.canReply
-                ? () async => scope.surface.dispatchAction({
-                    'name': frontQuickReplyAction,
-                    'context': {'text': option},
-                  }, node.componentId)
-                : null,
+/// Short replies to tap, each sent as the user's words through the
+/// surface's [frontQuickReplyAction]. Shared by every catalog drawn in a
+/// chat, so a reply to tap looks and works the same in each.
+final ComponentImplementation frontQuickRepliesComponent =
+    ComponentImplementation(
+      name: FrontReplyComponents.quickReplies,
+      schema: S.object(
+        properties: {
+          'options': S.list(
+            description: 'Short replies the user can tap',
+            items: S.string(),
           ),
-      ],
+        },
+        required: ['options'],
+      ),
+      builder: (context, node, props, _) {
+        final scope = FrontReplyScope.of(context);
+        final tokens = context.designTokens;
+        return Wrap(
+          key: _key(context, node),
+          spacing: tokens.spacing.step2,
+          runSpacing: tokens.spacing.step2,
+          children: [
+            for (final option in props.list('options').whereType<String>())
+              DesignSystemChip(
+                key: ValueKey('front-quick-reply-$option'),
+                label: option,
+                size: DesignSystemChipSize.compactPillTouch,
+                outlined: true,
+                onPressed: scope.canReply
+                    ? () async => scope.surface.dispatchAction({
+                        'name': frontQuickReplyAction,
+                        'context': {'text': option},
+                      }, node.componentId)
+                    : null,
+              ),
+          ],
+        );
+      },
     );
-  },
-);
 
 /// The other ways of an inbox item, in its card: the ways she picked for
 /// its words (`ways`, by name), with those the card always offers and the
@@ -412,7 +416,7 @@ final CatalogImplementation frontReplyCatalog = CatalogImplementation(
     _loggedTimeChart,
     _pullRequestChart,
     _reportSections,
-    _quickReplies,
+    frontQuickRepliesComponent,
     _citedPoints,
     _inboxWays,
   ],

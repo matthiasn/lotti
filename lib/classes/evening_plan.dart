@@ -58,9 +58,9 @@ abstract class EveningCarryOver with _$EveningCarryOver {
       _$EveningCarryOverFromJson(json);
 }
 
-/// One thing said in the planning session outside the cards. [step] is the
-/// name of the session step it was said in, which is where the thread shows
-/// it.
+/// One turn of the planning chat: something the user said or typed, or the
+/// agent's words with the planning cards it shows under them. [step] is the
+/// name of the session step it was said at.
 @freezed
 abstract class EveningPlanTurn with _$EveningPlanTurn {
   const factory({
@@ -68,8 +68,13 @@ abstract class EveningPlanTurn with _$EveningPlanTurn {
     required String text,
     required bool fromUser,
 
-    /// One of the agent's few follow-up questions outside the cards.
-    @Default(false) bool isFollowUp,
+    /// The app asked the open card's question itself, after a tap and
+    /// without a model: [text] is empty and the words are the step's own.
+    @Default(false) bool fromApp,
+
+    /// The cards shown under the turn: an A2UI v1.0 `createSurface` message
+    /// of the planning catalog, or null for words alone.
+    Map<String, dynamic>? surface,
   }) = _EveningPlanTurn;
 
   factory fromJson(Map<String, dynamic> json) =>

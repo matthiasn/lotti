@@ -1,7 +1,7 @@
 ---
 type: Feature Module
 title: Daily OS Evening Plan
-description: The evening planning chat — a per-day plan register filled by taps and by one pinned model call per spoken or typed answer, the banners that offer it, and the planning goal a confirmed plan checks off.
+description: The evening planning chat — a per-day plan register whose turns are an agent-led chat of A2UI planning cards, filled by taps and by one pinned model call per spoken or typed answer, the banners that offer it, and the planning goal a confirmed plan checks off.
 resource: ../../../lib/features/daily_os_next/services/evening_plan_service.dart
 tags: [daily-os, evening-plan, planning-chat, must-do, carry-over, banner, goal-follow]
 status: draft
@@ -16,6 +16,10 @@ sources:
     resource: ../../../lib/features/daily_os_next/logic/evening_plan_session.dart
     title: Session steps, candidates, budget and the plan day
     last_modified: 2026-12-04
+  - id: thread
+    resource: ../../../lib/features/daily_os_next/logic/evening_plan_thread.dart
+    title: The planning catalog's parts and a turn's stored surface
+    last_modified: 2026-12-06
   - id: turn
     resource: ../../../lib/features/daily_os_next/logic/evening_plan_turn.dart
     title: Applying a model turn to the plan
@@ -45,9 +49,25 @@ sources:
     title: The turn model call and the service wiring
     last_modified: 2026-12-04
   - id: page
-    resource: ../../../lib/features/daily_os_next/ui/pages/evening_plan_page.dart
-    title: EveningPlanPage
-    last_modified: 2026-12-04
+    resource: ../../../lib/features/front_agent/ui/evening_plan/evening_plan_page.dart
+    title: EveningPlanPage — the front chat's AgentChatView over the plan's turns
+    last_modified: 2026-12-06
+  - id: catalog
+    resource: ../../../lib/features/front_agent/ui/evening_plan/evening_plan_catalog.dart
+    title: The planning catalog, with the front chat's quick replies
+    last_modified: 2026-12-06
+  - id: front-surfaces
+    resource: ../../../lib/features/front_agent/ui/a2ui/front_reply_surfaces.dart
+    title: FrontReplySurfaces — the one surface host both chats draw on
+    last_modified: 2026-12-06
+  - id: parts
+    resource: ../../../lib/features/daily_os_next/ui/widgets/evening_plan_parts.dart
+    title: What each part shows and does
+    last_modified: 2026-12-06
+  - id: glance
+    resource: ../../../lib/features/daily_os_next/ui/widgets/evening_plan_glance_cards.dart
+    title: Day shape, plan so far, quick replies
+    last_modified: 2026-12-06
   - id: follow
     resource: ../../../lib/features/goals/service/goal_follow_service.dart
     title: GoalFollowService
@@ -56,12 +76,18 @@ sources:
     resource: ../../../docs/adr/0180-evening-plan-is-a-register-filled-by-taps.md
     title: ADR 0180 — The evening plan is a register that taps fill
     last_modified: 2026-12-04
+  - id: adr-0181
+    resource: ../../../docs/adr/0181-the-evening-plan-agent-leads-a-chat-of-planning-cards.md
+    title: ADR 0181 — The evening plan agent leads a chat of planning cards
+    last_modified: 2026-12-06
 ---
 
 The evening plan is a short chat that ends in a confirmed plan for the next
 day: one must-do, up to three further items, an estimate for each, and a start
 cue with a first step for the must-do. Why it is built the way this page
-describes is [ADR 0180](../../../docs/adr/0180-evening-plan-is-a-register-filled-by-taps.md).
+describes is [ADR 0180](../../../docs/adr/0180-evening-plan-is-a-register-filled-by-taps.md)
+for the register and [ADR 0181](../../../docs/adr/0181-the-evening-plan-agent-leads-a-chat-of-planning-cards.md)
+for the chat.
 
 # The record
 
@@ -84,7 +110,7 @@ One `AgentDomainEntity.eveningPlan` row per planned day:
 | `freeMinutes` | The free time shown during planning: working hours less the day's appointments, null when working hours cannot be read |
 | `confirmedAt` | Null on a draft. Set on every confirmation, so it is the time of the latest confirmed revision |
 | `sessionId` | The run key the session's model calls are billed under |
-| `turns` | What was said *outside* the cards, each tagged with the step it was said in |
+| `turns` | The chat, in order: what the user said, the agent's words, and the app's own questions (`fromApp`), each tagged with the step it was said at. A turn's cards are its `surface`, an A2UI v1.0 `createSurface` of the planning catalog |
 | `openerDone`, `furtherItemsDone` | The two answers a plan cannot show by its content |
 
 # The session is a function of the record
@@ -121,10 +147,57 @@ again from its line. It closes on the card's answer, except that
 - the confirm card of a saved plan stays open across its in-place edits and
   closes on Save alone.
 
-The thread on the page is not stored either. The agent's questions are fixed
-localized copy composed at render time; an answered card folds to one line; the
-one unanswered card is open. Only `turns` come from the record, and each shows
-at the step it was said in.
+# The chat
+
+**The chat is the front chat's own, not a second one.** The page lives in
+`front_agent/ui/evening_plan/` (only the shell routes to it, so the layer
+order allows it) and draws `turns` with the same `AgentChatView` the front
+chat uses — conversational, voice first, at the prose measure: the agent's
+words as unboxed prose, the user's in the soft bubble, the typing dots, the
+same composer and recorder. Each turn's cards are drawn through
+`replyBodyBuilder` on the front chat's `FrontReplySurfaces`, given the
+planning catalog in place of the reply catalog, inside a `FrontReplyScope`.
+Quick replies are the front catalog's own component
+(`frontQuickRepliesComponent`): the same chips, sent as the user's words, and
+tappable only under the latest turn while nothing is in flight. Logic and
+state stay in `daily_os_next`.
+
+A card stores only its component and at most an item id or reply words; it
+draws the plan as it stands (`EveningPlanPartBuilder`).
+
+| Part | Settles | Shown |
+|------|---------|-------|
+| `Opener` | the opener | by the app only: the way straight to the cards |
+| `Leftovers`, `MustDo`, `MoreItems`, `Estimate` (item), `StartCue`, `Review` | its step | by the agent, or by the app when the agent left it out |
+| `DayShape` | — | the working day as a bar with its appointments, and the free time; the app shows it beside `MustDo` |
+| `PlanSoFar`, `Budget` | — | the plan compactly; the meter alone |
+| `QuickReplies` (options) | — | up to `eveningPlanQuickRepliesMax` answers, each sent as the user's words — a model turn. Dropped from a turn that also shows a step card, whose taps answer for free |
+
+Only a step card's **latest showing** is live. There it is open while its
+step is unanswered or opened again, and folds to its answered line with
+Change otherwise. An earlier showing reads as answered without Change, or
+shows nothing while unanswered. An estimate folds once picked; the Review card
+changes it after that.
+
+```mermaid
+flowchart TD
+  OPEN["session opens"] --> ASK
+  TAP["a tap on a card"] --> ASK
+  TURN["a model turn: say + show"] --> ASK
+  ASK{"askOpenCard:<br/>was the open step's card<br/>the last card shown?"}
+  ASK -- yes --> DONE["nothing added"]
+  ASK -- no --> APP["the app's own turn:<br/>the step's question + its card"]
+```
+
+A model turn whose words changed the plan's items or leftovers but showed no
+card gets `PlanSoFar`, so a decision made by voice is on screen as a fact and
+not only in the agent's paraphrase.
+
+`askOpenCard` runs in the controller on open, after every tap and after every
+model turn, so the app asks whatever the agent left out without a model call
+and a session cannot skip a step. Opening a session stores nothing until the
+first change. Reopening a step whose card the chat never showed — a plan saved
+by words alone — asks that card at the end (`askCard`).
 
 # Two ways to answer, one of which costs
 
@@ -141,20 +214,23 @@ The model call is a one-shot generation, not an agent wake:
   working.
 - **Shape**: a static system message (one cacheable prefix for every turn of
   every session), a user message rendered from the plan, the day's appointments
-  and suggestions, the last `eveningPlanTurnHistory` turns and what the app
-  just asked, and a single tool, `record_planning_turn`, pinned by tool choice.
+  and suggestions, the last `eveningPlanTurnHistory` turns with the cards each
+  showed, and the open card, and a single tool, `record_planning_turn`, pinned
+  by tool choice. Its `say` is the agent's turn and `show` the cards under it;
+  every other field is a card's answer.
   Temperature 0.2, at most `eveningPlanTurnMaxTokens` tokens, thinking turned
   down.
 - **Reading the answer**: `applyEveningPlanTurn` trusts nothing the model names
   further than the plan can check. An item reference resolves against the
   plan's items, candidates and suggestions, by id and then by title. Malformed
-  fields are skipped one by one.
+  fields are skipped one by one, and so are cards it may not show: the
+  opener, an unknown name, an estimate of no plan item, quick replies without
+  words.
 - **Billing**: attributed to the planner agent with the plan's `sessionId` as
   run key, which is what the cost pill in the page header totals.
 
-The agent may ask at most `eveningPlanFollowUpLimit` follow-up questions
-outside the cards in a session. After `eveningPlanTurnSoftCap` spoken or typed
-answers the composer asks before another model call.
+After `eveningPlanTurnSoftCap` spoken or typed answers the composer asks
+before another model call.
 
 Something the user says that is not about the plan comes back as `note` and is
 saved as a journal entry at once.
@@ -308,13 +384,21 @@ the prompt is off. A plan can be made and used without it.
   banner appears when the user reaches one of those surfaces.
 - **The page does not re-read the record while open.** A change synced in from
   another device shows on the next open; the newer write wins.
-- **`AudioCaptureIntent.eveningPlan` is provenance, not routing.** It is
-  written to the recording's `DayAudioContext.intent` and nothing dispatches on
-  it. A spoken answer reaches the session because the shared `DayComposer`
-  hands its transcript to this page's `onSubmit`.
-- **A turn that is not taken keeps the user's words.** `onSubmit` throws
-  `DayComposerWordsNotTaken` when `say` returns false, and the composer leaves
-  the field as it was.
+- **A stored surface may be updated in place.** The front chat's host
+  tries `updateDataModel` then `updateComponents` on a turn whose surface
+  changed (a draft re-read after sync), and recreates it when that is
+  refused; one the processor refuses outright is logged by its error code
+  only, and the turn keeps its words.
+- **An unknown component is not refused at create time.** The processor
+  refuses a part whose properties break its schema, not one it has no
+  builder for; `applyEveningPlanTurn` is what keeps unknown names out of the
+  record.
+- **A turn that is not taken keeps the user's words.** The page clears its
+  draft only when `say` took the turn; a failure shows under the thread with
+  Retry, which sends the same words again.
+- **The thread is built lazily.** `AgentChatView` is a builder list: a turn
+  scrolled far out of view is not built, so a test that looks for an early
+  card gives the view the height to build it.
 
 # Related
 

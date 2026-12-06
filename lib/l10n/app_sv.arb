@@ -2329,7 +2329,6 @@
   "dailyOsEveningPlanSkipToCards": "Gå till korten",
   "dailyOsEveningPlanSomethingElse": "Något annat",
   "dailyOsEveningPlanSomethingElseHint": "Med egna ord",
-  "dailyOsEveningPlanSpaceAppointments": "På {day}: {appointments}.",
   "dailyOsEveningPlanSpaceFree": "Ungefär {free} ledig tid.",
   "dailyOsEveningPlanSpaceNoAppointments": "Inga möten på {day}.",
   "dailyOsEveningPlanStartNow": "Planera morgondagen",

@@ -8467,12 +8467,6 @@ abstract class AppLocalizations {
   /// **'In your own words'**
   String get dailyOsEveningPlanSomethingElseHint;
 
-  /// No description provided for @dailyOsEveningPlanSpaceAppointments.
-  ///
-  /// In en, this message translates to:
-  /// **'On {day}: {appointments}.'**
-  String dailyOsEveningPlanSpaceAppointments(String day, String appointments);
-
   /// No description provided for @dailyOsEveningPlanSpaceFree.
   ///
   /// In en, this message translates to:

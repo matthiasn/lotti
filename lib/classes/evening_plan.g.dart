@@ -78,7 +78,8 @@ _EveningPlanTurn _$EveningPlanTurnFromJson(Map<String, dynamic> json) =>
       step: json['step'] as String,
       text: json['text'] as String,
       fromUser: json['fromUser'] as bool,
-      isFollowUp: json['isFollowUp'] as bool? ?? false,
+      fromApp: json['fromApp'] as bool? ?? false,
+      surface: json['surface'] as Map<String, dynamic>?,
     );
 
 Map<String, dynamic> _$EveningPlanTurnToJson(_EveningPlanTurn instance) =>
@@ -86,7 +87,8 @@ Map<String, dynamic> _$EveningPlanTurnToJson(_EveningPlanTurn instance) =>
       'step': instance.step,
       'text': instance.text,
       'fromUser': instance.fromUser,
-      'isFollowUp': instance.isFollowUp,
+      'fromApp': instance.fromApp,
+      'surface': instance.surface,
     };
 
 _EveningPlanData _$EveningPlanDataFromJson(Map<String, dynamic> json) =>

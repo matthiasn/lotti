@@ -71,6 +71,21 @@ void main() {
     expect(changes, 1);
   });
 
+  testWidgets('an earlier showing of a card reads answered, without Change', (
+    tester,
+  ) async {
+    final messages = await pump(
+      tester,
+      const EveningPlanAnsweredLine(label: 'Must-do', summary: 'Tax return'),
+    );
+
+    expect(
+      find.textContaining('Tax return', findRichText: true),
+      findsOne,
+    );
+    expect(find.text(messages.dailyOsEveningPlanChange), findsNothing);
+  });
+
   testWidgets('a title reads the same with or without a source to open', (
     tester,
   ) async {

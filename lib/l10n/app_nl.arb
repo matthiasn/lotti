@@ -2328,7 +2328,6 @@
   "dailyOsEveningPlanSkipToCards": "Naar de kaarten",
   "dailyOsEveningPlanSomethingElse": "Iets anders",
   "dailyOsEveningPlanSomethingElseHint": "In je eigen woorden",
-  "dailyOsEveningPlanSpaceAppointments": "Op {day}: {appointments}.",
   "dailyOsEveningPlanSpaceFree": "Ongeveer {free} vrij.",
   "dailyOsEveningPlanSpaceNoAppointments": "Geen afspraken op {day}.",
   "dailyOsEveningPlanStartNow": "Morgen plannen",

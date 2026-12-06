@@ -1,14 +1,15 @@
 import 'package:collection/collection.dart';
 import 'package:lotti/classes/evening_plan.dart';
 import 'package:lotti/features/daily_os_next/logic/evening_plan_session.dart';
+import 'package:lotti/features/daily_os_next/logic/evening_plan_thread.dart';
 
 /// What one spoken or typed answer came to: the plan with every card it
 /// filled, and what the agent says or does beside it.
 class EveningPlanTurnResult {
   const new({
     required this.plan,
-    this.reply,
-    this.followUp,
+    this.say,
+    this.parts = const [],
     this.note,
     this.confirm = false,
     this.stop = false,
@@ -16,12 +17,12 @@ class EveningPlanTurnResult {
 
   final EveningPlanData plan;
 
-  /// One or two sentences back to the user, or null.
-  final String? reply;
+  /// The agent's words back to the user, or null.
+  final String? say;
 
-  /// A single follow-up question, or null — and always null once the
-  /// session's follow-ups are used up.
-  final String? followUp;
+  /// The planning cards the agent shows under its words, checked against
+  /// the plan: each a part of the planning catalog.
+  final List<Map<String, Object?>> parts;
 
   /// Something off the plan the user said, to be kept as a note.
   final String? note;
@@ -35,8 +36,8 @@ class EveningPlanTurnResult {
 
 /// The argument names of the planning turn's one tool call.
 abstract final class EveningPlanTurnArgs {
-  static const reply = 'reply';
-  static const followUp = 'follow_up';
+  static const say = 'say';
+  static const show = 'show';
   static const itemsNamed = 'items_named';
   static const carryOvers = 'carry_overs';
   static const mustDo = 'must_do';
@@ -57,6 +58,8 @@ abstract final class EveningPlanTurnArgs {
   static const decision = 'decision';
   static const movedTo = 'moved_to';
   static const outcome = 'outcome';
+  static const component = 'component';
+  static const options = 'options';
 }
 
 /// Applies the model's reading of what the user said — the [args] of its one
@@ -178,11 +181,10 @@ EveningPlanTurnResult applyEveningPlanTurn({
     }
   }
 
-  final followUp = _text(args[EveningPlanTurnArgs.followUp]);
   return EveningPlanTurnResult(
     plan: next,
-    reply: _text(args[EveningPlanTurnArgs.reply]),
-    followUp: plan.followUpsAsked < eveningPlanFollowUpLimit ? followUp : null,
+    say: _text(args[EveningPlanTurnArgs.say]),
+    parts: _parts(next, args[EveningPlanTurnArgs.show]),
     note: _text(args[EveningPlanTurnArgs.note]),
     // Only a plan that is ready to confirm can be confirmed in words: "yes"
     // said to an earlier card is that card's answer, not the plan's.
@@ -192,6 +194,55 @@ EveningPlanTurnResult applyEveningPlanTurn({
     stop: args[EveningPlanTurnArgs.stop] == true,
   );
 }
+
+/// The cards the agent asked to [show], as parts of the planning catalog.
+/// A card it may not show, an estimate of no plan item and quick replies
+/// without words are left out one by one; its words stand without them.
+/// Quick replies beside a step card are left out too: the card already
+/// answers, for free, what they would send to the model.
+List<Map<String, Object?>> _parts(EveningPlanData plan, Object? show) {
+  final parts = _shownParts(plan, show);
+  final asksCard = parts.any(
+    (part) => EveningPlanParts.stepCards.contains(part['component']),
+  );
+  return [
+    for (final part in parts)
+      if (!asksCard || part['component'] != EveningPlanParts.quickReplies) part,
+  ];
+}
+
+List<Map<String, Object?>> _shownParts(
+  EveningPlanData plan,
+  Object? show,
+) => [
+  for (final part in _maps(show))
+    if (_text(part[EveningPlanTurnArgs.component]) case final name?
+        when eveningPlanShowableNames.contains(name))
+      ?switch (name) {
+        EveningPlanParts.estimate => switch (_planItem(
+          plan,
+          _text(part[EveningPlanTurnArgs.item]),
+        )) {
+          final item? => eveningPlanPart(name, {
+            EveningPlanParts.itemProp: item.id,
+          }),
+          null => null,
+        },
+        EveningPlanParts.quickReplies => switch ([
+          for (final option
+              in (part[EveningPlanTurnArgs.options] is List
+                  ? part[EveningPlanTurnArgs.options]! as List
+                  : const <Object?>[]))
+            ?_text(option),
+        ].take(eveningPlanQuickRepliesMax).toList()) {
+          final options when options.isNotEmpty => eveningPlanPart(name, {
+            EveningPlanParts.optionsProp: options,
+          }),
+          _ => null,
+        },
+        _ => eveningPlanPart(name),
+      },
+];
 
 Iterable<Map<String, Object?>> _maps(Object? value) => value is List
     ? value.whereType<Map<Object?, Object?>>().map(

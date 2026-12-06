@@ -2329,7 +2329,6 @@
   "dailyOsEveningPlanSkipToCards": "Vai alle schede",
   "dailyOsEveningPlanSomethingElse": "Qualcos'altro",
   "dailyOsEveningPlanSomethingElseHint": "Con parole tue",
-  "dailyOsEveningPlanSpaceAppointments": "Appuntamenti {day}: {appointments}.",
   "dailyOsEveningPlanSpaceFree": "Circa {free} liberi.",
   "dailyOsEveningPlanSpaceNoAppointments": "Nessun appuntamento {day}.",
   "dailyOsEveningPlanStartNow": "Pianifica domani",

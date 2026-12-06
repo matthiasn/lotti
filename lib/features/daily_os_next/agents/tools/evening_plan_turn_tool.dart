@@ -4,46 +4,74 @@ import 'package:collection/collection.dart';
 import 'package:lotti/classes/evening_plan.dart';
 import 'package:lotti/features/ai/util/forced_tool_choice.dart';
 import 'package:lotti/features/daily_os_next/logic/evening_plan_session.dart';
+import 'package:lotti/features/daily_os_next/logic/evening_plan_thread.dart';
 import 'package:lotti/features/daily_os_next/logic/evening_plan_turn.dart';
 import 'package:openai_dart/openai_dart.dart';
 
 /// Name of the one tool a planning turn answers through.
 const eveningPlanTurnToolName = 'record_planning_turn';
 
-/// The most a planning turn may answer with: a reply of two sentences and a
-/// handful of short fields.
-const eveningPlanTurnMaxTokens = 700;
+/// The most a planning turn may answer with: a few sentences, the cards to
+/// show, and a handful of short fields.
+const eveningPlanTurnMaxTokens = 900;
 
 /// How many of the session's latest turns the model is shown.
-const eveningPlanTurnHistory = 6;
+const eveningPlanTurnHistory = 8;
 
 /// The planning agent's standing instructions. Static, so every turn of
 /// every session shares one cacheable prefix.
 const eveningPlanTurnSystemMessage =
-    'You help the user plan tomorrow in a short evening chat that should take '
-    'about three minutes. The app shows the cards and asks the questions. '
-    'You read what the user just said or typed and report it by calling '
-    '$eveningPlanTurnToolName exactly once, and respond with nothing else.\n'
+    "You are the user's planning companion in a short evening chat that "
+    'ends with a confirmed plan for tomorrow in about three minutes: what is '
+    'left from today, the one must-do, two or three more items that fit the '
+    'free time, rough estimates, what the must-do starts after and its first '
+    'small step, and a read-back the user saves.\n'
+    '\n'
+    'Each turn you read what the user just said or typed and call '
+    '$eveningPlanTurnToolName exactly once, and respond with nothing else. '
+    'say holds your words; show holds the cards drawn under them. Taps on a '
+    'card change the plan without you, so the plan you are shown is always '
+    'current.\n'
+    '\n'
+    'Cards you may show:\n'
+    '- ${EveningPlanParts.leftovers}: one decision per leftover from today '
+    '(tomorrow, move, drop).\n'
+    '- ${EveningPlanParts.mustDo}: pick the one thing that has to happen.\n'
+    '- ${EveningPlanParts.moreItems}: pick a few more items, with the budget '
+    'meter.\n'
+    '- ${EveningPlanParts.estimate} (item: a plan item id): rough time '
+    'chips.\n'
+    '- ${EveningPlanParts.startCue}: what the must-do comes after and its '
+    'first step.\n'
+    '- ${EveningPlanParts.review}: the whole plan, editable, with Save.\n'
+    "- ${EveningPlanParts.dayShape}: tomorrow's appointments and free time "
+    'at a glance.\n'
+    '- ${EveningPlanParts.budget}: planned time against free time.\n'
+    '- ${EveningPlanParts.planSoFar}: the plan as it stands, compact.\n'
+    '- ${EveningPlanParts.quickReplies} (options: up to '
+    "$eveningPlanQuickRepliesMax short answers in the user's words): for a "
+    'question of yours that no card answers; never beside a step card.\n'
     '\n'
     'Rules:\n'
-    '- Fill every field the words answer, also for steps the app has not '
-    'asked yet, so those steps can be skipped. Leave out every field the '
-    'words do not answer.\n'
+    '- Lead: end say with the one next question, and show the card that '
+    'answers it — usually the open card named in the prompt. Never more '
+    'than one question.\n'
+    '- say: at most three short sentences, warm and matter-of-fact, in the '
+    'language the user speaks. Do not read out what a card already shows.\n'
+    '- Fill every field the words answer, also for steps not asked yet, so '
+    'those steps are skipped. Leave out every field the words do not '
+    'answer.\n'
     "- Item titles are the user's own wording, shortened only by dropping "
     'filler. Never invent an item, an estimate, an appointment or a first '
     'step.\n'
     '- Refer to a leftover, candidate or plan item by its id when it has '
     'one.\n'
-    '- reply: at most two short sentences, supportive and matter-of-fact, in '
-    'the language the user speaks, and never a question. Leave it out when '
-    'nothing needs saying.\n'
-    '- follow_up: one single-sentence question, only when the current step '
-    'cannot be settled from what was said. Never more than one.\n'
+    '- When the planned time runs past the free time, say so once and show '
+    '${EveningPlanParts.budget}.\n'
     "- When the user talks about something that is not tomorrow's plan, put "
-    'it in note in their words and use reply to return to the plan.\n'
-    '- confirm is true only when the app has read the whole plan back and '
-    'the user clearly approves it. stop is true when the user wants to stop '
-    'for now.\n'
+    'it in note in their words and steer back to the plan in say.\n'
+    '- confirm is true only when the user clearly approves the plan as '
+    'read back. stop is true when the user wants to stop for now.\n'
     '- A dropped or moved leftover is a neutral decision; do not comment on '
     'it.';
 
@@ -53,18 +81,41 @@ const Tool eveningPlanTurnTool = Tool(
   function: FunctionDefinition(
     name: eveningPlanTurnToolName,
     description:
-        'Report what the user just said about tomorrow. You MUST call this '
-        'tool exactly once, and respond with nothing else.',
+        'Answer the user and report what they just said about tomorrow. '
+        'You MUST call this tool exactly once, and respond with nothing '
+        'else.',
     parameters: {
       'type': 'object',
       'properties': {
-        EveningPlanTurnArgs.reply: {
+        EveningPlanTurnArgs.say: {
           'type': 'string',
-          'description': 'At most two short sentences back to the user.',
+          'description':
+              'Your words to the user: at most three short sentences, ending '
+              'with the one next question.',
         },
-        EveningPlanTurnArgs.followUp: {
-          'type': 'string',
-          'description': 'One single-sentence question, only when needed.',
+        EveningPlanTurnArgs.show: {
+          'type': 'array',
+          'description': 'The cards to draw under your words, top to bottom.',
+          'items': {
+            'type': 'object',
+            'properties': {
+              EveningPlanTurnArgs.component: {
+                'type': 'string',
+                'enum': eveningPlanShowableNames,
+              },
+              EveningPlanTurnArgs.item: {
+                'type': 'string',
+                'description': 'For ${EveningPlanParts.estimate}: the item id.',
+              },
+              EveningPlanTurnArgs.options: {
+                'type': 'array',
+                'description':
+                    'For ${EveningPlanParts.quickReplies}: short answers.',
+                'items': {'type': 'string'},
+              },
+            },
+            'required': [EveningPlanTurnArgs.component],
+          },
         },
         EveningPlanTurnArgs.itemsNamed: {
           'type': 'array',
@@ -170,6 +221,7 @@ const Tool eveningPlanTurnTool = Tool(
         EveningPlanTurnArgs.confirm: {'type': 'boolean'},
         EveningPlanTurnArgs.stop: {'type': 'boolean'},
       },
+      'required': [EveningPlanTurnArgs.say],
     },
   ),
 );
@@ -215,21 +267,31 @@ Map<String, Object?> parseEveningPlanTurnCall(
   return decoded;
 }
 
-/// What the app asked at [step], in words for the model.
-String _asked(EveningPlanStep step) => switch (step) {
+/// The card the session has open in [plan], and what it asks, in words for
+/// the model.
+String _openCard(EveningPlanData plan) => switch (eveningPlanStep(plan)) {
   EveningPlanStep.opener =>
-    'How did today go, and what is on your mind for tomorrow?',
+    'none yet. The app asked how today went and what is on their mind for '
+        'tomorrow.',
   EveningPlanStep.leftovers =>
-    "What happens with each of today's unfinished items: tomorrow, move or "
-        'drop?',
-  EveningPlanStep.mustDo => 'If only one thing gets done tomorrow, which one?',
-  EveningPlanStep.furtherItems => 'What else should fit in tomorrow?',
-  EveningPlanStep.estimates => 'Roughly how long will this item take?',
+    "${EveningPlanParts.leftovers} — what happens with each of today's "
+        'unfinished items: tomorrow, move or drop?',
+  EveningPlanStep.mustDo =>
+    '${EveningPlanParts.mustDo} — if only one thing gets done tomorrow, '
+        'which one?',
+  EveningPlanStep.furtherItems =>
+    '${EveningPlanParts.moreItems} — what else should fit in tomorrow?',
+  EveningPlanStep.estimates =>
+    '${EveningPlanParts.estimate} (item: '
+        '${eveningPlanItemToEstimate(plan)?.id}) — roughly how long will it '
+        'take?',
   EveningPlanStep.startCue =>
-    'What does the must-do come after, and what is its first small step?',
-  EveningPlanStep.confirm => 'Here is the whole plan. Save it?',
+    '${EveningPlanParts.startCue} — what does the must-do come after, and '
+        'what is its first small step?',
+  EveningPlanStep.confirm =>
+    '${EveningPlanParts.review} — the whole plan is read back. Save it?',
   EveningPlanStep.done =>
-    'The plan is saved. The user may report on items or change the plan.',
+    'none. The plan is saved; the user may report on items or change it.',
 };
 
 // Written out rather than formatted by `intl`: the prompt is for the model,
@@ -256,7 +318,6 @@ String renderEveningPlanTurnPrompt({
   required String said,
 }) {
   final date = plan.planDate;
-  final step = eveningPlanStep(plan);
   final buffer = StringBuffer()
     ..writeln(
       'Plan for: ${date.toIso8601String().substring(0, 10)} '
@@ -319,12 +380,22 @@ String renderEveningPlanTurnPrompt({
       ..writeln()
       ..writeln('Said so far:');
     for (final turn in recent) {
-      buffer.writeln('${turn.fromUser ? 'User' : 'You'}: ${turn.text}');
+      final cards = [
+        for (final part in eveningPlanSurfaceParts(turn.surface))
+          part['component'],
+      ];
+      buffer.writeln(
+        [
+          if (turn.fromUser) 'User:' else if (turn.fromApp) 'App:' else 'You:',
+          if (turn.text.isNotEmpty) turn.text,
+          if (cards.isNotEmpty) '[showed ${cards.join(', ')}]',
+        ].join(' '),
+      );
     }
   }
   buffer
     ..writeln()
-    ..writeln('The app just asked: ${_asked(step)}')
+    ..writeln('Open card: ${_openCard(plan)}')
     ..writeln()
     ..writeln('The user now says:')
     ..write(said.trim());

@@ -40,9 +40,24 @@ final fullEveningPlan = EveningPlanData(
     EveningPlanTurn(step: 'opener', text: 'Busy day', fromUser: true),
     EveningPlanTurn(
       step: 'mustDo',
-      text: 'Which one?',
+      text: '',
       fromUser: false,
-      isFollowUp: true,
+      fromApp: true,
+      surface: {
+        'version': '1.0',
+        'createSurface': {
+          'surfaceId': 'turn-1',
+          'catalogId': 'https://lotti.app/catalogs/evening_plan.json',
+          'components': [
+            {
+              'id': 'root',
+              'component': 'Parts',
+              'children': ['p0'],
+            },
+            {'id': 'p0', 'component': 'MustDo'},
+          ],
+        },
+      },
     ),
   ],
   openerDone: true,

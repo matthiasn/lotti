@@ -5110,11 +5110,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dailyOsEveningPlanSomethingElseHint => 'Con parole tue';
 
   @override
-  String dailyOsEveningPlanSpaceAppointments(String day, String appointments) {
-    return 'Appuntamenti $day: $appointments.';
-  }
-
-  @override
   String dailyOsEveningPlanSpaceFree(String free) {
     return 'Circa $free liberi.';
   }

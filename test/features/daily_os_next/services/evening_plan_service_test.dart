@@ -15,6 +15,7 @@ import 'package:lotti/features/daily_os_next/agents/tools/evening_plan_turn_tool
 import 'package:lotti/features/daily_os_next/logic/day_agent_capture_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_shutdown_models.dart';
 import 'package:lotti/features/daily_os_next/logic/evening_plan_session.dart';
+import 'package:lotti/features/daily_os_next/logic/evening_plan_thread.dart';
 import 'package:lotti/features/daily_os_next/services/evening_plan_service.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:openai_dart/openai_dart.dart';
@@ -320,8 +321,10 @@ void main() {
       () async {
         answer = [
           _call({
-            'reply': 'Got it.',
-            'follow_up': 'What does it come after?',
+            'say': 'Got it. What does it come after?',
+            'show': [
+              {'component': 'StartCue'},
+            ],
             'must_do': 'the quarterly report',
             'estimates': [
               {'item': 'the quarterly report', 'minutes': 90},
@@ -342,20 +345,25 @@ void main() {
         expect(result.plan.mustDo!.title, 'the quarterly report');
         expect(result.plan.mustDo!.id, 'id-1');
         expect(result.plan.mustDo!.estimateMinutes, 90);
-        expect(result.plan.turns, const [
-          EveningPlanTurn(
-            step: 'opener',
-            text: 'Tomorrow the quarterly report, about ninety minutes.',
-            fromUser: true,
-          ),
-          EveningPlanTurn(step: 'opener', text: 'Got it.', fromUser: false),
-          EveningPlanTurn(
-            step: 'opener',
-            text: 'What does it come after?',
-            fromUser: false,
-            isFollowUp: true,
-          ),
-        ]);
+        expect(result.say, 'Got it. What does it come after?');
+        expect(
+          result.plan.turns.map((turn) => (turn.text, turn.fromUser)),
+          [
+            (
+              'Tomorrow the quarterly report, about ninety minutes.',
+              true,
+            ),
+            ('Got it. What does it come after?', false),
+          ],
+        );
+        expect(result.plan.turns.first.surface, isNull);
+        expect(
+          eveningPlanSurfaceParts(result.plan.turns[1].surface),
+          [
+            {'component': 'StartCue', 'id': 'p0'},
+          ],
+        );
+
         expect(sessionIds, ['session-1']);
         expect(
           prompts.single,
@@ -374,6 +382,36 @@ void main() {
         expect(await service.planFor(_planDay), isNull);
       },
     );
+
+    test('words that change the plan without a card show the plan so far; '
+        'words that change nothing show no card', () async {
+      answer = [
+        _call({'say': 'The report first.', 'must_do': 'the report'}),
+      ];
+      final changed = await atNow(
+        () => service.answer(
+          plan: plan,
+          context: const EveningPlanContext(),
+          text: 'The report has to happen',
+        ),
+      );
+      answer = [
+        _call({'say': 'Sure.'}),
+      ];
+      final unchanged = await atNow(
+        () => service.answer(
+          plan: changed.plan,
+          context: const EveningPlanContext(),
+          text: 'Thanks',
+        ),
+      );
+
+      expect(eveningPlanSurfaceParts(changed.plan.turns.last.surface), [
+        {'component': 'PlanSoFar', 'id': 'p0'},
+      ]);
+      expect(unchanged.plan.turns.last.text, 'Sure.');
+      expect(unchanged.plan.turns.last.surface, isNull);
+    });
 
     test('a note that was not stored fails the turn, so the words stay with '
         'the caller', () async {

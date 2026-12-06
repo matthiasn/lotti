@@ -2098,7 +2098,6 @@
   "dailyOsEveningPlanSkipToCards": "Přejít na karty",
   "dailyOsEveningPlanSomethingElse": "Něco jiného",
   "dailyOsEveningPlanSomethingElseHint": "Vlastními slovy",
-  "dailyOsEveningPlanSpaceAppointments": "Schůzky ({day}): {appointments}.",
   "dailyOsEveningPlanSpaceFree": "Volno je asi {free}.",
   "dailyOsEveningPlanSpaceNoAppointments": "Žádné schůzky ({day}).",
   "dailyOsEveningPlanStartNow": "Naplánovat zítřek",

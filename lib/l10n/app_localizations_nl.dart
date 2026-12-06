@@ -5076,11 +5076,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dailyOsEveningPlanSomethingElseHint => 'In je eigen woorden';
 
   @override
-  String dailyOsEveningPlanSpaceAppointments(String day, String appointments) {
-    return 'Op $day: $appointments.';
-  }
-
-  @override
   String dailyOsEveningPlanSpaceFree(String free) {
     return 'Ongeveer $free vrij.';
   }

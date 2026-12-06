@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/evening_plan.dart';
 import 'package:lotti/features/daily_os_next/agents/tools/evening_plan_turn_tool.dart';
 import 'package:lotti/features/daily_os_next/logic/evening_plan_session.dart';
+import 'package:lotti/features/daily_os_next/logic/evening_plan_thread.dart';
 import 'package:openai_dart/openai_dart.dart';
 
 ToolCall _call(String name, String arguments) => ToolCall(
@@ -87,12 +88,21 @@ void main() {
         ),
       ],
       turns: [
-        for (var turn = 1; turn <= 8; turn++)
+        for (var turn = 1; turn <= 9; turn++)
           EveningPlanTurn(
             step: 'opener',
             text: 'turn $turn',
             fromUser: turn.isOdd,
           ),
+        EveningPlanTurn(
+          step: 'leftovers',
+          text: '',
+          fromUser: false,
+          fromApp: true,
+          surface: composeEveningPlanSurface('turn-9', [
+            eveningPlanPart(EveningPlanParts.leftovers),
+          ]),
+        ),
       ],
     );
     final prompt = renderEveningPlanTurnPrompt(
@@ -130,15 +140,16 @@ void main() {
       expect(prompt, contains('- call — Call the plumber — dropped'));
     });
 
-    test('shows only the latest turns, then the question and the words', () {
+    test('shows only the latest turns with the cards they showed, then the '
+        'open card and the words', () {
       expect(prompt, isNot(contains('turn 2\n')));
       expect(prompt, contains('User: turn 3\nYou: turn 4\n'));
-      expect(prompt, contains('You: turn 8\n'));
+      expect(prompt, contains('User: turn 9\nApp: [showed Leftovers]\n'));
       expect(
         prompt,
         endsWith(
-          "The app just asked: What happens with each of today's unfinished "
-          'items: tomorrow, move or drop?\n'
+          "Open card: Leftovers — what happens with each of today's "
+          'unfinished items: tomorrow, move or drop?\n'
           '\n'
           'The user now says:\n'
           'Move the plants to tomorrow.',
@@ -146,40 +157,42 @@ void main() {
       );
     });
 
-    test('tells the model what the app just asked, at every step', () {
+    test('names the open card at every step', () {
       final day = DateTime(2024, 3, 16);
       const item = EveningPlanItem(id: 'a', title: 'A');
       final sized = item.copyWith(estimateMinutes: 30);
       final ready = sized.copyWith(startCue: 'after coffee', firstStep: 'open');
       final asked = {
-        'How did today go': EveningPlanData(planDate: day),
-        'If only one thing gets done tomorrow': EveningPlanData(
+        'none yet. The app asked how today went': EveningPlanData(
+          planDate: day,
+        ),
+        'MustDo — if only one thing gets done tomorrow': EveningPlanData(
           planDate: day,
           openerDone: true,
         ),
-        'Roughly how long will this item take': EveningPlanData(
+        'Estimate (item: a) — roughly how long': EveningPlanData(
           planDate: day,
           openerDone: true,
           items: const [item],
         ),
-        'What else should fit in tomorrow': EveningPlanData(
+        'MoreItems — what else should fit in tomorrow': EveningPlanData(
           planDate: day,
           openerDone: true,
           items: [sized],
         ),
-        'What does the must-do come after': EveningPlanData(
+        'StartCue — what does the must-do come after': EveningPlanData(
           planDate: day,
           openerDone: true,
           furtherItemsDone: true,
           items: [sized],
         ),
-        'Here is the whole plan. Save it?': EveningPlanData(
+        'Review — the whole plan is read back. Save it?': EveningPlanData(
           planDate: day,
           openerDone: true,
           furtherItemsDone: true,
           items: [ready],
         ),
-        'The plan is saved.': EveningPlanData(
+        'none. The plan is saved': EveningPlanData(
           planDate: day,
           openerDone: true,
           furtherItemsDone: true,
@@ -195,7 +208,7 @@ void main() {
             context: const EveningPlanContext(),
             said: 'x',
           ),
-          contains('The app just asked: $question'),
+          contains('Open card: $question'),
           reason: '${eveningPlanStep(plan)}',
         );
       }
@@ -217,7 +230,7 @@ void main() {
       expect(empty, isNot(contains('Said so far:')));
       expect(
         empty,
-        contains('The app just asked: How did today go, and what is on your'),
+        contains('Open card: none yet. The app asked how today went'),
       );
     });
   });

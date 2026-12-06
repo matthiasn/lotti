@@ -33,9 +33,6 @@ enum AudioCaptureIntent {
 
   /// A refine pass over an existing plan.
   dayRefine,
-
-  /// An answer spoken in the evening planning chat.
-  eveningPlan,
 }
 
 /// Localizable capture failures surfaced by the UI.

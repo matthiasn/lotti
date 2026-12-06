@@ -5126,11 +5126,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsEveningPlanSomethingElseHint => 'Cu propriile cuvinte';
 
   @override
-  String dailyOsEveningPlanSpaceAppointments(String day, String appointments) {
-    return 'Întâlniri $day: $appointments.';
-  }
-
-  @override
   String dailyOsEveningPlanSpaceFree(String free) {
     return 'Aproximativ $free libere.';
   }

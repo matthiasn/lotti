@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/evening_plan.dart';
 import 'package:lotti/features/daily_os_next/logic/evening_plan_session.dart';
+import 'package:lotti/features/daily_os_next/logic/evening_plan_thread.dart';
 
 void main() {
   final planDate = DateTime(2024, 3, 16);
@@ -335,7 +336,7 @@ void main() {
       expect(plan.items.map((item) => item.id), ['report', 'call']);
     });
 
-    test('counts only the agent follow-up questions', () {
+    test("stores a turn's cards as its A2UI surface, words alone without", () {
       final plan = empty
           .addTurn(
             step: EveningPlanStep.opener,
@@ -343,23 +344,85 @@ void main() {
             fromUser: true,
           )
           .addTurn(
-            step: EveningPlanStep.opener,
-            text: 'Got it.',
-            fromUser: false,
-          )
-          .addTurn(
             step: EveningPlanStep.mustDo,
             text: 'Which one, if only one gets done?',
             fromUser: false,
-            isFollowUp: true,
+            parts: [eveningPlanPart(EveningPlanParts.mustDo)],
           );
 
-      expect(plan.followUpsAsked, 1);
-      expect(plan.turns.map((turn) => turn.step), [
-        'opener',
-        'opener',
-        'mustDo',
+      expect(plan.turns.first.surface, isNull);
+      expect(plan.answersTaken, 1);
+      final surface = plan.turns.last.surface;
+      expect(
+        (surface!['createSurface']! as Map)['surfaceId'],
+        eveningPlanSurfaceId(1),
+      );
+      expect(eveningPlanSurfaceParts(surface), [
+        {'component': EveningPlanParts.mustDo, 'id': 'p0'},
       ]);
+    });
+  });
+
+  group('askOpenCard', () {
+    List<String?> cards(EveningPlanData plan) => [
+      for (final turn in plan.turns)
+        for (final part in eveningPlanSurfaceParts(turn.surface))
+          part['component'] as String?,
+    ];
+
+    test('asks a fresh session its opener, once', () {
+      final plan = empty.askOpenCard();
+
+      expect(plan.turns.single.fromApp, isTrue);
+      expect(plan.turns.single.step, EveningPlanStep.opener.name);
+      expect(cards(plan), [EveningPlanParts.opener]);
+      expect(plan.askOpenCard(), plan);
+    });
+
+    test('asks the must-do with the day beside it once the opener is done', () {
+      final plan = empty.askOpenCard().copyWith(openerDone: true).askOpenCard();
+
+      expect(cards(plan), [
+        EveningPlanParts.opener,
+        EveningPlanParts.dayShape,
+        EveningPlanParts.mustDo,
+      ]);
+    });
+
+    test('asks each estimate for its own item', () {
+      final plan = empty
+          .copyWith(openerDone: true)
+          .chooseMustDo(report)
+          .askOpenCard();
+
+      final estimate = eveningPlanSurfaceParts(plan.turns.last.surface).single;
+      expect(estimate, {
+        'component': EveningPlanParts.estimate,
+        EveningPlanParts.itemProp: 'report',
+        'id': 'p0',
+      });
+    });
+
+    test('asks nothing when the agent already showed the open card', () {
+      final plan = empty
+          .copyWith(openerDone: true)
+          .addTurn(
+            step: EveningPlanStep.mustDo,
+            text: 'What has to happen?',
+            fromUser: false,
+            parts: [
+              eveningPlanPart(EveningPlanParts.mustDo),
+              eveningPlanPart(EveningPlanParts.budget),
+            ],
+          );
+
+      expect(plan.askOpenCard(), plan);
+    });
+
+    test('asks nothing of a saved plan', () {
+      final plan = empty.copyWith(confirmedAt: DateTime(2024, 3, 15, 21));
+
+      expect(plan.askOpenCard(), plan);
     });
   });
 

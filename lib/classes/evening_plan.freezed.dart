@@ -599,8 +599,11 @@ as DateTime?,
 /// @nodoc
 mixin _$EveningPlanTurn {
 
- String get step; String get text; bool get fromUser;/// One of the agent's few follow-up questions outside the cards.
- bool get isFollowUp;
+ String get step; String get text; bool get fromUser;/// The app asked the open card's question itself, after a tap and
+/// without a model: [text] is empty and the words are the step's own.
+ bool get fromApp;/// The cards shown under the turn: an A2UI v1.0 `createSurface` message
+/// of the planning catalog, or null for words alone.
+ Map<String, dynamic>? get surface;
 /// Create a copy of EveningPlanTurn
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -614,20 +617,20 @@ $EveningPlanTurnCopyWith<EveningPlanTurn> get copyWith => _$EveningPlanTurnCopyW
 @override
 bool operator ==(Object other) {
   final _this = this as EveningPlanTurn;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is EveningPlanTurn&&(identical(other.step, _this.step) || other.step == _this.step)&&(identical(other.text, _this.text) || other.text == _this.text)&&(identical(other.fromUser, _this.fromUser) || other.fromUser == _this.fromUser)&&(identical(other.isFollowUp, _this.isFollowUp) || other.isFollowUp == _this.isFollowUp));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is EveningPlanTurn&&(identical(other.step, _this.step) || other.step == _this.step)&&(identical(other.text, _this.text) || other.text == _this.text)&&(identical(other.fromUser, _this.fromUser) || other.fromUser == _this.fromUser)&&(identical(other.fromApp, _this.fromApp) || other.fromApp == _this.fromApp)&&const DeepCollectionEquality().equals(other.surface, _this.surface));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
   final _this = this as EveningPlanTurn;
-  return Object.hash(runtimeType,_this.step,_this.text,_this.fromUser,_this.isFollowUp);
+  return Object.hash(runtimeType,_this.step,_this.text,_this.fromUser,_this.fromApp,const DeepCollectionEquality().hash(_this.surface));
 }
 
 @override
 String toString() {
   final _this = this as EveningPlanTurn;
-  return 'EveningPlanTurn(step: ${_this.step}, text: ${_this.text}, fromUser: ${_this.fromUser}, isFollowUp: ${_this.isFollowUp})';
+  return 'EveningPlanTurn(step: ${_this.step}, text: ${_this.text}, fromUser: ${_this.fromUser}, fromApp: ${_this.fromApp}, surface: ${_this.surface})';
 }
 
 
@@ -638,7 +641,7 @@ abstract mixin class $EveningPlanTurnCopyWith<$Res>  {
   factory $EveningPlanTurnCopyWith(EveningPlanTurn value, $Res Function(EveningPlanTurn) _then) = _$EveningPlanTurnCopyWithImpl;
 @useResult
 $Res call({
- String step, String text, bool fromUser, bool isFollowUp
+ String step, String text, bool fromUser, bool fromApp, Map<String, dynamic>? surface
 });
 
 
@@ -655,13 +658,14 @@ class _$EveningPlanTurnCopyWithImpl<$Res>
 
 /// Create a copy of EveningPlanTurn
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? step = null,Object? text = null,Object? fromUser = null,Object? isFollowUp = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? step = null,Object? text = null,Object? fromUser = null,Object? fromApp = null,Object? surface = freezed,}) {
   return _then(EveningPlanTurn(
 step: null == step ? _self.step : step // ignore: cast_nullable_to_non_nullable
 as String,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
 as String,fromUser: null == fromUser ? _self.fromUser : fromUser // ignore: cast_nullable_to_non_nullable
-as bool,isFollowUp: null == isFollowUp ? _self.isFollowUp : isFollowUp // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,fromApp: null == fromApp ? _self.fromApp : fromApp // ignore: cast_nullable_to_non_nullable
+as bool,surface: freezed == surface ? _self.surface : surface // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>?,
   ));
 }
 
@@ -746,10 +750,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String step,  String text,  bool fromUser,  bool isFollowUp)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( String step,  String text,  bool fromUser,  bool fromApp,  Map<String, dynamic>? surface)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _EveningPlanTurn() when $default != null:
-return $default(_that.step,_that.text,_that.fromUser,_that.isFollowUp);case _:
+return $default(_that.step,_that.text,_that.fromUser,_that.fromApp,_that.surface);case _:
   return orElse();
 
 }
@@ -767,10 +771,10 @@ return $default(_that.step,_that.text,_that.fromUser,_that.isFollowUp);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String step,  String text,  bool fromUser,  bool isFollowUp)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( String step,  String text,  bool fromUser,  bool fromApp,  Map<String, dynamic>? surface)  $default,) {final _that = this;
 switch (_that) {
 case _EveningPlanTurn():
-return $default(_that.step,_that.text,_that.fromUser,_that.isFollowUp);case _:
+return $default(_that.step,_that.text,_that.fromUser,_that.fromApp,_that.surface);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -787,10 +791,10 @@ return $default(_that.step,_that.text,_that.fromUser,_that.isFollowUp);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String step,  String text,  bool fromUser,  bool isFollowUp)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( String step,  String text,  bool fromUser,  bool fromApp,  Map<String, dynamic>? surface)?  $default,) {final _that = this;
 switch (_that) {
 case _EveningPlanTurn() when $default != null:
-return $default(_that.step,_that.text,_that.fromUser,_that.isFollowUp);case _:
+return $default(_that.step,_that.text,_that.fromUser,_that.fromApp,_that.surface);case _:
   return null;
 
 }
@@ -802,14 +806,28 @@ return $default(_that.step,_that.text,_that.fromUser,_that.isFollowUp);case _:
 @JsonSerializable()
 
 class _EveningPlanTurn implements EveningPlanTurn {
-  const _EveningPlanTurn({required this.step, required this.text, required this.fromUser, this.isFollowUp = false});
+  const _EveningPlanTurn({required this.step, required this.text, required this.fromUser, this.fromApp = false,  Map<String, dynamic>? surface}): _surface = surface;
   factory _EveningPlanTurn.fromJson(Map<String, dynamic> json) => _$EveningPlanTurnFromJson(json);
 
 @override final  String step;
 @override final  String text;
 @override final  bool fromUser;
-/// One of the agent's few follow-up questions outside the cards.
-@override@JsonKey() final  bool isFollowUp;
+/// The app asked the open card's question itself, after a tap and
+/// without a model: [text] is empty and the words are the step's own.
+@override@JsonKey() final  bool fromApp;
+/// The cards shown under the turn: an A2UI v1.0 `createSurface` message
+/// of the planning catalog, or null for words alone.
+ final  Map<String, dynamic>? _surface;
+/// The cards shown under the turn: an A2UI v1.0 `createSurface` message
+/// of the planning catalog, or null for words alone.
+@override Map<String, dynamic>? get surface {
+  final value = _surface;
+  if (value == null) return null;
+  if (_surface is EqualUnmodifiableMapView) return _surface;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableMapView(value);
+}
+
 
 /// Create a copy of EveningPlanTurn
 /// with the given fields replaced by the non-null parameter values.
@@ -824,18 +842,18 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EveningPlanTurn&&(identical(other.step, step) || other.step == step)&&(identical(other.text, text) || other.text == text)&&(identical(other.fromUser, fromUser) || other.fromUser == fromUser)&&(identical(other.isFollowUp, isFollowUp) || other.isFollowUp == isFollowUp));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _EveningPlanTurn&&(identical(other.step, step) || other.step == step)&&(identical(other.text, text) || other.text == text)&&(identical(other.fromUser, fromUser) || other.fromUser == fromUser)&&(identical(other.fromApp, fromApp) || other.fromApp == fromApp)&&const DeepCollectionEquality().equals(other.surface, _surface));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
 int get hashCode {
-    return Object.hash(runtimeType,step,text,fromUser,isFollowUp);
+    return Object.hash(runtimeType,step,text,fromUser,fromApp,const DeepCollectionEquality().hash(_surface));
 }
 
 @override
 String toString() {
-    return 'EveningPlanTurn(step: $step, text: $text, fromUser: $fromUser, isFollowUp: $isFollowUp)';
+    return 'EveningPlanTurn(step: $step, text: $text, fromUser: $fromUser, fromApp: $fromApp, surface: $surface)';
 }
 
 
@@ -846,7 +864,7 @@ abstract mixin class _$EveningPlanTurnCopyWith<$Res> implements $EveningPlanTurn
   factory _$EveningPlanTurnCopyWith(_EveningPlanTurn value, $Res Function(_EveningPlanTurn) _then) = __$EveningPlanTurnCopyWithImpl;
 @override @useResult
 $Res call({
- String step, String text, bool fromUser, bool isFollowUp
+ String step, String text, bool fromUser, bool fromApp, Map<String, dynamic>? surface
 });
 
 
@@ -863,13 +881,14 @@ class __$EveningPlanTurnCopyWithImpl<$Res>
 
 /// Create a copy of EveningPlanTurn
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? step = null,Object? text = null,Object? fromUser = null,Object? isFollowUp = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? step = null,Object? text = null,Object? fromUser = null,Object? fromApp = null,Object? surface = freezed,}) {
   return _then(_EveningPlanTurn(
 step: null == step ? _self.step : step // ignore: cast_nullable_to_non_nullable
 as String,text: null == text ? _self.text : text // ignore: cast_nullable_to_non_nullable
 as String,fromUser: null == fromUser ? _self.fromUser : fromUser // ignore: cast_nullable_to_non_nullable
-as bool,isFollowUp: null == isFollowUp ? _self.isFollowUp : isFollowUp // ignore: cast_nullable_to_non_nullable
-as bool,
+as bool,fromApp: null == fromApp ? _self.fromApp : fromApp // ignore: cast_nullable_to_non_nullable
+as bool,surface: freezed == surface ? _self._surface : surface // ignore: cast_nullable_to_non_nullable
+as Map<String, dynamic>?,
   ));
 }
 

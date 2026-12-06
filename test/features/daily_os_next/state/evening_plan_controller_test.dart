@@ -7,6 +7,7 @@ import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/evening_plan.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_slots.dart';
 import 'package:lotti/features/daily_os_next/logic/evening_plan_session.dart';
+import 'package:lotti/features/daily_os_next/logic/evening_plan_thread.dart';
 import 'package:lotti/features/daily_os_next/logic/evening_plan_turn.dart';
 import 'package:lotti/features/daily_os_next/services/evening_plan_service.dart';
 import 'package:lotti/features/daily_os_next/state/evening_plan_controller.dart';
@@ -115,7 +116,7 @@ void main() {
     final (container, _) = await session();
 
     verify(() => service.open(_day)).called(1);
-    expect(stateOf(container).plan, opened);
+    expect(stateOf(container).plan, opened.askOpenCard());
     expect(stateOf(container).step, EveningPlanStep.opener);
     expect(saved, isEmpty);
   });
@@ -138,6 +139,35 @@ void main() {
     expect(confirmed, isEmpty);
     // The must-do has no estimate yet: that is the next card.
     expect(stateOf(container).step, EveningPlanStep.estimates);
+  });
+
+  test('a tap asks the next card itself, without the model', () async {
+    final (container, controller) = await session();
+
+    await controller.skipOpener();
+    await controller.decideCarryOver('left', EveningCarryOverDecision.drop);
+    await controller.chooseMustDo(_tax);
+
+    final asked = [
+      for (final turn in stateOf(container).plan.turns)
+        if (turn.fromApp)
+          for (final part in eveningPlanSurfaceParts(turn.surface))
+            part['component'],
+    ];
+    expect(asked, [
+      EveningPlanParts.opener,
+      EveningPlanParts.leftovers,
+      EveningPlanParts.dayShape,
+      EveningPlanParts.mustDo,
+      EveningPlanParts.estimate,
+    ]);
+    verifyNever(
+      () => service.answer(
+        plan: any(named: 'plan'),
+        context: any(named: 'context'),
+        text: any(named: 'text'),
+      ),
+    );
   });
 
   test('a tap that changes nothing stores nothing', () async {
@@ -263,7 +293,7 @@ void main() {
 
       verify(
         () => service.answer(
-          plan: opened,
+          plan: opened.askOpenCard(),
           context: any(named: 'context'),
           text: 'The tax return has to happen',
         ),
@@ -303,6 +333,33 @@ void main() {
       },
     );
 
+    test('a turn that leaves the open card out is followed by the app asking '
+        'it', () async {
+      final (container, controller) = await session();
+      stubAnswer(
+        (plan) => EveningPlanTurnResult(
+          plan: plan
+              .copyWith(openerDone: true, carryOvers: const [])
+              .addTurn(
+                step: EveningPlanStep.opener,
+                text: 'Noted.',
+                fromUser: false,
+              ),
+        ),
+      );
+
+      await controller.say('Busy day');
+
+      final turns = stateOf(container).plan.turns;
+      expect(turns[turns.length - 2].text, 'Noted.');
+      expect(turns.last.fromApp, isTrue);
+      expect(
+        eveningPlanSurfaceParts(turns.last.surface).map((p) => p['component']),
+        [EveningPlanParts.dayShape, EveningPlanParts.mustDo],
+      );
+      expect(saved.single, stateOf(container).plan);
+    });
+
     test('"yes, save it" confirms and "stop for now" leaves a draft', () async {
       final (container, controller) = await session();
       stubAnswer(
@@ -336,7 +393,7 @@ void main() {
 
       expect(stateOf(container).failure, EveningPlanFailure.noModel);
       expect(stateOf(container).thinking, isFalse);
-      expect(stateOf(container).plan, opened);
+      expect(stateOf(container).plan, opened.askOpenCard());
       verifyNever(
         () => logger.error(
           any(),
@@ -366,7 +423,7 @@ void main() {
       expect(await controller.say('Tax return'), isFalse);
 
       expect(stateOf(container).failure, EveningPlanFailure.notUnderstood);
-      expect(stateOf(container).plan, opened);
+      expect(stateOf(container).plan, opened.askOpenCard());
       expect(saved, isEmpty);
       verify(
         () => logger.error(

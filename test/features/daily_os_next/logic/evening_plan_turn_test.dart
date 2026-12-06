@@ -33,7 +33,7 @@ void main() {
     );
 
     final result = apply(plan, {
-      'reply': 'Got it, the report comes first.',
+      'say': 'Got it, the report comes first.',
       'items_named': [
         {'title': 'the quarterly report thing', 'minutes': 90},
         {'title': 'ring the plumber'},
@@ -51,7 +51,7 @@ void main() {
       'first_step': 'open the draft',
     });
 
-    expect(result.reply, 'Got it, the report comes first.');
+    expect(result.say, 'Got it, the report comes first.');
     expect(result.plan.items.map((item) => item.title), [
       'the quarterly report thing',
       'ring the plumber',
@@ -245,7 +245,8 @@ void main() {
       'first_step': 'open the draft',
     });
 
-    expect(result.reply, isNull);
+    expect(result.say, isNull);
+    expect(result.parts, isEmpty);
     expect(
       result.plan,
       plan.updateItem(report.copyWith(firstStep: 'open the draft')),
@@ -314,18 +315,70 @@ void main() {
     });
   });
 
-  test('drops the follow-up once four were asked', () {
-    var plan = empty;
-    for (var asked = 0; asked < eveningPlanFollowUpLimit; asked++) {
-      expect(apply(plan, {'follow_up': 'Which one?'}).followUp, 'Which one?');
-      plan = plan.addTurn(
-        step: EveningPlanStep.mustDo,
-        text: 'Which one?',
-        fromUser: false,
-        isFollowUp: true,
-      );
-    }
+  group('show', () {
+    final planned = empty.copyWith(items: const [report]);
 
-    expect(apply(plan, {'follow_up': 'Which one?'}).followUp, isNull);
+    test('keeps the cards the agent may show, in order', () {
+      final result = apply(planned, {
+        'say': 'How long will the report take?',
+        'show': [
+          {'component': 'DayShape'},
+          {'component': 'Budget'},
+          {
+            'component': 'QuickReplies',
+            'options': [' An hour ', '', 'Two hours', 'All day', 'More', 4],
+          },
+        ],
+      });
+
+      expect(result.parts, [
+        {'component': 'DayShape'},
+        {'component': 'Budget'},
+        {
+          'component': 'QuickReplies',
+          'options': ['An hour', 'Two hours', 'All day'],
+        },
+      ]);
+    });
+
+    test('an estimate names its plan item, and quick replies beside a step '
+        'card are left out: the card answers for free', () {
+      final result = apply(planned, {
+        'say': 'How long will the report take?',
+        'show': [
+          {'component': 'Estimate', 'item': 'Finish the report'},
+          {
+            'component': 'QuickReplies',
+            'options': ['An hour'],
+          },
+          {'component': 'PlanSoFar'},
+        ],
+      });
+
+      expect(result.parts, [
+        {'component': 'Estimate', 'item': 'report'},
+        {'component': 'PlanSoFar'},
+      ]);
+    });
+
+    test('leaves out what it may not show, one by one', () {
+      final result = apply(planned, {
+        'say': 'Next?',
+        'show': [
+          {'component': 'Opener'},
+          {'component': 'Chart'},
+          {'component': 'Estimate', 'item': 'nobody'},
+          {'component': 'QuickReplies', 'options': <String>[]},
+          {'component': 7},
+          'MustDo',
+          {'component': 'MustDo'},
+        ],
+      });
+
+      expect(result.say, 'Next?');
+      expect(result.parts, [
+        {'component': 'MustDo'},
+      ]);
+    });
   });
 }

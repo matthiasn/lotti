@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:collection/collection.dart';
 import 'package:lotti/classes/evening_plan.dart';
+import 'package:lotti/features/daily_os_next/logic/evening_plan_thread.dart';
 
 /// The steps of an evening planning session, in the order they are asked.
 enum EveningPlanStep {
@@ -35,15 +36,20 @@ typedef EveningAppointment = ({String title, DateTime start, DateTime end});
 
 /// What a session knows about the planned day beside the plan itself, loaded
 /// once before the opener: its fixed [appointments], and the [suggestions] —
-/// tasks due soon and goals that need attention — offered as optional chips.
+/// tasks due soon and goals that need attention — offered as optional chips —
+/// and the [workingDay] the free time is counted in.
 class EveningPlanContext {
   const new({
     this.appointments = const [],
     this.suggestions = const [],
+    this.workingDay,
   });
 
   final List<EveningAppointment> appointments;
   final List<EveningPlanItem> suggestions;
+
+  /// The working hours of the planned day; null when they cannot be read.
+  final ({DateTime start, DateTime end})? workingDay;
 }
 
 /// How many optional chips — due tasks and goals — a card offers at most.
@@ -55,9 +61,6 @@ const eveningPlanTurnSoftCap = 20;
 
 /// How many further items a plan holds by default, beside the must-do.
 const eveningPlanFurtherItemLimit = 3;
-
-/// How many follow-up questions the agent may ask outside the cards.
-const eveningPlanFollowUpLimit = 4;
 
 /// The estimates the Estimate card offers, in minutes.
 const eveningPlanEstimateChoices = [15, 30, 60, 120];
@@ -291,12 +294,14 @@ extension EveningPlanEdits on EveningPlanData {
     ],
   );
 
-  /// Adds one thing said outside the cards to the session's record.
+  /// Adds one turn to the chat: [parts] are the planning cards shown under
+  /// it, stored as the turn's A2UI surface.
   EveningPlanData addTurn({
     required EveningPlanStep step,
     required String text,
     required bool fromUser,
-    bool isFollowUp = false,
+    bool fromApp = false,
+    List<Map<String, Object?>> parts = const [],
   }) => copyWith(
     turns: [
       ...turns,
@@ -304,16 +309,81 @@ extension EveningPlanEdits on EveningPlanData {
         step: step.name,
         text: text,
         fromUser: fromUser,
-        isFollowUp: isFollowUp,
+        fromApp: fromApp,
+        surface: parts.isEmpty
+            ? null
+            : composeEveningPlanSurface(
+                eveningPlanSurfaceId(turns.length),
+                parts,
+              ),
       ),
     ],
   );
 
+  /// Asks the open card when the chat has not shown it yet: after a tap, or
+  /// after a model turn that left it out. The app's own question needs no
+  /// model, so a tap stays free, and no session can end without the card
+  /// that settles its step. A saved plan is asked nothing.
+  EveningPlanData askOpenCard() {
+    if (isConfirmed) return this;
+    final step = eveningPlanStep(this);
+    final card = _openCardParts(
+      step,
+    ).map(eveningPlanCardKey).nonNulls.lastOrNull;
+    if (card == null || card == eveningPlanLastCardKey(turns)) return this;
+    return askCard(step);
+  }
+
+  /// Asks the card of [step] at the end of the chat, as the app's own turn.
+  EveningPlanData askCard(EveningPlanStep step) {
+    final parts = _openCardParts(step);
+    return parts.isEmpty
+        ? this
+        : addTurn(
+            step: step,
+            text: '',
+            fromUser: false,
+            fromApp: true,
+            parts: parts,
+          );
+  }
+
+  /// Whether the chat shows the card of [step] anywhere.
+  bool showsCard(EveningPlanStep step) =>
+      _openCardParts(step)
+          .map(eveningPlanCardKey)
+          .nonNulls
+          .any((card) => eveningPlanLatestShowing(turns, card) != null);
+
+  /// What the app shows when it asks [step] itself.
+  List<Map<String, Object?>> _openCardParts(EveningPlanStep step) =>
+      switch (step) {
+        EveningPlanStep.opener => [eveningPlanPart(EveningPlanParts.opener)],
+        EveningPlanStep.leftovers => [
+          eveningPlanPart(EveningPlanParts.leftovers),
+        ],
+        EveningPlanStep.mustDo => [
+          eveningPlanPart(EveningPlanParts.dayShape),
+          eveningPlanPart(EveningPlanParts.mustDo),
+        ],
+        EveningPlanStep.furtherItems => [
+          eveningPlanPart(EveningPlanParts.moreItems),
+        ],
+        EveningPlanStep.estimates => [
+          if (eveningPlanItemToEstimate(this) case final item?)
+            eveningPlanPart(EveningPlanParts.estimate, {
+              EveningPlanParts.itemProp: item.id,
+            }),
+        ],
+        EveningPlanStep.startCue => [
+          eveningPlanPart(EveningPlanParts.startCue),
+        ],
+        EveningPlanStep.confirm => [eveningPlanPart(EveningPlanParts.review)],
+        EveningPlanStep.done => const [],
+      };
+
   /// How many spoken or typed answers the session has taken so far.
   int get answersTaken => turns.where((turn) => turn.fromUser).length;
-
-  /// How many follow-up questions the agent has asked so far.
-  int get followUpsAsked => turns.where((turn) => turn.isFollowUp).length;
 }
 
 /// The hour a planning evening ends: before it, "tonight" is still the

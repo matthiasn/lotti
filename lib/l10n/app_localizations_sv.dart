@@ -5058,11 +5058,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsEveningPlanSomethingElseHint => 'Med egna ord';
 
   @override
-  String dailyOsEveningPlanSpaceAppointments(String day, String appointments) {
-    return 'På $day: $appointments.';
-  }
-
-  @override
   String dailyOsEveningPlanSpaceFree(String free) {
     return 'Ungefär $free ledig tid.';
   }

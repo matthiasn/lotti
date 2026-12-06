@@ -3485,17 +3485,6 @@
   "dailyOsEveningPlanSkipToCards": "Skip to cards",
   "dailyOsEveningPlanSomethingElse": "Something else",
   "dailyOsEveningPlanSomethingElseHint": "In your own words",
-  "dailyOsEveningPlanSpaceAppointments": "On {day}: {appointments}.",
-  "@dailyOsEveningPlanSpaceAppointments": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "appointments": {
-        "type": "String"
-      }
-    }
-  },
   "dailyOsEveningPlanSpaceFree": "About {free} free.",
   "@dailyOsEveningPlanSpaceFree": {
     "placeholders": {

@@ -18,6 +18,7 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_shutdown_s
 import 'package:lotti/features/daily_os_next/agents/tools/evening_plan_turn_tool.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_shutdown_models.dart';
 import 'package:lotti/features/daily_os_next/logic/evening_plan_session.dart';
+import 'package:lotti/features/daily_os_next/logic/evening_plan_thread.dart';
 import 'package:lotti/features/daily_os_next/logic/evening_plan_turn.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:openai_dart/openai_dart.dart';
@@ -109,13 +110,14 @@ class EveningPlanService {
   Future<EveningPlanSession> open(DateTime planDate) async {
     final day = localDay(planDate);
     final appointments = await _appointments(day);
+    final workingDay = _workingDay(day);
     final stored = await planFor(day);
     final plan =
         stored?.data ??
         EveningPlanData(
           planDate: day,
           sessionId: _newId(),
-          freeMinutes: _freeMinutes(day, appointments),
+          freeMinutes: _freeMinutes(workingDay, appointments),
           carryOvers: await _leftovers(
             DateTime(day.year, day.month, day.day - 1),
           ),
@@ -125,6 +127,7 @@ class EveningPlanService {
       context: EveningPlanContext(
         appointments: appointments,
         suggestions: await _suggestions(day, plan),
+        workingDay: workingDay,
       ),
     );
   }
@@ -162,30 +165,38 @@ class EveningPlanService {
       suggestions: context.suggestions,
     );
     var next = result.plan;
-    final reply = result.reply;
-    if (reply != null) {
-      next = next.addTurn(step: step, text: reply, fromUser: false);
-    }
-    final followUp = result.followUp;
-    if (followUp != null) {
+    final say = result.say;
+    // Words that changed the plan show it, so a decision is on screen as a
+    // fact and not only in the agent's paraphrase.
+    final parts = result.parts.isEmpty && _changed(plan, next)
+        ? [eveningPlanPart(EveningPlanParts.planSoFar)]
+        : result.parts;
+    if (say != null || parts.isNotEmpty) {
       next = next.addTurn(
         step: step,
-        text: followUp,
+        text: say ?? '',
         fromUser: false,
-        isFollowUp: true,
+        parts: parts,
       );
     }
     final note = result.note;
     if (note != null) await saveNote(note);
     return EveningPlanTurnResult(
       plan: next,
-      reply: reply,
-      followUp: followUp,
+      say: say,
+      parts: parts,
       note: note,
       confirm: result.confirm,
       stop: result.stop,
     );
   }
+
+  static bool _changed(EveningPlanData before, EveningPlanData after) =>
+      !const DeepCollectionEquality().equals(before.items, after.items) ||
+      !const DeepCollectionEquality().equals(
+        before.carryOvers,
+        after.carryOvers,
+      );
 
   /// Stores [plan] as it stands — the draft a session leaves behind.
   ///
@@ -278,12 +289,20 @@ class EveningPlanService {
     ]..sort((a, b) => a.start.compareTo(b.start));
   }
 
-  /// The working day of [day] less its appointments, or null when the
-  /// working hours cannot be read.
-  int? _freeMinutes(DateTime day, List<EveningAppointment> appointments) {
+  /// The working hours of [day], or null when they cannot be read.
+  ({DateTime start, DateTime end})? _workingDay(DateTime day) {
     final start = workingHourOn(day, _config.workingHoursStart);
     final end = workingHourOn(day, _config.workingHoursEnd);
-    if (start == null || end == null) return null;
+    return start == null || end == null ? null : (start: start, end: end);
+  }
+
+  /// The [workingDay] less its appointments, or null without one.
+  int? _freeMinutes(
+    ({DateTime start, DateTime end})? workingDay,
+    List<EveningAppointment> appointments,
+  ) {
+    if (workingDay == null) return null;
+    final (:start, :end) = workingDay;
     return eveningPlanFreeMinutes(
       workingStart: start,
       workingMinutes: math.max(0, end.difference(start).inMinutes),

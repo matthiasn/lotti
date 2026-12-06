@@ -5106,11 +5106,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsEveningPlanSomethingElseHint => 'Vlastními slovy';
 
   @override
-  String dailyOsEveningPlanSpaceAppointments(String day, String appointments) {
-    return 'Schůzky ($day): $appointments.';
-  }
-
-  @override
   String dailyOsEveningPlanSpaceFree(String free) {
     return 'Volno je asi $free.';
   }

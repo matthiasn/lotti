@@ -4,18 +4,21 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/evening_plan.dart';
-import 'package:lotti/features/agents/ui/evolution/widgets/evolution_chat_bubble.dart';
+import 'package:lotti/features/agents/ui/chat/agent_chat_view.dart';
+import 'package:lotti/features/agents/ui/chat/agent_typing_indicator.dart';
 import 'package:lotti/features/ai_consumption/state/consumption_providers.dart';
 import 'package:lotti/features/ai_consumption/ui/widgets/ai_cost_indicator.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_slots.dart';
 import 'package:lotti/features/daily_os_next/logic/evening_plan_session.dart';
+import 'package:lotti/features/daily_os_next/logic/evening_plan_thread.dart';
 import 'package:lotti/features/daily_os_next/logic/evening_plan_turn.dart';
 import 'package:lotti/features/daily_os_next/services/evening_plan_service.dart';
 import 'package:lotti/features/daily_os_next/state/capture_controller.dart';
 import 'package:lotti/features/daily_os_next/state/evening_plan_providers.dart';
-import 'package:lotti/features/daily_os_next/ui/pages/evening_plan_page.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/evening_plan_cards.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/evening_plan_glance_cards.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/evening_plan_summary_cards.dart';
+import 'package:lotti/features/front_agent/ui/evening_plan/evening_plan_page.dart';
 import 'package:lotti/features/goals/service/goal_follow_service.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -136,6 +139,11 @@ void main() {
     WidgetTester tester, {
     Widget page = const _Page(),
   }) async {
+    // Tall enough that the lazily built thread builds every turn.
+    tester.view
+      ..physicalSize = const Size(800, 4000)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       makeTestableWidget2(
         page,
@@ -162,9 +170,20 @@ void main() {
     return tester.element(find.byType(Scaffold).first).messages;
   }
 
-  Finder bubble(String id) => find.byKey(ValueKey('evening_plan_agent_$id'));
-  String bubbleText(WidgetTester tester, String id) =>
-      tester.widget<EvolutionChatBubble>(bubble(id)).text;
+  /// The chat bubble that says [text], or whose words [matcher] fits.
+  Finder bubble(Object matcher) => find.descendant(
+    of: find.byType(AgentChatView),
+    matching: find.byWidgetPredicate((widget) {
+      final text = switch (widget) {
+        RichText(:final text) => text.toPlainText(),
+        _ => null,
+      };
+      return text != null &&
+          (matcher is String
+              ? text == matcher
+              : (matcher as Matcher).matches(text, {}));
+    }),
+  );
 
   Future<void> tapKey(WidgetTester tester, String key) async {
     final target = find.byKey(ValueKey(key));
@@ -178,7 +197,7 @@ void main() {
   Future<void> say(WidgetTester tester, String words) async {
     final messages = tester.element(find.byType(EveningPlanPage)).messages;
     final field = find.descendant(
-      of: find.byKey(const Key('evening_plan_composer')),
+      of: find.byType(AgentChatView),
       matching: find.byType(TextField),
     );
     await tester.enterText(field, words);
@@ -196,8 +215,8 @@ void main() {
       findsOneWidget,
     );
     expect(
-      bubbleText(tester, 'opener'),
-      messages.dailyOsEveningPlanOpener('Saturday'),
+      bubble(messages.dailyOsEveningPlanOpener('Saturday')),
+      findsOneWidget,
     );
     expect(find.text(messages.dailyOsEveningPlanSkipToCards), findsOneWidget);
     // One question at a time: no card before the opener is answered.
@@ -232,13 +251,19 @@ void main() {
       find.byKey(const ValueKey('evening_plan_answered_leftovers')),
       findsOneWidget,
     );
+    // The must-do is asked beside the day it has to fit in.
+    expect(bubble(messages.dailyOsEveningPlanMustDoQuestion), findsOneWidget);
+    final dayShape = find.byType(EveningPlanDayShape);
     expect(
-      bubbleText(tester, 'space'),
-      contains('Team sync'),
+      find.descendant(of: dayShape, matching: find.text('Team sync')),
+      findsOneWidget,
     );
     expect(
-      bubbleText(tester, 'space'),
-      contains(messages.dailyOsEveningPlanSpaceFree('4h')),
+      find.descendant(
+        of: dayShape,
+        matching: find.text(messages.dailyOsEveningPlanSpaceFree('4h')),
+      ),
+      findsOneWidget,
     );
     // The leftover kept for tomorrow is a candidate now, beside the opener's
     // own and the goal that needs attention.
@@ -254,8 +279,8 @@ void main() {
     await tapKey(tester, 'evening_plan_must_do_tax');
     expect(find.byType(EveningPlanMustDoCard), findsNothing);
     expect(
-      bubbleText(tester, 'estimate_tax'),
-      messages.dailyOsEveningPlanEstimateQuestion('Tax return'),
+      bubble(messages.dailyOsEveningPlanEstimateQuestion('Tax return')),
+      findsOneWidget,
     );
 
     await tapKey(tester, 'evening_plan_estimate_60');
@@ -283,17 +308,27 @@ void main() {
     // The read-back, then one button.
     expect(find.byType(EveningPlanConfirmCard), findsOneWidget);
     expect(
-      bubbleText(tester, 'confirm'),
-      [
-        messages.dailyOsEveningPlanReadBackMustDo(
-          'Tax return',
-          messages.dailyOsEveningPlanCueAfter('Team sync'),
-          'Open the folder',
-        ),
-        messages.dailyOsEveningPlanReadBackFurther('Call the dentist'),
-        messages.dailyOsEveningPlanReadBackTotal('1h 30m', '4h'),
-      ].join(' '),
+      bubble(
+        [
+          messages.dailyOsEveningPlanReadBackMustDo(
+            'Tax return',
+            messages.dailyOsEveningPlanCueAfter('Team sync'),
+            'Open the folder',
+          ),
+          messages.dailyOsEveningPlanReadBackFurther('Call the dentist'),
+          messages.dailyOsEveningPlanReadBackTotal('1h 30m', '4h'),
+        ].join(' '),
+      ),
+      findsOneWidget,
     );
+    // Each card answered folded to its line as the chat went on.
+    for (final step in ['leftovers', 'mustDo', 'furtherItems', 'startCue']) {
+      expect(
+        find.byKey(ValueKey('evening_plan_answered_$step')),
+        findsOneWidget,
+        reason: step,
+      );
+    }
     expect(confirmed, isEmpty);
     expect(saved, isNotEmpty);
 
@@ -309,15 +344,14 @@ void main() {
     // The chat is over: the page is the day's plan now.
     expect(find.byType(EveningPlanDayView), findsOneWidget);
     expect(find.byType(EveningPlanConfirmCard), findsNothing);
-    expect(bubble('opener'), findsNothing);
+    expect(bubble(messages.dailyOsEveningPlanOpener('Saturday')), findsNothing);
   });
 
   testWidgets('an answered card opens again from its line', (tester) async {
-    opened = opened.copyWith(
-      openerDone: true,
-      carryOvers: const [],
-      items: [_tax.copyWith(estimateMinutes: 60)],
-    );
+    opened = opened
+        .copyWith(openerDone: true, carryOvers: const [])
+        .askOpenCard()
+        .copyWith(items: [_tax.copyWith(estimateMinutes: 60)]);
     final messages = await pump(tester);
     expect(find.byType(EveningPlanMustDoCard), findsNothing);
     expect(find.byType(EveningPlanFurtherCard), findsOneWidget);
@@ -331,66 +365,91 @@ void main() {
     await tester.pump();
 
     expect(find.byType(EveningPlanMustDoCard), findsOneWidget);
-    // Still one open card.
-    expect(find.byType(EveningPlanFurtherCard), findsNothing);
+    expect(
+      find.byKey(const ValueKey('evening_plan_answered_mustDo')),
+      findsNothing,
+    );
+    // The card further down is still waiting for its answer.
+    expect(find.byType(EveningPlanFurtherCard), findsOneWidget);
   });
 
   testWidgets('a day without appointments or known working hours says so '
       'and reads the total alone', (tester) async {
     planContext = const EveningPlanContext();
-    opened = opened.copyWith(
-      openerDone: true,
-      furtherItemsDone: true,
-      freeMinutes: null,
-      carryOvers: const [],
-      items: [
-        _tax.copyWith(
-          estimateMinutes: 60,
-          startCue: 'After coffee',
-          firstStep: 'Open the folder',
-        ),
-      ],
-    );
+    opened = opened
+        .copyWith(
+          openerDone: true,
+          freeMinutes: null,
+          carryOvers: const [],
+        )
+        .askOpenCard()
+        .copyWith(
+          furtherItemsDone: true,
+          items: [
+            _tax.copyWith(
+              estimateMinutes: 60,
+              startCue: 'After coffee',
+              firstStep: 'Open the folder',
+            ),
+          ],
+        );
     final messages = await pump(tester);
 
+    final dayShape = find.byType(EveningPlanDayShape);
     expect(
-      bubbleText(tester, 'space'),
-      startsWith(messages.dailyOsEveningPlanSpaceNoAppointments('Saturday')),
+      find.descendant(
+        of: dayShape,
+        matching: find.text(
+          messages.dailyOsEveningPlanSpaceNoAppointments('Saturday'),
+        ),
+      ),
+      findsOneWidget,
     );
     expect(
-      bubbleText(tester, 'confirm'),
-      endsWith(messages.dailyOsEveningPlanBudgetNoFree('1h')),
+      bubble(endsWith(messages.dailyOsEveningPlanBudgetNoFree('1h'))),
+      findsWidgets,
     );
   });
 
   testWidgets('a leftover made from a task opens it, and the card opened '
       'again closes on its Done', (tester) async {
-    opened = opened.copyWith(
-      openerDone: true,
-      carryOvers: const [
-        EveningCarryOver(
-          id: 'left',
-          title: 'Old report',
-          taskId: 'task-7',
-          decision: EveningCarryOverDecision.tomorrow,
-        ),
-      ],
-    );
+    opened = opened
+        .copyWith(openerDone: true)
+        .askOpenCard()
+        .copyWith(
+          carryOvers: const [
+            EveningCarryOver(
+              id: 'left',
+              title: 'Old report',
+              taskId: 'task-7',
+              decision: EveningCarryOverDecision.tomorrow,
+            ),
+          ],
+        );
     final routes = <String>[];
     nav_service.beamToNamedOverride = routes.add;
     final messages = await pump(tester);
     expect(find.byType(EveningPlanLeftoversCard), findsNothing);
 
-    await tester.tap(
-      find.descendant(
-        of: find.byKey(const ValueKey('evening_plan_answered_leftovers')),
-        matching: find.text(messages.dailyOsEveningPlanChange),
-      ),
+    final change = find.descendant(
+      of: find.byKey(const ValueKey('evening_plan_answered_leftovers')),
+      matching: find.text(messages.dailyOsEveningPlanChange),
     );
+    await tester.ensureVisible(change);
     await tester.pump();
-    await tester.tap(find.text('Old report'));
+    await tester.tap(change);
+    await tester.pump();
+    final leftover = find.descendant(
+      of: find.byType(EveningPlanLeftoversCard),
+      matching: find.text('Old report'),
+    );
+    await tester.ensureVisible(leftover);
+    await tester.pump();
+    await tester.tap(leftover);
     expect(routes, ['/tasks/task-7']);
 
+    await tester.ensureVisible(find.text(messages.doneButton));
+    await tester.pump();
     await tester.tap(find.text(messages.doneButton));
     await tester.pump();
     expect(find.byType(EveningPlanLeftoversCard), findsNothing);
@@ -455,16 +514,16 @@ void main() {
     await pump(tester);
 
     expect(find.byType(EveningPlanMustDoCard), findsOneWidget);
-    final turns = [
-      for (final index in [0, 1])
-        tester.widget<EvolutionChatBubble>(
-          find.byKey(ValueKey('evening_plan_turn_$index')),
-        ),
-    ];
-    expect(turns.map((turn) => (turn.role, turn.text)), [
-      ('user', 'The tax return has to happen'),
-      ('assistant', 'Noted.'),
-    ]);
+    final user = bubble('The tax return has to happen');
+    final agent = bubble('Noted.');
+    expect(user, findsOneWidget);
+    expect(agent, findsOneWidget);
+    // The user's words on the right, the agent's under them on the left.
+    expect(
+      tester.getTopRight(user).dx,
+      greaterThan(tester.getTopRight(agent).dx),
+    );
+    expect(tester.getTopLeft(user).dy, lessThan(tester.getTopLeft(agent).dy));
   });
 
   group('a typed answer', () {
@@ -477,14 +536,14 @@ void main() {
       await say(tester, 'Tax return, about an hour');
 
       expect(
-        find.byKey(const ValueKey('evening_plan_thinking')),
+        find.byType(AgentTypingIndicator),
         findsOneWidget,
       );
       expect(
         tester
             .widget<TextField>(
               find.descendant(
-                of: find.byKey(const Key('evening_plan_composer')),
+                of: find.byType(AgentChatView),
                 matching: find.byType(TextField),
               ),
             )
@@ -504,7 +563,7 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      expect(find.byKey(const ValueKey('evening_plan_thinking')), findsNothing);
+      expect(find.byType(AgentTypingIndicator), findsNothing);
       // Must-do and its estimate were both said: those two cards are skipped.
       expect(find.byType(EveningPlanMustDoCard), findsNothing);
       expect(find.byType(EveningPlanEstimateCard), findsNothing);
@@ -514,6 +573,61 @@ void main() {
         find.text(messages.dailyOsEveningPlanComposerHint),
         findsOneWidget,
       );
+    });
+
+    testWidgets('draws the cards the agent picked under its words, and a '
+        'quick reply answers in its words', (tester) async {
+      final said = <String>[];
+      when(
+        () => service.answer(
+          plan: any(named: 'plan'),
+          context: any(named: 'context'),
+          text: any(named: 'text'),
+        ),
+      ).thenAnswer((invocation) async {
+        said.add(invocation.namedArguments[#text] as String);
+        final plan = invocation.namedArguments[#plan] as EveningPlanData;
+        return EveningPlanTurnResult(
+          plan: plan
+              .copyWith(
+                openerDone: true,
+                carryOvers: const [],
+                items: [_tax.copyWith(estimateMinutes: 60)],
+              )
+              .addTurn(
+                step: EveningPlanStep.furtherItems,
+                text: 'Tax return it is. Anything else?',
+                fromUser: false,
+                parts: [
+                  eveningPlanPart(EveningPlanParts.planSoFar),
+                  eveningPlanPart(EveningPlanParts.moreItems),
+                  eveningPlanPart(EveningPlanParts.quickReplies, {
+                    EveningPlanParts.optionsProp: ['Nothing else'],
+                  }),
+                ],
+              ),
+        );
+      });
+      await pump(tester);
+
+      await say(tester, 'Tax return, an hour');
+      await tester.pump();
+      await tester.pump();
+
+      expect(bubble('Tax return it is. Anything else?'), findsOneWidget);
+      expect(find.byType(EveningPlanSoFar), findsOneWidget);
+      // The agent showed the open card: the app asks nothing after it.
+      expect(find.byType(EveningPlanFurtherCard), findsOneWidget);
+      final reply = find.byKey(
+        const ValueKey('front-quick-reply-Nothing else'),
+      );
+      await tester.ensureVisible(reply);
+      await tester.pump();
+      await tester.tap(reply);
+      await tester.pump();
+      await tester.pump();
+
+      expect(said, ['Tax return, an hour', 'Nothing else']);
     });
 
     testWidgets('that cannot be read says so and keeps the words in the '
@@ -531,8 +645,8 @@ void main() {
       await tester.pump();
 
       expect(
-        tester.widget<Text>(find.byKey(const Key('evening_plan_failure'))).data,
-        messages.dailyOsEveningPlanFailureNotUnderstood,
+        find.text(messages.dailyOsEveningPlanFailureNotUnderstood),
+        findsOneWidget,
       );
       expect(find.text('Tax return'), findsOneWidget);
     });
@@ -552,14 +666,17 @@ void main() {
       await say(tester, 'Tax return');
       await tester.pump();
       expect(
-        tester.widget<Text>(find.byKey(const Key('evening_plan_failure'))).data,
-        messages.dailyOsEveningPlanFailureNoModel,
+        find.text(messages.dailyOsEveningPlanFailureNoModel),
+        findsOneWidget,
       );
 
       await tester.tap(find.text(messages.dailyOsEveningPlanSkipToCards));
       await tester.pump();
       await tester.pump();
-      expect(find.byKey(const Key('evening_plan_failure')), findsNothing);
+      expect(
+        find.text(messages.dailyOsEveningPlanFailureNoModel),
+        findsNothing,
+      );
       expect(find.byType(EveningPlanLeftoversCard), findsOneWidget);
     });
 
@@ -639,7 +756,7 @@ void main() {
       await pump(tester);
 
       expect(find.byType(EveningPlanDayView), findsOneWidget);
-      expect(bubble('opener'), findsNothing);
+      expect(find.byType(AgentChatView), findsNothing);
 
       await tapKey(tester, 'evening_plan_outcome_tax_done');
 
@@ -715,14 +832,14 @@ void main() {
       await pump(tester);
 
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
-      expect(bubble('opener'), findsNothing);
+      expect(find.byType(AgentChatView), findsNothing);
 
       session.complete((plan: opened, context: planContext));
       await tester.pump();
       await tester.pump();
 
       expect(find.byType(CircularProgressIndicator), findsNothing);
-      expect(bubble('opener'), findsOneWidget);
+      expect(find.byType(AgentChatView), findsOneWidget);
     });
 
     testWidgets('a session that cannot open says so instead', (tester) async {

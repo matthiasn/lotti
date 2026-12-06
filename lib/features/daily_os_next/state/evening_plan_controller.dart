@@ -133,7 +133,12 @@ class EveningPlanController extends AsyncNotifier<EveningPlanChatState> {
           );
     });
     final session = await _service.open(planDate);
-    return EveningPlanChatState(plan: session.plan, context: session.context);
+    // The open card is asked at once — a stored draft too, where it was left
+    // — and stored with the first change: opening is free.
+    return EveningPlanChatState(
+      plan: session.plan.askOpenCard(),
+      context: session.context,
+    );
   }
 
   /// Leaves the opener for the cards.
@@ -201,10 +206,18 @@ class EveningPlanController extends AsyncNotifier<EveningPlanChatState> {
   Future<void> removeItem(String itemId) =>
       _edit((plan) => plan.removeItem(itemId));
 
-  /// Opens an answered card again.
+  /// Opens an answered card again — asked at the end of the chat when the
+  /// chat never showed it, as for a plan saved by words alone.
   void reopen(EveningPlanStep step) {
     final current = state.value;
-    if (current != null) state = AsyncData(current._with(reopened: step));
+    if (current == null) return;
+    final plan = current.plan;
+    state = AsyncData(
+      current._with(
+        plan: plan.showsCard(step) ? plan : plan.askCard(step),
+        reopened: step,
+      ),
+    );
   }
 
   /// Saves the plan: the record, and the task changes its leftovers decided.
@@ -267,14 +280,16 @@ class EveningPlanController extends AsyncNotifier<EveningPlanChatState> {
       return false;
     }
     if (!ref.mounted) return true;
+    // A card the agent did not show is asked by the app after its words.
+    final next = result.plan.askOpenCard();
     state = AsyncData(
       (state.value ?? current)._with(
-        plan: result.plan,
+        plan: next,
         thinking: false,
         stopped: result.stop,
       ),
     );
-    await _store(result.plan, confirm: result.confirm);
+    await _store(next, confirm: result.confirm);
     return true;
   }
 
@@ -296,7 +311,8 @@ class EveningPlanController extends AsyncNotifier<EveningPlanChatState> {
     // The answer on its way was asked about the plan as it stood: a tap
     // made meanwhile would be overwritten by it, so there is none.
     if (current == null || current.thinking) return;
-    final next = change(current.plan);
+    // The next card is asked by the app itself: a tap costs no model call.
+    final next = change(current.plan).askOpenCard();
     // The confirm card is edited in place and closes on Save alone.
     final stays = keepReopened || current.reopened == EveningPlanStep.confirm;
     state = AsyncData(

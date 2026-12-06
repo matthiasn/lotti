@@ -2297,7 +2297,9 @@ composed from her words and the `closedTasks`, `loggedTime` and
 read the surface (`taskIds`, `hasVisual`).
 
 **The surface is drawn by `a2ui_flutter`.** `FrontReplySurfaces` holds one
-`MessageProcessor` of `frontReplyCatalog` for the conversation and feeds it
+`MessageProcessor` of `frontReplyCatalog` for the conversation (or of the
+catalogs its host passes: the evening planning chat, which is this chat's
+view over a planning session, passes its planning catalog) and feeds it
 each reply's stored message: a new reply is created, one whose surface
 changed is updated in place (`updateDataModel`, then `updateComponents`,
 so what it already shows stays mounted while her answer grows; delete and

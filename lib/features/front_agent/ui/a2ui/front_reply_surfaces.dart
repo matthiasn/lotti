@@ -7,7 +7,7 @@ import 'package:lotti/services/domain_logging.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The A2UI surfaces of one conversation: one message processor of
-/// [frontReplyCatalog] for the whole thread, fed each reply's stored surface
+/// [frontReplyCatalog] (or the host's [catalogs]) for the whole thread, fed each reply's stored surface
 /// and the surface the app composes for each journal answer's points.
 ///
 /// [surfaces] are what to draw, by id: a reply's id, or a journal answer's
@@ -29,10 +29,15 @@ class FrontReplySurfaces extends StatefulWidget {
     required this.logger,
     required this.onQuickReply,
     required this.child,
+    this.catalogs,
     super.key,
   });
 
   final Map<String, FrontReplySurface> surfaces;
+
+  /// The catalogs the surfaces are drawn from; her reply catalog when null.
+  /// Read once, when the processor is made.
+  final List<CatalogImplementation>? catalogs;
 
   /// Receives a stored surface the processor refused.
   final DomainLogger logger;
@@ -54,8 +59,8 @@ class FrontReplySurfaces extends StatefulWidget {
 class _FrontReplySurfacesState extends State<FrontReplySurfaces> {
   static const _equality = DeepCollectionEquality();
 
-  final _processor = MessageProcessor<ComponentImplementation>(
-    catalogs: [frontReplyCatalog],
+  late final _processor = MessageProcessor<ComponentImplementation>(
+    catalogs: widget.catalogs ?? [frontReplyCatalog],
   );
 
   /// What each reply's live surface was created from.

@@ -2091,7 +2091,6 @@
   "dailyOsEveningPlanSkipToCards": "Ir a las tarjetas",
   "dailyOsEveningPlanSomethingElse": "Otra cosa",
   "dailyOsEveningPlanSomethingElseHint": "Con tus palabras",
-  "dailyOsEveningPlanSpaceAppointments": "El {day}: {appointments}.",
   "dailyOsEveningPlanSpaceFree": "Unos {free} libres.",
   "dailyOsEveningPlanSpaceNoAppointments": "El {day} no tienes citas.",
   "dailyOsEveningPlanStartNow": "Planificar mañana",

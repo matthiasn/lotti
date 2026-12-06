@@ -66,13 +66,16 @@ class EveningPlanAnsweredLine extends StatelessWidget {
   const new({
     required this.label,
     required this.summary,
-    required this.onChange,
+    this.onChange,
     super.key,
   });
 
   final String label;
   final String summary;
-  final VoidCallback onChange;
+
+  /// Opens the card again; null on an earlier showing of a card the chat
+  /// shows again further down, which is where it is changed.
+  final VoidCallback? onChange;
 
   @override
   Widget build(BuildContext context) {
@@ -115,13 +118,15 @@ class EveningPlanAnsweredLine extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
-          SizedBox(width: tokens.spacing.step3),
-          DesignSystemInlineAction(
-            label: context.messages.dailyOsEveningPlanChange,
-            semanticsLabel:
-                '${context.messages.dailyOsEveningPlanChange}: $label',
-            onTap: onChange,
-          ),
+          if (onChange case final onChange?) ...[
+            SizedBox(width: tokens.spacing.step3),
+            DesignSystemInlineAction(
+              label: context.messages.dailyOsEveningPlanChange,
+              semanticsLabel:
+                  '${context.messages.dailyOsEveningPlanChange}: $label',
+              onTap: onChange,
+            ),
+          ],
         ],
       ),
     );
