@@ -4,6 +4,45 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.124]
+
+### Added
+
+- **Plan tomorrow in a three-minute chat.** Daily OS has an evening planning
+  chat. It asks one short question at a time: what is left from today, the
+  one thing that must happen tomorrow, what else fits, how long each takes,
+  and when you will start. Every question can be answered by tapping a card,
+  by speaking or by typing. Leftovers go to tomorrow, to another day or are
+  dropped with one tap; the "what else" card adds up the estimates against
+  the day's free time and warns when the plan is over. The plan is read back
+  before you save it, and nothing changes a task until "Save plan".
+- **The plan is there the next morning.** A banner shows the must-do's first
+  step, the plan opens from it, and items are checked off, moved or dropped
+  there. A session you leave early is kept as a draft and offered again. The
+  plan syncs between your devices.
+- **An evening reminder you turn on.** In Daily OS settings, "Evening plan"
+  offers the session at a time you pick. It can also follow one of your
+  goals — your daily journal, say — so "Plan tomorrow" appears the moment that
+  goal is done for the day. With the reminder on, a "Tomorrow is planned"
+  goal keeps count of the evenings you planned. "Plan tomorrow" in the Day
+  menu starts a session at any time.
+- **Taps are free.** Only a spoken or typed answer asks a model, once. The
+  chat shows what the session has cost so far.
+
+### Changed
+
+- **The agent's read on a goal page is set at the size of every other AI card.**
+  Its summary was a step larger than the check-ins in the goal's timeline and
+  than the agent cards elsewhere in the app; it now matches them. The card's
+  cost pill moved to Agent internals, with the rest of the agent's bookkeeping,
+  leaving the card's header with only how fresh the read is.
+
+### Fixed
+
+- **A dropped task you place again is open again.** In Shutdown, a leftover
+  you dropped and then sent to tomorrow or another day kept its "rejected"
+  status and only got a new date. It is opened again now.
+
 ## [1.1.123]
 
 ### Changed
