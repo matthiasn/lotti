@@ -9,12 +9,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' as glados;
 import 'package:lotti/beamer/locations/calendar_location.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
+import 'package:lotti/features/daily_os_next/services/evening_plan_service.dart';
 import 'package:lotti/features/daily_os_next/state/capture_controller.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_preferences_controller.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
+import 'package:lotti/features/daily_os_next/state/evening_plan_providers.dart';
 import 'package:lotti/features/daily_os_next/ui/daily_os_next_routes.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/capture_page.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/daily_os_next_root.dart';
+import 'package:lotti/features/daily_os_next/ui/pages/evening_plan_page.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/refine_page.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/shutdown_page.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -156,6 +159,7 @@ void main() {
         '/calendar/time',
         '/calendar/refine/:date',
         '/calendar/shutdown/:date',
+        '/calendar/plan/:date',
       ]);
     });
 
@@ -386,6 +390,36 @@ void main() {
       final messages = tester.element(find.byType(RefinePage)).messages;
       expect(find.byType(RefinePage), findsOneWidget);
       expect(find.text(messages.dailyOsNextRefineTitle), findsOneWidget);
+    });
+
+    testWidgets('DailyOS route opens the evening plan of its date, drafted '
+        'day plan or not', (tester) async {
+      final service = MockEveningPlanService();
+      when(
+        () => service.open(any()),
+      ).thenAnswer((_) => Completer<EveningPlanSession>().future);
+      await tester.pumpWidget(
+        _wrapRouteChild(
+          _routeChildFor('/calendar/plan/2026-05-27', mockBuildContext),
+          overrides: [
+            currentDraftPlanProvider.overrideWith((ref, date) async => null),
+            eveningPlanServiceProvider.overrideWithValue(service),
+            eveningPlanPromptsProvider.overrideWithValue(
+              MockEveningPlanPrompts(),
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(
+        tester.widget<EveningPlanPage>(find.byType(EveningPlanPage)).planDate,
+        DateTime(2026, 5, 27),
+      );
+      // The chat makes the plan: it does not wait for a drafted one.
+      expect(find.byType(CapturePage), findsNothing);
+      verify(() => service.open(DateTime(2026, 5, 27))).called(1);
     });
 
     testWidgets('DailyOS route resolves shutdown target for the date', (

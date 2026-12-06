@@ -4850,6 +4850,292 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dailyOsDayViewPanelShow => 'Mostrar a vista do dia';
 
   @override
+  String get dailyOsEveningPlanAdd => 'Adicionar';
+
+  @override
+  String get dailyOsEveningPlanBannerMorning => 'O teu primeiro passo de hoje';
+
+  @override
+  String get dailyOsEveningPlanBannerMorningCta => 'Abrir o plano';
+
+  @override
+  String get dailyOsEveningPlanBannerResume =>
+      'O teu plano ainda é um rascunho';
+
+  @override
+  String get dailyOsEveningPlanBannerResumeCta => 'Terminar';
+
+  @override
+  String get dailyOsEveningPlanBannerStart => 'Planeia amanhã, 3 minutos';
+
+  @override
+  String get dailyOsEveningPlanBannerStartCta => 'Planear agora';
+
+  @override
+  String dailyOsEveningPlanBudget(String planned, String free) {
+    return '$planned planeados de $free livres';
+  }
+
+  @override
+  String dailyOsEveningPlanBudgetNoFree(String planned) {
+    return 'Planeado: $planned';
+  }
+
+  @override
+  String dailyOsEveningPlanBudgetOver(
+    String planned,
+    String free,
+    String over,
+  ) {
+    return '$planned planeados de $free livres · $over a mais';
+  }
+
+  @override
+  String get dailyOsEveningPlanCapContinue => 'Continuar';
+
+  @override
+  String get dailyOsEveningPlanCapReached =>
+      'Já foi uma sessão longa. Continuamos?';
+
+  @override
+  String get dailyOsEveningPlanChange => 'Alterar';
+
+  @override
+  String get dailyOsEveningPlanChangePlan => 'Alterar plano';
+
+  @override
+  String get dailyOsEveningPlanChipDue => 'a vencer';
+
+  @override
+  String get dailyOsEveningPlanChipGoal => 'objetivo';
+
+  @override
+  String get dailyOsEveningPlanComposerHint => 'Responde por voz ou texto';
+
+  @override
+  String dailyOsEveningPlanCueAfter(String title) {
+    return 'Depois de $title';
+  }
+
+  @override
+  String get dailyOsEveningPlanCueAfterCoffee => 'Depois do café';
+
+  @override
+  String get dailyOsEveningPlanCueAfterLunch => 'Depois do almoço';
+
+  @override
+  String get dailyOsEveningPlanCueFirstThing => 'Logo de manhã';
+
+  @override
+  String dailyOsEveningPlanEstimateQuestion(String title) {
+    return 'Quanto tempo, mais ou menos, para $title?';
+  }
+
+  @override
+  String get dailyOsEveningPlanEstimateTitle => 'Estimativa';
+
+  @override
+  String get dailyOsEveningPlanFailureNoModel =>
+      'Sem um modelo não consigo ler respostas faladas ou escritas. Os cartões continuam a funcionar.';
+
+  @override
+  String get dailyOsEveningPlanFailureNotSaved =>
+      'Essa alteração não foi guardada. Tenta outra vez.';
+
+  @override
+  String get dailyOsEveningPlanFailureNotUnderstood =>
+      'Não percebi. As tuas palavras continuam aqui: tenta outra vez ou usa o cartão.';
+
+  @override
+  String get dailyOsEveningPlanFirstStepHint =>
+      'Cerca de dois minutos, p. ex. abrir o ficheiro';
+
+  @override
+  String get dailyOsEveningPlanFirstStepLabel => 'Primeiro pequeno passo';
+
+  @override
+  String dailyOsEveningPlanFurtherLimit(int count) {
+    return 'Já são $count, o suficiente para um dia. Desmarca uma para trocar.';
+  }
+
+  @override
+  String get dailyOsEveningPlanFurtherNone => 'Mais nada';
+
+  @override
+  String get dailyOsEveningPlanFurtherQuestion =>
+      'Que mais cabe? Duas ou três no máximo.';
+
+  @override
+  String get dailyOsEveningPlanFurtherTitle => 'Que mais';
+
+  @override
+  String get dailyOsEveningPlanGoalStatement =>
+      'Todas as noites, o dia seguinte recebe um plano: uma tarefa obrigatória e mais algumas.';
+
+  @override
+  String get dailyOsEveningPlanGoalTitle => 'O dia de amanhã está planeado';
+
+  @override
+  String get dailyOsEveningPlanLeftoverDrop => 'Deixar cair';
+
+  @override
+  String get dailyOsEveningPlanLeftoverMove => 'Outro dia';
+
+  @override
+  String dailyOsEveningPlanLeftoverMovedTo(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Movido para $dateString';
+  }
+
+  @override
+  String get dailyOsEveningPlanLeftoversQuestion =>
+      'Ficaram coisas por fazer. O que fazemos com cada uma?';
+
+  @override
+  String dailyOsEveningPlanLeftoversSummary(
+    int tomorrow,
+    int moved,
+    int dropped,
+  ) {
+    return '$tomorrow amanhã · $moved movidos · $dropped deixados cair';
+  }
+
+  @override
+  String get dailyOsEveningPlanLeftoversTitle => 'Pendentes';
+
+  @override
+  String get dailyOsEveningPlanLeftoverTomorrow => 'Amanhã';
+
+  @override
+  String get dailyOsEveningPlanMustDoLabel => 'Obrigatória';
+
+  @override
+  String get dailyOsEveningPlanMustDoQuestion =>
+      'Qual é a única coisa que tem mesmo de acontecer?';
+
+  @override
+  String dailyOsEveningPlanOpener(String day) {
+    return 'O que tens em mente para $day?';
+  }
+
+  @override
+  String get dailyOsEveningPlanOpenSource => 'Abrir';
+
+  @override
+  String get dailyOsEveningPlanOutcomeDone => 'Feito';
+
+  @override
+  String get dailyOsEveningPlanOutcomeDropped => 'Deixado cair';
+
+  @override
+  String get dailyOsEveningPlanOutcomeMoved => 'Movido';
+
+  @override
+  String dailyOsEveningPlanPageTitle(String day) {
+    return 'Plano para $day';
+  }
+
+  @override
+  String dailyOsEveningPlanReadBackFurther(String items) {
+    return 'Também planeado: $items.';
+  }
+
+  @override
+  String dailyOsEveningPlanReadBackMustDo(
+    String title,
+    String cue,
+    String step,
+  ) {
+    return 'A tua tarefa obrigatória: $title. Início: $cue. Primeiro passo: $step.';
+  }
+
+  @override
+  String dailyOsEveningPlanReadBackTotal(String planned, String free) {
+    return 'São $planned de $free livres.';
+  }
+
+  @override
+  String get dailyOsEveningPlanRemindOfferAction => 'Lembra-me todas as noites';
+
+  @override
+  String get dailyOsEveningPlanRemindOfferBody =>
+      'Vou propor-to uma vez por noite. Podes desativá-lo nas definições do Daily OS.';
+
+  @override
+  String get dailyOsEveningPlanRemindOfferTitle =>
+      'Queres isto todas as noites?';
+
+  @override
+  String dailyOsEveningPlanRemoveItem(String title) {
+    return 'Remover $title';
+  }
+
+  @override
+  String get dailyOsEveningPlanSave => 'Guardar plano';
+
+  @override
+  String get dailyOsEveningPlanSettingsDescription =>
+      'Uma conversa curta que planeia o dia seguinte: uma tarefa obrigatória, mais algumas e um primeiro passo.';
+
+  @override
+  String get dailyOsEveningPlanSettingsEnable => 'Propor todas as noites';
+
+  @override
+  String get dailyOsEveningPlanSettingsEnableDescription =>
+      'Adiciona um objetivo que fica cumprido em cada dia em que guardas um plano.';
+
+  @override
+  String get dailyOsEveningPlanSettingsFollow =>
+      'Propor logo que este objetivo esteja cumprido no dia';
+
+  @override
+  String get dailyOsEveningPlanSettingsReminder => 'Propor o mais tardar às';
+
+  @override
+  String get dailyOsEveningPlanSkipToCards => 'Ir para os cartões';
+
+  @override
+  String get dailyOsEveningPlanSomethingElse => 'Outra coisa';
+
+  @override
+  String get dailyOsEveningPlanSomethingElseHint => 'Por palavras tuas';
+
+  @override
+  String dailyOsEveningPlanSpaceAppointments(String day, String appointments) {
+    return 'Compromissos ($day): $appointments.';
+  }
+
+  @override
+  String dailyOsEveningPlanSpaceFree(String free) {
+    return 'Cerca de $free livres.';
+  }
+
+  @override
+  String dailyOsEveningPlanSpaceNoAppointments(String day) {
+    return 'Sem compromissos: $day.';
+  }
+
+  @override
+  String get dailyOsEveningPlanStartNow => 'Planear amanhã';
+
+  @override
+  String get dailyOsEveningPlanStartQuestion =>
+      'Quando começas, e qual é o primeiro pequeno passo?';
+
+  @override
+  String dailyOsEveningPlanStartSummary(String cue, String step) {
+    return '$cue: $step';
+  }
+
+  @override
+  String get dailyOsEveningPlanStartTitle => 'Início';
+
+  @override
+  String get dailyOsEveningPlanTitle => 'Plano da noite';
+
+  @override
   String get dailyOsNextActivityActionFailed =>
       'Essa ação não terminou. A tua gravação continua segura – tenta novamente.';
 

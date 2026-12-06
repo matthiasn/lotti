@@ -4805,6 +4805,292 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsDayViewPanelShow => 'Visa dagsvyn';
 
   @override
+  String get dailyOsEveningPlanAdd => 'Lägg till';
+
+  @override
+  String get dailyOsEveningPlanBannerMorning => 'Ditt första steg i dag';
+
+  @override
+  String get dailyOsEveningPlanBannerMorningCta => 'Öppna planen';
+
+  @override
+  String get dailyOsEveningPlanBannerResume =>
+      'Din plan är fortfarande ett utkast';
+
+  @override
+  String get dailyOsEveningPlanBannerResumeCta => 'Gör klart';
+
+  @override
+  String get dailyOsEveningPlanBannerStart => 'Planera morgondagen, 3 minuter';
+
+  @override
+  String get dailyOsEveningPlanBannerStartCta => 'Planera nu';
+
+  @override
+  String dailyOsEveningPlanBudget(String planned, String free) {
+    return '$planned planerat av $free ledig tid';
+  }
+
+  @override
+  String dailyOsEveningPlanBudgetNoFree(String planned) {
+    return 'Planerat: $planned';
+  }
+
+  @override
+  String dailyOsEveningPlanBudgetOver(
+    String planned,
+    String free,
+    String over,
+  ) {
+    return '$planned planerat av $free ledig tid · $over för mycket';
+  }
+
+  @override
+  String get dailyOsEveningPlanCapContinue => 'Fortsätt';
+
+  @override
+  String get dailyOsEveningPlanCapReached =>
+      'Det har varit en lång session. Fortsätta?';
+
+  @override
+  String get dailyOsEveningPlanChange => 'Ändra';
+
+  @override
+  String get dailyOsEveningPlanChangePlan => 'Ändra planen';
+
+  @override
+  String get dailyOsEveningPlanChipDue => 'förfaller';
+
+  @override
+  String get dailyOsEveningPlanChipGoal => 'mål';
+
+  @override
+  String get dailyOsEveningPlanComposerHint => 'Svara med röst eller text';
+
+  @override
+  String dailyOsEveningPlanCueAfter(String title) {
+    return 'Efter $title';
+  }
+
+  @override
+  String get dailyOsEveningPlanCueAfterCoffee => 'Efter kaffet';
+
+  @override
+  String get dailyOsEveningPlanCueAfterLunch => 'Efter lunch';
+
+  @override
+  String get dailyOsEveningPlanCueFirstThing => 'Först på morgonen';
+
+  @override
+  String dailyOsEveningPlanEstimateQuestion(String title) {
+    return 'Ungefär hur lång tid för $title?';
+  }
+
+  @override
+  String get dailyOsEveningPlanEstimateTitle => 'Uppskattning';
+
+  @override
+  String get dailyOsEveningPlanFailureNoModel =>
+      'Utan en modell kan jag inte läsa talade eller skrivna svar. Korten fungerar ändå.';
+
+  @override
+  String get dailyOsEveningPlanFailureNotSaved =>
+      'Den ändringen sparades inte. Försök igen.';
+
+  @override
+  String get dailyOsEveningPlanFailureNotUnderstood =>
+      'Det förstod jag inte. Dina ord finns kvar: försök igen eller använd kortet.';
+
+  @override
+  String get dailyOsEveningPlanFirstStepHint =>
+      'Ungefär två minuter, t.ex. öppna filen';
+
+  @override
+  String get dailyOsEveningPlanFirstStepLabel => 'Första lilla steget';
+
+  @override
+  String dailyOsEveningPlanFurtherLimit(int count) {
+    return 'Det är $count – nog för en dag. Avmarkera en för att byta.';
+  }
+
+  @override
+  String get dailyOsEveningPlanFurtherNone => 'Inget mer';
+
+  @override
+  String get dailyOsEveningPlanFurtherQuestion =>
+      'Vad får plats mer? Högst två eller tre.';
+
+  @override
+  String get dailyOsEveningPlanFurtherTitle => 'Vad mer';
+
+  @override
+  String get dailyOsEveningPlanGoalStatement =>
+      'Varje kväll får nästa dag en plan: en sak som måste göras och några till.';
+
+  @override
+  String get dailyOsEveningPlanGoalTitle => 'Morgondagen är planerad';
+
+  @override
+  String get dailyOsEveningPlanLeftoverDrop => 'Stryk';
+
+  @override
+  String get dailyOsEveningPlanLeftoverMove => 'En annan dag';
+
+  @override
+  String dailyOsEveningPlanLeftoverMovedTo(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMd(localeName);
+    final String dateString = dateDateFormat.format(date);
+
+    return 'Flyttad till $dateString';
+  }
+
+  @override
+  String get dailyOsEveningPlanLeftoversQuestion =>
+      'Några saker är fortfarande ogjorda. Vad händer med dem?';
+
+  @override
+  String dailyOsEveningPlanLeftoversSummary(
+    int tomorrow,
+    int moved,
+    int dropped,
+  ) {
+    return '$tomorrow i morgon · $moved flyttade · $dropped strukna';
+  }
+
+  @override
+  String get dailyOsEveningPlanLeftoversTitle => 'Kvar från i dag';
+
+  @override
+  String get dailyOsEveningPlanLeftoverTomorrow => 'I morgon';
+
+  @override
+  String get dailyOsEveningPlanMustDoLabel => 'Måste göras';
+
+  @override
+  String get dailyOsEveningPlanMustDoQuestion =>
+      'Vad är den enda sak som måste hända?';
+
+  @override
+  String dailyOsEveningPlanOpener(String day) {
+    return 'Vad har du i tankarna inför $day?';
+  }
+
+  @override
+  String get dailyOsEveningPlanOpenSource => 'Öppna';
+
+  @override
+  String get dailyOsEveningPlanOutcomeDone => 'Klart';
+
+  @override
+  String get dailyOsEveningPlanOutcomeDropped => 'Struken';
+
+  @override
+  String get dailyOsEveningPlanOutcomeMoved => 'Flyttad';
+
+  @override
+  String dailyOsEveningPlanPageTitle(String day) {
+    return 'Plan för $day';
+  }
+
+  @override
+  String dailyOsEveningPlanReadBackFurther(String items) {
+    return 'Också planerat: $items.';
+  }
+
+  @override
+  String dailyOsEveningPlanReadBackMustDo(
+    String title,
+    String cue,
+    String step,
+  ) {
+    return 'Det här måste göras: $title. Start: $cue. Första steget: $step.';
+  }
+
+  @override
+  String dailyOsEveningPlanReadBackTotal(String planned, String free) {
+    return 'Det är $planned av $free ledig tid.';
+  }
+
+  @override
+  String get dailyOsEveningPlanRemindOfferAction => 'Påminn mig varje kväll';
+
+  @override
+  String get dailyOsEveningPlanRemindOfferBody =>
+      'Jag erbjuder det en gång varje kväll. Du kan stänga av det i inställningarna för Daily OS.';
+
+  @override
+  String get dailyOsEveningPlanRemindOfferTitle =>
+      'Vill du ha det här varje kväll?';
+
+  @override
+  String dailyOsEveningPlanRemoveItem(String title) {
+    return 'Ta bort $title';
+  }
+
+  @override
+  String get dailyOsEveningPlanSave => 'Spara planen';
+
+  @override
+  String get dailyOsEveningPlanSettingsDescription =>
+      'En kort chatt som planerar nästa dag: en sak som måste göras, några till och ett första steg.';
+
+  @override
+  String get dailyOsEveningPlanSettingsEnable => 'Erbjud det varje kväll';
+
+  @override
+  String get dailyOsEveningPlanSettingsEnableDescription =>
+      'Lägger till ett mål som är klart varje dag du sparar en plan.';
+
+  @override
+  String get dailyOsEveningPlanSettingsFollow =>
+      'Erbjud det så snart det här målet är klart för dagen';
+
+  @override
+  String get dailyOsEveningPlanSettingsReminder => 'Erbjud det senast kl.';
+
+  @override
+  String get dailyOsEveningPlanSkipToCards => 'Gå till korten';
+
+  @override
+  String get dailyOsEveningPlanSomethingElse => 'Något annat';
+
+  @override
+  String get dailyOsEveningPlanSomethingElseHint => 'Med egna ord';
+
+  @override
+  String dailyOsEveningPlanSpaceAppointments(String day, String appointments) {
+    return 'På $day: $appointments.';
+  }
+
+  @override
+  String dailyOsEveningPlanSpaceFree(String free) {
+    return 'Ungefär $free ledig tid.';
+  }
+
+  @override
+  String dailyOsEveningPlanSpaceNoAppointments(String day) {
+    return 'Inga möten på $day.';
+  }
+
+  @override
+  String get dailyOsEveningPlanStartNow => 'Planera morgondagen';
+
+  @override
+  String get dailyOsEveningPlanStartQuestion =>
+      'När börjar du, och vad är det första lilla steget?';
+
+  @override
+  String dailyOsEveningPlanStartSummary(String cue, String step) {
+    return '$cue: $step';
+  }
+
+  @override
+  String get dailyOsEveningPlanStartTitle => 'Start';
+
+  @override
+  String get dailyOsEveningPlanTitle => 'Kvällsplan';
+
+  @override
   String get dailyOsNextActivityActionFailed =>
       'Åtgärden slutfördes inte. Din inspelning är fortfarande säker – försök igen.';
 

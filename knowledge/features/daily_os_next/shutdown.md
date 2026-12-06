@@ -63,7 +63,7 @@ flowchart TD
   Facts --> Completed["What you did"]
   Facts --> Carry["Carries forward"]
   Facts --> Metrics["Metrics card"]
-  Carry -->|"Tomorrow / Pick a date / Drop"| Triage["DayAgentTriageService<br/>defer → due date · drop → rejected"]
+  Carry -->|"Tomorrow / Pick a date / Drop"| Triage["DayAgentTriageService<br/>defer → due date, a rejected task reopened · drop → rejected"]
   Reflection["Reflection (typed or spoken)"] --> Entry["Journal entry, one per day"]
   Facts --> Note["Tomorrow note (one-shot inference)"]
   Entry --> Note

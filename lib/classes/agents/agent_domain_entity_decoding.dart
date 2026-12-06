@@ -1,7 +1,22 @@
 part of 'agent_domain_entity.dart';
 
-/// Applies compatibility repairs and domain validation around Freezed's
-/// generated union decoder.
+/// Applies bounded read-side compatibility repairs and domain validation
+/// around Freezed's generated union decoder, before it enforces the current
+/// schema.
+///
+/// Early `weekRollup` rows omitted `weekStart` even though their canonical
+/// id already contained the same Monday. Derive that one field without
+/// mutating the caller's map. A malformed id is not guessed or echoed in the
+/// diagnostic: sync can classify the fixed [FormatException] as permanent
+/// and avoid retrying a poison payload.
+///
+/// Every decode path — Matrix sync (inline and attachment payloads),
+/// storage reads via `AgentDbConversions.fromSerialized`, tests — funnels
+/// through [AgentDomainEntity.fromJson] into this function, so goal-payload
+/// validation lives HERE and not in any single caller: raw checks before the
+/// generated decoder can truncate what it does not understand, structural
+/// checks after. A fixed [FormatException] lets sync classify the payload as
+/// permanently poisonous rather than retrying it.
 ///
 /// The public factory must stay expression-bodied: Freezed uses that shape to
 /// decide whether it should generate JSON support for the union variants.

@@ -8069,6 +8069,452 @@ abstract class AppLocalizations {
   /// **'Show day view'**
   String get dailyOsDayViewPanelShow;
 
+  /// No description provided for @dailyOsEveningPlanAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get dailyOsEveningPlanAdd;
+
+  /// No description provided for @dailyOsEveningPlanBannerMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first step today'**
+  String get dailyOsEveningPlanBannerMorning;
+
+  /// No description provided for @dailyOsEveningPlanBannerMorningCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Open plan'**
+  String get dailyOsEveningPlanBannerMorningCta;
+
+  /// No description provided for @dailyOsEveningPlanBannerResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan is still a draft'**
+  String get dailyOsEveningPlanBannerResume;
+
+  /// No description provided for @dailyOsEveningPlanBannerResumeCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish it'**
+  String get dailyOsEveningPlanBannerResumeCta;
+
+  /// No description provided for @dailyOsEveningPlanBannerStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan tomorrow, 3 minutes'**
+  String get dailyOsEveningPlanBannerStart;
+
+  /// No description provided for @dailyOsEveningPlanBannerStartCta.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan now'**
+  String get dailyOsEveningPlanBannerStartCta;
+
+  /// No description provided for @dailyOsEveningPlanBudget.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned {planned} of {free} free'**
+  String dailyOsEveningPlanBudget(String planned, String free);
+
+  /// No description provided for @dailyOsEveningPlanBudgetNoFree.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned: {planned}'**
+  String dailyOsEveningPlanBudgetNoFree(String planned);
+
+  /// No description provided for @dailyOsEveningPlanBudgetOver.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned {planned} of {free} free · over by {over}'**
+  String dailyOsEveningPlanBudgetOver(String planned, String free, String over);
+
+  /// No description provided for @dailyOsEveningPlanCapContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Go on'**
+  String get dailyOsEveningPlanCapContinue;
+
+  /// No description provided for @dailyOsEveningPlanCapReached.
+  ///
+  /// In en, this message translates to:
+  /// **'This has been a long session. Go on?'**
+  String get dailyOsEveningPlanCapReached;
+
+  /// No description provided for @dailyOsEveningPlanChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get dailyOsEveningPlanChange;
+
+  /// No description provided for @dailyOsEveningPlanChangePlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Change plan'**
+  String get dailyOsEveningPlanChangePlan;
+
+  /// No description provided for @dailyOsEveningPlanChipDue.
+  ///
+  /// In en, this message translates to:
+  /// **'due'**
+  String get dailyOsEveningPlanChipDue;
+
+  /// No description provided for @dailyOsEveningPlanChipGoal.
+  ///
+  /// In en, this message translates to:
+  /// **'goal'**
+  String get dailyOsEveningPlanChipGoal;
+
+  /// No description provided for @dailyOsEveningPlanComposerHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer by voice or text'**
+  String get dailyOsEveningPlanComposerHint;
+
+  /// No description provided for @dailyOsEveningPlanCueAfter.
+  ///
+  /// In en, this message translates to:
+  /// **'After {title}'**
+  String dailyOsEveningPlanCueAfter(String title);
+
+  /// No description provided for @dailyOsEveningPlanCueAfterCoffee.
+  ///
+  /// In en, this message translates to:
+  /// **'After coffee'**
+  String get dailyOsEveningPlanCueAfterCoffee;
+
+  /// No description provided for @dailyOsEveningPlanCueAfterLunch.
+  ///
+  /// In en, this message translates to:
+  /// **'After lunch'**
+  String get dailyOsEveningPlanCueAfterLunch;
+
+  /// No description provided for @dailyOsEveningPlanCueFirstThing.
+  ///
+  /// In en, this message translates to:
+  /// **'First thing in the morning'**
+  String get dailyOsEveningPlanCueFirstThing;
+
+  /// No description provided for @dailyOsEveningPlanEstimateQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Roughly how long for {title}?'**
+  String dailyOsEveningPlanEstimateQuestion(String title);
+
+  /// No description provided for @dailyOsEveningPlanEstimateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimate'**
+  String get dailyOsEveningPlanEstimateTitle;
+
+  /// No description provided for @dailyOsEveningPlanFailureNoModel.
+  ///
+  /// In en, this message translates to:
+  /// **'I can\'t read spoken or typed answers without a model. The cards still work.'**
+  String get dailyOsEveningPlanFailureNoModel;
+
+  /// No description provided for @dailyOsEveningPlanFailureNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'That change wasn\'t saved. Try it again.'**
+  String get dailyOsEveningPlanFailureNotSaved;
+
+  /// No description provided for @dailyOsEveningPlanFailureNotUnderstood.
+  ///
+  /// In en, this message translates to:
+  /// **'I didn\'t get that. Your words are still here: try again or use the card.'**
+  String get dailyOsEveningPlanFailureNotUnderstood;
+
+  /// No description provided for @dailyOsEveningPlanFirstStepHint.
+  ///
+  /// In en, this message translates to:
+  /// **'About two minutes, e.g. open the file'**
+  String get dailyOsEveningPlanFirstStepHint;
+
+  /// No description provided for @dailyOsEveningPlanFirstStepLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'First small step'**
+  String get dailyOsEveningPlanFirstStepLabel;
+
+  /// No description provided for @dailyOsEveningPlanFurtherLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'That is {count} — enough for one day. Untick one to swap.'**
+  String dailyOsEveningPlanFurtherLimit(int count);
+
+  /// No description provided for @dailyOsEveningPlanFurtherNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing else'**
+  String get dailyOsEveningPlanFurtherNone;
+
+  /// No description provided for @dailyOsEveningPlanFurtherQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What else fits? Two or three at most.'**
+  String get dailyOsEveningPlanFurtherQuestion;
+
+  /// No description provided for @dailyOsEveningPlanFurtherTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What else'**
+  String get dailyOsEveningPlanFurtherTitle;
+
+  /// No description provided for @dailyOsEveningPlanGoalStatement.
+  ///
+  /// In en, this message translates to:
+  /// **'Every evening, the next day gets a plan: one must-do and a few more.'**
+  String get dailyOsEveningPlanGoalStatement;
+
+  /// No description provided for @dailyOsEveningPlanGoalTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow is planned'**
+  String get dailyOsEveningPlanGoalTitle;
+
+  /// No description provided for @dailyOsEveningPlanLeftoverDrop.
+  ///
+  /// In en, this message translates to:
+  /// **'Drop'**
+  String get dailyOsEveningPlanLeftoverDrop;
+
+  /// No description provided for @dailyOsEveningPlanLeftoverMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Another day'**
+  String get dailyOsEveningPlanLeftoverMove;
+
+  /// No description provided for @dailyOsEveningPlanLeftoverMovedTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved to {date}'**
+  String dailyOsEveningPlanLeftoverMovedTo(DateTime date);
+
+  /// No description provided for @dailyOsEveningPlanLeftoversQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'A few things are still open. What happens with each?'**
+  String get dailyOsEveningPlanLeftoversQuestion;
+
+  /// No description provided for @dailyOsEveningPlanLeftoversSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{tomorrow} tomorrow · {moved} moved · {dropped} dropped'**
+  String dailyOsEveningPlanLeftoversSummary(
+    int tomorrow,
+    int moved,
+    int dropped,
+  );
+
+  /// No description provided for @dailyOsEveningPlanLeftoversTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leftovers'**
+  String get dailyOsEveningPlanLeftoversTitle;
+
+  /// No description provided for @dailyOsEveningPlanLeftoverTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get dailyOsEveningPlanLeftoverTomorrow;
+
+  /// No description provided for @dailyOsEveningPlanMustDoLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Must-do'**
+  String get dailyOsEveningPlanMustDoLabel;
+
+  /// No description provided for @dailyOsEveningPlanMustDoQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'What is the one thing that has to happen?'**
+  String get dailyOsEveningPlanMustDoQuestion;
+
+  /// No description provided for @dailyOsEveningPlanOpener.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s on your mind for {day}?'**
+  String dailyOsEveningPlanOpener(String day);
+
+  /// No description provided for @dailyOsEveningPlanOpenSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get dailyOsEveningPlanOpenSource;
+
+  /// No description provided for @dailyOsEveningPlanOutcomeDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get dailyOsEveningPlanOutcomeDone;
+
+  /// No description provided for @dailyOsEveningPlanOutcomeDropped.
+  ///
+  /// In en, this message translates to:
+  /// **'Dropped'**
+  String get dailyOsEveningPlanOutcomeDropped;
+
+  /// No description provided for @dailyOsEveningPlanOutcomeMoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Moved'**
+  String get dailyOsEveningPlanOutcomeMoved;
+
+  /// No description provided for @dailyOsEveningPlanPageTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan for {day}'**
+  String dailyOsEveningPlanPageTitle(String day);
+
+  /// No description provided for @dailyOsEveningPlanReadBackFurther.
+  ///
+  /// In en, this message translates to:
+  /// **'Also planned: {items}.'**
+  String dailyOsEveningPlanReadBackFurther(String items);
+
+  /// No description provided for @dailyOsEveningPlanReadBackMustDo.
+  ///
+  /// In en, this message translates to:
+  /// **'Your must-do: {title}. Start: {cue}. First step: {step}.'**
+  String dailyOsEveningPlanReadBackMustDo(
+    String title,
+    String cue,
+    String step,
+  );
+
+  /// No description provided for @dailyOsEveningPlanReadBackTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'That is {planned} of {free} free.'**
+  String dailyOsEveningPlanReadBackTotal(String planned, String free);
+
+  /// No description provided for @dailyOsEveningPlanRemindOfferAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me every evening'**
+  String get dailyOsEveningPlanRemindOfferAction;
+
+  /// No description provided for @dailyOsEveningPlanRemindOfferBody.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'ll offer it once each evening. You can turn it off in the Daily OS settings.'**
+  String get dailyOsEveningPlanRemindOfferBody;
+
+  /// No description provided for @dailyOsEveningPlanRemindOfferTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Want this every evening?'**
+  String get dailyOsEveningPlanRemindOfferTitle;
+
+  /// No description provided for @dailyOsEveningPlanRemoveItem.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {title}'**
+  String dailyOsEveningPlanRemoveItem(String title);
+
+  /// No description provided for @dailyOsEveningPlanSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save plan'**
+  String get dailyOsEveningPlanSave;
+
+  /// No description provided for @dailyOsEveningPlanSettingsDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'A short chat that plans tomorrow: one must-do, a few more, and a first step.'**
+  String get dailyOsEveningPlanSettingsDescription;
+
+  /// No description provided for @dailyOsEveningPlanSettingsEnable.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer it every evening'**
+  String get dailyOsEveningPlanSettingsEnable;
+
+  /// No description provided for @dailyOsEveningPlanSettingsEnableDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Adds a goal that is done each day you save a plan.'**
+  String get dailyOsEveningPlanSettingsEnableDescription;
+
+  /// No description provided for @dailyOsEveningPlanSettingsFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer it right after this goal is done for the day'**
+  String get dailyOsEveningPlanSettingsFollow;
+
+  /// No description provided for @dailyOsEveningPlanSettingsReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer it at the latest at'**
+  String get dailyOsEveningPlanSettingsReminder;
+
+  /// No description provided for @dailyOsEveningPlanSkipToCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip to cards'**
+  String get dailyOsEveningPlanSkipToCards;
+
+  /// No description provided for @dailyOsEveningPlanSomethingElse.
+  ///
+  /// In en, this message translates to:
+  /// **'Something else'**
+  String get dailyOsEveningPlanSomethingElse;
+
+  /// No description provided for @dailyOsEveningPlanSomethingElseHint.
+  ///
+  /// In en, this message translates to:
+  /// **'In your own words'**
+  String get dailyOsEveningPlanSomethingElseHint;
+
+  /// No description provided for @dailyOsEveningPlanSpaceAppointments.
+  ///
+  /// In en, this message translates to:
+  /// **'On {day}: {appointments}.'**
+  String dailyOsEveningPlanSpaceAppointments(String day, String appointments);
+
+  /// No description provided for @dailyOsEveningPlanSpaceFree.
+  ///
+  /// In en, this message translates to:
+  /// **'About {free} free.'**
+  String dailyOsEveningPlanSpaceFree(String free);
+
+  /// No description provided for @dailyOsEveningPlanSpaceNoAppointments.
+  ///
+  /// In en, this message translates to:
+  /// **'No appointments on {day}.'**
+  String dailyOsEveningPlanSpaceNoAppointments(String day);
+
+  /// No description provided for @dailyOsEveningPlanStartNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan tomorrow'**
+  String get dailyOsEveningPlanStartNow;
+
+  /// No description provided for @dailyOsEveningPlanStartQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'When do you start, and what is the first small step?'**
+  String get dailyOsEveningPlanStartQuestion;
+
+  /// No description provided for @dailyOsEveningPlanStartSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{cue}: {step}'**
+  String dailyOsEveningPlanStartSummary(String cue, String step);
+
+  /// No description provided for @dailyOsEveningPlanStartTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get dailyOsEveningPlanStartTitle;
+
+  /// No description provided for @dailyOsEveningPlanTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening plan'**
+  String get dailyOsEveningPlanTitle;
+
   /// No description provided for @dailyOsNextActivityActionFailed.
   ///
   /// In en, this message translates to:

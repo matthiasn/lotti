@@ -33,6 +33,7 @@ import 'package:lotti/features/categories/state/category_scope_provider.dart';
 import 'package:lotti/features/daily_os_next/agents/state/daily_os_runtime_maintenance.dart';
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_onboarding_trigger_service.dart';
+import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
 import 'package:lotti/features/dashboards/state/dashboard_habit_chart_slot.dart';
 import 'package:lotti/features/documents/service/task_document_agent_source.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
@@ -41,6 +42,7 @@ import 'package:lotti/features/github/repository/github_account_sync.dart';
 import 'package:lotti/features/github/repository/github_token_storage.dart';
 import 'package:lotti/features/github/state/github_providers.dart';
 import 'package:lotti/features/goals/runtime/goal_runtime_maintenance.dart';
+import 'package:lotti/features/goals/service/goal_follow_service.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/ui/goal_habit_reflections.dart';
 import 'package:lotti/features/habits/state/habit_reflections_slot.dart';
@@ -918,7 +920,18 @@ void main() {
       expect(sources, [
         activeGoalNudgesProvider,
         activeRelationshipNudgesProvider,
+        activeEveningPlanNudgesProvider,
       ]);
+    });
+
+    test('registers what the planning goal does once a goal it follows is '
+        'done', () {
+      // Unregistered — the default — the journal goal's completion wakes the
+      // planning goal and nothing is offered.
+      expect(
+        containerFor(realContext()).read(goalFollowedDoneHandlerProvider),
+        isNotNull,
+      );
     });
 
     test('registers both day prompt-log wrap renderers', () {

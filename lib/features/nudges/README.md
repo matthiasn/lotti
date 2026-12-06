@@ -30,11 +30,13 @@ what its banners advertise).
   the banner style/animated-text/persona-chip/CTA primitives, and the
   snooze/rating sheets.
 
-This module never imports a producing feature. Both current producers
-register their source in `app_bootstrap.dart`: goals contributes
-`activeGoalNudgesProvider` and relationships contributes
-`activeRelationshipNudgesProvider`, so the dock's multi-source merge and
-the per-kind surface gate are live paths, not future-proofing.
+This module never imports a producing feature. Every producer registers
+its source in `app_bootstrap.dart`: goals contributes
+`activeGoalNudgesProvider`, relationships contributes
+`activeRelationshipNudgesProvider` and Daily OS contributes
+`activeEveningPlanNudgesProvider` for the evening plan, so the dock's
+multi-source merge and the per-kind surface gate are live paths, not
+future-proofing.
 
 How the two entity variants are read through one view, why the dock's
 visibility rule is shared with the shell's reserved lane, how the rotation

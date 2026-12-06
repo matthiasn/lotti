@@ -161,6 +161,49 @@ void main() {
     },
   );
 
+  group('dayAgentProfileProvider', () {
+    test('resolves the profile the planner template names, and is null '
+        'while it names none', () async {
+      final resolved = ResolvedProfile(
+        thinkingModelId: 'thinking-model',
+        thinkingProvider: AiConfig.inferenceProvider(
+          id: 'p-profile',
+          baseUrl: 'http://localhost',
+          apiKey: 'k',
+          name: 'Profile Provider',
+          createdAt: DateTime(2026, 7, 21),
+          inferenceProviderType: InferenceProviderType.genericOpenAi,
+        ) as AiConfigInferenceProvider,
+      );
+      final resolver = MockProfileResolver();
+      when(
+        () => resolver.resolveByProfileId('profile-1'),
+      ).thenAnswer((_) async => resolved);
+
+      Future<ResolvedProfile?> profileFor(String? profileId) {
+        final container = ProviderContainer(
+          overrides: withServiceOverrides([
+            agentTemplateProvider.overrideWith(
+              (ref, id) async => makeTestTemplate(
+                id: dayAgentTemplateId,
+                agentId: dayAgentTemplateId,
+                kind: AgentTemplateKind.dayAgent,
+                profileId: profileId,
+              ),
+            ),
+            profileResolverProvider.overrideWithValue(resolver),
+          ]),
+        );
+        addTearDown(container.dispose);
+        return container.read(dayAgentProfileProvider.future);
+      }
+
+      expect(await profileFor('profile-1'), same(resolved));
+      expect(await profileFor(null), isNull);
+      verify(() => resolver.resolveByProfileId('profile-1')).called(1);
+    });
+  });
+
   group('dailyOsTranscriptionTargetProvider', () {
     AiConfigInferenceProvider profileProvider() => AiConfig.inferenceProvider(
       id: 'p-profile',
