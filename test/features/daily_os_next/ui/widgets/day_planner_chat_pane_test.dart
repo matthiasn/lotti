@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
@@ -175,6 +177,33 @@ void main() {
     await tester.pump();
     expect(agent.revertIndices, [1]);
     expect(agent.revertOriginalPlan, diff.updatedPlan);
+  });
+
+  testWidgets('an Accept that fails says so and keeps the change offered', (
+    tester,
+  ) async {
+    final gate = Completer<void>();
+    agent = RecordingDayAgent(acceptGate: gate.future);
+    await tester.pumpWidget(
+      wrapDayPage(
+        Scaffold(body: DayPlannerChatPane(day: _day)),
+        size: const Size(480, 900),
+        overrides: overrides(diffs: [_diff()]),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    final messages = tester.element(find.byType(DayPlannerChatPane)).messages;
+    await tester.tap(find.text(messages.dailyOsNextRefineAccept).first);
+    await tester.pump();
+    gate.completeError(StateError('not saved'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(agent.acceptIndices, [0]);
+    expect(find.text(messages.changeSetConfirmError), findsOneWidget);
+    expect(find.text('Move sardines later'), findsOneWidget);
   });
 
   testWidgets('a change already decided is not offered again', (tester) async {

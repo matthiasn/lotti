@@ -9,6 +9,8 @@ import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/diff_row.dart';
+import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
+import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/typography_helpers.dart';
@@ -84,8 +86,9 @@ class DayPlannerChatPane extends ConsumerWidget {
               composer.failureCause,
             ),
             onDraftChanged: controller.updateDraft,
-            onSend: () => unawaited(controller.send()),
-            onRetry: () => unawaited(controller.retry()),
+            // A failed turn is kept in the controller's state for Retry.
+            onSend: () => controller.send().ignore(),
+            onRetry: () => controller.retry().ignore(),
             emptyMessage: messages.dailyOsPlannerChatEmpty,
             composerHint: messages.dailyOsPlannerChatHint,
             sendingLabel: messages.dailyOsPlannerChatSending,
@@ -148,6 +151,15 @@ class _ProposedChangesState extends ConsumerState<_ProposedChanges> {
           itemIndices: [index],
         );
       }
+    } on Object {
+      // The change stays offered; say it was not applied.
+      if (mounted) {
+        context.showToast(
+          tone: DesignSystemToastTone.error,
+          title: context.messages.changeSetConfirmError,
+          replaceCurrent: true,
+        );
+      }
     } finally {
       ref
         ..invalidate(pendingPlanDiffsProvider(widget.day))
@@ -199,9 +211,9 @@ class _ProposedChangesState extends ConsumerState<_ProposedChanges> {
                     decision: PlanDiffChangeDecision.pending,
                     resolving: _resolving == diff.changes[index].id,
                     onAccept: () =>
-                        unawaited(_resolve(diff, index, accept: true)),
+                        _resolve(diff, index, accept: true).ignore(),
                     onReject: () =>
-                        unawaited(_resolve(diff, index, accept: false)),
+                        _resolve(diff, index, accept: false).ignore(),
                   ),
                 ),
             ],

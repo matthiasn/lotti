@@ -24,11 +24,12 @@ final frontDayPlannerProvider = Provider<FrontDayPlanner>(
   (ref) => (words) async {
     final now = clock.now();
     final today = DateTime(now.year, now.month, now.day);
-    unawaited(
-      ref
-          .read(dayPlannerChatControllerProvider(today).notifier)
-          .sendText(words),
-    );
+    // Not awaited: the turn takes a planner wake. A failure stays in the
+    // chat's state, which offers Retry there.
+    ref
+        .read(dayPlannerChatControllerProvider(today).notifier)
+        .sendText(words)
+        .ignore();
     beamToNamed(dailyOsNextRoutePath(DailyOsNextRouteTarget.plan, today));
     return today;
   },
