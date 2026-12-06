@@ -36,6 +36,7 @@ import 'package:lotti/features/agents/wake/wake_orchestrator.dart'
 import 'package:lotti/features/agents/workflow/wake_result.dart';
 import 'package:lotti/features/ai/repository/inference_http_exception.dart';
 import 'package:lotti/features/ai_consumption/state/consumption_providers.dart';
+import 'package:lotti/features/ai_consumption/ui/widgets/consumption_summary_pill.dart';
 import 'package:lotti/features/categories/ui/widgets/category_crumb.dart';
 import 'package:lotti/features/companion/animation/mouth_track.dart';
 import 'package:lotti/features/companion/rig/companion_painter.dart';
@@ -1318,17 +1319,10 @@ void main() {
     expect(find.text('Out of date'), findsOneWidget);
     expect(find.textContaining('No report yet'), findsNothing);
     // The shared AI panel chrome: same header widget as the task agent
-    // section, with the goal's cumulative inference cost pills on the card.
+    // section. The cost pill is not on the card — it lives in Agent
+    // internals with the rest of the agent's bookkeeping.
     expect(find.byType(TldrHeader), findsOneWidget);
-    // On the header's trailing rail beside the freshness caption, not on a
-    // row of its own in the card body: the header rail was empty space, and
-    // a full-width row for one pill was the card's cheapest saving.
-    final pill = find.byKey(const ValueKey('goal-agent-lifetime-pills'));
-    expect(pill, findsOneWidget);
-    expect(
-      find.descendant(of: find.byType(TldrHeader), matching: pill),
-      findsOneWidget,
-    );
+    expect(find.byType(ConsumptionSummaryPill), findsNothing);
   });
 
   testWidgets('a sections payload with nothing in it falls back to the flat '

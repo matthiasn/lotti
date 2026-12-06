@@ -56,7 +56,6 @@ import 'package:lotti/features/goals/ui/checkins/goal_checkin_composer.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkins_section.dart';
 import 'package:lotti/features/goals/ui/goal_action_bar.dart';
 import 'package:lotti/features/goals/ui/goal_agent_chat_pane.dart';
-import 'package:lotti/features/goals/ui/goal_agent_lifetime_pills.dart';
 import 'package:lotti/features/goals/ui/goal_assessment_widgets.dart';
 import 'package:lotti/features/goals/ui/goal_banner_card.dart';
 import 'package:lotti/features/goals/ui/goal_create_menu.dart';

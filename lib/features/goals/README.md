@@ -100,7 +100,8 @@ with per-goal health at a glance, deterministic rolling-window progress,
 proposal approval, goal creation/deletion, and durable conversation as a
 pushed phone page or the shared desktop side sheet over the page (the §4b detail
 dashboard: full-width hero stack of This-week + timestamped Agent's read —
-the read carrying the cost pills and automation controls — Habits and
+the read carrying its automation controls; the agent's cost sits in Agent
+internals — Habits and
 Signals sections, and a goal-scoped completion-rate chart). Agent replies retain their Markdown
 structure, while long replies start compact and can be expanded in place.
 The detail grid follows each habit's authored day, rolling, week, or month
