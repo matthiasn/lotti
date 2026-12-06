@@ -32,8 +32,8 @@ Lifetime projections stay ledger-derived rather than introducing summary rows.
 `ConsumptionDatabase.sumConsumptionByTask` and `sumConsumptionByAgent`
 aggregate every retained event for the owner id with no rolling-window cutoff,
 including calls, tokens, provider-reported credits, energy, carbon, water and
-invocation duration. Task Details and Goal Agent Details render the same
-`ConsumptionSummaryPill`. Goal-agent invocation duration remains available in
+invocation duration. Task Details and Agent Internals render the same
+`ConsumptionSummaryPill`; a goal page shows none of its own. Goal-agent invocation duration remains available in
 the ledger and attribution detail, but is not repeated as a second user-facing
 lifetime pill. Providers without measured impact fall back to token display,
 and no pricing lookup fabricates cost.

@@ -1245,10 +1245,12 @@ handler would retract it; that wiring is a follow-up.
   `radii.smallChips` corner. The read card wears the SAME
   "intelligence" panel as the task agent section on Task Details — the
   shared `aiCardDecoration` chrome and `TldrHeader`, the shared
-  `AgentAutomationRow` reload affordances, and the goal's cumulative
-  inference-impact pill (`GoalAgentLifetimePills`) on its header rail
-  beside the freshness caption — one
-  panel language, changed in one place for both. Down its leading side
+  `AgentAutomationRow` reload affordances, and only the freshness caption
+  on its header rail — one panel language, changed in one place for both.
+  The read and its sections are set in `bodySmall`, the size of every other
+  AI card and of the check-ins in the timeline. What the agent has cost
+  is not on the card: it lives in Agent internals
+  (`AgentTokenUsageSection`) with the rest of its bookkeeping. Down its leading side
   it wears the goal's status as a band (`DsLeadingBand`, inside the card's
   clip) in the `unifiedGoalStatusColor` the goal's card has in the Goals
   list, by that list's rule (`unifiedGoalStatusChip`): none until the
@@ -1773,13 +1775,13 @@ handler would retract it; that wiring is a follow-up.
       processing --> idle: error (localized toast)
   ```
 
-- **Standing reports and governance remain visible.** The detail page always
+- **Standing reports remain visible.** The detail page always
   renders the report referenced by the authoritative current-scope report head;
   a delayed historical row cannot displace it merely by carrying a later local
   timestamp. Active banner interactions appear after the report rather than
-  replacing it. Its top-level pills query the AI-consumption ledger
-  by `agentId` over the full recorded lifetime. The shared consumption pill is
-  the same component used by Task Details: provider-reported Melious credits,
+  replacing it. The agent's lifetime cost is not on the page: Agent
+  Internals shows it, querying the AI-consumption ledger by `agentId` over
+  the full recorded lifetime, through the same pill Task Details uses: provider-reported Melious credits,
   energy and carbon when available, otherwise tokens, with water and the full
   breakdown and localized compute duration in the tooltip. Recorded invocation
   duration stays in attribution detail rather than becoming a second lifetime

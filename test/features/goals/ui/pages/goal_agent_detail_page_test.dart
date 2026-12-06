@@ -36,6 +36,7 @@ import 'package:lotti/features/agents/wake/wake_orchestrator.dart'
 import 'package:lotti/features/agents/workflow/wake_result.dart';
 import 'package:lotti/features/ai/repository/inference_http_exception.dart';
 import 'package:lotti/features/ai_consumption/state/consumption_providers.dart';
+import 'package:lotti/features/ai_consumption/ui/widgets/consumption_summary_pill.dart';
 import 'package:lotti/features/categories/ui/widgets/category_crumb.dart';
 import 'package:lotti/features/companion/animation/mouth_track.dart';
 import 'package:lotti/features/companion/rig/companion_painter.dart';
@@ -86,9 +87,11 @@ import 'package:lotti/utils/consts.dart';
 import 'package:lotti/utils/goal_routes.dart';
 import 'package:lotti/widgets/day_indicators/day_mark.dart';
 import 'package:lotti/widgets/day_indicators/day_mark_cell.dart';
+import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
 import 'package:lotti/widgets/misc/timespan_segmented_control.dart';
 import 'package:lotti/widgets/modal/modal_utils.dart';
 import 'package:lotti/widgets/nav_bar/design_system_bottom_navigation_bar.dart';
+import 'package:lotti/widgets/transcript/folded_words.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -1316,17 +1319,10 @@ void main() {
     expect(find.text('Out of date'), findsOneWidget);
     expect(find.textContaining('No report yet'), findsNothing);
     // The shared AI panel chrome: same header widget as the task agent
-    // section, with the goal's cumulative inference cost pills on the card.
+    // section. The cost pill is not on the card — it lives in Agent
+    // internals with the rest of the agent's bookkeeping.
     expect(find.byType(TldrHeader), findsOneWidget);
-    // On the header's trailing rail beside the freshness caption, not on a
-    // row of its own in the card body: the header rail was empty space, and
-    // a full-width row for one pill was the card's cheapest saving.
-    final pill = find.byKey(const ValueKey('goal-agent-lifetime-pills'));
-    expect(pill, findsOneWidget);
-    expect(
-      find.descendant(of: find.byType(TldrHeader), matching: pill),
-      findsOneWidget,
-    );
+    expect(find.byType(ConsumptionSummaryPill), findsNothing);
   });
 
   testWidgets('a sections payload with nothing in it falls back to the flat '
@@ -2248,6 +2244,18 @@ void main() {
     expect(find.text('Updates on changes'), findsNothing);
     expect(find.text('Up to date'), findsOneWidget);
     expect(find.text('Update now'), findsOneWidget);
+
+    // The summary reads at the size of the check-ins in the timeline, not
+    // a step larger than every other AI card.
+    final summary = tester.widget<AgentMarkdownView>(
+      find.byWidgetPredicate(
+        (w) => w is AgentMarkdownView && w.text == report.tldr,
+      ),
+    );
+    expect(
+      summary.style?.fontSize,
+      FoldedWords.wordsStyle(tester.element(showMore)).fontSize,
+    );
   });
 
   testWidgets("the agent's report and banners sit above the progress "

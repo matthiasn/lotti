@@ -466,30 +466,18 @@ class _AgentReadCardState extends ConsumerState<_AgentReadCard> {
     // Surface a toast when reading this report aloud fails.
     listenForPlaybackFailure(ref, context, sourceId);
 
-    // The card's meta facts on one trailing rail: what this goal's agent has
-    // cost over its lifetime, and how old the read below it is — neither
-    // earns a row of the card's body. A Wrap, not a Row: the slot's cap
-    // bounds the RAIL, and both facts are money-and-time figures that a
-    // longer locale or a raised text scale lengthens, so when they stop
-    // fitting side by side the caption drops UNDER the pill rather than
-    // either being truncated into a wrong number. The read-aloud disc, when
-    // there is a voice, closes the rail as it does on the task card.
-    final meta = Wrap(
-      alignment: WrapAlignment.end,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: tokens.spacing.step3,
-      runSpacing: tokens.spacing.step1,
-      children: [
-        GoalAgentLifetimePills(agentId: widget.agentId, inline: true),
-        if (freshness != null)
-          Text(
+    // The trailing rail says only how old the read is. What the agent has
+    // cost lives in Agent internals, with the rest of its bookkeeping. The
+    // read-aloud disc, when there is a voice, closes the rail as it does on
+    // the task card.
+    final meta = freshness == null
+        ? const SizedBox.shrink()
+        : Text(
             freshness,
             style: tokens.typography.styles.others.caption.copyWith(
               color: tokens.colors.aiCard.metaText,
             ),
-          ),
-      ],
-    );
+          );
 
     return DecoratedBox(
       key: const ValueKey('goal-agent-read-card'),
