@@ -8,9 +8,12 @@ import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/nudge_models.dart';
+import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/daily_os_next/services/evening_plan_prompts.dart';
 import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
 import 'package:lotti/features/goals/service/goal_follow_service.dart';
+import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
+import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/nudges/model/nudge_banner_entry.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -111,6 +114,43 @@ void main() {
     addTearDown(container.dispose);
     return container;
   }
+
+  test('the prompts write the banner in the device language and refresh '
+      'the banners', () async {
+    final sync = MockAgentSyncService();
+    final notifications = MockUpdateNotifications();
+    final written = <AgentDomainEntity>[];
+    when(() => repository.getEntity(any())).thenAnswer((_) async => null);
+    when(() => sync.upsertEntity(any())).thenAnswer((invocation) async {
+      written.add(invocation.positionalArguments.first as AgentDomainEntity);
+    });
+    final container = ProviderContainer(
+      overrides: [
+        agentRepositoryProvider.overrideWithValue(repository),
+        agentSyncServiceProvider.overrideWithValue(sync),
+        journalDbProvider.overrideWithValue(MockJournalDb()),
+        persistenceLogicProvider.overrideWithValue(MockPersistenceLogic()),
+        goalAgentServiceProvider.overrideWithValue(MockGoalAgentService()),
+        goalHabitCompletionServiceProvider.overrideWithValue(
+          MockGoalHabitCompletionService(),
+        ),
+        updateNotificationsProvider.overrideWithValue(notifications),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final raised = await container
+        .read(eveningPlanPromptsProvider)
+        .raiseStart(DateTime(2024, 3, 15, 21));
+
+    expect(raised, isTrue);
+    final nudge = written.whereType<GoalNudgeEntity>().single;
+    expect(nudge.id, 'evening_plan_nudge:dayplan-2024-03-16:start');
+    expect(nudge.brief.headline, isNotEmpty);
+    verify(
+      () => notifications.notifyUiOnly({eveningPlanNotification}),
+    ).called(1);
+  });
 
   group('settings', () {
     test(

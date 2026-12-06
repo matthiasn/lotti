@@ -147,6 +147,7 @@ void main() {
     expect(error!.messageId, message.id);
     expect(error.cause, 'provider words');
     expect(error.message, contains('model refused'));
+    expect(error.toString(), startsWith('DayChatTurnException('));
   });
 
   test('answer waits for its own run, and stops listening after', () async {

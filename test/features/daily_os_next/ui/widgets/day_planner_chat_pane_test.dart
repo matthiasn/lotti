@@ -206,6 +206,44 @@ void main() {
     expect(find.text('Move sardines later'), findsOneWidget);
   });
 
+  testWidgets('a turn that failed before it was stored is sent again on '
+      'Retry', (tester) async {
+    var calls = 0;
+    when(
+      () => service.send(day: _day, text: 'Move lunch'),
+    ).thenAnswer((_) async {
+      calls++;
+      if (calls == 1) throw StateError('offline');
+    });
+    await tester.pumpWidget(
+      wrapDayPage(
+        Material(child: DayPlannerChatPane(day: _day)),
+        size: const Size(480, 900),
+        overrides: overrides(),
+      ),
+    );
+    await tester.pump();
+
+    await tester.enterText(
+      find.byKey(DesignSystemChatInputKeys.field),
+      'Move lunch',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(DesignSystemChatInputKeys.send));
+    await tester.pump();
+    await tester.pump();
+
+    final messages = tester.element(find.byType(DayPlannerChatPane)).messages;
+    final retry = find.text(messages.aiInferenceErrorRetryButton);
+    expect(retry, findsOneWidget);
+    await tester.tap(retry);
+    await tester.pump();
+    await tester.pump();
+
+    expect(calls, 2);
+    expect(find.text(messages.aiInferenceErrorRetryButton), findsNothing);
+  });
+
   testWidgets('a change already decided is not offered again', (tester) async {
     final plan = DraftPlan.emptyForDay(_day);
     final decided = PlanDiff(

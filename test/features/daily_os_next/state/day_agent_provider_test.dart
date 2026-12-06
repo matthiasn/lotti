@@ -132,6 +132,23 @@ void main() {
     });
   });
 
+  test('pendingPlanDiffsProvider asks the agent for the given day', () async {
+    final asOf = DateTime(2026, 5, 25);
+    final agent = _DiffProvidingAgent();
+    final container = ProviderContainer(
+      overrides: withServiceOverrides([
+        dayAgentProvider.overrideWithValue(agent),
+        silenceAgentUpdates,
+      ]),
+    )..listen(pendingPlanDiffsProvider(asOf), (_, _) {});
+    addTearDown(container.dispose);
+
+    final diffs = await container.read(pendingPlanDiffsProvider(asOf).future);
+
+    expect(diffs.single.id, 'diff-1');
+    expect(agent.requestedDates, [asOf]);
+  });
+
   group('dailyOsPlanDaysProvider', () {
     late MockAgentRepository agentRepository;
 
@@ -535,5 +552,29 @@ class _PlanProvidingAgent extends MockDayAgent {
       capacityMinutes: 480,
       scheduledMinutes: 0,
     );
+  }
+}
+
+class _DiffProvidingAgent extends MockDayAgent {
+  new()
+    : super(
+        pendingLatency: Duration.zero,
+        triageLatency: Duration.zero,
+        draftLatency: Duration.zero,
+        summarizeLatency: Duration.zero,
+      );
+
+  final requestedDates = <DateTime>[];
+
+  @override
+  Future<List<PlanDiff>> pendingDiffsForDate(DateTime date) async {
+    requestedDates.add(date);
+    return [
+      PlanDiff(
+        id: 'diff-1',
+        changes: const [],
+        updatedPlan: DraftPlan.emptyForDay(date),
+      ),
+    ];
   }
 }
