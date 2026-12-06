@@ -86,9 +86,11 @@ import 'package:lotti/utils/consts.dart';
 import 'package:lotti/utils/goal_routes.dart';
 import 'package:lotti/widgets/day_indicators/day_mark.dart';
 import 'package:lotti/widgets/day_indicators/day_mark_cell.dart';
+import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
 import 'package:lotti/widgets/misc/timespan_segmented_control.dart';
 import 'package:lotti/widgets/modal/modal_utils.dart';
 import 'package:lotti/widgets/nav_bar/design_system_bottom_navigation_bar.dart';
+import 'package:lotti/widgets/transcript/folded_words.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -2248,6 +2250,18 @@ void main() {
     expect(find.text('Updates on changes'), findsNothing);
     expect(find.text('Up to date'), findsOneWidget);
     expect(find.text('Update now'), findsOneWidget);
+
+    // The summary reads at the size of the check-ins in the timeline, not
+    // a step larger than every other AI card.
+    final summary = tester.widget<AgentMarkdownView>(
+      find.byWidgetPredicate(
+        (w) => w is AgentMarkdownView && w.text == report.tldr,
+      ),
+    );
+    expect(
+      summary.style?.fontSize,
+      FoldedWords.wordsStyle(tester.element(showMore)).fontSize,
+    );
   });
 
   testWidgets("the agent's report and banners sit above the progress "

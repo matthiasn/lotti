@@ -84,7 +84,7 @@ class _GoalReportCardState extends State<_GoalReportCard>
         SelectionArea(
           child: AgentMarkdownView(
             primary,
-            style: tokens.typography.styles.body.bodyMedium.copyWith(
+            style: tokens.typography.styles.body.bodySmall.copyWith(
               color: report == null && widget.fallbackMuted
                   ? tokens.colors.text.lowEmphasis
                   : tokens.colors.text.highEmphasis,
@@ -125,7 +125,7 @@ class _GoalReportCardState extends State<_GoalReportCard>
           SelectionArea(
             child: AgentMarkdownView(
               reflection,
-              style: tokens.typography.styles.body.bodyMedium.copyWith(
+              style: tokens.typography.styles.body.bodySmall.copyWith(
                 color: tokens.colors.text.highEmphasis,
               ),
             ),
@@ -150,7 +150,7 @@ class _GoalReportCardState extends State<_GoalReportCard>
           SelectionArea(
             child: AgentMarkdownView(
               [for (final action in actions) '- $action'].join('\n'),
-              style: tokens.typography.styles.body.bodyMedium.copyWith(
+              style: tokens.typography.styles.body.bodySmall.copyWith(
                 color: tokens.colors.text.highEmphasis,
               ),
             ),
@@ -423,10 +423,9 @@ class _GoalReportSections extends StatelessWidget {
             ),
           ),
           SizedBox(height: tokens.spacing.step1),
-          // One step below the TLDR above them. Set at bodyMedium the section
-          // bodies were LARGER than the subtitle2 headings labelling them —
-          // an inverted ramp — and identical to the summary they expand on,
-          // which made the summary read as a duplicated first paragraph.
+          // bodySmall, like the summary above and every other AI card and
+          // check-in: at bodyMedium the bodies were LARGER than the
+          // subtitle2 headings labelling them — an inverted ramp.
           AgentMarkdownView(
             body,
             style: tokens.typography.styles.body.bodySmall.copyWith(
