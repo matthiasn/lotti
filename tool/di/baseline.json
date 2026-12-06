@@ -81,7 +81,6 @@
     "lib/features/daily_os_next/state/day_processing_runtime_provider.dart": {"lookups": 2},
     "lib/features/daily_os_next/ui/pages/day_page.dart": {"lookups": 1, "isRegistered": 1},
     "lib/features/daily_os_next/ui/widgets/live_task_metadata.dart": {"isRegistered": 2},
-    "lib/features/daily_os_next/ui/widgets/processing_category_filter_button.dart": {"lookups": 1},
     "lib/features/dashboards/state/dashboards_page_controller.dart": {"lookups": 1},
     "lib/features/dashboards/state/health_chart_controller.dart": {"lookups": 2, "isRegistered": 1},
     "lib/features/dashboards/state/measurables_controller.dart": {"lookups": 2},

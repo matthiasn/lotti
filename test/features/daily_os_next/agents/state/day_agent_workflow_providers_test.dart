@@ -14,6 +14,8 @@ import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_week_context_service.dart';
+import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart'
+    show dayAgentShutdownServiceProvider;
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_workflow_providers.dart';
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow.dart';
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow_models.dart';
@@ -98,6 +100,9 @@ void main() {
             MockSoulDocumentService(),
           ),
           domainLoggerProvider.overrideWithValue(domainLogger),
+          dayAgentShutdownServiceProvider.overrideWithValue(
+            MockDayAgentShutdownService(),
+          ),
           updateNotificationsProvider.overrideWithValue(notifications),
           ...extra,
         ]),

@@ -20,7 +20,7 @@ void main() {
       // Pin the exact tool count so a tool added to dayAgentTools but missing
       // from the expected list below (or vice versa) is caught: containsAll
       // alone tolerates extras, hasLength closes that gap.
-      expect(names, hasLength(18));
+      expect(names, hasLength(19));
       expect(
         names,
         containsAll(const [
@@ -42,6 +42,7 @@ void main() {
           DayAgentToolNames.writeDaySummary,
           DayAgentToolNames.issueDayDirective,
           DayAgentToolNames.raiseDayStatus,
+          DayAgentToolNames.replyToUser,
         ]),
       );
     });
