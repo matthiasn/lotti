@@ -33,13 +33,15 @@ import 'package:lotti/themes/legacy_material_bridge.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../../helpers/clip_story.dart';
 import '../../../../../mocks/mocks.dart';
 import '../../../../../test_data/test_data.dart';
 import '../../../../daily_os_next/screenshot_harness.dart';
 
 const _linkedTaskId = 'payment-confirmation';
 const _categoryId = 'focused-work';
-String _t(String en, String de) => manualScreenshotText(en: en, de: de);
+String _t(String en, String de) =>
+    clipStoryText(manualScreenshotText(en: en, de: de));
 AppLocalizations _messages(WidgetTester tester) =>
     AppLocalizations.of(tester.element(find.byType(Scaffold).first))!;
 

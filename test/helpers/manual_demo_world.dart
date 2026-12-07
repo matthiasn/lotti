@@ -12,6 +12,8 @@ import 'package:lotti/features/demo/seed/demo_world_ai.dart';
 import 'package:lotti/utils/image_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'clip_story.dart';
+
 export 'package:lotti/features/demo/seed/demo_world.dart';
 
 // Compatibility shim: the ManualDemoWorld fixture was promoted to
@@ -21,6 +23,13 @@ export 'package:lotti/features/demo/seed/demo_world.dart';
 // moved fixture, materializes the historical AI-config top-level finals
 // (preserving their lazy, environment-locale-resolving semantics), and hosts
 // the two helpers that genuinely depend on `flutter_test`.
+
+/// The demo world's copy for the manual's locale, in a social clip's own
+/// words where `LOTTI_CLIP_STORY` names them. Only the suites a clip takes
+/// its screens from build their world with it, and say their own fixture
+/// copy through `clipStoryText` as well, so the two always agree.
+String manualDemoSeedText(String en, String de) =>
+    clipStoryText(demoSeedTextFromEnvironment()(en, de));
 
 /// Provider rows shared by AI settings, profile pickers, and skill flows.
 final List<AiConfigInferenceProvider> manualDemoAiProviders = demoAiProviders(
