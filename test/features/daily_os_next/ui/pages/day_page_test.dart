@@ -468,9 +468,12 @@ void main() {
         findsNothing,
       );
 
+      final timeline = tester.element(find.byType(DayTimeline));
       await tester.tap(find.byKey(const Key('day_planner_chat_close')));
       await tester.pump();
       expect(find.byType(DayPlannerChatPane), findsNothing);
+      // Closing the chat beside the day leaves the day itself in place.
+      expect(tester.element(find.byType(DayTimeline)), same(timeline));
 
       await tester.tap(find.byKey(const Key('daily_os_day_open_planner_chat')));
       await tester.pump();
@@ -485,6 +488,27 @@ void main() {
       );
 
       await tester.tap(find.byKey(const Key('day_planner_chat_close')));
+      await tester.pump();
+
+      expect(find.byType(DayPlannerChatPane), findsNothing);
+      expect(
+        find.byKey(const Key('daily_os_day_open_planner_chat')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a wide day waits for Daily OS to confirm a model before it '
+        'opens the chat by itself', (tester) async {
+      _setSurface(tester);
+      await tester.pumpWidget(
+        _wrap(
+          DayPage(draft: _drafted()),
+          overrides: _chatWorld(DateTime(2026, 5, 26)).overrides,
+          // The setup check never answers.
+          setupStatus: null,
+        ),
+      );
+      await tester.pump();
       await tester.pump();
 
       expect(find.byType(DayPlannerChatPane), findsNothing);
