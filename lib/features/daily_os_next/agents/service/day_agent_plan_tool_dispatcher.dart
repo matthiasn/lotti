@@ -107,12 +107,9 @@ class DayAgentPlanToolDispatcher {
       decidedTaskIds: stringListArg(args['decidedTaskIds']),
       rawBlocks: objectListArg(args['blocks'], 'blocks'),
       rawEnergyBands: objectListArg(args['energyBands'], 'energyBands'),
-      // Capacity and working hours are planner configuration, not model
-      // authority. The tool may echo capacityMinutes, but it cannot enlarge
-      // the window it was given.
+      // Capacity is planner configuration, not model authority. The tool may
+      // echo capacityMinutes, but it cannot enlarge the budget it was given.
       capacityMinutes: planningConfig.capacityMinutes,
-      workingHoursStart: planningConfig.workingHoursStart,
-      workingHoursEnd: planningConfig.workingHoursEnd,
       dayLabel: optionalStringArg(args['dayLabel']),
       runKey: runKey,
       planningSnapshotAt: planningSnapshotAt,

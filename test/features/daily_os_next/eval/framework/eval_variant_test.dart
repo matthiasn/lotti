@@ -14,8 +14,6 @@ void main() {
       final applied = evalBaselineVariant.apply(base);
 
       expect(applied.capacityMinutes, base.capacityMinutes);
-      expect(applied.workingHoursStart, base.workingHoursStart);
-      expect(applied.workingHoursEnd, base.workingHoursEnd);
     });
 
     test('a configured variant transforms the contract it is given', () {
@@ -28,7 +26,6 @@ void main() {
       final applied = variant.apply(base);
 
       expect(applied.capacityMinutes, 240);
-      expect(applied.workingHoursEnd, '13:00');
     });
 
     test(
@@ -80,8 +77,6 @@ void main() {
 
 DayAgentConfig _shortDay(DayAgentConfig base) => DayAgentConfig(
   capacityMinutes: base.capacityMinutes ~/ 2,
-  workingHoursStart: base.workingHoursStart,
-  workingHoursEnd: '13:00',
   energyBands: base.energyBands,
   maxRefinementRounds: base.maxRefinementRounds,
 );

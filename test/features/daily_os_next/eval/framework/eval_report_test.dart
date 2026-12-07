@@ -951,7 +951,7 @@ void main() {
             ),
           ],
           constraints: [
-            fail(EvalConstraintIds.withinWorkingHours, 'starts 08:00'),
+            fail(EvalConstraintIds.notBeforeNow, 'starts 08:00'),
           ],
         ),
       ], generatedAt: generatedAt);

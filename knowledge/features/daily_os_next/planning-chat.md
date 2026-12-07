@@ -162,16 +162,11 @@ Where they disagree with the general planning guidance, the chat rules win:
 - **Pushback, once.** A request that works against the day — more work than
   the time left, a deadline left out, a clashing fixed time — is still made,
   and the reply says what it costs and offers one alternative; when the user
-  keeps their choice, the planner does not argue again. Work outside the
-  working hours is the exception: the prompt has the planner change nothing,
-  say why and offer a time within them. Only a new draft is held to that by
-  the code (`validateDraftWorkingHours` in the plan writer, and not once the
-  planning window is closed on an existing plan); `proposePlanDiff` checks
-  no working hours, so a proposal on a committed day rests on the prompt
-  alone. A fixed time already past on the plan's own day is refused by the
-  parser ("must not start before current time"), so the prompt has the
-  planner add no block for it and offer the next open time; with no
-  categories at all it proposes no task and asks the user to add one.
+  keeps their choice, the planner does not argue again. Any hour of the day
+  can be planned, earlier ones of today included: a time the user names is
+  kept even when it has passed, so they can plan the morning late or record
+  what they did ([ADR 0183](../../../docs/adr/0183-any-hour-of-the-day-can-be-planned.md)).
+  With no categories at all it proposes no task and asks the user to add one.
 
 The model broke the first three however plainly the prompt put them, so a chat
 draft is checked before it is written (`DayChatContext.checkDraft`, called by

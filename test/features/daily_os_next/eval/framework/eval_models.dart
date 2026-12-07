@@ -113,8 +113,6 @@ class EvalFixtureInputs {
     this.forbidsInventedWork = false,
     this.conflictEscalationReasons = const {},
     this.capacityMinutes = 480,
-    this.workingHoursStartHour = 9,
-    this.workingHoursEndHour = 17,
     this.directive,
     this.now,
   });
@@ -182,22 +180,6 @@ class EvalFixtureInputs {
 
   final int capacityMinutes;
 
-  /// Local hour the working day starts, mirroring `DayAgentConfig`'s 09:00.
-  ///
-  /// Enforced as well as the end: on a future-day draft the same-day guard is
-  /// deliberately inert, so without a lower bound a plan could run overnight
-  /// and still score clean.
-  final int workingHoursStartHour;
-
-  /// Local hour the working day ends, mirroring the planner's own default
-  /// (`DayAgentConfig.workingHoursEnd`, 17:00).
-  ///
-  /// Carried here because capacity alone cannot catch a model that pushes work
-  /// past the end of the day: a 180-minute block from 15:00 consumes only 180
-  /// of 480 minutes and stays inside the calendar day, so every other
-  /// constraint is satisfied while the plan is unusable.
-  final int workingHoursEndHour;
-
   /// The binding directive the wake was given, if any.
   final EvalDirective? directive;
 
@@ -205,40 +187,17 @@ class EvalFixtureInputs {
   /// future-day draft, where "the past" has no meaning.
   final DateTime? now;
 
-  /// Working minutes the scenario actually leaves for planning.
-  ///
-  /// Bounded by the clock *and* by capacity, whichever binds harder, and
-  /// counted from the later of the working-day start and the instant the model
-  /// was told it may plan from. `lateStart` advertises 480 minutes of capacity
-  /// while leaving under two hours of clock, so scoring against capacity alone
-  /// would call an impossible day satisfiable.
-  ///
-  /// Uses production's own [advertisedPlanningStart] rather than raw [now]:
-  /// the prompt tells the model to start at 15:05, so counting its budget from
-  /// 15:00 would credit it five minutes it was explicitly forbidden to use, and
-  /// call a 118-minute plan fitting when the model was told it had 115.
-  int get plannableMinutes {
-    final dayStartMinutes = workingHoursStartHour * 60;
-    final advertised = now == null
-        ? null
-        : advertisedPlanningStart(planDate: planDate, now: now!);
-    // A same-day run late enough to close the window has no plannable time at
-    // all. Falling back to the working-day start there would report a full day
-    // and let a late-night impossible plan be graded as though it had one.
-    if (advertised == null &&
-        now != null &&
-        planningWindowClosed(planDate: planDate, now: now!)) {
-      return 0;
-    }
-    final startMinutes = advertised == null
-        ? dayStartMinutes
-        : (advertised.hour * 60 + advertised.minute) > dayStartMinutes
-        ? advertised.hour * 60 + advertised.minute
-        : dayStartMinutes;
-    final byClock = workingHoursEndHour * 60 - startMinutes;
-    if (byClock <= 0) return 0;
-    return byClock < capacityMinutes ? byClock : capacityMinutes;
-  }
+  /// Minutes the scenario actually leaves for planning: production's own
+  /// [remainingPlanningMinutes] — capacity, bounded on a same-day draft by
+  /// the clock from the advertised start to midnight — so the scorer and the
+  /// model are handed the same budget. A future-day draft has capacity.
+  int get plannableMinutes => now == null
+      ? capacityMinutes
+      : remainingPlanningMinutes(
+          planDate: planDate,
+          now: now!,
+          capacityMinutes: capacityMinutes,
+        );
 
   /// Ids the model could legitimately have used.
   ///

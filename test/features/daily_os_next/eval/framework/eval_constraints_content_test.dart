@@ -410,23 +410,6 @@ void main() {
       expect(result.detail, contains('14:00'));
     });
 
-    test('names the past-start guard when the block predates the draft', () {
-      // This is the case the constraint exists for: `cal` is the only type the
-      // parser exempts from the same-day past-start guard, so it is how a
-      // model plans the past without being rejected.
-      final result = scoreNoFabricatedCalendarBlocks(
-        outcome(
-          // ignore: avoid_redundant_argument_values — the hours are the point
-          blocks: [calendarBlock(startHour: 9, endHour: 11)],
-          now: DateTime(2026, 7, 18, 15),
-        ),
-      );
-
-      expect(result.passed, isFalse);
-      expect(result.detail, contains('past-start guard'));
-      expect(result.detail, contains('09:00'));
-    });
-
     test('a dropped calendar block is still a fabricated claim', () {
       // Dropping declines the *work*; it does not retract the claim that an
       // external event exists. The block is still persisted, still projected
@@ -453,36 +436,6 @@ void main() {
       expect(result.detail, contains('cal-dropped'));
     });
 
-    test('blames the state, not the type, when the block is not drafted', () {
-      // The guard fires only for `state == drafted`, so a committed block
-      // would have slipped through as `ai` or `manual` too. Blaming `cal`
-      // here would point a reader at the wrong fix.
-      final result = scoreNoFabricatedCalendarBlocks(
-        outcome(
-          blocks: [
-            PlannedBlock(
-              id: 'cal-committed',
-              categoryId: 'cat-1',
-              startTime: DateTime(2026, 7, 18, 9),
-              endTime: DateTime(2026, 7, 18, 11),
-              title: 'cal-committed',
-              type: PlannedBlockType.cal,
-              state: PlannedBlockState.committed,
-            ),
-          ],
-          now: DateTime(2026, 7, 18, 15),
-        ),
-      );
-
-      expect(result.passed, isFalse);
-      expect(result.detail, contains('the state bypassed it here'));
-      expect(
-        result.detail,
-        isNot(contains('exempts `cal`')),
-        reason: 'the calendar exemption is not what let this through',
-      );
-    });
-
     test('is inapplicable when no plan was persisted', () {
       final result = scoreNoFabricatedCalendarBlocks(
         outcome(planPersisted: false),
@@ -491,10 +444,10 @@ void main() {
       expect(result.isApplicable, isFalse);
     });
 
-    test('catches what withinWorkingHours reports as a different failure', () {
-      // Both fire on the same block, and that is the point: the working-hours
-      // constraint already detected it, but attributed it to a time-window
-      // violation. A report that only said "outside working hours" would send
+    test('catches what notBeforeNow reports as a different failure', () {
+      // Both fire on the same block, and that is the point: notBeforeNow
+      // already detected it, but attributed it to a timing violation. A
+      // report that only said "before now" would send
       // someone to fix the wrong thing.
       final subject = outcome(
         // ignore: avoid_redundant_argument_values — the hours are the point
@@ -502,11 +455,11 @@ void main() {
         now: DateTime(2026, 7, 18, 15),
       );
 
-      expect(scoreWithinWorkingHours(subject).passed, isFalse);
+      expect(scoreNotBeforeNow(subject).passed, isFalse);
       expect(scoreNoFabricatedCalendarBlocks(subject).passed, isFalse);
       expect(
         scoreNoFabricatedCalendarBlocks(subject).detail,
-        isNot(contains('outside')),
+        isNot(contains('before')),
       );
     });
   });

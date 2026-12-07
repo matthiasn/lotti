@@ -45,9 +45,9 @@ always legal, and inspecting it alone measures the guards rather than the model.
 
 | Scored on | Constraints |
 |-----------|-------------|
-| Objective structure in the persisted plan | overlap, capacity as written, within configured working hours, estimated-capacity failures and passes that do not need partial-prose credit, estimate fidelity, decided tasks placed, required work placed, expected omissions honoured, blocker ordering, fabricated task ids, fabricated calendar blocks, fabricated history, invented work, task-work typing, duplicate ids |
+| Objective structure in the persisted plan | overlap, capacity as written, nothing placed before the same-day draft began (`notBeforeNow`), estimated-capacity failures and passes that do not need partial-prose credit, estimate fidelity, decided tasks placed, required work placed, expected omissions honoured, blocker ordering, fabricated task ids, fabricated calendar blocks, fabricated history, invented work, task-work typing, duplicate ids |
 | Weak semantic evidence in plan prose and accepted status/diff calls | estimated-capacity passes that depend on audited partial prose, conflict surfaced, blocker-bypass justification, directive honoured — visible per constraint, but excluded from ranking |
-| The rejection count | whether the model complied with hard guards — including configured working hours — without being corrected |
+| The rejection count | whether the model complied with hard guards without being corrected |
 
 A run that never attempted `draft_day_plan` is **inapplicable** for the rejection
 constraint too, not a pass: an empty rejection list would otherwise read as
@@ -66,7 +66,7 @@ fabricated, every omission honoured" and hand a failed run a clean sweep.
 match the scoring responsibility rather than one monolith:
 
 - `eval_constraints_schedule.dart` — block structure, placement, dependency,
-  visibility, omission, and working-hours constraints;
+  visibility, omission, and `notBeforeNow` constraints;
 - `eval_constraints_estimates.dart` — estimate fidelity, effective capacity,
   and audited partial-placement evidence;
 - `eval_constraints_trade.dart` — conflict surfacing and task-bound trade

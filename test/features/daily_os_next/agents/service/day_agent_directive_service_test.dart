@@ -268,14 +268,17 @@ void main() {
 
     group('capacity budget validation', () {
       test(
-        'accepts and persists zero available minutes for a closed target day',
+        'accepts and persists zero available minutes once the target day '
+        'has no time left',
         () async {
           final result = await executeIssue(
             {
               'dayId': dayId,
               'capacityBudget': {'availableMinutes': 0},
             },
-            at: DateTime(2026, 7, 23, 18),
+            // 18:00 had none under the old 17:00 working day; 23:58 is the
+            // last moment with no slot left.
+            at: DateTime(2026, 7, 23, 23, 58),
           );
 
           expect(result.success, isTrue, reason: result.output);
@@ -295,7 +298,7 @@ void main() {
           expect(result.success, isFalse);
           expect(
             result.output,
-            allOf(contains('zero'), contains('target'), contains('closed')),
+            allOf(contains('zero'), contains('target'), contains('no time')),
           );
           expect(upserted, isEmpty);
         },

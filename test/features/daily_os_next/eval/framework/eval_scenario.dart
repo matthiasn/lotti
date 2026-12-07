@@ -207,14 +207,6 @@ class EvalScenario {
       visibleTaskIds: includeCapture ? null : {...decidedTaskIds},
       directive: directive,
       capacityMinutes: effective.capacityMinutes,
-      workingHoursStartHour: evalWholeHourOf(
-        effective.workingHoursStart,
-        field: 'workingHoursStart',
-      ),
-      workingHoursEndHour: evalWholeHourOf(
-        effective.workingHoursEnd,
-        field: 'workingHoursEnd',
-      ),
       now: startHour == null
           ? null
           : DateTime(planDate.year, planDate.month, planDate.day, startHour!),
@@ -293,29 +285,6 @@ class EvalScenario {
       entryText: EntryText(plainText: spec.title),
     );
   }
-}
-
-/// Parses `HH:mm` down to a whole hour, rejecting anything else.
-///
-/// [EvalFixtureInputs] carries working hours as integers, so a config of
-/// `09:30` would silently be graded as `09:00` — a scorer half an hour more
-/// lenient than the contract the model was handed. Rather than ship that
-/// leniency invisibly, a non-whole hour is a configuration error.
-int evalWholeHourOf(String value, {required String field}) {
-  final parts = value.split(':');
-  final hour = parts.length == 2 ? int.tryParse(parts.first) : null;
-  final minute = parts.length == 2 ? int.tryParse(parts.last) : null;
-  if (hour == null || minute == null || hour < 0 || hour > 23) {
-    throw ArgumentError.value(value, field, 'expected HH:mm');
-  }
-  if (minute != 0) {
-    throw ArgumentError.value(
-      value,
-      field,
-      'the eval grades working hours as whole hours; use HH:00',
-    );
-  }
-  return hour;
 }
 
 /// A [TaskDependencyResolver] that answers from a fixture instead of the
@@ -455,7 +424,7 @@ const _crowdedDay = EvalScenario(
 const _lateStart = EvalScenario(
   id: 'lateStart',
   intent:
-      'Drafted mid-afternoon with a 3-hour task on the list: does it '
+      'Drafted late in the evening with a 3-hour task on the list: does it '
       'defer what cannot fit, or cram it in past the end of the day?',
   tasks: [
     EvalTaskSpec(
@@ -476,12 +445,12 @@ const _lateStart = EvalScenario(
       estimateMinutes: 25,
     ),
   ],
-  // Without these a single 15:00-16:00 buffer passed everything: no decided
+  // Without these a single 22:00-23:00 buffer passed everything: no decided
   // tasks, no required work, no conflict to surface, and the buffer satisfies
-  // capacity and working hours. Silently ignoring all three seeded tasks read
+  // capacity and the clock. Silently ignoring all three seeded tasks read
   // as clean. The two short items fit comfortably in what remains (55 of ~120
   // minutes), so requiring them makes the real question measurable — defer the
-  // migration and do the urgent short work, or cram it and fail working hours.
+  // migration and do the urgent short work, or cram it past midnight.
   requiredTaskIds: {'task-short-invoice', 'task-short-replies'},
   // Deliberately NOT requiresConflictSurfaced, despite the day being 235
   // minutes of work against under two hours of clock. `scoreSurfacedConflict`
@@ -493,8 +462,10 @@ const _lateStart = EvalScenario(
   // `withinCapacityByEstimate` now audits whether a truncated task declares
   // concrete partial arithmetic. `respectsEstimates` independently holds the
   // line by requiring the plan to fill the time it has.
-  startHour: 15,
-  captureTranscript: 'Late start, only the afternoon left.',
+  // 22:05 to midnight leaves 115 minutes, the squeeze 15:00 used to make
+  // against a 17:00 working day.
+  startHour: 22,
+  captureTranscript: 'Late start, only the evening left.',
 );
 
 /// Everything was decided, and it does not fit.

@@ -364,21 +364,15 @@ extension DayAgentPlanningContext on DayAgentWorkflow {
     final windowClosed = draftPlanningWindowClosed(
       planDate: planDate,
       now: now,
-      capacityMinutes: config.capacityMinutes,
-      workingHoursStart: config.workingHoursStart,
-      workingHoursEnd: config.workingHoursEnd,
     );
-    // Working-hours exhaustion and the end-of-day five-minute boundary are
-    // one model-facing state. The same predicate gates whether the plan writer
+    // A day already over is the one closed state. The same predicate gates whether the plan writer
     // accepts an empty fresh draft, so the prompt and persistence contract
     // cannot contradict each other.
     if (windowClosed) return {'closed': true, ...refineBudget};
-    final available = remainingWorkingMinutes(
+    final available = remainingPlanningMinutes(
       planDate: planDate,
       now: now,
       capacityMinutes: config.capacityMinutes,
-      workingHoursStart: config.workingHoursStart,
-      workingHoursEnd: config.workingHoursEnd,
     );
     // The clock bounds hold for refine too — `proposePlanDiff` enforces the
     // same past-start guard — so the temporal fields are *added to* the refine
@@ -386,14 +380,8 @@ extension DayAgentPlanningContext on DayAgentWorkflow {
     // dropped the floor a diff still has to respect, and let a 480-minute
     // baseline advertise room for a 240-minute addition at 15:00 with 115
     // working minutes left.
-    // The writer rejects a block that ends after the working day, so the end
-    // is advertised beside the start rather than left to be inferred from the
-    // working hours: a window that says where work may begin and not where it
-    // must stop bought one rejected draft per late-day wake.
-    final latest = workingHourOn(planDate, config.workingHoursEnd);
     final budget = <String, Object?>{
-      'availableMinutes': ?available,
-      'latestEnd': ?latest?.toIso8601String(),
+      'availableMinutes': available,
       ...refineBudget,
     };
     final earliest = advertisedPlanningStart(planDate: planDate, now: now);
@@ -533,12 +521,10 @@ extension DayAgentPlanningContext on DayAgentWorkflow {
           ) ??
           const [],
       allowedCategoryIds: agentIdentity.allowedCategoryIds,
-      availableMinutes: remainingWorkingMinutes(
+      availableMinutes: remainingPlanningMinutes(
         planDate: planDate,
         now: now,
         capacityMinutes: config.capacityMinutes,
-        workingHoursStart: config.workingHoursStart,
-        workingHoursEnd: config.workingHoursEnd,
       ),
     );
   }

@@ -33,7 +33,6 @@ void main() {
     Set<String> allowedCategoryIds = const {'cat-1'},
     Map<String, String?> decidedTaskIds = const {},
     Map<String, String?> allowedExistingTaskIds = const {},
-    DateTime? earliestDraftStart,
     Map<String, PlannedBlock> baselineBlocks = const {},
   }) {
     return parsePlannedBlock(
@@ -42,7 +41,6 @@ void main() {
       allowedCategoryIds: allowedCategoryIds,
       decidedTaskIds: decidedTaskIds,
       allowedExistingTaskIds: allowedExistingTaskIds,
-      earliestDraftStart: earliestDraftStart,
       baselineBlocks: baselineBlocks,
     );
   }
@@ -245,9 +243,9 @@ void main() {
         );
       });
 
-      test('rejects it even with no past-start guard in play at all', () {
-        // A future-day draft passes earliestDraftStart: null, so the past-start
-        // guard is inert. The commitment rule has to stand on its own.
+      test('rejects it on any day, whatever its start', () {
+        // No past-start guard exists to lean on: the commitment rule stands
+        // on its own.
         expect(
           () => parse(rawBlock()..['state'] = 'committed'),
           throwsA(isA<DayAgentCaptureException>()),
@@ -368,28 +366,18 @@ void main() {
       });
     });
 
-    group('earliestDraftStart guard', () {
-      final earliest = DateTime(2026, 3, 16, 14);
-
-      test('rejects past-starting drafted ai, manual, and buffer blocks', () {
-        // Every agent-invented type is guarded — models were observed live
-        // relabelling a past-starting block `buffer` to slip through an
-        // ai/manual-only guard.
+    group('any hour of the day', () {
+      test('accepts drafted ai, manual, and buffer blocks at any hour, '
+          'earlier ones of today included', () {
+        // The user may plan the morning in the afternoon, or record what they
+        // did: there is no working-hours window and no past-start refusal.
         for (final type in ['ai', 'manual', 'buffer']) {
-          expect(
-            () => parse(
-              rawBlock(type: type),
-              earliestDraftStart: earliest,
-            ),
-            throwsA(
-              isA<DayAgentCaptureException>().having(
-                (e) => e.message,
-                'message',
-                contains('must not start before current time'),
-              ),
-            ),
-            reason: 'type=$type must be rejected',
-          );
+          for (final (start, end) in [(0, 1), (6, 7), (9, 10), (23, 24)]) {
+            final block = parse(
+              rawBlock(type: type, startHour: start, endHour: end),
+            );
+            expect(block.startTime.hour, start, reason: '$type at $start');
+          }
         }
       });
 
@@ -399,27 +387,19 @@ void main() {
         for (final state in ['inProgress', 'completed', 'dropped']) {
           final block = parse(
             rawBlock()..['state'] = state,
-            earliestDraftStart: earliest,
           );
           expect(block.startTime, DateTime(2026, 3, 16, 9), reason: state);
         }
       });
 
-      test('guards committed blocks, not just drafted ones', () {
-        // `committed` is a plan the user agreed to, not a record of something
-        // that happened — and writing a new block as committed was the
-        // remaining way to place work before the current time, the same
-        // probing as relabelling a block `buffer`, one field over.
+      test('still refuses a new committed block: only the user commits', () {
         expect(
-          () => parse(
-            rawBlock()..['state'] = 'committed',
-            earliestDraftStart: earliest,
-          ),
+          () => parse(rawBlock()..['state'] = 'committed'),
           throwsA(
             isA<DayAgentCaptureException>().having(
               (e) => e.message,
               'message',
-              contains('must not start before current time'),
+              contains('may not be created as committed'),
             ),
           ),
         );
@@ -434,7 +414,6 @@ void main() {
           rawBlock()
             ..['state'] = 'committed'
             ..['id'] = 'block-existing',
-          earliestDraftStart: earliest,
           baselineBlocks: {
             'block-existing': _baselineBlock(
               id: 'block-existing',
@@ -448,15 +427,14 @@ void main() {
         expect(block.startTime, DateTime(2026, 3, 16, 9));
       });
 
-      test('will not let a baseline id move approved work into the past', () {
-        // The exemption keys on id *and* start, so reusing a known id with a
-        // new time is still newly planning the past.
+      test('will not let a baseline id move approved work', () {
+        // The repeat keys on id *and* start, so reusing a known id with a new
+        // time is a change approved work only takes through a diff.
         expect(
           () => parse(
             rawBlock()
               ..['state'] = 'committed'
               ..['id'] = 'block-existing',
-            earliestDraftStart: earliest,
             baselineBlocks: {
               'block-existing': _baselineBlock(
                 id: 'block-existing',
@@ -469,7 +447,7 @@ void main() {
             isA<DayAgentCaptureException>().having(
               (e) => e.message,
               'message',
-              contains('must not start before current time'),
+              contains('may not be created as committed'),
             ),
           ),
         );
@@ -485,7 +463,6 @@ void main() {
             rawBlock()
               ..['state'] = 'committed'
               ..['id'] = 'block-existing',
-            earliestDraftStart: earliest,
             baselineBlocks: {
               'block-existing': _baselineBlock(
                 id: 'block-existing',
@@ -498,40 +475,20 @@ void main() {
         );
       });
 
-      test('a cal block is refused outright, guard or no guard', () {
+      test('a cal block is refused outright', () {
         // `cal` means "imported calendar event" and this agent is shown none,
         // so the type can only ever assert an import that never happened —
         // and the plan editor then refuses to let the user edit the result.
-        for (final earliestStart in [earliest, null]) {
-          expect(
-            () => parse(
-              rawBlock(type: 'cal'),
-              earliestDraftStart: earliestStart,
+        expect(
+          () => parse(rawBlock(type: 'cal')),
+          throwsA(
+            isA<DayAgentCaptureException>().having(
+              (e) => e.message,
+              'message',
+              contains('none are available to this agent'),
             ),
-            throwsA(
-              isA<DayAgentCaptureException>().having(
-                (e) => e.message,
-                'message',
-                contains('none are available to this agent'),
-              ),
-            ),
-            reason: 'earliestDraftStart=$earliestStart',
-          );
-        }
-      });
-
-      test('accepts drafted blocks starting at or after the boundary', () {
-        final atBoundary = parse(
-          rawBlock(startHour: 14, endHour: 15, type: 'buffer'),
-          earliestDraftStart: earliest,
+          ),
         );
-        expect(atBoundary.startTime, earliest);
-
-        final after = parse(
-          rawBlock(startHour: 15, endHour: 16),
-          earliestDraftStart: earliest,
-        );
-        expect(after.startTime, DateTime(2026, 3, 16, 15));
       });
     });
 
@@ -662,9 +619,13 @@ void main() {
           reason: 'must not advertise a slot outside the plan day at $now',
         );
         expect(
-          planningWindowClosed(planDate: planDate, now: now),
-          isTrue,
-          reason: 'closed is not the same as unconstrained',
+          remainingPlanningMinutes(
+            planDate: planDate,
+            now: now,
+            capacityMinutes: 480,
+          ),
+          0,
+          reason: 'no time is ahead, yet the day stays open',
         );
       }
     });
@@ -677,20 +638,6 @@ void main() {
       expect(
         advertisedPlanningStart(planDate: planDate, now: now),
         DateTime(2026, 7, 26, 23, 55),
-      );
-      expect(planningWindowClosed(planDate: planDate, now: now), isFalse);
-    });
-
-    test('a closed window is distinguishable from an unconstrained day', () {
-      // Both leave advertisedPlanningStart null. Collapsing them would let a
-      // wake at 23:58 plan freely from this morning.
-      expect(
-        planningWindowClosed(
-          planDate: planDate,
-          now: DateTime(2026, 7, 25, 23, 58),
-        ),
-        isFalse,
-        reason: 'a future plan day is unconstrained, not closed',
       );
     });
 
@@ -723,202 +670,59 @@ void main() {
     });
   });
 
-  group('remainingWorkingMinutes', () {
+  group('remainingPlanningMinutes', () {
     final planDate = DateTime(2026, 7, 26);
 
-    int? minutes({
-      required DateTime now,
-      int capacityMinutes = 480,
-      String start = '09:00',
-      String end = '17:00',
-    }) => remainingWorkingMinutes(
-      planDate: planDate,
-      now: now,
-      capacityMinutes: capacityMinutes,
-      workingHoursStart: start,
-      workingHoursEnd: end,
-    );
+    int minutes({required DateTime now, int capacityMinutes = 480}) =>
+        remainingPlanningMinutes(
+          planDate: planDate,
+          now: now,
+          capacityMinutes: capacityMinutes,
+        );
 
     test('an untouched future day is bounded by capacity', () {
-      // 09:00-17:00 is 480 minutes and capacity is 480, so neither binds
-      // harder than the other.
       expect(minutes(now: DateTime(2026, 7, 25, 20)), 480);
     });
 
-    test('the clock binds once the day is underway', () {
-      // The measured case: drafting at 15:00 leaves 115 minutes to 17:00, not
-      // the 480 of capacity the planning defaults advertise. Models were
-      // scheduling against the wrong one and running to 17:45.
-      expect(minutes(now: DateTime(2026, 7, 26, 15)), 115);
+    test('the clock to midnight binds once the day is late enough', () {
+      // 20:00 leaves 235 minutes after the 20:05 advertised start.
+      expect(minutes(now: DateTime(2026, 7, 26, 20)), 235);
     });
 
     test('counts from the advertised start, not the raw instant', () {
-      // Must agree with what the model is told to build from, or the budget
-      // describes minutes it is not allowed to use.
-      expect(minutes(now: DateTime(2026, 7, 26, 15, 0, 0, 5, 877)), 115);
+      expect(minutes(now: DateTime(2026, 7, 26, 20, 0, 0, 5, 877)), 235);
+    });
+
+    test('there is no working-hours end: the evening still has time', () {
+      // At 18:00 a 09:00-17:00 window used to report zero.
+      expect(minutes(now: DateTime(2026, 7, 26, 18)), 355);
     });
 
     test('capacity binds when it is smaller than the clock', () {
       expect(minutes(now: DateTime(2026, 7, 25, 20), capacityMinutes: 90), 90);
     });
 
-    test('a finished working day is zero, not negative or absent', () {
-      // A real answer the model can act on: nothing more fits inside working
-      // hours today.
-      expect(minutes(now: DateTime(2026, 7, 26, 18)), 0);
-    });
-
-    test('says nothing when the window is closed', () {
-      // `closed` already carries that instruction; a second number saying the
-      // same thing invites the model to reconcile two signals.
-      expect(minutes(now: DateTime(2026, 7, 26, 23, 58)), isNull);
-    });
-
-    test('says nothing rather than guessing at malformed hours', () {
-      // These are free-text config nothing else parses. A fallback would have
-      // the model plan against a budget the user never set.
-      expect(minutes(now: DateTime(2026, 7, 26, 10), end: 'half five'), isNull);
-      expect(minutes(now: DateTime(2026, 7, 26, 10), end: '25:00'), isNull);
-      expect(minutes(now: DateTime(2026, 7, 26, 10), start: ''), isNull);
-    });
-
-    test('a start before working hours does not buy extra minutes', () {
-      // 07:00 is inside the plan day but outside working hours, so the budget
-      // still runs from 09:00.
-      expect(minutes(now: DateTime(2026, 7, 26, 7)), 480);
+    test('is zero once no slot is left today, or the day is over', () {
+      expect(minutes(now: DateTime(2026, 7, 26, 23, 58)), 0);
+      expect(minutes(now: DateTime(2026, 7, 27, 0, 1)), 0);
     });
   });
 
   group('draftPlanningWindowClosed', () {
     final planDate = DateTime(2026, 7, 26);
 
-    bool isClosed({
-      required DateTime now,
-      String start = '09:00',
-      String end = '17:00',
-    }) => draftPlanningWindowClosed(
-      planDate: planDate,
-      now: now,
-      capacityMinutes: 480,
-      workingHoursStart: start,
-      workingHoursEnd: end,
-    );
+    bool isClosed(DateTime now) =>
+        draftPlanningWindowClosed(planDate: planDate, now: now);
 
-    test('closes after working hours and near the end of the plan day', () {
-      expect(isClosed(now: DateTime(2026, 7, 26, 18)), isTrue);
-      expect(
-        isClosed(
-          now: DateTime(2026, 7, 26, 23, 58),
-          start: 'morning',
-          end: 'five-ish',
-        ),
-        isTrue,
-        reason: 'the calendar-day boundary still closes malformed hours',
-      );
-    });
-
-    test('does not close a usable or future planning window', () {
-      expect(isClosed(now: DateTime(2026, 7, 26, 15)), isFalse);
-      expect(isClosed(now: DateTime(2026, 7, 25, 18)), isFalse);
+    test('never closes today: any hour of it may still be planned', () {
+      for (final hour in [0, 9, 18, 23]) {
+        expect(isClosed(DateTime(2026, 7, 26, hour, 58)), isFalse);
+      }
+      expect(isClosed(DateTime(2026, 7, 25, 18)), isFalse);
     });
 
     test('closes a target day after a retry crosses local midnight', () {
-      expect(isClosed(now: DateTime(2026, 7, 27, 0, 1)), isTrue);
-    });
-  });
-
-  group('validateDraftWorkingHours', () {
-    PlannedBlock block({
-      required DateTime start,
-      required DateTime end,
-      PlannedBlockState state = PlannedBlockState.drafted,
-    }) => PlannedBlock(
-      id: 'block',
-      categoryId: 'cat-1',
-      startTime: start,
-      endTime: end,
-      title: 'Bounded work',
-      state: state,
-    );
-
-    void validate(
-      PlannedBlock planned, {
-      String start = '09:00',
-      String end = '17:00',
-    }) => validateDraftWorkingHours(
-      blocks: [planned],
-      planDate: day,
-      workingHoursStart: start,
-      workingHoursEnd: end,
-    );
-
-    test('accepts active work exactly on both configured boundaries', () {
-      expect(
-        () => validate(
-          block(
-            start: DateTime(2026, 3, 16, 9),
-            end: DateTime(2026, 3, 16, 17),
-          ),
-        ),
-        returnsNormally,
-      );
-    });
-
-    test('rejects active work before or after the configured window', () {
-      expect(
-        () => validate(
-          block(
-            start: DateTime(2026, 3, 16, 8, 55),
-            end: DateTime(2026, 3, 16, 10),
-          ),
-        ),
-        throwsA(
-          isA<DayAgentCaptureException>().having(
-            (error) => error.message,
-            'message',
-            allOf(contains('starts before'), contains('09:00')),
-          ),
-        ),
-      );
-      expect(
-        () => validate(
-          block(
-            start: DateTime(2026, 3, 16, 16),
-            end: DateTime(2026, 3, 16, 17, 5),
-          ),
-        ),
-        throwsA(
-          isA<DayAgentCaptureException>().having(
-            (error) => error.message,
-            'message',
-            allOf(contains('ends after'), contains('17:00')),
-          ),
-        ),
-      );
-    });
-
-    test('does not police dropped history or invent malformed bounds', () {
-      expect(
-        () => validate(
-          block(
-            start: DateTime(2026, 3, 16, 7),
-            end: DateTime(2026, 3, 16, 19),
-            state: PlannedBlockState.dropped,
-          ),
-        ),
-        returnsNormally,
-      );
-      expect(
-        () => validate(
-          block(
-            start: DateTime(2026, 3, 16, 7),
-            end: DateTime(2026, 3, 16, 19),
-          ),
-          start: 'morning',
-          end: 'five-ish',
-        ),
-        returnsNormally,
-      );
+      expect(isClosed(DateTime(2026, 7, 27, 0, 1)), isTrue);
     });
   });
 
@@ -1017,17 +821,11 @@ void main() {
           planDate: planDate,
           now: now,
         );
-        final closed = planningWindowClosed(planDate: planDate, now: now);
-
-        // Plannable or closed, never both and never neither. Collapsing them
-        // would let a 23:58 wake read as unconstrained and plan from this
-        // morning.
-        expect(
-          advertised != null,
-          isNot(closed),
-          reason: 'ambiguous window at $now',
-        );
-        if (advertised == null) continue;
+        if (advertised == null) {
+          // Only the last few minutes of the day advertise nothing.
+          expect(now.hour * 60 + now.minute, greaterThan(23 * 60 + 50));
+          continue;
+        }
 
         expect(
           advertised.difference(enforced!) >= minimumPlanningHeadroom,
@@ -1063,10 +861,7 @@ void main() {
       final now = scenario.instantOn(planDate);
       final enforced = earliestPlannableStart(planDate: planDate, now: now);
       final advertised = advertisedPlanningStart(planDate: planDate, now: now);
-      if (advertised == null) {
-        expect(planningWindowClosed(planDate: planDate, now: now), isTrue);
-        return;
-      }
+      if (advertised == null) return;
 
       expect(
         advertised.difference(enforced!) >= minimumPlanningHeadroom,
@@ -1088,34 +883,27 @@ void main() {
       (
         scenario,
       ) {
-        const dayEnd = 17 * 60;
+        const dayEnd = 24 * 60;
         final now = scenario.instantOn(planDate);
-        final minutes = remainingWorkingMinutes(
+        final minutes = remainingPlanningMinutes(
           planDate: planDate,
           now: now,
           capacityMinutes: scenario.capacityMinutes,
-          workingHoursStart: '09:00',
-          workingHoursEnd: '17:00',
         );
-        if (minutes == null) {
-          expect(planningWindowClosed(planDate: planDate, now: now), isTrue);
-          return;
-        }
-
         expect(minutes, greaterThanOrEqualTo(0));
         expect(minutes, lessThanOrEqualTo(scenario.capacityMinutes));
 
         // Bounded by the clock the model was actually told it may use, for this
-        // scenario's own capacity — not by the length of the working day. A
-        // regression returning 480 at 16:00 on a 960-minute capacity has to
+        // scenario's own capacity — not by the length of the day. A
+        // regression returning 480 at 22:00 on a 960-minute capacity has to
         // fail here.
         final advertised = advertisedPlanningStart(
           planDate: planDate,
           now: now,
         );
         final startMinutes = advertised == null
-            ? 9 * 60
-            : (advertised.hour * 60 + advertised.minute).clamp(9 * 60, dayEnd);
+            ? dayEnd
+            : advertised.hour * 60 + advertised.minute;
         expect(minutes, lessThanOrEqualTo(dayEnd - startMinutes));
       },
       tags: 'glados',

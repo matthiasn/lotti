@@ -266,8 +266,6 @@ Future<Map<String, Object?>> _runJourney({
       ),
       config: DayAgentConfig(
         capacityMinutes: scenario.capacityMinutes,
-        workingHoursStart: '08:00',
-        workingHoursEnd: '18:00',
       ),
       logToStdout: true,
     );

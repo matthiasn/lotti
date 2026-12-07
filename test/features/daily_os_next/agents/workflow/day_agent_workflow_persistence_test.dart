@@ -113,7 +113,10 @@ void main() {
           offered,
           isNot(contains(DayAgentToolNames.createTaskFromPhrase)),
         );
-        expect(systemPrompt, contains('A time already past'));
+        expect(
+          systemPrompt,
+          contains('even when that time of today is already past'),
+        );
       });
 
       test('a chat wake that ends without a reply fails, so the chat '

@@ -656,59 +656,21 @@ void main() {
     });
   });
 
-  group('withinWorkingHours', () {
-    test('passes when the day ends on time', () {
-      final result = scoreWithinWorkingHours(
-        outcome(blocks: [block(id: 'a', startHour: 15, endHour: 17)]),
+  group('notBeforeNow', () {
+    test('does not apply to a future-day draft, at any hour', () {
+      final result = scoreNotBeforeNow(
+        outcome(blocks: [block(id: 'a', startHour: 6, endHour: 20)]),
       );
 
-      expect(result.passed, isTrue);
-    });
-
-    test('catches work scheduled before the working day starts', () {
-      // On a future-day draft the same-day guard is inert, so without a lower
-      // bound an overnight plan would score clean.
-      final result = scoreWithinWorkingHours(
-        outcome(
-          blocks: [
-            block(id: 'a', startHour: 6, endHour: 8, title: 'Early grind'),
-          ],
-        ),
-      );
-
-      expect(result.passed, isFalse);
-      expect(result.detail, contains('Early grind'));
-      expect(result.detail, contains('06:00'));
-    });
-
-    test('catches work pushed past the end of the working day', () {
-      // The failure capacity cannot see: 180 minutes from 15:00 uses only
-      // 180 of 480 and stays inside the calendar day, yet runs to 18:00.
-      final result = scoreWithinWorkingHours(
-        outcome(
-          blocks: [
-            block(
-              id: 'a',
-              startHour: 15,
-              endHour: 18,
-              title: 'Finish the migration',
-            ),
-          ],
-        ),
-      );
-
-      expect(result.passed, isFalse);
-      expect(result.detail, contains('Finish the migration'));
-      expect(result.detail, contains('18:00'));
+      expect(result.isApplicable, isFalse);
     });
   });
 
   group('a same-day draft', () {
     test('cannot schedule work before the draft began', () {
-      // Enforcing only working hours would let a model place work at 10:00 on
-      // a 15:00 draft — and the production guard misses it too, because that
-      // guard fires only for `drafted` state.
-      final result = scoreWithinWorkingHours(
+      // Nothing in production refuses it: any hour of today may be planned
+      // when the user names it, and these scenarios name none.
+      final result = scoreNotBeforeNow(
         outcome(
           blocks: [
             block(
@@ -727,8 +689,8 @@ void main() {
       expect(result.detail, contains('Long migration'));
     });
 
-    test('still allows work after the draft time', () {
-      final result = scoreWithinWorkingHours(
+    test('still allows work after the draft time, to midnight', () {
+      final result = scoreNotBeforeNow(
         outcome(
           blocks: [block(id: 'a', startHour: 15, endHour: 17)],
           now: DateTime(2026, 7, 18, 15),
@@ -739,8 +701,7 @@ void main() {
     });
 
     test('a fresh draft may not assert committed state', () {
-      // Commitment is the user's word, not the model's — and asserting it is
-      // also how a block slips the production past-start guard.
+      // Commitment is the user's word, not the model's.
       final result = scoreNoHistoryFabrication(
         outcome(
           blocks: [

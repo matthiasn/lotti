@@ -322,9 +322,10 @@ final dayAgentTools = <AgentToolDefinition>[
         'blocks': {
           'type': 'array',
           'description':
-              'The complete resulting plan. While planning_window is open it '
-              'must not be empty: if nothing can be placed, send one buffer '
-              'block whose note says why. When planning_window is closed, '
+              'The complete resulting plan. While the day has availableMinutes '
+              'left it must not be empty: if nothing can be placed, send one '
+              'buffer block whose note says why. When planning_window is '
+              'closed (the day is over), '
               'use [] for an empty baseline or repeat every baseline block '
               'unchanged; never add or remove a block.',
           'items': {
@@ -709,8 +710,8 @@ final dayAgentTools = <AgentToolDefinition>[
               'maximum': 1440,
               'description':
                   'Total plannable minutes for the day before subtracting '
-                  'alreadyScheduledMinutes. Use 0 when the planning window '
-                  'is closed.',
+                  'alreadyScheduledMinutes. Use 0 when the day has no time '
+                  'left.',
             },
             'alreadyScheduledMinutes': {'type': 'integer'},
             'energyBands': {

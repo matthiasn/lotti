@@ -517,9 +517,6 @@ class EvalReport {
         'intent': scenario.intent,
         'planDate': result.request.planDate.toIso8601String(),
         'capacityMinutes': inputs.capacityMinutes,
-        'workingHours':
-            '${inputs.workingHoursStartHour}:00-'
-            '${inputs.workingHoursEndHour}:00',
         'draftedAt': inputs.now?.toIso8601String(),
         'decidedTaskIds': inputs.decidedTaskIds,
         'requiredTaskIds': inputs.requiredTaskIds.toList()..sort(),

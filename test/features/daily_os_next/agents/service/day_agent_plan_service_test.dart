@@ -655,29 +655,29 @@ void main() {
     });
 
     test(
-      'persistDraftPlan rejects new drafted blocks that start earlier today',
+      'persistDraftPlan accepts a drafted block earlier today: any hour of '
+      'today may be planned, to plan the morning late or record it',
       () async {
-        await expectLater(
-          withClock(Clock.fixed(DateTime(2026, 5, 25, 10)), () {
+        final plan = await withClock(
+          Clock.fixed(DateTime(2026, 5, 25, 10)),
+          () {
             return createService().persistDraftPlan(
               agentId: _agentId,
               dayId: _dayId,
               planDate: DateTime(2026, 5, 25),
               rawBlocks: [
                 _aiBlock(
-                  start: DateTime(2026, 5, 25, 9),
-                  end: DateTime(2026, 5, 25, 10),
+                  start: DateTime(2026, 5, 25, 7),
+                  end: DateTime(2026, 5, 25, 8),
                 ),
               ],
             );
-          }),
-          throwsA(
-            isA<DayAgentCaptureException>().having(
-              (e) => e.message,
-              'message',
-              contains('must not start before current time'),
-            ),
-          ),
+          },
+        );
+
+        expect(
+          plan.data.plannedBlocks.single.startTime,
+          DateTime(2026, 5, 25, 7),
         );
       },
     );
@@ -1186,30 +1186,32 @@ void main() {
     });
 
     test(
-      'persistDraftPlan rejects a plan that runs past working hours',
+      'persistDraftPlan keeps work at any hour: there are no working hours',
       () async {
-        await expectLater(
-          withClock(
-            Clock.fixed(_now),
-            () => createService().persistDraftPlan(
-              agentId: _agentId,
-              dayId: _dayId,
-              planDate: DateTime(2026, 5, 25),
-              rawBlocks: [
-                _aiBlock(
-                  start: DateTime(2026, 5, 25, 16),
-                  end: DateTime(2026, 5, 25, 17, 30),
-                ),
-              ],
-            ),
+        final plan = await withClock(
+          Clock.fixed(_now),
+          () => createService().persistDraftPlan(
+            agentId: _agentId,
+            dayId: _dayId,
+            planDate: DateTime(2026, 5, 25),
+            rawBlocks: [
+              _aiBlock(
+                id: 'block-early',
+                start: DateTime(2026, 5, 25, 6),
+                end: DateTime(2026, 5, 25, 7),
+              ),
+              _aiBlock(
+                id: 'block-late',
+                start: DateTime(2026, 5, 25, 21),
+                end: DateTime(2026, 5, 25, 23, 30),
+              ),
+            ],
           ),
-          throwsA(
-            isA<DayAgentCaptureException>().having(
-              (e) => e.message,
-              'message',
-              allOf(contains('working hours'), contains('17:00')),
-            ),
-          ),
+        );
+
+        expect(
+          plan.data.plannedBlocks.map((b) => b.startTime.hour),
+          [6, 21],
         );
       },
     );
@@ -1246,9 +1248,7 @@ void main() {
       'when re-drafting the same day',
       () async {
         final service = createService();
-        // The block starts well after both clocks below so the re-draft at
-        // `later` doesn't trip the "today's drafted blocks must not start
-        // before current time" guard — this test is about createdAt/updatedAt.
+        // This test is about createdAt/updatedAt across two re-drafts.
         Map<String, Object?> lateBlock() => _aiBlock(
           start: DateTime(2026, 5, 25, 14),
           end: DateTime(2026, 5, 25, 15),
@@ -1936,8 +1936,8 @@ void main() {
         );
       });
 
-      test("a same-day diff may restate a started block's own start but "
-          'not move work into the past', () async {
+      test('a same-day diff may move work to an earlier hour of today, and '
+          "restate a started block's own start", () async {
         seedPlan();
         final noon = DateTime(2026, 5, 25, 12);
 
@@ -1958,29 +1958,21 @@ void main() {
         });
         expect(extended.items.single.toolName, 'move_block');
 
-        await expectLater(
-          withClock(Clock.fixed(noon), () {
-            return createService().proposePlanDiff(
-              agentId: _agentId,
-              threadId: _threadId,
-              runKey: _runKey,
-              dayId: _dayId,
-              rawChanges: [
-                movedChange(
-                  toStart: DateTime(2026, 5, 25, 10),
-                  toEnd: DateTime(2026, 5, 25, 13),
-                ),
-              ],
-            );
-          }),
-          throwsA(
-            isA<DayAgentCaptureException>().having(
-              (e) => e.message,
-              'message',
-              contains('must not start before current time'),
-            ),
-          ),
-        );
+        final earlier = await withClock(Clock.fixed(noon), () {
+          return createService().proposePlanDiff(
+            agentId: _agentId,
+            threadId: _threadId,
+            runKey: _runKey,
+            dayId: _dayId,
+            rawChanges: [
+              movedChange(
+                toStart: DateTime(2026, 5, 25, 7),
+                toEnd: DateTime(2026, 5, 25, 8),
+              ),
+            ],
+          );
+        });
+        expect(earlier.items.single.toolName, 'move_block');
       });
 
       test('rejects timestamps outside the plan day', () async {

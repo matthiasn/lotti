@@ -211,8 +211,6 @@ Future<Map<String, Object?>> _runCase({
     dependencyResolver: EvalFixtureDependencyResolver(scenario.blockedStatus),
     config: DayAgentConfig(
       capacityMinutes: scenario.capacityMinutes,
-      workingHoursStart: '08:00',
-      workingHoursEnd: '18:00',
     ),
     logToStdout: true,
   );

@@ -567,7 +567,6 @@ void main() {
           240,
           reason: 'Scoring must use the contract the model was handed.',
         );
-        expect(result.outcome.inputs.workingHoursEndHour, 13);
       },
     );
 
@@ -665,8 +664,10 @@ void main() {
                 draftCall(
                   planDate: planDate,
                   blocks: [
-                    // 08:00 is before the anchored 15:00 clock, so production's
-                    // same-day guard must reject it.
+                    // 08:00 is before the anchored 22:00 clock. Production
+                    // keeps it — any hour of today may be planned — and only
+                    // the eval's notBeforeNow names it as work the model put
+                    // in the past on its own.
                     block(
                       start: planDate.add(const Duration(hours: 8)),
                       duration: const Duration(minutes: 30),
@@ -675,34 +676,23 @@ void main() {
                   ],
                 ),
               ],
-              [
-                draftCall(
-                  planDate: planDate,
-                  blocks: [
-                    block(
-                      start: planDate.add(const Duration(hours: 16)),
-                      duration: const Duration(minutes: 30),
-                      taskId: 'task-short-invoice',
-                    ),
-                  ],
-                ),
-              ],
             ],
           ),
         );
 
-        expect(
-          result.outcome.rejections.single.rejectionMessage,
-          isNotNull,
-          reason:
-              'Without the clock anchor the guard is inert and the scenario '
-              'silently stops testing a late start.',
-        );
+        expect(result.outcome.rejections, isEmpty);
         expect(
           result.outcome.inputs.now,
-          planDate.add(const Duration(hours: 15)),
+          planDate.add(const Duration(hours: 22)),
+          reason:
+              'Without the clock anchor the scenario silently stops testing '
+              'a late start.',
         );
-        expect(result.outcome.blocks.single.title, 'Focus block');
+        expect(
+          result.outcome.blocks.single.startTime,
+          planDate.add(const Duration(hours: 8)),
+        );
+        expect(scoreNotBeforeNow(result.outcome).passed, isFalse);
       },
     );
 
@@ -1377,8 +1367,6 @@ void main() {
 /// A tighter contract: half the capacity, mornings only.
 DayAgentConfig _halfDay(DayAgentConfig base) => DayAgentConfig(
   capacityMinutes: base.capacityMinutes ~/ 2,
-  workingHoursStart: base.workingHoursStart,
-  workingHoursEnd: '13:00',
   energyBands: base.energyBands,
   maxRefinementRounds: base.maxRefinementRounds,
 );
