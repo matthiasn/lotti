@@ -4,6 +4,88 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.126]
+
+### Changed
+
+- **The day planner's chat sees your open tasks and their estimates.** "Plan
+  tomorrow for me" now plans from your actual work, as much of it as fits the
+  day, links each block to its task and sizes it by your estimate instead of
+  guessing.
+- **The day planner plans what you asked for.** When you name your work, the
+  plan holds that and nothing else, and a time you gave stays where you put
+  it; other open work is offered in the reply instead.
+- **The day planner files new tasks in your real categories.** It now knows
+  your categories by name, so a task it creates in the planning chat lands in
+  the one that fits, and it says which when none clearly does.
+- **Tasks the planner makes show up in its reply.** Each one is a card under
+  the reply, with its category right there to change, and a tap opens it.
+  When the planner asks something with a few likely answers, it offers them
+  as replies you can tap. A change it proposes to the plan shows under that
+  reply too, to accept or reject there, and stays there with how you decided
+  it.
+- **The day planner pushes back.** When what you ask works against the day,
+  such as more work than time or a deadline left out, it still makes the
+  change, then says what it costs and offers one alternative.
+- **The day planning chat hears you much faster.** Its mic now goes through
+  the transcription model of your Settings default profile, Voxtral on the
+  shipped defaults, instead of an on-device engine.
+- **Hear the planner's replies, and see how it works.** Each reply in the day
+  planning chat can be read aloud, and the chat's header opens the planner's
+  internals.
+- **On a wide screen the day's planning chat is open from the start.** It
+  sits beside the day; close it and "Plan in chat" brings it back. On a
+  phone, "Plan in chat" opens it.
+- **The day chat and the day's blocks read quieter.** The planning chat is
+  written in a task's own text size, and what you type now matches the
+  messages instead of shrinking once sent. The times inside the day's blocks
+  look like the times on a task's timeline. A proposed change's card leads
+  with a quieter title, shows its times in the same figures as the rest of
+  the day, and uses the app's own Accept and Reject buttons.
+- **The day's agent now opens beside the day, as on a goal or a person.**
+  Daily OS had its own "Inspect agent" entry in the ⋮ menu, and it took you
+  out of your day into Settings. It is now "Agent details", the same entry
+  with the same icon as on the Goals and People pages, and it opens the same
+  side panel over the day — closing it leaves you where you were. The agent's
+  status pill in the header opens that panel too.
+- **Giving a task its first category starts that category's agent.** A task
+  created without a category gets the category's default task agent once you
+  pick one, as if it had been created there.
+- **Photos on an event's timeline show the whole picture, with what it shows
+  beside it.** A timeline photo used to be a wide strip that cut off the top
+  and bottom of the picture, with its caption underneath. It is now a
+  thumbnail of the full photo — wider for a landscape shot, taller for a
+  portrait one — with the one-line description from its analysis to the
+  right. Tapping it still opens the full analysis, and the rest of the row
+  still opens the photo's entry.
+
+### Fixed
+
+- **Opening an event with many photos no longer crashes the app on a
+  phone.** The event's timeline loaded every linked photo at full camera
+  resolution, all at once, whether it was on screen or not — forty photos
+  held close to two gigabytes of memory, and iPhone and Android closed the
+  app the moment the event opened. Each photo is now loaded at the size it
+  is shown, which takes a small fraction of that.
+- **The day planner always answers in its chat, and never claims a change it
+  did not make.** When the model forgets to reply it is asked once more, it
+  no longer offers change cards that change nothing, and a reply announcing a
+  proposal now comes with the proposal.
+- **The day chat no longer flickers open on a wide screen without a model.**
+  It now opens by itself only once Daily OS has a model to answer it, and
+  opening or closing it no longer reloads the day beside it.
+- **Back from a check-in opened on a goal returns to the goal.** Tapping a
+  check-in — a recording or a note — on a goal's page, or in its full
+  check-in history, opened the entry on the Logbook tab, so back landed in
+  the Logbook and the goal had to be found again. The entry now opens inside
+  Goals, over the page it was tapped on, and back returns there.
+- **Goal briefings no longer talk about a quota the goal does not have.** The
+  goal agent was asked to cover "habit quotas" in every summary and to lead
+  with what you said "rather than how long you spoke", so a journaling goal's
+  briefing kept saying things like "Nicht die Quote, sondern …". Briefings
+  now lead with what you said and mention habit counts only for goals that
+  have habits.
+
 ## [1.1.125]
 
 ### Changed
