@@ -206,7 +206,9 @@ void main() {
           setupOriginEntityId: categoryId,
           allowedCategoryIds: {categoryId},
           awaitContent: true,
-          automaticUpdatesEnabled: any(named: 'automaticUpdatesEnabled'),
+          // On, whatever the area's own default: the first recording is
+          // what has to wake it.
+          automaticUpdatesEnabled: true,
         ),
       ).called(1);
       verifyZeroInteractions(logger);

@@ -128,6 +128,23 @@ void main() {
       expect(capturedSeed(), isFalse);
     });
 
+    test('a caller override wins over the category preference', () async {
+      stubCreate();
+
+      await assignCategoryDefaultTaskAgent(
+        service: mockService,
+        task: makeTask(categoryId: 'cat-1'),
+        category: CategoryTestUtils.createTestCategory(
+          id: 'cat-1',
+          defaultTemplateId: 'template-1',
+          automaticAgentWakesEnabled: false,
+        ),
+        automaticUpdatesEnabled: true,
+      );
+
+      expect(capturedSeed(), isTrue);
+    });
+
     test(
       'carries the category profile and origin alongside the seed',
       () async {

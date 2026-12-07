@@ -704,7 +704,14 @@ void main() {
           automaticInferenceEnabled: any(named: 'automaticInferenceEnabled'),
         ),
       ).thenAnswer(
-        (_) async => CategoryTestUtils.createTestCategory(id: 'c1', name: 'AI'),
+        // As the real repository does: the area comes back as it was asked
+        // to be made.
+        (invocation) async => CategoryTestUtils.createTestCategory(
+          id: 'c1',
+          name: invocation.namedArguments[#name]! as String,
+          automaticInferenceEnabled:
+              invocation.namedArguments[#automaticInferenceEnabled] as bool?,
+        ),
       );
     }
     final firstTasks = MockOnboardingFirstTaskService();
@@ -1155,6 +1162,78 @@ void main() {
     expect(updated.defaultProfileId, profileLocalId);
     // …but the user's "no" is left standing.
     expect(updated.automaticInferenceEnabled, isFalse);
+  });
+
+  // A recording in an opted-out area is never transcribed, so a task there
+  // would never get its title and her guide would wait forever.
+  testWidgets('the first task skips an area whose automation is switched '
+      'off, for the next chosen one that can be guided', (tester) async {
+    final mocks = await driveThroughAreas(
+      tester,
+      existingCategories: [
+        CategoryTestUtils.createTestCategory(
+          id: 'existing-work',
+          name: 'work',
+          automaticInferenceEnabled: false,
+        ),
+      ],
+    );
+
+    // "Work" was chosen first, yet the task is made in the created area.
+    verify(() => mocks.firstTasks.createFirstTask(categoryId: 'c1')).called(1);
+    verifyNever(
+      () => mocks.firstTasks.createFirstTask(categoryId: 'existing-work'),
+    );
+    expect(beamed, ['/tasks/task-1']);
+  });
+
+  testWidgets('the first task skips an area whose agent may not act on its '
+      'own', (tester) async {
+    final mocks = await driveThroughAreas(
+      tester,
+      existingCategories: [
+        CategoryTestUtils.createTestCategory(
+          id: 'existing-work',
+          name: 'work',
+          automaticInferenceEnabled: true,
+          automaticAgentWakesEnabled: false,
+        ),
+      ],
+    );
+
+    verify(() => mocks.firstTasks.createFirstTask(categoryId: 'c1')).called(1);
+    verifyNever(
+      () => mocks.firstTasks.createFirstTask(categoryId: 'existing-work'),
+    );
+  });
+
+  testWidgets('with no chosen area that can be guided, onboarding ends on '
+      'the areas: no task, no guide, the welcome still completed', (
+    tester,
+  ) async {
+    var completed = 0;
+    final mocks = await driveThroughAreas(
+      tester,
+      onCompleted: () => completed++,
+      existingCategories: [
+        for (final name in ['work', 'hobbies'])
+          CategoryTestUtils.createTestCategory(
+            id: 'existing-$name',
+            name: name,
+            automaticInferenceEnabled: false,
+          ),
+      ],
+    );
+
+    verifyNever(
+      () => mocks.firstTasks.createFirstTask(
+        categoryId: any(named: 'categoryId'),
+      ),
+    );
+    expect(shownGuide(tester), isNull);
+    expect(beamed, isEmpty);
+    expect(find.text('Where should your AI work?'), findsNothing);
+    expect(completed, 1);
   });
 
   testWidgets('reusing a category preserves a user-chosen default agent '

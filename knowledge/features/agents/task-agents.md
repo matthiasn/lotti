@@ -235,7 +235,10 @@ sources:
 Step 3 seeds `AgentConfig.automaticUpdatesEnabled` from the caller's argument,
 filled from `CategoryDefinition.automaticAgentWakesEnabled`. It hardcoded `false`
 before the category could express a preference, so **an absent category value
-still produces exactly that**.
+still produces exactly that**. One caller overrides the seed:
+`assignCategoryDefaultTaskAgent(automaticUpdatesEnabled: true)` for
+[onboarding's first task](../onboarding.md), whose blank-task creation wake is
+dropped and which only a transcript wake can then title.
 
 **Seeding sets the agent's *starting* preference only.** The per-task switch in
 the agent's internals panel owns it from then on, and a later category edit does

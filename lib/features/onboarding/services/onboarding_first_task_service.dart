@@ -14,7 +14,8 @@ import 'package:lotti/services/domain_logging.dart';
 /// Makes the task onboarding ends on: a blank task in one of the areas the
 /// user has just chosen, exactly as the Tasks page's own create button makes
 /// one — open, untitled, with the area's inference profile and its default
-/// agent waiting for content.
+/// agent waiting for content, its automatic updates on so that the first
+/// recording is what wakes it.
 ///
 /// Onboarding puts nothing on it. What the user says or types on the task
 /// page is what fills it, through the recorder, the transcription and the
@@ -93,6 +94,13 @@ class OnboardingFirstTaskService {
       service: _taskAgentService,
       task: task,
       category: category,
+      // The user is about to speak into this task and has been told it will
+      // come back named. An agent with automatic updates off is only marked
+      // stale by the transcript, and its creation wake is dropped while the
+      // task is blank — so this one starts with them on, whatever the
+      // area's default for later tasks. Its switch on the AI card is the
+      // user's from then on.
+      automaticUpdatesEnabled: true,
     );
     if (assignment.status == TaskAgentAssignmentStatus.failed) {
       _domainLogger.error(

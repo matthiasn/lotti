@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/onboarding_event.dart';
 import 'package:lotti/features/agents/service/agent_template_service.dart';
 import 'package:lotti/features/ai/util/profile_seeding_service.dart';
@@ -503,7 +504,8 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
 /// bubble opens with her first words ([onboardingFirstWords]) before it
 /// explains the areas.
 ///
-/// Continue then makes the blank first task in the first area chosen
+/// Continue then makes the blank first task in the first chosen area that
+/// transcribes recordings and lets its agent act
 /// ([OnboardingFirstTaskService]) and stands her guide on its page
 /// ([showOnboardingTaskGuide]), so the flow can close onto the real task.
 class _OnboardingCategoryStep extends ConsumerStatefulWidget {
@@ -527,8 +529,8 @@ class _OnboardingCategoryStep extends ConsumerStatefulWidget {
   final void Function(String taskId) onFirstTask;
 
   /// Invoked by the step's close button, and when the step completes with no
-  /// first task (nothing selected, or the task could not be written) — just
-  /// pops the modal back to the app.
+  /// first task (no chosen area it can be guided in, or the task could not
+  /// be written) — just pops the modal back to the app.
   final VoidCallback onDone;
 
   @override
@@ -638,7 +640,17 @@ class _OnboardingCategoryStepState
       // with an opaque error.
       final existing = await repository.getAllCategoriesIncludingHidden();
 
-      final created = <String>[];
+      // The areas a guided first task can go in: where a recording is
+      // transcribed and the area's agent may act on it without being asked.
+      // An area the user switched either off in stays theirs, and is no
+      // place to promise "say it and it becomes a task".
+      final guidable = <String>[];
+      void consider(CategoryDefinition area) {
+        final transcribes = area.automaticInferenceEnabled ?? false;
+        final agentAllowed = area.automaticAgentWakesEnabled ?? true;
+        if (transcribes && agentAllowed) guidable.add(area.id);
+      }
+
       for (var i = 0; i < chosen.length; i++) {
         final label = chosen[i].label;
         final match = existing
@@ -670,7 +682,7 @@ class _OnboardingCategoryStepState
             }
           }
           final reused = await repository.updateCategory(reusable);
-          created.add(reused.id);
+          consider(reused);
           continue;
         }
         // Laura rides along with the profile so the first task (and every
@@ -691,16 +703,17 @@ class _OnboardingCategoryStepState
           // Null (⇒ off) without a profile: nothing could run anyway.
           automaticInferenceEnabled: profileId != null ? true : null,
         );
-        created.add(category.id);
+        consider(category);
       }
 
       // Closed while the areas were being written: the flow above is gone,
       // and there is no step to advance.
       if (!mounted) return;
-      // The first task waits in the first area chosen — its page says which,
-      // and moves it in a tap. Defensive on an empty list: Continue is
-      // disabled until at least one area is selected.
-      final area = created.firstOrNull;
+      // The first task waits in the first chosen area it can be guided in —
+      // its page says which, and moves it in a tap. None, when every chosen
+      // area is one the user had switched automation off in: the flow then
+      // ends on the areas, with nothing promised that cannot happen.
+      final area = guidable.firstOrNull;
       final task = area == null
           ? null
           : await firstTasks.createFirstTask(categoryId: area);

@@ -45,9 +45,10 @@ flowchart TD
     CN -->|Continue with the chosen provider| KEY[the key · verified live]
     CNO -->|choose a card| CN
     KEY -->|Connect| AR[areas · she says the key worked]
-    AR -->|Continue| MK[a blank task in the first chosen area]
+    AR -->|Continue| MK[a blank task in the first chosen area it can be guided in]
     MK -->|written| TP[pop · the real task page, her guide on it]
     MK -->|could not be written| DONE
+    AR -->|Continue · no such area| DONE
     WL -->|Explore with sample data| DEMO[the demo world · nothing recorded]
     WL -->|close| SK[skip → onDismiss · no persistence, grace period preserved]
     CN -->|close| SK
@@ -282,9 +283,24 @@ sequenceDiagram
 
 **The task is made the way the Tasks page's create button makes one**
 (`OnboardingFirstTaskService`, `services/onboarding_first_task_service.dart`):
-blank, open, in the first area the user chose, carrying that area's inference
-profile, with the area's default agent assigned and waiting for content
-([task agents](agents/task-agents.md)). The one difference is where the area
+blank, open, carrying its area's inference profile, with the area's default
+agent assigned and waiting for content ([task agents](agents/task-agents.md)).
+
+**Which area.** The first chosen one a spoken task can actually be guided in:
+`automaticInferenceEnabled` is true (the recording is transcribed) and
+`automaticAgentWakesEnabled` is not false (its agent may act unasked). Every
+area onboarding creates qualifies; a reused one the user had switched either
+off in keeps that choice and is passed over. If none qualifies, no task is
+made and the flow ends on the areas — the guide never promises a title that
+cannot arrive.
+
+**Its agent starts with automatic updates on**, whatever the area's default
+(`assignCategoryDefaultTaskAgent(automaticUpdatesEnabled: true)`). The
+creation wake of a blank task is dropped by the content gate, and a transcript
+only *wakes* an agent whose updates are on — otherwise it just marks the
+report stale, and the task would never get its title.
+
+The one other difference from the create button is where the area
 is read from: the repository, not the entities cache the button uses. The
 area was written a moment earlier in the same flow and the cache catches up
 off the notification stream — too late, so a task made from it would land
