@@ -6,6 +6,7 @@ import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/agents/agent_repository.dart';
 import 'package:lotti/database/database.dart';
+import 'package:lotti/features/agents/service/task_agent_service.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_config.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_reconcile_models.dart';
@@ -16,6 +17,7 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_reads
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_tool_dispatcher.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_writer.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_service.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_agent_task_proposals.dart';
 import 'package:lotti/features/tasks/repository/task_dependency_resolver.dart';
 import 'package:lotti/services/domain_logging.dart';
 
@@ -39,6 +41,7 @@ class DayAgentPlanService {
     required this.syncService,
     required this.journalDb,
     required this.domainLogger,
+    this.taskAgentService,
     this.onPersistedStateChanged,
   }) : _reads = DayAgentPlanReads(agentRepository: agentRepository) {
     _writer = DayAgentPlanWriter(
@@ -60,11 +63,24 @@ class DayAgentPlanService {
       syncService: syncService,
       journalDb: journalDb,
       reads: _reads,
+      taskAgentService: taskAgentService,
+      domainLogger: domainLogger,
+      onPersistedStateChanged: onPersistedStateChanged,
+    );
+    _taskProposals = DayAgentTaskProposals(
+      agentRepository: agentRepository,
+      syncService: syncService,
+      journalDb: journalDb,
+      reads: _reads,
+      blockActions: _blockActions,
+      domainLogger: domainLogger,
+      pendingPlanDiffs: _editor.pendingPlanDiffsForDay,
       onPersistedStateChanged: onPersistedStateChanged,
     );
     _dispatcher = DayAgentPlanToolDispatcher(
       writer: _writer,
       editor: _editor,
+      taskProposals: _taskProposals,
       domainLogger: domainLogger,
     );
   }
@@ -84,10 +100,14 @@ class DayAgentPlanService {
   /// Callback fired when persisted state changes.
   final void Function(String id)? onPersistedStateChanged;
 
+  /// Starts the category default agent of a task the day plan creates.
+  final TaskAgentService? taskAgentService;
+
   final DayAgentPlanReads _reads;
   late final DayAgentPlanWriter _writer;
   late final DayAgentPlanEditor _editor;
   late final DayAgentBlockActions _blockActions;
+  late final DayAgentTaskProposals _taskProposals;
   late final DayAgentPlanToolDispatcher _dispatcher;
 
   /// Executes a foundation day-plan tool.
@@ -290,6 +310,10 @@ class DayAgentPlanService {
     dayId: dayId,
     blockId: blockId,
   );
+
+  /// The tasks the planner proposed in the day chat, which wait for the
+  /// user's Create or Skip ([DayAgentTaskProposals]).
+  DayAgentTaskProposals get taskProposals => _taskProposals;
 
   /// Revert a committed day plan back to draft.
   Future<DayPlanEntity> uncommitDay({

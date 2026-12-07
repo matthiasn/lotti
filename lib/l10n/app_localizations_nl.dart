@@ -5377,6 +5377,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dailyOsNextRefineDiffMoved => 'Verplaatst';
 
   @override
+  String get dailyOsNextRefineDiffNewTask => 'Nieuwe taak';
+
+  @override
   String get dailyOsNextRenameFailed => 'Kon de naam van';
 
   @override
@@ -5587,6 +5590,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dailyOsPlannerChatTitle => 'Planner';
+
+  @override
+  String get dailyOsPlannerTaskProposalCreate => 'Taak aanmaken';
+
+  @override
+  String get dailyOsPlannerTaskProposalSkip => 'Overslaan';
 
   @override
   String get dailyOsSettingsChooseModelDescription =>

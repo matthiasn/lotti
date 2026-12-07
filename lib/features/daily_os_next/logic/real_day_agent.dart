@@ -117,6 +117,57 @@ class RealDayAgent implements DayAgentInterface {
   }
 
   @override
+  Future<DayTaskProposal?> taskProposalForId(DateTime date, String id) async {
+    final proposal = await planService.taskProposals.read(
+      dayAgentIdForDate(date),
+      id,
+    );
+    if (proposal == null) return null;
+    final item = proposal.items.single;
+    final args = item.args;
+    return DayTaskProposal(
+      id: proposal.id,
+      title: args['title'] as String? ?? item.humanSummary,
+      category: await _resolveCategory(args['categoryId'] as String?),
+      decision: switch (item.status) {
+        ChangeItemStatus.confirmed => PlanDiffChangeDecision.accepted,
+        ChangeItemStatus.rejected ||
+        ChangeItemStatus.retracted => PlanDiffChangeDecision.rejected,
+        _ => PlanDiffChangeDecision.pending,
+      },
+      estimateMinutes: args['estimateMinutes'] as int?,
+      due: switch (args['due']) {
+        final String due => DateTime.tryParse(due),
+        _ => null,
+      },
+      reason: args['reason'] as String?,
+      createdTaskId: args['createdTaskId'] as String?,
+    );
+  }
+
+  @override
+  Future<String?> resolveTaskProposal(
+    DateTime date,
+    String id, {
+    required bool create,
+  }) => planService.taskProposals.resolve(
+    dayId: dayAgentIdForDate(date),
+    id: id,
+    create: create,
+  );
+
+  @override
+  Future<void> recategorizeTaskProposal(
+    DateTime date,
+    String id,
+    String categoryId,
+  ) => planService.taskProposals.recategorize(
+    dayId: dayAgentIdForDate(date),
+    id: id,
+    categoryId: categoryId,
+  );
+
+  @override
   Future<bool> deletePlanForDate(DateTime date) async {
     final identity = await dayAgentService.getDayAgentForDate(date);
     if (identity is! AgentIdentityEntity) return false;

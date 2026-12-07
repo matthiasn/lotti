@@ -147,6 +147,7 @@ DayAgentPlanService dayAgentPlanService(Ref ref) {
     syncService: ref.watch(agentSyncServiceProvider),
     journalDb: ref.watch(journalDbProvider),
     domainLogger: ref.watch(domainLoggerProvider),
+    taskAgentService: ref.watch(taskAgentServiceProvider),
     onPersistedStateChanged: persistedStateChangedNotifier(notifications),
   );
 }

@@ -557,6 +557,55 @@ void main() {
     expect(agent.acceptIndices, [0]);
   });
 
+  testWidgets('a task a reply proposed waits in that reply for Create task, '
+      "then is the task's row there", (tester) async {
+    agent = RecordingDayAgent(
+      taskProposals: {
+        'day_task:legal': const DayTaskProposal(
+          id: 'day_task:legal',
+          title: 'Ask Legal whether a penguin is a passenger',
+          category: DayAgentCategory(
+            id: 'cat-ops',
+            name: 'Logistics & Supply',
+            colorHex: 'F59E0B',
+          ),
+          decision: PlanDiffChangeDecision.pending,
+        ),
+      },
+    );
+    await pumpPane(tester, [
+      reply.first,
+      AgentChatMessage(
+        id: 'm2',
+        role: AgentChatRole.agent,
+        text: 'Want this as a task?',
+        createdAt: DateTime(2026, 6, 8, 8, 1),
+        surface: AgentReplySurface.compose(
+          surfaceId: 'm2',
+          text: 'Want this as a task?',
+          proposalIds: const ['day_task:legal'],
+        ),
+      ),
+    ]);
+
+    final create = find.descendant(
+      of: find.byType(A2uiSurface),
+      matching: find.text('Create task'),
+    );
+    expect(create, findsOneWidget);
+    expect(find.byType(DayChatTaskRow), findsNothing);
+
+    await tester.tap(create);
+    await tester.pump();
+    await tester.pump();
+
+    expect(agent.taskProposalVerdicts, [(id: 'day_task:legal', create: true)]);
+    expect(
+      tester.widget<DayChatTaskRow>(find.byType(DayChatTaskRow)).taskId,
+      'created-day_task:legal',
+    );
+  });
+
   testWidgets('an Accept that fails says so and keeps the change offered', (
     tester,
   ) async {

@@ -72,6 +72,54 @@ Future<BuildContext> _pumpKind(
 
 void main() {
   group('DiffRow', () {
+    testWidgets('a host names the verdicts and offers the category to change '
+        'while the change waits; an empty reason shows no line', (
+      tester,
+    ) async {
+      var categoryTaps = 0;
+      Widget row(PlanDiffChangeDecision decision) => _wrap(
+        DiffRow(
+          change: const PlanDiffChange(
+            id: 'task_0',
+            kind: PlanDiffChangeKind.newTask,
+            title: 'Ask Legal',
+            category: _category,
+            reason: '',
+          ),
+          decision: decision,
+          onAccept: () {},
+          onReject: () {},
+          acceptLabel: 'Create task',
+          rejectLabel: 'Skip',
+          onCategoryTap: () => categoryTaps++,
+        ),
+      );
+      await tester.pumpWidget(row(PlanDiffChangeDecision.pending));
+      await tester.pump();
+
+      expect(find.text('Create task'), findsOneWidget);
+      expect(find.text('Skip'), findsOneWidget);
+      expect(find.text('Accept'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(DiffRow),
+          matching: find.byWidgetPredicate(
+            (w) => w is Text && (w.data?.isEmpty ?? false),
+          ),
+        ),
+        findsNothing,
+      );
+      await tester.tap(find.text('Work'));
+      expect(categoryTaps, 1);
+      expect(find.byIcon(LottiIcons.chevronDown), findsOneWidget);
+
+      await tester.pumpWidget(row(PlanDiffChangeDecision.rejected));
+      await tester.pump();
+      expect(find.byIcon(LottiIcons.chevronDown), findsNothing);
+      await tester.tap(find.text('Work'), warnIfMissed: false);
+      expect(categoryTaps, 1);
+    });
+
     testWidgets('shows per-change accept and reject actions', (tester) async {
       var accepted = 0;
       var rejected = 0;
@@ -205,6 +253,7 @@ void main() {
             PlanDiffChangeKind.moved => messages.dailyOsNextRefineDiffMoved,
             PlanDiffChangeKind.added => messages.dailyOsNextRefineDiffAdded,
             PlanDiffChangeKind.dropped => messages.dailyOsNextRefineDiffDropped,
+            PlanDiffChangeKind.newTask => messages.dailyOsNextRefineDiffNewTask,
           };
           expect(find.text(expected), findsOneWidget);
         });
@@ -220,6 +269,7 @@ void main() {
             PlanDiffChangeKind.moved => LottiIcons.sort,
             PlanDiffChangeKind.added => LottiIcons.add,
             PlanDiffChangeKind.dropped => LottiIcons.close,
+            PlanDiffChangeKind.newTask => LottiIcons.addTask,
           };
           expect(
             find.byWidgetPredicate(

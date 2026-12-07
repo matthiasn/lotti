@@ -78,3 +78,12 @@ bool canReadDailyOsDayArtifact({
 }) =>
     ownerAgentId == readerAgentId ||
     (isDailyOsDayOwner(readerAgentId) && ownsDailyOsDay(ownerAgentId, dayId));
+
+/// The id prefix of a task the planner proposed in the day chat.
+const dayTaskProposalIdPrefix = 'day_task:';
+
+/// The tool name a proposed task's one change item carries.
+const dayTaskProposalToolName = 'create_task';
+
+/// Whether [id] names a task the planner proposed rather than a plan change.
+bool isDayTaskProposalId(String id) => id.startsWith(dayTaskProposalIdPrefix);

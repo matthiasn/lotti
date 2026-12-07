@@ -29,6 +29,7 @@ import '../../../../helpers/fallbacks.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../test_data/test_data.dart';
 import '../../../agents/test_data/entity_factories.dart';
+import '../../../categories/test_utils.dart';
 
 const _agentId = 'day-agent-001';
 const _dayId = 'dayplan-2026-05-25';
@@ -954,6 +955,54 @@ void main() {
         // 999 minutes is excluded, so the average reflects only the boundary.
         expect(cards[1].summary, contains('1 draft(s) in the last 2 day(s)'));
         expect(cards[1].summary, contains('60 scheduled minute(s)'));
+      },
+    );
+
+    test(
+      'propose_task records a proposal for the user and creates no task',
+      () async {
+        final dayAgentId = perDayAgentId(_dayId);
+        agentEntities[dayAgentId] = makeTestIdentity(
+          id: dayAgentId,
+          agentId: dayAgentId,
+          kind: AgentKinds.dayAgent,
+          allowedCategoryIds: {'work'},
+        );
+        when(() => journalDb.getCategoryById('work')).thenAnswer(
+          (_) async => CategoryTestUtils.createTestCategory(id: 'work'),
+        );
+
+        final result = await withClock(Clock.fixed(_now), () {
+          return createService().executeTool(
+            agentId: dayAgentId,
+            threadId: _threadId,
+            runKey: _runKey,
+            toolName: DayAgentToolNames.proposeTask,
+            args: {
+              'dayId': _dayId,
+              'title': 'Ask Legal whether a penguin is a passenger',
+              'category': 'work',
+              'estimate': 30,
+              'dueAnchor': 'today',
+            },
+          );
+        });
+
+        expect(result.success, isTrue, reason: result.output);
+        final proposal = upsertedEntities.whereType<ChangeSetEntity>().single;
+        expect(result.output, contains('"proposalId": "${proposal.id}"'));
+        expect(result.output, contains('"status": "waitingForUser"'));
+        expect(proposal.taskId, _dayId);
+        expect(proposal.items.single.args, containsPair('estimateMinutes', 30));
+        expect(
+          proposal.items.single.args['due'],
+          startsWith('2026-05-25T23:59'),
+        );
+        verifyNever(() => journalDb.journalEntityById(any()));
+        expect(
+          await createService().taskProposals.read(_dayId, proposal.id),
+          proposal,
+        );
       },
     );
 

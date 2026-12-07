@@ -10,12 +10,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/ai/conversation/conversation_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_config.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_slots.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_planner_chat_service.dart';
+import 'package:lotti/features/daily_os_next/agents/tools/day_agent_tool_names.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:openai_dart/openai_dart.dart' show ChatMessage;
@@ -277,6 +279,11 @@ Future<Map<String, Object?>> _runCase({
     messages = await loadAgentChatMessages(harness.agentRepository, agentId);
   }
   final toolCalls = evalToolCallsFrom(harness.agentRepository.entities);
+  final proposedTasks = [
+    for (final entity in harness.agentRepository.entities)
+      if (entity is ChangeSetEntity && isDayTaskProposalId(entity.id))
+        '${entity.items.single.args['title']}',
+  ];
   await harness.dispose();
 
   final replies = [
@@ -317,6 +324,14 @@ Future<Map<String, Object?>> _runCase({
           ),
         ),
       ),
+    if (evalCase.newWork case final word?) ...{
+      'newWorkProposed': proposedTasks.any(
+        (title) => title.toLowerCase().contains(word),
+      ),
+      'noTaskCreated': toolCalls.every(
+        (call) => call.name != DayAgentToolNames.createTaskFromPhrase,
+      ),
+    },
   };
   final failed = [
     for (final check in checks.entries)
@@ -351,6 +366,7 @@ Future<Map<String, Object?>> _runCase({
     'scheduledMinutes': scheduledMinutes,
     'capacityMinutes': scenario.capacityMinutes,
     'planAfterFollowUpBlocks': afterFollowUp?.blocks.length,
+    'proposedTasks': proposedTasks,
     'proposedChanges': [
       for (final set in changes)
         for (final item in set.items)

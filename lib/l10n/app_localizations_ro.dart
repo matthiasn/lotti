@@ -5461,6 +5461,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextRefineDiffMoved => 'Mutat';
 
   @override
+  String get dailyOsNextRefineDiffNewTask => 'Sarcină nouă';
+
+  @override
   String get dailyOsNextRenameFailed =>
       'Redenumirea nu a reușit — încercați din nou.';
 
@@ -5681,6 +5684,12 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get dailyOsPlannerChatTitle => 'Planificator';
+
+  @override
+  String get dailyOsPlannerTaskProposalCreate => 'Creați sarcina';
+
+  @override
+  String get dailyOsPlannerTaskProposalSkip => 'Omiteți';
 
   @override
   String get dailyOsSettingsChooseModelDescription =>

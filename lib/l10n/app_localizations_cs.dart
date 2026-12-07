@@ -5445,6 +5445,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextRefineDiffMoved => 'Přesunuto';
 
   @override
+  String get dailyOsNextRefineDiffNewTask => 'Nový úkol';
+
+  @override
   String get dailyOsNextRenameFailed =>
       'Přejmenování se nepovedlo — zkus to znovu.';
 
@@ -5659,6 +5662,12 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get dailyOsPlannerChatTitle => 'Plánovač';
+
+  @override
+  String get dailyOsPlannerTaskProposalCreate => 'Vytvořit úkol';
+
+  @override
+  String get dailyOsPlannerTaskProposalSkip => 'Přeskočit';
 
   @override
   String get dailyOsSettingsChooseModelDescription =>

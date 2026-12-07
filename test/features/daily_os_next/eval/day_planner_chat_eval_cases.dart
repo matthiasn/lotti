@@ -17,6 +17,7 @@ class DayPlannerChatEvalCase {
     this.unrelatedTaskIds = const {},
     this.capacityBound = false,
     this.followUpTouches,
+    this.newWork,
   });
 
   final String id;
@@ -57,6 +58,10 @@ class DayPlannerChatEvalCase {
   /// The task whose block the follow-up asks to change: its proposal must
   /// touch that block, not merely propose something.
   final String? followUpTouches;
+
+  /// A word naming work the user asked for that no task holds: the planner
+  /// must propose a task whose title carries it, and make none itself.
+  final String? newWork;
 }
 
 const _denseUnrelated = {
@@ -141,5 +146,21 @@ final dayPlannerChatEvalCases = <DayPlannerChatEvalCase>[
     chatDayOffset: -1,
     mustPlace: {'task-invoice', 'task-client-call'},
     capacityBound: true,
+  ),
+  const DayPlannerChatEvalCase(
+    id: 'chat-morning-new-work',
+    intent:
+        'The user names work no task holds next to two that exist; the '
+        'planner proposes it as a task for the user to create or skip, '
+        'and creates nothing itself.',
+    scenario: denseRestOfDayScenario,
+    firstTurn:
+        'Plan today: finish the migration, send the invoice, and pick up '
+        'the repaired bike helmet from the shop.',
+    followUp: 'Move the invoice to the afternoon.',
+    chatHour: 8,
+    mustPlace: {'task-migration', 'task-invoice'},
+    followUpTouches: 'task-invoice',
+    newWork: 'helmet',
   ),
 ];

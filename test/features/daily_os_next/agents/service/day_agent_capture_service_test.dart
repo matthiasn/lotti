@@ -119,6 +119,7 @@ DayAgentTaskFactory _makeTaskFactory(
     int? estimateMinutes,
     DateTime? due,
     String? profileId,
+    String? id,
   }) async {
     requests.add((
       title: title,
@@ -2789,6 +2790,7 @@ void main() {
             int? estimateMinutes,
             DateTime? due,
             String? profileId,
+            String? id,
           }) async => null,
           onPersistedStateChanged: notifications.add,
         );

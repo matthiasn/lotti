@@ -44,6 +44,7 @@ typedef DayAgentTaskFactory = Future<Task?> Function({
   int? estimateMinutes,
   DateTime? due,
   String? profileId,
+  String? id,
 });
 
 /// Backend implementation for Daily OS capture and reconcile tools.
@@ -736,7 +737,10 @@ DateTime? _optionalDateTime(Object? raw) {
   return DateTime.tryParse(raw.trim());
 }
 
-DateTime? _dueFromAnchor(String? raw, DateTime now) {
+/// The due date a `dueAnchor` names — `today`, `tomorrow` or an ISO-8601
+/// date-time — relative to [now]; null for none. Throws
+/// [DayAgentCaptureException] for anything else.
+DateTime? dueFromAnchor(String? raw, DateTime now) {
   if (raw == null) return null;
   final trimmed = raw.trim();
   final due = switch (trimmed.toLowerCase()) {
@@ -765,8 +769,10 @@ Future<Task?> defaultDayAgentTaskFactory({
   int? estimateMinutes,
   DateTime? due,
   String? profileId,
+  String? id,
 }) {
   return getIt<PersistenceLogic>().createTaskEntry(
+    id: id,
     data: TaskData(
       status: TaskStatus.open(
         id: _uuid.v4(),

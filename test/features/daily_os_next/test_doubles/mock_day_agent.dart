@@ -37,6 +37,26 @@ class MockDayAgent implements DayAgentInterface {
   }
 
   @override
+  Future<DayTaskProposal?> taskProposalForId(
+    DateTime date,
+    String id,
+  ) async => null;
+
+  @override
+  Future<String?> resolveTaskProposal(
+    DateTime date,
+    String id, {
+    required bool create,
+  }) async => null;
+
+  @override
+  Future<void> recategorizeTaskProposal(
+    DateTime date,
+    String id,
+    String categoryId,
+  ) async {}
+
+  @override
   Future<bool> deletePlanForDate(DateTime date) async => true;
 
   @override

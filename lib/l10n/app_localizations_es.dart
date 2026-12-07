@@ -5437,6 +5437,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dailyOsNextRefineDiffMoved => 'Movido';
 
   @override
+  String get dailyOsNextRefineDiffNewTask => 'Nueva tarea';
+
+  @override
   String get dailyOsNextRenameFailed =>
       'No se pudo renombrar: inténtalo de nuevo.';
 
@@ -5653,6 +5656,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dailyOsPlannerChatTitle => 'Planificador';
+
+  @override
+  String get dailyOsPlannerTaskProposalCreate => 'Crear tarea';
+
+  @override
+  String get dailyOsPlannerTaskProposalSkip => 'Omitir';
 
   @override
   String get dailyOsSettingsChooseModelDescription =>

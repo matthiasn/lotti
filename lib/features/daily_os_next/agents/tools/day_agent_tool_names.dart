@@ -35,6 +35,9 @@ abstract final class DayAgentToolNames {
   /// Proposes a new task from a capture phrase.
   static const createTaskFromPhrase = 'create_task_from_phrase';
 
+  /// Proposes a new task in the day chat; the user creates or skips it.
+  static const proposeTask = 'propose_task';
+
   /// Persists a drafted day plan emitted by the model.
   static const draftDayPlan = 'draft_day_plan';
 
@@ -114,6 +117,7 @@ abstract final class DayAgentToolNames {
     draftDayPlan,
     summarizeRecentPatterns,
     proposePlanDiff,
+    proposeTask,
   };
 
   /// Tools that require workflow-level handling instead of local strategy state.

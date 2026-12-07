@@ -31,6 +31,28 @@ abstract class DayAgentInterface {
   /// is gone or belongs to another day's plan.
   Future<PlanDiff?> diffForId(DateTime date, String changeSetId);
 
+  /// The task [id] the planner proposed in [date]'s chat, decided or not;
+  /// null once it is gone or belongs to another day.
+  Future<DayTaskProposal?> taskProposalForId(DateTime date, String id);
+
+  /// User verdict (UI-only, not an agent tool): [create] makes the proposed
+  /// task — with its category's default agent — ties the day's untasked
+  /// blocks of its title to it, and returns its id; otherwise the proposal
+  /// is skipped and null returned.
+  Future<String?> resolveTaskProposal(
+    DateTime date,
+    String id, {
+    required bool create,
+  });
+
+  /// Files the still-pending task proposal [id] under [categoryId], before
+  /// the user creates it.
+  Future<void> recategorizeTaskProposal(
+    DateTime date,
+    String id,
+    String categoryId,
+  );
+
   /// User verdict (UI-only, not an agent tool): apply the proposed
   /// [PlanDiff] — the
   /// returned plan becomes the user's current draft. When [itemIndices]

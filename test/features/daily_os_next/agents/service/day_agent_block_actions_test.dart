@@ -2,11 +2,15 @@ import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
+import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/day_plan.dart';
+import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/features/agents/service/task_agent_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_block_actions.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_reads.dart';
+import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/fallbacks.dart';
@@ -81,10 +85,15 @@ void main() {
   createdTasks;
   Task? Function()? factoryResult;
 
-  DayAgentBlockActions actions() => DayAgentBlockActions(
+  DayAgentBlockActions actions({
+    TaskAgentService? taskAgentService,
+    DomainLogger? domainLogger,
+  }) => DayAgentBlockActions(
     syncService: syncService,
     journalDb: journalDb,
     reads: DayAgentPlanReads(agentRepository: agentRepository),
+    taskAgentService: taskAgentService,
+    domainLogger: domainLogger ?? MockDomainLogger(),
     onPersistedStateChanged: notified.add,
     taskFactory:
         ({
@@ -94,6 +103,7 @@ void main() {
           estimateMinutes,
           due,
           profileId,
+          id,
         }) async {
           createdTasks.add((
             title: title,
@@ -410,6 +420,27 @@ void main() {
     );
   });
 
+  group('linkTask with requireUnlinked', () {
+    test('leaves a block that has a task alone', () async {
+      seedPlan([_linked()]);
+      when(() => journalDb.journalEntityById('task-new')).thenAnswer(
+        (_) async => _task(id: 'task-new'),
+      );
+
+      await expectLater(
+        actions().linkTask(
+          agentId: _agentId,
+          dayId: _dayId,
+          blockId: 'block-linked',
+          taskId: 'task-new',
+          requireUnlinked: true,
+        ),
+        refusal('already has a task'),
+      );
+      expect(upserted, isEmpty);
+    });
+  });
+
   group('unlinkTask', () {
     test("drops the task and keeps its title as the block's own", () async {
       seedPlan([_linked()]);
@@ -452,6 +483,110 @@ void main() {
   });
 
   group('createTaskForBlock', () {
+    test("starts the category's default agent on the new task at once — the "
+        'user asked for this task', () async {
+      seedPlan([_standalone()]);
+      when(() => journalDb.getCategoryById('work')).thenAnswer(
+        (_) async => EntityDefinition.categoryDefinition(
+          id: 'work',
+          createdAt: _now,
+          updatedAt: _now,
+          name: 'Work',
+          vectorClock: null,
+          private: false,
+          active: true,
+          defaultTemplateId: 'template-work',
+        ) as CategoryDefinition,
+      );
+      final taskAgentService = MockTaskAgentService();
+      when(
+        () => taskAgentService.createTaskAgent(
+          taskId: any(named: 'taskId'),
+          templateId: any(named: 'templateId'),
+          profileId: any(named: 'profileId'),
+          setupOrigin: any(named: 'setupOrigin'),
+          setupOriginEntityId: any(named: 'setupOriginEntityId'),
+          allowedCategoryIds: any(named: 'allowedCategoryIds'),
+          awaitContent: any(named: 'awaitContent'),
+          automaticUpdatesEnabled: any(named: 'automaticUpdatesEnabled'),
+        ),
+      ).thenAnswer(
+        (_) async => makeTestIdentity(id: 'agent-1', agentId: 'agent-1'),
+      );
+
+      await actions(taskAgentService: taskAgentService).createTaskForBlock(
+        agentId: _agentId,
+        dayId: _dayId,
+        blockId: 'block-plain',
+      );
+
+      verify(
+        () => taskAgentService.createTaskAgent(
+          taskId: 'task-new',
+          templateId: 'template-work',
+          profileId: any(named: 'profileId'),
+          setupOrigin: AgentInferenceSetupOrigin.categorySnapshot,
+          setupOriginEntityId: 'work',
+          allowedCategoryIds: {'work'},
+          // ignore: avoid_redundant_argument_values
+          awaitContent: false,
+          automaticUpdatesEnabled: any(named: 'automaticUpdatesEnabled'),
+        ),
+      ).called(1);
+    });
+
+    test('an agent that fails to start is logged; the task stays made and '
+        'linked', () async {
+      seedPlan([_standalone()]);
+      when(() => journalDb.getCategoryById('work')).thenAnswer(
+        (_) async => EntityDefinition.categoryDefinition(
+          id: 'work',
+          createdAt: _now,
+          updatedAt: _now,
+          name: 'Work',
+          vectorClock: null,
+          private: false,
+          active: true,
+          defaultTemplateId: 'template-work',
+        ) as CategoryDefinition,
+      );
+      final taskAgentService = MockTaskAgentService();
+      when(
+        () => taskAgentService.createTaskAgent(
+          taskId: any(named: 'taskId'),
+          templateId: any(named: 'templateId'),
+          profileId: any(named: 'profileId'),
+          setupOrigin: any(named: 'setupOrigin'),
+          setupOriginEntityId: any(named: 'setupOriginEntityId'),
+          allowedCategoryIds: any(named: 'allowedCategoryIds'),
+          awaitContent: any(named: 'awaitContent'),
+          automaticUpdatesEnabled: any(named: 'automaticUpdatesEnabled'),
+        ),
+      ).thenThrow(StateError('no template'));
+      final logger = MockDomainLogger();
+
+      final created =
+          await actions(
+            taskAgentService: taskAgentService,
+            domainLogger: logger,
+          ).createTaskForBlock(
+            agentId: _agentId,
+            dayId: _dayId,
+            blockId: 'block-plain',
+          );
+
+      expect(blockOf(created.plan, 'block-plain').taskId, 'task-new');
+      verify(
+        () => logger.error(
+          any(),
+          any(that: isA<StateError>()),
+          stackTrace: any(named: 'stackTrace'),
+          message: any(named: 'message', that: contains('agent')),
+          subDomain: any(named: 'subDomain'),
+        ),
+      ).called(1);
+    });
+
     test('links on the plan as it is after the task exists', () async {
       seedPlan([_standalone()]);
       // Another writer changes the plan while the task is being created.

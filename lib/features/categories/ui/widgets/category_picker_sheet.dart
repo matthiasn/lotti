@@ -79,6 +79,7 @@ Future<CategorySingleResult?> showCategoryPicker({
   String? currentCategoryId,
   List<CategoryDefinition>? options,
   bool allowCreate = true,
+  bool allowClear = true,
 }) {
   return ModalUtils.showSinglePageModal<CategorySingleResult>(
     context: context,
@@ -89,6 +90,7 @@ Future<CategorySingleResult?> showCategoryPicker({
       options: options ?? getIt<EntitiesCacheService>().sortedCategories,
       currentCategoryId: currentCategoryId,
       allowCreate: allowCreate,
+      allowClear: allowClear,
     ),
   );
 }
@@ -197,6 +199,7 @@ class CategoryPickerSheet extends ConsumerStatefulWidget {
     this.stagedNotifier,
     this.showUnassignedRow = false,
     this.allowCreate = true,
+    this.allowClear = true,
     this.reserveFooterInset = true,
     super.key,
   }) : assert(
@@ -220,6 +223,10 @@ class CategoryPickerSheet extends ConsumerStatefulWidget {
 
   /// Whether a non-matching search query offers to create a new category.
   final bool allowCreate;
+
+  /// Whether single mode offers the "none" row that clears the current
+  /// category. Off where a category is required.
+  final bool allowClear;
 
   /// Multi mode: whether to reserve bottom space for the glass Apply footer.
   final bool reserveFooterInset;
@@ -273,6 +280,7 @@ class _CategoryPickerSheetState extends ConsumerState<CategoryPickerSheet> {
       // inactive / absent from options (so such an assignment can still be
       // cleared).
       if (!_multi &&
+          widget.allowClear &&
           widget.currentCategoryId != null &&
           (q.isEmpty || current != null))
         _clearItem(),

@@ -99,7 +99,20 @@ void main() {
         expect(systemPrompt, contains('Say it once'));
         expect(systemPrompt, contains('as `quick_replies`'));
         expect(systemPrompt, contains('shows under your reply as a card'));
-        expect(systemPrompt, contains('`categories` is empty, create no task'));
+        expect(
+          systemPrompt,
+          contains('`categories` is\n    empty, propose no task'),
+        );
+        expect(systemPrompt, contains('never say it exists'));
+        // A new task is proposed for the user to create, never made here.
+        final offered = conversationRepository.sendMessageCalls.first.tools.map(
+          (t) => t.function.name,
+        );
+        expect(offered, contains(DayAgentToolNames.proposeTask));
+        expect(
+          offered,
+          isNot(contains(DayAgentToolNames.createTaskFromPhrase)),
+        );
         expect(systemPrompt, contains('A time already past'));
       });
 
@@ -215,12 +228,19 @@ void main() {
         ).called(1);
       });
 
-      test('a wake that answers no chat turn writes no reply', () async {
+      test('a wake that answers no chat turn writes no reply, and offers '
+          'neither a reply nor a task proposal', () async {
         final result = await execute(
           workflow(chatContextService: chatContextService),
         );
 
         expect(result.success, isTrue);
+        // Only a chat reply carries a proposal to the user.
+        final offered = conversationRepository.sendMessageCalls.first.tools.map(
+          (t) => t.function.name,
+        );
+        expect(offered, isNot(contains(DayAgentToolNames.proposeTask)));
+        expect(offered, isNot(contains(DayAgentToolNames.replyToUser)));
         expect(
           upsertedEntities.whereType<AgentMessageEntity>().where(
             (m) =>

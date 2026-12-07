@@ -2,10 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_capture_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_plan_models.dart';
 
-/// One mutation in a Refine session — moved, added, or dropped block.
-/// Maps 1:1 to a row in the Refine right-column DiffRow list and a
-/// ping anchored to the affected timeline row.
-enum PlanDiffChangeKind { moved, added, dropped }
+/// One mutation in a Refine session — moved, added, or dropped block — or
+/// a new task the planner proposed ([newTask]), each a DiffRow card.
+enum PlanDiffChangeKind { moved, added, dropped, newTask }
 
 /// User resolution state for a proposed refine change.
 enum PlanDiffChangeDecision { pending, accepted, rejected }
@@ -45,6 +44,38 @@ class PlanDiffChange {
   /// This change's position among the stored change set's items — the index
   /// accepting or rejecting it must name. Null when no stored set backs it.
   final int? itemIndex;
+}
+
+/// A task the planner proposed in the day chat for work the user named that
+/// no task covers. Nothing exists until the user creates it: then
+/// [createdTaskId] names the task; skipped, it stays a plain block.
+@immutable
+class DayTaskProposal {
+  const new({
+    required this.id,
+    required this.title,
+    required this.category,
+    required this.decision,
+    this.estimateMinutes,
+    this.due,
+    this.reason,
+    this.createdTaskId,
+  });
+
+  final String id;
+  final String title;
+  final DayAgentCategory category;
+
+  /// Accepted is created, rejected is skipped.
+  final PlanDiffChangeDecision decision;
+  final int? estimateMinutes;
+  final DateTime? due;
+
+  /// The planner's one line on why, when it gave one.
+  final String? reason;
+
+  /// The task Create made.
+  final String? createdTaskId;
 }
 
 /// A proposed reshape of the day plan, returned by

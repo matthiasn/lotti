@@ -3,10 +3,13 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
+import 'package:lotti/features/agents/service/task_agent_assignment.dart';
+import 'package:lotti/features/agents/service/task_agent_service.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_parser.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_reads.dart';
+import 'package:lotti/services/domain_logging.dart';
 
 /// The user's own actions on one planned block, from the Day surface's block
 /// editor: take it off the plan (and put it back, for Undo), tie it to a
@@ -25,6 +28,8 @@ class DayAgentBlockActions {
     required this.journalDb,
     required this.reads,
     DayAgentTaskFactory? taskFactory,
+    this.taskAgentService,
+    this.domainLogger,
     this.onPersistedStateChanged,
   }) : _taskFactory = taskFactory ?? defaultDayAgentTaskFactory;
 
@@ -32,6 +37,13 @@ class DayAgentBlockActions {
   final JournalDb journalDb;
   final DayAgentPlanReads reads;
   final DayAgentTaskFactory _taskFactory;
+
+  /// Starts a new task's category default agent ([createTask]); none is
+  /// started without it.
+  final TaskAgentService? taskAgentService;
+
+  /// Where a failed agent start is reported.
+  final DomainLogger? domainLogger;
 
   /// Fired with the agent, day and plan ids after every write.
   final void Function(String id)? onPersistedStateChanged;
@@ -96,6 +108,7 @@ class DayAgentBlockActions {
     required String dayId,
     required String blockId,
     required String taskId,
+    bool requireUnlinked = false,
   }) async {
     final (plan: _, :block, identity: _) = await _load(
       agentId: agentId,
@@ -112,6 +125,7 @@ class DayAgentBlockActions {
       dayId: dayId,
       blockId: blockId,
       task: entity,
+      requireUnlinked: requireUnlinked,
     );
   }
 
@@ -170,10 +184,9 @@ class DayAgentBlockActions {
         'block $blockId has no title to name a task after',
       );
     }
-    final task = await _taskFactory(
+    final task = await createTask(
       title: title,
       categoryId: block.categoryId,
-      now: clock.now(),
       estimateMinutes: block.duration.inMinutes,
     );
     if (task == null) {
@@ -195,6 +208,56 @@ class DayAgentBlockActions {
         cause: error,
       );
     }
+  }
+
+  /// A new open task in [categoryId], with that category's default task agent
+  /// started on it as a task created anywhere else would have — the user
+  /// asked for this task, so nothing waits for more content. A failed agent
+  /// start is logged: the task itself exists. Null when the task could not
+  /// be created.
+  ///
+  /// With an [id], a task that already has it is returned as it is — no
+  /// second task and no second agent — so a retried Create is safe; one the
+  /// user deleted meanwhile is refused rather than brought back.
+  Future<Task?> createTask({
+    required String title,
+    required String categoryId,
+    int? estimateMinutes,
+    DateTime? due,
+    String? id,
+  }) async {
+    if (id != null && await journalDb.entityByIdIncludingDeleted(id) != null) {
+      final existing = await journalDb.journalEntityById(id);
+      if (existing is Task) return existing;
+      throw DayAgentCaptureException('the task $id was deleted');
+    }
+    final category = await journalDb.getCategoryById(categoryId);
+    final task = await _taskFactory(
+      id: id,
+      title: title,
+      categoryId: categoryId,
+      now: clock.now(),
+      estimateMinutes: estimateMinutes,
+      due: due,
+      profileId: category?.defaultProfileId,
+    );
+    final service = taskAgentService;
+    if (task == null || service == null) return task;
+    final assignment = await assignCategoryDefaultTaskAgent(
+      service: service,
+      task: task,
+      category: category,
+      awaitContent: false,
+    );
+    if (assignment.status == TaskAgentAssignmentStatus.failed) {
+      domainLogger?.error(
+        LogDomain.agentWorkflow,
+        assignment.error!,
+        stackTrace: assignment.stackTrace,
+        message: 'Failed to start the agent of a task made from the day plan',
+      );
+    }
+    return task;
   }
 
   /// Links [task] to the block on the plan as it is now, read and written in

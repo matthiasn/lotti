@@ -90,7 +90,15 @@ class DayPlannerChatPane extends ConsumerWidget {
         ...surface.idsOf(AgentReplyComponents.proposals),
     };
     for (final id in carried) {
-      ref.watch(planDiffProvider((day, id)));
+      if (isDayTaskProposalId(id)) {
+        final created = ref
+            .watch(taskProposalProvider((day, id)))
+            .value
+            ?.createdTaskId;
+        if (created != null) ref.watch(taskPreviewProvider(created));
+      } else {
+        ref.watch(planDiffProvider((day, id)));
+      }
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

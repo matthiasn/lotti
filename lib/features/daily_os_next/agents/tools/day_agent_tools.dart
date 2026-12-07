@@ -244,6 +244,49 @@ final dayAgentTools = <AgentToolDefinition>[
     },
   ),
   const AgentToolDefinition(
+    name: DayAgentToolNames.proposeTask,
+    description:
+        'Propose a new task for work the user named that no task covers. '
+        'Nothing is created: the proposal shows under your reply, where the '
+        'user can change its category and then create or skip it. Returns '
+        'the proposalId.',
+    parameters: {
+      'type': 'object',
+      'properties': {
+        'dayId': {
+          'type': 'string',
+          'description':
+              'The day id for this wake, copied from `<day>.dayId` — never '
+              'blank and never another day.',
+        },
+        'title': {
+          'type': 'string',
+          'description':
+              'The task as the user would name it — also the title of the '
+              'block you place for it.',
+        },
+        'category': {
+          'type': 'string',
+          'description': 'The id of one of `categories`.',
+        },
+        'estimate': {
+          'type': 'integer',
+          'description': 'Estimated minutes, when known.',
+        },
+        'dueAnchor': {
+          'type': 'string',
+          'description': '"today", "tomorrow" or an ISO-8601 date-time.',
+        },
+        'reason': {
+          'type': 'string',
+          'description': 'One short line on why, shown on the proposal.',
+        },
+      },
+      'required': ['dayId', 'title', 'category'],
+      'additionalProperties': false,
+    },
+  ),
+  const AgentToolDefinition(
     name: DayAgentToolNames.draftDayPlan,
     description:
         'Persist a drafted day plan. The model supplies blocks and optional '
