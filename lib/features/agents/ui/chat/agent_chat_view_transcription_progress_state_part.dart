@@ -238,9 +238,14 @@ class _ChatComposer extends ConsumerWidget {
     this.resolveTranscriptionTarget,
     this.correctTranscript,
     this.resolveDictionaryCategory,
+    this.textStyle,
   });
 
   final bool voiceFirst;
+
+  /// The conversation's typography, so words are typed in the size they
+  /// are shown in once sent; the field's own when null.
+  final TextStyle? textStyle;
 
   /// The reading column the input keeps to, centred; null for the full
   /// width.
@@ -269,6 +274,7 @@ class _ChatComposer extends ConsumerWidget {
     final input = DesignSystemChatInput(
       controller: controller,
       hintText: hintText,
+      textStyle: textStyle,
       leading: leading,
       mentionOptions: mentionOptions,
       busyText: blocked ? sendingLabel : null,

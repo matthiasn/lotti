@@ -2,8 +2,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/diff_row.dart';
+import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/themes/theme_text_styles.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../widget_test_utils.dart';
@@ -95,6 +97,44 @@ void main() {
 
       expect(accepted, 1);
       expect(rejected, 1);
+    });
+
+    testWidgets("reads on the task cards' tiers: a subtitle2 title, times "
+        'with badge figures, design-system buttons', (tester) async {
+      await tester.pumpWidget(
+        _wrap(
+          DiffRow(
+            change: _change,
+            decision: PlanDiffChangeDecision.pending,
+            onAccept: () {},
+            onReject: () {},
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final tokens = tester.element(find.byType(DiffRow)).designTokens;
+      final title = tester.widget<Text>(find.text('Gym session'));
+      expect(
+        title.style?.fontSize,
+        tokens.typography.styles.subtitle.subtitle2.fontSize,
+      );
+      expect(
+        title.style?.fontWeight,
+        tokens.typography.styles.subtitle.subtitle2.fontWeight,
+      );
+      final times = tester
+          .widgetList<Text>(
+            find.byWidgetPredicate(
+              (w) => w is Text && (w.data?.contains(':') ?? false),
+            ),
+          )
+          .toList();
+      expect(times, isNotEmpty);
+      for (final time in times) {
+        expect(time.style?.fontFeatures, numericBadgeFontFeatures);
+      }
+      expect(find.byType(DesignSystemButton), findsNWidgets(2));
     });
 
     testWidgets('collapses accepted rows into a confirmation pill', (

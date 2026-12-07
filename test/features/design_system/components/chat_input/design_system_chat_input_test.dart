@@ -48,6 +48,7 @@ void main() {
     bool enabled = true,
     bool canStop = false,
     List<DesignSystemChatInputMention> mentions = const [],
+    TextStyle? textStyle,
   }) async {
     controller.value = TextEditingValue(
       text: text,
@@ -77,6 +78,7 @@ void main() {
               onStop: canStop ? () => stops++ : null,
               onCancelRecording: () => cancels++,
               onFinishRecording: () => dones++,
+              textStyle: textStyle,
             ),
           ),
         ),
@@ -95,6 +97,30 @@ void main() {
   ).style!.backgroundColor!.resolve(const {});
 
   group('composing', () {
+    testWidgets("the words and the hint are typed in the host's size, "
+        'bodyMedium when it names none', (tester) async {
+      double? fieldSize() =>
+          tester.widget<TextField>(find.byType(TextField)).style?.fontSize;
+      double? hintSize() => tester
+          .widget<TextField>(find.byType(TextField))
+          .decoration
+          ?.hintStyle
+          ?.fontSize;
+
+      await pump(tester);
+      final styles = tester
+          .element(find.byType(DesignSystemChatInput))
+          .designTokens
+          .typography
+          .styles
+          .body;
+      expect(fieldSize(), styles.bodyMedium.fontSize);
+
+      await pump(tester, textStyle: styles.bodySmall);
+      expect(fieldSize(), styles.bodySmall.fontSize);
+      expect(hintSize(), styles.bodySmall.fontSize);
+    });
+
     testWidgets('empty: the mic is the teal control and there is no send', (
       tester,
     ) async {
