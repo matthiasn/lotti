@@ -5074,44 +5074,48 @@ void main() {
         },
       );
 
-      test('projects each change set down to its still-pending items and '
-          'drops sets where no pending items remain', () async {
-        // One item confirmed, one still pending → set should survive
-        // with only the pending item.
-        const confirmedItem = ChangeItem(
-          toolName: 'move_block',
-          humanSummary: 'Move "Early"',
-          args: <String, dynamic>{'blockId': 'b1', 'reason': 'done'},
-          status: ChangeItemStatus.confirmed,
-        );
-        final mixedCs = makeChangeSet(
-          id: 'plan_diff:mixed',
-          taskId: planEntityId,
-          status: ChangeSetStatus.pending,
-          items: [confirmedItem, pendingMoveItem()],
-          createdAt: DateTime(2026, 5, 25, 9),
-        );
-        // All items non-pending → set should be dropped entirely.
-        final allDoneCs = makeChangeSet(
-          id: 'plan_diff:all-done',
-          taskId: planEntityId,
-          status: ChangeSetStatus.pending,
-          items: [confirmedItem],
-          createdAt: DateTime(2026, 5, 25, 8),
-        );
-        stubEntitiesWithChangeSets([allDoneCs, mixedCs]);
+      test(
+        'keeps a set with a pending item whole, so decided items keep '
+        'their places, and drops sets where no pending items remain',
+        () async {
+          // One item confirmed, one still pending → the set survives whole:
+          // resolving the pending one names its stored index, 1.
+          const confirmedItem = ChangeItem(
+            toolName: 'move_block',
+            humanSummary: 'Move "Early"',
+            args: <String, dynamic>{'blockId': 'b1', 'reason': 'done'},
+            status: ChangeItemStatus.confirmed,
+          );
+          final mixedCs = makeChangeSet(
+            id: 'plan_diff:mixed',
+            taskId: planEntityId,
+            status: ChangeSetStatus.pending,
+            items: [confirmedItem, pendingMoveItem()],
+            createdAt: DateTime(2026, 5, 25, 9),
+          );
+          // All items non-pending → set should be dropped entirely.
+          final allDoneCs = makeChangeSet(
+            id: 'plan_diff:all-done',
+            taskId: planEntityId,
+            status: ChangeSetStatus.pending,
+            items: [confirmedItem],
+            createdAt: DateTime(2026, 5, 25, 8),
+          );
+          stubEntitiesWithChangeSets([allDoneCs, mixedCs]);
 
-        final result = await createService().pendingPlanDiffsForDay(
-          agentId: _agentId,
-          dayId: _dayId,
-        );
+          final result = await createService().pendingPlanDiffsForDay(
+            agentId: _agentId,
+            dayId: _dayId,
+          );
 
-        expect(result, hasLength(1));
-        expect(result.single.id, 'plan_diff:mixed');
-        // Only the pending item survives the projection.
-        expect(result.single.items, hasLength(1));
-        expect(result.single.items.single.status, ChangeItemStatus.pending);
-      });
+          expect(result, hasLength(1));
+          expect(result.single.id, 'plan_diff:mixed');
+          expect(result.single.items.map((item) => item.status), [
+            ChangeItemStatus.confirmed,
+            ChangeItemStatus.pending,
+          ]);
+        },
+      );
 
       test('returns results sorted newest-first by createdAt', () async {
         final older = makeChangeSet(

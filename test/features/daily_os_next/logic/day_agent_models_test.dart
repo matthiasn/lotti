@@ -2,27 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 
 void main() {
-  group('CaptureId equality', () {
-    test('identical instances and matching values are equal', () {
-      const a = CaptureId('cap_1');
-      const b = CaptureId('cap_1');
-      const c = CaptureId('cap_2');
-
-      // Identity (same instance) and structural equality both pass.
-      expect(a, equals(a));
-      expect(a, equals(b));
-      expect(a.hashCode, b.hashCode);
-      expect(a == c, isFalse);
-      // ignore: unrelated_type_equality_checks
-      expect(a == 'cap_1', isFalse);
-    });
-
-    test('toString carries the inner value', () {
-      const id = CaptureId('cap_show');
-      expect(id.toString(), 'CaptureId(cap_show)');
-    });
-  });
-
   group('DayAgentCategory equality', () {
     test('matching id/name/colorHex compare equal', () {
       const a = DayAgentCategory(
@@ -384,18 +363,6 @@ void main() {
         ['pending', 'accepted', 'rejected'],
       );
       expect(
-        LearningCardKind.values.map((e) => e.name),
-        ['standard', 'nudge'],
-      );
-      expect(
-        PendingItemReason.values.map((e) => e.name),
-        ['overdue', 'inProgress', 'missedRecurring', 'dueToday'],
-      );
-      expect(
-        TriageAction.values.map((e) => e.name),
-        ['today', 'doNow', 'defer', 'done', 'drop'],
-      );
-      expect(
         CarryoverAction.values.map((e) => e.name),
         ['tomorrow', 'pickDate', 'drop'],
       );
@@ -404,70 +371,6 @@ void main() {
 
   group('value-object field contracts', () {
     const cat = DayAgentCategory(id: 'c1', name: 'Deep', colorHex: '3B82F6');
-
-    test(
-      'PendingItem: optionals default to null, reason-specific fields land',
-      () {
-        const minimal = PendingItem(
-          taskId: 't1',
-          title: 'Fix flaky test',
-          category: cat,
-          reason: PendingItemReason.dueToday,
-        );
-        expect(minimal.note, isNull);
-        expect(minimal.overdueByDays, isNull);
-        expect(minimal.sessionCount, isNull);
-        expect(minimal.referenceDate, isNull);
-
-        final overdue = PendingItem(
-          taskId: 't2',
-          title: 'Pay invoice',
-          category: cat,
-          reason: PendingItemReason.overdue,
-          overdueByDays: 3,
-          note: 'Last skipped Thursday',
-          referenceDate: DateTime(2024, 3, 15),
-        );
-        expect(overdue.overdueByDays, 3);
-        expect(overdue.note, 'Last skipped Thursday');
-        expect(overdue.referenceDate, DateTime(2024, 3, 15));
-      },
-    );
-
-    test('TriageResult carries the applied action', () {
-      const deferred = TriageResult(action: TriageAction.defer);
-      expect(deferred.action, TriageAction.defer);
-    });
-
-    test('ParsedItem: matched-task and anchor optionals land verbatim', () {
-      const minimal = ParsedItem(
-        id: 'p1',
-        kind: ParsedItemKind.newTask,
-        title: 'Buy paint',
-        category: cat,
-        confidence: ParsedItemConfidence.high,
-      );
-      expect(minimal.matchedTaskId, isNull);
-      expect(minimal.timeAnchor, isNull);
-      expect(minimal.proposedUpdate, isNull);
-
-      const matched = ParsedItem(
-        id: 'p2',
-        kind: ParsedItemKind.matched,
-        title: 'Deck progress',
-        category: cat,
-        confidence: ParsedItemConfidence.medium,
-        spokenPhrase: 'paint the deck before lunch',
-        matchedTaskId: 'task-9',
-        matchedTaskTitle: 'Paint the deck',
-        timeAnchor: 'before 11am',
-        proposedUpdate: 'Set estimate to 90m',
-      );
-      expect(matched.matchedTaskId, 'task-9');
-      expect(matched.spokenPhrase, 'paint the deck before lunch');
-      expect(matched.timeAnchor, 'before 11am');
-      expect(matched.proposedUpdate, 'Set estimate to 90m');
-    });
 
     test('PlanDiff carries its changes and the post-apply plan', () {
       final updated = DraftPlan(

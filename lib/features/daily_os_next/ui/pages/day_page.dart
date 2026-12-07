@@ -9,24 +9,20 @@ import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_plan_availability.dart';
 import 'package:lotti/features/daily_os_next/services/day_activity_repository.dart';
 import 'package:lotti/features/daily_os_next/state/actual_time_blocks_provider.dart';
-import 'package:lotti/features/daily_os_next/state/capture_controller.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_inference_providers.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_preferences_controller.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
 import 'package:lotti/features/daily_os_next/state/plan_view_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/daily_os_next_routes.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/day_page_header.dart';
-import 'package:lotti/features/daily_os_next/ui/pages/day_planning_modal.dart';
-import 'package:lotti/features/daily_os_next/ui/pages/reconcile_page.dart';
-import 'package:lotti/features/daily_os_next/ui/text_scale_policy.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/agenda_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_activity_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_block_edit_modal.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_block_task_picker.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_companion.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_strip.dart';
-import 'package:lotti/features/daily_os_next/ui/widgets/day_check_in_spotlight_host.dart';
-import 'package:lotti/features/daily_os_next/ui/widgets/day_composer.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_timeline.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_view_side_panel.dart';
@@ -34,7 +30,6 @@ import 'package:lotti/features/daily_os_next/ui/widgets/edge_fade.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/knowledge_nudge.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/plan_view_toggle.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
-import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/components/glass_strip.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
@@ -59,66 +54,50 @@ class _DayPageState extends ConsumerState<DayPage> {
   /// this page — does not throw it away.
   PlanView get _view => ref.watch(dailyOsNextPlanViewProvider) ?? PlanView.day;
 
-  /// Measurement anchor for the onboarding spotlight over the empty-Day CTA.
-  final GlobalKey _checkInCtaKey = GlobalKey();
+  /// Whether the page is wide enough to keep the planning chat beside the
+  /// day; set on each layout. Narrower, the chat opens over the page.
+  bool _chatDocks = false;
 
-  Future<void> _openRefine({String? initialTranscript}) async {
-    await showDayPlanningModal(
-      context: context,
-      dayDate: widget.draft.dayDate,
-      intent: DayPlanningAdapt(
-        widget.draft,
-        initialTranscript: initialTranscript,
-      ),
-    );
-    if (!mounted) return;
-    ref.invalidate(currentDraftPlanProvider(widget.draft.dayDate));
+  /// Opens the day's planning chat — beside the day where it fits, over it
+  /// where it does not — and says [words] in it when given.
+  void _openChat({String? words}) {
+    if (words != null && words.trim().isNotEmpty) {
+      unawaited(
+        ref
+            .read(
+              dayPlannerChatControllerProvider(widget.draft.dayDate).notifier,
+            )
+            .sendText(words),
+      );
+    }
+    ref.read(dayPlannerChatOpenProvider.notifier).open();
   }
 
-  Future<void> _useActivityEntry(DayActivityEntry entry) async {
+  /// Where the chat does not fit beside the day, an open chat is shown over
+  /// the page; closing it there closes it for good, so a wider window later
+  /// does not bring it back unasked.
+  bool _pushingChat = false;
+
+  void _showChatOverPage() {
+    if (_pushingChat) return;
+    _pushingChat = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      ref.read(dayPlannerChatOpenProvider.notifier).close();
+      await Navigator.of(context).push<void>(
+        MaterialPageRoute<void>(
+          builder: (_) => DayPlannerChatPage(day: widget.draft.dayDate),
+        ),
+      );
+      _pushingChat = false;
+    });
+  }
+
+  /// A recording kept on the Activity tab is said again in the chat.
+  void _useActivityEntry(DayActivityEntry entry) {
     final transcript = entry.transcript?.trim();
     if (transcript == null || transcript.isEmpty) return;
-    if (widget.hasPlan) {
-      await _openRefine(initialTranscript: transcript);
-      return;
-    }
-    final captureId = entry.capture == null
-        ? await ref
-              .read(dayAgentProvider)
-              .submitCapture(
-                transcript: transcript,
-                capturedAt: entry.createdAt,
-                dayDate: widget.draft.dayDate,
-                // The journal row can lag behind the outbox job (e.g. a
-                // sync race), so fall back to the job's audio reference.
-                audioId: entry.audio?.meta.id ?? entry.processingJob?.audioId,
-              )
-        : CaptureId(entry.capture!.id);
-    if (entry.capture != null) {
-      await ref
-          .read(agent_providers.dayAgentCaptureServiceProvider)
-          .retryCapture(entry.capture!.id);
-    }
-    if (!mounted) return;
-    await Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        builder: (_) => ReconcilePage(
-          captureId: captureId,
-          dayDate: widget.draft.dayDate,
-        ),
-      ),
-    );
-  }
-
-  void _openQuickRefinement(_QuickRefinement refinement) {
-    final messages = context.messages;
-    final transcript = switch (refinement) {
-      _QuickRefinement.tooMuch => messages.dailyOsNextReviewTooMuchPrompt,
-      _QuickRefinement.moveLighter =>
-        messages.dailyOsNextReviewMoveLighterPrompt,
-      _QuickRefinement.addBuffer => messages.dailyOsNextReviewAddBufferPrompt,
-    };
-    unawaited(_openRefine(initialTranscript: transcript));
+    _openChat(words: transcript);
   }
 
   /// "Looks good" is the sign-off: it commits the day in place, with an
@@ -368,6 +347,7 @@ class _DayPageState extends ConsumerState<DayPage> {
         .value;
     final prefs = ref.watch(dailyOsPreferencesControllerProvider);
     final setupStatus = ref.watch(dailyOsSetupStatusProvider).value;
+    final chatOpen = ref.watch(dayPlannerChatOpenProvider);
     // Inline rename is only offered when a real plan backs the surface.
     final onRenameItem = widget.hasPlan
         ? (AgendaItem item, String title) => unawaited(_renameItem(item, title))
@@ -494,7 +474,7 @@ class _DayPageState extends ConsumerState<DayPage> {
                                 hasPlan: widget.hasPlan,
                                 onRenameItem: onRenameItem,
                                 header: pinned ? null : summary,
-                                onStartCheckIn: widget.onCheckIn,
+                                onStartCheckIn: _openChat,
                                 actualBlocks: actualBlocks ?? const [],
                               ),
                             ),
@@ -532,8 +512,7 @@ class _DayPageState extends ConsumerState<DayPage> {
                                 date: widget.draft.dayDate,
                                 hasPlan: widget.hasPlan,
                                 actualBlocks: actualBlocks ?? const [],
-                                onUseEntry: (entry) =>
-                                    unawaited(_useActivityEntry(entry)),
+                                onUseEntry: _useActivityEntry,
                                 header: pinned ? null : summary,
                               ),
                             ),
@@ -545,46 +524,60 @@ class _DayPageState extends ConsumerState<DayPage> {
                 },
               ),
             ),
-            if (widget.hasPlan)
-              _DayReviewFooter(
-                draft: widget.draft,
-                onRefineWords: (words) => _openRefine(initialTranscript: words),
-                onQuickRefinement: _openQuickRefinement,
-                onCommit: _commitDay,
-                onShutdown: _openShutdown,
-              )
-            else
-              _NoPlanFooter(
-                day: widget.draft.dayDate,
-                onSubmitCheckIn: widget.onSubmitCheckIn,
-                onOpenSetup: () =>
-                    nav_service.beamToNamed('/settings/daily-os'),
-                needsInferenceSetup: setupStatus?.hasInferenceRoute == false,
-                setupResolved: setupStatus != null,
-                ctaKey: _checkInCtaKey,
-                onStartCheckIn: widget.onCheckIn,
-              ),
+            _DayFooter(
+              draft: widget.draft,
+              hasPlan: widget.hasPlan,
+              chatOpen: chatOpen,
+              onOpenChat: _openChat,
+              onOpenSetup: () => nav_service.beamToNamed('/settings/daily-os'),
+              needsInferenceSetup: setupStatus?.hasInferenceRoute == false,
+              onCommit: _commitDay,
+              onShutdown: _openShutdown,
+            ),
           ],
         ),
       ),
     );
     return Scaffold(
       backgroundColor: tokens.colors.background.level01,
-      body: Stack(
-        children: [
-          body,
-          // Onboarding spotlight over the empty-Day CTA. Renders nothing for
-          // normal users (no active walkthrough session) or once the day has a
-          // plan, so it never affects the ordinary Day surface.
-          Positioned.fill(
-            child: DayCheckInSpotlightHost(
-              ctaKey: _checkInCtaKey,
-              date: widget.draft.dayDate,
-              enabled: !widget.hasPlan,
-              onCheckIn: widget.onCheckIn,
-            ),
-          ),
-        ],
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          _chatDocks =
+              constraints.maxWidth >= kProseMeasureWidth + kAgentChatSheetWidth;
+          if (!chatOpen) return body;
+          if (!_chatDocks) {
+            _showChatOverPage();
+            return body;
+          }
+          // The chat beside the day, so what it changes shows in the plan
+          // while the conversation goes on.
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: body),
+              VerticalDivider(
+                width: 1,
+                thickness: 1,
+                color: tokens.colors.decorative.level01,
+              ),
+              SizedBox(
+                width: kAgentChatSheetWidth,
+                child: SafeArea(
+                  left: false,
+                  child: Padding(
+                    padding: EdgeInsets.only(bottom: bottomNavHeight),
+                    child: DayPlannerChatPane(
+                      day: widget.draft.dayDate,
+                      onClose: ref
+                          .read(dayPlannerChatOpenProvider.notifier)
+                          .close,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }

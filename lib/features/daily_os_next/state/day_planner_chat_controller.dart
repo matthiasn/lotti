@@ -1,0 +1,140 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_planner_chat_service.dart';
+import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart';
+import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
+
+/// The composer of one day's planning chat.
+@immutable
+class DayPlannerChatState {
+  const new({
+    this.draft = '',
+    this.isSending = false,
+    this.failedMessage,
+    this.failedMessageId,
+    this.failureCause,
+  });
+
+  final String draft;
+  final bool isSending;
+
+  /// The words of the turn that was not answered, for Retry.
+  final String? failedMessage;
+
+  /// The stored turn that was not answered, when it was stored.
+  final String? failedMessageId;
+
+  /// What the planner's wake failed on, for the failure label.
+  final Object? failureCause;
+}
+
+/// Keep-alive per day: a draft survives closing and reopening the chat.
+final NotifierProviderFamily<
+  DayPlannerChatController,
+  DayPlannerChatState,
+  DateTime
+>
+dayPlannerChatControllerProvider =
+    NotifierProvider.family<
+      DayPlannerChatController,
+      DayPlannerChatState,
+      DateTime
+    >(
+      DayPlannerChatController.new,
+      name: 'dayPlannerChatControllerProvider',
+    );
+
+/// Sends the user's words to the day's planner and keeps what to show
+/// while it answers or when it did not.
+class DayPlannerChatController extends Notifier<DayPlannerChatState> {
+  new(this._day);
+
+  final DateTime _day;
+
+  @override
+  DayPlannerChatState build() => const DayPlannerChatState();
+
+  void updateDraft(String value) {
+    state = DayPlannerChatState(draft: value);
+  }
+
+  /// Sends the draft.
+  Future<void> send() => sendText(state.draft);
+
+  /// Sends [text] — the draft, or words spoken or tapped.
+  Future<void> sendText(String text) async {
+    final message = text.trim();
+    if (state.isSending || message.isEmpty) return;
+    state = DayPlannerChatState(draft: state.draft, isSending: true);
+    await _run(
+      message,
+      null,
+      () => ref
+          .read(dayPlannerChatServiceProvider)
+          .send(day: _day, text: message),
+    );
+  }
+
+  /// Answers the turn that failed again, or sends its words once more when
+  /// they were never stored.
+  Future<void> retry() async {
+    final failed = state.failedMessage;
+    final messageId = state.failedMessageId;
+    if (failed == null || state.isSending) return;
+    state = DayPlannerChatState(draft: state.draft, isSending: true);
+    final service = ref.read(dayPlannerChatServiceProvider);
+    await _run(
+      failed,
+      messageId,
+      messageId == null
+          ? () => service.send(day: _day, text: failed)
+          : () async => service.answer(
+              day: _day,
+              agentId: await service.chatAgentIdFor(_day),
+              messageId: messageId,
+            ),
+    );
+  }
+
+  Future<void> _run(
+    String message,
+    String? messageId,
+    Future<void> Function() turn,
+  ) async {
+    try {
+      await turn();
+      state = const DayPlannerChatState();
+      // The turn may have planned the day: the offer to plan it comes down
+      // and the planning goal counts it. Not the turn's failure if it fails.
+      ref.read(eveningPlanPromptsProvider).onDayPlanned(_day).ignore();
+    } on DayChatTurnException catch (error) {
+      state = DayPlannerChatState(
+        draft: state.draft,
+        failedMessage: message,
+        failedMessageId: error.messageId ?? messageId,
+        failureCause: error.cause,
+      );
+    } on Object {
+      state = DayPlannerChatState(
+        draft: state.draft,
+        failedMessage: message,
+        failedMessageId: messageId,
+      );
+    }
+  }
+}
+
+/// Whether the day's planning chat is open beside the day. In memory and
+/// across days, like the picked plan view: stepping to tomorrow keeps it.
+class DayPlannerChatOpen extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void open() => state = true;
+
+  void close() => state = false;
+}
+
+final NotifierProvider<DayPlannerChatOpen, bool> dayPlannerChatOpenProvider =
+    NotifierProvider<DayPlannerChatOpen, bool>(DayPlannerChatOpen.new);

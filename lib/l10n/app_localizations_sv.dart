@@ -4805,123 +4805,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsDayViewPanelShow => 'Visa dagsvyn';
 
   @override
-  String get dailyOsEveningPlanAdd => 'Lägg till';
-
-  @override
-  String get dailyOsEveningPlanBannerMorning => 'Ditt första steg i dag';
-
-  @override
-  String get dailyOsEveningPlanBannerMorningCta => 'Öppna planen';
-
-  @override
-  String get dailyOsEveningPlanBannerResume =>
-      'Din plan är fortfarande ett utkast';
-
-  @override
-  String get dailyOsEveningPlanBannerResumeCta => 'Gör klart';
-
-  @override
   String get dailyOsEveningPlanBannerStart => 'Planera morgondagen, 3 minuter';
 
   @override
   String get dailyOsEveningPlanBannerStartCta => 'Planera nu';
-
-  @override
-  String dailyOsEveningPlanBudget(String planned, String free) {
-    return '$planned planerat av $free ledig tid';
-  }
-
-  @override
-  String dailyOsEveningPlanBudgetNoFree(String planned) {
-    return 'Planerat: $planned';
-  }
-
-  @override
-  String dailyOsEveningPlanBudgetOver(
-    String planned,
-    String free,
-    String over,
-  ) {
-    return '$planned planerat av $free ledig tid · $over för mycket';
-  }
-
-  @override
-  String get dailyOsEveningPlanCapContinue => 'Fortsätt';
-
-  @override
-  String get dailyOsEveningPlanCapReached =>
-      'Det har varit en lång session. Fortsätta?';
-
-  @override
-  String get dailyOsEveningPlanChange => 'Ändra';
-
-  @override
-  String get dailyOsEveningPlanChangePlan => 'Ändra planen';
-
-  @override
-  String get dailyOsEveningPlanChipDue => 'förfaller';
-
-  @override
-  String get dailyOsEveningPlanChipGoal => 'mål';
-
-  @override
-  String get dailyOsEveningPlanComposerHint => 'Svara med röst eller text';
-
-  @override
-  String dailyOsEveningPlanCueAfter(String title) {
-    return 'Efter $title';
-  }
-
-  @override
-  String get dailyOsEveningPlanCueAfterCoffee => 'Efter kaffet';
-
-  @override
-  String get dailyOsEveningPlanCueAfterLunch => 'Efter lunch';
-
-  @override
-  String get dailyOsEveningPlanCueFirstThing => 'Först på morgonen';
-
-  @override
-  String dailyOsEveningPlanEstimateQuestion(String title) {
-    return 'Ungefär hur lång tid för $title?';
-  }
-
-  @override
-  String get dailyOsEveningPlanEstimateTitle => 'Uppskattning';
-
-  @override
-  String get dailyOsEveningPlanFailureNoModel =>
-      'Utan en modell kan jag inte läsa talade eller skrivna svar. Korten fungerar ändå.';
-
-  @override
-  String get dailyOsEveningPlanFailureNotSaved =>
-      'Den ändringen sparades inte. Försök igen.';
-
-  @override
-  String get dailyOsEveningPlanFailureNotUnderstood =>
-      'Det förstod jag inte. Dina ord finns kvar: försök igen eller använd kortet.';
-
-  @override
-  String get dailyOsEveningPlanFirstStepHint =>
-      'Ungefär två minuter, t.ex. öppna filen';
-
-  @override
-  String get dailyOsEveningPlanFirstStepLabel => 'Första lilla steget';
-
-  @override
-  String dailyOsEveningPlanFurtherLimit(int count) {
-    return 'Det är $count – nog för en dag. Avmarkera en för att byta.';
-  }
-
-  @override
-  String get dailyOsEveningPlanFurtherNone => 'Inget mer';
-
-  @override
-  String get dailyOsEveningPlanFurtherQuestion =>
-      'Vad får plats mer? Högst två eller tre.';
-
-  @override
-  String get dailyOsEveningPlanFurtherTitle => 'Vad mer';
 
   @override
   String get dailyOsEveningPlanGoalStatement =>
@@ -4929,106 +4816,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get dailyOsEveningPlanGoalTitle => 'Morgondagen är planerad';
-
-  @override
-  String get dailyOsEveningPlanLeftoverDrop => 'Stryk';
-
-  @override
-  String get dailyOsEveningPlanLeftoverMove => 'En annan dag';
-
-  @override
-  String dailyOsEveningPlanLeftoverMovedTo(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return 'Flyttad till $dateString';
-  }
-
-  @override
-  String get dailyOsEveningPlanLeftoversQuestion =>
-      'Några saker är fortfarande ogjorda. Vad händer med dem?';
-
-  @override
-  String dailyOsEveningPlanLeftoversSummary(
-    int tomorrow,
-    int moved,
-    int dropped,
-  ) {
-    return '$tomorrow i morgon · $moved flyttade · $dropped strukna';
-  }
-
-  @override
-  String get dailyOsEveningPlanLeftoversTitle => 'Kvar från i dag';
-
-  @override
-  String get dailyOsEveningPlanLeftoverTomorrow => 'I morgon';
-
-  @override
-  String get dailyOsEveningPlanMustDoLabel => 'Måste göras';
-
-  @override
-  String get dailyOsEveningPlanMustDoQuestion =>
-      'Vad är den enda sak som måste hända?';
-
-  @override
-  String dailyOsEveningPlanOpener(String day) {
-    return 'Vad har du i tankarna inför $day?';
-  }
-
-  @override
-  String get dailyOsEveningPlanOpenSource => 'Öppna';
-
-  @override
-  String get dailyOsEveningPlanOutcomeDone => 'Klart';
-
-  @override
-  String get dailyOsEveningPlanOutcomeDropped => 'Struken';
-
-  @override
-  String get dailyOsEveningPlanOutcomeMoved => 'Flyttad';
-
-  @override
-  String dailyOsEveningPlanPageTitle(String day) {
-    return 'Plan för $day';
-  }
-
-  @override
-  String dailyOsEveningPlanReadBackFurther(String items) {
-    return 'Också planerat: $items.';
-  }
-
-  @override
-  String dailyOsEveningPlanReadBackMustDo(
-    String title,
-    String cue,
-    String step,
-  ) {
-    return 'Det här måste göras: $title. Start: $cue. Första steget: $step.';
-  }
-
-  @override
-  String dailyOsEveningPlanReadBackTotal(String planned, String free) {
-    return 'Det är $planned av $free ledig tid.';
-  }
-
-  @override
-  String get dailyOsEveningPlanRemindOfferAction => 'Påminn mig varje kväll';
-
-  @override
-  String get dailyOsEveningPlanRemindOfferBody =>
-      'Jag erbjuder det en gång varje kväll. Du kan stänga av det i inställningarna för Daily OS.';
-
-  @override
-  String get dailyOsEveningPlanRemindOfferTitle =>
-      'Vill du ha det här varje kväll?';
-
-  @override
-  String dailyOsEveningPlanRemoveItem(String title) {
-    return 'Ta bort $title';
-  }
-
-  @override
-  String get dailyOsEveningPlanSave => 'Spara planen';
 
   @override
   String get dailyOsEveningPlanSettingsDescription =>
@@ -5049,43 +4836,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsEveningPlanSettingsReminder => 'Erbjud det senast kl.';
 
   @override
-  String get dailyOsEveningPlanSkipToCards => 'Gå till korten';
-
-  @override
-  String get dailyOsEveningPlanSomethingElse => 'Något annat';
-
-  @override
-  String get dailyOsEveningPlanSomethingElseHint => 'Med egna ord';
-
-  @override
-  String dailyOsEveningPlanSpaceAppointments(String day, String appointments) {
-    return 'På $day: $appointments.';
-  }
-
-  @override
-  String dailyOsEveningPlanSpaceFree(String free) {
-    return 'Ungefär $free ledig tid.';
-  }
-
-  @override
-  String dailyOsEveningPlanSpaceNoAppointments(String day) {
-    return 'Inga möten på $day.';
-  }
-
-  @override
   String get dailyOsEveningPlanStartNow => 'Planera morgondagen';
-
-  @override
-  String get dailyOsEveningPlanStartQuestion =>
-      'När börjar du, och vad är det första lilla steget?';
-
-  @override
-  String dailyOsEveningPlanStartSummary(String cue, String step) {
-    return '$cue: $step';
-  }
-
-  @override
-  String get dailyOsEveningPlanStartTitle => 'Start';
 
   @override
   String get dailyOsEveningPlanTitle => 'Kvällsplan';
@@ -5461,80 +5212,13 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get dailyOsNextCaptureCaptured => 'Förstått.';
-
-  @override
   String get dailyOsNextCaptureDoneCta => 'Klart';
-
-  @override
-  String get dailyOsNextCaptureErrorAudioPersistFailed =>
-      'Inspelningen kunde inte sparas.';
-
-  @override
-  String get dailyOsNextCaptureErrorMicrophonePermissionDenied =>
-      'Mikrofontillstånd nekades.';
-
-  @override
-  String get dailyOsNextCaptureErrorNoAudioRecorded =>
-      'Inget ljud spelades in.';
-
-  @override
-  String get dailyOsNextCaptureErrorRecordingSavedPendingTranscription =>
-      'Din inspelning är sparad. Transkriptionen kunde inte slutföras.';
-
-  @override
-  String get dailyOsNextCaptureErrorRecordingStartFailed =>
-      'Inspelningen kunde inte starta.';
-
-  @override
-  String get dailyOsNextCaptureHeadlineCaptured => 'Ser det här rätt ut?';
-
-  @override
-  String get dailyOsNextCaptureHeadlineLead => 'Vad tänker du på';
-
-  @override
-  String get dailyOsNextCaptureHeadlineListening => 'Jag lyssnar.';
-
-  @override
-  String get dailyOsNextCaptureHeadlineTail => 'För idag?';
-
-  @override
-  String dailyOsNextCaptureHeadlineTailForDate(String date) {
-    return 'för $date?';
-  }
-
-  @override
-  String get dailyOsNextCaptureHeadlineTailTomorrow => 'Till imorgon?';
-
-  @override
-  String get dailyOsNextCaptureHeadlineTailYesterday => 'För igår?';
-
-  @override
-  String get dailyOsNextCaptureHeadlineTranscribing => 'Att skriva ner det...';
 
   @override
   String get dailyOsNextCaptureIdleClick => 'Klicka för att prata';
 
   @override
-  String get dailyOsNextCaptureIdleExample =>
-      '\"Djupt arbete i morse, en promenad efter lunch, mejl före fem.\"';
-
-  @override
-  String get dailyOsNextCaptureIdleHint => 'Tryck för att prata · Typ istället';
-
-  @override
   String get dailyOsNextCaptureIdleTalk => 'Tryck för att prata';
-
-  @override
-  String get dailyOsNextCaptureListeningStatus => 'Lyssnar...';
-
-  @override
-  String dailyOsNextCapturePastPrompt(String date) {
-    return 'Finns det något du fortfarande vill spåra från $date?';
-  }
-
-  @override
-  String get dailyOsNextCaptureReconcileCta => 'Recension';
 
   @override
   String get dailyOsNextCaptureRecordingSavedStatus => 'Inspelning sparad';
@@ -5543,47 +5227,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsNextCapturesPanelTitle => 'Fångster';
 
   @override
-  String get dailyOsNextCaptureTranscribing => 'Transkriberar...';
-
-  @override
-  String get dailyOsNextCaptureTranscriptHint =>
-      'Rätta till allt som transkriptet gjorde fel innan du planerar.';
-
-  @override
-  String get dailyOsNextCaptureTranscriptLabel => 'Granska transkription';
-
-  @override
-  String get dailyOsNextCaptureTypeInstead => 'Typ istället';
-
-  @override
   String get dailyOsNextCaptureVoiceButtonReset => 'Börja om';
 
   @override
-  String get dailyOsNextCaptureVoiceButtonStart => 'Börja lyssna';
-
-  @override
-  String get dailyOsNextCaptureVoiceButtonStop => 'Sluta lyssna';
-
-  @override
   String get dailyOsNextCategoryFilterAll => 'Alla kategorier';
-
-  @override
-  String get dailyOsNextCategoryFilterDescription =>
-      'Endast kategorier aktiverade för dagplanering visas för Daily OS automatiserad bearbetning.';
-
-  @override
-  String get dailyOsNextCategoryFilterEmpty =>
-      'Inga kategorier aktiverade för dagplanering än.';
-
-  @override
-  String get dailyOsNextCategoryFilterIncludeAll => 'Inkludera alla';
-
-  @override
-  String get dailyOsNextCategoryFilterTitle => 'Bearbetningskategorier';
-
-  @override
-  String get dailyOsNextCategoryFilterTooltip =>
-      'Välj dagliga OS-bearbetningskategorier';
 
   @override
   String get dailyOsNextCommitDone => 'Planen är satt';
@@ -5609,10 +5256,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsNextDayBack => 'Tillbaka';
 
   @override
-  String get dailyOsNextDayComposerCheckInHint =>
-      'Tala eller skriv en incheckning';
-
-  @override
   String get dailyOsNextDayDeleteDialogBody =>
       'De utkastade blocken för denna dag kommer att tas bort. Inspelningar och deras ljudinspelningar stannar i din dagbok.';
 
@@ -5624,9 +5267,6 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get dailyOsNextDayDeleteDialogTitle => 'Radera den här planen?';
-
-  @override
-  String get dailyOsNextDayLockInCta => 'Lås in';
 
   @override
   String get dailyOsNextDayMenuDeletePlan => 'Ta bort planen';
@@ -5655,9 +5295,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsNextDayRelationYesterday => 'Igår';
 
   @override
-  String get dailyOsNextDayStartCheckIn => 'Starta incheckning';
-
-  @override
   String get dailyOsNextDayTitle => 'Din dag';
 
   @override
@@ -5667,126 +5304,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsNextDayWrapUpCta => 'Avslutning';
 
   @override
-  String get dailyOsNextDraftingBackToDecisions => 'Tillbaka till besluten';
-
-  @override
-  String get dailyOsNextDraftingHeader => 'Planerar din dag…';
-
-  @override
-  String dailyOsNextDraftingInternalsAttempt(int attempt, int max) {
-    return 'Försök $attempt av $max';
-  }
-
-  @override
-  String dailyOsNextDraftingInternalsLastError(String error) {
-    return 'Senaste försöket: $error';
-  }
-
-  @override
-  String get dailyOsNextDraftingInternalsModel => 'Modell';
-
-  @override
-  String get dailyOsNextDraftingInternalsTime => 'Tid';
-
-  @override
-  String get dailyOsNextDraftingInternalsTokens => 'Tokens';
-
-  @override
-  String dailyOsNextDraftingInternalsTokensValue(String input, String output) {
-    return '$input i · $output ut';
-  }
-
-  @override
-  String get dailyOsNextDraftingInternalsTools => 'Verktygsanrop';
-
-  @override
-  String get dailyOsNextDraftingNudgeAccept => 'Ja, skydda morgnarna';
-
-  @override
-  String get dailyOsNextDraftingNudgeDecline => 'Inte idag';
-
-  @override
-  String get dailyOsNextDraftingProgressBlocks => 'Draftblock';
-
-  @override
-  String get dailyOsNextDraftingProgressQueued => 'Köad';
-
-  @override
-  String get dailyOsNextDraftingProgressReading => 'Läsincheckning';
-
-  @override
-  String get dailyOsNextDraftingProgressSaving => 'Sparplan';
-
-  @override
-  String get dailyOsNextDraftingRecoveryBody =>
-      'Väckningen gav ingen plan. Försök igen, eller gå tillbaka och justera besluten innan du skapar utkastet.';
-
-  @override
-  String get dailyOsNextDraftingRecoveryTitle => 'Draften stannade av';
-
-  @override
   String get dailyOsNextDraftingRetry => 'Försök igen';
-
-  @override
-  String dailyOsNextDraftingSeconds(String seconds) {
-    return '$seconds s';
-  }
-
-  @override
-  String get dailyOsNextDraftingStepContext =>
-      'Läser din incheckning och dina uppgifter…';
-
-  @override
-  String get dailyOsNextDraftingStepDone => 'Planen är klar';
-
-  @override
-  String get dailyOsNextDraftingStepFailed => 'Det här försöket misslyckades';
-
-  @override
-  String get dailyOsNextDraftingStepMemory => 'Komprimerar agentens minne…';
-
-  @override
-  String dailyOsNextDraftingStepModel(int count) {
-    return 'Väntar på modellen, anrop $count…';
-  }
-
-  @override
-  String get dailyOsNextDraftingStepPrompt => 'Sätter ihop prompten…';
-
-  @override
-  String dailyOsNextDraftingStepRetrying(String seconds) {
-    return 'Försöker igen om $seconds s…';
-  }
-
-  @override
-  String get dailyOsNextDraftingStepSaving => 'Sparar din plan…';
-
-  @override
-  String dailyOsNextDraftingStepTool(String tool) {
-    return 'Kör $tool…';
-  }
-
-  @override
-  String get dailyOsNextDraftingStepWaiting =>
-      'Väntar på att agenten ska starta…';
-
-  @override
-  String get dailyOsNextDraftingTimingContext => 'kontext';
-
-  @override
-  String get dailyOsNextDraftingTimingMemory => 'minne';
-
-  @override
-  String get dailyOsNextDraftingTimingModel => 'modell';
-
-  @override
-  String get dailyOsNextDraftingTimingPrompt => 'prompt';
-
-  @override
-  String get dailyOsNextDraftingTimingSaving => 'sparande';
-
-  @override
-  String get dailyOsNextDraftingTimingTools => 'verktyg';
 
   @override
   String get dailyOsNextEditTitleHint => 'Redigera titeln';
@@ -5794,20 +5312,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get dailyOsNextGenericError =>
       'Något gick fel. Försök igen om en stund.';
-
-  @override
-  String get dailyOsNextGreetingAfternoon => 'God eftermiddag.';
-
-  @override
-  String get dailyOsNextGreetingEvening => 'God kväll.';
-
-  @override
-  String dailyOsNextGreetingHiName(String name) {
-    return 'Hej $name';
-  }
-
-  @override
-  String get dailyOsNextGreetingMorning => 'God morgon.';
 
   @override
   String dailyOsNextKnowledgeNudge(int count) {
@@ -5819,9 +5323,6 @@ class AppLocalizationsSv extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get dailyOsNextParsedCardBreakLinkTooltip => 'Brytlänk';
 
   @override
   String get dailyOsNextPlanChangesFailedNotificationBody =>
@@ -5864,63 +5365,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsNextPlanViewDay => 'Dag';
 
   @override
-  String get dailyOsNextReconcileBadgeMatched => 'Kopplad';
-
-  @override
-  String get dailyOsNextReconcileBadgeNew => 'Ny';
-
-  @override
-  String get dailyOsNextReconcileBadgeUpdate => 'Uppdatering';
-
-  @override
-  String get dailyOsNextReconcileBuildDayCta => 'Bygg min dag';
-
-  @override
-  String get dailyOsNextReconcileDecideOverline => 'Värt att ta ställning till';
-
-  @override
-  String dailyOsNextReconcileDecisionProgress(int decided, int total) {
-    return '$decided av $total recenserad';
-  }
-
-  @override
-  String get dailyOsNextReconcileDefaultBehaviorHint =>
-      'Gå igenom korten innan du bygger din dag. Valda handlingar matas in i planen; Korten som lämnas oförändrade förblir som de är.';
-
-  @override
-  String dailyOsNextReconcileError(String detail) {
-    return 'Något gick fel: $detail';
-  }
-
-  @override
-  String get dailyOsNextReconcileHeadline => 'Här är vad jag hörde.';
-
-  @override
-  String get dailyOsNextReconcileHeardEmpty =>
-      'Capture-korten kommer att visas här när parsingen är klar.';
-
-  @override
-  String get dailyOsNextReconcileHeardOverline => 'Hört';
-
-  @override
-  String get dailyOsNextReconcileLowConfidence => 'Låg självsäkerhet';
-
-  @override
-  String get dailyOsNextReconcileProcessing =>
-      'Lyssnar tillbaka och matchar din dag...';
-
-  @override
-  String get dailyOsNextReconcileReRecord => 'Ominspelning';
-
-  @override
-  String get dailyOsNextReconcileVoiceHint =>
-      'Gå igenom besluten innan du bygger din dag';
-
-  @override
   String get dailyOsNextRefineAccept => 'Acceptera';
-
-  @override
-  String get dailyOsNextRefineCurrentPlan => 'Nuvarande plan';
 
   @override
   String get dailyOsNextRefineDiffAdded => 'Tillagd';
@@ -5932,75 +5377,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsNextRefineDiffMoved => 'Flyttad';
 
   @override
-  String get dailyOsNextRefineHeadlineDiffReady =>
-      'Här är vad jag skulle ändra.';
-
-  @override
-  String get dailyOsNextRefineHeadlineIdle => 'Vad bör förändras?';
-
-  @override
-  String get dailyOsNextRefineHeadlineThinking => 'Att omarbeta din plan...';
-
-  @override
-  String get dailyOsNextRefineKeepChanges => 'Behåll ändringar';
-
-  @override
-  String get dailyOsNextRefineKeepTalking => 'Fortsätt prata';
-
-  @override
-  String get dailyOsNextRefineNoChanges =>
-      'Inga ändringar i planen kom tillbaka tillbaka. Formulera om det och försök igen.';
-
-  @override
-  String get dailyOsNextRefineOverline => 'Finjustering';
-
-  @override
-  String get dailyOsNextRefineRevert => 'Återställ';
-
-  @override
-  String get dailyOsNextRefineStatusAccepted => 'Låst.';
-
-  @override
-  String get dailyOsNextRefineStatusDiffReady => 'Här är vad som förändrades.';
-
-  @override
-  String get dailyOsNextRefineStatusIdle => 'Tryck för att prata.';
-
-  @override
-  String get dailyOsNextRefineStatusListening => 'Lyssnar...';
-
-  @override
-  String get dailyOsNextRefineStatusThinking => 'Omarbetar planen...';
-
-  @override
-  String get dailyOsNextRefineTitle => 'Förfina planen';
-
-  @override
   String get dailyOsNextRenameFailed => 'Kunde inte byta namn – försöka igen.';
 
   @override
-  String get dailyOsNextReviewAddBuffer => 'Lägg till buffert';
-
-  @override
-  String get dailyOsNextReviewAddBufferPrompt =>
-      'Lägg till en realistisk buffert mellan de planerade blocken, särskilt vid övergångar och efter krävande arbete.';
-
-  @override
   String get dailyOsNextReviewLooksGood => 'Ser bra ut';
-
-  @override
-  String get dailyOsNextReviewMoveLighter => 'Rör dig lättare';
-
-  @override
-  String get dailyOsNextReviewMoveLighterPrompt =>
-      'Flytta det lättare eller energisnåla arbetet senare, och behåll det starkaste fokusfönstret för den mest krävande uppgiften.';
-
-  @override
-  String get dailyOsNextReviewTooMuch => 'För mycket';
-
-  @override
-  String get dailyOsNextReviewTooMuchPrompt =>
-      'Den här planen är för mycket för idag. Minska belastningen, skydda andningsutrymmet och behåll bara de viktigaste blocken.';
 
   @override
   String get dailyOsNextShutdownCarryoverDrop => 'Släpp';
@@ -6114,53 +5494,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsNextShutdownTomorrowOverline => 'Till i morgon';
 
   @override
-  String dailyOsNextStateDueOnDate(String date) {
-    return 'Förfaller: $date';
-  }
-
-  @override
-  String get dailyOsNextStateDueToday => 'Förfaller idag';
-
-  @override
-  String dailyOsNextStateInProgress(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Pågående · $count sessioner',
-      one: 'Pågående · 1 session',
-      zero: 'Pågående',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String dailyOsNextStateOverdue(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'Försenad · $days dagar',
-      one: 'Försenad · 1 dag',
-      zero: 'Försenad',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String dailyOsNextStateOverdueOnDate(int days, String date) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'Förfallen med $days dagar på $date',
-      one: 'Förfallen med 1 dag på $date',
-      zero: 'Förfallen på $date',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get dailyOsNextStateRecurringMissed => 'Återkommande · Missade';
-
-  @override
   String get dailyOsNextTimelineActual => 'Faktiskt';
 
   @override
@@ -6216,39 +5549,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsNextTimeSpentTitle => 'I dag hittills';
 
   @override
-  String get dailyOsNextTimeSpentTitlePast => 'Använd tid';
-
-  @override
-  String get dailyOsNextTriageConfirmDefer => 'Uppskjutet';
-
-  @override
-  String get dailyOsNextTriageConfirmDone => 'Markerat klart';
-
-  @override
-  String get dailyOsNextTriageConfirmDoNow => 'Klart nu';
-
-  @override
-  String get dailyOsNextTriageConfirmDrop => 'Borttagen';
-
-  @override
-  String get dailyOsNextTriageConfirmToday => 'Tillagd till idag';
-
-  @override
-  String get dailyOsNextTriageDefer => 'Skjut upp';
-
-  @override
-  String get dailyOsNextTriageDone => 'Klart';
-
-  @override
-  String get dailyOsNextTriageDoNow => 'Gör det nu';
-
-  @override
-  String get dailyOsNextTriageDrop => 'Släpp';
-
-  @override
-  String get dailyOsNextTriageToday => 'Idag';
-
-  @override
   String get dailyOsNextUncommitFailed =>
       'Det gick inte att ångra — planen ligger kvar.';
 
@@ -6264,29 +5564,26 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get dailyOsOnboardingCoachCapture =>
-      'Säg vad som fångar din uppmärksamhet.';
+  String get dailyOsPlannerChatClose => 'Stäng chatten';
 
   @override
-  String get dailyOsOnboardingCoachDrafting =>
-      'Planeraren skapar nya uppgifter och anpassar arbetet till din dag.';
+  String get dailyOsPlannerChatEmpty =>
+      'Berätta vad den här dagen ska rymma. Jag gör planen bredvid dig och ändrar den medan vi pratar.';
 
   @override
-  String get dailyOsOnboardingCoachReconcile =>
-      'Välj vad som hör hemma idag. Nya föremål blir uppgifter när du bygger dagen.';
+  String get dailyOsPlannerChatHint => 'Berätta vad dagen behöver…';
 
   @override
-  String get dailyOsOnboardingSpotlightAction => 'Prova';
+  String get dailyOsPlannerChatOpen => 'Fråga din planerare';
 
   @override
-  String get dailyOsOnboardingSpotlightDismiss => 'Inte nu';
+  String get dailyOsPlannerChatProposed => 'Föreslagna ändringar';
 
   @override
-  String get dailyOsOnboardingSpotlightMessage =>
-      'Tryck här och säg vad du tänker på — jag gör det till en uppgift och bygger din dag kring det.';
+  String get dailyOsPlannerChatSending => 'Planerar…';
 
   @override
-  String get dailyOsOnboardingSpotlightTitle => 'Förvandla prat till en plan';
+  String get dailyOsPlannerChatTitle => 'Planerare';
 
   @override
   String get dailyOsSettingsChooseModelDescription =>

@@ -25,6 +25,17 @@ void main() {
       );
     });
 
+    test('chat message tokens read back sorted, ignoring other tokens', () {
+      expect(
+        chatMessageIdsFromTriggerTokens({
+          dayAgentChatMessageToken('m-2'),
+          dayAgentPlanningDayToken('dayplan-2026-05-25'),
+          dayAgentChatMessageToken('m-1'),
+        }),
+        ['m-1', 'm-2'],
+      );
+    });
+
     test('dayIdFromWorkspaceKey inverts dayAgentWorkspaceKey', () {
       const dayId = 'dayplan-2026-05-25';
       expect(dayIdFromWorkspaceKey(dayAgentWorkspaceKey(dayId)), dayId);

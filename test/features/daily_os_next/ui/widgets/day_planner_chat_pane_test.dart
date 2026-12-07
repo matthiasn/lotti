@@ -1,0 +1,345 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/misc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/day_agent_identity.dart';
+import 'package:lotti/features/agents/state/agent_chat_projection.dart';
+import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart'
+    show dayPlannerChatServiceProvider;
+import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
+import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
+import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart';
+import 'package:lotti/features/design_system/components/chat_input/design_system_chat_input.dart';
+import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../../mocks/mocks.dart';
+import '../../test_utils.dart';
+import '../pages/day_page_test_helpers.dart';
+
+final _day = DateTime(2026, 6, 8);
+
+const _category = DayAgentCategory(id: 'c', name: 'Work', colorHex: '3366CC');
+
+PlanDiff _diff() {
+  final plan = DraftPlan.emptyForDay(_day);
+  PlanDiffChange change(String id, String title) => PlanDiffChange(
+    id: id,
+    kind: PlanDiffChangeKind.moved,
+    title: title,
+    category: _category,
+    reason: 'Protect the review.',
+    fromStart: DateTime(2026, 6, 8, 13),
+    fromEnd: DateTime(2026, 6, 8, 14),
+    toStart: DateTime(2026, 6, 8, 13, 30),
+    toEnd: DateTime(2026, 6, 8, 14, 30),
+  );
+  return PlanDiff(
+    id: 'diff-1',
+    changes: [
+      change('ch-1', 'Move sardines later'),
+      change('ch-2', 'Feeder after the buffer'),
+    ],
+    updatedPlan: plan,
+  );
+}
+
+void main() {
+  late MockDayPlannerChatService service;
+  late RecordingDayAgent agent;
+
+  setUp(() {
+    service = MockDayPlannerChatService();
+    when(
+      () => service.send(
+        day: any(named: 'day'),
+        text: any(named: 'text'),
+      ),
+    ).thenAnswer((_) async {});
+    agent = RecordingDayAgent();
+  });
+
+  List<Override> overrides({
+    List<AgentChatMessage> chat = const [],
+    List<PlanDiff> diffs = const [],
+  }) {
+    final prompts = MockEveningPlanPrompts();
+    when(() => prompts.onDayPlanned(any())).thenAnswer((_) async {});
+    return [
+      dayPlannerChatServiceProvider.overrideWithValue(service),
+      eveningPlanPromptsProvider.overrideWithValue(prompts),
+      dayAgentProvider.overrideWithValue(agent),
+      agentChatProjectionProvider(
+        perDayAgentIdForDate(_day),
+      ).overrideWith((ref) async => chat),
+      pendingPlanDiffsProvider(_day).overrideWith((ref) async => diffs),
+    ];
+  }
+
+  testWidgets("shows the day's conversation under its title, and closes", (
+    tester,
+  ) async {
+    var closed = false;
+    await tester.pumpWidget(
+      wrapDayPage(
+        Material(
+          child: DayPlannerChatPane(day: _day, onClose: () => closed = true),
+        ),
+        size: const Size(480, 900),
+        overrides: overrides(
+          chat: [
+            AgentChatMessage(
+              id: 'm1',
+              role: AgentChatRole.user,
+              text: 'Plan the launch',
+              createdAt: DateTime(2026, 6, 8, 8),
+            ),
+            AgentChatMessage(
+              id: 'm2',
+              role: AgentChatRole.agent,
+              text: 'Drafted your day.',
+              createdAt: DateTime(2026, 6, 8, 8, 1),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    final messages = tester.element(find.byType(DayPlannerChatPane)).messages;
+    expect(find.text(messages.dailyOsPlannerChatTitle), findsWidgets);
+    expect(find.text('Plan the launch'), findsOneWidget);
+    expect(find.text('Drafted your day.'), findsOneWidget);
+    // Nothing proposed: no proposals list.
+    expect(find.byKey(const Key('day_planner_chat_proposals')), findsNothing);
+
+    await tester.tap(find.byKey(const Key('day_planner_chat_close')));
+    expect(closed, isTrue);
+  });
+
+  testWidgets('words typed and sent go to the day planner', (tester) async {
+    await tester.pumpWidget(
+      wrapDayPage(
+        Material(child: DayPlannerChatPane(day: _day)),
+        size: const Size(480, 900),
+        overrides: overrides(),
+      ),
+    );
+    await tester.pump();
+
+    // Docked without a way to close it from inside.
+    expect(find.byKey(const Key('day_planner_chat_close')), findsNothing);
+
+    await tester.enterText(
+      find.byKey(DesignSystemChatInputKeys.field),
+      'Keep the afternoon light',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(DesignSystemChatInputKeys.send));
+    await tester.pump();
+
+    verify(
+      () => service.send(day: _day, text: 'Keep the afternoon light'),
+    ).called(1);
+  });
+
+  testWidgets('each pending change waits under the chat; Accept and Reject '
+      'resolve that change alone', (tester) async {
+    final diff = _diff();
+    await tester.pumpWidget(
+      wrapDayPage(
+        Material(child: DayPlannerChatPane(day: _day)),
+        size: const Size(480, 900),
+        overrides: overrides(diffs: [diff]),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    final messages = tester.element(find.byType(DayPlannerChatPane)).messages;
+    expect(find.text(messages.dailyOsPlannerChatProposed), findsOneWidget);
+    expect(find.text('Move sardines later'), findsOneWidget);
+    expect(find.text('Feeder after the buffer'), findsOneWidget);
+
+    await tester.tap(find.text(messages.dailyOsNextRefineAccept).first);
+    await tester.pump();
+    expect(agent.capturedDiff, diff);
+    expect(agent.acceptIndices, [0]);
+
+    // The second change sits below the fold of the capped proposals list.
+    final reject = find.text(messages.changeSetSwipeReject).last;
+    await tester.ensureVisible(reject);
+    await tester.pump();
+    await tester.tap(reject);
+    await tester.pump();
+    expect(agent.revertIndices, [1]);
+    expect(agent.revertOriginalPlan, diff.updatedPlan);
+  });
+
+  testWidgets('an Accept that fails says so and keeps the change offered', (
+    tester,
+  ) async {
+    final gate = Completer<void>();
+    agent = RecordingDayAgent(acceptGate: gate.future);
+    await tester.pumpWidget(
+      wrapDayPage(
+        Scaffold(body: DayPlannerChatPane(day: _day)),
+        size: const Size(480, 900),
+        overrides: overrides(diffs: [_diff()]),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    final messages = tester.element(find.byType(DayPlannerChatPane)).messages;
+    await tester.tap(find.text(messages.dailyOsNextRefineAccept).first);
+    await tester.pump();
+    gate.completeError(StateError('not saved'));
+    await tester.pump();
+    await tester.pump();
+
+    expect(agent.acceptIndices, [0]);
+    expect(find.text(messages.changeSetConfirmError), findsOneWidget);
+    expect(find.text('Move sardines later'), findsOneWidget);
+  });
+
+  testWidgets('a turn that failed before it was stored is sent again on '
+      'Retry', (tester) async {
+    var calls = 0;
+    when(
+      () => service.send(day: _day, text: 'Move lunch'),
+    ).thenAnswer((_) async {
+      calls++;
+      if (calls == 1) throw StateError('offline');
+    });
+    await tester.pumpWidget(
+      wrapDayPage(
+        Material(child: DayPlannerChatPane(day: _day)),
+        size: const Size(480, 900),
+        overrides: overrides(),
+      ),
+    );
+    await tester.pump();
+
+    await tester.enterText(
+      find.byKey(DesignSystemChatInputKeys.field),
+      'Move lunch',
+    );
+    await tester.pump();
+    await tester.tap(find.byKey(DesignSystemChatInputKeys.send));
+    await tester.pump();
+    await tester.pump();
+
+    final messages = tester.element(find.byType(DayPlannerChatPane)).messages;
+    final retry = find.text(messages.aiInferenceErrorRetryButton);
+    expect(retry, findsOneWidget);
+    await tester.tap(retry);
+    await tester.pump();
+    await tester.pump();
+
+    expect(calls, 2);
+    expect(find.text(messages.aiInferenceErrorRetryButton), findsNothing);
+  });
+
+  testWidgets('a change is resolved by its stored index, not its place in '
+      'the list, once an earlier one was decided', (tester) async {
+    final plan = DraftPlan.emptyForDay(_day);
+    final diff = PlanDiff(
+      id: 'diff-1',
+      changes: const [
+        PlanDiffChange(
+          id: 'ch-0',
+          kind: PlanDiffChangeKind.dropped,
+          title: 'Already accepted',
+          category: _category,
+          reason: 'Done.',
+          decision: PlanDiffChangeDecision.accepted,
+          itemIndex: 0,
+        ),
+        PlanDiffChange(
+          id: 'ch-1',
+          kind: PlanDiffChangeKind.dropped,
+          title: 'Drop the standup',
+          category: _category,
+          reason: 'Cancelled.',
+          itemIndex: 1,
+        ),
+      ],
+      updatedPlan: plan,
+    );
+    await tester.pumpWidget(
+      wrapDayPage(
+        Material(child: DayPlannerChatPane(day: _day)),
+        size: const Size(480, 900),
+        overrides: overrides(diffs: [diff]),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    final messages = tester.element(find.byType(DayPlannerChatPane)).messages;
+    expect(find.text('Already accepted'), findsNothing);
+    await tester.tap(find.text(messages.dailyOsNextRefineAccept));
+    await tester.pump();
+
+    expect(agent.acceptIndices, [1]);
+  });
+
+  testWidgets('a change already decided is not offered again', (tester) async {
+    final plan = DraftPlan.emptyForDay(_day);
+    final decided = PlanDiff(
+      id: 'diff-1',
+      changes: const [
+        PlanDiffChange(
+          id: 'ch-1',
+          kind: PlanDiffChangeKind.dropped,
+          title: 'Already accepted',
+          category: _category,
+          reason: 'Done.',
+          decision: PlanDiffChangeDecision.accepted,
+        ),
+      ],
+      updatedPlan: plan,
+    );
+    await tester.pumpWidget(
+      wrapDayPage(
+        Material(child: DayPlannerChatPane(day: _day)),
+        size: const Size(480, 900),
+        overrides: overrides(diffs: [decided]),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.byKey(const Key('day_planner_chat_proposals')), findsNothing);
+  });
+
+  testWidgets('the full-screen page closes by going back', (tester) async {
+    await tester.pumpWidget(
+      wrapDayPage(
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => DayPlannerChatPage(day: _day),
+              ),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+        size: const Size(400, 900),
+        overrides: overrides(),
+      ),
+    );
+    await tester.tap(find.text('open'));
+    await tester.pumpAndSettle();
+    expect(find.byType(DayPlannerChatPage), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('day_planner_chat_close')));
+    await tester.pumpAndSettle();
+    expect(find.byType(DayPlannerChatPage), findsNothing);
+  });
+}

@@ -27,25 +27,14 @@
       }
     },
     {
-      "id": "daily-os/capture-review",
-      "title": "Daily OS check-in in the composer",
+      "id": "daily-os/planner-chat",
+      "title": "Daily OS planning chat",
       "sourceTest": "test/features/daily_os_next/ui/pages/day_page_screenshots_test.dart",
       "variants": {
-        "mobile-light": "daily_os_check_in_transcript_mobile_light.png",
-        "mobile-dark": "daily_os_check_in_transcript_mobile_dark.png",
-        "desktop-light": "daily_os_check_in_transcript_desktop_light.png",
-        "desktop-dark": "daily_os_check_in_transcript_desktop_dark.png"
-      }
-    },
-    {
-      "id": "daily-os/reconcile",
-      "title": "Daily OS reconciliation",
-      "sourceTest": "test/features/daily_os_next/ui/pages/day_page_screenshots_test.dart",
-      "variants": {
-        "mobile-light": "daily_os_reconcile_mobile_light.png",
-        "mobile-dark": "daily_os_reconcile_mobile_dark.png",
-        "desktop-light": "daily_os_reconcile_desktop_light.png",
-        "desktop-dark": "daily_os_reconcile_desktop_dark.png"
+        "mobile-light": "daily_os_planner_chat_mobile_light.png",
+        "mobile-dark": "daily_os_planner_chat_mobile_dark.png",
+        "desktop-light": "daily_os_planner_chat_desktop_light.png",
+        "desktop-dark": "daily_os_planner_chat_desktop_dark.png"
       }
     },
     {
@@ -82,14 +71,14 @@
       }
     },
     {
-      "id": "daily-os/refine",
-      "title": "Daily OS plan refinement",
+      "id": "daily-os/plan-change",
+      "title": "Daily OS proposed plan change",
       "sourceTest": "test/features/daily_os_next/ui/pages/day_page_screenshots_test.dart",
       "variants": {
-        "mobile-light": "daily_os_refine_mobile_light.png",
-        "mobile-dark": "daily_os_refine_mobile_dark.png",
-        "desktop-light": "daily_os_refine_desktop_light.png",
-        "desktop-dark": "daily_os_refine_desktop_dark.png"
+        "mobile-light": "daily_os_plan_change_mobile_light.png",
+        "mobile-dark": "daily_os_plan_change_mobile_dark.png",
+        "desktop-light": "daily_os_plan_change_desktop_light.png",
+        "desktop-dark": "daily_os_plan_change_desktop_dark.png"
       }
     },
     {

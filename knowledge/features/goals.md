@@ -2856,7 +2856,8 @@ for the follower's agent, which then decides what that means for it.
   `goalFollowedDoneHandlerProvider`.
 - **Goals do not know who reacts.** That provider is null by default; the
   composition root registers the handler. Today there is one: the
-  [evening plan](daily_os_next/evening-plan.md), which raises its prompt.
+  [planning chat](daily_os_next/planning-chat.md)'s evening prompt, which
+  offers to plan tomorrow.
 
 ```mermaid
 sequenceDiagram

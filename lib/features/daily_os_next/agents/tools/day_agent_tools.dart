@@ -5,6 +5,25 @@ import 'package:lotti/features/daily_os_next/agents/tools/day_agent_tool_names.d
 
 /// Foundation-phase tools exposed to the Daily OS day agent.
 final dayAgentTools = <AgentToolDefinition>[
+  const AgentToolDefinition(
+    name: DayAgentToolNames.replyToUser,
+    description:
+        "Answer the user in the day's planning chat. Call exactly once when "
+        'FACTS carry a <day_chat> section, after any plan tool calls, in the '
+        "user's language. Say what you changed or proposed, and end with "
+        'the one question that moves the plan on, if any.',
+    parameters: {
+      'type': 'object',
+      'additionalProperties': false,
+      'properties': {
+        'message': {
+          'type': 'string',
+          'description': 'The complete, concise reply shown to the user.',
+        },
+      },
+      'required': ['message'],
+    },
+  ),
   AgentToolDefinition(
     name: DayAgentToolNames.recordObservations,
     description:

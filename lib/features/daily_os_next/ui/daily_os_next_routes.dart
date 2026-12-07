@@ -2,10 +2,12 @@
 /// `/calendar/<name>/<date>` route the day flow can push to (refine the
 /// plan, run the evening shutdown, plan the day in the evening chat).
 /// Committing has no page: "Looks good" commits in place on the Day surface.
-enum DailyOsNextRouteTarget { refine, shutdown, plan }
+/// Daily OS deep links: the day's shutdown, and the day with its planning
+/// chat open (`plan`).
+enum DailyOsNextRouteTarget { shutdown, plan }
 
 /// Builds the deep-link path for [target] on the local calendar day [date],
-/// e.g. `/calendar/refine/2026-06-16`.
+/// e.g. `/calendar/plan/2026-06-16`.
 String dailyOsNextRoutePath(
   DailyOsNextRouteTarget target,
   DateTime date,

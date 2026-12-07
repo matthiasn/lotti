@@ -6,7 +6,6 @@ import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/entity_definitions.dart';
-import 'package:lotti/classes/evening_plan.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/nudge_models.dart';
@@ -14,30 +13,36 @@ import 'package:lotti/database/agents/agent_repository.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_slots.dart';
-import 'package:lotti/features/daily_os_next/logic/evening_plan_session.dart';
 import 'package:lotti/features/goals/service/goal_agent_service.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
-import 'package:lotti/features/nudges/logic/nudge_private_copy.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 
 /// The planning goal's agent — "tomorrow is planned". One per user, so the
 /// id is fixed and every device sets up the same goal.
 const eveningPlanningGoalAgentId = 'evening_planning_goal';
 
-/// The habit a confirmed plan checks off, which is what makes the planning
-/// goal done for the day.
+/// The habit a planned day checks off, which is what makes the planning
+/// goal done for the evening.
 const eveningPlanningHabitId = 'evening_planning_habit';
 
-/// The banners of the evening plan.
+/// The hour a planning evening ends: before it, "tonight" is still the
+/// evening of the day before.
+const eveningPlanEveningEndHour = 4;
+
+/// The day an evening's planning at [now] is for: tomorrow, or today when
+/// the evening has run past midnight.
+DateTime eveningPlanDateFor(DateTime now) => DateTime(
+  now.year,
+  now.month,
+  now.hour < eveningPlanEveningEndHour ? now.day : now.day + 1,
+);
+
+/// The banners of the evening's planning. Rows of earlier kinds (a draft
+/// left open, the plan day's first step) may still arrive by sync; they
+/// open the same chat and fade at their stale time.
 enum EveningPlanPromptKind {
   /// "Plan tomorrow" — once per evening.
   start,
-
-  /// A draft was left unfinished.
-  resume,
-
-  /// The plan day's first step.
-  morning,
 }
 
 /// Provenance key naming a banner's [EveningPlanPromptKind].
@@ -58,22 +63,18 @@ DateTime? eveningPlanPromptDay(Map<String, String> provenance) {
 String eveningPlanNudgeId(String dayId, EveningPlanPromptKind kind) =>
     'evening_plan_nudge:$dayId:${kind.name}';
 
-/// The words the banners and the planning goal are written in — the user's
+/// The words the banner and the planning goal are written in — the user's
 /// language at the time of writing, since both are stored.
 typedef EveningPlanPromptCopy = ({
   String startHeadline,
   String startCta,
-  String resumeHeadline,
-  String resumeCta,
-  String morningHeadline,
-  String morningCta,
   String goalTitle,
   String goalStatement,
 });
 
-/// Everything the evening plan does outside its chat: the planning goal it
-/// completes, and the banners that offer the session, a draft left open and
-/// the next morning's first step.
+/// Everything the evening's planning does outside the day's planning chat:
+/// the planning goal a planned day completes, and the banner that offers to
+/// plan tomorrow.
 ///
 /// The banners are nudge rows owned by the Daily OS planner — not by the
 /// planning goal's agent, whose own sweep would retire them the moment its
@@ -107,7 +108,7 @@ class EveningPlanPrompts {
   /// Creates the planning goal and the habit it counts, unless they exist.
   ///
   /// The goal reports nothing on its own: a goal whose whole substance is
-  /// one tap a day needs no daily briefing from a model.
+  /// one plan a day needs no daily briefing from a model.
   Future<void> setUp() async {
     final copy = _copy();
     if (await _journalDb.getHabitById(eveningPlanningHabitId) == null) {
@@ -144,13 +145,12 @@ class EveningPlanPrompts {
   }
 
   /// Raises "Plan tomorrow" for the evening of [now] — once: an evening that
-  /// already has its banner, a draft or a confirmed plan gets no second one.
-  /// Returns whether a banner was raised.
+  /// already has its banner, or whose plan day already has a day plan, gets
+  /// none. Returns whether a banner was raised.
   Future<bool> raiseStart(DateTime now) async {
     final planDate = eveningPlanDateFor(now);
     final dayId = dayAgentIdForDate(planDate);
-    final plan = await _agentRepository.getEntity(eveningPlanEntityId(dayId));
-    if (plan is EveningPlanEntity && plan.deletedAt == null) return false;
+    if (await _hasDayPlan(dayId)) return false;
     final id = eveningPlanNudgeId(dayId, EveningPlanPromptKind.start);
     if (await _agentRepository.getEntity(id) != null) return false;
     final copy = _copy();
@@ -170,70 +170,33 @@ class EveningPlanPrompts {
     return true;
   }
 
-  /// A session was left with a draft: the offer to start gives way to the
-  /// offer to finish, which stands until the plan day is over.
-  Future<void> onDraftLeft(EveningPlanData plan) async {
-    if (plan.isConfirmed) return;
-    final dayId = dayAgentIdForDate(plan.planDate);
+  /// [planDate] has a day plan now: the offer to plan it comes down, and
+  /// the planning goal is checked off for the evening it was planned on —
+  /// once, where that goal is set up.
+  Future<void> onDayPlanned(DateTime planDate) async {
+    final dayId = dayAgentIdForDate(planDate);
+    if (!await _hasDayPlan(dayId)) return;
     await _retire(eveningPlanNudgeId(dayId, EveningPlanPromptKind.start));
-    final id = eveningPlanNudgeId(dayId, EveningPlanPromptKind.resume);
-    if (await _agentRepository.getEntity(id) != null) return;
-    final copy = _copy();
-    await _write(
-      id: id,
-      planDate: plan.planDate,
-      kind: EveningPlanPromptKind.resume,
-      headline: copy.resumeHeadline,
-      cta: copy.resumeCta,
-      now: clock.now(),
-      staleAt: _dayAfter(plan.planDate),
+    if (!await isSetUp()) return;
+    final evening = _planningEvening(planDate);
+    final recorded = await _journalDb
+        .getHabitCompletionsByHabitIdIncludingPrivate(
+          habitId: eveningPlanningHabitId,
+          rangeStart: evening,
+          rangeEnd: _dayAfter(evening),
+        );
+    if (recorded.isNotEmpty) return;
+    await _habitCompletions.record(
+      agentId: eveningPlanningGoalAgentId,
+      habitId: eveningPlanningHabitId,
+      day: evening,
+      outcome: HabitCompletionType.success,
     );
   }
 
-  /// A plan was confirmed, or a confirmed plan changed.
-  ///
-  /// The first confirmation checks the planning goal off for the evening the
-  /// plan was made on, where that goal is set up. Every confirmation takes
-  /// the offers to start and to finish down and brings the plan day's
-  /// first-step banner up to date: there while the must-do is open, gone
-  /// once it is not.
-  Future<void> onConfirmed(EveningPlanEntity plan) async {
-    final data = plan.data;
-    final dayId = plan.dayId;
-    final morningId = eveningPlanNudgeId(dayId, EveningPlanPromptKind.morning);
-    final first = await _agentRepository.getEntity(morningId) == null;
-    if (first && await isSetUp()) {
-      await _habitCompletions.record(
-        agentId: eveningPlanningGoalAgentId,
-        habitId: eveningPlanningHabitId,
-        day: _planningEvening(data.planDate),
-        outcome: HabitCompletionType.success,
-      );
-    }
-    await _retire(eveningPlanNudgeId(dayId, EveningPlanPromptKind.start));
-    await _retire(eveningPlanNudgeId(dayId, EveningPlanPromptKind.resume));
-    final mustDo = data.mustDo;
-    if (mustDo == null || mustDo.outcome != EveningPlanItemOutcome.open) {
-      await _retire(morningId);
-      return;
-    }
-    final copy = _copy();
-    await _write(
-      id: morningId,
-      planDate: data.planDate,
-      kind: EveningPlanPromptKind.morning,
-      headline: copy.morningHeadline,
-      cta: copy.morningCta,
-      now: clock.now(),
-      staleAt: _dayAfter(data.planDate),
-      // The must-do is the user's own wording: shown only while private
-      // entries are.
-      privateHeadline: mustDo.title,
-      privateTagline: [
-        mustDo.startCue,
-        mustDo.firstStep,
-      ].nonNulls.where((part) => part.trim().isNotEmpty).join(' · '),
-    );
+  Future<bool> _hasDayPlan(String dayId) async {
+    final plan = await _agentRepository.getEntity(dayAgentPlanEntityId(dayId));
+    return plan is DayPlanEntity && plan.deletedAt == null;
   }
 
   /// The evening a plan for [planDate] was made on: the day before it — or
@@ -256,8 +219,6 @@ class EveningPlanPrompts {
     required String cta,
     required DateTime now,
     required DateTime staleAt,
-    String? privateHeadline,
-    String? privateTagline,
   }) async {
     final stored = await _agentRepository.getEntity(id);
     final brief = NudgeBrief(
@@ -269,10 +230,6 @@ class EveningPlanPrompts {
     final provenance = {
       eveningPlanPromptKindKey: kind.name,
       eveningPlanPromptDayKey: planDate.toIso8601String().substring(0, 10),
-      if (privateHeadline != null && privateHeadline.trim().isNotEmpty)
-        nudgePrivateHeadlineKey: privateHeadline.trim(),
-      if (privateTagline != null && privateTagline.isNotEmpty)
-        nudgePrivateTaglineKey: privateTagline,
     };
     final digest = sha1
         .convert(utf8.encode('$headline\n$cta\n${jsonEncode(provenance)}'))

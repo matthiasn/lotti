@@ -52,7 +52,6 @@ Widget _wrap(
 }
 
 MockDayAgent _fastAgent() => MockDayAgent(
-  parseLatency: Duration.zero,
   pendingLatency: Duration.zero,
   triageLatency: Duration.zero,
   draftLatency: Duration.zero,
@@ -63,7 +62,6 @@ MockDayAgent _fastAgent() => MockDayAgent(
 class _TomorrowNoteAgent extends MockDayAgent {
   new(this.note)
     : super(
-        parseLatency: Duration.zero,
         pendingLatency: Duration.zero,
         triageLatency: Duration.zero,
         draftLatency: Duration.zero,
@@ -81,7 +79,6 @@ class _TomorrowNoteAgent extends MockDayAgent {
 class _LongCarryoverCategoryAgent extends MockDayAgent {
   new()
     : super(
-        parseLatency: Duration.zero,
         pendingLatency: Duration.zero,
         triageLatency: Duration.zero,
         draftLatency: Duration.zero,
@@ -126,7 +123,6 @@ class _LongCarryoverCategoryAgent extends MockDayAgent {
 class _EmptyDayAgent extends MockDayAgent {
   new()
     : super(
-        parseLatency: Duration.zero,
         pendingLatency: Duration.zero,
         triageLatency: Duration.zero,
         draftLatency: Duration.zero,
@@ -156,7 +152,6 @@ class _EmptyDayAgent extends MockDayAgent {
 class _FailingCarryoverAgent extends MockDayAgent {
   new()
     : super(
-        parseLatency: Duration.zero,
         pendingLatency: Duration.zero,
         triageLatency: Duration.zero,
         draftLatency: Duration.zero,

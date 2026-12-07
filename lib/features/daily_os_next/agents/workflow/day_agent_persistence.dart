@@ -115,4 +115,54 @@ extension DayAgentPersistence on DayAgentWorkflow {
     if (entity is! CaptureEntity) return null;
     return captureInlineContent(entity.transcript);
   }
+
+  /// Writes the planner's answer in the day's planning chat as the
+  /// `reply_to_user` row the chat shows, answering the wake's first chat
+  /// turn. Ids are derived from the run, so a retried write lands once.
+  Future<void> _persistChatReply({
+    required String agentId,
+    required String threadId,
+    required String runKey,
+    required DailyOsPlannerWakeContext wakeContext,
+    required String? reply,
+    required DateTime now,
+  }) async {
+    if (reply == null || !wakeContext.isChatWake) return;
+    final payloadId = dayChatReplyId(agentId, runKey, 'reply-payload');
+    await syncService.upsertEntity(
+      AgentDomainEntity.agentMessagePayload(
+        id: payloadId,
+        agentId: agentId,
+        createdAt: now,
+        vectorClock: null,
+        content: <String, Object?>{
+          'text': sanitizeAgentReportText(reply, stripBareIds: true),
+        },
+      ),
+    );
+    await syncService.upsertEntity(
+      AgentDomainEntity.agentMessage(
+        id: dayChatReplyId(agentId, runKey, 'reply'),
+        agentId: agentId,
+        threadId: threadId,
+        kind: AgentMessageKind.action,
+        createdAt: now,
+        vectorClock: null,
+        contentEntryId: payloadId,
+        metadata: AgentMessageMetadata(
+          runKey: runKey,
+          toolName: AgentConversationToolNames.replyToUser,
+          operationId: wakeContext.chatMessageIds.first,
+        ),
+      ),
+    );
+  }
 }
+
+/// A stable id for the [part] of the day-chat reply that run [runKey] of
+/// [agentId] writes.
+String dayChatReplyId(String agentId, String runKey, String part) =>
+    workflowUuid.v5(
+      Namespace.url.value,
+      'lotti://day-agent/$agentId/$runKey/$part',
+    );

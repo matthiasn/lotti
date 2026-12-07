@@ -14,7 +14,6 @@ import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai/repository/inference_repository_interface.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_config.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_slots.dart';
-import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_outbox_repository.dart';
 import 'package:meta/meta.dart';
 import 'package:openai_dart/openai_dart.dart';
@@ -417,14 +416,14 @@ Future<EvalRunResult> _runCell(
     // thing per scenario type.
     final captureId = scenario.includeCapture
         ? await _seedCapture(harness, scenario, planDate)
-        : const CaptureId('');
+        : '';
     if (scenario.directive != null) {
       await _seedDirective(harness, scenario.directive!, planDate);
     }
 
     stopwatch.start();
     try {
-      await harness.realDayAgent.draftDayPlan(
+      await harness.draftDayPlan(
         captureId: captureId,
         decidedTaskIds: scenario.decidedTaskIds,
         dayDate: planDate,
@@ -538,7 +537,7 @@ EvalRunResult _failedResult(
 /// transcript and the task corpus into the prompt. Seeding it directly gives
 /// the wake exactly that. Parse quality is a separate question and would need
 /// its own scenario type.
-Future<CaptureId> _seedCapture(
+Future<String> _seedCapture(
   DayAgentPipelineHarness harness,
   EvalScenario scenario,
   DateTime planDate,
@@ -557,7 +556,7 @@ Future<CaptureId> _seedCapture(
     dayId: dayAgentIdForDate(planDate),
   ) as CaptureEntity;
   await harness.syncService.upsertEntity(capture);
-  return CaptureId(capture.id);
+  return capture.id;
 }
 
 /// Writes the scenario's `<day_directive>` directly, without running a digest

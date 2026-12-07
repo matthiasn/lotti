@@ -4,233 +4,31 @@ import 'package:timezone/data/latest.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
 import 'mock_day_agent.dart';
+import 'mock_day_agent_fixtures.dart';
 
 void main() {
   setUpAll(tz_data.initializeTimeZones);
 
-  group('MockDayAgent', () {
-    late MockDayAgent agent;
-
-    setUp(() {
-      agent = MockDayAgent(
-        parseLatency: Duration.zero,
-        pendingLatency: Duration.zero,
-        triageLatency: Duration.zero,
-        // `draftDayPlan` (below) otherwise waits the default 400 ms of real
-        // wall-clock per call — zero it out to keep the group deterministic
-        // and fast (see test/README.md's no-real-delay policy).
-        draftLatency: Duration.zero,
-      );
-    });
-
-    test('submitCapture returns a fresh, monotonic capture id', () async {
-      final first = await agent.submitCapture(
-        transcript: 'hello world',
-        capturedAt: DateTime(2026, 5, 25, 9),
-        dayDate: DateTime(2026, 5, 25),
-      );
-      final second = await agent.submitCapture(
-        transcript: 'another one',
-        capturedAt: DateTime(2026, 5, 25, 9, 1),
-        dayDate: DateTime(2026, 5, 25),
-      );
-      expect(first, isNot(equals(second)));
-      expect(first.value, contains('mock_capture_'));
-    });
-
-    test('parseCaptureToItems exposes all four scripted variants', () async {
-      final items = await agent.parseCaptureToItems(const CaptureId('x'));
-      expect(items, hasLength(4));
-      final kinds = items.map((i) => i.kind).toList();
-      expect(kinds, contains(ParsedItemKind.matched));
-      expect(kinds, contains(ParsedItemKind.newTask));
-      expect(kinds, contains(ParsedItemKind.update));
-      // The medium-confidence variant should be present so the UI
-      // can exercise the warning tag (medium = parser is uncertain,
-      // low = confidently new and no warning).
-      expect(
-        items.any((i) => i.confidence == ParsedItemConfidence.medium),
-        isTrue,
-      );
-      // A time-anchor variant should be present so the UI can render
-      // the warning-tinted constraint chip.
-      expect(items.any((i) => i.timeAnchor != null), isTrue);
-    });
-
-    test('breakCaptureLink downgrades a matched item to a NEW card', () async {
-      final initial = await agent.parseCaptureToItems(const CaptureId('x'));
-      final matched = initial.firstWhere(
-        (i) => i.kind == ParsedItemKind.matched,
-      );
-      expect(matched.matchedTaskId, isNotNull);
-
-      final updated = await agent.breakCaptureLink(matched.id);
-      expect(updated.kind, ParsedItemKind.newTask);
-      expect(updated.matchedTaskId, isNull);
-      expect(updated.title, isNotEmpty);
-
-      final after = await agent.parseCaptureToItems(const CaptureId('x'));
-      final sameId = after.firstWhere((i) => i.id == matched.id);
-      expect(sameId.kind, ParsedItemKind.newTask);
-    });
-
-    test(
-      'deletePlanForDate resolves to true (mock has no persistence)',
-      () async {
-        final deleted = await agent.deletePlanForDate(DateTime(2026, 5, 25));
-        expect(deleted, isTrue);
-      },
+  test('DayAgentCategory has value equality', () {
+    expect(
+      const DayAgentCategory(id: 'a', name: 'A', colorHex: 'fff'),
+      const DayAgentCategory(id: 'a', name: 'A', colorHex: 'fff'),
     );
-
-    test(
-      'breakCaptureLink throws StateError for an id not in the scripted list',
-      () async {
-        // The id is recorded in the broken-links set, then the scripted
-        // list is rebuilt — but since the id is not one of the four
-        // scripted parsed items, firstWhere falls through to the orElse
-        // and surfaces a StateError rather than returning a stale match.
-        await expectLater(
-          agent.breakCaptureLink('p_not_a_real_item'),
-          throwsA(
-            isA<StateError>().having(
-              (e) => e.message,
-              'message',
-              contains('p_not_a_real_item'),
-            ),
-          ),
-        );
-      },
+    expect(
+      const DayAgentCategory(id: 'a', name: 'A', colorHex: 'fff'),
+      isNot(const DayAgentCategory(id: 'b', name: 'A', colorHex: 'fff')),
     );
-
-    test('surfacePendingDecisions exposes the three core reasons', () async {
-      final items = await agent.surfacePendingDecisions();
-      expect(items, hasLength(3));
-      final reasons = items.map((i) => i.reason).toSet();
-      expect(reasons, contains(PendingItemReason.overdue));
-      expect(reasons, contains(PendingItemReason.inProgress));
-      expect(reasons, contains(PendingItemReason.missedRecurring));
-
-      final overdue = items.firstWhere(
-        (i) => i.reason == PendingItemReason.overdue,
-      );
-      expect(overdue.overdueByDays, isNotNull);
-
-      final inProgress = items.firstWhere(
-        (i) => i.reason == PendingItemReason.inProgress,
-      );
-      expect(inProgress.sessionCount, isNotNull);
-    });
-
-    test(
-      'applyTriage carries the action through',
-      () async {
-        final today = await agent.applyTriage(
-          taskId: 't_1',
-          action: TriageAction.today,
-        );
-        expect(today.action, TriageAction.today);
-
-        final deferred = await agent.applyTriage(
-          taskId: 't_2',
-          action: TriageAction.defer,
-        );
-        expect(deferred.action, TriageAction.defer);
-      },
-    );
-
-    test(
-      'draftDayPlan returns blocks with mandatory reasons on ai placements',
-      () async {
-        final plan = await agent.draftDayPlan(
-          captureId: const CaptureId('cap'),
-          decidedTaskIds: const ['t_deck_review', 't_onboarding_doc'],
-          dayDate: DateTime(2026, 5, 25),
-        );
-
-        expect(plan.blocks, isNotEmpty);
-        expect(plan.capacityMinutes, 480);
-        expect(plan.scheduledMinutes, greaterThan(0));
-        expect(plan.bands, hasLength(3));
-
-        // Every AI-placed block carries a reason — that's the contract
-        // the agenda why tooltip relies on.
-        final aiBlocks = plan.blocks
-            .where((b) => b.type == TimeBlockType.ai)
-            .toList();
-        expect(aiBlocks, isNotEmpty);
-        for (final block in aiBlocks) {
-          expect(
-            block.reason,
-            isNotNull,
-            reason: 'ai block ${block.id} is missing a reason',
-          );
-          expect(block.reason, isNotEmpty);
-        }
-
-        // Calendar blocks survive the day's sort.
-        expect(
-          plan.blocks.any((b) => b.type == TimeBlockType.cal),
-          isTrue,
-        );
-        // At least one buffer placement is present.
-        expect(
-          plan.blocks.any((b) => b.type == TimeBlockType.buffer),
-          isTrue,
-        );
-
-        // Blocks come back sorted by start.
-        for (var i = 1; i < plan.blocks.length; i++) {
-          expect(
-            plan.blocks[i].start.isAfter(plan.blocks[i - 1].start) ||
-                plan.blocks[i].start.isAtSameMomentAs(plan.blocks[i - 1].start),
-            isTrue,
-          );
-        }
-      },
-    );
-
-    test('summarizeRecentPatterns returns 3 cards including a nudge', () async {
-      final cards = await agent.summarizeRecentPatterns(
-        asOf: DateTime(2026, 5, 25),
-      );
-      expect(cards, hasLength(3));
-      expect(
-        cards.any((c) => c.kind == LearningCardKind.nudge),
-        isTrue,
-      );
-      // Standard cards carry bullets; the nudge card does not.
-      final standard = cards.where((c) => c.kind == LearningCardKind.standard);
-      for (final card in standard) {
-        expect(card.bullets, isNotEmpty);
-        expect(card.summary, isNotEmpty);
-      }
-    });
-
-    test('value-object equality holds for CaptureId and DayAgentCategory', () {
-      expect(const CaptureId('x'), const CaptureId('x'));
-      expect(const CaptureId('x'), isNot(const CaptureId('y')));
-      expect(
-        const DayAgentCategory(id: 'a', name: 'A', colorHex: 'fff'),
-        const DayAgentCategory(id: 'a', name: 'A', colorHex: 'fff'),
-      );
-      expect(
-        const DayAgentCategory(id: 'a', name: 'A', colorHex: 'fff'),
-        isNot(const DayAgentCategory(id: 'b', name: 'A', colorHex: 'fff')),
-      );
-    });
   });
 
   // Lifecycle tools added when the Commit, Shutdown and Tasks corpus
   // screens shipped. Kept as a sibling group (rather than mixed into
   // the main `MockDayAgent` group above) because they need extra
-  // latencies zeroed out — `draftDayPlan` would otherwise wait 400 ms
-  // per call and slow the suite for no benefit.
+  // latencies zeroed out so no call waits on a scripted delay.
   group('MockDayAgent lifecycle', () {
     late MockDayAgent agent;
 
     setUp(() {
       agent = MockDayAgent(
-        parseLatency: Duration.zero,
         pendingLatency: Duration.zero,
         triageLatency: Duration.zero,
         draftLatency: Duration.zero,
@@ -325,11 +123,7 @@ void main() {
       );
 
       test('rejects blank titles and trims persisted ones', () async {
-        final plan = await agent.draftDayPlan(
-          captureId: const CaptureId('cap'),
-          decidedTaskIds: const ['t_deck_review'],
-          dayDate: DateTime(2026, 5, 25),
-        );
+        final plan = scriptedDraftPlan(DateTime(2026, 5, 25));
         final standalone = plan.blocks.firstWhere(
           (b) =>
               (b.taskId == null || b.taskId!.isEmpty) &&
@@ -357,11 +151,7 @@ void main() {
       });
 
       test('rejects unknown block ids', () async {
-        final plan = await agent.draftDayPlan(
-          captureId: const CaptureId('cap'),
-          decidedTaskIds: const ['t_deck_review'],
-          dayDate: DateTime(2026, 5, 25),
-        );
+        final plan = scriptedDraftPlan(DateTime(2026, 5, 25));
         expect(
           () => agent.renameBlock(
             plan: plan,
@@ -373,11 +163,7 @@ void main() {
       });
 
       test('rejects task-linked blocks — rename the task instead', () async {
-        final plan = await agent.draftDayPlan(
-          captureId: const CaptureId('cap'),
-          decidedTaskIds: const ['t_deck_review'],
-          dayDate: DateTime(2026, 5, 25),
-        );
+        final plan = scriptedDraftPlan(DateTime(2026, 5, 25));
         final linked = plan.blocks.firstWhere(
           (b) => b.taskId != null && b.taskId!.isNotEmpty,
         );
@@ -675,11 +461,7 @@ void main() {
     test(
       'commitDay flips drafted blocks to committed and the plan state',
       () async {
-        final plan = await agent.draftDayPlan(
-          captureId: const CaptureId('cap'),
-          decidedTaskIds: const ['t_deck_review'],
-          dayDate: DateTime(2026, 5, 25),
-        );
+        final plan = scriptedDraftPlan(DateTime(2026, 5, 25));
         // The freshly-drafted plan is, by construction, drafted.
         expect(plan.state, DayState.drafted);
         expect(
@@ -751,241 +533,7 @@ void main() {
       },
     );
 
-    group('proposePlanDiff', () {
-      test(
-        'returns an empty diff when the current plan has no blocks',
-        () async {
-          final empty = DraftPlan(
-            dayDate: DateTime(2026, 5, 25),
-            blocks: const [],
-            bands: const [],
-            capacityMinutes: 480,
-            scheduledMinutes: 0,
-          );
-
-          final diff = await agent.proposePlanDiff(
-            currentPlan: empty,
-            voiceTranscript: 'skip onboarding',
-          );
-
-          expect(diff.changes, isEmpty);
-          // The unchanged plan flows straight back so the Refine
-          // controller treats it as immediately resolved.
-          expect(diff.updatedPlan, same(empty));
-          expect(diff.id, startsWith('diff_'));
-        },
-      );
-
-      test(
-        'diff id increments across successive calls',
-        () async {
-          final empty = DraftPlan(
-            dayDate: DateTime(2026, 5, 25),
-            blocks: const [],
-            bands: const [],
-            capacityMinutes: 480,
-            scheduledMinutes: 0,
-          );
-
-          final first = await agent.proposePlanDiff(
-            currentPlan: empty,
-            voiceTranscript: 'a',
-          );
-          final second = await agent.proposePlanDiff(
-            currentPlan: empty,
-            voiceTranscript: 'b',
-          );
-          expect(first.id, isNot(second.id));
-        },
-      );
-
-      test(
-        'falls back to first/last block when the named blocks are absent and '
-        'scripts the morning-run outcome',
-        () async {
-          // No b_deep_work / b_run_review blocks: the deck firstWhere
-          // hits orElse -> blocks.first, the onboarding firstWhere hits
-          // orElse -> blocks.last. We also tag the first block with the
-          // t_morning_run taskId so the agenda projection exercises the
-          // scripted 't_morning_run' outcome branch.
-          final start = DateTime(2026, 5, 25, 8);
-          final plan = DraftPlan(
-            dayDate: DateTime(2026, 5, 25),
-            blocks: [
-              TimeBlock(
-                id: 'b_alpha',
-                title: 'Morning run · 5km',
-                start: start,
-                end: start.add(const Duration(minutes: 30)),
-                type: TimeBlockType.ai,
-                state: TimeBlockState.drafted,
-                category: const DayAgentCategory(
-                  id: 'cat_health',
-                  name: 'Health',
-                  colorHex: '7AB889',
-                ),
-                taskId: 't_morning_run',
-                reason: 'placeholder',
-              ),
-              TimeBlock(
-                id: 'b_omega',
-                title: 'Wrap up',
-                start: start.add(const Duration(hours: 2)),
-                end: start.add(const Duration(hours: 3)),
-                type: TimeBlockType.ai,
-                state: TimeBlockState.drafted,
-                category: const DayAgentCategory(
-                  id: 'cat_work',
-                  name: 'Work',
-                  colorHex: '5ED4B7',
-                ),
-                taskId: 't_deck_review',
-                reason: 'placeholder',
-              ),
-            ],
-            bands: const [],
-            capacityMinutes: 480,
-            scheduledMinutes: 0,
-          );
-
-          final diff = await agent.proposePlanDiff(
-            currentPlan: plan,
-            voiceTranscript: 'reshape my afternoon',
-          );
-
-          // First block was treated as the "deck" and moved 30m earlier.
-          final moved = diff.changes.firstWhere(
-            (c) => c.kind == PlanDiffChangeKind.moved,
-          );
-          expect(moved.title, 'Morning run · 5km');
-          expect(
-            moved.toStart,
-            start.subtract(const Duration(minutes: 30)),
-          );
-
-          // Last block was treated as the "onboarding" block and dropped.
-          final dropped = diff.changes.firstWhere(
-            (c) => c.kind == PlanDiffChangeKind.dropped,
-          );
-          expect(dropped.title, 'Wrap up');
-
-          // A buffer was added.
-          expect(
-            diff.changes.any((c) => c.kind == PlanDiffChangeKind.added),
-            isTrue,
-          );
-
-          // The morning-run scripted outcome surfaced on the agenda
-          // projection of the moved deck block.
-          final runAgenda = diff.updatedPlan.agendaItems.firstWhere(
-            (a) => a.taskId == 't_morning_run',
-          );
-          expect(
-            runAgenda.outcome,
-            '5 km logged before the day starts.',
-          );
-        },
-      );
-
-      test(
-        'uses the named blocks when both b_deep_work and b_run_review exist',
-        () async {
-          final plan = await agent.draftDayPlan(
-            captureId: const CaptureId('cap'),
-            decidedTaskIds: const ['t_deck_review', 't_onboarding_doc'],
-            dayDate: DateTime(2026, 5, 25),
-          );
-
-          final diff = await agent.proposePlanDiff(
-            currentPlan: plan,
-            voiceTranscript: 'skip onboarding, move the deck earlier',
-          );
-
-          // The moved change targets the named deep-work block, not a
-          // fallback first/last block.
-          final moved = diff.changes.firstWhere(
-            (c) => c.kind == PlanDiffChangeKind.moved,
-          );
-          expect(moved.title, 'Send the leadership deck to Sarah');
-
-          final dropped = diff.changes.firstWhere(
-            (c) => c.kind == PlanDiffChangeKind.dropped,
-          );
-          expect(dropped.title, 'Onboarding doc — second wind');
-
-          // The dropped onboarding block is gone from the updated plan.
-          expect(
-            diff.updatedPlan.blocks.any((b) => b.id == 'b_run_review'),
-            isFalse,
-          );
-          // The moved deck block starts 30 minutes earlier than before.
-          final originalDeck = plan.blocks.firstWhere(
-            (b) => b.id == 'b_deep_work',
-          );
-          final updatedDeck = diff.updatedPlan.blocks.firstWhere(
-            (b) => b.id == 'b_deep_work',
-          );
-          expect(
-            updatedDeck.start,
-            originalDeck.start.subtract(const Duration(minutes: 30)),
-          );
-        },
-      );
-
-      test(
-        'agenda items for unscripted taskIds carry no outcome or progress',
-        () async {
-          // A block whose taskId matches none of the scripted cases drives
-          // both `_scriptedOutcome` and `_scriptedProgress` into their
-          // `return null` fallbacks.
-          final start = DateTime(2026, 5, 25, 8);
-          final plan = DraftPlan(
-            dayDate: DateTime(2026, 5, 25),
-            blocks: [
-              TimeBlock(
-                id: 'b_unscripted',
-                title: 'Completely new work',
-                start: start,
-                end: start.add(const Duration(hours: 1)),
-                type: TimeBlockType.ai,
-                state: TimeBlockState.drafted,
-                category: const DayAgentCategory(
-                  id: 'cat_work',
-                  name: 'Work',
-                  colorHex: '5ED4B7',
-                ),
-                taskId: 't_unscripted_task',
-                reason: 'placeholder',
-              ),
-            ],
-            bands: const [],
-            capacityMinutes: 480,
-            scheduledMinutes: 60,
-          );
-
-          final diff = await agent.proposePlanDiff(
-            currentPlan: plan,
-            voiceTranscript: 'shuffle things around',
-          );
-
-          final agendaItem = diff.updatedPlan.agendaItems.firstWhere(
-            (a) => a.taskId == 't_unscripted_task',
-          );
-          expect(agendaItem.outcome, isNull);
-          expect(agendaItem.progress, isNull);
-          expect(agendaItem.totalEstimateMinutes, greaterThan(0));
-        },
-      );
-    });
-
     test('currentPlanForDate always reports no stored plan', () async {
-      expect(await agent.currentPlanForDate(DateTime(2026, 5, 25)), isNull);
-      // Even right after drafting a plan, the mock stores nothing.
-      await agent.draftDayPlan(
-        captureId: const CaptureId('cap'),
-        decidedTaskIds: const ['t_deck_review'],
-        dayDate: DateTime(2026, 5, 25),
-      );
       expect(await agent.currentPlanForDate(DateTime(2026, 5, 25)), isNull);
     });
   });

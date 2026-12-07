@@ -1,30 +1,31 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/categories/ui/widgets/category_picker_sheet.dart';
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart'
     as agent_providers;
+import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart'
+    show dayPlannerChatServiceProvider;
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/services/day_activity_repository.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_job.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_inference_providers.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
-import 'package:lotti/features/daily_os_next/state/refine_controller.dart';
+import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
 import 'package:lotti/features/daily_os_next/ui/daily_os_next_routes.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/day_page.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/day_page_header.dart';
-import 'package:lotti/features/daily_os_next/ui/pages/refine_page.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/agenda_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_activity_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_block_task_picker.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_strip.dart';
-import 'package:lotti/features/daily_os_next/ui/widgets/day_composer.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_timeline.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_week_strip.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/plan_view_toggle.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
-import 'package:lotti/features/design_system/components/chat_input/design_system_chat_input.dart';
 import 'package:lotti/features/design_system/components/glass_strip.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -39,7 +40,6 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../mocks/mocks.dart';
 import '../../../../test_data/test_data.dart';
-import '../../../../test_utils/material_ui_finders.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../agents/test_data/entity_factories.dart';
 import '../../../categories/test_utils.dart';
@@ -101,40 +101,6 @@ DraftPlan _draftedWithReasons() => DraftPlan(
   ],
 );
 
-/// Types [words] into a planned Day's composer and sends them to Refine.
-Future<void> _sendRefineWords(WidgetTester tester, String words) async {
-  final composer = find.byKey(const Key('daily_os_day_refine_composer'));
-  await tester.enterText(
-    find.descendant(of: composer, matching: find.byType(TextField)),
-    words,
-  );
-  await tester.pump();
-  await tester.tap(
-    find.descendant(
-      of: composer,
-      matching: findMaterialTooltip(
-        tester.element(composer).messages.chatInputSendTooltip,
-      ),
-    ),
-  );
-}
-
-/// Types [words] into the empty Day's check-in composer and sends them.
-Future<void> _sendCheckIn(WidgetTester tester, String words) async {
-  final composer = find.byType(DayComposer);
-  await tester.enterText(
-    find.descendant(of: composer, matching: find.byType(TextField)),
-    words,
-  );
-  await tester.pump();
-  await tester.tap(
-    findMaterialTooltip(
-      tester.element(composer).messages.chatInputSendTooltip,
-    ),
-  );
-  await tester.pump();
-}
-
 void _setSurface(WidgetTester tester) {
   setTestSurfaceSize(tester, const Size(1400, 1200));
 }
@@ -158,16 +124,30 @@ Future<void> _pumpDayPage(
   await tester.pump();
 }
 
-/// Focuses the planned day's composer, which is when its quick refinements
-/// show.
-Future<void> _focusRefineComposer(WidgetTester tester) async {
-  await tester.tap(
-    find.descendant(
-      of: find.byKey(const Key('daily_os_day_refine_composer')),
-      matching: find.byType(TextField),
+/// What opening the day's planning chat needs: a chat service that answers
+/// at once, the banners it updates, and an empty history for the pane.
+({MockDayPlannerChatService service, List<Override> overrides}) _chatWorld(
+  DateTime day,
+) {
+  final service = MockDayPlannerChatService();
+  when(
+    () => service.send(
+      day: any(named: 'day'),
+      text: any(named: 'text'),
     ),
+  ).thenAnswer((_) async {});
+  final prompts = MockEveningPlanPrompts();
+  when(() => prompts.onDayPlanned(any())).thenAnswer((_) async {});
+  return (
+    service: service,
+    overrides: [
+      dayPlannerChatServiceProvider.overrideWithValue(service),
+      eveningPlanPromptsProvider.overrideWithValue(prompts),
+      agentChatProjectionProvider(
+        perDayAgentIdForDate(day),
+      ).overrideWith((ref) async => const []),
+    ],
   );
-  await tester.pump();
 }
 
 void main() {
@@ -205,7 +185,6 @@ void main() {
       'instead of Refine/Commit, and hides the delete-plan menu entry',
       (tester) async {
         _setSurface(tester);
-        final checkIns = <String>[];
         final tracked = TimeBlock(
           id: 'tr1',
           title: 'Recorded session',
@@ -220,7 +199,6 @@ void main() {
             DayPage(
               draft: DraftPlan.emptyForDay(DateTime(2026, 5, 26)),
               hasPlan: false,
-              onSubmitCheckIn: (words, {audioId}) async => checkIns.add(words),
             ),
             actualBlocks: [tracked],
           ),
@@ -244,18 +222,19 @@ void main() {
         expect(find.byType(DayTimeline), findsNothing);
         expect(find.text('Recorded session'), findsOneWidget);
 
-        // Footer is the check-in composer, not Refine/Commit.
+        // The footer is the way into the planner chat — its one filled
+        // button, since planning is the day's next step — and no stage
+        // action without a plan.
         final messages = tester.element(find.byType(DayPage)).messages;
+        final ask = tester.widget<DesignSystemButton>(
+          find.byKey(const Key('daily_os_day_open_planner_chat')),
+        );
+        expect(ask.label, messages.dailyOsPlannerChatOpen);
+        expect(ask.variant, DesignSystemButtonVariant.primary);
         expect(
-          find.byKey(const Key('daily_os_day_refine_composer')),
+          find.byKey(const Key('daily_os_day_stage_action')),
           findsNothing,
         );
-        expect(find.text(messages.dailyOsNextDayLockInCta), findsNothing);
-        final cta = find.byKey(const Key('daily_os_day_check_in_cta'));
-        expect(cta, findsOneWidget);
-        expect(find.byType(DayComposer), findsOneWidget);
-        await _sendCheckIn(tester, 'Finish the deck');
-        expect(checkIns, ['Finish the deck']);
 
         // The overflow menu offers no delete-plan entry without a plan.
         await tester.tap(find.byIcon(LottiIcons.moreVertical));
@@ -282,8 +261,6 @@ void main() {
             DayPage(
               draft: DraftPlan.emptyForDay(DateTime(2026, 5, 26)),
               hasPlan: false,
-              onSubmitCheckIn: (words, {audioId}) async =>
-                  fail('check-in must stay blocked'),
             ),
             setupStatus: const DailyOsSetupStatus(
               hasInferenceRoute: false,
@@ -307,11 +284,14 @@ void main() {
           find.text(messages.dailyOsSettingsSetupAction),
           findsNWidgets(2),
         );
-        expect(find.byType(DayComposer), findsNothing);
+        expect(
+          find.byKey(const Key('daily_os_day_open_planner_chat')),
+          findsNothing,
+        );
 
         // The footer's setup action is the design-system primary button.
         final setup = tester.widget<DesignSystemButton>(
-          find.byKey(const Key('daily_os_day_check_in_cta')),
+          find.byKey(const Key('daily_os_day_setup_action')),
         );
         expect(setup.variant, DesignSystemButtonVariant.primary);
         expect(setup.leadingIcon, LottiIcons.settings);
@@ -365,10 +345,10 @@ void main() {
     );
 
     testWidgets(
-      'using a retained recording targets the selected day workspace',
+      "using a retained recording says its words in the selected day's "
+      'planning chat, opened beside the day',
       (tester) async {
         _setSurface(tester);
-        final agent = RecordingDayAgent();
         final sourceCapturedAt = DateTime(2026, 7, 18, 8, 15);
         final selectedDay = DateTime(2026, 5, 26);
         final job = DayProcessingJob(
@@ -390,6 +370,7 @@ void main() {
           resultTranscript: 'Use this check-in for the selected day.',
           completedAt: sourceCapturedAt,
         );
+        final chat = _chatWorld(selectedDay);
         final entry = DayActivityEntry(
           id: 'activity-retained',
           kind: DayActivityEntryKind.recording,
@@ -404,7 +385,7 @@ void main() {
               hasPlan: false,
             ),
             activityEntries: [entry],
-            overrides: [dayAgentProvider.overrideWithValue(agent)],
+            overrides: chat.overrides,
           ),
         );
         await tester.pump();
@@ -420,143 +401,30 @@ void main() {
         await tester.tap(find.text(messages.dailyOsNextActivityUseToPlan));
         await tester.pump();
 
-        expect(agent.capturedAt, sourceCapturedAt);
-        expect(agent.capturedDayDate, selectedDay);
-        // The journal row hasn't landed for this entry, so the outbox job's
-        // audio reference keeps the capture correlated to its recording.
-        expect(agent.capturedAudioId, 'audio-retained');
+        verify(
+          () => chat.service.send(
+            day: selectedDay,
+            text: 'Use this check-in for the selected day.',
+          ),
+        ).called(1);
+        // Wide enough: the chat docks beside the day instead of covering it.
+        expect(find.byType(DayPlannerChatPane), findsOneWidget);
+        expect(find.byType(DayPage), findsOneWidget);
+        expect(
+          find.byKey(const Key('daily_os_day_open_planner_chat')),
+          findsNothing,
+        );
       },
     );
 
-    testWidgets('a submitted check-in retries its existing capture', (
-      tester,
-    ) async {
+    testWidgets('missing name stays discoverable without blocking the '
+        'planner', (tester) async {
       _setSurface(tester);
-      final captureService = MockDayAgentCaptureService();
-      when(
-        () => captureService.retryCapture('capture-activity'),
-      ).thenAnswer((_) async => true);
-      final capture = makeTestCapture(
-        id: 'capture-activity',
-        transcript: 'Retry this submitted check-in.',
-        capturedAt: DateTime(2026, 5, 26, 8),
-        dayId: 'dayplan-2026-05-26',
-      );
-      final entry = DayActivityEntry(
-        id: capture.id,
-        kind: DayActivityEntryKind.checkIn,
-        createdAt: capture.capturedAt,
-        capture: capture,
-      );
-
       await tester.pumpWidget(
         _wrap(
           DayPage(
             draft: DraftPlan.emptyForDay(DateTime(2026, 5, 26)),
             hasPlan: false,
-          ),
-          activityEntries: [entry],
-          overrides: [
-            agent_providers.dayAgentCaptureServiceProvider.overrideWithValue(
-              captureService,
-            ),
-          ],
-        ),
-      );
-      await tester.pump();
-      final messages = tester.element(find.byType(DayPage)).messages;
-
-      // The surface opens on the Day timeline; the recovery row lives on
-      // Activity.
-      tester
-          .widget<PlanViewToggle>(find.byType(PlanViewToggle))
-          .onChanged(PlanView.activity);
-      await tester.pump();
-      await tester.pump();
-      await tester.tap(find.text(messages.dailyOsNextActivityUseToPlan));
-      await tester.pump();
-
-      verify(() => captureService.retryCapture('capture-activity')).called(1);
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('a retained recording seeds refinement for an existing plan', (
-      tester,
-    ) async {
-      _setSurface(tester);
-      final agent = RecordingDayAgent(
-        diff: PlanDiff(
-          id: 'activity-refine-diff',
-          changes: const [],
-          updatedPlan: _drafted(),
-        ),
-      );
-      final capturedAt = DateTime(2026, 5, 26, 8);
-      final job = DayProcessingJob(
-        id: 'activity-refine-job',
-        status: DayProcessingJobStatus.succeeded,
-        dayId: 'dayplan-2026-05-26',
-        payload: const TranscribeAudioPayload(
-          activityEntryId: 'activity-refine',
-          recordingSessionId: 'activity-refine-session',
-          audioId: 'activity-refine-audio',
-          audioPath: '/tmp/activity-refine.wav',
-        ),
-        createdAt: capturedAt,
-        updatedAt: capturedAt,
-        requestedAt: capturedAt,
-        nextAttemptAt: capturedAt,
-        attempts: 1,
-        generation: 1,
-        resultTranscript: 'Make the afternoon lighter.',
-        completedAt: capturedAt,
-      );
-
-      await tester.pumpWidget(
-        _wrap(
-          DayPage(draft: _drafted()),
-          activityEntries: [
-            DayActivityEntry(
-              id: 'activity-refine',
-              kind: DayActivityEntryKind.recording,
-              createdAt: capturedAt,
-              processingJob: job,
-            ),
-          ],
-          overrides: [dayAgentProvider.overrideWithValue(agent)],
-        ),
-      );
-      await tester.pump();
-      tester
-          .widget<PlanViewToggle>(find.byType(PlanViewToggle))
-          .onChanged(PlanView.activity);
-      await tester.pump();
-      await tester.pump();
-      final messages = tester.element(find.byType(DayPage)).messages;
-      expect(find.byType(DayActivityView), findsOneWidget);
-      expect(find.text('Make the afternoon lighter.'), findsOneWidget);
-
-      await tester.tap(find.text(messages.dailyOsNextActivityUseToRefine));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 600));
-      await tester.pump();
-
-      expect(find.byType(RefineModalContent), findsOneWidget);
-      expect(agent.proposeCount, 1);
-      expect(agent.proposedTranscript, 'Make the afternoon lighter.');
-    });
-
-    testWidgets('missing name stays discoverable without blocking check-in', (
-      tester,
-    ) async {
-      _setSurface(tester);
-      final checkIns = <String>[];
-      await tester.pumpWidget(
-        _wrap(
-          DayPage(
-            draft: DraftPlan.emptyForDay(DateTime(2026, 5, 26)),
-            hasPlan: false,
-            onSubmitCheckIn: (words, {audioId}) async => checkIns.add(words),
           ),
           setupStatus: const DailyOsSetupStatus(
             hasInferenceRoute: true,
@@ -572,47 +440,65 @@ void main() {
         find.text(messages.dailyOsSettingsNameNudgeTitle),
         findsOneWidget,
       );
-      expect(find.byType(DayComposer), findsOneWidget);
-
-      await _sendCheckIn(tester, 'Finish the deck');
-      expect(checkIns, ['Finish the deck']);
+      expect(
+        find.byKey(const Key('daily_os_day_open_planner_chat')),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('the composer stays closed until setup status is known', (
-      tester,
-    ) async {
+    testWidgets('Ask your planner opens the chat beside a wide day, and its '
+        'close button puts the way in back', (tester) async {
       _setSurface(tester);
+      final day = DateTime(2026, 5, 26);
       await tester.pumpWidget(
         _wrap(
-          DayPage(
-            draft: DraftPlan.emptyForDay(DateTime(2026, 5, 26)),
-            hasPlan: false,
-            onSubmitCheckIn: (words, {audioId}) async =>
-                fail('no check-in before setup status is known'),
-          ),
-          setupStatus: null,
+          DayPage(draft: _drafted()),
+          overrides: _chatWorld(day).overrides,
         ),
       );
       await tester.pump();
+
+      await tester.tap(find.byKey(const Key('daily_os_day_open_planner_chat')));
+      await tester.pump();
       await tester.pump();
 
-      // The composer holds its place, so the footer does not jump, but takes
-      // no words: they would be lost if setup turns out to be missing.
-      expect(find.byType(DayComposer), findsOneWidget);
-      final field = find.descendant(
-        of: find.byType(DayComposer),
-        matching: find.byType(TextField),
-      );
-      expect(tester.widget<TextField>(field).enabled, isFalse);
-      // The mic stays in its place too, but cannot open a take.
+      expect(find.byType(DayPlannerChatPane), findsOneWidget);
+      // The day stays on screen next to its chat.
+      expect(find.byType(DayTimeline), findsOneWidget);
       expect(
-        tester
-            .widget<DesignSystemChatInputDisc>(
-              find.byKey(DesignSystemChatInputKeys.mic),
-            )
-            .onPressed,
-        isNull,
+        find.byKey(const Key('daily_os_day_open_planner_chat')),
+        findsNothing,
       );
+
+      await tester.tap(find.byKey(const Key('day_planner_chat_close')));
+      await tester.pump();
+
+      expect(find.byType(DayPlannerChatPane), findsNothing);
+      expect(
+        find.byKey(const Key('daily_os_day_open_planner_chat')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('on a narrow screen the chat opens as its own page over the '
+        'day', (tester) async {
+      setTestSurfaceSize(tester, const Size(400, 900));
+      final day = DateTime(2026, 5, 26);
+      await tester.pumpWidget(
+        _wrap(
+          DayPage(draft: _drafted()),
+          overrides: _chatWorld(day).overrides,
+          size: const Size(400, 900),
+        ),
+      );
+      await tester.pump();
+
+      await tester.tap(find.byKey(const Key('daily_os_day_open_planner_chat')));
+      await tester.pump();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+
+      expect(find.byType(DayPlannerChatPage), findsOneWidget);
     });
 
     testWidgets(
@@ -1451,19 +1337,20 @@ void main() {
       expect(find.byType(DayTimeline), findsOneWidget);
     });
 
-    testWidgets('a drafted day: Looks good beside the composer, quick '
-        'refinements over it', (tester) async {
+    testWidgets('a drafted day: Looks good beside the way into the chat', (
+      tester,
+    ) async {
       _setSurface(tester);
       await tester.pumpWidget(_wrap(DayPage(draft: _draftedWithReasons())));
       await tester.pump();
 
       final messages = tester.element(find.byType(DayPage)).messages;
-      final composer = find.byKey(const Key('daily_os_day_refine_composer'));
+      final footer = find.byType(DesignSystemGlassStrip);
       // The day's next step sits in the footer, in thumb reach — never in
       // the header.
       expect(
         find.descendant(
-          of: composer,
+          of: footer,
           matching: find.text(messages.dailyOsNextReviewLooksGood),
         ),
         findsOneWidget,
@@ -1476,39 +1363,26 @@ void main() {
         findsNothing,
       );
       expect(find.text(messages.dailyOsNextDayWrapUpCta), findsNothing);
-      expect(composer, findsOneWidget);
+      // With a plan, the chat is the second voice beside the day's step.
       expect(
-        find.descendant(
-          of: composer,
-          matching: find.text(messages.dailyOsNextRefineHeadlineIdle),
-        ),
-        findsOneWidget,
+        tester
+            .widget<DesignSystemButton>(
+              find.byKey(const Key('daily_os_day_open_planner_chat')),
+            )
+            .variant,
+        DesignSystemButtonVariant.secondary,
       );
-      // At rest the footer is just the field; the quick refinements come
-      // with its focus.
-      expect(find.text(messages.dailyOsNextReviewTooMuch), findsNothing);
-      await _focusRefineComposer(tester);
-      for (final chip in [
-        messages.dailyOsNextReviewTooMuch,
-        messages.dailyOsNextReviewMoveLighter,
-        messages.dailyOsNextReviewAddBuffer,
-      ]) {
-        expect(
-          find.descendant(of: composer, matching: find.text(chip)),
-          findsOneWidget,
-        );
-      }
       // The block reasons stay on the blocks, not repeated in the footer.
       expect(
         find.descendant(
-          of: find.byType(DesignSystemGlassStrip),
+          of: footer,
           matching: find.text('Morning is the strongest focus window.'),
         ),
         findsNothing,
       );
     });
 
-    testWidgets('a committed day: Wrap up beside the composer, no chips', (
+    testWidgets('a committed day: Wrap up beside the way into the chat', (
       tester,
     ) async {
       _setSurface(tester);
@@ -1520,17 +1394,16 @@ void main() {
       final messages = tester.element(find.byType(DayPage)).messages;
       expect(
         find.descendant(
-          of: find.byKey(const Key('daily_os_day_refine_composer')),
+          of: find.byType(DesignSystemGlassStrip),
           matching: find.text(messages.dailyOsNextDayWrapUpCta),
         ),
         findsOneWidget,
       );
       expect(find.text(messages.dailyOsNextReviewLooksGood), findsNothing);
       expect(
-        find.byKey(const Key('daily_os_day_refine_composer')),
+        find.byKey(const Key('daily_os_day_open_planner_chat')),
         findsOneWidget,
       );
-      expect(find.text(messages.dailyOsNextReviewTooMuch), findsNothing);
     });
 
     for (final state in [DayState.drafted, DayState.committed]) {
@@ -1584,19 +1457,11 @@ void main() {
 
         final messages = tester.element(find.byType(DayPage)).messages;
         expect(find.text(messages.dailyOsNextReviewLooksGood), findsOneWidget);
-        // At rest the footer is the field alone.
-        expect(find.text(messages.dailyOsNextReviewTooMuch), findsNothing);
-        // Focused, the chips join it — except at large text, which gives
-        // their room back to the day.
-        await _focusRefineComposer(tester);
         expect(
-          find.text(messages.dailyOsNextReviewTooMuch),
-          scale < 1.5 ? findsOneWidget : findsNothing,
-        );
-        expect(
-          find.byKey(const Key('daily_os_day_refine_composer')),
+          find.byKey(const Key('daily_os_day_open_planner_chat')),
           findsOneWidget,
         );
+        // Both buttons fit beside each other: no overflow.
         expect(tester.takeException(), isNull);
       });
     }
@@ -1668,14 +1533,17 @@ void main() {
       final bottomNavHeight = DesignSystemBottomNavigationBar.occupiedHeight(
         context,
       );
-      final composerBottom = tester
-          .getBottomLeft(
-            find.byKey(const Key('daily_os_day_refine_composer')),
-          )
-          .dy;
+      // The lowest footer button, wherever the footer stacks them.
+      final footerBottom = [
+        for (final key in const [
+          Key('daily_os_day_open_planner_chat'),
+          Key('daily_os_day_stage_action'),
+        ])
+          tester.getBottomLeft(find.byKey(key)).dy,
+      ].reduce((a, b) => a > b ? a : b);
 
       expect(
-        composerBottom,
+        footerBottom,
         lessThanOrEqualTo(phoneMediaQueryData.size.height - bottomNavHeight),
       );
     });
@@ -1799,160 +1667,6 @@ void main() {
 
         expect(popped, isTrue);
         expect(find.byType(DayPage), findsNothing);
-      },
-    );
-
-    testWidgets(
-      'words sent from the composer go straight into Refine over the day',
-      (tester) async {
-        final agent = RecordingDayAgent();
-        await _pumpDayPage(tester, draft: _drafted(), agent: agent);
-
-        await _sendRefineWords(tester, 'Move the run to the evening');
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 600));
-        await tester.pump();
-
-        expect(find.byType(DayPage), findsOneWidget);
-        expect(find.byType(RefineModalContent), findsOneWidget);
-        expect(agent.proposeCount, 1);
-        expect(agent.proposedTranscript, 'Move the run to the evening');
-      },
-    );
-
-    testWidgets('the composer empties once the Refine it opened is done', (
-      tester,
-    ) async {
-      final agent = RecordingDayAgent();
-      await _pumpDayPage(tester, draft: _drafted(), agent: agent);
-
-      await _sendRefineWords(tester, 'Lighter afternoon');
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 600));
-      Navigator.of(tester.element(find.byType(RefineModalContent))).pop();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 600));
-
-      final field = tester.widget<TextField>(
-        find.descendant(
-          of: find.byKey(const Key('daily_os_day_refine_composer')),
-          matching: find.byType(TextField),
-        ),
-      );
-      expect(field.controller!.text, isEmpty);
-    });
-
-    testWidgets(
-      'quick review action opens refine modal and submits its seeded prompt',
-      (tester) async {
-        final agent = RecordingDayAgent(
-          diff: PlanDiff(
-            id: 'quick_diff',
-            changes: const [],
-            updatedPlan: _draftedWithReasons(),
-          ),
-        );
-        final draft = _draftedWithReasons();
-        await _pumpDayPage(tester, draft: draft, agent: agent);
-
-        final messages = tester.element(find.byType(DayPage)).messages;
-        await _focusRefineComposer(tester);
-        await tester.tap(find.text(messages.dailyOsNextReviewTooMuch));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 600));
-        await tester.pump();
-
-        expect(find.byType(DayPage), findsOneWidget);
-        expect(find.byType(RefineModalContent), findsOneWidget);
-        expect(agent.proposeCount, 1);
-        expect(
-          agent.proposedTranscript,
-          messages.dailyOsNextReviewTooMuchPrompt,
-        );
-      },
-    );
-
-    for (final scenario in ['move lighter', 'add buffer']) {
-      testWidgets('quick review $scenario submits its seeded prompt', (
-        tester,
-      ) async {
-        final agent = RecordingDayAgent(
-          diff: PlanDiff(
-            id: 'quick_${scenario.replaceAll(' ', '_')}_diff',
-            changes: const [],
-            updatedPlan: _draftedWithReasons(),
-          ),
-        );
-        final draft = _draftedWithReasons();
-        await _pumpDayPage(tester, draft: draft, agent: agent);
-
-        final messages = tester.element(find.byType(DayPage)).messages;
-        final (label, prompt) = switch (scenario) {
-          'move lighter' => (
-            messages.dailyOsNextReviewMoveLighter,
-            messages.dailyOsNextReviewMoveLighterPrompt,
-          ),
-          'add buffer' => (
-            messages.dailyOsNextReviewAddBuffer,
-            messages.dailyOsNextReviewAddBufferPrompt,
-          ),
-          _ => throw StateError('unknown quick review scenario: $scenario'),
-        };
-
-        await _focusRefineComposer(tester);
-        await tester.tap(find.text(label));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 600));
-        await tester.pump();
-
-        expect(find.byType(DayPage), findsOneWidget);
-        expect(find.byType(RefineModalContent), findsOneWidget);
-        expect(agent.proposeCount, 1);
-        expect(agent.proposedTranscript, prompt);
-      });
-    }
-
-    testWidgets(
-      'accepted refine modal invalidates the current draft and keeps day page',
-      (tester) async {
-        _setSurface(tester);
-        final draft = _drafted();
-        final acceptedPlan = draft.copyWith(scheduledMinutes: 210);
-        final diff = PlanDiff(
-          id: 'diff_day',
-          changes: const [
-            PlanDiffChange(
-              id: 'chg_day',
-              kind: PlanDiffChangeKind.moved,
-              title: 'Move focus',
-              category: _category,
-              reason: 'one change resolves the modal',
-            ),
-          ],
-          updatedPlan: acceptedPlan,
-        );
-        final agent = RecordingDayAgent(diff: diff, acceptedPlan: acceptedPlan);
-        await _pumpDayPage(tester, draft: draft, agent: agent);
-
-        final messages = tester.element(find.byType(DayPage)).messages;
-        await _sendRefineWords(tester, 'Move focus');
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 600));
-
-        final element = tester.element(find.byType(RefineModalContent));
-        final container = ProviderScope.containerOf(element);
-        final notifier = container.read(
-          refineControllerProvider(draft).notifier,
-        );
-        await notifier.finishWithTranscript('move one thing');
-        await tester.pump();
-
-        await tester.tap(find.text(messages.dailyOsNextRefineAccept));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 600));
-
-        expect(find.byType(DayPage), findsOneWidget);
-        expect(find.byType(RefineModalContent), findsNothing);
       },
     );
 

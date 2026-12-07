@@ -19,6 +19,7 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_servi
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_shutdown_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_week_context_service.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_planner_chat_service.dart';
 import 'package:lotti/features/daily_os_next/state/actual_time_blocks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_processing_runtime_provider.dart';
 import 'package:lotti/get_it.dart';
@@ -50,6 +51,17 @@ DayAgentService dayAgentService(Ref ref) {
     onPersistedStateChanged: persistedStateChangedNotifier(notifications),
   );
 }
+
+/// Each day's planning chat: the user's turns to that day's planner.
+final dayPlannerChatServiceProvider = Provider<DayPlannerChatService>(
+  (ref) => DayPlannerChatService(
+    dayAgentService: ref.watch(dayAgentServiceProvider),
+    syncService: ref.watch(agentSyncServiceProvider),
+    orchestrator: ref.watch(wakeOrchestratorProvider),
+    notifications: ref.watch(updateNotificationsProvider),
+  ),
+  name: 'dayPlannerChatServiceProvider',
+);
 
 /// The Daily OS day-agent capture/reconcile service.
 final dayAgentCaptureServiceProvider = Provider<DayAgentCaptureService>(

@@ -3297,235 +3297,16 @@
   "dailyOsDayPlan": "Day Plan",
   "dailyOsDayViewPanelHide": "Hide day view",
   "dailyOsDayViewPanelShow": "Show day view",
-  "dailyOsEveningPlanAdd": "Add",
-  "dailyOsEveningPlanBannerMorning": "Your first step today",
-  "dailyOsEveningPlanBannerMorningCta": "Open plan",
-  "dailyOsEveningPlanBannerResume": "Your plan is still a draft",
-  "dailyOsEveningPlanBannerResumeCta": "Finish it",
   "dailyOsEveningPlanBannerStart": "Plan tomorrow, 3 minutes",
   "dailyOsEveningPlanBannerStartCta": "Plan now",
-  "dailyOsEveningPlanBudget": "Planned {planned} of {free} free",
-  "@dailyOsEveningPlanBudget": {
-    "placeholders": {
-      "planned": {
-        "type": "String"
-      },
-      "free": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsEveningPlanBudgetNoFree": "Planned: {planned}",
-  "@dailyOsEveningPlanBudgetNoFree": {
-    "placeholders": {
-      "planned": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsEveningPlanBudgetOver": "Planned {planned} of {free} free · over by {over}",
-  "@dailyOsEveningPlanBudgetOver": {
-    "placeholders": {
-      "planned": {
-        "type": "String"
-      },
-      "free": {
-        "type": "String"
-      },
-      "over": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsEveningPlanCapContinue": "Go on",
-  "dailyOsEveningPlanCapReached": "This has been a long session. Go on?",
-  "dailyOsEveningPlanChange": "Change",
-  "dailyOsEveningPlanChangePlan": "Change plan",
-  "dailyOsEveningPlanChipDue": "due",
-  "dailyOsEveningPlanChipGoal": "goal",
-  "dailyOsEveningPlanComposerHint": "Answer by voice or text",
-  "dailyOsEveningPlanCueAfter": "After {title}",
-  "@dailyOsEveningPlanCueAfter": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsEveningPlanCueAfterCoffee": "After coffee",
-  "dailyOsEveningPlanCueAfterLunch": "After lunch",
-  "dailyOsEveningPlanCueFirstThing": "First thing in the morning",
-  "dailyOsEveningPlanEstimateQuestion": "Roughly how long for {title}?",
-  "@dailyOsEveningPlanEstimateQuestion": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsEveningPlanEstimateTitle": "Estimate",
-  "dailyOsEveningPlanFailureNoModel": "I can't read spoken or typed answers without a model. The cards still work.",
-  "dailyOsEveningPlanFailureNotSaved": "That change wasn't saved. Try it again.",
-  "dailyOsEveningPlanFailureNotUnderstood": "I didn't get that. Your words are still here: try again or use the card.",
-  "dailyOsEveningPlanFirstStepHint": "About two minutes, e.g. open the file",
-  "dailyOsEveningPlanFirstStepLabel": "First small step",
-  "dailyOsEveningPlanFurtherLimit": "That is {count} — enough for one day. Untick one to swap.",
-  "@dailyOsEveningPlanFurtherLimit": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "dailyOsEveningPlanFurtherNone": "Nothing else",
-  "dailyOsEveningPlanFurtherQuestion": "What else fits? Two or three at most.",
-  "dailyOsEveningPlanFurtherTitle": "What else",
   "dailyOsEveningPlanGoalStatement": "Every evening, the next day gets a plan: one must-do and a few more.",
   "dailyOsEveningPlanGoalTitle": "Tomorrow is planned",
-  "dailyOsEveningPlanLeftoverDrop": "Drop",
-  "dailyOsEveningPlanLeftoverMove": "Another day",
-  "dailyOsEveningPlanLeftoverMovedTo": "Moved to {date}",
-  "@dailyOsEveningPlanLeftoverMovedTo": {
-    "placeholders": {
-      "date": {
-        "type": "DateTime",
-        "format": "MMMd"
-      }
-    }
-  },
-  "dailyOsEveningPlanLeftoversQuestion": "A few things are still open. What happens with each?",
-  "dailyOsEveningPlanLeftoversSummary": "{tomorrow} tomorrow · {moved} moved · {dropped} dropped",
-  "@dailyOsEveningPlanLeftoversSummary": {
-    "placeholders": {
-      "tomorrow": {
-        "type": "int"
-      },
-      "moved": {
-        "type": "int"
-      },
-      "dropped": {
-        "type": "int"
-      }
-    }
-  },
-  "dailyOsEveningPlanLeftoversTitle": "Leftovers",
-  "dailyOsEveningPlanLeftoverTomorrow": "Tomorrow",
-  "dailyOsEveningPlanMustDoLabel": "Must-do",
-  "dailyOsEveningPlanMustDoQuestion": "What is the one thing that has to happen?",
-  "dailyOsEveningPlanOpener": "What's on your mind for {day}?",
-  "@dailyOsEveningPlanOpener": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsEveningPlanOpenSource": "Open",
-  "dailyOsEveningPlanOutcomeDone": "Done",
-  "dailyOsEveningPlanOutcomeDropped": "Dropped",
-  "dailyOsEveningPlanOutcomeMoved": "Moved",
-  "dailyOsEveningPlanPageTitle": "Plan for {day}",
-  "@dailyOsEveningPlanPageTitle": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsEveningPlanReadBackFurther": "Also planned: {items}.",
-  "@dailyOsEveningPlanReadBackFurther": {
-    "placeholders": {
-      "items": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsEveningPlanReadBackMustDo": "Your must-do: {title}. Start: {cue}. First step: {step}.",
-  "@dailyOsEveningPlanReadBackMustDo": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      },
-      "cue": {
-        "type": "String"
-      },
-      "step": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsEveningPlanReadBackTotal": "That is {planned} of {free} free.",
-  "@dailyOsEveningPlanReadBackTotal": {
-    "placeholders": {
-      "planned": {
-        "type": "String"
-      },
-      "free": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsEveningPlanRemindOfferAction": "Remind me every evening",
-  "dailyOsEveningPlanRemindOfferBody": "I'll offer it once each evening. You can turn it off in the Daily OS settings.",
-  "dailyOsEveningPlanRemindOfferTitle": "Want this every evening?",
-  "dailyOsEveningPlanRemoveItem": "Remove {title}",
-  "@dailyOsEveningPlanRemoveItem": {
-    "placeholders": {
-      "title": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsEveningPlanSave": "Save plan",
   "dailyOsEveningPlanSettingsDescription": "A short chat that plans tomorrow: one must-do, a few more, and a first step.",
   "dailyOsEveningPlanSettingsEnable": "Offer it every evening",
   "dailyOsEveningPlanSettingsEnableDescription": "Adds a goal that is done each day you save a plan.",
   "dailyOsEveningPlanSettingsFollow": "Offer it right after this goal is done for the day",
   "dailyOsEveningPlanSettingsReminder": "Offer it at the latest at",
-  "dailyOsEveningPlanSkipToCards": "Skip to cards",
-  "dailyOsEveningPlanSomethingElse": "Something else",
-  "dailyOsEveningPlanSomethingElseHint": "In your own words",
-  "dailyOsEveningPlanSpaceAppointments": "On {day}: {appointments}.",
-  "@dailyOsEveningPlanSpaceAppointments": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      },
-      "appointments": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsEveningPlanSpaceFree": "About {free} free.",
-  "@dailyOsEveningPlanSpaceFree": {
-    "placeholders": {
-      "free": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsEveningPlanSpaceNoAppointments": "No appointments on {day}.",
-  "@dailyOsEveningPlanSpaceNoAppointments": {
-    "placeholders": {
-      "day": {
-        "type": "String"
-      }
-    }
-  },
   "dailyOsEveningPlanStartNow": "Plan tomorrow",
-  "dailyOsEveningPlanStartQuestion": "When do you start, and what is the first small step?",
-  "dailyOsEveningPlanStartSummary": "{cue}: {step}",
-  "@dailyOsEveningPlanStartSummary": {
-    "placeholders": {
-      "cue": {
-        "type": "String"
-      },
-      "step": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsEveningPlanStartTitle": "Start",
   "dailyOsEveningPlanTitle": "Evening plan",
   "dailyOsNextActivityActionFailed": "That action didn't finish. Your recording is still safe—try again.",
   "dailyOsNextActivityAgentActionFailed": "That action didn't finish. Nothing was lost—try again.",
@@ -3826,57 +3607,13 @@
       }
     }
   },
-  "dailyOsNextCaptureCaptured": "Got it.",
   "dailyOsNextCaptureDoneCta": "Done",
-  "dailyOsNextCaptureErrorAudioPersistFailed": "The recording couldn't be saved.",
-  "dailyOsNextCaptureErrorMicrophonePermissionDenied": "Microphone permission was denied.",
-  "dailyOsNextCaptureErrorNoAudioRecorded": "No audio was recorded.",
-  "dailyOsNextCaptureErrorRecordingSavedPendingTranscription": "Your recording is saved. Transcription couldn't finish.",
-  "dailyOsNextCaptureErrorRecordingStartFailed": "Recording could not start.",
-  "dailyOsNextCaptureHeadlineCaptured": "Does this look right?",
-  "dailyOsNextCaptureHeadlineLead": "What’s on your mind",
-  "dailyOsNextCaptureHeadlineListening": "I’m listening.",
-  "dailyOsNextCaptureHeadlineTail": "for today?",
-  "dailyOsNextCaptureHeadlineTailForDate": "for {date}?",
-  "@dailyOsNextCaptureHeadlineTailForDate": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsNextCaptureHeadlineTailTomorrow": "for tomorrow?",
-  "dailyOsNextCaptureHeadlineTailYesterday": "for yesterday?",
-  "dailyOsNextCaptureHeadlineTranscribing": "Writing that down…",
   "dailyOsNextCaptureIdleClick": "Click to talk",
-  "dailyOsNextCaptureIdleExample": "“Deep work this morning, a walk after lunch, emails before five.”",
-  "dailyOsNextCaptureIdleHint": "Tap to talk · type instead",
   "dailyOsNextCaptureIdleTalk": "Tap to talk",
-  "dailyOsNextCaptureListeningStatus": "Listening…",
-  "dailyOsNextCapturePastPrompt": "Anything you still want to track from {date}?",
-  "@dailyOsNextCapturePastPrompt": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsNextCaptureReconcileCta": "Review",
   "dailyOsNextCaptureRecordingSavedStatus": "Recording saved",
   "dailyOsNextCapturesPanelTitle": "Captures",
-  "dailyOsNextCaptureTranscribing": "Transcribing…",
-  "dailyOsNextCaptureTranscriptHint": "Fix anything the transcript got wrong before planning.",
-  "dailyOsNextCaptureTranscriptLabel": "Review transcript",
-  "dailyOsNextCaptureTypeInstead": "Type instead",
   "dailyOsNextCaptureVoiceButtonReset": "Start over",
-  "dailyOsNextCaptureVoiceButtonStart": "Start listening",
-  "dailyOsNextCaptureVoiceButtonStop": "Stop listening",
   "dailyOsNextCategoryFilterAll": "All categories",
-  "dailyOsNextCategoryFilterDescription": "Only categories enabled for day planning are surfaced for Daily OS automated processing.",
-  "dailyOsNextCategoryFilterEmpty": "No categories enabled for day planning yet.",
-  "dailyOsNextCategoryFilterIncludeAll": "Include all",
-  "dailyOsNextCategoryFilterTitle": "Processing categories",
-  "dailyOsNextCategoryFilterTooltip": "Choose Daily OS processing categories",
   "dailyOsNextCommitDone": "Plan committed",
   "dailyOsNextCommitFailed": "The plan couldn't be committed.",
   "dailyOsNextDayAgentStatusAttention": "Needs attention",
@@ -3901,12 +3638,10 @@
     }
   },
   "dailyOsNextDayBack": "Back",
-  "dailyOsNextDayComposerCheckInHint": "Talk or type a check‑in",
   "dailyOsNextDayDeleteDialogBody": "The drafted blocks for this day will be removed. Captures and their audio recordings stay in your journal.",
   "dailyOsNextDayDeleteDialogCancel": "Cancel",
   "dailyOsNextDayDeleteDialogConfirm": "Delete",
   "dailyOsNextDayDeleteDialogTitle": "Delete this plan?",
-  "dailyOsNextDayLockInCta": "Lock in",
   "dailyOsNextDayMenuDeletePlan": "Delete plan",
   "dailyOsNextDayMenuInspectAgent": "Inspect agent",
   "dailyOsNextDayMenuSettings": "Daily OS settings",
@@ -3928,113 +3663,12 @@
   "dailyOsNextDayRelationToday": "Today",
   "dailyOsNextDayRelationTomorrow": "Tomorrow",
   "dailyOsNextDayRelationYesterday": "Yesterday",
-  "dailyOsNextDayStartCheckIn": "Start check-in",
   "dailyOsNextDayTitle": "Your day",
   "dailyOsNextDayWhyChipLabel": "Why",
   "dailyOsNextDayWrapUpCta": "Wrap up",
-  "dailyOsNextDraftingBackToDecisions": "Back to decisions",
-  "dailyOsNextDraftingHeader": "Drafting your day…",
-  "dailyOsNextDraftingInternalsAttempt": "Attempt {attempt} of {max}",
-  "@dailyOsNextDraftingInternalsAttempt": {
-    "placeholders": {
-      "attempt": {
-        "type": "int"
-      },
-      "max": {
-        "type": "int"
-      }
-    }
-  },
-  "dailyOsNextDraftingInternalsLastError": "Last attempt: {error}",
-  "@dailyOsNextDraftingInternalsLastError": {
-    "placeholders": {
-      "error": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsNextDraftingInternalsModel": "Model",
-  "dailyOsNextDraftingInternalsTime": "Time",
-  "dailyOsNextDraftingInternalsTokens": "Tokens",
-  "dailyOsNextDraftingInternalsTokensValue": "{input} in · {output} out",
-  "@dailyOsNextDraftingInternalsTokensValue": {
-    "placeholders": {
-      "input": {
-        "type": "String"
-      },
-      "output": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsNextDraftingInternalsTools": "Tool calls",
-  "dailyOsNextDraftingNudgeAccept": "Yes, protect mornings",
-  "dailyOsNextDraftingNudgeDecline": "Not today",
-  "dailyOsNextDraftingProgressBlocks": "Drafting blocks",
-  "dailyOsNextDraftingProgressQueued": "Queued",
-  "dailyOsNextDraftingProgressReading": "Reading check-in",
-  "dailyOsNextDraftingProgressSaving": "Saving plan",
-  "dailyOsNextDraftingRecoveryBody": "The wake did not produce a plan. Try again, or go back and adjust the decisions before drafting.",
-  "dailyOsNextDraftingRecoveryTitle": "Drafting stalled",
   "dailyOsNextDraftingRetry": "Try again",
-  "dailyOsNextDraftingSeconds": "{seconds} s",
-  "@dailyOsNextDraftingSeconds": {
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsNextDraftingStepContext": "Reading your check-in and tasks…",
-  "dailyOsNextDraftingStepDone": "Plan ready",
-  "dailyOsNextDraftingStepFailed": "This attempt failed",
-  "dailyOsNextDraftingStepMemory": "Compacting the agent's memory…",
-  "dailyOsNextDraftingStepModel": "Waiting for the model, call {count}…",
-  "@dailyOsNextDraftingStepModel": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "dailyOsNextDraftingStepPrompt": "Assembling the prompt…",
-  "dailyOsNextDraftingStepRetrying": "Retrying in {seconds} s…",
-  "@dailyOsNextDraftingStepRetrying": {
-    "placeholders": {
-      "seconds": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsNextDraftingStepSaving": "Saving your plan…",
-  "dailyOsNextDraftingStepTool": "Running {tool}…",
-  "@dailyOsNextDraftingStepTool": {
-    "placeholders": {
-      "tool": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsNextDraftingStepWaiting": "Waiting for the agent to start…",
-  "dailyOsNextDraftingTimingContext": "context",
-  "dailyOsNextDraftingTimingMemory": "memory",
-  "dailyOsNextDraftingTimingModel": "model",
-  "dailyOsNextDraftingTimingPrompt": "prompt",
-  "dailyOsNextDraftingTimingSaving": "saving",
-  "dailyOsNextDraftingTimingTools": "tools",
   "dailyOsNextEditTitleHint": "Edit title",
   "dailyOsNextGenericError": "Something went wrong. Try again in a moment.",
-  "dailyOsNextGreetingAfternoon": "Good afternoon.",
-  "dailyOsNextGreetingEvening": "Good evening.",
-  "dailyOsNextGreetingHiName": "Hi {name}",
-  "@dailyOsNextGreetingHiName": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsNextGreetingMorning": "Good morning.",
   "dailyOsNextKnowledgeNudge": "{count, plural, one{1 thing I noticed — review} other{{count} things I noticed — review}}",
   "@dailyOsNextKnowledgeNudge": {
     "placeholders": {
@@ -4043,7 +3677,6 @@
       }
     }
   },
-  "dailyOsNextParsedCardBreakLinkTooltip": "Break link",
   "dailyOsNextPlanChangesFailedNotificationBody": "Open Lotti to see what happened and try again.",
   "dailyOsNextPlanChangesFailedNotificationTitle": "Your plan changes didn't finish",
   "dailyOsNextPlanChangesReadyNotificationBody": "The proposed changes are waiting for your review.",
@@ -4055,66 +3688,12 @@
   "dailyOsNextPlanViewActivity": "Activity",
   "dailyOsNextPlanViewAgenda": "Agenda",
   "dailyOsNextPlanViewDay": "Day",
-  "dailyOsNextReconcileBadgeMatched": "Matched",
-  "dailyOsNextReconcileBadgeNew": "New",
-  "dailyOsNextReconcileBadgeUpdate": "Update",
-  "dailyOsNextReconcileBuildDayCta": "Build my day",
-  "dailyOsNextReconcileDecideOverline": "Worth deciding on",
-  "dailyOsNextReconcileDecisionProgress": "{decided} of {total} reviewed",
-  "@dailyOsNextReconcileDecisionProgress": {
-    "placeholders": {
-      "decided": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "dailyOsNextReconcileDefaultBehaviorHint": "Review the cards before building your day. Chosen actions feed into the plan; cards left alone stay as they are.",
-  "dailyOsNextReconcileError": "Something went wrong: {detail}",
-  "@dailyOsNextReconcileError": {
-    "placeholders": {
-      "detail": {
-        "type": "String",
-        "example": "Network unreachable"
-      }
-    }
-  },
-  "dailyOsNextReconcileHeadline": "Here’s what I heard.",
-  "dailyOsNextReconcileHeardEmpty": "Capture cards will appear here once parsing finishes.",
-  "dailyOsNextReconcileHeardOverline": "Heard",
-  "dailyOsNextReconcileLowConfidence": "low confidence",
-  "dailyOsNextReconcileProcessing": "Listening back and matching your day…",
-  "dailyOsNextReconcileReRecord": "Re-record",
-  "dailyOsNextReconcileVoiceHint": "Review decisions before building your day",
   "dailyOsNextRefineAccept": "Accept",
-  "dailyOsNextRefineCurrentPlan": "Current plan",
   "dailyOsNextRefineDiffAdded": "Added",
   "dailyOsNextRefineDiffDropped": "Dropped",
   "dailyOsNextRefineDiffMoved": "Moved",
-  "dailyOsNextRefineHeadlineDiffReady": "Here’s what I’d change.",
-  "dailyOsNextRefineHeadlineIdle": "What should change?",
-  "dailyOsNextRefineHeadlineThinking": "Reworking your plan…",
-  "dailyOsNextRefineKeepChanges": "Keep changes",
-  "dailyOsNextRefineKeepTalking": "Keep talking",
-  "dailyOsNextRefineNoChanges": "No plan changes came back. Reword it and try again.",
-  "dailyOsNextRefineOverline": "Refinement",
-  "dailyOsNextRefineRevert": "Revert",
-  "dailyOsNextRefineStatusAccepted": "Locked in.",
-  "dailyOsNextRefineStatusDiffReady": "Here's what changed.",
-  "dailyOsNextRefineStatusIdle": "Tap to talk.",
-  "dailyOsNextRefineStatusListening": "Listening…",
-  "dailyOsNextRefineStatusThinking": "Reworking the plan…",
-  "dailyOsNextRefineTitle": "Refine the plan",
   "dailyOsNextRenameFailed": "Couldn't rename — try again.",
-  "dailyOsNextReviewAddBuffer": "Add buffer",
-  "dailyOsNextReviewAddBufferPrompt": "Add a realistic buffer between the planned blocks, especially around transitions and after demanding work.",
   "dailyOsNextReviewLooksGood": "Looks good",
-  "dailyOsNextReviewMoveLighter": "Move lighter",
-  "dailyOsNextReviewMoveLighterPrompt": "Move the lighter or lower-energy work later, and keep the strongest focus window for the most demanding task.",
-  "dailyOsNextReviewTooMuch": "Too much",
-  "dailyOsNextReviewTooMuchPrompt": "This plan is too much for today. Reduce the load, protect breathing room, and keep only the most important blocks.",
   "dailyOsNextShutdownCarryoverDrop": "Drop",
   "dailyOsNextShutdownCarryoverDropped": "Dropped",
   "dailyOsNextShutdownCarryoverEmpty": "Nothing carries forward.",
@@ -4177,46 +3756,6 @@
   "dailyOsNextShutdownTomorrowError": "The note for tomorrow couldn't be written.",
   "dailyOsNextShutdownTomorrowNoProvider": "Set up an AI provider to get a note for tomorrow.",
   "dailyOsNextShutdownTomorrowOverline": "For tomorrow",
-  "dailyOsNextStateDueOnDate": "Due {date}",
-  "@dailyOsNextStateDueOnDate": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsNextStateDueToday": "Due today",
-  "dailyOsNextStateInProgress": "{count, plural, =0{In progress} =1{In progress · 1 session} other{In progress · {count} sessions}}",
-  "@dailyOsNextStateInProgress": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
-  "dailyOsNextStateOverdue": "{days, plural, =0{Overdue} =1{Overdue · 1 day} other{Overdue · {days} days}}",
-  "@dailyOsNextStateOverdue": {
-    "placeholders": {
-      "days": {
-        "type": "int",
-        "example": "3"
-      }
-    }
-  },
-  "dailyOsNextStateOverdueOnDate": "{days, plural, =0{Overdue on {date}} =1{Overdue by 1 day on {date}} other{Overdue by {days} days on {date}}}",
-  "@dailyOsNextStateOverdueOnDate": {
-    "placeholders": {
-      "days": {
-        "type": "int",
-        "example": "3"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsNextStateRecurringMissed": "Recurring · missed",
   "dailyOsNextTimelineActual": "Actual",
   "dailyOsNextTimelineArrange": "Arrange blocks",
   "dailyOsNextTimelineArrangeShort": "Arrange",
@@ -4268,17 +3807,6 @@
     }
   },
   "dailyOsNextTimeSpentTitle": "Today so far",
-  "dailyOsNextTimeSpentTitlePast": "Time spent",
-  "dailyOsNextTriageConfirmDefer": "Deferred",
-  "dailyOsNextTriageConfirmDone": "Marked done",
-  "dailyOsNextTriageConfirmDoNow": "Done now",
-  "dailyOsNextTriageConfirmDrop": "Dropped",
-  "dailyOsNextTriageConfirmToday": "Added to today",
-  "dailyOsNextTriageDefer": "Defer",
-  "dailyOsNextTriageDone": "Done",
-  "dailyOsNextTriageDoNow": "Do now",
-  "dailyOsNextTriageDrop": "Drop",
-  "dailyOsNextTriageToday": "Today",
   "dailyOsNextUncommitFailed": "Couldn't undo — the plan stays committed.",
   "dailyOsNextWeekStripNextWeek": "Next week",
   "dailyOsNextWeekStripPreviousWeek": "Previous week",
@@ -4292,13 +3820,13 @@
       }
     }
   },
-  "dailyOsOnboardingCoachCapture": "Say what's pulling at your attention.",
-  "dailyOsOnboardingCoachDrafting": "The planner is creating any new tasks and fitting the work into your day.",
-  "dailyOsOnboardingCoachReconcile": "Choose what belongs in today. New items become tasks when you build the day.",
-  "dailyOsOnboardingSpotlightAction": "Try it",
-  "dailyOsOnboardingSpotlightDismiss": "Not now",
-  "dailyOsOnboardingSpotlightMessage": "Tap here and say what's on your mind — I'll turn it into a task and build your day around it.",
-  "dailyOsOnboardingSpotlightTitle": "Turn talk into a plan",
+  "dailyOsPlannerChatClose": "Close the chat",
+  "dailyOsPlannerChatEmpty": "Tell me what this day should hold. I'll draft the plan beside you and change it as we talk.",
+  "dailyOsPlannerChatHint": "Tell me what the day needs…",
+  "dailyOsPlannerChatOpen": "Ask your planner",
+  "dailyOsPlannerChatProposed": "Proposed changes",
+  "dailyOsPlannerChatSending": "Planning…",
+  "dailyOsPlannerChatTitle": "Planner",
   "dailyOsSettingsChooseModelDescription": "Override only the planner's thinking model.",
   "dailyOsSettingsChooseModelTitle": "Choose model override",
   "dailyOsSettingsChooseProfileDescription": "Override the full inference profile for this planner.",

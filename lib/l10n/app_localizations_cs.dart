@@ -4855,122 +4855,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsDayViewPanelShow => 'Zobrazit denní přehled';
 
   @override
-  String get dailyOsEveningPlanAdd => 'Přidat';
-
-  @override
-  String get dailyOsEveningPlanBannerMorning => 'Tvůj první krok dnes';
-
-  @override
-  String get dailyOsEveningPlanBannerMorningCta => 'Otevřít plán';
-
-  @override
-  String get dailyOsEveningPlanBannerResume => 'Tvůj plán je zatím jen koncept';
-
-  @override
-  String get dailyOsEveningPlanBannerResumeCta => 'Dokončit';
-
-  @override
   String get dailyOsEveningPlanBannerStart => 'Naplánuj zítřek, 3 minuty';
 
   @override
   String get dailyOsEveningPlanBannerStartCta => 'Naplánovat';
-
-  @override
-  String dailyOsEveningPlanBudget(String planned, String free) {
-    return 'Naplánováno $planned z $free volného času';
-  }
-
-  @override
-  String dailyOsEveningPlanBudgetNoFree(String planned) {
-    return 'Naplánováno: $planned';
-  }
-
-  @override
-  String dailyOsEveningPlanBudgetOver(
-    String planned,
-    String free,
-    String over,
-  ) {
-    return 'Naplánováno $planned z $free volného času · o $over víc';
-  }
-
-  @override
-  String get dailyOsEveningPlanCapContinue => 'Pokračovat';
-
-  @override
-  String get dailyOsEveningPlanCapReached =>
-      'Tohle už je dlouhé sezení. Pokračovat?';
-
-  @override
-  String get dailyOsEveningPlanChange => 'Změnit';
-
-  @override
-  String get dailyOsEveningPlanChangePlan => 'Změnit plán';
-
-  @override
-  String get dailyOsEveningPlanChipDue => 'termín';
-
-  @override
-  String get dailyOsEveningPlanChipGoal => 'cíl';
-
-  @override
-  String get dailyOsEveningPlanComposerHint => 'Odpověz hlasem nebo textem';
-
-  @override
-  String dailyOsEveningPlanCueAfter(String title) {
-    return 'Po: $title';
-  }
-
-  @override
-  String get dailyOsEveningPlanCueAfterCoffee => 'Po kávě';
-
-  @override
-  String get dailyOsEveningPlanCueAfterLunch => 'Po obědě';
-
-  @override
-  String get dailyOsEveningPlanCueFirstThing => 'Hned ráno';
-
-  @override
-  String dailyOsEveningPlanEstimateQuestion(String title) {
-    return 'Jak dlouho zhruba zabere $title?';
-  }
-
-  @override
-  String get dailyOsEveningPlanEstimateTitle => 'Odhad';
-
-  @override
-  String get dailyOsEveningPlanFailureNoModel =>
-      'Bez modelu neumím číst mluvené ani psané odpovědi. Karty fungují dál.';
-
-  @override
-  String get dailyOsEveningPlanFailureNotSaved =>
-      'Tahle změna se neuložila. Zkus to znovu.';
-
-  @override
-  String get dailyOsEveningPlanFailureNotUnderstood =>
-      'Tomu nerozumím. Tvoje slova tu zůstala: zkus to znovu nebo použij kartu.';
-
-  @override
-  String get dailyOsEveningPlanFirstStepHint =>
-      'Asi dvě minuty, např. otevřít soubor';
-
-  @override
-  String get dailyOsEveningPlanFirstStepLabel => 'První malý krok';
-
-  @override
-  String dailyOsEveningPlanFurtherLimit(int count) {
-    return 'To je $count – na jeden den dost. Jednu odznač a vyměň ji.';
-  }
-
-  @override
-  String get dailyOsEveningPlanFurtherNone => 'Nic dalšího';
-
-  @override
-  String get dailyOsEveningPlanFurtherQuestion =>
-      'Co se ještě vejde? Nejvýš dvě nebo tři věci.';
-
-  @override
-  String get dailyOsEveningPlanFurtherTitle => 'Co dál';
 
   @override
   String get dailyOsEveningPlanGoalStatement =>
@@ -4978,105 +4866,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get dailyOsEveningPlanGoalTitle => 'Zítřek je naplánovaný';
-
-  @override
-  String get dailyOsEveningPlanLeftoverDrop => 'Vypustit';
-
-  @override
-  String get dailyOsEveningPlanLeftoverMove => 'Jiný den';
-
-  @override
-  String dailyOsEveningPlanLeftoverMovedTo(DateTime date) {
-    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMd(localeName);
-    final String dateString = dateDateFormat.format(date);
-
-    return 'Přesunuto na $dateString';
-  }
-
-  @override
-  String get dailyOsEveningPlanLeftoversQuestion =>
-      'Pár věcí je ještě otevřených. Co s nimi?';
-
-  @override
-  String dailyOsEveningPlanLeftoversSummary(
-    int tomorrow,
-    int moved,
-    int dropped,
-  ) {
-    return 'zítra $tomorrow · přesunuto $moved · vypuštěno $dropped';
-  }
-
-  @override
-  String get dailyOsEveningPlanLeftoversTitle => 'Zbylo z dneška';
-
-  @override
-  String get dailyOsEveningPlanLeftoverTomorrow => 'Zítra';
-
-  @override
-  String get dailyOsEveningPlanMustDoLabel => 'Nutné';
-
-  @override
-  String get dailyOsEveningPlanMustDoQuestion =>
-      'Která jedna věc se musí stát?';
-
-  @override
-  String dailyOsEveningPlanOpener(String day) {
-    return 'Plánujeme den: $day. Co máš v hlavě?';
-  }
-
-  @override
-  String get dailyOsEveningPlanOpenSource => 'Otevřít';
-
-  @override
-  String get dailyOsEveningPlanOutcomeDone => 'Hotovo';
-
-  @override
-  String get dailyOsEveningPlanOutcomeDropped => 'Vypuštěno';
-
-  @override
-  String get dailyOsEveningPlanOutcomeMoved => 'Přesunuto';
-
-  @override
-  String dailyOsEveningPlanPageTitle(String day) {
-    return 'Plán: $day';
-  }
-
-  @override
-  String dailyOsEveningPlanReadBackFurther(String items) {
-    return 'Dále v plánu: $items.';
-  }
-
-  @override
-  String dailyOsEveningPlanReadBackMustDo(
-    String title,
-    String cue,
-    String step,
-  ) {
-    return 'Nutná věc: $title. Začátek: $cue. První krok: $step.';
-  }
-
-  @override
-  String dailyOsEveningPlanReadBackTotal(String planned, String free) {
-    return 'To je $planned z $free volného času.';
-  }
-
-  @override
-  String get dailyOsEveningPlanRemindOfferAction => 'Připomínat každý večer';
-
-  @override
-  String get dailyOsEveningPlanRemindOfferBody =>
-      'Nabídnu ti to jednou za večer. Vypnout to můžeš v nastavení Daily OS.';
-
-  @override
-  String get dailyOsEveningPlanRemindOfferTitle => 'Chceš to každý večer?';
-
-  @override
-  String dailyOsEveningPlanRemoveItem(String title) {
-    return 'Odebrat $title';
-  }
-
-  @override
-  String get dailyOsEveningPlanSave => 'Uložit plán';
 
   @override
   String get dailyOsEveningPlanSettingsDescription =>
@@ -5097,43 +4886,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsEveningPlanSettingsReminder => 'Nabídnout nejpozději v';
 
   @override
-  String get dailyOsEveningPlanSkipToCards => 'Přejít na karty';
-
-  @override
-  String get dailyOsEveningPlanSomethingElse => 'Něco jiného';
-
-  @override
-  String get dailyOsEveningPlanSomethingElseHint => 'Vlastními slovy';
-
-  @override
-  String dailyOsEveningPlanSpaceAppointments(String day, String appointments) {
-    return 'Schůzky ($day): $appointments.';
-  }
-
-  @override
-  String dailyOsEveningPlanSpaceFree(String free) {
-    return 'Volno je asi $free.';
-  }
-
-  @override
-  String dailyOsEveningPlanSpaceNoAppointments(String day) {
-    return 'Žádné schůzky ($day).';
-  }
-
-  @override
   String get dailyOsEveningPlanStartNow => 'Naplánovat zítřek';
-
-  @override
-  String get dailyOsEveningPlanStartQuestion =>
-      'Kdy začneš a jaký je první malý krok?';
-
-  @override
-  String dailyOsEveningPlanStartSummary(String cue, String step) {
-    return '$cue: $step';
-  }
-
-  @override
-  String get dailyOsEveningPlanStartTitle => 'Začátek';
 
   @override
   String get dailyOsEveningPlanTitle => 'Večerní plán';
@@ -5528,81 +5281,13 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get dailyOsNextCaptureCaptured => 'Rozumím.';
-
-  @override
   String get dailyOsNextCaptureDoneCta => 'Hotovo';
-
-  @override
-  String get dailyOsNextCaptureErrorAudioPersistFailed =>
-      'Nahrávku se nepodařilo uložit.';
-
-  @override
-  String get dailyOsNextCaptureErrorMicrophonePermissionDenied =>
-      'Přístup k mikrofonu byl odepřen.';
-
-  @override
-  String get dailyOsNextCaptureErrorNoAudioRecorded =>
-      'Nebylo nahráno žádné audio.';
-
-  @override
-  String get dailyOsNextCaptureErrorRecordingSavedPendingTranscription =>
-      'Nahrávka je uložená. Přepis se nepodařilo dokončit.';
-
-  @override
-  String get dailyOsNextCaptureErrorRecordingStartFailed =>
-      'Nahrávání se nepodařilo spustit.';
-
-  @override
-  String get dailyOsNextCaptureHeadlineCaptured => 'Sedí to takhle?';
-
-  @override
-  String get dailyOsNextCaptureHeadlineLead => 'Co máš dnes';
-
-  @override
-  String get dailyOsNextCaptureHeadlineListening => 'Poslouchám.';
-
-  @override
-  String get dailyOsNextCaptureHeadlineTail => 'na mysli?';
-
-  @override
-  String dailyOsNextCaptureHeadlineTailForDate(String date) {
-    return 'na $date?';
-  }
-
-  @override
-  String get dailyOsNextCaptureHeadlineTailTomorrow => 'na zítra?';
-
-  @override
-  String get dailyOsNextCaptureHeadlineTailYesterday => 'na včera?';
-
-  @override
-  String get dailyOsNextCaptureHeadlineTranscribing => 'Zapisuji…';
 
   @override
   String get dailyOsNextCaptureIdleClick => 'Klikni a mluv';
 
   @override
-  String get dailyOsNextCaptureIdleExample =>
-      '„Dopoledne hluboká práce, po obědě procházka, e-maily do pěti.“';
-
-  @override
-  String get dailyOsNextCaptureIdleHint =>
-      'Klepni pro mluvení · místo toho napiš';
-
-  @override
   String get dailyOsNextCaptureIdleTalk => 'Klepni pro mluvení';
-
-  @override
-  String get dailyOsNextCaptureListeningStatus => 'Poslouchám…';
-
-  @override
-  String dailyOsNextCapturePastPrompt(String date) {
-    return 'Chceš ještě něco zapsat k $date?';
-  }
-
-  @override
-  String get dailyOsNextCaptureReconcileCta => 'Zkontrolovat';
 
   @override
   String get dailyOsNextCaptureRecordingSavedStatus => 'Nahrávka je uložená';
@@ -5611,47 +5296,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextCapturesPanelTitle => 'Záznamy';
 
   @override
-  String get dailyOsNextCaptureTranscribing => 'Přepisuji…';
-
-  @override
-  String get dailyOsNextCaptureTranscriptHint =>
-      'Oprav cokoli, co přepis spletl, než začne plánování.';
-
-  @override
-  String get dailyOsNextCaptureTranscriptLabel => 'Zkontroluj přepis';
-
-  @override
-  String get dailyOsNextCaptureTypeInstead => 'Místo toho napiš';
-
-  @override
   String get dailyOsNextCaptureVoiceButtonReset => 'Začít znovu';
 
   @override
-  String get dailyOsNextCaptureVoiceButtonStart => 'Začít poslouchat';
-
-  @override
-  String get dailyOsNextCaptureVoiceButtonStop => 'Zastavit';
-
-  @override
   String get dailyOsNextCategoryFilterAll => 'Všechny kategorie';
-
-  @override
-  String get dailyOsNextCategoryFilterDescription =>
-      'Automatické zpracování Daily OS používá jen kategorie zapnuté pro denní plánování.';
-
-  @override
-  String get dailyOsNextCategoryFilterEmpty =>
-      'Zatím nejsou aktivované žádné kategorie pro denní plánování.';
-
-  @override
-  String get dailyOsNextCategoryFilterIncludeAll => 'Zahrnout vše';
-
-  @override
-  String get dailyOsNextCategoryFilterTitle => 'Kategorie ke zpracování';
-
-  @override
-  String get dailyOsNextCategoryFilterTooltip =>
-      'Vybrat kategorie pro zpracování v Daily OS';
 
   @override
   String get dailyOsNextCommitDone => 'Plán potvrzen';
@@ -5677,9 +5325,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextDayBack => 'Zpět';
 
   @override
-  String get dailyOsNextDayComposerCheckInHint => 'Namluv nebo napiš check‑in';
-
-  @override
   String get dailyOsNextDayDeleteDialogBody =>
       'Naplánované bloky pro tento den budou odstraněny. Tvoje záznamy a jejich audio nahrávky zůstávají v tvém deníku.';
 
@@ -5691,9 +5336,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get dailyOsNextDayDeleteDialogTitle => 'Smazat tento plán?';
-
-  @override
-  String get dailyOsNextDayLockInCta => 'Uzamknout';
 
   @override
   String get dailyOsNextDayMenuDeletePlan => 'Smazat plán';
@@ -5722,9 +5364,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextDayRelationYesterday => 'Včera';
 
   @override
-  String get dailyOsNextDayStartCheckIn => 'Začít check-in';
-
-  @override
   String get dailyOsNextDayTitle => 'Tvůj den';
 
   @override
@@ -5734,124 +5373,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextDayWrapUpCta => 'Ukončit';
 
   @override
-  String get dailyOsNextDraftingBackToDecisions => 'Zpět k rozhodnutím';
-
-  @override
-  String get dailyOsNextDraftingHeader => 'Připravuji tvůj den…';
-
-  @override
-  String dailyOsNextDraftingInternalsAttempt(int attempt, int max) {
-    return 'Pokus $attempt z $max';
-  }
-
-  @override
-  String dailyOsNextDraftingInternalsLastError(String error) {
-    return 'Poslední pokus: $error';
-  }
-
-  @override
-  String get dailyOsNextDraftingInternalsModel => 'Model';
-
-  @override
-  String get dailyOsNextDraftingInternalsTime => 'Čas';
-
-  @override
-  String get dailyOsNextDraftingInternalsTokens => 'Tokeny';
-
-  @override
-  String dailyOsNextDraftingInternalsTokensValue(String input, String output) {
-    return '$input vstup · $output výstup';
-  }
-
-  @override
-  String get dailyOsNextDraftingInternalsTools => 'Volání nástrojů';
-
-  @override
-  String get dailyOsNextDraftingNudgeAccept => 'Ano, chraň ranní hodiny';
-
-  @override
-  String get dailyOsNextDraftingNudgeDecline => 'Dnes ne';
-
-  @override
-  String get dailyOsNextDraftingProgressBlocks => 'Skládám bloky';
-
-  @override
-  String get dailyOsNextDraftingProgressQueued => 'Ve frontě';
-
-  @override
-  String get dailyOsNextDraftingProgressReading => 'Čtu check-in';
-
-  @override
-  String get dailyOsNextDraftingProgressSaving => 'Ukládám plán';
-
-  @override
-  String get dailyOsNextDraftingRecoveryBody =>
-      'Probuzení nevytvořilo plán. Zkus to znovu, nebo se vrať a uprav rozhodnutí před plánováním.';
-
-  @override
-  String get dailyOsNextDraftingRecoveryTitle => 'Plánování se zaseklo';
-
-  @override
   String get dailyOsNextDraftingRetry => 'Zkusit znovu';
-
-  @override
-  String dailyOsNextDraftingSeconds(String seconds) {
-    return '$seconds s';
-  }
-
-  @override
-  String get dailyOsNextDraftingStepContext => 'Čtu tvůj check-in a úkoly…';
-
-  @override
-  String get dailyOsNextDraftingStepDone => 'Plán je hotový';
-
-  @override
-  String get dailyOsNextDraftingStepFailed => 'Tento pokus selhal';
-
-  @override
-  String get dailyOsNextDraftingStepMemory => 'Zhušťuji paměť agenta…';
-
-  @override
-  String dailyOsNextDraftingStepModel(int count) {
-    return 'Čekám na model, volání $count…';
-  }
-
-  @override
-  String get dailyOsNextDraftingStepPrompt => 'Skládám prompt…';
-
-  @override
-  String dailyOsNextDraftingStepRetrying(String seconds) {
-    return 'Další pokus za $seconds s…';
-  }
-
-  @override
-  String get dailyOsNextDraftingStepSaving => 'Ukládám tvůj plán…';
-
-  @override
-  String dailyOsNextDraftingStepTool(String tool) {
-    return 'Spouštím $tool…';
-  }
-
-  @override
-  String get dailyOsNextDraftingStepWaiting => 'Čekám, až se agent spustí…';
-
-  @override
-  String get dailyOsNextDraftingTimingContext => 'kontext';
-
-  @override
-  String get dailyOsNextDraftingTimingMemory => 'paměť';
-
-  @override
-  String get dailyOsNextDraftingTimingModel => 'model';
-
-  @override
-  String get dailyOsNextDraftingTimingPrompt => 'prompt';
-
-  @override
-  String get dailyOsNextDraftingTimingSaving => 'ukládání';
-
-  @override
-  String get dailyOsNextDraftingTimingTools => 'nástroje';
 
   @override
   String get dailyOsNextEditTitleHint => 'Upravit název';
@@ -5859,20 +5381,6 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get dailyOsNextGenericError =>
       'Něco se pokazilo. Zkus to za chvíli znovu.';
-
-  @override
-  String get dailyOsNextGreetingAfternoon => 'Dobré odpoledne.';
-
-  @override
-  String get dailyOsNextGreetingEvening => 'Dobrý večer.';
-
-  @override
-  String dailyOsNextGreetingHiName(String name) {
-    return 'Ahoj $name';
-  }
-
-  @override
-  String get dailyOsNextGreetingMorning => 'Dobré ráno.';
 
   @override
   String dailyOsNextKnowledgeNudge(int count) {
@@ -5885,9 +5393,6 @@ class AppLocalizationsCs extends AppLocalizations {
     );
     return '$_temp0';
   }
-
-  @override
-  String get dailyOsNextParsedCardBreakLinkTooltip => 'Odpojit';
 
   @override
   String get dailyOsNextPlanChangesFailedNotificationBody =>
@@ -5931,63 +5436,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextPlanViewDay => 'Den';
 
   @override
-  String get dailyOsNextReconcileBadgeMatched => 'Propojeno';
-
-  @override
-  String get dailyOsNextReconcileBadgeNew => 'Nové';
-
-  @override
-  String get dailyOsNextReconcileBadgeUpdate => 'Aktualizace';
-
-  @override
-  String get dailyOsNextReconcileBuildDayCta => 'Sestavit můj den';
-
-  @override
-  String get dailyOsNextReconcileDecideOverline => 'Stojí za rozhodnutí';
-
-  @override
-  String dailyOsNextReconcileDecisionProgress(int decided, int total) {
-    return 'Zkontrolováno $decided z $total';
-  }
-
-  @override
-  String get dailyOsNextReconcileDefaultBehaviorHint =>
-      'Před sestavením dne zkontroluj karty. Vybrané akce půjdou do plánu; karty bez zásahu zůstanou, jak jsou.';
-
-  @override
-  String dailyOsNextReconcileError(String detail) {
-    return 'Něco se pokazilo: $detail';
-  }
-
-  @override
-  String get dailyOsNextReconcileHeadline => 'Tohle jsem zachytil.';
-
-  @override
-  String get dailyOsNextReconcileHeardEmpty =>
-      'Karty ze záznamu se tu objeví, jakmile skončí parsování.';
-
-  @override
-  String get dailyOsNextReconcileHeardOverline => 'Zachyceno';
-
-  @override
-  String get dailyOsNextReconcileLowConfidence => 'nízká důvěra';
-
-  @override
-  String get dailyOsNextReconcileProcessing =>
-      'Poslouchám znovu a propojuji s tvým dnem…';
-
-  @override
-  String get dailyOsNextReconcileReRecord => 'Znovu nahrát';
-
-  @override
-  String get dailyOsNextReconcileVoiceHint =>
-      'Zkontroluj rozhodnutí, než si poskládáš den';
-
-  @override
   String get dailyOsNextRefineAccept => 'Přijmout';
-
-  @override
-  String get dailyOsNextRefineCurrentPlan => 'Aktuální plán';
 
   @override
   String get dailyOsNextRefineDiffAdded => 'Přidáno';
@@ -5999,75 +5448,11 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextRefineDiffMoved => 'Přesunuto';
 
   @override
-  String get dailyOsNextRefineHeadlineDiffReady => 'Tohle bych změnil.';
-
-  @override
-  String get dailyOsNextRefineHeadlineIdle => 'Co se má změnit?';
-
-  @override
-  String get dailyOsNextRefineHeadlineThinking => 'Předělávám tvůj plán…';
-
-  @override
-  String get dailyOsNextRefineKeepChanges => 'Ponechat změny';
-
-  @override
-  String get dailyOsNextRefineKeepTalking => 'Mluv dál';
-
-  @override
-  String get dailyOsNextRefineNoChanges =>
-      'Nevrátily se žádné změny plánu. Zkus to přeformulovat a znovu odeslat.';
-
-  @override
-  String get dailyOsNextRefineOverline => 'Úprava';
-
-  @override
-  String get dailyOsNextRefineRevert => 'Vrátit';
-
-  @override
-  String get dailyOsNextRefineStatusAccepted => 'Uzamčeno.';
-
-  @override
-  String get dailyOsNextRefineStatusDiffReady => 'Tady je, co se změnilo.';
-
-  @override
-  String get dailyOsNextRefineStatusIdle => 'Klepni pro mluvení.';
-
-  @override
-  String get dailyOsNextRefineStatusListening => 'Poslouchám…';
-
-  @override
-  String get dailyOsNextRefineStatusThinking => 'Přepracovávám plán…';
-
-  @override
-  String get dailyOsNextRefineTitle => 'Upravit plán';
-
-  @override
   String get dailyOsNextRenameFailed =>
       'Přejmenování se nepovedlo — zkus to znovu.';
 
   @override
-  String get dailyOsNextReviewAddBuffer => 'Přidat rezervu';
-
-  @override
-  String get dailyOsNextReviewAddBufferPrompt =>
-      'Přidej realistickou rezervu mezi plánované bloky, hlavně kolem přechodů a po náročné práci.';
-
-  @override
   String get dailyOsNextReviewLooksGood => 'Vypadá dobře';
-
-  @override
-  String get dailyOsNextReviewMoveLighter => 'Lehčí později';
-
-  @override
-  String get dailyOsNextReviewMoveLighterPrompt =>
-      'Přesuň lehčí nebo méně energetickou práci na později a nejsilnější soustředěné okno nech pro nejnáročnější úkol.';
-
-  @override
-  String get dailyOsNextReviewTooMuch => 'Je toho moc';
-
-  @override
-  String get dailyOsNextReviewTooMuchPrompt =>
-      'Tenhle plán je na dnešek moc. Zmenši zátěž, chraň prostor k nadechnutí a nech jen nejdůležitější bloky.';
 
   @override
   String get dailyOsNextShutdownCarryoverDrop => 'Zahodit';
@@ -6182,56 +5567,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextShutdownTomorrowOverline => 'Na zítřek';
 
   @override
-  String dailyOsNextStateDueOnDate(String date) {
-    return 'Splatné $date';
-  }
-
-  @override
-  String get dailyOsNextStateDueToday => 'Splatné dnes';
-
-  @override
-  String dailyOsNextStateInProgress(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: 'Probíhá · $count relací',
-      few: 'Probíhá · $count relace',
-      one: 'Probíhá · 1 relace',
-      zero: 'Probíhá',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String dailyOsNextStateOverdue(int days) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'Po termínu · $days dní',
-      few: 'Po termínu · $days dny',
-      one: 'Po termínu · 1 den',
-      zero: 'Po termínu',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String dailyOsNextStateOverdueOnDate(int days, String date) {
-    String _temp0 = intl.Intl.pluralLogic(
-      days,
-      locale: localeName,
-      other: 'Po termínu o $days dní k $date',
-      few: 'Po termínu o $days dny k $date',
-      one: 'Po termínu o 1 den k $date',
-      zero: 'Po termínu k $date',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get dailyOsNextStateRecurringMissed => 'Opakující · zmeškané';
-
-  @override
   String get dailyOsNextTimelineActual => 'Skutečnost';
 
   @override
@@ -6289,39 +5624,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextTimeSpentTitle => 'Dnes zatím';
 
   @override
-  String get dailyOsNextTimeSpentTitlePast => 'Strávený čas';
-
-  @override
-  String get dailyOsNextTriageConfirmDefer => 'Odloženo';
-
-  @override
-  String get dailyOsNextTriageConfirmDone => 'Označeno jako hotové';
-
-  @override
-  String get dailyOsNextTriageConfirmDoNow => 'Hotovo hned';
-
-  @override
-  String get dailyOsNextTriageConfirmDrop => 'Zahozeno';
-
-  @override
-  String get dailyOsNextTriageConfirmToday => 'Přidáno na dnes';
-
-  @override
-  String get dailyOsNextTriageDefer => 'Odložit';
-
-  @override
-  String get dailyOsNextTriageDone => 'Hotovo';
-
-  @override
-  String get dailyOsNextTriageDoNow => 'Udělat teď';
-
-  @override
-  String get dailyOsNextTriageDrop => 'Zahodit';
-
-  @override
-  String get dailyOsNextTriageToday => 'Dnes';
-
-  @override
   String get dailyOsNextUncommitFailed =>
       'Vrátit to nešlo — plán zůstává potvrzený.';
 
@@ -6337,28 +5639,26 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get dailyOsOnboardingCoachCapture => 'Řekni, co ti leží v hlavě.';
+  String get dailyOsPlannerChatClose => 'Zavřít chat';
 
   @override
-  String get dailyOsOnboardingCoachDrafting =>
-      'Plánovač vytváří nové úkoly a zasazuje práci do tvého dne.';
+  String get dailyOsPlannerChatEmpty =>
+      'Řekni mi, co má tento den obsahovat. Navrhnu plán vedle tebe a budu ho měnit, jak spolu mluvíme.';
 
   @override
-  String get dailyOsOnboardingCoachReconcile =>
-      'Vyber, co patří do dneška. Nové položky se stanou úkoly, až sestavíš den.';
+  String get dailyOsPlannerChatHint => 'Řekni mi, co den potřebuje…';
 
   @override
-  String get dailyOsOnboardingSpotlightAction => 'Vyzkoušet';
+  String get dailyOsPlannerChatOpen => 'Zeptej se plánovače';
 
   @override
-  String get dailyOsOnboardingSpotlightDismiss => 'Teď ne';
+  String get dailyOsPlannerChatProposed => 'Navržené změny';
 
   @override
-  String get dailyOsOnboardingSpotlightMessage =>
-      'Klepni sem a řekni, co ti leží v hlavě – proměním to v úkol a poskládám kolem toho tvůj den.';
+  String get dailyOsPlannerChatSending => 'Plánuji…';
 
   @override
-  String get dailyOsOnboardingSpotlightTitle => 'Proměň řeč v plán';
+  String get dailyOsPlannerChatTitle => 'Plánovač';
 
   @override
   String get dailyOsSettingsChooseModelDescription =>

@@ -3647,8 +3647,8 @@ void main() {
       },
     );
 
-    testWidgets('takes the words into the planning, and settles on the day '
-        'a plan was accepted for', (tester) async {
+    testWidgets('takes the words into the day chat, and settles on the day '
+        'they went to', (tester) async {
       final day = DateTime(2026, 10, 31);
       DateTime? accepted = day;
       final asked = <String>[];
@@ -3658,7 +3658,7 @@ void main() {
       await pumpPane(
         tester,
         thread: () async => today(),
-        planDay: (context, words) async {
+        planDay: (words) async {
           asked.add(words);
           return accepted;
         },
@@ -3683,7 +3683,7 @@ void main() {
       await pumpPane(
         tester,
         thread: () async => today(),
-        planDay: (context, words) {
+        planDay: (words) {
           opened++;
           return open.future;
         },

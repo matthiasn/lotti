@@ -1,7 +1,22 @@
 # Knowledge Bundle Update Log
 
+## 2026-12-06
+* **Creation**: [Planning chat](features/daily_os_next/planning-chat.md) —
+  each day's plan as a conversation with that day's planner (ADR 0181): the
+  turn and the wake that answers it, the pane beside the day, proposals, the
+  "Plan tomorrow" banner and the planning goal. It replaces the evening plan
+  concept.
+* **Update**: [Daily OS](features/daily_os_next/overview.md),
+  [UI surfaces](features/daily_os_next/ui-surfaces.md),
+  [Capture and planning](features/daily_os_next/capture-and-planning.md),
+  [Front agent](features/front_agent.md), [Nudges](features/nudges.md) and
+  [Goal agents](features/goals.md) — the check-in ritual, the category filter
+  and the evening plan page are gone; the day door says its words in today's
+  chat.
+
 ## 2026-12-04
-* **Creation**: [Evening plan](features/daily_os_next/evening-plan.md) — the
+* **Creation**: Evening plan (`features/daily_os_next/evening-plan.md`,
+  replaced on 2026-12-06 by [Planning chat](features/daily_os_next/planning-chat.md)) — the
   evening planning chat: the per-day plan register, the session as a function
   of it, the one model call a spoken answer costs, the three banners and the
   planning goal (ADR 0180).

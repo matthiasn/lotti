@@ -2263,78 +2263,16 @@
   "dailyOsDayPlan": "Dagplan",
   "dailyOsDayViewPanelHide": "Dagweergave verbergen",
   "dailyOsDayViewPanelShow": "Dagweergave tonen",
-  "dailyOsEveningPlanAdd": "Toevoegen",
-  "dailyOsEveningPlanBannerMorning": "Je eerste stap vandaag",
-  "dailyOsEveningPlanBannerMorningCta": "Plan openen",
-  "dailyOsEveningPlanBannerResume": "Je plan is nog een concept",
-  "dailyOsEveningPlanBannerResumeCta": "Afmaken",
   "dailyOsEveningPlanBannerStart": "Morgen plannen, 3 minuten",
   "dailyOsEveningPlanBannerStartCta": "Nu plannen",
-  "dailyOsEveningPlanBudget": "{planned} gepland van {free} vrij",
-  "dailyOsEveningPlanBudgetNoFree": "Gepland: {planned}",
-  "dailyOsEveningPlanBudgetOver": "{planned} gepland van {free} vrij · {over} te veel",
-  "dailyOsEveningPlanCapContinue": "Doorgaan",
-  "dailyOsEveningPlanCapReached": "Dit is al een lange sessie. Doorgaan?",
-  "dailyOsEveningPlanChange": "Wijzigen",
-  "dailyOsEveningPlanChangePlan": "Plan wijzigen",
-  "dailyOsEveningPlanChipDue": "verloopt",
-  "dailyOsEveningPlanChipGoal": "doel",
-  "dailyOsEveningPlanComposerHint": "Antwoord met je stem of met tekst",
-  "dailyOsEveningPlanCueAfter": "Na {title}",
-  "dailyOsEveningPlanCueAfterCoffee": "Na de koffie",
-  "dailyOsEveningPlanCueAfterLunch": "Na de lunch",
-  "dailyOsEveningPlanCueFirstThing": "Meteen 's ochtends",
-  "dailyOsEveningPlanEstimateQuestion": "Hoe lang ongeveer voor {title}?",
-  "dailyOsEveningPlanEstimateTitle": "Schatting",
-  "dailyOsEveningPlanFailureNoModel": "Zonder model kan ik gesproken of getypte antwoorden niet lezen. De kaarten werken wel.",
-  "dailyOsEveningPlanFailureNotSaved": "Die wijziging is niet opgeslagen. Probeer het opnieuw.",
-  "dailyOsEveningPlanFailureNotUnderstood": "Dat heb ik niet begrepen. Je woorden staan er nog: probeer het opnieuw of gebruik de kaart.",
-  "dailyOsEveningPlanFirstStepHint": "Ongeveer twee minuten, bijv. het bestand openen",
-  "dailyOsEveningPlanFirstStepLabel": "Eerste kleine stap",
-  "dailyOsEveningPlanFurtherLimit": "Dat zijn er {count}, genoeg voor één dag. Vink er één uit om te wisselen.",
-  "dailyOsEveningPlanFurtherNone": "Verder niets",
-  "dailyOsEveningPlanFurtherQuestion": "Wat past er nog bij? Hooguit twee of drie.",
-  "dailyOsEveningPlanFurtherTitle": "Wat nog meer",
   "dailyOsEveningPlanGoalStatement": "Elke avond krijgt de volgende dag een plan: één ding dat moet en een paar andere.",
   "dailyOsEveningPlanGoalTitle": "Morgen is gepland",
-  "dailyOsEveningPlanLeftoverDrop": "Laten vallen",
-  "dailyOsEveningPlanLeftoverMove": "Andere dag",
-  "dailyOsEveningPlanLeftoverMovedTo": "Verplaatst naar {date}",
-  "dailyOsEveningPlanLeftoversQuestion": "Er staat nog het een en ander open. Wat doen we ermee?",
-  "dailyOsEveningPlanLeftoversSummary": "{tomorrow} morgen · {moved} verplaatst · {dropped} geschrapt",
-  "dailyOsEveningPlanLeftoversTitle": "Blijven liggen",
-  "dailyOsEveningPlanLeftoverTomorrow": "Morgen",
-  "dailyOsEveningPlanMustDoLabel": "Moet gebeuren",
-  "dailyOsEveningPlanMustDoQuestion": "Wat is het ene ding dat moet gebeuren?",
-  "dailyOsEveningPlanOpener": "Wat heb je in gedachten voor {day}?",
-  "dailyOsEveningPlanOpenSource": "Openen",
-  "dailyOsEveningPlanOutcomeDone": "Gedaan",
-  "dailyOsEveningPlanOutcomeDropped": "Geschrapt",
-  "dailyOsEveningPlanOutcomeMoved": "Verplaatst",
-  "dailyOsEveningPlanPageTitle": "Plan voor {day}",
-  "dailyOsEveningPlanReadBackFurther": "Ook gepland: {items}.",
-  "dailyOsEveningPlanReadBackMustDo": "Dit moet gebeuren: {title}. Start: {cue}. Eerste stap: {step}.",
-  "dailyOsEveningPlanReadBackTotal": "Dat is {planned} van {free} vrij.",
-  "dailyOsEveningPlanRemindOfferAction": "Herinner me elke avond",
-  "dailyOsEveningPlanRemindOfferBody": "Ik bied het je één keer per avond aan. Je kunt het uitzetten in de instellingen van Daily OS.",
-  "dailyOsEveningPlanRemindOfferTitle": "Wil je dit elke avond?",
-  "dailyOsEveningPlanRemoveItem": "{title} verwijderen",
-  "dailyOsEveningPlanSave": "Plan opslaan",
   "dailyOsEveningPlanSettingsDescription": "Een korte chat die de volgende dag plant: één ding dat moet, een paar andere en een eerste stap.",
   "dailyOsEveningPlanSettingsEnable": "Elke avond aanbieden",
   "dailyOsEveningPlanSettingsEnableDescription": "Voegt een doel toe dat klaar is op elke dag dat je een plan opslaat.",
   "dailyOsEveningPlanSettingsFollow": "Meteen aanbieden zodra dit doel voor vandaag klaar is",
   "dailyOsEveningPlanSettingsReminder": "Uiterlijk aanbieden om",
-  "dailyOsEveningPlanSkipToCards": "Naar de kaarten",
-  "dailyOsEveningPlanSomethingElse": "Iets anders",
-  "dailyOsEveningPlanSomethingElseHint": "In je eigen woorden",
-  "dailyOsEveningPlanSpaceAppointments": "Op {day}: {appointments}.",
-  "dailyOsEveningPlanSpaceFree": "Ongeveer {free} vrij.",
-  "dailyOsEveningPlanSpaceNoAppointments": "Geen afspraken op {day}.",
   "dailyOsEveningPlanStartNow": "Morgen plannen",
-  "dailyOsEveningPlanStartQuestion": "Wanneer begin je, en wat is de eerste kleine stap?",
-  "dailyOsEveningPlanStartSummary": "{cue}: {step}",
-  "dailyOsEveningPlanStartTitle": "Start",
   "dailyOsEveningPlanTitle": "Avondplanning",
   "dailyOsNextActivityActionFailed": "Die actie is niet afgerond. Je opname is nog veilig – probeer het opnieuw.",
   "dailyOsNextActivityAgentActionFailed": "Die actie is niet afgerond. Er is niets verloren gegaan — probeer het opnieuw.",
@@ -2602,57 +2540,13 @@
       }
     }
   },
-  "dailyOsNextCaptureCaptured": "Begrepen.",
   "dailyOsNextCaptureDoneCta": "Klaar",
-  "dailyOsNextCaptureErrorAudioPersistFailed": "De opname kon niet worden opgeslagen.",
-  "dailyOsNextCaptureErrorMicrophonePermissionDenied": "Microfoon toestemming werd geweigerd.",
-  "dailyOsNextCaptureErrorNoAudioRecorded": "Er is geen audio opgenomen.",
-  "dailyOsNextCaptureErrorRecordingSavedPendingTranscription": "Je opname is opgeslagen. De transcriptie kon niet worden afgerond.",
-  "dailyOsNextCaptureErrorRecordingStartFailed": "Opname kon niet beginnen.",
-  "dailyOsNextCaptureHeadlineCaptured": "Ziet dit er goed uit?",
-  "dailyOsNextCaptureHeadlineLead": "Waar denk je aan",
-  "dailyOsNextCaptureHeadlineListening": "Ik luister.",
-  "dailyOsNextCaptureHeadlineTail": "voor vandaag?",
-  "dailyOsNextCaptureHeadlineTailForDate": "voor {date}?",
-  "@dailyOsNextCaptureHeadlineTailForDate": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsNextCaptureHeadlineTailTomorrow": "voor morgen?",
-  "dailyOsNextCaptureHeadlineTailYesterday": "voor gisteren?",
-  "dailyOsNextCaptureHeadlineTranscribing": "Dat opschrijven...",
   "dailyOsNextCaptureIdleClick": "Klik om te praten",
-  "dailyOsNextCaptureIdleExample": "..diep werk vanmorgen, een wandeling na de lunch, e-mails voor vijf.",
-  "dailyOsNextCaptureIdleHint": "Tik op om te praten · type in plaats daarvan",
   "dailyOsNextCaptureIdleTalk": "Tik om te praten",
-  "dailyOsNextCaptureListeningStatus": "Luisteren...",
-  "dailyOsNextCapturePastPrompt": "Alles wat je nog wilt volgen van {date}?",
-  "@dailyOsNextCapturePastPrompt": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsNextCaptureReconcileCta": "Evaluatie",
   "dailyOsNextCaptureRecordingSavedStatus": "Opname opgeslagen",
   "dailyOsNextCapturesPanelTitle": "Opnames",
-  "dailyOsNextCaptureTranscribing": "Afschrijven...",
-  "dailyOsNextCaptureTranscriptHint": "Maak alles goed wat het transcript fout deed voordat het gepland werd.",
-  "dailyOsNextCaptureTranscriptLabel": "Transcript nakijken",
-  "dailyOsNextCaptureTypeInstead": "Type in plaats daarvan",
   "dailyOsNextCaptureVoiceButtonReset": "Overnieuw beginnen",
-  "dailyOsNextCaptureVoiceButtonStart": "Begin met luisteren",
-  "dailyOsNextCaptureVoiceButtonStop": "Stop met luisteren",
   "dailyOsNextCategoryFilterAll": "Alle categorieën",
-  "dailyOsNextCategoryFilterDescription": "Alleen categorieën die zijn ingeschakeld voor dagplanning worden gearriveerd voor Daily OS geautomatiseerde verwerking.",
-  "dailyOsNextCategoryFilterEmpty": "Nog geen categorieën voor dagplanning.",
-  "dailyOsNextCategoryFilterIncludeAll": "Alles opnemen",
-  "dailyOsNextCategoryFilterTitle": "Verwerkingscategorieën",
-  "dailyOsNextCategoryFilterTooltip": "Kies Dagelijkse OS-verwerkingscategorieën",
   "dailyOsNextCommitDone": "Plan vastgelegd",
   "dailyOsNextCommitFailed": "Het plan kon niet worden vastgelegd.",
   "dailyOsNextDayAgentStatusAttention": "Vraagt aandacht",
@@ -2660,12 +2554,10 @@
   "dailyOsNextDayAgentStatusWorking": "Bezig met plannen…",
   "dailyOsNextDayAgentTokensToday": "{tokens} tokens gebruikt om deze dag te plannen",
   "dailyOsNextDayBack": "Terug",
-  "dailyOsNextDayComposerCheckInHint": "Spreek of typ een check‑in",
   "dailyOsNextDayDeleteDialogBody": "De opgestelde blokken voor deze dag zullen worden verwijderd. Opnames en hun audio opnames blijven in uw dagboek.",
   "dailyOsNextDayDeleteDialogCancel": "Annuleren",
   "dailyOsNextDayDeleteDialogConfirm": "Verwijderen",
   "dailyOsNextDayDeleteDialogTitle": "Dit plan verwijderen?",
-  "dailyOsNextDayLockInCta": "Insluiten",
   "dailyOsNextDayMenuDeletePlan": "Plan verwijderen",
   "dailyOsNextDayMenuInspectAgent": "Inspecteur",
   "dailyOsNextDayMenuSettings": "Dagelijkse OS-instellingen",
@@ -2687,58 +2579,12 @@
   "dailyOsNextDayRelationToday": "Vandaag",
   "dailyOsNextDayRelationTomorrow": "Morgen",
   "dailyOsNextDayRelationYesterday": "Gisteren",
-  "dailyOsNextDayStartCheckIn": "Check-in starten",
   "dailyOsNextDayTitle": "Jouw dag",
   "dailyOsNextDayWhyChipLabel": "Waarom",
   "dailyOsNextDayWrapUpCta": "Afsluiten",
-  "dailyOsNextDraftingBackToDecisions": "Terug naar de beslissingen",
-  "dailyOsNextDraftingHeader": "Je dag opstellen...",
-  "dailyOsNextDraftingInternalsAttempt": "Poging {attempt} van {max}",
-  "dailyOsNextDraftingInternalsLastError": "Laatste poging: {error}",
-  "dailyOsNextDraftingInternalsModel": "Model",
-  "dailyOsNextDraftingInternalsTime": "Tijd",
-  "dailyOsNextDraftingInternalsTokens": "Tokens",
-  "dailyOsNextDraftingInternalsTokensValue": "{input} in · {output} uit",
-  "dailyOsNextDraftingInternalsTools": "Toolaanroepen",
-  "dailyOsNextDraftingNudgeAccept": "Ja, bescherm de ochtenden",
-  "dailyOsNextDraftingNudgeDecline": "Vandaag niet",
-  "dailyOsNextDraftingProgressBlocks": "Tekenblokken",
-  "dailyOsNextDraftingProgressQueued": "In wachtrij",
-  "dailyOsNextDraftingProgressReading": "Inchecken bij lezen",
-  "dailyOsNextDraftingProgressSaving": "Opslaan van plan",
-  "dailyOsNextDraftingRecoveryBody": "Het wekmoment heeft geen plan opgeleverd. Probeer het opnieuw, of ga terug en pas de beslissingen aan voordat je een concept maakt.",
-  "dailyOsNextDraftingRecoveryTitle": "Opstellen is vertraagd",
   "dailyOsNextDraftingRetry": "Probeer het opnieuw",
-  "dailyOsNextDraftingSeconds": "{seconds} s",
-  "dailyOsNextDraftingStepContext": "Je check-in en taken lezen…",
-  "dailyOsNextDraftingStepDone": "Plan klaar",
-  "dailyOsNextDraftingStepFailed": "Deze poging is mislukt",
-  "dailyOsNextDraftingStepMemory": "Het geheugen van de agent comprimeren…",
-  "dailyOsNextDraftingStepModel": "Wachten op het model, aanroep {count}…",
-  "dailyOsNextDraftingStepPrompt": "De prompt samenstellen…",
-  "dailyOsNextDraftingStepRetrying": "Nieuwe poging over {seconds} s…",
-  "dailyOsNextDraftingStepSaving": "Je plan opslaan…",
-  "dailyOsNextDraftingStepTool": "{tool} uitvoeren…",
-  "dailyOsNextDraftingStepWaiting": "Wachten tot de agent start…",
-  "dailyOsNextDraftingTimingContext": "context",
-  "dailyOsNextDraftingTimingMemory": "geheugen",
-  "dailyOsNextDraftingTimingModel": "model",
-  "dailyOsNextDraftingTimingPrompt": "prompt",
-  "dailyOsNextDraftingTimingSaving": "opslaan",
-  "dailyOsNextDraftingTimingTools": "tools",
   "dailyOsNextEditTitleHint": "Titel bewerken",
   "dailyOsNextGenericError": "Er is iets misgegaan.",
-  "dailyOsNextGreetingAfternoon": "Goedemiddag.",
-  "dailyOsNextGreetingEvening": "Goedenavond.",
-  "dailyOsNextGreetingHiName": "Hoi {name}",
-  "@dailyOsNextGreetingHiName": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsNextGreetingMorning": "Goedemorgen.",
   "dailyOsNextKnowledgeNudge": "{count, plural, one{1 ding dat ik merkte .. beoordeling} other{{count} Dingen die ik merkte .. beoordeling}}",
   "@dailyOsNextKnowledgeNudge": {
     "placeholders": {
@@ -2747,7 +2593,6 @@
       }
     }
   },
-  "dailyOsNextParsedCardBreakLinkTooltip": "Verwijzing verbreken",
   "dailyOsNextPlanChangesFailedNotificationBody": "Open Lotti om te zien wat er gebeurde en probeer het opnieuw.",
   "dailyOsNextPlanChangesFailedNotificationTitle": "Je planwijzigingen zijn niet afgerond",
   "dailyOsNextPlanChangesReadyNotificationBody": "De voorgestelde wijzigingen wachten op je beoordeling.",
@@ -2759,66 +2604,12 @@
   "dailyOsNextPlanViewActivity": "Activiteit",
   "dailyOsNextPlanViewAgenda": "Agenda",
   "dailyOsNextPlanViewDay": "Dag",
-  "dailyOsNextReconcileBadgeMatched": "Gekoppeld",
-  "dailyOsNextReconcileBadgeNew": "Nieuw",
-  "dailyOsNextReconcileBadgeUpdate": "Bijwerken",
-  "dailyOsNextReconcileBuildDayCta": "Bouw mijn dag",
-  "dailyOsNextReconcileDecideOverline": "Om over te beslissen",
-  "dailyOsNextReconcileDecisionProgress": "{decided} van {total} herzien",
-  "@dailyOsNextReconcileDecisionProgress": {
-    "placeholders": {
-      "decided": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "dailyOsNextReconcileDefaultBehaviorHint": "Bekijk de kaarten voordat u uw dag bouwt. Uitverkoren acties voeden zich met het plan; kaarten alleen blijven zoals ze zijn.",
-  "dailyOsNextReconcileError": "Er ging iets mis. {detail}",
-  "@dailyOsNextReconcileError": {
-    "placeholders": {
-      "detail": {
-        "type": "String",
-        "example": "Network unreachable"
-      }
-    }
-  },
-  "dailyOsNextReconcileHeadline": "Hier is wat ik gehoord heb.",
-  "dailyOsNextReconcileHeardEmpty": "Hier verschijnen de opnamekaarten zodra ze zijn ontleden.",
-  "dailyOsNextReconcileHeardOverline": "Gehoord",
-  "dailyOsNextReconcileLowConfidence": "laag vertrouwen",
-  "dailyOsNextReconcileProcessing": "Terug luisteren en je dag aanpassen...",
-  "dailyOsNextReconcileReRecord": "Heropname",
-  "dailyOsNextReconcileVoiceHint": "Beoordelen besluiten voordat u uw dag bouwt",
   "dailyOsNextRefineAccept": "Accepteren",
-  "dailyOsNextRefineCurrentPlan": "Huidig plan",
   "dailyOsNextRefineDiffAdded": "Toegevoegd",
   "dailyOsNextRefineDiffDropped": "Geschrapt",
   "dailyOsNextRefineDiffMoved": "Verplaatst",
-  "dailyOsNextRefineHeadlineDiffReady": "Hier is wat ik zou veranderen.",
-  "dailyOsNextRefineHeadlineIdle": "Wat moet er veranderen?",
-  "dailyOsNextRefineHeadlineThinking": "Je plan herwerkt...",
-  "dailyOsNextRefineKeepChanges": "Wijzigingen houden",
-  "dailyOsNextRefineKeepTalking": "Blijf praten",
-  "dailyOsNextRefineNoChanges": "Geen planwijzigingen kwamen terug, herword het en probeer het opnieuw.",
-  "dailyOsNextRefineOverline": "Bijsturen",
-  "dailyOsNextRefineRevert": "Terugdraaien",
-  "dailyOsNextRefineStatusAccepted": "Opgesloten.",
-  "dailyOsNextRefineStatusDiffReady": "Dit is veranderd.",
-  "dailyOsNextRefineStatusIdle": "Tik op praten.",
-  "dailyOsNextRefineStatusListening": "Luisteren...",
-  "dailyOsNextRefineStatusThinking": "Herwerken van het plan...",
-  "dailyOsNextRefineTitle": "Het plan verfijnen",
   "dailyOsNextRenameFailed": "Kon de naam van",
-  "dailyOsNextReviewAddBuffer": "Buffer toevoegen",
-  "dailyOsNextReviewAddBufferPrompt": "Voeg een realistische buffer toe tussen de geplande blokken, vooral rond overgangen en na veeleisend werk.",
   "dailyOsNextReviewLooksGood": "Ziet er goed uit",
-  "dailyOsNextReviewMoveLighter": "Aansteker verplaatsen",
-  "dailyOsNextReviewMoveLighterPrompt": "Beweeg het lichtere of minder energie werk later, en houd het sterkste focusvenster voor de meest veeleisende taak.",
-  "dailyOsNextReviewTooMuch": "Te veel",
-  "dailyOsNextReviewTooMuchPrompt": "Dit plan is te veel voor vandaag. Verminder de lading, bescherm ademruimte, en houd alleen de belangrijkste blokken.",
   "dailyOsNextShutdownCarryoverDrop": "Laat vallen",
   "dailyOsNextShutdownCarryoverDropped": "Gedropt",
   "dailyOsNextShutdownCarryoverEmpty": "Niets om door te schuiven.",
@@ -2865,46 +2656,6 @@
   "dailyOsNextShutdownTomorrowError": "De notitie voor morgen kon niet worden geschreven.",
   "dailyOsNextShutdownTomorrowNoProvider": "Stel een AI-provider in om een notitie voor morgen te krijgen.",
   "dailyOsNextShutdownTomorrowOverline": "Voor morgen",
-  "dailyOsNextStateDueOnDate": "Verloopdatum {date}",
-  "@dailyOsNextStateDueOnDate": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsNextStateDueToday": "Vervalt vandaag",
-  "dailyOsNextStateInProgress": "{count, plural, =0{In behandeling} =1{Aan de gang · 1 zitting} other{In uitvoering {count} sessies}}",
-  "@dailyOsNextStateInProgress": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
-  "dailyOsNextStateOverdue": "{days, plural, =0{Te laat} =1{1 dag te laat} other{{days} dagen te laat}}",
-  "@dailyOsNextStateOverdue": {
-    "placeholders": {
-      "days": {
-        "type": "int",
-        "example": "3"
-      }
-    }
-  },
-  "dailyOsNextStateOverdueOnDate": "{days, plural, =0{Overschrijding van de termijn {date}} =1{Overschrijding met 1 dag {date}} other{Vervallen door {days} dagen {date}}}",
-  "@dailyOsNextStateOverdueOnDate": {
-    "placeholders": {
-      "days": {
-        "type": "int",
-        "example": "3"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsNextStateRecurringMissed": "Terugkerend · gemist",
   "dailyOsNextTimelineActual": "Werkelijk",
   "dailyOsNextTimelineArrange": "Blokjes ordenen",
   "dailyOsNextTimelineArrangeShort": "Ordenen",
@@ -2956,17 +2707,6 @@
     }
   },
   "dailyOsNextTimeSpentTitle": "Vandaag tot nu toe",
-  "dailyOsNextTimeSpentTitlePast": "Bestede tijd",
-  "dailyOsNextTriageConfirmDefer": "Afgeleid",
-  "dailyOsNextTriageConfirmDone": "Gemarkeerd",
-  "dailyOsNextTriageConfirmDoNow": "Klaar nu",
-  "dailyOsNextTriageConfirmDrop": "Gedropt",
-  "dailyOsNextTriageConfirmToday": "Toegevoegd aan vandaag",
-  "dailyOsNextTriageDefer": "Uitstel",
-  "dailyOsNextTriageDone": "Klaar",
-  "dailyOsNextTriageDoNow": "Nu",
-  "dailyOsNextTriageDrop": "Laat vallen",
-  "dailyOsNextTriageToday": "Vandaag",
   "dailyOsNextUncommitFailed": "Ongedaan maken lukte niet — het plan blijft vastgelegd.",
   "dailyOsNextWeekStripNextWeek": "Volgende week",
   "dailyOsNextWeekStripPreviousWeek": "Vorige week",
@@ -2980,13 +2720,13 @@
       }
     }
   },
-  "dailyOsOnboardingCoachCapture": "Zeg wat je aandacht trekt.",
-  "dailyOsOnboardingCoachDrafting": "De planner creëert nieuwe taken en past het werk in uw dag.",
-  "dailyOsOnboardingCoachReconcile": "Kies wat er vandaag hoort. Nieuwe items worden taken als je de dag opbouwt.",
-  "dailyOsOnboardingSpotlightAction": "Probeer het",
-  "dailyOsOnboardingSpotlightDismiss": "Niet nu",
-  "dailyOsOnboardingSpotlightMessage": "Tik hier en zeg wat er op je gedachten . . Ik zal het in een taak en bouw je dag rond het.",
-  "dailyOsOnboardingSpotlightTitle": "Praat in een plan veranderen",
+  "dailyOsPlannerChatClose": "Chat sluiten",
+  "dailyOsPlannerChatEmpty": "Vertel me wat deze dag moet bevatten. Ik maak het plan naast je en pas het aan terwijl we praten.",
+  "dailyOsPlannerChatHint": "Vertel me wat de dag nodig heeft…",
+  "dailyOsPlannerChatOpen": "Vraag het je planner",
+  "dailyOsPlannerChatProposed": "Voorgestelde wijzigingen",
+  "dailyOsPlannerChatSending": "Aan het plannen…",
+  "dailyOsPlannerChatTitle": "Planner",
   "dailyOsSettingsChooseModelDescription": "Overschrijf alleen het denkmodel van de planner.",
   "dailyOsSettingsChooseModelTitle": "Kies modeloverschrijven",
   "dailyOsSettingsChooseProfileDescription": "Overschrijf het volledige inleidende profiel van deze planner.",

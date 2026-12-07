@@ -83,33 +83,18 @@ void main() {
       () {
         final fixture = makeAgent();
 
-        expect(fixture.agent.captureService, same(fixture.captureService));
         expect(fixture.agent.planService, same(fixture.planService));
         expect(fixture.agent.dayAgentService, same(fixture.dayAgentService));
         expect(fixture.agent.journalDb, same(fixture.journalDb));
         expect(fixture.agent.shutdownService, same(fixture.shutdownService));
-        expect(fixture.agent.outbox, same(fixture.outbox));
       },
     );
-
-    test('wires the durable outbox and nudges the processing runtime '
-        '(ADR 0032 phase 1)', () {
-      final fixture = makeAgent();
-      // ignore: unnecessary_lambdas
-      when(() => fixture.runtime.nudge()).thenAnswer((_) async {});
-      expect(fixture.agent.outbox, same(fixture.outbox));
-
-      fixture.agent.nudgeProcessing();
-      // ignore: unnecessary_lambdas
-      verify(() => fixture.runtime.nudge()).called(1);
-    });
   });
 
   group('currentDraftPlanProvider', () {
     final asOf = DateTime(2026, 5, 25);
 
     MockDayAgent freshAgent() => MockDayAgent(
-      parseLatency: Duration.zero,
       pendingLatency: Duration.zero,
       triageLatency: Duration.zero,
       draftLatency: Duration.zero,
@@ -145,6 +130,23 @@ void main() {
       expect(plan!.dayDate, asOf);
       expect(agent.requestedDates, [asOf]);
     });
+  });
+
+  test('pendingPlanDiffsProvider asks the agent for the given day', () async {
+    final asOf = DateTime(2026, 5, 25);
+    final agent = _DiffProvidingAgent();
+    final container = ProviderContainer(
+      overrides: withServiceOverrides([
+        dayAgentProvider.overrideWithValue(agent),
+        silenceAgentUpdates,
+      ]),
+    )..listen(pendingPlanDiffsProvider(asOf), (_, _) {});
+    addTearDown(container.dispose);
+
+    final diffs = await container.read(pendingPlanDiffsProvider(asOf).future);
+
+    expect(diffs.single.id, 'diff-1');
+    expect(agent.requestedDates, [asOf]);
   });
 
   group('dailyOsPlanDaysProvider', () {
@@ -532,7 +534,6 @@ void main() {
 class _PlanProvidingAgent extends MockDayAgent {
   new()
     : super(
-        parseLatency: Duration.zero,
         pendingLatency: Duration.zero,
         triageLatency: Duration.zero,
         draftLatency: Duration.zero,
@@ -551,5 +552,29 @@ class _PlanProvidingAgent extends MockDayAgent {
       capacityMinutes: 480,
       scheduledMinutes: 0,
     );
+  }
+}
+
+class _DiffProvidingAgent extends MockDayAgent {
+  new()
+    : super(
+        pendingLatency: Duration.zero,
+        triageLatency: Duration.zero,
+        draftLatency: Duration.zero,
+        summarizeLatency: Duration.zero,
+      );
+
+  final requestedDates = <DateTime>[];
+
+  @override
+  Future<List<PlanDiff>> pendingDiffsForDate(DateTime date) async {
+    requestedDates.add(date);
+    return [
+      PlanDiff(
+        id: 'diff-1',
+        changes: const [],
+        updatedPlan: DraftPlan.emptyForDay(date),
+      ),
+    ];
   }
 }

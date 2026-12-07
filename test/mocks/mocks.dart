@@ -120,12 +120,14 @@ import 'package:lotti/features/ai_consumption/service/ai_interaction_capture.dar
 import 'package:lotti/features/ai_consumption/sync/consumption_sync_service.dart';
 import 'package:lotti/features/categories/repository/categories_repository.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_service.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_agent_chat_context_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_directive_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_knowledge_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_shutdown_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_week_context_service.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_planner_chat_service.dart';
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/services/day_audio_transcript_writer.dart';
@@ -133,7 +135,6 @@ import 'package:lotti/features/daily_os_next/services/day_processing_outbox_proc
 import 'package:lotti/features/daily_os_next/services/day_processing_outbox_repository.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_runtime.dart';
 import 'package:lotti/features/daily_os_next/services/evening_plan_prompts.dart';
-import 'package:lotti/features/daily_os_next/services/evening_plan_service.dart';
 import 'package:lotti/features/daily_os_next/state/capture_controller.dart';
 import 'package:lotti/features/demo/state/demo_mode_gateway.dart';
 import 'package:lotti/features/demo/state/live_world_services.dart';
@@ -587,7 +588,6 @@ class MockUserActivityService extends Mock implements UserActivityService;
 class RefreshBlockingShutdownAgent extends MockDayAgent {
   new()
     : super(
-        parseLatency: Duration.zero,
         pendingLatency: Duration.zero,
         draftLatency: Duration.zero,
         summarizeLatency: Duration.zero,
@@ -626,7 +626,6 @@ class RefreshBlockingShutdownAgent extends MockDayAgent {
 class ThrowingShutdownAgent extends MockDayAgent {
   new()
     : super(
-        parseLatency: Duration.zero,
         pendingLatency: Duration.zero,
         draftLatency: Duration.zero,
         summarizeLatency: Duration.zero,
@@ -1857,6 +1856,9 @@ class MockDayAgentShutdownService extends Mock
 class MockDayAgentDirectiveService extends Mock
     implements DayAgentDirectiveService;
 
+class MockDayAgentChatContextService extends Mock
+    implements DayAgentChatContextService;
+
 class MockDayAgentKnowledgeService extends Mock
     implements DayAgentKnowledgeService;
 
@@ -2140,6 +2142,6 @@ class MockAgentKnowledgeService extends Mock implements AgentKnowledgeService;
 
 class MockGoalFollowService extends Mock implements GoalFollowService;
 
-class MockEveningPlanService extends Mock implements EveningPlanService;
-
 class MockEveningPlanPrompts extends Mock implements EveningPlanPrompts;
+
+class MockDayPlannerChatService extends Mock implements DayPlannerChatService;

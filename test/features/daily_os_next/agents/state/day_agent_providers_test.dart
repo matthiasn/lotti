@@ -70,6 +70,62 @@ void main() {
     ).called(1);
   }
 
+  test('dayPlannerChatServiceProvider stores a turn through the sync '
+      'service and wakes the day through the orchestrator', () async {
+    final dayAgentService = MockDayAgentService();
+    final syncService = MockAgentSyncService();
+    final orchestrator = MockWakeOrchestrator();
+    final notifications = MockUpdateNotifications();
+    const agentId = 'day_agent:dayplan-2026-06-08';
+    when(
+      () => dayAgentService.getOrCreateDayAgentForDate(any()),
+    ).thenAnswer(
+      (_) async => makeTestIdentity(id: agentId, agentId: agentId),
+    );
+    when(() => syncService.upsertEntity(any())).thenAnswer((_) async {});
+    when(
+      () => orchestrator.enqueueManualWake(
+        agentId: any(named: 'agentId'),
+        reason: any(named: 'reason'),
+        triggerTokens: any(named: 'triggerTokens'),
+        workspaceKey: any(named: 'workspaceKey'),
+        supersede: any(named: 'supersede'),
+        initiator: any(named: 'initiator'),
+      ),
+    ).thenReturn('run-1');
+    when(() => orchestrator.runCompletions).thenAnswer(
+      (_) => Stream.value(
+        const WakeRunCompletion(
+          runKey: 'run-1',
+          status: WakeRunStatus.completed,
+        ),
+      ),
+    );
+    final container = buildContainer([
+      dayAgentServiceProvider.overrideWithValue(dayAgentService),
+      agentSyncServiceProvider.overrideWithValue(syncService),
+      wakeOrchestratorProvider.overrideWithValue(orchestrator),
+      updateNotificationsProvider.overrideWithValue(notifications),
+    ]);
+
+    await container
+        .read(dayPlannerChatServiceProvider)
+        .send(day: DateTime(2026, 6, 8), text: 'Plan the launch');
+
+    verify(() => syncService.upsertEntity(any())).called(2);
+    verify(() => notifications.notifyUiOnly(any())).called(1);
+    verify(
+      () => orchestrator.enqueueManualWake(
+        agentId: agentId,
+        reason: any(named: 'reason'),
+        triggerTokens: any(named: 'triggerTokens'),
+        workspaceKey: any(named: 'workspaceKey'),
+        supersede: any(named: 'supersede'),
+        initiator: any(named: 'initiator'),
+      ),
+    ).called(1);
+  });
+
   group('dayAgentServiceProvider', () {
     test('wires dependencies and persisted-state notifications', () {
       final agentService = MockAgentService();

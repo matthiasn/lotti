@@ -1,8 +1,7 @@
-/// Real-renderer screenshot harness for Daily OS manual assets that depend on
-/// fragment shaders.
+/// Real-renderer screenshot harness for Daily OS manual assets.
 ///
-/// Widget-test captures cover the complete state matrix, but fragment shader
-/// fidelity must be verified on a Flutter device. Run on Linux with:
+/// Widget-test captures cover the complete state matrix; this one renders
+/// the busy desktop day on a Flutter device. Run on Linux with:
 ///
 /// ```sh
 /// fvm flutter test integration_test/daily_os_manual_screenshots_test.dart \
@@ -11,24 +10,18 @@
 /// ```
 library;
 
-import 'dart:async';
-
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/features/agents/knowledge/agent_knowledge_providers.dart';
-import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/state/actual_time_blocks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/capture_controller.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_inference_providers.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/day_page.dart';
-import 'package:lotti/features/daily_os_next/ui/pages/day_planning_modal.dart';
-import 'package:lotti/features/daily_os_next/ui/widgets/day_planning_glass_action_bar.dart';
-import 'package:lotti/features/design_system/components/glass_action_bar.dart';
 import 'package:lotti/features/design_system/components/navigation/desktop_navigation_sidebar.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -266,67 +259,10 @@ class _CapturedController extends CaptureController {
   }) async {}
 }
 
-class _PendingParseAgent extends MockDayAgent {
-  new()
-    : super(
-        parseLatency: Duration.zero,
-        pendingLatency: Duration.zero,
-        triageLatency: Duration.zero,
-        draftLatency: Duration.zero,
-        summarizeLatency: Duration.zero,
-      );
-
-  final Completer<List<ParsedItem>> _items = Completer<List<ParsedItem>>();
-
-  @override
-  Future<List<ParsedItem>> parseCaptureToItems(CaptureId id) => _items.future;
-}
-
 Future<void> _settle(WidgetTester tester) async {
   for (var frame = 0; frame < 14; frame++) {
     await tester.pump(const Duration(milliseconds: 80));
   }
-}
-
-Widget _app(_PendingParseAgent agent) {
-  return manualScreenshotBoundary(
-    child: ProviderScope(
-      overrides: [
-        captureControllerProvider.overrideWith(_CapturedController.new),
-        dailyOsActualTimeBlocksProvider.overrideWith(
-          (ref, date) async => const <TimeBlock>[],
-        ),
-        agentIsRunningProvider.overrideWith(
-          (ref, agentId) => Stream.value(false),
-        ),
-        dayAgentProvider.overrideWithValue(agent),
-      ],
-      child: MaterialApp(
-        builder: LegacyMaterialBridge.builder,
-        debugShowCheckedModeBanner: false,
-        theme: DesignSystemTheme.dark(),
-        localizationsDelegates: const [
-          AppLocalizations.delegate,
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Builder(
-          builder: (context) => Scaffold(
-            body: Center(
-              child: FilledButton(
-                onPressed: () => showDayPlanningModal(
-                  context: context,
-                  dayDate: DateTime(2026, 6, 8),
-                  intent: const DayPlanningCreate(),
-                ),
-                child: const Text('Open Daily OS'),
-              ),
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
 }
 
 Widget _desktopDayApp() {
@@ -349,7 +285,6 @@ Widget _desktopDayApp() {
         captureControllerProvider.overrideWith(_CapturedController.new),
         dayAgentProvider.overrideWithValue(
           MockDayAgent(
-            parseLatency: Duration.zero,
             pendingLatency: Duration.zero,
             triageLatency: Duration.zero,
             draftLatency: Duration.zero,
@@ -418,51 +353,6 @@ Widget _desktopDayApp() {
 
 void main() {
   final binding = IntegrationTestWidgetsFlutterBinding.ensureInitialized();
-
-  testWidgets('captures the first AI pass with the real shader renderer', (
-    tester,
-  ) async {
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    tester.platformDispatcher.localeTestValue = const Locale('en', 'US');
-    addTearDown(tester.platformDispatcher.clearLocaleTestValue);
-
-    for (final (name, logicalSize, pixelRatio) in [
-      ('phone', const Size(402, 874), 2.0),
-      ('desktop', const Size(1440, 900), 1.0),
-    ]) {
-      tester.view
-        ..physicalSize = logicalSize * pixelRatio
-        ..devicePixelRatio = pixelRatio;
-
-      await tester.pumpWidget(_app(_PendingParseAgent()));
-      await tester.tap(find.text('Open Daily OS'));
-      await _settle(tester);
-
-      final context = tester.element(find.byType(DayPlanningGlassActionBar));
-      final messages = AppLocalizations.of(context)!;
-      await tester.tap(
-        find.widgetWithText(
-          DsGlassPill,
-          messages.dailyOsNextCaptureReconcileCta,
-        ),
-      );
-      await _settle(tester);
-
-      expect(
-        find.text(messages.dailyOsNextReconcileProcessing),
-        findsOneWidget,
-      );
-      await captureManualScreenshot(
-        binding: binding,
-        tester: tester,
-        name: 'daily_os_shader_runtime_${name}_dark',
-      );
-
-      await tester.pumpWidget(const SizedBox.shrink());
-      await tester.pump();
-    }
-  });
 
   testWidgets('captures the busy desktop day with the real renderer', (
     tester,

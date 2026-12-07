@@ -1,3 +1,5 @@
+import 'package:lotti/classes/agents/agent_constants.dart';
+
 /// Tool name constants used by the Daily OS day agent.
 abstract final class DayAgentToolNames {
   /// Records private observations for later template evolution.
@@ -55,6 +57,10 @@ abstract final class DayAgentToolNames {
   /// Raises a typed day-status event — the upward channel the coordinator
   /// scans at digest time (ADR 0032 phase 3).
   static const raiseDayStatus = 'raise_day_status';
+
+  /// The answer to the user's turn in the day's planning chat. Captured by
+  /// the strategy, never dispatched to a handler.
+  static const String replyToUser = AgentConversationToolNames.replyToUser;
 
   /// Foundation tools implemented by the day-agent workflow itself.
   static const foundationHandlerTools = <String>{

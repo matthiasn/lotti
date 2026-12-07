@@ -506,4 +506,25 @@ extension DayAgentPlanningContext on DayAgentWorkflow {
     );
     return RefineContext(baselinePlan: baselinePlan);
   }
+
+  /// The day's planning chat, for a wake that answers it; null otherwise.
+  Future<DayChatContext?> _chatContext({
+    required AgentIdentityEntity agentIdentity,
+    required DailyOsPlannerWakeContext wakeContext,
+    required DateTime planDate,
+    required DateTime now,
+  }) async {
+    final service = chatContextService;
+    if (service == null || !wakeContext.isChatWake) return null;
+    return service.load(
+      agentId: agentIdentity.agentId,
+      planDate: planDate,
+      now: now,
+      pendingMessageIds: wakeContext.chatMessageIds,
+      plan: await planService?.draftPlanForDay(
+        agentId: agentIdentity.agentId,
+        dayId: wakeContext.dayId,
+      ),
+    );
+  }
 }

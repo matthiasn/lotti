@@ -2,51 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_capture_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_plan_models.dart';
 
-/// One bullet inside a learning card (Yesterday / This week / Gentle
-/// nudge). Tone matches the prototype copy.
-@immutable
-class LearningBullet {
-  const new({required this.text, required this.tone});
-
-  final String text;
-  final LearningBulletTone tone;
-}
-
-/// Tone of a [LearningBullet], selecting its accent (neutral, encouraging,
-/// or cautionary) in the learning card.
-enum LearningBulletTone {
-  info,
-  positive,
-  warning,
-}
-
-/// One of the three learning-card payloads the agent returns from
-/// `summarize_recent_patterns`. The Drafting screen renders these as
-/// three side-by-side cards while the plan is being composed.
-@immutable
-class LearningCard {
-  const new({
-    required this.overline,
-    required this.summary,
-    required this.bullets,
-    this.kind = LearningCardKind.standard,
-  });
-
-  final String overline;
-  final String summary;
-  final List<LearningBullet> bullets;
-  final LearningCardKind kind;
-}
-
-enum LearningCardKind {
-  /// Standard card (Yesterday, This week so far, etc.).
-  standard,
-
-  /// "Gentle nudge" — teal-tinted card with a one-line ask + two pill
-  /// buttons ("Yes, protect mornings" / "Not today").
-  nudge,
-}
-
 /// One mutation in a Refine session — moved, added, or dropped block.
 /// Maps 1:1 to a row in the Refine right-column DiffRow list and a
 /// ping anchored to the affected timeline row.
@@ -67,6 +22,8 @@ class PlanDiffChange {
     this.fromEnd,
     this.toStart,
     this.toEnd,
+    this.decision = PlanDiffChangeDecision.pending,
+    this.itemIndex,
   });
 
   final String id;
@@ -81,6 +38,13 @@ class PlanDiffChange {
   final DateTime? fromEnd;
   final DateTime? toStart;
   final DateTime? toEnd;
+
+  /// The user's verdict on this change, as stored.
+  final PlanDiffChangeDecision decision;
+
+  /// This change's position among the stored change set's items — the index
+  /// accepting or rejecting it must name. Null when no stored set backs it.
+  final int? itemIndex;
 }
 
 /// A proposed reshape of the day plan, returned by

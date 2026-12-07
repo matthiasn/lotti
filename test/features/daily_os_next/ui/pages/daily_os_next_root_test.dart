@@ -4,30 +4,20 @@ import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lotti/classes/onboarding_event.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/state/actual_time_blocks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/capture_controller.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_inference_providers.dart';
-import 'package:lotti/features/daily_os_next/state/daily_os_onboarding_session_controller.dart';
-import 'package:lotti/features/daily_os_next/state/daily_os_onboarding_trigger_service.dart';
 import 'package:lotti/features/daily_os_next/state/day_activity_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/selected_date_provider.dart';
-import 'package:lotti/features/daily_os_next/ui/pages/capture_page.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/daily_os_next_root.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/day_page.dart';
-import 'package:lotti/features/daily_os_next/ui/pages/reconcile_page.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/agenda_view.dart';
-import 'package:lotti/features/daily_os_next/ui/widgets/daily_os_onboarding_spotlight.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_activity_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_timeline.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/plan_view_toggle.dart';
 import 'package:lotti/features/design_system/components/calendar_pickers/design_system_date_picker_modal.dart';
-import 'package:lotti/features/design_system/components/glass_action_bar.dart';
-import 'package:lotti/get_it.dart';
-import 'package:lotti/l10n/app_localizations_context.dart';
-import 'package:lotti/logic/repositories/onboarding_metrics_repository.dart';
 import 'package:lotti/services/nav_service.dart' as nav_service;
 import 'package:lotti/utils/device_region.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,10 +25,8 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/service_overrides.dart';
 import '../../../../mocks/mocks.dart';
-import '../../../../test_utils/material_ui_finders.dart';
 import '../../../../test_utils/screenshot_harness.dart';
 import '../../../../widget_test_utils.dart';
-import '../../test_doubles/mock_day_agent.dart';
 
 final StreamProvider<int> _dailyOsRootReloadTickProvider = StreamProvider<int>(
   (ref) => const Stream<int>.empty(),
@@ -113,101 +101,6 @@ Future<void> _settle(WidgetTester tester) async {
 
 /// Recorder stub whose denied permission keeps toggle() a no-op error path,
 /// so root-page tests never touch the mic or transcription stack.
-/// Keeps the walkthrough's cadence bookkeeping off SettingsDb.
-class _InMemoryOnboardingCadence extends DailyOsOnboardingCadence {
-  @override
-  Future<void> recordShown() async {}
-
-  @override
-  Future<void> markCompleted() async {}
-}
-
-/// Counts completions so a test can see the walkthrough retire its cadence.
-class _CountingOnboardingCadence extends _InMemoryOnboardingCadence {
-  new(this.onCompleted);
-
-  final void Function() onCompleted;
-
-  @override
-  Future<void> markCompleted() async => onCompleted();
-}
-
-/// Starts on a captured transcript so the create ritual can run straight
-/// through Reconcile and Drafting without the recorder stack.
-class _CapturedCaptureController extends CaptureController {
-  @override
-  CaptureState build() => const CaptureState(
-    phase: CapturePhase.captured,
-    transcript: 'Count the colony before the sardine delivery',
-    amplitudes: [],
-  );
-}
-
-/// Agent whose submitted check-ins are recorded, answering at once.
-class _RecordingSubmitAgent extends MockDayAgent {
-  new()
-    : super(
-        parseLatency: Duration.zero,
-        pendingLatency: Duration.zero,
-        triageLatency: Duration.zero,
-        draftLatency: Duration.zero,
-        summarizeLatency: Duration.zero,
-      );
-
-  final submitted =
-      <({String transcript, DateTime dayDate, String? audioId})>[];
-
-  @override
-  Future<CaptureId> submitCapture({
-    required String transcript,
-    required DateTime capturedAt,
-    required DateTime dayDate,
-    String? audioId,
-  }) async {
-    submitted.add((transcript: transcript, dayDate: dayDate, audioId: audioId));
-    return const CaptureId('cap_composer');
-  }
-}
-
-/// Agent whose capture submit fails.
-class _FailingSubmitAgent extends MockDayAgent {
-  @override
-  Future<CaptureId> submitCapture({
-    required String transcript,
-    required DateTime capturedAt,
-    required DateTime dayDate,
-    String? audioId,
-  }) => Future.error(StateError('offline'));
-}
-
-/// Taps the mic of the empty Day's check-in composer.
-Future<void> _tapCheckInMic(WidgetTester tester) => tester.tap(
-  find.descendant(
-    of: find.byKey(const Key('daily_os_day_check_in_cta')),
-    matching: findMaterialTooltip(
-      tester.element(find.byType(DayPage)).messages.chatInputRecordVoice,
-    ),
-  ),
-);
-
-/// Types [words] into the empty Day's check-in composer and sends them.
-Future<void> _sendCheckInWords(WidgetTester tester, String words) async {
-  final composer = find.byKey(const Key('daily_os_day_check_in_cta'));
-  await tester.enterText(
-    find.descendant(of: composer, matching: find.byType(TextField)),
-    words,
-  );
-  await tester.pump();
-  await tester.tap(
-    find.descendant(
-      of: composer,
-      matching: findMaterialTooltip(
-        tester.element(find.byType(DayPage)).messages.chatInputSendTooltip,
-      ),
-    ),
-  );
-}
-
 MockAudioRecorderRepository _permissionlessRecorder() {
   final recorder = MockAudioRecorderRepository();
   when(recorder.hasPermission).thenAnswer((_) async => false);
@@ -261,464 +154,13 @@ void main() {
         expect(find.text('Tomorrow · Wednesday'), findsOneWidget);
         expect(find.text('May 27'), findsOneWidget);
         expect(requestedDates, contains(DateTime(2026, 5, 27)));
-      });
-    });
-
-    testWidgets(
-      'a no-plan day with tracked time lands on the empty Day surface; '
-      'words sent from its composer open the planning sheet at Reconcile',
-      (tester) async {
-        final actualBlock = TimeBlock(
-          id: 'actual:entry-1',
-          title: 'Client follow-up',
-          start: DateTime(2026, 5, 26, 9),
-          end: DateTime(2026, 5, 26, 10),
-          type: TimeBlockType.manual,
-          state: TimeBlockState.completed,
-          category: _category,
-          taskId: 'task-1',
-        );
-
-        await withClock(Clock.fixed(DateTime(2026, 5, 26, 9)), () async {
-          await tester.pumpWidget(
-            _wrap(
-              const DailyOsNextRoot(),
-              actualBlocks: [actualBlock],
-              overrides: [
-                captureControllerProvider.overrideWith(
-                  () => CaptureController(recorder: _permissionlessRecorder()),
-                ),
-                currentDraftPlanProvider.overrideWith((ref, _) async => null),
-                dayAgentProvider.overrideWithValue(_RecordingSubmitAgent()),
-              ],
-            ),
-          );
-          await tester.pump();
-          await tester.pump();
-
-          // Recorded time is visible without creating a plan first
-          // (handoff v2 item 2): the Day surface mounts in empty mode
-          // with the tracked session on the timeline.
-          expect(find.byType(DayPage), findsOneWidget);
-          expect(find.byType(CapturePage), findsNothing);
-          expect(find.text('Client follow-up'), findsOneWidget);
-          // Honest "No plan yet" footer CTA instead of Refine/Commit.
-          final cta = find.byKey(const Key('daily_os_day_check_in_cta'));
-          expect(cta, findsOneWidget);
-          expect(
-            find.byKey(const Key('daily_os_day_refine_composer')),
-            findsNothing,
-          );
-
-          // The composer was the capture: the sheet opens at Reconcile, with
-          // no Capture step, and the Day surface stays mounted underneath.
-          await _sendCheckInWords(tester, 'Finish the launch deck');
-          await tester.pump();
-          await tester.pump(const Duration(milliseconds: 400));
-
-          expect(find.byType(ReconcileModalContent), findsOneWidget);
-          expect(find.byType(CaptureModalContent), findsNothing);
-          expect(find.byType(DayPage), findsOneWidget);
-        });
-      },
-    );
-
-    testWidgets('a sent check-in is submitted for the shown day', (
-      tester,
-    ) async {
-      final agent = _RecordingSubmitAgent();
-      await withClock(Clock.fixed(DateTime(2026, 5, 26, 9)), () async {
-        await tester.pumpWidget(
-          _wrap(
-            const DailyOsNextRoot(),
-            overrides: [
-              captureControllerProvider.overrideWith(
-                () => CaptureController(recorder: _permissionlessRecorder()),
-              ),
-              currentDraftPlanProvider.overrideWith((ref, _) async => null),
-              dayAgentProvider.overrideWithValue(agent),
-            ],
-          ),
-        );
-        await tester.pump();
-        await tester.pump();
-
-        await _sendCheckInWords(tester, '  Finish the launch deck  ');
-        for (var i = 0; i < 12; i++) {
-          await tester.pump(const Duration(milliseconds: 80));
-        }
-
-        expect(agent.submitted, hasLength(1));
-        expect(agent.submitted.single.transcript, 'Finish the launch deck');
-        expect(agent.submitted.single.dayDate, DateTime(2026, 5, 26));
-        // Typed words carry no recording.
-        expect(agent.submitted.single.audioId, isNull);
-      });
-    });
-
-    testWidgets('a check-in that cannot be submitted says so and keeps '
-        'the words', (tester) async {
-      await withClock(Clock.fixed(DateTime(2026, 5, 26, 9)), () async {
-        await tester.pumpWidget(
-          _wrap(
-            const DailyOsNextRoot(),
-            overrides: [
-              captureControllerProvider.overrideWith(
-                () => CaptureController(recorder: _permissionlessRecorder()),
-              ),
-              currentDraftPlanProvider.overrideWith((ref, _) async => null),
-              dayAgentProvider.overrideWithValue(_FailingSubmitAgent()),
-            ],
-          ),
-        );
-        await tester.pump();
-        await tester.pump();
-
-        await _sendCheckInWords(tester, 'Finish the launch deck');
-        await tester.pump();
-        await tester.pump();
-
-        final messages = tester.element(find.byType(DayPage)).messages;
-        expect(find.text(messages.dailyOsNextGenericError), findsOneWidget);
-        expect(find.byType(ReconcileModalContent), findsNothing);
-        expect(find.text('Finish the launch deck'), findsOneWidget);
-      });
-    });
-
-    testWidgets('a check-in sent after setup was lost opens Daily OS '
-        'settings instead', (tester) async {
-      var hasInferenceRoute = true;
-      String? route;
-      nav_service.beamToNamedOverride = (path) => route = path;
-      final agent = _RecordingSubmitAgent();
-      await withClock(Clock.fixed(DateTime(2026, 5, 26, 9)), () async {
-        await tester.pumpWidget(
-          _wrap(
-            const DailyOsNextRoot(),
-            setupStatus: () => DailyOsSetupStatus(
-              hasInferenceRoute: hasInferenceRoute,
-              hasPreferredName: true,
-            ),
-            overrides: [
-              captureControllerProvider.overrideWith(
-                () => CaptureController(recorder: _permissionlessRecorder()),
-              ),
-              currentDraftPlanProvider.overrideWith((ref, _) async => null),
-              dayAgentProvider.overrideWithValue(agent),
-            ],
-          ),
-        );
-        await tester.pump();
-        await tester.pump();
-
-        final composer = find.byKey(const Key('daily_os_day_check_in_cta'));
-        await tester.enterText(
-          find.descendant(of: composer, matching: find.byType(TextField)),
-          'Finish the launch deck',
-        );
-        await tester.pump();
-        // The route goes away between rendering and sending.
-        hasInferenceRoute = false;
-        ProviderScope.containerOf(
-          tester.element(find.byType(DailyOsNextRoot)),
-        ).invalidate(dailyOsSetupStatusProvider);
-        await tester.tap(
-          find.descendant(
-            of: composer,
-            matching: findMaterialTooltip(
-              tester
-                  .element(find.byType(DayPage))
-                  .messages
-                  .chatInputSendTooltip,
-            ),
-          ),
-        );
-        await tester.pump();
-        await tester.pump();
-
-        expect(route, '/settings/daily-os');
-        expect(agent.submitted, isEmpty);
-        expect(find.byType(ReconcileModalContent), findsNothing);
-      });
-    });
-
-    testWidgets('the composer mic records in place, with no sheet', (
-      tester,
-    ) async {
-      final recorder = _permissionlessRecorder();
-      await withClock(Clock.fixed(DateTime(2026, 5, 26, 9)), () async {
-        await tester.pumpWidget(
-          _wrap(
-            const DailyOsNextRoot(),
-            overrides: [
-              captureControllerProvider.overrideWith(
-                () => CaptureController(recorder: recorder),
-              ),
-              currentDraftPlanProvider.overrideWith((ref, _) async => null),
-            ],
-          ),
-        );
-        await tester.pump();
-        await tester.pump();
-        verifyNever(recorder.hasPermission);
-
-        await _tapCheckInMic(tester);
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 400));
-
-        // Recording starts in the composer itself — the permission ask is its
-        // first step — and no Capture sheet opens over the day.
-        verify(recorder.hasPermission).called(1);
-        expect(find.byType(CaptureModalContent), findsNothing);
-        // Refused here, so the composer says why, in the Capture words.
-        final messages = tester.element(find.byType(DayPage)).messages;
+        // A day without a plan is still the Day page, with the way into
+        // its planning chat.
+        expect(find.byType(DayPage), findsOneWidget);
         expect(
-          find.text(
-            messages.dailyOsNextCaptureErrorMicrophonePermissionDenied,
-          ),
+          find.byKey(const Key('daily_os_day_open_planner_chat')),
           findsOneWidget,
         );
-      });
-    });
-
-    testWidgets('dismissing the check-in modal records the walkthrough '
-        'skip and ends the onboarding session', (tester) async {
-      final metrics = MockOnboardingMetricsRepository();
-      when(
-        () => metrics.recordEvent(
-          OnboardingEventName.dailyOsWalkthroughSkipped,
-          reason: any(named: 'reason'),
-          valueBucket: any(named: 'valueBucket'),
-        ),
-      ).thenAnswer((_) async {});
-      getIt.registerSingleton<OnboardingMetricsRepository>(metrics);
-      addTearDown(getIt.unregister<OnboardingMetricsRepository>);
-
-      await withClock(Clock.fixed(DateTime(2026, 5, 26, 9)), () async {
-        await tester.pumpWidget(
-          _wrap(
-            const DailyOsNextRoot(),
-            overrides: [
-              captureControllerProvider.overrideWith(
-                () => CaptureController(recorder: _permissionlessRecorder()),
-              ),
-              currentDraftPlanProvider.overrideWith((ref, _) async => null),
-              dayAgentProvider.overrideWithValue(_RecordingSubmitAgent()),
-              dailyOsOnboardingCadenceProvider.overrideWith(
-                _InMemoryOnboardingCadence.new,
-              ),
-            ],
-          ),
-        );
-        await tester.pump();
-        await tester.pump();
-
-        final container = ProviderScope.containerOf(
-          tester.element(find.byType(DailyOsNextRoot)),
-        );
-        final session = container
-            .read(dailyOsOnboardingSessionControllerProvider.notifier)
-            .start(targetDate: DateTime(2026, 5, 26), sessionId: 's-1');
-
-        // The walkthrough's spotlight sits over the composer: a tap on it
-        // opens the guided ritual, Capture step and all.
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 400));
-        expect(find.byType(DailyOsOnboardingSpotlight), findsOneWidget);
-        await tester.tap(find.byKey(const Key('daily_os_day_check_in_cta')));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 400));
-        expect(find.byType(CaptureModalContent), findsOneWidget);
-        expect(
-          container.read(dailyOsOnboardingSessionControllerProvider),
-          same(session),
-        );
-
-        // Tap the dim barrier outside the sheet: the modal resolves with no
-        // plan, which the root routes to the session's dismissal.
-        await tester.tapAt(const Offset(5, 5));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 400));
-
-        expect(find.byType(CaptureModalContent), findsNothing);
-        expect(
-          container.read(dailyOsOnboardingSessionControllerProvider),
-          isNull,
-        );
-        verify(
-          () => metrics.recordEvent(
-            OnboardingEventName.dailyOsWalkthroughSkipped,
-            reason: any(named: 'reason'),
-            valueBucket: any(named: 'valueBucket'),
-          ),
-        ).called(1);
-      });
-    });
-
-    testWidgets('the guided Capture step keeps its own capture while the '
-        'composer sits underneath', (tester) async {
-      await withClock(Clock.fixed(DateTime(2026, 5, 26, 9)), () async {
-        await tester.pumpWidget(
-          _wrap(
-            const DailyOsNextRoot(),
-            overrides: [
-              captureControllerProvider.overrideWith(
-                () => CaptureController(recorder: _permissionlessRecorder()),
-              ),
-              currentDraftPlanProvider.overrideWith((ref, _) async => null),
-              dailyOsOnboardingCadenceProvider.overrideWith(
-                _InMemoryOnboardingCadence.new,
-              ),
-            ],
-          ),
-        );
-        await tester.pump();
-        await tester.pump();
-        final container = ProviderScope.containerOf(
-          tester.element(find.byType(DailyOsNextRoot)),
-        );
-        container
-            .read(dailyOsOnboardingSessionControllerProvider.notifier)
-            .start(targetDate: DateTime(2026, 5, 26), sessionId: 's-1');
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 400));
-        await tester.tap(find.byKey(const Key('daily_os_day_check_in_cta')));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 400));
-        expect(find.byType(CaptureModalContent), findsOneWidget);
-
-        final messages = tester.element(find.byType(DayPage)).messages;
-        await tester.tap(
-          find.widgetWithText(
-            DsGlassPill,
-            messages.dailyOsNextCaptureTypeInstead,
-          ),
-        );
-        await tester.pump();
-        await tester.pump();
-
-        // Typing opened in the sheet, and the composer below did not take it
-        // back to rest.
-        expect(
-          container.read(captureControllerProvider).phase,
-          CapturePhase.captured,
-        );
-      });
-    });
-
-    testWidgets('creating a plan through the check-in modal completes the '
-        'walkthrough and ends the onboarding session', (tester) async {
-      var completed = 0;
-      await withClock(Clock.fixed(DateTime(2026, 5, 26, 9)), () async {
-        await tester.pumpWidget(
-          _wrap(
-            const DailyOsNextRoot(),
-            overrides: [
-              captureControllerProvider.overrideWith(
-                _CapturedCaptureController.new,
-              ),
-              dayAgentProvider.overrideWithValue(
-                MockDayAgent(
-                  parseLatency: Duration.zero,
-                  pendingLatency: Duration.zero,
-                  triageLatency: Duration.zero,
-                  draftLatency: Duration.zero,
-                  summarizeLatency: Duration.zero,
-                ),
-              ),
-              currentDraftPlanProvider.overrideWith((ref, _) async => null),
-              dailyOsOnboardingCadenceProvider.overrideWith(
-                () => _CountingOnboardingCadence(() => completed++),
-              ),
-            ],
-          ),
-        );
-        await tester.pump();
-        await tester.pump();
-
-        final container = ProviderScope.containerOf(
-          tester.element(find.byType(DailyOsNextRoot)),
-        );
-        container
-            .read(dailyOsOnboardingSessionControllerProvider.notifier)
-            .start(targetDate: DateTime(2026, 5, 26), sessionId: 's-1');
-
-        // Through the walkthrough spotlight: the guided ritual from Capture.
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 400));
-        await tester.tap(find.byKey(const Key('daily_os_day_check_in_cta')));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 400));
-        final messages = tester.element(find.byType(DayPage)).messages;
-
-        Future<void> tapPill(String label) async {
-          await tester.tap(find.widgetWithText(DsGlassPill, label));
-          for (var i = 0; i < 12; i++) {
-            await tester.pump(const Duration(milliseconds: 80));
-          }
-        }
-
-        await tapPill(messages.dailyOsNextCaptureReconcileCta);
-        await tapPill(messages.dailyOsNextReconcileBuildDayCta);
-
-        // Drafting resolved the modal with a created plan: the walkthrough
-        // retires its cadence for good and the session ends.
-        expect(find.byType(CaptureModalContent), findsNothing);
-        expect(completed, 1);
-        expect(
-          container.read(dailyOsOnboardingSessionControllerProvider),
-          isNull,
-        );
-      });
-    });
-
-    testWidgets('a route lost before check-in opens Daily OS settings', (
-      tester,
-    ) async {
-      var hasInferenceRoute = true;
-      String? route;
-      nav_service.beamToNamedOverride = (path) => route = path;
-      final actualBlock = TimeBlock(
-        id: 'actual:entry-setup',
-        title: 'Setup transition',
-        start: DateTime(2026, 5, 26, 9),
-        end: DateTime(2026, 5, 26, 10),
-        type: TimeBlockType.manual,
-        state: TimeBlockState.completed,
-        category: _category,
-      );
-
-      await withClock(Clock.fixed(DateTime(2026, 5, 26, 9)), () async {
-        await tester.pumpWidget(
-          _wrap(
-            const DailyOsNextRoot(),
-            actualBlocks: [actualBlock],
-            setupStatus: () => DailyOsSetupStatus(
-              hasInferenceRoute: hasInferenceRoute,
-              hasPreferredName: true,
-            ),
-            overrides: [
-              currentDraftPlanProvider.overrideWith((ref, _) async => null),
-            ],
-          ),
-        );
-        await tester.pump();
-        await tester.pump();
-
-        final rootContext = tester.element(find.byType(DailyOsNextRoot));
-        hasInferenceRoute = false;
-        ProviderScope.containerOf(rootContext).invalidate(
-          dailyOsSetupStatusProvider,
-        );
-        await tester.pump();
-        await tester.pump();
-        // The footer now leads to setup instead of a check-in.
-        await tester.tap(find.byKey(const Key('daily_os_day_check_in_cta')));
-        await tester.pump();
-
-        expect(route, '/settings/daily-os');
-        expect(find.byType(CaptureModalContent), findsNothing);
-        expect(find.byType(ReconcileModalContent), findsNothing);
       });
     });
 
@@ -739,7 +181,6 @@ void main() {
       await tester.pump();
 
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
-      expect(find.byType(CapturePage), findsNothing);
       expect(find.byType(DayPage), findsNothing);
     });
 
@@ -767,7 +208,6 @@ void main() {
           await tester.pump();
 
           expect(find.byType(DayPage), findsOneWidget);
-          expect(find.byType(CapturePage), findsNothing);
           // The masthead names the day.
           expect(find.text('Today · Tuesday'), findsOneWidget);
         });
@@ -1249,7 +689,6 @@ void main() {
 
         // The error shell must be shown and must contain the error text.
         expect(find.byType(CircularProgressIndicator), findsNothing);
-        expect(find.byType(CapturePage), findsNothing);
         expect(find.byType(DayPage), findsNothing);
         expect(
           find.textContaining(errorMessage),

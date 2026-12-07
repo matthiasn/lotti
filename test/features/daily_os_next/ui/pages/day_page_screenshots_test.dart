@@ -7,9 +7,9 @@
 /// (late starts, an unplanned incident, a skipped block, one session still
 /// running). The page is mounted through the real `DailyOsNextRoot` inside
 /// the shell's sidebar or launcher, so every capture carries the root's
-/// masthead and week strip; the manual's check-in, Reconcile and Refine
-/// captures drive the footer composer and the planning sheet it opens over
-/// the day. PNGs land in `screenshots/daily_os_next/` (gitignored) for
+/// masthead and week strip; the manual's planner-chat captures open the
+/// day's planning chat beside the day (over it on a phone) with a stored
+/// conversation. PNGs land in `screenshots/daily_os_next/` (gitignored) for
 /// design review. Not a golden test — assertions only guard that each
 /// scenario renders.
 ///
@@ -30,6 +30,7 @@ import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/knowledge/agent_knowledge_providers.dart';
+import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/services/day_activity_repository.dart';
@@ -40,20 +41,19 @@ import 'package:lotti/features/daily_os_next/state/daily_os_inference_providers.
 import 'package:lotti/features/daily_os_next/state/daily_os_preferences_controller.dart';
 import 'package:lotti/features/daily_os_next/state/day_activity_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/daily_os_next_root.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/day_page.dart';
-import 'package:lotti/features/daily_os_next/ui/pages/reconcile_page.dart';
-import 'package:lotti/features/daily_os_next/ui/pages/refine_page.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/shutdown_page.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/agenda_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_activity_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_companion.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_timeline.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_week_strip.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/sidebar_calendar.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/time_spent_card.dart';
-import 'package:lotti/features/design_system/components/chat_input/design_system_chat_input.dart';
 import 'package:lotti/features/design_system/components/navigation/desktop_navigation_sidebar.dart';
 import 'package:lotti/features/design_system/components/time_pickers/design_system_picker_wheels.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
@@ -663,7 +663,7 @@ class _ScreenshotPreferencesController extends DailyOsPreferencesController {
   new();
 
   @override
-  DailyOsPreferences build() => DailyOsPreferences();
+  DailyOsPreferences build() => const DailyOsPreferences();
 }
 
 /// The day's agent behind every capture: Reconcile's reading of a check-in,
@@ -673,21 +673,22 @@ class _ScreenshotPreferencesController extends DailyOsPreferencesController {
 /// deterministic so every capture tells the same connected Project Waddle
 /// story.
 class _ManualDailyOsAgent extends MockDayAgent {
-  new()
+  new({this.committed = false})
     : super(
-        parseLatency: Duration.zero,
         pendingLatency: Duration.zero,
         triageLatency: Duration.zero,
         draftLatency: Duration.zero,
         summarizeLatency: Duration.zero,
       );
 
+  /// Only a committed day has proposals; a draft is redrafted instead.
+  final bool committed;
+
+  /// The change the planner proposed in the chat, waiting for a verdict.
   @override
-  Future<PlanDiff> proposePlanDiff({
-    required DraftPlan currentPlan,
-    required String voiceTranscript,
-    bool Function()? isCancelled,
-  }) async {
+  Future<List<PlanDiff>> pendingDiffsForDate(DateTime date) async {
+    if (!committed) return const [];
+    final currentPlan = _plan().copyWith(state: DayState.committed);
     final updatedBlocks = [
       for (final block in currentPlan.blocks)
         if (block.id == 'blk-followup')
@@ -697,47 +698,49 @@ class _ManualDailyOsAgent extends MockDayAgent {
         else
           block,
     ];
-    return PlanDiff(
-      id: 'diff-project-waddle-launch-buffer',
-      changes: [
-        PlanDiffChange(
-          id: 'change-protect-launch-review',
-          kind: PlanDiffChangeKind.moved,
-          title: _t(
-            'Move sardine negotiations 30 minutes later',
-            'Sardinenverhandlung um 30 Minuten verschieben',
+    return [
+      PlanDiff(
+        id: 'diff-project-waddle-launch-buffer',
+        changes: [
+          PlanDiffChange(
+            id: 'change-protect-launch-review',
+            kind: PlanDiffChangeKind.moved,
+            title: _t(
+              'Move sardine negotiations 30 minutes later',
+              'Sardinenverhandlung um 30 Minuten verschieben',
+            ),
+            category: _client,
+            reason: _t(
+              'Protect the launch review and give Mission Control a buffer.',
+              'Die Startprüfung schützen und der Missionskontrolle einen Puffer '
+                  'geben.',
+            ),
+            fromStart: _at(13),
+            fromEnd: _at(14, 30),
+            toStart: _at(13, 30),
+            toEnd: _at(15),
           ),
-          category: _client,
-          reason: _t(
-            'Protect the launch review and give Mission Control a buffer.',
-            'Die Startprüfung schützen und der Missionskontrolle einen Puffer '
-                'geben.',
+          PlanDiffChange(
+            id: 'change-protect-feeder-demo',
+            kind: PlanDiffChangeKind.moved,
+            title: _t(
+              'Start the fish-feeder demo after the new buffer',
+              'Futterautomaten-Demo nach dem neuen Puffer starten',
+            ),
+            category: _deepWork,
+            reason: _t(
+              'Keep the zero-gravity demo clear of the sardine negotiation.',
+              'Die Schwerelos-Demo von der Sardinenverhandlung freihalten.',
+            ),
+            fromStart: _at(14, 30),
+            fromEnd: _at(16),
+            toStart: _at(15),
+            toEnd: _at(16, 30),
           ),
-          fromStart: _at(13),
-          fromEnd: _at(14, 30),
-          toStart: _at(13, 30),
-          toEnd: _at(15),
-        ),
-        PlanDiffChange(
-          id: 'change-protect-feeder-demo',
-          kind: PlanDiffChangeKind.moved,
-          title: _t(
-            'Start the fish-feeder demo after the new buffer',
-            'Futterautomaten-Demo nach dem neuen Puffer starten',
-          ),
-          category: _deepWork,
-          reason: _t(
-            'Keep the zero-gravity demo clear of the sardine negotiation.',
-            'Die Schwerelos-Demo von der Sardinenverhandlung freihalten.',
-          ),
-          fromStart: _at(14, 30),
-          fromEnd: _at(16),
-          toStart: _at(15),
-          toEnd: _at(16, 30),
-        ),
-      ],
-      updatedPlan: currentPlan.copyWith(blocks: updatedBlocks),
-    );
+        ],
+        updatedPlan: currentPlan.copyWith(blocks: updatedBlocks),
+      ),
+    ];
   }
 
   @override
@@ -821,115 +824,79 @@ class _ManualDailyOsAgent extends MockDayAgent {
           'danach die Pinguin-Passagierfrage, bevor sich das Startfenster öffnet.',
     ),
   );
-
-  /// What Reconcile reads out of [_checkInTranscript]: the two tasks it
-  /// names, matched to the demo world's, and the walk as something new.
-  @override
-  Future<List<ParsedItem>> parseCaptureToItems(CaptureId id) async => [
-    ParsedItem(
-      id: 'parsed-fish-feeder',
-      kind: ParsedItemKind.matched,
-      title: _t('Zero-gravity fish feeder', 'Schwerelos-Futterautomat'),
-      category: _deepWork,
-      confidence: ParsedItemConfidence.high,
-      spokenPhrase: _t(
-        'finish the zero-gravity fish feeder',
-        'den Schwerelos-Futterautomaten fertig bauen',
-      ),
-      matchedTaskId: manualFishFeederTaskId,
-      matchedTaskTitle: _liveTaskTitle(manualFishFeederTaskId),
-      matchedTaskState: _t('In progress · 1 session', 'In Arbeit · 1 Sitzung'),
-      estimateMinutes: 90,
-    ),
-    ParsedItem(
-      id: 'parsed-penguin-passenger',
-      kind: ParsedItemKind.matched,
-      title: _t(
-        'Legal: Is a penguin a passenger?',
-        'Rechtsfrage: Ist ein Pinguin ein Passagier?',
-      ),
-      category: _admin,
-      confidence: ParsedItemConfidence.high,
-      spokenPhrase: _t(
-        'ask Legal whether a penguin is a passenger',
-        'die Rechtsabteilung fragen, ob ein Pinguin ein Passagier ist',
-      ),
-      matchedTaskId: manualPenguinPassengerTaskId,
-      matchedTaskTitle: _liveTaskTitle(manualPenguinPassengerTaskId),
-      matchedTaskState: _t('Open', 'Offen'),
-      estimateMinutes: 45,
-    ),
-    ParsedItem(
-      id: 'parsed-walk',
-      kind: ParsedItemKind.newTask,
-      title: _t('Walk without a headset', 'Spaziergang ohne Headset'),
-      category: _health,
-      confidence: ParsedItemConfidence.medium,
-      estimateMinutes: 30,
-      timeAnchor: _t('before six', 'vor sechs'),
-    ),
-  ];
-
-  @override
-  Future<List<PendingItem>> surfacePendingDecisions({
-    DateTime? forDate,
-  }) async => [
-    PendingItem(
-      taskId: manualSardineFuturesTaskId,
-      title: _t('Negotiate sardine futures', 'Sardinen-Futures verhandeln'),
-      category: _client,
-      reason: PendingItemReason.inProgress,
-      note: _t(
-        'Started this morning, Reykjavik still thinking',
-        'Heute Morgen begonnen, Reykjavík denkt noch nach',
-      ),
-      sessionCount: 1,
-    ),
-  ];
 }
 
-/// What the manual's check-in says into the empty day's composer — the
-/// afternoon the recorded lane is already in.
-String get _checkInTranscript => _t(
-  'For the rest of today: finish the zero-gravity fish feeder, ask Legal '
-      'whether a penguin is a passenger, and keep thirty minutes for a walk '
-      'without a headset before six.',
-  'Für den Rest des Tages: den Schwerelos-Futterautomaten fertig bauen, die '
-      'Rechtsabteilung fragen, ob ein Pinguin ein Passagier ist, und vor sechs '
-      'dreißig Minuten für einen Spaziergang ohne Headset freihalten.',
-);
+/// The morning's planning chat: what the user asked for, and the planner's
+/// answer once it drafted the day.
+List<AgentChatMessage> get _draftChat => [
+  AgentChatMessage(
+    id: 'chat-plan-request',
+    role: AgentChatRole.user,
+    text: _t(
+      'Plan today: finish the zero-gravity fish feeder, ask Legal whether a '
+          'penguin is a passenger, and keep thirty minutes for a walk without '
+          'a headset before six.',
+      'Plane heute: den Schwerelos-Futterautomaten fertig bauen, die '
+          'Rechtsabteilung fragen, ob ein Pinguin ein Passagier ist, und vor '
+          'sechs dreißig Minuten für einen Spaziergang ohne Headset freihalten.',
+    ),
+    createdAt: _at(8, 5),
+  ),
+  AgentChatMessage(
+    id: 'chat-plan-reply',
+    role: AgentChatRole.agent,
+    text: _t(
+      'Drafted your day: the fish feeder from 14:30, after the sardine '
+          'negotiation, and the walk at 17:30, before six. Confirm it if it '
+          'fits, or tell me what should move.',
+      'Dein Tag steht im Entwurf: der Futterautomat ab 14:30 Uhr nach der '
+          'Sardinenverhandlung, der Spaziergang um 17:30 Uhr vor sechs. '
+          'Bestätige ihn, wenn er passt, oder sag mir, was sich verschieben '
+          'soll.',
+    ),
+    createdAt: _at(8, 6),
+    operationId: 'chat-plan-request',
+  ),
+];
 
-/// The manual's request in the planned day's "What should change?" field.
+/// A change asked of the committed day, and the planner's proposal.
+List<AgentChatMessage> get _changeChat => [
+  ..._draftChat,
+  AgentChatMessage(
+    id: 'chat-change-request',
+    role: AgentChatRole.user,
+    text: _refineRequest,
+    createdAt: _at(12, 40),
+  ),
+  AgentChatMessage(
+    id: 'chat-change-reply',
+    role: AgentChatRole.agent,
+    text: _t(
+      'Two moves wait below: the sardine negotiation 30 minutes later, and '
+          'the fish-feeder demo after the new buffer. Accept what you want; '
+          'the rest stays as it is.',
+      'Unten warten zwei Änderungen: die Sardinenverhandlung 30 Minuten '
+          'später und die Futterautomaten-Demo nach dem neuen Puffer. '
+          'Übernimm, was du willst; der Rest bleibt, wie er ist.',
+    ),
+    createdAt: _at(12, 41),
+    operationId: 'chat-change-request',
+  ),
+];
+
+/// The day's planning chat, open from the first frame.
+class _OpenPlannerChat extends DayPlannerChatOpen {
+  @override
+  bool build() => true;
+}
+
+/// What the manual asks the planner to change on the committed day.
 String get _refineRequest => _t(
   'Protect the launch review, move sardine negotiations later, and keep the '
       'fish-feeder demo clear.',
   'Schütze die Startprüfung, verschiebe die Sardinenverhandlung nach hinten '
       'und halte die Futterautomaten-Demo frei.',
 );
-
-/// The Daily OS recorder with the take already spoken: the composer's mic
-/// starts it and it lands as [_checkInTranscript], so the words reach the
-/// field through the composer's own capture path rather than being typed.
-class _SpokenCheckInCapture extends CaptureController {
-  @override
-  CaptureState build() => const CaptureState.idle();
-
-  @override
-  Future<void> toggle({
-    DateTime? forDate,
-    AudioCaptureIntent intent = AudioCaptureIntent.dayPlan,
-  }) async {
-    state = CaptureState(
-      phase: CapturePhase.captured,
-      transcript: _checkInTranscript,
-      amplitudes: const [],
-      audioId: 'audio-check-in',
-    );
-  }
-
-  @override
-  void reset() => state = const CaptureState.idle();
-}
 
 /// The day page states the redesign is reviewed on.
 enum _RedesignSurface { agenda, agendaNoPlan, day, activity }
@@ -1051,7 +1018,7 @@ Future<void> _pumpDayPage(
   List<TimeBlock>? actualBlocks,
   bool companion = false,
   bool hasPlan = true,
-  CaptureController Function()? capture,
+  List<AgentChatMessage>? chat,
 }) async {
   applyScreenshotDevice(tester, device);
   final actuals = actualBlocks ?? _actuals();
@@ -1090,7 +1057,9 @@ Future<void> _pumpDayPage(
           ),
           // The day's agent, answering Refine and Reconcile with the
           // manual's Project Waddle story.
-          dayAgentProvider.overrideWithValue(_ManualDailyOsAgent()),
+          dayAgentProvider.overrideWithValue(
+            _ManualDailyOsAgent(committed: hasPlan && !showPlannerReview),
+          ),
           agentIsRunningProvider.overrideWith(
             (ref, agentId) => Stream.value(false),
           ),
@@ -1101,7 +1070,13 @@ Future<void> _pumpDayPage(
           dailyOsActualTimeBlocksProvider.overrideWith(
             (ref, date) async => actuals,
           ),
-          captureControllerProvider.overrideWith(capture ?? _stubCapture),
+          captureControllerProvider.overrideWith(_stubCapture),
+          if (chat != null) ...[
+            dayPlannerChatOpenProvider.overrideWith(_OpenPlannerChat.new),
+            agentChatProjectionProvider(
+              perDayAgentIdForDate(_day),
+            ).overrideWith((ref) async => chat),
+          ],
           agentKnowledgeProvider(dailyOsPlannerAgentId).overrideWith(
             (ref) async {
               final view = _knowledgeView();
@@ -1155,8 +1130,13 @@ Future<void> _pumpDayPage(
     );
     await settleFrames(tester);
   });
-  // The root's day navigation: the masthead's seven-day week strip.
-  expect(find.byType(DayWeekStrip), findsOneWidget);
+  // The root's day navigation: the masthead's seven-day week strip — out of
+  // sight only where an open chat covers the day on a phone.
+  if (chat == null || device.size.width >= 1000) {
+    expect(find.byType(DayWeekStrip), findsOneWidget);
+  } else {
+    expect(find.byType(DayPlannerChatPage), findsOneWidget);
+  }
 }
 
 /// The end-of-day shutdown, a page of its own: "Wrap up" beams to its route.
@@ -1187,38 +1167,6 @@ Future<void> _pumpShutdownPage(
     await settleFrames(tester, 6);
   });
 }
-
-/// Taps the composer's mic, as the user does to speak a check-in; the
-/// recorder's finished take lands in the field.
-Future<void> _speakIntoComposer(WidgetTester tester) async {
-  await withClock(Clock.fixed(_now), () async {
-    await tester.tap(find.byKey(DesignSystemChatInputKeys.mic));
-    await settleFrames(tester);
-  });
-}
-
-/// Types [words] into the Day footer's composer and sends them.
-Future<void> _typeAndSend(WidgetTester tester, String words) async {
-  await withClock(Clock.fixed(_now), () async {
-    await tester.enterText(find.byKey(DesignSystemChatInputKeys.field), words);
-    await settleFrames(tester);
-    await _send(tester);
-  });
-}
-
-/// Sends what the Day footer's composer holds.
-Future<void> _send(WidgetTester tester) async {
-  await withClock(Clock.fixed(_now), () async {
-    await tester.tap(find.byKey(DesignSystemChatInputKeys.send));
-    await settleFrames(tester);
-  });
-}
-
-/// The composer's field text.
-String _composerText(WidgetTester tester) => tester
-    .widget<TextField>(find.byKey(DesignSystemChatInputKeys.field))
-    .controller!
-    .text;
 
 AppLocalizations _messages(WidgetTester tester) =>
     tester.element(find.byType(DayPage)).messages;
@@ -1638,82 +1586,37 @@ void main() {
     for (final brightness in [Brightness.light, Brightness.dark]) {
       final theme = brightness.name;
 
-      // A check-in spoken into the empty day's composer: the transcript
-      // lands in the field, read before it is sent.
+      // The day's planning chat, answered: the planner drafted the day
+      // from the words, and the plan stands beside it.
       testWidgets(
-        'manual daily OS check-in transcript ${deviceCase.viewport} — $theme',
+        'manual daily OS planner chat ${deviceCase.viewport} — $theme',
         (tester) async {
           await _pumpDayPage(
             tester,
             device: deviceCase.device,
             brightness: brightness,
-            hasPlan: false,
-            capture: _SpokenCheckInCapture.new,
+            chat: _draftChat,
           );
-          await _speakIntoComposer(tester);
-          expect(_composerText(tester), _checkInTranscript);
-          // Ready to send: send leads, and the words took the start
-          // button's place.
-          expect(find.byKey(DesignSystemChatInputKeys.send), findsOneWidget);
-          expect(
-            find.byKey(const Key('daily_os_day_start_check_in')),
-            findsNothing,
-          );
+          expect(find.textContaining('14:30'), findsWidgets);
           await captureScreenshot(
             tester,
-            'daily_os_check_in_transcript_${deviceCase.viewport}_$theme',
+            'daily_os_planner_chat_${deviceCase.viewport}_$theme',
           );
         },
       );
 
-      // Sending that check-in opens the planning sheet at Reconcile, over
-      // the day it was spoken on.
+      // A change asked of the committed day: the planner's proposal waits
+      // under the chat, one row per move, for Accept or Revert.
       testWidgets(
-        'manual daily OS reconcile ${deviceCase.viewport} — $theme',
+        'manual daily OS plan change ${deviceCase.viewport} — $theme',
         (tester) async {
           await _pumpDayPage(
             tester,
             device: deviceCase.device,
             brightness: brightness,
-            hasPlan: false,
-            capture: _SpokenCheckInCapture.new,
+            showPlannerReview: false,
+            chat: _changeChat,
           );
-          await _speakIntoComposer(tester);
-          await _send(tester);
-          expect(find.byType(ReconcileModalContent), findsOneWidget);
-          expect(
-            find.text(_liveTaskTitle(manualFishFeederTaskId)),
-            findsWidgets,
-          );
-          expect(find.byType(DayPage), findsOneWidget);
-          await captureScreenshot(
-            tester,
-            'daily_os_reconcile_${deviceCase.viewport}_$theme',
-          );
-        },
-      );
-
-      // "What should change?" on a planned day opens the planning sheet's
-      // Refine step, where the proposed change waits for a decision.
-      testWidgets(
-        'manual daily OS refine ${deviceCase.viewport} — $theme',
-        (tester) async {
-          await _pumpDayPage(
-            tester,
-            device: deviceCase.device,
-            brightness: brightness,
-          );
-          await _typeAndSend(tester, _refineRequest);
-          final messages = _messages(tester);
-          expect(find.byType(RefineModalContent), findsOneWidget);
-          // The step rests scrolled to its orb; scroll back up to the
-          // headline so the proposal reads from its first change.
-          await withClock(Clock.fixed(_now), () async {
-            await tester.ensureVisible(
-              find.text(messages.dailyOsNextRefineHeadlineDiffReady),
-            );
-            await settleFrames(tester);
-          });
           expect(
             find.text(
               _t(
@@ -1723,14 +1626,9 @@ void main() {
             ),
             findsOneWidget,
           );
-          expect(
-            find.text(messages.dailyOsNextRefineKeepChanges),
-            findsOneWidget,
-          );
-          expect(find.text(messages.dailyOsNextRefineRevert), findsOneWidget);
           await captureScreenshot(
             tester,
-            'daily_os_refine_${deviceCase.viewport}_$theme',
+            'daily_os_plan_change_${deviceCase.viewport}_$theme',
           );
         },
       );

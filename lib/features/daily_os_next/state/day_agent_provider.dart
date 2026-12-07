@@ -9,7 +9,6 @@ import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.da
 import 'package:lotti/features/daily_os_next/logic/day_agent_interface.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/logic/real_day_agent.dart';
-import 'package:lotti/features/daily_os_next/state/day_processing_runtime_provider.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/db_notification.dart';
@@ -27,13 +26,10 @@ import 'package:lotti/services/db_notification.dart';
 /// under `test/`, so they stay deterministic and don't touch the agent layer.
 final dayAgentProvider = Provider<DayAgentInterface>((ref) {
   return RealDayAgent(
-    captureService: ref.watch(dayAgentCaptureServiceProvider),
     planService: ref.watch(dayAgentPlanServiceProvider),
     dayAgentService: ref.watch(dayAgentServiceProvider),
     journalDb: ref.watch(journalDbProvider),
     shutdownService: ref.watch(dayAgentShutdownServiceProvider),
-    outbox: ref.watch(dayProcessingOutboxRepositoryProvider),
-    nudgeProcessing: () => ref.read(dayProcessingRuntimeProvider).nudge(),
   );
 });
 
@@ -52,6 +48,18 @@ final currentDraftPlanProvider = FutureProvider.autoDispose
         ..watch(agentUpdateStreamProvider(dayAgentIdForDate(date)))
         ..watch(agentUpdateStreamProvider(agentNotification));
       return agent.currentPlanForDate(date);
+    });
+
+/// The changes proposed to the given date's committed plan that wait for
+/// the user's verdict, refreshed like [currentDraftPlanProvider].
+// ignore: specify_nonobvious_property_types
+final pendingPlanDiffsProvider = FutureProvider.autoDispose
+    .family<List<PlanDiff>, DateTime>((ref, date) {
+      final agent = ref.watch(dayAgentProvider);
+      ref
+        ..watch(agentUpdateStreamProvider(dayAgentIdForDate(date)))
+        ..watch(agentUpdateStreamProvider(agentNotification));
+      return agent.pendingDiffsForDate(date);
     });
 
 /// Local calendar days inside the family argument's month (any

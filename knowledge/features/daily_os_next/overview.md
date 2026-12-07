@@ -1,7 +1,7 @@
 ---
 type: Feature Module
 title: Daily OS
-description: The day-planning runtime — one coordinator plus per-day agents, a durable processing outbox, and the Capture/Reconcile/Draft/Refine ritual.
+description: The day-planning runtime — one coordinator plus per-day agents, a durable processing outbox, and the per-day planning chat.
 resource: ../../../lib/features/daily_os_next
 tags: [daily-os, planning, day-agent, calendar]
 status: stable
@@ -57,7 +57,7 @@ lib/features/daily_os_next/
 │               # briefing and shutdown models, pure predicates
 ├── services/   # processing jobs, outbox repository, job executor
 ├── state/      # Riverpod providers, selected date, runtime wiring
-├── ui/         # Day page, planning modal, timeline, editors
+├── ui/         # Day page, planning chat pane, timeline, editors
 └── util/
 ```
 
@@ -66,26 +66,23 @@ The day-agent layer reuses the shared agent infrastructure from
 wake executor routes `AgentKinds.dayAgent` to `DayAgentWorkflow`, but that
 workflow lives here, not in the agents feature.
 
-# The ritual
+# Planning a day
 
 ```mermaid
 stateDiagram-v2
   [*] --> Loading: route enters date
   Loading --> DayPlan: plan exists
   Loading --> DayEmpty: no plan (timeline still shows tracked time)
-  DayEmpty --> Modal: composer check-in sent (reconcile)
-  DayEmpty --> Modal: onboarding spotlight (create)
-  DayPlan --> Modal: footer composer or quick refinement (adapt)
-  state Modal {
-    [*] --> Capture: create intent
-    [*] --> Reconcile: reconcile intent
-    Capture --> Reconcile: continue
-    Reconcile --> Drafting: build my day
-    [*] --> Refine: adapt intent
-  }
-  Modal --> DayPlan: Drafting ready / refine diff persists
+  DayEmpty --> Chat: Ask your planner, or the empty Agenda row
+  DayPlan --> Chat: Ask your planner
+  Chat --> DayPlan: the planner drafts, or a proposed change is accepted
   DayPlan --> DayEmpty: plan deleted
 ```
+
+A day is planned in its [planning chat](planning-chat.md): the user tells the
+day's planner what the day needs, and the planner drafts the plan — or, once it
+is committed, proposes changes — with its own tools, while the plan shows on
+the Day page beside the conversation.
 
 Once the rollout flag exposes the destination, `DailyOsNextRoot` always renders
 `DayPage` for the selected date — the real plan when one exists, otherwise the
@@ -98,42 +95,27 @@ the same provider.
 events stay visible on the Day timeline — the default projection, plan or not —
 without creating a plan first. Empty mode says so honestly — the header
 briefing reads "There's no plan for this day yet…" and the Agenda view's
-capacity strip reads "No plan yet" — swaps the with-plan footer (the "What should change?"
-composer, its quick refinements and the stage action beside its mic — Looks good /
-Wrap up) for the check-in `DayComposer`, and hides
-the delete-plan menu entry. **The composer is the capture.** It is the
-design system's chat input (`DesignSystemChatInput` inside `DayComposerBar`):
-the mic always, send beside it once there are words. The mic records through
-`captureControllerProvider` — the same recorder, and the same saved journal
-audio, as the Capture step — and while the take runs the input's row shows the
-voice across its whole width (the capture keeps four seconds of levels, 200
-at its 20 ms cadence); Done ends it, the finished transcript lands in the
-field after anything already typed, for review, and the recorder returns to
-idle. It acts only on takes it
-started: the recorder is shared with the sheet's Capture step, which the
-onboarding spotlight opens over the page. Sending submits the capture (`submitCapture`, with the recording's
-`audioId` when spoken) and opens the planning sheet with
-`DayPlanningReconcile`, straight at Reconcile → Drafting; Re-record there
-closes the sheet, leaving the words in the field. The onboarding spotlight
-still opens the full `DayPlanningCreate` ritual from Capture. The composer
-stays closed until the setup status loads; without an inference route the
-footer is a single "Set up Daily OS" action instead.
+capacity strip reads "No plan yet" — and hides the delete-plan menu entry. The
+footer is the same on both: **Ask your planner** beside the stage action
+(*Looks good* while drafted, *Wrap up* once committed). Without an inference
+route the footer is a single "Set up Daily OS" action instead.
 
 Background agent or sync updates reload **stale-while-revalidate**: the root
 keeps rendering the last Day surface while the provider re-fetches, and only
 shows a loading shell on the initial route load. The same contract applies inside
-the modal's Reconcile and Drafting steps and Shutdown — if an `AsyncValue`
+the planning chat and Shutdown — if an `AsyncValue`
 still has a previous value, that value is rendered rather than a spinner.
 
 # Concepts
 
 * [Agent identities](agent-identities.md) - the coordinator, per-day agents, and the day-forward cutover.
 * [Wake context and prompt](wake-prompt.md) - tagged plaintext sections, prefix-stable ordering, the task corpus, knowledge tiers and week context.
-* [Capture and planning](capture-and-planning.md) - the Capture/Reconcile/Draft/Refine tools and services.
+* [Capture and planning](capture-and-planning.md) - the planner's tools, the draft/refine services and the review fence.
+* [Planning chat](planning-chat.md) - each day's plan as a conversation with its planner.
 * [Processing outbox](processing-outbox.md) - the device-local job table, claiming order, retention and the job executor.
 * [Coordination protocol](coordination-protocol.md) - directives, status events, the digest wake and week rollups.
 * [Dependency-aware planning](dependency-aware-planning.md) - how typed `blocks` links reach the planner.
-* [UI surfaces](ui-surfaces.md) - the Day page, planning modal, voice template, timeline editing and onboarding walkthrough.
+* [UI surfaces](ui-surfaces.md) - the Day page, the chat beside it, timeline editing and the onboarding walkthrough substrate.
 * [Evaluation and benchmarks](evaluation.md) - measuring what the model plans and that storage does not degrade.
 
 # Inference settings
@@ -164,14 +146,15 @@ Daily OS *sends* its assembled planning context to that provider. The
 on-device/remote description is decided by host alone: `localhost`, `::1` or
 127/8 is on-device, every other endpoint is described as remote with its
 provider and host (`state/daily_os_inference_providers.dart`). The Day surface links to these settings
-from its overflow menu, blocks a new check-in when no route resolves, and shows a
+from its overflow menu, offers setup instead of the planner when no route resolves, and shows a
 non-blocking preferred-name prompt when inference is ready but personalization is
 missing.
 
 # Preferences
 
 `DailyOsPreferencesController` persists personalization in `SettingsDb`. The
-display name is edited in *Settings → Daily OS* and read by the Capture greeting.
+display name is edited in *Settings → Daily OS* and reaches the planner in the
+chat context (`preferredName`), so it can address the user by it.
 It **syncs**: an edit stamps a last-write timestamp and enqueues a debounced
 `SyncMessage.dailyOsUserName`, and an inbound change reloads under last-write-wins.
 
@@ -189,10 +172,6 @@ A name that exists locally but was never published — a pre-sync name, or one
 edited while the outbox was unavailable — is bootstrapped once on load, stamped
 as the oldest-possible write so an explicit edit elsewhere always wins.
 
-Category exclusions are edited from the processing filter button and stay
-**device-local**. `ReconcileController` applies the same preference to parsed
-capture items and pending decisions before the user sees them.
-
 # Day-plan category availability
 
 Availability is strictly opt-in via the category editor's "Day planning" switch
@@ -201,12 +180,7 @@ Availability is strictly opt-in via the category editor's "Day planning" switch
 
 - `isCategoryAvailableForDayPlan` is the per-category predicate;
   `filterDayPlanCategories` (active, non-deleted, flag on) is the universe.
-- The universe feeds the processing filter button's category list, layered
-  **under** the session-scoped exclusion preference. Exclusions are scoped to
-  the day-plan universe: confirming the picker rebuilds the exclusion set from
-  currently flagged categories, so exclusions of since-unflagged categories are
-  dropped.
-- The same universe supplies the block editor's category options (`DayPage`),
+- The universe supplies the block editor's category options (`DayPage`),
   and `DayAgentPlanEditor` rejects a block category change to a category that
   is not available for day planning.
 

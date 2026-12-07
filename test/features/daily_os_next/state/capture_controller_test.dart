@@ -325,21 +325,6 @@ void main() {
       expect(receipt.processingJobId, context.processingJobId);
     });
 
-    test('refine intent is stamped into provenance', () async {
-      bench.stubTranscript('shift lunch');
-      final container = bench.aliveContainer(outbox: bench.outbox);
-      addTearDown(container.dispose);
-      final controller = container.read(captureControllerProvider.notifier);
-
-      await controller.toggle(
-        forDate: DateTime(2026, 7, 20),
-        intent: AudioCaptureIntent.dayRefine,
-      );
-      await controller.toggle();
-
-      expect(bench.persistedNote!.dayContext!.intent, 'dayRefine');
-    });
-
     test('transcription failure keeps the saved recording and hands the '
         'job back for background retry', () async {
       bench.stubTranscribeThrows(const SocketException('offline'));

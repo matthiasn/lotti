@@ -9,21 +9,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' as glados;
 import 'package:lotti/beamer/locations/calendar_location.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
-import 'package:lotti/features/daily_os_next/services/evening_plan_service.dart';
 import 'package:lotti/features/daily_os_next/state/capture_controller.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_preferences_controller.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
-import 'package:lotti/features/daily_os_next/state/evening_plan_providers.dart';
+import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
+import 'package:lotti/features/daily_os_next/state/selected_date_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/daily_os_next_routes.dart';
-import 'package:lotti/features/daily_os_next/ui/pages/capture_page.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/daily_os_next_root.dart';
-import 'package:lotti/features/daily_os_next/ui/pages/evening_plan_page.dart';
-import 'package:lotti/features/daily_os_next/ui/pages/refine_page.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/shutdown_page.dart';
-import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/insights/ui/time_analysis_page.dart';
 import 'package:lotti/get_it.dart';
-import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -31,7 +26,6 @@ import 'package:mocktail/mocktail.dart';
 import '../../features/daily_os_next/test_doubles/mock_day_agent.dart';
 import '../../helpers/service_overrides.dart';
 import '../../mocks/mocks.dart';
-import '../../test_utils/material_ui_finders.dart';
 import '../../widget_test_utils.dart';
 
 class _MockBuildContext extends Mock implements BuildContext;
@@ -74,7 +68,6 @@ CaptureController _stubCapture() {
 class _RouteDayAgent extends MockDayAgent {
   new()
     : super(
-        parseLatency: Duration.zero,
         pendingLatency: Duration.zero,
         triageLatency: Duration.zero,
         draftLatency: Duration.zero,
@@ -114,7 +107,7 @@ MockDayAgent _stubDayAgent() {
 
 class _SeededPreferencesController extends DailyOsPreferencesController {
   @override
-  DailyOsPreferences build() => DailyOsPreferences();
+  DailyOsPreferences build() => const DailyOsPreferences();
 }
 
 Widget _routeChildFor(String path, BuildContext context) {
@@ -157,7 +150,6 @@ void main() {
       expect(location.pathPatterns, [
         '/calendar',
         '/calendar/time',
-        '/calendar/refine/:date',
         '/calendar/shutdown/:date',
         '/calendar/plan/:date',
       ]);
@@ -222,9 +214,9 @@ void main() {
       expect(pages[0].child, isA<CalendarRoot>());
     });
 
-    test('pushes DailyOS Next refine route as a nested page', () {
+    test('pushes the DailyOS Next shutdown route as a nested page', () {
       final routeInformation = RouteInformation(
-        uri: Uri.parse('/calendar/refine/2026-05-26'),
+        uri: Uri.parse('/calendar/shutdown/2026-05-26'),
       );
       final location = CalendarLocation(routeInformation);
       final beamState = BeamState.fromRouteInformation(routeInformation);
@@ -233,13 +225,15 @@ void main() {
       expect(pages[0].child, isA<CalendarRoot>());
       expect(
         pages[1].key,
-        const ValueKey<String>('daily_os_next_refine_2026-05-26'),
+        const ValueKey<String>('daily_os_next_shutdown_2026-05-26'),
       );
     });
 
     for (final path in [
       '/calendar/review/2026-05-26',
-      '/calendar/refine/not-a-date',
+      // The old refine page is gone; its links land on the calendar.
+      '/calendar/refine/2026-05-26',
+      '/calendar/shutdown/not-a-date',
     ]) {
       test('ignores invalid DailyOS Next route $path', () {
         final routeInformation = RouteInformation(uri: Uri.parse(path));
@@ -307,119 +301,28 @@ void main() {
       tags: 'glados',
     );
 
-    testWidgets('DailyOS route loading page exposes back navigation', (
-      tester,
-    ) async {
-      final pendingPlan = Completer<DraftPlan?>();
-      await tester.pumpWidget(
-        _wrapRouteChild(
-          _routeChildFor('/calendar/refine/2026-05-26', mockBuildContext),
-          overrides: [
-            currentDraftPlanProvider.overrideWith(
-              (ref, date) => pendingPlan.future,
-            ),
-          ],
-        ),
-      );
-      await tester.pump();
-
-      final messages = tester.element(find.byType(Scaffold)).messages;
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
-      expect(find.byIcon(LottiIcons.back), findsOneWidget);
-      expect(findMaterialTooltip(messages.dailyOsNextDayBack), findsOneWidget);
-
-      await tester.tap(findMaterialTooltip(messages.dailyOsNextDayBack));
-      await tester.pump();
-    });
-
-    testWidgets('DailyOS route error page exposes back navigation', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _wrapRouteChild(
-          _routeChildFor('/calendar/refine/2026-05-26', mockBuildContext),
-          overrides: [
-            currentDraftPlanProvider.overrideWith(
-              (ref, date) => Future<DraftPlan?>.error(StateError('boom')),
-            ),
-          ],
-        ),
-      );
-      await tester.pump();
-      await tester.pump();
-
-      final messages = tester.element(find.byType(Scaffold)).messages;
-      expect(find.textContaining('boom'), findsOneWidget);
-      expect(find.byIcon(LottiIcons.back), findsOneWidget);
-      expect(findMaterialTooltip(messages.dailyOsNextDayBack), findsOneWidget);
-    });
-
-    testWidgets('DailyOS route falls back to capture when no plan exists', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _wrapRouteChild(
-          _routeChildFor('/calendar/refine/2026-05-26', mockBuildContext),
-          overrides: [
-            currentDraftPlanProvider.overrideWith((ref, date) async => null),
-          ],
-        ),
-      );
-      await tester.pump();
-      await tester.pump();
-
-      expect(find.byType(CapturePage), findsOneWidget);
-      expect(find.byType(RefinePage), findsNothing);
-    });
-
-    testWidgets('DailyOS route resolves refine target with the current plan', (
-      tester,
-    ) async {
-      final draft = _drafted();
-      await tester.pumpWidget(
-        _wrapRouteChild(
-          _routeChildFor('/calendar/refine/2026-05-26', mockBuildContext),
-          overrides: [
-            currentDraftPlanProvider.overrideWith((ref, date) async => draft),
-          ],
-        ),
-      );
-      await tester.pump();
-      await tester.pump();
-
-      final messages = tester.element(find.byType(RefinePage)).messages;
-      expect(find.byType(RefinePage), findsOneWidget);
-      expect(find.text(messages.dailyOsNextRefineTitle), findsOneWidget);
-    });
-
-    testWidgets('DailyOS route opens the evening plan of its date, drafted '
-        'day plan or not', (tester) async {
-      final service = MockEveningPlanService();
-      when(
-        () => service.open(any()),
-      ).thenAnswer((_) => Completer<EveningPlanSession>().future);
+    testWidgets('DailyOS plan route picks its day, opens the day chat and '
+        'goes back to the calendar', (tester) async {
+      final beamed = <String>[];
+      beamToNamedOverride = beamed.add;
+      addTearDown(() => beamToNamedOverride = null);
       await tester.pumpWidget(
         _wrapRouteChild(
           _routeChildFor('/calendar/plan/2026-05-27', mockBuildContext),
-          overrides: [
-            currentDraftPlanProvider.overrideWith((ref, date) async => null),
-            eveningPlanServiceProvider.overrideWithValue(service),
-            eveningPlanPromptsProvider.overrideWithValue(
-              MockEveningPlanPrompts(),
-            ),
-          ],
+          overrides: const [],
         ),
       );
       await tester.pump();
-      await tester.pump();
 
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(Scaffold)),
+      );
       expect(
-        tester.widget<EveningPlanPage>(find.byType(EveningPlanPage)).planDate,
+        container.read(dailyOsNextSelectedDateProvider),
         DateTime(2026, 5, 27),
       );
-      // The chat makes the plan: it does not wait for a drafted one.
-      expect(find.byType(CapturePage), findsNothing);
-      verify(() => service.open(DateTime(2026, 5, 27))).called(1);
+      expect(container.read(dayPlannerChatOpenProvider), isTrue);
+      expect(beamed, ['/calendar']);
     });
 
     testWidgets('DailyOS route resolves shutdown target for the date', (

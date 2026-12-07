@@ -30,9 +30,8 @@ class DailyOsOnboardingSessionController
   ///
   /// [sessionId] defaults to a fresh id; pass one only to correlate with an
   /// externally-generated id. Recording the `Shown` event is not part of
-  /// starting the session — `DayCheckInSpotlightHost` records it once the
-  /// spotlight is actually on-screen, so the metric reflects a walkthrough the
-  /// user genuinely saw.
+  /// starting the session: it belongs to the surface that puts the
+  /// walkthrough on screen, so the metric reflects one the user saw.
   DailyOsOnboardingSession start({
     required DateTime targetDate,
     String? sessionId,

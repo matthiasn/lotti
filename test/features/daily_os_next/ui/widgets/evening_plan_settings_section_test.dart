@@ -2,7 +2,6 @@ import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/daily_os_next/services/evening_plan_prompts.dart';
 import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
-import 'package:lotti/features/daily_os_next/state/evening_plan_providers.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/evening_plan_settings_section.dart';
 import 'package:lotti/features/design_system/components/buttons/ds_segmented_toggle.dart';
 import 'package:lotti/features/design_system/components/toggles/design_system_toggle.dart';

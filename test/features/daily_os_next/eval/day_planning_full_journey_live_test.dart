@@ -248,7 +248,7 @@ Future<Map<String, Object?>> _runJourney({
   final dayId = dayAgentIdForDate(planDate);
   DayAgentPipelineHarness? harness;
   DayProcessingJob? parseJob;
-  var parsedItems = const <ParsedItem>[];
+  var parsedItems = const <ParsedItemEntity>[];
   var plan = DraftPlan.emptyForDay(planDate);
   Object? error;
   attribution.clearRecordedInteractions();
@@ -279,17 +279,17 @@ Future<Map<String, Object?>> _runJourney({
     );
 
     parse.start();
-    final captureId = await harness.realDayAgent.submitCapture(
+    final captureId = await harness.submitCapture(
       transcript: captureTranscript,
       capturedAt: clock.now(),
       dayDate: planDate,
     );
     parseJob = await waitForTerminalDayProcessingJob(
       harness.outbox,
-      DayProcessingOutboxRepository.parseJobId(captureId.value),
+      DayProcessingOutboxRepository.parseJobId(captureId),
     );
     requireSuccessfulDayProcessingJob(parseJob, stage: 'Capture parse');
-    parsedItems = await harness.realDayAgent.parseCaptureToItems(captureId);
+    parsedItems = await harness.captureService.parsedItemsForCapture(captureId);
     parse.stop();
 
     final decidedTaskIds = [
@@ -301,7 +301,7 @@ Future<Map<String, Object?>> _runJourney({
     ];
 
     draft.start();
-    plan = await harness.realDayAgent.draftDayPlan(
+    plan = await harness.draftDayPlan(
       captureId: captureId,
       decidedTaskIds: decidedTaskIds,
       decidedCaptureItemIds: decidedCaptureItemIds,

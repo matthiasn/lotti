@@ -1,0 +1,255 @@
+---
+type: Feature Module
+title: Daily OS Planning Chat
+description: Each day's plan as one persisted conversation with that day's planner agent — the turn, the wake that answers it, the pane beside the day, the proposals a committed day waits on, and the evening banner and planning goal around it.
+resource: ../../../lib/features/daily_os_next/agents/service/day_planner_chat_service.dart
+tags: [daily-os, planning-chat, day-agent, evening-plan, banner, goal-follow]
+status: draft
+generated: { by: claude-code/opus-5.5, at: 2026-12-06T23:30:00Z }
+stale_after: 2027-03-06
+sources:
+  - id: service
+    resource: ../../../lib/features/daily_os_next/agents/service/day_planner_chat_service.dart
+    title: DayPlannerChatService — a turn and the wake that answers it
+    last_modified: 2026-12-06
+  - id: context
+    resource: ../../../lib/features/daily_os_next/agents/service/day_agent_chat_context_service.dart
+    title: DayChatContext — what a chat wake sees
+    last_modified: 2026-12-06
+  - id: controller
+    resource: ../../../lib/features/daily_os_next/state/day_planner_chat_controller.dart
+    title: DayPlannerChatController and the open state
+    last_modified: 2026-12-06
+  - id: pane
+    resource: ../../../lib/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart
+    title: DayPlannerChatPane, DayPlannerChatPage and the proposals
+    last_modified: 2026-12-06
+  - id: strategy
+    resource: ../../../lib/features/daily_os_next/agents/workflow/day_agent_strategy.dart
+    title: reply_to_user in the day agent's strategy
+    last_modified: 2026-12-06
+  - id: persistence
+    resource: ../../../lib/features/daily_os_next/agents/workflow/day_agent_persistence.dart
+    title: The reply row a chat wake writes
+    last_modified: 2026-12-06
+  - id: prompts
+    resource: ../../../lib/features/daily_os_next/services/evening_plan_prompts.dart
+    title: EveningPlanPrompts — the banner and the planning goal
+    last_modified: 2026-12-06
+  - id: prompt-providers
+    resource: ../../../lib/features/daily_os_next/state/evening_plan_prompt_providers.dart
+    title: Settings, the evening reminder and the banner source
+    last_modified: 2026-12-06
+  - id: record
+    resource: ../../../lib/classes/evening_plan.dart
+    title: The retired evening-plan record, still decoded
+    last_modified: 2026-12-04
+  - id: adr-0181
+    resource: ../../../docs/adr/0181-each-days-plan-is-a-chat-with-its-planner.md
+    title: ADR 0181 — Each day's plan is a chat with its planner
+    last_modified: 2026-12-06
+---
+
+A day's plan is a conversation with that day's agent
+(`day_agent:dayplan-YYYY-MM-DD`, see [agent identities](agent-identities.md)).
+The user says what the day needs; the planner answers in the chat and writes
+the plan with its own tools, and the plan shows on the Day page beside the
+conversation. Evening planning is tomorrow's chat; a check-in during the day
+is one more message in today's. ADR 0181 records the decision.
+
+# A turn
+
+```mermaid
+sequenceDiagram
+    participant U as Pane / controller
+    participant S as DayPlannerChatService
+    participant R as agent repository (sync)
+    participant W as WakeOrchestrator
+    participant A as DayAgentWorkflow
+    U->>S: send(day, text)
+    S->>R: agentMessagePayload + agentMessage(kind user)
+    S->>U: notifyUiOnly — the turn shows at once
+    S->>W: enqueueManualWake(day_chat_message:<id>, planning_day:<dayId>)
+    W->>A: chat wake
+    A->>A: DayChatContext → <day_chat>
+    A->>R: draft_day_plan or propose_plan_diff
+    A->>R: reply_to_user row (operationId = the turn)
+    W-->>S: runCompletions(runKey)
+    S-->>U: done, or DayChatTurnException
+```
+
+- **The turn is durable before the answer.** `send` stores the payload and
+  the `user` message, notifies the UI, then waits for the wake's
+  `runCompletions` event with its own run key.
+- **A failed wake keeps the turn.** `DayChatTurnException` carries the stored
+  `messageId` and the wake's `cause`; the controller keeps the words and shows
+  Retry, which answers that stored turn again (`answer`) rather than storing it
+  twice. A turn that never got stored is sent again.
+- **After every successful turn** the controller calls
+  `EveningPlanPrompts.onDayPlanned(day)`; it does nothing unless the day has a
+  plan now.
+- **A day still kept by the coordinator has no chat.** A day from before the
+  per-day cutover belongs to `daily_os_planner`, whose log spans every day;
+  `chatAgentIdFor` refuses it.
+
+# What a chat wake sees and does
+
+`DailyOsPlannerWakeContext.isChatWake` is true when the trigger tokens carry
+`day_chat_message:` ids. The workflow then loads `DayChatContext` and adds it
+as the `<day_chat>` prompt section:
+
+| Field | From |
+|-------|------|
+| `pendingUserMessages` | the turns this wake answers |
+| `dialogue` | up to `dayChatDialogueLimit` (20) earlier turns, through `loadAgentChatMessages` |
+| `preferredName` | the name set in *Settings → Daily OS*, when there is one |
+| `appointments` | the day's events still on, by start |
+| `leftovers` | the previous day's carry-over, once that day has begun |
+| `planCommitted`, `plan` | the day plan as it stands |
+
+The prompt's day-chat rules tell the planner to act before it answers:
+`draft_day_plan` with the complete block list while the plan is a draft,
+`propose_plan_diff` once it is committed, `create_task_from_phrase` for work
+with no task yet — then `reply_to_user` exactly once. The strategy keeps the
+first non-empty reply and refuses a second; the workflow writes it as an
+`action` row with `toolName: reply_to_user`, the wake's run key and
+`operationId` set to the first answered turn, under ids derived from the run
+(`dayChatReplyId`), so a retried write lands once. A chat wake that ends
+without `reply_to_user` fails (`MissingChatReplyException`), so the turn shows
+Retry instead of passing as answered.
+
+A chat wake is never skipped as a stale planning day: the user asked.
+
+# The pane
+
+```mermaid
+stateDiagram-v2
+    [*] --> Closed
+    Closed --> Docked: Ask your planner, wide window
+    Closed --> Page: Ask your planner, narrow window
+    Docked --> Closed: close
+    Page --> Closed: back
+```
+
+`DayPlannerChatPane` is the shared `AgentChatView` over the day agent's turns
+(`voiceFirst`, so the composer is the recorder), headed by the title and, when
+it can close itself, a close button. Under the thread, `_ProposedChanges`
+lists every pending change of `pendingPlanDiffsProvider(day)` as a `DiffRow`;
+Accept and Reject resolve that one change (`acceptDiff` / `revertDiff` with
+`PlanDiffChange.itemIndex`, its index among the stored change set's items) and
+reload the diffs and the plan. `pendingPlanDiffsForDay` keeps a set's decided
+items in place for that reason: renumbering after a decision would resolve the
+wrong change. The list is capped at a third of the
+screen so the thread keeps the pane.
+
+`dayPlannerChatOpenProvider` holds whether the chat is open — in memory, and
+across days, so stepping to tomorrow keeps it open. The Day page docks the pane
+in a right column when the window is wide enough and pushes
+`DayPlannerChatPage` otherwise; see [UI surfaces](ui-surfaces.md#the-planning-chat).
+
+Ways in:
+
+- the Day footer's **Ask your planner**;
+- the route `/calendar/plan/:date`, which selects the day, opens the chat and
+  goes back to `/calendar` — the banner, the Day menu's "Plan tomorrow" and
+  the settings section use it;
+- a retained recording's **Use** on the Day page, which sends its words;
+- the Front door's day action, which sends the words to today's chat and opens
+  it (see [front agent](../front_agent.md)).
+
+# The banner
+
+The "Plan tomorrow" banner is a `goalNudge` row owned by the planner agent,
+id `evening_plan_nudge:<dayId>:start` — one per plan day, the same on every
+device. It is not the planning goal's banner: that goal's own sweep would
+retire it the moment its day is done, and a goal banner opens the goal rather
+than the chat.
+
+```mermaid
+stateDiagram-v2
+    [*] --> Raised: raiseStart — reminder time, or a followed goal done
+    Raised --> [*]: the plan day has a day plan (onDayPlanned)
+    Raised --> [*]: stale at plan-day midnight (04:00 when raised after midnight)
+```
+
+- **One prompt per evening.** `raiseStart` does nothing when the plan day
+  already has a day plan or the banner exists.
+- A tap opens `/calendar/plan/<date>`.
+- Rows of the retired `resume` and `morning` kinds may still arrive by sync
+  from an older device; they open the same chat and fade at their stale time.
+
+`activeEveningPlanNudgesProvider` is the third entry of
+`nudgeBannerSourcesProvider`, registered in `app_bootstrap.dart` — see
+[banner nudges](../nudges.md).
+
+# What raises the prompt
+
+```mermaid
+sequenceDiagram
+    participant J as followed goal (Phase A)
+    participant F as GoalFollowService
+    participant W as WakeOrchestrator
+    participant P as planning goal (Phase A)
+    participant E as eveningPlanFollowedGoalDone
+    J->>F: onTodayPortionMet(agentId)
+    F->>W: enqueueManualWake(follower, token goal-followed-done:<agentId>)
+    W->>P: wake
+    P->>E: onFollowedGoalDone, only while its own day is open
+    E->>E: prompt enabled? raiseStart(now)
+```
+
+Two triggers, both ending in `EveningPlanPrompts.raiseStart`:
+
+1. **A followed goal's day is done.** The planning goal follows another goal —
+   the journal goal, typically — through an `AgentLink.goalFollows`; see
+   [goal agents](../goals.md#goals-that-follow-goals).
+2. **The evening reminder.** `eveningPlanReminderProvider` arms a timer for the
+   configured time (default 20:30) and re-arms for the next evening. An app
+   opened after that time raises the prompt at once.
+
+The plan day of an evening is `eveningPlanDateFor(now)`: tomorrow, or today
+while the clock is before `eveningPlanEveningEndHour` (04:00).
+
+# The planning goal
+
+`EveningPlanPrompts.setUp` creates, once, a habit (`evening_planning_habit`,
+daily) and a goal agent (`evening_planning_goal`) whose single criterion is
+that habit, with automatic report updates off. The ids are fixed so every
+device sets up the same goal. It is created only on opt-in, from the toggle in
+Daily OS settings.
+
+`onDayPlanned(planDate)` checks the habit off for the evening the plan was
+made on — the day before the plan day, or today for a plan made further ahead
+— once: an evening already recorded is left alone.
+
+# Settings
+
+| Setting | Where it lives | Synced |
+|---------|----------------|--------|
+| Prompt on or off | settings DB, `DAILY_OS_EVENING_PLAN_ENABLED` | no — per device |
+| Reminder time, minutes after midnight | settings DB, `DAILY_OS_EVENING_PLAN_REMINDER_MINUTES` | no — per device |
+| The goal the planning goal follows | `AgentLink.goalFollows` | yes |
+
+# Gotchas
+
+- **No cross-device recovery of an unanswered turn.** Unlike the goal chat
+  (ADR 0069) there is no lease-elected recovery record: a turn whose wake
+  failed shows Retry only on the device it was typed on.
+- **`onTodayPortionMet` fires on every persisted tick of a done day.** It is
+  safe because `raiseStart` is idempotent per evening.
+- **The banner is a goal-kind banner, so it shows where those do**: on the
+  Tasks, Daily OS and Habits surfaces (`nudgeKindShowsOn`).
+- **`EveningPlanEntity` still decodes.** The retired evening-plan register
+  (`lib/classes/evening_plan.dart`) may arrive from an older device by sync;
+  nothing writes or reads it any more.
+- **The durable draft and refine jobs have no producer.** The capture → parse
+  → draft → refine outbox jobs of [capture and planning](capture-and-planning.md)
+  are no longer enqueued by the app; queued ones still drain, and the planner
+  evaluation still drives them.
+
+# Related
+
+- [UI surfaces](ui-surfaces.md) — the Day page the chat docks beside.
+- [Wake context and prompt](wake-prompt.md) — where `<day_chat>` sits.
+- [Goal agents](../goals.md) — Phase A, and goals that follow goals.
+- [Banner nudges](../nudges.md) — the dock the banner shows in.

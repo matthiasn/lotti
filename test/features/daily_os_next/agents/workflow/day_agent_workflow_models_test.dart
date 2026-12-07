@@ -30,6 +30,10 @@ void main() {
         'Drafting wake did not persist draft_day_plan after forced retry.',
       );
       expect(
+        const MissingChatReplyException().toString(),
+        'Chat wake ended without reply_to_user.',
+      );
+      expect(
         const MissingCaptureParseException().toString(),
         'Capture wake did not persist parse_capture_to_items after forced '
         'retry.',

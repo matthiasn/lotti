@@ -487,9 +487,10 @@ into it.
 - [Relationships](relationships.md) — the second subject kind; its agent
   workflow produces `relationshipNudge` rows and registers
   `activeRelationshipNudgesProvider`.
-- [Evening plan](daily_os_next/evening-plan.md) — a third source that is not
-  an agent kind of its own: `goalNudge` rows owned by the Daily OS planner,
-  shown as goal-kind banners, whose tap opens the planning chat.
+- [Planning chat](daily_os_next/planning-chat.md) — a third source that is
+  not an agent kind of its own: the "Plan tomorrow" `goalNudge` row owned by
+  the Daily OS planner, shown as a goal-kind banner, whose tap opens
+  tomorrow's planning chat.
 - [Agents](agents/) — the runtime that writes these rows and the sync layer
   that replicates them.
 - [ADR 0060](../../docs/adr/0060-banner-dock-as-app-shell-structural-band.md) —

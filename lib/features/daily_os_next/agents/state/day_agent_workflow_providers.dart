@@ -6,6 +6,7 @@ import 'package:lotti/features/agents/state/agent_runtime_registry.dart';
 import 'package:lotti/features/ai/conversation/conversation_repository.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_agent_chat_context_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_audio_entry_context_service.dart';
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart';
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow.dart';
@@ -43,6 +44,12 @@ DayAgentWorkflow dayAgentWorkflow(Ref ref) {
     knowledgeService: ref.watch(dayAgentKnowledgeServiceProvider),
     weekContextService: ref.watch(dayAgentWeekContextServiceProvider),
     directiveService: ref.watch(dayAgentDirectiveServiceProvider),
+    chatContextService: DayAgentChatContextService(
+      agentRepository: ref.watch(agentRepositoryProvider),
+      journalDb: ref.watch(journalDbProvider),
+      settingsDb: settingsDb,
+      shutdownService: ref.watch(dayAgentShutdownServiceProvider),
+    ),
     dependencyResolver: ref.watch(taskDependencyResolverProvider),
     soulDocumentService: ref.watch(soulDocumentServiceProvider),
     dayAudioEntryContextService: DayAudioEntryContextService(

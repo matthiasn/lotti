@@ -2264,78 +2264,16 @@
   "dailyOsDayPlan": "Dagsplan",
   "dailyOsDayViewPanelHide": "Skjul dagsvisningen",
   "dailyOsDayViewPanelShow": "Vis dagsvisningen",
-  "dailyOsEveningPlanAdd": "Tilføj",
-  "dailyOsEveningPlanBannerMorning": "Dit første skridt i dag",
-  "dailyOsEveningPlanBannerMorningCta": "Åbn planen",
-  "dailyOsEveningPlanBannerResume": "Din plan er stadig en kladde",
-  "dailyOsEveningPlanBannerResumeCta": "Gør den færdig",
   "dailyOsEveningPlanBannerStart": "Planlæg i morgen, 3 minutter",
   "dailyOsEveningPlanBannerStartCta": "Planlæg nu",
-  "dailyOsEveningPlanBudget": "{planned} planlagt af {free} ledig tid",
-  "dailyOsEveningPlanBudgetNoFree": "Planlagt: {planned}",
-  "dailyOsEveningPlanBudgetOver": "{planned} planlagt af {free} ledig tid · {over} for meget",
-  "dailyOsEveningPlanCapContinue": "Fortsæt",
-  "dailyOsEveningPlanCapReached": "Det har været en lang session. Fortsætte?",
-  "dailyOsEveningPlanChange": "Ændr",
-  "dailyOsEveningPlanChangePlan": "Ændr planen",
-  "dailyOsEveningPlanChipDue": "forfalder",
-  "dailyOsEveningPlanChipGoal": "mål",
-  "dailyOsEveningPlanComposerHint": "Svar med stemme eller tekst",
-  "dailyOsEveningPlanCueAfter": "Efter {title}",
-  "dailyOsEveningPlanCueAfterCoffee": "Efter kaffen",
-  "dailyOsEveningPlanCueAfterLunch": "Efter frokost",
-  "dailyOsEveningPlanCueFirstThing": "Som det første om morgenen",
-  "dailyOsEveningPlanEstimateQuestion": "Hvor lang tid cirka til {title}?",
-  "dailyOsEveningPlanEstimateTitle": "Skøn",
-  "dailyOsEveningPlanFailureNoModel": "Uden en model kan jeg ikke læse talte eller skrevne svar. Kortene virker stadig.",
-  "dailyOsEveningPlanFailureNotSaved": "Den ændring blev ikke gemt. Prøv igen.",
-  "dailyOsEveningPlanFailureNotUnderstood": "Det forstod jeg ikke. Dine ord står her stadig: prøv igen, eller brug kortet.",
-  "dailyOsEveningPlanFirstStepHint": "Cirka to minutter, f.eks. åbne filen",
-  "dailyOsEveningPlanFirstStepLabel": "Første lille skridt",
-  "dailyOsEveningPlanFurtherLimit": "Det er {count} – nok til én dag. Fravælg en for at bytte.",
-  "dailyOsEveningPlanFurtherNone": "Ikke mere",
-  "dailyOsEveningPlanFurtherQuestion": "Hvad er der ellers plads til? Højst to eller tre.",
-  "dailyOsEveningPlanFurtherTitle": "Hvad ellers",
   "dailyOsEveningPlanGoalStatement": "Hver aften får næste dag en plan: én ting, der skal ske, og et par mere.",
   "dailyOsEveningPlanGoalTitle": "I morgen er planlagt",
-  "dailyOsEveningPlanLeftoverDrop": "Drop",
-  "dailyOsEveningPlanLeftoverMove": "En anden dag",
-  "dailyOsEveningPlanLeftoverMovedTo": "Flyttet til {date}",
-  "dailyOsEveningPlanLeftoversQuestion": "Et par ting står stadig åbne. Hvad skal der ske med dem?",
-  "dailyOsEveningPlanLeftoversSummary": "{tomorrow} i morgen · {moved} flyttet · {dropped} droppet",
-  "dailyOsEveningPlanLeftoversTitle": "Tilovers",
-  "dailyOsEveningPlanLeftoverTomorrow": "I morgen",
-  "dailyOsEveningPlanMustDoLabel": "Skal ske",
-  "dailyOsEveningPlanMustDoQuestion": "Hvad er den ene ting, der skal ske?",
-  "dailyOsEveningPlanOpener": "Hvad har du i tankerne for {day}?",
-  "dailyOsEveningPlanOpenSource": "Åbn",
-  "dailyOsEveningPlanOutcomeDone": "Færdig",
-  "dailyOsEveningPlanOutcomeDropped": "Droppet",
-  "dailyOsEveningPlanOutcomeMoved": "Flyttet",
-  "dailyOsEveningPlanPageTitle": "Plan for {day}",
-  "dailyOsEveningPlanReadBackFurther": "Også planlagt: {items}.",
-  "dailyOsEveningPlanReadBackMustDo": "Det skal ske: {title}. Start: {cue}. Første skridt: {step}.",
-  "dailyOsEveningPlanReadBackTotal": "Det er {planned} af {free} ledig tid.",
-  "dailyOsEveningPlanRemindOfferAction": "Mind mig om det hver aften",
-  "dailyOsEveningPlanRemindOfferBody": "Jeg tilbyder det én gang hver aften. Du kan slå det fra i indstillingerne for Daily OS.",
-  "dailyOsEveningPlanRemindOfferTitle": "Vil du have det hver aften?",
-  "dailyOsEveningPlanRemoveItem": "Fjern {title}",
-  "dailyOsEveningPlanSave": "Gem planen",
   "dailyOsEveningPlanSettingsDescription": "En kort chat, der planlægger næste dag: én ting, der skal ske, et par mere og et første skridt.",
   "dailyOsEveningPlanSettingsEnable": "Tilbyd det hver aften",
   "dailyOsEveningPlanSettingsEnableDescription": "Tilføjer et mål, der er nået hver dag, du gemmer en plan.",
   "dailyOsEveningPlanSettingsFollow": "Tilbyd det, så snart dette mål er nået for i dag",
   "dailyOsEveningPlanSettingsReminder": "Tilbyd det senest kl.",
-  "dailyOsEveningPlanSkipToCards": "Gå til kortene",
-  "dailyOsEveningPlanSomethingElse": "Noget andet",
-  "dailyOsEveningPlanSomethingElseHint": "Med dine egne ord",
-  "dailyOsEveningPlanSpaceAppointments": "På {day}: {appointments}.",
-  "dailyOsEveningPlanSpaceFree": "Cirka {free} ledig tid.",
-  "dailyOsEveningPlanSpaceNoAppointments": "Ingen aftaler på {day}.",
   "dailyOsEveningPlanStartNow": "Planlæg i morgen",
-  "dailyOsEveningPlanStartQuestion": "Hvornår går du i gang, og hvad er det første lille skridt?",
-  "dailyOsEveningPlanStartSummary": "{cue}: {step}",
-  "dailyOsEveningPlanStartTitle": "Start",
   "dailyOsEveningPlanTitle": "Aftenplan",
   "dailyOsNextActivityActionFailed": "Handlingen blev ikke fuldført. Din optagelse er stadig i sikkerhed – prøv igen.",
   "dailyOsNextActivityAgentActionFailed": "Handlingen blev ikke færdig. Intet gik tabt – prøv igen.",
@@ -2603,57 +2541,13 @@
       }
     }
   },
-  "dailyOsNextCaptureCaptured": "Forstået.",
   "dailyOsNextCaptureDoneCta": "Færdig",
-  "dailyOsNextCaptureErrorAudioPersistFailed": "Optagelsen kunne ikke gemmes.",
-  "dailyOsNextCaptureErrorMicrophonePermissionDenied": "Mikrofontilladelse blev nægtet.",
-  "dailyOsNextCaptureErrorNoAudioRecorded": "Der blev ikke optaget lyd.",
-  "dailyOsNextCaptureErrorRecordingSavedPendingTranscription": "Din optagelse er gemt. Transskriptionen kunne ikke fuldføres.",
-  "dailyOsNextCaptureErrorRecordingStartFailed": "Optagelsen kunne ikke starte.",
-  "dailyOsNextCaptureHeadlineCaptured": "Ser det rigtigt ud?",
-  "dailyOsNextCaptureHeadlineLead": "Hvad tænker du på",
-  "dailyOsNextCaptureHeadlineListening": "Jeg lytter.",
-  "dailyOsNextCaptureHeadlineTail": "For i dag?",
-  "dailyOsNextCaptureHeadlineTailForDate": "for {date}?",
-  "@dailyOsNextCaptureHeadlineTailForDate": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsNextCaptureHeadlineTailTomorrow": "Til i morgen?",
-  "dailyOsNextCaptureHeadlineTailYesterday": "For i går?",
-  "dailyOsNextCaptureHeadlineTranscribing": "At skrive det ned...",
   "dailyOsNextCaptureIdleClick": "Klik for at tale",
-  "dailyOsNextCaptureIdleExample": "\"Dybt arbejde i morges, en gåtur efter frokost, mails før klokken fem.\"",
-  "dailyOsNextCaptureIdleHint": "Tryk for at tale · Skriv i stedet",
   "dailyOsNextCaptureIdleTalk": "Tryk for at tale",
-  "dailyOsNextCaptureListeningStatus": "Lytter...",
-  "dailyOsNextCapturePastPrompt": "Er der noget, du stadig gerne vil spore fra {date}?",
-  "@dailyOsNextCapturePastPrompt": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsNextCaptureReconcileCta": "Anmeldelse",
   "dailyOsNextCaptureRecordingSavedStatus": "Optagelse gemt",
   "dailyOsNextCapturesPanelTitle": "Fangster",
-  "dailyOsNextCaptureTranscribing": "Transskriberer...",
-  "dailyOsNextCaptureTranscriptHint": "Ret alt forkert i karakterudskriften, før du planlægger.",
-  "dailyOsNextCaptureTranscriptLabel": "Gennemgå transskription",
-  "dailyOsNextCaptureTypeInstead": "Type i stedet",
   "dailyOsNextCaptureVoiceButtonReset": "Start forfra",
-  "dailyOsNextCaptureVoiceButtonStart": "Begynd at lytte",
-  "dailyOsNextCaptureVoiceButtonStop": "Stop med at lytte",
   "dailyOsNextCategoryFilterAll": "Alle kategorier",
-  "dailyOsNextCategoryFilterDescription": "Kun kategorier aktiveret til dagplanlægning vises for Daily OS automatiseret behandling.",
-  "dailyOsNextCategoryFilterEmpty": "Ingen kategorier aktiveret til dagsplanlægning endnu.",
-  "dailyOsNextCategoryFilterIncludeAll": "Inkluder alle",
-  "dailyOsNextCategoryFilterTitle": "Behandlingskategorier",
-  "dailyOsNextCategoryFilterTooltip": "Vælg Daily OS-behandlingskategorier",
   "dailyOsNextCommitDone": "Planen ligger fast",
   "dailyOsNextCommitFailed": "Planen kunne ikke lægges fast.",
   "dailyOsNextDayAgentStatusAttention": "Kræver opmærksomhed",
@@ -2661,12 +2555,10 @@
   "dailyOsNextDayAgentStatusWorking": "Planlægger…",
   "dailyOsNextDayAgentTokensToday": "{tokens} tokens brugt på at planlægge denne dag",
   "dailyOsNextDayBack": "Tilbage",
-  "dailyOsNextDayComposerCheckInHint": "Tal eller skriv et check‑in",
   "dailyOsNextDayDeleteDialogBody": "De udkastede blokke for denne dag vil blive fjernet. Optagelser og deres lydoptagelser bliver i din dagbog.",
   "dailyOsNextDayDeleteDialogCancel": "Annuller",
   "dailyOsNextDayDeleteDialogConfirm": "Slet",
   "dailyOsNextDayDeleteDialogTitle": "Slette denne plan?",
-  "dailyOsNextDayLockInCta": "Lås ind",
   "dailyOsNextDayMenuDeletePlan": "Slet planen",
   "dailyOsNextDayMenuInspectAgent": "Inspektér agent",
   "dailyOsNextDayMenuSettings": "Daglige OS-indstillinger",
@@ -2688,58 +2580,12 @@
   "dailyOsNextDayRelationToday": "I dag",
   "dailyOsNextDayRelationTomorrow": "I morgen",
   "dailyOsNextDayRelationYesterday": "I går",
-  "dailyOsNextDayStartCheckIn": "Start check-in",
   "dailyOsNextDayTitle": "Din dag",
   "dailyOsNextDayWhyChipLabel": "Hvorfor",
   "dailyOsNextDayWrapUpCta": "Afslutning",
-  "dailyOsNextDraftingBackToDecisions": "Tilbage til beslutninger",
-  "dailyOsNextDraftingHeader": "Planlægger din dag…",
-  "dailyOsNextDraftingInternalsAttempt": "Forsøg {attempt} af {max}",
-  "dailyOsNextDraftingInternalsLastError": "Seneste forsøg: {error}",
-  "dailyOsNextDraftingInternalsModel": "Model",
-  "dailyOsNextDraftingInternalsTime": "Tid",
-  "dailyOsNextDraftingInternalsTokens": "Tokens",
-  "dailyOsNextDraftingInternalsTokensValue": "{input} ind · {output} ud",
-  "dailyOsNextDraftingInternalsTools": "Værktøjskald",
-  "dailyOsNextDraftingNudgeAccept": "Ja, beskyt morgener",
-  "dailyOsNextDraftingNudgeDecline": "Ikke i dag",
-  "dailyOsNextDraftingProgressBlocks": "Draftblokke",
-  "dailyOsNextDraftingProgressQueued": "Sat i kø",
-  "dailyOsNextDraftingProgressReading": "Læse-check-in",
-  "dailyOsNextDraftingProgressSaving": "Opsparingsplan",
-  "dailyOsNextDraftingRecoveryBody": "Vækningen gav ingen plan. Prøv igen, eller gå tilbage og justér beslutningerne, før du laver udkastet.",
-  "dailyOsNextDraftingRecoveryTitle": "Udkastningen gik i stå",
   "dailyOsNextDraftingRetry": "Prøv igen",
-  "dailyOsNextDraftingSeconds": "{seconds} s",
-  "dailyOsNextDraftingStepContext": "Læser dit check-in og dine opgaver…",
-  "dailyOsNextDraftingStepDone": "Planen er klar",
-  "dailyOsNextDraftingStepFailed": "Dette forsøg mislykkedes",
-  "dailyOsNextDraftingStepMemory": "Komprimerer agentens hukommelse…",
-  "dailyOsNextDraftingStepModel": "Venter på modellen, kald {count}…",
-  "dailyOsNextDraftingStepPrompt": "Sammensætter prompten…",
-  "dailyOsNextDraftingStepRetrying": "Prøver igen om {seconds} s…",
-  "dailyOsNextDraftingStepSaving": "Gemmer din plan…",
-  "dailyOsNextDraftingStepTool": "Kører {tool}…",
-  "dailyOsNextDraftingStepWaiting": "Venter på, at agenten starter…",
-  "dailyOsNextDraftingTimingContext": "kontekst",
-  "dailyOsNextDraftingTimingMemory": "hukommelse",
-  "dailyOsNextDraftingTimingModel": "model",
-  "dailyOsNextDraftingTimingPrompt": "prompt",
-  "dailyOsNextDraftingTimingSaving": "gemning",
-  "dailyOsNextDraftingTimingTools": "værktøjer",
   "dailyOsNextEditTitleHint": "Rediger titel",
   "dailyOsNextGenericError": "Noget gik galt. Prøv igen om et øjeblik.",
-  "dailyOsNextGreetingAfternoon": "God eftermiddag.",
-  "dailyOsNextGreetingEvening": "God aften.",
-  "dailyOsNextGreetingHiName": "Hej {name}",
-  "@dailyOsNextGreetingHiName": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsNextGreetingMorning": "Godmorgen.",
   "dailyOsNextKnowledgeNudge": "{count, plural, one{1 ting jeg lagde mærke til — gennemse} other{{count} ting jeg lagde mærke til — gennemse}}",
   "@dailyOsNextKnowledgeNudge": {
     "placeholders": {
@@ -2748,7 +2594,6 @@
       }
     }
   },
-  "dailyOsNextParsedCardBreakLinkTooltip": "Break link",
   "dailyOsNextPlanChangesFailedNotificationBody": "Åbn Lotti for at se, hvad der skete, og prøv igen.",
   "dailyOsNextPlanChangesFailedNotificationTitle": "Dine planændringer blev ikke fuldført",
   "dailyOsNextPlanChangesReadyNotificationBody": "De foreslåede ændringer venter på din gennemgang.",
@@ -2760,66 +2605,12 @@
   "dailyOsNextPlanViewActivity": "Aktivitet",
   "dailyOsNextPlanViewAgenda": "Dagsorden",
   "dailyOsNextPlanViewDay": "Dag",
-  "dailyOsNextReconcileBadgeMatched": "Koblet",
-  "dailyOsNextReconcileBadgeNew": "Nyt",
-  "dailyOsNextReconcileBadgeUpdate": "Opdatering",
-  "dailyOsNextReconcileBuildDayCta": "Byg min dag",
-  "dailyOsNextReconcileDecideOverline": "Værd at tage stilling til",
-  "dailyOsNextReconcileDecisionProgress": "{decided} af {total} anmeldt",
-  "@dailyOsNextReconcileDecisionProgress": {
-    "placeholders": {
-      "decided": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "dailyOsNextReconcileDefaultBehaviorHint": "Gennemgå kortene, før du bygger din dag. Udvalgte handlinger indgår i planen; Kort, der efterlades, forbliver som de er.",
-  "dailyOsNextReconcileError": "Noget gik galt: {detail}",
-  "@dailyOsNextReconcileError": {
-    "placeholders": {
-      "detail": {
-        "type": "String",
-        "example": "Network unreachable"
-      }
-    }
-  },
-  "dailyOsNextReconcileHeadline": "Her er, hvad jeg har hørt.",
-  "dailyOsNextReconcileHeardEmpty": "Capture-kort vil dukke op her, når parsingen er færdig.",
-  "dailyOsNextReconcileHeardOverline": "Hørt",
-  "dailyOsNextReconcileLowConfidence": "lav selvtillid",
-  "dailyOsNextReconcileProcessing": "At lytte tilbage og matche din dag...",
-  "dailyOsNextReconcileReRecord": "Genindspilning",
-  "dailyOsNextReconcileVoiceHint": "Gennemgå beslutninger, før du bygger din dag",
   "dailyOsNextRefineAccept": "Accepter",
-  "dailyOsNextRefineCurrentPlan": "Nuværende plan",
   "dailyOsNextRefineDiffAdded": "Tilføjet",
   "dailyOsNextRefineDiffDropped": "Fjernet",
   "dailyOsNextRefineDiffMoved": "Flyttet",
-  "dailyOsNextRefineHeadlineDiffReady": "Her er, hvad jeg ville ændre.",
-  "dailyOsNextRefineHeadlineIdle": "Hvad bør ændres?",
-  "dailyOsNextRefineHeadlineThinking": "At omarbejde din plan...",
-  "dailyOsNextRefineKeepChanges": "Behold ændringer",
-  "dailyOsNextRefineKeepTalking": "Bliv ved med at snakke",
-  "dailyOsNextRefineNoChanges": "Der kom ingen ændringer i planen. Omformuler det og prøv igen.",
-  "dailyOsNextRefineOverline": "Finjustering",
-  "dailyOsNextRefineRevert": "Tilbagevend",
-  "dailyOsNextRefineStatusAccepted": "Låst inde.",
-  "dailyOsNextRefineStatusDiffReady": "Her er, hvad der ændrede sig.",
-  "dailyOsNextRefineStatusIdle": "Tryk for at tale.",
-  "dailyOsNextRefineStatusListening": "Lytter...",
-  "dailyOsNextRefineStatusThinking": "Omarbejder planen...",
-  "dailyOsNextRefineTitle": "Forfine planen",
   "dailyOsNextRenameFailed": "Kunne ikke omdøbe — prøve igen.",
-  "dailyOsNextReviewAddBuffer": "Tilføj buffer",
-  "dailyOsNextReviewAddBufferPrompt": "Tilføj en realistisk buffer mellem de planlagte blokke, især omkring overgange og efter krævende arbejde.",
   "dailyOsNextReviewLooksGood": "Ser godt ud",
-  "dailyOsNextReviewMoveLighter": "Bevæg dig lettere",
-  "dailyOsNextReviewMoveLighterPrompt": "Flyt det lettere eller lavenergi-arbejde senere, og behold det stærkeste fokusvindue til den mest krævende opgave.",
-  "dailyOsNextReviewTooMuch": "For meget",
-  "dailyOsNextReviewTooMuchPrompt": "Denne plan er for meget for i dag. Reducer belastningen, beskyt luftrummet, og behold kun de vigtigste blokke.",
   "dailyOsNextShutdownCarryoverDrop": "Drop",
   "dailyOsNextShutdownCarryoverDropped": "Droppet",
   "dailyOsNextShutdownCarryoverEmpty": "Intet at flytte frem.",
@@ -2866,46 +2657,6 @@
   "dailyOsNextShutdownTomorrowError": "Noten til i morgen kunne ikke skrives.",
   "dailyOsNextShutdownTomorrowNoProvider": "Opsæt en AI-udbyder for at få en note til i morgen.",
   "dailyOsNextShutdownTomorrowOverline": "Til i morgen",
-  "dailyOsNextStateDueOnDate": "To {date}",
-  "@dailyOsNextStateDueOnDate": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsNextStateDueToday": "Afleveres i dag",
-  "dailyOsNextStateInProgress": "{count, plural, =0{I gang} =1{ Under udvikling · 1 session} other{ I gang · {count} sessioner}}",
-  "@dailyOsNextStateInProgress": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "2"
-      }
-    }
-  },
-  "dailyOsNextStateOverdue": "{days, plural, =0{Forsinket} =1{Forsinket · 1 dag} other{Forsinket · {days} dage}}",
-  "@dailyOsNextStateOverdue": {
-    "placeholders": {
-      "days": {
-        "type": "int",
-        "example": "3"
-      }
-    }
-  },
-  "dailyOsNextStateOverdueOnDate": "{days, plural, =0{Forfalden på {date}} =1{Forfalden med 1 dag på {date}} other{Forfalden med {days} dage på {date}}}",
-  "@dailyOsNextStateOverdueOnDate": {
-    "placeholders": {
-      "days": {
-        "type": "int",
-        "example": "3"
-      },
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "dailyOsNextStateRecurringMissed": "Tilbagevendende · Missede",
   "dailyOsNextTimelineActual": "Faktisk",
   "dailyOsNextTimelineArrange": "Arranger blokke",
   "dailyOsNextTimelineArrangeShort": "Arranger",
@@ -2957,17 +2708,6 @@
     }
   },
   "dailyOsNextTimeSpentTitle": "I dag indtil videre",
-  "dailyOsNextTimeSpentTitlePast": "Brugt tid",
-  "dailyOsNextTriageConfirmDefer": "Udskudt",
-  "dailyOsNextTriageConfirmDone": "Markeret som færdig",
-  "dailyOsNextTriageConfirmDoNow": "Færdig nu",
-  "dailyOsNextTriageConfirmDrop": "Droppet",
-  "dailyOsNextTriageConfirmToday": "Tilføjet til i dag",
-  "dailyOsNextTriageDefer": "Udsættelse",
-  "dailyOsNextTriageDone": "Færdig",
-  "dailyOsNextTriageDoNow": "Gør det nu",
-  "dailyOsNextTriageDrop": "Drop",
-  "dailyOsNextTriageToday": "I dag",
   "dailyOsNextUncommitFailed": "Det kunne ikke fortrydes — planen ligger stadig fast.",
   "dailyOsNextWeekStripNextWeek": "Næste uge",
   "dailyOsNextWeekStripPreviousWeek": "Forrige uge",
@@ -2981,13 +2721,13 @@
       }
     }
   },
-  "dailyOsOnboardingCoachCapture": "Sig, hvad der fanger din opmærksomhed.",
-  "dailyOsOnboardingCoachDrafting": "Planlæggeren skaber nye opgaver og tilpasser arbejdet til din dag.",
-  "dailyOsOnboardingCoachReconcile": "Vælg det, der hører til i dag. Nye ting bliver opgaver, når du bygger dagen.",
-  "dailyOsOnboardingSpotlightAction": "Prøv det",
-  "dailyOsOnboardingSpotlightDismiss": "Ikke nu",
-  "dailyOsOnboardingSpotlightMessage": "Tryk her og sig, hvad du tænker på — jeg vil gøre det til en opgave og bygge din dag op omkring det.",
-  "dailyOsOnboardingSpotlightTitle": "Gør snak til en plan",
+  "dailyOsPlannerChatClose": "Luk chatten",
+  "dailyOsPlannerChatEmpty": "Fortæl mig, hvad denne dag skal rumme. Jeg laver planen ved siden af dig og ændrer den, mens vi taler.",
+  "dailyOsPlannerChatHint": "Fortæl mig, hvad dagen har brug for…",
+  "dailyOsPlannerChatOpen": "Spørg din planlægger",
+  "dailyOsPlannerChatProposed": "Foreslåede ændringer",
+  "dailyOsPlannerChatSending": "Planlægger…",
+  "dailyOsPlannerChatTitle": "Planlægger",
   "dailyOsSettingsChooseModelDescription": "Overstyr kun planlæggerens tænkemodel.",
   "dailyOsSettingsChooseModelTitle": "Vælg model-overstyring",
   "dailyOsSettingsChooseProfileDescription": "Overstyr den fulde inferensprofil for denne planlægger.",

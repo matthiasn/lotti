@@ -73,6 +73,7 @@ extension DayAgentContextBuilder on DayAgentWorkflow {
     required CaptureContext? captureContext,
     required DraftingContext? draftingContext,
     required RefineContext? refineContext,
+    required DayChatContext? chatContext,
     required AttentionPlanningInputs attentionPlanning,
     required KnowledgeContext knowledge,
     DayDirectiveEntity? directive,
@@ -180,6 +181,7 @@ extension DayAgentContextBuilder on DayAgentWorkflow {
         DayAgentPromptTags.refine,
         refineContext?.toJson(),
       )
+      ..addJson(DayAgentPromptTags.dayChat, chatContext?.toJson())
       // Weekly rollup registers (ADR 0032 digest pooling): month-scale
       // planned-vs-recorded trends, present only on digest wakes and stable
       // within one (rollups refresh at most once per digest).
@@ -223,7 +225,7 @@ extension DayAgentContextBuilder on DayAgentWorkflow {
           // Refine edits an existing plan incrementally, so its budget is what
           // that plan has left, not a fresh day's. A drafting baseline is
           // replaced wholesale, so full capacity is right there.
-          refineBaseline: refineContext?.baselinePlan,
+          refineBaseline: refineContext?.baselinePlan ?? chatContext?.plan,
         ),
       )
       // The volatile wall-clock is the trailing section.
