@@ -106,6 +106,7 @@ as the `<day_chat>` prompt section:
 | `appointments` | the day's events still on, by start |
 | `leftovers` | the previous day's carry-over, once that day has begun |
 | `openTasks` | the user's open work as the capture wake's corpus has it — overdue and due first, then in progress — with estimates and blockers (`buildTaskCorpusSnapshot`) |
+| `fitsAvailable` | the `openTasks` ids, in order, whose estimates fit the working minutes left once appointments are taken out; blocked and unsized tasks skipped |
 | `planCommitted`, `plan` | the day plan as it stands |
 
 The prompt's day-chat rules tell the planner to act before it answers:
@@ -119,11 +120,36 @@ Where they disagree with the general planning guidance, the chat rules win:
   `create_task_from_phrase` makes one.
 - **What the user names is the plan.** Other open work, even a task due that
   day, goes in the reply's one question rather than in the plan. When they
-  name nothing, the planner plans from `openTasks` until capacity is full.
+  name nothing, the planner plans exactly `fitsAvailable`.
 - **No invented times, no redrafting to fit.** A task has a fixed time only
   when the user gave one or an appointment carries it; a day over capacity is
-  said in the reply, not redrafted. The strategy keeps the
-first non-empty reply and refuses a second; the workflow writes it as an
+  said in the reply, not redrafted.
+- **A change to what the plan lacks is asked about**, never made to
+  something else in its place.
+
+The model broke the first three however plainly the prompt put them, so a chat
+draft is checked before it is written (`DayChatContext.checkDraft`, called by
+`DayAgentStrategy`, which refuses the call with the reason):
+
+- `askedFor` says which request the draft answers: `named` or `dayPlanned`.
+- For `named`, every task block quotes in `userWords` the user's words that
+  asked for it. The quote must occur in one of their chat turns and share a
+  word (by its first four letters) with the task's own title, so "let's plan
+  tomorrow" carries nothing in.
+- For `dayPlanned`, every task block comes from `fitsAvailable`.
+- A block with a `userTime` — the time the user gave it — starts then.
+
+`blocks` is read as the writer reads it (`objectListArg`, so a JSON-encoded
+string counts); what it cannot read is left for the writer to refuse.
+
+A reply that follows no plan change in the wake — no draft, no proposal — is
+held once rather than delivered: the model is told to make the change first if
+one was asked for, and a later `reply_to_user` replaces it; if it only
+answered a question, the held reply stands. It is held, not refused, so a
+forced last request cannot end the wake with no answer.
+
+The strategy keeps one reply (a held one may be replaced once); the workflow
+writes it as an
 `action` row with `toolName: reply_to_user`, the wake's run key and
 `operationId` set to the first answered turn, under ids derived from the run
 (`dayChatReplyId`), so a retried write lands once. A chat wake that stops
@@ -138,15 +164,18 @@ A chat wake is never skipped as a stale planning day: the user asked.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Closed
-    Closed --> Docked: Ask your planner, wide window
-    Closed --> Page: Ask your planner, narrow window
+    [*] --> Docked: wide window, no choice yet
+    [*] --> Closed: narrow window, or no inference route
+    Closed --> Docked: Plan in chat, wide window
+    Closed --> Page: Plan in chat, narrow window
     Docked --> Closed: close
     Page --> Closed: back
 ```
 
 `DayPlannerChatPane` is the shared `AgentChatView` over the day agent's turns
-(`voiceFirst`, so the composer is the recorder), headed by the title and, when
+(`voiceFirst`, so the composer is the recorder; its takes go through
+`settingsDefaultDictationTargetProvider`, the Settings default profile's
+transcription slot, never a discovered on-device engine), headed by the title and, when
 it can close itself, a close button. Under the thread, `_ProposedChanges`
 lists every pending change of `pendingPlanDiffsProvider(day)` as a `DiffRow`;
 Accept and Reject resolve that one change (`acceptDiff` / `revertDiff` with
@@ -158,14 +187,16 @@ items in place for that reason: renumbering after a decision would resolve the
 wrong change. The list is capped at a third of the
 screen so the thread keeps the pane.
 
-`dayPlannerChatOpenProvider` holds whether the chat is open — in memory, and
-across days, so stepping to tomorrow keeps it open. The Day page docks the pane
+`dayPlannerChatOpenProvider` holds whether the user opened or closed the
+chat — in memory, and across days, so stepping to tomorrow keeps it. Until
+they do either it is null, and the Day page reads that as open where the chat
+docks and Daily OS has an inference route, closed otherwise. The Day page docks the pane
 in a right column when the window is wide enough and pushes
 `DayPlannerChatPage` otherwise; see [UI surfaces](ui-surfaces.md#the-planning-chat).
 
 Ways in:
 
-- the Day footer's **Ask your planner**;
+- the Day footer's **Plan in chat**;
 - the route `/calendar/plan/:date`, which selects the day, opens the chat and
   goes back to `/calendar` — the banner, the Day menu's "Plan tomorrow" and
   the settings section use it;

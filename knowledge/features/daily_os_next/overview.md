@@ -73,8 +73,8 @@ stateDiagram-v2
   [*] --> Loading: route enters date
   Loading --> DayPlan: plan exists
   Loading --> DayEmpty: no plan (timeline still shows tracked time)
-  DayEmpty --> Chat: Ask your planner, or the empty Agenda row
-  DayPlan --> Chat: Ask your planner
+  DayEmpty --> Chat: Plan in chat, or the empty Agenda row
+  DayPlan --> Chat: Plan in chat
   Chat --> DayPlan: the planner drafts, or a proposed change is accepted
   DayPlan --> DayEmpty: plan deleted
 ```
@@ -96,7 +96,7 @@ events stay visible on the Day timeline — the default projection, plan or not 
 without creating a plan first. Empty mode says so honestly — the header
 briefing reads "There's no plan for this day yet…" and the Agenda view's
 capacity strip reads "No plan yet" — and hides the delete-plan menu entry. The
-footer is the same on both: **Ask your planner** beside the stage action
+footer is the same on both: **Plan in chat** beside the stage action
 (*Looks good* while drafted, *Wrap up* once committed). Without an inference
 route the footer is a single "Set up Daily OS" action instead.
 

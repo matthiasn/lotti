@@ -27,6 +27,7 @@ import '../../../../helpers/service_overrides.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../test_utils/screenshot_harness.dart';
 import '../../../../widget_test_utils.dart';
+import 'day_page_test_helpers.dart';
 
 final StreamProvider<int> _dailyOsRootReloadTickProvider = StreamProvider<int>(
   (ref) => const Stream<int>.empty(),
@@ -136,6 +137,7 @@ void main() {
                 requestedDates.add(date);
                 return null;
               }),
+              closedPlannerChat,
             ],
           ),
         );

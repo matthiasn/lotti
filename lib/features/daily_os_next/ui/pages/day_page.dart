@@ -347,7 +347,8 @@ class _DayPageState extends ConsumerState<DayPage> {
         .value;
     final prefs = ref.watch(dailyOsPreferencesControllerProvider);
     final setupStatus = ref.watch(dailyOsSetupStatusProvider).value;
-    final chatOpen = ref.watch(dayPlannerChatOpenProvider);
+    final chatChoice = ref.watch(dayPlannerChatOpenProvider);
+    final needsInferenceSetup = setupStatus?.hasInferenceRoute == false;
     // Inline rename is only offered when a real plan backs the surface.
     final onRenameItem = widget.hasPlan
         ? (AgendaItem item, String title) => unawaited(_renameItem(item, title))
@@ -360,7 +361,7 @@ class _DayPageState extends ConsumerState<DayPage> {
         ? (TimeBlock block) => unawaited(_openBlockEditor(block))
         : null;
     final onRescheduleBlock = widget.hasPlan ? _rescheduleBlock : null;
-    final body = SafeArea(
+    Widget body({required bool chatOpen}) => SafeArea(
       bottom: false,
       child: Padding(
         padding: EdgeInsets.only(bottom: bottomNavHeight),
@@ -530,7 +531,7 @@ class _DayPageState extends ConsumerState<DayPage> {
               chatOpen: chatOpen,
               onOpenChat: _openChat,
               onOpenSetup: () => nav_service.beamToNamed('/settings/daily-os'),
-              needsInferenceSetup: setupStatus?.hasInferenceRoute == false,
+              needsInferenceSetup: needsInferenceSetup,
               onCommit: _commitDay,
               onShutdown: _openShutdown,
             ),
@@ -544,17 +545,21 @@ class _DayPageState extends ConsumerState<DayPage> {
         builder: (context, constraints) {
           _chatDocks =
               constraints.maxWidth >= kProseMeasureWidth + kAgentChatSheetWidth;
-          if (!chatOpen) return body;
+          // Until the user opens or closes it, the chat is there wherever it
+          // fits beside the day — ready, not behind a button — unless no
+          // model could answer it yet.
+          final chatOpen = chatChoice ?? (_chatDocks && !needsInferenceSetup);
+          if (!chatOpen) return body(chatOpen: false);
           if (!_chatDocks) {
             _showChatOverPage();
-            return body;
+            return body(chatOpen: false);
           }
           // The chat beside the day, so what it changes shows in the plan
           // while the conversation goes on.
           return Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(child: body),
+              Expanded(child: body(chatOpen: true)),
               VerticalDivider(
                 width: 1,
                 thickness: 1,

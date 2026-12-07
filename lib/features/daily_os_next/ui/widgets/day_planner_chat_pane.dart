@@ -5,6 +5,7 @@ import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/features/agents/ui/chat/agent_chat_view.dart';
 import 'package:lotti/features/agents/ui/chat/agent_turn_failure_label.dart';
+import 'package:lotti/features/ai/state/subject_dictation_providers.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
@@ -77,6 +78,13 @@ class DayPlannerChatPane extends ConsumerWidget {
             conversationId: 'day-planner:${dayAgentIdForDate(day)}',
             conversational: true,
             voiceFirst: true,
+            // The words through the Settings default's transcription slot,
+            // as heard — Voxtral on the shipped defaults. Left unset, the
+            // recorder discovered a model and took a downloaded on-device
+            // engine first, which kept the user waiting.
+            resolveTranscriptionTarget: ref.watch(
+              settingsDefaultDictationTargetProvider,
+            ),
             contentMaxWidth: kProseMeasureWidth,
             draft: composer.draft,
             isSending: composer.isSending,

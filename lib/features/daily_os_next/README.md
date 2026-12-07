@@ -14,9 +14,9 @@ via the rail's calendar button and resized by its edge; both survive restarts.
 
 ## What it does for the user
 
-- **Plans a day in a chat with its planner.** "Ask your planner" opens the
-  day's conversation beside the Day page on a wide window, full screen on a
-  phone. Say what the day needs; the planner finds the tasks you mean, creates
+- **Plans a day in a chat with its planner.** The day's conversation is open
+  beside the Day page on a wide window; on a phone "Plan in chat" opens it full
+  screen. Its mic transcribes through the Settings default profile. Say what the day needs; the planner finds the tasks you mean, creates
   the ones that do not exist yet, and drafts a timed plan that shows next to
   the chat. Each day keeps its own conversation; a check-in later in the day is
   one more message in it.

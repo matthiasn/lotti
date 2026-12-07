@@ -5671,7 +5671,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsPlannerChatHint => 'Spuneți-mi de ce are nevoie ziua…';
 
   @override
-  String get dailyOsPlannerChatOpen => 'Întrebați planificatorul';
+  String get dailyOsPlannerChatOpen => 'Planificați în chat';
 
   @override
   String get dailyOsPlannerChatProposed => 'Modificări propuse';

@@ -887,7 +887,7 @@ List<AgentChatMessage> get _changeChat => [
 /// The day's planning chat, open from the first frame.
 class _OpenPlannerChat extends DayPlannerChatOpen {
   @override
-  bool build() => true;
+  bool? build() => true;
 }
 
 /// What the manual asks the planner to change on the committed day.
@@ -1071,12 +1071,13 @@ Future<void> _pumpDayPage(
             (ref, date) async => actuals,
           ),
           captureControllerProvider.overrideWith(_stubCapture),
-          if (chat != null) ...[
+          if (chat != null)
             dayPlannerChatOpenProvider.overrideWith(_OpenPlannerChat.new),
-            agentChatProjectionProvider(
-              perDayAgentIdForDate(_day),
-            ).overrideWith((ref) async => chat),
-          ],
+          // A wide day shows its chat by default: an empty conversation
+          // unless the capture stores one.
+          agentChatProjectionProvider(
+            perDayAgentIdForDate(_day),
+          ).overrideWith((ref) async => chat ?? const []),
           agentKnowledgeProvider(dailyOsPlannerAgentId).overrideWith(
             (ref) async {
               final view = _knowledgeView();

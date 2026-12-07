@@ -201,6 +201,7 @@ void main() {
               hasPlan: false,
             ),
             actualBlocks: [tracked],
+            overrides: [closedPlannerChat],
           ),
         );
         await tester.pump();
@@ -430,6 +431,7 @@ void main() {
             hasInferenceRoute: true,
             hasPreferredName: false,
           ),
+          overrides: [closedPlannerChat],
         ),
       );
       await tester.pump();
@@ -446,8 +448,8 @@ void main() {
       );
     });
 
-    testWidgets('Ask your planner opens the chat beside a wide day, and its '
-        'close button puts the way in back', (tester) async {
+    testWidgets('a wide day opens with its chat beside it; closing puts the '
+        'way in back, and Plan in chat opens it again', (tester) async {
       _setSurface(tester);
       final day = DateTime(2026, 5, 26);
       await tester.pumpWidget(
@@ -457,6 +459,18 @@ void main() {
         ),
       );
       await tester.pump();
+      await tester.pump();
+
+      // Ready without a button: the chat is there from the first frame.
+      expect(find.byType(DayPlannerChatPane), findsOneWidget);
+      expect(
+        find.byKey(const Key('daily_os_day_open_planner_chat')),
+        findsNothing,
+      );
+
+      await tester.tap(find.byKey(const Key('day_planner_chat_close')));
+      await tester.pump();
+      expect(find.byType(DayPlannerChatPane), findsNothing);
 
       await tester.tap(find.byKey(const Key('daily_os_day_open_planner_chat')));
       await tester.pump();
@@ -1341,7 +1355,12 @@ void main() {
       tester,
     ) async {
       _setSurface(tester);
-      await tester.pumpWidget(_wrap(DayPage(draft: _draftedWithReasons())));
+      await tester.pumpWidget(
+        _wrap(
+          DayPage(draft: _draftedWithReasons()),
+          overrides: [closedPlannerChat],
+        ),
+      );
       await tester.pump();
 
       final messages = tester.element(find.byType(DayPage)).messages;
@@ -1387,7 +1406,10 @@ void main() {
     ) async {
       _setSurface(tester);
       await tester.pumpWidget(
-        _wrap(DayPage(draft: _drafted(state: DayState.committed))),
+        _wrap(
+          DayPage(draft: _drafted(state: DayState.committed)),
+          overrides: [closedPlannerChat],
+        ),
       );
       await tester.pump();
 

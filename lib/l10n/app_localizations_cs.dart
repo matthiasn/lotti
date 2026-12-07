@@ -5649,7 +5649,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsPlannerChatHint => 'Řekni mi, co den potřebuje…';
 
   @override
-  String get dailyOsPlannerChatOpen => 'Zeptej se plánovače';
+  String get dailyOsPlannerChatOpen => 'Plánuj v chatu';
 
   @override
   String get dailyOsPlannerChatProposed => 'Navržené změny';

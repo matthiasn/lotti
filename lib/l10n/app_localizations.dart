@@ -9290,7 +9290,7 @@ abstract class AppLocalizations {
   /// No description provided for @dailyOsPlannerChatOpen.
   ///
   /// In en, this message translates to:
-  /// **'Ask your planner'**
+  /// **'Plan in chat'**
   String get dailyOsPlannerChatOpen;
 
   /// No description provided for @dailyOsPlannerChatProposed.

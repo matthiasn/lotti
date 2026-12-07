@@ -4,6 +4,9 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
+import 'package:lotti/features/agents/ui/chat/agent_chat_view.dart';
+import 'package:lotti/features/ai/state/subject_dictation_providers.dart';
+import 'package:lotti/features/ai/util/inference_provider_resolver.dart';
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart'
     show dayPlannerChatServiceProvider;
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
@@ -46,6 +49,10 @@ PlanDiff _diff() {
   );
 }
 
+// Never called by these tests: only its identity is compared.
+Future<ResolvedInferenceProvider> _dictation() =>
+    throw UnimplementedError('dictation target');
+
 void main() {
   late MockDayPlannerChatService service;
   late RecordingDayAgent agent;
@@ -75,8 +82,24 @@ void main() {
         perDayAgentIdForDate(_day),
       ).overrideWith((ref) async => chat),
       pendingPlanDiffsProvider(_day).overrideWith((ref) async => diffs),
+      settingsDefaultDictationTargetProvider.overrideWithValue(_dictation),
     ];
   }
+
+  testWidgets('the mic transcribes through the Settings default profile, '
+      'not a discovered engine', (tester) async {
+    await tester.pumpWidget(
+      wrapDayPage(
+        Material(child: DayPlannerChatPane(day: _day)),
+        size: const Size(480, 900),
+        overrides: overrides(),
+      ),
+    );
+    await tester.pump();
+
+    final chat = tester.widget<AgentChatView>(find.byType(AgentChatView));
+    expect(chat.resolveTranscriptionTarget, same(_dictation));
+  });
 
   testWidgets("shows the day's conversation under its title, and closes", (
     tester,

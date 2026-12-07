@@ -795,8 +795,9 @@ DAY_CHAT_EVAL_MODEL=deepseek-v4-1-flash-1017 \
 The Gym runs it as the `day-chat` suite (default adapter). `passed` is the
 objective checks: both turns answered, a plan drafted, the case's `mustPlace`
 tasks placed, nothing unrelated placed, the user's fixed times kept, planned
-work within capacity where the planner chooses the amount, and the follow-up
-proposed. Whether a reply is any good is not scored: the artifact carries the
+work within capacity where the planner chooses the amount, and a follow-up
+proposal made in that turn that touches the block it asked about
+(`followUpTouches`). Whether a reply is any good is not scored: the artifact carries the
 whole conversation, the drafted blocks, the proposed changes and every tool
 answer the model got, for a judge to read.
 
@@ -805,12 +806,15 @@ Three harness details are load-bearing:
 - **The clock moves.** A manual wake's run key hashes its enqueue time, so a
   frozen clock gives both turns one key and the second reply overwrites the
   first. Each case starts at its hour and advances in real time.
-- **`match_to_corpus` can find something.** `seedScenarioCorpus` takes the
-  harness's `Fts5Db` and answers it from the seeded tasks — every word of the
-  phrase must match a title word, by prefix, as FTS5's implicit AND would.
-- **Tool answers are kept.** The workflow deletes its conversation at the end
-  of a wake; the runner's recorder copies the messages first, since the agent
-  log keeps a tool's result only as "a result happened".
+- **`match_to_corpus` finds what the app would.** `seedScenarioCorpus` takes
+  the harness's `Fts5Db` and answers it from the seeded tasks as
+  `ftsMatchExpression` would: every word must be a title word, and only the
+  last, from two letters on, may be a prefix of one.
+- **Tool calls and answers are kept whole.** The workflow deletes its
+  conversation at the end of a wake; the runner's recorder copies the messages
+  first, since the agent log keeps a tool's result only as "a result
+  happened". The artifact's `toolTurns` hold every call's arguments and every
+  answer, without the system prompt and context.
 
 # The storage benchmark
 
