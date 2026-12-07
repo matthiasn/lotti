@@ -844,7 +844,7 @@ class DayAgentWorkflow with AgentErrorLogging {
           threadId: threadId,
           runKey: runKey,
           wakeContext: wakeContext,
-          reply: strategy.replyToUser,
+          reply: strategy.chatReply,
           now: now,
         );
         await persistAgentObservations(

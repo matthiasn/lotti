@@ -2,6 +2,7 @@ import 'package:a2ui_core/a2ui_core.dart';
 import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:json_schema_builder/json_schema_builder.dart';
 import 'package:lotti/features/agents/model/agent_reply_surface.dart';
+import 'package:lotti/features/design_system/components/cards/ds_rows_card.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:material_ui/material_ui.dart';
@@ -33,7 +34,8 @@ class AgentReplyScope extends InheritedWidget {
   /// only under the agent's latest reply.
   final bool canReply;
 
-  /// Draws a task the turn made, by id; null draws none.
+  /// Draws a task the turn made, by id, as one row of their card; null
+  /// draws none.
   final Widget Function(String taskId)? madeTask;
 
   static AgentReplyScope of(BuildContext context) {
@@ -140,11 +142,10 @@ final _madeTasks = ComponentImplementation(
     final draw = AgentReplyScope.of(context).madeTask;
     final ids = props.list('ids').whereType<String>().toList();
     if (draw == null || ids.isEmpty) return const SizedBox.shrink();
-    return Column(
+    // One card of rows: the turn's tasks read as one list.
+    return DsRowsCard(
       key: agentReplyKey(context, node),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: context.designTokens.spacing.step2,
-      children: [
+      rows: [
         for (final id in ids) KeyedSubtree(key: ValueKey(id), child: draw(id)),
       ],
     );

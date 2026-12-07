@@ -166,3 +166,6 @@ abstract final class DayAgentToolNames {
     return name == searchMemory;
   }
 }
+
+/// How many replies to tap a day-chat reply may offer.
+const dayChatQuickRepliesMax = 3;

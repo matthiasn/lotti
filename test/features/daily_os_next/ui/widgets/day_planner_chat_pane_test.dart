@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
+import 'package:lotti/features/agents/model/agent_reply_surface.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
 import 'package:lotti/features/agents/ui/agent_internals_panel.dart';
@@ -18,8 +19,10 @@ import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.da
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_chat_task_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart';
 import 'package:lotti/features/design_system/components/chat_input/design_system_chat_input.dart';
+import 'package:lotti/features/tasks/state/task_preview_provider.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/utils/consts.dart';
@@ -122,6 +125,92 @@ void main() {
       createdAt: DateTime(2026, 6, 8, 8, 1),
     ),
   ];
+
+  AgentChatMessage carded(
+    String id,
+    DateTime at, {
+    List<String> made = const [],
+    List<String> options = const [],
+  }) => AgentChatMessage(
+    id: id,
+    role: AgentChatRole.agent,
+    text: 'Filed it. Morning or afternoon?',
+    createdAt: at,
+    surface: AgentReplySurface.compose(
+      surfaceId: id,
+      text: 'Filed it. Morning or afternoon?',
+      madeTaskIds: made,
+      quickReplies: options,
+    ),
+  );
+
+  Future<void> pumpPane(
+    WidgetTester tester,
+    List<AgentChatMessage> chat,
+  ) async {
+    await tester.pumpWidget(
+      wrapDayPage(
+        Material(child: DayPlannerChatPane(day: _day)),
+        size: const Size(480, 900),
+        overrides: [
+          ...overrides(chat: chat),
+          // No task loads: each made task's row is there, drawing nothing.
+          taskPreviewProvider.overrideWith((ref, id) async => null),
+        ],
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+  }
+
+  testWidgets("a reply draws the tasks the planner's turn made as its rows, "
+      'under its words', (tester) async {
+    await pumpPane(tester, [
+      reply.first,
+      carded('m2', DateTime(2026, 6, 8, 8, 1), made: ['t-1', 't-2']),
+    ]);
+
+    expect(
+      tester
+          .widgetList<DayChatTaskRow>(find.byType(DayChatTaskRow))
+          .map((row) => row.taskId),
+      ['t-1', 't-2'],
+    );
+    expect(find.text('Filed it. Morning or afternoon?'), findsOneWidget);
+  });
+
+  testWidgets('a tapped quick reply is sent as the next turn, in its own '
+      'words', (tester) async {
+    await pumpPane(tester, [
+      reply.first,
+      carded('m2', DateTime(2026, 6, 8, 8, 1), options: ['Morning']),
+    ]);
+
+    await tester.tap(find.byKey(const ValueKey('agent-quick-reply-Morning')));
+    await tester.pump();
+
+    verify(() => service.send(day: _day, text: 'Morning')).called(1);
+  });
+
+  testWidgets("an earlier reply's quick replies cannot be tapped", (
+    tester,
+  ) async {
+    await pumpPane(tester, [
+      carded('m1', DateTime(2026, 6, 8, 8), options: ['Morning']),
+      reply.first,
+      carded('m3', DateTime(2026, 6, 8, 8, 2), options: ['Evening']),
+    ]);
+
+    await tester.tap(find.byKey(const ValueKey('agent-quick-reply-Morning')));
+    await tester.pump();
+
+    verifyNever(
+      () => service.send(
+        day: any(named: 'day'),
+        text: any(named: 'text'),
+      ),
+    );
+  });
 
   testWidgets("each of the planner's replies can be read aloud, the user's "
       'own words not', (tester) async {

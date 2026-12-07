@@ -1,10 +1,14 @@
 import 'dart:async';
 
+import 'package:a2ui_flutter/a2ui_flutter.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
+import 'package:lotti/features/agents/ui/a2ui/agent_reply_catalog.dart';
+import 'package:lotti/features/agents/ui/a2ui/agent_reply_surfaces.dart';
 import 'package:lotti/features/agents/ui/agent_internals_panel.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
 import 'package:lotti/features/agents/ui/chat/agent_chat_view.dart';
@@ -13,6 +17,7 @@ import 'package:lotti/features/ai/state/subject_dictation_providers.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_chat_task_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/diff_row.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
@@ -22,6 +27,7 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/typography_helpers.dart';
 import 'package:lotti/features/tts/cloud/tts_cloud_route.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One day's plan as a conversation with that day's planner: the front
@@ -57,6 +63,13 @@ class DayPlannerChatPane extends ConsumerWidget {
       languageCode: Localizations.localeOf(context).languageCode,
     );
     final canSpeak = SummaryReadAloudButton.canSpeak(ref, voice);
+    // The planner's replies that draw more than words: the tasks its turn
+    // made, the replies it offers to tap.
+    final agentId = perDayAgentIdForDate(day);
+    final thread = ref.watch(agentChatProjectionProvider(agentId)).value;
+    final latestReplyId = thread
+        ?.lastWhereOrNull((message) => message.role == AgentChatRole.agent)
+        ?.id;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -98,53 +111,79 @@ class DayPlannerChatPane extends ConsumerWidget {
           ),
         ),
         Expanded(
-          child: AgentChatView(
-            agentId: perDayAgentIdForDate(day),
-            agentName: messages.dailyOsPlannerChatTitle,
-            conversationId: 'day-planner:${dayAgentIdForDate(day)}',
-            conversational: true,
-            voiceFirst: true,
-            // The words through the Settings default's transcription slot,
-            // as heard — Voxtral on the shipped defaults. Left unset, the
-            // recorder discovered a model and took a downloaded on-device
-            // engine first, which kept the user waiting.
-            resolveTranscriptionTarget: ref.watch(
-              settingsDefaultDictationTargetProvider,
-            ),
-            contentMaxWidth: kProseMeasureWidth,
-            draft: composer.draft,
-            isSending: composer.isSending,
-            hasFailedTurn: composer.failedMessage != null,
-            failedTurnLabel: agentTurnFailureLabel(
-              messages,
-              composer.failureCause,
-            ),
-            onDraftChanged: controller.updateDraft,
-            // A failed turn is kept in the controller's state for Retry.
-            onSend: () => controller.send().ignore(),
-            onRetry: () => controller.retry().ignore(),
-            emptyMessage: messages.dailyOsPlannerChatEmpty,
-            composerHint: messages.dailyOsPlannerChatHint,
-            sendingLabel: messages.dailyOsPlannerChatSending,
-            footer: _ProposedChanges(day: day, diffs: diffs),
-            attachmentBuilder: canSpeak
-                ? (context, message) =>
-                      message.role == AgentChatRole.agent &&
-                          message.text.trim().isNotEmpty
-                      ? Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: SummaryReadAloudButton(
-                            key: ValueKey(
-                              'day_planner_read_aloud:${message.id}',
+          child: AgentReplySurfaces(
+            catalogs: [agentReplyCatalog],
+            surfaces: {
+              for (final message in thread ?? const <AgentChatMessage>[])
+                message.id: ?message.surface,
+            },
+            logger: ref.watch(domainLoggerProvider),
+            // A reply the planner offered and the user tapped is their next
+            // turn, in its own words.
+            onQuickReply: (text) => controller.sendText(text).ignore(),
+            child: AgentChatView(
+              agentId: agentId,
+              agentName: messages.dailyOsPlannerChatTitle,
+              conversationId: 'day-planner:${dayAgentIdForDate(day)}',
+              conversational: true,
+              voiceFirst: true,
+              // The words through the Settings default's transcription slot,
+              // as heard — Voxtral on the shipped defaults. Left unset, the
+              // recorder discovered a model and took a downloaded on-device
+              // engine first, which kept the user waiting.
+              resolveTranscriptionTarget: ref.watch(
+                settingsDefaultDictationTargetProvider,
+              ),
+              contentMaxWidth: kProseMeasureWidth,
+              draft: composer.draft,
+              isSending: composer.isSending,
+              hasFailedTurn: composer.failedMessage != null,
+              failedTurnLabel: agentTurnFailureLabel(
+                messages,
+                composer.failureCause,
+              ),
+              onDraftChanged: controller.updateDraft,
+              // A failed turn is kept in the controller's state for Retry.
+              onSend: () => controller.send().ignore(),
+              onRetry: () => controller.retry().ignore(),
+              emptyMessage: messages.dailyOsPlannerChatEmpty,
+              composerHint: messages.dailyOsPlannerChatHint,
+              sendingLabel: messages.dailyOsPlannerChatSending,
+              footer: _ProposedChanges(day: day, diffs: diffs),
+              attachmentBuilder: canSpeak
+                  ? (context, message) =>
+                        message.role == AgentChatRole.agent &&
+                            message.text.trim().isNotEmpty
+                        ? Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            child: SummaryReadAloudButton(
+                              key: ValueKey(
+                                'day_planner_read_aloud:${message.id}',
+                              ),
+                              sourceId: 'day-planner-reply:${message.id}',
+                              text: message.text,
+                              cloudRoute: voice,
+                              playLabel: messages.dailyOsPlannerChatReadAloud,
                             ),
-                            sourceId: 'day-planner-reply:${message.id}',
-                            text: message.text,
-                            cloudRoute: voice,
-                            playLabel: messages.dailyOsPlannerChatReadAloud,
-                          ),
-                        )
-                      : null
-                : null,
+                          )
+                        : null
+                  : null,
+              replyBodyBuilder: (context, message, prose) =>
+                  switch (AgentReplySurfaces.surfaceOf(context, message.id)) {
+                    null => null,
+                    final surface => AgentReplyScope(
+                      surface: surface,
+                      prose: prose,
+                      canReply:
+                          !composer.isSending && message.id == latestReplyId,
+                      madeTask: (taskId) => DayChatTaskRow(taskId: taskId),
+                      child: A2uiSurface(
+                        key: ObjectKey(surface),
+                        surface: surface,
+                      ),
+                    ),
+                  },
+            ),
           ),
         ),
       ],

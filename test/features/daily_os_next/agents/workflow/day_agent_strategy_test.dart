@@ -209,6 +209,67 @@ void main() {
       );
     });
 
+    test('the chat reply carries the replies it offers to tap and the tasks '
+        'this wake made — not one a tool failed to make', () async {
+      final sut = strategy(
+        handler: (toolName, args, _) async => switch (args['phrase']) {
+          'Call the vet' => const DayAgentToolResult(
+            success: true,
+            output: '{"taskId":"task-vet","title":"Call the vet"}',
+          ),
+          'Water plants' => const DayAgentToolResult(
+            success: true,
+            output: '{"taskId":"task-water"}',
+          ),
+          _ => const DayAgentToolResult(
+            success: false,
+            output: 'Error: category gone does not exist',
+          ),
+        },
+      );
+      expect(sut.chatReply, isNull);
+
+      await sut.processToolCalls(
+        toolCalls: [
+          for (final (index, phrase) in [
+            'Call the vet',
+            'Lost one',
+            'Water plants',
+          ].indexed)
+            _toolCall(
+              id: 'make-$index',
+              name: DayAgentToolNames.createTaskFromPhrase,
+              args: {'phrase': phrase, 'category': 'home'},
+            ),
+          _toolCall(
+            id: 'reply',
+            name: DayAgentToolNames.replyToUser,
+            args: {
+              'message': 'Filed both. Morning or afternoon?',
+              'quick_replies': ['Morning', ' Afternoon ', 'Morning'],
+            },
+          ),
+        ],
+        manager: manager,
+      );
+
+      final reply = sut.chatReply!;
+      expect(reply.text, 'Filed both. Morning or afternoon?');
+      expect(reply.quickReplies, ['Morning', 'Afternoon']);
+      expect(reply.madeTaskIds, ['task-vet', 'task-water']);
+    });
+
+    test('the replies to tap are the non-blank strings offered, trimmed, '
+        'each once, at most three', () {
+      expect(dayChatQuickReplies(null), isEmpty);
+      expect(dayChatQuickReplies('Yes'), isEmpty);
+      expect(dayChatQuickReplies([' a ', '', 3, 'b', 'a', 'c', 'd']), [
+        'a',
+        'b',
+        'c',
+      ]);
+    });
+
     test('rejects empty observation lists', () async {
       final sut = strategy();
 

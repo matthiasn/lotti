@@ -1,4 +1,5 @@
 import 'package:lotti/classes/vector_clock.dart';
+import 'package:lotti/features/agents/model/agent_reply_surface.dart';
 import 'package:lotti/features/agents/sync/agent_concurrent_resolver.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_chat_context_service.dart';
 
@@ -37,7 +38,10 @@ void main() {
           toolCall(
             id: 'reply-call',
             name: DayAgentToolNames.replyToUser,
-            args: {'message': 'Lunch moves to 13:00.'},
+            args: {
+              'message': 'Lunch moves to 13:00.',
+              'quick_replies': ['Keep it', 'Earlier'],
+            },
           ),
         ];
       });
@@ -71,6 +75,18 @@ void main() {
             .whereType<AgentMessagePayloadEntity>()
             .singleWhere((p) => p.id == reply.contentEntryId);
         expect(payload.content['text'], 'Lunch moves to 13:00.');
+        // Drawn on a surface of the reply's own id: the words, then the
+        // replies offered to tap.
+        final surface = AgentReplySurface.fromJson(payload.content['surface']);
+        expect(surface?.surfaceId, reply.id);
+        expect(
+          surface?.message,
+          AgentReplySurface.compose(
+            surfaceId: reply.id,
+            text: 'Lunch moves to 13:00.',
+            quickReplies: const ['Keep it', 'Earlier'],
+          ).message,
+        );
         // The chat rules: a new task goes in a listed category, and a
         // request that works against the day is made, then pushed back on.
         final systemPrompt = conversationRepository.lastSystemMessage!;
@@ -81,6 +97,8 @@ void main() {
           contains('Push back when what they ask works against the day'),
         );
         expect(systemPrompt, contains('Say it once'));
+        expect(systemPrompt, contains('as `quick_replies`'));
+        expect(systemPrompt, contains('shows under your reply as a card'));
       });
 
       test('a chat wake that ends without a reply fails, so the chat '
