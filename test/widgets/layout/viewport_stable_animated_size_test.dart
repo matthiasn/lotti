@@ -416,6 +416,33 @@ void main() {
     );
   });
 
+  // A zero-length AnimatedSize finishes inside its own layout and dirties
+  // itself there, which the framework rejects.
+  testWidgets('under reduced motion a region takes its new height at once, '
+      'without animating', (tester) async {
+    final key = GlobalKey<_StableSizeHarnessState>();
+    await tester.pumpWidget(
+      makeTestableWidgetNoScroll(
+        Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: true),
+            child: _StableSizeHarness(key: key),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final state = key.currentState!..controller.jumpTo(300);
+    await tester.pump();
+    state.resizeDescendant(250);
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(find.byKey(_animatedSizeKey)).height, 250);
+    expect(find.byType(AnimatedSize), findsNothing);
+  });
+
   testWidgets('does not fight an active user scroll', (tester) async {
     final key = GlobalKey<_StableSizeHarnessState>();
     await tester.pumpWidget(

@@ -41,15 +41,31 @@ final _phaseProvider = NotifierProvider<_Phase, OnboardingTaskGuidePhase>(
   _Phase.new,
 );
 
-/// Whether a saved recording is on the task under the guide.
-class _Recording extends Notifier<bool> {
+/// Whether a saved recording is on the task under the guide — null while
+/// that is not known.
+class _Recording extends Notifier<bool?> {
+  @override
+  bool? build() => false;
+
+  // A test double's one mutation; a setter would hide the intent.
+  // ignore: use_setters_to_change_properties
+  void resolve({required bool? saved}) => state = saved;
+}
+
+final _recordingProvider = NotifierProvider<_Recording, bool?>(_Recording.new);
+
+/// A title on the task that its phase does not show: one that landed while
+/// a take runs.
+class _HiddenTitle extends Notifier<bool> {
   @override
   bool build() => false;
 
-  void save() => state = true;
+  void land() => state = true;
 }
 
-final _recordingProvider = NotifierProvider<_Recording, bool>(_Recording.new);
+final _hiddenTitleProvider = NotifierProvider<_HiddenTitle, bool>(
+  _HiddenTitle.new,
+);
 
 /// Her ticker runs for as long as she is on screen, so these tests pump a
 /// fixed number of frames instead of settling.
@@ -72,12 +88,18 @@ void main() {
     OnboardingTaskGuidePhase phase = OnboardingTaskGuidePhase.invite,
     void Function(OnboardingEventName event)? onEvent,
     bool show = true,
+    bool? recording = false,
   }) async {
     await tester.pumpWidget(
       RiverpodWidgetTestBench(
         overrides: [
           onboardingTaskGuidePhaseProvider(_taskId).overrideWith(
             (ref) => ref.watch(_phaseProvider),
+          ),
+          onboardingTaskHasTitleProvider(_taskId).overrideWith(
+            (ref) =>
+                ref.watch(_hiddenTitleProvider) ||
+                ref.watch(_phaseProvider) == OnboardingTaskGuidePhase.created,
           ),
           onboardingTaskHasRecordingProvider(_taskId).overrideWith(
             (ref) => ref.watch(_recordingProvider),
@@ -117,6 +139,7 @@ void main() {
       tester.element(find.text('the task page')),
     );
     container.read(_phaseProvider.notifier).move(phase);
+    container.read(_recordingProvider.notifier).resolve(saved: recording);
     if (show) {
       showOnboardingTaskGuide(
         container.read(taskPageGuideProvider.notifier),
@@ -310,7 +333,7 @@ void main() {
       final container = await pumpPage(tester, onEvent: events.add);
 
       await move(tester, container, OnboardingTaskGuidePhase.listening);
-      container.read(_recordingProvider.notifier).save();
+      container.read(_recordingProvider.notifier).resolve(saved: true);
       await move(tester, container, OnboardingTaskGuidePhase.thinking);
       expect(events, [
         OnboardingEventName.firstAudioCaptured,
@@ -346,6 +369,47 @@ void main() {
       ]);
     });
 
+    testWidgets('a title that lands while a take runs is seen then, so the '
+        'take saved after it earns no aha', (tester) async {
+      final events = <OnboardingEventName>[];
+      final container = await pumpPage(tester, onEvent: events.add);
+
+      await move(tester, container, OnboardingTaskGuidePhase.listening);
+      container.read(_hiddenTitleProvider.notifier).land();
+      await _pumpFrames(tester);
+      expect(events, [
+        OnboardingEventName.typedCaptureUsed,
+        OnboardingEventName.makeTaskTapped,
+      ]);
+
+      container.read(_recordingProvider.notifier).resolve(saved: true);
+      await move(tester, container, OnboardingTaskGuidePhase.created);
+      expect(events, hasLength(2));
+    });
+
+    // The page came back to a titled task before what is linked under it
+    // had loaded: the phase does not change again, the answer does.
+    testWidgets('waits for what is linked under the task, and counts once '
+        'it is known', (tester) async {
+      final events = <OnboardingEventName>[];
+      final container = await pumpPage(
+        tester,
+        phase: OnboardingTaskGuidePhase.created,
+        onEvent: events.add,
+        recording: null,
+      );
+      expect(events, isEmpty);
+
+      container.read(_recordingProvider.notifier).resolve(saved: true);
+      await _pumpFrames(tester);
+
+      expect(events, [
+        OnboardingEventName.firstAudioCaptured,
+        OnboardingEventName.makeTaskTapped,
+        OnboardingEventName.realAha,
+      ]);
+    });
+
     testWidgets('counts on arrival what happened while the page was away', (
       tester,
     ) async {
@@ -378,7 +442,11 @@ void main() {
       expect(
         container
             .read(onboardingTaskGuideFunnelProvider(_taskId))
-            .advance(OnboardingTaskGuidePhase.created, hasRecording: false),
+            .advance(
+              OnboardingTaskGuidePhase.created,
+              hasTitle: true,
+              hasRecording: false,
+            ),
         isEmpty,
       );
     });

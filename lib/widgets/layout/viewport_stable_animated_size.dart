@@ -460,6 +460,9 @@ double? _bottomInViewport(RenderObject? renderObject) {
 /// Smoothly follows child height changes while keeping later visible content
 /// stationary when this entire region is already above the viewport.
 ///
+/// Under reduced motion the height is not animated; the region is still
+/// reported and held.
+///
 /// Outside [TaskScrollStabilityScope] this is a pass-through, which keeps the
 /// behavior deliberately scoped to task details.
 class ViewportStableAnimatedSize extends StatefulWidget {
@@ -522,18 +525,24 @@ class _ViewportStableAnimatedSizeState
           controller._reportExtentDelta(delta);
         }
       },
-      child: AnimatedSize(
-        alignment: Alignment.topCenter,
-        duration: reduceMotion ? Duration.zero : widget.duration,
-        curve: widget.curve,
-        onEnd: () {
-          final controller = _controller;
-          if (controller is ViewportStableScrollController) {
-            controller._releaseAfterFrame();
-          }
-        },
-        child: widget.child,
-      ),
+      // Under reduced motion the region takes its new height at once. Not
+      // an AnimatedSize of no length: that one finishes inside its own
+      // layout and dirties itself there, which the framework rejects. The
+      // hold is released by its timer.
+      child: reduceMotion
+          ? widget.child
+          : AnimatedSize(
+              alignment: Alignment.topCenter,
+              duration: widget.duration,
+              curve: widget.curve,
+              onEnd: () {
+                final controller = _controller;
+                if (controller is ViewportStableScrollController) {
+                  controller._releaseAfterFrame();
+                }
+              },
+              child: widget.child,
+            ),
     );
   }
 }

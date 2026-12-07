@@ -48,10 +48,17 @@ void main() {
 
     setUp(() => funnel = OnboardingTaskGuideFunnel());
 
+    // A created task has its title by definition; [titled] is for the one
+    // case the phase hides it, a take running over it.
     List<OnboardingEventName> advance(
       OnboardingTaskGuidePhase phase, {
-      bool recording = false,
-    }) => funnel.advance(phase, hasRecording: recording);
+      bool? recording = false,
+      bool titled = false,
+    }) => funnel.advance(
+      phase,
+      hasTitle: titled || phase == OnboardingTaskGuidePhase.created,
+      hasRecording: recording,
+    );
 
     test('an empty task and a running take count nothing yet', () {
       expect(advance(OnboardingTaskGuidePhase.invite), isEmpty);
@@ -121,6 +128,40 @@ void main() {
         advance(OnboardingTaskGuidePhase.created, recording: true),
         isEmpty,
       );
+    });
+
+    // The phase still reads as listening, so the title would otherwise go
+    // unseen and the take's own save would pass for the words coming back.
+    test('a title that lands while a take runs is the first title: the '
+        'take saved after it earns no aha', () {
+      expect(
+        advance(OnboardingTaskGuidePhase.listening, titled: true),
+        [
+          OnboardingEventName.typedCaptureUsed,
+          OnboardingEventName.makeTaskTapped,
+        ],
+      );
+
+      expect(
+        advance(OnboardingTaskGuidePhase.created, recording: true),
+        isEmpty,
+      );
+    });
+
+    // A page that has just come back knows its phase before it knows what
+    // is linked under the task.
+    test('nothing is counted, or marked as seen, while it is not known '
+        'whether a recording is on the task', () {
+      expect(
+        advance(OnboardingTaskGuidePhase.created, recording: null),
+        isEmpty,
+      );
+
+      expect(advance(OnboardingTaskGuidePhase.created, recording: true), [
+        OnboardingEventName.firstAudioCaptured,
+        OnboardingEventName.makeTaskTapped,
+        OnboardingEventName.realAha,
+      ]);
     });
 
     test('nothing is counted twice, whatever the task does next', () {

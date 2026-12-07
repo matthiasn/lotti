@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entry_link.dart';
@@ -22,6 +24,12 @@ import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
 
 const _taskId = 'first-task';
+
+/// An entry that is still loading.
+class _PendingEntryController extends EntryController {
+  @override
+  Future<EntryState?> build() => Completer<EntryState?>().future;
+}
 
 /// An entry that has not loaded: the shared fake only serves one that has.
 class _UnloadedEntryController extends EntryController {
@@ -233,14 +241,67 @@ void main() {
     });
   });
 
+  group('onboardingTaskHasTitleProvider', () {
+    Future<bool> hasTitle(JournalEntity? task) async {
+      final container = ProviderContainer(
+        overrides: [
+          if (task == null)
+            entryControllerProvider(_taskId).overrideWith(
+              _UnloadedEntryController.new,
+            )
+          else
+            entryControllerProvider(_taskId).overrideWith(
+              () => FakeEntryController(task),
+            ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final subscription = container.listen(
+        onboardingTaskHasTitleProvider(_taskId),
+        (_, _) {},
+      );
+      addTearDown(subscription.close);
+      await container.read(entryControllerProvider(_taskId).future);
+      return subscription.read();
+    }
+
+    test('a titled task has one', () async {
+      expect(await hasTitle(_task(title: 'Call the vet')), isTrue);
+    });
+
+    test('a blank or whitespace title is none', () async {
+      expect(await hasTitle(_task()), isFalse);
+      expect(await hasTitle(_task(title: '  ')), isFalse);
+    });
+
+    test('a task that has not loaded, or an entry that is no task, has '
+        'none', () async {
+      expect(await hasTitle(null), isFalse);
+      expect(await hasTitle(testTextEntry), isFalse);
+    });
+  });
+
   group('onboardingTaskHasRecordingProvider', () {
-    Future<bool> hasRecording(List<JournalEntity> linked) async {
+    /// The provider's answer once [linked] has loaded — or straight away,
+    /// with [settle] off.
+    Future<bool?> hasRecording(
+      List<JournalEntity> linked, {
+      List<String> pendingIds = const [],
+      bool settle = true,
+    }) async {
       final container = ProviderContainer(
         overrides: [
           for (final entity in linked) createEntryControllerOverride(entity),
+          for (final id in pendingIds)
+            entryControllerProvider(id).overrideWith(
+              _PendingEntryController.new,
+            ),
           linkedEntriesControllerProvider(_taskId).overrideWith(
             () => FakeLinkedEntriesController(
-              links: [for (final entity in linked) _link(entity.meta.id)],
+              links: [
+                for (final entity in linked) _link(entity.meta.id),
+                for (final id in pendingIds) _link(id),
+              ],
             ),
           ),
         ],
@@ -251,11 +312,13 @@ void main() {
         (_, _) {},
       );
       addTearDown(subscription.close);
-      await container.read(linkedEntriesControllerProvider(_taskId).future);
-      for (final entity in linked) {
-        await container.read(entryControllerProvider(entity.meta.id).future);
+      if (settle) {
+        await container.read(linkedEntriesControllerProvider(_taskId).future);
+        for (final entity in linked) {
+          await container.read(entryControllerProvider(entity.meta.id).future);
+        }
+        await Future<void>.value();
       }
-      await Future<void>.value();
       return subscription.read();
     }
 
@@ -270,6 +333,23 @@ void main() {
     test('a saved recording among the linked entries counts', () async {
       expect(await hasRecording([testAudioEntry]), isTrue);
     });
+
+    // "None" read off a list that has not loaded would be a guess.
+    test('is not known while the links are still loading', () async {
+      expect(await hasRecording([testAudioEntry], settle: false), isNull);
+    });
+
+    test('is not known while a linked entry is still loading, unless a '
+        'recording is already there', () async {
+      expect(
+        await hasRecording([testTextEntry], pendingIds: ['pending']),
+        isNull,
+      );
+      expect(
+        await hasRecording([testAudioEntry], pendingIds: ['pending']),
+        isTrue,
+      );
+    });
   });
 
   group('onboardingTaskGuideFunnelProvider', () {
@@ -282,6 +362,7 @@ void main() {
       expect(
         funnel.advance(
           OnboardingTaskGuidePhase.created,
+          hasTitle: true,
           hasRecording: false,
         ),
         isNotEmpty,
@@ -293,6 +374,7 @@ void main() {
       expect(
         again.advance(
           OnboardingTaskGuidePhase.created,
+          hasTitle: true,
           hasRecording: false,
         ),
         isEmpty,
@@ -302,7 +384,11 @@ void main() {
       expect(
         container
             .read(onboardingTaskGuideFunnelProvider('b'))
-            .advance(OnboardingTaskGuidePhase.created, hasRecording: false),
+            .advance(
+              OnboardingTaskGuidePhase.created,
+              hasTitle: true,
+              hasRecording: false,
+            ),
         isNotEmpty,
       );
     });

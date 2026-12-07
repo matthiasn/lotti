@@ -30,21 +30,36 @@ onboardingTaskGuidePhaseProvider = Provider.autoDispose
           ref.watch(hasNonTaskLinkedEntriesProvider(taskId));
       return onboardingTaskGuidePhase(
         recording: recording,
-        hasTitle: (task?.data.title.trim() ?? '').isNotEmpty,
+        hasTitle: ref.watch(onboardingTaskHasTitleProvider(taskId)),
         hasContent: hasContent,
       );
     }, name: 'onboardingTaskGuidePhaseProvider');
 
-/// Whether a saved recording is linked under a guided first task, by its
-/// id: what tells a spoken first task from a typed one.
-final ProviderFamily<bool, String> onboardingTaskHasRecordingProvider = Provider
+/// Whether a guided first task has a title, by its id — whatever else is
+/// going on: a take running over it hides the title from the phase.
+final ProviderFamily<bool, String> onboardingTaskHasTitleProvider = Provider
     .autoDispose
-    .family<bool, String>(
-      (ref, taskId) => ref
-          .watch(resolvedOutgoingLinkedEntriesProvider(taskId))
-          .any((entity) => entity is JournalAudio),
-      name: 'onboardingTaskHasRecordingProvider',
-    );
+    .family<bool, String>((ref, taskId) {
+      final entry = ref.watch(entryControllerProvider(taskId)).value?.entry;
+      return entry is Task && entry.data.title.trim().isNotEmpty;
+    }, name: 'onboardingTaskHasTitleProvider');
+
+/// Whether a saved recording is linked under a guided first task, by its
+/// id: what tells a spoken first task from a typed one. Null while that is
+/// not known — the links, or an entry they point at, are still loading — so
+/// a page that has just come back never reads "none" off an empty list.
+final ProviderFamily<bool?, String> onboardingTaskHasRecordingProvider =
+    Provider.autoDispose.family<bool?, String>((ref, taskId) {
+      final links = ref.watch(linkedEntriesControllerProvider(taskId)).value;
+      if (links == null) return null;
+      var pending = false;
+      for (final link in links) {
+        final linked = ref.watch(entryControllerProvider(link.toId));
+        if (linked.value?.entry is JournalAudio) return true;
+        if (!linked.hasValue && !linked.hasError) pending = true;
+      }
+      return pending ? null : false;
+    }, name: 'onboardingTaskHasRecordingProvider');
 
 /// The funnel bookkeeping of a guided first task, by its id. Kept for the
 /// session rather than with the guide's widget: the task page comes and goes

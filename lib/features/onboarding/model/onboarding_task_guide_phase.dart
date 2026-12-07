@@ -34,8 +34,8 @@ OnboardingTaskGuidePhase onboardingTaskGuidePhase({
   return OnboardingTaskGuidePhase.invite;
 }
 
-/// Turns the phases one guided task passes through into the funnel events
-/// they stand for, each at most once.
+/// Turns what one guided task goes through into the funnel events it
+/// stands for, each at most once.
 ///
 /// Whether the task was spoken is read off the task — a saved recording
 /// linked to it — not off a take having run: a take can be discarded, and
@@ -53,37 +53,39 @@ class OnboardingTaskGuideFunnel {
   var _captured = false;
   var _titled = false;
 
-  /// The events [phase] stands for, given the phases seen before it and
-  /// whether a saved recording is on the task ([hasRecording]).
+  /// The events the task's state stands for, given what was seen before.
+  ///
+  /// [hasTitle] is the task's own, whatever the [phase]: a title can arrive
+  /// while a take runs, when the phase still reads as listening.
+  /// [hasRecording] is whether a saved recording is on the task — null
+  /// while that is not known yet, when nothing is counted and nothing is
+  /// marked as seen, so the answer can still count once it is there.
   List<OnboardingEventName> advance(
     OnboardingTaskGuidePhase phase, {
-    required bool hasRecording,
+    required bool hasTitle,
+    required bool? hasRecording,
   }) {
-    switch (phase) {
-      case OnboardingTaskGuidePhase.invite:
-      case OnboardingTaskGuidePhase.listening:
-        return const [];
-      case OnboardingTaskGuidePhase.thinking:
-        return _capture(hasRecording: hasRecording);
-      case OnboardingTaskGuidePhase.created:
-        final events = _capture(hasRecording: hasRecording);
-        if (!_titled) {
-          _titled = true;
-          if (hasRecording) events.add(OnboardingEventName.realAha);
-        }
-        return events;
+    if (hasRecording == null) return const [];
+    final hasSomething =
+        hasTitle ||
+        phase == OnboardingTaskGuidePhase.thinking ||
+        phase == OnboardingTaskGuidePhase.created;
+    if (!hasSomething) return const [];
+    final events = <OnboardingEventName>[];
+    if (!_captured) {
+      _captured = true;
+      events
+        ..add(
+          hasRecording
+              ? OnboardingEventName.firstAudioCaptured
+              : OnboardingEventName.typedCaptureUsed,
+        )
+        ..add(OnboardingEventName.makeTaskTapped);
     }
-  }
-
-  List<OnboardingEventName> _capture({required bool hasRecording}) {
-    if (_captured) return [];
-    _captured = true;
-    return [
-      if (hasRecording)
-        OnboardingEventName.firstAudioCaptured
-      else
-        OnboardingEventName.typedCaptureUsed,
-      OnboardingEventName.makeTaskTapped,
-    ];
+    if (hasTitle && !_titled) {
+      _titled = true;
+      if (hasRecording) events.add(OnboardingEventName.realAha);
+    }
+    return events;
   }
 }

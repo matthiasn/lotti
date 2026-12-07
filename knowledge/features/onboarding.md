@@ -363,7 +363,12 @@ or `typedCaptureUsed` (none is) together with `makeTaskTapped` when the task
 first has content, and `realAha` when the task gets its first title with a
 recording on it. A take that was discarded leaves nothing and counts as
 nothing; a title that arrives with no recording is a task too, but not that
-moment, and a recording made afterwards does not earn it. The
+moment, and a recording made afterwards does not earn it. The first title
+is seen whenever it lands (`onboardingTaskHasTitleProvider`), a take running
+over it included, and nothing is counted or marked while the recording
+answer is still loading (null) — a page that comes back to a titled task
+knows its phase before it knows what is linked under it. The guide listens
+to all three, so the answer arriving is what counts it. The
 guide
 hands them to the modal's own recorder with the provider that was connected.
 `structuringFailed` and `structuringFloorUsed` are no longer emitted: there

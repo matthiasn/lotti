@@ -55,15 +55,21 @@ class _OnboardingTaskGuideState extends ConsumerState<OnboardingTaskGuide> {
     super.initState();
     // Counted on arrival too: the page may have been away while the task
     // moved on.
-    _record(ref.read(onboardingTaskGuidePhaseProvider(taskId)));
+    _record();
   }
 
   @override
   Widget build(BuildContext context) {
-    ref.listen(
-      onboardingTaskGuidePhaseProvider(taskId),
-      (_, phase) => _record(phase),
-    );
+    // Counted off the task as a whole, not the phase alone: a title can
+    // land while a take runs, and what is linked under a task that has just
+    // come back resolves after its phase does.
+    ref
+      ..listen(onboardingTaskGuidePhaseProvider(taskId), (_, _) => _record())
+      ..listen(onboardingTaskHasTitleProvider(taskId), (_, _) => _record())
+      ..listen(
+        onboardingTaskHasRecordingProvider(taskId),
+        (_, _) => _record(),
+      );
     final phase = ref.watch(onboardingTaskGuidePhaseProvider(taskId));
     final messages = context.messages;
     final tokens = context.designTokens;
@@ -150,12 +156,13 @@ class _OnboardingTaskGuideState extends ConsumerState<OnboardingTaskGuide> {
     );
   }
 
-  /// Hands on the funnel events [phase] stands for.
-  void _record(OnboardingTaskGuidePhase phase) {
+  /// Hands on the funnel events the task's state now stands for.
+  void _record() {
     ref
         .read(onboardingTaskGuideFunnelProvider(taskId))
         .advance(
-          phase,
+          ref.read(onboardingTaskGuidePhaseProvider(taskId)),
+          hasTitle: ref.read(onboardingTaskHasTitleProvider(taskId)),
           hasRecording: ref.read(onboardingTaskHasRecordingProvider(taskId)),
         )
         .forEach(widget.onEvent ?? (_) {});
