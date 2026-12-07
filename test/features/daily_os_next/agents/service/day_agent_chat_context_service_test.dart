@@ -6,6 +6,7 @@ import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_chat_context_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_shutdown_service.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
@@ -171,6 +172,123 @@ void main() {
 
     expect(withWork.toJson()['openTasks'], openTasks);
     expect(without.toJson()['openTasks'], isEmpty);
+  });
+
+  group('a chat draft', () {
+    const openTasks = [
+      {'taskId': 'invoice', 'title': 'Send the invoice', 'estimateMinutes': 20},
+      {
+        'taskId': 'blocked',
+        'title': 'Ship it',
+        'estimateMinutes': 10,
+        'blockedBy': [<String, Object?>{}],
+      },
+      {'taskId': 'review', 'title': 'Security review', 'estimateMinutes': 90},
+      {'taskId': 'unsized', 'title': 'Groceries'},
+      {'taskId': 'call', 'title': 'Client call', 'estimateMinutes': 30},
+    ];
+    DayChatContext context({
+      List<String> pending = const ['Plan tomorrow for me.'],
+      int? availableMinutes = 120,
+    }) => DayChatContext(
+      pendingMessages: pending,
+      dialogue: [
+        AgentChatMessage(
+          id: 'm0',
+          role: AgentChatRole.user,
+          text: 'Earlier: the dentist at 16:30 is fixed.',
+          createdAt: DateTime(2026, 6, 8, 8),
+        ),
+      ],
+      appointments: [
+        (
+          title: 'Standup',
+          start: DateTime(2026, 6, 8, 9),
+          end: DateTime(2026, 6, 8, 9, 15),
+        ),
+      ],
+      leftovers: const [],
+      openTasks: openTasks,
+      availableMinutes: availableMinutes,
+    );
+    Map<String, dynamic> draft(List<Map<String, Object?>> blocks) => {
+      'blocks': [
+        ...blocks,
+        {'title': 'Lunch'},
+      ],
+    };
+
+    test('fits the open work, in order, into the time the appointments '
+        'leave, skipping blocked and unsized tasks', () {
+      // 120 − 15 for the standup: the invoice fits, the review does not, the
+      // call still does.
+      expect(context().fitsAvailable, ['invoice', 'call']);
+      expect(context(availableMinutes: null).fitsAvailable, isEmpty);
+      expect(context().toJson()['fitsAvailable'], ['invoice', 'call']);
+    });
+
+    test('with nothing quoted, takes only what fits the day', () {
+      expect(
+        context().unaskedWorkIn(
+          draft([
+            {'taskId': 'invoice', 'title': 'Send the invoice'},
+          ]),
+        ),
+        isNull,
+      );
+      expect(
+        context().unaskedWorkIn(
+          draft([
+            {'taskId': 'review', 'title': 'Security review'},
+          ]),
+        ),
+        allOf(contains('"Security review"'), contains('draft_day_plan')),
+      );
+    });
+
+    test('with work named, takes only what quotes the user, from any of '
+        'their turns and whatever the punctuation', () {
+      final named = context(
+        pending: ['Send the invoice, then the client call.'],
+      );
+
+      expect(
+        named.unaskedWorkIn(
+          draft([
+            {
+              'taskId': 'invoice',
+              'title': 'Send the invoice',
+              'userWords': 'send the INVOICE',
+            },
+            {
+              'taskId': 'dentist',
+              'title': 'Dentist',
+              'userWords': 'the dentist at 16:30',
+            },
+          ]),
+        ),
+        isNull,
+      );
+      // A due task in the day's room, quoted or not, is refused.
+      final refusal = named.unaskedWorkIn(
+        draft([
+          {
+            'taskId': 'invoice',
+            'title': 'Send the invoice',
+            'userWords': 'send the invoice',
+          },
+          {'taskId': 'call', 'title': 'Client call'},
+          {
+            'taskId': 'review',
+            'title': 'Security review',
+            'userWords': 'the security review',
+          },
+        ]),
+      );
+      expect(refusal, contains('"Client call"'));
+      expect(refusal, contains('"Security review"'));
+      expect(refusal, isNot(contains('"Send the invoice"')));
+    });
   });
 
   test('carries the name to address the user by, and none when it is '

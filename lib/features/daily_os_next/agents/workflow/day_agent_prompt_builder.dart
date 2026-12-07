@@ -557,6 +557,7 @@ ${const JsonEncoder.withIndent('  ').convert(config.toJson())}''' : ''}'''
     required String? consumptionAgentId,
     required String? consumptionWakeRunKey,
     required String? consumptionThreadId,
+    int? turnBudget,
   }) {
     logInfo(
       'wake missed $toolName — retrying with forced tool choice',
@@ -579,6 +580,7 @@ ${const JsonEncoder.withIndent('  ').convert(config.toJson())}''' : ''}'''
       consumptionWakeRunKey: consumptionWakeRunKey,
       consumptionThreadId: consumptionThreadId,
       rethrowInferenceErrors: true,
+      turnBudget: turnBudget,
     );
   }
 

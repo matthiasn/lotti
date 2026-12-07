@@ -22,6 +22,7 @@ void main() {
             pendingMessageIds: ['msg-1'],
             plan: any(named: 'plan'),
             openTasks: any(named: 'openTasks'),
+            availableMinutes: any(named: 'availableMinutes'),
           ),
         ).thenAnswer(
           (_) async => const DayChatContext(
@@ -72,8 +73,14 @@ void main() {
       });
 
       test('a chat wake that ends without a reply fails, so the chat '
-          'offers Retry', () async {
-        conversationRepository.toolCalls = [];
+          'offers Retry — after one forced request, and with what both '
+          'requests cost saved', () async {
+        conversationRepository
+          ..toolCalls = []
+          ..usageByInvocation = const [
+            InferenceUsage(inputTokens: 10, outputTokens: 5),
+            InferenceUsage(inputTokens: 3, outputTokens: 2),
+          ];
 
         final result = await execute(
           workflow(chatContextService: chatContextService),
@@ -85,6 +92,13 @@ void main() {
 
         expect(result.success, isFalse);
         expect(result.error, contains('MissingChatReplyException'));
+        expect(
+          conversationRepository.sendMessageCalls.last.turnBudget,
+          1,
+        );
+        final usage = upsertedEntities.whereType<WakeTokenUsageEntity>().single;
+        expect(usage.inputTokens, 13);
+        expect(usage.outputTokens, 7);
       });
 
       test(
@@ -163,6 +177,7 @@ void main() {
             pendingMessageIds: ['msg-1'],
             plan: any(named: 'plan'),
             openTasks: corpus,
+            availableMinutes: any(named: 'availableMinutes'),
           ),
         ).called(1);
       });
@@ -188,6 +203,7 @@ void main() {
             pendingMessageIds: any(named: 'pendingMessageIds'),
             plan: any(named: 'plan'),
             openTasks: any(named: 'openTasks'),
+            availableMinutes: any(named: 'availableMinutes'),
           ),
         );
       });

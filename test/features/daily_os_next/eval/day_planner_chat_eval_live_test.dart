@@ -89,6 +89,8 @@ void main() {
       final attribution = AiInteractionCaptureTestBench.create();
       await setUpEvalGetIt(attribution);
       addTearDown(tearDownTestGetIt);
+      final previousOverrides = HttpOverrides.current;
+      addTearDown(() => HttpOverrides.global = previousOverrides);
       HttpOverrides.global = null;
 
       final container = ProviderContainer();
@@ -244,14 +246,26 @@ Future<Map<String, Object?>> _runCase({
       throw StateError('The first turn drafted no plan.');
     }
     await harness.realDayAgent.commitDay(drafted);
+    final before = {
+      for (final set in await harness.planService.pendingPlanDiffsForDay(
+        agentId: agentId,
+        dayId: dayAgentIdForDate(planDay),
+      ))
+        set.id,
+    };
     followUp.start();
     await chat.send(day: planDay, text: evalCase.followUp);
     followUp.stop();
     afterFollowUp = await harness.realDayAgent.currentPlanForDate(planDay);
-    changes = await harness.planService.pendingPlanDiffsForDay(
-      agentId: agentId,
-      dayId: dayAgentIdForDate(planDay),
-    );
+    // Only what the follow-up proposed: an earlier pending proposal is not
+    // its answer.
+    changes = [
+      for (final set in await harness.planService.pendingPlanDiffsForDay(
+        agentId: agentId,
+        dayId: dayAgentIdForDate(planDay),
+      ))
+        if (!before.contains(set.id)) set,
+    ];
   } catch (caught) {
     error = caught;
   } finally {
@@ -292,6 +306,17 @@ Future<Map<String, Object?>> _runCase({
       'withinCapacity': scheduledMinutes <= scenario.capacityMinutes,
     'followUpReplied': replies.length >= 2,
     'followUpProposed': changes.isNotEmpty,
+    if (evalCase.followUpTouches case final taskId?)
+      'followUpTouchesAsked': changes.any(
+        (set) => set.items.any(
+          (item) => blocks.any(
+            (b) =>
+                b.taskId == taskId &&
+                (item.args['blockId'] == b.id ||
+                    item.humanSummary.contains('"${b.title}"')),
+          ),
+        ),
+      ),
   };
   final failed = [
     for (final check in checks.entries)
@@ -335,13 +360,15 @@ Future<Map<String, Object?>> _runCase({
             'args': item.args,
           },
     ],
-    // What each tool answered the model, per wake: a refused draft can come
-    // back as plain text, and only its words say why.
-    'toolResults': [
+    // Every tool call the model made and what each answered, whole, per
+    // wake: a refused draft can come back as plain text, and only its words
+    // say why. The system prompt and context are left out — they are the
+    // same for every model.
+    'toolTurns': [
       for (final wake in transcripts.toolTurns)
         [
           for (final m in wake)
-            if (m['role'] == 'tool') _clip('${m['content']}'),
+            if (m['role'] != 'system' && m['role'] != 'user') m,
         ],
     ],
     'toolCalls': [
@@ -369,6 +396,3 @@ class _TranscriptRecorder extends EvalPromptRecorder {
     super.deleteConversation(conversationId);
   }
 }
-
-String _clip(String text) =>
-    text.length <= 600 ? text : '${text.substring(0, 600)}…';

@@ -780,9 +780,11 @@ void seedScenarioCorpus({
     final ids = invocation.positionalArguments.first as Iterable<String>;
     return currentEvalJournal.mapForIds(ids).values.toList();
   });
-  // `match_to_corpus` searches the full-text index. Like FTS5's default
-  // query, every word of the phrase must match a word of the title; a prefix
-  // match stands in for its stemming.
+  // `match_to_corpus` searches the full-text index. As `ftsMatchExpression`
+  // builds the query, every word must be a word of the title and the last
+  // one, from two letters on, may be a prefix of one; `unicode61` does not
+  // stem. shortcut: words are matched alone, not as adjacent phrases like
+  // "self care" — fine while the seeded titles carry no hyphens.
   if (fts5Db != null) {
     when(() => anyMatchIds(fts5Db)).thenAnswer((invocation) async {
       final words = _searchWords(
@@ -791,12 +793,7 @@ void seedScenarioCorpus({
       if (words.isEmpty) return const <String>[];
       return [
         for (final task in currentEvalJournal.tasks)
-          if (words.every(
-            (word) => _searchWords(
-              task.data.title,
-            ).any((titleWord) => titleWord.startsWith(word)),
-          ))
-            task.id,
+          if (_ftsMatches(words, _searchWords(task.data.title))) task.id,
       ];
     });
   }
@@ -844,6 +841,16 @@ void seedScenarioCorpus({
       return updated;
     });
   }
+}
+
+bool _ftsMatches(List<String> words, List<String> title) {
+  for (final (index, word) in words.indexed) {
+    final prefix = index == words.length - 1 && word.length >= 2;
+    if (!title.any((t) => prefix ? t.startsWith(word) : t == word)) {
+      return false;
+    }
+  }
+  return true;
 }
 
 List<String> _searchWords(String text) => [

@@ -56,6 +56,7 @@ void main() {
     DayAgentToolHandler? handler,
     Set<String> terminalToolNames = const {},
     bool requiresAttentionBeforeClosedDraft = false,
+    String? Function(Map<String, dynamic> args)? checkDraft,
   }) {
     return DayAgentStrategy(
       syncService: syncService,
@@ -65,6 +66,7 @@ void main() {
       domainLogger: domainLogger,
       terminalToolNames: terminalToolNames,
       requiresAttentionBeforeClosedDraft: requiresAttentionBeforeClosedDraft,
+      checkDraft: checkDraft,
       executeToolHandler:
           handler ??
           (_, _, _) async => const DayAgentToolResult(
@@ -504,6 +506,44 @@ void main() {
         );
       },
     );
+
+    test('a draft the check refuses is never written, and the model is '
+        'told why', () async {
+      final handledTools = <String>[];
+      final sut = strategy(
+        checkDraft: (args) => args['blocks'] == null ? null : 'Error: no.',
+        handler: (toolName, _, _) async {
+          handledTools.add(toolName);
+          return const DayAgentToolResult(success: true, output: 'ok');
+        },
+      );
+
+      await sut.processToolCalls(
+        toolCalls: [
+          _toolCall(
+            name: DayAgentToolNames.draftDayPlan,
+            args: const {'blocks': <Object?>[]},
+            id: 'draft-call',
+          ),
+          _toolCall(
+            name: DayAgentToolNames.raiseDayStatus,
+            args: const {'status': 'onTrack', 'blocks': <Object?>[]},
+            id: 'status-call',
+          ),
+        ],
+        manager: manager,
+      );
+
+      expect(sut.didPersistDraftDayPlan, isFalse);
+      // Only drafts are checked.
+      expect(handledTools, [DayAgentToolNames.raiseDayStatus]);
+      verify(
+        () => manager.addToolResponse(
+          toolCallId: 'draft-call',
+          response: 'Error: no.',
+        ),
+      ).called(1);
+    });
 
     test(
       'normalizes a successful batched attention status before retrying a '

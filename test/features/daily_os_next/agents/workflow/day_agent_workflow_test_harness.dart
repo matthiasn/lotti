@@ -562,6 +562,7 @@ class ConversationHarness extends ConversationRepository {
           String? consumptionAgentId,
           String? consumptionWakeRunKey,
           String? consumptionThreadId,
+          int? turnBudget,
         })
       >[];
   List<List<ToolCall>> toolCallsByInvocation = const [];
@@ -616,6 +617,7 @@ class ConversationHarness extends ConversationRepository {
       consumptionAgentId: consumptionAgentId,
       consumptionWakeRunKey: consumptionWakeRunKey,
       consumptionThreadId: consumptionThreadId,
+      turnBudget: turnBudget,
     ));
     final invocationIndex = sendMessageCalls.length - 1;
     final manager = _managers[conversationId]!..addUserMessage(message);

@@ -743,7 +743,11 @@ class DayAgentWorkflow with AgentErrorLogging {
       );
 
       // A wake that stopped without its mandatory call gets one forced retry.
-      Future<void> force(String toolName, String message) async {
+      Future<void> force(
+        String toolName,
+        String message, {
+        int? turnBudget,
+      }) async {
         final retryUsage = await _forceToolCall(
           toolName: toolName,
           message:
@@ -758,6 +762,7 @@ class DayAgentWorkflow with AgentErrorLogging {
           consumptionAgentId: recordConsumption ? agentId : null,
           consumptionWakeRunKey: recordConsumption ? runKey : null,
           consumptionThreadId: recordConsumption ? threadId : null,
+          turnBudget: turnBudget,
         );
         if (retryUsage != null) {
           usage = usage?.merge(retryUsage) ?? retryUsage;
@@ -793,16 +798,15 @@ class DayAgentWorkflow with AgentErrorLogging {
       }
 
       // The user is waiting in the chat: an answer they never see cannot be
-      // told apart from a hang.
+      // told apart from a hang. One request: a forced choice repeated on every
+      // continuation would answer again until the turn limit.
       if (wakeContext.isChatWake && strategy.replyToUser == null) {
         await force(
           DayAgentToolNames.replyToUser,
           'You did not call `reply_to_user` before stopping. Call it now with '
           'your answer to the user, in their language.',
+          turnBudget: 1,
         );
-      }
-      if (wakeContext.isChatWake && strategy.replyToUser == null) {
-        throw const MissingChatReplyException();
       }
 
       trace.enter(DayAgentWakeStep.saving);
@@ -817,6 +821,10 @@ class DayAgentWorkflow with AgentErrorLogging {
         now: now,
         logError: logError,
       );
+      // After the usage is saved, so a wake that never answered is still paid.
+      if (wakeContext.isChatWake && strategy.replyToUser == null) {
+        throw const MissingChatReplyException();
+      }
 
       final manager = conversationRepository.getConversation(conversationId);
       strategy.recordFinalResponse(manager?.finalAssistantContent);

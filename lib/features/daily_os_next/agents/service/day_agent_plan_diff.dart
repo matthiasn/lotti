@@ -564,7 +564,9 @@ class PlanDiffChange {
         same(to.title, live.title) &&
         same(to.categoryId, live.categoryId) &&
         same(to.taskId, live.taskId) &&
-        same(to.type, live.type);
+        same(to.type, live.type) &&
+        same(to.reason, live.reason) &&
+        same(to.remainingMinutes, live.remainingMinutes);
   }
 
   String get toolName => switch (action) {

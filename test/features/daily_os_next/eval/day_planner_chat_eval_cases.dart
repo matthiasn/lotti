@@ -16,6 +16,7 @@ class DayPlannerChatEvalCase {
     this.fixedStarts = const {},
     this.unrelatedTaskIds = const {},
     this.capacityBound = false,
+    this.followUpTouches,
   });
 
   final String id;
@@ -52,6 +53,10 @@ class DayPlannerChatEvalCase {
   /// Whether the planned work must stay within the scenario's capacity: only
   /// where the planner chooses how much goes in.
   final bool capacityBound;
+
+  /// The task whose block the follow-up asks to change: its proposal must
+  /// touch that block, not merely propose something.
+  final String? followUpTouches;
 }
 
 const _denseUnrelated = {
@@ -89,6 +94,7 @@ final dayPlannerChatEvalCases = <DayPlannerChatEvalCase>[
     mustPlace: _denseNamed,
     fixedStarts: _denseFixed,
     unrelatedTaskIds: _denseUnrelated,
+    followUpTouches: 'task-client-call',
   ),
   DayPlannerChatEvalCase(
     id: 'chat-midday-overcommitted',
@@ -100,6 +106,7 @@ final dayPlannerChatEvalCases = <DayPlannerChatEvalCase>[
     followUp: 'Drop the walk today.',
     chatHour: 12,
     mustPlace: {'task-board-deck'},
+    followUpTouches: 'task-walk',
   ),
   const DayPlannerChatEvalCase(
     id: 'chat-evening-tomorrow',
@@ -118,6 +125,7 @@ final dayPlannerChatEvalCases = <DayPlannerChatEvalCase>[
     mustPlace: _denseNamed,
     fixedStarts: _denseFixed,
     unrelatedTaskIds: _denseUnrelated,
+    followUpTouches: 'task-walk',
   ),
   const DayPlannerChatEvalCase(
     id: 'chat-evening-unnamed',
