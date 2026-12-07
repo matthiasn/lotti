@@ -5334,9 +5334,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get dailyOsNextDayMenuDeletePlan => 'Excluir plano';
 
   @override
-  String get dailyOsNextDayMenuInspectAgent => 'Inspecionar agente';
-
-  @override
   String get dailyOsNextDayMenuSettings => 'Definições do Daily OS';
 
   @override

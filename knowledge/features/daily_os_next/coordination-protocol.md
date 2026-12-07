@@ -637,8 +637,9 @@ stateDiagram-v2
 
 Idle renders nothing. The tooltip adds per-day token spend **for per-day
 identities only** — coordinator-owned days show none, because the coordinator's
-lifetime aggregate would misattribute other days. Tapping opens agent internals,
-the same destination as the header menu's "Inspect agent" entry.
+lifetime aggregate would misattribute other days. Tapping opens the agent internals
+side panel (`AgentInternalsPanel`), as the header menu's "Agent details" entry
+does — the same row and panel the goal and person pages offer.
 
 Both facts come from `state/day_agent_persona_provider.dart`:
 `dayAgentPersonaStateProvider` (the ADR §7 persona contract the character

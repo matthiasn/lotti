@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
+import 'package:lotti/features/agents/ui/agent_internals_panel.dart';
 import 'package:lotti/features/categories/ui/widgets/category_picker_sheet.dart';
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart'
     as agent_providers;
@@ -244,10 +245,7 @@ void main() {
           find.text(messages.dailyOsNextDayMenuDeletePlan),
           findsNothing,
         );
-        expect(
-          find.text(messages.dailyOsNextDayMenuInspectAgent),
-          findsOneWidget,
-        );
+        expect(find.text(messages.aiInternalsTitle), findsOneWidget);
       },
     );
 
@@ -1234,22 +1232,12 @@ void main() {
     );
 
     testWidgets(
-      'inspect-agent menu action beams to the agent instance when the '
-      'day-agent identity resolves',
+      'the Agent details menu row opens the day agent in the side panel, '
+      'leaving the day page where it is',
       (tester) async {
         _setSurface(tester);
-        final mockNav = MockNavService();
-        final settingsDelegate = RecordingBeamerDelegate();
-        when(() => mockNav.index).thenReturn(0);
-        when(() => mockNav.settingsIndex).thenReturn(6);
-        when(() => mockNav.setIndex(any())).thenReturn(null);
-        when(() => mockNav.settingsDelegate).thenReturn(settingsDelegate);
-        when(() => mockNav.persistNamedRoute(any())).thenAnswer((_) async {});
-        if (getIt.isRegistered<nav_service.NavService>()) {
-          await getIt.unregister<nav_service.NavService>();
-        }
-        getIt.registerSingleton<nav_service.NavService>(mockNav);
-        addTearDown(() => getIt.unregister<nav_service.NavService>());
+        final routes = <String>[];
+        nav_service.beamToNamedOverride = routes.add;
 
         await tester.pumpWidget(
           _wrap(
@@ -1271,13 +1259,18 @@ void main() {
         // Let the popup menu's open animation finish before tapping.
         await tester.pump(const Duration(milliseconds: 200));
         final messages = tester.element(find.byType(DayPage)).messages;
-        await tester.tap(find.text(messages.dailyOsNextDayMenuInspectAgent));
+        await tester.tap(find.text(messages.aiInternalsTitle));
         await tester.pump();
-        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 400));
 
-        expect(settingsDelegate.beamed, [
-          '/settings/agents/instances/day-agent-001',
-        ]);
+        final panel = tester.widget<AgentInternalsPanel>(
+          find.byType(AgentInternalsPanel),
+        );
+        expect(panel.agentId, 'day-agent-001');
+        // A panel beside the day, as on a goal or a person — not a trip
+        // into Settings.
+        expect(find.byType(DayPage), findsOneWidget);
+        expect(routes, isEmpty);
       },
     );
 
@@ -1594,7 +1587,8 @@ void main() {
       );
     });
 
-    testWidgets('popup menu exposes Inspect agent + Delete plan items', (
+    testWidgets('popup menu lists the agent rows in the shared order: '
+        'Agent details last among them, Delete plan at the bottom', (
       tester,
     ) async {
       _setSurface(tester);
@@ -1606,14 +1600,20 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
 
       final messages = tester.element(find.byType(DayPage)).messages;
+      double rowTop(String label) => tester.getTopLeft(find.text(label)).dy;
       expect(
-        find.text(messages.dailyOsNextDayMenuInspectAgent),
-        findsOneWidget,
+        rowTop(messages.aiInternalsTitle),
+        greaterThan(rowTop(messages.agentKnowledgeTitle)),
       );
-      expect(find.text(messages.dailyOsNextDayMenuDeletePlan), findsOneWidget);
+      expect(
+        rowTop(messages.dailyOsNextDayMenuDeletePlan),
+        greaterThan(rowTop(messages.aiInternalsTitle)),
+      );
+      // The same glyph as on a goal or a person.
+      expect(find.byIcon(LottiIcons.tune), findsOneWidget);
     });
 
-    testWidgets('Inspect agent menu item resolves day-agent internals', (
+    testWidgets('Agent details opens nothing for a day without an agent', (
       tester,
     ) async {
       _setSurface(tester);
@@ -1634,10 +1634,11 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
 
       final messages = tester.element(find.byType(DayPage)).messages;
-      await tester.tap(find.text(messages.dailyOsNextDayMenuInspectAgent));
+      await tester.tap(find.text(messages.aiInternalsTitle));
       await tester.pump();
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
 
+      expect(find.byType(AgentInternalsPanel), findsNothing);
       expect(find.byType(DayPage), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

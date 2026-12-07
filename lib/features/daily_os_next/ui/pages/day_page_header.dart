@@ -178,14 +178,14 @@ class DayHeader extends StatelessWidget {
                   ),
                 ),
                 DesignSystemContextMenuItem(
-                  icon: LottiIcons.reasoning,
-                  label: context.messages.dailyOsNextDayMenuInspectAgent,
-                  onTap: onInspectAgent,
-                ),
-                DesignSystemContextMenuItem(
                   icon: LottiIcons.aiSpark,
                   label: context.messages.agentKnowledgeTitle,
                   onTap: () => unawaited(showKnowledgePanelModal(context)),
+                  startsGroup: true,
+                ),
+                agentInternalsMenuItem(
+                  context: context,
+                  onTap: onInspectAgent,
                 ),
                 if (hasPlan)
                   DesignSystemContextMenuItem(
