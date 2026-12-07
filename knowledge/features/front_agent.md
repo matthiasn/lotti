@@ -202,11 +202,15 @@ sources:
   - id: reply-catalog
     resource: ../../lib/features/front_agent/ui/a2ui/front_reply_catalog.dart
     title: frontReplyCatalog and FrontReplyScope — her reply's A2UI catalog on the chat's own widgets
-    last_modified: 2026-11-16
+    last_modified: 2026-12-07
   - id: reply-surfaces
-    resource: ../../lib/features/front_agent/ui/a2ui/front_reply_surfaces.dart
-    title: FrontReplySurfaces — one A2UI message processor per conversation, fed each reply's stored surface
-    last_modified: 2026-11-11
+    resource: ../../lib/features/agents/ui/a2ui/agent_reply_surfaces.dart
+    title: AgentReplySurfaces — one A2UI message processor per conversation, fed each reply's stored surface
+    last_modified: 2026-12-07
+  - id: agent-reply-catalog
+    resource: ../../lib/features/agents/ui/a2ui/agent_reply_catalog.dart
+    title: agentReplyComponents and AgentReplyScope — the reply components every agent chat shares
+    last_modified: 2026-12-07
   - id: task-list
     resource: ../../lib/features/front_agent/ui/front_task_list.dart
     title: FrontClosedTaskList — the tasks a closed-task answer found, as a card of rows
@@ -1407,10 +1411,10 @@ composes, for each journal answer, an A2UI surface of the reply catalog
 `Reply` holding one `CitedPoints` bound to the points at `/answer`. The points
 come from `FrontCitedPoint.fromAnswer`: each paragraph a point, its `[n]`
 citations lifted out (`queryAnswerPoints`) and replaced by the verified
-evidence they name. `FrontReplySurfaces` feeds those surfaces to the
+evidence they name. `AgentReplySurfaces` feeds those surfaces to the
 thread's one processor beside the replies', and `FrontDoorCard` mounts its
-door's — only while the answer is visible — in a `FrontReplyScope` whose
-`onOpenSource` opens the entry. `CitedPoints` draws each point in her words
+door's — only while the answer is visible — in an `AgentReplyScope` (her
+words) around a `FrontReplyScope` whose `onOpenSource` opens the entry. `CitedPoints` draws each point in her words
 with its entries right under it (`FrontCitedSourceRow`): what each is and
 when — a recording as *Recording transcript*, never its file name; a note
 named by its first line by its date alone, since the quote says the rest —
@@ -1423,7 +1427,7 @@ or the processor refused it — the card falls back to her Markdown, its
 flowchart LR
   A["FrontDoorAnswer<br/>(text with [n], evidence)"] --> P["FrontCitedPoint.fromAnswer<br/>paragraph = point, [n] = its entries"]
   P --> S["FrontReplySurface.citedAnswer<br/>Reply → CitedPoints @ /answer"]
-  S --> R["FrontReplySurfaces<br/>(the thread's processor)"]
+  S --> R["AgentReplySurfaces<br/>(the thread's processor)"]
   R --> C["FrontDoorCard: A2uiSurface<br/>while the answer is visible"]
   C --> O["onOpenSource → the entry's page"]
 ```
@@ -2295,7 +2299,7 @@ composed from her words and the `closedTasks`, `loggedTime` and
 `pullRequests` it carried. `<conversation_tasks>` and the stage's pointing
 read the surface (`taskIds`, `hasVisual`).
 
-**The surface is drawn by `a2ui_flutter`.** `FrontReplySurfaces` holds one
+**The surface is drawn by `a2ui_flutter`.** `AgentReplySurfaces` holds one
 `MessageProcessor` of `frontReplyCatalog` for the conversation and feeds it
 each reply's stored message: a new reply is created, one whose surface
 changed is updated in place (`updateDataModel`, then `updateComponents`,
@@ -2304,8 +2308,14 @@ create only when the processor refuses the update), one that left the
 thread is deleted, and a reply of
 words alone gets none. A stored message the processor refuses is logged
 (its code only) and left out, so the reply falls back to her words. The
-pane hands `AgentChatView.replyBodyBuilder` an `A2uiSurface` inside a
-`FrontReplyScope` for any reply with a live surface. Each catalog component
+pane hands `AgentChatView.replyBodyBuilder` an `A2uiSurface` for any reply
+with a live surface, inside an `AgentReplyScope` — the surface, her words'
+Markdown, whether a quick reply can be tapped — around a `FrontReplyScope`
+— what a card opens, which cards a door already shows. `Reply`, `Text` and
+`QuickReplies` are the shared `agentReplyComponents`, which the day's
+planning chat draws too ([planning chat](daily_os_next/planning-chat.md));
+`frontReplyCatalog` adds the front's own to them under its own catalog id,
+so a stored surface keeps drawing. Each catalog component
 is built on the chat's own widgets: `Text` through the view's Markdown
 (with the device's dates), `TaskCards` as a `FrontEntityPreviewList` — a
 task as `FrontEntityPreviewCompactCard`, a project as
@@ -2338,8 +2348,8 @@ flowchart LR
   C --> P[("payload: text + surface (A2UI v1.0 createSurface)")]
   P --> B[FrontChatThreadBuilder]
   B --> T[FrontChatThread.surfacesByMessageId]
-  T --> S["FrontReplySurfaces: one MessageProcessor per conversation"]
-  S --> A["A2uiSurface in FrontReplyScope (frontReplyCatalog)"]
+  T --> S["AgentReplySurfaces: one MessageProcessor per conversation"]
+  S --> A["A2uiSurface in AgentReplyScope + FrontReplyScope (frontReplyCatalog)"]
   A -->|quick_reply action| U[user's next turn]
 ```
 

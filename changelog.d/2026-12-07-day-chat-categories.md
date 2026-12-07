@@ -8,6 +8,10 @@
 - **The day planner pushes back.** When what you ask works against the
   day, such as more work than time or a deadline left out, it still makes
   the change, then says what it costs and offers one alternative.
+- **Tasks the planner makes show up in its reply.** Each one is a card
+  under the reply, with its category right there to change, and a tap
+  opens it. When the planner asks something with a few likely answers,
+  it offers them as replies you can tap.
 - **Hear the planner's replies, and see how it works.** Each reply in the
   day planning chat can be read aloud, and the chat's header opens the
   planner's internals.

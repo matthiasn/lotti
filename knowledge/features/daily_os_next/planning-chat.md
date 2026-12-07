@@ -23,15 +23,23 @@ sources:
   - id: pane
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart
     title: DayPlannerChatPane, DayPlannerChatPage and the proposals
-    last_modified: 2026-12-06
+    last_modified: 2026-12-07
+  - id: task-row
+    resource: ../../../lib/features/daily_os_next/ui/widgets/day_chat_task_row.dart
+    title: DayChatTaskRow — a task the planner made, with its category selector
+    last_modified: 2026-12-07
+  - id: reply-catalog
+    resource: ../../../lib/features/agents/ui/a2ui/agent_reply_catalog.dart
+    title: The shared agent reply catalog the chat draws its replies from
+    last_modified: 2026-12-07
   - id: strategy
     resource: ../../../lib/features/daily_os_next/agents/workflow/day_agent_strategy.dart
     title: reply_to_user in the day agent's strategy
-    last_modified: 2026-12-06
+    last_modified: 2026-12-07
   - id: persistence
     resource: ../../../lib/features/daily_os_next/agents/workflow/day_agent_persistence.dart
     title: The reply row a chat wake writes
-    last_modified: 2026-12-06
+    last_modified: 2026-12-07
   - id: prompts
     resource: ../../../lib/features/daily_os_next/services/evening_plan_prompts.dart
     title: EveningPlanPrompts — the banner and the planning goal
@@ -156,11 +164,18 @@ one was asked for, and a later `reply_to_user` replaces it; if it only
 answered a question, the held reply stands. It is held, not refused, so a
 forced last request cannot end the wake with no answer.
 
-The strategy keeps one reply (a held one may be replaced once); the workflow
-writes it as an
+The strategy keeps one reply (a held one may be replaced once) as its
+`chatReply`: the words, the up to three `quick_replies` the model offered for a
+question with a few likely answers (`dayChatQuickReplies`: trimmed, each once),
+and the ids of the tasks a successful `create_task_from_phrase` made this wake.
+The workflow writes it as an
 `action` row with `toolName: reply_to_user`, the wake's run key and
 `operationId` set to the first answered turn, under ids derived from the run
-(`dayChatReplyId`), so a retried write lands once. A chat wake that stops
+(`dayChatReplyId`), so a retried write lands once. Its payload holds the words
+(`text`) and the surface that draws them (`surface`, `dayChatReplySurface`): an
+A2UI `createSurface` of the shared agent reply catalog — `Text`, then
+`MadeTasks` with the made tasks' ids, then `QuickReplies` — each left out when
+the turn has none. The app writes the task ids; the model only names options. A chat wake that stops
 without `reply_to_user` is asked once more with only that tool offered and
 forced, as a drafting wake is for `draft_day_plan`; if it still does not
 answer, the wake fails (`MissingChatReplyException`) and the turn shows Retry
@@ -188,7 +203,19 @@ transcription slot, never a discovered on-device engine), headed by the title, a
 it can close itself, a close button. Each planner reply carries a read-aloud
 button (`SummaryReadAloudButton` through the view's `attachmentBuilder`)
 while read-aloud is switched on and a voice can speak: the planner profile's
-read-aloud model, as the day briefing uses, else the on-device voice. Under the thread, `_ProposedChanges`
+read-aloud model, as the day briefing uses, else the on-device voice.
+
+A reply with a stored surface (`AgentChatMessage.surface`, read by the chat
+projection) is drawn through the front chat's own pieces: one
+`AgentReplySurfaces` of `agentReplyCatalog` over the thread, and the view's
+`replyBodyBuilder` putting each reply's `A2uiSurface` in an
+`AgentReplyScope`. `MadeTasks` is one card of `DayChatTaskRow`s: the task's
+category as the shared `CategoryCrumb`, so a task filed in the wrong category
+moves right there (a move between categories, so it starts no agent), over the
+task's `LinkedTaskRow`, which opens it; the row reads the task live and reads
+it again after a move. A tapped quick reply is sent as the user's next turn in
+its own words, only under the latest reply and not while a turn is in flight.
+Under the thread, `_ProposedChanges`
 lists every pending change of `pendingPlanDiffsProvider(day)` as a `DiffRow`;
 Accept and Reject resolve that one change (`acceptDiff` / `revertDiff` with
 `PlanDiffChange.itemIndex`, its index among the stored change set's items) and
