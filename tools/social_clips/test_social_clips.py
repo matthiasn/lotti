@@ -1,7 +1,9 @@
 """python3 -m unittest tools/social_clips/test_social_clips.py"""
 
 import json
+import os
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -41,6 +43,19 @@ class BriefTest(unittest.TestCase):
         import course
         for path in (clips.HERE / "briefs").glob("*.json"):
             self.assertEqual(clips.problems(json.loads(path.read_text()), course.MOODS, course.GESTURES), [], path.name)
+
+
+class ScreenTest(unittest.TestCase):
+    def test_a_cached_screenshot_under_a_relative_out_folder_is_a_file_uri(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            before = os.getcwd()
+            os.chdir(tmp)
+            self.addCleanup(os.chdir, before)
+            Path("cache").mkdir()
+            Path("cache/tasks_detail.webp").write_bytes(b"kept")
+            uri = clips.screen("tasks/detail", Path("briefs"), Path("cache"))
+        self.assertTrue(uri.startswith("file:///"), uri)
+        self.assertTrue(uri.endswith("/cache/tasks_detail.webp"), uri)
 
 
 class StageConfigTest(unittest.TestCase):
