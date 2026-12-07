@@ -114,7 +114,9 @@ with no task yet — then `reply_to_user` exactly once. The strategy keeps the
 first non-empty reply and refuses a second; the workflow writes it as an
 `action` row with `toolName: reply_to_user`, the wake's run key and
 `operationId` set to the first answered turn, under ids derived from the run
-(`dayChatReplyId`), so a retried write lands once.
+(`dayChatReplyId`), so a retried write lands once. A chat wake that ends
+without `reply_to_user` fails (`MissingChatReplyException`), so the turn shows
+Retry instead of passing as answered.
 
 A chat wake is never skipped as a stale planning day: the user asked.
 
@@ -133,8 +135,11 @@ stateDiagram-v2
 (`voiceFirst`, so the composer is the recorder), headed by the title and, when
 it can close itself, a close button. Under the thread, `_ProposedChanges`
 lists every pending change of `pendingPlanDiffsProvider(day)` as a `DiffRow`;
-Accept and Reject resolve that one change (`acceptDiff` / `revertDiff` with its
-index) and reload the diffs and the plan. The list is capped at a third of the
+Accept and Reject resolve that one change (`acceptDiff` / `revertDiff` with
+`PlanDiffChange.itemIndex`, its index among the stored change set's items) and
+reload the diffs and the plan. `pendingPlanDiffsForDay` keeps a set's decided
+items in place for that reason: renumbering after a decision would resolve the
+wrong change. The list is capped at a third of the
 screen so the thread keeps the pane.
 
 `dayPlannerChatOpenProvider` holds whether the chat is open — in memory, and
