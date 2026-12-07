@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
@@ -60,6 +61,21 @@ final pendingPlanDiffsProvider = FutureProvider.autoDispose
         ..watch(agentUpdateStreamProvider(dayAgentIdForDate(date)))
         ..watch(agentUpdateStreamProvider(agentNotification));
       return agent.pendingDiffsForDate(date);
+    });
+
+/// The change set a planner reply proposed, by `(day, changeSetId)`, decided
+/// or not: the reply keeps showing it after the user's verdict.
+final FutureProviderFamily<PlanDiff?, (DateTime, String)> planDiffProvider =
+    FutureProvider.autoDispose.family<PlanDiff?, (DateTime, String)>((
+      ref,
+      key,
+    ) {
+      final (date, changeSetId) = key;
+      final agent = ref.watch(dayAgentProvider);
+      ref
+        ..watch(agentUpdateStreamProvider(dayAgentIdForDate(date)))
+        ..watch(agentUpdateStreamProvider(agentNotification));
+      return agent.diffForId(date, changeSetId);
     });
 
 /// Local calendar days inside the family argument's month (any

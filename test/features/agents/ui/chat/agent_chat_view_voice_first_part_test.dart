@@ -353,6 +353,14 @@ void main() {
       await tester.pump();
 
       expect(tapped, 1);
+      // The host draws the words, so the message's own label does not
+      // read them a second time.
+      expect(
+        find.semantics.byPredicate(
+          (node) => node.label.contains('Morning or afternoon?'),
+        ),
+        findsNothing,
+      );
       semantics.dispose();
     });
   });

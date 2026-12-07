@@ -264,6 +264,10 @@ class RecordingDayAgent implements DayAgentInterface {
   Future<List<PlanDiff>> pendingDiffsForDate(DateTime date) async => [?diff];
 
   @override
+  Future<PlanDiff?> diffForId(DateTime date, String changeSetId) async =>
+      diff?.id == changeSetId ? diff : null;
+
+  @override
   Future<
     ({
       List<CompletedItem> completed,

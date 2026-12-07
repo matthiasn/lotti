@@ -26,6 +26,11 @@ abstract class DayAgentInterface {
   /// wait for the user's verdict, oldest first.
   Future<List<PlanDiff>> pendingDiffsForDate(DateTime date);
 
+  /// The change set [changeSetId] the planner proposed to [date]'s plan,
+  /// decided or not — what a chat reply that proposed it shows. Null once it
+  /// is gone or belongs to another day's plan.
+  Future<PlanDiff?> diffForId(DateTime date, String changeSetId);
+
   /// User verdict (UI-only, not an agent tool): apply the proposed
   /// [PlanDiff] — the
   /// returned plan becomes the user's current draft. When [itemIndices]

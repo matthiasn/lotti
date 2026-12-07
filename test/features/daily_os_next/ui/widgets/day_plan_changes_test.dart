@@ -49,21 +49,30 @@ void main() {
 
   setUp(() => agent = RecordingDayAgent());
 
-  Future<void> pump(WidgetTester tester, Widget child, List<PlanDiff> diffs) =>
-      tester
-          .pumpWidget(
-            wrapDayPage(
-              Material(child: SingleChildScrollView(child: child)),
-              size: const Size(480, 900),
-              overrides: [
-                dayAgentProvider.overrideWithValue(agent),
-                pendingPlanDiffsProvider(
-                  _day,
-                ).overrideWith((ref) async => diffs),
-              ],
+  Future<void> pump(
+    WidgetTester tester,
+    Widget child,
+    List<PlanDiff> diffs, {
+    List<PlanDiff> decided = const [],
+  }) => tester
+      .pumpWidget(
+        wrapDayPage(
+          Material(child: SingleChildScrollView(child: child)),
+          size: const Size(480, 900),
+          overrides: [
+            dayAgentProvider.overrideWithValue(agent),
+            pendingPlanDiffsProvider(_day).overrideWith((ref) async => diffs),
+            // By id, decided sets included — as the stored change set is.
+            planDiffProvider.overrideWith(
+              (ref, key) async => [
+                ...diffs,
+                ...decided,
+              ].where((diff) => diff.id == key.$2).firstOrNull,
             ),
-          )
-          .then((_) => tester.pump());
+          ],
+        ),
+      )
+      .then((_) => tester.pump());
 
   testWidgets('a decided change shows how it was decided, with nothing left '
       'to decide; a pending one waits for Accept or Reject', (tester) async {
@@ -96,6 +105,41 @@ void main() {
     expect(
       tester.widgetList<DiffRow>(find.byType(DiffRow)).map((r) => r.change.id),
       ['a_1'],
+    );
+  });
+
+  testWidgets("a reply's proposal keeps showing once every change in it is "
+      'decided, with how each was decided', (tester) async {
+    final decided = PlanDiff(
+      id: 'done',
+      changes: [
+        for (final change in _diff('done').changes)
+          PlanDiffChange(
+            id: change.id,
+            kind: change.kind,
+            title: change.title,
+            category: change.category,
+            reason: change.reason,
+            fromStart: change.fromStart,
+            fromEnd: change.fromEnd,
+            toStart: change.toStart,
+            toEnd: change.toEnd,
+            decision: PlanDiffChangeDecision.accepted,
+            itemIndex: change.itemIndex,
+          ),
+      ],
+      updatedPlan: DraftPlan.emptyForDay(_day),
+    );
+    await pump(
+      tester,
+      DayChatProposal(day: _day, proposalId: 'done'),
+      const [],
+      decided: [decided],
+    );
+
+    expect(
+      tester.widgetList<DiffRow>(find.byType(DiffRow)).map((r) => r.decision),
+      [PlanDiffChangeDecision.accepted, PlanDiffChangeDecision.accepted],
     );
   });
 

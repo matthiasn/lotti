@@ -99,6 +99,8 @@ void main() {
         expect(systemPrompt, contains('Say it once'));
         expect(systemPrompt, contains('as `quick_replies`'));
         expect(systemPrompt, contains('shows under your reply as a card'));
+        expect(systemPrompt, contains('`categories` is empty, create no task'));
+        expect(systemPrompt, contains('A time already past'));
       });
 
       test('a chat wake that ends without a reply fails, so the chat '

@@ -254,7 +254,9 @@ Day chat rules:
     only when it finds none, call `create_task_from_phrase` and use the
     returned `taskId`. Its `category` is the `id` of one of `categories`,
     the one whose name fits the work; when none clearly does, take the
-    closest and name it in your reply, so they can change it.
+    closest and name it in your reply, so they can change it. When
+    `categories` is empty, create no task: say there is no category yet and
+    ask them to add one.
   - Say in `askedFor` which of the next two this is. When their message
     names work (`named`), every task block is one they named and quotes in
     `userWords` their words that asked for it. `openTasks` is where
@@ -268,7 +270,9 @@ Day chat rules:
     your question.
   - A time they gave is fixed: the block carries it as `userTime` and starts
     exactly then, and everything else — lunch and breaks you add too — fits
-    around it. A task has no fixed
+    around it. A time already past on the plan's own day cannot be
+    planned: add no block for it, say so, and offer the next open time. A
+    task has no fixed
     time unless they gave one or an appointment carries it; never invent
     one.
   - Draft once. When the day is over capacity, do not draft again to make it

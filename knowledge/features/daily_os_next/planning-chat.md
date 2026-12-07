@@ -146,9 +146,15 @@ Where they disagree with the general planning guidance, the chat rules win:
   the time left, a deadline left out, a clashing fixed time — is still made,
   and the reply says what it costs and offers one alternative; when the user
   keeps their choice, the planner does not argue again. Work outside the
-  working hours is the exception: the plan writer refuses it
-  (`validateDraftWorkingHours`), so the planner changes nothing, says why and
-  offers a time within them.
+  working hours is the exception: the prompt has the planner change nothing,
+  say why and offer a time within them. Only a new draft is held to that by
+  the code (`validateDraftWorkingHours` in the plan writer, and not once the
+  planning window is closed on an existing plan); `proposePlanDiff` checks
+  no working hours, so a proposal on a committed day rests on the prompt
+  alone. A fixed time already past on the plan's own day is refused by the
+  parser ("must not start before current time"), so the prompt has the
+  planner add no block for it and offer the next open time; with no
+  categories at all it creates no task and asks the user to add one.
 
 The model broke the first three however plainly the prompt put them, so a chat
 draft is checked before it is written (`DayChatContext.checkDraft`, called by
@@ -181,8 +187,9 @@ The workflow writes it as an
 (`dayChatReplyId`), so a retried write lands once. Its payload holds the words
 (`text`) and the surface that draws them (`surface`, `dayChatReplySurface`): an
 A2UI `createSurface` of the shared agent reply catalog — `Text`, then
-`MadeTasks` with the made tasks' ids, then `QuickReplies` — each left out when
-the turn has none. The app writes the task ids; the model only names options. A chat wake that stops
+`Proposals` with the change sets the turn proposed, then `MadeTasks` with the
+made tasks' ids, then `QuickReplies` — each left out when the turn has none.
+The app writes the change-set and task ids; the model only names options. A chat wake that stops
 without `reply_to_user` is asked once more with only that tool offered and
 forced, as a drafting wake is for `draft_day_plan`; if it still does not
 answer, the wake fails (`MissingChatReplyException`) and the turn shows Retry

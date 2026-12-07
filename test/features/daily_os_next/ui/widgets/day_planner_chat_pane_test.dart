@@ -103,6 +103,10 @@ void main() {
         perDayAgentIdForDate(_day),
       ).overrideWith((ref) async => chat),
       pendingPlanDiffsProvider(_day).overrideWith((ref) async => diffs),
+      planDiffProvider.overrideWith(
+        (ref, key) async =>
+            diffs.where((diff) => diff.id == key.$2).firstOrNull,
+      ),
       settingsDefaultDictationTargetProvider.overrideWithValue(_dictation),
       // Read-aloud on or off; the on-device voice is there to speak with.
       configFlagProvider.overrideWith(

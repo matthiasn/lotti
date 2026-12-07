@@ -43,6 +43,9 @@ class _DayPlanChangesState extends ConsumerState<DayPlanChanges> {
     // The stored item's index: decided items before it keep their places.
     final itemIndices = [change.itemIndex ?? index];
     final agent = ref.read(dayAgentProvider);
+    // A card in a lazy transcript can scroll away and unmount while the
+    // verdict is saved; the refresh below must still happen.
+    final container = ProviderScope.containerOf(context, listen: false);
     try {
       if (accept) {
         await agent.acceptDiff(diff, itemIndices: itemIndices);
@@ -63,8 +66,9 @@ class _DayPlanChangesState extends ConsumerState<DayPlanChanges> {
         );
       }
     } finally {
-      ref
+      container
         ..invalidate(pendingPlanDiffsProvider(widget.day))
+        ..invalidate(planDiffProvider)
         ..invalidate(currentDraftPlanProvider(widget.day));
       if (mounted) setState(() => _resolving = null);
     }
@@ -99,8 +103,8 @@ class _DayPlanChangesState extends ConsumerState<DayPlanChanges> {
 }
 
 /// The change set [proposalId] a planner reply proposed, as that reply's
-/// cards: read live from the day's diffs, so a decision shows where it was
-/// made. Nothing once the set is no longer the day's.
+/// cards: read by id, decided or not, so a decision shows where it was made.
+/// Nothing once the set is gone.
 class DayChatProposal extends ConsumerWidget {
   const new({required this.day, required this.proposalId, super.key});
 
@@ -109,13 +113,7 @@ class DayChatProposal extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final diffs = ref.watch(pendingPlanDiffsProvider(day)).value ?? const [];
-    return DayPlanChanges(
-      day: day,
-      diffs: [
-        for (final diff in diffs)
-          if (diff.id == proposalId) diff,
-      ],
-    );
+    final diff = ref.watch(planDiffProvider((day, proposalId))).value;
+    return DayPlanChanges(day: day, diffs: [?diff]);
   }
 }

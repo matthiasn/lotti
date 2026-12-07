@@ -96,6 +96,27 @@ class RealDayAgent implements DayAgentInterface {
   }
 
   @override
+  Future<PlanDiff?> diffForId(DateTime date, String changeSetId) async {
+    final identity = await dayAgentService.getDayAgentForDate(date);
+    if (identity is! AgentIdentityEntity) return null;
+    final plan = await planService.draftPlanForDay(
+      agentId: identity.agentId,
+      dayId: dayAgentIdForDate(date),
+    );
+    if (plan == null) return null;
+    final changeSet = await planService.agentRepository.getEntity(changeSetId);
+    if (changeSet is! ChangeSetEntity ||
+        changeSet.deletedAt != null ||
+        changeSet.taskId != plan.id) {
+      return null;
+    }
+    return _projectPlanDiff(
+      changeSet: changeSet,
+      currentPlan: await _projectDayPlan(plan, date),
+    );
+  }
+
+  @override
   Future<bool> deletePlanForDate(DateTime date) async {
     final identity = await dayAgentService.getDayAgentForDate(date);
     if (identity is! AgentIdentityEntity) return false;
