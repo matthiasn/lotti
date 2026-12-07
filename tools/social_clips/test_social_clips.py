@@ -27,7 +27,8 @@ class BriefTest(unittest.TestCase):
                               ({"layout": "corner"}, "`ui`"), ({"layout": "side"}, "layout"),
                               ({"scene": "moon"}, "scene"), ({"say": "  "}, "says nothing"),
                               ({"focus": [0.1, 0.2, 1.5, 0.1]}, "focus"), ({"focus": [0.1, 0.2]}, "focus"),
-                              ({"voice": "narrator"}, "voice")]:
+                              ({"voice": "narrator"}, "voice"), ({"logos": ["claude.svg"]}, "logos"),
+                              ({"logos": [{"image": "claude.svg"}]}, "logos")]:
             found = clips.problems(brief(**changes), MOODS, GESTURES)
             self.assertEqual(len(found), 1, changes)
             self.assertIn("beat 1 (a)", found[0])
@@ -105,6 +106,12 @@ class StageConfigTest(unittest.TestCase):
         self.assertEqual([(b["id"], b["t"], b["ui"]) for b in config["beats"]],
                          [("a", 0.0, None), ("b", 2.5, "file:///x.webp")])
         self.assertNotIn("say", config["beats"][0])
+
+    def test_a_beats_logos_are_given_to_the_stage_as_files_with_their_names(self):
+        one = {"beats": [{"id": "send", "say": "Send.", "logos": [{"image": "logos/a.svg", "name": "A"}]}]}
+        timing = {"duration": 1.0, "cues": [{"step": "send", "t": 0.0}]}
+        config = clips.stage_config(one, timing, {"visemes": []}, {"logos/a.svg": "file:///ui/logos/a.svg"}, [])
+        self.assertEqual(config["beats"][0]["logos"], [{"image": "file:///ui/logos/a.svg", "name": "A"}])
 
 
 if __name__ == "__main__":

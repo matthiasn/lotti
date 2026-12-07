@@ -32,6 +32,12 @@
              overflow-wrap: anywhere;      /* a web address longer than a line breaks instead of leaving the frame */
              text-shadow: 0 2px 14px rgba(0, 0, 0, .55); display: flex; }
   #caption b { font-weight: 700; color: var(--teal); }
+  /* A beat's logos: app-icon tiles in a row, each with its name. */
+  #logos { display: flex; justify-content: center; align-items: flex-start; }
+  #logos .row { position: absolute; left: 0; top: 0; width: 100%; display: flex; justify-content: center; gap: 6%; }
+  #logos .logo { display: flex; flex-direction: column; align-items: center; color: var(--dark); font-weight: 700; }
+  #logos .tile { background: #fff; border-radius: 22%; box-shadow: 0 14px 34px rgba(24, 24, 24, .22); display: flex; align-items: center; justify-content: center; }
+  #logos img { width: 62%; height: 62%; object-fit: contain; }
   #end { color: #fff; }
   #end .title { font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
   #end .link { color: var(--teal); font-weight: 600; margin-top: 0.5em; }
@@ -71,6 +77,7 @@
 <div id="scrim"></div>
 <div id="mark">Lotti</div>
 <div id="headline"></div>
+<div id="logos"></div>
 <div id="caption"></div>
 <div id="end"><div class="title"></div><div class="link"></div><div class="line"></div></div>
 
@@ -86,32 +93,34 @@ const FORMATS = {
     full: [-108, 250, 1296, 1403], corner: [-20, 1120, 520, 563], end: [215, 900, 650, 704],
     window: [60, 130, 880, 1060], scrim: 700, mark: [60, 50],
     caption: [60, 1446, 960, 160, 64, 'center'], captionCorner: [490, 1262, 450, 300, 54, 'left'],
-    headline: [60, 110, 960, 200, 84], endText: [60, 430, 960, 'center', 180],
+    headline: [60, 110, 960, 200, 84], logo: 210, endText: [60, 430, 960, 'center', 180],
   },
   square: {
     full: [100, 130, 880, 953], corner: [590, 400, 500, 541], end: [300, 480, 480, 520],
     window: [50, 92, 560, 760], scrim: 300, mark: [52, 26],
     caption: [60, 878, 960, 160, 50, 'center'], captionCorner: [650, 70, 380, 300, 44, 'left'],
-    headline: [60, 28, 960, 140, 62], endText: [90, 110, 900, 'center', 140],
+    headline: [60, 28, 960, 140, 62], logo: 130, endText: [90, 110, 900, 'center', 140],
   },
   landscape: {
     full: [520, 130, 880, 953], corner: [1120, 370, 620, 671], end: [1150, 330, 620, 671],
     window: [110, 96, 900, 776], scrim: 300, mark: [112, 30],
     caption: [260, 888, 1400, 150, 56, 'center'], captionCorner: [1140, 80, 660, 270, 50, 'left'],
-    headline: [260, 22, 1400, 100, 64], endText: [150, 330, 900, 'left', 170],
+    headline: [260, 22, 1400, 100, 64], logo: 110, endText: [150, 330, 900, 'left', 170],
   },
 };
 const TURN = 0.6;       // seconds a change of layout or scene takes
 const FADE = 0.3;       // seconds a new screen takes to appear
 const BOUNCE = 1.2;     // seconds a mood's bounce of joy lasts
 const POINT = 0.7;      // seconds a screen is shown whole before the ring picks out its point
+// Her skin, a step darker and warmer than the rig's palette, which reads pale against a bright scene.
+const SKIN = { skin: '#E9C3A6', skinShade: '#CFA385', skinDeep: '#B5856A', skinLight: '#F4D8C1' };
 
 const $ = (id) => document.getElementById(id);
 const smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 const lerp = (a, b, k) => a + (b - a) * k;
 const place = (el, r) => Object.assign(el.style, { left: r[0] + 'px', top: r[1] + 'px', width: r[2] + 'px', height: r[3] + 'px' });
 
-let C, F, who, clock = 0, current = -1, screens = [], ended = false;
+let C, F, who, clock = 0, current = -1, screens = [], rows = [], ended = false;
 const bounces = {};                 // each mood's bounce as the narrator defines it
 
 async function setup(config) {
@@ -134,6 +143,29 @@ async function setup(config) {
     // The screenshot fills the window's width; `high` is how tall that makes it.
     screens.push({ beat: beat, img: img, high: F.window[2] * img.naturalHeight / img.naturalWidth });
   }
+  place($('logos'), F.headline);
+  for (const beat of C.beats) {
+    if (!beat.logos.length) continue;
+    const row = document.createElement('div');
+    row.className = 'row';
+    for (const logo of beat.logos) {
+      const img = new Image();
+      img.src = logo.image;
+      await img.decode();
+      const tile = document.createElement('div');
+      tile.className = 'tile';
+      Object.assign(tile.style, { width: F.logo + 'px', height: F.logo + 'px' });
+      tile.appendChild(img);
+      const one = document.createElement('div');
+      one.className = 'logo';
+      one.style.fontSize = F.logo * 0.19 + 'px';
+      one.append(tile, logo.name);
+      one.lastChild.before(Object.assign(document.createElement('div'), { style: `height: ${F.logo * 0.1}px` }));
+      row.appendChild(one);
+    }
+    $('logos').appendChild(row);
+    rows.push({ beat: beat, el: row });
+  }
   if (C.end) {
     const [x, y, w, align, size] = F.endText;
     Object.assign($('end').style, { left: x + 'px', top: y + 'px', width: w + 'px', textAlign: align });
@@ -143,6 +175,7 @@ async function setup(config) {
     $('end').querySelector('.line').style.fontSize = size * 0.185 + 'px';
   }
   await document.fonts.load('800 40px Inter');
+  Object.assign(GM_COLORS, SKIN);
   who = window.Narrators.grandma($('host'), { framing: 'half', still: true });
   who.speak(C.visemes, () => clock);
   for (const [name, mood] of Object.entries(GM_MOODS)) bounces[name] = mood.bounce;
@@ -251,8 +284,19 @@ function frame(v) {
     : (same(C.beats[i - 1]) ? 1 : smooth((t - beat.t) / 0.3)) * (same(next) ? 1 : smooth(((next ? next.t : C.duration) - t) / 0.4));
   $('headline').textContent = beat.headline || '';
   $('headline').style.opacity = head * (1 - e);
-  $('mark').style.opacity = beat.headline ? 0 : 1 - e;
+  $('mark').style.opacity = beat.headline || beat.logos.length ? 0 : 1 - e;
   $('mark').style.color = k > 0.5 ? '#fff' : 'var(--dark)';
+
+  // A beat's logos come up one after the other as it starts and leave with it.
+  for (const row of rows) {
+    const on = row.beat === beat;
+    row.el.style.opacity = on ? smooth(((next ? next.t : C.duration) - t) / 0.3) * (1 - e) : 0;
+    [...row.el.children].forEach((one, n) => {
+      const up = on ? smooth((t - beat.t - 0.3 - 0.12 * n) / 0.3) : 0;      // once the screen before it has gone
+      one.style.opacity = up;
+      one.style.transform = `translateY(${(1 - up) * 30}px)`;
+    });
+  }
 
   let line = '';
   if (t <= C.duration + 0.15) for (const c of C.captions) if (c.t <= t) line = c.text;

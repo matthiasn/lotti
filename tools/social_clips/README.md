@@ -50,6 +50,7 @@ card after her last word, with a `title`, a `link` and a `line`. A beat:
 | `focus` | the part of the screen she is talking about, `[left, top, width, height]` as shares of the screenshot. The window slides there, a ring picks it out and the rest dims. |
 | `voice` | whose doing the ring points out, in Lotti's own colours: `user` (teal, default) or `agent` (violet) |
 | `headline` | large words over the scene while a `full` beat is spoken; beats in a row that share a headline hold it, and a caption that says the same steps aside |
+| `logos` | a row of app-icon tiles over the scene for the length of a `full` beat, each `{image, name}`. The images are found like `ui` and are not kept in this repository: they are other companies' marks, so whoever renders a clip fetches them into the clip's `ui` folder (the walk in the park names `logos/claude.svg`, `logos/antigravity.png` and `logos/codex.svg`) and answers for using them. |
 | `mood` | her face: `calm` (default), `bright`, `proud`, `delighted`, `skeptical`, `stern`. A mood's bounce is kept to the moment it sets in. |
 | `gesture` | played once as the beat starts: `wave`, `openBoth`, `thumbs`, … |
 
@@ -94,6 +95,8 @@ drops out of the story without a warning, so look at the captures.
   coding prompt with its copy button, have no capture yet; the walk in the
   park shows the agent's report and the AI menu in their place.
 - The scenes are two flat drawings in `stage.html`.
+- Her skin is a step darker and warmer than the rig's palette (`SKIN` in
+  `stage.html`); the rig itself is unchanged.
 - Square and landscape use the same parts in other places; they are checked
   with stills, the vertical format with whole renders.
 

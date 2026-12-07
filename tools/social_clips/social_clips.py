@@ -103,6 +103,10 @@ def problems(brief: dict, moods: tuple, gestures: tuple) -> list[str]:
             out.append(f"{at}: mood is one of {', '.join(moods)}")
         if beat.get("gesture") and beat["gesture"] not in gestures:
             out.append(f"{at}: gesture is one of {', '.join(gestures)}")
+        logos = beat.get("logos", [])
+        if not (isinstance(logos, list) and all(isinstance(x, dict) and isinstance(x.get("image"), str)
+                                                and isinstance(x.get("name"), str) for x in logos)):
+            out.append(f"{at}: logos is a list of {{image, name}}")
         focus = beat.get("focus")
         if focus is not None and not (isinstance(focus, list) and len(focus) == 4
                                       and all(isinstance(x, (int, float)) and 0 <= x <= 1 for x in focus)):
@@ -156,7 +160,7 @@ def segment(brief: dict) -> dict:
 
 
 def screen(ref: str, brief_dir: Path, cache: Path) -> str:
-    """The picture a beat shows beside her, as a file URI.
+    """A picture a beat shows, a screen beside her or a logo, as a file URI.
 
     A file beside the brief, a capture in the clip's own `ui` folder (where a
     widget test's LOTTI_SCREENSHOT_DIR puts it), or a case id of the manual.
@@ -172,14 +176,15 @@ def screen(ref: str, brief_dir: Path, cache: Path) -> str:
             ask = urllib.request.Request(f"{MANUAL}/{ref}/mobile-dark.webp", headers={"User-Agent": "social-clips"})
             kept.write_bytes(urllib.request.urlopen(ask, timeout=60).read())
         except OSError as err:
-            sys.exit(f"ui `{ref}` is neither a file beside the brief nor a screenshot of the manual: {err}")
+            sys.exit(f"picture `{ref}` is neither a file beside the brief nor a screenshot of the manual: {err}")
     return kept.as_uri()
 
 
 def stage_config(brief: dict, timing: dict, lips: dict, screens: dict[str, str], lines: list[dict]) -> dict:
     """What stage.html needs: every beat with the moment it starts, the mouth shapes, the captions, the end card."""
     starts = {cue["step"]: cue["t"] for cue in timing["cues"]}
-    beats = [{**{k: v for k, v in b.items() if k != "say"}, "t": starts[b["id"]], "ui": screens.get(b.get("ui"))}
+    beats = [{**{k: v for k, v in b.items() if k != "say"}, "t": starts[b["id"]], "ui": screens.get(b.get("ui")),
+              "logos": [{**logo, "image": screens[logo["image"]]} for logo in b.get("logos", [])]}
              for b in brief["beats"]]
     return {"lead": LEAD_IN, "duration": timing["duration"], "beats": beats,
             "visemes": lips["visemes"], "captions": lines, "end": brief.get("end")}
@@ -264,7 +269,9 @@ def main() -> int:
 
     timing = json.loads((folder / f"{brief['id']}.timing.json").read_text())
     lips = json.loads((folder / f"{brief['id']}.lipsync.json").read_text())
-    screens = {b["ui"]: screen(b["ui"], args.brief.parent, folder / "ui") for b in brief["beats"] if b.get("ui")}
+    pictures = [b["ui"] for b in brief["beats"] if b.get("ui")]
+    pictures += [logo["image"] for b in brief["beats"] for logo in b.get("logos", [])]
+    screens = {ref: screen(ref, args.brief.parent, folder / "ui") for ref in pictures}
     alignment = json.loads((folder / f"{brief['id']}.alignment.json").read_text())
     lines = captions(alignment["text"], lambda i: analyse.char_time(alignment, i))
     config = stage_config(brief, timing, lips, screens, lines)

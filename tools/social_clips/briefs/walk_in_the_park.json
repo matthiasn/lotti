@@ -53,7 +53,12 @@
     {
       "id": "cutaway",
       "say": "Paste. Send. And back to the ducks.",
-      "layout": "full", "scene": "park", "mood": "delighted", "gesture": "openBoth"
+      "layout": "full", "scene": "park", "mood": "delighted", "gesture": "openBoth",
+      "logos": [
+        {"image": "logos/claude.svg", "name": "Claude"},
+        {"image": "logos/antigravity.png", "name": "Antigravity"},
+        {"image": "logos/codex.svg", "name": "Codex"}
+      ]
     },
     {
       "id": "payoff",
