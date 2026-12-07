@@ -128,17 +128,16 @@ class _AgentReplySurfacesState extends State<AgentReplySurfaces> {
         create['catalogId'] != was['catalogId']) {
       return false;
     }
-    // The data first, where it has any: the components bind to it.
+    // The data first: the components bind to it.
     final updated =
-        (create['dataModel'] == null ||
-            _process({
-              'version': agentReplyProtocolVersion,
-              'updateDataModel': {
-                'surfaceId': wanted.surfaceId,
-                'path': '/',
-                'value': create['dataModel'],
-              },
-            })) &&
+        _process({
+          'version': agentReplyProtocolVersion,
+          'updateDataModel': {
+            'surfaceId': wanted.surfaceId,
+            'path': '/',
+            'value': create['dataModel'],
+          },
+        }) &&
         _process({
           'version': agentReplyProtocolVersion,
           'updateComponents': {
