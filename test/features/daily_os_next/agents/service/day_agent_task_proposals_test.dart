@@ -40,6 +40,7 @@ void main() {
   late List<String> notified;
   late List<({String title, String categoryId, int? estimate, DateTime? due})>
   createdTasks;
+  late bool factoryMakesNothing;
 
   DayAgentTaskProposals proposals() {
     final reads = DayAgentPlanReads(agentRepository: agentRepository);
@@ -63,6 +64,7 @@ void main() {
               due,
               profileId,
             }) async {
+              if (factoryMakesNothing) return null;
               createdTasks.add((
                 title: title,
                 categoryId: categoryId,
@@ -149,6 +151,7 @@ void main() {
     upserted = [];
     notified = [];
     createdTasks = [];
+    factoryMakesNothing = false;
     when(() => agentRepository.getEntity(any())).thenAnswer(
       (invocation) async =>
           entities[invocation.positionalArguments.single as String],
@@ -316,6 +319,58 @@ void main() {
 
       expect(taskId, 'task-new');
       expect(createdTasks, hasLength(1));
+    });
+
+    test('a task that could not be made is refused, and the proposal still '
+        'waits', () async {
+      final proposal = await propose();
+      factoryMakesNothing = true;
+
+      await expectLater(
+        proposals().resolve(dayId: _dayId, id: proposal.id, create: true),
+        refusal('could not create the task'),
+      );
+      expect(
+        (entities[proposal.id]! as ChangeSetEntity).items.single.status,
+        ChangeItemStatus.pending,
+      );
+    });
+
+    test('a block that cannot be tied is logged; the task is made and the '
+        'verdict recorded', () async {
+      seedPlan([block('b-match', 'Ask Legal whether a penguin is a passenger')]);
+      final proposal = await propose();
+      when(
+        () => syncService.upsertEntity(any(that: isA<DayPlanEntity>())),
+      ).thenThrow(StateError('disk full'));
+
+      final taskId = await proposals().resolve(
+        dayId: _dayId,
+        id: proposal.id,
+        create: true,
+      );
+
+      expect(taskId, 'task-new');
+      expect(
+        (entities[proposal.id]! as ChangeSetEntity).items.single.status,
+        ChangeItemStatus.confirmed,
+      );
+      verify(
+        () => domainLogger.error(
+          any(),
+          any(that: isA<StateError>()),
+          stackTrace: any(named: 'stackTrace'),
+          message: any(named: 'message', that: contains('b-match')),
+          subDomain: any(named: 'subDomain'),
+        ),
+      ).called(1);
+    });
+
+    test('an unknown proposal is refused', () async {
+      await expectLater(
+        proposals().resolve(dayId: _dayId, id: 'day_task:gone', create: false),
+        refusal('no task proposal'),
+      );
     });
 
     test('Skip creates nothing and records the rejection', () async {

@@ -999,6 +999,10 @@ void main() {
           startsWith('2026-05-25T23:59'),
         );
         verifyNever(() => journalDb.journalEntityById(any()));
+        expect(
+          await createService().taskProposals.read(_dayId, proposal.id),
+          proposal,
+        );
       },
     );
 

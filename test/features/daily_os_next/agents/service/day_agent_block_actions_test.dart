@@ -10,6 +10,7 @@ import 'package:lotti/features/agents/service/task_agent_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_block_actions.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_reads.dart';
+import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/fallbacks.dart';
@@ -84,13 +85,15 @@ void main() {
   createdTasks;
   Task? Function()? factoryResult;
 
-  DayAgentBlockActions actions({TaskAgentService? taskAgentService}) =>
-      DayAgentBlockActions(
+  DayAgentBlockActions actions({
+    TaskAgentService? taskAgentService,
+    DomainLogger? domainLogger,
+  }) => DayAgentBlockActions(
         syncService: syncService,
         journalDb: journalDb,
         reads: DayAgentPlanReads(agentRepository: agentRepository),
         taskAgentService: taskAgentService,
-        domainLogger: MockDomainLogger(),
+        domainLogger: domainLogger ?? MockDomainLogger(),
         onPersistedStateChanged: notified.add,
         taskFactory:
             ({
@@ -506,6 +509,57 @@ void main() {
           // ignore: avoid_redundant_argument_values
           awaitContent: false,
           automaticUpdatesEnabled: any(named: 'automaticUpdatesEnabled'),
+        ),
+      ).called(1);
+    });
+
+    test('an agent that fails to start is logged; the task stays made and '
+        'linked', () async {
+      seedPlan([_standalone()]);
+      when(() => journalDb.getCategoryById('work')).thenAnswer(
+        (_) async => EntityDefinition.categoryDefinition(
+          id: 'work',
+          createdAt: _now,
+          updatedAt: _now,
+          name: 'Work',
+          vectorClock: null,
+          private: false,
+          active: true,
+          defaultTemplateId: 'template-work',
+        ) as CategoryDefinition,
+      );
+      final taskAgentService = MockTaskAgentService();
+      when(
+        () => taskAgentService.createTaskAgent(
+          taskId: any(named: 'taskId'),
+          templateId: any(named: 'templateId'),
+          profileId: any(named: 'profileId'),
+          setupOrigin: any(named: 'setupOrigin'),
+          setupOriginEntityId: any(named: 'setupOriginEntityId'),
+          allowedCategoryIds: any(named: 'allowedCategoryIds'),
+          awaitContent: any(named: 'awaitContent'),
+          automaticUpdatesEnabled: any(named: 'automaticUpdatesEnabled'),
+        ),
+      ).thenThrow(StateError('no template'));
+      final logger = MockDomainLogger();
+
+      final created = await actions(
+        taskAgentService: taskAgentService,
+        domainLogger: logger,
+      ).createTaskForBlock(
+        agentId: _agentId,
+        dayId: _dayId,
+        blockId: 'block-plain',
+      );
+
+      expect(blockOf(created.plan, 'block-plain').taskId, 'task-new');
+      verify(
+        () => logger.error(
+          any(),
+          any(that: isA<StateError>()),
+          stackTrace: any(named: 'stackTrace'),
+          message: any(named: 'message', that: contains('agent')),
+          subDomain: any(named: 'subDomain'),
         ),
       ).called(1);
     });
