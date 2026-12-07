@@ -81,15 +81,21 @@ typedef DesktopSettingsRoute = ({
 /// Goals routes carry an agent id, so no journal parent exists there. People
 /// routes carry a relationship id, but global create commands write a plain
 /// `BasicLink` while relationships use `RelationshipLink`. Both surfaces
-/// therefore start global creation unlinked.
+/// therefore start global creation unlinked — except a check-in opened inside
+/// its goal, which shows an entry and is the context as `/journal/<entry>`
+/// would be.
 @visibleForTesting
 String? creationContextIdForRoute(String? route) {
   if (route == null) return null;
-  if (route.startsWith('/goals') || route.startsWith('/people')) return null;
-  final regExp = RegExp(
-    '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}',
+  const uuid = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
+  // `/goals/details/<agent>[/timeline]/entries/<entry>` shows the entry.
+  final goalEntry = RegExp(
+    '^/goals/details/[^/]+(?:/timeline)?/entries/($uuid)\$',
     caseSensitive: false,
-  );
+  ).firstMatch(route);
+  if (goalEntry != null) return goalEntry.group(1);
+  if (route.startsWith('/goals') || route.startsWith('/people')) return null;
+  final regExp = RegExp(uuid, caseSensitive: false);
   // `/events/<event>/entries/<entry>` shows the entry: it is the context, as
   // `/journal/<entry>` would be.
   if (route.startsWith('/events/')) {

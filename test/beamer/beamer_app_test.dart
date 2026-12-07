@@ -3804,6 +3804,88 @@ void main() {
         );
       },
     );
+
+    group('a check-in opened inside its goal', () {
+      const entryId = '22222222-2222-4222-8222-222222222222';
+
+      test('opened from the goal page hides the bar: the entry docks its '
+          'own action bar', () {
+        expect(
+          goalsRouteHidesBottomNav(
+            goalsLocationFor('/goals/details/goal-1/entries/$entryId'),
+          ),
+          isTrue,
+        );
+      });
+
+      test('opened from the history hides the bar', () {
+        expect(
+          goalsRouteHidesBottomNav(
+            goalsLocationFor(
+              '/goals/details/goal-1/timeline/entries/$entryId',
+            ),
+          ),
+          isTrue,
+        );
+      });
+
+      test('an entry id that is no uuid keeps the bar', () {
+        expect(
+          goalsRouteHidesBottomNav(
+            goalsLocationFor('/goals/details/goal-1/entries/nope'),
+          ),
+          isFalse,
+        );
+        expect(
+          goalsRouteHidesBottomNav(
+            goalsLocationFor('/goals/details/goal-1/timeline/entries/nope'),
+          ),
+          isFalse,
+        );
+      });
+
+      test('a five- or six-segment path of another shape keeps the bar', () {
+        for (final path in [
+          '/goals/details/goal-1/chat/$entryId',
+          '/goals/other/goal-1/entries/$entryId',
+          '/goals/details/goal-1/chat/entries/$entryId',
+          '/goals/details/goal-1/timeline/other/$entryId',
+          '/goals/other/goal-1/timeline/entries/$entryId',
+        ]) {
+          expect(
+            goalsRouteHidesBottomNav(goalsLocationFor(path)),
+            isFalse,
+            reason: path,
+          );
+        }
+      });
+
+      test('a missing goal id keeps the bar', () {
+        expect(
+          goalsRouteHidesBottomNav(
+            goalsLocationFor('/goals/details//entries/$entryId'),
+          ),
+          isFalse,
+        );
+        expect(
+          goalsRouteHidesBottomNav(
+            goalsLocationFor('/goals/details//timeline/entries/$entryId'),
+          ),
+          isFalse,
+        );
+      });
+
+      test('a longer path keeps the bar', () {
+        expect(
+          goalsRouteHidesBottomNav(
+            goalsLocationFor(
+              '/goals/details/goal-1/timeline/entries/$entryId/more',
+            ),
+          ),
+          isFalse,
+        );
+      });
+    });
   });
 
   group('habitsRouteHidesBottomNav', () {

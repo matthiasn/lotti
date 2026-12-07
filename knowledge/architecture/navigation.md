@@ -429,7 +429,7 @@ Each delegate routes into one `BeamLocation` under
 | `ProjectsLocation` | `/projects`, `/projects/:projectId` |
 | `DashboardsLocation` | `/dashboards`, `/dashboards/impact`, `/dashboards/:dashboardId` |
 | `EventsLocation` | `/events`, `/events/:eventId`, `/events/:eventId/entries/:entryId` (an entry opened from the event's timeline, stacked over it) |
-| `GoalsLocation` | `/goals`, `/goals/create`, `/goals/details/:agentId[/chat\|/edit]` |
+| `GoalsLocation` | `/goals`, `/goals/create`, `/goals/details/:agentId[/chat\|/edit\|/timeline]`, `/goals/details/:agentId[/timeline]/entries/:entryId` (a check-in opened from the goal or its history, stacked over it) |
 | `HabitsLocation` | `/habits` |
 | `SettingsLocation` | the deepest tree in the app — `/settings` plus AI, agents, sync, advanced and entity-definition subtrees |
 

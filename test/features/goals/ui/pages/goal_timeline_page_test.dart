@@ -6,9 +6,11 @@ import 'package:lotti/classes/agents/agent_config.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
+import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_window.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
 import 'package:lotti/features/goals/model/goal_assessment.dart';
@@ -66,6 +68,7 @@ void main() {
     AgentLifecycle lifecycle = AgentLifecycle.active,
     void Function(String)? onBeam,
     Future<AgentDomainEntity?> Function()? identityRead,
+    List<GoalTimelineItem> items = const [],
   }) {
     beamToNamedOverride = onBeam;
     return withClock(
@@ -79,7 +82,7 @@ void main() {
                   ? identityRead()
                   : Future.syncValue(identity(lifecycle)),
             ),
-            goalTimelineItemsProvider('agent-1').overrideWithValue(const []),
+            goalTimelineItemsProvider('agent-1').overrideWithValue(items),
             goalCheckInsLoadProvider(
               'agent-1',
             ).overrideWithValue(GoalCheckInsLoad.settled),
@@ -104,6 +107,37 @@ void main() {
       find.textContaining('Tell your agent what is actually going on'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('a check-in tapped here opens over this history, so back '
+      'returns here rather than to the goal page or the Logbook', (
+    tester,
+  ) async {
+    final routes = <String>[];
+    await pump(
+      tester,
+      onBeam: routes.add,
+      items: [
+        GoalTextCheckIn(
+          JournalEntry(
+            meta: Metadata(
+              id: 'n1',
+              createdAt: now,
+              updatedAt: now,
+              dateFrom: now,
+              dateTo: now,
+            ),
+            entryText: const EntryText(plainText: 'Gym bag is packed.'),
+          ),
+        ),
+      ],
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Gym bag is packed.'));
+    await tester.pump();
+
+    expect(routes, ['/goals/details/agent-1/timeline/entries/n1']);
   });
 
   testWidgets('before the goal has loaded: the spinner under the way back, '

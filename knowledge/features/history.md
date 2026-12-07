@@ -48,7 +48,8 @@ flowchart LR
 
 `historyTargetForRoute` maps a route to the entity it shows, or to nothing.
 Task, entry, project, event, person, dashboard and habit detail routes are
-entities; lists, create forms, settings, Daily OS days and goal pages are not.
+entities; lists, create forms, settings, Daily OS days and goal pages are not
+— except a check-in opened inside its goal, which is a visit to that entry.
 A sub-page — a person's chat or check-in, a project's edit form, a task's
 document — counts as a
 visit to the entity itself and is **recorded at the entity's main route**, so

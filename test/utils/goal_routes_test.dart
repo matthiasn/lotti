@@ -33,5 +33,27 @@ void main() {
       };
       expect(paths, hasLength(4));
     });
+
+    group('goalCheckInPath', () {
+      test('a check-in opened from the goal page sits over the goal', () {
+        expect(goalCheckInPath('g1', 'e1'), '/goals/details/g1/entries/e1');
+      });
+
+      test('a check-in opened from the history sits over the history', () {
+        expect(
+          goalCheckInPath('g1', 'e1', fromTimeline: true),
+          '/goals/details/g1/timeline/entries/e1',
+        );
+      });
+
+      test('both shapes stay inside the Goals tab, under the page they '
+          'return to', () {
+        expect(goalCheckInPath('g1', 'e1'), startsWith(goalDetailPath('g1')));
+        expect(
+          goalCheckInPath('g1', 'e1', fromTimeline: true),
+          startsWith(goalTimelinePath('g1')),
+        );
+      });
+    });
   });
 }

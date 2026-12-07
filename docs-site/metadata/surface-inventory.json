@@ -1415,7 +1415,9 @@
         "/goals/details/:agentId",
         "/goals/details/:agentId/edit",
         "/goals/details/:agentId/chat",
-        "/goals/details/:agentId/timeline"
+        "/goals/details/:agentId/timeline",
+        "/goals/details/:agentId/entries/:entryId",
+        "/goals/details/:agentId/timeline/entries/:entryId"
       ],
       "page": "organize-and-reflect/goals",
       "status": "documented"

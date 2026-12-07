@@ -78,13 +78,14 @@ class HistoryNavFixture {
     when(() => nav.journalDelegate).thenReturn(journal);
     when(() => nav.projectsDelegate).thenReturn(projects);
     when(() => nav.eventsDelegate).thenReturn(events);
+    when(() => nav.goalsDelegate).thenReturn(goals);
     when(() => nav.relationshipsDelegate).thenReturn(people);
     when(() => nav.dashboardsDelegate).thenReturn(dashboards);
     when(() => nav.habitsDelegate).thenReturn(habits);
     // The tab order the tests select by index.
     when(
       () => nav.beamerDelegates,
-    ).thenReturn([tasks, journal, projects, people, dashboards]);
+    ).thenReturn([tasks, journal, projects, people, dashboards, goals]);
     when(() => nav.index).thenAnswer((_) => index);
     when(nav.getIndexStream).thenAnswer((_) => indexes.stream);
     when(() => nav.desktopSelectedTaskId).thenReturn(selectedTask);
@@ -101,6 +102,7 @@ class HistoryNavFixture {
   final BeamerDelegate journal = _delegate('/journal');
   final BeamerDelegate projects = _delegate('/projects');
   final BeamerDelegate events = _delegate('/events');
+  final BeamerDelegate goals = _delegate('/goals');
   final BeamerDelegate people = _delegate('/people');
   final BeamerDelegate dashboards = _delegate('/dashboards');
   final BeamerDelegate habits = _delegate('/habits');
@@ -137,6 +139,7 @@ class HistoryNavFixture {
       journal,
       projects,
       events,
+      goals,
       people,
       dashboards,
       habits,

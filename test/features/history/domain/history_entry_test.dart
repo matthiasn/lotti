@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/database/history_db.dart';
 import 'package:lotti/features/history/domain/history_entry.dart';
 
+const _entryId = '22222222-2222-4222-8222-222222222222';
+
 void main() {
   group('historyTargetForRoute', () {
     const cases = <String, HistoryTarget?>{
@@ -68,6 +70,30 @@ void main() {
       '/calendar/refine/2026-03-01': null,
       '/settings/advanced': null,
       '/goals/details/a1': null,
+      // A check-in opened inside its goal is a visit to the entry, at the
+      // entry's own route — from the goal page and from its history alike.
+      '/goals/details/a1/entries/$_entryId': HistoryTarget(
+        kind: HistoryEntityKind.entry,
+        entityId: _entryId,
+        route: '/journal/$_entryId',
+      ),
+      '/goals/details/a1/timeline/entries/$_entryId': HistoryTarget(
+        kind: HistoryEntityKind.entry,
+        entityId: _entryId,
+        route: '/journal/$_entryId',
+      ),
+      // The goal's other pages, and shapes that are not a check-in.
+      '/goals': null,
+      '/goals/create': null,
+      '/goals/details/a1/timeline': null,
+      '/goals/details/a1/chat': null,
+      '/goals/details/a1/entries/not-a-uuid': null,
+      '/goals/details/a1/timeline/entries/not-a-uuid': null,
+      '/goals/details/a1/chat/$_entryId': null,
+      '/goals/details/a1/chat/entries/$_entryId': null,
+      '/goals/details//entries/$_entryId': null,
+      '/goals/other/a1/entries/$_entryId': null,
+      '/goals/details/a1/timeline/entries/$_entryId/more': null,
       '': null,
     };
 

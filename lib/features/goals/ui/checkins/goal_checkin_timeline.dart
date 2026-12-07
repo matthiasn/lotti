@@ -27,6 +27,7 @@ import 'package:lotti/features/tasks/state/task_due_day_provider.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/themes/theme_text_styles.dart';
+import 'package:lotti/utils/goal_routes.dart';
 import 'package:lotti/widgets/day_indicators/day_mark.dart';
 import 'package:lotti/widgets/day_indicators/day_mark_styles.dart';
 import 'package:lotti/widgets/transcript/folded_words.dart';
@@ -47,10 +48,15 @@ class GoalCheckInTimeline extends ConsumerStatefulWidget {
     required this.agentId,
     this.maxBeats,
     this.onOpenReflection,
+    this.fromTimeline = false,
     super.key,
   });
 
   final String agentId;
+
+  /// Whether this rail is the full history page rather than the goal page's
+  /// preview: a check-in opened from it goes back to the history.
+  final bool fromTimeline;
 
   /// Caps the rail to the most recent N beats — the inline preview on a phone.
   /// Null shows everything loaded.
@@ -231,8 +237,15 @@ class _GoalCheckInTimelineState extends ConsumerState<GoalCheckInTimeline>
   }
 
   /// Opens a check-in's own entry, where its words can be read whole,
-  /// edited or deleted.
-  void _open(String entryId) => beamToNamed('/journal/$entryId');
+  /// edited or deleted — inside the Goals tab, over this page, so back comes
+  /// here rather than to the Logbook.
+  void _open(String entryId) => beamToNamed(
+    goalCheckInPath(
+      widget.agentId,
+      entryId,
+      fromTimeline: widget.fromTimeline,
+    ),
+  );
 
   void _retry(String entryId) => unawaited(
     ref.read(

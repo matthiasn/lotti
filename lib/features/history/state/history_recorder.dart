@@ -46,6 +46,8 @@ class HistoryRecorder {
     _nav.journalDelegate,
     _nav.projectsDelegate,
     _nav.eventsDelegate,
+    // A goal's pages show no entity, but a check-in opened inside one does.
+    _nav.goalsDelegate,
     _nav.relationshipsDelegate,
     _nav.dashboardsDelegate,
     _nav.habitsDelegate,
