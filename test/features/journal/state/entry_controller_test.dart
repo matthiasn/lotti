@@ -1464,12 +1464,29 @@ void main() {
           verifyNever(() => agents.getTaskAgentForTask(any()));
         });
 
+        test('starts nothing when a later move took the task elsewhere '
+            'while the agent was looked up', () async {
+          when(() => agents.getTaskAgentForTask(taskId)).thenAnswer((_) async {
+            final movedOn = testTask.copyWith(
+              meta: testTask.meta.copyWith(categoryId: 'cat_other'),
+            );
+            when(
+              () => mockJournalDb.journalEntityById(taskId),
+            ).thenAnswer((_) async => movedOn);
+            return null;
+          });
+          final notifier = await controllerFor(testTask);
+
+          expect(await notifier.updateCategoryId('cat_agent'), isTrue);
+          verifyNoAgentCreated();
+        });
+
         test(
           'a failing lookup is logged and the move still reported',
           () async {
             when(
               () => agents.getTaskAgentForTask(taskId),
-            ).thenThrow(StateError('agents down'));
+            ).thenAnswer((_) async => throw StateError('agents down'));
             final notifier = await controllerFor(testTask);
 
             expect(await notifier.updateCategoryId('cat_agent'), isTrue);

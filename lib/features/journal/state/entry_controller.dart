@@ -259,20 +259,22 @@ class EntryController extends AsyncNotifier<EntryState?> {
         categoryId != null &&
         before is Task &&
         before.meta.categoryId == null) {
-      await _assignFirstCategoryAgent();
+      await _assignFirstCategoryAgent(categoryId);
     }
     return landed;
   }
 
-  /// The category's default agent for this task, now that it has a
-  /// category. A failure is logged: the category itself has landed.
-  Future<void> _assignFirstCategoryAgent() async {
+  /// [categoryId]'s default agent for this task, now that it has its first
+  /// category — unless a later move has taken the task elsewhere meanwhile,
+  /// since a move between categories starts nothing. A failure is logged:
+  /// the category itself has landed.
+  Future<void> _assignFirstCategoryAgent(String categoryId) async {
     final service = ref.read(taskAgentServiceProvider);
     final logger = ref.read(domainLoggerProvider);
     try {
       if (await service.getTaskAgentForTask(id) != null) return;
       final task = await _fetch();
-      if (task is! Task) return;
+      if (task is! Task || task.meta.categoryId != categoryId) return;
       await autoAssignCategoryAgentWith(service, task, domainLogger: logger);
     } catch (error, stackTrace) {
       logger.error(
