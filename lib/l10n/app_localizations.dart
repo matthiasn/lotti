@@ -8963,6 +8963,12 @@ abstract class AppLocalizations {
   /// **'Moved'**
   String get dailyOsNextRefineDiffMoved;
 
+  /// No description provided for @dailyOsNextRefineDiffNewTask.
+  ///
+  /// In en, this message translates to:
+  /// **'New task'**
+  String get dailyOsNextRefineDiffNewTask;
+
   /// No description provided for @dailyOsNextRenameFailed.
   ///
   /// In en, this message translates to:
@@ -9310,6 +9316,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Planner'**
   String get dailyOsPlannerChatTitle;
+
+  /// No description provided for @dailyOsPlannerTaskProposalCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create task'**
+  String get dailyOsPlannerTaskProposalCreate;
+
+  /// No description provided for @dailyOsPlannerTaskProposalSkip.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get dailyOsPlannerTaskProposalSkip;
 
   /// No description provided for @dailyOsSettingsChooseModelDescription.
   ///

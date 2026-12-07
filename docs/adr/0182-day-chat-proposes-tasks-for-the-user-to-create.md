@@ -1,0 +1,54 @@
+# ADR 0182: The Day Chat Proposes Tasks for the User to Create
+
+- Status: Proposed
+- Date: 2026-12-07
+- Amends: [ADR 0181](./0181-each-days-plan-is-a-chat-with-its-planner.md)
+- Concepts: [planning chat](../../knowledge/features/daily_os_next/planning-chat.md)
+
+## Context
+
+When the user named work in the day planning chat that no task held, the
+planner made the task at once with `create_task_from_phrase`, in the category
+it judged closest, and the category's default agent started on it. The user
+saw the task only afterwards, as a card under the reply, and could move its
+category but not take the task back.
+
+The app's stance is that agents propose and the user approves: a committed
+day already changes only by Accept or Reject (ADR 0181, point 3). A task, and
+the agent that starts with it, should not be the exception.
+
+## Decision
+
+1. **The chat proposes a task; it makes none.** A chat wake has
+   `propose_task` (title, category, estimate, due, reason) in place of
+   `create_task_from_phrase`. It writes a one-item change set keyed to the
+   day — id `day_task:<uuid>`, `taskId` the day id, item tool `create_task` —
+   and creates nothing. Plan-diff reads never see it: they read the sets of
+   the plan's id.
+2. **The user decides under the reply.** The reply surface carries the
+   proposal's id in its `Proposals`; it draws as a `DiffRow` of kind
+   `newTask` with Create task and Skip, and a category the user can change
+   while it waits.
+3. **Create makes the task through the same path as "make this block a
+   task".** `DayAgentBlockActions.createTask` creates the task in the
+   proposal's category and starts the category's default agent; Create then
+   ties every task-less block of the plan with the proposal's title to the new
+   task, and the card becomes the task's row. Skip records the rejection.
+   Either verdict is a `changeDecision`, as for a plan change.
+4. **Capture triage keeps `create_task_from_phrase`.** Items the user
+   reconciled have already been approved.
+
+## Consequences
+
+- No task and no agent exist until the user says so; a skipped proposal
+  leaves nothing behind.
+- The planner places a block for the proposed work by title, without a task;
+  the block gains its task on Create. On a committed day where that block is
+  itself still a pending change, Create before Accept finds no block to tie,
+  and the accepted block stays task-less.
+- The planner does not see its earlier pending proposals, so the prompt alone
+  keeps it from proposing the same task twice.
+- Create on two devices at once can make two tasks: the verdict is checked
+  before the task is created, not under a lease.
+- "Make this block a task" now starts the category's default agent too,
+  which it did not before.

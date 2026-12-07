@@ -161,4 +161,28 @@ void main() {
       ['b_0', 'b_1'],
     );
   });
+
+  testWidgets("a reply's task proposal is drawn as the proposed task, not as "
+      'a plan change', (tester) async {
+    agent = RecordingDayAgent(
+      taskProposals: {
+        'day_task:legal': const DayTaskProposal(
+          id: 'day_task:legal',
+          title: 'Ask Legal whether a penguin is a passenger',
+          category: _category,
+          decision: PlanDiffChangeDecision.pending,
+        ),
+      },
+    );
+    await pump(
+      tester,
+      DayChatProposal(day: _day, proposalId: 'day_task:legal'),
+      [_diff('day_task:legal')],
+    );
+
+    final row = tester.widget<DiffRow>(find.byType(DiffRow));
+    expect(row.change.kind, PlanDiffChangeKind.newTask);
+    expect(row.change.title, 'Ask Legal whether a penguin is a passenger');
+    expect(find.text('Create task'), findsOneWidget);
+  });
 }

@@ -18,6 +18,9 @@ class DiffRow extends StatelessWidget {
     required this.onAccept,
     required this.onReject,
     this.resolving = false,
+    this.acceptLabel,
+    this.rejectLabel,
+    this.onCategoryTap,
     super.key,
   });
 
@@ -26,6 +29,13 @@ class DiffRow extends StatelessWidget {
   final VoidCallback onAccept;
   final VoidCallback onReject;
   final bool resolving;
+
+  /// The verdict buttons' words, where Accept and Reject do not say it.
+  final String? acceptLabel;
+  final String? rejectLabel;
+
+  /// Opens a category choice from the category, while the change waits.
+  final VoidCallback? onCategoryTap;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +61,12 @@ class DiffRow extends StatelessWidget {
               children: [
                 _ChangeBadge(change: change),
                 SizedBox(width: tokens.spacing.step3),
-                Flexible(child: CategoryChip(category: change.category)),
+                Flexible(
+                  child: _Category(
+                    change: change,
+                    onTap: decided ? null : onCategoryTap,
+                  ),
+                ),
               ],
             ),
             SizedBox(height: tokens.spacing.step3),
@@ -68,13 +83,15 @@ class DiffRow extends StatelessWidget {
               SizedBox(height: tokens.spacing.step2),
               _TimeChipsRow(change: change),
             ],
-            SizedBox(height: tokens.spacing.step2),
-            Text(
-              change.reason,
-              style: tokens.typography.styles.body.bodySmall.copyWith(
-                color: tokens.colors.text.mediumEmphasis,
+            if (change.reason.isNotEmpty) ...[
+              SizedBox(height: tokens.spacing.step2),
+              Text(
+                change.reason,
+                style: tokens.typography.styles.body.bodySmall.copyWith(
+                  color: tokens.colors.text.mediumEmphasis,
+                ),
               ),
-            ),
+            ],
             SizedBox(height: tokens.spacing.step4),
             if (decided)
               _DecisionPill(decision: decision)
@@ -83,7 +100,47 @@ class DiffRow extends StatelessWidget {
                 resolving: resolving,
                 onAccept: onAccept,
                 onReject: onReject,
+                acceptLabel:
+                    acceptLabel ?? context.messages.dailyOsNextRefineAccept,
+                rejectLabel:
+                    rejectLabel ?? context.messages.changeSetSwipeReject,
               ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The change's category, and — with [onTap] — a choice of another, as the
+/// task pages' category crumb offers it.
+class _Category extends StatelessWidget {
+  const new({required this.change, required this.onTap});
+
+  final PlanDiffChange change;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final chip = CategoryChip(category: change.category);
+    final tap = onTap;
+    if (tap == null) return chip;
+    final tokens = context.designTokens;
+    return Semantics(
+      button: true,
+      label: context.messages.habitCategoryLabel,
+      child: InkWell(
+        onTap: tap,
+        borderRadius: BorderRadius.circular(tokens.radii.s),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Flexible(child: chip),
+            Icon(
+              LottiIcons.chevronDown,
+              size: tokens.typography.lineHeight.caption,
+              color: tokens.colors.text.mediumEmphasis,
+            ),
           ],
         ),
       ),
@@ -135,6 +192,8 @@ class _ChangeBadge extends StatelessWidget {
         return tokens.colors.interactive.enabled;
       case PlanDiffChangeKind.dropped:
         return tokens.colors.text.lowEmphasis;
+      case PlanDiffChangeKind.newTask:
+        return tokens.colors.interactive.enabled;
     }
   }
 
@@ -146,6 +205,8 @@ class _ChangeBadge extends StatelessWidget {
         return LottiIcons.add;
       case PlanDiffChangeKind.dropped:
         return LottiIcons.close;
+      case PlanDiffChangeKind.newTask:
+        return LottiIcons.addTask;
     }
   }
 
@@ -157,6 +218,8 @@ class _ChangeBadge extends StatelessWidget {
         return context.messages.dailyOsNextRefineDiffAdded;
       case PlanDiffChangeKind.dropped:
         return context.messages.dailyOsNextRefineDiffDropped;
+      case PlanDiffChangeKind.newTask:
+        return context.messages.dailyOsNextRefineDiffNewTask;
     }
   }
 }
@@ -166,11 +229,15 @@ class _DecisionButtonRow extends StatelessWidget {
     required this.resolving,
     required this.onAccept,
     required this.onReject,
+    required this.acceptLabel,
+    required this.rejectLabel,
   });
 
   final bool resolving;
   final VoidCallback onAccept;
   final VoidCallback onReject;
+  final String acceptLabel;
+  final String rejectLabel;
 
   @override
   Widget build(BuildContext context) {
@@ -198,13 +265,13 @@ class _DecisionButtonRow extends StatelessWidget {
         DesignSystemButton(
           onPressed: onReject,
           leadingIcon: LottiIcons.close,
-          label: context.messages.changeSetSwipeReject,
+          label: rejectLabel,
           variant: DesignSystemButtonVariant.outlined,
         ),
         DesignSystemButton(
           onPressed: onAccept,
           leadingIcon: LottiIcons.confirm,
-          label: context.messages.dailyOsNextRefineAccept,
+          label: acceptLabel,
         ),
       ],
     );

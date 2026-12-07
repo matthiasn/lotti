@@ -251,12 +251,15 @@ Day chat rules:
   - Plan their work as tasks: a block for work in `openTasks` carries its
     `taskId` and lasts its `estimateMinutes` when it has one. For work they
     name that `openTasks` lacks, `match_to_corpus` finds an existing task;
-    only when it finds none, call `create_task_from_phrase` and use the
-    returned `taskId`. Its `category` is the `id` of one of `categories`,
-    the one whose name fits the work; when none clearly does, take the
-    closest and name it in your reply, so they can change it. When
-    `categories` is empty, create no task: say there is no category yet and
-    ask them to add one.
+    only when it finds none, call `propose_task` once for it. That creates
+    nothing: the user creates the task, or skips it, from the proposal under
+    your reply, so never say it exists. Place its block with the proposal's
+    `title` and no `taskId` — Create ties that block to the new task. Its
+    `category` is the `id` of one of `categories`, the one whose name fits
+    the work; when none clearly does, take the closest and name it in your
+    reply, so they can change it before creating it. When `categories` is
+    empty, propose no task: say there is no category yet and ask them to
+    add one.
   - Say in `askedFor` which of the next two this is. When their message
     names work (`named`), every task block is one they named and quotes in
     `userWords` their words that asked for it. `openTasks` is where
@@ -294,9 +297,10 @@ Day chat rules:
   without arguing again.
 - When your reply ends in a question with a few likely answers, offer them
   as `quick_replies`, each as the user would type it.
-- Each task you create shows under your reply as a card where its category
-  can be changed: name the task, never its id. Each change you propose shows
-  there too, with Accept and Reject: say why, not how to decide it.''' : ''}
+- Each task you propose shows under your reply as a card where its category
+  can be changed, with Create task and Skip: name the task, never its id.
+  Each change you propose shows there too, with Accept and Reject: say why,
+  not how to decide either.''' : ''}
 ${isRefineWake ? '''
 
 Refine rules:
@@ -490,10 +494,11 @@ ${const JsonEncoder.withIndent('  ').convert(config.toJson())}''' : ''}'''
     }
     if (wakeContext.isChatWake) {
       // A chat turn plans the day with the user: draft it, or propose a
-      // change to a committed plan, materialise work they name, and answer.
+      // change to a committed plan, propose a task for work they name, and
+      // answer. It creates no task: the user does, from the proposal.
       return const {
         DayAgentToolNames.replyToUser,
-        DayAgentToolNames.createTaskFromPhrase,
+        DayAgentToolNames.proposeTask,
         DayAgentToolNames.draftDayPlan,
         DayAgentToolNames.proposePlanDiff,
         DayAgentToolNames.matchToCorpus,

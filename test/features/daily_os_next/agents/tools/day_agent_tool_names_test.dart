@@ -18,6 +18,7 @@ void main() {
       DayAgentToolNames.draftDayPlan,
       DayAgentToolNames.summarizeRecentPatterns,
       DayAgentToolNames.proposePlanDiff,
+      DayAgentToolNames.proposeTask,
       DayAgentToolNames.proposeKnowledge,
       DayAgentToolNames.writeDaySummary,
       DayAgentToolNames.issueDayDirective,
@@ -40,6 +41,7 @@ void main() {
         'draft_day_plan',
         'summarize_recent_patterns',
         'propose_plan_diff',
+        'propose_task',
         'propose_knowledge',
         'write_day_summary',
         'issue_day_directive',
@@ -90,6 +92,7 @@ void main() {
           DayAgentToolNames.draftDayPlan,
           DayAgentToolNames.summarizeRecentPatterns,
           DayAgentToolNames.proposePlanDiff,
+          DayAgentToolNames.proposeTask,
         },
       );
       expect(

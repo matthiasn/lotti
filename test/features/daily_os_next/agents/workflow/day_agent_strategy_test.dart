@@ -209,21 +209,22 @@ void main() {
       );
     });
 
-    test('the chat reply carries the replies it offers to tap and the tasks '
-        'this wake made — not one a tool failed to make', () async {
+    test('the chat reply carries the replies it offers to tap and what this '
+        'wake proposed — the tasks, then the plan change — not a task a tool '
+        'failed to propose', () async {
       final sut = strategy(
-        handler: (toolName, args, _) async => switch (args['phrase']) {
+        handler: (toolName, args, _) async => switch (args['title']) {
           null => const DayAgentToolResult(
             success: true,
             output: '{"changeSetId":"cs-1","items":[]}',
           ),
           'Call the vet' => const DayAgentToolResult(
             success: true,
-            output: '{"taskId":"task-vet","title":"Call the vet"}',
+            output: '{"proposalId":"day_task:vet","title":"Call the vet"}',
           ),
           'Water plants' => const DayAgentToolResult(
             success: true,
-            output: '{"taskId":"task-water"}',
+            output: '{"proposalId":"day_task:water"}',
           ),
           _ => const DayAgentToolResult(
             success: false,
@@ -235,15 +236,15 @@ void main() {
 
       await sut.processToolCalls(
         toolCalls: [
-          for (final (index, phrase) in [
+          for (final (index, title) in [
             'Call the vet',
             'Lost one',
             'Water plants',
           ].indexed)
             _toolCall(
-              id: 'make-$index',
-              name: DayAgentToolNames.createTaskFromPhrase,
-              args: {'phrase': phrase, 'category': 'home'},
+              id: 'propose-task-$index',
+              name: DayAgentToolNames.proposeTask,
+              args: {'dayId': 'day', 'title': title, 'category': 'home'},
             ),
           _toolCall(
             id: 'propose',
@@ -265,8 +266,7 @@ void main() {
       final reply = sut.chatReply!;
       expect(reply.text, 'Filed both. Morning or afternoon?');
       expect(reply.quickReplies, ['Morning', 'Afternoon']);
-      expect(reply.madeTaskIds, ['task-vet', 'task-water']);
-      expect(reply.proposalIds, ['cs-1']);
+      expect(reply.proposalIds, ['day_task:vet', 'day_task:water', 'cs-1']);
     });
 
     test('the replies to tap are the non-blank strings offered, trimmed, '

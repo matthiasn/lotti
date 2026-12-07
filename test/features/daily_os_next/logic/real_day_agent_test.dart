@@ -17,6 +17,7 @@ import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
 import '../../agents/test_data/entity_factories.dart';
+import '../../categories/test_utils.dart';
 
 final _asOf = DateTime(2026, 5, 25, 9);
 
@@ -206,6 +207,122 @@ void main() {
       expect(await bench.adapter.diffForId(_asOf, 'foreign'), isNull);
       expect(await bench.adapter.diffForId(_asOf, 'gone'), isNull);
     });
+
+    test(
+      'a task proposal is read, decided and recategorized on its day',
+      () async {
+        final dayId = dayAgentIdForDate(_asOf);
+        final proposals = MockDayAgentTaskProposals();
+        when(() => bench.planService.taskProposals).thenReturn(proposals);
+        when(() => bench.journalDb.getCategoryById('ops')).thenAnswer(
+          (_) async => CategoryTestUtils.createTestCategory(
+            id: 'ops',
+            name: 'Logistics',
+            color: '#FF8800',
+          ),
+        );
+        ChangeSetEntity proposal(ChangeItemStatus status) => buildChangeSet(
+          agentId: 'day-agent-001',
+          id: 'day_task:legal',
+          items: [
+            ChangeItem(
+              toolName: 'create_task',
+              humanSummary: 'Ask Legal',
+              status: status,
+              args: <String, dynamic>{
+                'title': 'Ask Legal whether a penguin is a passenger',
+                'categoryId': 'ops',
+                'estimateMinutes': 30,
+                'due': '2026-06-08T23:59:00.000',
+                'reason': 'Before the launch',
+                if (status == ChangeItemStatus.confirmed)
+                  'createdTaskId': 'task-legal',
+              },
+            ),
+          ],
+        ).copyWith(taskId: dayId);
+        when(() => proposals.read(dayId, 'day_task:legal')).thenAnswer(
+          (_) async => proposal(ChangeItemStatus.pending),
+        );
+        when(() => proposals.read(dayId, 'day_task:done')).thenAnswer(
+          (_) async => proposal(ChangeItemStatus.confirmed),
+        );
+        when(() => proposals.read(dayId, 'day_task:skipped')).thenAnswer(
+          (_) async => proposal(ChangeItemStatus.rejected),
+        );
+        when(() => proposals.read(dayId, 'gone')).thenAnswer((_) async => null);
+        when(
+          () => proposals.resolve(
+            dayId: any(named: 'dayId'),
+            id: any(named: 'id'),
+            create: any(named: 'create'),
+          ),
+        ).thenAnswer((_) async => 'task-legal');
+        when(
+          () => proposals.recategorize(
+            dayId: any(named: 'dayId'),
+            id: any(named: 'id'),
+            categoryId: any(named: 'categoryId'),
+          ),
+        ).thenAnswer((_) async => proposal(ChangeItemStatus.pending));
+
+        final pending = await bench.adapter.taskProposalForId(
+          _asOf,
+          'day_task:legal',
+        );
+
+        expect(pending?.title, 'Ask Legal whether a penguin is a passenger');
+        expect(pending?.category.name, 'Logistics');
+        expect(pending?.category.colorHex, 'FF8800');
+        expect(pending?.decision, PlanDiffChangeDecision.pending);
+        expect(pending?.estimateMinutes, 30);
+        expect(pending?.due, DateTime(2026, 6, 8, 23, 59));
+        expect(pending?.reason, 'Before the launch');
+        expect(pending?.createdTaskId, isNull);
+        final done = await bench.adapter.taskProposalForId(
+          _asOf,
+          'day_task:done',
+        );
+        expect(done?.decision, PlanDiffChangeDecision.accepted);
+        expect(done?.createdTaskId, 'task-legal');
+        expect(
+          (await bench.adapter.taskProposalForId(
+            _asOf,
+            'day_task:skipped',
+          ))?.decision,
+          PlanDiffChangeDecision.rejected,
+        );
+        expect(await bench.adapter.taskProposalForId(_asOf, 'gone'), isNull);
+
+        expect(
+          await bench.adapter.resolveTaskProposal(
+            _asOf,
+            'day_task:legal',
+            create: true,
+          ),
+          'task-legal',
+        );
+        verify(
+          () => proposals.resolve(
+            dayId: dayId,
+            id: 'day_task:legal',
+            create: true,
+          ),
+        ).called(1);
+        await bench.adapter.recategorizeTaskProposal(
+          _asOf,
+          'day_task:legal',
+          'habitat',
+        );
+        verify(
+          () => proposals.recategorize(
+            dayId: dayId,
+            id: 'day_task:legal',
+            categoryId: 'habitat',
+          ),
+        ).called(1);
+      },
+    );
 
     test('acceptDiff forwards selected item indices', () async {
       const agentId = 'day-agent-001';

@@ -140,7 +140,7 @@ extension _DayAgentCaptureToolHandlers on DayAgentCaptureService {
       categoryId: categoryId,
       now: now,
       estimateMinutes: _optionalInt(args['estimate']),
-      due: _dueFromAnchor(_optionalString(args['dueAnchor']), now),
+      due: dueFromAnchor(_optionalString(args['dueAnchor']), now),
       profileId: category.defaultProfileId,
     );
     if (task == null) {

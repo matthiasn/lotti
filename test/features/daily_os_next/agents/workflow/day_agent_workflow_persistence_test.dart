@@ -99,7 +99,20 @@ void main() {
         expect(systemPrompt, contains('Say it once'));
         expect(systemPrompt, contains('as `quick_replies`'));
         expect(systemPrompt, contains('shows under your reply as a card'));
-        expect(systemPrompt, contains('`categories` is empty, create no task'));
+        expect(
+          systemPrompt,
+          contains('`categories` is\n    empty, propose no task'),
+        );
+        expect(systemPrompt, contains('never say it exists'));
+        // A new task is proposed for the user to create, never made here.
+        final offered = conversationRepository.sendMessageCalls.first.tools.map(
+          (t) => t.function.name,
+        );
+        expect(offered, contains(DayAgentToolNames.proposeTask));
+        expect(
+          offered,
+          isNot(contains(DayAgentToolNames.createTaskFromPhrase)),
+        );
         expect(systemPrompt, contains('A time already past'));
       });
 

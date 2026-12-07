@@ -126,6 +126,7 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_knowledge_
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_shutdown_service.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_agent_task_proposals.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_week_context_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_planner_chat_service.dart';
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow.dart';
@@ -1849,6 +1850,8 @@ class MockDayAgentService extends Mock implements DayAgentService;
 class MockDayAgentCaptureService extends Mock implements DayAgentCaptureService;
 
 class MockDayAgentPlanService extends Mock implements DayAgentPlanService;
+
+class MockDayAgentTaskProposals extends Mock implements DayAgentTaskProposals;
 
 class MockDayAgentShutdownService extends Mock
     implements DayAgentShutdownService;

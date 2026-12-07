@@ -709,6 +709,25 @@ class _ManualDailyOsAgent extends MockDayAgent {
   /// Only a committed day has proposals; a draft is redrafted instead.
   final bool committed;
 
+  /// The task the planner proposed in the chat, waiting for Create or Skip.
+  @override
+  Future<DayTaskProposal?> taskProposalForId(DateTime date, String id) async =>
+      id == _legalProposalId
+      ? DayTaskProposal(
+          id: id,
+          title: _t(
+            'Ask Legal whether a penguin is a passenger',
+            'Rechtsabteilung fragen, ob ein Pinguin ein Passagier ist',
+          ),
+          category: _admin,
+          decision: PlanDiffChangeDecision.pending,
+          reason: _t(
+            'No task holds this yet.',
+            'Dafür gibt es noch keine Aufgabe.',
+          ),
+        )
+      : null;
+
   /// The change the planner proposed in the chat, waiting for a verdict.
   @override
   Future<List<PlanDiff>> pendingDiffsForDate(DateTime date) async {
@@ -862,9 +881,12 @@ String get _draftReply => _t(
       'soll.',
 );
 
+/// The task the planner proposed for the Legal question, waiting for Create.
+const _legalProposalId = 'day_task:penguin-passenger';
+
 /// The morning's planning chat: what the user asked for, and the planner's
-/// answer once it drafted the day — with the Legal question it filed as a
-/// task, and the answers it offers to tap.
+/// answer once it drafted the day — with the Legal question proposed as a
+/// task for the user to create, and the answers it offers to tap.
 List<AgentChatMessage> get _draftChat => [
   AgentChatMessage(
     id: 'chat-plan-request',
@@ -888,7 +910,7 @@ List<AgentChatMessage> get _draftChat => [
     surface: AgentReplySurface.compose(
       surfaceId: 'chat-plan-reply',
       text: _draftReply,
-      madeTaskIds: [manualPenguinPassengerTaskId],
+      proposalIds: const [_legalProposalId],
       quickReplies: [
         _t('Looks good', 'Passt so'),
         _t('Move the walk', 'Verschieb den Spaziergang'),

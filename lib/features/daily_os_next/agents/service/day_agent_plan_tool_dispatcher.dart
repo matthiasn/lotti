@@ -5,6 +5,7 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_se
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_editor.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_parser.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_writer.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_agent_task_proposals.dart';
 import 'package:lotti/features/daily_os_next/agents/tools/day_agent_tool_names.dart';
 import 'package:lotti/services/domain_logging.dart';
 
@@ -15,6 +16,7 @@ class DayAgentPlanToolDispatcher {
   new({
     required this.writer,
     required this.editor,
+    required this.taskProposals,
     required this.domainLogger,
   });
 
@@ -23,6 +25,9 @@ class DayAgentPlanToolDispatcher {
 
   /// In-place editing collaborator for plan diffs.
   final DayAgentPlanEditor editor;
+
+  /// The tasks the planner proposes for the user's Create or Skip.
+  final DayAgentTaskProposals taskProposals;
 
   /// Structured logger.
   final DomainLogger domainLogger;
@@ -51,6 +56,12 @@ class DayAgentPlanToolDispatcher {
         DayAgentToolNames.summarizeRecentPatterns =>
           await _summarizeRecentPatternsTool(agentId, args),
         DayAgentToolNames.proposePlanDiff => await _proposePlanDiffTool(
+          agentId: agentId,
+          threadId: threadId,
+          runKey: runKey,
+          args: args,
+        ),
+        DayAgentToolNames.proposeTask => await _proposeTaskTool(
           agentId: agentId,
           threadId: threadId,
           runKey: runKey,
@@ -152,6 +163,30 @@ class DayAgentPlanToolDispatcher {
             'reason': changeSet.items[i].args['reason'],
           },
       ],
+    };
+  }
+
+  Future<Map<String, Object?>> _proposeTaskTool({
+    required String agentId,
+    required String threadId,
+    required String runKey,
+    required Map<String, dynamic> args,
+  }) async {
+    final proposal = await taskProposals.propose(
+      agentId: agentId,
+      threadId: threadId,
+      runKey: runKey,
+      dayId: requiredStringArg(args, 'dayId'),
+      title: requiredStringArg(args, 'title'),
+      categoryId: requiredStringArg(args, 'category'),
+      estimateMinutes: optionalIntArg(args['estimate']),
+      due: dueFromAnchor(optionalStringArg(args['dueAnchor']), clock.now()),
+      reason: optionalStringArg(args['reason']),
+    );
+    return {
+      'proposalId': proposal.id,
+      'title': proposal.items.single.args['title'],
+      'status': 'waitingForUser',
     };
   }
 }

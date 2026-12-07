@@ -47,6 +47,7 @@ import '../../../helpers/fts5_stubs.dart';
 import '../../../mocks/mocks.dart';
 import '../../agents/sync/in_memory_agent_repository.dart';
 import '../../agents/test_data/template_factories.dart';
+import '../../categories/test_utils.dart';
 import '../services/day_processing_test_db.dart';
 import 'day_agent_journey_support.dart';
 
@@ -212,7 +213,22 @@ class DayAgentPipelineHarness {
       () => aiConfigRepository.getConfigById(provider.id),
     ).thenAnswer((_) async => provider);
 
-    when(() => journalDb.getCategoryById(any())).thenAnswer((_) async => null);
+    // The scenarios' categories, live and open to day planning, so a chat
+    // wake lists them and a task can be proposed in one.
+    final categories = [
+      for (final (id, name) in _evalCategories)
+        CategoryTestUtils.createTestCategory(
+          id: id,
+          name: name,
+          isAvailableForDayPlan: true,
+        ),
+    ];
+    when(journalDb.getAllCategories).thenAnswer((_) async => categories);
+    when(() => journalDb.getCategoryById(any())).thenAnswer(
+      (invocation) async => categories
+          .where((c) => c.id == invocation.positionalArguments.single)
+          .firstOrNull,
+    );
     when(
       () => journalDb.getOpenTasksForDayAgentCorpus(
         categoryIds: any(named: 'categoryIds'),
@@ -803,3 +819,23 @@ extension DayAgentPipelineDriver on DayAgentPipelineHarness {
     return job;
   }
 }
+
+/// Every category the realistic scenarios file their tasks under.
+const _evalCategories = [
+  ('cat-admin', 'Admin'),
+  ('cat-client', 'Client work'),
+  ('cat-comms', 'Communications'),
+  ('cat-finance', 'Finance'),
+  ('cat-health', 'Health'),
+  ('cat-home', 'Home'),
+  ('cat-leadership', 'Leadership'),
+  ('cat-learning', 'Learning'),
+  ('cat-people', 'People'),
+  ('cat-personal', 'Personal'),
+  ('cat-product', 'Product'),
+  ('cat-project', 'Project'),
+  ('cat-security', 'Security'),
+  ('cat-strategy', 'Strategy'),
+  ('cat-support', 'Support'),
+  ('cat-wellbeing', 'Wellbeing'),
+];

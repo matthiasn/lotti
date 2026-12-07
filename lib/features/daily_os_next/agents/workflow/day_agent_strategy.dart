@@ -38,12 +38,11 @@ class DayAgentToolResult {
 }
 
 /// A day-chat reply as it is drawn: the planner's words, up to
-/// [dayChatQuickRepliesMax] replies to tap, the tasks its wake made and the
-/// changes it proposed.
+/// [dayChatQuickRepliesMax] replies to tap, and what its wake proposed —
+/// plan changes and new tasks — for the user to decide.
 typedef DayChatReply = ({
   String text,
   List<String> quickReplies,
-  List<String> madeTaskIds,
   List<String> proposalIds,
 });
 
@@ -57,9 +56,9 @@ List<String> dayChatQuickReplies(Object? raw) => [
     }.take(dayChatQuickRepliesMax),
 ];
 
-/// The stored A2UI surface of day-chat reply [replyId]: [text], then the
-/// changes [reply]'s wake proposed, the tasks it made and the replies it
-/// offers to tap, in the shared agent reply catalog.
+/// The stored A2UI surface of day-chat reply [replyId]: [text], then what
+/// [reply]'s wake proposed and the replies it offers to tap, in the shared
+/// agent reply catalog.
 Map<String, Object?> dayChatReplySurface(
   String replyId,
   String text,
@@ -68,7 +67,6 @@ Map<String, Object?> dayChatReplySurface(
   surfaceId: replyId,
   text: text,
   proposalIds: reply.proposalIds,
-  madeTaskIds: reply.madeTaskIds,
   quickReplies: reply.quickReplies,
 ).message;
 
@@ -164,7 +162,6 @@ class DayAgentStrategy extends ConversationStrategy {
 
   String? _replyToUser;
   List<String> _quickReplies = const [];
-  final _madeTaskIds = <String>[];
   final _proposalIds = <String>[];
 
   /// The answer to the user's chat turn, from `reply_to_user`, when the
@@ -172,12 +169,11 @@ class DayAgentStrategy extends ConversationStrategy {
   String? get replyToUser => _replyToUser;
 
   /// The chat reply as it is drawn: [replyToUser]'s words, the replies it
-  /// offers to tap, and the tasks this wake made — null without words.
+  /// offers to tap, and what this wake proposed — null without words.
   DayChatReply? get chatReply => switch (_replyToUser) {
     final text? => (
       text: text,
       quickReplies: _quickReplies,
-      madeTaskIds: List.unmodifiable(_madeTaskIds),
       proposalIds: List.unmodifiable(_proposalIds),
     ),
     null => null,
@@ -272,8 +268,10 @@ class DayAgentStrategy extends ConversationStrategy {
           _didPersistCaptureParse = true;
           persistedArtifact = true;
         }
-        if (toolName == DayAgentToolNames.createTaskFromPhrase) {
-          if (_outputId(result, 'taskId') case final id?) _madeTaskIds.add(id);
+        if (toolName == DayAgentToolNames.proposeTask) {
+          if (_outputId(result, 'proposalId') case final id?) {
+            _proposalIds.add(id);
+          }
         }
         if (toolName == DayAgentToolNames.proposePlanDiff) {
           if (_outputId(result, 'changeSetId') case final id?) {
@@ -356,7 +354,7 @@ class DayAgentStrategy extends ConversationStrategy {
   }
 
   /// The id under [key] in a successful tool's JSON output: the task
-  /// `create_task_from_phrase` made, the change set `propose_plan_diff` made.
+  /// `propose_task` proposed, the change set `propose_plan_diff` made.
   String? _outputId(DayAgentToolResult result, String key) {
     if (!result.success) return null;
     try {

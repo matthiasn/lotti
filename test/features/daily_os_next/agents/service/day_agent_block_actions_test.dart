@@ -2,8 +2,11 @@ import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
+import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/day_plan.dart';
+import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/features/agents/service/task_agent_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_block_actions.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_reads.dart';
@@ -81,30 +84,33 @@ void main() {
   createdTasks;
   Task? Function()? factoryResult;
 
-  DayAgentBlockActions actions() => DayAgentBlockActions(
-    syncService: syncService,
-    journalDb: journalDb,
-    reads: DayAgentPlanReads(agentRepository: agentRepository),
-    onPersistedStateChanged: notified.add,
-    taskFactory:
-        ({
-          required title,
-          required categoryId,
-          required now,
-          estimateMinutes,
-          due,
-          profileId,
-        }) async {
-          createdTasks.add((
-            title: title,
-            categoryId: categoryId,
-            estimateMinutes: estimateMinutes,
-          ));
-          return factoryResult == null
-              ? _task(id: 'task-new', title: title, categoryId: categoryId)
-              : factoryResult!();
-        },
-  );
+  DayAgentBlockActions actions({TaskAgentService? taskAgentService}) =>
+      DayAgentBlockActions(
+        syncService: syncService,
+        journalDb: journalDb,
+        reads: DayAgentPlanReads(agentRepository: agentRepository),
+        taskAgentService: taskAgentService,
+        domainLogger: MockDomainLogger(),
+        onPersistedStateChanged: notified.add,
+        taskFactory:
+            ({
+              required title,
+              required categoryId,
+              required now,
+              estimateMinutes,
+              due,
+              profileId,
+            }) async {
+              createdTasks.add((
+                title: title,
+                categoryId: categoryId,
+                estimateMinutes: estimateMinutes,
+              ));
+              return factoryResult == null
+                  ? _task(id: 'task-new', title: title, categoryId: categoryId)
+                  : factoryResult!();
+            },
+      );
 
   DayPlanEntity seedPlan(List<PlannedBlock> blocks) {
     final plan = AgentDomainEntity.dayPlan(
@@ -452,6 +458,58 @@ void main() {
   });
 
   group('createTaskForBlock', () {
+    test("starts the category's default agent on the new task at once — the "
+        'user asked for this task', () async {
+      seedPlan([_standalone()]);
+      when(() => journalDb.getCategoryById('work')).thenAnswer(
+        (_) async => EntityDefinition.categoryDefinition(
+          id: 'work',
+          createdAt: _now,
+          updatedAt: _now,
+          name: 'Work',
+          vectorClock: null,
+          private: false,
+          active: true,
+          defaultTemplateId: 'template-work',
+        ) as CategoryDefinition,
+      );
+      final taskAgentService = MockTaskAgentService();
+      when(
+        () => taskAgentService.createTaskAgent(
+          taskId: any(named: 'taskId'),
+          templateId: any(named: 'templateId'),
+          profileId: any(named: 'profileId'),
+          setupOrigin: any(named: 'setupOrigin'),
+          setupOriginEntityId: any(named: 'setupOriginEntityId'),
+          allowedCategoryIds: any(named: 'allowedCategoryIds'),
+          awaitContent: any(named: 'awaitContent'),
+          automaticUpdatesEnabled: any(named: 'automaticUpdatesEnabled'),
+        ),
+      ).thenAnswer(
+        (_) async => makeTestIdentity(id: 'agent-1', agentId: 'agent-1'),
+      );
+
+      await actions(taskAgentService: taskAgentService).createTaskForBlock(
+        agentId: _agentId,
+        dayId: _dayId,
+        blockId: 'block-plain',
+      );
+
+      verify(
+        () => taskAgentService.createTaskAgent(
+          taskId: 'task-new',
+          templateId: 'template-work',
+          profileId: any(named: 'profileId'),
+          setupOrigin: AgentInferenceSetupOrigin.categorySnapshot,
+          setupOriginEntityId: 'work',
+          allowedCategoryIds: {'work'},
+          // ignore: avoid_redundant_argument_values
+          awaitContent: false,
+          automaticUpdatesEnabled: any(named: 'automaticUpdatesEnabled'),
+        ),
+      ).called(1);
+    });
+
     test('links on the plan as it is after the task exists', () async {
       seedPlan([_standalone()]);
       // Another writer changes the plan while the task is being created.

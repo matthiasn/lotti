@@ -34,6 +34,19 @@ final dayAgentProvider = Provider<DayAgentInterface>((ref) {
   );
 });
 
+/// The task proposal a planner reply carries, by day and id, decided or
+/// not — refreshed like [currentDraftPlanProvider].
+final FutureProviderFamily<DayTaskProposal?, (DateTime, String)>
+taskProposalProvider = FutureProvider.autoDispose
+    .family<DayTaskProposal?, (DateTime, String)>((ref, key) {
+      final (date, id) = key;
+      final agent = ref.watch(dayAgentProvider);
+      ref
+        ..watch(agentUpdateStreamProvider(dayAgentIdForDate(date)))
+        ..watch(agentUpdateStreamProvider(agentNotification));
+      return agent.taskProposalForId(date, id);
+    });
+
 /// Currently persisted `DraftPlan` for the given date, if any. Re-runs
 /// whenever the underlying day-agent emits an update (parsed items,
 /// drafted plan, etc.) so the routing layer flips from Capture → Day

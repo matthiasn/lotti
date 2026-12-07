@@ -22,7 +22,22 @@ class RecordingDayAgent implements DayAgentInterface {
     this.uncommitError,
     this.blockActionError,
     this.createdTaskNotLinked = false,
-  });
+    Map<String, DayTaskProposal>? taskProposals,
+    this.taskProposalError,
+  }) : taskProposals = taskProposals ?? {};
+
+  /// The task proposals [taskProposalForId] serves, by id; a verdict or a
+  /// new category replaces the entry as the real agent would.
+  final Map<String, DayTaskProposal> taskProposals;
+
+  /// When set, [resolveTaskProposal] and [recategorizeTaskProposal] throw it.
+  final Error? taskProposalError;
+
+  /// `(id, create)` for every verdict on a task proposal, in order.
+  final List<({String id, bool create})> taskProposalVerdicts = [];
+
+  /// `(id, categoryId)` for every proposal filed under another category.
+  final List<({String id, String categoryId})> taskProposalCategories = [];
 
   /// When true, [createTaskForBlock] reports a task it created but could not
   /// link (`CreatedTaskNotLinkedException`).
@@ -266,6 +281,45 @@ class RecordingDayAgent implements DayAgentInterface {
   @override
   Future<PlanDiff?> diffForId(DateTime date, String changeSetId) async =>
       diff?.id == changeSetId ? diff : null;
+
+  @override
+  Future<DayTaskProposal?> taskProposalForId(
+    DateTime date,
+    String id,
+  ) async => taskProposals[id];
+
+  @override
+  Future<String?> resolveTaskProposal(
+    DateTime date,
+    String id, {
+    required bool create,
+  }) async {
+    taskProposalVerdicts.add((id: id, create: create));
+    if (taskProposalError case final error?) throw error;
+    final proposal = taskProposals[id]!;
+    final createdTaskId = create ? 'created-$id' : null;
+    taskProposals[id] = DayTaskProposal(
+      id: id,
+      title: proposal.title,
+      category: proposal.category,
+      decision: create
+          ? PlanDiffChangeDecision.accepted
+          : PlanDiffChangeDecision.rejected,
+      reason: proposal.reason,
+      createdTaskId: createdTaskId,
+    );
+    return createdTaskId;
+  }
+
+  @override
+  Future<void> recategorizeTaskProposal(
+    DateTime date,
+    String id,
+    String categoryId,
+  ) async {
+    taskProposalCategories.add((id: id, categoryId: categoryId));
+    if (taskProposalError case final error?) throw error;
+  }
 
   @override
   Future<

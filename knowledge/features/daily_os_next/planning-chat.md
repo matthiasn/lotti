@@ -60,6 +60,18 @@ sources:
     resource: ../../../docs/adr/0181-each-days-plan-is-a-chat-with-its-planner.md
     title: ADR 0181 — Each day's plan is a chat with its planner
     last_modified: 2026-12-06
+  - id: task-proposals
+    resource: ../../../lib/features/daily_os_next/agents/service/day_agent_task_proposals.dart
+    title: DayAgentTaskProposals — a task the chat proposes, created on Create
+    last_modified: 2026-12-07
+  - id: task-proposal-card
+    resource: ../../../lib/features/daily_os_next/ui/widgets/day_chat_task_proposal.dart
+    title: DayChatTaskProposal — Create task or Skip, and the category before it
+    last_modified: 2026-12-07
+  - id: adr-0182
+    resource: ../../../docs/adr/0182-day-chat-proposes-tasks-for-the-user-to-create.md
+    title: ADR 0182 — The day chat proposes tasks for the user to create
+    last_modified: 2026-12-07
 ---
 
 A day's plan is a conversation with that day's agent
@@ -67,7 +79,8 @@ A day's plan is a conversation with that day's agent
 The user says what the day needs; the planner answers in the chat and writes
 the plan with its own tools, and the plan shows on the Day page beside the
 conversation. Evening planning is tomorrow's chat; a check-in during the day
-is one more message in today's. ADR 0181 records the decision.
+is one more message in today's. ADR 0181 records the decision; ADR 0182
+has a new task proposed for the user to create rather than made.
 
 # A turn
 
@@ -130,10 +143,14 @@ Where they disagree with the general planning guidance, the chat rules win:
 - **Work is planned as tasks.** A block for work in `openTasks` carries its
   `taskId` and lasts its estimate; `match_to_corpus` (whose matches carry
   `estimateMinutes` too) finds what the list lacks, and only then
-  `create_task_from_phrase` makes one, in the `categories` entry whose name
-  fits; the closest when none clearly does, named in the reply. The tool
-  refuses a category id that is not allowed or does not exist (deleted, or
-  never synced to this device), so no task lands in a category nobody sees.
+  `propose_task` proposes one, in the `categories` entry whose name fits;
+  the closest when none clearly does, named in the reply so the user can
+  change it. It creates nothing (see [A proposed task](#a-proposed-task)), so
+  the reply never says the task exists, and the planner places its block by
+  title with no `taskId`. The tool refuses a category id that is not allowed
+  or does not exist (deleted, or never synced to this device), so no task is
+  proposed in a category nobody sees. A chat wake does not have
+  `create_task_from_phrase`; capture triage keeps it.
 - **What the user names is the plan.** Other open work, even a task due that
   day, goes in the reply's one question rather than in the plan. When they
   name nothing, the planner plans exactly `fitsAvailable`.
@@ -154,7 +171,7 @@ Where they disagree with the general planning guidance, the chat rules win:
   alone. A fixed time already past on the plan's own day is refused by the
   parser ("must not start before current time"), so the prompt has the
   planner add no block for it and offer the next open time; with no
-  categories at all it creates no task and asks the user to add one.
+  categories at all it proposes no task and asks the user to add one.
 
 The model broke the first three however plainly the prompt put them, so a chat
 draft is checked before it is written (`DayChatContext.checkDraft`, called by
@@ -180,16 +197,17 @@ forced last request cannot end the wake with no answer.
 The strategy keeps one reply (a held one may be replaced once) as its
 `chatReply`: the words, the up to three `quick_replies` the model offered for a
 question with a few likely answers (`dayChatQuickReplies`: trimmed, each once),
-and the ids of the tasks a successful `create_task_from_phrase` made this wake.
+and the ids of the change sets and task proposals it proposed this wake.
 The workflow writes it as an
 `action` row with `toolName: reply_to_user`, the wake's run key and
 `operationId` set to the first answered turn, under ids derived from the run
 (`dayChatReplyId`), so a retried write lands once. Its payload holds the words
 (`text`) and the surface that draws them (`surface`, `dayChatReplySurface`): an
 A2UI `createSurface` of the shared agent reply catalog — `Text`, then
-`Proposals` with the change sets the turn proposed, then `MadeTasks` with the
-made tasks' ids, then `QuickReplies` — each left out when the turn has none.
-The app writes the change-set and task ids; the model only names options. A chat wake that stops
+`Proposals` with the change sets and task proposals the turn proposed, then
+`QuickReplies` — each left out when the turn has none. (Replies written before
+ADR 0182 also carry `MadeTasks`, the ids of tasks the chat made; they still
+draw.) The app writes the ids; the model only names options. A chat wake that stops
 without `reply_to_user` is asked once more with only that tool offered and
 forced, as a drafting wake is for `draft_day_plan`; if it still does not
 answer, the wake fails (`MissingChatReplyException`) and the turn shows Retry
@@ -223,7 +241,8 @@ A reply with a stored surface (`AgentChatMessage.surface`, read by the chat
 projection) is drawn through the front chat's own pieces: one
 `AgentReplySurfaces` of `agentReplyCatalog` over the thread, and the view's
 `replyBodyBuilder` putting each reply's `A2uiSurface` in an
-`AgentReplyScope`. `MadeTasks` is one card of `DayChatTaskRow`s: the task's
+`AgentReplyScope`. A created task proposal, and an older reply's `MadeTasks`,
+draw as `DayChatTaskRow`s: the task's
 category as the shared `CategoryCrumb`, so a task filed in the wrong category
 moves right there (a move between categories, so it starts no agent), over the
 task's `LinkedTaskRow`, which opens it; the row reads the task live and reads
@@ -231,9 +250,11 @@ it again after a move; the pane keeps every made task's preview watched while
 it is open, so a row scrolled back draws at once instead of collapsing while it
 reloads. A tapped quick reply is sent as the user's next turn in
 its own words, only under the latest reply and not while a turn is in flight.
-`Proposals` lists the change sets the turn proposed (the strategy reads each
-`changeSetId` from `propose_plan_diff`'s output): each is a
-`DayChatProposal`, read live from `pendingPlanDiffsProvider(day)`, so every
+`Proposals` lists what the turn proposed (the strategy reads each
+`changeSetId` from `propose_plan_diff`'s output and each `proposalId` from
+`propose_task`'s): each is a `DayChatProposal`. An id with the `day_task:`
+prefix is a task proposal and draws as a `DayChatTaskProposal` (below); any
+other is a plan change, read live from `pendingPlanDiffsProvider(day)`, so every
 change shows under the reply that proposed it as a `DiffRow` — Accept and
 Reject while it waits, how it was decided after. Under the thread,
 `_ProposedChanges` lists only the pending changes no reply carries (proposed
@@ -264,7 +285,41 @@ Ways in:
 - the Front door's day action, which sends the words to today's chat and opens
   it (see [front agent](../front_agent.md)).
 
-# The banner
+# A proposed task
+
+```mermaid
+stateDiagram-v2
+    [*] --> Pending: propose_task
+    Pending --> Pending: category changed
+    Pending --> Created: Create task
+    Pending --> Skipped: Skip
+    Created --> [*]
+    Skipped --> [*]
+```
+
+`propose_task` (`DayAgentTaskProposals.propose`) writes one change set keyed
+to the day, not the plan: id `day_task:<uuid>`, `taskId` the day id
+(`dayplan-YYYY-MM-DD`), one item with tool `create_task` and the title,
+category id and, when given, estimate, due date and reason as its args.
+Plan-diff reads filter on the plan's id, so they never see it.
+
+`DayChatTaskProposal` reads it through `taskProposalProvider` and draws it as
+a `DiffRow` of kind `newTask` — "New task", the title, the category and why —
+with Create task and Skip. While it waits, its category is a chip that opens
+the category picker; the pick rewrites the item's `categoryId` (`recategorize`,
+refused for a category the day agent may not use or once decided).
+
+Create (`resolve` with `create: true`) creates the task through
+`DayAgentBlockActions.createTask` — the same path as making a block a task:
+the category's default profile, then the category's default agent started on
+it (`assignCategoryDefaultTaskAgent`, not awaited for content). It then ties
+every block of the plan with no task whose title matches the proposal's
+(trimmed, case ignored) to the new task, records the task id in the item's
+`createdTaskId`, and the card becomes that task's `DayChatTaskRow`. Skip
+creates nothing. Either verdict sets the item confirmed or rejected and
+writes a `changeDecision` in the same transaction; a decided proposal is
+refused a second verdict.
+
 
 The "Plan tomorrow" banner is a `goalNudge` row owned by the planner agent,
 id `evening_plan_nudge:<dayId>:start` — one per plan day, the same on every
@@ -353,6 +408,12 @@ made on — the day before the plan day, or today for a plan made further ahead
   → draft → refine outbox jobs of [capture and planning](capture-and-planning.md)
   are no longer enqueued by the app; queued ones still drain, and the planner
   evaluation still drives them.
+- **A proposed task's block is tied by title, once.** Create ties the plan's
+  task-less blocks of the same title. On a committed day where that block is
+  itself a pending change, Create before Accept ties nothing, and the
+  accepted block stays without its task. The planner also does not see its
+  earlier pending proposals, so only the prompt keeps it from proposing the
+  same task twice.
 
 # Related
 

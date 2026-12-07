@@ -736,7 +736,10 @@ DateTime? _optionalDateTime(Object? raw) {
   return DateTime.tryParse(raw.trim());
 }
 
-DateTime? _dueFromAnchor(String? raw, DateTime now) {
+/// The due date a `dueAnchor` names — `today`, `tomorrow` or an ISO-8601
+/// date-time — relative to [now]; null for none. Throws
+/// [DayAgentCaptureException] for anything else.
+DateTime? dueFromAnchor(String? raw, DateTime now) {
   if (raw == null) return null;
   final trimmed = raw.trim();
   final due = switch (trimmed.toLowerCase()) {

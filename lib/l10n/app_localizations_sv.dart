@@ -5374,6 +5374,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsNextRefineDiffMoved => 'Flyttad';
 
   @override
+  String get dailyOsNextRefineDiffNewTask => 'Ny uppgift';
+
+  @override
   String get dailyOsNextRenameFailed => 'Kunde inte byta namn – försöka igen.';
 
   @override
@@ -5584,6 +5587,12 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get dailyOsPlannerChatTitle => 'Planerare';
+
+  @override
+  String get dailyOsPlannerTaskProposalCreate => 'Skapa uppgift';
+
+  @override
+  String get dailyOsPlannerTaskProposalSkip => 'Hoppa över';
 
   @override
   String get dailyOsSettingsChooseModelDescription =>

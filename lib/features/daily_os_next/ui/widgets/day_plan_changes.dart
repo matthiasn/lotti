@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_chat_task_proposal.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/diff_row.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
@@ -102,9 +104,10 @@ class _DayPlanChangesState extends ConsumerState<DayPlanChanges> {
   }
 }
 
-/// The change set [proposalId] a planner reply proposed, as that reply's
-/// cards: read by id, decided or not, so a decision shows where it was made.
-/// Nothing once the set is gone.
+/// What a planner reply proposed under [proposalId], as that reply's cards:
+/// a change to the plan, or a new task ([DayChatTaskProposal]). Read by id,
+/// decided or not, so a decision shows where it was made; nothing once it is
+/// gone.
 class DayChatProposal extends ConsumerWidget {
   const new({required this.day, required this.proposalId, super.key});
 
@@ -113,6 +116,9 @@ class DayChatProposal extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    if (isDayTaskProposalId(proposalId)) {
+      return DayChatTaskProposal(day: day, proposalId: proposalId);
+    }
     final diff = ref.watch(planDiffProvider((day, proposalId))).value;
     return DayPlanChanges(day: day, diffs: [?diff]);
   }
