@@ -117,13 +117,15 @@ bool projectsRouteHidesBottomNav(BeamLocation<dynamic>? location) {
 }
 
 /// True when the GOALS beamer location points at a goal's own pages —
-/// the detail page, its chat, its check-in history, its edit wizard
+/// the detail page, its chat, its check-in history, its edit wizard, a
+/// check-in opened from the goal or from that history
 /// (`/goals/details/{id}/...`) or the create wizard (`/goals/create`).
 ///
 /// Every one of them is a terminal page that owns its bottom edge: the detail
 /// page's day-assessment sheet docks its `Record for <day>` CTA there, and
 /// both wizards pin their Continue band there, and the detail page and the
-/// check-in history dock the goal's action bar there. With the bar in place the
+/// check-in history dock the goal's action bar there, and an opened check-in
+/// docks its entry's action bar there. With the bar in place the
 /// blurred pill sits on top of that CTA. They slide the bar away for the same
 /// reason as [projectsRouteHidesBottomNav]. Pure function of router state.
 ///
@@ -145,6 +147,17 @@ bool goalsRouteHidesBottomNav(BeamLocation<dynamic>? location) {
           (segments[3] == 'chat' ||
               segments[3] == 'edit' ||
               segments[3] == 'timeline'),
+    5 =>
+      segments[1] == 'details' &&
+          segments[2].isNotEmpty &&
+          segments[3] == 'entries' &&
+          isUuid(segments[4]),
+    6 =>
+      segments[1] == 'details' &&
+          segments[2].isNotEmpty &&
+          segments[3] == 'timeline' &&
+          segments[4] == 'entries' &&
+          isUuid(segments[5]),
     _ => false,
   };
 }

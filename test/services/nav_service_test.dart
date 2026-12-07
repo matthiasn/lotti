@@ -814,6 +814,52 @@ void main() {
       expect(creationContextIdForRoute('/events/$event'), event);
     });
 
+    group('a check-in opened inside its goal', () {
+      const agent = '123e4567-e89b-12d3-a456-426614174000';
+      const entry = '223e4567-e89b-12d3-a456-426614174000';
+
+      test('opened from the goal page, the entry is the creation context', () {
+        expect(
+          creationContextIdForRoute('/goals/details/$agent/entries/$entry'),
+          entry,
+        );
+      });
+
+      test('opened from the history, the entry is the creation context', () {
+        expect(
+          creationContextIdForRoute(
+            '/goals/details/$agent/timeline/entries/$entry',
+          ),
+          entry,
+        );
+      });
+
+      test('a goal agent whose id is no uuid still yields the entry', () {
+        expect(
+          creationContextIdForRoute('/goals/details/goal-1/entries/$entry'),
+          entry,
+        );
+      });
+
+      test('an entry id that is no uuid yields no context', () {
+        expect(
+          creationContextIdForRoute('/goals/details/$agent/entries/nope'),
+          isNull,
+        );
+      });
+
+      test("the goal's other pages still yield no context", () {
+        for (final route in [
+          '/goals/details/$agent/timeline',
+          '/goals/details/$agent/chat',
+          '/goals/details/$agent/chat/entries/$entry',
+          '/goals/details/$agent/entries/$entry/more',
+        ]) {
+          expect(creationContextIdForRoute(route), isNull, reason: route);
+        }
+      });
+    });
+
     test('People routes yield no global creation context because BasicLink '
         'does not represent relationship ownership', () {
       expect(

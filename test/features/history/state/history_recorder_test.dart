@@ -64,6 +64,30 @@ void main() {
     expect(await recorded(), ['entry:e1 /journal/e1']);
   });
 
+  test('a check-in opened inside its goal is recorded as a visit to the '
+      "entry, at the entry's own route", () async {
+    const entry = '22222222-2222-4222-8222-222222222222';
+    fixture.selectTab(5);
+    fixture.goals.beamToNamed('/goals/details/a1');
+    // The tab coming forward is delivered first, and finds no entity on the
+    // goal page: what follows can only be recorded by the route listener.
+    await pumpEventQueue();
+    fixture.goals.beamToNamed('/goals/details/a1/entries/$entry');
+
+    // The goal page itself shows no entity; the check-in does.
+    expect(await recorded(), ['entry:$entry /journal/$entry']);
+  });
+
+  test("a check-in opened from the goal's history is recorded too", () async {
+    const entry = '22222222-2222-4222-8222-222222222222';
+    fixture.selectTab(5);
+    fixture.goals.beamToNamed('/goals/details/a1/timeline');
+    await pumpEventQueue();
+    fixture.goals.beamToNamed('/goals/details/a1/timeline/entries/$entry');
+
+    expect(await recorded(), ['entry:$entry /journal/$entry']);
+  });
+
   test('a tab index out of range is ignored', () async {
     fixture.selectTab(9);
     expect(await recorded(), isEmpty);

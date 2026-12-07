@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:lotti/database/history_db.dart';
+import 'package:lotti/utils/uuid.dart';
 
 /// What kind of entity a visit opened, which decides where its current title
 /// is read from and which section of the app it belongs to.
@@ -60,6 +61,10 @@ class HistoryTarget {
 /// A sub-page of an entity (a person's chat, a project's edit form) counts as
 /// a visit to the entity itself, recorded at the entity's main route, so
 /// returning from history lands on the entity rather than on a form.
+///
+/// A goal's own pages show no entity, but a check-in opened inside its goal
+/// (`/goals/details/<agent>[/timeline]/entries/<entry>`) shows that entry: it
+/// is a visit to the entry, recorded at the entry's own route.
 HistoryTarget? historyTargetForRoute(String route) {
   final segments = Uri.tryParse(route)?.pathSegments ?? const <String>[];
   if (segments.length < 2 || segments[1].isEmpty) return null;
@@ -85,6 +90,11 @@ HistoryTarget? historyTargetForRoute(String route) {
       HistoryEntityKind.dashboard,
       '/dashboards/$id',
     ),
+    'goals' when _isGoalCheckIn(segments) => HistoryTarget(
+      kind: HistoryEntityKind.entry,
+      entityId: segments.last,
+      route: '/journal/${segments.last}',
+    ),
     'habits' when segments.length == 3 && id == 'edit' => HistoryTarget(
       kind: HistoryEntityKind.habit,
       entityId: segments[2],
@@ -92,6 +102,21 @@ HistoryTarget? historyTargetForRoute(String route) {
     ),
     _ => null,
   };
+}
+
+/// Whether [segments] are a check-in opened inside its goal: over the goal
+/// page, or over its full check-in history. Only a uuid is an entry.
+bool _isGoalCheckIn(List<String> segments) {
+  if (segments[1] != 'details') return false;
+  final entriesAt = switch (segments.length) {
+    5 => 3,
+    6 when segments[3] == 'timeline' => 4,
+    _ => null,
+  };
+  return entriesAt != null &&
+      segments[2].isNotEmpty &&
+      segments[entriesAt] == 'entries' &&
+      isUuid(segments.last);
 }
 
 /// One stored visit.

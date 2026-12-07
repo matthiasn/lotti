@@ -107,6 +107,8 @@ class GoalTimelinePage extends ConsumerWidget {
           ),
           child: GoalCheckInTimeline(
             agentId: agentId,
+            // Back from a check-in opened here returns to this history.
+            fromTimeline: true,
             // The full history must reopen reflections exactly like the
             // inline preview — the same shared sheet, gated the same way.
             onOpenReflection: !(isActive && spec != null && progress != null)

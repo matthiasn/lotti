@@ -2301,7 +2301,10 @@ and in its body:
 - a reflection: its note, the verdict pill as the trailing control and the
   per-dimension count as the footer.
 
-A check-in row opens its journal entry; a reflection reopens its day's sheet.
+A check-in row opens its journal entry inside the Goals tab, stacked over the
+page it was tapped on (`goalCheckInPath`: `.../entries/<entry>` over the goal
+page, `.../timeline/entries/<entry>` over the full history), so back returns
+there rather than to the Logbook; a reflection reopens its day's sheet.
 The time chip (`GoalCheckInTimeChip`) is the check-in rows' trailing control.
 A row speaks as the person rows do — kind, time and the words, in one
 catalog message (`goalTimelineRowLabel`). Day headings past *Yesterday* come

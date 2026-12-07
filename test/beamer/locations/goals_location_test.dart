@@ -6,6 +6,7 @@ import 'package:lotti/features/goals/ui/pages/goal_agent_chat_page.dart';
 import 'package:lotti/features/goals/ui/pages/goal_agent_detail_page.dart';
 import 'package:lotti/features/goals/ui/pages/goal_timeline_page.dart';
 import 'package:lotti/features/goals/ui/pages/unified_goals_page.dart';
+import 'package:lotti/features/journal/ui/pages/entry_details_page.dart';
 import 'package:lotti/utils/goal_routes.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -41,7 +42,8 @@ void main() {
     }
 
     test(
-      'pathPatterns cover list, create, detail, edit, chat and timeline',
+      'pathPatterns cover list, create, detail, edit, chat, timeline and a '
+      'check-in opened from either',
       () {
         final location = GoalsLocation(
           RouteInformation(uri: Uri.parse('/goals')),
@@ -53,6 +55,8 @@ void main() {
           '/goals/details/:agentId/edit',
           '/goals/details/:agentId/chat',
           '/goals/details/:agentId/timeline',
+          '/goals/details/:agentId/entries/:entryId',
+          '/goals/details/:agentId/timeline/entries/:entryId',
         ]);
       },
     );
@@ -147,6 +151,125 @@ void main() {
       expect(edit.last.key, const ValueKey('goals-details-goal-1-edit'));
       final editPage = edit.last.child as CreateGoalAgentPage;
       expect(editPage.agentId, 'goal-1');
+    });
+
+    group('a check-in opened from a goal', () {
+      const entryId = '22222222-2222-4222-8222-222222222222';
+
+      testWidgets('from the goal page: stacked over the goal, so back '
+          'returns to the goal, not the Logbook', (tester) async {
+        const path = '/goals/details/goal-1/entries/$entryId';
+        final pages = await pagesFor(
+          tester,
+          path,
+          {'agentId': 'goal-1', 'entryId': entryId},
+        );
+
+        expect(pages.length, 3);
+        expect(pages[1].child, isA<GoalAgentDetailPage>());
+        expect(
+          pages.last.key,
+          const ValueKey('goals-details-goal-1-entry-$entryId'),
+        );
+        expect(pages.last.popToNamed, '/goals/details/goal-1');
+        final entry = pages.last.child as EntryDetailsPage;
+        expect(entry.itemId, entryId);
+        // Where the entry's action bar holds a take: this page, not the
+        // entry's Logbook route.
+        expect(entry.route, path);
+      });
+
+      testWidgets('from the history: stacked over the history, so back '
+          'returns to the history', (tester) async {
+        const path = '/goals/details/goal-1/timeline/entries/$entryId';
+        final pages = await pagesFor(
+          tester,
+          path,
+          {'agentId': 'goal-1', 'entryId': entryId},
+        );
+
+        expect(pages.length, 4);
+        expect(pages[1].child, isA<GoalAgentDetailPage>());
+        expect(pages[2].child, isA<GoalTimelinePage>());
+        expect(pages.last.popToNamed, '/goals/details/goal-1/timeline');
+        final entry = pages.last.child as EntryDetailsPage;
+        expect(entry.itemId, entryId);
+        expect(entry.route, path);
+      });
+
+      testWidgets('an entry id that is no uuid leaves the goal page on top', (
+        tester,
+      ) async {
+        final pages = await pagesFor(
+          tester,
+          '/goals/details/goal-1/entries/nope',
+          {'agentId': 'goal-1', 'entryId': 'nope'},
+        );
+        expect(pages.length, 2);
+        expect(pages.last.child, isA<GoalAgentDetailPage>());
+      });
+
+      testWidgets('an entry id that is no uuid leaves the history on top', (
+        tester,
+      ) async {
+        final pages = await pagesFor(
+          tester,
+          '/goals/details/goal-1/timeline/entries/nope',
+          {'agentId': 'goal-1', 'entryId': 'nope'},
+        );
+        expect(pages.length, 3);
+        expect(pages.last.child, isA<GoalTimelinePage>());
+      });
+
+      testWidgets('an entry id that reads like a goal action opens neither '
+          'the chat nor the editor', (tester) async {
+        for (final id in ['chat', 'edit']) {
+          final overGoal = await pagesFor(
+            tester,
+            '/goals/details/goal-1/entries/$id',
+            {'agentId': 'goal-1', 'entryId': id},
+          );
+          expect(overGoal.length, 2, reason: id);
+          expect(overGoal.last.child, isA<GoalAgentDetailPage>(), reason: id);
+
+          final overHistory = await pagesFor(
+            tester,
+            '/goals/details/goal-1/timeline/entries/$id',
+            {'agentId': 'goal-1', 'entryId': id},
+          );
+          expect(overHistory.length, 3, reason: id);
+          expect(overHistory.last.child, isA<GoalTimelinePage>(), reason: id);
+        }
+      });
+
+      testWidgets('an empty goal id is no goal: the plain list, no entry '
+          'page', (tester) async {
+        // Beamer matches `/goals/details//entries/<id>` and hands over an
+        // empty agent id rather than none.
+        for (final path in [
+          '/goals/details//entries/$entryId',
+          '/goals/details//timeline/entries/$entryId',
+        ]) {
+          final pages = await pagesFor(
+            tester,
+            path,
+            {'agentId': '', 'entryId': entryId},
+          );
+          expect(pages.length, 1, reason: path);
+          expect(pages.single.child, isA<UnifiedGoalsPage>(), reason: path);
+        }
+      });
+
+      testWidgets('a path that carries no goal at all builds the plain '
+          'list', (tester) async {
+        final pages = await pagesFor(
+          tester,
+          '/goals/details//entries/$entryId',
+          {'entryId': entryId},
+        );
+        expect(pages.length, 1);
+        expect(pages.single.child, isA<UnifiedGoalsPage>());
+      });
     });
   });
 }

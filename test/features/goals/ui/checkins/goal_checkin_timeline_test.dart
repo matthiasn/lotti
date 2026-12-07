@@ -63,6 +63,7 @@ void main() {
     ValueChanged<TriggerSkillParams>? onTrigger,
     GoalCheckInsLoad load = GoalCheckInsLoad.settled,
     String? goalRowId,
+    bool fromTimeline = false,
   }) => withClock(
     Clock.fixed(today.add(const Duration(hours: 3))),
     // The settle pump belongs INSIDE the fixed clock. The transcription-failure
@@ -78,6 +79,7 @@ void main() {
                 agentId: 'goal-1',
                 maxBeats: maxBeats,
                 onOpenReflection: onOpenReflection,
+                fromTimeline: fromTimeline,
               ),
             ),
           ),
@@ -687,10 +689,47 @@ void main() {
     await tester.tap(find.text('Ran 5k.'));
     await tester.pump();
 
-    // The logbook route for that entry, not a goal-local surface that would
-    // then have to reimplement editing and deletion — a note's and a
-    // recording's alike.
-    expect(routes, ['/journal/n1', '/journal/a1']);
+    // The entry's own page — not a goal-local surface that would then have
+    // to reimplement editing and deletion — but inside the Goals tab, over
+    // the goal, so back returns to the goal instead of the Logbook. A note's
+    // and a recording's alike.
+    expect(routes, [
+      '/goals/details/goal-1/entries/n1',
+      '/goals/details/goal-1/entries/a1',
+    ]);
+  });
+
+  testWidgets('on the history page a check-in opens over the history, so '
+      'back returns to the history', (tester) async {
+    await pump(
+      tester,
+      [
+        GoalTextCheckIn(
+          JournalEntry(
+            meta: meta('n1', today),
+            entryText: const EntryText(plainText: 'Gym bag is packed.'),
+          ),
+        ),
+        GoalAudioCheckIn(
+          audio('a1', today.add(const Duration(hours: 1)), transcript: 'Ran.'),
+        ),
+      ],
+      fromTimeline: true,
+    );
+
+    final routes = <String>[];
+    beamToNamedOverride = routes.add;
+    addTearDown(() => beamToNamedOverride = null);
+
+    await tester.tap(find.text('Gym bag is packed.'));
+    await tester.pump();
+    await tester.tap(find.text('Ran.'));
+    await tester.pump();
+
+    expect(routes, [
+      '/goals/details/goal-1/timeline/entries/n1',
+      '/goals/details/goal-1/timeline/entries/a1',
+    ]);
   });
 
   testWidgets('an older day carries its date, not a relative word', (

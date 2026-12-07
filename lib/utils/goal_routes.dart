@@ -35,3 +35,19 @@ String goalEditPath(String agentId) => '${goalDetailPath(agentId)}/edit';
 /// The full check-in timeline for [agentId] — the phone's "see all" route.
 String goalTimelinePath(String agentId) =>
     '${goalDetailPath(agentId)}/timeline';
+
+/// A check-in's own entry, opened from [agentId]'s goal.
+///
+/// The entry stays inside the Goals tab, stacked over the page it was tapped
+/// on — the goal page, or its full check-in history when [fromTimeline] — so
+/// back returns there rather than switching to the Logbook.
+String goalCheckInPath(
+  String agentId,
+  String entryId, {
+  bool fromTimeline = false,
+}) {
+  final parent = fromTimeline
+      ? goalTimelinePath(agentId)
+      : goalDetailPath(agentId);
+  return '$parent/entries/$entryId';
+}

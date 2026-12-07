@@ -226,7 +226,9 @@ Habit completions count only real successes for goals (goal criteria ignore
 skips), and the page reads the category-unfiltered habit buckets so it never
 inherits the Habits tab's hidden category filter. `GoalsLocation` is the
 sole host of the detail, chat and wizard pages under `/goals/...`, built by
-the plain path helpers in `ui/goal_routes.dart`. (The never-released Goal
+the plain path helpers in `lib/utils/goal_routes.dart`. A check-in tapped on
+the goal page or in its history opens its entry there too, over that page,
+so back returns to the goal rather than to the Logbook. (The never-released Goal
 Agents tab that hosted the same pages under `/agents/...` behind
 `enable_agents_page` was removed after the unified surface landed.)
 Typed dimension cards preserve the evaluator's configured aggregation
