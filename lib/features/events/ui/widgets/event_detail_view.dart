@@ -118,8 +118,9 @@ class EventDetailView extends StatelessWidget {
   /// null the photo is part of its row and opens the entry like the rest.
   final ValueChanged<String>? onOpenPhoto;
 
-  /// Opens a linked task's detail page (receives the task id). When null (or a
-  /// row has no id) the task rows render as static.
+  /// Opens a linked task's detail page (receives the task id). When null a
+  /// row opens its task the way the task page's linked tasks do
+  /// (`LinkedTaskRow`'s own navigation), so its chevron is never a dead end.
   final ValueChanged<String>? onOpenTask;
 
   /// Provider-backed AI summary card injected by the page (the event agent's
