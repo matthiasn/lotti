@@ -10,12 +10,12 @@ stale_after: 2027-02-01
 sources:
   - id: eval
     resource: ../../../test/features/daily_os_next/eval
-    title: Day-planning eval framework and live runner
-    last_modified: 2026-10-04
+    title: Day-planning eval framework and live runners
+    last_modified: 2026-12-07
   - id: integration
     resource: ../../../test/features/daily_os_next/integration
     title: Full durable multi-agent integration fixtures
-    last_modified: 2026-10-06
+    last_modified: 2026-12-07
   - id: benchmark
     resource: ../../../test/features/daily_os_next/benchmark
     title: Storage and full-workflow aged-corpus benchmarks
@@ -772,6 +772,45 @@ default GLM 5.2 matrix rather than emitting an empty successful report.
 There are two live eval paths on purpose: the quality matrix isolates drafting
 behavior for comparable scoring, while the full journey measures latency and
 instruction survival across capture, selection, drafting and coordination.
+
+# The planning-chat runner
+
+`day_planner_chat_eval_live_test.dart` talks to the planner the way the
+[planning chat](planning-chat.md) does: every turn goes through
+`DayPlannerChatService` into a real chat wake on the pipeline harness. A case
+(`day_planner_chat_eval_cases.dart`) is one conversation — a first turn that
+should draft the day, then, once the day is committed, a change request that
+should come back as a proposal. The four cases cover a morning check-in with
+fixed times, an overcommitted afternoon, planning tomorrow the evening before,
+and "plan tomorrow for me" with nothing named.
+
+```sh
+set -a; source .env; set +a
+LOTTI_DAY_CHAT_EVAL_LIVE=1 DAY_CHAT_EVAL_PROVIDER_TYPE=mistral \
+DAY_CHAT_EVAL_MODEL=deepseek-v4-1-flash-1017 \
+  fvm flutter test \
+  test/features/daily_os_next/eval/day_planner_chat_eval_live_test.dart
+```
+
+The Gym runs it as the `day-chat` suite (default adapter). `passed` is the
+objective checks: both turns answered, a plan drafted, the case's `mustPlace`
+tasks placed, nothing unrelated placed, the user's fixed times kept, planned
+work within capacity where the planner chooses the amount, and the follow-up
+proposed. Whether a reply is any good is not scored: the artifact carries the
+whole conversation, the drafted blocks, the proposed changes and every tool
+answer the model got, for a judge to read.
+
+Three harness details are load-bearing:
+
+- **The clock moves.** A manual wake's run key hashes its enqueue time, so a
+  frozen clock gives both turns one key and the second reply overwrites the
+  first. Each case starts at its hour and advances in real time.
+- **`match_to_corpus` can find something.** `seedScenarioCorpus` takes the
+  harness's `Fts5Db` and answers it from the seeded tasks — every word of the
+  phrase must match a title word, by prefix, as FTS5's implicit AND would.
+- **Tool answers are kept.** The workflow deletes its conversation at the end
+  of a wake; the runner's recorder copies the messages first, since the agent
+  log keeps a tool's result only as "a result happened".
 
 # The storage benchmark
 

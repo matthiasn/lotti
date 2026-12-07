@@ -15,7 +15,7 @@ sources:
   - id: context
     resource: ../../../lib/features/daily_os_next/agents/service/day_agent_chat_context_service.dart
     title: DayChatContext — what a chat wake sees
-    last_modified: 2026-12-06
+    last_modified: 2026-12-07
   - id: controller
     resource: ../../../lib/features/daily_os_next/state/day_planner_chat_controller.dart
     title: DayPlannerChatController and the open state
@@ -105,18 +105,32 @@ as the `<day_chat>` prompt section:
 | `preferredName` | the name set in *Settings → Daily OS*, when there is one |
 | `appointments` | the day's events still on, by start |
 | `leftovers` | the previous day's carry-over, once that day has begun |
+| `openTasks` | the user's open work as the capture wake's corpus has it — overdue and due first, then in progress — with estimates and blockers (`buildTaskCorpusSnapshot`) |
 | `planCommitted`, `plan` | the day plan as it stands |
 
 The prompt's day-chat rules tell the planner to act before it answers:
 `draft_day_plan` with the complete block list while the plan is a draft,
-`propose_plan_diff` once it is committed, `create_task_from_phrase` for work
-with no task yet — then `reply_to_user` exactly once. The strategy keeps the
+`propose_plan_diff` once it is committed — then `reply_to_user` exactly once.
+Where they disagree with the general planning guidance, the chat rules win:
+
+- **Work is planned as tasks.** A block for work in `openTasks` carries its
+  `taskId` and lasts its estimate; `match_to_corpus` (whose matches carry
+  `estimateMinutes` too) finds what the list lacks, and only then
+  `create_task_from_phrase` makes one.
+- **What the user names is the plan.** Other open work, even a task due that
+  day, goes in the reply's one question rather than in the plan. When they
+  name nothing, the planner plans from `openTasks` until capacity is full.
+- **No invented times, no redrafting to fit.** A task has a fixed time only
+  when the user gave one or an appointment carries it; a day over capacity is
+  said in the reply, not redrafted. The strategy keeps the
 first non-empty reply and refuses a second; the workflow writes it as an
 `action` row with `toolName: reply_to_user`, the wake's run key and
 `operationId` set to the first answered turn, under ids derived from the run
-(`dayChatReplyId`), so a retried write lands once. A chat wake that ends
-without `reply_to_user` fails (`MissingChatReplyException`), so the turn shows
-Retry instead of passing as answered.
+(`dayChatReplyId`), so a retried write lands once. A chat wake that stops
+without `reply_to_user` is asked once more with only that tool offered and
+forced, as a drafting wake is for `draft_day_plan`; if it still does not
+answer, the wake fails (`MissingChatReplyException`) and the turn shows Retry
+instead of passing as answered.
 
 A chat wake is never skipped as a stale planning day: the user asked.
 
@@ -137,7 +151,9 @@ it can close itself, a close button. Under the thread, `_ProposedChanges`
 lists every pending change of `pendingPlanDiffsProvider(day)` as a `DiffRow`;
 Accept and Reject resolve that one change (`acceptDiff` / `revertDiff` with
 `PlanDiffChange.itemIndex`, its index among the stored change set's items) and
-reload the diffs and the plan. `pendingPlanDiffsForDay` keeps a set's decided
+reload the diffs and the plan. `propose_plan_diff` drops a move that leaves its
+block as it is, so no card asks about nothing, and refuses a proposal made
+only of such moves. `pendingPlanDiffsForDay` keeps a set's decided
 items in place for that reason: renumbering after a decision would resolve the
 wrong change. The list is capped at a third of the
 screen so the thread keeps the pane.
@@ -253,3 +269,5 @@ made on — the day before the plan day, or today for a plan made further ahead
 - [Wake context and prompt](wake-prompt.md) — where `<day_chat>` sits.
 - [Goal agents](../goals.md) — Phase A, and goals that follow goals.
 - [Banner nudges](../nudges.md) — the dock the banner shows in.
+- [Evaluation](evaluation.md#the-planning-chat-runner) — the live runner and
+  the Gym's `day-chat` suite.
