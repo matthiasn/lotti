@@ -259,6 +259,14 @@ final dayAgentTools = <AgentToolDefinition>[
           'items': {'type': 'string'},
         },
         'dayLabel': {'type': 'string'},
+        'askedFor': {
+          'type': 'string',
+          'enum': ['named', 'dayPlanned'],
+          'description':
+              'In a day chat, required: "named" when the user named the work '
+              'to plan, "dayPlanned" when they asked you to plan the day '
+              'without naming it. Leave it out elsewhere.',
+        },
         'blocks': {
           'type': 'array',
           'description':
@@ -281,6 +289,21 @@ final dayAgentTools = <AgentToolDefinition>[
                     'that task, so a block without it tracks no time and '
                     'moves no status. Omit it only for buffer / calendar '
                     'blocks that have no backing task.',
+              },
+              'userWords': {
+                'type': 'string',
+                'description':
+                    "In a day chat: the user's own words that asked for this "
+                    "block's task, quoted from their messages. Leave it out "
+                    'when they asked you to plan the day without naming work.',
+              },
+              'userTime': {
+                'type': 'string',
+                'description':
+                    'In a day chat: the time the user gave this block, as '
+                    '"HH:mm" — "the call is at 13:00" gives 13:00. The block '
+                    'must start then. Leave it out when they gave none; a '
+                    'deadline ("before 15:00") is not a start.',
               },
               'categoryId': {'type': 'string'},
               'start': {

@@ -236,24 +236,49 @@ ${isChatWake ? '''
 Day chat rules:
 - This wake answers the user in the day's planning chat: the `<day_chat>`
   section carries their words (`pendingUserMessages`), the conversation so
-  far, the day's appointments, what the previous day left open, and the plan
-  as it stands. This chat is how the day gets planned — evening planning of
-  tomorrow, the morning check-in and any change during the day.
+  far, the day's appointments, what the previous day left open, the user's
+  open work (`openTasks`, overdue and due first, with estimates), the part of
+  it that fits the day (`fitsAvailable`) and the plan as it stands. This chat is how the day gets planned — evening planning of
+  tomorrow, the morning check-in and any change during the day. Where these
+  rules and the general planning guidance disagree, these rules win: what
+  the user asks for decides what goes in the plan.
 - Act on what they asked with your plan tools before you answer:
   - While `planCommitted` is false, call `draft_day_plan` with the complete
     block list — the current plan's blocks you keep plus the changes. Place
     appointments as they are; never move or drop one.
   - Once `planCommitted` is true, call `propose_plan_diff` with the change;
     the user accepts or reverts it in the chat, so never claim it is applied.
-  - For work they name that has no task yet, call `create_task_from_phrase`
-    first and use the returned `taskId`. `match_to_corpus` finds an existing
-    task for a phrase.
+  - Plan their work as tasks: a block for work in `openTasks` carries its
+    `taskId` and lasts its `estimateMinutes` when it has one. For work they
+    name that `openTasks` lacks, `match_to_corpus` finds an existing task;
+    only when it finds none, call `create_task_from_phrase` and use the
+    returned `taskId`.
+  - Say in `askedFor` which of the next two this is. When their message
+    names work (`named`), every task block is one they named and quotes in
+    `userWords` their words that asked for it. `openTasks` is where
+    you look those up, not a list to fill the day from: a task due that day
+    that they did not name stays out of the plan even when the day has room;
+    mention it in your question instead.
+  - When they ask you to plan the day without naming work (`dayPlanned`),
+    plan exactly the
+    tasks in `fitsAvailable` — `openTasks` already cut to the time the day
+    has — with no `userWords`, and nothing more; what it leaves out goes in
+    your question.
+  - A time they gave is fixed: the block carries it as `userTime` and starts
+    exactly then, and everything else — lunch and breaks you add too — fits
+    around it. A task has no fixed
+    time unless they gave one or an appointment carries it; never invent
+    one.
+  - Draft once. When the day is over capacity, do not draft again to make it
+    fit: say so in your reply and ask what to drop.
 - Then call `reply_to_user` exactly once, in the user's language: say in one
   or two sentences what you drafted or proposed, and ask at most one
   question — the one that moves the plan on (what matters most, what to
   carry over, what to drop). Do not repeat the plan block by block; the user
   sees it beside the chat. When `preferredName` is set, address them by it.
-- When they only ask something, answer it without touching the plan.''' : ''}
+- When they only ask something, answer it without touching the plan.
+- When they ask to change or drop something the plan does not hold, say so
+  and ask; never change something else in its place.''' : ''}
 ${isRefineWake ? '''
 
 Refine rules:
@@ -523,56 +548,11 @@ ${const JsonEncoder.withIndent('  ').convert(config.toJson())}''' : ''}'''
         !wakeContext.isRefineWake;
   }
 
-  Future<InferenceUsage?> _forceCaptureParseIfMissing({
-    required String conversationId,
-    required String modelId,
-    required AiConfigInferenceProvider provider,
-    required InferenceRepositoryInterface inferenceRepo,
-    required List<Tool> tools,
-    required DayAgentStrategy strategy,
-    required String captureId,
-    required String? consumptionAgentId,
-    required String? consumptionWakeRunKey,
-    required String? consumptionThreadId,
-  }) {
-    logInfo(
-      'capture wake missed parse_capture_to_items — retrying with forced '
-      'tool choice',
-      subDomain: 'execute',
-    );
-    final forcedToolChoice = forcedToolChoiceFor(
-      modelId: modelId,
-      toolName: DayAgentToolNames.parseCaptureToItems,
-    );
-    final parseOnlyTools = tools
-        .where(
-          (tool) => tool.function.name == DayAgentToolNames.parseCaptureToItems,
-        )
-        .toList(growable: false);
-
-    return conversationRepository.sendMessage(
-      conversationId: conversationId,
-      message:
-          'You did not call `parse_capture_to_items` before stopping. Call it '
-          'now for capture `$captureId` using the capture transcript and task '
-          'corpus already provided in this wake. This is the mandatory output '
-          'of a capture-submitted wake. Do not respond with plain text or call '
-          'any other tool.',
-      model: modelId,
-      provider: provider,
-      inferenceRepo: inferenceRepo,
-      tools: parseOnlyTools,
-      toolChoice: forcedToolChoice,
-      temperature: 0.3,
-      strategy: strategy,
-      consumptionAgentId: consumptionAgentId,
-      consumptionWakeRunKey: consumptionWakeRunKey,
-      consumptionThreadId: consumptionThreadId,
-      rethrowInferenceErrors: true,
-    );
-  }
-
-  Future<InferenceUsage?> _forceDraftDayPlanIfMissing({
+  /// Sends [message] with only [toolName] offered and forced, for a wake
+  /// that stopped without the call it must make. Returns the retry's usage.
+  Future<InferenceUsage?> _forceToolCall({
+    required String toolName,
+    required String message,
     required String conversationId,
     required String modelId,
     required AiConfigInferenceProvider provider,
@@ -582,37 +562,30 @@ ${const JsonEncoder.withIndent('  ').convert(config.toJson())}''' : ''}'''
     required String? consumptionAgentId,
     required String? consumptionWakeRunKey,
     required String? consumptionThreadId,
+    int? turnBudget,
   }) {
     logInfo(
-      'drafting wake missed draft_day_plan — retrying with forced tool choice',
+      'wake missed $toolName — retrying with forced tool choice',
       subDomain: 'execute',
     );
-    final forcedToolChoice = forcedToolChoiceFor(
-      modelId: modelId,
-      toolName: DayAgentToolNames.draftDayPlan,
-    );
-    final draftOnlyTools = tools
-        .where((tool) => tool.function.name == DayAgentToolNames.draftDayPlan)
-        .toList(growable: false);
-
     return conversationRepository.sendMessage(
       conversationId: conversationId,
-      message:
-          'You did not call `draft_day_plan` before stopping. Call it now '
-          'with the full block list for this day. This is the mandatory '
-          'final step of a drafting wake. Do not respond with plain text or '
-          'call any other tool.',
+      message: message,
       model: modelId,
       provider: provider,
       inferenceRepo: inferenceRepo,
-      tools: draftOnlyTools,
-      toolChoice: forcedToolChoice,
+      tools: [
+        for (final tool in tools)
+          if (tool.function.name == toolName) tool,
+      ],
+      toolChoice: forcedToolChoiceFor(modelId: modelId, toolName: toolName),
       temperature: 0.3,
       strategy: strategy,
       consumptionAgentId: consumptionAgentId,
       consumptionWakeRunKey: consumptionWakeRunKey,
       consumptionThreadId: consumptionThreadId,
       rethrowInferenceErrors: true,
+      turnBudget: turnBudget,
     );
   }
 

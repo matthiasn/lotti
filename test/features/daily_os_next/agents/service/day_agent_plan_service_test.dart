@@ -1573,6 +1573,116 @@ void main() {
         };
       }
 
+      test('drops a move that leaves its block as it is, so the user is '
+          'not asked about it', () async {
+        seedPlan();
+
+        final changeSet = await withClock(Clock.fixed(_now), () {
+          return createService().proposePlanDiff(
+            agentId: _agentId,
+            threadId: _threadId,
+            runKey: _runKey,
+            dayId: _dayId,
+            rawChanges: [
+              movedChange(
+                toStart: DateTime(2026, 5, 25, 9),
+                toEnd: DateTime(2026, 5, 25, 10),
+              ),
+              addedChange(),
+            ],
+          );
+        });
+
+        expect(changeSet.items.map((item) => item.toolName), ['add_block']);
+      });
+
+      test(
+        'refuses a proposal whose every change leaves its block as it is',
+        () async {
+          seedPlan();
+
+          await expectLater(
+            withClock(Clock.fixed(_now), () {
+              return createService().proposePlanDiff(
+                agentId: _agentId,
+                threadId: _threadId,
+                runKey: _runKey,
+                dayId: _dayId,
+                rawChanges: [
+                  movedChange(
+                    toStart: DateTime(2026, 5, 25, 9),
+                    toEnd: DateTime(2026, 5, 25, 10),
+                  ),
+                ],
+              );
+            }),
+            throwsA(
+              isA<DayAgentCaptureException>().having(
+                (e) => e.message,
+                'message',
+                contains('leaves its block as it is'),
+              ),
+            ),
+          );
+        },
+      );
+
+      test('keeps a move that only changes the reason or the time left, '
+          'and every move of a block that moves more than once', () async {
+        seedPlan();
+        Map<String, Object?> stayPut(Map<String, Object?> to) => {
+          ...movedChange(
+            toStart: DateTime(2026, 5, 25, 9),
+            toEnd: DateTime(2026, 5, 25, 10),
+          ),
+          'to': {
+            'start': DateTime(2026, 5, 25, 9).toIso8601String(),
+            'end': DateTime(2026, 5, 25, 10).toIso8601String(),
+            ...to,
+          },
+        };
+
+        Future<int> itemsFor(List<Map<String, Object?>> changes) async {
+          final changeSet = await withClock(Clock.fixed(_now), () {
+            return createService().proposePlanDiff(
+              agentId: _agentId,
+              threadId: _threadId,
+              runKey: _runKey,
+              dayId: _dayId,
+              rawChanges: changes,
+            );
+          });
+          return changeSet.items.length;
+        }
+
+        expect(
+          await itemsFor([
+            stayPut({'reason': 'Clearer why.'}),
+          ]),
+          1,
+        );
+        expect(
+          await itemsFor([
+            stayPut({'remainingMinutes': 30}),
+          ]),
+          1,
+        );
+        // There and back: acceptance applies them in order, so dropping the
+        // return would leave the block at 11:00.
+        expect(
+          await itemsFor([
+            movedChange(),
+            movedChange(
+              fromStart: DateTime(2026, 5, 25, 11),
+              fromEnd: DateTime(2026, 5, 25, 12),
+              toStart: DateTime(2026, 5, 25, 9),
+              toEnd: DateTime(2026, 5, 25, 10),
+            ),
+          ]),
+          2,
+        );
+      });
+
       test('persists a ChangeSetEntity and returns item summaries', () async {
         seedPlan();
 

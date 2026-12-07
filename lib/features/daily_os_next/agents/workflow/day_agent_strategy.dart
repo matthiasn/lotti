@@ -8,6 +8,7 @@ import 'package:lotti/features/agents/model/observation_record.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
 import 'package:lotti/features/ai/conversation/conversation_manager.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_agent_chat_context_service.dart';
 import 'package:lotti/features/daily_os_next/agents/tools/day_agent_tool_names.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:openai_dart/openai_dart.dart';
@@ -52,6 +53,7 @@ class DayAgentStrategy extends ConversationStrategy {
     required this.domainLogger,
     this.terminalToolNames = const {},
     this.requiresAttentionBeforeClosedDraft = false,
+    this.chat,
   });
 
   /// Sync-aware write service for persisted conversation messages.
@@ -88,10 +90,18 @@ class DayAgentStrategy extends ConversationStrategy {
   /// same wake before accepting the terminal artifact.
   final bool requiresAttentionBeforeClosedDraft;
 
+  /// The day chat this wake answers, or null when it answers none. A chat
+  /// wake refuses a draft its [DayChatContext.checkDraft] refuses, and holds
+  /// a reply that follows no plan change once, so a reply cannot announce a
+  /// proposal the wake never made.
+  final DayChatContext? chat;
+
   final _observations = <ObservationRecord>[];
   var _didPersistCaptureParse = false;
   var _didPersistDraftDayPlan = false;
   var _didRaiseAttentionStatus = false;
+  var _didChangePlan = false;
+  var _replyHeld = false;
   String? _finalResponse;
 
   static const _uuid = Uuid();
@@ -154,10 +164,22 @@ class DayAgentStrategy extends ConversationStrategy {
         final String response;
         if (message is! String || message.trim().isEmpty) {
           response = 'Error: reply_to_user needs a non-empty message.';
-        } else if (_replyToUser != null) {
+        } else if (_replyToUser != null && !_replyHeld) {
           response = 'Error: reply_to_user may be called once per wake.';
+        } else if (chat != null && !_didChangePlan && _replyToUser == null) {
+          // Held, not refused: a forced last request that is refused would
+          // leave the wake with no answer at all.
+          _replyToUser = message.trim();
+          _replyHeld = true;
+          response =
+              'Reply held: this wake has changed nothing in the plan. If '
+              'they asked for a change, make it now with draft_day_plan or '
+              'propose_plan_diff, then call reply_to_user again — that '
+              'reply replaces this one. If they only asked something, you '
+              'are done.';
         } else {
           _replyToUser = message.trim();
+          _replyHeld = false;
           response = 'Reply delivered.';
         }
         manager.addToolResponse(toolCallId: call.id, response: response);
@@ -183,6 +205,11 @@ class DayAgentStrategy extends ConversationStrategy {
                 'empty closed draft. Successfully call raise_day_status with '
                 'status attentionNeeded before retrying draft_day_plan.',
           );
+        } else if (toolName == DayAgentToolNames.draftDayPlan
+                ? chat?.checkDraft(args)
+                : null
+            case final refusal?) {
+          result = DayAgentToolResult(success: false, output: refusal);
         } else {
           result = await executeToolHandler(toolName, args, manager);
         }
@@ -195,6 +222,11 @@ class DayAgentStrategy extends ConversationStrategy {
         if (toolName == DayAgentToolNames.draftDayPlan && result.success) {
           _didPersistDraftDayPlan = true;
           persistedArtifact = true;
+        }
+        if ((toolName == DayAgentToolNames.draftDayPlan ||
+                toolName == DayAgentToolNames.proposePlanDiff) &&
+            result.success) {
+          _didChangePlan = true;
         }
         if (toolName == DayAgentToolNames.raiseDayStatus &&
             result.success &&

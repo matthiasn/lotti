@@ -21,6 +21,8 @@ void main() {
             now: any(named: 'now'),
             pendingMessageIds: ['msg-1'],
             plan: any(named: 'plan'),
+            openTasks: any(named: 'openTasks'),
+            availableMinutes: any(named: 'availableMinutes'),
           ),
         ).thenAnswer(
           (_) async => const DayChatContext(
@@ -71,8 +73,14 @@ void main() {
       });
 
       test('a chat wake that ends without a reply fails, so the chat '
-          'offers Retry', () async {
-        conversationRepository.toolCalls = [];
+          'offers Retry — after one forced request, and with what both '
+          'requests cost saved', () async {
+        conversationRepository
+          ..toolCalls = []
+          ..usageByInvocation = const [
+            InferenceUsage(inputTokens: 10, outputTokens: 5),
+            InferenceUsage(inputTokens: 3, outputTokens: 2),
+          ];
 
         final result = await execute(
           workflow(chatContextService: chatContextService),
@@ -84,6 +92,94 @@ void main() {
 
         expect(result.success, isFalse);
         expect(result.error, contains('MissingChatReplyException'));
+        expect(
+          conversationRepository.sendMessageCalls.last.turnBudget,
+          1,
+        );
+        final usage = upsertedEntities.whereType<WakeTokenUsageEntity>().single;
+        expect(usage.inputTokens, 13);
+        expect(usage.outputTokens, 7);
+      });
+
+      test(
+        'a chat wake that stopped without a reply is asked once, with '
+        'only reply_to_user offered and forced, and its answer lands',
+        () async {
+          conversationRepository.toolCallsByInvocation = [
+            const [],
+            [
+              toolCall(
+                id: 'forced-reply',
+                name: DayAgentToolNames.replyToUser,
+                args: {'message': 'Lunch moves to 13:00.'},
+              ),
+            ],
+          ];
+
+          final result = await execute(
+            workflow(chatContextService: chatContextService),
+            triggerTokens: {
+              dayAgentChatMessageToken('msg-1'),
+              dayAgentPlanningDayToken(dayId),
+            },
+          );
+
+          expect(result.success, isTrue);
+          final forced = conversationRepository.sendMessageCalls.last;
+          expect(conversationRepository.sendMessageCalls, hasLength(2));
+          expect(forced.toolChoice, isNotNull);
+          expect(forced.tools.map((t) => t.function.name), [
+            DayAgentToolNames.replyToUser,
+          ]);
+          final payload = upsertedEntities
+              .whereType<AgentMessagePayloadEntity>()
+              .singleWhere(
+                (p) => p.id == dayChatReplyId(agentId, runKey, 'reply-payload'),
+              );
+          expect(payload.content['text'], 'Lunch moves to 13:00.');
+        },
+      );
+
+      test("a chat wake hands the planner the user's open work, from the "
+          'same corpus a capture wake reads', () async {
+        final captureService = MockDayAgentCaptureService();
+        const corpus = [
+          {
+            'taskId': 'task-1',
+            'title': 'Write the report',
+            'estimateMinutes': 45,
+          },
+        ];
+        when(
+          () => captureService.buildTaskCorpusSnapshot(
+            allowedCategoryIds: any(named: 'allowedCategoryIds'),
+            day: any(named: 'day'),
+            dependencyResolver: any(named: 'dependencyResolver'),
+          ),
+        ).thenAnswer((_) async => corpus);
+
+        await execute(
+          workflow(
+            chatContextService: chatContextService,
+            captureService: captureService,
+          ),
+          triggerTokens: {
+            dayAgentChatMessageToken('msg-1'),
+            dayAgentPlanningDayToken(dayId),
+          },
+        );
+
+        verify(
+          () => chatContextService.load(
+            agentId: agentId,
+            planDate: any(named: 'planDate'),
+            now: any(named: 'now'),
+            pendingMessageIds: ['msg-1'],
+            plan: any(named: 'plan'),
+            openTasks: corpus,
+            availableMinutes: any(named: 'availableMinutes'),
+          ),
+        ).called(1);
       });
 
       test('a wake that answers no chat turn writes no reply', () async {
@@ -106,6 +202,8 @@ void main() {
             now: any(named: 'now'),
             pendingMessageIds: any(named: 'pendingMessageIds'),
             plan: any(named: 'plan'),
+            openTasks: any(named: 'openTasks'),
+            availableMinutes: any(named: 'availableMinutes'),
           ),
         );
       });

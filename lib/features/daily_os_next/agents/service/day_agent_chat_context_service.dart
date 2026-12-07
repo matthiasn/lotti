@@ -6,6 +6,8 @@ import 'package:lotti/database/agents/agent_repository.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_service.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_parser.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_shutdown_service.dart';
 import 'package:lotti/utils/daily_os_preferences_keys.dart';
 
@@ -23,6 +25,8 @@ class DayChatContext {
     required this.dialogue,
     required this.appointments,
     required this.leftovers,
+    this.openTasks = const [],
+    this.availableMinutes,
     this.preferredName,
     this.plan,
   });
@@ -38,6 +42,154 @@ class DayChatContext {
 
   /// Open tasks the previous day planned or had due.
   final List<({String taskId, String title})> leftovers;
+
+  /// The user's open work — overdue and due first, then in progress — with
+  /// estimates, as the capture wake's task corpus carries it: what the
+  /// planner plans from when the user names nothing, and sizes blocks by.
+  final List<Map<String, Object?>> openTasks;
+
+  /// The working minutes left in the day, before [appointments]; null when
+  /// the day has none left to plan.
+  final int? availableMinutes;
+
+  /// The ids of [openTasks], in their order, whose estimates fit the time
+  /// [availableMinutes] leaves once [appointments] are taken out: what a
+  /// "plan my day" request drafts. Worked out here because the model, left
+  /// to add up estimates itself, overfills the day. A blocked or unsized
+  /// task is skipped, since neither can be placed with confidence.
+  List<String> get fitsAvailable {
+    final available = availableMinutes;
+    if (available == null) return const [];
+    var left = available;
+    for (final appointment in appointments) {
+      left -= appointment.end.difference(appointment.start).inMinutes;
+    }
+    final fits = <String>[];
+    for (final task in openTasks) {
+      if (task['blockedBy'] != null) continue;
+      if (task['estimateMinutes'] case final int minutes when minutes <= left) {
+        fits.add(task['taskId']! as String);
+        left -= minutes;
+      }
+    }
+    return fits;
+  }
+
+  /// Why a `draft_day_plan` call in this chat must be refused, or null when
+  /// it may be written.
+  ///
+  /// A model plans a task that is due but was never named, and moves a time
+  /// the user gave to make room for a break of its own, however plainly the
+  /// prompt forbids either. So both rules are held here:
+  ///
+  /// - the draft says in `askedFor` whether they named their work (`named`)
+  ///   or asked to have the day planned (`dayPlanned`), so a named day cannot
+  ///   pass as a planned one by quoting nothing;
+  /// - for `named`, a task block quotes, in `userWords`, the user's words
+  ///   that asked for it, and those words name the task — share a word with
+  ///   its title — so "let's plan tomorrow" cannot carry any task in; for
+  ///   `dayPlanned`, it comes from [fitsAvailable];
+  /// - a block with a `userTime`, the time they gave it, starts then.
+  String? checkDraft(Map<String, dynamic> args) {
+    // Read as the writer reads it — models send the array JSON-encoded in a
+    // string too. What it cannot read, the writer refuses in its own words.
+    final List<Object?> raw;
+    try {
+      raw = objectListArg(args['blocks'], 'blocks');
+    } on DayAgentCaptureException {
+      return null;
+    }
+    final all = [
+      for (final block in raw)
+        if (block is Map) block,
+    ];
+    final moved = [
+      for (final block in all)
+        if (_clock(block['userTime']) case final given?)
+          if (_clock(block['start']) != given)
+            '"${block['title'] ?? block['taskId']}" ($given)',
+    ];
+    if (moved.isNotEmpty) {
+      return 'Error: the user gave the time for ${moved.join(', ')} and this '
+          'draft starts it elsewhere. Start it then, fit everything else — '
+          'lunch and breaks you add too — around it, and call draft_day_plan '
+          'again.';
+    }
+    final askedFor = args['askedFor'];
+    if (askedFor != 'named' && askedFor != 'dayPlanned') {
+      return 'Error: in this chat, say in `askedFor` whether the user named '
+          'their work ("named") or asked you to plan the day without naming '
+          'it ("dayPlanned"), and call draft_day_plan again.';
+    }
+    final named = askedFor == 'named';
+    final blocks = [
+      for (final block in all)
+        if (block['taskId'] is String) block,
+    ];
+    final said = [
+      for (final text in pendingMessages) _words(text),
+      for (final message in dialogue)
+        if (message.role == AgentChatRole.user) _words(message.text),
+    ];
+    final fits = fitsAvailable.toSet();
+    final unasked = [
+      for (final block in blocks)
+        if (named
+            ? !_quotes(said, _words(block['userWords'])) ||
+                  !_names(_words(block['userWords']), _titleOf(block))
+            : !fits.contains(block['taskId']))
+          '"${block['title'] ?? block['taskId']}"',
+    ];
+    if (unasked.isEmpty) return null;
+    return named
+        ? 'Error: when they named their work, every task block quotes in '
+              "`userWords` the user's own words that asked for it, and "
+              '${unasked.join(', ')} does not. Leave out work they did not '
+              'ask for, offer it in your reply instead, and call '
+              'draft_day_plan again.'
+        : 'Error: when they asked you to plan the day, its task blocks come '
+              'from `fitsAvailable`, and ${unasked.join(', ')} does not. '
+              'Offer the rest in your reply instead, and call draft_day_plan '
+              'again.';
+  }
+
+  /// "HH:mm" from an ISO-8601 time or an "H:mm" clock reading, or null.
+  static String? _clock(Object? text) {
+    if (text is! String) return null;
+    final match = RegExp(r'(\d{1,2}):(\d{2})').firstMatch(
+      text.contains('T') ? text.substring(text.indexOf('T')) : text,
+    );
+    return match == null ? null : '${match[1]!.padLeft(2, '0')}:${match[2]}';
+  }
+
+  /// The task's own title, not the one the model wrote on the block.
+  String _titleOf(Map<dynamic, dynamic> block) {
+    for (final task in openTasks) {
+      if (task['taskId'] == block['taskId']) return _words(task['title']);
+    }
+    return _words(block['title']);
+  }
+
+  /// Whether [words] share a word with [title], by its first four letters so
+  /// "migrate" names "migration"; shorter words name nothing.
+  static bool _names(String words, String title) {
+    Set<String> stems(String text) => {
+      for (final word in text.split(' '))
+        if (word.length >= 4) word.substring(0, 4),
+    };
+    return stems(words).intersection(stems(title)).isNotEmpty;
+  }
+
+  static bool _quotes(List<String> said, String words) =>
+      words.isNotEmpty && said.any((text) => text.contains(words));
+
+  /// Lowercase words only, so a quote matches whatever its punctuation.
+  static String _words(Object? text) => text is String
+      ? text
+            .toLowerCase()
+            .replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), ' ')
+            .trim()
+      : '';
 
   /// The name the user asked to be addressed by (*Settings → Daily OS*),
   /// when they set one.
@@ -73,6 +225,8 @@ class DayChatContext {
         for (final leftover in leftovers)
           {'taskId': leftover.taskId, 'title': leftover.title},
       ],
+      'openTasks': openTasks,
+      'fitsAvailable': fitsAvailable,
       'planCommitted': planCommitted,
       'plan': plan == null
           ? null
@@ -112,13 +266,16 @@ class DayAgentChatContextService {
   final DayAgentShutdownService shutdownService;
 
   /// The chat context of the day agent [agentId] for [planDate], answering
-  /// the user turns [pendingMessageIds], around the current [plan].
+  /// the user turns [pendingMessageIds], around the current [plan] and the
+  /// user's [openTasks].
   Future<DayChatContext> load({
     required String agentId,
     required DateTime planDate,
     required DateTime now,
     required List<String> pendingMessageIds,
     required DayPlanEntity? plan,
+    List<Map<String, Object?>> openTasks = const [],
+    int? availableMinutes,
   }) async {
     final pendingIds = pendingMessageIds.toSet();
     final messages = await loadAgentChatMessages(
@@ -137,6 +294,8 @@ class DayAgentChatContextService {
       ],
       appointments: await _appointments(planDate),
       leftovers: await _leftovers(planDate, now),
+      openTasks: openTasks,
+      availableMinutes: availableMinutes,
       preferredName: await _preferredName(),
       plan: plan,
     );

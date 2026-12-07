@@ -6,6 +6,7 @@ import 'package:lotti/features/tasks/repository/task_dependency_resolver.dart';
 import 'package:meta/meta.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/fts5_stubs.dart';
 import '../../../../mocks/mocks.dart';
 import 'eval_journal_fixture.dart';
 import 'eval_models.dart';
@@ -737,6 +738,7 @@ void seedScenarioCorpus({
   required EvalScenario scenario,
   required DateTime planDate,
   MockJournalRepository? journalRepository,
+  MockFts5Db? fts5Db,
 }) {
   // One journal for the cell, shared with the persistence stub so a task the
   // model creates mid-wake is findable afterwards. Reset here, which is the
@@ -774,9 +776,27 @@ void seedScenarioCorpus({
   when(
     () => journalDb.getJournalEntitiesForIdsUnordered(any()),
   ).thenAnswer((invocation) async {
-    final ids = invocation.positionalArguments.first as List<String>;
+    // A List from some callers, a Set from `matchOpenTasksByPhrase`.
+    final ids = invocation.positionalArguments.first as Iterable<String>;
     return currentEvalJournal.mapForIds(ids).values.toList();
   });
+  // `match_to_corpus` searches the full-text index. As `ftsMatchExpression`
+  // builds the query, every word must be a word of the title and the last
+  // one, from two letters on, may be a prefix of one; `unicode61` does not
+  // stem. shortcut: words are matched alone, not as adjacent phrases like
+  // "self care" — fine while the seeded titles carry no hyphens.
+  if (fts5Db != null) {
+    when(() => anyMatchIds(fts5Db)).thenAnswer((invocation) async {
+      final words = _searchWords(
+        invocation.positionalArguments.first as String,
+      );
+      if (words.isEmpty) return const <String>[];
+      return [
+        for (final task in currentEvalJournal.tasks)
+          if (_ftsMatches(words, _searchWords(task.data.title))) task.id,
+      ];
+    });
+  }
 
   when(
     () => journalDb.journalEntityMapForIds(any()),
@@ -822,3 +842,20 @@ void seedScenarioCorpus({
     });
   }
 }
+
+bool _ftsMatches(List<String> words, List<String> title) {
+  for (final (index, word) in words.indexed) {
+    final prefix = index == words.length - 1 && word.length >= 2;
+    if (!title.any((t) => prefix ? t.startsWith(word) : t == word)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+List<String> _searchWords(String text) => [
+  for (final word in text.toLowerCase().split(
+    RegExp(r'[^\p{L}\p{N}]+', unicode: true),
+  ))
+    if (word.isNotEmpty) word,
+];

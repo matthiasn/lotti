@@ -382,10 +382,25 @@ class DayAgentPlanEditor {
     final blockById = <String, PlannedBlock>{
       for (final block in plan.data.plannedBlocks) block.id: block,
     };
-    final parsed = <PlanDiffChange>[];
-    for (final raw in rawChanges) {
-      parsed.add(
+    // A move that leaves its block as it is would be a card the user has to
+    // accept or reject for nothing. Only a block's sole change is judged
+    // against the stored block: acceptance applies a batch in order, so a
+    // second move back to the stored times undoes the first.
+    final parsed = [
+      for (final raw in rawChanges)
         parsePlanDiffChange(raw: raw, plan: plan, blockById: blockById),
+    ];
+    final changesPerBlock = <String?, int>{};
+    for (final change in parsed) {
+      changesPerBlock.update(change.blockId, (n) => n + 1, ifAbsent: () => 1);
+    }
+    parsed.removeWhere(
+      (c) =>
+          changesPerBlock[c.blockId] == 1 && c.leavesAsIs(blockById[c.blockId]),
+    );
+    if (parsed.isEmpty) {
+      throw const DayAgentCaptureException(
+        'every proposed change leaves its block as it is',
       );
     }
 

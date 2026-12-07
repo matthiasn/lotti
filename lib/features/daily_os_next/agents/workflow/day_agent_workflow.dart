@@ -696,6 +696,7 @@ class DayAgentWorkflow with AgentErrorLogging {
           if (requiresDraftDayPlan) DayAgentToolNames.draftDayPlan,
         },
         requiresAttentionBeforeClosedDraft: closedDraftRequiresAttention,
+        chat: chatContext,
         executeToolHandler: (toolName, args, manager) => trace.traceTool(
           toolName,
           succeeded: (result) => result.success,
@@ -741,53 +742,71 @@ class DayAgentWorkflow with AgentErrorLogging {
         rethrowInferenceErrors: true,
       );
 
-      if (requiresCaptureParse) {
-        if (!strategy.didPersistCaptureParse) {
-          // The resolved capture context is the single source of truth for
-          // which capture this wake parses; re-extracting from the token set
-          // would be non-deterministic under merged multi-capture sets.
-          final captureId = captureContext!.capture.id;
-          final retryUsage = await _forceCaptureParseIfMissing(
-            conversationId: conversationId,
-            modelId: modelId,
-            provider: provider,
-            inferenceRepo: tracedRepo,
-            tools: tools,
-            strategy: strategy,
-            captureId: captureId,
-            consumptionAgentId: recordConsumption ? agentId : null,
-            consumptionWakeRunKey: recordConsumption ? runKey : null,
-            consumptionThreadId: recordConsumption ? threadId : null,
-          );
-          if (retryUsage != null) {
-            usage = usage == null ? retryUsage : usage.merge(retryUsage);
-          }
-        }
-        if (!strategy.didPersistCaptureParse) {
-          throw const MissingCaptureParseException();
+      // A wake that stopped without its mandatory call gets one forced retry.
+      Future<void> force(
+        String toolName,
+        String message, {
+        int? turnBudget,
+      }) async {
+        final retryUsage = await _forceToolCall(
+          toolName: toolName,
+          message:
+              '$message Do not respond with plain text or call any other '
+              'tool.',
+          conversationId: conversationId,
+          modelId: modelId,
+          provider: provider,
+          inferenceRepo: tracedRepo,
+          tools: tools,
+          strategy: strategy,
+          consumptionAgentId: recordConsumption ? agentId : null,
+          consumptionWakeRunKey: recordConsumption ? runKey : null,
+          consumptionThreadId: recordConsumption ? threadId : null,
+          turnBudget: turnBudget,
+        );
+        if (retryUsage != null) {
+          usage = usage?.merge(retryUsage) ?? retryUsage;
         }
       }
 
-      if (requiresDraftDayPlan) {
-        if (!strategy.didPersistDraftDayPlan) {
-          final retryUsage = await _forceDraftDayPlanIfMissing(
-            conversationId: conversationId,
-            modelId: modelId,
-            provider: provider,
-            inferenceRepo: tracedRepo,
-            tools: tools,
-            strategy: strategy,
-            consumptionAgentId: recordConsumption ? agentId : null,
-            consumptionWakeRunKey: recordConsumption ? runKey : null,
-            consumptionThreadId: recordConsumption ? threadId : null,
-          );
-          if (retryUsage != null) {
-            usage = usage == null ? retryUsage : usage.merge(retryUsage);
-          }
-        }
-        if (!strategy.didPersistDraftDayPlan) {
-          throw const MissingDraftDayPlanException();
-        }
+      if (requiresCaptureParse && !strategy.didPersistCaptureParse) {
+        // The resolved capture context is the single source of truth for
+        // which capture this wake parses; re-extracting from the token set
+        // would be non-deterministic under merged multi-capture sets.
+        await force(
+          DayAgentToolNames.parseCaptureToItems,
+          'You did not call `parse_capture_to_items` before stopping. Call it '
+          'now for capture `${captureContext!.capture.id}` using the capture '
+          'transcript and task corpus already provided in this wake. This is '
+          'the mandatory output of a capture-submitted wake.',
+        );
+      }
+      if (requiresCaptureParse && !strategy.didPersistCaptureParse) {
+        throw const MissingCaptureParseException();
+      }
+
+      if (requiresDraftDayPlan && !strategy.didPersistDraftDayPlan) {
+        await force(
+          DayAgentToolNames.draftDayPlan,
+          'You did not call `draft_day_plan` before stopping. Call it now '
+          'with the full block list for this day. This is the mandatory final '
+          'step of a drafting wake.',
+        );
+      }
+      if (requiresDraftDayPlan && !strategy.didPersistDraftDayPlan) {
+        throw const MissingDraftDayPlanException();
+      }
+
+      // The user is waiting in the chat: an answer they never see cannot be
+      // told apart from a hang. One request: a forced choice repeated on every
+      // continuation would answer again until the turn limit.
+      if (wakeContext.isChatWake && strategy.replyToUser == null) {
+        await force(
+          DayAgentToolNames.replyToUser,
+          'You did not call `reply_to_user` before stopping. Call it now with '
+          'your answer to the user, in their language.',
+          turnBudget: 1,
+        );
       }
 
       trace.enter(DayAgentWakeStep.saving);
@@ -802,12 +821,13 @@ class DayAgentWorkflow with AgentErrorLogging {
         now: now,
         logError: logError,
       );
-
-      final manager = conversationRepository.getConversation(conversationId);
-      strategy.recordFinalResponse(manager?.finalAssistantContent);
+      // After the usage is saved, so a wake that never answered is still paid.
       if (wakeContext.isChatWake && strategy.replyToUser == null) {
         throw const MissingChatReplyException();
       }
+
+      final manager = conversationRepository.getConversation(conversationId);
+      strategy.recordFinalResponse(manager?.finalAssistantContent);
 
       await syncService.runInTransaction(() async {
         final latestState =
