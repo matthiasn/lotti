@@ -141,7 +141,7 @@ void main() {
       FrontReplySurface.fromJson(surface.message)?.message,
       surface.message,
     );
-    expect('$surface', 'FrontReplySurface(reply-1)');
+    expect('$surface', 'AgentReplySurface(reply-1)');
     for (final bad in <Object?>[
       null,
       'surface',

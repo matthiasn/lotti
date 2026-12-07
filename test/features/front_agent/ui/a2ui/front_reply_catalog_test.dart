@@ -1,8 +1,8 @@
-import 'package:a2ui_core/a2ui_core.dart';
 import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_report_section.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
+import 'package:lotti/features/agents/ui/a2ui/agent_reply_surfaces.dart';
 import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/front_agent/model/front_cited_answer.dart';
@@ -16,7 +16,6 @@ import 'package:lotti/features/front_agent/model/front_reply_surface.dart';
 import 'package:lotti/features/front_agent/model/front_report_quote.dart';
 import 'package:lotti/features/front_agent/model/front_routing_index.dart';
 import 'package:lotti/features/front_agent/ui/a2ui/front_reply_catalog.dart';
-import 'package:lotti/features/front_agent/ui/a2ui/front_reply_surfaces.dart';
 import 'package:lotti/features/front_agent/ui/front_cited_source_row.dart';
 import 'package:lotti/features/front_agent/ui/front_door_ways.dart';
 import 'package:lotti/features/front_agent/ui/front_entity_preview_card.dart';
@@ -85,7 +84,7 @@ void main() {
     pullRequests: pullRequests,
   );
 
-  Finder part(String id) => find.byKey(ValueKey('front-reply-a1-$id'));
+  Finder part(String id) => find.byKey(ValueKey('agent-reply-a1-$id'));
 
   testWidgets("every component draws the chat's own widget, in her order: "
       'cards from her items, the rest from the data the app bound', (
@@ -278,7 +277,7 @@ void main() {
     final taps = FrontReplyTaps();
     await pumpReplySurfaces(tester, {'a1': everything()}, taps: taps);
 
-    final chip = find.byKey(const ValueKey('front-quick-reply-Break it down'));
+    final chip = find.byKey(const ValueKey('agent-quick-reply-Break it down'));
     await tester.ensureVisible(chip);
     await tester.tap(chip);
     await tester.pump();
@@ -378,43 +377,23 @@ void main() {
   });
 
   test('the scope tells its dependents only when what it does changes', () {
-    final processor = MessageProcessor<ComponentImplementation>(
-      catalogs: [frontReplyCatalog],
-    );
-    addTearDown(processor.dispose);
-    SurfaceModel<ComponentImplementation> surface(String id) {
-      processor.processMessages([
-        FrontReplySurface.compose(surfaceId: id, components: const []).message,
-      ]);
-      return processor.model.getSurface(id)!;
-    }
-
-    final surfaceA = surface('a');
-    final surfaceB = surface('b');
-    Widget prose(String markdown) => Text(markdown);
     void open(FrontEntityReference _) {}
     void openTask(String _) {}
+    void otherTask(String _) {}
     FrontReplyScope scope({
-      SurfaceModel<ComponentImplementation>? on,
-      Widget Function(String)? words,
       Set<String> shown = const {'t-1'},
-      bool canReply = true,
+      ValueChanged<String>? onOpenTask,
     }) => FrontReplyScope(
-      surface: on ?? surfaceA,
-      prose: words ?? prose,
       onOpen: open,
-      onOpenTask: openTask,
+      onOpenTask: onOpenTask ?? openTask,
       shownIds: shown,
-      canReply: canReply,
       child: const SizedBox.shrink(),
     );
 
     final base = scope();
     expect(base.updateShouldNotify(scope(shown: {'t-1'})), isFalse);
-    expect(base.updateShouldNotify(scope(on: surfaceB)), isTrue);
-    expect(base.updateShouldNotify(scope(words: Text.new)), isTrue);
     expect(base.updateShouldNotify(scope(shown: {'t-2'})), isTrue);
-    expect(base.updateShouldNotify(scope(canReply: false)), isTrue);
+    expect(base.updateShouldNotify(scope(onOpenTask: otherTask)), isTrue);
   });
 
   group('CitedPoints', () {
@@ -569,7 +548,8 @@ void main() {
 
       await tester.pumpWidget(
         makeTestableWidget(
-          FrontReplySurfaces(
+          AgentReplySurfaces(
+            catalogs: [frontReplyCatalog],
             surfaces: {id: surface},
             logger: MockDomainLogger(),
             onQuickReply: (_) {},
@@ -582,7 +562,7 @@ void main() {
                 },
                 leave: way('decline'),
                 child: A2uiSurface(
-                  surface: FrontReplySurfaces.surfaceOf(context, id)!,
+                  surface: AgentReplySurfaces.surfaceOf(context, id)!,
                 ),
               ),
             ),

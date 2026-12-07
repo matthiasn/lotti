@@ -125,7 +125,7 @@ void main() {
 
   /// The component of reply [replyId] drawn at [part] of its surface.
   Finder replyPart(String replyId, int part) =>
-      find.byKey(ValueKey('front-reply-$replyId-c$part'));
+      find.byKey(ValueKey('agent-reply-$replyId-c$part'));
 
   /// The ids of the cards the list her reply draws at [part] of reply
   /// [replyId] shows, in order.

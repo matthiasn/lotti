@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
+import 'package:lotti/features/agents/ui/a2ui/agent_reply_catalog.dart';
+import 'package:lotti/features/agents/ui/a2ui/agent_reply_surfaces.dart';
 import 'package:lotti/features/agents/ui/chat/agent_chat_view.dart';
 import 'package:lotti/features/agents/ui/chat/agent_turn_failure_label.dart';
 import 'package:lotti/features/agents/ui/chat/chat_recorder_controller.dart';
@@ -33,7 +35,6 @@ import 'package:lotti/features/front_agent/state/front_inbox_filter.dart';
 import 'package:lotti/features/front_agent/state/front_journal_access_provider.dart';
 import 'package:lotti/features/front_agent/state/front_mention_categories.dart';
 import 'package:lotti/features/front_agent/ui/a2ui/front_reply_catalog.dart';
-import 'package:lotti/features/front_agent/ui/a2ui/front_reply_surfaces.dart';
 import 'package:lotti/features/front_agent/ui/front_ask_options_row.dart';
 import 'package:lotti/features/front_agent/ui/front_chat_day_label.dart';
 import 'package:lotti/features/front_agent/ui/front_chat_drawer.dart';
@@ -685,7 +686,8 @@ class _FrontChatThreadViewState extends ConsumerState<FrontChatThreadView> {
       },
     );
 
-    return FrontReplySurfaces(
+    return AgentReplySurfaces(
+      catalogs: [frontReplyCatalog],
       surfaces: thread?.surfaces ?? const {},
       logger: ref.watch(domainLoggerProvider),
       // A reply she offered and the user tapped is their next turn, in its
@@ -849,7 +851,7 @@ class _FrontChatThreadViewState extends ConsumerState<FrontChatThreadView> {
         // where she placed them, replies to tap — then what her turn's doors
         // made, as preview cards. A reply of words alone is drawn as usual.
         replyBodyBuilder: (context, message, prose) {
-          final surface = FrontReplySurfaces.surfaceOf(context, message.id);
+          final surface = AgentReplySurfaces.surfaceOf(context, message.id);
           final previews = thread?.entityPreviewsByMessageId[message.id];
           if (surface == null && previews == null) return null;
           return Column(
@@ -859,23 +861,28 @@ class _FrontChatThreadViewState extends ConsumerState<FrontChatThreadView> {
               if (surface == null)
                 prose(message.text)
               else
-                FrontReplyScope(
+                AgentReplyScope(
                   surface: surface,
                   prose: (markdown) => prose(deviceDays(markdown)),
-                  onOpen: openMade,
-                  onOpenTask: (id) => openLink(
-                    frontReferenceUrl(FrontDestinationKind.task, id),
-                    '',
-                  ),
-                  // A task a door made is not drawn twice.
-                  shownIds: {...?previews?.map((preview) => preview.id)},
                   // Not in the inbox: it gathers every conversation, and a
                   // tap would answer in the one picked, not the reply's own.
                   canReply:
                       !inboxOnly &&
                       !composer.isSending &&
                       message.id == latestId,
-                  child: A2uiSurface(key: ObjectKey(surface), surface: surface),
+                  child: FrontReplyScope(
+                    onOpen: openMade,
+                    onOpenTask: (id) => openLink(
+                      frontReferenceUrl(FrontDestinationKind.task, id),
+                      '',
+                    ),
+                    // A task a door made is not drawn twice.
+                    shownIds: {...?previews?.map((preview) => preview.id)},
+                    child: A2uiSurface(
+                      key: ObjectKey(surface),
+                      surface: surface,
+                    ),
+                  ),
                 ),
               if (previews != null)
                 FrontEntityPreviewList(

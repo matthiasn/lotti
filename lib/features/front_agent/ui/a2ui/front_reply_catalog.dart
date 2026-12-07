@@ -2,7 +2,7 @@ import 'package:a2ui_core/a2ui_core.dart';
 import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:flutter/foundation.dart';
 import 'package:json_schema_builder/json_schema_builder.dart';
-import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
+import 'package:lotti/features/agents/ui/a2ui/agent_reply_catalog.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/front_agent/model/front_cited_answer.dart';
 import 'package:lotti/features/front_agent/model/front_closed_task_card.dart';
@@ -22,41 +22,26 @@ import 'package:lotti/features/front_agent/ui/front_report_sections_card.dart';
 import 'package:lotti/features/front_agent/ui/front_task_list.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The name of the action a tapped quick reply sends, its words in the
-/// action's `context` under `text`.
-const frontQuickReplyAction = 'quick_reply';
-
-/// What the chat does for the components of one reply: draws her words
-/// (its own Markdown, with the device's dates), opens a card's entity or a
-/// closed task, and says which cards are already shown elsewhere under the
-/// reply. The catalog stays static; what a tap does comes from here.
+/// What the front chat does for the components of one reply that only its
+/// catalog has: opens a card's entity or a closed task, and says which cards
+/// are already shown elsewhere under the reply. Her words, the surface and
+/// the quick replies come from the [AgentReplyScope] around it.
 class FrontReplyScope extends InheritedWidget {
   const new({
-    required this.surface,
-    required this.prose,
     required this.onOpen,
     required this.onOpenTask,
     required super.child,
     this.shownIds = const {},
-    this.canReply = true,
     this.onOpenSource,
     super.key,
   });
 
-  /// The surface the components are drawn on, for the actions they send.
-  final SurfaceModel<ComponentImplementation> surface;
-
-  final Widget Function(String markdown) prose;
   final ValueChanged<FrontEntityReference> onOpen;
   final ValueChanged<String> onOpenTask;
 
   /// Entities a door's preview card already shows under this reply: her
   /// lists leave them out.
   final Set<String> shownIds;
-
-  /// Whether a quick reply can be tapped: not while a turn is in flight, and
-  /// only under her latest reply.
-  final bool canReply;
 
   /// Opens an entry a journal answer's point rests on; null leaves the
   /// entries unopenable.
@@ -70,21 +55,11 @@ class FrontReplyScope extends InheritedWidget {
 
   @override
   bool updateShouldNotify(FrontReplyScope oldWidget) =>
-      !identical(surface, oldWidget.surface) ||
-      prose != oldWidget.prose ||
       onOpen != oldWidget.onOpen ||
       onOpenTask != oldWidget.onOpenTask ||
-      canReply != oldWidget.canReply ||
       onOpenSource != oldWidget.onOpenSource ||
       !setEquals(shownIds, oldWidget.shownIds);
 }
-
-/// The key a component is drawn under: `front-reply-<surface>-<id>`.
-Key _key(BuildContext context, ComponentNode<ComponentImplementation> node) =>
-    ValueKey(
-      'front-reply-${FrontReplyScope.of(context).surface.id}-'
-      '${node.componentId}',
-    );
 
 /// The accessibility label she gave a component: never shown or spoken.
 final Schema _captionSchema = S.string(
@@ -99,38 +74,6 @@ Widget _captioned(String? caption, Widget child) =>
 
 /// A property the app binds to the surface's data model.
 final Schema _bound = CommonSchemasV1.dataBinding;
-
-final _reply = ComponentImplementation(
-  name: FrontReplyComponents.reply,
-  schema: S.object(
-    properties: {
-      'children': Schema.fromMap({
-        r'$ref': r'common_types.json#/$defs/ChildList',
-      }),
-    },
-    required: ['children'],
-  ),
-  builder: (context, node, props, buildChild) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: context.designTokens.spacing.step4,
-    children: [
-      for (final child in props.children('children'))
-        KeyedSubtree(key: NodeKey(child.instanceId), child: buildChild(child)),
-    ],
-  ),
-);
-
-final _text = ComponentImplementation(
-  name: FrontReplyComponents.text,
-  schema: S.object(
-    properties: {'text': S.string(description: 'Her words, as Markdown')},
-    required: ['text'],
-  ),
-  builder: (context, node, props, _) => KeyedSubtree(
-    key: _key(context, node),
-    child: FrontReplyScope.of(context).prose(props.string('text') ?? ''),
-  ),
-);
 
 final _taskCards = ComponentImplementation(
   name: FrontReplyComponents.taskCards,
@@ -164,7 +107,7 @@ final _taskCards = ComponentImplementation(
     return _captioned(
       props.string('caption'),
       Column(
-        key: _key(context, node),
+        key: agentReplyKey(context, node),
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: context.designTokens.spacing.step2,
         children: [
@@ -197,7 +140,7 @@ final _pullRequestCards = ComponentImplementation(
     return _captioned(
       props.string('caption'),
       FrontPullRequestCards(
-        key: _key(context, node),
+        key: agentReplyKey(context, node),
         cards: cards,
         onOpenTask: FrontReplyScope.of(context).onOpenTask,
       ),
@@ -224,7 +167,7 @@ final _reportSections = ComponentImplementation(
     return _captioned(
       props.string('caption'),
       FrontReportSectionsCard(
-        key: _key(context, node),
+        key: agentReplyKey(context, node),
         quote: quote,
         onOpenTask: FrontReplyScope.of(context).onOpenTask,
       ),
@@ -244,7 +187,7 @@ ComponentImplementation _fromLookup(
   ),
   builder: (context, node, props, _) => switch (build(
     context,
-    _key(context, node),
+    agentReplyKey(context, node),
     props.value('data'),
   )) {
     null => const SizedBox.shrink(),
@@ -307,6 +250,7 @@ final ComponentImplementation _citedPoints = _fromLookup(
     final points = FrontCitedPoint.listFromJson(data);
     if (points.isEmpty) return null;
     final scope = FrontReplyScope.of(context);
+    final prose = AgentReplyScope.of(context).prose;
     final tokens = context.designTokens;
     return Column(
       key: key,
@@ -318,7 +262,7 @@ final ComponentImplementation _citedPoints = _fromLookup(
             key: ValueKey('front-cited-point-$index'),
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              scope.prose(point.text),
+              prose(point.text),
               // Keyed by place: one entry may give a point two passages.
               for (final (row, source) in point.sources.indexed)
                 FrontCitedSourceRow(
@@ -330,43 +274,6 @@ final ComponentImplementation _citedPoints = _fromLookup(
                   },
                 ),
             ],
-          ),
-      ],
-    );
-  },
-);
-
-final _quickReplies = ComponentImplementation(
-  name: FrontReplyComponents.quickReplies,
-  schema: S.object(
-    properties: {
-      'options': S.list(
-        description: 'Short replies the user can tap',
-        items: S.string(),
-      ),
-    },
-    required: ['options'],
-  ),
-  builder: (context, node, props, _) {
-    final scope = FrontReplyScope.of(context);
-    final tokens = context.designTokens;
-    return Wrap(
-      key: _key(context, node),
-      spacing: tokens.spacing.step2,
-      runSpacing: tokens.spacing.step2,
-      children: [
-        for (final option in props.list('options').whereType<String>())
-          DesignSystemChip(
-            key: ValueKey('front-quick-reply-$option'),
-            label: option,
-            size: DesignSystemChipSize.compactPillTouch,
-            outlined: true,
-            onPressed: scope.canReply
-                ? () async => scope.surface.dispatchAction({
-                    'name': frontQuickReplyAction,
-                    'context': {'text': option},
-                  }, node.componentId)
-                : null,
           ),
       ],
     );
@@ -397,22 +304,20 @@ final _inboxWays = ComponentImplementation(
   },
 );
 
-/// Her reply's A2UI catalog (v1.0): the components a reply is drawn from,
-/// each built on the chat's own widgets. Their data comes from the surface
+/// Her reply's A2UI catalog (v1.0): the shared components every agent chat
+/// draws, then the front chat's own, each built on the chat's own widgets. Their data comes from the surface
 /// as stored — the lookups' through its data model — never from the model.
 final CatalogImplementation frontReplyCatalog = CatalogImplementation(
   id: frontReplyCatalogId,
   protocolVersion: A2uiProtocolVersion.v1_0,
   components: [
-    _reply,
-    _text,
+    ...agentReplyComponents,
     _taskCards,
     _pullRequestCards,
     _closedTasks,
     _loggedTimeChart,
     _pullRequestChart,
     _reportSections,
-    _quickReplies,
     _citedPoints,
     _inboxWays,
   ],
