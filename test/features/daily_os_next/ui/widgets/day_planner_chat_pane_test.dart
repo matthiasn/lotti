@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
@@ -9,6 +10,7 @@ import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
 import 'package:lotti/features/agents/ui/agent_internals_panel.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
 import 'package:lotti/features/agents/ui/chat/agent_chat_view.dart';
+import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/state/subject_dictation_providers.dart';
 import 'package:lotti/features/ai/util/inference_provider_resolver.dart';
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart'
@@ -25,6 +27,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../mocks/mocks.dart';
+import '../../../agents/test_data/ai_config_factories.dart';
 import '../../../tts/test_utils.dart';
 import '../../test_utils.dart';
 import '../pages/day_page_test_helpers.dart';
@@ -79,6 +82,7 @@ void main() {
     List<AgentChatMessage> chat = const [],
     List<PlanDiff> diffs = const [],
     bool readAloud = false,
+    ResolvedAgentSetup? plannerSetup,
   }) {
     final prompts = MockEveningPlanPrompts();
     when(() => prompts.onDayPlanned(any())).thenAnswer((_) async {});
@@ -97,7 +101,10 @@ void main() {
             Stream.value(flagName == enableAiSummaryTtsFlag && readAloud),
       ),
       ttsEngineProvider.overrideWithValue(FakeTtsEngine()),
-      agentResolvedSetupProvider.overrideWith((ref, agentId) async => null),
+      agentResolvedSetupProvider.overrideWith(
+        (ref, agentId) async =>
+            agentId == dailyOsPlannerAgentId ? plannerSetup : null,
+      ),
     ];
   }
 
@@ -138,6 +145,49 @@ void main() {
       find.byKey(const ValueKey('day_planner_read_aloud:m1')),
       findsNothing,
     );
+  });
+
+  testWidgets("replies are read in the voice the planner's profile names", (
+    tester,
+  ) async {
+    final mistral = testInferenceProvider(
+      id: 'mistral',
+      inferenceProviderType: InferenceProviderType.mistral,
+    );
+    final voxtral = testAiModel(
+      id: 'voice-row',
+      providerModelId: 'voxtral-mini-tts-3-0',
+    );
+    await tester.pumpWidget(
+      wrapDayPage(
+        Material(child: DayPlannerChatPane(day: _day)),
+        size: const Size(480, 900),
+        overrides: overrides(
+          chat: reply,
+          readAloud: true,
+          plannerSetup: ResolvedAgentSetup(
+            status: AgentSetupResolutionStatus.resolved,
+            profile: ResolvedProfile(
+              thinkingModelId: 'thinking',
+              thinkingProvider: mistral,
+              speechModelId: voxtral.providerModelId,
+              speechProvider: mistral,
+              speechModel: voxtral,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    final route = tester
+        .widget<SummaryReadAloudButton>(
+          find.byKey(const ValueKey('day_planner_read_aloud:m2')),
+        )
+        .cloudRoute;
+    expect(route?.provider, mistral);
+    expect(route?.model, voxtral);
   });
 
   testWidgets('no read-aloud while it is switched off', (tester) async {
