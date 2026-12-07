@@ -5272,9 +5272,6 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsNextDayMenuDeletePlan => 'Ta bort planen';
 
   @override
-  String get dailyOsNextDayMenuInspectAgent => 'Inspektera agent';
-
-  @override
   String get dailyOsNextDayMenuSettings => 'Dagliga OS-inställningar';
 
   @override

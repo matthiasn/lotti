@@ -2322,7 +2322,6 @@
   "dailyOsNextDayDeleteDialogConfirm": "Supprimer",
   "dailyOsNextDayDeleteDialogTitle": "Supprimer ce plan ?",
   "dailyOsNextDayMenuDeletePlan": "Supprimer le plan",
-  "dailyOsNextDayMenuInspectAgent": "Inspecter l'agent",
   "dailyOsNextDayMenuSettings": "Réglages Daily OS",
   "dailyOsNextDayMoreTooltip": "Plus",
   "dailyOsNextDayOverline": "{lead} · {detail}",

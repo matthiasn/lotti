@@ -11,8 +11,8 @@ import 'package:material_ui/material_ui.dart';
 /// agent is idle — silence means fine. Only the states that ask something of
 /// the user (working, attention) spell out their label; a closed day is the
 /// glyph alone, its words in the tooltip, so the header's actions stay quiet
-/// once the day is done. Tapping routes to the agent's internals (same
-/// destination as the "Inspect agent" menu entry).
+/// once the day is done. Tapping opens the agent's internals panel (the
+/// header menu's "Agent details" entry opens the same one).
 class DayAgentStatusChip extends ConsumerWidget {
   /// Creates the status chip for [date].
   const new({
@@ -24,7 +24,7 @@ class DayAgentStatusChip extends ConsumerWidget {
   /// The day whose agent state is surfaced.
   final DateTime date;
 
-  /// Opens the day agent's internals page.
+  /// Opens the day agent's internals panel.
   final VoidCallback onInspectAgent;
 
   @override

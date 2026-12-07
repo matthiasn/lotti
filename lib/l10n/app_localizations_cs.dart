@@ -5341,9 +5341,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextDayMenuDeletePlan => 'Smazat plán';
 
   @override
-  String get dailyOsNextDayMenuInspectAgent => 'Prozkoumat agenta';
-
-  @override
   String get dailyOsNextDayMenuSettings => 'Nastavení Daily OS';
 
   @override

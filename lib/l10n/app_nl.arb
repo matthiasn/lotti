@@ -2559,7 +2559,6 @@
   "dailyOsNextDayDeleteDialogConfirm": "Verwijderen",
   "dailyOsNextDayDeleteDialogTitle": "Dit plan verwijderen?",
   "dailyOsNextDayMenuDeletePlan": "Plan verwijderen",
-  "dailyOsNextDayMenuInspectAgent": "Inspecteur",
   "dailyOsNextDayMenuSettings": "Dagelijkse OS-instellingen",
   "dailyOsNextDayMoreTooltip": "Meer",
   "dailyOsNextDayOverline": "{lead} · {detail}",

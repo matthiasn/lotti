@@ -8795,12 +8795,6 @@ abstract class AppLocalizations {
   /// **'Delete plan'**
   String get dailyOsNextDayMenuDeletePlan;
 
-  /// No description provided for @dailyOsNextDayMenuInspectAgent.
-  ///
-  /// In en, this message translates to:
-  /// **'Inspect agent'**
-  String get dailyOsNextDayMenuInspectAgent;
-
   /// No description provided for @dailyOsNextDayMenuSettings.
   ///
   /// In en, this message translates to:

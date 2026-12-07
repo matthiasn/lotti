@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lotti/features/agents/ui/agent_nav_helpers.dart';
+import 'package:lotti/features/agents/ui/agent_internals_panel.dart';
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart'
     as agent_providers;
 import 'package:lotti/features/daily_os_next/logic/day_agent_interface.dart';
@@ -157,16 +157,20 @@ class _DayPageState extends ConsumerState<DayPage> {
     );
   }
 
-  /// Resolves the day-agent identity for the current day and beams the
-  /// Settings stack onto the existing agent detail page so the user can
-  /// inspect the wake history, conversation log, observations, and
-  /// token usage that produced this plan.
+  /// Resolves the day-agent identity for the current day and opens its
+  /// internals in the side panel the goal and person pages use, so the user
+  /// can inspect the wake history, conversation log, observations, and
+  /// token usage that produced this plan without leaving the day.
   Future<void> _openAgentInternals() async {
     final identity = await ref.read(
       agent_providers.dayAgentProvider(widget.draft.dayDate).future,
     );
     if (!mounted || identity == null) return;
-    navigateToAgentInstance(identity.agentId);
+    await AgentInternalsPanel.show(
+      context: context,
+      agentId: identity.agentId,
+      agentName: null,
+    );
   }
 
   /// Confirms intent then soft-deletes the persisted `DayPlanEntity`
