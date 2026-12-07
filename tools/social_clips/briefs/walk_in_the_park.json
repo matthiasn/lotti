@@ -10,21 +10,21 @@
   },
   "beats": [
     {
-      "id": "hook",
-      "say": "I've been feeding the ducks all morning.",
-      "layout": "full", "scene": "park", "mood": "bright", "gesture": "wave"
+      "id": "hello",
+      "say": "I'm a software engineer, dear. Have been for longer than you've been alive.",
+      "layout": "full", "scene": "park", "mood": "bright", "gesture": "wave",
+      "headline": "Smart Granny. Software engineer."
     },
     {
-      "id": "claim",
-      "say": "I also got a feature built.",
+      "id": "hook",
+      "say": "This morning I fed the ducks, and I shipped a feature.",
       "layout": "full", "scene": "park", "mood": "bright",
-      "headline": "I also got a feature built."
+      "headline": "Smart Granny. Software engineer."
     },
     {
       "id": "invite",
-      "say": "Let me show you how, dear.",
-      "layout": "full", "scene": "park", "mood": "bright",
-      "headline": "I also got a feature built."
+      "say": "Let me show you how.",
+      "layout": "full", "scene": "park", "mood": "bright"
     },
     {
       "id": "capture",
