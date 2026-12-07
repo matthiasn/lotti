@@ -118,7 +118,6 @@ class OnboardingStage extends StatelessWidget {
     this.secondary,
     this.primary,
     this.primaryLoading = false,
-    this.centered = false,
     super.key,
   });
 
@@ -154,7 +153,7 @@ class OnboardingStage extends StatelessWidget {
   /// A short label over [child], naming what the tray holds.
   final String? caption;
 
-  /// What the step is about: a list, a field, the recorder.
+  /// What the step is about: a list, a field.
   final Widget child;
 
   /// A line under [child], saying something about it.
@@ -168,12 +167,6 @@ class OnboardingStage extends StatelessWidget {
 
   /// Shows the main button as busy.
   final bool primaryLoading;
-
-  /// Puts [child] in the middle of the room the tray has over its foot:
-  /// for the recorder alone, which is the one thing on its frame and moves
-  /// with the voice. Everything else starts at the top, at the same height
-  /// on every step. Only where the host sets the stage's height.
-  final bool centered;
 
   @override
   Widget build(BuildContext context) {
@@ -286,38 +279,20 @@ class OnboardingStage extends StatelessWidget {
           );
 
     // What the step is about: its caption, then the content and the line
-    // that qualifies it. Centred, the content sits midway between the
-    // caption (or the tray's top) and the foot.
-    final content = centered && bounded
-        ? Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              if (caption case final caption?)
-                OnboardingTrayCaption(caption)
-              else
-                const SizedBox.shrink(),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                mainAxisSize: MainAxisSize.min,
-                children: [child, ?helperLine],
-              ),
-              const SizedBox.shrink(),
-            ],
-          )
-        : Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (caption case final caption?)
-                Padding(
-                  padding: EdgeInsets.only(bottom: spacing.step4),
-                  child: OnboardingTrayCaption(caption),
-                ),
-              child,
-              ?helperLine,
-            ],
-          );
+    // that qualifies it, from the top of the tray on every step.
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (caption case final caption?)
+          Padding(
+            padding: EdgeInsets.only(bottom: spacing.step4),
+            child: OnboardingTrayCaption(caption),
+          ),
+        child,
+        ?helperLine,
+      ],
+    );
 
     final trayColor = tokens.colors.background.level02;
     final tray = DecoratedBox(

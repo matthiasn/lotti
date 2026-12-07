@@ -10,8 +10,10 @@
 ///  3. the API key is typed into the obscured field (read from
 ///     `MELIOUS_API_KEY`, never revealed, never spoken) and verified live,
 ///  4. the first life area, where she says the key worked,
-///  5. the first task is dictated through the virtual microphone,
-///  6. Lotti structures it, and the created card opens the real task page.
+///  5. the areas close the welcome onto a real, blank task, where she waits
+///     with a few words; the task is dictated through the virtual microphone
+///     on the page's own recorder,
+///  6. the task agent names and structures it, and she is sent away.
 @Tags(['tutorial-video'])
 library;
 
@@ -21,8 +23,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:lotti/beamer/beamer_app.dart';
-import 'package:lotti/features/daily_os_next/ui/widgets/voice_orb_zone.dart';
+import 'package:lotti/features/onboarding/ui/widgets/onboarding_task_guide.dart';
+import 'package:lotti/features/speech/ui/widgets/recording/recording_controls.dart';
 import 'package:lotti/features/tasks/ui/pages/task_details_page.dart';
+import 'package:lotti/features/tasks/ui/widgets/task_action_bar.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -230,59 +234,56 @@ void main() {
           l10n.onboardingCategoryContinue,
           within: panel('category'),
         );
-        await driver.pumpUntilFound(panel('first-task'));
+        // The welcome closes onto the task it has just made: the real task
+        // page, with her guide on it.
+        await driver.pumpUntilFound(
+          find.byType(TaskDetailsPage),
+          timeout: const Duration(seconds: 20),
+        );
+        await driver.pumpUntilFound(find.byType(OnboardingTaskGuide));
       });
 
       await driver.step('first_task', () async {
-        // The main button opens the mic; the recorder appears in the tray
-        // once it has.
-        final talk = find
-            .descendant(
-              of: panel('first-task'),
-              matching: find.text(l10n.dailyOsNextCaptureIdleTalk),
-            )
-            .hitTestable();
-        await driver.pumpUntilFound(talk);
+        // The microphone she points at is the page's own; it starts the
+        // take.
+        final record = find.byKey(TaskActionBar.audioKey).hitTestable();
+        await driver.pumpUntilFound(record);
         // The narrator dictates in their own voice — let the step's narration
         // finish so they never talk over themselves.
         await driver.waitForNarration();
-        await driver.tapLikeUser(talk.first);
-        await driver.pumpUntilFound(
-          find.descendant(
-            of: panel('first-task'),
-            matching: find.byType(VoiceOrbZone),
-          ),
-        );
+        await driver.tapLikeUser(record.first);
+        // The recording strip's Stop is the sign the take is running.
+        final stop = find
+            .byKey(RecordingTransportControls.stopKey)
+            .hitTestable();
+        await driver.pumpUntilFound(stop);
         await tester.pump(const Duration(milliseconds: 500));
         await driver.speakIntoMic(manifest.step('first_task').dictation!);
-        // Done stops the recording and starts transcribing.
-        await tapLabel(
-          l10n.dailyOsNextCaptureDoneCta,
-          within: panel('first-task'),
-        );
+        // Stop ends the recording and starts transcribing.
+        await driver.tapLikeUser(stop.first);
         await tester.pump(const Duration(milliseconds: 500));
       });
 
       await driver.step('task_appears', () async {
-        // Transcription, then structuring on the thinking model: several
-        // cloud round-trips, recorded as a wait and fast-forwarded.
+        // Transcription, then the task agent's first wake: several cloud
+        // round-trips, recorded as a wait and fast-forwarded. She says so
+        // once the task has its title.
         final created = find.text(l10n.onboardingFirstTaskCreatedTitle);
         await driver.pumpUntil(
           () => created.evaluate().isNotEmpty,
-          description: 'the dictation structured into a task',
+          description: 'the dictation came back as a titled task',
           timeout: const Duration(minutes: 4),
         );
         await driver.holdUntil(
           driver.timeline.elapsed + const Duration(seconds: 2),
         );
-        // The landed task is a preview; the main button opens it.
-        await tapLabel(
-          l10n.agentTemplateInstanceOpenTask,
-          within: panel('first-task'),
+        // "Got it" sends her away and leaves the task as it is.
+        await driver.tapLikeUser(
+          find.text(l10n.onboardingTaskGuideDismiss).hitTestable().first,
         );
-        await driver.pumpUntilFound(
-          find.byType(TaskDetailsPage),
-          timeout: const Duration(seconds: 20),
+        await driver.pumpUntil(
+          () => find.byType(OnboardingTaskGuide).evaluate().isEmpty,
+          description: 'the guide left the task page',
         );
       });
 

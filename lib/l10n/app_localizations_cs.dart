@@ -5281,22 +5281,10 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get dailyOsNextCaptureDoneCta => 'Hotovo';
-
-  @override
-  String get dailyOsNextCaptureIdleClick => 'Klikni a mluv';
-
-  @override
-  String get dailyOsNextCaptureIdleTalk => 'Klepni pro mluvení';
-
-  @override
   String get dailyOsNextCaptureRecordingSavedStatus => 'Nahrávka je uložená';
 
   @override
   String get dailyOsNextCapturesPanelTitle => 'Záznamy';
-
-  @override
-  String get dailyOsNextCaptureVoiceButtonReset => 'Začít znovu';
 
   @override
   String get dailyOsNextCategoryFilterAll => 'Všechny kategorie';
@@ -11845,25 +11833,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get onboardingApiKeyVerifying => 'Ověřuji…';
 
   @override
-  String get onboardingCaptureCategoryPrompt => 'Kam to má patřit?';
-
-  @override
-  String get onboardingCaptureListening => 'Poslouchám… klepni, až budeš hotov';
-
-  @override
-  String get onboardingCaptureOrbLabel => 'Nahraj svou myšlenku';
-
-  @override
-  String get onboardingCaptureRatherType => 'Raději psát?';
-
-  @override
-  String get onboardingCaptureReassurance => 'Vše budeš moct následně upravit.';
-
-  @override
   String get onboardingCaptureThinking => 'Měním tvá slova v úkol…';
-
-  @override
-  String get onboardingCaptureTypePrompt => 'Napiš svou myšlenku';
 
   @override
   String get onboardingCategoryAddOwn => 'Přidat vlastní';
@@ -11966,33 +11936,7 @@ class AppLocalizationsCs extends AppLocalizations {
   String get onboardingConnectRecommended => 'Doporučeno';
 
   @override
-  String get onboardingFirstTaskCreatedCaption => 'Tvůj úkol';
-
-  @override
-  String onboardingFirstTaskCreatedText(String area) {
-    return 'Je v oblasti $area. Otevři ho a uvidíš kroky, které navrhuju.';
-  }
-
-  @override
   String get onboardingFirstTaskCreatedTitle => 'Tvůj první úkol je připraven';
-
-  @override
-  String get onboardingFirstTaskGuidance =>
-      'Klepni, mluv a řekni, co potřebuješ udělat — udělám z toho skutečný úkol.';
-
-  @override
-  String get onboardingFirstTaskSuggestionDentist => 'Objednat se k zubaři';
-
-  @override
-  String get onboardingFirstTaskSuggestionMeeting =>
-      'Připravit se na pondělní schůzku';
-
-  @override
-  String get onboardingFirstTaskSuggestionPlanWeek => 'Naplánovat můj týden';
-
-  @override
-  String get onboardingFirstTaskSuggestionsLabel =>
-      'Nebo klepni na jeden a bude z něj tvůj první úkol';
 
   @override
   String get onboardingFirstTaskTitle => 'Vytvoř svůj první úkol';
@@ -12031,6 +11975,32 @@ class AppLocalizationsCs extends AppLocalizations {
   String onboardingStageProgress(int current, int total) {
     return 'Krok $current z $total';
   }
+
+  @override
+  String get onboardingTaskGuideCreatedText =>
+      'Takhle funguje každý úkol. Všechno v něm můžeš upravit.';
+
+  @override
+  String get onboardingTaskGuideDismiss => 'Rozumím';
+
+  @override
+  String get onboardingTaskGuideInviteText =>
+      'Klepni níže na mikrofon a řekni, co je potřeba udělat. Z tvých slov udělám název a kroky.';
+
+  @override
+  String get onboardingTaskGuideInviteTitle =>
+      'Pojďme vytvořit tvůj první úkol';
+
+  @override
+  String get onboardingTaskGuideListeningText =>
+      'Řekni, co je potřeba udělat, a pak nahrávání ukonči.';
+
+  @override
+  String get onboardingTaskGuideListeningTitle => 'Poslouchám';
+
+  @override
+  String get onboardingTaskGuideThinkingText =>
+      'Název a moje návrhy se tu za chvíli objeví. Název můžeš také napsat ručně.';
 
   @override
   String get onboardingWelcomeConnectButton => 'Vybrat AI mozek';

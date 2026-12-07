@@ -443,7 +443,7 @@ and skill assignments are all preserved.
 
 Besides startup, `upgradeExisting()` also runs right after a provider is created
 or re-verified, so reconnecting a provider heals its profile immediately —
-onboarding's first capture resolves through the profile seconds after the key
+onboarding's first task resolves through the profile seconds after the key
 step.
 
 # Model prepopulation

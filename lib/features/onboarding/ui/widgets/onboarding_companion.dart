@@ -5,7 +5,7 @@ import 'package:lotti/features/companion/model/companion_gesture.dart';
 import 'package:lotti/features/companion/rig/companion_painter.dart';
 import 'package:lotti/features/companion/ui/companion_speaker.dart';
 import 'package:lotti/features/companion/ui/companion_view.dart';
-import 'package:lotti/features/onboarding/ui/widgets/onboarding_first_task_view.dart';
+import 'package:lotti/features/onboarding/model/onboarding_task_guide_phase.dart';
 import 'package:lotti/features/tts/cloud/tts_cloud_route.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/features/tts/state/tts_model_repository.dart';
@@ -38,16 +38,16 @@ enum OnboardingCompanionBeat {
   /// her first words in the cloud voice where the provider has one.
   areas(surface: 'areas', cue: GestureName.celebrate),
 
-  /// The first-task prompt: she waves the user on.
+  /// The first task's page, still empty: she waves the user on.
   prompt(surface: _firstTask, cue: GestureName.wave),
 
-  /// The mic is open: she listens for as long as it is.
+  /// A take is running on the first task: she listens for as long as it is.
   listening(surface: _firstTask, holding: GestureName.listen),
 
-  /// The words are being structured: she thinks until they are.
+  /// The recording is becoming a task: she thinks until it has.
   thinking(surface: _firstTask, holding: GestureName.think),
 
-  /// The first task landed: she celebrates.
+  /// The first task has its title: she celebrates.
   created(surface: _firstTask, cue: GestureName.celebrate);
 
   new({
@@ -85,19 +85,20 @@ enum OnboardingCompanionBeat {
         ConnectionCheckFailedNetwork() => keyRejected,
       };
 
-  /// The beat of a first-task frame.
-  static OnboardingCompanionBeat of(OnboardingFirstTaskPhase phase) =>
+  /// The beat of the first task's guide in [phase].
+  static OnboardingCompanionBeat of(OnboardingTaskGuidePhase phase) =>
       switch (phase) {
-        OnboardingFirstTaskPhase.prompt => prompt,
-        OnboardingFirstTaskPhase.listening => listening,
-        OnboardingFirstTaskPhase.thinking => thinking,
-        OnboardingFirstTaskPhase.created => created,
+        OnboardingTaskGuidePhase.invite => prompt,
+        OnboardingTaskGuidePhase.listening => listening,
+        OnboardingTaskGuidePhase.thinking => thinking,
+        OnboardingTaskGuidePhase.created => created,
       };
 }
 
 /// The companion in onboarding: she greets, recommends the one key to start
-/// with, listens while the user records, thinks while the task is structured,
-/// and celebrates when it lands. She leads onboarding whether or not her flag,
+/// with, and then guides the first task on its own page — she listens while
+/// the user records, thinks while the recording becomes a task, and
+/// celebrates when it has. She leads onboarding whether or not her flag,
 /// `enable_companion`, has her anywhere else in the app.
 ///
 /// [line] is what the surface already shows as its headline — her caption.

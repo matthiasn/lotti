@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/entry_link.dart';
@@ -20,6 +21,7 @@ import 'package:lotti/features/tasks/ui/linked_tasks/linked_tasks_widget.dart';
 import 'package:lotti/features/tasks/ui/linked_tasks/task_preview_modal.dart';
 import 'package:lotti/features/tasks/ui/task_form.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_first_run_actions.dart';
+import 'package:lotti/features/tasks/ui/widgets/task_page_guide.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/services/editor_state_service.dart';
@@ -168,6 +170,100 @@ void main() {
           .first,
     );
   }
+
+  group('TaskForm — guide band', () {
+    const guideKey = ValueKey<String>('a-guide');
+
+    TaskPageGuideController guides(WidgetTester tester) =>
+        ProviderScope.containerOf(
+          tester.element(find.byType(TaskForm)),
+        ).read(taskPageGuideProvider.notifier);
+
+    Widget guide(BuildContext _) => const SizedBox(key: guideKey, height: 40);
+
+    /// Lets a band's change land and its scroll hold run out: the hold is
+    /// released by a timer, which settling alone does not wait for.
+    Future<void> settleBand(WidgetTester tester) async {
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 400));
+    }
+
+    testWidgets('a page nobody guides has no guide band', (tester) async {
+      await tester.pumpWidget(buildSubject(task: testTask));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(ValueKey('guide-size-reporter-${testTask.meta.id}')),
+        findsNothing,
+      );
+      expect(find.byKey(guideKey), findsNothing);
+    });
+
+    testWidgets("draws its task's guide between the header and the task's "
+        'content, in a band that reports its size', (tester) async {
+      await tester.pumpWidget(buildSubject(task: testTask));
+      await tester.pumpAndSettle();
+
+      guides(tester).show(taskId: testTask.meta.id, builder: guide);
+      await settleBand(tester);
+
+      expect(find.byKey(guideKey), findsOneWidget);
+      // Reported like the header, so a guide growing or leaving animates
+      // the page instead of jumping it.
+      expect(
+        reporterFor(tester, find.byKey(guideKey)).key,
+        ValueKey('guide-size-reporter-${testTask.meta.id}'),
+      );
+      final guideRect = tester.getRect(find.byKey(guideKey));
+      expect(
+        guideRect.top,
+        greaterThan(
+          tester.getRect(find.byType(DesktopTaskHeaderConnector)).bottom,
+        ),
+      );
+      expect(
+        guideRect.bottom,
+        lessThanOrEqualTo(tester.getRect(find.byType(AiSummaryCard)).top),
+      );
+      // The task's own content is all still there.
+      expect(find.byType(AiSummaryCard), findsOneWidget);
+      expect(find.byType(ChecklistsWidget), findsOneWidget);
+    });
+
+    testWidgets("a guide standing on another task is not this page's", (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildSubject(task: testTask));
+      await tester.pumpAndSettle();
+
+      guides(tester).show(taskId: 'another-task', builder: guide);
+      await settleBand(tester);
+
+      expect(find.byKey(guideKey), findsNothing);
+    });
+
+    testWidgets('the band leaves with its guide', (tester) async {
+      await tester.pumpWidget(buildSubject(task: testTask));
+      await tester.pumpAndSettle();
+      guides(tester).show(taskId: testTask.meta.id, builder: guide);
+      await settleBand(tester);
+      final cardTop = tester.getRect(find.byType(AiSummaryCard)).top;
+
+      guides(tester).dismiss(testTask.meta.id);
+      await settleBand(tester);
+
+      expect(find.byKey(guideKey), findsNothing);
+      expect(
+        find.byKey(ValueKey('guide-size-reporter-${testTask.meta.id}')),
+        findsNothing,
+      );
+      // The content moves up into the room the guide leaves.
+      expect(
+        tester.getRect(find.byType(AiSummaryCard)).top,
+        lessThan(cardTop),
+      );
+    });
+  });
 
   group('TaskForm — first-run block', () {
     testWidgets(

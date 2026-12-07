@@ -5297,22 +5297,10 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get dailyOsNextCaptureDoneCta => 'Gata';
-
-  @override
-  String get dailyOsNextCaptureIdleClick => 'Faceți clic pentru a vorbi';
-
-  @override
-  String get dailyOsNextCaptureIdleTalk => 'Apăsați pentru a vorbi';
-
-  @override
   String get dailyOsNextCaptureRecordingSavedStatus => 'Înregistrare salvată';
 
   @override
   String get dailyOsNextCapturesPanelTitle => 'Capturi';
-
-  @override
-  String get dailyOsNextCaptureVoiceButtonReset => 'Reîncepeți';
 
   @override
   String get dailyOsNextCategoryFilterAll => 'Toate categoriile';
@@ -11920,27 +11908,8 @@ class AppLocalizationsRo extends AppLocalizations {
   String get onboardingApiKeyVerifying => 'Se verifică…';
 
   @override
-  String get onboardingCaptureCategoryPrompt => 'Unde doriți să ajungă?';
-
-  @override
-  String get onboardingCaptureListening => 'Ascult… atingeți când ați terminat';
-
-  @override
-  String get onboardingCaptureOrbLabel => 'Înregistrați-vă gândul';
-
-  @override
-  String get onboardingCaptureRatherType => 'Preferați să scrieți?';
-
-  @override
-  String get onboardingCaptureReassurance =>
-      'Veți putea edita totul în continuare.';
-
-  @override
   String get onboardingCaptureThinking =>
       'Vă transform cuvintele într-o sarcină…';
-
-  @override
-  String get onboardingCaptureTypePrompt => 'Scrieți-vă gândul';
 
   @override
   String get onboardingCategoryAddOwn => 'Adăugați propria';
@@ -12045,35 +12014,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get onboardingConnectRecommended => 'Recomandat';
 
   @override
-  String get onboardingFirstTaskCreatedCaption => 'Sarcina dumneavoastră';
-
-  @override
-  String onboardingFirstTaskCreatedText(String area) {
-    return 'Este în $area. Deschideți-o pentru a vedea pașii pe care îi sugerez.';
-  }
-
-  @override
   String get onboardingFirstTaskCreatedTitle => 'Prima dvs. sarcină este gata';
-
-  @override
-  String get onboardingFirstTaskGuidance =>
-      'Atingeți pentru a vorbi și spuneți ce aveți de făcut — o transform într-o sarcină reală.';
-
-  @override
-  String get onboardingFirstTaskSuggestionDentist =>
-      'Să fac o programare la dentist';
-
-  @override
-  String get onboardingFirstTaskSuggestionMeeting =>
-      'Să pregătesc ședința de luni';
-
-  @override
-  String get onboardingFirstTaskSuggestionPlanWeek =>
-      'Să îmi planific săptămâna';
-
-  @override
-  String get onboardingFirstTaskSuggestionsLabel =>
-      'Sau atingeți una ca să devină prima dumneavoastră sarcină';
 
   @override
   String get onboardingFirstTaskTitle => 'Creați-vă prima sarcină';
@@ -12113,6 +12054,32 @@ class AppLocalizationsRo extends AppLocalizations {
   String onboardingStageProgress(int current, int total) {
     return 'Pasul $current din $total';
   }
+
+  @override
+  String get onboardingTaskGuideCreatedText =>
+      'Așa funcționează fiecare sarcină. Puteți edita tot ce conține.';
+
+  @override
+  String get onboardingTaskGuideDismiss => 'Am înțeles';
+
+  @override
+  String get onboardingTaskGuideInviteText =>
+      'Atingeți microfonul de mai jos și spuneți ce aveți de făcut. Vă transform cuvintele într-un titlu și în pași.';
+
+  @override
+  String get onboardingTaskGuideInviteTitle =>
+      'Să creăm prima dumneavoastră sarcină';
+
+  @override
+  String get onboardingTaskGuideListeningText =>
+      'Spuneți ce aveți de făcut, apoi opriți înregistrarea.';
+
+  @override
+  String get onboardingTaskGuideListeningTitle => 'Vă ascult';
+
+  @override
+  String get onboardingTaskGuideThinkingText =>
+      'Titlul și sugestiile mele apar aici într-o clipă. Puteți, de asemenea, să introduceți chiar dumneavoastră un titlu.';
 
   @override
   String get onboardingWelcomeConnectButton => 'Alegeți creierul AI';

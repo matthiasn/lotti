@@ -11,8 +11,8 @@ import 'package:lotti/features/companion/rig/companion_painter.dart';
 import 'package:lotti/features/companion/state/spoken_track.dart';
 import 'package:lotti/features/companion/ui/companion_speaker.dart';
 import 'package:lotti/features/companion/ui/companion_view.dart';
+import 'package:lotti/features/onboarding/model/onboarding_task_guide_phase.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_companion.dart';
-import 'package:lotti/features/onboarding/ui/widgets/onboarding_first_task_view.dart';
 import 'package:lotti/features/tts/cloud/cloud_speech_synthesizer.dart';
 import 'package:lotti/features/tts/cloud/tts_cloud_route.dart';
 import 'package:lotti/features/tts/state/tts_audio_player.dart';
@@ -42,9 +42,9 @@ CompanionView _view(WidgetTester tester) =>
     tester.widget<CompanionView>(find.byType(CompanionView));
 
 void main() {
-  test('each first-task frame has its beat', () {
+  test("each phase of the first task's guide has its beat", () {
     expect(
-      OnboardingFirstTaskPhase.values.map(OnboardingCompanionBeat.of),
+      OnboardingTaskGuidePhase.values.map(OnboardingCompanionBeat.of),
       [
         OnboardingCompanionBeat.prompt,
         OnboardingCompanionBeat.listening,
@@ -134,7 +134,7 @@ void main() {
       'onboarding-companion-connect',
     );
     final firstTask = {
-      for (final phase in OnboardingFirstTaskPhase.values)
+      for (final phase in OnboardingTaskGuidePhase.values)
         OnboardingCompanionBeat.of(phase).sourceId,
     };
     expect(firstTask, {'onboarding-companion-first-task'});

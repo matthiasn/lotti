@@ -75,10 +75,10 @@ endpoint and reports reachable models. A successful connection saves the
 provider and seeds the models and inference profile used by the remaining
 steps.
 
-Captured task text is sent for structuring to the provider assigned to the
-selected category. Choose a provider whose deployment and data-handling model
+What you record or type on a task is sent to the provider assigned to the
+task's category. Choose a provider whose deployment and data-handling model
 fits the material you plan to capture. A reachable local Ollama endpoint keeps
-that structuring request on the machine running it.
+those requests on the machine running it.
 
 ## Pick your work areas
 
@@ -96,47 +96,50 @@ name that matches your workspace. Onboarding reuses an existing category with
 the same name instead of creating a duplicate, restores it when necessary, and
 connects it to the newly seeded inference profile.
 
-The manual fixture creates two real destinations—**Penguin Operations** and
-**Mission Control**—so the next step demonstrates the same category choice a
-working account sees.
+**Continue** closes the welcome. Your areas are created, and Lotti opens a
+new, empty task in the first one you chose.
 
 ## Capture the first real task
 
 <ManualScreenshot
   caseId="onboarding/first-task"
-  alt="Lotti first-task onboarding panel with voice capture, Penguin Operations and Mission Control destinations, suggestions, and Rather type"
-  caption="Choose where the task should land, then speak naturally, use a starter suggestion, or select Rather type. Penguin Operations is selected here."
+  alt="An empty Lotti task page in Penguin Operations with Lotti's guide above the AI summary card, asking you to tap the microphone and say what needs doing"
+  caption="The first task is made on the normal task page. Lotti's guide is the only addition; the microphone she points at is in the action bar at the bottom."
 />
 
-The first-task panel uses Lotti's normal capture pipeline. Choose the target
-category, then use one of three paths:
+There is no separate first-task screen. What you see is the task page every
+task has, in the area you chose, with the area's agent already on it. Lotti
+stands above the task's content with a few words and follows along:
 
-1. Select **Tap to talk** and speak the task in a normal sentence. The
-   recorder appears while the microphone is open; **Done** ends the
-   recording, and **Start over** drops it.
-2. Choose a starter suggestion to create a task from it straight away.
-3. Choose **Rather type?** and enter the thought without using the microphone.
+1. Tap the microphone in the action bar and say the task in a normal
+   sentence. The recorder is the same one every task uses; **Stop** ends the
+   recording.
+2. Lotti says she is listening while you record, and that she is on it while
+   the recording is transcribed and the agent reads it.
+3. When the task has its title, she says it is ready.
 
-Lotti echoes the captured words while it structures them. The result is a real
-task in the chosen category, not onboarding-only sample data. When structuring
-produces checklist suggestions, they arrive on the task as proposals for you
-to confirm instead of changing the task silently. That proposal path needs the
-task's category to have a default agent template — onboarding assigns one to
-the categories it creates whenever you connected an AI provider, but a category
-created later in Settings has none until you assign it, and a structured
-checklist for a task in such a category is dropped rather than proposed.
+You do not have to speak. Type a title, add a checklist or write a note, and
+the guide follows that just the same. The close button on the guide sends her
+away at any point and leaves the task as it is.
+
+The result is a real task, not onboarding-only sample data. The agent names
+it and, when it finds steps in what you said, proposes a checklist for you to
+confirm instead of changing the task silently. That needs the task's category
+to have a default agent template — onboarding assigns one to the categories
+it creates whenever you connected an AI provider, but a category created
+later in Settings has none until you assign it.
 
 <ManualScreenshot
   caseId="onboarding/task-created"
-  alt="Lotti onboarding success panel showing the created task Inspect the Europa sardine relay"
-  caption="The typed Project Waddle thought becomes “Inspect the Europa sardine relay.” The task stays in the panel until you choose it."
+  alt="A Lotti task page with a title and checklist, and Lotti's guide saying the first task is ready, with a Got it button"
+  caption="Once the task has its title, Lotti says so. Got it sends her away; everything on the task is yours to edit."
 />
 
-Select **Open task** to close onboarding and open the task's normal page.
-From there you can review checklist proposals, add cover art or evidence, set a
-due date and priority, and bring the task into Daily OS.
+Select **Got it** and carry on from the same page: review checklist
+proposals, add cover art or evidence, set a due date and priority, and bring
+the task into Daily OS.
 
-If you close the flow after connecting a provider, Lotti keeps that provider
+If you close the welcome after connecting a provider, Lotti keeps that provider
 setup and treats the welcome as completed. Replaying onboarding later remains
 safe: it is an explicit Settings action rather than another automatic prompt.
 

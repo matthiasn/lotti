@@ -11,15 +11,16 @@ import 'package:lotti/features/demo/ui/demo_entry_launcher.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/onboarding/model/onboarding_capture_category.dart';
+import 'package:lotti/features/onboarding/services/onboarding_first_task_service.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_api_key_panel.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_category_view.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_companion.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_connect_panel.dart';
-import 'package:lotti/features/onboarding/ui/widgets/onboarding_first_task_step.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_first_words.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_hero.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_stage.dart';
+import 'package:lotti/features/onboarding/ui/widgets/onboarding_task_guide.dart';
+import 'package:lotti/features/tasks/ui/widgets/task_page_guide.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -41,24 +42,16 @@ String? onboardingSeededProfileId(InferenceProviderType type) => switch (type) {
   _ => null,
 };
 
-/// The areas created in the onboarding category step, handed to the in-panel
-/// first-task step so the structured task lands in a real place — and so the
-/// user can pick which one when they created more than one.
-class OnboardingFirstCapture {
-  const new({
-    required this.categories,
-    this.providerName,
-  });
-
-  final List<OnboardingCaptureCategory> categories;
-  final String? providerName;
-}
-
 /// The FTUE front door: a full-screen cinematic route that crossfades through
-/// five steps, each asking for one thing — the welcome, the one key to start
+/// four steps, each asking for one thing — the welcome, the one key to start
 /// with (the recommended provider, the others behind a disclosure), the key
 /// itself (which creates the provider and runs the existing per-provider FTUE
-/// setup natively), the areas it should work in, and the first task.
+/// setup natively) and the areas it should work in.
+///
+/// The first task is not a step of this route. The areas step makes a blank
+/// task in the first area chosen, the route closes, and the real task page
+/// opens with the companion's guide standing on it ([OnboardingTaskGuide]):
+/// the user creates their first task where every later one is created.
 ///
 /// A full-screen route (not a bottom sheet) keeps the in-panel back buttons
 /// reliably hittable and gives the keyboard step room. `onDismiss` fires only
@@ -83,8 +76,8 @@ class OnboardingWelcomeModal {
     unawaited(repo?.recordEvent(OnboardingEventName.welcomeShown));
 
     InferenceProviderType? connectedType;
-    // The task the in-panel first-task step landed — carried out of the modal
-    // route so the real task page can be opened once the modal has popped.
+    // The blank first task the areas step made — carried out of the modal
+    // route so its page can be opened once the modal has popped.
     String? createdTaskId;
     // Set when the user chose "Explore with sample data" on the welcome
     // step: the modal pops and the demo world opens instead.
@@ -133,15 +126,15 @@ class OnboardingWelcomeModal {
                   // it now so it counts even if the user dismisses on the success
                   // beat; the route stays open to show that beat.
                   onConnected: (type) => connectedType = type,
-                  // The in-panel first-task step landed a real task — remember
-                  // its id and pop the modal; the task page is opened below once
-                  // the modal route is gone.
+                  // The areas step made the first task — remember its id and
+                  // pop the modal; the task page is opened below once the
+                  // modal route is gone.
                   onTaskCreated: (taskId) {
                     createdTaskId = taskId;
                     Navigator.of(routeContext).pop();
                   },
-                  // Reached when the first-task step cannot produce a task at
-                  // all (a total structuring failure) — finish onboarding.
+                  // Reached when the areas step is closed, or could not make
+                  // the first task — finish onboarding.
                   onComplete: () => Navigator.of(routeContext).pop(),
                   onSkip: () => Navigator.of(routeContext).pop(),
                   // Demo entry: pop the modal; the demo world opens below,
@@ -175,7 +168,7 @@ class OnboardingWelcomeModal {
     if (connectedType != null) {
       // The user completed the essential setup (a provider + models were
       // created), so the front-door welcome has done its job -- let the caller
-      // retire it permanently. Fires whether or not a first task then landed;
+      // retire it permanently. Fires whether or not a first task was made;
       // the skip path below never reaches here.
       onCompleted?.call();
       unawaited(
@@ -184,8 +177,8 @@ class OnboardingWelcomeModal {
           provider: connectedType!.name,
         ),
       );
-      // The in-panel first-task step landed a real task: the payoff is the
-      // real task page, opened now that the modal route is gone.
+      // The first task is waiting: its page, with her guide on it, is opened
+      // now that the modal route is gone.
       final taskId = createdTaskId;
       if (taskId != null) {
         openOnboardingCreatedTask(taskId);
@@ -197,7 +190,7 @@ class OnboardingWelcomeModal {
   }
 }
 
-/// Lands the user on their freshly created task once the onboarding modal has
+/// Lands the user on their blank first task once the onboarding modal has
 /// popped. Deep-links through the app's canonical task route, which also
 /// switches to the Tasks destination — the flow may have been launched from
 /// anywhere (first run, or the Settings → Maintenance debug entry), and a bare
@@ -330,7 +323,6 @@ enum _FlowStep {
   connect,
   apiKey,
   category,
-  firstTask,
 }
 
 /// Internal step flow swapped with a crossfade + height animation. Owning
@@ -367,10 +359,6 @@ class _OnboardingFlow extends StatefulWidget {
 class _OnboardingFlowState extends State<_OnboardingFlow> {
   _FlowStep _step = _FlowStep.welcome;
   late InferenceProviderType _type;
-
-  /// The areas created in the category step, carried into the first-task step.
-  /// Set exactly once when the category step advances.
-  late OnboardingFirstCapture _capture;
 
   /// Whether the user has left the welcome once: back on it, the companion
   /// waves again but does not repeat the promise.
@@ -497,24 +485,11 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
         return _OnboardingCategoryStep(
           key: const ValueKey('onboarding-category'),
           type: _type,
-          // The category step finished with at least one created area — the
-          // first-task finale stays *inside* the panel (the same dialogue),
-          // rather than popping out to a full-screen takeover.
-          onStartCapture: (capture) => setState(() {
-            _capture = capture;
-            _go(_FlowStep.firstTask);
-          }),
+          // The areas are written and the first task is waiting in one of
+          // them: the flow closes and its page opens.
+          recordEvent: widget.recordEvent,
+          onFirstTask: widget.onTaskCreated,
           onDone: widget.onComplete,
-        );
-      case _FlowStep.firstTask:
-        return OnboardingFirstTaskStep(
-          key: const ValueKey('onboarding-first-task'),
-          categories: _capture.categories,
-          providerName: _capture.providerName,
-          onTaskCreated: widget.onTaskCreated,
-          onDone: widget.onComplete,
-          // Back to the areas, which reuse what they already created.
-          onBack: () => setState(() => _go(_FlowStep.category)),
         );
     }
   }
@@ -527,22 +502,33 @@ class _OnboardingFlowState extends State<_OnboardingFlow> {
 /// It is also where the connection is confirmed: she celebrates, and her
 /// bubble opens with her first words ([onboardingFirstWords]) before it
 /// explains the areas.
+///
+/// Continue then makes the blank first task in the first area chosen
+/// ([OnboardingFirstTaskService]) and stands her guide on its page
+/// ([showOnboardingTaskGuide]), so the flow can close onto the real task.
 class _OnboardingCategoryStep extends ConsumerStatefulWidget {
   const new({
     required this.type,
-    required this.onStartCapture,
+    required this.recordEvent,
+    required this.onFirstTask,
     required this.onDone,
     super.key,
   });
 
   final InferenceProviderType type;
 
-  /// Invoked with the created areas when the user finishes with at least one
-  /// selection — the flow advances to the in-panel first-task step.
-  final void Function(OnboardingFirstCapture) onStartCapture;
+  /// Records a funnel event; handed on to the first task's guide, which
+  /// outlives this flow.
+  final void Function(OnboardingEventName name, {String? provider}) recordEvent;
+
+  /// Invoked with the blank first task's id once the areas are written and
+  /// the task is waiting in the first of them — the flow closes onto its
+  /// page.
+  final void Function(String taskId) onFirstTask;
 
   /// Invoked by the step's close button, and when the step completes with no
-  /// area created (nothing selected) — just pops the modal back to the app.
+  /// first task (nothing selected, or the task could not be written) — just
+  /// pops the modal back to the app.
   final VoidCallback onDone;
 
   @override
@@ -631,6 +617,12 @@ class _OnboardingCategoryStepState
     final loggingService = ref.read(loggingServiceProvider);
     try {
       final repository = ref.read(categoryRepositoryProvider);
+      // Read before the await gaps, like everything else taken from `ref`.
+      final firstTasks = ref.read(onboardingFirstTaskServiceProvider);
+      final guides = ref.read(taskPageGuideProvider.notifier);
+      // The guide outlives this step, so it is handed the recorder itself
+      // rather than a closure reading `widget` off a disposed state.
+      final recordEvent = widget.recordEvent;
       final profileId = onboardingSeededProfileId(widget.type);
       // Resolved before the await gap so no BuildContext is touched afterwards.
       final providerName = onboardingProviderName(
@@ -646,7 +638,7 @@ class _OnboardingCategoryStepState
       // with an opaque error.
       final existing = await repository.getAllCategoriesIncludingHidden();
 
-      final created = <OnboardingCaptureCategory>[];
+      final created = <String>[];
       for (var i = 0; i < chosen.length; i++) {
         final label = chosen[i].label;
         final match = existing
@@ -656,8 +648,9 @@ class _OnboardingCategoryStepState
           // Reuse the existing category, made fit for its new job: resurrect
           // a soft-deleted row, un-archive an inactive one (the first task
           // must land somewhere the user's task views can show), and bind the
-          // just-seeded inference profile so the first-task structuring can
-          // actually run — the whole point of the area the user just picked.
+          // just-seeded inference profile so the first task's recording can
+          // actually be transcribed and worked on — the whole point of the
+          // area the user just picked.
           // Laura becomes the default task-agent template only when no
           // template is bound yet: a user-chosen template must survive.
           // `private` is deliberately left untouched: flipping it would
@@ -677,9 +670,7 @@ class _OnboardingCategoryStepState
             }
           }
           final reused = await repository.updateCategory(reusable);
-          created.add(
-            OnboardingCaptureCategory(id: reused.id, label: reused.name),
-          );
+          created.add(reused.id);
           continue;
         }
         // Laura rides along with the profile so the first task (and every
@@ -700,28 +691,32 @@ class _OnboardingCategoryStepState
           // Null (⇒ off) without a profile: nothing could run anyway.
           automaticInferenceEnabled: profileId != null ? true : null,
         );
-        created.add(
-          OnboardingCaptureCategory(id: category.id, label: category.name),
-        );
+        created.add(category.id);
       }
 
       // Closed while the areas were being written: the flow above is gone,
       // and there is no step to advance.
       if (!mounted) return;
-      if (created.isNotEmpty) {
-        // Hand every created area to the in-panel first-task step. With more
-        // than one area the step lets the user pick which one the task lands
-        // in.
-        widget.onStartCapture(
-          OnboardingFirstCapture(
-            categories: created,
-            providerName: providerName,
-          ),
+      // The first task waits in the first area chosen — its page says which,
+      // and moves it in a tap. Defensive on an empty list: Continue is
+      // disabled until at least one area is selected.
+      final area = created.firstOrNull;
+      final task = area == null
+          ? null
+          : await firstTasks.createFirstTask(categoryId: area);
+      if (!mounted) return;
+      if (task != null) {
+        // Her guide is on the page before it opens, so the page never
+        // paints without her and then makes room.
+        showOnboardingTaskGuide(
+          guides,
+          taskId: task.meta.id,
+          onEvent: (event) => recordEvent(event, provider: providerName),
         );
+        widget.onFirstTask(task.meta.id);
       } else {
-        // No area selected — nothing to capture into, so just finish.
-        // Defensive: Continue is disabled until at least one area is selected.
-        widget.onDone(); // coverage:ignore-line
+        // No task to open — finish, with the key and the areas kept.
+        widget.onDone();
       }
     } catch (error, stackTrace) {
       // A category write failure must not die silently under the Continue

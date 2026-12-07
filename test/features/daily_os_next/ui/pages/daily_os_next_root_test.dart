@@ -6,7 +6,6 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/state/actual_time_blocks_provider.dart';
-import 'package:lotti/features/daily_os_next/state/capture_controller.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_inference_providers.dart';
 import 'package:lotti/features/daily_os_next/state/day_activity_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
@@ -21,10 +20,8 @@ import 'package:lotti/features/design_system/components/calendar_pickers/design_
 import 'package:lotti/services/nav_service.dart' as nav_service;
 import 'package:lotti/utils/device_region.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/service_overrides.dart';
-import '../../../../mocks/mocks.dart';
 import '../../../../test_utils/screenshot_harness.dart';
 import '../../../../widget_test_utils.dart';
 import 'day_page_test_helpers.dart';
@@ -100,15 +97,6 @@ Future<void> _settle(WidgetTester tester) async {
   await tester.pump();
 }
 
-/// Recorder stub whose denied permission keeps toggle() a no-op error path,
-/// so root-page tests never touch the mic or transcription stack.
-MockAudioRecorderRepository _permissionlessRecorder() {
-  final recorder = MockAudioRecorderRepository();
-  when(recorder.hasPermission).thenAnswer((_) async => false);
-  when(recorder.stopRecording).thenAnswer((_) async {});
-  return recorder;
-}
-
 void main() {
   // Several tests here assert width-driven layout decisions — whether the year
   // survives, whether Today fits. Those depend on real text metrics, so pin the
@@ -130,9 +118,6 @@ void main() {
           _wrap(
             const DailyOsNextRoot(),
             overrides: [
-              captureControllerProvider.overrideWith(
-                () => CaptureController(recorder: _permissionlessRecorder()),
-              ),
               currentDraftPlanProvider.overrideWith((ref, date) async {
                 requestedDates.add(date);
                 return null;
@@ -171,9 +156,6 @@ void main() {
         _wrap(
           const DailyOsNextRoot(),
           overrides: [
-            captureControllerProvider.overrideWith(
-              () => CaptureController(recorder: _permissionlessRecorder()),
-            ),
             currentDraftPlanProvider.overrideWith(
               (ref, date) => Completer<DraftPlan?>().future,
             ),
@@ -196,9 +178,6 @@ void main() {
             _wrap(
               const DailyOsNextRoot(),
               overrides: [
-                captureControllerProvider.overrideWith(
-                  () => CaptureController(recorder: _permissionlessRecorder()),
-                ),
                 capturesForDateProvider.overrideWith(
                   (ref, _) async => const [],
                 ),
@@ -232,9 +211,6 @@ void main() {
             _wrap(
               const DailyOsNextRoot(),
               overrides: [
-                captureControllerProvider.overrideWith(
-                  () => CaptureController(recorder: _permissionlessRecorder()),
-                ),
                 capturesForDateProvider.overrideWith(
                   (ref, _) async => const [],
                 ),
@@ -288,9 +264,6 @@ void main() {
             _wrap(
               const DailyOsNextRoot(),
               overrides: [
-                captureControllerProvider.overrideWith(
-                  () => CaptureController(recorder: _permissionlessRecorder()),
-                ),
                 capturesForDateProvider.overrideWith(
                   (ref, _) async => const [],
                 ),
@@ -336,9 +309,6 @@ void main() {
             _wrap(
               const DailyOsNextRoot(),
               overrides: [
-                captureControllerProvider.overrideWith(
-                  () => CaptureController(recorder: _permissionlessRecorder()),
-                ),
                 currentDraftPlanProvider.overrideWith((ref, date) async {
                   requestedDates.add(date);
                   return null;
@@ -368,9 +338,6 @@ void main() {
             _wrap(
               const DailyOsNextRoot(),
               overrides: [
-                captureControllerProvider.overrideWith(
-                  () => CaptureController(recorder: _permissionlessRecorder()),
-                ),
                 currentDraftPlanProvider.overrideWith((ref, _) async => null),
               ],
             ),
@@ -403,9 +370,6 @@ void main() {
             _wrap(
               const DailyOsNextRoot(),
               overrides: [
-                captureControllerProvider.overrideWith(
-                  () => CaptureController(recorder: _permissionlessRecorder()),
-                ),
                 currentDraftPlanProvider.overrideWith((ref, _) async => null),
               ],
             ),
@@ -450,9 +414,6 @@ void main() {
                     show ? const DailyOsNextRoot() : const SizedBox.shrink(),
               ),
               overrides: [
-                captureControllerProvider.overrideWith(
-                  () => CaptureController(recorder: _permissionlessRecorder()),
-                ),
                 currentDraftPlanProvider.overrideWith((ref, _) async => null),
               ],
             ),
@@ -495,9 +456,6 @@ void main() {
             _wrap(
               const DailyOsNextRoot(),
               overrides: [
-                captureControllerProvider.overrideWith(
-                  () => CaptureController(recorder: _permissionlessRecorder()),
-                ),
                 currentDraftPlanProvider.overrideWith((ref, _) async => null),
               ],
             ),
@@ -528,9 +486,6 @@ void main() {
               const DailyOsNextRoot(),
               mediaQueryData: const MediaQueryData(size: Size(390, 844)),
               overrides: [
-                captureControllerProvider.overrideWith(
-                  () => CaptureController(recorder: _permissionlessRecorder()),
-                ),
                 currentDraftPlanProvider.overrideWith((ref, _) async => null),
               ],
             ),
@@ -573,9 +528,6 @@ void main() {
               const DailyOsNextRoot(),
               mediaQueryData: const MediaQueryData(size: Size(390, 844)),
               overrides: [
-                captureControllerProvider.overrideWith(
-                  () => CaptureController(recorder: _permissionlessRecorder()),
-                ),
                 currentDraftPlanProvider.overrideWith((ref, _) async => null),
               ],
             ),
@@ -622,9 +574,6 @@ void main() {
             _wrap(
               const DailyOsNextRoot(),
               overrides: [
-                captureControllerProvider.overrideWith(
-                  () => CaptureController(recorder: _permissionlessRecorder()),
-                ),
                 capturesForDateProvider.overrideWith(
                   (ref, _) async => const [],
                 ),

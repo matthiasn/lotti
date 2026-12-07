@@ -6,9 +6,8 @@ import 'package:material_ui/material_ui.dart';
 /// by the accent on its outline and a check at its end. Never a solid fill,
 /// which is the main button's alone, and never colour alone.
 ///
-/// [child] is what the surface holds; [trailing], when the surface is not a
-/// choice but an action, takes the check's place. With [selected] null it
-/// is such an action; with [onTap] null as well, it only shows what was
+/// [child] is what the surface holds. With [selected] null it is an action
+/// rather than a choice; with [onTap] null as well, it only shows what was
 /// chosen elsewhere.
 class OnboardingSelectableSurface extends StatelessWidget {
   const new({
@@ -16,7 +15,6 @@ class OnboardingSelectableSurface extends StatelessWidget {
     required this.onTap,
     required this.child,
     this.selected,
-    this.trailing,
     this.padding,
     this.focused = false,
     super.key,
@@ -32,9 +30,6 @@ class OnboardingSelectableSurface extends StatelessWidget {
   /// Whether it is the chosen one; null for an action rather than a choice.
   final bool? selected;
 
-  /// Ends an action surface, in place of a choice's check.
-  final IconData? trailing;
-
   /// Its inside padding; defaults to the chip's.
   final EdgeInsetsGeometry? padding;
 
@@ -48,7 +43,6 @@ class OnboardingSelectableSurface extends StatelessWidget {
     final chosen = selected ?? false;
     final accent = tokens.colors.interactive.enabled;
     final radius = BorderRadius.circular(tokens.radii.m);
-    final end = chosen ? LottiIcons.confirm : trailing;
 
     // A choice is read as its label alone. A surface that only shows
     // something keeps what it holds readable — the key step's card carries
@@ -97,15 +91,13 @@ class OnboardingSelectableSurface extends StatelessWidget {
                     SizedBox(width: spacing.step3),
                     SizedBox.square(
                       dimension: spacing.step5,
-                      child: end == null
-                          ? null
-                          : Icon(
-                              end,
+                      child: chosen
+                          ? Icon(
+                              LottiIcons.confirm,
                               size: spacing.step5,
-                              color: chosen
-                                  ? accent
-                                  : tokens.colors.text.mediumEmphasis,
-                            ),
+                              color: accent,
+                            )
+                          : null,
                     ),
                   ],
                 ),
@@ -119,20 +111,14 @@ class OnboardingSelectableSurface extends StatelessWidget {
 }
 
 /// The one chip onboarding offers a choice or a shortcut on: an area to
-/// pick, the area a task lands in, a starter suggestion, "Add your own" — an
-/// [OnboardingSelectableSurface] holding a label, led by an [icon].
-///
-/// [dense] is the pill that sits in a wrap and hugs its label; otherwise it
-/// fills its cell. Only the padding and the width differ: the label, the
-/// corners and the outline are one.
+/// pick, "Add your own" — an [OnboardingSelectableSurface] holding a label,
+/// led by an [icon]. It fills its cell.
 class OnboardingChoiceChip extends StatelessWidget {
   const new({
     required this.label,
     required this.onTap,
     this.selected,
     this.icon,
-    this.trailing,
-    this.dense = false,
     this.wrapLabel = false,
     super.key,
   });
@@ -146,12 +132,6 @@ class OnboardingChoiceChip extends StatelessWidget {
 
   /// Leads the label.
   final IconData? icon;
-
-  /// Ends an action chip: where a tap takes the user.
-  final IconData? trailing;
-
-  /// The pill of a wrap rather than the chip of a grid.
-  final bool dense;
 
   /// Lets a long label wrap instead of ending in an ellipsis: for a chip
   /// that has the row to itself.
@@ -168,14 +148,13 @@ class OnboardingChoiceChip extends StatelessWidget {
         color: tokens.colors.text.highEmphasis,
       ),
     );
-    final surface = OnboardingSelectableSurface(
+    return OnboardingSelectableSurface(
       label: label,
       onTap: onTap,
       selected: selected,
-      trailing: trailing,
       padding: EdgeInsets.symmetric(
         horizontal: spacing.step4,
-        vertical: dense ? spacing.step3 : spacing.step4,
+        vertical: spacing.step4,
       ),
       child: Row(
         children: [
@@ -191,7 +170,5 @@ class OnboardingChoiceChip extends StatelessWidget {
         ],
       ),
     );
-    // A pill is as wide as its label; a grid chip fills its cell.
-    return dense ? IntrinsicWidth(child: surface) : surface;
   }
 }

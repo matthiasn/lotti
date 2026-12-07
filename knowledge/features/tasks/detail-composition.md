@@ -5,7 +5,7 @@ description: The band order on the detail page, the header's two lanes and edit 
 resource: ../../../lib/features/tasks/ui/header
 tags: [tasks, detail, header, scroll-stability, design-tokens]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-09-08T12:00:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-07T12:00:00Z }
 stale_after: 2027-02-02
 sources:
   - id: header
@@ -85,6 +85,26 @@ log away, not to hide it. The page owns the expansion state, resets it per
 task, and force-expands the section when a focus intent targets an entry
 inside it — a collapsed section has no mounted entry keys to scroll to. On a first-run
 task the section (header included) stands down entirely.
+
+## The guide band
+
+Another feature can stand a guide on one task's page: `taskPageGuideProvider`
+(`lib/features/tasks/ui/widgets/task_page_guide.dart`) holds at most one
+`TaskPageGuide` — a task id and a builder — and `TaskForm` draws it as a band
+of its own directly under the header, above the legacy body and the AI card,
+on that task's page only (`watchTaskPageGuide`). Like the pull-request and
+documents bands it is a band only while there is something to draw, so a page
+nobody guides staggers in exactly as before. The band is wrapped in a
+`ViewportStableSizeReporter` like the header, so a guide whose text grows, or
+a guide leaving, while it is scrolled out of view does not move what is on
+screen.
+
+The page knows nothing about who is guiding or why, and the slot is not
+persisted. Onboarding is the one guide today: it walks a new user through
+their first task here instead of on a surface of its own
+([onboarding](../onboarding.md#the-first-task-on-the-real-task-page)). The
+slot exists because tasks rank below onboarding in the layer order and may
+not import it; the dependency is inverted through the provider.
 
 ## The first-run band
 
@@ -622,7 +642,7 @@ three region-adapter modes over one `ViewportStableScrollController`:
 | Adapter | Behaviour |
 |---------|-----------|
 | `ViewportStableAnimatedSize` | Animates generated entry text and nested AI-response height, arming only when the region is fully above the viewport |
-| `ViewportStableSizeReporter` | No motion — used by the header band and the AI card band, because their content already owns its own animations. **Fully above the viewport, it absorbs every height change by itself, with no hold armed.** Still in view, it reports only while a suggestion-resolution hold is armed; whichever edge the page pins lies *below* both bands, so their deltas are then absorbed unconditionally |
+| `ViewportStableSizeReporter` | No motion — used by the header band, the guide band and the AI card band, because their content already owns its own animations. **Fully above the viewport, it absorbs every height change by itself, with no hold armed.** Still in view, it reports only while a suggestion-resolution hold is armed; whichever edge the page pins lies *below* both bands, so their deltas are then absorbed unconditionally |
 | `ViewportStableSizeReporter(offscreenOnly: true)` | Wraps the checklist, linked-tasks, pull-request and documents bands, absorbing by itself once the band is fully above the viewport, and while still in view reporting only while the page armed the hold with `includeOffscreenRegions` — i.e. while the card is fully above the viewport and `_belowCardAnchor` pins the linked-entries seam. While the card is visible, a checklist or linked task growing *below* it is the visible reflow — new content appearing, only what lies under it moving |
 
 The animated adapter measures its bottom edge in the containing viewport's own

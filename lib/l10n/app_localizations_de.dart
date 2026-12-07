@@ -5228,22 +5228,10 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get dailyOsNextCaptureDoneCta => 'Fertig';
-
-  @override
-  String get dailyOsNextCaptureIdleClick => 'Zum Sprechen klicken';
-
-  @override
-  String get dailyOsNextCaptureIdleTalk => 'Tippen zum Sprechen';
-
-  @override
   String get dailyOsNextCaptureRecordingSavedStatus => 'Aufnahme gespeichert';
 
   @override
   String get dailyOsNextCapturesPanelTitle => 'Aufnahmen';
-
-  @override
-  String get dailyOsNextCaptureVoiceButtonReset => 'Von vorne beginnen';
 
   @override
   String get dailyOsNextCategoryFilterAll => 'Alle Kategorien';
@@ -11762,28 +11750,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get onboardingApiKeyVerifying => 'Wird geprüft…';
 
   @override
-  String get onboardingCaptureCategoryPrompt => 'Wo soll das landen?';
-
-  @override
-  String get onboardingCaptureListening =>
-      'Ich höre zu … tippe, wenn du fertig bist';
-
-  @override
-  String get onboardingCaptureOrbLabel => 'Deinen Gedanken aufnehmen';
-
-  @override
-  String get onboardingCaptureRatherType => 'Lieber tippen?';
-
-  @override
-  String get onboardingCaptureReassurance =>
-      'Du kannst danach noch alles bearbeiten.';
-
-  @override
   String get onboardingCaptureThinking =>
       'Ich verwandle deine Worte in eine Aufgabe…';
-
-  @override
-  String get onboardingCaptureTypePrompt => 'Tippe deinen Gedanken';
 
   @override
   String get onboardingCategoryAddOwn => 'Eigene hinzufügen';
@@ -11888,35 +11856,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get onboardingConnectRecommended => 'Empfohlen';
 
   @override
-  String get onboardingFirstTaskCreatedCaption => 'Deine Aufgabe';
-
-  @override
-  String onboardingFirstTaskCreatedText(String area) {
-    return 'Sie liegt in $area. Öffne sie, um meine Vorschläge für die Schritte zu sehen.';
-  }
-
-  @override
   String get onboardingFirstTaskCreatedTitle =>
       'Deine erste Aufgabe ist fertig';
-
-  @override
-  String get onboardingFirstTaskGuidance =>
-      'Tippe zum Sprechen und sag, was zu tun ist — ich mache daraus eine echte Aufgabe.';
-
-  @override
-  String get onboardingFirstTaskSuggestionDentist =>
-      'Einen Zahnarzttermin vereinbaren';
-
-  @override
-  String get onboardingFirstTaskSuggestionMeeting =>
-      'Das Meeting am Montag vorbereiten';
-
-  @override
-  String get onboardingFirstTaskSuggestionPlanWeek => 'Meine Woche planen';
-
-  @override
-  String get onboardingFirstTaskSuggestionsLabel =>
-      'Oder tippe auf einen, und er wird deine erste Aufgabe';
 
   @override
   String get onboardingFirstTaskTitle => 'Erstelle deine erste Aufgabe';
@@ -11957,6 +11898,32 @@ class AppLocalizationsDe extends AppLocalizations {
   String onboardingStageProgress(int current, int total) {
     return 'Schritt $current von $total';
   }
+
+  @override
+  String get onboardingTaskGuideCreatedText =>
+      'So funktioniert jede Aufgabe. Alles daran kannst du bearbeiten.';
+
+  @override
+  String get onboardingTaskGuideDismiss => 'Verstanden';
+
+  @override
+  String get onboardingTaskGuideInviteText =>
+      'Tippe unten auf das Mikrofon und sag, was zu tun ist. Ich mache aus deinen Worten einen Titel und Schritte.';
+
+  @override
+  String get onboardingTaskGuideInviteTitle =>
+      'Lass uns deine erste Aufgabe erstellen';
+
+  @override
+  String get onboardingTaskGuideListeningText =>
+      'Sag, was zu tun ist, und beende dann die Aufnahme.';
+
+  @override
+  String get onboardingTaskGuideListeningTitle => 'Ich höre zu';
+
+  @override
+  String get onboardingTaskGuideThinkingText =>
+      'Der Titel und meine Vorschläge erscheinen gleich hier. Du kannst auch selbst einen Titel eintippen.';
 
   @override
   String get onboardingWelcomeConnectButton => 'KI-Gehirn wählen';

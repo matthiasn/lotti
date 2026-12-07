@@ -103,7 +103,6 @@ through
 rather than wiring `captureStream` themselves. Its callers are:
 - the agent log summarizer
 - the goal check-in digest and compaction
-- onboarding task structuring
 - system-health findings
 
 Each caller supplies only a `OneShotGenerationAttribution`: work type, trigger,

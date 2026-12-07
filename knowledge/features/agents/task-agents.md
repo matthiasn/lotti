@@ -228,10 +228,7 @@ sources:
 6. Announce the assignment on `UpdateNotifications` **after the transaction
    commits**.
 7. Register a task subscription.
-8. Enqueue a creation wake — callers can merge extra entity ids into its trigger
-   tokens via `additionalWakeTokens` (the onboarding first-task flow passes the
-   already-transcribed audio entry, so the first turn attends to the spoken
-   capture).
+8. Enqueue a creation wake, triggered by the task's own id.
 
 ## The category seeds automatic updates
 
@@ -271,7 +268,9 @@ defaults itself:
   `autoAssignCategoryAgentWith`. A move between categories starts nothing.
 - `ProjectToolDispatcher._tryAutoAssignTaskAgent()` — tasks a project agent creates
 - `FollowUpTaskHandler._tryAutoAssignAgent()` — follow-up tasks a task agent creates
-- `OnboardingCaptureToTaskService._assignCategoryAgent()` — the first task of a reused area
+- `OnboardingFirstTaskService.createFirstTask()` — the blank first task onboarding
+  makes, through the shared helper with the area read from the repository
+  (the cache has not caught up with an area written a moment earlier)
 
 The manual *Assign agent* CTA is **excluded on purpose**: the user picks template
 and profile in a modal and the result is marked `setupOrigin: user`, so it is an

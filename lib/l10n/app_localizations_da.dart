@@ -5198,22 +5198,10 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get dailyOsNextCaptureDoneCta => 'Færdig';
-
-  @override
-  String get dailyOsNextCaptureIdleClick => 'Klik for at tale';
-
-  @override
-  String get dailyOsNextCaptureIdleTalk => 'Tryk for at tale';
-
-  @override
   String get dailyOsNextCaptureRecordingSavedStatus => 'Optagelse gemt';
 
   @override
   String get dailyOsNextCapturesPanelTitle => 'Fangster';
-
-  @override
-  String get dailyOsNextCaptureVoiceButtonReset => 'Start forfra';
 
   @override
   String get dailyOsNextCategoryFilterAll => 'Alle kategorier';
@@ -11681,27 +11669,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get onboardingApiKeyVerifying => 'Bekræfter...';
 
   @override
-  String get onboardingCaptureCategoryPrompt => 'Hvor skal dette lande?';
-
-  @override
-  String get onboardingCaptureListening =>
-      'Lytter... Tryk på, når du er færdig';
-
-  @override
-  String get onboardingCaptureOrbLabel => 'Optag dine tanker';
-
-  @override
-  String get onboardingCaptureRatherType => 'Vil du hellere skrive?';
-
-  @override
-  String get onboardingCaptureReassurance =>
-      'Du vil kunne redigere alt næste gang.';
-
-  @override
   String get onboardingCaptureThinking => 'At gøre dine ord til en opgave...';
-
-  @override
-  String get onboardingCaptureTypePrompt => 'Skriv din tanke';
 
   @override
   String get onboardingCategoryAddOwn => 'Tilføj din egen';
@@ -11804,34 +11772,7 @@ class AppLocalizationsDa extends AppLocalizations {
   String get onboardingConnectRecommended => 'Anbefalet';
 
   @override
-  String get onboardingFirstTaskCreatedCaption => 'Din opgave';
-
-  @override
-  String onboardingFirstTaskCreatedText(String area) {
-    return 'Den ligger i $area. Åbn den for at se de trin, jeg foreslår.';
-  }
-
-  @override
   String get onboardingFirstTaskCreatedTitle => 'Din første opgave er klar';
-
-  @override
-  String get onboardingFirstTaskGuidance =>
-      'Tryk for at tale og sig, hvad der skal gøres — jeg gør det til en rigtig opgave.';
-
-  @override
-  String get onboardingFirstTaskSuggestionDentist =>
-      'Book en tid hos tandlægen';
-
-  @override
-  String get onboardingFirstTaskSuggestionMeeting =>
-      'Forbered dig til mandagens møde';
-
-  @override
-  String get onboardingFirstTaskSuggestionPlanWeek => 'Planlæg min uge';
-
-  @override
-  String get onboardingFirstTaskSuggestionsLabel =>
-      'Eller tryk på en for at gøre den til din første opgave';
 
   @override
   String get onboardingFirstTaskTitle => 'Lav din første opgave';
@@ -11870,6 +11811,32 @@ class AppLocalizationsDa extends AppLocalizations {
   String onboardingStageProgress(int current, int total) {
     return 'Trin $current af $total';
   }
+
+  @override
+  String get onboardingTaskGuideCreatedText =>
+      'Sådan fungerer alle opgaver. Du kan redigere alt i den.';
+
+  @override
+  String get onboardingTaskGuideDismiss => 'Forstået';
+
+  @override
+  String get onboardingTaskGuideInviteText =>
+      'Tryk på mikrofonen nedenfor, og sig, hvad der skal gøres. Jeg gør dine ord til en titel og trin.';
+
+  @override
+  String get onboardingTaskGuideInviteTitle =>
+      'Lad os oprette din første opgave';
+
+  @override
+  String get onboardingTaskGuideListeningText =>
+      'Sig, hvad der skal gøres, og stop så optagelsen.';
+
+  @override
+  String get onboardingTaskGuideListeningTitle => 'Jeg lytter';
+
+  @override
+  String get onboardingTaskGuideThinkingText =>
+      'Titlen og mine forslag dukker op her om et øjeblik. Du kan også selv skrive en titel.';
 
   @override
   String get onboardingWelcomeConnectButton => 'Vælg din AI-hjerne';

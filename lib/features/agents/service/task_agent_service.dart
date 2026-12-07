@@ -101,11 +101,6 @@ class TaskAgentService {
   ///
   /// Returns the created [AgentIdentityEntity].
   ///
-  /// [additionalWakeTokens] are extra entity IDs merged into the creation
-  /// wake's trigger tokens — e.g. an already-transcribed audio entry, so the
-  /// agent's first turn attends to the spoken capture the same way a
-  /// `transcriptionComplete` wake would after an in-task recording.
-  ///
   /// [automaticUpdatesEnabled] is the agent's *starting* preference for waking
   /// on task changes, seeded from `CategoryDefinition.automaticAgentWakesEnabled`
   /// by the category-default creation paths. The per-task switch on the AI
@@ -130,7 +125,6 @@ class TaskAgentService {
     String? displayName,
     bool awaitContent = false,
     bool automaticUpdatesEnabled = false,
-    Set<String> additionalWakeTokens = const {},
   }) async {
     // Resolve template: use the provided ID or fall back to the first
     // available template from the repository.
@@ -294,7 +288,7 @@ class TaskAgentService {
         ..enqueueManualWake(
           agentId: identity.agentId,
           reason: WakeReason.creation.name,
-          triggerTokens: {taskId, ...additionalWakeTokens},
+          triggerTokens: {taskId},
         );
     }
 

@@ -1,20 +1,16 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/services/day_activity_repository.dart';
 import 'package:lotti/features/daily_os_next/state/actual_time_blocks_provider.dart';
-import 'package:lotti/features/daily_os_next/state/capture_controller.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_inference_providers.dart';
 import 'package:lotti/features/daily_os_next/state/day_activity_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mocktail/mocktail.dart';
 
-import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 
 /// Fixtures shared by the day-page suites: `day_page_test.dart` and the
@@ -44,22 +40,6 @@ DraftPlan draftedPlan({
     ),
   ],
 );
-
-/// Stub the realtime service so CaptureController (built by RefinePage
-/// when DayPage pushes it) can dispose cleanly without touching the AI
-/// providers during teardown.
-CaptureController stubCaptureController() {
-  final recorder = MockAudioRecorderRepository();
-  final transcriber = MockAudioTranscriptionService();
-  when(recorder.stopRecording).thenAnswer((_) async {});
-  return CaptureController(
-    recorder: recorder,
-    transcriber: transcriber,
-    docDir: Directory.systemTemp.createTempSync,
-    persistAudio: (_) async => null,
-    now: () => DateTime(2026, 5, 26, 9),
-  );
-}
 
 /// The user closed the day's planning chat, so a wide page shows its footer
 /// way in instead of the docked chat it opens with by default.
@@ -94,9 +74,6 @@ Widget wrapDayPage(
       dailyOsActualTimeBlocksProvider.overrideWith(
         (ref, date) async => actualBlocks,
       ),
-      // The Daily OS recorder; stubbed so it doesn't read the realtime
-      // service providers during dispose.
-      captureControllerProvider.overrideWith(stubCaptureController),
       dailyOsSetupStatusProvider.overrideWith(
         (ref) => setupStatus == null
             ? Completer<DailyOsSetupStatus>().future

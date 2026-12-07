@@ -11,6 +11,7 @@ import 'dart:ui' as ui;
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:lotti/classes/agents/agent_config.dart';
@@ -38,6 +39,7 @@ import 'package:lotti/features/ai/state/skill_trigger_providers.dart';
 import 'package:lotti/features/ai/ui/image_generation/cover_art_skill_modal.dart';
 import 'package:lotti/features/ai/ui/image_generation/reference_image_selection_widget.dart';
 import 'package:lotti/features/ai_consumption/state/consumption_providers.dart';
+import 'package:lotti/features/companion/state/companion_look_controller.dart';
 import 'package:lotti/features/demo/seed/demo_world_ai.dart';
 import 'package:lotti/features/design_system/components/headers/tab_section_header.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
@@ -49,6 +51,7 @@ import 'package:lotti/features/journal/state/linked_entries_controller.dart';
 import 'package:lotti/features/journal/ui/widgets/create/create_entry_action_modal.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details/header/extended_header_modal.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_details_widget.dart';
+import 'package:lotti/features/onboarding/ui/widgets/onboarding_task_guide.dart';
 import 'package:lotti/features/tasks/state/task_due_view_counts.dart';
 import 'package:lotti/features/tasks/state/task_due_views_provider.dart';
 import 'package:lotti/features/tasks/state/task_live_data_provider.dart';
@@ -60,6 +63,8 @@ import 'package:lotti/features/tasks/ui/pages/task_details_page.dart';
 import 'package:lotti/features/tasks/ui/pages/tasks_root_page.dart';
 import 'package:lotti/features/tasks/ui/pages/tasks_tab_page.dart';
 import 'package:lotti/features/tasks/ui/task_form.dart';
+import 'package:lotti/features/tasks/ui/widgets/task_action_bar.dart';
+import 'package:lotti/features/tasks/ui/widgets/task_page_guide.dart';
 import 'package:lotti/features/tasks/util/due_date_utils.dart';
 import 'package:lotti/features/user_activity/state/user_activity_service.dart';
 import 'package:lotti/get_it.dart';
@@ -1248,6 +1253,120 @@ void main() {
       });
     }
   }
+
+  // The last step of onboarding happens here, on the real task page: the
+  // blank task it makes in the first chosen area, with the guide on it, and
+  // the same page once the words have come back as a task.
+  for (final device in [miniDevice, desktopDevice]) {
+    for (final brightness in [Brightness.light, Brightness.dark]) {
+      final viewport = device.isPhone ? 'mobile' : 'desktop';
+      final theme = brightness.name;
+
+      Future<void> pumpGuidedTask(WidgetTester tester, Task task) async {
+        await _pumpTaskSurface(
+          tester,
+          device: device,
+          brightness: brightness,
+          world: world,
+          pageController: pageController,
+          journalRepository: journalRepository,
+          surface: TaskDetailsPage(taskId: task.meta.id),
+          extraOverrides: [
+            // One outfit across every capture.
+            companionOutfitSeedProvider.overrideWithValue(7),
+            if (world.entityById(task.meta.id) == null) ...[
+              createEntryControllerOverride(task),
+              // A task nobody has spoken into has no agent tagline yet.
+              taskOneLinerProvider(task.meta.id).overrideWith(
+                (ref) async => null,
+              ),
+              // Its area's default agent is on it, waiting for content, as
+              // onboarding leaves it.
+              taskAgentProvider(task.meta.id).overrideWith(
+                (ref) async => makeTestIdentity(
+                  id: 'onboarding-first-task-agent',
+                  agentId: 'onboarding-first-task-agent',
+                  displayName: _manualTaskAgentName,
+                  createdAt: manualDemoNow,
+                  updatedAt: manualDemoNow,
+                ),
+              ),
+              linkedEntriesControllerProvider(task.meta.id).overrideWith(
+                () => _ManualLinkedEntriesController(const <EntryLink>[]),
+              ),
+            ],
+          ],
+        );
+        showOnboardingTaskGuide(
+          ProviderScope.containerOf(
+            tester.element(find.byType(TaskDetailsPage)),
+          ).read(taskPageGuideProvider.notifier),
+          taskId: task.meta.id,
+        );
+        await settleFrames(tester, 12);
+        expect(find.byType(OnboardingTaskGuide), findsOneWidget);
+      }
+
+      testWidgets('$viewport onboarding first task — $theme', (tester) async {
+        final blank = world.sardineCargoTask;
+        await pumpGuidedTask(
+          tester,
+          blank.copyWith(
+            meta: blank.meta.copyWith(
+              id: 'onboarding-first-task',
+              labelIds: null,
+            ),
+            data: blank.data.copyWith(
+              title: '',
+              checklistIds: const [],
+              due: null,
+              estimate: Duration.zero,
+              coverArtId: null,
+              status: taskStatusFromString(''),
+              statusHistory: const [],
+              priority: TaskPriority.p2Medium,
+            ),
+            entryText: null,
+          ),
+        );
+
+        final messages = AppLocalizations.of(
+          tester.element(find.byType(TaskDetailsPage)),
+        )!;
+        expect(
+          find.text(messages.onboardingTaskGuideInviteTitle),
+          findsOneWidget,
+        );
+        // What she points at is the page's own microphone. With the agent
+        // on the task, the first-run rows stand down.
+        expect(find.byKey(TaskActionBar.audioKey), findsOneWidget);
+        expect(find.text(messages.taskFirstRunRecordAudio), findsNothing);
+        await captureScreenshot(
+          tester,
+          'onboarding_first_task_${viewport}_$theme',
+          subdir: 'onboarding',
+        );
+      });
+
+      testWidgets('$viewport onboarding task created — $theme', (tester) async {
+        await pumpGuidedTask(tester, world.sardineCargoTask);
+
+        final messages = AppLocalizations.of(
+          tester.element(find.byType(TaskDetailsPage)),
+        )!;
+        expect(
+          find.text(messages.onboardingFirstTaskCreatedTitle),
+          findsOneWidget,
+        );
+        expect(find.text(messages.onboardingTaskGuideDismiss), findsOneWidget);
+        await captureScreenshot(
+          tester,
+          'onboarding_task_created_${viewport}_$theme',
+          subdir: 'onboarding',
+        );
+      });
+    }
+  }
 }
 
 /// How many of the world's open tasks are overdue / due today at
@@ -1279,6 +1398,7 @@ Future<void> _pumpTaskSurface(
   bool showAgentSuggestions = false,
   bool clipboardHasImage = false,
   bool imageGenerationRunning = false,
+  List<Override> extraOverrides = const [],
 }) async {
   applyScreenshotDevice(tester, device);
   final tasksById = {
@@ -1464,6 +1584,7 @@ Future<void> _pumpTaskSurface(
             for (final task in world.taskBrowseTasks)
               createEntryControllerOverride(task),
             ...hTaskDetailsPageOverrides(),
+            ...extraOverrides,
           ]),
           child: MaterialApp(
             builder: LegacyMaterialBridge.builder,

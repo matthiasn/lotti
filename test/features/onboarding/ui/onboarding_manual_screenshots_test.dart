@@ -1,9 +1,11 @@
 /// Production screenshot harness for the Onboarding manual.
 ///
 /// Captures the real Settings entry and drives the real welcome flow through
-/// provider selection, creation of a Penguin Operations area, and the first
-/// structured Project Waddle task. Every case is rendered at mobile and
-/// desktop size in light and dark mode.
+/// provider selection to the areas, where the modal's part ends. The first
+/// task is made on the real task page, so its captures — the page with the
+/// guide on it — come from the Tasks harness
+/// (`test/features/tasks/ui/widgets/task_manual_screenshots_test.dart`).
+/// Every case is rendered at mobile and desktop size in light and dark mode.
 ///
 /// Opt in with:
 /// `LOTTI_SCREENSHOT_DIR=/tmp/onboarding fvm flutter test \
@@ -28,9 +30,7 @@ import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/ui/settings/services/connection_verifier_service.dart';
 import 'package:lotti/features/categories/repository/categories_repository.dart';
 import 'package:lotti/features/companion/state/companion_look_controller.dart';
-import 'package:lotti/features/daily_os_next/state/capture_controller.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
-import 'package:lotti/features/onboarding/services/onboarding_capture_to_task_service.dart';
 import 'package:lotti/features/onboarding/ui/onboarding_settings_panel.dart';
 import 'package:lotti/features/onboarding/ui/onboarding_welcome_modal.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_companion.dart';
@@ -50,22 +50,10 @@ import '../../../helpers/service_overrides.dart';
 import '../../../helpers/target_platform.dart';
 import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
-import '../../categories/test_utils.dart';
 import '../../daily_os_next/screenshot_harness.dart';
-
-String _t(String en, String de) => manualScreenshotText(en: en, de: de);
 
 AppLocalizations _messages(WidgetTester tester) =>
     AppLocalizations.of(tester.element(find.byType(Scaffold).first))!;
-
-final String _typedMission = _t(
-  'Inspect the Europa sardine relay before the emperor penguin roll call',
-  'Europa-Sardinenrelais vor dem Zählappell der Kaiserpinguine inspizieren',
-);
-final String _createdTaskTitle = _t(
-  'Inspect the Europa sardine relay',
-  'Europa-Sardinenrelais inspizieren',
-);
 
 class _FakeProbe extends ConnectionProbe {
   new(this.result);
@@ -148,8 +136,6 @@ enum _OnboardingCase {
   providers,
   apiKey,
   categories,
-  firstTask,
-  taskCreated,
 }
 
 extension on _OnboardingCase {
@@ -159,8 +145,6 @@ extension on _OnboardingCase {
     _OnboardingCase.providers => 'providers',
     _OnboardingCase.apiKey => 'api_key',
     _OnboardingCase.categories => 'categories',
-    _OnboardingCase.firstTask => 'first_task',
-    _OnboardingCase.taskCreated => 'task_created',
   };
 }
 
@@ -185,8 +169,6 @@ void main() {
   late OnboardingMetricsRepository metricsRepository;
   late MockAiConfigRepository aiRepository;
   late MockCategoryRepository categoryRepository;
-  late MockOnboardingCaptureToTaskService captureService;
-  late FakeCaptureController captureController;
   late NavService navService;
 
   setUp(() async {
@@ -224,45 +206,6 @@ void main() {
     when(
       categoryRepository.getAllCategoriesIncludingHidden,
     ).thenAnswer((_) async => <CategoryDefinition>[]);
-    when(() => categoryRepository.updateCategory(any())).thenAnswer(
-      (invocation) async =>
-          invocation.positionalArguments.first as CategoryDefinition,
-    );
-    when(
-      () => categoryRepository.createCategory(
-        name: any(named: 'name'),
-        color: any(named: 'color'),
-        defaultProfileId: any(named: 'defaultProfileId'),
-        defaultTemplateId: any(named: 'defaultTemplateId'),
-        automaticInferenceEnabled: any(named: 'automaticInferenceEnabled'),
-      ),
-    ).thenAnswer((invocation) async {
-      final name = invocation.namedArguments[#name]! as String;
-      return CategoryTestUtils.createTestCategory(
-        id: name == _t('Penguin Operations', 'Pinguinbetrieb')
-            ? 'penguin-operations'
-            : 'mission-control',
-        name: name,
-      );
-    });
-
-    captureService = MockOnboardingCaptureToTaskService();
-    when(
-      () => captureService.createTaskFromTranscript(
-        transcript: any(named: 'transcript'),
-        categoryId: any(named: 'categoryId'),
-        providerName: any(named: 'providerName'),
-        audioId: any(named: 'audioId'),
-      ),
-    ).thenAnswer(
-      (_) async => OnboardingCaptureResult(
-        task: MockTask(id: 'europa-sardine-relay'),
-        title: _createdTaskTitle,
-      ),
-    );
-
-    captureController = FakeCaptureController();
-
     navService = NavService(
       tabDelegates: appTabDelegates,
     );
@@ -283,8 +226,6 @@ void main() {
     companionOutfitSeedProvider.overrideWithValue(7),
     aiConfigRepositoryProvider.overrideWithValue(aiRepository),
     categoryRepositoryProvider.overrideWithValue(categoryRepository),
-    captureControllerProvider.overrideWith(() => captureController),
-    onboardingCaptureToTaskServiceProvider.overrideWithValue(captureService),
     connectionVerifierClientProvider.overrideWith(
       (ref) =>
           () => MockClient((_) async => http.Response('', 200)),
@@ -315,23 +256,6 @@ void main() {
     int frames = 8,
   }) async {
     final target = find.text(text).last;
-    await tester.ensureVisible(target);
-    await tester.pump();
-    await tester.tap(target, warnIfMissed: false);
-    await settleFrames(tester, frames);
-  }
-
-  Future<void> tapDialogConfirm(
-    WidgetTester tester, {
-    int frames = 8,
-  }) async {
-    final dialog = find.byType(AlertDialog).last;
-    final material = MaterialLocalizations.of(tester.element(dialog));
-    final target = find.descendant(
-      of: dialog,
-      matching: find.text(material.okButtonLabel),
-    );
-    expect(target, findsOneWidget);
     await tester.ensureVisible(target);
     await tester.pump();
     await tester.tap(target, warnIfMissed: false);
@@ -377,63 +301,6 @@ void main() {
       find.text(messages.onboardingCategoryTitle),
       findsOneWidget,
     );
-  }
-
-  Future<void> driveToFirstTaskPrompt(WidgetTester tester) async {
-    await driveToCategories(tester);
-    final messages = _messages(tester);
-    await tapText(tester, messages.onboardingCategoryAddOwn, frames: 4);
-    await tester.enterText(
-      find.byType(TextField).last,
-      _t('Penguin Operations', 'Pinguinbetrieb'),
-    );
-    await tapDialogConfirm(tester);
-    expect(
-      find.text(_t('Penguin Operations', 'Pinguinbetrieb')),
-      findsOneWidget,
-    );
-
-    await tapText(tester, messages.onboardingCategoryAddOwn, frames: 4);
-    await tester.enterText(
-      find.byType(TextField).last,
-      _t('Mission Control', 'Missionskontrolle'),
-    );
-    await tapDialogConfirm(tester);
-    expect(
-      find.text(_t('Mission Control', 'Missionskontrolle')),
-      findsOneWidget,
-    );
-    await tapText(tester, messages.onboardingCategoryContinue, frames: 12);
-
-    expect(
-      find.text(messages.onboardingFirstTaskTitle),
-      findsOneWidget,
-    );
-    expect(
-      find.text(_t('Penguin Operations', 'Pinguinbetrieb')),
-      findsOneWidget,
-    );
-    expect(
-      find.text(_t('Mission Control', 'Missionskontrolle')),
-      findsOneWidget,
-    );
-  }
-
-  Future<void> driveToCreatedTask(WidgetTester tester) async {
-    await driveToFirstTaskPrompt(tester);
-    await tapText(
-      tester,
-      _messages(tester).onboardingCaptureRatherType,
-      frames: 4,
-    );
-    await tester.enterText(find.byType(TextField).last, _typedMission);
-    await tapDialogConfirm(tester, frames: 10);
-    await settleFrames(tester, 6);
-    expect(
-      find.text(_messages(tester).onboardingFirstTaskCreatedTitle),
-      findsOneWidget,
-    );
-    expect(find.text(_createdTaskTitle), findsOneWidget);
   }
 
   Future<void> pumpCase(
@@ -488,22 +355,6 @@ void main() {
           await driveToApiKey(tester);
         case _OnboardingCase.categories:
           await driveToCategories(tester);
-        case _OnboardingCase.firstTask:
-          // The prompt, not the open mic: the manual shows the destination
-          // picker, the starter suggestions and "Rather type?", which only
-          // the prompt carries.
-          await driveToFirstTaskPrompt(tester);
-          final messages = _messages(tester);
-          expect(
-            find.text(messages.onboardingFirstTaskSuggestionsLabel),
-            findsOneWidget,
-          );
-          expect(
-            find.text(messages.onboardingCaptureRatherType),
-            findsOneWidget,
-          );
-        case _OnboardingCase.taskCreated:
-          await driveToCreatedTask(tester);
       }
     },
   );
@@ -525,14 +376,11 @@ void main() {
               brightness: brightness,
             );
 
-            // She leads the welcome, the one-key step, the areas and the
-            // first task.
+            // She leads the welcome, the one-key step and the areas.
             if (const {
               _OnboardingCase.welcome,
               _OnboardingCase.providers,
               _OnboardingCase.categories,
-              _OnboardingCase.firstTask,
-              _OnboardingCase.taskCreated,
             }.contains(scenario)) {
               expect(find.byType(OnboardingCompanion), findsOneWidget);
             }

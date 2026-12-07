@@ -26,8 +26,7 @@ sources:
 
 `AudioTranscriptionService` transcribes an existing local file through configured
 AI providers. It is shared by [agent voice input](../agents/chat-input-and-reasoning.md)
-and Daily OS capture/outbox processing; onboarding's first task records through
-the same Daily OS capture controller. It does not record audio, persist journal
+and Daily OS outbox processing. It does not record audio, persist journal
 transcripts, or own a chat session. `audioTranscriptionServiceProvider` supplies
 the service through Riverpod.
 
@@ -101,8 +100,7 @@ them; the speech dictionary reaches them here instead:
   foreground capture passes its session; an outbox retry transcribes without
   one, so both calls there stand alone. No entry, an empty text or any
   failure returns the words as heard. Only the
-  Daily OS capture pipeline uses it — including onboarding's first task, which
-  runs on the same capture controller: `correctHeardTranscript` runs it on the planner profile's audio
+  Daily OS capture pipeline uses it: `correctHeardTranscript` runs it on the planner profile's audio
   post-processing route (`dailyOsTranscriptCorrectionTargetProvider` — its
   slot, else its thinking model, when it can call tools and resolves here),
   for words a speech-to-text engine heard, before the foreground capture

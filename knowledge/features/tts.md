@@ -622,10 +622,9 @@ stateDiagram-v2
 A recording must never capture Lotti speaking. `stopReadAloudForRecording`
 (in `state/tts_playback_controller.dart`) stops the voice when it is
 downloading, synthesizing or playing, and is awaited before a microphone
-opens: by `AudioRecorderController.record()` — every microphone that starts
+opens, by `AudioRecorderController.record()` — every microphone that starts
 a take on the recording strip, and every check-in that records in place, so a
-task's summary read aloud stops at the press — and
-by Daily OS Capture's `CaptureController`, so the Day briefing does too.
+task's summary read aloud stops at the press.
 
 The voice is stopped, not paused: it has no pause, and its control only plays
 and stops. The helper leaves a quiet voice alone, never builds the controller

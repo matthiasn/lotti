@@ -13,14 +13,13 @@ void main() {
     WidgetTester tester,
     OnboardingChoiceChip chip, {
     double width = 320,
-    bool inWrap = false,
   }) async {
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
         Center(
           child: SizedBox(
             width: width,
-            child: inWrap ? Wrap(children: [chip]) : chip,
+            child: chip,
           ),
         ),
       ),
@@ -133,8 +132,7 @@ void main() {
   });
 
   testWidgets('a grid chip fills its cell and ends a long label in an '
-      'ellipsis; one with the row to itself wraps it; a dense pill hugs its '
-      'label', (tester) async {
+      'ellipsis; one with the row to itself wraps it', (tester) async {
     const long = 'A rather long name for an area of life';
     await pumpChip(
       tester,
@@ -154,33 +152,6 @@ void main() {
     );
     expect(tester.widget<Text>(find.text(long)).overflow, isNull);
     expect(tester.takeException(), isNull);
-
-    // In a wrap, as the pills sit.
-    await pumpChip(
-      tester,
-      OnboardingChoiceChip(label: 'Work', dense: true, onTap: () {}),
-      inWrap: true,
-    );
-    final chip = find.byType(Ink);
-    expect(tester.getSize(chip).width, lessThan(320));
-    expect(
-      tester.widget<Text>(find.text('Work')).style?.fontSize,
-      tokensOf(tester).typography.styles.subtitle.subtitle2.fontSize,
-    );
-  });
-
-  testWidgets('an action chip ends in its own icon where a choice has its '
-      'check', (tester) async {
-    await pumpChip(
-      tester,
-      OnboardingChoiceChip(
-        label: 'Plan my week',
-        trailing: LottiIcons.forward,
-        onTap: () {},
-      ),
-    );
-    expect(find.byIcon(LottiIcons.forward), findsOneWidget);
-    expect(find.byIcon(LottiIcons.confirm), findsNothing);
   });
 
   testWidgets('a surface that only shows something keeps what it holds '

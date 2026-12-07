@@ -15,6 +15,7 @@ import 'package:lotti/features/tasks/ui/linked_tasks/linked_tasks_widget.dart';
 import 'package:lotti/features/tasks/ui/linked_tasks/task_preview_modal.dart';
 import 'package:lotti/features/tasks/ui/widgets/report_todo_checklist_action.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_first_run_actions.dart';
+import 'package:lotti/features/tasks/ui/widgets/task_page_guide.dart';
 import 'package:lotti/widgets/layout/viewport_stable_animated_size.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,7 +23,9 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// Watches `entryControllerProvider` and, once the entry resolves to a
 /// [Task], stacks (top to bottom): the [DesktopTaskHeaderConnector] header,
-/// an [EditorWidget] for legacy entries that already contain rich text, the
+/// a guide another feature stands on this task's page, if any
+/// ([TaskPageGuide]), an [EditorWidget] for legacy entries that already
+/// contain rich text, the
 /// [AiSummaryCard] (whose proposals can be scrolled into view via
 /// [suggestionsFocusKey]), the [ChecklistsWidget], the [LinkedTasksWidget],
 /// the [TaskPullRequestsSection] once the task tracks pull requests (scrolled
@@ -140,6 +143,10 @@ class TaskForm extends ConsumerWidget {
     // the AI card's standalone CTA stands down while it is showing.
     final isFirstRun = watchTaskIsFirstRun(ref, task);
 
+    // A band only while a guide stands on this task: the entrance staggers
+    // by position, so a band that renders nothing still delays it.
+    final guide = watchTaskPageGuide(ref, taskId);
+
     // Reading zones top-to-bottom: identity (header), the legacy body, the
     // AI summary, then the user's WORK (checklists + linked tasks). The AI
     // card leads the page so a reader lands on "what is this task about and
@@ -154,6 +161,17 @@ class TaskForm extends ConsumerWidget {
           key: ValueKey('header-size-reporter-$taskId'),
           child: DesktopTaskHeaderConnector(taskId: taskId),
         ),
+        if (guide != null)
+          // Above the AI card like the header, so its changes are reported
+          // the same way: a line of the guide growing or the guide leaving
+          // while it is scrolled out of view must not move what is on screen.
+          ViewportStableSizeReporter(
+            key: ValueKey('guide-size-reporter-$taskId'),
+            child: Padding(
+              padding: EdgeInsets.only(top: tokens.spacing.step4),
+              child: Builder(builder: guide.builder),
+            ),
+          ),
         if (hasBody)
           Padding(
             padding: EdgeInsets.only(top: tokens.spacing.sectionGap),

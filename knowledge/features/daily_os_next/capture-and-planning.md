@@ -5,7 +5,7 @@ description: The day agent's tool surface and wake modes, the draft and refine w
 resource: ../../../lib/features/daily_os_next/agents/service
 tags: [daily-os, capture, planning, transcription, tools]
 status: stable
-generated: { by: claude-code/fable-5.1, at: 2026-10-27T01:00:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-07T12:00:00Z }
 stale_after: 2027-02-01
 sources:
   - id: services
@@ -481,56 +481,25 @@ title and times. An unchecked reference would be **approved unseen**.
 
 # Batch-first durable voice capture
 
-**Every voice session fixes its context before the microphone opens**: a fresh
-recording-session id, a deterministic UUIDv5 activity id, the selected
-`dayId`/`planDate` (never the wall clock at stop), the capture intent
-(`dayPlan` / `dayRefine`), and the host id when available.
+**No surface in the app starts a Daily OS voice session any more.** The
+recorder that did — a controller of its own behind a round voice button, on
+Capture, Refine and last on onboarding's first-task step — has been removed:
+the planning chat records through the shared agent chat composer, and
+onboarding's first task is recorded on the real task page with the recorder
+every task uses ([onboarding](../onboarding.md#the-first-task-on-the-real-task-page)).
 
-The platform recorder writes a plain `.m4a`. Stop follows a **strict local-first
-commit order**:
+What that recorder wrote is still read. A recording it saved is a
+`JournalAudio` carrying `DayAudioContext` provenance — the recording-session
+id, a deterministic UUIDv5 activity id (`audioActivityEntryIdForSession`),
+the selected `dayId`/`planDate` and the capture intent (`dayPlan` /
+`dayRefine`) — and its transcription is a durable job in the
+[processing outbox](processing-outbox.md). A recording that was saved but
+never transcribed is retried there, and a job lost with it is restored from
+the recording's own provenance (`restoreTranscriptionIntent`), so nothing
+recorded before the removal is stranded.
 
-1. Persist the `JournalAudio` with its `DayAudioContext` provenance.
-2. Enqueue and claim the durable transcription job.
-3. Run foreground batch transcription through that job's state machine.
-
-`CapturePhase` is `idle`, `listening`, `transcribing`, `captured` and `error`;
-a recording that was saved but could not be transcribed is the `error` phase
-carrying `CaptureError.recordingSavedPendingTranscription`, and it is terminal
-for the capture session — the processing outbox owns the retry.
-
-```mermaid
-stateDiagram-v2
-  [*] --> Idle
-  Idle --> Listening: toggle
-  Idle --> Error: permission denied / recorder start fails (before listening)
-  Listening --> Transcribing: stop
-  Listening --> Error: noAudioRecorded (stop with nothing recorded)
-  Transcribing --> Error: journal persist rejected (audioPersistFailed)
-  Transcribing --> Error: recordingSavedPendingTranscription — enqueue/claim fails, transcription fails after commit, or the transcript attach is rejected
-  Transcribing --> Captured: transcript attached, job succeeded
-  Captured --> Idle: reset
-  Error --> Listening: toggle
-```
-
-A transcription or network failure **keeps the saved recording** and hands
-retries to the background runtime, displayed as a saved-pending warning — never
-as a successful empty capture or a lost recording.
-
-**Controller lifecycle epochs fence each start boundary**, so a reset, route
-disposal, or superseding start cannot resurrect an obsolete microphone session.
-
-Just before the microphone opens, the read-aloud voice is stopped, so a Day
-briefing still speaking is never recorded
-([text-to-speech](../tts.md#a-microphone-stops-the-voice)); a reset during that
-stop is fenced by the same epoch check.
-
-There is **no streaming/realtime transcription path and no live transcript**. The
-orb caption carries listening/transcribing status and the waveform freezes dimmed
-in its slot — deliberately no inference-bars animation on the recorder surface.
-
-Within the app this recorder (`CaptureController`) now backs only onboarding's
-first-task step; the planning chat records through the shared agent chat
-composer.
+There was never a streaming or realtime transcription path, and there is no
+live transcript.
 
 # The review fence
 

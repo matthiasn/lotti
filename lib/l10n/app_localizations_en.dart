@@ -5174,22 +5174,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get dailyOsNextCaptureDoneCta => 'Done';
-
-  @override
-  String get dailyOsNextCaptureIdleClick => 'Click to talk';
-
-  @override
-  String get dailyOsNextCaptureIdleTalk => 'Tap to talk';
-
-  @override
   String get dailyOsNextCaptureRecordingSavedStatus => 'Recording saved';
 
   @override
   String get dailyOsNextCapturesPanelTitle => 'Captures';
-
-  @override
-  String get dailyOsNextCaptureVoiceButtonReset => 'Start over';
 
   @override
   String get dailyOsNextCategoryFilterAll => 'All categories';
@@ -11631,26 +11619,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingApiKeyVerifying => 'Verifying…';
 
   @override
-  String get onboardingCaptureCategoryPrompt => 'Where should this land?';
-
-  @override
-  String get onboardingCaptureListening => 'Listening… tap when you\'re done';
-
-  @override
-  String get onboardingCaptureOrbLabel => 'Record your thought';
-
-  @override
-  String get onboardingCaptureRatherType => 'Rather type?';
-
-  @override
-  String get onboardingCaptureReassurance =>
-      'You\'ll be able to edit everything next.';
-
-  @override
   String get onboardingCaptureThinking => 'Turning your words into a task…';
-
-  @override
-  String get onboardingCaptureTypePrompt => 'Type your thought';
 
   @override
   String get onboardingCategoryAddOwn => 'Add your own';
@@ -11752,34 +11721,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingConnectRecommended => 'Recommended';
 
   @override
-  String get onboardingFirstTaskCreatedCaption => 'Your task';
-
-  @override
-  String onboardingFirstTaskCreatedText(String area) {
-    return 'It\'s in $area. Open it to see the steps I suggest.';
-  }
-
-  @override
   String get onboardingFirstTaskCreatedTitle => 'Your first task is ready';
-
-  @override
-  String get onboardingFirstTaskGuidance =>
-      'Tap to talk and say what needs doing — I\'ll turn it into a real task.';
-
-  @override
-  String get onboardingFirstTaskSuggestionDentist =>
-      'Book a dentist appointment';
-
-  @override
-  String get onboardingFirstTaskSuggestionMeeting =>
-      'Prepare for Monday\'s meeting';
-
-  @override
-  String get onboardingFirstTaskSuggestionPlanWeek => 'Plan my week';
-
-  @override
-  String get onboardingFirstTaskSuggestionsLabel =>
-      'Or tap one to make it your first task';
 
   @override
   String get onboardingFirstTaskTitle => 'Create your first task';
@@ -11817,6 +11759,31 @@ class AppLocalizationsEn extends AppLocalizations {
   String onboardingStageProgress(int current, int total) {
     return 'Step $current of $total';
   }
+
+  @override
+  String get onboardingTaskGuideCreatedText =>
+      'This is how every task works. Everything on it is yours to edit.';
+
+  @override
+  String get onboardingTaskGuideDismiss => 'Got it';
+
+  @override
+  String get onboardingTaskGuideInviteText =>
+      'Tap the microphone below and say what needs doing. I\'ll turn your words into a title and steps.';
+
+  @override
+  String get onboardingTaskGuideInviteTitle => 'Let\'s create your first task';
+
+  @override
+  String get onboardingTaskGuideListeningText =>
+      'Say what needs doing, then stop the recording.';
+
+  @override
+  String get onboardingTaskGuideListeningTitle => 'I\'m listening';
+
+  @override
+  String get onboardingTaskGuideThinkingText =>
+      'The title and my suggestions appear here in a moment. You can also type a title yourself.';
 
   @override
   String get onboardingWelcomeConnectButton => 'Choose your AI brain';

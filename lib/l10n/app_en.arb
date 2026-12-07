@@ -3607,12 +3607,8 @@
       }
     }
   },
-  "dailyOsNextCaptureDoneCta": "Done",
-  "dailyOsNextCaptureIdleClick": "Click to talk",
-  "dailyOsNextCaptureIdleTalk": "Tap to talk",
   "dailyOsNextCaptureRecordingSavedStatus": "Recording saved",
   "dailyOsNextCapturesPanelTitle": "Captures",
-  "dailyOsNextCaptureVoiceButtonReset": "Start over",
   "dailyOsNextCategoryFilterAll": "All categories",
   "dailyOsNextDayAgentStatusAttention": "Needs attention",
   "@dailyOsNextDayAgentStatusAttention": {
@@ -7857,13 +7853,7 @@
   "onboardingApiKeyVerifiedText": "Continue, and I'll set everything up for you.",
   "onboardingApiKeyVerifiedTitle": "That works",
   "onboardingApiKeyVerifying": "Verifying…",
-  "onboardingCaptureCategoryPrompt": "Where should this land?",
-  "onboardingCaptureListening": "Listening… tap when you're done",
-  "onboardingCaptureOrbLabel": "Record your thought",
-  "onboardingCaptureRatherType": "Rather type?",
-  "onboardingCaptureReassurance": "You'll be able to edit everything next.",
   "onboardingCaptureThinking": "Turning your words into a task…",
-  "onboardingCaptureTypePrompt": "Type your thought",
   "onboardingCategoryAddOwn": "Add your own",
   "onboardingCategoryContinue": "Continue",
   "onboardingCategoryExplanation": "Each area of your life gets its own space.",
@@ -7908,21 +7898,7 @@
   "onboardingConnectQwenName": "Qwen",
   "onboardingConnectQwenTagline": "China",
   "onboardingConnectRecommended": "Recommended",
-  "onboardingFirstTaskCreatedCaption": "Your task",
-  "onboardingFirstTaskCreatedText": "It's in {area}. Open it to see the steps I suggest.",
-  "@onboardingFirstTaskCreatedText": {
-    "placeholders": {
-      "area": {
-        "type": "String"
-      }
-    }
-  },
   "onboardingFirstTaskCreatedTitle": "Your first task is ready",
-  "onboardingFirstTaskGuidance": "Tap to talk and say what needs doing — I'll turn it into a real task.",
-  "onboardingFirstTaskSuggestionDentist": "Book a dentist appointment",
-  "onboardingFirstTaskSuggestionMeeting": "Prepare for Monday's meeting",
-  "onboardingFirstTaskSuggestionPlanWeek": "Plan my week",
-  "onboardingFirstTaskSuggestionsLabel": "Or tap one to make it your first task",
   "onboardingFirstTaskTitle": "Create your first task",
   "onboardingFirstWordsQuiet": "We're connected, and I'm ready to help.",
   "onboardingFirstWordsVoiced": "There, now you can hear me too!",
@@ -7965,6 +7941,13 @@
       }
     }
   },
+  "onboardingTaskGuideCreatedText": "This is how every task works. Everything on it is yours to edit.",
+  "onboardingTaskGuideDismiss": "Got it",
+  "onboardingTaskGuideInviteText": "Tap the microphone below and say what needs doing. I'll turn your words into a title and steps.",
+  "onboardingTaskGuideInviteTitle": "Let's create your first task",
+  "onboardingTaskGuideListeningText": "Say what needs doing, then stop the recording.",
+  "onboardingTaskGuideListeningTitle": "I'm listening",
+  "onboardingTaskGuideThinkingText": "The title and my suggestions appear here in a moment. You can also type a title yourself.",
   "onboardingWelcomeConnectButton": "Choose your AI brain",
   "onboardingWelcomeMessage": "Connect your AI brain, then speak a thought and watch it become a structured task.",
   "onboardingWelcomeOneKeyButton": "Get started with one key",

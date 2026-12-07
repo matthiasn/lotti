@@ -69,16 +69,16 @@ class TaskAgentAssignmentResult {
 /// and its `automaticAgentWakesEnabled` preference as the agent's starting
 /// automatic-updates value.
 ///
-/// This is the funnel for every *UI* creation path, but not the only place a
-/// category-default task agent is built — the agent tools and onboarding
-/// create them too (`ProjectToolDispatcher._tryAutoAssignTaskAgent`,
-/// `FollowUpTaskHandler._tryAutoAssignAgent`,
-/// `OnboardingCaptureToTaskService._assignCategoryAgent`), forwarding the same
-/// category defaults themselves. Every one passes
-/// `setupOrigin: categorySnapshot`, so the agent follows its category — the
-/// category's profile at each run, else the Settings default — instead of
-/// keeping the profile it was created with as if the user had picked it. Any
-/// new category default added here has to be mirrored in all three.
+/// This is the funnel for every *UI* creation path — onboarding's first task
+/// included — but not the only place a category-default task agent is built:
+/// the agent tools create them too
+/// (`ProjectToolDispatcher._tryAutoAssignTaskAgent`,
+/// `FollowUpTaskHandler._tryAutoAssignAgent`), forwarding the same category
+/// defaults themselves. Every one passes `setupOrigin: categorySnapshot`, so
+/// the agent follows its category — the category's profile at each run, else
+/// the Settings default — instead of keeping the profile it was created with
+/// as if the user had picked it. Any new category default added here has to
+/// be mirrored in both.
 Future<TaskAgentAssignmentResult> assignCategoryDefaultTaskAgent({
   required TaskAgentService service,
   required Task task,
