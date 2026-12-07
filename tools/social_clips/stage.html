@@ -1,0 +1,148 @@
+<!doctype html>
+<!-- The picture of a clip at any moment: social_clips.py loads the narrator's
+     scripts into this page, calls setup(config) once and frame(seconds) per
+     frame. Nothing here runs on a clock of its own, so a CSS transition would
+     never move: everything that changes is computed in frame(). -->
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: Inter; font-weight: 100 900; src: url("../../assets/fonts/Inter/Inter-VariableFont_opsz,wght.ttf"); }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #101214; font-family: Inter, sans-serif; }
+  .scene, .scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #phone { position: absolute; border-radius: 36px; overflow: hidden; background: #1c1c1e;
+           box-shadow: 0 0 0 6px #0b0b0c, 0 30px 80px rgba(0, 0, 0, .45); }
+  #phone img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  #who { position: absolute; overflow: hidden; }
+  #host { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  #band { position: absolute; left: 0; right: 0; bottom: 0; background: #141618; }
+  #caption { position: absolute; color: #fff; font-weight: 600; line-height: 1.25; text-align: center;
+             display: flex; align-items: flex-start; justify-content: center; }
+</style>
+
+<div class="scene" data-scene="park">
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+    <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd3f2"/><stop offset="1" stop-color="#e6f4ea"/></linearGradient></defs>
+    <rect width="100" height="100" fill="url(#sky)"/>
+    <ellipse cx="20" cy="46" rx="55" ry="12" fill="#a9d8a0"/>
+    <ellipse cx="85" cy="48" rx="50" ry="11" fill="#97cf8f"/>
+    <rect y="46" width="100" height="54" fill="#7dc276"/>
+    <ellipse cx="50" cy="60" rx="46" ry="5" fill="#79bfe6"/>
+  </svg>
+  <svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet">
+    <defs><g id="duck">
+      <ellipse cx="0" cy="0" rx="34" ry="20" fill="#fff"/><circle cx="30" cy="-22" r="14" fill="#fff"/>
+      <path d="M42 -24 l20 4 l-20 6z" fill="#f2a33a"/><circle cx="34" cy="-25" r="2.4" fill="#222"/>
+    </g></defs>
+    <use href="#duck" x="150" y="590"/><use href="#duck" x="300" y="612" transform="translate(600 0) scale(-1 1)"/>
+    <use href="#duck" x="800" y="596"/>
+  </svg>
+</div>
+<div class="scene" data-scene="home">
+  <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+    <rect width="100" height="100" fill="#f1dfc8"/>
+    <rect y="62" width="100" height="38" fill="#b98a5e"/>
+    <rect x="62" y="8" width="28" height="26" rx="1" fill="#cfe8f7" stroke="#fff" stroke-width="1.2"/>
+    <path d="M76 8 v26 M62 21 h28" stroke="#fff" stroke-width="1"/>
+  </svg>
+</div>
+
+<div id="phone"></div>
+<div id="who"><div id="host"></div></div>
+<div id="band"></div>
+<div id="caption"></div>
+
+<script>
+// Per format: where the band under the picture starts, and [left, top, width,
+// height] of her full frame, the phone, her corner bust and the caption. On
+// the vertical format the bust and the caption keep clear of the bottom strip
+// and the right edge, where the platforms put their own buttons.
+const FORMATS = {
+  vertical:  { band: 1440, full: [0, 280, 1080, 1170],  phone: [50, 110, 600, 1304], bust: [600, 1010, 340, 340],  caption: [60, 1466, 880, 170],  font: 44 },
+  square:    { band: 880,  full: [143, 30, 794, 860],   phone: [140, 30, 377, 820],  bust: [620, 480, 320, 320],   caption: [60, 896, 960, 170],   font: 38 },
+  landscape: { band: 900,  full: [553, 30, 813, 880],   phone: [480, 30, 386, 840],  bust: [1000, 420, 400, 400],  caption: [160, 912, 1600, 150], font: 40 },
+};
+// The narrator's `half` and `bust` windows (grandma/70-painter.js): the bust is a part of the half figure.
+const HALF = [-145, -462, 145, -148];
+const BUST = [-115, -452, 115, -222];
+const TURN = 0.6;       // seconds a change of layout or scene takes
+const FADE = 0.3;       // seconds a new screen takes to appear
+
+const $ = (id) => document.getElementById(id);
+const smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const place = (el, r) => Object.assign(el.style, { left: r[0] + 'px', top: r[1] + 'px', width: r[2] + 'px', height: r[3] + 'px' });
+
+let C, F, who, clock = 0, current = -1, screens = [];
+
+async function setup(config) {
+  C = config;
+  F = FORMATS[config.format];
+  place($('phone'), F.phone);
+  place($('caption'), F.caption);
+  $('caption').style.fontSize = F.font + 'px';
+  $('band').style.top = F.band + 'px';
+  $('host').style.width = F.full[2] + 'px';
+  $('host').style.height = F.full[3] + 'px';
+  for (const beat of C.beats) {
+    if (!beat.ui) continue;
+    const img = new Image();
+    img.src = beat.ui;
+    await img.decode();
+    $('phone').appendChild(img);
+    screens.push({ t: beat.t, img: img });
+  }
+  await document.fonts.load('600 40px Inter');
+  who = window.Narrators.grandma($('host'), { framing: 'half', still: true });
+  who.speak(C.visemes, () => clock);
+  frame(0);
+}
+
+// A value that follows the beats: `of(beat)` for the current beat, blended in from the one before.
+function follow(i, t, of) {
+  const to = of(C.beats[i]);
+  const from = i > 0 ? of(C.beats[i - 1]) : to;
+  return lerp(from, to, smooth((t - C.beats[i].t) / TURN));
+}
+
+// The picture at `v` seconds of the video; the voice starts `lead` seconds in.
+function frame(v) {
+  const t = v - C.lead;
+  clock = t;
+  let i = 0;
+  while (i + 1 < C.beats.length && C.beats[i + 1].t <= t) i++;
+  const beat = C.beats[i];
+  if (i !== current) {
+    current = i;
+    if (beat.gesture) who.play(beat.gesture);
+  }
+  who.setMood(beat.mood || 'calm');
+  who.setCalm(beat.layout === 'corner');      // beside a screen she keeps still, so her head stays in the bust
+
+  for (const scene of document.querySelectorAll('.scene'))
+    scene.style.opacity = follow(i, t, (b) => b.scene === scene.dataset.scene ? 1 : 0);
+
+  // k: 0 she fills the frame, 1 she is the bust beside the phone.
+  const k = follow(i, t, (b) => b.layout === 'corner' ? 1 : 0);
+  $('phone').style.opacity = k;
+  $('phone').style.transform = `translateY(${(1 - k) * 60}px)`;
+  for (const s of screens) s.img.style.opacity = smooth((t - s.t) / FADE);
+
+  // Her window goes from the full frame to the bust's circle, and the figure
+  // inside is moved and scaled so the circle shows exactly the bust window.
+  const [fw, fh] = [F.full[2], F.full[3]];
+  const fit = Math.min(fw / (HALF[2] - HALF[0]), fh / (HALF[3] - HALF[1]));
+  const zoom = F.bust[2] / ((BUST[2] - BUST[0]) * fit);
+  const bx = (fw - (HALF[2] - HALF[0]) * fit) / 2 + (BUST[0] - HALF[0]) * fit;
+  const by = (fh - (HALF[3] - HALF[1]) * fit) / 2 + (BUST[1] - HALF[1]) * fit;
+  place($('who'), F.full.map((x, n) => lerp(x, F.bust[n], k)));
+  $('who').style.borderRadius = k * 50 + '%';
+  $('who').style.background = `rgba(250, 243, 232, ${k})`;
+  $('who').style.boxShadow = `0 0 0 ${8 * k}px rgba(255, 255, 255, ${k}), 0 16px 40px rgba(0, 0, 0, ${0.35 * k})`;
+  $('host').style.transform = `translate(${-bx * zoom * k}px, ${-by * zoom * k}px) scale(${lerp(1, zoom, k)})`;
+
+  let line = '';
+  if (t <= C.duration + 0.3) for (const c of C.captions) if (c.t <= t) line = c.text;
+  $('caption').textContent = line;
+
+  who.tick(v);
+}
+</script>

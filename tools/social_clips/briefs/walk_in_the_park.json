@@ -1,0 +1,48 @@
+{
+  "id": "walk_in_the_park",
+  "language": "en",
+  "voice": {
+    "name": "Eleanor",
+    "id": "2qQJWjw5XdG80GreshqG",
+    "model": "eleven_v4",
+    "settings": {"stability": 0.6, "similarity_boost": 0.75, "style": 0, "speed": 1.0},
+    "filter": "deesser=i=0.5:m=0.6:f=0.5,equalizer=f=3500:t=q:w=1.2:g=-4,highshelf=f=6000:g=-4"
+  },
+  "beats": [
+    {
+      "id": "hook",
+      "say": "I've been feeding the ducks all morning. I also got a feature built. Let me show you how, dear.",
+      "layout": "full", "scene": "park", "mood": "bright", "gesture": "wave"
+    },
+    {
+      "id": "capture",
+      "say": "I just tell Lotti what I want. Out loud, like chatting to a neighbour.",
+      "layout": "corner", "scene": "park", "ui": "recordings/active"
+    },
+    {
+      "id": "proposal",
+      "say": "Ten seconds later, there's my list. It suggests a title, a due date, a checklist. And then it asks me first. As it should.",
+      "layout": "corner", "scene": "park", "mood": "proud", "ui": "tasks/agent-suggestions"
+    },
+    {
+      "id": "handoff",
+      "say": "Then one more little message: turn this into instructions for the programmer. Copy.",
+      "layout": "corner", "scene": "park", "ui": "ai/skills"
+    },
+    {
+      "id": "cutaway",
+      "say": "Paste. Send. And back to the ducks.",
+      "layout": "full", "scene": "park", "mood": "delighted", "gesture": "openBoth"
+    },
+    {
+      "id": "payoff",
+      "say": "By the time the kettle's on, the work is waiting. Lotti has read it through, shows me the before and after, and ticks off what's done. I have a look, and I say yes.",
+      "layout": "corner", "scene": "home", "ui": "tasks/agent-card-expanded"
+    },
+    {
+      "id": "closer",
+      "say": "I went for a walk. This got done.",
+      "layout": "full", "scene": "home", "mood": "proud", "gesture": "thumbs"
+    }
+  ]
+}
