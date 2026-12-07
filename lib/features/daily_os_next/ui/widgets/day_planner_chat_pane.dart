@@ -139,16 +139,19 @@ class _ProposedChangesState extends ConsumerState<_ProposedChanges> {
     int index, {
     required bool accept,
   }) async {
-    setState(() => _resolving = diff.changes[index].id);
+    final change = diff.changes[index];
+    setState(() => _resolving = change.id);
+    // The stored item's index: decided items before it keep their places.
+    final itemIndices = [change.itemIndex ?? index];
     final agent = ref.read(dayAgentProvider);
     try {
       if (accept) {
-        await agent.acceptDiff(diff, itemIndices: [index]);
+        await agent.acceptDiff(diff, itemIndices: itemIndices);
       } else {
         await agent.revertDiff(
           diff: diff,
           originalPlan: diff.updatedPlan,
-          itemIndices: [index],
+          itemIndices: itemIndices,
         );
       }
     } on Object {

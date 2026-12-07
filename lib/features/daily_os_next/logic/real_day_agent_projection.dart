@@ -211,6 +211,7 @@ extension RealDayAgentProjection on RealDayAgent {
       final projected = await _projectChangeItem(
         item: item,
         changeId: '${changeSet.id}_$i',
+        itemIndex: i,
         blocksById: blocksById,
       );
       if (projected != null) changes.add(projected);
@@ -225,6 +226,7 @@ extension RealDayAgentProjection on RealDayAgent {
   Future<PlanDiffChange?> _projectChangeItem({
     required ChangeItem item,
     required String changeId,
+    required int itemIndex,
     required Map<String, TimeBlock> blocksById,
   }) async {
     final kind = switch (item.toolName) {
@@ -270,6 +272,7 @@ extension RealDayAgentProjection on RealDayAgent {
         ChangeItemStatus.pending ||
         ChangeItemStatus.deferred => PlanDiffChangeDecision.pending,
       },
+      itemIndex: itemIndex,
     );
   }
 }

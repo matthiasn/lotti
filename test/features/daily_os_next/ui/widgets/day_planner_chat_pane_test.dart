@@ -244,6 +244,50 @@ void main() {
     expect(find.text(messages.aiInferenceErrorRetryButton), findsNothing);
   });
 
+  testWidgets('a change is resolved by its stored index, not its place in '
+      'the list, once an earlier one was decided', (tester) async {
+    final plan = DraftPlan.emptyForDay(_day);
+    final diff = PlanDiff(
+      id: 'diff-1',
+      changes: const [
+        PlanDiffChange(
+          id: 'ch-0',
+          kind: PlanDiffChangeKind.dropped,
+          title: 'Already accepted',
+          category: _category,
+          reason: 'Done.',
+          decision: PlanDiffChangeDecision.accepted,
+          itemIndex: 0,
+        ),
+        PlanDiffChange(
+          id: 'ch-1',
+          kind: PlanDiffChangeKind.dropped,
+          title: 'Drop the standup',
+          category: _category,
+          reason: 'Cancelled.',
+          itemIndex: 1,
+        ),
+      ],
+      updatedPlan: plan,
+    );
+    await tester.pumpWidget(
+      wrapDayPage(
+        Material(child: DayPlannerChatPane(day: _day)),
+        size: const Size(480, 900),
+        overrides: overrides(diffs: [diff]),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    final messages = tester.element(find.byType(DayPlannerChatPane)).messages;
+    expect(find.text('Already accepted'), findsNothing);
+    await tester.tap(find.text(messages.dailyOsNextRefineAccept));
+    await tester.pump();
+
+    expect(agent.acceptIndices, [1]);
+  });
+
   testWidgets('a change already decided is not offered again', (tester) async {
     final plan = DraftPlan.emptyForDay(_day);
     final decided = PlanDiff(

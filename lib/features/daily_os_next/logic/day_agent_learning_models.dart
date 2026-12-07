@@ -23,6 +23,7 @@ class PlanDiffChange {
     this.toStart,
     this.toEnd,
     this.decision = PlanDiffChangeDecision.pending,
+    this.itemIndex,
   });
 
   final String id;
@@ -40,6 +41,10 @@ class PlanDiffChange {
 
   /// The user's verdict on this change, as stored.
   final PlanDiffChangeDecision decision;
+
+  /// This change's position among the stored change set's items — the index
+  /// accepting or rejecting it must name. Null when no stored set backs it.
+  final int? itemIndex;
 }
 
 /// A proposed reshape of the day plan, returned by

@@ -93,11 +93,11 @@ class DayAgentPlanEditor {
           subtype: ChangeSetStatus.pending.name,
         ),
     ];
-    // Per-item filtering: a change set can stay `pending` overall while
-    // individual items have already been confirmed/rejected (e.g. the
-    // user accepted one row out of three). The UI only wants to see the
-    // rows it can still act on, so we project each set down to its
-    // still-pending items and drop sets that have nothing left.
+    // A change set can stay `pending` overall while individual items have
+    // already been confirmed/rejected (the user accepted one row out of
+    // three). Sets with nothing left to decide are dropped, but the items
+    // stay whole: resolving a change names its index among the stored
+    // items, so the decided ones must keep their places.
     final diffs =
         entities
             .whereType<ChangeSetEntity>()
@@ -107,16 +107,11 @@ class DayAgentPlanEditor {
                   cs.deletedAt == null &&
                   cs.status == ChangeSetStatus.pending,
             )
-            .map(
-              (cs) => cs.copyWith(
-                items: cs.items
-                    .where(
-                      (item) => item.status == ChangeItemStatus.pending,
-                    )
-                    .toList(growable: false),
+            .where(
+              (cs) => cs.items.any(
+                (item) => item.status == ChangeItemStatus.pending,
               ),
             )
-            .where((cs) => cs.items.isNotEmpty)
             .toList()
           ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return diffs;
