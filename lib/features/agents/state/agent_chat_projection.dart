@@ -5,6 +5,7 @@ import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/database/agents/agent_repository.dart';
+import 'package:lotti/features/agents/model/agent_reply_surface.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 
@@ -19,6 +20,7 @@ class AgentChatMessage {
     required this.createdAt,
     this.runKey,
     this.operationId,
+    this.surface,
   });
 
   final String id;
@@ -32,6 +34,10 @@ class AgentChatMessage {
   /// What a reply answers: the user turn's id, or a marker of the agent's own
   /// kind of message — a goal agent's question, for one.
   final String? operationId;
+
+  /// What draws an agent reply beyond its words — cards, replies to tap —
+  /// where the agent stored one.
+  final AgentReplySurface? surface;
 }
 
 /// Bounded, durable conversation projection. Model context and private agent
@@ -106,6 +112,7 @@ Future<List<AgentChatMessage>> loadAgentChatMessages(
         createdAt: message.createdAt,
         runKey: message.metadata.runKey,
         operationId: message.metadata.operationId,
+        surface: AgentReplySurface.fromJson(payload.content['surface']),
       ),
     );
   }

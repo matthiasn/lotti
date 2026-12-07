@@ -1,3 +1,4 @@
+import 'package:lotti/features/agents/model/agent_reply_surface.dart';
 import 'package:lotti/features/front_agent/model/front_cited_answer.dart';
 import 'package:lotti/features/front_agent/model/front_closed_task_card.dart';
 import 'package:lotti/features/front_agent/model/front_due_section.dart';
@@ -10,18 +11,15 @@ import 'package:meta/meta.dart';
 /// The id of the A2UI catalog her replies are drawn from.
 const frontReplyCatalogId = 'https://lotti.app/catalogs/companion_reply.json';
 
-/// The A2UI protocol version her reply surfaces are written in.
-const frontReplyProtocolVersion = '1.0';
-
 /// The components of her reply catalog, by the name an A2UI component
 /// carries as its `component` — and the name she composes a reply with.
 abstract final class FrontReplyComponents {
   /// The reply itself: its components, in order (`children`). Never hers to
   /// write: the app adds it as the surface's root.
-  static const reply = 'Reply';
+  static const String reply = AgentReplyComponents.reply;
 
   /// Her words (`text`, Markdown).
-  static const text = 'Text';
+  static const String text = AgentReplyComponents.text;
 
   /// Tasks and projects as preview cards (`items`).
   static const taskCards = 'TaskCards';
@@ -39,7 +37,7 @@ abstract final class FrontReplyComponents {
   static const pullRequestChart = 'PullRequestChart';
 
   /// Short replies the user can tap to answer (`options`).
-  static const quickReplies = 'QuickReplies';
+  static const String quickReplies = AgentReplyComponents.quickReplies;
 
   /// Sections of a task's report that `read_report` returned: she names the
   /// task and the section numbers (`task`, `sections`); the app stores the
@@ -103,8 +101,8 @@ abstract final class FrontReplyData {
 /// draws it — its components, and the data model the lookups' components are
 /// bound to.
 @immutable
-class FrontReplySurface {
-  const new(this.message);
+class FrontReplySurface extends AgentReplySurface {
+  const new(super.message);
 
   /// Builds the surface of reply [surfaceId] from [components] — each a
   /// `{component, …properties}` map as the reply reader checked it, without
@@ -149,7 +147,7 @@ class FrontReplySurface {
       });
     }
     return FrontReplySurface({
-      'version': frontReplyProtocolVersion,
+      'version': agentReplyProtocolVersion,
       'createSurface': {
         'surfaceId': surfaceId,
         'catalogId': frontReplyCatalogId,
@@ -174,7 +172,7 @@ class FrontReplySurface {
     required String surfaceId,
     required List<FrontCitedPoint> points,
   }) => FrontReplySurface({
-    'version': frontReplyProtocolVersion,
+    'version': agentReplyProtocolVersion,
     'createSurface': {
       'surfaceId': surfaceId,
       'catalogId': frontReplyCatalogId,
@@ -204,7 +202,7 @@ class FrontReplySurface {
     required String surfaceId,
     required List<FrontInboxWay> ways,
   }) => FrontReplySurface({
-    'version': frontReplyProtocolVersion,
+    'version': agentReplyProtocolVersion,
     'createSurface': {
       'surfaceId': surfaceId,
       'catalogId': frontReplyCatalogId,
@@ -218,41 +216,18 @@ class FrontReplySurface {
     },
   });
 
-  /// The stored A2UI message, as a message processor takes it.
-  final Map<String, Object?> message;
-
   /// Reads a surface a reply stored; null for a shape this build does not
   /// know.
-  static FrontReplySurface? fromJson(Object? json) {
-    if (json is! Map<String, Object?>) return null;
-    final create = json['createSurface'];
-    if (json['version'] is! String ||
-        create is! Map ||
-        create['surfaceId'] is! String ||
-        create['components'] is! List) {
-      return null;
-    }
-    return FrontReplySurface(json);
-  }
+  static FrontReplySurface? fromJson(Object? json) =>
+      AgentReplySurface.isSurfaceJson(json)
+      ? FrontReplySurface(json! as Map<String, Object?>)
+      : null;
 
   Map<Object?, Object?> get _create => message['createSurface']! as Map;
 
-  /// The reply this surface draws.
-  String get surfaceId => _create['surfaceId']! as String;
-
-  /// Its components but the root, in stored order.
-  Iterable<Map<Object?, Object?>> get _components =>
-      (_create['components']! as List).whereType<Map<Object?, Object?>>().where(
-        (c) => c['component'] != FrontReplyComponents.reply,
-      );
-
-  /// Whether it draws nothing but her words: such a reply needs no surface.
-  bool get wordsOnly =>
-      _components.every((c) => c['component'] == FrontReplyComponents.text);
-
   /// Whether it draws something to point at while she speaks: cards or a
   /// chart, not her words or the replies to tap.
-  bool get hasVisual => _components.any(
+  bool get hasVisual => components.any(
     (c) =>
         c['component'] != FrontReplyComponents.text &&
         c['component'] != FrontReplyComponents.quickReplies,
@@ -261,7 +236,7 @@ class FrontReplySurface {
   /// The tasks it shows, in order: those her cards list, then those a
   /// closed-task lookup found — what "that one" may mean next turn.
   List<String> get taskIds => [
-    for (final component in _components)
+    for (final component in components)
       if (component['component'] == FrontReplyComponents.taskCards)
         for (final card in FrontEntityReference.listFromJson(
           component['items'],
@@ -274,11 +249,8 @@ class FrontReplySurface {
   /// The pull requests its cards show, in order: what "that PR" may mean
   /// next turn.
   List<FrontPullRequestCard> get pullRequestCards => [
-    for (final component in _components)
+    for (final component in components)
       if (component['component'] == FrontReplyComponents.pullRequestCards)
         ...frontPullRequestCardsFromJson(component['items']),
   ];
-
-  @override
-  String toString() => 'FrontReplySurface($surfaceId)';
 }

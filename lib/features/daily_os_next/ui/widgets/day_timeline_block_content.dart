@@ -186,18 +186,7 @@ class _BlockContent extends StatelessWidget {
                                   if (compact && !isBuffer) ...[
                                     TextSpan(
                                       text: formatClock(context, block.start),
-                                      style: tokens
-                                          .typography
-                                          .styles
-                                          .others
-                                          .caption
-                                          .copyWith(
-                                            color: tokens
-                                                .colors
-                                                .text
-                                                .mediumEmphasis,
-                                            fontFeatures: dayFigures,
-                                          ),
+                                      style: _timeStyle(tokens),
                                     ),
                                     WidgetSpan(
                                       child: SizedBox(
@@ -253,12 +242,7 @@ class _BlockContent extends StatelessWidget {
                     padding: EdgeInsets.only(top: tokens.spacing.step1),
                     child: Text(
                       _subTitle(context, block),
-                      // The page's one voice for times: the caption, with
-                      // the same figures as the agenda's time column.
-                      style: tokens.typography.styles.others.caption.copyWith(
-                        color: tokens.colors.text.mediumEmphasis,
-                        fontFeatures: dayFigures,
-                      ),
+                      style: _timeStyle(tokens),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -270,6 +254,14 @@ class _BlockContent extends StatelessWidget {
       },
     );
   }
+
+  /// A block's times read as a task card's timeline times do
+  /// (`EntryDatetimeWidget`): the quiet caption with badge figures.
+  TextStyle _timeStyle(DsTokens tokens) =>
+      tokens.typography.styles.others.caption.copyWith(
+        color: tokens.colors.text.lowEmphasis,
+        fontFeatures: numericBadgeFontFeatures,
+      );
 
   String _subTitle(BuildContext context, TimeBlock block) {
     final parts = <String>[formatClockRange(context, block.start, block.end)];

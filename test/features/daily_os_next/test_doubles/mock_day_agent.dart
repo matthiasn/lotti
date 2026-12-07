@@ -29,6 +29,14 @@ class MockDayAgent implements DayAgentInterface {
   Future<List<PlanDiff>> pendingDiffsForDate(DateTime date) async => const [];
 
   @override
+  Future<PlanDiff?> diffForId(DateTime date, String changeSetId) async {
+    for (final diff in await pendingDiffsForDate(date)) {
+      if (diff.id == changeSetId) return diff;
+    }
+    return null;
+  }
+
+  @override
   Future<bool> deletePlanForDate(DateTime date) async => true;
 
   @override

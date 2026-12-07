@@ -4,6 +4,7 @@ import 'package:lotti/classes/agents/agent_config.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
+import 'package:lotti/features/agents/model/agent_reply_surface.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
@@ -81,7 +82,14 @@ void main() {
         agentId: 'goal-1',
         createdAt: now,
         vectorClock: null,
-        content: const {'text': 'Noted.'},
+        content: {
+          'text': 'Noted.',
+          'surface': AgentReplySurface.compose(
+            surfaceId: 'reply',
+            text: 'Noted.',
+            quickReplies: const ['Thanks'],
+          ).message,
+        },
       ),
     );
     final container = ProviderContainer(
@@ -107,6 +115,11 @@ void main() {
       AgentChatRole.agent,
     ]);
     expect(projection.map((message) => message.runKey), [null, 'reply-run']);
+    // The reply's stored surface comes with it; the user's turn has none.
+    expect(projection.map((message) => message.surface?.surfaceId), [
+      null,
+      'reply',
+    ]);
     verifyNever(() => repository.getEntity('payload-thought'));
     verifyNever(() => repository.getEntity('payload-facts'));
   });

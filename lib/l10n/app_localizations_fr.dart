@@ -5651,13 +5651,16 @@ class AppLocalizationsFr extends AppLocalizations {
       'Dis-moi ce que cette journée doit contenir. Je prépare le plan à côté de toi et je l\'ajuste pendant qu\'on parle.';
 
   @override
-  String get dailyOsPlannerChatHint => 'Dis-moi ce dont la journée a besoin…';
+  String get dailyOsPlannerChatHint => 'Que veux-tu accomplir ?';
 
   @override
   String get dailyOsPlannerChatOpen => 'Planifie dans le chat';
 
   @override
   String get dailyOsPlannerChatProposed => 'Changements proposés';
+
+  @override
+  String get dailyOsPlannerChatReadAloud => 'Lire la réponse à voix haute';
 
   @override
   String get dailyOsPlannerChatSending => 'Planification…';

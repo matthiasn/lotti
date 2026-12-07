@@ -532,6 +532,7 @@ extension DayAgentPlanningContext on DayAgentWorkflow {
             dependencyResolver: dependencyResolver,
           ) ??
           const [],
+      allowedCategoryIds: agentIdentity.allowedCategoryIds,
       availableMinutes: remainingWorkingMinutes(
         planDate: planDate,
         now: now,

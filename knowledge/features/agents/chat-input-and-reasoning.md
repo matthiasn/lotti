@@ -8,6 +8,10 @@ status: stable
 generated: { by: claude-code/fable-5.2, at: 2026-11-23T18:00:00Z }
 stale_after: 2027-01-31
 sources:
+  - id: reply-a2ui
+    resource: ../../../lib/features/agents/ui/a2ui
+    title: The shared A2UI reply catalog and surface host
+    last_modified: 2026-12-07
   - id: chat
     resource: ../../../lib/features/agents/ui/chat
     title: Shared agent chat components
@@ -110,6 +114,19 @@ front agent passes `kProseMeasureWidth`, other hosts take the full width.
 `prose` function that renders a stretch of Markdown as the view renders
 replies; a null return keeps the usual collapsible Markdown. The front agent
 uses it to draw her lists of tasks as task rows.
+A reply that carries more than words is stored as an A2UI surface
+(`AgentReplySurface`, in its payload's `surface`; the chat projection hands
+it on as `AgentChatMessage.surface`) and drawn through the shared reply
+pieces in `lib/features/agents/ui/a2ui`: one `AgentReplySurfaces` — a
+message processor of the host's catalogs for the whole thread, updating a
+changed reply in place and deleting one that left — and, per reply, an
+`A2uiSurface` in an `AgentReplyScope` that gives the components the view's
+`prose`, whether a quick reply can be tapped and how the host draws a task
+the turn made. `agentReplyComponents` are what every chat draws: `Reply`,
+`Text`, `QuickReplies` (a tap comes back through `onQuickReply` as the
+user's words) and `MadeTasks` (one card of the host's rows). The day's
+planning chat draws `agentReplyCatalog` alone; the front agent's catalog adds
+its own components to them.
 A view with `composerEnabled` off ignores the shared recorder's results — no
 error toast, no draft. A view under a route that covers it
 (`ModalRoute.isCurrentOf` false) leaves a finished result pending: a view
@@ -120,8 +137,10 @@ Whether the draft was spoken lives in the view, unless the host keeps it
 `FrontChatComposerState.draftSpoken`, so a draft said in one mount of her
 thread and sent from the next — the list opened over it and closed again —
 still goes out as a spoken turn.
-`replyTextStyle` lets the host select its answer typography from design tokens;
-scoped queries use `bodySmall`, while other hosts retain `bodyMedium`.
+`replyTextStyle` lets the host select the conversation's typography from design
+tokens, for the agent's replies and the user's words alike; scoped queries and
+the day planner chat use `bodySmall` (a task's own text size), while other
+hosts retain `bodyMedium`.
 Hosts can supply `onLinkTap` to resolve each link against its containing message.
 That opt-in preserves the rich reply's accessible text and link actions, with
 only author/time on the enclosing semantic node. Other hosts keep the existing

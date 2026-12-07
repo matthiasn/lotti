@@ -20,6 +20,15 @@ final dayAgentTools = <AgentToolDefinition>[
           'type': 'string',
           'description': 'The complete, concise reply shown to the user.',
         },
+        'quick_replies': {
+          'type': 'array',
+          'maxItems': dayChatQuickRepliesMax,
+          'items': {'type': 'string'},
+          'description':
+              'When the message ends in a question with a few likely '
+              "answers: up to three of them, each a short reply in the user's "
+              'language and voice, as they would type it. Leave out otherwise.',
+        },
       },
       'required': ['message'],
     },

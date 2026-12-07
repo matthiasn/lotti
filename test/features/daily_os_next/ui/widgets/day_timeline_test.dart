@@ -20,6 +20,7 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/task_focus_controller.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/nav_service.dart';
+import 'package:lotti/themes/theme_text_styles.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -1631,14 +1632,16 @@ void main() {
         expect(find.byIcon(LottiIcons.confirm), findsOneWidget);
         // Tracked blocks never surface agent reasoning.
         expect(find.byIcon(LottiIcons.aiSpark), findsNothing);
-        // The time range is in the page's caption voice, with the shared
-        // figures (no suffix — the lane header already says Actual).
+        // The time range reads as a task card's timeline time: the quiet
+        // caption with badge figures (no suffix — the lane header already
+        // says Actual).
         final subtitle = tester.widget<Text>(find.text('09:00\u201310:30'));
         expect(
           subtitle.style?.fontSize,
           tokens.typography.styles.others.caption.fontSize,
         );
-        expect(subtitle.style?.fontFeatures, dayFigures);
+        expect(subtitle.style?.color, tokens.colors.text.lowEmphasis);
+        expect(subtitle.style?.fontFeatures, numericBadgeFontFeatures);
       },
     );
 

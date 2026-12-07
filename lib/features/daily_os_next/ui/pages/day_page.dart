@@ -546,40 +546,41 @@ class _DayPageState extends ConsumerState<DayPage> {
           _chatDocks =
               constraints.maxWidth >= kProseMeasureWidth + kAgentChatSheetWidth;
           // Until the user opens or closes it, the chat is there wherever it
-          // fits beside the day — ready, not behind a button — unless no
-          // model could answer it yet.
-          final chatOpen = chatChoice ?? (_chatDocks && !needsInferenceSetup);
-          if (!chatOpen) return body(chatOpen: false);
-          if (!_chatDocks) {
-            _showChatOverPage();
-            return body(chatOpen: false);
-          }
-          // The chat beside the day, so what it changes shows in the plan
-          // while the conversation goes on.
+          // fits beside the day — ready, not behind a button — once Daily OS
+          // is known to have a model that can answer it.
+          final chatOpen =
+              chatChoice ??
+              (_chatDocks && setupStatus?.hasInferenceRoute == true);
+          final docked = chatOpen && _chatDocks;
+          if (chatOpen && !_chatDocks) _showChatOverPage();
+          // One Row either way, the day always its first child, so opening or
+          // closing the chat beside it never rebuilds the day.
           return Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Expanded(child: body(chatOpen: true)),
-              VerticalDivider(
-                width: 1,
-                thickness: 1,
-                color: tokens.colors.decorative.level01,
-              ),
-              SizedBox(
-                width: kAgentChatSheetWidth,
-                child: SafeArea(
-                  left: false,
-                  child: Padding(
-                    padding: EdgeInsets.only(bottom: bottomNavHeight),
-                    child: DayPlannerChatPane(
-                      day: widget.draft.dayDate,
-                      onClose: ref
-                          .read(dayPlannerChatOpenProvider.notifier)
-                          .close,
+              Expanded(child: body(chatOpen: docked)),
+              if (docked) ...[
+                VerticalDivider(
+                  width: 1,
+                  thickness: 1,
+                  color: tokens.colors.decorative.level01,
+                ),
+                SizedBox(
+                  width: kAgentChatSheetWidth,
+                  child: SafeArea(
+                    left: false,
+                    child: Padding(
+                      padding: EdgeInsets.only(bottom: bottomNavHeight),
+                      child: DayPlannerChatPane(
+                        day: widget.draft.dayDate,
+                        onClose: ref
+                            .read(dayPlannerChatOpenProvider.notifier)
+                            .close,
+                      ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ],
           );
         },

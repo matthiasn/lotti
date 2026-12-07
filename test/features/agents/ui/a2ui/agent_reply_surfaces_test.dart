@@ -1,5 +1,6 @@
 import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/agents/model/agent_reply_surface.dart';
 import 'package:lotti/features/front_agent/model/front_entity_preview.dart';
 import 'package:lotti/features/front_agent/model/front_reply_surface.dart';
 import 'package:lotti/features/front_agent/ui/front_entity_preview_card.dart';
@@ -8,7 +9,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../mocks/mocks.dart';
-import 'front_reply_test_harness.dart';
+import '../../../front_agent/ui/a2ui/front_reply_test_harness.dart';
+import 'agent_reply_test_harness.dart';
 
 void main() {
   FrontEntityReference task(String id) =>
@@ -176,7 +178,7 @@ void main() {
         LogDomain.agentWorkflow,
         captureAny(),
         stackTrace: any(named: 'stackTrace'),
-        subDomain: 'FrontReplySurfaces',
+        subDomain: 'AgentReplySurfaces',
         message: 'A reply surface could not be drawn',
         errorType: any(named: 'errorType'),
       ),
@@ -219,6 +221,36 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
 
     expect(find.byType(A2uiSurface), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a reply with no data model is updated in place too', (
+    tester,
+  ) async {
+    AgentReplySurface offering(List<String> options) =>
+        AgentReplySurface.compose(
+          surfaceId: 'r1',
+          text: 'Filed it.',
+          madeTaskIds: const ['t-1'],
+          quickReplies: options,
+        );
+    await pumpAgentReplies(tester, {
+      'r1': offering(const ['Keep it']),
+    });
+    final surface = tester.widget<A2uiSurface>(find.byType(A2uiSurface));
+    final card = tester.element(find.text('task: t-1'));
+
+    await pumpAgentReplies(tester, {
+      'r1': offering(const ['Keep it', 'Move it']),
+    });
+    await tester.pump();
+
+    expect(
+      tester.widget<A2uiSurface>(find.byType(A2uiSurface)).surface,
+      same(surface.surface),
+    );
+    expect(tester.element(find.text('task: t-1')), same(card));
+    expect(find.byKey(const ValueKey('agent-quick-reply-Move it')), findsOne);
     expect(tester.takeException(), isNull);
   });
 }

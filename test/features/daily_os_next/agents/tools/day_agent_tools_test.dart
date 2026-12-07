@@ -47,6 +47,21 @@ void main() {
       );
     });
 
+    test('reply_to_user needs its words and may offer up to three replies '
+        'to tap', () {
+      expect(requiredFor(DayAgentToolNames.replyToUser), ['message']);
+      final properties =
+          parametersFor(DayAgentToolNames.replyToUser)['properties']
+              as Map<String, dynamic>;
+      expect(properties['quick_replies'], {
+        'type': 'array',
+        'maxItems': dayChatQuickRepliesMax,
+        'items': {'type': 'string'},
+        'description': isA<String>(),
+      });
+      expect(dayChatQuickRepliesMax, 3);
+    });
+
     test('raise_day_status schema pins its contract', () {
       expect(requiredFor(DayAgentToolNames.raiseDayStatus), [
         'dayId',

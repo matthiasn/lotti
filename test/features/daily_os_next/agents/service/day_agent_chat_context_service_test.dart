@@ -3,6 +3,7 @@ import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/day_plan.dart';
+import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -15,6 +16,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../mocks/mocks.dart';
 import '../../../agents/test_data/entity_factories.dart';
+import '../../../categories/test_utils.dart';
 
 const _agentId = 'day_agent:dayplan-2026-06-08';
 final _day = DateTime(2026, 6, 8);
@@ -87,6 +89,7 @@ void main() {
     journalDb = MockJournalDb();
     settingsDb = MockSettingsDb();
     when(() => settingsDb.itemByKey(any())).thenAnswer((_) async => null);
+    when(journalDb.getAllCategories).thenAnswer((_) async => const []);
     shutdown = MockDayAgentShutdownService();
     service = DayAgentChatContextService(
       agentRepository: repository,
@@ -172,6 +175,47 @@ void main() {
 
     expect(withWork.toJson()['openTasks'], openTasks);
     expect(without.toJson()['openTasks'], isEmpty);
+  });
+
+  test('names the categories a new task may go in: the live, active ones '
+      'the planner may touch, by name', () async {
+    stubMessages(const []);
+    CategoryDefinition category(
+      String id,
+      String name, {
+      bool active = true,
+      bool deleted = false,
+    }) => CategoryTestUtils.createTestCategory(
+      id: id,
+      name: name,
+      active: active,
+    ).copyWith(deletedAt: deleted ? DateTime(2026, 6) : null);
+    when(journalDb.getAllCategories).thenAnswer(
+      (_) async => [
+        category('work', 'Work'),
+        category('health', 'health'),
+        category('old', 'Archived', active: false),
+        category('gone', 'Gone', deleted: true),
+        category('other', 'Not this agent'),
+      ],
+    );
+
+    Future<Object?> categoriesFor(Set<String>? allowed) async =>
+        (await service.load(
+          agentId: _agentId,
+          planDate: _day,
+          now: DateTime(2026, 6, 8, 9),
+          pendingMessageIds: const [],
+          plan: null,
+          allowedCategoryIds: allowed,
+        )).toJson()['categories'];
+
+    expect(await categoriesFor({'work', 'health', 'old', 'gone'}), [
+      {'id': 'health', 'name': 'health'},
+      {'id': 'work', 'name': 'Work'},
+    ]);
+    // No allow-list: every live, active category.
+    expect(await categoriesFor(null), hasLength(3));
   });
 
   group('a chat draft', () {

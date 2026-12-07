@@ -5556,13 +5556,16 @@ class AppLocalizationsDa extends AppLocalizations {
       'Fortæl mig, hvad denne dag skal rumme. Jeg laver planen ved siden af dig og ændrer den, mens vi taler.';
 
   @override
-  String get dailyOsPlannerChatHint => 'Fortæl mig, hvad dagen har brug for…';
+  String get dailyOsPlannerChatHint => 'Hvad vil du nå?';
 
   @override
   String get dailyOsPlannerChatOpen => 'Planlæg i chatten';
 
   @override
   String get dailyOsPlannerChatProposed => 'Foreslåede ændringer';
+
+  @override
+  String get dailyOsPlannerChatReadAloud => 'Læs svaret højt';
 
   @override
   String get dailyOsPlannerChatSending => 'Planlægger…';

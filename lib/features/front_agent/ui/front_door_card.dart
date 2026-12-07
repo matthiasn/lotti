@@ -3,6 +3,8 @@ import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:collection/collection.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/features/agents/query/query_source_access.dart';
+import 'package:lotti/features/agents/ui/a2ui/agent_reply_catalog.dart';
+import 'package:lotti/features/agents/ui/a2ui/agent_reply_surfaces.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu.dart';
 import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu_button.dart';
@@ -14,7 +16,6 @@ import 'package:lotti/features/front_agent/model/front_dispatch.dart';
 import 'package:lotti/features/front_agent/model/front_door.dart';
 import 'package:lotti/features/front_agent/model/front_task_draft.dart';
 import 'package:lotti/features/front_agent/ui/a2ui/front_reply_catalog.dart';
-import 'package:lotti/features/front_agent/ui/a2ui/front_reply_surfaces.dart';
 import 'package:lotti/features/front_agent/ui/front_cited_source_row.dart';
 import 'package:lotti/features/front_agent/ui/front_door_ways.dart';
 import 'package:lotti/features/front_agent/ui/front_task_setup.dart';
@@ -375,7 +376,7 @@ class _DoorRow extends StatelessWidget {
         title = visible ? answer.text : messages.frontDoorAnswerHidden;
         if (visible) {
           sources = answer.evidence;
-          answerSurface = FrontReplySurfaces.surfaceOf(
+          answerSurface = AgentReplySurfaces.surfaceOf(
             context,
             frontDoorAnswerSurfaceId(id),
           );
@@ -589,7 +590,7 @@ class _DoorRow extends StatelessWidget {
               ...shown.where((way) => way.name != guess),
             ];
           };
-          waysSurface = FrontReplySurfaces.surfaceOf(
+          waysSurface = AgentReplySurfaces.surfaceOf(
             context,
             frontDoorWaysSurfaceId(id),
           );
@@ -715,7 +716,7 @@ class _DoorRow extends StatelessWidget {
                 // Her journal answer as its points, each with the entries it
                 // rests on: an A2UI surface of the reply catalog, composed by
                 // the app (`FrontChatThread.surfaces`).
-                FrontReplyScope(
+                AgentReplyScope(
                   key: ValueKey('front-door-text-$index'),
                   surface: answerSurface,
                   prose: (markdown) => AgentMarkdownView(
@@ -726,24 +727,26 @@ class _DoorRow extends StatelessWidget {
                       null => null,
                     },
                   ),
-                  onOpen: (_) {},
-                  onOpenTask: (_) {},
-                  onOpenSource: switch (acting?.onOpenEvidence) {
-                    final open? => (cited) {
-                      if (sources.firstWhereOrNull(
-                            (e) => e.source.id == cited.id,
-                          )
-                          case final evidence?) {
-                        open(evidence);
-                      }
+                  child: FrontReplyScope(
+                    onOpen: (_) {},
+                    onOpenTask: (_) {},
+                    onOpenSource: switch (acting?.onOpenEvidence) {
+                      final open? => (cited) {
+                        if (sources.firstWhereOrNull(
+                              (e) => e.source.id == cited.id,
+                            )
+                            case final evidence?) {
+                          open(evidence);
+                        }
+                      },
+                      null => null,
                     },
-                    null => null,
-                  },
-                  child: Material(
-                    type: MaterialType.transparency,
-                    child: A2uiSurface(
-                      key: ObjectKey(answerSurface),
-                      surface: answerSurface,
+                    child: Material(
+                      type: MaterialType.transparency,
+                      child: A2uiSurface(
+                        key: ObjectKey(answerSurface),
+                        surface: answerSurface,
+                      ),
                     ),
                   ),
                 )

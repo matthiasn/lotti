@@ -25,6 +25,7 @@ import '../../../../helpers/fallbacks.dart';
 import '../../../../helpers/fts5_stubs.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../agents/test_data/entity_factories.dart';
+import '../../../categories/test_utils.dart';
 
 const _agentId = 'day-agent-001';
 const _threadId = 'thread-001';
@@ -246,7 +247,12 @@ void main() {
     ) async {
       return journalEntities[invocation.positionalArguments.single as String];
     });
-    when(() => journalDb.getCategoryById(any())).thenAnswer((_) async => null);
+    // Any id names a live category, unless a test says otherwise.
+    when(() => journalDb.getCategoryById(any())).thenAnswer(
+      (invocation) async => CategoryTestUtils.createTestCategory(
+        id: invocation.positionalArguments.single as String,
+      ),
+    );
     // Default stub so submit/retry paths (this file mostly asserts via
     // `verify`/`verifyNever`) get a well-formed durable job back.
     when(
@@ -3063,6 +3069,28 @@ void main() {
         expect(notifications, hasLength(2));
       },
     );
+
+    test('createTaskFromPhrase refuses a category that does not exist, and '
+        'creates nothing', () async {
+      // Allowed for this agent, but deleted since or never synced here.
+      when(
+        () => journalDb.getCategoryById('work'),
+      ).thenAnswer((_) async => null);
+
+      final result = await withClock(Clock.fixed(_now), () {
+        return createService().executeTool(
+          agentId: _agentId,
+          threadId: _threadId,
+          runKey: _runKey,
+          toolName: DayAgentToolNames.createTaskFromPhrase,
+          args: const {'phrase': 'Solo task', 'category': 'work'},
+        );
+      });
+
+      expect(result.success, isFalse);
+      expect(result.output, contains('work does not exist'));
+      expect(notifications, isEmpty);
+    });
 
     // ── buildTaskCorpusSnapshot: limit enforcement ────────────────────────────
 

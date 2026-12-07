@@ -26,6 +26,7 @@ class DayChatContext {
     required this.appointments,
     required this.leftovers,
     this.openTasks = const [],
+    this.categories = const [],
     this.availableMinutes,
     this.preferredName,
     this.plan,
@@ -47,6 +48,10 @@ class DayChatContext {
   /// estimates, as the capture wake's task corpus carries it: what the
   /// planner plans from when the user names nothing, and sizes blocks by.
   final List<Map<String, Object?>> openTasks;
+
+  /// The categories a task the planner creates may go in, by name: the
+  /// live, active ones this agent may touch.
+  final List<({String id, String name})> categories;
 
   /// The working minutes left in the day, before [appointments]; null when
   /// the day has none left to plan.
@@ -227,6 +232,10 @@ class DayChatContext {
       ],
       'openTasks': openTasks,
       'fitsAvailable': fitsAvailable,
+      'categories': [
+        for (final category in categories)
+          {'id': category.id, 'name': category.name},
+      ],
       'planCommitted': planCommitted,
       'plan': plan == null
           ? null
@@ -275,6 +284,7 @@ class DayAgentChatContextService {
     required List<String> pendingMessageIds,
     required DayPlanEntity? plan,
     List<Map<String, Object?>> openTasks = const [],
+    Set<String>? allowedCategoryIds,
     int? availableMinutes,
   }) async {
     final pendingIds = pendingMessageIds.toSet();
@@ -295,6 +305,7 @@ class DayAgentChatContextService {
       appointments: await _appointments(planDate),
       leftovers: await _leftovers(planDate, now),
       openTasks: openTasks,
+      categories: await _categories(allowedCategoryIds),
       availableMinutes: availableMinutes,
       preferredName: await _preferredName(),
       plan: plan,
@@ -322,6 +333,22 @@ class DayAgentChatContextService {
             end: entry.meta.dateTo,
           ),
     ]..sort((a, b) => a.start.compareTo(b.start));
+  }
+
+  /// The live, active categories in [allowed] (every one when it is null or
+  /// empty), by name. Private ones follow this device's privacy toggle, as
+  /// everywhere the user's categories are shown.
+  Future<List<({String id, String name})>> _categories(
+    Set<String>? allowed,
+  ) async {
+    final categories = await journalDb.getAllCategories();
+    return [
+      for (final category in categories)
+        if (category.deletedAt == null &&
+            category.active &&
+            categoryAllowed(category.id, allowed))
+          (id: category.id, name: category.name),
+    ]..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
   }
 
   Future<String?> _preferredName() async {

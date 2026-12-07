@@ -1,30 +1,31 @@
 import 'package:a2ui_core/a2ui_core.dart';
 import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:collection/collection.dart';
-import 'package:lotti/features/front_agent/model/front_reply_surface.dart';
-import 'package:lotti/features/front_agent/ui/a2ui/front_reply_catalog.dart';
+import 'package:lotti/features/agents/model/agent_reply_surface.dart';
+import 'package:lotti/features/agents/ui/a2ui/agent_reply_catalog.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The A2UI surfaces of one conversation: one message processor of
-/// [frontReplyCatalog] for the whole thread, fed each reply's stored surface
-/// and the surface the app composes for each journal answer's points.
+/// The A2UI surfaces of one conversation: one message processor of the
+/// chat's [catalogs] for the whole thread, fed each reply's stored surface
+/// and any surface the app composes itself.
 ///
-/// [surfaces] are what to draw, by id: a reply's id, or a journal answer's
-/// `frontDoorAnswerSurfaceId`. A reply new to the
+/// [surfaces] are what to draw, by id: a reply's id, or an id of the app's
+/// own. A reply new to the
 /// thread is created, and one that left the thread is deleted. One whose
-/// surface changed — her answer growing while she writes it, a reply
+/// surface changed — an answer growing while it is written, a reply
 /// re-read after sync — is updated in place (`updateDataModel`, then
 /// `updateComponents`), so what it already shows stays mounted: a chart is
 /// not rebuilt for every word that arrives under it. Only an update the
 /// processor refuses falls back to delete and create. A surface the
 /// processor refuses — a stored shape it cannot draw — is logged and left
-/// out, so the reply falls back to her words.
+/// out, so the reply falls back to its words.
 ///
 /// A tapped quick reply comes back through the processor's actions as
 /// [onQuickReply], with the reply's own words.
-class FrontReplySurfaces extends StatefulWidget {
+class AgentReplySurfaces extends StatefulWidget {
   const new({
+    required this.catalogs,
     required this.surfaces,
     required this.logger,
     required this.onQuickReply,
@@ -32,7 +33,11 @@ class FrontReplySurfaces extends StatefulWidget {
     super.key,
   });
 
-  final Map<String, FrontReplySurface> surfaces;
+  /// What the replies may be drawn from: the shared [agentReplyCatalog],
+  /// or a chat's own catalog that builds on its components.
+  final List<CatalogImplementation> catalogs;
+
+  final Map<String, AgentReplySurface> surfaces;
 
   /// Receives a stored surface the processor refused.
   final DomainLogger logger;
@@ -44,22 +49,22 @@ class FrontReplySurfaces extends StatefulWidget {
     BuildContext context,
     String replyId,
   ) => context
-      .dependOnInheritedWidgetOfExactType<_FrontReplySurfacesScope>()
+      .dependOnInheritedWidgetOfExactType<_AgentReplySurfacesScope>()
       ?.live[replyId];
 
   @override
-  State<FrontReplySurfaces> createState() => _FrontReplySurfacesState();
+  State<AgentReplySurfaces> createState() => _AgentReplySurfacesState();
 }
 
-class _FrontReplySurfacesState extends State<FrontReplySurfaces> {
+class _AgentReplySurfacesState extends State<AgentReplySurfaces> {
   static const _equality = DeepCollectionEquality();
 
-  final _processor = MessageProcessor<ComponentImplementation>(
-    catalogs: [frontReplyCatalog],
+  late final _processor = MessageProcessor<ComponentImplementation>(
+    catalogs: widget.catalogs,
   );
 
   /// What each reply's live surface was created from.
-  final _fed = <String, FrontReplySurface>{};
+  final _fed = <String, AgentReplySurface>{};
   Map<String, SurfaceModel<ComponentImplementation>> _live = const {};
 
   @override
@@ -67,7 +72,7 @@ class _FrontReplySurfacesState extends State<FrontReplySurfaces> {
     super.initState();
     _processor.model.onAction.subscribe((action) {
       final text = action.context['text'];
-      if (action.name == frontQuickReplyAction &&
+      if (action.name == agentQuickReplyAction &&
           text is String &&
           text.trim().isNotEmpty) {
         widget.onQuickReply(text.trim());
@@ -77,12 +82,12 @@ class _FrontReplySurfacesState extends State<FrontReplySurfaces> {
   }
 
   @override
-  void didUpdateWidget(FrontReplySurfaces oldWidget) {
+  void didUpdateWidget(AgentReplySurfaces oldWidget) {
     super.didUpdateWidget(oldWidget);
     _sync();
   }
 
-  /// Brings the processor's surfaces in line with [FrontReplySurfaces.surfaces].
+  /// Brings the processor's surfaces in line with [AgentReplySurfaces.surfaces].
   void _sync() {
     for (final id in _fed.keys.toList()) {
       final wanted = widget.surfaces[id];
@@ -92,7 +97,7 @@ class _FrontReplySurfacesState extends State<FrontReplySurfaces> {
         continue;
       }
       _process({
-        'version': frontReplyProtocolVersion,
+        'version': agentReplyProtocolVersion,
         'deleteSurface': {'surfaceId': _fed.remove(id)!.surfaceId},
       });
     }
@@ -111,7 +116,7 @@ class _FrontReplySurfacesState extends State<FrontReplySurfaces> {
   /// another surface, it was written under another protocol version or
   /// catalog (an update carries neither, so the live surface would keep the
   /// old ones), or the processor refused the update.
-  bool _update(String id, FrontReplySurface wanted) {
+  bool _update(String id, AgentReplySurface wanted) {
     final fed = _fed[id]!;
     final create = wanted.message['createSurface'];
     final was = fed.message['createSurface'];
@@ -126,7 +131,7 @@ class _FrontReplySurfacesState extends State<FrontReplySurfaces> {
     // The data first: the components bind to it.
     final updated =
         _process({
-          'version': frontReplyProtocolVersion,
+          'version': agentReplyProtocolVersion,
           'updateDataModel': {
             'surfaceId': wanted.surfaceId,
             'path': '/',
@@ -134,7 +139,7 @@ class _FrontReplySurfacesState extends State<FrontReplySurfaces> {
           },
         }) &&
         _process({
-          'version': frontReplyProtocolVersion,
+          'version': agentReplyProtocolVersion,
           'updateComponents': {
             'surfaceId': wanted.surfaceId,
             'components': create['components'],
@@ -150,13 +155,13 @@ class _FrontReplySurfacesState extends State<FrontReplySurfaces> {
       _processor.processMessages([message]);
       return true;
     } on A2uiError catch (error, stackTrace) {
-      // The message is her reply — model-written text — so only the error's
-      // code is logged.
+      // The message is the agent's reply — model-written text — so only the
+      // error's code is logged.
       widget.logger.error(
         LogDomain.agentWorkflow,
         error.code,
         stackTrace: stackTrace,
-        subDomain: 'FrontReplySurfaces',
+        subDomain: 'AgentReplySurfaces',
         message: 'A reply surface could not be drawn',
         errorType: error.runtimeType,
       );
@@ -172,15 +177,15 @@ class _FrontReplySurfacesState extends State<FrontReplySurfaces> {
 
   @override
   Widget build(BuildContext context) =>
-      _FrontReplySurfacesScope(live: _live, child: widget.child);
+      _AgentReplySurfacesScope(live: _live, child: widget.child);
 }
 
-class _FrontReplySurfacesScope extends InheritedWidget {
+class _AgentReplySurfacesScope extends InheritedWidget {
   const new({required this.live, required super.child});
 
   final Map<String, SurfaceModel<ComponentImplementation>> live;
 
   @override
-  bool updateShouldNotify(_FrontReplySurfacesScope oldWidget) =>
+  bool updateShouldNotify(_AgentReplySurfacesScope oldWidget) =>
       !identical(live, oldWidget.live);
 }

@@ -5574,13 +5574,16 @@ class AppLocalizationsNl extends AppLocalizations {
       'Vertel me wat deze dag moet bevatten. Ik maak het plan naast je en pas het aan terwijl we praten.';
 
   @override
-  String get dailyOsPlannerChatHint => 'Vertel me wat de dag nodig heeft…';
+  String get dailyOsPlannerChatHint => 'Wat wil je gedaan krijgen?';
 
   @override
   String get dailyOsPlannerChatOpen => 'Plan in de chat';
 
   @override
   String get dailyOsPlannerChatProposed => 'Voorgestelde wijzigingen';
+
+  @override
+  String get dailyOsPlannerChatReadAloud => 'Antwoord voorlezen';
 
   @override
   String get dailyOsPlannerChatSending => 'Aan het plannen…';

@@ -5571,13 +5571,16 @@ class AppLocalizationsSv extends AppLocalizations {
       'Berätta vad den här dagen ska rymma. Jag gör planen bredvid dig och ändrar den medan vi pratar.';
 
   @override
-  String get dailyOsPlannerChatHint => 'Berätta vad dagen behöver…';
+  String get dailyOsPlannerChatHint => 'Vad vill du hinna med?';
 
   @override
   String get dailyOsPlannerChatOpen => 'Planera i chatten';
 
   @override
   String get dailyOsPlannerChatProposed => 'Föreslagna ändringar';
+
+  @override
+  String get dailyOsPlannerChatReadAloud => 'Läs upp svaret';
 
   @override
   String get dailyOsPlannerChatSending => 'Planerar…';

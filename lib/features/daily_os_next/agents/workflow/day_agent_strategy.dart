@@ -4,6 +4,7 @@ import 'package:clock/clock.dart';
 import 'package:lotti/classes/agents/agent_config.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
+import 'package:lotti/features/agents/model/agent_reply_surface.dart';
 import 'package:lotti/features/agents/model/observation_record.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
@@ -35,6 +36,41 @@ class DayAgentToolResult {
   /// User/model-visible tool response.
   final String output;
 }
+
+/// A day-chat reply as it is drawn: the planner's words, up to
+/// [dayChatQuickRepliesMax] replies to tap, the tasks its wake made and the
+/// changes it proposed.
+typedef DayChatReply = ({
+  String text,
+  List<String> quickReplies,
+  List<String> madeTaskIds,
+  List<String> proposalIds,
+});
+
+/// The replies to tap that `reply_to_user` offered in [raw]: its non-blank
+/// strings, trimmed, each once, at most [dayChatQuickRepliesMax].
+List<String> dayChatQuickReplies(Object? raw) => [
+  if (raw is List)
+    ...{
+      for (final option in raw)
+        if (option is String && option.trim().isNotEmpty) option.trim(),
+    }.take(dayChatQuickRepliesMax),
+];
+
+/// The stored A2UI surface of day-chat reply [replyId]: [text], then the
+/// changes [reply]'s wake proposed, the tasks it made and the replies it
+/// offers to tap, in the shared agent reply catalog.
+Map<String, Object?> dayChatReplySurface(
+  String replyId,
+  String text,
+  DayChatReply reply,
+) => AgentReplySurface.compose(
+  surfaceId: replyId,
+  text: text,
+  proposalIds: reply.proposalIds,
+  madeTaskIds: reply.madeTaskIds,
+  quickReplies: reply.quickReplies,
+).message;
 
 /// Drives one day-agent wake's tool-call loop. Routes `record_observations`
 /// to local accumulation, forwards state-mutating tools to
@@ -127,10 +163,25 @@ class DayAgentStrategy extends ConversationStrategy {
   String? get finalResponse => _finalResponse;
 
   String? _replyToUser;
+  List<String> _quickReplies = const [];
+  final _madeTaskIds = <String>[];
+  final _proposalIds = <String>[];
 
   /// The answer to the user's chat turn, from `reply_to_user`, when the
   /// model sent one. The workflow persists it as the chat's reply row.
   String? get replyToUser => _replyToUser;
+
+  /// The chat reply as it is drawn: [replyToUser]'s words, the replies it
+  /// offers to tap, and the tasks this wake made — null without words.
+  DayChatReply? get chatReply => switch (_replyToUser) {
+    final text? => (
+      text: text,
+      quickReplies: _quickReplies,
+      madeTaskIds: List.unmodifiable(_madeTaskIds),
+      proposalIds: List.unmodifiable(_proposalIds),
+    ),
+    null => null,
+  };
 
   @override
   Future<ConversationAction> processToolCalls({
@@ -170,6 +221,7 @@ class DayAgentStrategy extends ConversationStrategy {
           // Held, not refused: a forced last request that is refused would
           // leave the wake with no answer at all.
           _replyToUser = message.trim();
+          _quickReplies = dayChatQuickReplies(args['quick_replies']);
           _replyHeld = true;
           response =
               'Reply held: this wake has changed nothing in the plan. If '
@@ -179,6 +231,7 @@ class DayAgentStrategy extends ConversationStrategy {
               'are done.';
         } else {
           _replyToUser = message.trim();
+          _quickReplies = dayChatQuickReplies(args['quick_replies']);
           _replyHeld = false;
           response = 'Reply delivered.';
         }
@@ -218,6 +271,14 @@ class DayAgentStrategy extends ConversationStrategy {
             _didPersistCaptureParseResult(result)) {
           _didPersistCaptureParse = true;
           persistedArtifact = true;
+        }
+        if (toolName == DayAgentToolNames.createTaskFromPhrase) {
+          if (_outputId(result, 'taskId') case final id?) _madeTaskIds.add(id);
+        }
+        if (toolName == DayAgentToolNames.proposePlanDiff) {
+          if (_outputId(result, 'changeSetId') case final id?) {
+            _proposalIds.add(id);
+          }
         }
         if (toolName == DayAgentToolNames.draftDayPlan && result.success) {
           _didPersistDraftDayPlan = true;
@@ -291,6 +352,23 @@ class DayAgentStrategy extends ConversationStrategy {
         toolName: toolName,
         errorMessage: errorMessage,
       );
+    }
+  }
+
+  /// The id under [key] in a successful tool's JSON output: the task
+  /// `create_task_from_phrase` made, the change set `propose_plan_diff` made.
+  String? _outputId(DayAgentToolResult result, String key) {
+    if (!result.success) return null;
+    try {
+      return switch (jsonDecode(result.output)) {
+        final Map<String, Object?> output => switch (output[key]) {
+          final String id when id.isNotEmpty => id,
+          _ => null,
+        },
+        _ => null,
+      };
+    } on FormatException {
+      return null;
     }
   }
 

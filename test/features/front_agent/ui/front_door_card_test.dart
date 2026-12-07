@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/agents/query/query_source_access.dart';
+import 'package:lotti/features/agents/ui/a2ui/agent_reply_surfaces.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu_button.dart';
 import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
@@ -15,7 +16,6 @@ import 'package:lotti/features/front_agent/model/front_entity_preview.dart';
 import 'package:lotti/features/front_agent/model/front_inbox_way.dart';
 import 'package:lotti/features/front_agent/model/front_task_draft.dart';
 import 'package:lotti/features/front_agent/ui/a2ui/front_reply_catalog.dart';
-import 'package:lotti/features/front_agent/ui/a2ui/front_reply_surfaces.dart';
 import 'package:lotti/features/front_agent/ui/front_cited_source_row.dart';
 import 'package:lotti/features/front_agent/ui/front_door_card.dart';
 import 'package:lotti/features/front_agent/ui/front_door_ways.dart';
@@ -450,7 +450,8 @@ void main() {
     ) async {
       await tester.pumpWidget(
         makeTestableWidget(
-          FrontReplySurfaces(
+          AgentReplySurfaces(
+            catalogs: [frontReplyCatalog],
             surfaces: FrontChatThread(
               messages: const [],
               doorsByMessageId: {
@@ -1968,7 +1969,8 @@ void main() {
       }) async {
         await tester.pumpWidget(
           makeTestableWidget(
-            FrontReplySurfaces(
+            AgentReplySurfaces(
+              catalogs: [frontReplyCatalog],
               surfaces: FrontChatThread(
                 messages: const [],
                 doorsByMessageId: {

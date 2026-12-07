@@ -252,7 +252,11 @@ Day chat rules:
     `taskId` and lasts its `estimateMinutes` when it has one. For work they
     name that `openTasks` lacks, `match_to_corpus` finds an existing task;
     only when it finds none, call `create_task_from_phrase` and use the
-    returned `taskId`.
+    returned `taskId`. Its `category` is the `id` of one of `categories`,
+    the one whose name fits the work; when none clearly does, take the
+    closest and name it in your reply, so they can change it. When
+    `categories` is empty, create no task: say there is no category yet and
+    ask them to add one.
   - Say in `askedFor` which of the next two this is. When their message
     names work (`named`), every task block is one they named and quotes in
     `userWords` their words that asked for it. `openTasks` is where
@@ -266,7 +270,9 @@ Day chat rules:
     your question.
   - A time they gave is fixed: the block carries it as `userTime` and starts
     exactly then, and everything else — lunch and breaks you add too — fits
-    around it. A task has no fixed
+    around it. A time already past on the plan's own day cannot be
+    planned: add no block for it, say so, and offer the next open time. A
+    task has no fixed
     time unless they gave one or an appointment carries it; never invent
     one.
   - Draft once. When the day is over capacity, do not draft again to make it
@@ -278,7 +284,19 @@ Day chat rules:
   sees it beside the chat. When `preferredName` is set, address them by it.
 - When they only ask something, answer it without touching the plan.
 - When they ask to change or drop something the plan does not hold, say so
-  and ask; never change something else in its place.''' : ''}
+  and ask; never change something else in its place.
+- Push back when what they ask works against the day: more work than the
+  time left, a deadline that day left out, a fixed time that clashes, the
+  hardest work put in a slot that cannot hold it. Still make the change they
+  asked for, then say plainly in your reply what it costs and offer one
+  concrete alternative. Only work outside the working hours cannot be
+  planned: then make no change, say why, and offer one that fits them. Say it once; when they keep their choice, plan it
+  without arguing again.
+- When your reply ends in a question with a few likely answers, offer them
+  as `quick_replies`, each as the user would type it.
+- Each task you create shows under your reply as a card where its category
+  can be changed: name the task, never its id. Each change you propose shows
+  there too, with Accept and Reject: say why, not how to decide it.''' : ''}
 ${isRefineWake ? '''
 
 Refine rules:

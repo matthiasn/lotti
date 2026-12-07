@@ -191,8 +191,8 @@ class AgentChatView extends ConsumerStatefulWidget {
   /// What `@` offers in the composer; none, no `@`.
   final List<DesignSystemChatInputMention> mentionOptions;
 
-  /// Consumer typography for assistant replies; other conversations use the
-  /// standard body style when omitted.
+  /// Consumer typography for the conversation, the agent's replies and the
+  /// user's words alike; the standard body style when omitted.
   final TextStyle? replyTextStyle;
 
   /// Lets a host resolve a reply link against the message that contains it.
@@ -364,11 +364,24 @@ class _MessageBubble extends StatelessWidget {
     // `DateFormat.jm` is hard-wired to 12-hour for an English locale, so a
     // message sent at 19:08 read "7:08 PM" on a 24-hour phone.
     final time = deviceClockLabel(context, message.createdAt);
+    final hostBody = isUser
+        ? null
+        : replyBodyBuilder?.call(
+            context,
+            message,
+            (markdown) => AgentMarkdownView(
+              markdown,
+              style: _replyStyle(tokens),
+              onLinkTap: onLinkTap,
+            ),
+          );
     return Semantics(
       container: true,
       // A decorated bubble keeps its actions' own nodes.
       explicitChildNodes: !isUser || userMessageDecorator != null,
-      label: !isUser && onLinkTap != null
+      // A reply whose words a screen reader reaches itself (links, or a body
+      // the host draws) is labelled by its footer alone, never read twice.
+      label: !isUser && (onLinkTap != null || hostBody != null)
           ? context.messages.goalChatMessageFooter(author, time)
           : context.messages.goalChatMessageSemantics(
               author,
@@ -411,38 +424,27 @@ class _MessageBubble extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (isUser)
+                      // The user's words in the same size as the agent's.
                       ExcludeSemantics(
-                        child: Text(
-                          message.text,
-                          style: tokens.typography.styles.body.bodyMedium
-                              .copyWith(
-                                color: tokens.colors.text.highEmphasis,
-                              ),
-                        ),
+                        child: Text(message.text, style: _replyStyle(tokens)),
                       )
+                    else if (hostBody != null)
+                      // A body the host draws holds its own controls (cards,
+                      // replies to tap): a screen reader must reach them.
+                      hostBody
                     else
                       ExcludeSemantics(
                         excluding: onLinkTap == null,
-                        child:
-                            replyBodyBuilder?.call(
-                              context,
-                              message,
-                              (markdown) => AgentMarkdownView(
-                                markdown,
-                                style: _replyStyle(tokens),
-                                onLinkTap: onLinkTap,
-                              ),
-                            ) ??
-                            _CollapsibleAgentMarkdown(
-                              onLinkTap: onLinkTap,
-                              cacheKey: message.id,
-                              measuredHeights: measuredHeights,
-                              text: message.text,
-                              style: _replyStyle(tokens),
-                              fadeColor: conversational
-                                  ? tokens.colors.background.level01
-                                  : tokens.colors.background.level02,
-                            ),
+                        child: _CollapsibleAgentMarkdown(
+                          onLinkTap: onLinkTap,
+                          cacheKey: message.id,
+                          measuredHeights: measuredHeights,
+                          text: message.text,
+                          style: _replyStyle(tokens),
+                          fadeColor: conversational
+                              ? tokens.colors.background.level01
+                              : tokens.colors.background.level02,
+                        ),
                       ),
                     if (attachment != null) ...[
                       SizedBox(height: tokens.spacing.step3),

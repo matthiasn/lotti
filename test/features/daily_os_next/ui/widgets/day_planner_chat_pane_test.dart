@@ -1,10 +1,18 @@
 import 'dart:async';
 
+import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
+import 'package:lotti/features/agents/model/agent_reply_surface.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
+import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
+import 'package:lotti/features/agents/ui/agent_internals_panel.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
 import 'package:lotti/features/agents/ui/chat/agent_chat_view.dart';
+import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/state/subject_dictation_providers.dart';
 import 'package:lotti/features/ai/util/inference_provider_resolver.dart';
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart'
@@ -12,13 +20,23 @@ import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.da
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_chat_task_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart';
 import 'package:lotti/features/design_system/components/chat_input/design_system_chat_input.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/tasks/state/task_preview_provider.dart';
+import 'package:lotti/features/tts/state/tts_audio_player.dart';
+import 'package:lotti/features/tts/state/tts_engine_provider.dart';
+import 'package:lotti/features/tts/state/tts_model_repository.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/utils/consts.dart';
+import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../mocks/mocks.dart';
+import '../../../agents/test_data/ai_config_factories.dart';
+import '../../../tts/test_utils.dart';
 import '../../test_utils.dart';
 import '../pages/day_page_test_helpers.dart';
 
@@ -71,6 +89,9 @@ void main() {
   List<Override> overrides({
     List<AgentChatMessage> chat = const [],
     List<PlanDiff> diffs = const [],
+    bool readAloud = false,
+    bool voiceFails = false,
+    ResolvedAgentSetup? plannerSetup,
   }) {
     final prompts = MockEveningPlanPrompts();
     when(() => prompts.onDayPlanned(any())).thenAnswer((_) async {});
@@ -82,9 +103,249 @@ void main() {
         perDayAgentIdForDate(_day),
       ).overrideWith((ref) async => chat),
       pendingPlanDiffsProvider(_day).overrideWith((ref) async => diffs),
+      planDiffProvider.overrideWith(
+        (ref, key) async =>
+            diffs.where((diff) => diff.id == key.$2).firstOrNull,
+      ),
       settingsDefaultDictationTargetProvider.overrideWithValue(_dictation),
+      // Read-aloud on or off; the on-device voice is there to speak with.
+      configFlagProvider.overrideWith(
+        (ref, flagName) =>
+            Stream.value(flagName == enableAiSummaryTtsFlag && readAloud),
+      ),
+      ttsEngineProvider.overrideWithValue(
+        FakeTtsEngine(throwOnSynthesize: voiceFails),
+      ),
+      ttsAudioPlayerProvider.overrideWithValue(FakeTtsAudioPlayer()),
+      ttsModelRepositoryProvider.overrideWithValue(FakeTtsModelRepository()),
+      agentResolvedSetupProvider.overrideWith(
+        (ref, agentId) async =>
+            agentId == dailyOsPlannerAgentId ? plannerSetup : null,
+      ),
     ];
   }
+
+  final reply = [
+    AgentChatMessage(
+      id: 'm1',
+      role: AgentChatRole.user,
+      text: 'Plan the launch',
+      createdAt: DateTime(2026, 6, 8, 8),
+    ),
+    AgentChatMessage(
+      id: 'm2',
+      role: AgentChatRole.agent,
+      text: 'Drafted your day.',
+      createdAt: DateTime(2026, 6, 8, 8, 1),
+    ),
+  ];
+
+  AgentChatMessage carded(
+    String id,
+    DateTime at, {
+    List<String> made = const [],
+    List<String> options = const [],
+  }) => AgentChatMessage(
+    id: id,
+    role: AgentChatRole.agent,
+    text: 'Filed it. Morning or afternoon?',
+    createdAt: at,
+    surface: AgentReplySurface.compose(
+      surfaceId: id,
+      text: 'Filed it. Morning or afternoon?',
+      madeTaskIds: made,
+      quickReplies: options,
+    ),
+  );
+
+  Future<void> pumpPane(
+    WidgetTester tester,
+    List<AgentChatMessage> chat,
+  ) async {
+    await tester.pumpWidget(
+      wrapDayPage(
+        Material(child: DayPlannerChatPane(day: _day)),
+        size: const Size(480, 900),
+        overrides: [
+          ...overrides(chat: chat),
+          // No task loads: each made task's row is there, drawing nothing.
+          taskPreviewProvider.overrideWith((ref, id) async => null),
+        ],
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+  }
+
+  testWidgets("a reply draws the tasks the planner's turn made as its rows, "
+      'under its words', (tester) async {
+    await pumpPane(tester, [
+      reply.first,
+      carded('m2', DateTime(2026, 6, 8, 8, 1), made: ['t-1', 't-2']),
+    ]);
+
+    expect(
+      tester
+          .widgetList<DayChatTaskRow>(find.byType(DayChatTaskRow))
+          .map((row) => row.taskId),
+      ['t-1', 't-2'],
+    );
+    expect(find.text('Filed it. Morning or afternoon?'), findsOneWidget);
+  });
+
+  testWidgets('a tapped quick reply is sent as the next turn, in its own '
+      'words', (tester) async {
+    await pumpPane(tester, [
+      reply.first,
+      carded('m2', DateTime(2026, 6, 8, 8, 1), options: ['Morning']),
+    ]);
+
+    await tester.tap(find.byKey(const ValueKey('agent-quick-reply-Morning')));
+    await tester.pump();
+
+    verify(() => service.send(day: _day, text: 'Morning')).called(1);
+  });
+
+  testWidgets("an earlier reply's quick replies cannot be tapped", (
+    tester,
+  ) async {
+    await pumpPane(tester, [
+      carded('m1', DateTime(2026, 6, 8, 8), options: ['Morning']),
+      reply.first,
+      carded('m3', DateTime(2026, 6, 8, 8, 2), options: ['Evening']),
+    ]);
+
+    await tester.tap(find.byKey(const ValueKey('agent-quick-reply-Morning')));
+    await tester.pump();
+
+    verifyNever(
+      () => service.send(
+        day: any(named: 'day'),
+        text: any(named: 'text'),
+      ),
+    );
+  });
+
+  testWidgets("each of the planner's replies can be read aloud, the user's "
+      'own words not', (tester) async {
+    await tester.pumpWidget(
+      wrapDayPage(
+        Material(child: DayPlannerChatPane(day: _day)),
+        size: const Size(480, 900),
+        overrides: overrides(chat: reply, readAloud: true),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    final button = find.byKey(const ValueKey('day_planner_read_aloud:m2'));
+    expect(button, findsOneWidget);
+    final messages = tester.element(find.byType(DayPlannerChatPane)).messages;
+    final readAloud = tester.widget<SummaryReadAloudButton>(button);
+    expect(readAloud.text, 'Drafted your day.');
+    expect(readAloud.playLabel, messages.dailyOsPlannerChatReadAloud);
+    expect(
+      find.byKey(const ValueKey('day_planner_read_aloud:m1')),
+      findsNothing,
+    );
+  });
+
+  testWidgets("replies are read in the voice the planner's profile names", (
+    tester,
+  ) async {
+    final mistral = testInferenceProvider(
+      id: 'mistral',
+      inferenceProviderType: InferenceProviderType.mistral,
+    );
+    final voxtral = testAiModel(
+      id: 'voice-row',
+      providerModelId: 'voxtral-mini-tts-3-0',
+    );
+    await tester.pumpWidget(
+      wrapDayPage(
+        Material(child: DayPlannerChatPane(day: _day)),
+        size: const Size(480, 900),
+        overrides: overrides(
+          chat: reply,
+          readAloud: true,
+          plannerSetup: ResolvedAgentSetup(
+            status: AgentSetupResolutionStatus.resolved,
+            profile: ResolvedProfile(
+              thinkingModelId: 'thinking',
+              thinkingProvider: mistral,
+              speechModelId: voxtral.providerModelId,
+              speechProvider: mistral,
+              speechModel: voxtral,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    final route = tester
+        .widget<SummaryReadAloudButton>(
+          find.byKey(const ValueKey('day_planner_read_aloud:m2')),
+        )
+        .cloudRoute;
+    expect(route?.provider, mistral);
+    expect(route?.model, voxtral);
+  });
+
+  testWidgets('a reply the voice fails to read says so', (tester) async {
+    await tester.pumpWidget(
+      wrapDayPage(
+        Scaffold(body: DayPlannerChatPane(day: _day)),
+        size: const Size(480, 900),
+        overrides: overrides(chat: reply, readAloud: true, voiceFails: true),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    await tester.tap(find.byKey(const ValueKey('day_planner_read_aloud:m2')));
+    await tester.pump();
+    await tester.pump();
+
+    final messages = tester.element(find.byType(DayPlannerChatPane)).messages;
+    expect(find.text(messages.commonError), findsOneWidget);
+  });
+
+  testWidgets('no read-aloud while it is switched off', (tester) async {
+    await tester.pumpWidget(
+      wrapDayPage(
+        Material(child: DayPlannerChatPane(day: _day)),
+        size: const Size(480, 900),
+        overrides: overrides(chat: reply),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Drafted your day.'), findsOneWidget);
+    expect(find.byType(SummaryReadAloudButton), findsNothing);
+  });
+
+  testWidgets("the header opens the day agent's internals", (tester) async {
+    await tester.pumpWidget(
+      wrapDayPage(
+        Material(child: DayPlannerChatPane(day: _day)),
+        size: const Size(480, 900),
+        overrides: overrides(),
+      ),
+    );
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('day_planner_chat_internals')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    final panel = tester.widget<AgentInternalsPanel>(
+      find.byType(AgentInternalsPanel),
+    );
+    expect(panel.agentId, perDayAgentIdForDate(_day));
+  });
 
   testWidgets('the mic transcribes through the Settings default profile, '
       'not a discovered engine', (tester) async {
@@ -99,6 +360,44 @@ void main() {
 
     final chat = tester.widget<AgentChatView>(find.byType(AgentChatView));
     expect(chat.resolveTranscriptionTarget, same(_dictation));
+  });
+
+  testWidgets("both sides of the chat are written in a task's text size", (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      wrapDayPage(
+        Material(child: DayPlannerChatPane(day: _day)),
+        size: const Size(480, 900),
+        overrides: overrides(chat: reply),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    final size = tester
+        .element(find.byType(DayPlannerChatPane))
+        .designTokens
+        .typography
+        .styles
+        .body
+        .bodySmall
+        .fontSize;
+    expect(
+      tester.widget<Text>(find.text('Plan the launch')).style?.fontSize,
+      size,
+    );
+    expect(
+      tester
+          .widget<AgentMarkdownView>(
+            find.byWidgetPredicate(
+              (w) => w is AgentMarkdownView && w.text == 'Drafted your day.',
+            ),
+          )
+          .style
+          ?.fontSize,
+      size,
+    );
   });
 
   testWidgets("shows the day's conversation under its title, and closes", (
@@ -200,6 +499,57 @@ void main() {
     await tester.pump();
     expect(agent.revertIndices, [1]);
     expect(agent.revertOriginalPlan, diff.updatedPlan);
+  });
+
+  testWidgets('a change a reply proposed is decided in that reply, not '
+      'under the chat', (tester) async {
+    final diff = _diff();
+    await tester.pumpWidget(
+      wrapDayPage(
+        Material(child: DayPlannerChatPane(day: _day)),
+        size: const Size(480, 900),
+        overrides: overrides(
+          diffs: [diff],
+          chat: [
+            reply.first,
+            AgentChatMessage(
+              id: 'm2',
+              role: AgentChatRole.agent,
+              text: 'Moved the sardines.',
+              createdAt: DateTime(2026, 6, 8, 8, 1),
+              surface: AgentReplySurface.compose(
+                surfaceId: 'm2',
+                text: 'Moved the sardines.',
+                proposalIds: [diff.id],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    final messages = tester.element(find.byType(DayPlannerChatPane)).messages;
+    expect(find.text(messages.dailyOsPlannerChatProposed), findsNothing);
+    expect(find.byKey(const Key('day_planner_chat_proposals')), findsNothing);
+    final inReply = find.descendant(
+      of: find.byType(A2uiSurface),
+      matching: find.text('Move sardines later'),
+    );
+    expect(inReply, findsOneWidget);
+
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(A2uiSurface),
+            matching: find.text(messages.dailyOsNextRefineAccept),
+          )
+          .first,
+    );
+    await tester.pump();
+    expect(agent.capturedDiff, diff);
+    expect(agent.acceptIndices, [0]);
   });
 
   testWidgets('an Accept that fails says so and keeps the change offered', (

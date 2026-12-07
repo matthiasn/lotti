@@ -23,15 +23,27 @@ sources:
   - id: pane
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart
     title: DayPlannerChatPane, DayPlannerChatPage and the proposals
-    last_modified: 2026-12-06
+    last_modified: 2026-12-07
+  - id: task-row
+    resource: ../../../lib/features/daily_os_next/ui/widgets/day_chat_task_row.dart
+    title: DayChatTaskRow — a task the planner made, with its category selector
+    last_modified: 2026-12-07
+  - id: plan-changes
+    resource: ../../../lib/features/daily_os_next/ui/widgets/day_plan_changes.dart
+    title: DayPlanChanges and DayChatProposal — proposed changes as cards
+    last_modified: 2026-12-07
+  - id: reply-catalog
+    resource: ../../../lib/features/agents/ui/a2ui/agent_reply_catalog.dart
+    title: The shared agent reply catalog the chat draws its replies from
+    last_modified: 2026-12-07
   - id: strategy
     resource: ../../../lib/features/daily_os_next/agents/workflow/day_agent_strategy.dart
     title: reply_to_user in the day agent's strategy
-    last_modified: 2026-12-06
+    last_modified: 2026-12-07
   - id: persistence
     resource: ../../../lib/features/daily_os_next/agents/workflow/day_agent_persistence.dart
     title: The reply row a chat wake writes
-    last_modified: 2026-12-06
+    last_modified: 2026-12-07
   - id: prompts
     resource: ../../../lib/features/daily_os_next/services/evening_plan_prompts.dart
     title: EveningPlanPrompts — the banner and the planning goal
@@ -107,6 +119,7 @@ as the `<day_chat>` prompt section:
 | `leftovers` | the previous day's carry-over, once that day has begun |
 | `openTasks` | the user's open work as the capture wake's corpus has it — overdue and due first, then in progress — with estimates and blockers (`buildTaskCorpusSnapshot`) |
 | `fitsAvailable` | the `openTasks` ids, in order, whose estimates fit the working minutes left once appointments are taken out; blocked and unsized tasks skipped |
+| `categories` | the live, active categories the agent may touch (`allowedCategoryIds`; all when empty), `{id, name}` by name; private ones follow the device's privacy toggle (`getAllCategories`) |
 | `planCommitted`, `plan` | the day plan as it stands |
 
 The prompt's day-chat rules tell the planner to act before it answers:
@@ -117,7 +130,10 @@ Where they disagree with the general planning guidance, the chat rules win:
 - **Work is planned as tasks.** A block for work in `openTasks` carries its
   `taskId` and lasts its estimate; `match_to_corpus` (whose matches carry
   `estimateMinutes` too) finds what the list lacks, and only then
-  `create_task_from_phrase` makes one.
+  `create_task_from_phrase` makes one, in the `categories` entry whose name
+  fits; the closest when none clearly does, named in the reply. The tool
+  refuses a category id that is not allowed or does not exist (deleted, or
+  never synced to this device), so no task lands in a category nobody sees.
 - **What the user names is the plan.** Other open work, even a task due that
   day, goes in the reply's one question rather than in the plan. When they
   name nothing, the planner plans exactly `fitsAvailable`.
@@ -126,6 +142,19 @@ Where they disagree with the general planning guidance, the chat rules win:
   said in the reply, not redrafted.
 - **A change to what the plan lacks is asked about**, never made to
   something else in its place.
+- **Pushback, once.** A request that works against the day — more work than
+  the time left, a deadline left out, a clashing fixed time — is still made,
+  and the reply says what it costs and offers one alternative; when the user
+  keeps their choice, the planner does not argue again. Work outside the
+  working hours is the exception: the prompt has the planner change nothing,
+  say why and offer a time within them. Only a new draft is held to that by
+  the code (`validateDraftWorkingHours` in the plan writer, and not once the
+  planning window is closed on an existing plan); `proposePlanDiff` checks
+  no working hours, so a proposal on a committed day rests on the prompt
+  alone. A fixed time already past on the plan's own day is refused by the
+  parser ("must not start before current time"), so the prompt has the
+  planner add no block for it and offer the next open time; with no
+  categories at all it creates no task and asks the user to add one.
 
 The model broke the first three however plainly the prompt put them, so a chat
 draft is checked before it is written (`DayChatContext.checkDraft`, called by
@@ -148,11 +177,19 @@ one was asked for, and a later `reply_to_user` replaces it; if it only
 answered a question, the held reply stands. It is held, not refused, so a
 forced last request cannot end the wake with no answer.
 
-The strategy keeps one reply (a held one may be replaced once); the workflow
-writes it as an
+The strategy keeps one reply (a held one may be replaced once) as its
+`chatReply`: the words, the up to three `quick_replies` the model offered for a
+question with a few likely answers (`dayChatQuickReplies`: trimmed, each once),
+and the ids of the tasks a successful `create_task_from_phrase` made this wake.
+The workflow writes it as an
 `action` row with `toolName: reply_to_user`, the wake's run key and
 `operationId` set to the first answered turn, under ids derived from the run
-(`dayChatReplyId`), so a retried write lands once. A chat wake that stops
+(`dayChatReplyId`), so a retried write lands once. Its payload holds the words
+(`text`) and the surface that draws them (`surface`, `dayChatReplySurface`): an
+A2UI `createSurface` of the shared agent reply catalog — `Text`, then
+`Proposals` with the change sets the turn proposed, then `MadeTasks` with the
+made tasks' ids, then `QuickReplies` — each left out when the turn has none.
+The app writes the change-set and task ids; the model only names options. A chat wake that stops
 without `reply_to_user` is asked once more with only that tool offered and
 forced, as a drafting wake is for `draft_day_plan`; if it still does not
 answer, the wake fails (`MissingChatReplyException`) and the turn shows Retry
@@ -175,10 +212,33 @@ stateDiagram-v2
 `DayPlannerChatPane` is the shared `AgentChatView` over the day agent's turns
 (`voiceFirst`, so the composer is the recorder; its takes go through
 `settingsDefaultDictationTargetProvider`, the Settings default profile's
-transcription slot, never a discovered on-device engine), headed by the title and, when
-it can close itself, a close button. Under the thread, `_ProposedChanges`
-lists every pending change of `pendingPlanDiffsProvider(day)` as a `DiffRow`;
-Accept and Reject resolve that one change (`acceptDiff` / `revertDiff` with
+transcription slot, never a discovered on-device engine), headed by the title, an internals button
+(`AgentInternalsPanel` for the day's agent, `perDayAgentIdForDate`) and, when
+it can close itself, a close button. Each planner reply carries a read-aloud
+button (`SummaryReadAloudButton` through the view's `attachmentBuilder`)
+while read-aloud is switched on and a voice can speak: the planner profile's
+read-aloud model, as the day briefing uses, else the on-device voice.
+
+A reply with a stored surface (`AgentChatMessage.surface`, read by the chat
+projection) is drawn through the front chat's own pieces: one
+`AgentReplySurfaces` of `agentReplyCatalog` over the thread, and the view's
+`replyBodyBuilder` putting each reply's `A2uiSurface` in an
+`AgentReplyScope`. `MadeTasks` is one card of `DayChatTaskRow`s: the task's
+category as the shared `CategoryCrumb`, so a task filed in the wrong category
+moves right there (a move between categories, so it starts no agent), over the
+task's `LinkedTaskRow`, which opens it; the row reads the task live and reads
+it again after a move; the pane keeps every made task's preview watched while
+it is open, so a row scrolled back draws at once instead of collapsing while it
+reloads. A tapped quick reply is sent as the user's next turn in
+its own words, only under the latest reply and not while a turn is in flight.
+`Proposals` lists the change sets the turn proposed (the strategy reads each
+`changeSetId` from `propose_plan_diff`'s output): each is a
+`DayChatProposal`, read live from `pendingPlanDiffsProvider(day)`, so every
+change shows under the reply that proposed it as a `DiffRow` — Accept and
+Reject while it waits, how it was decided after. Under the thread,
+`_ProposedChanges` lists only the pending changes no reply carries (proposed
+outside the chat). Both go through `DayPlanChanges`, where Accept and Reject
+resolve that one change (`acceptDiff` / `revertDiff` with
 `PlanDiffChange.itemIndex`, its index among the stored change set's items) and
 reload the diffs and the plan. `propose_plan_diff` drops a move that leaves its
 block as it is, so no card asks about nothing, and refuses a proposal made

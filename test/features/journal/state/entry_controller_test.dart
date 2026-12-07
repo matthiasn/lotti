@@ -23,6 +23,7 @@ import 'package:lotti/database/editor_db.dart';
 import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/database/sync_db.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
+import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/journal/model/entry_state.dart';
 import 'package:lotti/features/journal/repository/app_clipboard_service.dart';
 import 'package:lotti/features/journal/repository/clipboard_repository.dart';
@@ -39,6 +40,7 @@ import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/services/editor_state_service.dart';
+import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/logging_service.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/services/notification_service.dart';
@@ -58,6 +60,8 @@ import '../../../helpers/target_platform.dart';
 import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
 import '../../../test_utils/clipboard_test_context.dart';
+import '../../agents/test_data/entity_factories.dart';
+import '../../categories/test_utils.dart';
 
 class Listener<T> extends Mock {
   void call(T? previous, T next);
@@ -1335,6 +1339,163 @@ void main() {
           verify(() => categoryMove.move(entryId, 'cat_123')).called(1);
         });
       }
+
+      group("a task's first category", () {
+        final taskId = testTask.meta.id;
+        late MockEntryCategoryMove categoryMove;
+        late MockTaskAgentService agents;
+
+        setUp(() {
+          categoryMove = MockEntryCategoryMove();
+          // The move writes the category: the task is read back with it.
+          when(() => categoryMove.move(taskId, any())).thenAnswer((call) async {
+            final moved = testTask.copyWith(
+              meta: testTask.meta.copyWith(
+                categoryId: call.positionalArguments[1] as String?,
+              ),
+            );
+            when(
+              () => mockJournalDb.journalEntityById(taskId),
+            ).thenAnswer((_) async => moved);
+            return true;
+          });
+          agents = MockTaskAgentService();
+          when(
+            () => agents.getTaskAgentForTask(taskId),
+          ).thenAnswer((_) async => null);
+          when(
+            () => agents.createTaskAgent(
+              taskId: any(named: 'taskId'),
+              allowedCategoryIds: any(named: 'allowedCategoryIds'),
+              templateId: any(named: 'templateId'),
+              profileId: any(named: 'profileId'),
+              setupOrigin: any(named: 'setupOrigin'),
+              setupOriginEntityId: any(named: 'setupOriginEntityId'),
+              awaitContent: any(named: 'awaitContent'),
+              automaticUpdatesEnabled: any(
+                named: 'automaticUpdatesEnabled',
+              ),
+            ),
+          ).thenAnswer((_) async => makeTestIdentity());
+          final cache = MockEntitiesCacheService();
+          // Every category has a default agent, so only the controller's own
+          // checks decide whether one starts.
+          when(() => cache.getCategoryById(any())).thenAnswer(
+            (call) => CategoryTestUtils.createTestCategory(
+              id: call.positionalArguments.single as String,
+              defaultTemplateId: 'template-1',
+            ),
+          );
+          getIt.registerSingleton<EntitiesCacheService>(cache);
+        });
+        tearDown(getIt.unregister<EntitiesCacheService>);
+
+        Future<EntryController> controllerFor(JournalEntity task) async {
+          when(
+            () => mockJournalDb.journalEntityById(taskId),
+          ).thenAnswer((_) async => task);
+          final container = makeProviderContainer(
+            overrides: [
+              entryCategoryMoveProvider.overrideWithValue(categoryMove),
+              taskAgentServiceProvider.overrideWithValue(agents),
+            ],
+          );
+          await container.read(entryControllerProvider(taskId).future);
+          return container.read(entryControllerProvider(taskId).notifier);
+        }
+
+        void verifyAgentCreated() {
+          verify(
+            () => agents.createTaskAgent(
+              taskId: taskId,
+              allowedCategoryIds: {'cat_agent'},
+              templateId: 'template-1',
+              profileId: any(named: 'profileId'),
+              setupOrigin: any(named: 'setupOrigin'),
+              setupOriginEntityId: any(named: 'setupOriginEntityId'),
+              awaitContent: any(named: 'awaitContent'),
+              automaticUpdatesEnabled: any(
+                named: 'automaticUpdatesEnabled',
+              ),
+            ),
+          ).called(1);
+        }
+
+        void verifyNoAgentCreated() {
+          verifyNever(
+            () => agents.createTaskAgent(
+              taskId: any(named: 'taskId'),
+              allowedCategoryIds: any(named: 'allowedCategoryIds'),
+              templateId: any(named: 'templateId'),
+              profileId: any(named: 'profileId'),
+              setupOrigin: any(named: 'setupOrigin'),
+              setupOriginEntityId: any(named: 'setupOriginEntityId'),
+              awaitContent: any(named: 'awaitContent'),
+              automaticUpdatesEnabled: any(
+                named: 'automaticUpdatesEnabled',
+              ),
+            ),
+          );
+        }
+
+        test("starts the category's default agent", () async {
+          final notifier = await controllerFor(testTask);
+
+          expect(await notifier.updateCategoryId('cat_agent'), isTrue);
+          verifyAgentCreated();
+        });
+
+        test('leaves a task that has an agent already as it is', () async {
+          when(
+            () => agents.getTaskAgentForTask(taskId),
+          ).thenAnswer((_) async => makeTestIdentity());
+          final notifier = await controllerFor(testTask);
+
+          expect(await notifier.updateCategoryId('cat_agent'), isTrue);
+          verifyNoAgentCreated();
+        });
+
+        test('starts nothing when the task moves between categories', () async {
+          final notifier = await controllerFor(
+            testTask.copyWith(
+              meta: testTask.meta.copyWith(categoryId: 'cat_before'),
+            ),
+          );
+
+          expect(await notifier.updateCategoryId('cat_agent'), isTrue);
+          verifyNever(() => agents.getTaskAgentForTask(any()));
+        });
+
+        test('starts nothing when a later move took the task elsewhere '
+            'while the agent was looked up', () async {
+          when(() => agents.getTaskAgentForTask(taskId)).thenAnswer((_) async {
+            final movedOn = testTask.copyWith(
+              meta: testTask.meta.copyWith(categoryId: 'cat_other'),
+            );
+            when(
+              () => mockJournalDb.journalEntityById(taskId),
+            ).thenAnswer((_) async => movedOn);
+            return null;
+          });
+          final notifier = await controllerFor(testTask);
+
+          expect(await notifier.updateCategoryId('cat_agent'), isTrue);
+          verifyNoAgentCreated();
+        });
+
+        test(
+          'a failing lookup is logged and the move still reported',
+          () async {
+            when(
+              () => agents.getTaskAgentForTask(taskId),
+            ).thenAnswer((_) async => throw StateError('agents down'));
+            final notifier = await controllerFor(testTask);
+
+            expect(await notifier.updateCategoryId('cat_agent'), isTrue);
+            verifyNoAgentCreated();
+          },
+        );
+      });
     });
 
     group('updateFromTo', () {

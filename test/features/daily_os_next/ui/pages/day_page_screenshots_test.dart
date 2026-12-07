@@ -28,8 +28,10 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/database/database.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/knowledge/agent_knowledge_providers.dart';
+import 'package:lotti/features/agents/model/agent_reply_surface.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
@@ -58,12 +60,15 @@ import 'package:lotti/features/design_system/components/navigation/desktop_navig
 import 'package:lotti/features/design_system/components/time_pickers/design_system_picker_wheels.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/tasks/state/task_preview_provider.dart';
 import 'package:lotti/features/tasks/ui/cover_art_thumbnail.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/editor_state_service.dart';
+import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/themes/legacy_material_bridge.dart';
 import 'package:lotti/utils/consts.dart';
@@ -115,6 +120,26 @@ final _admin = DayAgentCategory(
   name: _t('Logistics & Supply', 'Logistik & Nachschub'),
   colorHex: 'F2A65A',
 );
+
+/// The categories of the day's plan, as the entities cache holds them.
+EntitiesCacheService _categoryCache() {
+  final cache = MockEntitiesCacheService();
+  final categories = [
+    for (final category in [_deepWork, _client, _health, _admin])
+      _manualWorld.category.copyWith(
+        id: category.id,
+        name: category.name,
+        color: '#${category.colorHex}',
+      ),
+  ];
+  when(() => cache.sortedCategories).thenReturn(categories);
+  when(() => cache.getCategoryById(any())).thenAnswer(
+    (invocation) => categories
+        .where((c) => c.id == invocation.positionalArguments.first)
+        .firstOrNull,
+  );
+  return cache;
+}
 
 /// Each of the day's tasks in the category its plan block names, so the
 /// live category the page resolves agrees with the plan.
@@ -826,8 +851,20 @@ class _ManualDailyOsAgent extends MockDayAgent {
   );
 }
 
+/// The planner's answer once it drafted the day.
+String get _draftReply => _t(
+  'Drafted your day: the fish feeder from 14:30, after the sardine '
+      'negotiation, and the walk at 17:30, before six. Confirm it if it '
+      'fits, or tell me what should move.',
+  'Dein Tag steht im Entwurf: der Futterautomat ab 14:30 Uhr nach der '
+      'Sardinenverhandlung, der Spaziergang um 17:30 Uhr vor sechs. '
+      'Bestätige ihn, wenn er passt, oder sag mir, was sich verschieben '
+      'soll.',
+);
+
 /// The morning's planning chat: what the user asked for, and the planner's
-/// answer once it drafted the day.
+/// answer once it drafted the day — with the Legal question it filed as a
+/// task, and the answers it offers to tap.
 List<AgentChatMessage> get _draftChat => [
   AgentChatMessage(
     id: 'chat-plan-request',
@@ -845,17 +882,18 @@ List<AgentChatMessage> get _draftChat => [
   AgentChatMessage(
     id: 'chat-plan-reply',
     role: AgentChatRole.agent,
-    text: _t(
-      'Drafted your day: the fish feeder from 14:30, after the sardine '
-          'negotiation, and the walk at 17:30, before six. Confirm it if it '
-          'fits, or tell me what should move.',
-      'Dein Tag steht im Entwurf: der Futterautomat ab 14:30 Uhr nach der '
-          'Sardinenverhandlung, der Spaziergang um 17:30 Uhr vor sechs. '
-          'Bestätige ihn, wenn er passt, oder sag mir, was sich verschieben '
-          'soll.',
-    ),
+    text: _draftReply,
     createdAt: _at(8, 6),
     operationId: 'chat-plan-request',
+    surface: AgentReplySurface.compose(
+      surfaceId: 'chat-plan-reply',
+      text: _draftReply,
+      madeTaskIds: [manualPenguinPassengerTaskId],
+      quickReplies: [
+        _t('Looks good', 'Passt so'),
+        _t('Move the walk', 'Verschieb den Spaziergang'),
+      ],
+    ),
   ),
 ];
 
@@ -871,18 +909,25 @@ List<AgentChatMessage> get _changeChat => [
   AgentChatMessage(
     id: 'chat-change-reply',
     role: AgentChatRole.agent,
-    text: _t(
-      'Two moves wait below: the sardine negotiation 30 minutes later, and '
-          'the fish-feeder demo after the new buffer. Accept what you want; '
-          'the rest stays as it is.',
-      'Unten warten zwei Änderungen: die Sardinenverhandlung 30 Minuten '
-          'später und die Futterautomaten-Demo nach dem neuen Puffer. '
-          'Übernimm, was du willst; der Rest bleibt, wie er ist.',
-    ),
+    text: _changeReply,
     createdAt: _at(12, 41),
     operationId: 'chat-change-request',
+    surface: AgentReplySurface.compose(
+      surfaceId: 'chat-change-reply',
+      text: _changeReply,
+      proposalIds: const ['diff-project-waddle-launch-buffer'],
+    ),
   ),
 ];
+
+String get _changeReply => _t(
+  'Two moves: the sardine negotiation 30 minutes later, and the fish-feeder '
+      'demo after the new buffer. Accept what you want; the rest stays as it '
+      'is.',
+  'Zwei Änderungen: die Sardinenverhandlung 30 Minuten später und die '
+      'Futterautomaten-Demo nach dem neuen Puffer. Übernimm, was du willst; '
+      'der Rest bleibt, wie er ist.',
+);
 
 /// The day's planning chat, open from the first frame.
 class _OpenPlannerChat extends DayPlannerChatOpen {
@@ -1026,6 +1071,10 @@ Future<void> _pumpDayPage(
   if (documentsDirectory == null) {
     throw StateError('Manual screenshot documents directory is unavailable.');
   }
+  // The category of a task the planner made, named and drawn as the
+  // entities cache holds it.
+  final categories = _categoryCache();
+  if (chat != null) getIt.registerSingleton<EntitiesCacheService>(categories);
   await withClock(Clock.fixed(_now), () async {
     final draft = !hasPlan
         ? DraftPlan.emptyForDay(_day)
@@ -1071,8 +1120,16 @@ Future<void> _pumpDayPage(
             (ref, date) async => actuals,
           ),
           captureControllerProvider.overrideWith(_stubCapture),
-          if (chat != null)
+          if (chat != null) ...[
             dayPlannerChatOpenProvider.overrideWith(_OpenPlannerChat.new),
+            // A task the planner made, read as the journal holds it, in its
+            // category.
+            taskPreviewProvider.overrideWith((ref, id) async {
+              final task = await getIt<JournalDb>().journalEntityById(id);
+              return task is Task ? TaskPreview(task: task) : null;
+            }),
+            entitiesCacheServiceProvider.overrideWithValue(categories),
+          ],
           // A wide day shows its chat by default: an empty conversation
           // unless the capture stores one.
           agentChatProjectionProvider(
@@ -1103,11 +1160,12 @@ Future<void> _pumpDayPage(
           for (final coverImage in _manualWorld.coverImages)
             createEntryControllerOverride(coverImage),
           // The companion in the header, with her flag and read-aloud on
-          // and a device voice; idle, so the capture shows her at rest.
-          if (companion) ...[
+          // and a device voice; idle, so the capture shows her at rest. The
+          // planning chat's captures have read-aloud on for its replies.
+          if (companion || chat != null) ...[
             configFlagProvider.overrideWith(
               (ref, flagName) => Stream.value(
-                flagName == enableCompanionFlag ||
+                (companion && flagName == enableCompanionFlag) ||
                     flagName == enableAiSummaryTtsFlag,
               ),
             ),
@@ -1607,7 +1665,7 @@ void main() {
       );
 
       // A change asked of the committed day: the planner's proposal waits
-      // under the chat, one row per move, for Accept or Revert.
+      // in its reply, one card per move, for Accept or Reject.
       testWidgets(
         'manual daily OS plan change ${deviceCase.viewport} — $theme',
         (tester) async {

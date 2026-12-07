@@ -5532,13 +5532,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Tell me what this day should hold. I\'ll draft the plan beside you and change it as we talk.';
 
   @override
-  String get dailyOsPlannerChatHint => 'Tell me what the day needs…';
+  String get dailyOsPlannerChatHint => 'What do you want to get done?';
 
   @override
   String get dailyOsPlannerChatOpen => 'Plan in chat';
 
   @override
   String get dailyOsPlannerChatProposed => 'Proposed changes';
+
+  @override
+  String get dailyOsPlannerChatReadAloud => 'Read reply aloud';
 
   @override
   String get dailyOsPlannerChatSending => 'Planning…';

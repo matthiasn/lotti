@@ -161,6 +161,52 @@ void main() {
       ]);
     });
 
+    test('diffForId reads a change set by id, decided or not, and only the '
+        "day's own", () async {
+      const agentId = 'day-agent-001';
+      final dayId = dayAgentIdForDate(_asOf);
+      when(() => bench.dayAgentService.getDayAgentForDate(any())).thenAnswer(
+        (_) async => makeTestIdentity(
+          id: agentId,
+          agentId: agentId,
+          kind: AgentKinds.dayAgent,
+        ),
+      );
+      when(
+        () => bench.planService.draftPlanForDay(agentId: agentId, dayId: dayId),
+      ).thenAnswer((_) async => buildDayPlan(agentId: agentId, dayId: dayId));
+      final repository = MockAgentRepository();
+      when(() => bench.planService.agentRepository).thenReturn(repository);
+      final decided = buildChangeSet(
+        agentId: agentId,
+        id: 'decided',
+        items: const [
+          ChangeItem(
+            toolName: 'drop_block',
+            humanSummary: 'Walk',
+            args: <String, dynamic>{'title': 'Walk', 'reason': 'r'},
+            status: ChangeItemStatus.confirmed,
+          ),
+        ],
+      ).copyWith(status: ChangeSetStatus.resolved);
+      final foreign = buildChangeSet(
+        agentId: agentId,
+        id: 'foreign',
+      ).copyWith(taskId: 'day_agent_plan:another-day');
+      when(() => repository.getEntity('decided'))
+          .thenAnswer((_) async => decided);
+      when(() => repository.getEntity('foreign'))
+          .thenAnswer((_) async => foreign);
+      when(() => repository.getEntity('gone')).thenAnswer((_) async => null);
+
+      final diff = await bench.adapter.diffForId(_asOf, 'decided');
+
+      expect(diff?.id, 'decided');
+      expect(diff?.changes.single.decision, PlanDiffChangeDecision.accepted);
+      expect(await bench.adapter.diffForId(_asOf, 'foreign'), isNull);
+      expect(await bench.adapter.diffForId(_asOf, 'gone'), isNull);
+    });
+
     test('acceptDiff forwards selected item indices', () async {
       const agentId = 'day-agent-001';
       final dayId = dayAgentIdForDate(_asOf);
