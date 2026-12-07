@@ -706,11 +706,14 @@ bands, so the correction that holds one moves the other by exactly those bands'
 height change, which the other then reads as drift and undoes on the next
 post-frame.
 
-Each band carries a distinct, task-scoped `ValueKey`. `StaggeredEntrance` maps its
-children through `flutter_animate`, **which does not forward their keys**, so the
-column matches children positionally — without distinct keys, toggling the legacy
-body band would let one band's render object, and its measured height baseline, be
-reused for another and emit a bogus delta.
+Each band carries a distinct, task-scoped `ValueKey`. `StaggeredEntrance` wraps
+each child in a `flutter_animate` entrance and **keys that wrapper by the child's
+own key** (wrapped, so a finder for the band still finds one widget). The column
+therefore matches keyed bands by identity: a band that comes or goes ahead of
+another — the guide being dismissed, the legacy body toggling — moves the later
+bands rather than remounting them, so their state survives and no band's render
+object, with its measured height baseline, is reused for another to emit a bogus
+delta. An unkeyed band is still matched by position.
 
 All adapters feed exact region-height deltas into the viewport's own layout cycle,
 so **the content currently being read never paints at an intermediate displaced

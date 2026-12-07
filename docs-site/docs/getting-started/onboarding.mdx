@@ -75,8 +75,9 @@ endpoint and reports reachable models. A successful connection saves the
 provider and seeds the models and inference profile used by the remaining
 steps.
 
-What you record or type on a task is sent to the provider assigned to the
-task's category. Choose a provider whose deployment and data-handling model
+What you record or type on a task is sent to the provider of the inference
+profile its agent uses: the one assigned to the task's category, unless you
+pick another profile for that agent. Choose a provider whose deployment and data-handling model
 fits the material you plan to capture. A reachable local Ollama endpoint keeps
 those requests on the machine running it.
 
@@ -97,7 +98,9 @@ the same name instead of creating a duplicate, restores it when necessary, and
 connects it to the newly seeded inference profile.
 
 **Continue** closes the welcome. Your areas are created, and Lotti opens a
-new, empty task in the first one you chose.
+new, empty task in the first one you chose. An area you already had and
+switched automatic AI off for keeps that choice: the task goes to the next
+area you chose instead, and if none is left the welcome simply closes.
 
 ## Capture the first real task
 

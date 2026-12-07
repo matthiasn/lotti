@@ -41,6 +41,16 @@ final _phaseProvider = NotifierProvider<_Phase, OnboardingTaskGuidePhase>(
   _Phase.new,
 );
 
+/// Whether a saved recording is on the task under the guide.
+class _Recording extends Notifier<bool> {
+  @override
+  bool build() => false;
+
+  void save() => state = true;
+}
+
+final _recordingProvider = NotifierProvider<_Recording, bool>(_Recording.new);
+
 /// Her ticker runs for as long as she is on screen, so these tests pump a
 /// fixed number of frames instead of settling.
 Future<void> _pumpFrames(WidgetTester tester) async {
@@ -68,6 +78,9 @@ void main() {
         overrides: [
           onboardingTaskGuidePhaseProvider(_taskId).overrideWith(
             (ref) => ref.watch(_phaseProvider),
+          ),
+          onboardingTaskHasRecordingProvider(_taskId).overrideWith(
+            (ref) => ref.watch(_recordingProvider),
           ),
           configFlagProvider.overrideWith(
             (ref, flagName) => Stream.value(true),
@@ -297,6 +310,7 @@ void main() {
       final container = await pumpPage(tester, onEvent: events.add);
 
       await move(tester, container, OnboardingTaskGuidePhase.listening);
+      container.read(_recordingProvider.notifier).save();
       await move(tester, container, OnboardingTaskGuidePhase.thinking);
       expect(events, [
         OnboardingEventName.firstAudioCaptured,
@@ -314,6 +328,22 @@ void main() {
       await move(tester, container, OnboardingTaskGuidePhase.listening);
       await move(tester, container, OnboardingTaskGuidePhase.created);
       expect(events, hasLength(3));
+    });
+
+    // The take was discarded: nothing was saved, so nothing was spoken.
+    testWidgets('a take that leaves no recording counts what follows as '
+        'typed', (tester) async {
+      final events = <OnboardingEventName>[];
+      final container = await pumpPage(tester, onEvent: events.add);
+
+      await move(tester, container, OnboardingTaskGuidePhase.listening);
+      await move(tester, container, OnboardingTaskGuidePhase.invite);
+      await move(tester, container, OnboardingTaskGuidePhase.created);
+
+      expect(events, [
+        OnboardingEventName.typedCaptureUsed,
+        OnboardingEventName.makeTaskTapped,
+      ]);
     });
 
     testWidgets('counts on arrival what happened while the page was away', (
@@ -348,7 +378,7 @@ void main() {
       expect(
         container
             .read(onboardingTaskGuideFunnelProvider(_taskId))
-            .advance(OnboardingTaskGuidePhase.created),
+            .advance(OnboardingTaskGuidePhase.created, hasRecording: false),
         isEmpty,
       );
     });

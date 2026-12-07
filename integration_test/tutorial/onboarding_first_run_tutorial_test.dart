@@ -24,7 +24,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:lotti/beamer/beamer_app.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_task_guide.dart';
-import 'package:lotti/features/speech/ui/widgets/recording/recording_controls.dart';
+import 'package:lotti/features/speech/ui/widgets/recording/action_bar_recording.dart';
 import 'package:lotti/features/tasks/ui/pages/task_details_page.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_action_bar.dart';
 import 'package:lotti/l10n/app_localizations.dart';
@@ -252,10 +252,9 @@ void main() {
         // finish so they never talk over themselves.
         await driver.waitForNarration();
         await driver.tapLikeUser(record.first);
-        // The recording strip's Stop is the sign the take is running.
-        final stop = find
-            .byKey(RecordingTransportControls.stopKey)
-            .hitTestable();
+        // The take is drawn in the task's own action bar, where the
+        // recording strip stands down: its Stop is the sign it is running.
+        final stop = find.byKey(ActionBarRecording.stopKey).hitTestable();
         await driver.pumpUntilFound(stop);
         await tester.pump(const Duration(milliseconds: 500));
         await driver.speakIntoMic(manifest.step('first_task').dictation!);

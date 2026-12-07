@@ -96,9 +96,10 @@ void main() {
       stubCreateTask(firstTask());
       stubCreateTaskAgent();
 
-      final task = await service.createFirstTask(categoryId: categoryId);
+      final first = await service.createFirstTask(categoryId: categoryId);
 
-      expect(task?.meta.id, 'task-1');
+      expect(first?.task.meta.id, 'task-1');
+      expect(first?.hasAgent, isTrue);
       final captured = verify(
         () => persistence.createTaskEntry(
           data: captureAny(named: 'data'),
@@ -124,9 +125,10 @@ void main() {
       ).thenThrow(StateError('category db down'));
       stubCreateTask(firstTask());
 
-      final task = await service.createFirstTask(categoryId: categoryId);
+      final first = await service.createFirstTask(categoryId: categoryId);
 
-      expect(task?.meta.id, 'task-1');
+      expect(first?.task.meta.id, 'task-1');
+      expect(first?.hasAgent, isFalse);
       final data =
           verify(
                 () => persistence.createTaskEntry(
@@ -221,9 +223,10 @@ void main() {
       );
       stubCreateTask(firstTask());
 
-      final task = await service.createFirstTask(categoryId: categoryId);
+      final first = await service.createFirstTask(categoryId: categoryId);
 
-      expect(task, isNotNull);
+      expect(first?.task.meta.id, 'task-1');
+      expect(first?.hasAgent, isFalse);
       verifyZeroInteractions(taskAgentService);
       verifyZeroInteractions(logger);
     });
@@ -246,9 +249,10 @@ void main() {
         ),
       ).thenThrow(failure);
 
-      final task = await service.createFirstTask(categoryId: categoryId);
+      final first = await service.createFirstTask(categoryId: categoryId);
 
-      expect(task?.meta.id, 'task-1');
+      expect(first?.task.meta.id, 'task-1');
+      expect(first?.hasAgent, isFalse);
       verify(
         () => logger.error(
           LogDomain.onboarding,
@@ -276,11 +280,11 @@ void main() {
     );
     addTearDown(container.dispose);
 
-    final task = await container
+    final first = await container
         .read(onboardingFirstTaskServiceProvider)
         .createFirstTask(categoryId: categoryId);
 
-    expect(task?.meta.id, 'task-1');
+    expect(first?.task.meta.id, 'task-1');
     verify(() => categoryRepository.getCategoryById(categoryId)).called(1);
     verify(
       () => persistence.createTaskEntry(

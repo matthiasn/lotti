@@ -13,6 +13,9 @@ import 'package:material_ui/material_ui.dart';
 /// leading [Padding]) so every entry is a real section and the cascade timing
 /// stays even.
 ///
+/// A keyed child keeps its state when its position shifts — give a key to
+/// every child that can come and go, and to those after it.
+///
 /// Under reduced motion the children render immediately with no animation.
 class StaggeredEntrance extends StatelessWidget {
   const new({
@@ -57,7 +60,10 @@ class StaggeredEntrance extends StatelessWidget {
       children: [
         for (var i = 0; i < children.length; i++)
           children[i]
-              .animate(delay: interval * i)
+              // Keyed by the child's own key, so a child that appears or
+              // leaves ahead of it moves this entrance with its child
+              // instead of remounting the child into the next one.
+              .animate(key: _entranceKey(children[i]), delay: interval * i)
               .fadeIn(
                 begin: initialOpacity,
                 duration: duration,
@@ -71,5 +77,12 @@ class StaggeredEntrance extends StatelessWidget {
               ),
       ],
     );
+  }
+
+  /// The key of [child]'s entrance: its own key wrapped, so the two never
+  /// compare equal and a finder for the child still finds one widget.
+  static Key? _entranceKey(Widget child) {
+    final key = child.key;
+    return key == null ? null : ValueKey<Key>(key);
   }
 }

@@ -660,6 +660,7 @@ void main() {
   driveThroughAreas(
     WidgetTester tester, {
     bool firstTaskFails = false,
+    bool firstTaskHasAgent = true,
     List<CategoryDefinition> existingCategories = const [],
     bool failCategoryWrites = false,
     VoidCallback? onCompleted,
@@ -718,7 +719,9 @@ void main() {
     when(
       () => firstTasks.createFirstTask(categoryId: any(named: 'categoryId')),
     ).thenAnswer(
-      (_) async => firstTaskFails ? null : MockTask(id: 'task-1'),
+      (_) async => firstTaskFails
+          ? null
+          : (task: MockTask(id: 'task-1'), hasAgent: firstTaskHasAgent),
     );
 
     await tester.pumpWidget(
@@ -1049,6 +1052,15 @@ void main() {
     final state = await repo.funnelState();
     expect(state.reached(OnboardingEventName.providerConnected), isTrue);
     expect(state.reached(OnboardingEventName.realAha), isTrue);
+  });
+
+  // Nothing would name the task, so she must not stand there promising it.
+  testWidgets('a first task whose agent could not be assigned opens as a '
+      'plain task, without the guide', (tester) async {
+    await driveThroughAreas(tester, firstTaskHasAgent: false);
+
+    expect(beamed, ['/tasks/task-1']);
+    expect(shownGuide(tester), isNull);
   });
 
   testWidgets('a first task that cannot be written finishes onboarding with '

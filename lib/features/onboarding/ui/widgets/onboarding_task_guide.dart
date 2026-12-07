@@ -154,7 +154,10 @@ class _OnboardingTaskGuideState extends ConsumerState<OnboardingTaskGuide> {
   void _record(OnboardingTaskGuidePhase phase) {
     ref
         .read(onboardingTaskGuideFunnelProvider(taskId))
-        .advance(phase)
+        .advance(
+          phase,
+          hasRecording: ref.read(onboardingTaskHasRecordingProvider(taskId)),
+        )
         .forEach(widget.onEvent ?? (_) {});
   }
 

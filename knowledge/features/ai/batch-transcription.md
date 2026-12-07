@@ -96,15 +96,15 @@ them; the speech dictionary reaches them here instead:
   a misheard spelling. Its spend is captured like the transcription's and,
   given the transcription's `attributionSession`, into the same work: the
   same attribution, task and category, finalized with the transcript rather
-  than on its own, so the correction's cost sits beside the transcript. The
-  foreground capture passes its session; an outbox retry transcribes without
-  one, so both calls there stand alone. No entry, an empty text or any
+  than on its own, so the correction's cost sits beside the transcript. An
+  outbox job transcribes without a session, so both calls there stand
+  alone. No entry, an empty text or any
   failure returns the words as heard. Only the
   Daily OS capture pipeline uses it: `correctHeardTranscript` runs it on the planner profile's audio
   post-processing route (`dailyOsTranscriptCorrectionTargetProvider` — its
   slot, else its thinking model, when it can call tools and resolves here),
-  for words a speech-to-text engine heard, before the foreground capture
-  stores or shows them and for each outbox retry alike. Without the
+  for words a speech-to-text engine heard, in the outbox's per-job
+  transcribe step — its only caller. Without the
   profile's transcription slot the route discovery chose is read back
   (`discoverTarget`, deterministic for one configuration) to decide that. A
   multimodal model spelled the terms as given; its words are left alone.

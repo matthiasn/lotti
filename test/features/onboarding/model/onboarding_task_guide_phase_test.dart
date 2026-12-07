@@ -48,31 +48,35 @@ void main() {
 
     setUp(() => funnel = OnboardingTaskGuideFunnel());
 
+    List<OnboardingEventName> advance(
+      OnboardingTaskGuidePhase phase, {
+      bool recording = false,
+    }) => funnel.advance(phase, hasRecording: recording);
+
     test('an empty task and a running take count nothing yet', () {
-      expect(funnel.advance(OnboardingTaskGuidePhase.invite), isEmpty);
-      expect(funnel.advance(OnboardingTaskGuidePhase.listening), isEmpty);
+      expect(advance(OnboardingTaskGuidePhase.invite), isEmpty);
+      expect(advance(OnboardingTaskGuidePhase.listening), isEmpty);
     });
 
     test('a spoken task counts the voice capture, then the aha at its '
         'title', () {
-      funnel
-        ..advance(OnboardingTaskGuidePhase.invite)
-        ..advance(OnboardingTaskGuidePhase.listening);
+      advance(OnboardingTaskGuidePhase.invite);
+      advance(OnboardingTaskGuidePhase.listening);
 
-      expect(funnel.advance(OnboardingTaskGuidePhase.thinking), [
+      expect(advance(OnboardingTaskGuidePhase.thinking, recording: true), [
         OnboardingEventName.firstAudioCaptured,
         OnboardingEventName.makeTaskTapped,
       ]);
-      expect(funnel.advance(OnboardingTaskGuidePhase.created), [
+      expect(advance(OnboardingTaskGuidePhase.created, recording: true), [
         OnboardingEventName.realAha,
       ]);
     });
 
     test('a spoken task whose title lands before the guide sees it think '
         'counts the capture and the aha together', () {
-      funnel.advance(OnboardingTaskGuidePhase.listening);
+      advance(OnboardingTaskGuidePhase.listening);
 
-      expect(funnel.advance(OnboardingTaskGuidePhase.created), [
+      expect(advance(OnboardingTaskGuidePhase.created, recording: true), [
         OnboardingEventName.firstAudioCaptured,
         OnboardingEventName.makeTaskTapped,
         OnboardingEventName.realAha,
@@ -81,25 +85,49 @@ void main() {
 
     test('a typed note counts as a typed capture, and its title is not the '
         'aha', () {
-      expect(funnel.advance(OnboardingTaskGuidePhase.thinking), [
+      expect(advance(OnboardingTaskGuidePhase.thinking), [
         OnboardingEventName.typedCaptureUsed,
         OnboardingEventName.makeTaskTapped,
       ]);
-      expect(funnel.advance(OnboardingTaskGuidePhase.created), isEmpty);
+      expect(advance(OnboardingTaskGuidePhase.created), isEmpty);
     });
 
     test('a typed title alone counts as a typed capture and no aha', () {
-      expect(funnel.advance(OnboardingTaskGuidePhase.created), [
+      expect(advance(OnboardingTaskGuidePhase.created), [
         OnboardingEventName.typedCaptureUsed,
         OnboardingEventName.makeTaskTapped,
       ]);
+    });
+
+    // A discarded take leaves no recording behind: what follows was typed.
+    test('a take that was discarded is no voice capture: the title typed '
+        'after it is a typed capture, with no aha', () {
+      advance(OnboardingTaskGuidePhase.listening);
+      advance(OnboardingTaskGuidePhase.invite);
+
+      expect(advance(OnboardingTaskGuidePhase.created), [
+        OnboardingEventName.typedCaptureUsed,
+        OnboardingEventName.makeTaskTapped,
+      ]);
+    });
+
+    // The title was already there: no words came back as a task.
+    test('a recording made on a task that already had its title earns no '
+        'aha', () {
+      advance(OnboardingTaskGuidePhase.created);
+      advance(OnboardingTaskGuidePhase.listening);
+
+      expect(
+        advance(OnboardingTaskGuidePhase.created, recording: true),
+        isEmpty,
+      );
     });
 
     test('nothing is counted twice, whatever the task does next', () {
       final first = [
-        ...funnel.advance(OnboardingTaskGuidePhase.listening),
-        ...funnel.advance(OnboardingTaskGuidePhase.thinking),
-        ...funnel.advance(OnboardingTaskGuidePhase.created),
+        ...advance(OnboardingTaskGuidePhase.listening),
+        ...advance(OnboardingTaskGuidePhase.thinking, recording: true),
+        ...advance(OnboardingTaskGuidePhase.created, recording: true),
       ];
       expect(first, hasLength(3));
 
@@ -111,17 +139,16 @@ void main() {
         OnboardingTaskGuidePhase.invite,
         OnboardingTaskGuidePhase.created,
       ]) {
-        expect(funnel.advance(phase), isEmpty, reason: phase.name);
+        expect(advance(phase, recording: true), isEmpty, reason: phase.name);
       }
     });
 
-    test('a take started after a typed capture still earns the aha once the '
-        'title lands', () {
-      funnel
-        ..advance(OnboardingTaskGuidePhase.thinking)
-        ..advance(OnboardingTaskGuidePhase.listening);
+    test('a recording saved after a typed note still earns the aha once the '
+        'first title lands', () {
+      advance(OnboardingTaskGuidePhase.thinking);
+      advance(OnboardingTaskGuidePhase.listening);
 
-      expect(funnel.advance(OnboardingTaskGuidePhase.created), [
+      expect(advance(OnboardingTaskGuidePhase.created, recording: true), [
         OnboardingEventName.realAha,
       ]);
     });

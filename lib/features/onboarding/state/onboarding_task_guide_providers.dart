@@ -35,6 +35,17 @@ onboardingTaskGuidePhaseProvider = Provider.autoDispose
       );
     }, name: 'onboardingTaskGuidePhaseProvider');
 
+/// Whether a saved recording is linked under a guided first task, by its
+/// id: what tells a spoken first task from a typed one.
+final ProviderFamily<bool, String> onboardingTaskHasRecordingProvider = Provider
+    .autoDispose
+    .family<bool, String>(
+      (ref, taskId) => ref
+          .watch(resolvedOutgoingLinkedEntriesProvider(taskId))
+          .any((entity) => entity is JournalAudio),
+      name: 'onboardingTaskHasRecordingProvider',
+    );
+
 /// The funnel bookkeeping of a guided first task, by its id. Kept for the
 /// session rather than with the guide's widget: the task page comes and goes
 /// as the user navigates, and what was already counted must not be counted

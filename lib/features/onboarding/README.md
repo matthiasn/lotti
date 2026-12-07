@@ -11,7 +11,9 @@ them to one moment: speak a thought, and watch it become a structured task.
   look and her voices are settings, in Settings › Companion and Settings ›
   Speech.
 - **Makes the first task on the real task page.** Picking the areas closes
-  the welcome onto a blank task in the first of them — the same page every
+  the welcome onto a blank task in the first of them that transcribes
+  recordings and lets its agent act (none, and the welcome just closes) —
+  the same page every
   task has, with nothing on it that is not there the next day. The only
   addition is the companion with a few words above the task's content: she
   points at the page's own microphone, listens, says the task

@@ -233,6 +233,45 @@ void main() {
     });
   });
 
+  group('onboardingTaskHasRecordingProvider', () {
+    Future<bool> hasRecording(List<JournalEntity> linked) async {
+      final container = ProviderContainer(
+        overrides: [
+          for (final entity in linked) createEntryControllerOverride(entity),
+          linkedEntriesControllerProvider(_taskId).overrideWith(
+            () => FakeLinkedEntriesController(
+              links: [for (final entity in linked) _link(entity.meta.id)],
+            ),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final subscription = container.listen(
+        onboardingTaskHasRecordingProvider(_taskId),
+        (_, _) {},
+      );
+      addTearDown(subscription.close);
+      await container.read(linkedEntriesControllerProvider(_taskId).future);
+      for (final entity in linked) {
+        await container.read(entryControllerProvider(entity.meta.id).future);
+      }
+      await Future<void>.value();
+      return subscription.read();
+    }
+
+    test('a task with nothing linked has none', () async {
+      expect(await hasRecording(const []), isFalse);
+    });
+
+    test('a linked entry that is not a recording does not count', () async {
+      expect(await hasRecording([testTextEntry]), isFalse);
+    });
+
+    test('a saved recording among the linked entries counts', () async {
+      expect(await hasRecording([testAudioEntry]), isTrue);
+    });
+  });
+
   group('onboardingTaskGuideFunnelProvider', () {
     test('keeps one funnel per task for the session, so nothing is counted '
         'again when the page comes back', () {
@@ -240,18 +279,30 @@ void main() {
       addTearDown(container.dispose);
 
       final funnel = container.read(onboardingTaskGuideFunnelProvider('a'));
-      expect(funnel.advance(OnboardingTaskGuidePhase.created), isNotEmpty);
+      expect(
+        funnel.advance(
+          OnboardingTaskGuidePhase.created,
+          hasRecording: false,
+        ),
+        isNotEmpty,
+      );
 
       // Read again with nothing listening in between: the same bookkeeping.
       final again = container.read(onboardingTaskGuideFunnelProvider('a'));
       expect(again, same(funnel));
-      expect(again.advance(OnboardingTaskGuidePhase.created), isEmpty);
+      expect(
+        again.advance(
+          OnboardingTaskGuidePhase.created,
+          hasRecording: false,
+        ),
+        isEmpty,
+      );
 
       // Another task starts from nothing.
       expect(
         container
             .read(onboardingTaskGuideFunnelProvider('b'))
-            .advance(OnboardingTaskGuidePhase.created),
+            .advance(OnboardingTaskGuidePhase.created, hasRecording: false),
         isNotEmpty,
       );
     });

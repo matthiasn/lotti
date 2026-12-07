@@ -714,19 +714,23 @@ class _OnboardingCategoryStepState
       // area is one the user had switched automation off in: the flow then
       // ends on the areas, with nothing promised that cannot happen.
       final area = guidable.firstOrNull;
-      final task = area == null
+      final first = area == null
           ? null
           : await firstTasks.createFirstTask(categoryId: area);
       if (!mounted) return;
-      if (task != null) {
+      if (first != null) {
         // Her guide is on the page before it opens, so the page never
-        // paints without her and then makes room.
-        showOnboardingTaskGuide(
-          guides,
-          taskId: task.meta.id,
-          onEvent: (event) => recordEvent(event, provider: providerName),
-        );
-        widget.onFirstTask(task.meta.id);
+        // paints without her and then makes room. Not on a task whose
+        // agent could not be assigned: nothing would name it, and the
+        // page's own first-run block offers the agent there instead.
+        if (first.hasAgent) {
+          showOnboardingTaskGuide(
+            guides,
+            taskId: first.task.meta.id,
+            onEvent: (event) => recordEvent(event, provider: providerName),
+          );
+        }
+        widget.onFirstTask(first.task.meta.id);
       } else {
         // No task to open — finish, with the key and the areas kept.
         widget.onDone();

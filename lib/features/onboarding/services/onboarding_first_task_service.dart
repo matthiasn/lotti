@@ -11,6 +11,10 @@ import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
 
+/// The task onboarding ends on, and whether its agent is on it: only then
+/// can the guide promise that a recording comes back as a named task.
+typedef OnboardingFirstTask = ({Task task, bool hasAgent});
+
 /// Makes the task onboarding ends on: a blank task in one of the areas the
 /// user has just chosen, exactly as the Tasks page's own create button makes
 /// one — open, untitled, with the area's inference profile and its default
@@ -42,8 +46,10 @@ class OnboardingFirstTaskService {
   /// Creates the blank first task in [categoryId] and gives it the area's
   /// default agent. Null when the task could not be written; a task whose
   /// area could not be read or whose agent could not be assigned is still
-  /// returned, as a plain task.
-  Future<Task?> createFirstTask({required String categoryId}) async {
+  /// returned, as a plain task with `hasAgent` false.
+  Future<OnboardingFirstTask?> createFirstTask({
+    required String categoryId,
+  }) async {
     // Read from the repository, not the entities cache the create button
     // uses: the area was written a moment ago in this same flow, and the
     // cache catches up off the notification stream — too late for a task
@@ -111,7 +117,10 @@ class OnboardingFirstTaskService {
         message: 'Failed to assign an agent to first task ${task.meta.id}',
       );
     }
-    return task;
+    return (
+      task: task,
+      hasAgent: assignment.status == TaskAgentAssignmentStatus.assigned,
+    );
   }
 }
 

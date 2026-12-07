@@ -88,8 +88,8 @@ what the step is about. From the top:
   progress
   (`OnboardingProgress`) is three segments, one per thing asked for — the key,
   the areas, the first task — filled when done and part filled while in
-  progress (the third is never filled here: the task is made after the
-  modal has closed), in a neutral ink: the accent is the main button's. The welcome
+  progress (the third is never filled here: writing the task is the
+  last thing Continue does before the modal closes), in a neutral ink: the accent is the main button's. The welcome
   shows none, since nothing is started and its tray lists the three things.
 - **The companion**, standing full length at one height on every step of a
   screen: full size only on a tall one (`OnboardingStage.fullFrom`), a size
@@ -300,6 +300,12 @@ creation wake of a blank task is dropped by the content gate, and a transcript
 only *wakes* an agent whose updates are on — otherwise it just marks the
 report stale, and the task would never get its title.
 
+**No agent, no guide.** `createFirstTask` reports whether the agent was
+assigned. Where it was not (the area could not be read, or the assignment
+failed) the task still opens, as a plain one, but the guide is not shown:
+nothing would name the task, and the page's own first-run block offers the
+agent there.
+
 The one other difference from the create button is where the area
 is read from: the repository, not the entities cache the button uses. The
 area was written a moment earlier in the same flow and the cache catches up
@@ -351,10 +357,13 @@ would.
 
 **The funnel is counted from the same phases**
 (`OnboardingTaskGuideFunnel`), each event once per task for the session, so
-the page coming and going counts nothing twice: `firstAudioCaptured` (a take
-ran) or `typedCaptureUsed` (it did not) together with `makeTaskTapped` when
-the task first has content, and `realAha` when a task that was spoken has
-its title — one the user only typed is a task too, but not that moment. The
+the page coming and going counts nothing twice: `firstAudioCaptured` (a
+saved recording is linked to the task, `onboardingTaskHasRecordingProvider`)
+or `typedCaptureUsed` (none is) together with `makeTaskTapped` when the task
+first has content, and `realAha` when the task gets its first title with a
+recording on it. A take that was discarded leaves nothing and counts as
+nothing; a title that arrives with no recording is a task too, but not that
+moment, and a recording made afterwards does not earn it. The
 guide
 hands them to the modal's own recorder with the provider that was connected.
 `structuringFailed` and `structuringFloorUsed` are no longer emitted: there

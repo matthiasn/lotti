@@ -54,7 +54,7 @@ enum OnboardingEventName {
   /// Microphone permission resolved (reason carries granted|denied).
   micPermissionOutcome,
 
-  /// A real voice note was captured (value bucket carries a duration bucket).
+  /// The first task got its first content with a saved recording on it.
   firstAudioCaptured,
 
   /// The first task got its first content without a recording.
@@ -64,8 +64,9 @@ enum OnboardingEventName {
   /// checklist — for its agent to work on.
   makeTaskTapped,
 
-  /// The marquee aha: the first task, spoken, got its title — the words
-  /// came back as a task. A first task the user only typed never emits it.
+  /// The marquee aha: the first task got its first title with a saved
+  /// recording on it — the words came back as a task. A first task titled
+  /// with no recording on it never emits it.
   realAha,
 
   /// The structuring failure floor: a title-only task was produced instead.

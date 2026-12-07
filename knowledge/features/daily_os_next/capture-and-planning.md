@@ -493,10 +493,11 @@ What that recorder wrote is still read. A recording it saved is a
 id, a deterministic UUIDv5 activity id (`audioActivityEntryIdForSession`),
 the selected `dayId`/`planDate` and the capture intent (`dayPlan` /
 `dayRefine`) — and its transcription is a durable job in the
-[processing outbox](processing-outbox.md). A recording that was saved but
-never transcribed is retried there, and a job lost with it is restored from
-the recording's own provenance (`restoreTranscriptionIntent`), so nothing
-recorded before the removal is stranded.
+[processing outbox](processing-outbox.md). A recording whose job is still
+pending is retried there under the outbox's own rules, and a job that was
+never published is restored from the recording's own provenance
+(`restoreTranscriptionIntent`). A job that already exists is not requeued by
+that repair: one that has ended as `failed` stays failed.
 
 There was never a streaming or realtime transcription path, and there is no
 live transcript.
