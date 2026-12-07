@@ -487,6 +487,10 @@ class _ViewportStableAnimatedSizeState
   ScrollController? _controller;
   bool _shouldReportHeightDelta = false;
 
+  /// Holds the child's state across the two shapes this builds — with the
+  /// size animation and, under reduced motion, without.
+  final GlobalKey _childKey = GlobalKey();
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -516,6 +520,7 @@ class _ViewportStableAnimatedSizeState
   Widget build(BuildContext context) {
     if (_controller == null) return widget.child;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final child = KeyedSubtree(key: _childKey, child: widget.child);
     return _LayoutInvalidationReporter(
       onWillLayout: (_) => _holdIfFullyAboveViewport(),
       onHeightDelta: (delta) {
@@ -530,7 +535,7 @@ class _ViewportStableAnimatedSizeState
       // layout and dirties itself there, which the framework rejects. The
       // hold is released by its timer.
       child: reduceMotion
-          ? widget.child
+          ? child
           : AnimatedSize(
               alignment: Alignment.topCenter,
               duration: widget.duration,
@@ -541,7 +546,7 @@ class _ViewportStableAnimatedSizeState
                   controller._releaseAfterFrame();
                 }
               },
-              child: widget.child,
+              child: child,
             ),
     );
   }

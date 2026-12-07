@@ -169,6 +169,7 @@ void main() {
     test('a title that lands while a take runs and the recording answer is '
         'not known is still the first title: the take saved after it earns '
         'no aha', () {
+      advance(OnboardingTaskGuidePhase.listening, recording: null);
       expect(
         advance(
           OnboardingTaskGuidePhase.listening,
@@ -181,6 +182,24 @@ void main() {
       expect(advance(OnboardingTaskGuidePhase.created, recording: true), [
         OnboardingEventName.firstAudioCaptured,
         OnboardingEventName.makeTaskTapped,
+      ]);
+    });
+
+    // A page that came back to a titled task, and a new take started before
+    // its recording had loaded: the title was there all along.
+    test('a title already there when a take starts is not one that landed '
+        'under it: the recording that then resolves still earns the aha', () {
+      advance(OnboardingTaskGuidePhase.created, recording: null);
+      advance(
+        OnboardingTaskGuidePhase.listening,
+        titled: true,
+        recording: null,
+      );
+
+      expect(advance(OnboardingTaskGuidePhase.created, recording: true), [
+        OnboardingEventName.firstAudioCaptured,
+        OnboardingEventName.makeTaskTapped,
+        OnboardingEventName.realAha,
       ]);
     });
 

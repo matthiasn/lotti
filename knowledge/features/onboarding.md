@@ -286,7 +286,8 @@ sequenceDiagram
 blank, open, carrying its area's inference profile, with the area's default
 agent assigned and waiting for content ([task agents](agents/task-agents.md)).
 
-**Which area.** The first chosen one a spoken task can actually be guided in:
+**Which area.** The first chosen one, in the order the options are shown (not
+the order they were tapped), that a spoken task can actually be guided in:
 `automaticInferenceEnabled` is true (the recording is transcribed) and
 `automaticAgentWakesEnabled` is not false (its agent may act unasked). Every
 area onboarding creates qualifies; a reused one the user had switched either
@@ -369,7 +370,11 @@ over it included, and nothing is counted or marked while the recording
 answer is still loading (null), except that a title landing under a running
 take is marked even then — a page that comes back to a titled task
 knows its phase before it knows what is linked under it. The guide listens
-to all three, so the answer arriving is what counts it. The
+to all three, so the answer arriving is what counts it. A title already
+there when a take starts is not one that landed under it, and waits for the
+answer like any other. All of this holds only while the guide is mounted:
+once it is dismissed, or while its page is away, nothing listens, and what
+happens then is counted on the next look or not at all. The
 guide
 hands them to the modal's own recorder with the provider that was connected.
 `structuringFailed` and `structuringFloorUsed` are no longer emitted: there

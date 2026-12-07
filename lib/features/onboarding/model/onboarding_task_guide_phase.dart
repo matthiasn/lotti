@@ -53,24 +53,31 @@ class OnboardingTaskGuideFunnel {
   var _captured = false;
   var _titled = false;
 
+  /// Whether the task had a title when it was last looked at — null before
+  /// the first look.
+  bool? _hadTitle;
+
   /// The events the task's state stands for, given what was seen before.
   ///
   /// [hasTitle] is the task's own, whatever the [phase]: a title can arrive
   /// while a take runs, when the phase still reads as listening.
   /// [hasRecording] is whether a saved recording is on the task — null
   /// while that is not known yet, when nothing is counted and, a title
-  /// landing under a running take aside, nothing is marked as seen, so the
-  /// answer can still count once it is there.
+  /// seen to land under a running take aside, nothing is marked as seen, so
+  /// the answer can still count once it is there.
   List<OnboardingEventName> advance(
     OnboardingTaskGuidePhase phase, {
     required bool hasTitle,
     required bool? hasRecording,
   }) {
+    final arrived = hasTitle && _hadTitle == false;
+    _hadTitle = hasTitle;
     if (hasRecording == null) {
-      // One thing is known even so: a title that lands while a take runs
-      // was not made from that take, so the recording it saves must not
-      // pass for the words coming back.
-      if (hasTitle && phase == OnboardingTaskGuidePhase.listening) {
+      // One thing is known even so: a title seen to arrive while a take
+      // runs was not made from that take, so the recording it saves must
+      // not pass for the words coming back. A title that was already there
+      // says nothing of the kind — it waits for the answer like any other.
+      if (arrived && phase == OnboardingTaskGuidePhase.listening) {
         _titled = true;
       }
       return const [];

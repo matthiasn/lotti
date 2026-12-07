@@ -443,6 +443,42 @@ void main() {
     expect(find.byType(AnimatedSize), findsNothing);
   });
 
+  // The two shapes differ in widget type, so without a shared key the
+  // child would be torn down and built again on every switch.
+  testWidgets('the child keeps its state when the motion preference '
+      'changes, either way', (tester) async {
+    final key = GlobalKey<_StableSizeHarnessState>();
+    final reduceMotion = ValueNotifier<bool>(false);
+    addTearDown(reduceMotion.dispose);
+    await tester.pumpWidget(
+      makeTestableWidgetNoScroll(
+        ValueListenableBuilder<bool>(
+          valueListenable: reduceMotion,
+          builder: (context, reduce, _) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(disableAnimations: reduce),
+            child: _StableSizeHarness(key: key),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    final content = find.descendant(
+      of: find.byKey(_animatedSizeKey),
+      matching: find.byType(ValueListenableBuilder<double>),
+    );
+    final state = tester.state(content);
+
+    reduceMotion.value = true;
+    await tester.pump();
+    expect(find.byType(AnimatedSize), findsNothing);
+    expect(tester.state(content), same(state));
+
+    reduceMotion.value = false;
+    await tester.pump();
+    expect(find.byType(AnimatedSize), findsOneWidget);
+    expect(tester.state(content), same(state));
+  });
+
   testWidgets('does not fight an active user scroll', (tester) async {
     final key = GlobalKey<_StableSizeHarnessState>();
     await tester.pumpWidget(
