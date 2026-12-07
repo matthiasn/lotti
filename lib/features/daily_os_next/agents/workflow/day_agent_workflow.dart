@@ -696,6 +696,7 @@ class DayAgentWorkflow with AgentErrorLogging {
           if (requiresDraftDayPlan) DayAgentToolNames.draftDayPlan,
         },
         requiresAttentionBeforeClosedDraft: closedDraftRequiresAttention,
+        checkDraft: chatContext?.unaskedWorkIn,
         executeToolHandler: (toolName, args, manager) => trace.traceTool(
           toolName,
           succeeded: (result) => result.success,

@@ -282,6 +282,13 @@ final dayAgentTools = <AgentToolDefinition>[
                     'moves no status. Omit it only for buffer / calendar '
                     'blocks that have no backing task.',
               },
+              'userWords': {
+                'type': 'string',
+                'description':
+                    "In a day chat: the user's own words that asked for this "
+                    "block's task, quoted from their messages. Leave it out "
+                    'when they asked you to plan the day without naming work.',
+              },
               'categoryId': {'type': 'string'},
               'start': {
                 'type': 'string',

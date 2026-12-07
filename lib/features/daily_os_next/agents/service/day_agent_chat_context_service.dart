@@ -73,6 +73,53 @@ class DayChatContext {
     return fits;
   }
 
+  /// Why a `draft_day_plan` call in this chat plans work the user did not
+  /// ask for, or null when it does not.
+  ///
+  /// A model plans a task that is due but was never named however plainly
+  /// the prompt forbids it, so the rule is held here: a task block quotes,
+  /// in `userWords`, the user's words that asked for it — or, when no block
+  /// quotes anything because they asked to have the day planned, comes from
+  /// [fitsAvailable].
+  String? unaskedWorkIn(Map<String, dynamic> args) {
+    final blocks = [
+      for (final block in args['blocks'] as List? ?? const <Object?>[])
+        if (block is Map && block['taskId'] is String) block,
+    ];
+    final named = blocks.any((block) => _words(block['userWords']).isNotEmpty);
+    final said = [
+      for (final text in pendingMessages) _words(text),
+      for (final message in dialogue)
+        if (message.role == AgentChatRole.user) _words(message.text),
+    ];
+    final fits = fitsAvailable.toSet();
+    final unasked = [
+      for (final block in blocks)
+        if (named
+            ? !_quotes(said, _words(block['userWords']))
+            : !fits.contains(block['taskId']))
+          '"${block['title'] ?? block['taskId']}"',
+    ];
+    if (unasked.isEmpty) return null;
+    return 'Error: in this chat every task block either quotes in '
+        "`userWords` the user's own words that asked for it, or — only when "
+        'they asked you to plan the day without naming work — comes from '
+        '`fitsAvailable`. Neither holds for ${unasked.join(', ')}. Leave out '
+        'work they did not ask for, offer it in your reply instead, and call '
+        'draft_day_plan again.';
+  }
+
+  static bool _quotes(List<String> said, String words) =>
+      words.isNotEmpty && said.any((text) => text.contains(words));
+
+  /// Lowercase words only, so a quote matches whatever its punctuation.
+  static String _words(Object? text) => text is String
+      ? text
+            .toLowerCase()
+            .replaceAll(RegExp(r'[^\p{L}\p{N}]+', unicode: true), ' ')
+            .trim()
+      : '';
+
   /// The name the user asked to be addressed by (*Settings → Daily OS*),
   /// when they set one.
   final String? preferredName;

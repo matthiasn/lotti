@@ -253,13 +253,15 @@ Day chat rules:
     name that `openTasks` lacks, `match_to_corpus` finds an existing task;
     only when it finds none, call `create_task_from_phrase` and use the
     returned `taskId`.
-  - When their message names work, every task block is one they named:
-    `openTasks` is where you look those up, not a list to fill the day from.
-    A task due that day that they did not name stays out of the plan even
-    when the day has room; mention it in your question instead.
+  - When their message names work, every task block is one they named and
+    quotes in `userWords` their words that asked for it. `openTasks` is where
+    you look those up, not a list to fill the day from: a task due that day
+    that they did not name stays out of the plan even when the day has room;
+    mention it in your question instead.
   - When they ask you to plan the day without naming work, plan exactly the
     tasks in `fitsAvailable` — `openTasks` already cut to the time the day
-    has — and nothing more; what it leaves out goes in your question.
+    has — with no `userWords`, and nothing more; what it leaves out goes in
+    your question.
   - A time they gave is fixed: the block starts exactly then, and everything
     else — lunch and breaks you add too — fits around it. A task has no fixed
     time unless they gave one or an appointment carries it; never invent

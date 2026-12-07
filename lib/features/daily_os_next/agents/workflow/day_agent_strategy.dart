@@ -52,6 +52,7 @@ class DayAgentStrategy extends ConversationStrategy {
     required this.domainLogger,
     this.terminalToolNames = const {},
     this.requiresAttentionBeforeClosedDraft = false,
+    this.checkDraft,
   });
 
   /// Sync-aware write service for persisted conversation messages.
@@ -87,6 +88,10 @@ class DayAgentStrategy extends ConversationStrategy {
   /// strategy requires a successful `attentionNeeded` status earlier in the
   /// same wake before accepting the terminal artifact.
   final bool requiresAttentionBeforeClosedDraft;
+
+  /// Why a `draft_day_plan` call must be refused before it is written, or
+  /// null to write it; a chat wake refuses work the user did not ask for.
+  final String? Function(Map<String, dynamic> args)? checkDraft;
 
   final _observations = <ObservationRecord>[];
   var _didPersistCaptureParse = false;
@@ -183,6 +188,11 @@ class DayAgentStrategy extends ConversationStrategy {
                 'empty closed draft. Successfully call raise_day_status with '
                 'status attentionNeeded before retrying draft_day_plan.',
           );
+        } else if (toolName == DayAgentToolNames.draftDayPlan
+                ? checkDraft?.call(args)
+                : null
+            case final refusal?) {
+          result = DayAgentToolResult(success: false, output: refusal);
         } else {
           result = await executeToolHandler(toolName, args, manager);
         }
