@@ -909,18 +909,25 @@ List<AgentChatMessage> get _changeChat => [
   AgentChatMessage(
     id: 'chat-change-reply',
     role: AgentChatRole.agent,
-    text: _t(
-      'Two moves wait below: the sardine negotiation 30 minutes later, and '
-          'the fish-feeder demo after the new buffer. Accept what you want; '
-          'the rest stays as it is.',
-      'Unten warten zwei Änderungen: die Sardinenverhandlung 30 Minuten '
-          'später und die Futterautomaten-Demo nach dem neuen Puffer. '
-          'Übernimm, was du willst; der Rest bleibt, wie er ist.',
-    ),
+    text: _changeReply,
     createdAt: _at(12, 41),
     operationId: 'chat-change-request',
+    surface: AgentReplySurface.compose(
+      surfaceId: 'chat-change-reply',
+      text: _changeReply,
+      proposalIds: const ['diff-project-waddle-launch-buffer'],
+    ),
   ),
 ];
+
+String get _changeReply => _t(
+  'Two moves: the sardine negotiation 30 minutes later, and the fish-feeder '
+      'demo after the new buffer. Accept what you want; the rest stays as it '
+      'is.',
+  'Zwei Änderungen: die Sardinenverhandlung 30 Minuten später und die '
+      'Futterautomaten-Demo nach dem neuen Puffer. Übernimm, was du willst; '
+      'der Rest bleibt, wie er ist.',
+);
 
 /// The day's planning chat, open from the first frame.
 class _OpenPlannerChat extends DayPlannerChatOpen {
@@ -1658,7 +1665,7 @@ void main() {
       );
 
       // A change asked of the committed day: the planner's proposal waits
-      // under the chat, one row per move, for Accept or Revert.
+      // in its reply, one card per move, for Accept or Reject.
       testWidgets(
         'manual daily OS plan change ${deviceCase.viewport} — $theme',
         (tester) async {
