@@ -5668,7 +5668,7 @@ class AppLocalizationsRo extends AppLocalizations {
       'Spuneți-mi ce ar trebui să cuprindă această zi. Pregătesc planul alături de dumneavoastră și îl schimb pe măsură ce vorbim.';
 
   @override
-  String get dailyOsPlannerChatHint => 'Spuneți-mi de ce are nevoie ziua…';
+  String get dailyOsPlannerChatHint => 'Ce doriți să realizați?';
 
   @override
   String get dailyOsPlannerChatOpen => 'Planificați în chat';

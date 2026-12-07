@@ -2457,7 +2457,7 @@
   },
   "dailyOsPlannerChatClose": "Fermer le chat",
   "dailyOsPlannerChatEmpty": "Dis-moi ce que cette journée doit contenir. Je prépare le plan à côté de toi et je l'ajuste pendant qu'on parle.",
-  "dailyOsPlannerChatHint": "Dis-moi ce dont la journée a besoin…",
+  "dailyOsPlannerChatHint": "Que veux-tu accomplir ?",
   "dailyOsPlannerChatOpen": "Planifie dans le chat",
   "dailyOsPlannerChatProposed": "Changements proposés",
   "dailyOsPlannerChatReadAloud": "Lire la réponse à voix haute",

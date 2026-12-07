@@ -9284,7 +9284,7 @@ abstract class AppLocalizations {
   /// No description provided for @dailyOsPlannerChatHint.
   ///
   /// In en, this message translates to:
-  /// **'Tell me what the day needs…'**
+  /// **'What do you want to get done?'**
   String get dailyOsPlannerChatHint;
 
   /// No description provided for @dailyOsPlannerChatOpen.

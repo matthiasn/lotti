@@ -2464,7 +2464,7 @@
   },
   "dailyOsPlannerChatClose": "Zavřít chat",
   "dailyOsPlannerChatEmpty": "Řekni mi, co má tento den obsahovat. Navrhnu plán vedle tebe a budu ho měnit, jak spolu mluvíme.",
-  "dailyOsPlannerChatHint": "Řekni mi, co den potřebuje…",
+  "dailyOsPlannerChatHint": "Co chceš stihnout?",
   "dailyOsPlannerChatOpen": "Plánuj v chatu",
   "dailyOsPlannerChatProposed": "Navržené změny",
   "dailyOsPlannerChatReadAloud": "Přečíst odpověď nahlas",

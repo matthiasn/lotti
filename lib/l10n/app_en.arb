@@ -3822,7 +3822,7 @@
   },
   "dailyOsPlannerChatClose": "Close the chat",
   "dailyOsPlannerChatEmpty": "Tell me what this day should hold. I'll draft the plan beside you and change it as we talk.",
-  "dailyOsPlannerChatHint": "Tell me what the day needs…",
+  "dailyOsPlannerChatHint": "What do you want to get done?",
   "dailyOsPlannerChatOpen": "Plan in chat",
   "dailyOsPlannerChatProposed": "Proposed changes",
   "dailyOsPlannerChatReadAloud": "Read reply aloud",

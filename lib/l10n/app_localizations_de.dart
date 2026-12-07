@@ -5591,7 +5591,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Sag mir, was dieser Tag enthalten soll. Ich entwerfe den Plan neben dir und passe ihn an, während wir reden.';
 
   @override
-  String get dailyOsPlannerChatHint => 'Sag mir, was der Tag braucht…';
+  String get dailyOsPlannerChatHint => 'Was willst du schaffen?';
 
   @override
   String get dailyOsPlannerChatOpen => 'Im Chat planen';

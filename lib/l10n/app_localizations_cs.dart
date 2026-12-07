@@ -5646,7 +5646,7 @@ class AppLocalizationsCs extends AppLocalizations {
       'Řekni mi, co má tento den obsahovat. Navrhnu plán vedle tebe a budu ho měnit, jak spolu mluvíme.';
 
   @override
-  String get dailyOsPlannerChatHint => 'Řekni mi, co den potřebuje…';
+  String get dailyOsPlannerChatHint => 'Co chceš stihnout?';
 
   @override
   String get dailyOsPlannerChatOpen => 'Plánuj v chatu';

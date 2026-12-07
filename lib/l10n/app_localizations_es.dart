@@ -5640,7 +5640,7 @@ class AppLocalizationsEs extends AppLocalizations {
       'Dime qué debe tener este día. Prepararé el plan a tu lado y lo cambiaré mientras hablamos.';
 
   @override
-  String get dailyOsPlannerChatHint => 'Dime qué necesita el día…';
+  String get dailyOsPlannerChatHint => '¿Qué quieres sacar adelante?';
 
   @override
   String get dailyOsPlannerChatOpen => 'Planifica en el chat';

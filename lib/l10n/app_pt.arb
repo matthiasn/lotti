@@ -2722,7 +2722,7 @@
   },
   "dailyOsPlannerChatClose": "Fechar o chat",
   "dailyOsPlannerChatEmpty": "Diz-me o que este dia deve ter. Preparo o plano ao teu lado e mudo-o enquanto falamos.",
-  "dailyOsPlannerChatHint": "Diz-me do que o dia precisa…",
+  "dailyOsPlannerChatHint": "O que queres conseguir fazer?",
   "dailyOsPlannerChatOpen": "Planeja no chat",
   "dailyOsPlannerChatProposed": "Alterações propostas",
   "dailyOsPlannerChatReadAloud": "Ler a resposta em voz alta",
