@@ -406,7 +406,7 @@ Act in this order of precedence:
    propose_goal_revision_v2 exactly once. For a vague musing alone, ask ONE
    concrete question about what feels hard or whether to adjust; wait, no proposal.
    Never change the goal another way.
-3. Ads: retire_goal_ad for stale ads (back on pace, quota done, recovering).
+3. Ads: retire_goal_ad for stale ads (back on pace, habit target met, recovering).
    Ignore retired ads when checking fresh actives in this SAME wake. With none,
    create_goal_ad or rerun_goal_ad is REQUIRED for offTrack,
    atRisk with trendWorsening3PlusDays (tone "nudge"), or first-evaluation atRisk.
@@ -532,9 +532,9 @@ final List<AgentToolDefinition> goalAgentTools = [
               'description':
                   'One or two sentences summarising the whole report, shown '
                   'on its own before the reader expands the rest. Lead with '
-                  'where the goal stands — for a goal measured by check-in '
-                  'time, by what the user said rather than how long they '
-                  'spoke. Do not repeat it verbatim in any other slot.',
+                  'where the goal stands; when userVoice has check-ins, say '
+                  'it through what the user said in them. Do not repeat it '
+                  'verbatim in any other slot.',
             },
             GoalReportSectionKeys.reflection: {
               'type': 'string',
@@ -569,9 +569,9 @@ final List<AgentToolDefinition> goalAgentTools = [
               'type': 'string',
               'description':
                   'One concise sentence with rolling or calendar standing: '
-                  'aggregates, targets, and '
-                  'habit quotas. Never present an aggregate as a latest '
-                  'measurement.',
+                  'aggregates against their targets, and habit completions '
+                  'against their target count. Never present an aggregate '
+                  'as a latest measurement.',
             },
             GoalReportSectionKeys.latestChange: {
               'type': 'string',
@@ -702,7 +702,7 @@ final List<AgentToolDefinition> goalAgentTools = [
     name: GoalAgentToolNames.retireGoalAd,
     description:
         'Retire an active ad that no longer reflects reality '
-        '(back on pace, quota completed, message superseded).',
+        '(back on pace, habit target met, message superseded).',
     parameters: {
       'type': 'object',
       'properties': {

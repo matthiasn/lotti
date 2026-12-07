@@ -13,6 +13,18 @@ void main() {
     expect(goalAgentSystemPrompt, isNot(contains("the user's language")));
   });
 
+  test('no prompt or tool text primes the model to talk about a quota', () {
+    // "Quota" in the required rolling-window slot and a "not how long they
+    // spoke" contrast in tldr came back in German briefings of check-in
+    // goals as "Nicht die Quote, sondern …", on goals that have no quota.
+    final modelText = [
+      goalAgentSystemPrompt,
+      for (final tool in goalAgentTools) ...[tool.description, tool.parameters],
+    ].join('\n').toLowerCase();
+    expect(modelText, isNot(contains('quota')));
+    expect(modelText, isNot(contains('rather than how long')));
+  });
+
   test('the prompt stays under the eval-enforced hard cap', () {
     // The payload lesson: long prompts get skimmed. The eval suite pins
     // the same bound; this pins it for the production import path. The
