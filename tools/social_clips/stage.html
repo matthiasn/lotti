@@ -242,10 +242,13 @@ function frame(v) {
   place($('who'), at);
   $('host').style.transform = `scale(${at[2] / F.full[2]})`;
 
-  // Text. The headline belongs to its beat; the small mark names the product
-  // whenever no headline or end card does.
+  // Text. The headline comes up as its beat is spoken and holds across beats
+  // that share it; the small mark names the product whenever no headline or
+  // end card does.
   const next = C.beats[i + 1];
-  const head = beat.headline ? smooth((v - Math.max(0, beat.t)) / 0.5) * smooth(((next ? next.t : C.duration) - t) / 0.4) : 0;
+  const same = (b) => b && b.headline === beat.headline;
+  const head = !beat.headline ? 0
+    : (same(C.beats[i - 1]) ? 1 : smooth((t - beat.t) / 0.3)) * (same(next) ? 1 : smooth(((next ? next.t : C.duration) - t) / 0.4));
   $('headline').textContent = beat.headline || '';
   $('headline').style.opacity = head * (1 - e);
   $('mark').style.opacity = beat.headline ? 0 : 1 - e;
@@ -253,6 +256,7 @@ function frame(v) {
 
   let line = '';
   if (t <= C.duration + 0.15) for (const c of C.captions) if (c.t <= t) line = c.text;
+  if (line === beat.headline) line = '';      // the headline is saying it
   const box = k > 0.5 ? F.captionCorner : F.caption;
   place($('caption'), box);
   Object.assign($('caption').style, { fontSize: box[4] + 'px', textAlign: box[5], justifyContent: box[5] === 'left' ? 'flex-start' : 'center',

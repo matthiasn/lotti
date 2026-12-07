@@ -49,7 +49,7 @@ card after her last word, with a `title`, a `link` and a `line`. A beat:
 | `ui` | the screen beside her: an image beside the brief, a capture in the clip's `build/social_clips/<id>/ui/` folder (see below), or a case id of the manual's screenshots (`docs-site/metadata/screenshot-cases.json`), which show the penguin demo world |
 | `focus` | the part of the screen she is talking about, `[left, top, width, height]` as shares of the screenshot. The window slides there, a ring picks it out and the rest dims. |
 | `voice` | whose doing the ring points out, in Lotti's own colours: `user` (teal, default) or `agent` (violet) |
-| `headline` | large words over the scene for the length of a `full` beat: what a viewer with the sound off should read first |
+| `headline` | large words over the scene while a `full` beat is spoken; beats in a row that share a headline hold it, and a caption that says the same steps aside |
 | `mood` | her face: `calm` (default), `bright`, `proud`, `delighted`, `skeptical`, `stern`. A mood's bounce is kept to the moment it sets in. |
 | `gesture` | played once as the beat starts: `wave`, `openBoth`, `thumbs`, … |
 
@@ -60,22 +60,38 @@ Captions are made from what she says: a sentence, or its clauses when it is
 longer than two lines, each shown from the moment it is spoken. "Lotti" is
 set in teal.
 
-## Screens the manual does not have
+## Her own task on the screens
 
-A screen that is not in the manual's set comes from the widget test that
-draws it, written into the clip's `ui` folder. The recorder on its task, which
-the walk in the park names as `recording_on_task_mobile_dark.png`:
+The manual's screenshots show the penguin demo world. A clip whose narrator
+talks about a task of her own tells its story: a file in `stories/` that maps
+the demo world's English wording to the clip's (`stories/walk_in_the_park.json`
+turns the habitat inspection into the knitting club's sign-up sheet). The
+manual's screenshot suites read it from `LOTTI_CLIP_STORY` and draw the same
+screens with those words, into the clip's `ui` folder:
 
 ```sh
-LOTTI_SCREENSHOT_DIR=build/social_clips/walk_in_the_park/ui fvm flutter test \
+export LOTTI_CLIP_STORY=$PWD/tools/social_clips/stories/walk_in_the_park.json
+export LOTTI_SCREENSHOT_DIR=$PWD/build/social_clips/walk_in_the_park/ui
+fvm flutter test test/features/tasks/ui/widgets/task_manual_screenshots_test.dart \
+  --name "mobile task (agent suggestions|agent expanded|AI skills) — dark"
+fvm flutter test \
   test/features/speech/ui/widgets/recording/audio_recording_manual_screenshots_test.dart --plain-name mobile
 ```
+
+A beat then names the capture, e.g. `"ui": "task_agent_suggestions_mobile_dark.png"`.
+A story changes words only: the task keeps the demo task's shape (its chips,
+two proposals, four checklist items), and in a story the AI menu offers the
+prompt skill instead of the photo inspection. A demo text that is reworded
+drops out of the story without a warning, so look at the captures.
 
 ## What it does not do yet
 
 - The screens are stills. Moving UI (recorder bars, a tap, a checklist ticking
   off) needs frames captured from widget tests, as the walk-in-the-park script
   plans; a beat would then name a frame sequence in `ui`.
+- The pull request with its before and after pictures, and the finished
+  coding prompt with its copy button, have no capture yet; the walk in the
+  park shows the agent's report and the AI menu in their place.
 - The scenes are two flat drawings in `stage.html`.
 - Square and landscape use the same parts in other places; they are checked
   with stills, the vertical format with whole renders.

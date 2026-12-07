@@ -75,6 +75,7 @@ import 'package:lotti/themes/legacy_material_bridge.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/clip_story.dart';
 import '../../../../helpers/fake_entry_controller.dart';
 import '../../../../helpers/fallbacks.dart';
 import '../../../../helpers/fts5_stubs.dart';
@@ -194,6 +195,11 @@ Execute o teste do alimentador, anexe a imagem de telemetria e solicite a aprova
 Voer de voedertest uit, voeg de telemetrieafbeelding toe en vraag daarna toestemming voor de lancering.
 ''',
 );
+
+/// The skill the AI menu offers: the photo inspection in the manual, the
+/// prompt in a social clip, whose narrator hands her task to a programmer.
+final AiConfigSkill _manualOfferedSkill =
+    manualDemoAiSkills[clipStoryActive ? 3 : 1];
 
 final AiConfigModel _manualThinkingModel = manualDemoAiModels.firstWhere(
   (model) => model.id == manualWaddleCommandModelId,
@@ -373,7 +379,7 @@ void main() {
   });
 
   setUp(() async {
-    world = ManualDemoWorld.penguinLogistics();
+    world = ManualDemoWorld.penguinLogistics(translate: manualDemoSeedText);
     final testDocumentsDirectory = Directory.systemTemp.createTempSync(
       'lotti-manual-tasks-',
     );
@@ -982,17 +988,9 @@ void main() {
         )!;
         expect(find.text(messages.aiAssistantTitle), findsOneWidget);
         expect(find.text(messages.skillsSectionTitle), findsOneWidget);
+        expect(find.text(_manualOfferedSkill.name), findsOneWidget);
         expect(
-          find.text(_t('Inspect habitat photo', 'Habitatfoto prüfen')),
-          findsOneWidget,
-        );
-        expect(
-          find.textContaining(
-            _t(
-              'Find pressure-gauge anomalies and task-relevant seal damage.',
-              'Finde auffällige Druckanzeigen und relevante Schäden an Dichtungen.',
-            ),
-          ),
+          find.textContaining(_manualOfferedSkill.description!),
           findsOneWidget,
         );
         await captureScreenshot(
@@ -1373,7 +1371,7 @@ Future<void> _pumpTaskSurface(
               entityId: manualHabitatCoverImageId,
               linkedFromId: world.orbitalHabitatTask.id,
             )).overrideWith(
-              (ref) => Future.syncValue([manualDemoAiSkills[1]]),
+              (ref) => Future.syncValue([_manualOfferedSkill]),
             ),
             agentUpdateStreamProvider.overrideWith(
               (ref, agentId) => const Stream<Set<String>>.empty(),
