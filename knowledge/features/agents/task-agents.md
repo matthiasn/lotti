@@ -265,6 +265,10 @@ defaults itself:
   tools, so it is not a UI-only path
 - `_assignCategoryAgentForTask()` in `day_agent_capture_service_tools.dart` — a
   task the day agent creates from a capture, which reaches the helper above
+- `EntryController.updateCategoryId()` — a task created without a category
+  and given its first one later (the task header's or a category button's
+  picker), when it has no agent yet; it reaches the helper through
+  `autoAssignCategoryAgentWith`. A move between categories starts nothing.
 - `ProjectToolDispatcher._tryAutoAssignTaskAgent()` — tasks a project agent creates
 - `FollowUpTaskHandler._tryAutoAssignAgent()` — follow-up tasks a task agent creates
 - `OnboardingCaptureToTaskService._assignCategoryAgent()` — the first task of a reused area

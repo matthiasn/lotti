@@ -107,6 +107,7 @@ as the `<day_chat>` prompt section:
 | `leftovers` | the previous day's carry-over, once that day has begun |
 | `openTasks` | the user's open work as the capture wake's corpus has it — overdue and due first, then in progress — with estimates and blockers (`buildTaskCorpusSnapshot`) |
 | `fitsAvailable` | the `openTasks` ids, in order, whose estimates fit the working minutes left once appointments are taken out; blocked and unsized tasks skipped |
+| `categories` | the live, active categories the agent may touch (`allowedCategoryIds`; all when empty), `{id, name}` by name; private ones follow the device's privacy toggle (`getAllCategories`) |
 | `planCommitted`, `plan` | the day plan as it stands |
 
 The prompt's day-chat rules tell the planner to act before it answers:
@@ -117,7 +118,10 @@ Where they disagree with the general planning guidance, the chat rules win:
 - **Work is planned as tasks.** A block for work in `openTasks` carries its
   `taskId` and lasts its estimate; `match_to_corpus` (whose matches carry
   `estimateMinutes` too) finds what the list lacks, and only then
-  `create_task_from_phrase` makes one.
+  `create_task_from_phrase` makes one, in the `categories` entry whose name
+  fits; the closest when none clearly does, named in the reply. The tool
+  refuses a category id that is not allowed or does not exist (deleted, or
+  never synced to this device), so no task lands in a category nobody sees.
 - **What the user names is the plan.** Other open work, even a task due that
   day, goes in the reply's one question rather than in the plan. When they
   name nothing, the planner plans exactly `fitsAvailable`.
