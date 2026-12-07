@@ -1685,6 +1685,9 @@ void main() {
             ),
             findsOneWidget,
           );
+          // The reply's proposal cards land a frame after the thread; the
+          // chat glides down to them at reading pace — let it arrive.
+          await tester.pump(const Duration(seconds: 3));
           await captureScreenshot(
             tester,
             'daily_os_plan_change_${deviceCase.viewport}_$theme',

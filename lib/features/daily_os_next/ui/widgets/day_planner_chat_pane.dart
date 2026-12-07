@@ -82,11 +82,16 @@ class DayPlannerChatPane extends ConsumerWidget {
         ref.watch(taskPreviewProvider(id));
       }
     }
-    // A proposal a reply carries is decided in that reply's cards.
+    // A proposal a reply carries is decided in that reply's cards — read
+    // here too, so a card scrolled back into view draws at once instead of
+    // collapsing while it loads again.
     final carried = {
       for (final surface in surfaces)
         ...surface.idsOf(AgentReplyComponents.proposals),
     };
+    for (final id in carried) {
+      ref.watch(planDiffProvider((day, id)));
+    }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
