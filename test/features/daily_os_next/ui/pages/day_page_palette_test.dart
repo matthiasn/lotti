@@ -160,6 +160,8 @@ int _rgb(Color color) => color.toARGB32() & 0x00FFFFFF;
       final border = decoration.border;
       if (border is Border) {
         for (final side in [border.top, border.right, border.bottom]) {
+          // An unset side is BorderSide.none: black, but never drawn.
+          if (side.style == BorderStyle.none) continue;
           add(fills, side.color, where);
         }
       }

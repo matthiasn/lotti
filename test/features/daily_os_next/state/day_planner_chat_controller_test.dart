@@ -155,9 +155,10 @@ void main() {
     expect(state().isSending, isFalse);
   });
 
-  test('the chat opens and closes', () {
+  test('the chat is neither opened nor closed until the user does one, '
+      'then opens and closes', () {
     final open = container.read(dayPlannerChatOpenProvider.notifier);
-    expect(container.read(dayPlannerChatOpenProvider), isFalse);
+    expect(container.read(dayPlannerChatOpenProvider), isNull);
     open.open();
     expect(container.read(dayPlannerChatOpenProvider), isTrue);
     open.close();

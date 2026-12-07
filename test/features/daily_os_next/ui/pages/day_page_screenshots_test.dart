@@ -887,7 +887,7 @@ List<AgentChatMessage> get _changeChat => [
 /// The day's planning chat, open from the first frame.
 class _OpenPlannerChat extends DayPlannerChatOpen {
   @override
-  bool build() => true;
+  bool? build() => true;
 }
 
 /// What the manual asks the planner to change on the committed day.

@@ -125,16 +125,18 @@ class DayPlannerChatController extends Notifier<DayPlannerChatState> {
   }
 }
 
-/// Whether the day's planning chat is open beside the day. In memory and
-/// across days, like the picked plan view: stepping to tomorrow keeps it.
-class DayPlannerChatOpen extends Notifier<bool> {
+/// Whether the user opened (true) or closed (false) the day's planning chat;
+/// null until they do either, which the day page reads as open wherever the
+/// chat docks beside the day and closed where it would cover it. In memory
+/// and across days, like the picked plan view: stepping to tomorrow keeps it.
+class DayPlannerChatOpen extends Notifier<bool?> {
   @override
-  bool build() => false;
+  bool? build() => null;
 
   void open() => state = true;
 
   void close() => state = false;
 }
 
-final NotifierProvider<DayPlannerChatOpen, bool> dayPlannerChatOpenProvider =
-    NotifierProvider<DayPlannerChatOpen, bool>(DayPlannerChatOpen.new);
+final NotifierProvider<DayPlannerChatOpen, bool?> dayPlannerChatOpenProvider =
+    NotifierProvider<DayPlannerChatOpen, bool?>(DayPlannerChatOpen.new);

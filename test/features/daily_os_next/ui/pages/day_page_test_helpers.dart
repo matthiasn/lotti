@@ -9,6 +9,7 @@ import 'package:lotti/features/daily_os_next/state/capture_controller.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_inference_providers.dart';
 import 'package:lotti/features/daily_os_next/state/day_activity_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -60,6 +61,16 @@ CaptureController stubCaptureController() {
     persistAudio: (_) async => null,
     now: () => DateTime(2026, 5, 26, 9),
   );
+}
+
+/// The user closed the day's planning chat, so a wide page shows its footer
+/// way in instead of the docked chat it opens with by default.
+Override get closedPlannerChat =>
+    dayPlannerChatOpenProvider.overrideWith(_ClosedPlannerChat.new);
+
+class _ClosedPlannerChat extends DayPlannerChatOpen {
+  @override
+  bool? build() => false;
 }
 
 Widget wrapDayPage(
