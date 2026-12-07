@@ -58,14 +58,23 @@ class OnboardingTaskGuideFunnel {
   /// [hasTitle] is the task's own, whatever the [phase]: a title can arrive
   /// while a take runs, when the phase still reads as listening.
   /// [hasRecording] is whether a saved recording is on the task — null
-  /// while that is not known yet, when nothing is counted and nothing is
-  /// marked as seen, so the answer can still count once it is there.
+  /// while that is not known yet, when nothing is counted and, a title
+  /// landing under a running take aside, nothing is marked as seen, so the
+  /// answer can still count once it is there.
   List<OnboardingEventName> advance(
     OnboardingTaskGuidePhase phase, {
     required bool hasTitle,
     required bool? hasRecording,
   }) {
-    if (hasRecording == null) return const [];
+    if (hasRecording == null) {
+      // One thing is known even so: a title that lands while a take runs
+      // was not made from that take, so the recording it saves must not
+      // pass for the words coming back.
+      if (hasTitle && phase == OnboardingTaskGuidePhase.listening) {
+        _titled = true;
+      }
+      return const [];
+    }
     final hasSomething =
         hasTitle ||
         phase == OnboardingTaskGuidePhase.thinking ||

@@ -164,6 +164,26 @@ void main() {
       ]);
     });
 
+    // Unknown is no reason to forget the title: the take running over it
+    // cannot be where it came from.
+    test('a title that lands while a take runs and the recording answer is '
+        'not known is still the first title: the take saved after it earns '
+        'no aha', () {
+      expect(
+        advance(
+          OnboardingTaskGuidePhase.listening,
+          titled: true,
+          recording: null,
+        ),
+        isEmpty,
+      );
+
+      expect(advance(OnboardingTaskGuidePhase.created, recording: true), [
+        OnboardingEventName.firstAudioCaptured,
+        OnboardingEventName.makeTaskTapped,
+      ]);
+    });
+
     test('nothing is counted twice, whatever the task does next', () {
       final first = [
         ...advance(OnboardingTaskGuidePhase.listening),

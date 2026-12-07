@@ -366,7 +366,8 @@ nothing; a title that arrives with no recording is a task too, but not that
 moment, and a recording made afterwards does not earn it. The first title
 is seen whenever it lands (`onboardingTaskHasTitleProvider`), a take running
 over it included, and nothing is counted or marked while the recording
-answer is still loading (null) — a page that comes back to a titled task
+answer is still loading (null), except that a title landing under a running
+take is marked even then — a page that comes back to a titled task
 knows its phase before it knows what is linked under it. The guide listens
 to all three, so the answer arriving is what counts it. The
 guide
