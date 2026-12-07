@@ -209,6 +209,11 @@ Three consequences:
   `ImageProvider` whose future the test completes (see
   `test/widgets/media/thumb_hash_backed_image_test.dart`).
 - `tester.runAsync` is the escape hatch when real decoding is the point.
+- To assert how a *loaded* picture is laid out or painted, hand the widget
+  `ReadyImageProvider` from `test/test_utils/ready_image_provider.dart` with
+  a `createTestImage` made in `setUpAll`: key and frame resolve
+  synchronously, so the picture is there on the first pump, and it still
+  works wrapped in a `ResizeImage` (`event_timeline_test.dart`).
 - To exercise an image's `errorBuilder`, hand it `BrokenImageProvider` from
   `test/test_utils/broken_image_provider.dart`: its load fails as a plain
   rejected future, so the fallback renders inside `testWidgets`. An

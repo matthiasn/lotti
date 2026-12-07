@@ -31,7 +31,18 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.byType(EventTimelinePhotoBand), findsOneWidget);
+      // The photo as the timeline shows it — whole and bounded — centred in
+      // the sheet at the largest thumbnail size.
+      final thumbnail = tester.widget<EventTimelinePhotoThumbnail>(
+        find.byType(EventTimelinePhotoThumbnail),
+      );
+      expect(thumbnail.photo, same(analysis.photo));
+      expect(thumbnail.extent, EventTimelinePhotoThumbnail.maxExtent);
+      final sheet = tester.getRect(find.byType(EventPhotoAnalysisView));
+      expect(
+        tester.getCenter(find.byType(EventTimelinePhotoThumbnail)).dx,
+        moreOrLessEquals(sheet.center.dx),
+      );
       expect(
         find.text('Penguins in flight suits beside a glowing launch pad.'),
         findsOneWidget,

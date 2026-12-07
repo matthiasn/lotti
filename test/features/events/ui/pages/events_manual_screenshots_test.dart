@@ -12,8 +12,11 @@
 library;
 
 import 'dart:io';
+import 'dart:math' as math;
+import 'dart:ui' as ui;
 
 import 'package:clock/clock.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
@@ -183,6 +186,80 @@ AiResponseEntry _imageAnalysis(
   return response.copyWith(
     data: response.data.copyWith(oneLiner: oneLiner),
   );
+}
+
+/// Logical extents the timeline's photo thumbnails take in these captures:
+/// the phone row's share of its width, and the cap a desktop row and the
+/// analysis sheet reach. A capture asserts its pictures decoded, so a layout
+/// change that moves these fails loudly rather than rendering blank.
+const List<double> _thumbnailExtents = [
+  128.8,
+  EventTimelinePhotoThumbnail.maxExtent,
+];
+
+/// Puts every demo photo in the image cache under the key its timeline
+/// thumbnail resolves, since an engine decode never completes under the fake
+/// clock a capture runs on.
+///
+/// The host's `MediaQuery` reports a pixel ratio of 1 while the view renders
+/// at [device]'s, so the picture stored under each key is decoded at the
+/// device's ratio: the thumbnail lays out the same and stays sharp in the
+/// capture.
+Future<void> _primeTimelineThumbnails(
+  WidgetTester tester, {
+  required ScreenshotDevice device,
+  required Directory documentsDirectory,
+  required ManualDemoWorld world,
+}) async {
+  await tester.runAsync(() async {
+    for (final coverImage in world.coverImages) {
+      final file = File(
+        getFullImagePath(
+          coverImage,
+          documentsDirectory: documentsDirectory.path,
+        ),
+      );
+      final bytes = await file.readAsBytes();
+      for (final extent in _thumbnailExtents) {
+        final keyExtent = EventTimelinePhotoThumbnail.decodeExtentFor(
+          extent,
+          1,
+        );
+        final pixels = EventTimelinePhotoThumbnail.decodeExtentFor(
+          extent,
+          device.devicePixelRatio,
+        );
+        final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
+        final codec = await ui.instantiateImageCodecWithSize(
+          buffer,
+          getTargetSize: (width, height) {
+            final scale = math.min(pixels / width, pixels / height);
+            return ui.TargetImageSize(
+              width: (width * scale).round(),
+              height: (height * scale).round(),
+            );
+          },
+        );
+        final frame = await codec.getNextFrame();
+        final key = await ResizeImage(
+          FileImage(file),
+          width: keyExtent,
+          height: keyExtent,
+          policy: ResizeImagePolicy.fit,
+        ).obtainKey(ImageConfiguration.empty);
+        PaintingBinding.instance.imageCache
+          ..evict(key)
+          ..putIfAbsent(
+            key,
+            () => OneFrameImageStreamCompleter(
+              SynchronousFuture(ImageInfo(image: frame.image.clone())),
+            ),
+          );
+        frame.image.dispose();
+        codec.dispose();
+      }
+    }
+  });
 }
 
 Widget _app({
@@ -671,6 +748,12 @@ void main() {
       extents: const [360],
       includeRawFileImage: true,
     );
+    await _primeTimelineThumbnails(
+      tester,
+      device: device,
+      documentsDirectory: documentsDirectory,
+      world: world,
+    );
     final platform = device.isPhone
         ? TargetPlatform.android
         : TargetPlatform.linux;
@@ -948,8 +1031,9 @@ void main() {
           ),
           findsOneWidget,
         );
-        final timelineImages = find.byWidgetPredicate(
-          (widget) => widget is Image && widget.image is FileImage,
+        final timelineImages = find.descendant(
+          of: find.byType(EventTimelinePhotoThumbnail),
+          matching: find.byType(Image),
         );
         expect(timelineImages, findsNWidgets(3));
         for (var index = 0; index < 3; index++) {
@@ -981,9 +1065,9 @@ void main() {
             home: EventDetailPage(eventId: _detailEventId),
             overrides: detailOverrides(),
           );
-          final band = find.byType(EventTimelinePhotoBand).first;
+          final thumbnail = find.byType(EventTimelinePhotoThumbnail).first;
           await tester.scrollUntilVisible(
-            band,
+            thumbnail,
             320,
             scrollable: find
                 .descendant(
@@ -993,7 +1077,7 @@ void main() {
                 .first,
           );
           await settleFrames(tester, 4);
-          await tester.tap(band);
+          await tester.tap(thumbnail);
           await settleFrames(tester, 12);
           expect(find.byType(EventPhotoAnalysisView), findsOneWidget);
           expect(

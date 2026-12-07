@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:lotti/features/design_system/components/captions/ds_tiered_text.dart';
 import 'package:lotti/features/design_system/components/ds_quiet_ink.dart';
 import 'package:lotti/features/design_system/components/timeline/design_system_timeline_row.dart';
@@ -18,15 +20,15 @@ import 'package:material_ui/material_ui.dart';
 /// event's history reads like theirs: a neutral tile naming the kind, a
 /// `time · kind` meta line, the words at a reading measure, and the row
 /// itself as the door to its entry. What stays the event's own is the photo:
-/// a photo row carries the picture as a wide, short band in its footer, with
-/// its one-line caption under it, because an event's timeline is
+/// a photo row carries the whole picture as a thumbnail in its footer, with
+/// its one-line caption beside it, because an event's timeline is
 /// photo-led where a person's is mostly words.
 ///
 /// Rows open their source entry through [onOpenEntry]; with it null, or for
-/// a row without an entry id, the row is inert. A photo's band and caption
-/// are their own target when [onOpenPhoto] is set: they open what the photo
-/// was seen as — its full analysis — while the rest of the row still opens
-/// the entry.
+/// a row without an entry id, the row is inert. A photo's thumbnail and
+/// caption are their own target when [onOpenPhoto] is set: they open what
+/// the photo was seen as — its full analysis — while the rest of the row
+/// still opens the entry.
 class EventTimeline extends StatelessWidget {
   const new({
     required this.entries,
@@ -187,9 +189,9 @@ class _EventTimelineRow extends StatelessWidget {
   }
 }
 
-/// A photo row's footer: each picture as a wide, short band, then the
-/// photo's one-line caption. With [onTap] the two are one target of their
-/// own, announced as the photo's analysis.
+/// A photo row's footer: each picture as an uncropped thumbnail, and beside
+/// it the photo's one-line caption. With [onTap] the two are one target of
+/// their own, announced as the photo's analysis.
 class _PhotoFooter extends StatelessWidget {
   const new({
     required this.photos,
@@ -200,6 +202,9 @@ class _PhotoFooter extends StatelessWidget {
   final List<EventPhoto> photos;
   final String? caption;
   final VoidCallback? onTap;
+
+  /// Lines the caption may take beside its thumbnail before it is cut.
+  static const int _captionLines = 4;
 
   @override
   Widget build(BuildContext context) {
@@ -222,75 +227,171 @@ class _PhotoFooter extends StatelessWidget {
 
   Widget _content(BuildContext context) {
     final tokens = context.designTokens;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (final (index, photo) in photos.indexed) ...[
-          if (index > 0) SizedBox(height: tokens.spacing.step2),
-          EventTimelinePhotoBand(photo: photo),
-        ],
-        if (caption case final text?) ...[
-          SizedBox(height: tokens.spacing.step2),
-          Text(
-            text,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: tokens.typography.styles.body.bodyMedium.copyWith(
-              color: tokens.colors.text.highEmphasis,
-              fontStyle: FontStyle.italic,
-              fontWeight: tokens.typography.weight.semiBold,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final extent = EventTimelinePhotoThumbnail.extentFor(
+          constraints.maxWidth,
+        );
+        return Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final (index, photo) in photos.indexed) ...[
+                  if (index > 0) SizedBox(height: tokens.spacing.step2),
+                  EventTimelinePhotoThumbnail(
+                    // By the photo, not only its place: rows are keyed by
+                    // index, so a photo linked ahead of this one would
+                    // otherwise inherit this thumbnail's state and show the
+                    // old picture until its own had decoded.
+                    key: ValueKey((index, photo.id ?? photo.image)),
+                    photo: photo,
+                    extent: extent,
+                  ),
+                ],
+              ],
             ),
-          ),
-        ],
-      ],
+            if (caption case final text?) ...[
+              SizedBox(width: tokens.spacing.step4),
+              Expanded(
+                child: Text(
+                  text,
+                  maxLines: _captionLines,
+                  overflow: TextOverflow.ellipsis,
+                  style: tokens.typography.styles.body.bodyMedium.copyWith(
+                    color: tokens.colors.text.highEmphasis,
+                    fontStyle: FontStyle.italic,
+                    fontWeight: tokens.typography.weight.semiBold,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        );
+      },
     );
   }
 }
 
-/// One photo on the event's timeline as a wide, short band.
+/// One photo on the event's timeline as an uncropped thumbnail.
 ///
-/// Its height follows the column's width at [aspectRatio], held between
-/// [minHeight] and [maxHeight], so a photo reads as a strip on the rail at
-/// every width instead of a tall block that pushes the next row off a phone
-/// screen. A picture that fails to load leaves a neutral fill.
-class EventTimelinePhotoBand extends StatelessWidget {
-  const new({required this.photo, super.key});
+/// The whole picture fits a square of [extent] logical pixels, so a landscape
+/// photo is [extent] wide and shorter, and a portrait one [extent] tall and
+/// narrower. Until the picture has a frame, and when it fails to load, a
+/// neutral landscape-shaped fill stands in its place.
+///
+/// The picture is decoded no larger than that square at the device's pixel
+/// ratio. An event's timeline is not lazy, so every photo linked to it is
+/// decoded at once: at camera resolution, forty of them held close to two
+/// gigabytes of pixels and the phone killed the app.
+///
+/// Once a picture has been shown it stays: a decode at another size — the
+/// row resized across a [decodeStep], the screen's pixel ratio changed —
+/// keeps the frame on screen until its replacement has one, and keeps the
+/// picture at its last size if that decode fails.
+class EventTimelinePhotoThumbnail extends StatefulWidget {
+  const new({required this.photo, required this.extent, super.key});
 
   final EventPhoto photo;
 
-  /// Width over height of the band.
-  static const double aspectRatio = 2.4;
+  /// Longest edge of the thumbnail, in logical pixels.
+  final double extent;
 
-  /// The band never grows taller than this on a wide column…
-  static const double maxHeight = 180;
+  /// Share of the row's width the thumbnail's longest edge takes…
+  static const double widthShare = 0.4;
 
-  /// …nor shrinks below this on a narrow one.
-  static const double minHeight = 96;
+  /// …held between this on a narrow column…
+  static const double minExtent = 112;
 
-  /// The band's height for a column [width] wide.
-  static double heightFor(double width) =>
-      (width / aspectRatio).clamp(minHeight, maxHeight);
+  /// …and this on a wide one.
+  static const double maxExtent = 200;
+
+  /// Height over width of the fill that stands in for a missing picture.
+  static const double placeholderAspect = 0.75;
+
+  /// Decode sizes move in steps of this many physical pixels, so a row
+  /// resized by the pixel — a desktop window dragged narrower — decodes its
+  /// photos again once per step rather than on every frame of the drag.
+  static const int decodeStep = 64;
+
+  /// The thumbnail's longest edge for a row [width] wide.
+  static double extentFor(double width) =>
+      (width * widthShare).clamp(minExtent, maxExtent);
+
+  /// Physical pixels a thumbnail of [extent] is decoded to, on either edge,
+  /// at [devicePixelRatio]: its size on screen, rounded up to the next
+  /// [decodeStep] so the picture is never decoded smaller than it is shown.
+  static int decodeExtentFor(double extent, double devicePixelRatio) {
+    final steps = (extent * devicePixelRatio / decodeStep).ceil();
+    return math.max(1, steps) * decodeStep;
+  }
+
+  @override
+  State<EventTimelinePhotoThumbnail> createState() =>
+      _EventTimelinePhotoThumbnailState();
+}
+
+class _EventTimelinePhotoThumbnailState
+    extends State<EventTimelinePhotoThumbnail> {
+  /// The decode size of the picture last shown, null until there is one.
+  /// `Image` reports no frame again for each new decode even while
+  /// `gaplessPlayback` still paints the last one, so the fill is told apart
+  /// from a reload by this, not by the frame.
+  int? _shownDecodeExtent;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
-    final fallback = tokens.colors.background.level03;
-    return LayoutBuilder(
-      builder: (context, constraints) => ClipRRect(
-        borderRadius: BorderRadius.circular(tokens.radii.m),
-        child: SizedBox(
-          height: heightFor(constraints.maxWidth),
-          width: double.infinity,
-          child: Image(
-            image: photo.image,
-            fit: BoxFit.cover,
-            alignment: Alignment(photo.cropX * 2 - 1, 0),
-            errorBuilder: (context, error, stackTrace) =>
-                ColoredBox(color: fallback),
+    final extent = widget.extent;
+    final placeholder = SizedBox(
+      width: extent,
+      height: extent * EventTimelinePhotoThumbnail.placeholderAspect,
+      child: ColoredBox(color: tokens.colors.background.level03),
+    );
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(tokens.radii.m),
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: extent, maxHeight: extent),
+        child: _picture(
+          EventTimelinePhotoThumbnail.decodeExtentFor(
+            extent,
+            MediaQuery.devicePixelRatioOf(context),
           ),
+          placeholder,
         ),
       ),
+    );
+  }
+
+  /// The photo decoded to [decodeExtent]. Until a picture has been shown,
+  /// [placeholder] stands in while it loads and when it fails. After that
+  /// the shown picture stays through a decode at another size — and when
+  /// that decode fails, by falling back to the size that last succeeded.
+  Widget _picture(int decodeExtent, Widget placeholder) {
+    return Image(
+      // `fit` bounds both edges and keeps the picture's own shape.
+      image: ResizeImage(
+        widget.photo.image,
+        width: decodeExtent,
+        height: decodeExtent,
+        policy: ResizeImagePolicy.fit,
+      ),
+      fit: BoxFit.contain,
+      // A changed decode size keeps the shown picture until the new one
+      // has a frame.
+      gaplessPlayback: true,
+      frameBuilder: (context, child, frame, _) {
+        if (frame != null) _shownDecodeExtent = decodeExtent;
+        return _shownDecodeExtent == null ? placeholder : child;
+      },
+      errorBuilder: (context, error, stackTrace) {
+        final shown = _shownDecodeExtent;
+        return shown == null || shown == decodeExtent
+            ? placeholder
+            : _picture(shown, placeholder);
+      },
     );
   }
 }
