@@ -1103,11 +1103,12 @@ Future<void> _pumpDayPage(
           for (final coverImage in _manualWorld.coverImages)
             createEntryControllerOverride(coverImage),
           // The companion in the header, with her flag and read-aloud on
-          // and a device voice; idle, so the capture shows her at rest.
-          if (companion) ...[
+          // and a device voice; idle, so the capture shows her at rest. The
+          // planning chat's captures have read-aloud on for its replies.
+          if (companion || chat != null) ...[
             configFlagProvider.overrideWith(
               (ref, flagName) => Stream.value(
-                flagName == enableCompanionFlag ||
+                (companion && flagName == enableCompanionFlag) ||
                     flagName == enableAiSummaryTtsFlag,
               ),
             ),
