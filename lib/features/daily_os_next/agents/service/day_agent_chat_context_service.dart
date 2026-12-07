@@ -6,6 +6,8 @@ import 'package:lotti/database/agents/agent_repository.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_service.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_parser.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_shutdown_service.dart';
 import 'package:lotti/utils/daily_os_preferences_keys.dart';
 
@@ -87,8 +89,16 @@ class DayChatContext {
   ///   that asked for it; for `dayPlanned`, it comes from [fitsAvailable];
   /// - a block with a `userTime`, the time they gave it, starts then.
   String? checkDraft(Map<String, dynamic> args) {
+    // Read as the writer reads it — models send the array JSON-encoded in a
+    // string too. What it cannot read, the writer refuses in its own words.
+    final List<Object?> raw;
+    try {
+      raw = objectListArg(args['blocks'], 'blocks');
+    } on DayAgentCaptureException {
+      return null;
+    }
     final all = [
-      for (final block in args['blocks'] as List? ?? const <Object?>[])
+      for (final block in raw)
         if (block is Map) block,
     ];
     final moved = [

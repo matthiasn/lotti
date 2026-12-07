@@ -250,6 +250,21 @@ void main() {
       );
     });
 
+    test('reads blocks sent JSON-encoded in a string, and leaves blocks it '
+        'cannot read to the writer', () {
+      expect(
+        context().checkDraft({
+          'askedFor': 'dayPlanned',
+          'blocks': '[{"taskId": "review", "title": "Security review"}]',
+        }),
+        contains('"Security review"'),
+      );
+      expect(
+        context().checkDraft({'askedFor': 'dayPlanned', 'blocks': 'nope'}),
+        isNull,
+      );
+    });
+
     test('refuses a draft that does not say what it answers', () {
       expect(
         context().checkDraft(
