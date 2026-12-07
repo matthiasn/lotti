@@ -34,11 +34,12 @@ class _PendingImageProvider extends ImageProvider<_PendingImageProvider> {
 }
 
 /// An image whose successive loads — one per decode size — answer with
-/// [frames] in order.
+/// [frames] in order. Each is made when its load is asked for, so a failing
+/// one is a rejection the image stream is already listening to.
 class _SequencedImageProvider extends ImageProvider<_SequencedImageProvider> {
   new(this.frames);
 
-  final List<Future<ImageInfo>> frames;
+  final List<Future<ImageInfo> Function()> frames;
 
   /// How many loads have been asked for.
   int loads = 0;
@@ -51,7 +52,7 @@ class _SequencedImageProvider extends ImageProvider<_SequencedImageProvider> {
   ImageStreamCompleter loadImage(
     _SequencedImageProvider key,
     ImageDecoderCallback decode,
-  ) => OneFrameImageStreamCompleter(frames[loads++]);
+  ) => OneFrameImageStreamCompleter(frames[loads++]());
 }
 
 void main() {
@@ -517,8 +518,8 @@ void main() {
         'next one has a frame', (tester) async {
       final second = Completer<ImageInfo>();
       final source = _SequencedImageProvider([
-        SynchronousFuture(ImageInfo(image: landscape.clone())),
-        second.future,
+        () => SynchronousFuture(ImageInfo(image: landscape.clone())),
+        () => second.future,
       ]);
       final entry = EventTimelineEntry(
         timeLabel: '19:05',
@@ -554,6 +555,86 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(thumbnail(tester), const Size(150, 200));
+    });
+
+    testWidgets('a decode at a new size that fails keeps the picture '
+        'already shown', (tester) async {
+      final source = _SequencedImageProvider([
+        () => SynchronousFuture(ImageInfo(image: landscape.clone())),
+        () => Future<ImageInfo>.error('broken'),
+      ]);
+      final entry = EventTimelineEntry(
+        timeLabel: '19:05',
+        kind: EventTimelineKind.photo,
+        entryId: 'photo-1',
+        photos: [EventPhoto(source)],
+      );
+      await pumpTimeline(tester, [entry]);
+      expect(tester.widget<RawImage>(find.byType(RawImage)).image, isNotNull);
+
+      // A wider row asks for a larger decode, and that one fails.
+      await pumpTimeline(tester, [entry], width: 1000);
+      await tester.pump();
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      expect(source.loads, 2);
+      // Still the picture, at the size that decoded — not the fill.
+      expect(tester.widget<RawImage>(find.byType(RawImage)).image, isNotNull);
+      expect(
+        find.descendant(
+          of: find.byType(EventTimelinePhotoThumbnail),
+          matching: find.byType(ColoredBox),
+        ),
+        findsNothing,
+      );
+      expect(thumbnail(tester), const Size(200, 150));
+    });
+
+    testWidgets("another photo taking a row's place starts from the fill, "
+        'not from the picture that was there', (tester) async {
+      final pending = Completer<ImageInfo>();
+      EventTimelineEntry row(EventPhoto photo) => EventTimelineEntry(
+        timeLabel: '19:05',
+        kind: EventTimelineKind.photo,
+        entryId: 'photo-1',
+        photos: [photo],
+      );
+      await pumpTimeline(tester, [
+        row(EventPhoto(ReadyImageProvider(landscape), id: 'first')),
+      ]);
+      expect(find.byType(RawImage), findsOneWidget);
+
+      // The same row index now holds a different photo, still decoding.
+      await pumpTimeline(tester, [
+        row(EventPhoto(_PendingImageProvider(pending), id: 'second')),
+      ]);
+
+      expect(find.byType(RawImage), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(EventTimelinePhotoThumbnail),
+          matching: find.byType(ColoredBox),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('one picture linked twice in a row still builds', (
+      tester,
+    ) async {
+      final image = ReadyImageProvider(landscape);
+      await pumpTimeline(tester, [
+        EventTimelineEntry(
+          timeLabel: '19:05',
+          kind: EventTimelineKind.photo,
+          entryId: 'photo-1',
+          photos: [EventPhoto(image), EventPhoto(image)],
+        ),
+      ]);
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(EventTimelinePhotoThumbnail), findsNWidgets(2));
     });
 
     testWidgets('each photo of a row gets its own thumbnail, stacked', (

@@ -241,7 +241,15 @@ class _PhotoFooter extends StatelessWidget {
               children: [
                 for (final (index, photo) in photos.indexed) ...[
                   if (index > 0) SizedBox(height: tokens.spacing.step2),
-                  EventTimelinePhotoThumbnail(photo: photo, extent: extent),
+                  EventTimelinePhotoThumbnail(
+                    // By the photo, not only its place: rows are keyed by
+                    // index, so a photo linked ahead of this one would
+                    // otherwise inherit this thumbnail's state and show the
+                    // old picture until its own had decoded.
+                    key: ValueKey((index, photo.id ?? photo.image)),
+                    photo: photo,
+                    extent: extent,
+                  ),
                 ],
               ],
             ),
@@ -281,7 +289,8 @@ class _PhotoFooter extends StatelessWidget {
 ///
 /// Once a picture has been shown it stays: a decode at another size — the
 /// row resized across a [decodeStep], the screen's pixel ratio changed —
-/// keeps the frame on screen until its replacement has one.
+/// keeps the frame on screen until its replacement has one, and keeps the
+/// picture at its last size if that decode fails.
 class EventTimelinePhotoThumbnail extends StatefulWidget {
   const new({required this.photo, required this.extent, super.key});
 
@@ -326,19 +335,16 @@ class EventTimelinePhotoThumbnail extends StatefulWidget {
 
 class _EventTimelinePhotoThumbnailState
     extends State<EventTimelinePhotoThumbnail> {
-  /// Whether a picture has been shown. `Image` reports no frame again for
-  /// each new decode even while `gaplessPlayback` still paints the last one,
-  /// so the fill is told apart from a reload by this, not by the frame.
-  bool _shown = false;
+  /// The decode size of the picture last shown, null until there is one.
+  /// `Image` reports no frame again for each new decode even while
+  /// `gaplessPlayback` still paints the last one, so the fill is told apart
+  /// from a reload by this, not by the frame.
+  int? _shownDecodeExtent;
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final extent = widget.extent;
-    final decodeExtent = EventTimelinePhotoThumbnail.decodeExtentFor(
-      extent,
-      MediaQuery.devicePixelRatioOf(context),
-    );
     final placeholder = SizedBox(
       width: extent,
       height: extent * EventTimelinePhotoThumbnail.placeholderAspect,
@@ -348,25 +354,44 @@ class _EventTimelinePhotoThumbnailState
       borderRadius: BorderRadius.circular(tokens.radii.m),
       child: ConstrainedBox(
         constraints: BoxConstraints(maxWidth: extent, maxHeight: extent),
-        child: Image(
-          // `fit` bounds both edges and keeps the picture's own shape.
-          image: ResizeImage(
-            widget.photo.image,
-            width: decodeExtent,
-            height: decodeExtent,
-            policy: ResizeImagePolicy.fit,
+        child: _picture(
+          EventTimelinePhotoThumbnail.decodeExtentFor(
+            extent,
+            MediaQuery.devicePixelRatioOf(context),
           ),
-          fit: BoxFit.contain,
-          // A changed decode size keeps the shown picture until the new one
-          // has a frame.
-          gaplessPlayback: true,
-          frameBuilder: (context, child, frame, _) {
-            if (frame != null) _shown = true;
-            return _shown ? child : placeholder;
-          },
-          errorBuilder: (context, error, stackTrace) => placeholder,
+          placeholder,
         ),
       ),
+    );
+  }
+
+  /// The photo decoded to [decodeExtent]. Until a picture has been shown,
+  /// [placeholder] stands in while it loads and when it fails. After that
+  /// the shown picture stays through a decode at another size — and when
+  /// that decode fails, by falling back to the size that last succeeded.
+  Widget _picture(int decodeExtent, Widget placeholder) {
+    return Image(
+      // `fit` bounds both edges and keeps the picture's own shape.
+      image: ResizeImage(
+        widget.photo.image,
+        width: decodeExtent,
+        height: decodeExtent,
+        policy: ResizeImagePolicy.fit,
+      ),
+      fit: BoxFit.contain,
+      // A changed decode size keeps the shown picture until the new one
+      // has a frame.
+      gaplessPlayback: true,
+      frameBuilder: (context, child, frame, _) {
+        if (frame != null) _shownDecodeExtent = decodeExtent;
+        return _shownDecodeExtent == null ? placeholder : child;
+      },
+      errorBuilder: (context, error, stackTrace) {
+        final shown = _shownDecodeExtent;
+        return shown == null || shown == decodeExtent
+            ? placeholder
+            : _picture(shown, placeholder);
+      },
     );
   }
 }
