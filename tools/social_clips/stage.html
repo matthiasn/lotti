@@ -65,6 +65,7 @@ const HALF = [-145, -462, 145, -148];
 const BUST = [-115, -452, 115, -222];
 const TURN = 0.6;       // seconds a change of layout or scene takes
 const FADE = 0.3;       // seconds a new screen takes to appear
+const BOUNCE = 1.2;     // seconds a mood's bounce of joy lasts
 
 const $ = (id) => document.getElementById(id);
 const smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
@@ -72,6 +73,8 @@ const lerp = (a, b, k) => a + (b - a) * k;
 const place = (el, r) => Object.assign(el.style, { left: r[0] + 'px', top: r[1] + 'px', width: r[2] + 'px', height: r[3] + 'px' });
 
 let C, F, who, clock = 0, current = -1, screens = [];
+let feeling = null, since = 0;      // her mood, and when it set in
+const bounces = {};                 // each mood's bounce as the narrator defines it
 
 async function setup(config) {
   C = config;
@@ -93,6 +96,7 @@ async function setup(config) {
   await document.fonts.load('600 40px Inter');
   who = window.Narrators.grandma($('host'), { framing: 'half', still: true });
   who.speak(C.visemes, () => clock);
+  for (const [name, mood] of Object.entries(GM_MOODS)) bounces[name] = mood.bounce;
   frame(0);
 }
 
@@ -114,7 +118,14 @@ function frame(v) {
     current = i;
     if (beat.gesture) who.play(beat.gesture);
   }
-  who.setMood(beat.mood || 'calm');
+  // A mood other than `calm` bobs her upper body three times a second for as
+  // long as it is held: a moment of joy in the app, a constant bounce over a
+  // whole beat here. So the bounce is halved and fades within BOUNCE seconds
+  // of the mood setting in; its face stays for the beat.
+  const mood = beat.mood || 'calm';
+  if (mood !== feeling) { feeling = mood; since = v; }
+  GM_MOODS[mood].bounce = bounces[mood] * 0.5 * (1 - smooth((v - since) / BOUNCE));
+  who.setMood(mood);
   who.setCalm(beat.layout === 'corner');      // beside a screen she keeps still, so her head stays in the bust
 
   for (const scene of document.querySelectorAll('.scene'))

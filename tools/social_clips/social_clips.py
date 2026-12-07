@@ -105,10 +105,14 @@ def segment(brief: dict) -> dict:
 
 
 def screen(ref: str, brief_dir: Path, cache: Path) -> str:
-    """The picture a beat shows beside her, as a file URI: a file beside the brief, or a case id of the manual."""
-    local = brief_dir / ref
-    if local.is_file():
-        return local.resolve().as_uri()
+    """The picture a beat shows beside her, as a file URI.
+
+    A file beside the brief, a capture in the clip's own `ui` folder (where a
+    widget test's LOTTI_SCREENSHOT_DIR puts it), or a case id of the manual.
+    """
+    for local in (brief_dir / ref, cache / ref):
+        if local.is_file():
+            return local.resolve().as_uri()
     kept = (cache / (ref.replace("/", "_") + ".webp")).resolve()      # --out may be relative, a file URI may not
     if not kept.is_file():
         cache.mkdir(parents=True, exist_ok=True)

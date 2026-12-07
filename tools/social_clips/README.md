@@ -45,12 +45,23 @@ location.
 | `say` | what she says. All beats are read in one take, in order. |
 | `layout` | `full`: she fills the frame. `corner`: a bust beside the screen in `ui`. |
 | `scene` | the background: `park` or `home` |
-| `ui` | the screen beside her: an image file beside the brief, or a case id of the manual's screenshots (`docs-site/metadata/screenshot-cases.json`), which show the penguin demo world |
+| `ui` | the screen beside her: an image beside the brief, a capture in the clip's `build/social_clips/<id>/ui/` folder (see below), or a case id of the manual's screenshots (`docs-site/metadata/screenshot-cases.json`), which show the penguin demo world |
 | `mood` | `calm` (default), `bright`, `proud`, `delighted`, `skeptical`, `stern` |
 | `gesture` | played once as the beat starts: `wave`, `openBoth`, `thumbs`, … |
 
 A line that changes layout half way is two beats (`handoff` and `cutaway` in
 the walk in the park).
+
+## Screens the manual does not have
+
+A screen that is not in the manual's set comes from the widget test that
+draws it, written into the clip's `ui` folder. The recorder on its task, which
+the walk in the park names as `recording_on_task_mobile_dark.png`:
+
+```sh
+LOTTI_SCREENSHOT_DIR=build/social_clips/walk_in_the_park/ui fvm flutter test \
+  test/features/speech/ui/widgets/recording/audio_recording_manual_screenshots_test.dart --plain-name mobile
+```
 
 ## What it does not do yet
 

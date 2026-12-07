@@ -17,7 +17,7 @@
     {
       "id": "capture",
       "say": "I just tell Lotti what I want. Out loud, like chatting to a neighbour.",
-      "layout": "corner", "scene": "park", "ui": "recordings/active"
+      "layout": "corner", "scene": "park", "ui": "recording_on_task_mobile_dark.png"
     },
     {
       "id": "proposal",
