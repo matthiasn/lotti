@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:lotti/features/design_system/components/captions/ds_tiered_text.dart';
+import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/components/ds_quiet_ink.dart';
 import 'package:lotti/features/design_system/components/timeline/design_system_timeline_row.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -14,10 +15,11 @@ import 'package:lotti/widgets/transcript/transcript_status.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The event's timeline: what was linked to it — photos, notes, recordings,
-/// recorded time — oldest first, one [DesignSystemTimelineRow] each.
+/// recorded time — oldest first, one [DesignSystemTimelineRow] each, held
+/// in one [DesignSystemSectionCard].
 ///
-/// The same row the goal and person timelines hang on their rails, so an
-/// event's history reads like theirs: a neutral tile naming the kind, a
+/// The same row and card the goal and person timelines hang on their rails,
+/// so an event's history reads like theirs: a neutral tile naming the kind, a
 /// `time · kind` meta line, the words at a reading measure, and the row
 /// itself as the door to its entry. What stays the event's own is the photo:
 /// a photo row carries the whole picture as a thumbnail in its footer, with
@@ -47,18 +49,23 @@ class EventTimeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final (index, entry) in entries.indexed)
-          _EventTimelineRow(
-            key: ValueKey('event-timeline-row-$index'),
-            entry: entry,
-            last: index == entries.length - 1,
-            onOpenEntry: onOpenEntry,
-            onOpenPhoto: onOpenPhoto,
-          ),
-      ],
+    // A step1 on top evens the rows' own step2 above and step3 below, so the
+    // first tile sits as far from the card's edge as the last row's end.
+    return DesignSystemSectionCard(
+      padding: EdgeInsets.only(top: context.designTokens.spacing.step1),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final (index, entry) in entries.indexed)
+            _EventTimelineRow(
+              key: ValueKey('event-timeline-row-$index'),
+              entry: entry,
+              last: index == entries.length - 1,
+              onOpenEntry: onOpenEntry,
+              onOpenPhoto: onOpenPhoto,
+            ),
+        ],
+      ),
     );
   }
 }
@@ -190,7 +197,7 @@ class _EventTimelineRow extends StatelessWidget {
 }
 
 /// A photo row's footer: each picture as an uncropped thumbnail, and beside
-/// it the photo's one-line caption. With [onTap] the two are one target of
+/// it the photo's caption in [FoldedWords.wordsStyle]. With [onTap] the two are one target of
 /// their own, announced as the photo's analysis.
 class _PhotoFooter extends StatelessWidget {
   const new({
@@ -260,11 +267,9 @@ class _PhotoFooter extends StatelessWidget {
                   text,
                   maxLines: _captionLines,
                   overflow: TextOverflow.ellipsis,
-                  style: tokens.typography.styles.body.bodyMedium.copyWith(
-                    color: tokens.colors.text.highEmphasis,
-                    fontStyle: FontStyle.italic,
-                    fontWeight: tokens.typography.weight.semiBold,
-                  ),
+                  // The words' own tier, as a recording's transcript and an
+                  // AI result wear it on a task.
+                  style: FoldedWords.wordsStyle(context),
                 ),
               ),
             ],

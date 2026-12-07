@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/components/timeline/design_system_timeline_row.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/events/ui/model/event_view_data.dart';
@@ -163,6 +164,17 @@ void main() {
       expect(find.text('19:05 · Photo'), findsOneWidget);
       // The rail ends at the last row, and only there.
       expect(all.map((row) => row.last), [false, false, false, true]);
+      // Every row sits in the one card, as a goal's day and a person's
+      // section hold theirs.
+      final card = find.byType(DesignSystemSectionCard);
+      expect(card, findsOneWidget);
+      expect(
+        find.descendant(
+          of: card,
+          matching: find.byType(DesignSystemTimelineRow),
+        ),
+        findsNWidgets(4),
+      );
     });
 
     testWidgets('a note reads as folded words', (tester) async {
@@ -295,6 +307,15 @@ void main() {
       );
       expect(text.maxLines, 4);
       expect(text.overflow, TextOverflow.ellipsis);
+      // The words' own tier — a task's transcripts and AI results — not a
+      // bold italic headline.
+      final context = tester.element(find.text('The orbital habitat at dusk.'));
+      expect(text.style, FoldedWords.wordsStyle(context));
+      expect(text.style?.fontStyle, isNot(FontStyle.italic));
+      expect(
+        text.style?.fontSize,
+        context.designTokens.typography.styles.body.bodySmall.fontSize,
+      );
     });
 
     testWidgets('a long caption wraps inside the row instead of overflowing', (

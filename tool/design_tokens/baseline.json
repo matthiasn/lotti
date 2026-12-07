@@ -149,7 +149,7 @@
     "lib/features/journal/ui/widgets/editor/embed_builders.dart": {"spacing":1},
     "lib/features/journal/ui/widgets/entry_details/duration_widget.dart": {"spacing":1},
     "lib/features/journal/ui/widgets/entry_details/habit_summary.dart": {"spacing":1},
-    "lib/features/journal/ui/widgets/entry_details/header/modern_action_items.dart": {"spacing":2},
+    "lib/features/journal/ui/widgets/entry_details/header/modern_action_items.dart": {"spacing":1},
     "lib/features/journal/ui/widgets/entry_details/speech_modal/language_dropdown.dart": {"spacing":1},
     "lib/features/journal/ui/widgets/entry_details/speech_modal/transcripts_list.dart": {"spacing":1},
     "lib/features/journal/ui/widgets/entry_details/survey_summary.dart": {"spacing":3,"typography":2},

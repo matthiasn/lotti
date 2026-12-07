@@ -2,9 +2,12 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/event_status.dart';
+import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/events/ui/model/event_view_data.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../test_data/test_data.dart';
 import '../../widget_test_utils.dart';
 
 /// A valid 1×1 transparent PNG so `Image`/cover widgets have a real
@@ -60,12 +63,32 @@ EventCardData buildEventCardData({
   );
 }
 
+/// A task linked to an event: the shared [testTask] under its own [id] and
+/// [title], open unless [done].
+Task eventTestTask({
+  required String id,
+  required String title,
+  bool done = false,
+}) => testTask.copyWith(
+  meta: testTask.meta.copyWith(id: id),
+  data: testTask.data.copyWith(
+    title: title,
+    status: done
+        ? TaskStatus.done(
+            id: 'status-$id',
+            createdAt: DateTime(2022, 7, 7, 11),
+            utcOffset: 60,
+          )
+        : testTask.data.status,
+  ),
+);
+
 EventDetailData buildEventDetailData({
   EventCardData? card,
   String? whenLabel = '19:30 – 02:00 · 18 friends',
   String? summary = 'A surprise 30th for Anna on the rooftop.',
   List<EventTimelineEntry>? timeline,
-  List<EventTaskRef>? tasks,
+  List<Task>? tasks,
   List<EventPhoto> photos = const [],
 }) {
   return EventDetailData(
@@ -99,13 +122,9 @@ EventDetailData buildEventDetailData({
         ],
     tasks:
         tasks ??
-        const [
-          EventTaskRef(title: 'Book the venue', done: true),
-          EventTaskRef(
-            title: 'Share the album',
-            done: false,
-            dueLabel: 'Due Fri',
-          ),
+        [
+          eventTestTask(id: 'task-1', title: 'Book the venue', done: true),
+          eventTestTask(id: 'task-2', title: 'Share the album'),
         ],
   );
 }

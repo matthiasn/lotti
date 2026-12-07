@@ -1,7 +1,9 @@
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/supported_language.dart';
 import 'package:lotti/features/agents/ui/agent_surface_menu.dart';
+import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu.dart';
+import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/ds_surface_elevation.dart';
 import 'package:lotti/features/events/ui/model/event_view_data.dart';
@@ -13,6 +15,7 @@ import 'package:lotti/features/events/ui/widgets/event_photo_gallery.dart';
 import 'package:lotti/features/events/ui/widgets/event_star_rating.dart';
 import 'package:lotti/features/events/ui/widgets/event_status_picker.dart';
 import 'package:lotti/features/events/ui/widgets/event_timeline.dart';
+import 'package:lotti/features/tasks/ui/linked_tasks/linked_task_row.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/themes/event_status_colors.dart';
 import 'package:lotti/themes/theme.dart';
@@ -115,8 +118,9 @@ class EventDetailView extends StatelessWidget {
   /// null the photo is part of its row and opens the entry like the rest.
   final ValueChanged<String>? onOpenPhoto;
 
-  /// Opens a linked task's detail page (receives the task id). When null (or a
-  /// row has no id) the task rows render as static.
+  /// Opens a linked task's detail page (receives the task id). When null a
+  /// row opens its task the way the task page's linked tasks do
+  /// (`LinkedTaskRow`'s own navigation), so its chevron is never a dead end.
   final ValueChanged<String>? onOpenTask;
 
   /// Provider-backed AI summary card injected by the page (the event agent's
@@ -304,7 +308,27 @@ class EventDetailView extends StatelessWidget {
         title: context.messages.eventsTasksSection,
         count: data.tasks.length,
       ),
-      for (final task in data.tasks) _TaskRow(task: task, onOpen: onOpenTask),
+      // The task page's own linked-tasks rows, in its card, so a task looks
+      // the same wherever it is linked from.
+      DesignSystemSectionCard(
+        padding: EdgeInsets.zero,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (final (index, task) in data.tasks.indexed) ...[
+              if (index > 0) const DesignSystemDivider(),
+              LinkedTaskRow(
+                key: ValueKey('event-task-${task.meta.id}'),
+                data: LinkedTaskRowData(task: task),
+                manageMode: false,
+                onOpen: onOpenTask == null
+                    ? null
+                    : () => onOpenTask!(task.meta.id),
+              ),
+            ],
+          ],
+        ),
+      ),
     ];
   }
 }

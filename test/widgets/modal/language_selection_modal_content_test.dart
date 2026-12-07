@@ -274,6 +274,56 @@ void main() {
   });
 
   group('showLanguageSelectionModal', () {
+    testWidgets('rows run edge to edge, so their hover spans the sheet', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        WidgetTestBench(
+          child: Builder(
+            builder: (context) => TextButton(
+              onPressed: () => showLanguageSelectionModal(
+                context: context,
+                initialLanguageCode: null,
+                onSelected: (_) async {},
+                headerPadding: EdgeInsets.zero,
+              ),
+              child: const Text('pick'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('pick'));
+      await tester.pumpAndSettle();
+
+      // The sheet's own inset around the body: top and bottom only.
+      final inset = tester
+          .widget<Padding>(
+            find
+                .ancestor(
+                  of: find.byType(LanguageSelectionModalContent),
+                  matching: find.byType(Padding),
+                )
+                .first,
+          )
+          .padding;
+      final spacing = tester
+          .element(find.byType(LanguageSelectionModalContent))
+          .designTokens
+          .spacing;
+      expect(inset, EdgeInsets.symmetric(vertical: spacing.step5));
+
+      // So a row's hover surface is as wide as the sheet's body.
+      final body = tester.getRect(find.byType(LanguageSelectionModalContent));
+      final row = tester.getRect(
+        find.ancestor(
+          of: find.text('German'),
+          matching: find.byType(ListTile),
+        ),
+      );
+      expect(row.left, body.left);
+      expect(row.right, body.right);
+    });
+
     testWidgets('hands the picked code on, then closes', (tester) async {
       final picked = <String?>[];
       await tester.pumpWidget(

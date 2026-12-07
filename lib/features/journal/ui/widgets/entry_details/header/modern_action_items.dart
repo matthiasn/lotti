@@ -287,7 +287,6 @@ class ModernSetTaskLanguageItem extends ConsumerWidget {
           initialLanguageCode: task.data.languageCode,
           onSelected: notifier.updateTaskLanguage,
           headerPadding: const EdgeInsets.only(top: 10, bottom: 10),
-          padding: const EdgeInsets.symmetric(vertical: 20),
         );
       },
     );

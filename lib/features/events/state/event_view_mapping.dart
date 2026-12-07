@@ -1,7 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:lotti/classes/journal_entities.dart';
-import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/events/ui/model/event_view_data.dart';
 import 'package:lotti/utils/entry_tools.dart';
 
@@ -122,19 +121,6 @@ EventPerson eventPersonFor(RelationshipEntry person) => EventPerson(
   avatarCrop: person.data.avatarCrop,
 );
 
-/// Maps a linked [Task] to the compact [EventTaskRef] shown in the event's
-/// "Tasks" section, or `null` for non-task entries. [dueLabel] is the
-/// already-formatted due date, when present.
-EventTaskRef? eventTaskRefFor(JournalEntity entity, {String? dueLabel}) {
-  if (entity is! Task) return null;
-  return EventTaskRef(
-    id: entity.meta.id,
-    title: entity.data.title,
-    done: entity.data.status is TaskDone,
-    dueLabel: dueLabel,
-  );
-}
-
 /// Builds the full [EventDetailData] for the detail page from a resolved event
 /// and its outgoing linked entries. Pure: the documents-directory-dependent
 /// image resolution is injected via [imageProviderFor].
@@ -209,15 +195,7 @@ EventDetailData eventDetailDataFromEntities({
     if (timelineEntry != null) timeline.add(timelineEntry);
   }
 
-  final tasks = <EventTaskRef>[];
-  for (final entity in linked) {
-    final due = entity is Task ? entity.data.due : null;
-    final task = eventTaskRefFor(
-      entity,
-      dueLabel: due == null ? null : DateFormat('d MMM', locale).format(due),
-    );
-    if (task != null) tasks.add(task);
-  }
+  final tasks = linked.whereType<Task>().toList();
 
   // All linked photos, oldest first, for the gallery grid; the chosen cover
   // (never the default) is flagged so the grid can badge it.

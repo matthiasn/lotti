@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:lotti/classes/event_status.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/relationship_data.dart';
 
 /// Presentation-only view models for the Events surfaces.
@@ -193,28 +194,6 @@ class EventPerson {
   final AvatarCrop? avatarCrop;
 }
 
-/// A prep/follow-up task linked to the event.
-@immutable
-class EventTaskRef {
-  const new({
-    required this.title,
-    required this.done,
-    this.id,
-    this.statusLabel,
-    this.statusColor,
-    this.dueLabel,
-  });
-
-  /// The linked task's entity id, used to open its detail page. Null only for
-  /// fixtures that don't drive navigation.
-  final String? id;
-  final String title;
-  final bool done;
-  final String? statusLabel;
-  final Color? statusColor;
-  final String? dueLabel;
-}
-
 /// Everything the detail view renders for one event.
 @immutable
 class EventDetailData {
@@ -233,7 +212,10 @@ class EventDetailData {
   final String? whenLabel;
   final String? summary;
   final List<EventTimelineEntry> timeline;
-  final List<EventTaskRef> tasks;
+
+  /// The tasks linked to the event, shown as the task page shows its own
+  /// linked tasks.
+  final List<Task> tasks;
 
   /// Every linked photo, oldest first — the source for the Photos gallery
   /// (a flat grid, distinct from the narrative [timeline]).
