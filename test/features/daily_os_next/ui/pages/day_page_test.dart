@@ -449,7 +449,7 @@ void main() {
     });
 
     testWidgets('a wide day opens with its chat beside it; closing puts the '
-        'way in back, and Ask your planner opens it again', (tester) async {
+        'way in back, and Plan in chat opens it again', (tester) async {
       _setSurface(tester);
       final day = DateTime(2026, 5, 26);
       await tester.pumpWidget(

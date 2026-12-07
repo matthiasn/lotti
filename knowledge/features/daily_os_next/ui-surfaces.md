@@ -62,7 +62,8 @@ The pane is the shared `AgentChatView` with its voice-first composer, so the
 chat's recorder is the planning recorder. Changes the planner proposes to a
 committed day wait under the thread as `DiffRow`s with Accept and Reject each.
 
-It opens from the Day footer's **Ask your planner**, from the route
+On a wide window it is open beside the day until the user closes it. It
+opens from the Day footer's **Plan in chat**, from the route
 `/calendar/plan/:date`, and from **Use** on a recording kept on the Activity
 tab, which sends that recording's words.
 
@@ -596,7 +597,8 @@ fifteen-minute increments within the plan day.
 
 The footer carries the day's actions, right-aligned in an `OverflowBar` that
 wraps them onto a second line rather than overflowing at large text sizes or
-beside the docked chat: **Ask your planner**, which opens the
+beside the docked chat: **Plan in chat** (only while the chat is closed),
+which opens the
 [planning chat](#the-planning-chat), and the day's stage action — *Looks good*
 while drafted, *Wrap up* (the shutdown) once committed — as the large primary
 `DesignSystemButton`, the page's one filled action, in thumb reach on a phone.

@@ -164,15 +164,18 @@ A chat wake is never skipped as a stale planning day: the user asked.
 
 ```mermaid
 stateDiagram-v2
-    [*] --> Closed
-    Closed --> Docked: Ask your planner, wide window
-    Closed --> Page: Ask your planner, narrow window
+    [*] --> Docked: wide window, no choice yet
+    [*] --> Closed: narrow window, or no inference route
+    Closed --> Docked: Plan in chat, wide window
+    Closed --> Page: Plan in chat, narrow window
     Docked --> Closed: close
     Page --> Closed: back
 ```
 
 `DayPlannerChatPane` is the shared `AgentChatView` over the day agent's turns
-(`voiceFirst`, so the composer is the recorder), headed by the title and, when
+(`voiceFirst`, so the composer is the recorder; its takes go through
+`settingsDefaultDictationTargetProvider`, the Settings default profile's
+transcription slot, never a discovered on-device engine), headed by the title and, when
 it can close itself, a close button. Under the thread, `_ProposedChanges`
 lists every pending change of `pendingPlanDiffsProvider(day)` as a `DiffRow`;
 Accept and Reject resolve that one change (`acceptDiff` / `revertDiff` with
@@ -184,14 +187,16 @@ items in place for that reason: renumbering after a decision would resolve the
 wrong change. The list is capped at a third of the
 screen so the thread keeps the pane.
 
-`dayPlannerChatOpenProvider` holds whether the chat is open — in memory, and
-across days, so stepping to tomorrow keeps it open. The Day page docks the pane
+`dayPlannerChatOpenProvider` holds whether the user opened or closed the
+chat — in memory, and across days, so stepping to tomorrow keeps it. Until
+they do either it is null, and the Day page reads that as open where the chat
+docks and Daily OS has an inference route, closed otherwise. The Day page docks the pane
 in a right column when the window is wide enough and pushes
 `DayPlannerChatPage` otherwise; see [UI surfaces](ui-surfaces.md#the-planning-chat).
 
 Ways in:
 
-- the Day footer's **Ask your planner**;
+- the Day footer's **Plan in chat**;
 - the route `/calendar/plan/:date`, which selects the day, opens the chat and
   goes back to `/calendar` — the banner, the Day menu's "Plan tomorrow" and
   the settings section use it;

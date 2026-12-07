@@ -5654,7 +5654,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dailyOsPlannerChatHint => 'Dis-moi ce dont la journée a besoin…';
 
   @override
-  String get dailyOsPlannerChatOpen => 'Demande à ton planificateur';
+  String get dailyOsPlannerChatOpen => 'Planifie dans le chat';
 
   @override
   String get dailyOsPlannerChatProposed => 'Changements proposés';
