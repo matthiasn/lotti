@@ -213,14 +213,24 @@ class DayAgentBlockActions {
   /// asked for this task, so nothing waits for more content. A failed agent
   /// start is logged: the task itself exists. Null when the task could not
   /// be created.
+  ///
+  /// With an [id], a task that already has it is returned as it is — no
+  /// second task and no second agent — so a retried Create is safe.
   Future<Task?> createTask({
     required String title,
     required String categoryId,
     int? estimateMinutes,
     DateTime? due,
+    String? id,
   }) async {
+    if (id != null) {
+      if (await journalDb.journalEntityById(id) case final Task existing) {
+        return existing;
+      }
+    }
     final category = await journalDb.getCategoryById(categoryId);
     final task = await _taskFactory(
+      id: id,
       title: title,
       categoryId: categoryId,
       now: clock.now(),

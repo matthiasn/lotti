@@ -41,6 +41,8 @@ void main() {
   late List<({String title, String categoryId, int? estimate, DateTime? due})>
   createdTasks;
   late bool factoryMakesNothing;
+  // Tasks the factory made, by the id it was asked for.
+  late Map<String, Task> journal;
 
   DayAgentTaskProposals proposals() {
     final reads = DayAgentPlanReads(agentRepository: agentRepository);
@@ -63,6 +65,7 @@ void main() {
               estimateMinutes,
               due,
               profileId,
+              id,
             }) async {
               if (factoryMakesNothing) return null;
               createdTasks.add((
@@ -71,11 +74,13 @@ void main() {
                 estimate: estimateMinutes,
                 due: due,
               ));
-              return _task(
+              final task = _task(
                 id: 'task-new',
                 title: title,
                 categoryId: categoryId,
               );
+              if (id != null) journal[id] = task;
+              return task;
             },
       ),
     );
@@ -152,6 +157,7 @@ void main() {
     notified = [];
     createdTasks = [];
     factoryMakesNothing = false;
+    journal = {};
     when(() => agentRepository.getEntity(any())).thenAnswer(
       (invocation) async =>
           entities[invocation.positionalArguments.single as String],
@@ -166,6 +172,10 @@ void main() {
         id: invocation.positionalArguments.single as String,
         isAvailableForDayPlan: true,
       ),
+    );
+    when(() => journalDb.journalEntityById(any())).thenAnswer(
+      (invocation) async =>
+          journal[invocation.positionalArguments.single as String],
     );
     when(() => journalDb.journalEntityById('task-new')).thenAnswer(
       (_) async => _task(id: 'task-new', title: 'x', categoryId: 'ops'),
@@ -338,7 +348,9 @@ void main() {
 
     test('a block that cannot be tied is logged; the task is made and the '
         'verdict recorded', () async {
-      seedPlan([block('b-match', 'Ask Legal whether a penguin is a passenger')]);
+      seedPlan([
+        block('b-match', 'Ask Legal whether a penguin is a passenger'),
+      ]);
       final proposal = await propose();
       when(
         () => syncService.upsertEntity(any(that: isA<DayPlanEntity>())),
@@ -364,6 +376,60 @@ void main() {
           subDomain: any(named: 'subDomain'),
         ),
       ).called(1);
+    });
+
+    test('a Create retried after its verdict failed to save finds the task '
+        'it made instead of making a second one', () async {
+      final proposal = await propose();
+      when(
+        () => syncService.upsertEntity(any(that: isA<ChangeSetEntity>())),
+      ).thenThrow(StateError('disk full'));
+
+      await expectLater(
+        proposals().resolve(dayId: _dayId, id: proposal.id, create: true),
+        throwsA(isA<StateError>()),
+      );
+      expect(createdTasks, hasLength(1));
+      expect(
+        (entities[proposal.id]! as ChangeSetEntity).items.single.status,
+        ChangeItemStatus.pending,
+      );
+
+      when(() => syncService.upsertEntity(any()))
+          .thenAnswer((invocation) async {
+            final entity =
+                invocation.positionalArguments.single as AgentDomainEntity;
+            entities[entity.id] = entity;
+          });
+      final taskId = await proposals().resolve(
+        dayId: _dayId,
+        id: proposal.id,
+        create: true,
+      );
+
+      expect(taskId, 'task-new');
+      expect(createdTasks, hasLength(1));
+      expect(
+        (entities[proposal.id]! as ChangeSetEntity).items.single.status,
+        ChangeItemStatus.confirmed,
+      );
+    });
+
+    test('a category deleted while the proposal waited is refused at Create, '
+        'and nothing is made', () async {
+      final proposal = await propose();
+      when(() => journalDb.getCategoryById('ops'))
+          .thenAnswer((_) async => null);
+
+      await expectLater(
+        proposals().resolve(dayId: _dayId, id: proposal.id, create: true),
+        refusal('does not exist'),
+      );
+      expect(createdTasks, isEmpty);
+      expect(
+        (entities[proposal.id]! as ChangeSetEntity).items.single.status,
+        ChangeItemStatus.pending,
+      );
     });
 
     test('an unknown proposal is refused', () async {

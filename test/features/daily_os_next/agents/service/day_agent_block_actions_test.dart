@@ -89,31 +89,32 @@ void main() {
     TaskAgentService? taskAgentService,
     DomainLogger? domainLogger,
   }) => DayAgentBlockActions(
-        syncService: syncService,
-        journalDb: journalDb,
-        reads: DayAgentPlanReads(agentRepository: agentRepository),
-        taskAgentService: taskAgentService,
-        domainLogger: domainLogger ?? MockDomainLogger(),
-        onPersistedStateChanged: notified.add,
-        taskFactory:
-            ({
-              required title,
-              required categoryId,
-              required now,
-              estimateMinutes,
-              due,
-              profileId,
-            }) async {
-              createdTasks.add((
-                title: title,
-                categoryId: categoryId,
-                estimateMinutes: estimateMinutes,
-              ));
-              return factoryResult == null
-                  ? _task(id: 'task-new', title: title, categoryId: categoryId)
-                  : factoryResult!();
-            },
-      );
+    syncService: syncService,
+    journalDb: journalDb,
+    reads: DayAgentPlanReads(agentRepository: agentRepository),
+    taskAgentService: taskAgentService,
+    domainLogger: domainLogger ?? MockDomainLogger(),
+    onPersistedStateChanged: notified.add,
+    taskFactory:
+        ({
+          required title,
+          required categoryId,
+          required now,
+          estimateMinutes,
+          due,
+          profileId,
+          id,
+        }) async {
+          createdTasks.add((
+            title: title,
+            categoryId: categoryId,
+            estimateMinutes: estimateMinutes,
+          ));
+          return factoryResult == null
+              ? _task(id: 'task-new', title: title, categoryId: categoryId)
+              : factoryResult!();
+        },
+  );
 
   DayPlanEntity seedPlan(List<PlannedBlock> blocks) {
     final plan = AgentDomainEntity.dayPlan(
@@ -543,14 +544,15 @@ void main() {
       ).thenThrow(StateError('no template'));
       final logger = MockDomainLogger();
 
-      final created = await actions(
-        taskAgentService: taskAgentService,
-        domainLogger: logger,
-      ).createTaskForBlock(
-        agentId: _agentId,
-        dayId: _dayId,
-        blockId: 'block-plain',
-      );
+      final created =
+          await actions(
+            taskAgentService: taskAgentService,
+            domainLogger: logger,
+          ).createTaskForBlock(
+            agentId: _agentId,
+            dayId: _dayId,
+            blockId: 'block-plain',
+          );
 
       expect(blockOf(created.plan, 'block-plain').taskId, 'task-new');
       verify(

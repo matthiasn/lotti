@@ -147,9 +147,16 @@ class DayAgentTaskProposals {
     String? taskId;
     if (create) {
       final title = args['title'] as String;
+      final categoryId = args['categoryId'] as String;
+      // The category may have gone while the proposal waited.
+      final identity = await reads.requireIdentity(proposal.agentId);
+      await _requireCategory(categoryId, identity.allowedCategoryIds);
       final task = await blockActions.createTask(
+        // Derived from the proposal: a Create retried after a failed
+        // verdict write finds the task it made instead of making another.
+        id: const Uuid().v5(Namespace.nil.value, proposal.id),
         title: title,
-        categoryId: args['categoryId'] as String,
+        categoryId: categoryId,
         estimateMinutes: args['estimateMinutes'] as int?,
         due: switch (args['due']) {
           final String due => DateTime.tryParse(due),

@@ -44,6 +44,7 @@ typedef DayAgentTaskFactory = Future<Task?> Function({
   int? estimateMinutes,
   DateTime? due,
   String? profileId,
+  String? id,
 });
 
 /// Backend implementation for Daily OS capture and reconcile tools.
@@ -768,8 +769,10 @@ Future<Task?> defaultDayAgentTaskFactory({
   int? estimateMinutes,
   DateTime? due,
   String? profileId,
+  String? id,
 }) {
   return getIt<PersistenceLogic>().createTaskEntry(
+    id: id,
     data: TaskData(
       status: TaskStatus.open(
         id: _uuid.v4(),
