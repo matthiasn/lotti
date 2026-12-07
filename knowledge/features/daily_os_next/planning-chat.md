@@ -106,6 +106,7 @@ as the `<day_chat>` prompt section:
 | `appointments` | the day's events still on, by start |
 | `leftovers` | the previous day's carry-over, once that day has begun |
 | `openTasks` | the user's open work as the capture wake's corpus has it — overdue and due first, then in progress — with estimates and blockers (`buildTaskCorpusSnapshot`) |
+| `fitsAvailable` | the `openTasks` ids, in order, whose estimates fit the working minutes left once appointments are taken out; blocked and unsized tasks skipped |
 | `planCommitted`, `plan` | the day plan as it stands |
 
 The prompt's day-chat rules tell the planner to act before it answers:
@@ -119,11 +120,36 @@ Where they disagree with the general planning guidance, the chat rules win:
   `create_task_from_phrase` makes one.
 - **What the user names is the plan.** Other open work, even a task due that
   day, goes in the reply's one question rather than in the plan. When they
-  name nothing, the planner plans from `openTasks` until capacity is full.
+  name nothing, the planner plans exactly `fitsAvailable`.
 - **No invented times, no redrafting to fit.** A task has a fixed time only
   when the user gave one or an appointment carries it; a day over capacity is
-  said in the reply, not redrafted. The strategy keeps the
-first non-empty reply and refuses a second; the workflow writes it as an
+  said in the reply, not redrafted.
+- **A change to what the plan lacks is asked about**, never made to
+  something else in its place.
+
+The model broke the first three however plainly the prompt put them, so a chat
+draft is checked before it is written (`DayChatContext.checkDraft`, called by
+`DayAgentStrategy`, which refuses the call with the reason):
+
+- `askedFor` says which request the draft answers: `named` or `dayPlanned`.
+- For `named`, every task block quotes in `userWords` the user's words that
+  asked for it. The quote must occur in one of their chat turns and share a
+  word (by its first four letters) with the task's own title, so "let's plan
+  tomorrow" carries nothing in.
+- For `dayPlanned`, every task block comes from `fitsAvailable`.
+- A block with a `userTime` — the time the user gave it — starts then.
+
+`blocks` is read as the writer reads it (`objectListArg`, so a JSON-encoded
+string counts); what it cannot read is left for the writer to refuse.
+
+A reply that follows no plan change in the wake — no draft, no proposal — is
+held once rather than delivered: the model is told to make the change first if
+one was asked for, and a later `reply_to_user` replaces it; if it only
+answered a question, the held reply stands. It is held, not refused, so a
+forced last request cannot end the wake with no answer.
+
+The strategy keeps one reply (a held one may be replaced once); the workflow
+writes it as an
 `action` row with `toolName: reply_to_user`, the wake's run key and
 `operationId` set to the first answered turn, under ids derived from the run
 (`dayChatReplyId`), so a retried write lands once. A chat wake that stops
