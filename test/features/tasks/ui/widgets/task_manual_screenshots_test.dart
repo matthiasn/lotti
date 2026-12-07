@@ -201,7 +201,7 @@ Voer de voedertest uit, voeg de telemetrieafbeelding toe en vraag daarna toestem
 );
 
 /// The skill the AI menu offers: the photo inspection in the manual, the
-/// prompt in a social clip, whose narrator hands her task to a programmer.
+/// prompt in a social clip, whose narrator hands her task to a coding agent.
 final AiConfigSkill _manualOfferedSkill = demoAiSkills(
   manualDemoSeedText,
   manualDemoNow,

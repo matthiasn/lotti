@@ -34,7 +34,7 @@
     },
     {
       "id": "proposal",
-      "say": "Ten seconds later, there's my list. It suggests a title, a due date, a checklist.",
+      "say": "Ten seconds later, there's my task. It suggests a title, a due date, a checklist.",
       "layout": "corner", "scene": "park",
       "ui": "task_agent_suggestions_mobile_dark.png", "focus": [0.012, 0.033, 0.976, 0.205], "voice": "agent"
     },
@@ -46,7 +46,7 @@
     },
     {
       "id": "handoff",
-      "say": "Then one more little message: turn this into instructions for the programmer. Copy.",
+      "say": "Then one more little message: turn this into instructions for a coding agent. Copy.",
       "layout": "corner", "scene": "park",
       "ui": "ai_skills_mobile_dark.png", "focus": [0.01, 0.73, 0.98, 0.265], "voice": "agent"
     },
@@ -57,7 +57,9 @@
       "logos": [
         {"image": "logos/claude.svg", "name": "Claude"},
         {"image": "logos/antigravity.png", "name": "Antigravity"},
-        {"image": "logos/codex.svg", "name": "Codex"}
+        {"image": "logos/codex.svg", "name": "Codex"},
+        {"image": "logos/opencode.svg", "name": "OpenCode"},
+        {"image": "logos/pi.svg", "name": "Pi"}
       ]
     },
     {
