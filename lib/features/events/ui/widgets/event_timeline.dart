@@ -278,7 +278,11 @@ class _PhotoFooter extends StatelessWidget {
 /// ratio. An event's timeline is not lazy, so every photo linked to it is
 /// decoded at once: at camera resolution, forty of them held close to two
 /// gigabytes of pixels and the phone killed the app.
-class EventTimelinePhotoThumbnail extends StatelessWidget {
+///
+/// Once a picture has been shown it stays: a decode at another size — the
+/// row resized across a [decodeStep], the screen's pixel ratio changed —
+/// keeps the frame on screen until its replacement has one.
+class EventTimelinePhotoThumbnail extends StatefulWidget {
   const new({required this.photo, required this.extent, super.key});
 
   final EventPhoto photo;
@@ -316,15 +320,28 @@ class EventTimelinePhotoThumbnail extends StatelessWidget {
   }
 
   @override
+  State<EventTimelinePhotoThumbnail> createState() =>
+      _EventTimelinePhotoThumbnailState();
+}
+
+class _EventTimelinePhotoThumbnailState
+    extends State<EventTimelinePhotoThumbnail> {
+  /// Whether a picture has been shown. `Image` reports no frame again for
+  /// each new decode even while `gaplessPlayback` still paints the last one,
+  /// so the fill is told apart from a reload by this, not by the frame.
+  bool _shown = false;
+
+  @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
-    final decodeExtent = decodeExtentFor(
+    final extent = widget.extent;
+    final decodeExtent = EventTimelinePhotoThumbnail.decodeExtentFor(
       extent,
       MediaQuery.devicePixelRatioOf(context),
     );
     final placeholder = SizedBox(
       width: extent,
-      height: extent * placeholderAspect,
+      height: extent * EventTimelinePhotoThumbnail.placeholderAspect,
       child: ColoredBox(color: tokens.colors.background.level03),
     );
     return ClipRRect(
@@ -334,7 +351,7 @@ class EventTimelinePhotoThumbnail extends StatelessWidget {
         child: Image(
           // `fit` bounds both edges and keeps the picture's own shape.
           image: ResizeImage(
-            photo.image,
+            widget.photo.image,
             width: decodeExtent,
             height: decodeExtent,
             policy: ResizeImagePolicy.fit,
@@ -343,8 +360,10 @@ class EventTimelinePhotoThumbnail extends StatelessWidget {
           // A changed decode size keeps the shown picture until the new one
           // has a frame.
           gaplessPlayback: true,
-          frameBuilder: (context, child, frame, _) =>
-              frame == null ? placeholder : child,
+          frameBuilder: (context, child, frame, _) {
+            if (frame != null) _shown = true;
+            return _shown ? child : placeholder;
+          },
           errorBuilder: (context, error, stackTrace) => placeholder,
         ),
       ),

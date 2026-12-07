@@ -33,6 +33,27 @@ class _PendingImageProvider extends ImageProvider<_PendingImageProvider> {
   ) => OneFrameImageStreamCompleter(frame.future);
 }
 
+/// An image whose successive loads — one per decode size — answer with
+/// [frames] in order.
+class _SequencedImageProvider extends ImageProvider<_SequencedImageProvider> {
+  new(this.frames);
+
+  final List<Future<ImageInfo>> frames;
+
+  /// How many loads have been asked for.
+  int loads = 0;
+
+  @override
+  Future<_SequencedImageProvider> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture<_SequencedImageProvider>(this);
+
+  @override
+  ImageStreamCompleter loadImage(
+    _SequencedImageProvider key,
+    ImageDecoderCallback decode,
+  ) => OneFrameImageStreamCompleter(frames[loads++]);
+}
+
 void main() {
   late ui.Image landscape;
   late ui.Image portrait;
@@ -492,11 +513,47 @@ void main() {
       expect(thumbnail(tester), const Size(200, 150));
     });
 
-    testWidgets('a new decode size keeps the shown picture until the next '
-        'one has a frame', (tester) async {
-      await pumpTimeline(tester, [photoOf(landscape)]);
+    testWidgets('a decode at a new size keeps the shown picture until the '
+        'next one has a frame', (tester) async {
+      final second = Completer<ImageInfo>();
+      final source = _SequencedImageProvider([
+        SynchronousFuture(ImageInfo(image: landscape.clone())),
+        second.future,
+      ]);
+      final entry = EventTimelineEntry(
+        timeLabel: '19:05',
+        kind: EventTimelineKind.photo,
+        entryId: 'photo-1',
+        photos: [EventPhoto(source)],
+      );
+      await pumpTimeline(tester, [entry]);
+      final firstDecode =
+          (tester.widget<Image>(find.byType(Image)).image as ResizeImage).width;
+      expect(tester.widget<RawImage>(find.byType(RawImage)).image, isNotNull);
 
-      expect(tester.widget<Image>(find.byType(Image)).gaplessPlayback, isTrue);
+      // A wider row: a larger thumbnail, so another decode — still pending.
+      await pumpTimeline(tester, [entry], width: 1000);
+      await tester.pump();
+      final secondDecode =
+          (tester.widget<Image>(find.byType(Image)).image as ResizeImage).width;
+      expect(secondDecode, greaterThan(firstDecode!));
+      expect(source.loads, 2);
+
+      // The picture already shown is still painted; no fill took its place.
+      expect(tester.widget<RawImage>(find.byType(RawImage)).image, isNotNull);
+      expect(
+        find.descendant(
+          of: find.byType(EventTimelinePhotoThumbnail),
+          matching: find.byType(ColoredBox),
+        ),
+        findsNothing,
+      );
+
+      // The new frame replaces it in place.
+      second.complete(ImageInfo(image: portrait.clone()));
+      await tester.pump();
+      await tester.pump();
+      expect(thumbnail(tester), const Size(150, 200));
     });
 
     testWidgets('each photo of a row gets its own thumbnail, stacked', (
