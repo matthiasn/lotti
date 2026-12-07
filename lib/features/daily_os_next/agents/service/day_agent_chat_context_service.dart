@@ -86,7 +86,9 @@ class DayChatContext {
   ///   or asked to have the day planned (`dayPlanned`), so a named day cannot
   ///   pass as a planned one by quoting nothing;
   /// - for `named`, a task block quotes, in `userWords`, the user's words
-  ///   that asked for it; for `dayPlanned`, it comes from [fitsAvailable];
+  ///   that asked for it, and those words name the task — share a word with
+  ///   its title — so "let's plan tomorrow" cannot carry any task in; for
+  ///   `dayPlanned`, it comes from [fitsAvailable];
   /// - a block with a `userTime`, the time they gave it, starts then.
   String? checkDraft(Map<String, dynamic> args) {
     // Read as the writer reads it — models send the array JSON-encoded in a
@@ -133,7 +135,8 @@ class DayChatContext {
     final unasked = [
       for (final block in blocks)
         if (named
-            ? !_quotes(said, _words(block['userWords']))
+            ? !_quotes(said, _words(block['userWords'])) ||
+                  !_names(_words(block['userWords']), _titleOf(block))
             : !fits.contains(block['taskId']))
           '"${block['title'] ?? block['taskId']}"',
     ];
@@ -157,6 +160,24 @@ class DayChatContext {
       text.contains('T') ? text.substring(text.indexOf('T')) : text,
     );
     return match == null ? null : '${match[1]!.padLeft(2, '0')}:${match[2]}';
+  }
+
+  /// The task's own title, not the one the model wrote on the block.
+  String _titleOf(Map<dynamic, dynamic> block) {
+    for (final task in openTasks) {
+      if (task['taskId'] == block['taskId']) return _words(task['title']);
+    }
+    return _words(block['title']);
+  }
+
+  /// Whether [words] share a word with [title], by its first four letters so
+  /// "migrate" names "migration"; shorter words name nothing.
+  static bool _names(String words, String title) {
+    Set<String> stems(String text) => {
+      for (final word in text.split(' '))
+        if (word.length >= 4) word.substring(0, 4),
+    };
+    return stems(words).intersection(stems(title)).isNotEmpty;
   }
 
   static bool _quotes(List<String> said, String words) =>

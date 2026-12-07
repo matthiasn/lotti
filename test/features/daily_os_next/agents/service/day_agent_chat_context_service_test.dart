@@ -338,6 +338,19 @@ void main() {
         ], askedFor: 'named'),
       );
       expect(refusal, contains('"Client call"'));
+      // Words the user said that do not name the task carry nothing in.
+      expect(
+        named.checkDraft(
+          draft([
+            {
+              'taskId': 'review',
+              'title': 'Plan tomorrow',
+              'userWords': 'then the',
+            },
+          ], askedFor: 'named'),
+        ),
+        contains('"Plan tomorrow"'),
+      );
       expect(refusal, contains('"Security review"'));
       expect(refusal, isNot(contains('"Send the invoice"')));
     });
