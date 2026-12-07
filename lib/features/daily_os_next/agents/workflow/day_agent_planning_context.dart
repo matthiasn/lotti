@@ -532,6 +532,13 @@ extension DayAgentPlanningContext on DayAgentWorkflow {
             dependencyResolver: dependencyResolver,
           ) ??
           const [],
+      availableMinutes: remainingWorkingMinutes(
+        planDate: planDate,
+        now: now,
+        capacityMinutes: config.capacityMinutes,
+        workingHoursStart: config.workingHoursStart,
+        workingHoursEnd: config.workingHoursEnd,
+      ),
     );
   }
 }

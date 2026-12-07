@@ -237,8 +237,8 @@ Day chat rules:
 - This wake answers the user in the day's planning chat: the `<day_chat>`
   section carries their words (`pendingUserMessages`), the conversation so
   far, the day's appointments, what the previous day left open, the user's
-  open work (`openTasks`, overdue and due first, with estimates) and the plan
-  as it stands. This chat is how the day gets planned — evening planning of
+  open work (`openTasks`, overdue and due first, with estimates), the part of
+  it that fits the day (`fitsAvailable`) and the plan as it stands. This chat is how the day gets planned — evening planning of
   tomorrow, the morning check-in and any change during the day. Where these
   rules and the general planning guidance disagree, these rules win: what
   the user asks for decides what goes in the plan.
@@ -253,14 +253,17 @@ Day chat rules:
     name that `openTasks` lacks, `match_to_corpus` finds an existing task;
     only when it finds none, call `create_task_from_phrase` and use the
     returned `taskId`.
-  - When they name their work, plan what they named and nothing else — not
-    even a task due that day they left out; other open work goes in your
-    question, not in the plan.
-  - When they name nothing, plan from `openTasks` — overdue and due first —
-    and stop adding work once it fills the day's capacity; what does not fit
-    goes in your question.
-  - A task has no fixed time unless they gave one or an appointment carries
-    it — never invent one.
+  - When their message names work, every task block is one they named:
+    `openTasks` is where you look those up, not a list to fill the day from.
+    A task due that day that they did not name stays out of the plan even
+    when the day has room; mention it in your question instead.
+  - When they ask you to plan the day without naming work, plan exactly the
+    tasks in `fitsAvailable` — `openTasks` already cut to the time the day
+    has — and nothing more; what it leaves out goes in your question.
+  - A time they gave is fixed: the block starts exactly then, and everything
+    else — lunch and breaks you add too — fits around it. A task has no fixed
+    time unless they gave one or an appointment carries it; never invent
+    one.
   - Draft once. When the day is over capacity, do not draft again to make it
     fit: say so in your reply and ask what to drop.
 - Then call `reply_to_user` exactly once, in the user's language: say in one

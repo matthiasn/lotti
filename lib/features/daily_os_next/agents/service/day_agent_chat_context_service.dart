@@ -24,6 +24,7 @@ class DayChatContext {
     required this.appointments,
     required this.leftovers,
     this.openTasks = const [],
+    this.availableMinutes,
     this.preferredName,
     this.plan,
   });
@@ -44,6 +45,33 @@ class DayChatContext {
   /// estimates, as the capture wake's task corpus carries it: what the
   /// planner plans from when the user names nothing, and sizes blocks by.
   final List<Map<String, Object?>> openTasks;
+
+  /// The working minutes left in the day, before [appointments]; null when
+  /// the day has none left to plan.
+  final int? availableMinutes;
+
+  /// The ids of [openTasks], in their order, whose estimates fit the time
+  /// [availableMinutes] leaves once [appointments] are taken out: what a
+  /// "plan my day" request drafts. Worked out here because the model, left
+  /// to add up estimates itself, overfills the day. A blocked or unsized
+  /// task is skipped, since neither can be placed with confidence.
+  List<String> get fitsAvailable {
+    final available = availableMinutes;
+    if (available == null) return const [];
+    var left = available;
+    for (final appointment in appointments) {
+      left -= appointment.end.difference(appointment.start).inMinutes;
+    }
+    final fits = <String>[];
+    for (final task in openTasks) {
+      if (task['blockedBy'] != null) continue;
+      if (task['estimateMinutes'] case final int minutes when minutes <= left) {
+        fits.add(task['taskId']! as String);
+        left -= minutes;
+      }
+    }
+    return fits;
+  }
 
   /// The name the user asked to be addressed by (*Settings → Daily OS*),
   /// when they set one.
@@ -80,6 +108,7 @@ class DayChatContext {
           {'taskId': leftover.taskId, 'title': leftover.title},
       ],
       'openTasks': openTasks,
+      'fitsAvailable': fitsAvailable,
       'planCommitted': planCommitted,
       'plan': plan == null
           ? null
@@ -128,6 +157,7 @@ class DayAgentChatContextService {
     required List<String> pendingMessageIds,
     required DayPlanEntity? plan,
     List<Map<String, Object?>> openTasks = const [],
+    int? availableMinutes,
   }) async {
     final pendingIds = pendingMessageIds.toSet();
     final messages = await loadAgentChatMessages(
@@ -147,6 +177,7 @@ class DayAgentChatContextService {
       appointments: await _appointments(planDate),
       leftovers: await _leftovers(planDate, now),
       openTasks: openTasks,
+      availableMinutes: availableMinutes,
       preferredName: await _preferredName(),
       plan: plan,
     );
