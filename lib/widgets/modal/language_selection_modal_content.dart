@@ -150,13 +150,16 @@ class LanguageSelectionModalContent extends ConsumerWidget {
 /// [LanguageSelectionModalContent] with [initialLanguageCode] pinned on top.
 /// [onSelected] receives the picked language's code, or null when the user
 /// clears it, and the sheet closes once it has run. The one way a task, an
-/// event and a category pick their language, so the pickers cannot drift.
+/// event, a goal and a category pick their language, so the pickers cannot
+/// drift.
+///
+/// The body is inset only top and bottom: its rows carry their own side
+/// padding, so their hover runs from edge to edge of the sheet.
 Future<void> showLanguageSelectionModal({
   required BuildContext context,
   required String? initialLanguageCode,
   required Future<void> Function(String? languageCode) onSelected,
   required EdgeInsets headerPadding,
-  EdgeInsets? padding,
 }) async {
   final searchQuery = ValueNotifier<String>('');
   final searchController = TextEditingController();
@@ -172,7 +175,9 @@ Future<void> showLanguageSelectionModal({
           queryNotifier: searchQuery,
         ),
       ),
-      padding: padding,
+      padding: EdgeInsets.symmetric(
+        vertical: context.designTokens.spacing.step5,
+      ),
       builder: (BuildContext modalContext) {
         return LanguageSelectionModalContent(
           initialLanguageCode: initialLanguageCode,

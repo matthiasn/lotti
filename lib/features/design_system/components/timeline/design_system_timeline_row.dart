@@ -66,8 +66,10 @@ class DesignSystemTimelineTile extends StatelessWidget {
 ///
 /// The rail runs from just below the tile to just above the next row's
 /// tile, so stacked rows read as one continuous line through time; [last]
-/// ends it, at the end of a section. Rows sit on the page itself — no card, no divider —
-/// which is what lets a timeline be the page rather than one more box on it.
+/// ends it, at the end of a section. A row draws no card or divider of its
+/// own: the timeline holds a run of rows in one card — a
+/// `DesignSystemSectionCard`, or `DesignSystemTimelineCardSlice`s when its
+/// list builds lazily.
 ///
 /// [semanticsLabel] is required and must not be blank: a row is often only
 /// a glyph and fragments of text, and a screen reader must hear one sentence

@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/event_status.dart';
+import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/components/context_menus/design_system_context_menu.dart';
+import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
 import 'package:lotti/features/design_system/components/timeline/design_system_timeline_row.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/events/ui/model/event_view_data.dart';
@@ -12,6 +14,7 @@ import 'package:lotti/features/events/ui/widgets/event_photo_gallery.dart';
 import 'package:lotti/features/events/ui/widgets/event_star_rating.dart';
 import 'package:lotti/features/events/ui/widgets/event_timeline.dart';
 import 'package:lotti/features/journal/ui/widgets/time_span_bar.dart';
+import 'package:lotti/features/tasks/ui/linked_tasks/linked_task_row.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../test_utils.dart';
@@ -270,7 +273,7 @@ void main() {
 
       expect(find.text('Timeline'), findsOneWidget);
       final caption = tester.widget<Text>(find.text('The reveal moment.'));
-      expect(caption.style?.fontStyle, FontStyle.italic);
+      expect(caption.style?.fontStyle, isNot(FontStyle.italic));
       expect(find.text("Anna's speech."), findsOneWidget);
       expect(find.byIcon(LottiIcons.playCircled), findsOneWidget);
       expect(find.text('Voice note · 0:42'), findsOneWidget);
@@ -333,46 +336,50 @@ void main() {
       },
     );
 
-    testWidgets('renders tasks with done/undone states and due labels', (
-      tester,
-    ) async {
-      await pumpEventScreen(
-        tester,
-        EventDetailView(data: buildEventDetailData()),
-        size: _tallMobile,
-      );
-      expect(find.text('Tasks'), findsOneWidget);
-      expect(find.text('Book the venue'), findsOneWidget);
-      expect(find.text('Share the album'), findsOneWidget);
-      expect(find.text('Due Fri'), findsOneWidget);
-      expect(find.byIcon(LottiIcons.confirmCircled), findsOneWidget);
-      expect(find.byIcon(LottiIcons.radioUnselected), findsOneWidget);
-    });
+    testWidgets(
+      'renders tasks as the task page renders linked tasks: one card, '
+      'divided rows with their status glyphs',
+      (tester) async {
+        await pumpEventScreen(
+          tester,
+          EventDetailView(data: buildEventDetailData()),
+          size: _tallMobile,
+        );
+        expect(find.text('Tasks'), findsOneWidget);
 
-    testWidgets('renders a task status label in its status colour', (
-      tester,
-    ) async {
-      await pumpEventScreen(
-        tester,
-        EventDetailView(
-          data: buildEventDetailData(
-            tasks: const [
-              EventTaskRef(
-                title: 'Confirm caterer',
-                done: false,
-                statusLabel: 'IN PROGRESS',
-                statusColor: Color(0xFF22C55E),
-              ),
-            ],
-          ),
-        ),
-        size: _tallMobile,
-      );
-
-      expect(find.text('Confirm caterer'), findsOneWidget);
-      final statusText = tester.widget<Text>(find.text('IN PROGRESS'));
-      expect(statusText.style?.color, const Color(0xFF22C55E));
-    });
+        final rows = tester
+            .widgetList<LinkedTaskRow>(find.byType(LinkedTaskRow))
+            .toList();
+        expect(
+          rows.map((row) => row.data.task.data.title),
+          ['Book the venue', 'Share the album'],
+        );
+        expect(rows.every((row) => !row.manageMode), isTrue);
+        // Both rows share one section card, a divider between them.
+        final card = find.ancestor(
+          of: find.byType(LinkedTaskRow).first,
+          matching: find.byType(DesignSystemSectionCard),
+        );
+        expect(card, findsOneWidget);
+        expect(
+          find.descendant(of: card, matching: find.byType(LinkedTaskRow)),
+          findsNWidgets(2),
+        );
+        expect(
+          find.descendant(of: card, matching: find.byType(DesignSystemDivider)),
+          findsOneWidget,
+        );
+        // Each glyph carries its own task's status.
+        final glyphs = tester
+            .widgetList<StatusGlyph>(
+              find.descendant(of: card, matching: find.byType(StatusGlyph)),
+            )
+            .map((glyph) => glyph.status)
+            .toList();
+        expect(glyphs.first, isA<TaskDone>());
+        expect(glyphs.last, isA<TaskOpen>());
+      },
+    );
 
     testWidgets('renders tasks in both one- and two-column layouts', (
       tester,
@@ -897,9 +904,9 @@ void main() {
         tester,
         EventDetailView(
           data: buildEventDetailData(
-            tasks: const [
-              EventTaskRef(id: 'task-1', title: 'Book the venue', done: true),
-              EventTaskRef(id: 'task-2', title: 'Share the album', done: false),
+            tasks: [
+              eventTestTask(id: 'task-1', title: 'Book the venue', done: true),
+              eventTestTask(id: 'task-2', title: 'Share the album'),
             ],
           ),
           onOpenTask: opened.add,
@@ -912,25 +919,6 @@ void main() {
       await tester.tap(find.text('Share the album'));
       await tester.pump();
       expect(opened, ['task-2']);
-    });
-
-    testWidgets('a linked task row without an id stays static', (tester) async {
-      var opens = 0;
-      await pumpEventScreen(
-        tester,
-        EventDetailView(
-          data: buildEventDetailData(
-            tasks: const [EventTaskRef(title: 'No id task', done: false)],
-          ),
-          onOpenTask: (_) => opens++,
-        ),
-        size: _tallMobile,
-      );
-
-      expect(find.byIcon(LottiIcons.chevronRight), findsNothing);
-      await tester.tap(find.text('No id task'));
-      await tester.pump();
-      expect(opens, 0);
     });
 
     group('bottom bar', () {

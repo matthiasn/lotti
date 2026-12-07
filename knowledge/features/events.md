@@ -65,7 +65,7 @@ flowchart TD
     subgraph Detail
       EC[entryControllerProvider] --> DP[EventDetailPage]
       RLE[resolvedOutgoingLinkedEntriesProvider] --> DP
-      DP -->|eventTimelineEntryFor<br/>eventTaskRefFor| DV[EventDetailView]
+      DP -->|eventTimelineEntryFor<br/>linked Task entities| DV[EventDetailView]
       DP -->|bottomBar| BAR[EntryActionBar<br/>add a task · record · Add sheet]
     end
 
@@ -179,8 +179,8 @@ is the language its record is kept in; the event agent sets it from the first
 voice memo (see [project and event agents](agents/project-and-event-agents.md#setting-the-language))
 and the user can change or clear it at any time. Set, it is a pill named in
 the reader's locale (`SupportedLanguage.localizedName`) that opens the shared
-language picker (`showLanguageSelectionModal`, the one tasks and categories
-use); unset, a "+ Language" chip does, as the category's does. The pick goes
+language picker (`showLanguageSelectionModal`, the one tasks, goals and
+categories use, its rows running edge to edge of the sheet); unset, a "+ Language" chip does, as the category's does. The pick goes
 through `EntryController.updateEventLanguage` as the user's
 (`languageSource: user`), which the agent never overrides; clearing hands it
 back to the agent.
@@ -272,14 +272,24 @@ recording), a `time · kind` meta line, the words as `FoldedWords`, a recording
 as the light `RecordingPlayback` with its `RecordingTranscript`, a recorded
 span as its `TimeSpanBar`, one spoken sentence per row, and the whole row as
 the door to its entry (`onOpenTimelineEntry`, inert without one). A recording
-missing its span labels reads as a note.
+missing its span labels reads as a note. The rows sit in one
+`DesignSystemSectionCard`, as a goal's day and a person's section hold theirs,
+so the timeline is the same card material as the rest of the page.
+
+**The Tasks section is the task page's linked-tasks card.** Each linked `Task`
+is a `LinkedTaskRow` (status glyph, title, chevron; never manage mode) in one
+`DesignSystemSectionCard`, divided by `DesignSystemDivider`, and opens through
+`onOpenTask`. A task therefore looks the same on an event as on the task it is
+linked to.
 
 What stays the event's own is the photo: a photo row carries the picture in
 its footer as an **uncropped thumbnail** (`EventTimelinePhotoThumbnail`) —
 the whole photo fitted into a square whose edge is 40 % of the row, held
 between 112 and 200 logical pixels, so a landscape photo is that wide and
 shorter and a portrait one that tall and narrower. Beside it, to the right,
-its caption is the photo's **one-line summary** — the `oneLiner` of its
+its caption, in the words' own tier (`FoldedWords.wordsStyle`, the
+`bodySmall` a task's transcripts and AI results wear), is the photo's
+**one-line summary** — the `oneLiner` of its
 newest image analysis (`imageAnalysisOneLiner`, the same source the journal's
 collapsed image row uses), falling back to the user's note — held to four
 lines. Until the picture has a frame, and when it fails to load, a neutral

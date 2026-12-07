@@ -478,20 +478,6 @@ void main() {
     });
   });
 
-  group('eventTaskRefFor', () {
-    test('maps a Task to a task ref (open task is not done)', () {
-      final ref = eventTaskRefFor(testTask, dueLabel: 'Due Fri');
-      expect(ref, isNotNull);
-      expect(ref!.title, 'Add tests for journal page');
-      expect(ref.done, isFalse);
-      expect(ref.dueLabel, 'Due Fri');
-    });
-
-    test('returns null for non-task entries', () {
-      expect(eventTaskRefFor(testTextEntry), isNull);
-    });
-  });
-
   group('eventDetailDataFromEntities', () {
     ImageProvider fakeImage(JournalImage image) => NetworkImage(image.meta.id);
 
@@ -542,7 +528,8 @@ void main() {
       expect(data.whenLabel, isNotNull);
       // photo + note + audio map to the timeline; the task does not.
       expect(data.timeline, hasLength(3));
-      expect(data.tasks.single.title, 'Add tests for journal page');
+      // The linked task itself, for the task page's own linked-task row.
+      expect(data.tasks.single, same(testTask));
       // No coverArtId → the first linked image is the cover.
       expect(
         (data.card.coverImage! as NetworkImage).url,
@@ -619,14 +606,6 @@ void main() {
 
       // Splitting the combined pattern must not lose the date half.
       expect(data.whenLabel, 'Tue, 12 May 2026 · <clock>');
-    });
-
-    test('formats a linked task due date in the tasks section', () {
-      final dueTask = testTask.copyWith(
-        data: testTask.data.copyWith(due: DateTime(2026, 6, 25)),
-      );
-      final data = detail(_event(), [dueTask]);
-      expect(data.tasks.single.dueLabel, '25 Jun');
     });
 
     test('uses the image matching coverArtId as the cover', () {
