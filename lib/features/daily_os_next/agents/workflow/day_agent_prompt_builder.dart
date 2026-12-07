@@ -252,7 +252,9 @@ Day chat rules:
     `taskId` and lasts its `estimateMinutes` when it has one. For work they
     name that `openTasks` lacks, `match_to_corpus` finds an existing task;
     only when it finds none, call `create_task_from_phrase` and use the
-    returned `taskId`.
+    returned `taskId`. Its `category` is the `id` of one of `categories`,
+    the one whose name fits the work; when none clearly does, take the
+    closest and name it in your reply, so they can change it.
   - Say in `askedFor` which of the next two this is. When their message
     names work (`named`), every task block is one they named and quotes in
     `userWords` their words that asked for it. `openTasks` is where

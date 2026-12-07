@@ -22,6 +22,7 @@ void main() {
             pendingMessageIds: ['msg-1'],
             plan: any(named: 'plan'),
             openTasks: any(named: 'openTasks'),
+            allowedCategoryIds: any(named: 'allowedCategoryIds'),
             availableMinutes: any(named: 'availableMinutes'),
           ),
         ).thenAnswer(
@@ -177,6 +178,8 @@ void main() {
             pendingMessageIds: ['msg-1'],
             plan: any(named: 'plan'),
             openTasks: corpus,
+            // The categories a new task may go in follow the agent's own.
+            allowedCategoryIds: const <String>{},
             availableMinutes: any(named: 'availableMinutes'),
           ),
         ).called(1);
@@ -203,6 +206,7 @@ void main() {
             pendingMessageIds: any(named: 'pendingMessageIds'),
             plan: any(named: 'plan'),
             openTasks: any(named: 'openTasks'),
+            allowedCategoryIds: any(named: 'allowedCategoryIds'),
             availableMinutes: any(named: 'availableMinutes'),
           ),
         );

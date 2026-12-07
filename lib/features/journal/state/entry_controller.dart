@@ -18,7 +18,9 @@ import 'package:lotti/classes/membership_list.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
+import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/ai/state/ai_config_initialization.dart';
+import 'package:lotti/features/journal/create/create_entry.dart';
 import 'package:lotti/features/journal/model/entry_state.dart';
 import 'package:lotti/features/journal/repository/app_clipboard_service.dart';
 import 'package:lotti/features/journal/repository/clipboard_images.dart';
@@ -245,9 +247,42 @@ class EntryController extends AsyncNotifier<EntryState?> {
   /// checklists and their items, and the project link of a moved task whose
   /// project is not in the new category ([EntryCategoryMove]). The move is
   /// recorded first, so one the app dies in is finished at the next start.
-  /// Returns whether this entry's own write landed.
-  Future<bool> updateCategoryId(String? categoryId) =>
-      ref.read(entryCategoryMoveProvider).move(id, categoryId);
+  /// A task given its first category gets that category's default task
+  /// agent, as it would have had it been created there, unless it has an
+  /// agent already. Returns whether this entry's own write landed.
+  Future<bool> updateCategoryId(String? categoryId) async {
+    final before = state.value?.entry;
+    final landed = await ref
+        .read(entryCategoryMoveProvider)
+        .move(id, categoryId);
+    if (landed &&
+        categoryId != null &&
+        before is Task &&
+        before.meta.categoryId == null) {
+      await _assignFirstCategoryAgent();
+    }
+    return landed;
+  }
+
+  /// The category's default agent for this task, now that it has a
+  /// category. A failure is logged: the category itself has landed.
+  Future<void> _assignFirstCategoryAgent() async {
+    final service = ref.read(taskAgentServiceProvider);
+    final logger = ref.read(domainLoggerProvider);
+    try {
+      if (await service.getTaskAgentForTask(id) != null) return;
+      final task = await _fetch();
+      if (task is! Task) return;
+      await autoAssignCategoryAgentWith(service, task, domainLogger: logger);
+    } catch (error, stackTrace) {
+      logger.error(
+        LogDomain.agentWorkflow,
+        error,
+        stackTrace: stackTrace,
+        message: 'Failed to assign the agent of a task first given a category',
+      );
+    }
+  }
 
   Future<JournalEntity?> _fetch() async {
     return _journalDb.journalEntityById(id);

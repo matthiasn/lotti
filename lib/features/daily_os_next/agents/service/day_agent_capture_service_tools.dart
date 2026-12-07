@@ -130,13 +130,18 @@ extension _DayAgentCaptureToolHandlers on DayAgentCaptureService {
     }
     final now = clock.now();
     final category = await journalDb.getCategoryById(categoryId);
+    if (category == null || category.deletedAt != null) {
+      throw DayAgentCaptureException(
+        'category $categoryId does not exist; use the id of a listed category',
+      );
+    }
     final task = await _taskFactory(
       title: phrase,
       categoryId: categoryId,
       now: now,
       estimateMinutes: _optionalInt(args['estimate']),
       due: _dueFromAnchor(_optionalString(args['dueAnchor']), now),
-      profileId: category?.defaultProfileId,
+      profileId: category.defaultProfileId,
     );
     if (task == null) {
       throw const DayAgentCaptureException('failed to create task');
