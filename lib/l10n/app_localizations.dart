@@ -9299,6 +9299,12 @@ abstract class AppLocalizations {
   /// **'Proposed changes'**
   String get dailyOsPlannerChatProposed;
 
+  /// No description provided for @dailyOsPlannerChatReadAloud.
+  ///
+  /// In en, this message translates to:
+  /// **'Read reply aloud'**
+  String get dailyOsPlannerChatReadAloud;
+
   /// No description provided for @dailyOsPlannerChatSending.
   ///
   /// In en, this message translates to:

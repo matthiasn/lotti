@@ -5660,6 +5660,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dailyOsPlannerChatProposed => 'Changements proposés';
 
   @override
+  String get dailyOsPlannerChatReadAloud => 'Lire la réponse à voix haute';
+
+  @override
   String get dailyOsPlannerChatSending => 'Planification…';
 
   @override

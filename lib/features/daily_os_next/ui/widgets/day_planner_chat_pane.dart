@@ -3,6 +3,10 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/day_plan.dart';
+import 'package:lotti/features/agents/state/agent_chat_projection.dart';
+import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
+import 'package:lotti/features/agents/ui/agent_internals_panel.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
 import 'package:lotti/features/agents/ui/chat/agent_chat_view.dart';
 import 'package:lotti/features/agents/ui/chat/agent_turn_failure_label.dart';
 import 'package:lotti/features/ai/state/subject_dictation_providers.dart';
@@ -10,11 +14,13 @@ import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/diff_row.dart';
+import 'package:lotti/features/design_system/components/buttons/design_system_icon_action.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/design_system/theme/typography_helpers.dart';
+import 'package:lotti/features/tts/cloud/tts_cloud_route.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -41,6 +47,16 @@ class DayPlannerChatPane extends ConsumerWidget {
       dayPlannerChatControllerProvider(day).notifier,
     );
     final diffs = ref.watch(pendingPlanDiffsProvider(day)).value ?? const [];
+    // The planner's replies read aloud in the voice its profile names, as
+    // the day briefing is — or the on-device one where that runs.
+    final voice = TtsCloudRoute.fromProfile(
+      ref
+          .watch(agentResolvedSetupProvider(dailyOsPlannerAgentId))
+          .value
+          ?.profile,
+      languageCode: Localizations.localeOf(context).languageCode,
+    );
+    final canSpeak = SummaryReadAloudButton.canSpeak(ref, voice);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -59,6 +75,16 @@ class DayPlannerChatPane extends ConsumerWidget {
                   style: tokens.typography.styles.subtitle.subtitle2.copyWith(
                     color: tokens.colors.text.highEmphasis,
                   ),
+                ),
+              ),
+              DesignSystemIconAction(
+                key: const Key('day_planner_chat_internals'),
+                tooltip: messages.aiInternalsTitle,
+                icon: LottiIcons.reasoning,
+                onPressed: () => AgentInternalsPanel.show(
+                  context: context,
+                  agentId: perDayAgentIdForDate(day),
+                  agentName: messages.dailyOsPlannerChatTitle,
                 ),
               ),
               if (onClose case final close?)
@@ -101,6 +127,24 @@ class DayPlannerChatPane extends ConsumerWidget {
             composerHint: messages.dailyOsPlannerChatHint,
             sendingLabel: messages.dailyOsPlannerChatSending,
             footer: _ProposedChanges(day: day, diffs: diffs),
+            attachmentBuilder: canSpeak
+                ? (context, message) =>
+                      message.role == AgentChatRole.agent &&
+                          message.text.trim().isNotEmpty
+                      ? Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: SummaryReadAloudButton(
+                            key: ValueKey(
+                              'day_planner_read_aloud:${message.id}',
+                            ),
+                            sourceId: 'day-planner-reply:${message.id}',
+                            text: message.text,
+                            cloudRoute: voice,
+                            playLabel: messages.dailyOsPlannerChatReadAloud,
+                          ),
+                        )
+                      : null
+                : null,
           ),
         ),
       ],

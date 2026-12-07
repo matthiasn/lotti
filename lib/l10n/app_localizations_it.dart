@@ -5644,6 +5644,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dailyOsPlannerChatProposed => 'Modifiche proposte';
 
   @override
+  String get dailyOsPlannerChatReadAloud => 'Leggi la risposta ad alta voce';
+
+  @override
   String get dailyOsPlannerChatSending => 'Sto pianificando…';
 
   @override

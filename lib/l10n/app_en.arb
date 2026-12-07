@@ -3825,6 +3825,7 @@
   "dailyOsPlannerChatHint": "Tell me what the day needs…",
   "dailyOsPlannerChatOpen": "Plan in chat",
   "dailyOsPlannerChatProposed": "Proposed changes",
+  "dailyOsPlannerChatReadAloud": "Read reply aloud",
   "dailyOsPlannerChatSending": "Planning…",
   "dailyOsPlannerChatTitle": "Planner",
   "dailyOsSettingsChooseModelDescription": "Override only the planner's thinking model.",

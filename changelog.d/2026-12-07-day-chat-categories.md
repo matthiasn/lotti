@@ -5,6 +5,12 @@
 - **Giving a task its first category starts that category's agent.** A task
   created without a category gets the category's default task agent once
   you pick one, as if it had been created there.
+- **The day planner pushes back.** When what you ask works against the
+  day, such as more work than time or a deadline left out, it still makes
+  the change, then says what it costs and offers one alternative.
+- **Hear the planner's replies, and see how it works.** Each reply in the
+  day planning chat can be read aloud, and the chat's header opens the
+  planner's internals.
 
 ### Fixed
 - **The day chat no longer flickers open on a wide screen without a model.**

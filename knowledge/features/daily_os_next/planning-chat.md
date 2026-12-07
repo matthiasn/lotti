@@ -130,6 +130,10 @@ Where they disagree with the general planning guidance, the chat rules win:
   said in the reply, not redrafted.
 - **A change to what the plan lacks is asked about**, never made to
   something else in its place.
+- **Pushback, once.** A request that works against the day — more work than
+  the time left, a deadline left out, a clashing fixed time — is still made,
+  and the reply says what it costs and offers one alternative; when the user
+  keeps their choice, the planner does not argue again.
 
 The model broke the first three however plainly the prompt put them, so a chat
 draft is checked before it is written (`DayChatContext.checkDraft`, called by
@@ -179,8 +183,12 @@ stateDiagram-v2
 `DayPlannerChatPane` is the shared `AgentChatView` over the day agent's turns
 (`voiceFirst`, so the composer is the recorder; its takes go through
 `settingsDefaultDictationTargetProvider`, the Settings default profile's
-transcription slot, never a discovered on-device engine), headed by the title and, when
-it can close itself, a close button. Under the thread, `_ProposedChanges`
+transcription slot, never a discovered on-device engine), headed by the title, an internals button
+(`AgentInternalsPanel` for the day's agent, `perDayAgentIdForDate`) and, when
+it can close itself, a close button. Each planner reply carries a read-aloud
+button (`SummaryReadAloudButton` through the view's `attachmentBuilder`)
+while read-aloud is switched on and a voice can speak: the planner profile's
+read-aloud model, as the day briefing uses, else the on-device voice. Under the thread, `_ProposedChanges`
 lists every pending change of `pendingPlanDiffsProvider(day)` as a `DiffRow`;
 Accept and Reject resolve that one change (`acceptDiff` / `revertDiff` with
 `PlanDiffChange.itemIndex`, its index among the stored change set's items) and

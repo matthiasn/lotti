@@ -2460,6 +2460,7 @@
   "dailyOsPlannerChatHint": "Dime qué necesita el día…",
   "dailyOsPlannerChatOpen": "Planifica en el chat",
   "dailyOsPlannerChatProposed": "Cambios propuestos",
+  "dailyOsPlannerChatReadAloud": "Leer la respuesta en voz alta",
   "dailyOsPlannerChatSending": "Planificando…",
   "dailyOsPlannerChatTitle": "Planificador",
   "dailyOsSettingsChooseModelDescription": "Anula solo el modelo de razonamiento del planificador.",

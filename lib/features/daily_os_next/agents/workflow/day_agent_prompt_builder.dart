@@ -280,7 +280,13 @@ Day chat rules:
   sees it beside the chat. When `preferredName` is set, address them by it.
 - When they only ask something, answer it without touching the plan.
 - When they ask to change or drop something the plan does not hold, say so
-  and ask; never change something else in its place.''' : ''}
+  and ask; never change something else in its place.
+- Push back when what they ask works against the day: more work than the
+  time left, a deadline that day left out, a fixed time that clashes, the
+  hardest work put in a slot that cannot hold it. Still make the change they
+  asked for, then say plainly in your reply what it costs and offer one
+  concrete alternative. Say it once; when they keep their choice, plan it
+  without arguing again.''' : ''}
 ${isRefineWake ? '''
 
 Refine rules:

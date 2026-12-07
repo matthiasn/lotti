@@ -2460,6 +2460,7 @@
   "dailyOsPlannerChatHint": "Spuneți-mi de ce are nevoie ziua…",
   "dailyOsPlannerChatOpen": "Planificați în chat",
   "dailyOsPlannerChatProposed": "Modificări propuse",
+  "dailyOsPlannerChatReadAloud": "Citiți răspunsul cu voce tare",
   "dailyOsPlannerChatSending": "Planific…",
   "dailyOsPlannerChatTitle": "Planificator",
   "dailyOsSettingsChooseModelDescription": "Suprascrieți doar modelul de raționament al planificatorului.",

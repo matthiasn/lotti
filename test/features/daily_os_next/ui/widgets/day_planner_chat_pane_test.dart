@@ -3,7 +3,11 @@ import 'dart:async';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
+import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
+import 'package:lotti/features/agents/ui/agent_internals_panel.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
 import 'package:lotti/features/agents/ui/chat/agent_chat_view.dart';
 import 'package:lotti/features/ai/state/subject_dictation_providers.dart';
 import 'package:lotti/features/ai/util/inference_provider_resolver.dart';
@@ -14,11 +18,14 @@ import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart';
 import 'package:lotti/features/design_system/components/chat_input/design_system_chat_input.dart';
+import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../mocks/mocks.dart';
+import '../../../tts/test_utils.dart';
 import '../../test_utils.dart';
 import '../pages/day_page_test_helpers.dart';
 
@@ -71,6 +78,7 @@ void main() {
   List<Override> overrides({
     List<AgentChatMessage> chat = const [],
     List<PlanDiff> diffs = const [],
+    bool readAloud = false,
   }) {
     final prompts = MockEveningPlanPrompts();
     when(() => prompts.onDayPlanned(any())).thenAnswer((_) async {});
@@ -83,8 +91,89 @@ void main() {
       ).overrideWith((ref) async => chat),
       pendingPlanDiffsProvider(_day).overrideWith((ref) async => diffs),
       settingsDefaultDictationTargetProvider.overrideWithValue(_dictation),
+      // Read-aloud on or off; the on-device voice is there to speak with.
+      configFlagProvider.overrideWith(
+        (ref, flagName) =>
+            Stream.value(flagName == enableAiSummaryTtsFlag && readAloud),
+      ),
+      ttsEngineProvider.overrideWithValue(FakeTtsEngine()),
+      agentResolvedSetupProvider.overrideWith((ref, agentId) async => null),
     ];
   }
+
+  final reply = [
+    AgentChatMessage(
+      id: 'm1',
+      role: AgentChatRole.user,
+      text: 'Plan the launch',
+      createdAt: DateTime(2026, 6, 8, 8),
+    ),
+    AgentChatMessage(
+      id: 'm2',
+      role: AgentChatRole.agent,
+      text: 'Drafted your day.',
+      createdAt: DateTime(2026, 6, 8, 8, 1),
+    ),
+  ];
+
+  testWidgets("each of the planner's replies can be read aloud, the user's "
+      'own words not', (tester) async {
+    await tester.pumpWidget(
+      wrapDayPage(
+        Material(child: DayPlannerChatPane(day: _day)),
+        size: const Size(480, 900),
+        overrides: overrides(chat: reply, readAloud: true),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    final button = find.byKey(const ValueKey('day_planner_read_aloud:m2'));
+    expect(button, findsOneWidget);
+    final messages = tester.element(find.byType(DayPlannerChatPane)).messages;
+    final readAloud = tester.widget<SummaryReadAloudButton>(button);
+    expect(readAloud.text, 'Drafted your day.');
+    expect(readAloud.playLabel, messages.dailyOsPlannerChatReadAloud);
+    expect(
+      find.byKey(const ValueKey('day_planner_read_aloud:m1')),
+      findsNothing,
+    );
+  });
+
+  testWidgets('no read-aloud while it is switched off', (tester) async {
+    await tester.pumpWidget(
+      wrapDayPage(
+        Material(child: DayPlannerChatPane(day: _day)),
+        size: const Size(480, 900),
+        overrides: overrides(chat: reply),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Drafted your day.'), findsOneWidget);
+    expect(find.byType(SummaryReadAloudButton), findsNothing);
+  });
+
+  testWidgets("the header opens the day agent's internals", (tester) async {
+    await tester.pumpWidget(
+      wrapDayPage(
+        Material(child: DayPlannerChatPane(day: _day)),
+        size: const Size(480, 900),
+        overrides: overrides(),
+      ),
+    );
+    await tester.pump();
+
+    await tester.tap(find.byKey(const Key('day_planner_chat_internals')));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 400));
+
+    final panel = tester.widget<AgentInternalsPanel>(
+      find.byType(AgentInternalsPanel),
+    );
+    expect(panel.agentId, perDayAgentIdForDate(_day));
+  });
 
   testWidgets('the mic transcribes through the Settings default profile, '
       'not a discovered engine', (tester) async {

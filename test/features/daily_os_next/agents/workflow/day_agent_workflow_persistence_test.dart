@@ -71,6 +71,16 @@ void main() {
             .whereType<AgentMessagePayloadEntity>()
             .singleWhere((p) => p.id == reply.contentEntryId);
         expect(payload.content['text'], 'Lunch moves to 13:00.');
+        // The chat rules: a new task goes in a listed category, and a
+        // request that works against the day is made, then pushed back on.
+        final systemPrompt = conversationRepository.lastSystemMessage!;
+        expect(systemPrompt, contains('Day chat rules:'));
+        expect(systemPrompt, contains('`id` of one of `categories`'));
+        expect(
+          systemPrompt,
+          contains('Push back when what they ask works against the day'),
+        );
+        expect(systemPrompt, contains('Say it once'));
       });
 
       test('a chat wake that ends without a reply fails, so the chat '

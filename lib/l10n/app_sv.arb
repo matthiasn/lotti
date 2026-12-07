@@ -2726,6 +2726,7 @@
   "dailyOsPlannerChatHint": "Berätta vad dagen behöver…",
   "dailyOsPlannerChatOpen": "Planera i chatten",
   "dailyOsPlannerChatProposed": "Föreslagna ändringar",
+  "dailyOsPlannerChatReadAloud": "Läs upp svaret",
   "dailyOsPlannerChatSending": "Planerar…",
   "dailyOsPlannerChatTitle": "Planerare",
   "dailyOsSettingsChooseModelDescription": "Åsidosätt endast planerarens tänkandemodell.",

@@ -2726,6 +2726,7 @@
   "dailyOsPlannerChatHint": "Fortæl mig, hvad dagen har brug for…",
   "dailyOsPlannerChatOpen": "Planlæg i chatten",
   "dailyOsPlannerChatProposed": "Foreslåede ændringer",
+  "dailyOsPlannerChatReadAloud": "Læs svaret højt",
   "dailyOsPlannerChatSending": "Planlægger…",
   "dailyOsPlannerChatTitle": "Planlægger",
   "dailyOsSettingsChooseModelDescription": "Overstyr kun planlæggerens tænkemodel.",

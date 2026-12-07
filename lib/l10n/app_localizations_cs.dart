@@ -5655,6 +5655,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsPlannerChatProposed => 'Navržené změny';
 
   @override
+  String get dailyOsPlannerChatReadAloud => 'Přečíst odpověď nahlas';
+
+  @override
   String get dailyOsPlannerChatSending => 'Plánuji…';
 
   @override

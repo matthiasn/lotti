@@ -2460,6 +2460,7 @@
   "dailyOsPlannerChatHint": "Dis-moi ce dont la journée a besoin…",
   "dailyOsPlannerChatOpen": "Planifie dans le chat",
   "dailyOsPlannerChatProposed": "Changements proposés",
+  "dailyOsPlannerChatReadAloud": "Lire la réponse à voix haute",
   "dailyOsPlannerChatSending": "Planification…",
   "dailyOsPlannerChatTitle": "Planificateur",
   "dailyOsSettingsChooseModelDescription": "Remplace uniquement le modèle de réflexion du planificateur.",

@@ -2725,6 +2725,7 @@
   "dailyOsPlannerChatHint": "Vertel me wat de dag nodig heeft…",
   "dailyOsPlannerChatOpen": "Plan in de chat",
   "dailyOsPlannerChatProposed": "Voorgestelde wijzigingen",
+  "dailyOsPlannerChatReadAloud": "Antwoord voorlezen",
   "dailyOsPlannerChatSending": "Aan het plannen…",
   "dailyOsPlannerChatTitle": "Planner",
   "dailyOsSettingsChooseModelDescription": "Overschrijf alleen het denkmodel van de planner.",
