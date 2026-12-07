@@ -514,6 +514,15 @@ class MissingDraftDayPlanException implements Exception {
   }
 }
 
+/// Raised when a chat wake ends without calling `reply_to_user`: the user
+/// would see no answer, so the wake fails and the chat offers Retry.
+class MissingChatReplyException implements Exception {
+  const new();
+
+  @override
+  String toString() => 'Chat wake ended without reply_to_user.';
+}
+
 /// Raised when a capture wake completes without ever persisting a
 /// `parse_capture_to_items` tool call, even after the forced single retry.
 class MissingCaptureParseException implements Exception {

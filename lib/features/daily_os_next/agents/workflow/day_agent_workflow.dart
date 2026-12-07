@@ -805,6 +805,9 @@ class DayAgentWorkflow with AgentErrorLogging {
 
       final manager = conversationRepository.getConversation(conversationId);
       strategy.recordFinalResponse(manager?.finalAssistantContent);
+      if (wakeContext.isChatWake && strategy.replyToUser == null) {
+        throw const MissingChatReplyException();
+      }
 
       await syncService.runInTransaction(() async {
         final latestState =

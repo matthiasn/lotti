@@ -70,6 +70,22 @@ void main() {
         expect(payload.content['text'], 'Lunch moves to 13:00.');
       });
 
+      test('a chat wake that ends without a reply fails, so the chat '
+          'offers Retry', () async {
+        conversationRepository.toolCalls = [];
+
+        final result = await execute(
+          workflow(chatContextService: chatContextService),
+          triggerTokens: {
+            dayAgentChatMessageToken('msg-1'),
+            dayAgentPlanningDayToken(dayId),
+          },
+        );
+
+        expect(result.success, isFalse);
+        expect(result.error, contains('MissingChatReplyException'));
+      });
+
       test('a wake that answers no chat turn writes no reply', () async {
         final result = await execute(
           workflow(chatContextService: chatContextService),
