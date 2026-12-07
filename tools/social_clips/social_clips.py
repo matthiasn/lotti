@@ -7,7 +7,8 @@
     ... --still 12.5               # one PNG of that second of the video, to judge a layout
 
 The brief is a list of beats: what Lotti the grandmother says, whether she
-fills the frame or sits as a bust beside a Lotti screen, her mood, a gesture.
+fills the frame or stands beside a Lotti screen, her mood, a gesture, and the
+part of the screen she is talking about.
 Four steps, each a file in build/social_clips/<id>/:
 
 1. voice     ElevenLabs reads all beats in one take, with character timestamps
@@ -49,8 +50,11 @@ MANUAL = "https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots
 FORMATS = {"vertical": (1080, 1920), "square": (1080, 1080), "landscape": (1920, 1080)}
 LAYOUTS = ("full", "corner")
 SCENES = ("park", "home")
+VOICES = ("user", "agent")      # whose doing a ring points out: teal for the user's hand, violet for the agent's
 LEAD_IN = 0.4       # seconds of picture before the first word
 TAIL = 0.8          # and after the last
+END_CARD = 3.2      # or this long, when the brief has an end card
+CAPTION = 46        # characters a caption holds: two lines at the size the stage sets it
 
 
 def above(name: str) -> Path | None:
@@ -78,6 +82,9 @@ def problems(brief: dict, moods: tuple, gestures: tuple) -> list[str]:
     beats = brief.get("beats") or []
     if not beats:
         out.append("beats: at least one")
+    end = brief.get("end")
+    if end is not None and not (isinstance(end, dict) and str(end.get("title", "")).strip()):
+        out.append("end: a card with at least a title")
     seen = set()
     for n, beat in enumerate(beats):
         at = f"beat {n + 1} ({beat.get('id', '?')})"
@@ -96,6 +103,50 @@ def problems(brief: dict, moods: tuple, gestures: tuple) -> list[str]:
             out.append(f"{at}: mood is one of {', '.join(moods)}")
         if beat.get("gesture") and beat["gesture"] not in gestures:
             out.append(f"{at}: gesture is one of {', '.join(gestures)}")
+        focus = beat.get("focus")
+        if focus is not None and not (isinstance(focus, list) and len(focus) == 4
+                                      and all(isinstance(x, (int, float)) and 0 <= x <= 1 for x in focus)):
+            out.append(f"{at}: focus is [left, top, width, height] as shares of the screenshot, 0 to 1")
+        if beat.get("voice", "user") not in VOICES:
+            out.append(f"{at}: voice is one of {', '.join(VOICES)}")
+    return out
+
+
+def captions(text: str, time_of, limit: int = CAPTION) -> list[dict]:
+    """The narration as captions short enough to read at a glance, each with the moment it is spoken.
+
+    A sentence that fits is one caption. A longer one is cut after its commas
+    and colons, neighbours joined again while they fit; a clause still too
+    long is cut at the space nearest its middle. `time_of(index)` is when the
+    character at `index` of `text` is spoken.
+    """
+    def pieces(start: int, end: int) -> list[tuple[int, int]]:
+        while end > start and text[end - 1].isspace():      # the space after a comma is not part of the caption
+            end -= 1
+        if end - start <= limit:
+            return [(start, end)]
+        cuts = [cut for cut in (m.end() + start for m in re.finditer(r"[,;:]\s+", text[start:end])) if cut < end]
+        if not cuts:
+            spaces = [m.start() + start for m in re.finditer(r"\s+", text[start:end])]
+            if not spaces:
+                return [(start, end)]
+            middle = min(spaces, key=lambda i: abs(i - (start + end) / 2))
+            return pieces(start, middle) + pieces(middle + 1, end)
+        out, at = [], start
+        for cut in cuts + [end]:
+            # A clause joins the one before it while the two fit together.
+            if out and len(text[out[-1][0]:cut].rstrip()) <= limit:
+                out[-1] = (out[-1][0], cut)
+            else:
+                out.append((at, cut))
+            at = cut
+        return [piece for a, b in out for piece in pieces(a, b)]
+
+    out = []
+    for sentence in re.finditer(r"\S.*?(?:[.?!](?=\s|$)|$)", text, re.S):
+        for a, b in pieces(sentence.start(), sentence.end()):
+            if text[a:b].strip():
+                out.append({"t": round(time_of(a), 3), "text": " ".join(text[a:b].split())})
     return out
 
 
@@ -125,13 +176,13 @@ def screen(ref: str, brief_dir: Path, cache: Path) -> str:
     return kept.as_uri()
 
 
-def stage_config(brief: dict, timing: dict, lips: dict, screens: dict[str, str]) -> dict:
-    """What stage.html needs: every beat with the moment it starts, the mouth shapes, the captions."""
+def stage_config(brief: dict, timing: dict, lips: dict, screens: dict[str, str], lines: list[dict]) -> dict:
+    """What stage.html needs: every beat with the moment it starts, the mouth shapes, the captions, the end card."""
     starts = {cue["step"]: cue["t"] for cue in timing["cues"]}
     beats = [{**{k: v for k, v in b.items() if k != "say"}, "t": starts[b["id"]], "ui": screens.get(b.get("ui"))}
              for b in brief["beats"]]
     return {"lead": LEAD_IN, "duration": timing["duration"], "beats": beats,
-            "visemes": lips["visemes"], "captions": timing["captions"]}
+            "visemes": lips["visemes"], "captions": lines, "end": brief.get("end")}
 
 
 def render(config: dict, fmt: str, audio: Path, out: Path, narrator: Path, fps: int, still: float | None) -> None:
@@ -139,7 +190,7 @@ def render(config: dict, fmt: str, audio: Path, out: Path, narrator: Path, fps: 
     from playwright.sync_api import sync_playwright
 
     width, height = FORMATS[fmt]
-    frames = math.ceil((config["lead"] + config["duration"] + TAIL) * fps)
+    frames = math.ceil((config["lead"] + config["duration"] + (END_CARD if config["end"] else TAIL)) * fps)
     errors: list[str] = []
     with sync_playwright() as p:
         # The stage reads the app's font from assets/, which a file: page may only do with this off.
@@ -214,7 +265,9 @@ def main() -> int:
     timing = json.loads((folder / f"{brief['id']}.timing.json").read_text())
     lips = json.loads((folder / f"{brief['id']}.lipsync.json").read_text())
     screens = {b["ui"]: screen(b["ui"], args.brief.parent, folder / "ui") for b in brief["beats"] if b.get("ui")}
-    config = stage_config(brief, timing, lips, screens)
+    alignment = json.loads((folder / f"{brief['id']}.alignment.json").read_text())
+    lines = captions(alignment["text"], lambda i: analyse.char_time(alignment, i))
+    config = stage_config(brief, timing, lips, screens, lines)
     name = f"{brief['id']}_{args.format}"
     out = folder / (f"{name}_{args.still:g}s.png" if args.still is not None else f"{name}.mp4")
     render(config, args.format, folder / timing["audio"], out, found / "narrator", args.fps, args.still)

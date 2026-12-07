@@ -12,22 +12,32 @@
     {
       "id": "hook",
       "say": "I've been feeding the ducks all morning. I also got a feature built. Let me show you how, dear.",
-      "layout": "full", "scene": "park", "mood": "bright", "gesture": "wave"
+      "layout": "full", "scene": "park", "mood": "bright", "gesture": "wave",
+      "headline": "I also got a feature built."
     },
     {
       "id": "capture",
       "say": "I just tell Lotti what I want. Out loud, like chatting to a neighbour.",
-      "layout": "corner", "scene": "park", "ui": "recording_on_task_mobile_dark.png"
+      "layout": "corner", "scene": "park",
+      "ui": "recording_on_task_mobile_dark.png", "focus": [0.02, 0.912, 0.96, 0.082], "voice": "user"
     },
     {
       "id": "proposal",
-      "say": "Ten seconds later, there's my list. It suggests a title, a due date, a checklist. And then it asks me first. As it should.",
-      "layout": "corner", "scene": "park", "mood": "proud", "ui": "tasks/agent-suggestions"
+      "say": "Ten seconds later, there's my list. It suggests a title, a due date, a checklist.",
+      "layout": "corner", "scene": "park",
+      "ui": "tasks/agent-suggestions", "focus": [0.012, 0.078, 0.976, 0.165], "voice": "agent"
+    },
+    {
+      "id": "ask",
+      "say": "And then it asks me first. As it should.",
+      "layout": "corner", "scene": "park", "mood": "proud",
+      "ui": "tasks/agent-suggestions", "focus": [0.02, 0.572, 0.96, 0.266], "voice": "agent"
     },
     {
       "id": "handoff",
       "say": "Then one more little message: turn this into instructions for the programmer. Copy.",
-      "layout": "corner", "scene": "park", "ui": "ai/skills"
+      "layout": "corner", "scene": "park",
+      "ui": "ai/skills", "focus": [0.02, 0.735, 0.96, 0.255], "voice": "agent"
     },
     {
       "id": "cutaway",
@@ -37,12 +47,18 @@
     {
       "id": "payoff",
       "say": "By the time the kettle's on, the work is waiting. Lotti has read it through, shows me the before and after, and ticks off what's done. I have a look, and I say yes.",
-      "layout": "corner", "scene": "home", "ui": "tasks/agent-card-expanded"
+      "layout": "corner", "scene": "home",
+      "ui": "tasks/agent-card-expanded", "focus": [0.02, 0.686, 0.96, 0.232], "voice": "agent"
     },
     {
       "id": "closer",
       "say": "I went for a walk. This got done.",
       "layout": "full", "scene": "home", "mood": "proud", "gesture": "thumbs"
     }
-  ]
+  ],
+  "end": {
+    "title": "Lotti",
+    "link": "github.com/matthiasn/lotti",
+    "line": "Open source · privacy-focused · Flathub and Google Play"
+  }
 }

@@ -20,7 +20,7 @@ uv run --with playwright tools/social_clips/social_clips.py tools/social_clips/b
 flowchart LR
   brief[brief.json] --> voice[ElevenLabs, one take<br/>with character timestamps]
   voice --> sync[mouth shapes, beat starts,<br/>caption sentences]
-  sync --> stage[stage.html<br/>her, the screen, the caption]
+  sync --> stage[stage.html<br/>her, the screen, the captions]
   stage --> video[Firefox frame by frame<br/>+ ffmpeg with the voice]
 ```
 
@@ -37,20 +37,28 @@ location.
 
 ## The brief
 
-`id`, `language`, the ElevenLabs `voice`, and `beats`. A beat:
+`id`, `language`, the ElevenLabs `voice`, `beats`, and optionally `end`: the
+card after her last word, with a `title`, a `link` and a `line`. A beat:
 
 | Key | |
 |---|---|
 | `id` | its name |
 | `say` | what she says. All beats are read in one take, in order. |
-| `layout` | `full`: she fills the frame. `corner`: a bust beside the screen in `ui`. |
+| `layout` | `full`: she fills the frame. `corner`: she stands beside a window onto the screen in `ui`, her words next to her. |
 | `scene` | the background: `park` or `home` |
 | `ui` | the screen beside her: an image beside the brief, a capture in the clip's `build/social_clips/<id>/ui/` folder (see below), or a case id of the manual's screenshots (`docs-site/metadata/screenshot-cases.json`), which show the penguin demo world |
-| `mood` | `calm` (default), `bright`, `proud`, `delighted`, `skeptical`, `stern` |
+| `focus` | the part of the screen she is talking about, `[left, top, width, height]` as shares of the screenshot. The window slides there, a ring picks it out and the rest dims. |
+| `voice` | whose doing the ring points out, in Lotti's own colours: `user` (teal, default) or `agent` (violet) |
+| `headline` | large words over the scene for the length of a `full` beat: what a viewer with the sound off should read first |
+| `mood` | her face: `calm` (default), `bright`, `proud`, `delighted`, `skeptical`, `stern`. A mood's bounce is kept to the moment it sets in. |
 | `gesture` | played once as the beat starts: `wave`, `openBoth`, `thumbs`, … |
 
-A line that changes layout half way is two beats (`handoff` and `cutaway` in
-the walk in the park).
+A line that changes layout or focus half way is two beats (`proposal` and
+`ask`, `handoff` and `cutaway` in the walk in the park).
+
+Captions are made from what she says: a sentence, or its clauses when it is
+longer than two lines, each shown from the moment it is spoken. "Lotti" is
+set in teal.
 
 ## Screens the manual does not have
 
@@ -69,6 +77,8 @@ LOTTI_SCREENSHOT_DIR=build/social_clips/walk_in_the_park/ui fvm flutter test \
   off) needs frames captured from widget tests, as the walk-in-the-park script
   plans; a beat would then name a frame sequence in `ui`.
 - The scenes are two flat drawings in `stage.html`.
+- Square and landscape use the same parts in other places; they are checked
+  with stills, the vertical format with whole renders.
 
 ## Needs
 
