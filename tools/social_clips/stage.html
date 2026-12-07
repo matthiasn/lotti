@@ -29,6 +29,7 @@
   #mark { font-weight: 800; font-size: 40px; letter-spacing: -0.02em; }
   #headline { color: var(--dark); font-weight: 800; line-height: 1.04; letter-spacing: -0.03em; text-align: center; text-wrap: balance; }
   #caption { color: #fff; font-weight: 700; line-height: 1.16; letter-spacing: -0.01em; text-wrap: balance;
+             overflow-wrap: anywhere;      /* a web address longer than a line breaks instead of leaving the frame */
              text-shadow: 0 2px 14px rgba(0, 0, 0, .55); display: flex; }
   #caption b { font-weight: 700; color: var(--teal); }
   #end { color: #fff; }
@@ -111,7 +112,6 @@ const lerp = (a, b, k) => a + (b - a) * k;
 const place = (el, r) => Object.assign(el.style, { left: r[0] + 'px', top: r[1] + 'px', width: r[2] + 'px', height: r[3] + 'px' });
 
 let C, F, who, clock = 0, current = -1, screens = [], ended = false;
-let feeling = null, since = 0;      // her mood, and when it set in
 const bounces = {};                 // each mood's bounce as the narrator defines it
 
 async function setup(config) {
@@ -194,10 +194,13 @@ function frame(v) {
   // A mood other than `calm` bobs her upper body three times a second for as
   // long as it is held: a moment of joy in the app, a constant bounce over a
   // whole beat here. So the bounce is halved and fades within BOUNCE seconds
-  // of the mood setting in; its face stays for the beat.
+  // of the mood setting in; its face stays for the beat. The mood set in with
+  // the first of the beats in a row that share it, so a still of a moment
+  // looks as that moment does in the video.
   const mood = beat.mood || 'calm';
-  if (mood !== feeling) { feeling = mood; since = v; }
-  GM_MOODS[mood].bounce = bounces[mood] * 0.5 * (1 - smooth((v - since) / BOUNCE));
+  let first = i;
+  while (first > 0 && (C.beats[first - 1].mood || 'calm') === mood) first--;
+  GM_MOODS[mood].bounce = bounces[mood] * 0.5 * (1 - smooth((t - C.beats[first].t) / BOUNCE));
   who.setMood(mood);
   who.setCalm(beat.layout === 'corner');      // beside a screen she keeps still, so she stays in her place
 
@@ -218,7 +221,11 @@ function frame(v) {
   // the beat's point, then the ring picks it out and dims the rest.
   $('window').style.opacity = k;
   $('window').style.transform = `translateY(${(1 - k) * 70}px)`;
-  for (const s of screens) s.img.style.opacity = smooth((t - s.beat.t) / FADE);
+  screens.forEach((s, n) => {
+    // Gone once the next one is in, or a shorter picture would show the rest of this one below it.
+    const next = screens[n + 1];
+    s.img.style.opacity = next && t >= next.beat.t + FADE ? 0 : smooth((t - s.beat.t) / FADE);
+  });
   $('screen').style.transform = `translateY(${-follow(i, t, pan)}px)`;
   const shown = screens.find((x) => x.beat === beat);
   const on = shown && beat.focus ? smooth((t - beat.t - POINT) / 0.4) : 0;

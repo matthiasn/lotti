@@ -35,8 +35,10 @@ class BriefTest(unittest.TestCase):
 
     def test_an_end_card_needs_a_title(self):
         self.assertEqual(clips.problems({**brief(), "end": {"title": "Lotti"}}, MOODS, GESTURES), [])
-        self.assertEqual(clips.problems({**brief(), "end": {"link": "example.org"}}, MOODS, GESTURES),
-                         ["end: a card with at least a title"])
+        for end in ({"link": "example.org"}, {"title": None}, {"title": "  "}, "Lotti"):
+            with self.subTest(end=end):
+                self.assertEqual(clips.problems({**brief(), "end": end}, MOODS, GESTURES),
+                                 ["end: a card with at least a title"])
 
     def test_two_beats_cannot_share_an_id(self):
         twice = {"id": "clip", "beats": [BEAT, BEAT]}

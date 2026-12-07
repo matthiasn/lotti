@@ -83,7 +83,7 @@ def problems(brief: dict, moods: tuple, gestures: tuple) -> list[str]:
     if not beats:
         out.append("beats: at least one")
     end = brief.get("end")
-    if end is not None and not (isinstance(end, dict) and str(end.get("title", "")).strip()):
+    if end is not None and not (isinstance(end, dict) and isinstance(end.get("title"), str) and end["title"].strip()):
         out.append("end: a card with at least a title")
     seen = set()
     for n, beat in enumerate(beats):
