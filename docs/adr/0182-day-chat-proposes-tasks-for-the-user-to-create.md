@@ -35,11 +35,19 @@ the agent that starts with it, should not be the exception.
    creates the task in it and starts the category's default agent. The
    task's id is derived from the proposal's (UUID v5), and a task that
    already has it is reused, so a Create retried after its verdict failed to
-   save makes no second task and starts no second agent. Create then
-   ties every task-less block of the plan with the proposal's title to the new
-   task, and the card becomes the task's row. Skip records the rejection.
-   Either verdict is a `changeDecision`, as for a plan change.
-4. **Capture triage keeps `create_task_from_phrase`.** Items the user
+   save makes no second task and starts no second agent; a task with that id
+   the user has since deleted is not brought back. Once a failed Create has
+   made the task, the category can no longer be changed. Create then ties
+   every task-less block of the plan with the proposal's title to the new
+   task — and every pending added block of that title, so Accept after Create
+   brings the task along — and the card becomes the task's row. Skip records
+   the rejection. Either verdict is a `changeDecision`, saved only while the
+   proposal is still pending inside the same transaction, so the first
+   verdict stands.
+4. **Only a chat turn proposes.** `propose_task` is offered to chat wakes
+   alone, since only a chat reply shows the card; a chat turn that names
+   `create_task_from_phrase` anyway is refused before it runs.
+5. **Capture triage keeps `create_task_from_phrase`.** Items the user
    reconciled have already been approved.
 
 ## Consequences
@@ -47,9 +55,8 @@ the agent that starts with it, should not be the exception.
 - No task and no agent exist until the user says so; a skipped proposal
   leaves nothing behind.
 - The planner places a block for the proposed work by title, without a task;
-  the block gains its task on Create. On a committed day where that block is
-  itself still a pending change, Create before Accept finds no block to tie,
-  and the accepted block stays task-less.
+  the block gains its task on Create, or on Accept when its change still
+  waited at Create.
 - The planner does not see its earlier pending proposals, so the prompt alone
   keeps it from proposing the same task twice.
 - Create on two devices at once makes the same task — both derive its id

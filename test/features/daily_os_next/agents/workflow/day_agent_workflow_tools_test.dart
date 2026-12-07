@@ -76,6 +76,25 @@ void main() {
       );
     });
 
+    test('a planning wake that answers no chat is not offered propose_task: '
+        'only a chat reply carries a proposal to the user', () async {
+      final planService = MockDayAgentPlanService();
+      when(
+        () => planService.draftPlanForDay(agentId: agentId, dayId: dayId),
+      ).thenAnswer((_) async => null);
+
+      await execute(
+        workflow(planService: planService),
+        triggerTokens: {dayAgentPlanningDayToken(dayId)},
+      );
+
+      final offeredTools = conversationRepository.sendMessageCalls.first.tools
+          .map((tool) => tool.function.name)
+          .toSet();
+      expect(offeredTools, contains(DayAgentToolNames.draftDayPlan));
+      expect(offeredTools, isNot(contains(DayAgentToolNames.proposeTask)));
+    });
+
     test(
       'refine context carries a null baselinePlan when no draft exists',
       () async {

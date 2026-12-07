@@ -8,6 +8,7 @@ import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_chat_task_proposal.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_chat_task_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/diff_row.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/tasks/state/task_preview_provider.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -182,6 +183,8 @@ void main() {
     await tester.pump();
 
     expect(row(tester).resolving, isTrue);
+    // The category is no control while the verdict is saved.
+    expect(find.byIcon(LottiIcons.chevronDown), findsNothing);
     await tester.tap(find.text('Logistics & Supply'), warnIfMissed: false);
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.byType(CategoryPickerSheet), findsNothing);

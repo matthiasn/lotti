@@ -306,8 +306,12 @@ Plan-diff reads filter on the plan's id, so they never see it.
 `DayChatTaskProposal` reads it through `taskProposalProvider` and draws it as
 a `DiffRow` of kind `newTask` — "New task", the title, the category and why —
 with Create task and Skip. While it waits, its category is a chip that opens
-the category picker; the pick rewrites the item's `categoryId` (`recategorize`,
-refused for a category the day agent may not use or once decided).
+the category picker, without its Clear row; the pick rewrites the item's
+`categoryId` (`recategorize`, refused for a category the day agent may not
+use, once decided, or once a failed Create already made the task). While a
+verdict or a category is being saved the chip is no control and the card
+sends no second write. `propose_task` is offered to chat wakes only, and a
+chat turn's `create_task_from_phrase` call is refused before it runs.
 
 Create (`resolve` with `create: true`) checks the category again — it may
 have been deleted while the proposal waited — then creates the task through
@@ -315,11 +319,14 @@ have been deleted while the proposal waited — then creates the task through
 The task's id is derived from the proposal's (UUID v5 of its id), and
 `createTask` returns a task that already has that id as it is, so a Create
 retried after its verdict failed to save makes no second task and starts no
-second agent. A new task gets
+second agent; a task of that id the user deleted meanwhile is refused, not
+brought back. A new task gets
 the category's default profile, then the category's default agent started on
 it (`assignCategoryDefaultTaskAgent`, not awaited for content). Create then ties
 every block of the plan with no task whose title matches the proposal's
-(trimmed, case ignored) to the new task, records the task id in the item's
+(trimmed, case ignored) to the new task — never one the user linked meanwhile
+— and writes the task id into each pending `add_block` of that title, so
+Accept after Create links it, records the task id in the item's
 `createdTaskId`, and the card becomes that task's `DayChatTaskRow`. Skip
 creates nothing. Either verdict sets the item confirmed or rejected and
 writes a `changeDecision` in the same transaction; a decided proposal is
@@ -414,9 +421,8 @@ made on — the day before the plan day, or today for a plan made further ahead
   are no longer enqueued by the app; queued ones still drain, and the planner
   evaluation still drives them.
 - **A proposed task's block is tied by title, once.** Create ties the plan's
-  task-less blocks of the same title. On a committed day where that block is
-  itself a pending change, Create before Accept ties nothing, and the
-  accepted block stays without its task. The planner also does not see its
+  task-less blocks and pending added blocks of the same title; a block added
+  or renamed after Create is not tied. The planner also does not see its
   earlier pending proposals, so only the prompt keeps it from proposing the
   same task twice.
 
