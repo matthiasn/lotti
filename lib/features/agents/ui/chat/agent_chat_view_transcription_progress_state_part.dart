@@ -191,8 +191,8 @@ class AgentChatView extends ConsumerStatefulWidget {
   /// What `@` offers in the composer; none, no `@`.
   final List<DesignSystemChatInputMention> mentionOptions;
 
-  /// Consumer typography for assistant replies; other conversations use the
-  /// standard body style when omitted.
+  /// Consumer typography for the conversation, the agent's replies and the
+  /// user's words alike; the standard body style when omitted.
   final TextStyle? replyTextStyle;
 
   /// Lets a host resolve a reply link against the message that contains it.
@@ -411,14 +411,9 @@ class _MessageBubble extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (isUser)
+                      // The user's words in the same size as the agent's.
                       ExcludeSemantics(
-                        child: Text(
-                          message.text,
-                          style: tokens.typography.styles.body.bodyMedium
-                              .copyWith(
-                                color: tokens.colors.text.highEmphasis,
-                              ),
-                        ),
+                        child: Text(message.text, style: _replyStyle(tokens)),
                       )
                     else if (replyBodyBuilder?.call(
                           context,

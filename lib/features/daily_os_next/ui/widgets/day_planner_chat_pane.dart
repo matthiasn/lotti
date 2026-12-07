@@ -152,6 +152,8 @@ class DayPlannerChatPane extends ConsumerWidget {
                 settingsDefaultDictationTargetProvider,
               ),
               contentMaxWidth: kProseMeasureWidth,
+              // The size a task's own text is written in.
+              replyTextStyle: tokens.typography.styles.body.bodySmall,
               draft: composer.draft,
               isSending: composer.isSending,
               hasFailedTurn: composer.failedMessage != null,

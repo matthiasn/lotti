@@ -23,12 +23,14 @@ import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers
 import 'package:lotti/features/daily_os_next/ui/widgets/day_chat_task_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart';
 import 'package:lotti/features/design_system/components/chat_input/design_system_chat_input.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/tasks/state/task_preview_provider.dart';
 import 'package:lotti/features/tts/state/tts_audio_player.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/features/tts/state/tts_model_repository.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/utils/consts.dart';
+import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -354,6 +356,44 @@ void main() {
 
     final chat = tester.widget<AgentChatView>(find.byType(AgentChatView));
     expect(chat.resolveTranscriptionTarget, same(_dictation));
+  });
+
+  testWidgets("both sides of the chat are written in a task's text size", (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      wrapDayPage(
+        Material(child: DayPlannerChatPane(day: _day)),
+        size: const Size(480, 900),
+        overrides: overrides(chat: reply),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    final size = tester
+        .element(find.byType(DayPlannerChatPane))
+        .designTokens
+        .typography
+        .styles
+        .body
+        .bodySmall
+        .fontSize;
+    expect(
+      tester.widget<Text>(find.text('Plan the launch')).style?.fontSize,
+      size,
+    );
+    expect(
+      tester
+          .widget<AgentMarkdownView>(
+            find.byWidgetPredicate(
+              (w) => w is AgentMarkdownView && w.text == 'Drafted your day.',
+            ),
+          )
+          .style
+          ?.fontSize,
+      size,
+    );
   });
 
   testWidgets("shows the day's conversation under its title, and closes", (
