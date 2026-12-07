@@ -309,10 +309,15 @@ with Create task and Skip. While it waits, its category is a chip that opens
 the category picker; the pick rewrites the item's `categoryId` (`recategorize`,
 refused for a category the day agent may not use or once decided).
 
-Create (`resolve` with `create: true`) creates the task through
-`DayAgentBlockActions.createTask` — the same path as making a block a task:
+Create (`resolve` with `create: true`) checks the category again — it may
+have been deleted while the proposal waited — then creates the task through
+`DayAgentBlockActions.createTask`, the same path as making a block a task.
+The task's id is derived from the proposal's (UUID v5 of its id), and
+`createTask` returns a task that already has that id as it is, so a Create
+retried after its verdict failed to save makes no second task and starts no
+second agent. A new task gets
 the category's default profile, then the category's default agent started on
-it (`assignCategoryDefaultTaskAgent`, not awaited for content). It then ties
+it (`assignCategoryDefaultTaskAgent`, not awaited for content). Create then ties
 every block of the plan with no task whose title matches the proposal's
 (trimmed, case ignored) to the new task, records the task id in the item's
 `createdTaskId`, and the card becomes that task's `DayChatTaskRow`. Skip

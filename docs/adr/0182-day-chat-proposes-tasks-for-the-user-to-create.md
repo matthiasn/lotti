@@ -30,8 +30,12 @@ the agent that starts with it, should not be the exception.
    `newTask` with Create task and Skip, and a category the user can change
    while it waits.
 3. **Create makes the task through the same path as "make this block a
-   task".** `DayAgentBlockActions.createTask` creates the task in the
-   proposal's category and starts the category's default agent; Create then
+   task".** Create checks the category again (it may have been deleted
+   while the proposal waited), then `DayAgentBlockActions.createTask`
+   creates the task in it and starts the category's default agent. The
+   task's id is derived from the proposal's (UUID v5), and a task that
+   already has it is reused, so a Create retried after its verdict failed to
+   save makes no second task and starts no second agent. Create then
    ties every task-less block of the plan with the proposal's title to the new
    task, and the card becomes the task's row. Skip records the rejection.
    Either verdict is a `changeDecision`, as for a plan change.
@@ -48,7 +52,8 @@ the agent that starts with it, should not be the exception.
   and the accepted block stays task-less.
 - The planner does not see its earlier pending proposals, so the prompt alone
   keeps it from proposing the same task twice.
-- Create on two devices at once can make two tasks: the verdict is checked
-  before the task is created, not under a lease.
+- Create on two devices at once makes the same task — both derive its id
+  from the proposal — but each device that has not yet seen the other's
+  task starts the category's agent on it: there is no lease.
 - "Make this block a task" now starts the category's default agent too,
   which it did not before.
