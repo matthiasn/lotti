@@ -23,6 +23,7 @@ class DayChatContext {
     required this.dialogue,
     required this.appointments,
     required this.leftovers,
+    this.openTasks = const [],
     this.preferredName,
     this.plan,
   });
@@ -38,6 +39,11 @@ class DayChatContext {
 
   /// Open tasks the previous day planned or had due.
   final List<({String taskId, String title})> leftovers;
+
+  /// The user's open work — overdue and due first, then in progress — with
+  /// estimates, as the capture wake's task corpus carries it: what the
+  /// planner plans from when the user names nothing, and sizes blocks by.
+  final List<Map<String, Object?>> openTasks;
 
   /// The name the user asked to be addressed by (*Settings → Daily OS*),
   /// when they set one.
@@ -73,6 +79,7 @@ class DayChatContext {
         for (final leftover in leftovers)
           {'taskId': leftover.taskId, 'title': leftover.title},
       ],
+      'openTasks': openTasks,
       'planCommitted': planCommitted,
       'plan': plan == null
           ? null
@@ -112,13 +119,15 @@ class DayAgentChatContextService {
   final DayAgentShutdownService shutdownService;
 
   /// The chat context of the day agent [agentId] for [planDate], answering
-  /// the user turns [pendingMessageIds], around the current [plan].
+  /// the user turns [pendingMessageIds], around the current [plan] and the
+  /// user's [openTasks].
   Future<DayChatContext> load({
     required String agentId,
     required DateTime planDate,
     required DateTime now,
     required List<String> pendingMessageIds,
     required DayPlanEntity? plan,
+    List<Map<String, Object?>> openTasks = const [],
   }) async {
     final pendingIds = pendingMessageIds.toSet();
     final messages = await loadAgentChatMessages(
@@ -137,6 +146,7 @@ class DayAgentChatContextService {
       ],
       appointments: await _appointments(planDate),
       leftovers: await _leftovers(planDate, now),
+      openTasks: openTasks,
       preferredName: await _preferredName(),
       plan: plan,
     );

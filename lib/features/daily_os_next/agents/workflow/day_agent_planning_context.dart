@@ -525,6 +525,13 @@ extension DayAgentPlanningContext on DayAgentWorkflow {
         agentId: agentIdentity.agentId,
         dayId: wakeContext.dayId,
       ),
+      openTasks:
+          await captureService?.buildTaskCorpusSnapshot(
+            allowedCategoryIds: agentIdentity.allowedCategoryIds,
+            day: planDate,
+            dependencyResolver: dependencyResolver,
+          ) ??
+          const [],
     );
   }
 }

@@ -1573,6 +1573,60 @@ void main() {
         };
       }
 
+      test('drops a move that leaves its block as it is, so the user is '
+          'not asked about it', () async {
+        seedPlan();
+
+        final changeSet = await withClock(Clock.fixed(_now), () {
+          return createService().proposePlanDiff(
+            agentId: _agentId,
+            threadId: _threadId,
+            runKey: _runKey,
+            dayId: _dayId,
+            rawChanges: [
+              movedChange(
+                toStart: DateTime(2026, 5, 25, 9),
+                toEnd: DateTime(2026, 5, 25, 10),
+              ),
+              addedChange(),
+            ],
+          );
+        });
+
+        expect(changeSet.items.map((item) => item.toolName), ['add_block']);
+      });
+
+      test(
+        'refuses a proposal whose every change leaves its block as it is',
+        () async {
+          seedPlan();
+
+          await expectLater(
+            withClock(Clock.fixed(_now), () {
+              return createService().proposePlanDiff(
+                agentId: _agentId,
+                threadId: _threadId,
+                runKey: _runKey,
+                dayId: _dayId,
+                rawChanges: [
+                  movedChange(
+                    toStart: DateTime(2026, 5, 25, 9),
+                    toEnd: DateTime(2026, 5, 25, 10),
+                  ),
+                ],
+              );
+            }),
+            throwsA(
+              isA<DayAgentCaptureException>().having(
+                (e) => e.message,
+                'message',
+                contains('leaves its block as it is'),
+              ),
+            ),
+          );
+        },
+      );
+
       test('persists a ChangeSetEntity and returns item summaries', () async {
         seedPlan();
 

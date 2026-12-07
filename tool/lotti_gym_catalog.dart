@@ -19,6 +19,7 @@ import '../test/features/ai/eval/support/penguin_query_eval.dart';
 import '../test/features/ai/eval/support/penguin_task_agent_eval_scenarios.dart';
 import '../test/features/ai/eval/support/penguin_wake_scenarios.dart';
 import '../test/features/ai/eval/support/query_action_eval.dart';
+import '../test/features/daily_os_next/eval/day_planner_chat_eval_cases.dart';
 import '../test/features/daily_os_next/eval/framework/eval_scenario.dart';
 import '../test/features/daily_os_next/integration/realistic_day_planning_scenarios.dart';
 
@@ -178,6 +179,14 @@ Future<Map<String, Object?>> buildLottiGymCatalog() async {
         realisticDayPlanningScenarios.map((s) => s.id),
         prefix: 'DAY_PLANNING_EVAL',
         gate: 'LOTTI_DAY_PLANNING_FULL_JOURNEY_LIVE',
+      ),
+      suite(
+        'day-chat',
+        '$_day/day_planner_chat_eval_live_test.dart',
+        'agent',
+        dayPlannerChatEvalCases.map((c) => c.id),
+        prefix: 'DAY_CHAT_EVAL',
+        gate: 'LOTTI_DAY_CHAT_EVAL_LIVE',
       ),
       suite(
         'compaction',

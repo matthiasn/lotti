@@ -550,6 +550,23 @@ class PlanDiffChange {
   final PlanBlockSnapshot? from;
   final PlanBlockSnapshot? to;
 
+  /// Whether this is a move that leaves [live] exactly as it is: every field
+  /// its `to` names equals the block's own.
+  bool leavesAsIs(PlannedBlock? live) {
+    final to = this.to;
+    if (action != PlanDiffAction.moved || to == null || live == null) {
+      return false;
+    }
+    bool same(Object? proposed, Object? current) =>
+        proposed == null || proposed == current;
+    return same(to.start, live.startTime) &&
+        same(to.end, live.endTime) &&
+        same(to.title, live.title) &&
+        same(to.categoryId, live.categoryId) &&
+        same(to.taskId, live.taskId) &&
+        same(to.type, live.type);
+  }
+
   String get toolName => switch (action) {
     PlanDiffAction.moved => 'move_block',
     PlanDiffAction.added => 'add_block',

@@ -215,6 +215,7 @@ class DayAgentCorpusMatch {
     required this.status,
     required this.categoryId,
     this.due,
+    this.estimateMinutes,
   });
 
   /// Journal task ID.
@@ -235,6 +236,10 @@ class DayAgentCorpusMatch {
   /// Due date, if set.
   final DateTime? due;
 
+  /// The task's estimate, when it has a positive one — what a block for it
+  /// should last. Zero is unsized work and is left out, as in the corpus.
+  final int? estimateMinutes;
+
   /// JSON shape returned by direct tools.
   Map<String, Object?> toJson() => {
     'taskId': taskId,
@@ -243,6 +248,7 @@ class DayAgentCorpusMatch {
     'status': status,
     'categoryId': categoryId,
     'due': due?.toIso8601String(),
+    'estimateMinutes': ?estimateMinutes,
   };
 }
 
@@ -267,6 +273,10 @@ DayAgentCorpusMatch corpusMatchFromTask(Task task, double score) {
     status: task.data.status.toDbString,
     categoryId: task.meta.categoryId,
     due: task.data.due,
+    estimateMinutes: switch (task.data.estimate?.inMinutes) {
+      final minutes? when minutes > 0 => minutes,
+      _ => null,
+    },
   );
 }
 

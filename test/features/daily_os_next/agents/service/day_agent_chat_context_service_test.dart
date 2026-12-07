@@ -146,6 +146,33 @@ void main() {
     expect(json['planCommitted'], isFalse);
   });
 
+  test("carries the user's open work into the prompt as given, and an "
+      'empty list when there is none', () async {
+    stubMessages(const []);
+    const openTasks = [
+      {'taskId': 'task-1', 'title': 'Write the report', 'estimateMinutes': 45},
+    ];
+
+    final withWork = await service.load(
+      agentId: _agentId,
+      planDate: _day,
+      now: DateTime(2026, 6, 8, 9),
+      pendingMessageIds: const [],
+      plan: null,
+      openTasks: openTasks,
+    );
+    final without = await service.load(
+      agentId: _agentId,
+      planDate: _day,
+      now: DateTime(2026, 6, 8, 9),
+      pendingMessageIds: const [],
+      plan: null,
+    );
+
+    expect(withWork.toJson()['openTasks'], openTasks);
+    expect(without.toJson()['openTasks'], isEmpty);
+  });
+
   test('carries the name to address the user by, and none when it is '
       'blank or unset', () async {
     stubMessages(const []);

@@ -182,6 +182,7 @@ Task _task({
   String title = 'Title',
   String? categoryId = 'cat',
   DateTime? due,
+  Duration? estimate,
 }) {
   final status = TaskStatus.open(
     id: 'status-$id',
@@ -204,6 +205,7 @@ Task _task({
       dateTo: DateTime(2026, 5, 25, 9),
       title: title,
       due: due,
+      estimate: estimate,
     ),
   ) as Task;
 }
@@ -277,6 +279,20 @@ void _expectProjections() {
       expect(match.status, 'OPEN');
       expect(match.categoryId, 'cat');
       expect(match.due, DateTime(2026, 5, 25, 12));
+    });
+
+    test('carries a positive estimate and leaves an unsized task without '
+        'one', () {
+      final sized = corpusMatchFromTask(
+        _task(estimate: const Duration(minutes: 45)),
+        1,
+      );
+      final unsized = corpusMatchFromTask(_task(estimate: Duration.zero), 1);
+
+      expect(sized.estimateMinutes, 45);
+      expect(sized.toJson()['estimateMinutes'], 45);
+      expect(unsized.estimateMinutes, isNull);
+      expect(unsized.toJson().containsKey('estimateMinutes'), isFalse);
     });
 
     test('toJson serializes every field', () {

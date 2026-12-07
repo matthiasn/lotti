@@ -25,6 +25,7 @@ import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_config.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_slots.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_service.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_agent_chat_context_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_directive_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_knowledge_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_service.dart';
@@ -87,6 +88,7 @@ class DayAgentPipelineHarness {
     required this.planService,
     required this.captureService,
     required this.journalRepository,
+    required this.fts5Db,
   });
 
   /// Builds the full pipeline. [now] seeds template timestamps; [profile],
@@ -324,6 +326,25 @@ class DayAgentPipelineHarness {
       domainLogger: domainLogger,
       categoryNameResolver: (_) => null,
     );
+    // Shared by the chat context (yesterday's leftovers) and RealDayAgent;
+    // the pipeline under test never reaches Shutdown itself.
+    final shutdownService = MockDayAgentShutdownService();
+    when(() => shutdownService.shutdownDay(any())).thenAnswer(
+      (_) async => (
+        completed: const <CompletedItem>[],
+        carryover: const <CarryoverItem>[],
+        metrics: const ShutdownMetrics(
+          focusMinutes: 0,
+          flowSessions: 0,
+          contextSwitches: 0,
+          contextSwitchesWeekAvg: 0,
+          energyScore: 0,
+          energyDeltaVsWeek: 0,
+        ),
+      ),
+    );
+    final settingsDb = MockSettingsDb();
+    when(() => settingsDb.itemByKey(any())).thenAnswer((_) async => null);
     final dayWorkflow = DayAgentWorkflow(
       agentRepository: agentRepository,
       conversationRepository: conversationRepository,
@@ -347,6 +368,12 @@ class DayAgentPipelineHarness {
       dayAudioEntryContextService: DayAudioEntryContextService(
         journalDb: journalDb,
         assetRoot: root,
+      ),
+      chatContextService: DayAgentChatContextService(
+        agentRepository: agentRepository,
+        journalDb: journalDb,
+        settingsDb: settingsDb,
+        shutdownService: shutdownService,
       ),
       config: config,
       domainLogger: domainLogger,
@@ -421,8 +448,7 @@ class DayAgentPipelineHarness {
       planService: planService,
       dayAgentService: dayAgentService,
       journalDb: journalDb,
-      // The pipeline under test never reaches Shutdown.
-      shutdownService: MockDayAgentShutdownService(),
+      shutdownService: shutdownService,
     );
 
     return DayAgentPipelineHarness._(
@@ -442,6 +468,7 @@ class DayAgentPipelineHarness {
       planService: planService,
       captureService: captureService,
       journalRepository: journalRepository,
+      fts5Db: fts5Db,
     );
   }
 
@@ -473,6 +500,10 @@ class DayAgentPipelineHarness {
   /// Journal writer, exposed so a caller that maintains its own task store can
   /// make updates actually mutate it — the default stub only reports success.
   final MockJournalRepository journalRepository;
+
+  /// The full-text index `match_to_corpus` searches; empty unless a caller
+  /// stubs it (`seedScenarioCorpus` does, over the seeded tasks).
+  final MockFts5Db fts5Db;
 
   /// Stops the runtime/orchestrator, closes the outbox, and deletes the
   /// temp directory backing it.
