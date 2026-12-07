@@ -73,18 +73,37 @@ class DayChatContext {
     return fits;
   }
 
-  /// Why a `draft_day_plan` call in this chat plans work the user did not
-  /// ask for, or null when it does not.
+  /// Why a `draft_day_plan` call in this chat must be refused, or null when
+  /// it may be written.
   ///
-  /// A model plans a task that is due but was never named however plainly
-  /// the prompt forbids it, so the rule is held here: a task block quotes,
-  /// in `userWords`, the user's words that asked for it — or, when no block
-  /// quotes anything because they asked to have the day planned, comes from
-  /// [fitsAvailable].
-  String? unaskedWorkIn(Map<String, dynamic> args) {
-    final blocks = [
+  /// A model plans a task that is due but was never named, and moves a time
+  /// the user gave to make room for a break of its own, however plainly the
+  /// prompt forbids either. So both rules are held here:
+  ///
+  /// - a task block quotes, in `userWords`, the user's words that asked for
+  ///   it — or, when no block quotes anything because they asked to have the
+  ///   day planned, comes from [fitsAvailable];
+  /// - a block with a `userTime`, the time they gave it, starts then.
+  String? checkDraft(Map<String, dynamic> args) {
+    final all = [
       for (final block in args['blocks'] as List? ?? const <Object?>[])
-        if (block is Map && block['taskId'] is String) block,
+        if (block is Map) block,
+    ];
+    final moved = [
+      for (final block in all)
+        if (_clock(block['userTime']) case final given?)
+          if (_clock(block['start']) != given)
+            '"${block['title'] ?? block['taskId']}" ($given)',
+    ];
+    if (moved.isNotEmpty) {
+      return 'Error: the user gave the time for ${moved.join(', ')} and this '
+          'draft starts it elsewhere. Start it then, fit everything else — '
+          'lunch and breaks you add too — around it, and call draft_day_plan '
+          'again.';
+    }
+    final blocks = [
+      for (final block in all)
+        if (block['taskId'] is String) block,
     ];
     final named = blocks.any((block) => _words(block['userWords']).isNotEmpty);
     final said = [
@@ -107,6 +126,15 @@ class DayChatContext {
         '`fitsAvailable`. Neither holds for ${unasked.join(', ')}. Leave out '
         'work they did not ask for, offer it in your reply instead, and call '
         'draft_day_plan again.';
+  }
+
+  /// "HH:mm" from an ISO-8601 time or an "H:mm" clock reading, or null.
+  static String? _clock(Object? text) {
+    if (text is! String) return null;
+    final match = RegExp(r'(\d{1,2}):(\d{2})').firstMatch(
+      text.contains('T') ? text.substring(text.indexOf('T')) : text,
+    );
+    return match == null ? null : '${match[1]!.padLeft(2, '0')}:${match[2]}';
   }
 
   static bool _quotes(List<String> said, String words) =>

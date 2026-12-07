@@ -289,6 +289,14 @@ final dayAgentTools = <AgentToolDefinition>[
                     "block's task, quoted from their messages. Leave it out "
                     'when they asked you to plan the day without naming work.',
               },
+              'userTime': {
+                'type': 'string',
+                'description':
+                    'In a day chat: the time the user gave this block, as '
+                    '"HH:mm" — "the call is at 13:00" gives 13:00. The block '
+                    'must start then. Leave it out when they gave none; a '
+                    'deadline ("before 15:00") is not a start.',
+              },
               'categoryId': {'type': 'string'},
               'start': {
                 'type': 'string',

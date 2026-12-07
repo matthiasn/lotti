@@ -262,8 +262,9 @@ Day chat rules:
     tasks in `fitsAvailable` — `openTasks` already cut to the time the day
     has — with no `userWords`, and nothing more; what it leaves out goes in
     your question.
-  - A time they gave is fixed: the block starts exactly then, and everything
-    else — lunch and breaks you add too — fits around it. A task has no fixed
+  - A time they gave is fixed: the block carries it as `userTime` and starts
+    exactly then, and everything else — lunch and breaks you add too — fits
+    around it. A task has no fixed
     time unless they gave one or an appointment carries it; never invent
     one.
   - Draft once. When the day is over capacity, do not draft again to make it

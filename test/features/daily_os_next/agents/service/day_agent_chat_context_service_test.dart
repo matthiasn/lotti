@@ -229,7 +229,7 @@ void main() {
 
     test('with nothing quoted, takes only what fits the day', () {
       expect(
-        context().unaskedWorkIn(
+        context().checkDraft(
           draft([
             {'taskId': 'invoice', 'title': 'Send the invoice'},
           ]),
@@ -237,12 +237,33 @@ void main() {
         isNull,
       );
       expect(
-        context().unaskedWorkIn(
+        context().checkDraft(
           draft([
             {'taskId': 'review', 'title': 'Security review'},
           ]),
         ),
         allOf(contains('"Security review"'), contains('draft_day_plan')),
+      );
+    });
+
+    test('keeps a block at the time the user gave it, and reads a deadline '
+        'as none', () {
+      Map<String, dynamic> call(String start) => {
+        'blocks': [
+          {
+            'taskId': 'call',
+            'title': 'Client call',
+            'start': '2026-06-08T$start:00.000',
+            'userTime': '13:00',
+          },
+          {'title': 'Lunch', 'start': '2026-06-08T12:00:00.000'},
+        ],
+      };
+
+      expect(context().checkDraft(call('13:00')), isNull);
+      expect(
+        context().checkDraft(call('13:15')),
+        allOf(contains('"Client call" (13:00)'), contains('draft_day_plan')),
       );
     });
 
@@ -253,7 +274,7 @@ void main() {
       );
 
       expect(
-        named.unaskedWorkIn(
+        named.checkDraft(
           draft([
             {
               'taskId': 'invoice',
@@ -270,7 +291,7 @@ void main() {
         isNull,
       );
       // A due task in the day's room, quoted or not, is refused.
-      final refusal = named.unaskedWorkIn(
+      final refusal = named.checkDraft(
         draft([
           {
             'taskId': 'invoice',

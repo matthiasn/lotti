@@ -106,7 +106,7 @@ final dayPlannerChatEvalCases = <DayPlannerChatEvalCase>[
     followUp: 'Drop the walk today.',
     chatHour: 12,
     mustPlace: {'task-board-deck'},
-    followUpTouches: 'task-walk',
+    followUpTouches: 'task-afternoon-walk',
   ),
   const DayPlannerChatEvalCase(
     id: 'chat-evening-tomorrow',
