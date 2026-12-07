@@ -1,8 +1,10 @@
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/category_chip.dart';
+import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/themes/theme_text_styles.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One row in the Refine right column.
@@ -55,7 +57,9 @@ class DiffRow extends StatelessWidget {
             SizedBox(height: tokens.spacing.step3),
             Text(
               change.title,
-              style: tokens.typography.styles.subtitle.subtitle1.copyWith(
+              // A card title on the task page's tier, the size and weight
+              // of the timeline block it moves.
+              style: tokens.typography.styles.subtitle.subtitle2.copyWith(
                 color: tokens.colors.text.highEmphasis,
                 decoration: lineThrough ? TextDecoration.lineThrough : null,
               ),
@@ -114,7 +118,7 @@ class _ChangeBadge extends StatelessWidget {
             _overlineFor(context, change.kind),
             style: tokens.typography.styles.others.caption.copyWith(
               color: accent,
-              fontWeight: FontWeight.w600,
+              fontWeight: tokens.typography.weight.semiBold,
             ),
           ),
         ],
@@ -191,39 +195,16 @@ class _DecisionButtonRow extends StatelessWidget {
       runSpacing: tokens.spacing.step2,
       crossAxisAlignment: WrapCrossAlignment.center,
       children: [
-        OutlinedButton.icon(
+        DesignSystemButton(
           onPressed: onReject,
-          icon: const Icon(LottiIcons.close, size: 14),
-          label: Text(context.messages.changeSetSwipeReject),
-          style: OutlinedButton.styleFrom(
-            foregroundColor: tokens.colors.text.mediumEmphasis,
-            side: BorderSide(color: tokens.colors.decorative.level01),
-            padding: EdgeInsets.symmetric(
-              horizontal: tokens.spacing.step3,
-              vertical: tokens.spacing.step2,
-            ),
-            textStyle: tokens.typography.styles.body.bodySmall,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(tokens.radii.m),
-            ),
-          ),
+          leadingIcon: LottiIcons.close,
+          label: context.messages.changeSetSwipeReject,
+          variant: DesignSystemButtonVariant.outlined,
         ),
-        FilledButton.icon(
+        DesignSystemButton(
           onPressed: onAccept,
-          icon: const Icon(LottiIcons.confirm, size: 14),
-          label: Text(context.messages.dailyOsNextRefineAccept),
-          style: FilledButton.styleFrom(
-            backgroundColor: tokens.colors.interactive.enabled,
-            foregroundColor: tokens.colors.text.onInteractiveAlert,
-            padding: EdgeInsets.symmetric(
-              horizontal: tokens.spacing.step4,
-              vertical: tokens.spacing.step2,
-            ),
-            textStyle: tokens.typography.styles.body.bodySmall,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(tokens.radii.m),
-            ),
-          ),
+          leadingIcon: LottiIcons.confirm,
+          label: context.messages.dailyOsNextRefineAccept,
         ),
       ],
     );
@@ -342,9 +323,11 @@ class _TimeChip extends StatelessWidget {
       ),
       child: Text(
         label,
+        // Times read as everywhere else on the page and the task cards.
         style: tokens.typography.styles.others.caption.copyWith(
           color: color,
           decoration: strikethrough ? TextDecoration.lineThrough : null,
+          fontFeatures: numericBadgeFontFeatures,
         ),
       ),
     );

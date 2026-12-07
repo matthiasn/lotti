@@ -398,6 +398,11 @@ void main() {
           ?.fontSize,
       size,
     );
+    // Typed in the size it is shown in once sent.
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).style?.fontSize,
+      size,
+    );
   });
 
   testWidgets("shows the day's conversation under its title, and closes", (

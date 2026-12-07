@@ -585,6 +585,7 @@ class _AgentChatViewState extends ConsumerState<AgentChatView> {
             ?widget.footer,
             if (widget.composerEnabled)
               _ChatComposer(
+                textStyle: widget.replyTextStyle,
                 contentMaxWidth: maxWidth,
                 controller: _controller,
                 leading: widget.composerLeading,

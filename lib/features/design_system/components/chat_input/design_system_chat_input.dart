@@ -98,10 +98,15 @@ class DesignSystemChatInput extends StatefulWidget {
     this.autofocus = false,
     this.enabled = true,
     this.maxLines = 6,
+    this.textStyle,
     super.key,
   });
 
   final TextEditingController controller;
+
+  /// The words' and the hint's size, for a conversation set in its own;
+  /// `bodyMedium` when omitted.
+  final TextStyle? textStyle;
   final String hintText;
 
   /// Sends the words in [controller]; null while nothing may be sent.
@@ -410,7 +415,7 @@ class _DesignSystemChatInputState extends State<DesignSystemChatInput> {
     required bool recording,
   }) {
     final tokens = context.designTokens;
-    final style = tokens.typography.styles.body.bodyMedium;
+    final style = widget.textStyle ?? tokens.typography.styles.body.bodyMedium;
     if (transcribing) {
       final partial = widget.partialTranscript?.trim() ?? '';
       final draft = widget.controller.text.trim();
