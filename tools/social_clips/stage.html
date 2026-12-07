@@ -34,7 +34,7 @@
   #caption b { font-weight: 700; color: var(--teal); }
   /* A beat's logos: app-icon tiles in a row, each with its name. */
   #logos { display: flex; justify-content: center; align-items: flex-start; }
-  #logos .row { position: absolute; left: 0; top: 0; width: 100%; display: flex; justify-content: center; gap: 6%; }
+  #logos .row { position: absolute; left: 0; top: 0; width: 100%; display: flex; justify-content: center; gap: 4%; }
   #logos .logo { display: flex; flex-direction: column; align-items: center; color: var(--dark); font-weight: 700; }
   #logos .tile { background: #fff; border-radius: 22%; box-shadow: 0 14px 34px rgba(24, 24, 24, .22); display: flex; align-items: center; justify-content: center; }
   #logos img { width: 62%; height: 62%; object-fit: contain; }
@@ -148,19 +148,22 @@ async function setup(config) {
     if (!beat.logos.length) continue;
     const row = document.createElement('div');
     row.className = 'row';
+    // As large as the format allows, smaller when that many would not fit side by side.
+    const wide = F.headline[2], count = beat.logos.length;
+    const size = Math.min(F.logo, (wide - (count - 1) * wide * 0.04) / count);
     for (const logo of beat.logos) {
       const img = new Image();
       img.src = logo.image;
       await img.decode();
       const tile = document.createElement('div');
       tile.className = 'tile';
-      Object.assign(tile.style, { width: F.logo + 'px', height: F.logo + 'px' });
+      Object.assign(tile.style, { width: size + 'px', height: size + 'px' });
       tile.appendChild(img);
       const one = document.createElement('div');
       one.className = 'logo';
-      one.style.fontSize = F.logo * 0.19 + 'px';
+      one.style.fontSize = size * 0.19 + 'px';
       one.append(tile, logo.name);
-      one.lastChild.before(Object.assign(document.createElement('div'), { style: `height: ${F.logo * 0.1}px` }));
+      one.lastChild.before(Object.assign(document.createElement('div'), { style: `height: ${size * 0.1}px` }));
       row.appendChild(one);
     }
     $('logos').appendChild(row);
