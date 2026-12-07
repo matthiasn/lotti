@@ -5,7 +5,7 @@ description: A first-class destination for meaningful moments — its own entity
 resource: ../../lib/features/events
 tags: [events, memories, view-models, localization]
 status: stable
-generated: { by: claude-code/fable-5.1, at: 2026-10-05T12:00:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-07T12:00:00Z }
 stale_after: 2027-04-05
 sources:
   - id: src
@@ -14,8 +14,8 @@ sources:
     last_modified: 2026-11-01
   - id: timeline
     resource: ../../lib/features/events/ui/widgets/event_timeline.dart
-    title: EventTimeline — the event's rows on DesignSystemTimelineRow, and its photo band
-    last_modified: 2026-11-01
+    title: EventTimeline — the event's rows on DesignSystemTimelineRow, and its photo thumbnail
+    last_modified: 2026-12-07
   - id: framing
     resource: ../../lib/features/ai/helpers/image_analysis_framing.dart
     title: frameImageAnalysis — which skill an image runs, and the event it is read in
@@ -23,7 +23,7 @@ sources:
   - id: photo-analysis
     resource: ../../lib/features/events/ui/widgets/event_photo_analysis_sheet.dart
     title: The sheet a timeline photo opens — its whole analysis
-    last_modified: 2026-11-02
+    last_modified: 2026-12-07
   - id: plan
     resource: ../../docs/implementation_plans/2026-11-01_event_agent_record.md
     title: Event agent record plan — image analysis, on-device search, person links
@@ -275,16 +275,31 @@ the door to its entry (`onOpenTimelineEntry`, inert without one). A recording
 missing its span labels reads as a note.
 
 What stays the event's own is the photo: a photo row carries the picture in
-its footer as a **wide, short band** (`EventTimelinePhotoBand`) at 2.4 : 1 of
-the column, held between 96 and 180 logical pixels tall, so it reads as a
-strip on a phone instead of a block that pushes the next row off screen —
-where a person's timeline shows a small thumbnail strip, an event is
-photo-led. Under the band, its caption is the photo's **one-line summary** — the `oneLiner` of its newest
-image analysis (`imageAnalysisOneLiner`, the same source the journal's
-collapsed image row uses), falling back to the user's note — held to two
-lines. The page watches each photo's analyses, so a caption appears in place
+its footer as an **uncropped thumbnail** (`EventTimelinePhotoThumbnail`) —
+the whole photo fitted into a square whose edge is 40 % of the row, held
+between 112 and 200 logical pixels, so a landscape photo is that wide and
+shorter and a portrait one that tall and narrower. Beside it, to the right,
+its caption is the photo's **one-line summary** — the `oneLiner` of its
+newest image analysis (`imageAnalysisOneLiner`, the same source the journal's
+collapsed image row uses), falling back to the user's note — held to four
+lines. Until the picture has a frame, and when it fails to load, a neutral
+landscape-shaped fill holds its place. The page watches each photo's
+analyses, so a caption appears in place
 when an analysis lands after the photo; the pure mapping receives them as
 `imageSummaryFor`.
+
+**Every picture on the page is decoded at the size it is shown, never at
+the photograph's own.** The timeline is a plain column inside one sliver, so
+it is not lazy: every photo linked to the event is resolved and decoded as
+soon as the page opens, on screen or not. The thumbnail therefore wraps its
+provider in a `ResizeImage` bounded to its square at the device's pixel
+ratio, rounded up to the next 64 physical pixels so a window resized by the
+pixel does not decode every photo again on every frame (`decodeExtentFor`).
+The grid tile and `EventCoverImage` bound theirs the same way. Handing
+`Image` the raw `FileImage` here once held forty camera photos at
+4032 × 3024 — about 1.9 GB of decoded pixels — and the app was closed on
+opening the event on a phone; bounded, the same forty take about 20 MB.
+Only the full-screen viewer decodes a photo whole, one page at a time.
 
 # What a photo shows
 

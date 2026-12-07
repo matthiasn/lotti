@@ -8,7 +8,7 @@ import 'package:lotti/widgets/modal/modal_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// What one of the event's photos was seen as: the newest analysis of it, in
-/// the words the caption under the timeline band was cut from.
+/// the words the caption beside the timeline thumbnail was cut from.
 class EventPhotoAnalysis {
   const new({
     required this.photo,
@@ -49,8 +49,8 @@ Future<void> showEventPhotoAnalysis({
   );
 }
 
-/// The sheet's body: the photo as its timeline band, the caption, the whole
-/// analysis, and the way through to the photo's entry.
+/// The sheet's body: the photo as its timeline thumbnail, the caption, the
+/// whole analysis, and the way through to the photo's entry.
 class EventPhotoAnalysisView extends StatelessWidget {
   const new({
     required this.analysis,
@@ -71,7 +71,12 @@ class EventPhotoAnalysisView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        EventTimelinePhotoBand(photo: analysis.photo),
+        Center(
+          child: EventTimelinePhotoThumbnail(
+            photo: analysis.photo,
+            extent: EventTimelinePhotoThumbnail.maxExtent,
+          ),
+        ),
         if (oneLiner != null && oneLiner.isNotEmpty) ...[
           SizedBox(height: tokens.spacing.step4),
           Text(

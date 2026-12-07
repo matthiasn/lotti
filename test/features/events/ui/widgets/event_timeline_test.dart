@@ -1,3 +1,7 @@
+import 'dart:async';
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/components/timeline/design_system_timeline_row.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -9,9 +13,51 @@ import 'package:lotti/widgets/transcript/recording_transcript.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../test_utils/broken_image_provider.dart';
+import '../../../../test_utils/ready_image_provider.dart';
 import '../../../../widget_test_utils.dart';
 
+/// An image whose frame arrives only when the test completes [frame].
+class _PendingImageProvider extends ImageProvider<_PendingImageProvider> {
+  const new(this.frame);
+
+  final Completer<ImageInfo> frame;
+
+  @override
+  Future<_PendingImageProvider> obtainKey(ImageConfiguration configuration) =>
+      SynchronousFuture<_PendingImageProvider>(this);
+
+  @override
+  ImageStreamCompleter loadImage(
+    _PendingImageProvider key,
+    ImageDecoderCallback decode,
+  ) => OneFrameImageStreamCompleter(frame.future);
+}
+
 void main() {
+  late ui.Image landscape;
+  late ui.Image portrait;
+  late ui.Image tiny;
+
+  // Engine decodes never complete under a widget test's fake clock, so the
+  // pictures are made once on the real event loop.
+  setUpAll(() async {
+    landscape = await createTestImage(width: 400, height: 300);
+    portrait = await createTestImage(width: 300, height: 400);
+    tiny = await createTestImage(width: 40, height: 30);
+  });
+  tearDownAll(() {
+    landscape.dispose();
+    portrait.dispose();
+    tiny.dispose();
+  });
+
+  // A picture another test left in the cache would stand in for this one's.
+  void clearImageCache() => PaintingBinding.instance.imageCache
+    ..clear()
+    ..clearLiveImages();
+  setUp(clearImageCache);
+  tearDown(clearImageCache);
+
   Future<void> pumpTimeline(
     WidgetTester tester,
     List<EventTimelineEntry> entries, {
@@ -194,17 +240,20 @@ void main() {
   });
 
   group('photos', () {
-    /// The rendered size of the first photo band.
-    Size band(WidgetTester tester) => tester.getSize(
-      find
-          .descendant(
-            of: find.byType(EventTimelinePhotoBand),
-            matching: find.byType(ClipRRect),
-          )
-          .first,
-    );
+    /// The rendered size of the first photo thumbnail.
+    Size thumbnail(WidgetTester tester) =>
+        tester.getSize(find.byType(EventTimelinePhotoThumbnail).first);
 
-    testWidgets('the photo sits in the footer, its caption under it', (
+    EventTimelineEntry photoOf(ui.Image image, {String? text}) =>
+        EventTimelineEntry(
+          timeLabel: '19:05',
+          kind: EventTimelineKind.photo,
+          entryId: 'photo-1',
+          text: text,
+          photos: [EventPhoto(ReadyImageProvider(image))],
+        );
+
+    testWidgets('the photo sits in the footer, its caption beside it', (
       tester,
     ) async {
       await pumpTimeline(tester, [photo]);
@@ -212,49 +261,223 @@ void main() {
       final row = rows(tester).single;
       expect(row.body, isNull);
       expect(row.footer, isNotNull);
-      final picture = tester.getRect(find.byType(EventTimelinePhotoBand));
+      final picture = tester.getRect(find.byType(EventTimelinePhotoThumbnail));
       final caption = tester.getRect(
         find.text('The orbital habitat at dusk.'),
       );
-      expect(caption.top, greaterThanOrEqualTo(picture.bottom));
+      // To the right of the picture, starting at its top edge — not under it.
+      expect(caption.left, greaterThan(picture.right));
+      expect(caption.top, picture.top);
       final text = tester.widget<Text>(
         find.text('The orbital habitat at dusk.'),
       );
-      expect(text.maxLines, 2);
+      expect(text.maxLines, 4);
       expect(text.overflow, TextOverflow.ellipsis);
     });
 
-    testWidgets('a wide, short band on a phone column', (tester) async {
-      await pumpTimeline(tester, [photo], width: 360);
+    testWidgets('a long caption wraps inside the row instead of overflowing', (
+      tester,
+    ) async {
+      final words = List.filled(40, 'penguins').join(' ');
+      await pumpTimeline(tester, [photoOf(landscape, text: words)], width: 320);
 
-      final size = band(tester);
-      expect(size.width / size.height, greaterThan(2.3));
-      expect(size.height, lessThan(140));
+      expect(tester.takeException(), isNull);
+      final caption = tester.getRect(find.text(words));
+      final row = tester.getRect(find.byType(DesignSystemTimelineRow));
+      expect(caption.right, lessThanOrEqualTo(row.right));
     });
 
-    testWidgets('a wide column caps the height', (tester) async {
-      await pumpTimeline(tester, [photo], width: 1000);
+    testWidgets('a photo without a caption is the picture alone', (
+      tester,
+    ) async {
+      await pumpTimeline(tester, [photoOf(landscape)]);
 
-      expect(band(tester).height, EventTimelinePhotoBand.maxHeight);
+      expect(find.byType(EventTimelinePhotoThumbnail), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byType(DesignSystemTimelineRow),
+          matching: find.byWidgetPredicate(
+            (widget) => widget is Text && widget.maxLines == 4,
+          ),
+        ),
+        findsNothing,
+      );
     });
 
-    testWidgets('a narrow column keeps a readable minimum', (tester) async {
-      await pumpTimeline(tester, [photo], width: 200);
+    testWidgets('a landscape photo is shown whole, wider than tall', (
+      tester,
+    ) async {
+      await pumpTimeline(tester, [photoOf(landscape)], width: 1000);
 
-      expect(band(tester).height, EventTimelinePhotoBand.minHeight);
+      // 400×300 fitted into the 200 square: nothing cropped.
+      expect(thumbnail(tester), const Size(200, 150));
+      final image = tester.widget<Image>(find.byType(Image));
+      expect(image.fit, BoxFit.contain);
     });
 
-    test('between the bounds the height follows the width', () {
-      expect(EventTimelinePhotoBand.heightFor(240), 100);
-      expect(EventTimelinePhotoBand.heightFor(360), 150);
-      expect(EventTimelinePhotoBand.heightFor(100), 96);
-      expect(EventTimelinePhotoBand.heightFor(2000), 180);
+    testWidgets('a portrait photo is shown whole, taller than wide', (
+      tester,
+    ) async {
+      await pumpTimeline(tester, [photoOf(portrait)], width: 1000);
+
+      expect(thumbnail(tester), const Size(150, 200));
+    });
+
+    testWidgets('a picture smaller than the thumbnail is not blown up', (
+      tester,
+    ) async {
+      await pumpTimeline(tester, [photoOf(tiny)], width: 1000);
+
+      expect(thumbnail(tester), const Size(40, 30));
+    });
+
+    testWidgets('the thumbnail follows the row width between its bounds', (
+      tester,
+    ) async {
+      await pumpTimeline(tester, [photoOf(landscape)], width: 400);
+      // The footer's own width: the row less its rail.
+      final rowWidth = tester
+          .getSize(
+            find
+                .ancestor(
+                  of: find.byType(EventTimelinePhotoThumbnail),
+                  matching: find.byType(LayoutBuilder),
+                )
+                .first,
+          )
+          .width;
+
+      expect(
+        thumbnail(tester).width,
+        EventTimelinePhotoThumbnail.extentFor(rowWidth),
+      );
+      expect(thumbnail(tester).width, lessThan(200));
+      expect(thumbnail(tester).width, greaterThan(112));
+    });
+
+    test('the extent is a share of the width, held between its bounds', () {
+      expect(EventTimelinePhotoThumbnail.extentFor(400), 160);
+      expect(EventTimelinePhotoThumbnail.extentFor(300), 120);
+      expect(EventTimelinePhotoThumbnail.extentFor(100), 112);
+      expect(EventTimelinePhotoThumbnail.extentFor(2000), 200);
+    });
+
+    test('the decode extent is the thumbnail in physical pixels, rounded up '
+        'to the next step', () {
+      // Never smaller than shown: 600 and 224 pixels round up, not down.
+      expect(EventTimelinePhotoThumbnail.decodeExtentFor(200, 3), 640);
+      expect(EventTimelinePhotoThumbnail.decodeExtentFor(112, 2), 256);
+      // An exact multiple is kept; a fraction over it takes the next step.
+      expect(EventTimelinePhotoThumbnail.decodeExtentFor(128, 1), 128);
+      expect(EventTimelinePhotoThumbnail.decodeExtentFor(128.1, 1), 192);
+      // Never zero, which a decode cannot be asked for.
+      expect(EventTimelinePhotoThumbnail.decodeExtentFor(0, 3), 64);
+    });
+
+    test('rows a few pixels apart share one decode size', () {
+      final sizes = {
+        for (var width = 300.0; width < 320; width++)
+          EventTimelinePhotoThumbnail.decodeExtentFor(
+            EventTimelinePhotoThumbnail.extentFor(width),
+            2,
+          ),
+      };
+      expect(sizes, {256});
+    });
+
+    testWidgets('the picture is decoded no larger than its thumbnail, '
+        "never at the photograph's own size", (tester) async {
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final source = ReadyImageProvider(landscape);
+      await pumpTimeline(tester, [
+        EventTimelineEntry(
+          timeLabel: '19:05',
+          kind: EventTimelineKind.photo,
+          entryId: 'photo-1',
+          photos: [EventPhoto(source)],
+        ),
+      ], width: 1000);
+
+      final provider = tester.widget<Image>(find.byType(Image)).image;
+      expect(provider, isA<ResizeImage>());
+      final resized = provider as ResizeImage;
+      expect(resized.imageProvider, same(source));
+      // 200 logical pixels at 3x, stepped up, on both edges, keeping the
+      // picture's shape.
+      expect(resized.width, 640);
+      expect(resized.height, 640);
+      expect(resized.policy, ResizeImagePolicy.fit);
+      expect(resized.allowUpscaling, isFalse);
+    });
+
+    testWidgets('forty photos are forty bounded decodes', (tester) async {
+      // Tall enough for the whole, non-lazy timeline.
+      tester.view
+        ..physicalSize = const Size(800, 9000)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await pumpTimeline(tester, [
+        for (var i = 0; i < 40; i++)
+          EventTimelineEntry(
+            timeLabel: '19:${i.toString().padLeft(2, '0')}',
+            kind: EventTimelineKind.photo,
+            entryId: 'photo-$i',
+            photos: [EventPhoto(ReadyImageProvider(landscape))],
+          ),
+      ]);
+
+      final images = tester.widgetList<Image>(
+        find.byType(Image, skipOffstage: false),
+      );
+      expect(images, hasLength(40));
+      expect(
+        images.every((image) {
+          final provider = image.image;
+          return provider is ResizeImage &&
+              provider.width! <= 256 &&
+              provider.height! <= 256;
+        }),
+        isTrue,
+      );
+    });
+
+    testWidgets('a picture still loading holds a neutral landscape fill', (
+      tester,
+    ) async {
+      final pending = Completer<ImageInfo>();
+      await pumpTimeline(tester, [
+        EventTimelineEntry(
+          timeLabel: '19:05',
+          kind: EventTimelineKind.photo,
+          entryId: 'photo-1',
+          photos: [EventPhoto(_PendingImageProvider(pending))],
+        ),
+      ], width: 1000);
+
+      expect(thumbnail(tester), const Size(200, 150));
+      final fill = tester.widget<ColoredBox>(
+        find.descendant(
+          of: find.byType(EventTimelinePhotoThumbnail),
+          matching: find.byType(ColoredBox),
+        ),
+      );
+      final context = tester.element(find.byType(EventTimeline));
+      expect(fill.color, context.designTokens.colors.background.level03);
+      expect(find.byType(RawImage), findsNothing);
+
+      // The frame arrives: the fill gives way to the picture, in place.
+      pending.complete(ImageInfo(image: portrait.clone()));
+      await tester.pump();
+      await tester.pump();
+      expect(find.byType(RawImage), findsOneWidget);
+      expect(thumbnail(tester), const Size(150, 200));
     });
 
     testWidgets('a picture that fails to load leaves a neutral fill', (
       tester,
     ) async {
-      await pumpTimeline(tester, [photo]);
+      await pumpTimeline(tester, [photo], width: 1000);
       await tester.pump();
 
       expect(tester.takeException(), isNull);
@@ -266,22 +489,37 @@ void main() {
       );
       final context = tester.element(find.byType(EventTimeline));
       expect(fill.color, context.designTokens.colors.background.level03);
+      expect(thumbnail(tester), const Size(200, 150));
     });
 
-    testWidgets('each photo of a row gets its own band', (tester) async {
+    testWidgets('a new decode size keeps the shown picture until the next '
+        'one has a frame', (tester) async {
+      await pumpTimeline(tester, [photoOf(landscape)]);
+
+      expect(tester.widget<Image>(find.byType(Image)).gaplessPlayback, isTrue);
+    });
+
+    testWidgets('each photo of a row gets its own thumbnail, stacked', (
+      tester,
+    ) async {
       await pumpTimeline(tester, [
-        const EventTimelineEntry(
+        EventTimelineEntry(
           timeLabel: '19:05',
           kind: EventTimelineKind.photo,
           entryId: 'photo-1',
           photos: [
-            EventPhoto(BrokenImageProvider()),
-            EventPhoto(BrokenImageProvider()),
+            EventPhoto(ReadyImageProvider(landscape)),
+            EventPhoto(ReadyImageProvider(portrait)),
           ],
         ),
       ]);
 
-      expect(find.byType(EventTimelinePhotoBand), findsNWidgets(2));
+      final thumbnails = find.byType(EventTimelinePhotoThumbnail);
+      expect(thumbnails, findsNWidgets(2));
+      final first = tester.getRect(thumbnails.at(0));
+      final second = tester.getRect(thumbnails.at(1));
+      expect(second.top, greaterThan(first.bottom));
+      expect(second.left, first.left);
     });
   });
 
@@ -319,7 +557,7 @@ void main() {
         onOpenPhoto: seen.add,
       );
 
-      await tester.tap(find.byType(EventTimelinePhotoBand));
+      await tester.tap(find.byType(EventTimelinePhotoThumbnail));
       await tester.tap(find.text('The orbital habitat at dusk.'));
       expect(seen, ['photo-1', 'photo-1']);
       expect(opened, isEmpty);
@@ -350,7 +588,7 @@ void main() {
       final opened = <String>[];
       await pumpTimeline(tester, [photo], onOpenEntry: opened.add);
 
-      await tester.tap(find.byType(EventTimelinePhotoBand));
+      await tester.tap(find.byType(EventTimelinePhotoThumbnail));
 
       expect(opened, ['photo-1']);
     });
