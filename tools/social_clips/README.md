@@ -66,7 +66,8 @@ The manual's screenshots show the penguin demo world. A clip whose narrator
 talks about a task of her own tells its story: a file in `stories/` that maps
 the demo world's English wording to the clip's (`stories/walk_in_the_park.json`
 turns the habitat inspection into the knitting club's sign-up sheet). The
-manual's screenshot suites read it from `LOTTI_CLIP_STORY` and draw the same
+task and recorder screenshot suites read it from `LOTTI_CLIP_STORY` (no other
+suite does) and draw the same
 screens with those words, into the clip's `ui` folder:
 
 ```sh

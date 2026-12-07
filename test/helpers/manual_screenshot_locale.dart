@@ -12,8 +12,6 @@ import 'package:lotti/features/demo/seed/l10n/demo_seed_spanish_text.dart';
 import 'package:lotti/features/demo/seed/l10n/demo_seed_swedish_text.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'clip_story.dart';
-
 /// Locale requested for the current manual capture process.
 ///
 /// Manual suites run once per locale, so both production localization and
@@ -32,8 +30,7 @@ Locale get manualScreenshotLocale =>
 /// Unlike the production `DemoSeedText` path, screenshot fixtures may pin an
 /// individual string per locale via the optional named parameters; catalog
 /// lookup (now served from `lib/features/demo/seed/l10n/`) remains the
-/// fallback. English copy is shown in a social clip's own words where
-/// `LOTTI_CLIP_STORY` names them.
+/// fallback.
 String manualScreenshotText({
   required String en,
   required String de,
@@ -57,5 +54,5 @@ String manualScreenshotText({
   'pt' => pt ?? manualScreenshotPortugueseText(en) ?? en,
   'da' => da ?? manualScreenshotDanishText(en) ?? en,
   'sv' => sv ?? manualScreenshotSwedishText(en) ?? en,
-  _ => clipStoryText(en),
+  _ => en,
 };

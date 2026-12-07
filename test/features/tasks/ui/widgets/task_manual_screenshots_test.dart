@@ -38,6 +38,7 @@ import 'package:lotti/features/ai/state/skill_trigger_providers.dart';
 import 'package:lotti/features/ai/ui/image_generation/cover_art_skill_modal.dart';
 import 'package:lotti/features/ai/ui/image_generation/reference_image_selection_widget.dart';
 import 'package:lotti/features/ai_consumption/state/consumption_providers.dart';
+import 'package:lotti/features/demo/seed/demo_world_ai.dart';
 import 'package:lotti/features/design_system/components/headers/tab_section_header.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -108,7 +109,8 @@ class _ManualLinkedEntriesController extends LinkedEntriesController {
 
 const _manualTaskAgentId = 'agent-habitat-watcher';
 const _manualTaskAgentStateId = 'state-habitat-watcher';
-String _t(String en, String de) => manualScreenshotText(en: en, de: de);
+String _t(String en, String de) =>
+    clipStoryText(manualScreenshotText(en: en, de: de));
 
 final String _manualTaskAgentName = _t('Habitat Watcher', 'Habitatwächter');
 
@@ -127,8 +129,9 @@ final String _manualTaskAgentTldr = _t(
       'bei 101,3 kPa; als einziges Startrisiko bleibt die Kalibrierung des '
       'Schwerelos-Futterautomaten.',
 );
-final String _manualTaskAgentReport = manualScreenshotText(
-  en: '''
+final String _manualTaskAgentReport = clipStoryText(
+  manualScreenshotText(
+    en: '''
 ## Latest assessment
 
 - Pressure seals A–F stayed stable across the night shift.
@@ -139,7 +142,7 @@ final String _manualTaskAgentReport = manualScreenshotText(
 
 Run the feeder test, attach the telemetry image, then request launch approval.
 ''',
-  de: '''
+    de: '''
 ## Aktuelle Einschätzung
 
 - Die Druckdichtungen A–F blieben während der Nachtschicht stabil.
@@ -150,7 +153,7 @@ Run the feeder test, attach the telemetry image, then request launch approval.
 
 Führe den Automatentest aus, hänge das Telemetriebild an und fordere dann die Startfreigabe an.
 ''',
-  fr: '''
+    fr: '''
 ## Dernière évaluation
 
 - Les joints de pression A–F sont restés stables pendant l'équipe de nuit.
@@ -161,7 +164,7 @@ Führe den Automatentest aus, hänge das Telemetriebild an und fordere dann die 
 
 Lance le test du distributeur, joins l'image de télémétrie puis demande l'autorisation de lancement.
 ''',
-  it: '''
+    it: '''
 ## Ultima valutazione
 
 - Le guarnizioni di pressione A–F sono rimaste stabili durante il turno notturno.
@@ -172,7 +175,7 @@ Lance le test du distributeur, joins l'image de télémétrie puis demande l'aut
 
 Esegui il test dell'alimentatore, allega l'immagine della telemetria, quindi richiedi l'approvazione al lancio.
 ''',
-  pt: '''
+    pt: '''
 ## Última avaliação
 
 - As vedações de pressão A–F permaneceram estáveis durante o turno da noite.
@@ -183,7 +186,7 @@ Esegui il test dell'alimentatore, allega l'immagine della telemetria, quindi ric
 
 Execute o teste do alimentador, anexe a imagem de telemetria e solicite a aprovação do lançamento.
 ''',
-  nl: '''
+    nl: '''
 ## Laatste beoordeling
 
 - De drukafdichtingen A–F bleven gedurende de nachtdienst stabiel.
@@ -194,12 +197,15 @@ Execute o teste do alimentador, anexe a imagem de telemetria e solicite a aprova
 
 Voer de voedertest uit, voeg de telemetrieafbeelding toe en vraag daarna toestemming voor de lancering.
 ''',
+  ),
 );
 
 /// The skill the AI menu offers: the photo inspection in the manual, the
 /// prompt in a social clip, whose narrator hands her task to a programmer.
-final AiConfigSkill _manualOfferedSkill =
-    manualDemoAiSkills[clipStoryActive ? 3 : 1];
+final AiConfigSkill _manualOfferedSkill = demoAiSkills(
+  manualDemoSeedText,
+  manualDemoNow,
+)[clipStoryActive ? 3 : 1];
 
 final AiConfigModel _manualThinkingModel = manualDemoAiModels.firstWhere(
   (model) => model.id == manualWaddleCommandModelId,

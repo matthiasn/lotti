@@ -25,7 +25,9 @@ export 'package:lotti/features/demo/seed/demo_world.dart';
 // the two helpers that genuinely depend on `flutter_test`.
 
 /// The demo world's copy for the manual's locale, in a social clip's own
-/// words where `LOTTI_CLIP_STORY` names them.
+/// words where `LOTTI_CLIP_STORY` names them. Only the suites a clip takes
+/// its screens from build their world with it, and say their own fixture
+/// copy through `clipStoryText` as well, so the two always agree.
 String manualDemoSeedText(String en, String de) =>
     clipStoryText(demoSeedTextFromEnvironment()(en, de));
 
@@ -49,7 +51,7 @@ final List<AiConfigInferenceProfile> manualDemoAiProfiles = demoAiProfiles(
 
 /// Available actions shown over the orbital-habitat task in the AI menu.
 final List<AiConfigSkill> manualDemoAiSkills = demoAiSkills(
-  manualDemoSeedText,
+  demoSeedTextFromEnvironment(),
   manualDemoNow,
 );
 
