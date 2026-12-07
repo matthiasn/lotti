@@ -356,7 +356,7 @@ void main() {
       );
       expect(
         PlanDiffChangeKind.values.map((e) => e.name),
-        ['moved', 'added', 'dropped'],
+        ['moved', 'added', 'dropped', 'newTask'],
       );
       expect(
         PlanDiffChangeDecision.values.map((e) => e.name),
