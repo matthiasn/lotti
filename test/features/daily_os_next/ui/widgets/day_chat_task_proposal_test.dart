@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/features/categories/ui/widgets/category_picker_sheet.dart';
@@ -152,6 +154,41 @@ void main() {
       (id: _id, categoryId: 'cat-habitat'),
     ]);
     expect(agent.taskProposalVerdicts, isEmpty);
+    // The card reads the proposal again, under its new category.
+    expect(row(tester).change.category.id, 'cat-habitat');
+  });
+
+  testWidgets('the picker offers no Clear: a task needs a category', (
+    tester,
+  ) async {
+    await pump(tester, proposal: _proposal());
+
+    await tester.tap(find.text('Logistics & Supply'));
+    await tester.pumpAndSettle();
+
+    final sheet = tester.widget<CategoryPickerSheet>(
+      find.byType(CategoryPickerSheet),
+    );
+    expect(sheet.allowClear, isFalse);
+  });
+
+  testWidgets('while a verdict is saved, the category cannot be changed and '
+      'a second verdict is not sent', (tester) async {
+    final gate = Completer<void>();
+    await pump(tester, proposal: _proposal());
+    agent.taskProposalGate = gate;
+
+    await tester.tap(find.text('Create task'));
+    await tester.pump();
+
+    expect(row(tester).resolving, isTrue);
+    await tester.tap(find.text('Logistics & Supply'), warnIfMissed: false);
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.byType(CategoryPickerSheet), findsNothing);
+
+    gate.complete();
+    await tester.pumpAndSettle();
+    expect(agent.taskProposalVerdicts, [(id: _id, create: true)]);
   });
 
   testWidgets('a verdict that fails says so and keeps the proposal offered', (

@@ -420,6 +420,27 @@ void main() {
     );
   });
 
+  group('linkTask with requireUnlinked', () {
+    test('leaves a block that has a task alone', () async {
+      seedPlan([_linked()]);
+      when(() => journalDb.journalEntityById('task-new')).thenAnswer(
+        (_) async => _task(id: 'task-new'),
+      );
+
+      await expectLater(
+        actions().linkTask(
+          agentId: _agentId,
+          dayId: _dayId,
+          blockId: 'block-linked',
+          taskId: 'task-new',
+          requireUnlinked: true,
+        ),
+        refusal('already has a task'),
+      );
+      expect(upserted, isEmpty);
+    });
+  });
+
   group('unlinkTask', () {
     test("drops the task and keeps its title as the block's own", () async {
       seedPlan([_linked()]);

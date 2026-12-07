@@ -29,6 +29,9 @@ class _DayChatTaskProposalState extends ConsumerState<DayChatTaskProposal> {
   var _resolving = false;
 
   Future<void> _write(Future<void> Function() write) async {
+    // One write at a time: a category save finishing must not offer Create
+    // again while a Create is still being saved.
+    if (_resolving) return;
     setState(() => _resolving = true);
     // A card in a lazy transcript can scroll away and unmount while the
     // verdict is saved; the refresh below must still happen.
@@ -63,6 +66,8 @@ class _DayChatTaskProposalState extends ConsumerState<DayChatTaskProposal> {
       title: context.messages.habitCategoryLabel,
       currentCategoryId: proposal.category.id,
       allowCreate: false,
+      // A task needs a category: there is nothing to clear it to.
+      allowClear: false,
     );
     final picked = result.categoryOrNull;
     if (picked == null || picked.id == proposal.category.id || !mounted) {

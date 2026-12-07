@@ -586,6 +586,39 @@ void main() {
       leftovers: [],
     );
 
+    test('a chat turn that names create_task_from_phrase anyway creates '
+        'nothing: the call is refused before it runs', () async {
+      final ran = <String>[];
+      final sut = strategy(
+        chat: chat,
+        handler: (toolName, _, _) async {
+          ran.add(toolName);
+          return const DayAgentToolResult(success: true, output: 'ok');
+        },
+      );
+
+      await sut.processToolCalls(
+        toolCalls: [
+          _toolCall(
+            name: DayAgentToolNames.createTaskFromPhrase,
+            args: {'phrase': 'Call the vet', 'category': 'home'},
+          ),
+        ],
+        manager: manager,
+      );
+
+      expect(ran, isEmpty);
+      final response =
+          verify(
+                () => manager.addToolResponse(
+                  toolCallId: 'call-1',
+                  response: captureAny(named: 'response'),
+                ),
+              ).captured.single
+              as String;
+      expect(response, contains('propose_task'));
+    });
+
     test('a chat reply after no plan change is held, not delivered, and '
         'the reply after a change replaces it', () async {
       final sut = strategy(chat: chat);

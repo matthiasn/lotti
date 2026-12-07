@@ -455,7 +455,10 @@ ${const JsonEncoder.withIndent('  ').convert(config.toJson())}''' : ''}'''
     required DailyOsPlannerWakeContext wakeContext,
     required CaptureContext? captureContext,
   }) {
-    if (toolName == DayAgentToolNames.replyToUser) {
+    // Only a chat reply carries a proposal to the user, so another wake's
+    // proposal would wait where nobody sees it.
+    if (toolName == DayAgentToolNames.replyToUser ||
+        toolName == DayAgentToolNames.proposeTask) {
       return wakeContext.isChatWake;
     }
     if (_requiresCaptureParse(

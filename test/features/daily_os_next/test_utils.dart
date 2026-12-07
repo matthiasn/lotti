@@ -33,6 +33,10 @@ class RecordingDayAgent implements DayAgentInterface {
   /// When set, [resolveTaskProposal] and [recategorizeTaskProposal] throw it.
   final Error? taskProposalError;
 
+  /// When set, [resolveTaskProposal] waits for it before it decides, so a
+  /// test can look at the card while the verdict is being saved.
+  Completer<void>? taskProposalGate;
+
   /// `(id, create)` for every verdict on a task proposal, in order.
   final List<({String id, bool create})> taskProposalVerdicts = [];
 
@@ -296,6 +300,7 @@ class RecordingDayAgent implements DayAgentInterface {
   }) async {
     taskProposalVerdicts.add((id: id, create: create));
     if (taskProposalError case final error?) throw error;
+    if (taskProposalGate case final gate?) await gate.future;
     final proposal = taskProposals[id]!;
     final createdTaskId = create ? 'created-$id' : null;
     taskProposals[id] = DayTaskProposal(
@@ -305,6 +310,8 @@ class RecordingDayAgent implements DayAgentInterface {
       decision: create
           ? PlanDiffChangeDecision.accepted
           : PlanDiffChangeDecision.rejected,
+      estimateMinutes: proposal.estimateMinutes,
+      due: proposal.due,
       reason: proposal.reason,
       createdTaskId: createdTaskId,
     );
@@ -319,6 +326,23 @@ class RecordingDayAgent implements DayAgentInterface {
   ) async {
     taskProposalCategories.add((id: id, categoryId: categoryId));
     if (taskProposalError case final error?) throw error;
+    // Filed under the picked category, named by its id: the fake knows no
+    // category names.
+    final proposal = taskProposals[id]!;
+    taskProposals[id] = DayTaskProposal(
+      id: id,
+      title: proposal.title,
+      category: DayAgentCategory(
+        id: categoryId,
+        name: categoryId,
+        colorHex: proposal.category.colorHex,
+      ),
+      decision: proposal.decision,
+      estimateMinutes: proposal.estimateMinutes,
+      due: proposal.due,
+      reason: proposal.reason,
+      createdTaskId: proposal.createdTaskId,
+    );
   }
 
   @override

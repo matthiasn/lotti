@@ -74,6 +74,7 @@ class DayAgentPlanService {
       reads: _reads,
       blockActions: _blockActions,
       domainLogger: domainLogger,
+      pendingPlanDiffs: _editor.pendingPlanDiffsForDay,
       onPersistedStateChanged: onPersistedStateChanged,
     );
     _dispatcher = DayAgentPlanToolDispatcher(

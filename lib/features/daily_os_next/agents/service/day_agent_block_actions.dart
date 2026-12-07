@@ -108,6 +108,7 @@ class DayAgentBlockActions {
     required String dayId,
     required String blockId,
     required String taskId,
+    bool requireUnlinked = false,
   }) async {
     final (plan: _, :block, identity: _) = await _load(
       agentId: agentId,
@@ -124,6 +125,7 @@ class DayAgentBlockActions {
       dayId: dayId,
       blockId: blockId,
       task: entity,
+      requireUnlinked: requireUnlinked,
     );
   }
 
@@ -215,7 +217,8 @@ class DayAgentBlockActions {
   /// be created.
   ///
   /// With an [id], a task that already has it is returned as it is — no
-  /// second task and no second agent — so a retried Create is safe.
+  /// second task and no second agent — so a retried Create is safe; one the
+  /// user deleted meanwhile is refused rather than brought back.
   Future<Task?> createTask({
     required String title,
     required String categoryId,
@@ -223,10 +226,10 @@ class DayAgentBlockActions {
     DateTime? due,
     String? id,
   }) async {
-    if (id != null) {
-      if (await journalDb.journalEntityById(id) case final Task existing) {
-        return existing;
-      }
+    if (id != null && await journalDb.entityByIdIncludingDeleted(id) != null) {
+      final existing = await journalDb.journalEntityById(id);
+      if (existing is Task) return existing;
+      throw DayAgentCaptureException('the task $id was deleted');
     }
     final category = await journalDb.getCategoryById(categoryId);
     final task = await _taskFactory(

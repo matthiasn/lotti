@@ -64,7 +64,7 @@ class DiffRow extends StatelessWidget {
                 Flexible(
                   child: _Category(
                     change: change,
-                    onTap: decided ? null : onCategoryTap,
+                    onTap: decided || resolving ? null : onCategoryTap,
                   ),
                 ),
               ],

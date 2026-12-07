@@ -16,6 +16,11 @@ import 'package:uuid/uuid.dart';
 
 const _uuid = Uuid();
 
+/// The id of the task Create makes for proposal [proposalId]: derived from
+/// it, so a retried Create finds the task it made instead of making another.
+String dayTaskProposalTaskId(String proposalId) =>
+    const Uuid().v5(Namespace.nil.value, proposalId);
+
 /// The tasks the planner proposes in a day's chat, each a change set of one
 /// item that waits for the user: Create makes the task — with its category's
 /// default agent — and ties the day's untasked blocks of that title to it;
@@ -31,6 +36,7 @@ class DayAgentTaskProposals {
     required this.reads,
     required this.blockActions,
     required this.domainLogger,
+    this.pendingPlanDiffs,
     this.onPersistedStateChanged,
   });
 
@@ -40,6 +46,15 @@ class DayAgentTaskProposals {
   final DayAgentPlanReads reads;
   final DayAgentBlockActions blockActions;
   final DomainLogger domainLogger;
+
+  /// The day's plan changes still waiting for a verdict, so Create can tie
+  /// the task to a block that is itself still only proposed.
+  final Future<List<ChangeSetEntity>> Function({
+    required String agentId,
+    required String dayId,
+  })?
+  pendingPlanDiffs;
+
   final void Function(String id)? onPersistedStateChanged;
 
   /// Records the planner's proposal of a task named [title] in
@@ -118,17 +133,32 @@ class DayAgentTaskProposals {
     required String id,
     required String categoryId,
   }) async {
-    final proposal = await _requirePending(dayId, id);
-    final identity = await reads.requireIdentity(proposal.agentId);
+    final before = await _requirePending(dayId, id);
+    final identity = await reads.requireIdentity(before.agentId);
     await _requireCategory(categoryId, identity.allowedCategoryIds);
-    final item = proposal.items.single;
-    return _save(
-      proposal.copyWith(
-        items: [
-          item.withArgs({...item.args, 'categoryId': categoryId}),
-        ],
-      ),
-    );
+    // A Create whose verdict failed to save already made the task in the
+    // old category: finish that Create first, so the two cannot disagree.
+    if (await journalDb.entityByIdIncludingDeleted(
+          dayTaskProposalTaskId(id),
+        ) !=
+        null) {
+      throw DayAgentCaptureException(
+        'the task of proposal $id already exists; press Create to finish',
+      );
+    }
+    // Checked again where it is written: a verdict saved during the reads
+    // above must not be overwritten by a pending copy.
+    return syncService.runInTransaction(() async {
+      final proposal = await _requirePending(dayId, id);
+      final item = proposal.items.single;
+      return _save(
+        proposal.copyWith(
+          items: [
+            item.withArgs({...item.args, 'categoryId': categoryId}),
+          ],
+        ),
+      );
+    });
   }
 
   /// The user's verdict on the pending proposal [id]: [create] makes the
@@ -154,7 +184,7 @@ class DayAgentTaskProposals {
       final task = await blockActions.createTask(
         // Derived from the proposal: a Create retried after a failed
         // verdict write finds the task it made instead of making another.
-        id: const Uuid().v5(Namespace.nil.value, proposal.id),
+        id: dayTaskProposalTaskId(proposal.id),
         title: title,
         categoryId: categoryId,
         estimateMinutes: args['estimateMinutes'] as int?,
@@ -178,6 +208,8 @@ class DayAgentTaskProposals {
     final items = [decided];
     final setStatus = ChangeItem.deriveSetStatus(items);
     await syncService.runInTransaction(() async {
+      // Another verdict may have been saved meanwhile: the first one stands.
+      final proposal = await _requirePending(dayId, id);
       await _save(
         proposal.copyWith(
           items: items,
@@ -212,8 +244,9 @@ class DayAgentTaskProposals {
   }
 
   /// Ties every untasked block on the day's plan named [title] to the new
-  /// task. A block that cannot be tied is logged and left as it is: the task
-  /// exists either way.
+  /// task, and every still-pending added block of that name, so it carries
+  /// the task when it is accepted. A block that cannot be tied is logged and
+  /// left as it is: the task exists either way.
   Future<void> _linkBlocks({
     required ChangeSetEntity proposal,
     required String title,
@@ -236,17 +269,63 @@ class DayAgentTaskProposals {
           dayId: dayId,
           blockId: block.id,
           taskId: taskId,
+          // A task the user tied meanwhile stays.
+          requireUnlinked: true,
         );
       } on Object catch (error, stackTrace) {
-        domainLogger.error(
-          LogDomain.agentWorkflow,
-          error,
-          stackTrace: stackTrace,
-          message: 'Created task $taskId but could not tie block ${block.id}',
-        );
+        _logUntied(taskId, block.id, error, stackTrace);
       }
     }
+    await _tiePendingAdds(
+      agentId: proposal.agentId,
+      dayId: dayId,
+      wanted: wanted,
+      taskId: taskId,
+    );
   }
+
+  Future<void> _tiePendingAdds({
+    required String agentId,
+    required String dayId,
+    required String wanted,
+    required String taskId,
+  }) async {
+    final read = pendingPlanDiffs;
+    if (read == null) return;
+    try {
+      for (final set in await read(agentId: agentId, dayId: dayId)) {
+        var changed = false;
+        final items = [
+          for (final item in set.items)
+            if (item.toolName == 'add_block' &&
+                item.status == ChangeItemStatus.pending &&
+                item.args['taskId'] == null &&
+                '${item.args['title'] ?? ''}'.trim().toLowerCase() == wanted)
+              () {
+                changed = true;
+                return item.withArgs({...item.args, 'taskId': taskId});
+              }()
+            else
+              item,
+        ];
+        if (changed) await _save(set.copyWith(items: items));
+      }
+    } on Object catch (error, stackTrace) {
+      _logUntied(taskId, 'pending in a plan change', error, stackTrace);
+    }
+  }
+
+  void _logUntied(
+    String taskId,
+    String block,
+    Object error,
+    StackTrace stackTrace,
+  ) => domainLogger.error(
+    LogDomain.agentWorkflow,
+    error,
+    stackTrace: stackTrace,
+    message: 'Created task $taskId but could not tie block $block',
+  );
 
   Future<ChangeSetEntity> _requirePending(String dayId, String id) async {
     final proposal = await read(dayId, id);

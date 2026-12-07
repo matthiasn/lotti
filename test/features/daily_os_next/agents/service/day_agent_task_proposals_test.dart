@@ -3,9 +3,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
+import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/database/conversions.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_block_actions.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_reads.dart';
@@ -43,10 +45,15 @@ void main() {
   late bool factoryMakesNothing;
   // Tasks the factory made, by the id it was asked for.
   late Map<String, Task> journal;
+  // The day's plan changes still waiting, as the plan editor reads them.
+  late List<ChangeSetEntity> pendingDiffs;
 
   DayAgentTaskProposals proposals() {
     final reads = DayAgentPlanReads(agentRepository: agentRepository);
     return DayAgentTaskProposals(
+      pendingPlanDiffs: ({required agentId, required dayId}) async => [
+        for (final set in pendingDiffs) entities[set.id]! as ChangeSetEntity,
+      ],
       agentRepository: agentRepository,
       syncService: syncService,
       journalDb: journalDb,
@@ -158,6 +165,7 @@ void main() {
     createdTasks = [];
     factoryMakesNothing = false;
     journal = {};
+    pendingDiffs = [];
     when(() => agentRepository.getEntity(any())).thenAnswer(
       (invocation) async =>
           entities[invocation.positionalArguments.single as String],
@@ -172,6 +180,13 @@ void main() {
         id: invocation.positionalArguments.single as String,
         isAvailableForDayPlan: true,
       ),
+    );
+    when(() => journalDb.entityByIdIncludingDeleted(any())).thenAnswer(
+      (invocation) async =>
+          switch (journal[invocation.positionalArguments.single as String]) {
+            final Task task => toDbEntity(task),
+            null => null,
+          },
     );
     when(() => journalDb.journalEntityById(any())).thenAnswer(
       (invocation) async =>
@@ -252,6 +267,53 @@ void main() {
       expect(moved.items.single.revision, 1);
       expect(moved.items.single.status, ChangeItemStatus.pending);
       expect(entities[proposal.id], moved);
+    });
+
+    test('is refused once a failed Create already made the task, so the task '
+        'and the proposal cannot disagree', () async {
+      final proposal = await propose();
+      journal[dayTaskProposalTaskId(proposal.id)] = _task(
+        id: 'task-new',
+        title: 'x',
+        categoryId: 'ops',
+      );
+
+      await expectLater(
+        proposals().recategorize(
+          dayId: _dayId,
+          id: proposal.id,
+          categoryId: 'habitat',
+        ),
+        refusal('press Create to finish'),
+      );
+    });
+
+    test('does not overwrite a verdict saved during its reads', () async {
+      final proposal = await propose();
+      syncService.transactionDelegate = <T>(action) {
+        entities[proposal.id] = proposal.copyWith(
+          items: [
+            proposal.items.single.copyWith(status: ChangeItemStatus.confirmed),
+          ],
+        );
+        return action();
+      };
+
+      await expectLater(
+        proposals().recategorize(
+          dayId: _dayId,
+          id: proposal.id,
+          categoryId: 'habitat',
+        ),
+        refusal('already decided'),
+      );
+      expect(
+        (entities[proposal.id]! as ChangeSetEntity)
+            .items
+            .single
+            .args['categoryId'],
+        'ops',
+      );
     });
 
     test('refuses a category the agent may not use', () async {
@@ -430,6 +492,89 @@ void main() {
         (entities[proposal.id]! as ChangeSetEntity).items.single.status,
         ChangeItemStatus.pending,
       );
+    });
+
+    test('a verdict saved while Create was working stands: the later one is '
+        'refused', () async {
+      final proposal = await propose();
+      syncService.transactionDelegate = <T>(action) {
+        // Skip, saved on another path, lands first.
+        entities[proposal.id] = proposal.copyWith(
+          items: [
+            proposal.items.single.copyWith(status: ChangeItemStatus.rejected),
+          ],
+        );
+        return action();
+      };
+
+      await expectLater(
+        proposals().resolve(dayId: _dayId, id: proposal.id, create: true),
+        refusal('already decided'),
+      );
+      expect(
+        (entities[proposal.id]! as ChangeSetEntity).items.single.status,
+        ChangeItemStatus.rejected,
+      );
+    });
+
+    test(
+      'a task the user deleted after a failed Create is not brought back',
+      () async {
+        final proposal = await propose();
+        when(
+          () => journalDb.entityByIdIncludingDeleted(
+            dayTaskProposalTaskId(proposal.id),
+          ),
+        ).thenAnswer(
+          (_) async => toDbEntity(
+            _task(id: 'gone', title: 'x', categoryId: 'ops'),
+          ).copyWith(deleted: true),
+        );
+
+        await expectLater(
+          proposals().resolve(dayId: _dayId, id: proposal.id, create: true),
+          refusal('was deleted'),
+        );
+        expect(createdTasks, isEmpty);
+      },
+    );
+
+    test('Create also gives the task to a matching added block that still '
+        'waits for Accept', () async {
+      final proposal = await propose();
+      final diff = AgentDomainEntity.changeSet(
+        id: 'plan_diff:1',
+        agentId: _agentId,
+        taskId: 'day_agent_plan:$_dayId',
+        threadId: 'thread',
+        runKey: 'run',
+        status: ChangeSetStatus.pending,
+        items: const [
+          ChangeItem(
+            toolName: 'add_block',
+            args: {
+              'title': 'Ask legal whether a penguin is a passenger',
+            },
+            humanSummary: 'Add the Legal question',
+          ),
+          ChangeItem(
+            toolName: 'add_block',
+            args: {'title': 'Feed the fish'},
+            humanSummary: 'Add the feeding',
+          ),
+        ],
+        createdAt: _now,
+        vectorClock: null,
+      ) as ChangeSetEntity;
+      entities[diff.id] = diff;
+      pendingDiffs = [diff];
+
+      await proposals().resolve(dayId: _dayId, id: proposal.id, create: true);
+
+      final tied = entities[diff.id]! as ChangeSetEntity;
+      expect(tied.items[0].args['taskId'], 'task-new');
+      expect(tied.items[0].status, ChangeItemStatus.pending);
+      expect(tied.items[1].args.containsKey('taskId'), isFalse);
     });
 
     test('an unknown proposal is refused', () async {

@@ -204,6 +204,20 @@ class DayAgentStrategy extends ConversationStrategy {
         continue;
       }
 
+      // A chat turn is not offered this tool; a model that names it anyway
+      // must not create a task the user never approved.
+      if (chat != null && toolName == DayAgentToolNames.createTaskFromPhrase) {
+        const errorMsg =
+            'Error: a chat turn creates no task. Call propose_task; the user '
+            'creates it from the proposal.';
+        manager.addToolResponse(toolCallId: call.id, response: errorMsg);
+        await _recordToolResultMessage(
+          toolName: toolName,
+          errorMessage: errorMsg,
+        );
+        continue;
+      }
+
       if (toolName == DayAgentToolNames.replyToUser) {
         // Not logged as a generic action: the workflow writes the one reply
         // row the chat shows, under a stable id.
