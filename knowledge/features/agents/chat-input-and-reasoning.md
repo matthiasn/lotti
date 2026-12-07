@@ -137,8 +137,10 @@ Whether the draft was spoken lives in the view, unless the host keeps it
 `FrontChatComposerState.draftSpoken`, so a draft said in one mount of her
 thread and sent from the next — the list opened over it and closed again —
 still goes out as a spoken turn.
-`replyTextStyle` lets the host select its answer typography from design tokens;
-scoped queries use `bodySmall`, while other hosts retain `bodyMedium`.
+`replyTextStyle` lets the host select the conversation's typography from design
+tokens, for the agent's replies and the user's words alike; scoped queries and
+the day planner chat use `bodySmall` (a task's own text size), while other
+hosts retain `bodyMedium`.
 Hosts can supply `onLinkTap` to resolve each link against its containing message.
 That opt-in preserves the rich reply's accessible text and link actions, with
 only author/time on the enclosing semantic node. Other hosts keep the existing

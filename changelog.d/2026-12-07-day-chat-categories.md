@@ -14,6 +14,9 @@
   it offers them as replies you can tap. A change it proposes to the plan
   shows under that reply too, to accept or reject there, and stays there
   with how you decided it.
+- **The day chat and the day's blocks read quieter.** The planning chat is
+  written in the same size as a task's own text, and the times inside the
+  day's blocks look like the times on a task's timeline.
 - **Hear the planner's replies, and see how it works.** Each reply in the
   day planning chat can be read aloud, and the chat's header opens the
   planner's internals.
