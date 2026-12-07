@@ -1378,9 +1378,11 @@ void main() {
             ),
           ).thenAnswer((_) async => makeTestIdentity());
           final cache = MockEntitiesCacheService();
-          when(() => cache.getCategoryById('cat_agent')).thenReturn(
-            CategoryTestUtils.createTestCategory(
-              id: 'cat_agent',
+          // Every category has a default agent, so only the controller's own
+          // checks decide whether one starts.
+          when(() => cache.getCategoryById(any())).thenAnswer(
+            (call) => CategoryTestUtils.createTestCategory(
+              id: call.positionalArguments.single as String,
               defaultTemplateId: 'template-1',
             ),
           );
