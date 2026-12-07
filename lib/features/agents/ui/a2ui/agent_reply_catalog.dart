@@ -22,6 +22,7 @@ class AgentReplyScope extends InheritedWidget {
     required super.child,
     this.canReply = true,
     this.madeTask,
+    this.proposal,
     super.key,
   });
 
@@ -38,6 +39,10 @@ class AgentReplyScope extends InheritedWidget {
   /// draws none.
   final Widget Function(String taskId)? madeTask;
 
+  /// Draws a change the turn proposed, by id, with what decides it; null
+  /// draws none.
+  final Widget Function(String proposalId)? proposal;
+
   static AgentReplyScope of(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<AgentReplyScope>();
     assert(scope != null, 'A reply surface is drawn in an AgentReplyScope');
@@ -49,7 +54,8 @@ class AgentReplyScope extends InheritedWidget {
       !identical(surface, oldWidget.surface) ||
       prose != oldWidget.prose ||
       canReply != oldWidget.canReply ||
-      madeTask != oldWidget.madeTask;
+      madeTask != oldWidget.madeTask ||
+      proposal != oldWidget.proposal;
 }
 
 /// The key a component is drawn under: `agent-reply-<surface>-<id>`.
@@ -152,6 +158,32 @@ final _madeTasks = ComponentImplementation(
   },
 );
 
+final _proposals = ComponentImplementation(
+  name: AgentReplyComponents.proposals,
+  schema: S.object(
+    properties: {
+      'ids': S.list(
+        description: 'The changes the turn proposed',
+        items: S.string(),
+      ),
+    },
+    required: ['ids'],
+  ),
+  builder: (context, node, props, _) {
+    final draw = AgentReplyScope.of(context).proposal;
+    final ids = props.list('ids').whereType<String>().toList();
+    if (draw == null || ids.isEmpty) return const SizedBox.shrink();
+    return Column(
+      key: agentReplyKey(context, node),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: context.designTokens.spacing.step3,
+      children: [
+        for (final id in ids) KeyedSubtree(key: ValueKey(id), child: draw(id)),
+      ],
+    );
+  },
+);
+
 /// The components every agent chat draws: a catalog of its own adds to
 /// them.
 final List<ComponentImplementation> agentReplyComponents = [
@@ -159,6 +191,7 @@ final List<ComponentImplementation> agentReplyComponents = [
   _text,
   _quickReplies,
   _madeTasks,
+  _proposals,
 ];
 
 /// The shared reply catalog (v1.0): an agent chat with no components of its

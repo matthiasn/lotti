@@ -23,6 +23,11 @@ abstract final class AgentReplyComponents {
   /// what it can still change there — its category. Never the model's to
   /// write: the app lists what the turn's tools made.
   static const madeTasks = 'MadeTasks';
+
+  /// The changes the agent's turn proposed (`ids`), each drawn by the chat
+  /// with what decides it there — Accept and Reject. Never the model's to
+  /// write: the app lists what the turn's tools proposed.
+  static const proposals = 'Proposals';
 }
 
 /// One agent reply as stored: the A2UI v1.0 `createSurface` message that
@@ -32,16 +37,20 @@ class AgentReplySurface {
   const new(this.message);
 
   /// The surface of reply [surfaceId] in the shared catalog: the agent's
-  /// [text], the tasks its turn made ([madeTaskIds]) and the replies it
-  /// offers to tap ([quickReplies]) — each left out when empty.
+  /// [text], the changes its turn proposed ([proposalIds]), the tasks it
+  /// made ([madeTaskIds]) and the replies it offers to tap ([quickReplies])
+  /// — each left out when empty.
   factory compose({
     required String surfaceId,
     required String text,
+    List<String> proposalIds = const [],
     List<String> madeTaskIds = const [],
     List<String> quickReplies = const [],
   }) {
     final components = <Map<String, Object?>>[
       {'component': AgentReplyComponents.text, 'text': text},
+      if (proposalIds.isNotEmpty)
+        {'component': AgentReplyComponents.proposals, 'ids': proposalIds},
       if (madeTaskIds.isNotEmpty)
         {'component': AgentReplyComponents.madeTasks, 'ids': madeTaskIds},
       if (quickReplies.isNotEmpty)
@@ -102,6 +111,14 @@ class AgentReplySurface {
       (_create['components']! as List).whereType<Map<Object?, Object?>>().where(
         (c) => c['component'] != AgentReplyComponents.reply,
       );
+
+  /// The ids its [component]s list, in order: the tasks a turn made, the
+  /// changes it proposed.
+  List<String> idsOf(String component) => [
+    for (final c in components)
+      if (c['component'] == component && c['ids'] is List)
+        ...(c['ids']! as List).whereType<String>(),
+  ];
 
   /// Whether it draws nothing but the agent's words: such a reply needs no
   /// surface.

@@ -213,6 +213,10 @@ void main() {
         'this wake made — not one a tool failed to make', () async {
       final sut = strategy(
         handler: (toolName, args, _) async => switch (args['phrase']) {
+          null => const DayAgentToolResult(
+            success: true,
+            output: '{"changeSetId":"cs-1","items":[]}',
+          ),
           'Call the vet' => const DayAgentToolResult(
             success: true,
             output: '{"taskId":"task-vet","title":"Call the vet"}',
@@ -242,6 +246,11 @@ void main() {
               args: {'phrase': phrase, 'category': 'home'},
             ),
           _toolCall(
+            id: 'propose',
+            name: DayAgentToolNames.proposePlanDiff,
+            args: {'dayId': 'day', 'changes': <Object?>[]},
+          ),
+          _toolCall(
             id: 'reply',
             name: DayAgentToolNames.replyToUser,
             args: {
@@ -257,6 +266,7 @@ void main() {
       expect(reply.text, 'Filed both. Morning or afternoon?');
       expect(reply.quickReplies, ['Morning', 'Afternoon']);
       expect(reply.madeTaskIds, ['task-vet', 'task-water']);
+      expect(reply.proposalIds, ['cs-1']);
     });
 
     test('the replies to tap are the non-blank strings offered, trimmed, '

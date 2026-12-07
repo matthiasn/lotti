@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:a2ui_flutter/a2ui_flutter.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
@@ -23,7 +24,9 @@ import 'package:lotti/features/daily_os_next/ui/widgets/day_chat_task_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart';
 import 'package:lotti/features/design_system/components/chat_input/design_system_chat_input.dart';
 import 'package:lotti/features/tasks/state/task_preview_provider.dart';
+import 'package:lotti/features/tts/state/tts_audio_player.dart';
 import 'package:lotti/features/tts/state/tts_engine_provider.dart';
+import 'package:lotti/features/tts/state/tts_model_repository.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
@@ -85,6 +88,7 @@ void main() {
     List<AgentChatMessage> chat = const [],
     List<PlanDiff> diffs = const [],
     bool readAloud = false,
+    bool voiceFails = false,
     ResolvedAgentSetup? plannerSetup,
   }) {
     final prompts = MockEveningPlanPrompts();
@@ -103,7 +107,11 @@ void main() {
         (ref, flagName) =>
             Stream.value(flagName == enableAiSummaryTtsFlag && readAloud),
       ),
-      ttsEngineProvider.overrideWithValue(FakeTtsEngine()),
+      ttsEngineProvider.overrideWithValue(
+        FakeTtsEngine(throwOnSynthesize: voiceFails),
+      ),
+      ttsAudioPlayerProvider.overrideWithValue(FakeTtsAudioPlayer()),
+      ttsModelRepositoryProvider.overrideWithValue(FakeTtsModelRepository()),
       agentResolvedSetupProvider.overrideWith(
         (ref, agentId) async =>
             agentId == dailyOsPlannerAgentId ? plannerSetup : null,
@@ -279,6 +287,25 @@ void main() {
     expect(route?.model, voxtral);
   });
 
+  testWidgets('a reply the voice fails to read says so', (tester) async {
+    await tester.pumpWidget(
+      wrapDayPage(
+        Scaffold(body: DayPlannerChatPane(day: _day)),
+        size: const Size(480, 900),
+        overrides: overrides(chat: reply, readAloud: true, voiceFails: true),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    await tester.tap(find.byKey(const ValueKey('day_planner_read_aloud:m2')));
+    await tester.pump();
+    await tester.pump();
+
+    final messages = tester.element(find.byType(DayPlannerChatPane)).messages;
+    expect(find.text(messages.commonError), findsOneWidget);
+  });
+
   testWidgets('no read-aloud while it is switched off', (tester) async {
     await tester.pumpWidget(
       wrapDayPage(
@@ -428,6 +455,57 @@ void main() {
     await tester.pump();
     expect(agent.revertIndices, [1]);
     expect(agent.revertOriginalPlan, diff.updatedPlan);
+  });
+
+  testWidgets('a change a reply proposed is decided in that reply, not '
+      'under the chat', (tester) async {
+    final diff = _diff();
+    await tester.pumpWidget(
+      wrapDayPage(
+        Material(child: DayPlannerChatPane(day: _day)),
+        size: const Size(480, 900),
+        overrides: overrides(
+          diffs: [diff],
+          chat: [
+            reply.first,
+            AgentChatMessage(
+              id: 'm2',
+              role: AgentChatRole.agent,
+              text: 'Moved the sardines.',
+              createdAt: DateTime(2026, 6, 8, 8, 1),
+              surface: AgentReplySurface.compose(
+                surfaceId: 'm2',
+                text: 'Moved the sardines.',
+                proposalIds: [diff.id],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    final messages = tester.element(find.byType(DayPlannerChatPane)).messages;
+    expect(find.text(messages.dailyOsPlannerChatProposed), findsNothing);
+    expect(find.byKey(const Key('day_planner_chat_proposals')), findsNothing);
+    final inReply = find.descendant(
+      of: find.byType(A2uiSurface),
+      matching: find.text('Move sardines later'),
+    );
+    expect(inReply, findsOneWidget);
+
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(A2uiSurface),
+            matching: find.text(messages.dailyOsNextRefineAccept),
+          )
+          .first,
+    );
+    await tester.pump();
+    expect(agent.capturedDiff, diff);
+    expect(agent.acceptIndices, [0]);
   });
 
   testWidgets('an Accept that fails says so and keeps the change offered', (

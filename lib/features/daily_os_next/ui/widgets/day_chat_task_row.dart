@@ -40,8 +40,13 @@ class DayChatTaskRow extends ConsumerWidget {
               entryId: task.meta.id,
               categoryId: task.meta.categoryId,
               // The preview follows the task's own notifications; this
-              // re-reads it at once, whatever a move notified.
-              onMoved: () => ref.invalidate(taskPreviewProvider(taskId)),
+              // re-reads it at once, whatever a move notified. An Undo can
+              // outlive the row: then there is nothing to re-read for.
+              onMoved: () {
+                if (context.mounted) {
+                  ref.invalidate(taskPreviewProvider(taskId));
+                }
+              },
             ),
           ),
         ),

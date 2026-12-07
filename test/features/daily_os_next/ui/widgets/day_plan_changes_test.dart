@@ -1,0 +1,120 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
+import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_plan_changes.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/diff_row.dart';
+import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../test_utils.dart';
+import '../pages/day_page_test_helpers.dart';
+
+final _day = DateTime(2026, 6, 8);
+
+const _category = DayAgentCategory(id: 'c', name: 'Work', colorHex: '3366CC');
+
+PlanDiff _diff(
+  String id, {
+  PlanDiffChangeDecision first = PlanDiffChangeDecision.pending,
+}) {
+  PlanDiffChange change(
+    int index,
+    String title,
+    PlanDiffChangeDecision decision,
+  ) => PlanDiffChange(
+    id: '${id}_$index',
+    kind: PlanDiffChangeKind.moved,
+    title: title,
+    category: _category,
+    reason: 'Protect the review.',
+    fromStart: DateTime(2026, 6, 8, 13),
+    fromEnd: DateTime(2026, 6, 8, 14),
+    toStart: DateTime(2026, 6, 8, 13, 30),
+    toEnd: DateTime(2026, 6, 8, 14, 30),
+    decision: decision,
+    itemIndex: index,
+  );
+  return PlanDiff(
+    id: id,
+    changes: [
+      change(0, '$id: sardines later', first),
+      change(1, '$id: feeder after the buffer', PlanDiffChangeDecision.pending),
+    ],
+    updatedPlan: DraftPlan.emptyForDay(_day),
+  );
+}
+
+void main() {
+  late RecordingDayAgent agent;
+
+  setUp(() => agent = RecordingDayAgent());
+
+  Future<void> pump(WidgetTester tester, Widget child, List<PlanDiff> diffs) =>
+      tester
+          .pumpWidget(
+            wrapDayPage(
+              Material(child: SingleChildScrollView(child: child)),
+              size: const Size(480, 900),
+              overrides: [
+                dayAgentProvider.overrideWithValue(agent),
+                pendingPlanDiffsProvider(
+                  _day,
+                ).overrideWith((ref) async => diffs),
+              ],
+            ),
+          )
+          .then((_) => tester.pump());
+
+  testWidgets('a decided change shows how it was decided, with nothing left '
+      'to decide; a pending one waits for Accept or Reject', (tester) async {
+    final diff = _diff('a', first: PlanDiffChangeDecision.accepted);
+    await pump(tester, DayPlanChanges(day: _day, diffs: [diff]), [diff]);
+
+    final rows = tester.widgetList<DiffRow>(find.byType(DiffRow)).toList();
+    expect(rows.map((row) => row.decision), [
+      PlanDiffChangeDecision.accepted,
+      PlanDiffChangeDecision.pending,
+    ]);
+    final messages = tester.element(find.byType(DayPlanChanges)).messages;
+    expect(find.text(messages.dailyOsNextRefineAccept), findsOneWidget);
+
+    await tester.tap(find.text(messages.changeSetSwipeReject));
+    await tester.pump();
+    expect(agent.revertIndices, [1]);
+  });
+
+  testWidgets('only what waits, when asked for pending changes only', (
+    tester,
+  ) async {
+    final diff = _diff('a', first: PlanDiffChangeDecision.rejected);
+    await pump(
+      tester,
+      DayPlanChanges(day: _day, diffs: [diff], pendingOnly: true),
+      [diff],
+    );
+
+    expect(
+      tester.widgetList<DiffRow>(find.byType(DiffRow)).map((r) => r.change.id),
+      ['a_1'],
+    );
+  });
+
+  testWidgets("a reply's proposal shows its own change set alone, and "
+      'nothing once the set is gone', (tester) async {
+    await pump(
+      tester,
+      Column(
+        children: [
+          DayChatProposal(day: _day, proposalId: 'b'),
+          DayChatProposal(day: _day, proposalId: 'gone'),
+        ],
+      ),
+      [_diff('a'), _diff('b')],
+    );
+
+    expect(
+      tester.widgetList<DiffRow>(find.byType(DiffRow)).map((r) => r.change.id),
+      ['b_0', 'b_1'],
+    );
+  });
+}

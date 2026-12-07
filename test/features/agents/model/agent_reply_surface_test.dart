@@ -33,6 +33,26 @@ void main() {
     expect(surface.wordsOnly, isFalse);
   });
 
+  test('lists the proposals after the words, and reads back the ids of '
+      'either kind', () {
+    final surface = AgentReplySurface.compose(
+      surfaceId: 'r1',
+      text: 'Moved it.',
+      proposalIds: const ['cs-1'],
+      madeTaskIds: const ['t-1', 't-2'],
+    );
+
+    expect(drawn(surface), [
+      AgentReplyComponents.reply,
+      AgentReplyComponents.text,
+      AgentReplyComponents.proposals,
+      AgentReplyComponents.madeTasks,
+    ]);
+    expect(surface.idsOf(AgentReplyComponents.proposals), ['cs-1']);
+    expect(surface.idsOf(AgentReplyComponents.madeTasks), ['t-1', 't-2']);
+    expect(surface.idsOf(AgentReplyComponents.quickReplies), isEmpty);
+  });
+
   test('leaves out what the turn has none of: words alone need no surface', () {
     final surface = AgentReplySurface.compose(surfaceId: 'r1', text: 'Done.');
 

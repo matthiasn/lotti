@@ -35,6 +35,24 @@ void main() {
     );
   });
 
+  testWidgets('draws each change the turn proposed through the chat, '
+      'after the words', (tester) async {
+    await pumpAgentReplies(tester, {
+      'r1': AgentReplySurface.compose(
+        surfaceId: 'r1',
+        text: 'Filed it.',
+        proposalIds: const ['cs-1', 'cs-2'],
+      ),
+    });
+
+    expect(find.text('proposal: cs-1'), findsOneWidget);
+    expect(find.text('proposal: cs-2'), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text('words: Filed it.')).dy,
+      lessThan(tester.getTopLeft(find.text('proposal: cs-1')).dy),
+    );
+  });
+
   testWidgets('a chat that draws no made tasks shows none', (tester) async {
     await pumpAgentReplies(tester, {
       'r1': reply(made: ['t-1']),
@@ -105,6 +123,18 @@ void main() {
     );
 
     final base = scope();
+    expect(
+      base.updateShouldNotify(
+        AgentReplyScope(
+          surface: surfaceA,
+          prose: prose,
+          madeTask: card,
+          proposal: Text.new,
+          child: const SizedBox.shrink(),
+        ),
+      ),
+      isTrue,
+    );
     expect(base.updateShouldNotify(scope()), isFalse);
     expect(base.updateShouldNotify(scope(on: surfaceB)), isTrue);
     expect(base.updateShouldNotify(scope(words: Text.new)), isTrue);

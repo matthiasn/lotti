@@ -28,6 +28,10 @@ sources:
     resource: ../../../lib/features/daily_os_next/ui/widgets/day_chat_task_row.dart
     title: DayChatTaskRow — a task the planner made, with its category selector
     last_modified: 2026-12-07
+  - id: plan-changes
+    resource: ../../../lib/features/daily_os_next/ui/widgets/day_plan_changes.dart
+    title: DayPlanChanges and DayChatProposal — proposed changes as cards
+    last_modified: 2026-12-07
   - id: reply-catalog
     resource: ../../../lib/features/agents/ui/a2ui/agent_reply_catalog.dart
     title: The shared agent reply catalog the chat draws its replies from
@@ -141,7 +145,10 @@ Where they disagree with the general planning guidance, the chat rules win:
 - **Pushback, once.** A request that works against the day — more work than
   the time left, a deadline left out, a clashing fixed time — is still made,
   and the reply says what it costs and offers one alternative; when the user
-  keeps their choice, the planner does not argue again.
+  keeps their choice, the planner does not argue again. Work outside the
+  working hours is the exception: the plan writer refuses it
+  (`validateDraftWorkingHours`), so the planner changes nothing, says why and
+  offers a time within them.
 
 The model broke the first three however plainly the prompt put them, so a chat
 draft is checked before it is written (`DayChatContext.checkDraft`, called by
@@ -213,11 +220,18 @@ projection) is drawn through the front chat's own pieces: one
 category as the shared `CategoryCrumb`, so a task filed in the wrong category
 moves right there (a move between categories, so it starts no agent), over the
 task's `LinkedTaskRow`, which opens it; the row reads the task live and reads
-it again after a move. A tapped quick reply is sent as the user's next turn in
+it again after a move; the pane keeps every made task's preview watched while
+it is open, so a row scrolled back draws at once instead of collapsing while it
+reloads. A tapped quick reply is sent as the user's next turn in
 its own words, only under the latest reply and not while a turn is in flight.
-Under the thread, `_ProposedChanges`
-lists every pending change of `pendingPlanDiffsProvider(day)` as a `DiffRow`;
-Accept and Reject resolve that one change (`acceptDiff` / `revertDiff` with
+`Proposals` lists the change sets the turn proposed (the strategy reads each
+`changeSetId` from `propose_plan_diff`'s output): each is a
+`DayChatProposal`, read live from `pendingPlanDiffsProvider(day)`, so every
+change shows under the reply that proposed it as a `DiffRow` — Accept and
+Reject while it waits, how it was decided after. Under the thread,
+`_ProposedChanges` lists only the pending changes no reply carries (proposed
+outside the chat). Both go through `DayPlanChanges`, where Accept and Reject
+resolve that one change (`acceptDiff` / `revertDiff` with
 `PlanDiffChange.itemIndex`, its index among the stored change set's items) and
 reload the diffs and the plan. `propose_plan_diff` drops a move that leaves its
 block as it is, so no card asks about nothing, and refuses a proposal made

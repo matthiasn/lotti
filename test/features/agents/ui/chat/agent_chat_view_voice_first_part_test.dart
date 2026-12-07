@@ -328,6 +328,33 @@ void main() {
       // Asked only for her replies: the user's words are never drawn so.
       expect(asked, isNot(contains('mine')));
     });
+
+    testWidgets('a reply the host draws keeps its controls for a screen '
+        'reader, links or not', (tester) async {
+      final semantics = tester.ensureSemantics();
+      var tapped = 0;
+      await pumpView(
+        tester,
+        history: [
+          AgentChatMessage(
+            id: 'drawn',
+            role: AgentChatRole.agent,
+            text: 'Morning or afternoon?',
+            createdAt: DateTime(2026, 11, 7, 9),
+          ),
+        ],
+        replyBodyBuilder: (context, message, prose) => TextButton(
+          onPressed: () => tapped++,
+          child: const Text('Morning'),
+        ),
+      );
+
+      tester.semantics.tap(find.semantics.byLabel('Morning'));
+      await tester.pump();
+
+      expect(tapped, 1);
+      semantics.dispose();
+    });
   });
 
   group('voice first', () {

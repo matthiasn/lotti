@@ -420,29 +420,32 @@ class _MessageBubble extends StatelessWidget {
                               ),
                         ),
                       )
+                    else if (replyBodyBuilder?.call(
+                          context,
+                          message,
+                          (markdown) => AgentMarkdownView(
+                            markdown,
+                            style: _replyStyle(tokens),
+                            onLinkTap: onLinkTap,
+                          ),
+                        )
+                        case final body?)
+                      // A body the host draws holds its own controls (cards,
+                      // replies to tap): a screen reader must reach them.
+                      body
                     else
                       ExcludeSemantics(
                         excluding: onLinkTap == null,
-                        child:
-                            replyBodyBuilder?.call(
-                              context,
-                              message,
-                              (markdown) => AgentMarkdownView(
-                                markdown,
-                                style: _replyStyle(tokens),
-                                onLinkTap: onLinkTap,
-                              ),
-                            ) ??
-                            _CollapsibleAgentMarkdown(
-                              onLinkTap: onLinkTap,
-                              cacheKey: message.id,
-                              measuredHeights: measuredHeights,
-                              text: message.text,
-                              style: _replyStyle(tokens),
-                              fadeColor: conversational
-                                  ? tokens.colors.background.level01
-                                  : tokens.colors.background.level02,
-                            ),
+                        child: _CollapsibleAgentMarkdown(
+                          onLinkTap: onLinkTap,
+                          cacheKey: message.id,
+                          measuredHeights: measuredHeights,
+                          text: message.text,
+                          style: _replyStyle(tokens),
+                          fadeColor: conversational
+                              ? tokens.colors.background.level01
+                              : tokens.colors.background.level02,
+                        ),
                       ),
                     if (attachment != null) ...[
                       SizedBox(height: tokens.spacing.step3),

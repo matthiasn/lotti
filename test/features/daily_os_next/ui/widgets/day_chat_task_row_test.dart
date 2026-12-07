@@ -34,8 +34,9 @@ void main() {
 
   final operations = category('cat-ops', 'Penguin Operations');
   final crew = category('cat-crew', 'Launch crew');
-  final task =
-      testTask.copyWith(meta: testTask.meta.copyWith(categoryId: 'cat-ops'));
+  final task = testTask.copyWith(
+    meta: testTask.meta.copyWith(categoryId: 'cat-ops'),
+  );
 
   setUp(() async {
     move = MockEntryCategoryMove();

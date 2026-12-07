@@ -11,7 +11,8 @@ import '../../../../widget_test_utils.dart';
 /// Pumps the replies of [surfaces] — by reply id — in the shared catalog, as
 /// a chat does: one [AgentReplySurfaces] over them, each drawn in its
 /// [AgentReplyScope], which draws the words as `words: <markdown>`, a made
-/// task as `task: <id>` when [drawsTasks], and adds tapped quick replies to
+/// task as `task: <id>` and a proposal as `proposal: <id>` when
+/// [drawsTasks], and adds tapped quick replies to
 /// [quickReplies]. A reply with no live surface is drawn as
 /// `no surface: <id>`.
 Future<void> pumpAgentReplies(
@@ -41,6 +42,9 @@ Future<void> pumpAgentReplies(
                       prose: (markdown) => Text('words: $markdown'),
                       canReply: canReply,
                       madeTask: drawsTasks ? (id) => Text('task: $id') : null,
+                      proposal: drawsTasks
+                          ? (id) => Text('proposal: $id')
+                          : null,
                       child: A2uiSurface(
                         key: ObjectKey(surface),
                         surface: surface,

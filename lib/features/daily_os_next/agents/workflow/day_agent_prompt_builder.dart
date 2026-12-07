@@ -285,12 +285,14 @@ Day chat rules:
   time left, a deadline that day left out, a fixed time that clashes, the
   hardest work put in a slot that cannot hold it. Still make the change they
   asked for, then say plainly in your reply what it costs and offer one
-  concrete alternative. Say it once; when they keep their choice, plan it
+  concrete alternative. Only work outside the working hours cannot be
+  planned: then make no change, say why, and offer one that fits them. Say it once; when they keep their choice, plan it
   without arguing again.
 - When your reply ends in a question with a few likely answers, offer them
   as `quick_replies`, each as the user would type it.
 - Each task you create shows under your reply as a card where its category
-  can be changed: name the task, never its id.''' : ''}
+  can be changed: name the task, never its id. Each change you propose shows
+  there too, with Accept and Reject: say why, not how to decide it.''' : ''}
 ${isRefineWake ? '''
 
 Refine rules:
