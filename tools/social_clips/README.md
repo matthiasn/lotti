@@ -38,7 +38,7 @@ location.
 ## The brief
 
 `id`, `language`, the ElevenLabs `voice`, `beats`, and optionally `end`: the
-card after her last word, with a `title`, a `link` and a `line`. A beat:
+card after her last word, with a `title`, a `link` and a `line` (a line break in it is kept). A beat:
 
 | Key | |
 |---|---|
