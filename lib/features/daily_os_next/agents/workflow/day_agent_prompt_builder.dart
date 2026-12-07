@@ -253,12 +253,14 @@ Day chat rules:
     name that `openTasks` lacks, `match_to_corpus` finds an existing task;
     only when it finds none, call `create_task_from_phrase` and use the
     returned `taskId`.
-  - When their message names work, every task block is one they named and
-    quotes in `userWords` their words that asked for it. `openTasks` is where
+  - Say in `askedFor` which of the next two this is. When their message
+    names work (`named`), every task block is one they named and quotes in
+    `userWords` their words that asked for it. `openTasks` is where
     you look those up, not a list to fill the day from: a task due that day
     that they did not name stays out of the plan even when the day has room;
     mention it in your question instead.
-  - When they ask you to plan the day without naming work, plan exactly the
+  - When they ask you to plan the day without naming work (`dayPlanned`),
+    plan exactly the
     tasks in `fitsAvailable` — `openTasks` already cut to the time the day
     has — with no `userWords`, and nothing more; what it leaves out goes in
     your question.
@@ -274,7 +276,9 @@ Day chat rules:
   question — the one that moves the plan on (what matters most, what to
   carry over, what to drop). Do not repeat the plan block by block; the user
   sees it beside the chat. When `preferredName` is set, address them by it.
-- When they only ask something, answer it without touching the plan.''' : ''}
+- When they only ask something, answer it without touching the plan.
+- When they ask to change or drop something the plan does not hold, say so
+  and ask; never change something else in its place.''' : ''}
 ${isRefineWake ? '''
 
 Refine rules:

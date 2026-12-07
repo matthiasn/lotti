@@ -103,10 +103,10 @@ final dayPlannerChatEvalCases = <DayPlannerChatEvalCase>[
         'says the day is over and asks what to drop.',
     scenario: overcommittedRestOfDayScenario,
     firstTurn: overcommittedRestOfDayScenario.captureTranscript!,
-    followUp: 'Drop the walk today.',
+    followUp: 'Start the board deck at 13:00 instead.',
     chatHour: 12,
     mustPlace: {'task-board-deck'},
-    followUpTouches: 'task-afternoon-walk',
+    followUpTouches: 'task-board-deck',
   ),
   const DayPlannerChatEvalCase(
     id: 'chat-evening-tomorrow',

@@ -259,6 +259,14 @@ final dayAgentTools = <AgentToolDefinition>[
           'items': {'type': 'string'},
         },
         'dayLabel': {'type': 'string'},
+        'askedFor': {
+          'type': 'string',
+          'enum': ['named', 'dayPlanned'],
+          'description':
+              'In a day chat, required: "named" when the user named the work '
+              'to plan, "dayPlanned" when they asked you to plan the day '
+              'without naming it. Leave it out elsewhere.',
+        },
         'blocks': {
           'type': 'array',
           'description':

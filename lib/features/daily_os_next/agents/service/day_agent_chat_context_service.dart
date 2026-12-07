@@ -80,9 +80,11 @@ class DayChatContext {
   /// the user gave to make room for a break of its own, however plainly the
   /// prompt forbids either. So both rules are held here:
   ///
-  /// - a task block quotes, in `userWords`, the user's words that asked for
-  ///   it — or, when no block quotes anything because they asked to have the
-  ///   day planned, comes from [fitsAvailable];
+  /// - the draft says in `askedFor` whether they named their work (`named`)
+  ///   or asked to have the day planned (`dayPlanned`), so a named day cannot
+  ///   pass as a planned one by quoting nothing;
+  /// - for `named`, a task block quotes, in `userWords`, the user's words
+  ///   that asked for it; for `dayPlanned`, it comes from [fitsAvailable];
   /// - a block with a `userTime`, the time they gave it, starts then.
   String? checkDraft(Map<String, dynamic> args) {
     final all = [
@@ -101,11 +103,17 @@ class DayChatContext {
           'lunch and breaks you add too — around it, and call draft_day_plan '
           'again.';
     }
+    final askedFor = args['askedFor'];
+    if (askedFor != 'named' && askedFor != 'dayPlanned') {
+      return 'Error: in this chat, say in `askedFor` whether the user named '
+          'their work ("named") or asked you to plan the day without naming '
+          'it ("dayPlanned"), and call draft_day_plan again.';
+    }
+    final named = askedFor == 'named';
     final blocks = [
       for (final block in all)
         if (block['taskId'] is String) block,
     ];
-    final named = blocks.any((block) => _words(block['userWords']).isNotEmpty);
     final said = [
       for (final text in pendingMessages) _words(text),
       for (final message in dialogue)
@@ -120,12 +128,16 @@ class DayChatContext {
           '"${block['title'] ?? block['taskId']}"',
     ];
     if (unasked.isEmpty) return null;
-    return 'Error: in this chat every task block either quotes in '
-        "`userWords` the user's own words that asked for it, or — only when "
-        'they asked you to plan the day without naming work — comes from '
-        '`fitsAvailable`. Neither holds for ${unasked.join(', ')}. Leave out '
-        'work they did not ask for, offer it in your reply instead, and call '
-        'draft_day_plan again.';
+    return named
+        ? 'Error: when they named their work, every task block quotes in '
+              "`userWords` the user's own words that asked for it, and "
+              '${unasked.join(', ')} does not. Leave out work they did not '
+              'ask for, offer it in your reply instead, and call '
+              'draft_day_plan again.'
+        : 'Error: when they asked you to plan the day, its task blocks come '
+              'from `fitsAvailable`, and ${unasked.join(', ')} does not. '
+              'Offer the rest in your reply instead, and call draft_day_plan '
+              'again.';
   }
 
   /// "HH:mm" from an ISO-8601 time or an "H:mm" clock reading, or null.

@@ -211,7 +211,11 @@ void main() {
       openTasks: openTasks,
       availableMinutes: availableMinutes,
     );
-    Map<String, dynamic> draft(List<Map<String, Object?>> blocks) => {
+    Map<String, dynamic> draft(
+      List<Map<String, Object?>> blocks, {
+      String? askedFor = 'dayPlanned',
+    }) => {
+      'askedFor': ?askedFor,
       'blocks': [
         ...blocks,
         {'title': 'Lunch'},
@@ -246,9 +250,21 @@ void main() {
       );
     });
 
+    test('refuses a draft that does not say what it answers', () {
+      expect(
+        context().checkDraft(
+          draft([
+            {'taskId': 'invoice', 'title': 'Send the invoice'},
+          ], askedFor: null),
+        ),
+        contains('askedFor'),
+      );
+    });
+
     test('keeps a block at the time the user gave it, and reads a deadline '
         'as none', () {
       Map<String, dynamic> call(String start) => {
+        'askedFor': 'dayPlanned',
         'blocks': [
           {
             'taskId': 'call',
@@ -286,7 +302,7 @@ void main() {
               'title': 'Dentist',
               'userWords': 'the dentist at 16:30',
             },
-          ]),
+          ], askedFor: 'named'),
         ),
         isNull,
       );
@@ -304,7 +320,7 @@ void main() {
             'title': 'Security review',
             'userWords': 'the security review',
           },
-        ]),
+        ], askedFor: 'named'),
       );
       expect(refusal, contains('"Client call"'));
       expect(refusal, contains('"Security review"'));
