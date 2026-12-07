@@ -168,10 +168,6 @@ class DayAgentPlanWriter {
         pendingByIndex.entries,
         plan,
         identity.allowedCategoryIds,
-        earliestStart: earliestPlannableStart(
-          planDate: plan.planDate,
-          now: clock.now(),
-        ),
         allowedTaskIds: taskCategoryIds.keys.toSet(),
       );
     }
@@ -285,8 +281,6 @@ class DayAgentPlanWriter {
     List<Object?> rawEnergyBands = const [],
     List<String> decidedTaskIds = const [],
     int capacityMinutes = 480,
-    String workingHoursStart = '09:00',
-    String workingHoursEnd = '17:00',
     String? dayLabel,
     String? runKey,
     DateTime? planningSnapshotAt,
@@ -332,10 +326,6 @@ class DayAgentPlanWriter {
     // window at persistence time. Direct service callers still validate
     // against the live clock.
     final validationNow = planningSnapshotAt ?? now;
-    final earliestDraftStart = earliestPlannableStart(
-      planDate: planDate,
-      now: validationNow,
-    );
     final allowedCategoryIds = identity.allowedCategoryIds;
     final existing = await reads.draftPlanForDay(
       agentId: agentId,
@@ -353,9 +343,6 @@ class DayAgentPlanWriter {
     final windowClosed = draftPlanningWindowClosed(
       planDate: planDate,
       now: validationNow,
-      capacityMinutes: capacityMinutes,
-      workingHoursStart: workingHoursStart,
-      workingHoursEnd: workingHoursEnd,
     );
     if (planningBaselinePlan != null &&
         (planningBaselinePlan.dayId != dayId ||
@@ -421,7 +408,6 @@ class DayAgentPlanWriter {
             : parsePlannedBlock(
                 raw: raw,
                 day: planDate,
-                earliestDraftStart: earliestDraftStart,
                 allowedCategoryIds: allowedCategoryIds,
                 decidedTaskIds: decidedTasks,
                 allowedExistingTaskIds: allowedExistingTaskIds,
@@ -438,8 +424,8 @@ class DayAgentPlanWriter {
     if (windowClosed) {
       if (validationBaselineBlocks.isEmpty && blocks.isNotEmpty) {
         throw const DayAgentCaptureException(
-          'The planning window is closed. A fresh draft must persist an '
-          'empty plan instead of adding blocks.',
+          'The planning window is closed: the day is over. A fresh draft must '
+          'persist an empty plan instead of adding blocks.',
         );
       }
       final promptBaselineBlocks = planningSnapshotAt == null
@@ -457,8 +443,8 @@ class DayAgentPlanWriter {
       );
       if (validationBaselineBlocks.isNotEmpty && !baselineRepeatedExactly) {
         throw const DayAgentCaptureException(
-          'The planning window is closed. Preserve every block from the '
-          'non-empty baseline unchanged.',
+          'The planning window is closed: the day is over. Preserve every '
+          'block from the non-empty baseline unchanged.',
         );
       }
       if (validationBaseline != null && existing == null) {
@@ -467,10 +453,16 @@ class DayAgentPlanWriter {
           'The deleted plan was not restored.',
         );
       }
-    } else if (blocks.isEmpty) {
+    } else if (blocks.isEmpty &&
+        remainingPlanningMinutes(
+              planDate: planDate,
+              now: validationNow,
+              capacityMinutes: capacityMinutes,
+            ) >
+            0) {
       throw const DayAgentCaptureException(
-        'draft_day_plan requires at least one block while the planning '
-        'window is open',
+        'draft_day_plan requires at least one block while the day has time '
+        'left',
       );
     }
     DayPlanEntity? preparedPlan;
@@ -480,12 +472,6 @@ class DayAgentPlanWriter {
         if (byStart != 0) return byStart;
         return a.id.compareTo(b.id);
       });
-      validateDraftWorkingHours(
-        blocks: blocks,
-        planDate: planDate,
-        workingHoursStart: workingHoursStart,
-        workingHoursEnd: workingHoursEnd,
-      );
       // Energy bands are optional colour on the plan, and a model that gets
       // one wrong — an omitted `level`, a band outside the day — should not
       // cost the schedule itself. The bands it did get right are kept.

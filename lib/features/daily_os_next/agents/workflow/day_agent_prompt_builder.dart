@@ -13,7 +13,7 @@ const dayAgentOmissionRules = '''
   less than its estimate. A partial placement is stated, not described: set
   that block's `remainingMinutes` to its `estimateMinutes` minus the minutes
   you give it, and say in the `reason` why it is split. What you may not do is
-  run past the working day, or quietly shrink estimates so everything appears
+  run past midnight, or quietly shrink estimates so everything appears
   to fit — a plan that looks complete but cannot be worked is worse than one
   that names what was dropped.
 - Never represent omitted or unscheduled work as a zero-duration placeholder
@@ -74,7 +74,8 @@ const dayAgentDraftTerminalRule = '''
   is rejected. If nothing can responsibly be placed — no work was asked for,
   or everything on offer is blocked or does not fit — emit a single `buffer`
   block in the window whose `note` says why, rather than inventing work.
-- When `<planning_window>` is closed, the final artifact is still required.
+- When `<planning_window>` is closed (the plan day is over), the final
+  artifact is still required.
   If `drafting.baselinePlan` has no baseline blocks, raise any unavoidable
   omission status first, then call `draft_day_plan` with `blocks: []`. If it
   has blocks, repeat every baseline block unchanged. Never erase a non-empty
@@ -159,25 +160,20 @@ ${isPlanningWake ? '''
 Planning rules:
 - Every generated `ai` block must include a concrete reason.
 - Keep blocks inside the local plan day and within the user's capacity.
-- `<planning_window>` governs where today's work may start, on every wake that
-  can place a block — drafting, refine, or a scheduled planning wake alike.
-  When it carries `earliestStart`, no new or moved block may begin before that
-  instant. Use it rather than `<current_local_time>`: it is already rounded past
-  the moment you are reading this, so a plan built on it survives your own
-  thinking time, while one built on the current instant is rejected for starting
-  in the past. Preserve already-started baseline blocks only when they represent
-  existing in-progress, completed, or dropped history.
-- `<planning_window>.latestEnd` is where the working day stops. No block may
-  end after it — one that does is rejected, and the whole draft with it. When
-  the work you want to place would run past it, shorten or omit work and say
-  which in the block `reason`, rather than letting the last block overrun.
-- When `<planning_window>` carries `closed`, today has no usable slot left. Do
-  not add or move blocks into it; say so and leave the plan alone.
+- Any hour of the plan day may hold a block, from 00:00 to midnight.
+- `<planning_window>.earliestStart`, when present, is where new work goes by
+  default on a day already begun: work you place on your own starts at or
+  after it, never earlier. Use it rather than `<current_local_time>`: it is
+  already rounded past the moment you are reading this. An earlier time of
+  today is placed only when the user names it — planning the morning after
+  the fact, or recording what they already did. Preserve already-started
+  baseline blocks as they are.
+- When `<planning_window>` carries `closed`, the plan day is over. Do not add
+  or move blocks; say so and leave the plan alone.
 - A `<planning_window>` carrying neither `earliestStart` nor `closed` means the
-  plan day has not begun, so no part of it is in the past and you may place work
-  anywhere inside it. It still carries `availableMinutes`.
-- `<planning_window>.availableMinutes` is how much working time the day
-  actually has left, already bounded by both the clock and the user's capacity.
+  plan day has not begun. It still carries `availableMinutes`.
+- `<planning_window>.availableMinutes` is how much time the day actually has
+  left, already bounded by both the clock and the user's capacity.
   Total the `estimateMinutes` of the work you intend to place — they are on each
   `drafting.decidedTasks` entry and on each task corpus row — and compare that
   against `availableMinutes` BEFORE you lay out blocks. Do not re-derive either
@@ -273,9 +269,8 @@ Day chat rules:
     your question.
   - A time they gave is fixed: the block carries it as `userTime` and starts
     exactly then, and everything else — lunch and breaks you add too — fits
-    around it. A time already past on the plan's own day cannot be
-    planned: add no block for it, say so, and offer the next open time. A
-    task has no fixed
+    around it, even when that time of today is already past. A task has no
+    fixed
     time unless they gave one or an appointment carries it; never invent
     one.
   - Draft once. When the day is over capacity, do not draft again to make it
@@ -292,8 +287,8 @@ Day chat rules:
   time left, a deadline that day left out, a fixed time that clashes, the
   hardest work put in a slot that cannot hold it. Still make the change they
   asked for, then say plainly in your reply what it costs and offer one
-  concrete alternative. Only work outside the working hours cannot be
-  planned: then make no change, say why, and offer one that fits them. Say it once; when they keep their choice, plan it
+  concrete alternative. Any hour of the day can be planned, an earlier one
+  of today included. Say it once; when they keep their choice, plan it
   without arguing again.
 - When your reply ends in a question with a few likely answers, offer them
   as `quick_replies`, each as the user would type it.

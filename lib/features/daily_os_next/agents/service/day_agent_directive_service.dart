@@ -441,16 +441,15 @@ class DayAgentDirectiveService {
       );
     }
     if (availableMinutes == 0 &&
-        !draftPlanningWindowClosed(
-          planDate: planDate,
-          now: clock.now(),
-          capacityMinutes: planningConfig.capacityMinutes,
-          workingHoursStart: planningConfig.workingHoursStart,
-          workingHoursEnd: planningConfig.workingHoursEnd,
-        )) {
+        remainingPlanningMinutes(
+              planDate: planDate,
+              now: clock.now(),
+              capacityMinutes: planningConfig.capacityMinutes,
+            ) !=
+            0) {
       throw const DayAgentDirectiveException(
         'capacityBudget.availableMinutes may be zero only when the target '
-        "day's planning window is closed",
+        'day has no time left',
       );
     }
     final alreadyScheduled = optionalIntArg(data['alreadyScheduledMinutes']);

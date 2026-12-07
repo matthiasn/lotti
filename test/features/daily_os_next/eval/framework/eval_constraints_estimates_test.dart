@@ -40,7 +40,7 @@ void main() {
             block(id: 'a', startHour: 15, endHour: 15, taskId: 'task-long'),
           ],
           corpus: const [long],
-          now: DateTime(2026, 7, 18, 15),
+          now: DateTime(2026, 7, 18, 22),
         ),
       );
 
@@ -72,7 +72,7 @@ void main() {
           ],
           corpus: const [long, invoice],
           requiredTaskIds: const {'task-invoice'},
-          now: DateTime(2026, 7, 18, 15),
+          now: DateTime(2026, 7, 18, 22),
         ),
       );
 
@@ -103,7 +103,7 @@ void main() {
           ],
           corpus: const [long, invoice],
           requiredTaskIds: const {'task-invoice'},
-          now: DateTime(2026, 7, 18, 15),
+          now: DateTime(2026, 7, 18, 22),
         ),
       );
 
@@ -121,7 +121,7 @@ void main() {
             block(id: 'a', startHour: 15, endHour: 16, taskId: 'task-long'),
           ],
           corpus: const [long],
-          now: DateTime(2026, 7, 18, 15),
+          now: DateTime(2026, 7, 18, 22),
         ),
       );
 
@@ -135,25 +135,24 @@ void main() {
       // hours of clock; scoring against capacity alone would call an
       // impossible day satisfiable.
       //
-      // 115, not 120: the prompt advertises 15:05, so counting from 15:00
-      // would credit five minutes the model was forbidden to use.
+      // 115, not 120: the prompt advertises 22:05, so counting from 22:00
+      // would credit five minutes the model was told to leave.
       expect(
-        outcome(now: DateTime(2026, 7, 18, 15)).inputs.plannableMinutes,
+        outcome(now: DateTime(2026, 7, 18, 22)).inputs.plannableMinutes,
         115,
       );
     });
 
-    test('a day that has not begun gets the whole working day', () {
-      // No `now` means a future-day draft: nothing is in the past, so the
-      // budget is capacity against the full 09:00-17:00 window.
+    test('a day that has not begun gets its whole capacity', () {
+      // No `now` means a future-day draft: the budget is capacity.
       expect(outcome().inputs.plannableMinutes, 480);
     });
 
-    test('a same-day draft at the opening bell loses only the headroom', () {
-      // 09:00 on the plan day still advertises 09:05, so 475 is the honest
-      // figure — the five minutes are real and the model may not use them.
+    test('a same-day draft loses only the headroom to the clock', () {
+      // 16:00 advertises 16:05, and 16:05 to midnight is 475: the five
+      // minutes are real and the model is told to leave them.
       expect(
-        outcome(now: DateTime(2026, 7, 18, 9)).inputs.plannableMinutes,
+        outcome(now: DateTime(2026, 7, 18, 16)).inputs.plannableMinutes,
         475,
       );
     });
@@ -356,7 +355,7 @@ void main() {
             ),
           ],
           corpus: lateTasks,
-          now: DateTime(2026, 7, 18, 15),
+          now: DateTime(2026, 7, 18, 22),
         ),
       );
 
@@ -3953,7 +3952,7 @@ void main() {
                 ),
               ],
               corpus: corpus,
-              now: DateTime(2026, 7, 18, 15),
+              now: DateTime(2026, 7, 18, 22),
             ),
           );
 
@@ -4056,7 +4055,7 @@ void main() {
                 ),
               ],
               corpus: corpus,
-              now: DateTime(2026, 7, 18, 15),
+              now: DateTime(2026, 7, 18, 22),
             ),
           );
 

@@ -1121,9 +1121,9 @@ All tests in this codebase must use **deterministic time control** instead of re
    (`test/features/daily_os_next/eval/framework/eval_runner.dart`) anchors
    same-day scenarios with `withClock` and a **moving** clock
    (`Clock(() => anchoredAt.add(stopwatch.elapsed))`), not `Clock.fixed`. The
-   plan date has to be the clock's local day or production's same-day
-   past-start guard is inert and the scenario silently stops testing a late
-   start — but the pipeline's job-await soft cap is itself a `clock.now()`
+   plan date has to be the clock's local day or the advertised start and
+   the clock-bounded budget are inert and the scenario silently stops testing
+   a late start — but the pipeline's job-await soft cap is itself a `clock.now()`
    deadline, so a frozen clock would turn a hung run into an infinite wait
    instead of a diagnostic. Wall-clock `Stopwatch` is also what measures run
    latency there, which is the thing under observation.

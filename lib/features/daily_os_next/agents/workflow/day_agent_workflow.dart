@@ -52,9 +52,8 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_parse
     show
         advertisedPlanningStart,
         draftPlanningWindowClosed,
-        remainingWorkingMinutes,
-        scheduledMinutesFor,
-        workingHourOn;
+        remainingPlanningMinutes,
+        scheduledMinutesFor;
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_week_context_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_audio_entry_context_service.dart';
@@ -622,8 +621,8 @@ class DayAgentWorkflow with AgentErrorLogging {
       }
 
       // Persisting the prompt record and wake-template provenance are the last
-      // awaits before inference. If either crosses an advertised five-minute,
-      // working-hours, or local-day boundary, rebuild all time-sensitive
+      // awaits before inference. If either crosses an advertised five-minute
+      // or local-day boundary, rebuild all time-sensitive
       // sections and overwrite the same durable prompt record. Re-check after
       // that write too; the closed projection makes the loop converge.
       while (true) {
@@ -677,9 +676,6 @@ class DayAgentWorkflow with AgentErrorLogging {
           draftPlanningWindowClosed(
             planDate: dayDate,
             now: planningSnapshotAt,
-            capacityMinutes: config.capacityMinutes,
-            workingHoursStart: config.workingHoursStart,
-            workingHoursEnd: config.workingHoursEnd,
           ) &&
           _closedDraftOmitsTrustedWork(
             draftingContext: draftingContext,

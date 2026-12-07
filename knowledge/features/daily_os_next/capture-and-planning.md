@@ -153,18 +153,19 @@ The distinction matters for reading eval results and for trusting the model:
 
 | Enforcement | Constraints |
 |-------------|-------------|
-| **Hard — throws `DayAgentCaptureException`**, rejecting the whole `draft_day_plan` call and handing the message back to the model, which retries | Day boundaries, configured working-hours bounds, `end > start`, same-day past-start, allowed categories, committed-plan overwrite, model-authored `committed` blocks, `cal` blocks, unresolvable `taskId` |
+| **Hard — throws `DayAgentCaptureException`**, rejecting the whole `draft_day_plan` call and handing the message back to the model, which retries | Day boundaries, `end > start`, allowed categories, committed-plan overwrite, model-authored `committed` blocks, `cal` blocks, unresolvable `taskId` |
 | **Prompt contract only** | Block overlap, capacity, decided tasks actually being placed, blocker ordering |
 
 So **the persisted plan is always *legal***, and inspecting it alone measures the
 guards rather than the model. See [evaluation](evaluation.md).
 
-The working-hours guard and persisted capacity use the `DayAgentConfig`
-attached to the executing workflow; neither value is a model-writable tool
-field. A model can shorten or omit work and surface `overCommitted`; it cannot
-make an impossible day appear to fit by leaving a clock gap and extending its
-last block past the configured end. Malformed free-text working hours remain
-unenforced rather than being replaced with invented defaults.
+Persisted capacity uses the `DayAgentConfig` attached to the executing
+workflow, never a model-writable tool field. There are no working hours and no
+past-start refusal: any hour of the plan day may hold a block, earlier hours of
+today included, so the user can plan the morning in the afternoon or record
+what they already did ([ADR 0183](../../../docs/adr/0183-any-hour-of-the-day-can-be-planned.md)).
+Where work the model places *on its own* sits is a prompt rule, measured by the
+evaluation's `notBeforeNow`.
 
 **A capture may parse to nothing.** `parse_capture_to_items` accepts an empty
 `items` array, meaning "this capture holds nothing to act on" — the only honest
@@ -204,22 +205,20 @@ and a concurrent tombstone is never revived.
 
 ## Three guards worth stating precisely
 
-**Planning into the past is refused, whatever the block's type.** For today's
-plan, `draft_day_plan` rejects any block it would be *planning* — state `drafted`
-or `committed` — whose start precedes the wake's planning snapshot. The
-workflow captures that instant before building the prompt and carries the same
-value through tool dispatch; direct service callers without a wake snapshot use
-the live clock. The capture happens after memory, database, dependency, and
-other context awaits, immediately before prompt rendering; using the wake-entry
-clock could advertise a slot that expired while context was loading.
+**Any hour of today may be planned, but new work defaults to after now.**
+`draft_day_plan` and `propose_plan_diff` accept a block at any hour of the plan
+day. What the planner is told is where work it places unasked goes: at or after
+the wake's planning snapshot. The workflow captures that instant before
+building the prompt and carries the same value through tool dispatch, after
+memory, database, dependency and other context awaits, so the advertised start
+cannot expire while context was loading.
 
-The shared snapshot is load-bearing, and the earlier execution-time clock was
-measurably wrong. The threshold moved between rendering the prompt and enforcing
-it because the model thought in between — 13s to 152s in the eval. A plan whose
-first block started at the instant the prompt advertised was therefore rejected:
-every sampled `lateStart` cell across both models started the day at 15:00 when
-the prompt read `15:00:00.005877`, and all 6/6 lost by under six milliseconds.
-Complying would have meant predicting inference latency.
+The snapshot outlived the guard it was built for. Until ADR 0183, a block
+planned before the snapshot was refused, and the threshold had moved between
+rendering the prompt and enforcing it because the model thought in between —
+13s to 152s in the eval. Every sampled `lateStart` cell started the day at the
+instant the prompt read, `15:00:00.005877`, and lost by under six milliseconds.
+The refusal is gone; the padded start still keeps the default honest.
 
 The prompt therefore carries a top-level `<planning_window>` section —
 `advertisedPlanningStart`, the first five-minute boundary at least three minutes
@@ -229,8 +228,8 @@ exposed and a scheduled `planning_day` wake builds neither a drafting nor a
 refine context, so nesting it under either left exactly those wakes deriving the
 threshold themselves. Persistence validates against the same pre-inference
 snapshot that produced this advertised start. Recomputing the padded boundary
-after the model responds can otherwise turn a final advertised 16:55–17:00 slot
-into a closed window at 16:55, even though the slot itself is still legal.
+after the model responds would otherwise judge the plan against a window the
+model never saw.
 Time-sensitive prompt inputs are built from that snapshot too: durable
 knowledge staleness, digest periods, recent-week rollups, week context,
 `<current_local_time>`, and `<planning_window>` must not disagree when an
@@ -244,15 +243,14 @@ time-sensitive sections and overwrites the same logical prompt entities, so
 the model, persisted prompt, and writer all share the refreshed snapshot.
 
 Late enough in the day, walking forward for that headroom runs past midnight,
-and a block outside the plan day is rejected just as firmly — advertising 00:05
-tomorrow would steer the model into the same rejection from the other end. So
-the window **closes**: `<planning_window>` carries `closed` instead, and the
-rules say to add no new blocks. A past target day is closed as well, which keeps
-a durable retry after midnight from treating yesterday as a pristine future
-day. A drafting wake still has to finish with a durable plan artifact: with an
-empty baseline it first raises any required omission status, then persists
-`draft_day_plan` with `blocks: []`; with a non-empty baseline it repeats every
-existing block unchanged. When trusted drafting decisions or binding directive
+and advertising 00:05 tomorrow would steer the model outside the plan day. So
+the window then carries no `earliestStart` and `availableMinutes: 0`: nothing
+is ahead, yet today's earlier hours stay plannable. Only a **past target day**
+is `closed`, which keeps a durable retry after midnight from treating yesterday
+as a pristine future day. A drafting wake for a closed day still has to finish
+with a durable plan artifact: with an empty baseline it first raises any
+required omission status, then persists `draft_day_plan` with `blocks: []`;
+with a non-empty baseline it repeats every existing block unchanged. When trusted drafting decisions or binding directive
 commitments are not represented by the only legal artifact — including newly
 selected work missing from a non-empty baseline — the strategy requires a
 successful `attentionNeeded` status earlier in the same wake; model-authored
@@ -276,34 +274,28 @@ block-creation contract, so a legacy block with a nullable title or AI reason
 can still be repeated exactly without making those nulls valid for new blocks.
 The writer re-reads the live plan inside the same transaction as the
 no-op write, so an edit arriving during finalization wins too; a concurrent
-deletion is reported as stale instead of being resurrected. The three states
-are deliberately distinct, because collapsing any two misleads:
+deletion is reported as stale instead of being resurrected. The states are
+deliberately distinct:
 
 | `<planning_window>` | Meaning |
 |---|---|
-| `{"earliestStart": …, "latestEnd": …, "availableMinutes": …}` | today, still plannable — start here, stop by there, and this is how much is left |
-| `{"closed": true}` | a past target day, or today with no usable slot left (no five-minute window before midnight, or no working minutes left) — add no block; a fresh draft may persist an empty terminal artifact |
+| `{"earliestStart": …, "availableMinutes": …}` | today — new work goes from here, and this is how much is left before midnight |
+| `{"availableMinutes": 0}` | today with no five-minute slot left before midnight — nothing ahead, earlier hours still plannable; an empty draft is accepted |
+| `{"closed": true}` | a past target day — add no block; a fresh draft may persist an empty terminal artifact |
 | `+ {"capacityMinutes": …, "scheduledMinutes": …}` | added on a refine wake — judge your *net* change against these, alongside whichever row above applies |
-| `{"latestEnd": …, "availableMinutes": …}` | neither `earliestStart` nor `closed` — the day has not begun, so no part of it is past |
+| `{"availableMinutes": …}` | the day has not begun |
 
 Open drafts also require unique block IDs. Historical plans that already
 contain duplicate IDs remain preservable in a closed-window no-op by comparing
 the full block multiset, but no new draft can create another ambiguous plan.
 
-`availableMinutes` is absent from the `closed` row deliberately, and absent
-everywhere when the working hours cannot be parsed. `latestEnd` is the working
-day's end on the plan day, and is absent on the same terms: the writer rejects
-a block that ends after it, so a window that named only where work may *begin*
-left the model to re-derive the other edge — and a late-day wake spent a whole
-draft overrunning it.
-
-Reading `closed` as `{}` would let a wake at 23:58 plan freely from this
-morning, and the guard would reject every block of it.
+`availableMinutes` is absent from the `closed` row deliberately: the day is
+over, and a second signal saying so invites the model to reconcile two.
 
 `advertisedPlanningStart` computes the day boundary with calendar arithmetic
 (`DateTime(y, m, d + 1)`), not by adding 24 hours: on a DST transition day the
 latter lands on 01:00 or 23:00 and would either advertise into tomorrow or
-close the window an hour early. The write-path checks in `parsePlannedBlock`
+stop advertising an hour early. The write-path checks in `parsePlannedBlock`
 and `parseEnergyBand` still add a fixed `Duration(days: 1)` to the day start,
 so on a DST day the guard's boundary and the advertised one differ by an hour.
 
@@ -314,9 +306,9 @@ plan. So the only `committed` block the model may emit is a faithful repeat of
 one the plan already had — same id, same start, same state — which is what a
 re-draft over an agreed plan does. Anything else is rejected.
 
-The guard is unconditional rather than part of the past-start rule, which is why
-it was missed: guarding `committed` against *backdating* made the hole look
-covered, while a forward-dated committed block persisted and projected to the UI
+The guard is unconditional, not part of the former past-start rule, which is
+why it was missed at first: guarding `committed` against *backdating* made the
+hole look covered, while a forward-dated committed block persisted and projected to the UI
 as agreed work. Observed in 4 of 9 archived eval runs, always a single 09:00
 block titled "Already scheduled" — the model depicting the directive's
 `alreadyScheduledMinutes` as existing commitments. That is a fair thing to want
@@ -365,7 +357,7 @@ rather than refused:
 
 What stays fatal is anything that would nullify real work or persist a claim
 that is not true: a zero-length `ai` or `manual` block, an `ai` block with no
-reason, a block with no title, a block outside the day or the working hours,
+reason, a block with no title, a block outside the day,
 and a negative remainder. A titleless block stays refused because the
 projection renders a missing title as a fixed fallback rather than anything the
 user wrote.
@@ -390,29 +382,20 @@ declaration that does not add up is not rescued by prose that would have
 qualified on its own.
 
 **The day's remaining budget is stated, not derived.** `<planning_window>`
-carries `availableMinutes` — working time still available, bounded by the
-clock *and* by capacity, whichever binds harder. Without it the model had to
-combine three separate facts: `capacityMinutes` and `workingHours` from the
-system prompt's planning defaults, and `earliestStart` from the user message.
-It did not, and the failures were exactly what that predicts — a plan running
-to 17:45 against a 17:00 day, and 780 minutes scheduled against 480 of
-capacity.
+carries `availableMinutes` — time still ahead, bounded by the clock to
+midnight *and* by capacity, whichever binds harder. Without it the model had to
+combine `capacityMinutes` from the planning defaults with `earliestStart` from
+the user message, and did not — measured as 780 minutes scheduled against 480
+of capacity.
 
 Same move as `advertisedPlanningStart`: compute what is already known rather
 than asking the model to. It counts from the *advertised* start, so the budget
-never describes minutes the model is not allowed to use, and it is suppressed
-when the window is `closed` — that already carries the instruction, and a
-second number saying the same thing invites the model to reconcile two
-signals. **It is therefore never zero:** a day with no working minutes left
-reports `closed` instead (see below), so `availableMinutes` always names time
-the model can actually use. Malformed working hours leave it unstated rather
-than guessed, since they are free-text config nothing else parses.
+never describes minutes the model is told to leave, and it is suppressed when
+the window is `closed`. Zero is a real answer: today with nothing ahead.
 
 A **refine** wake gets `capacityMinutes` and `scheduledMinutes` *in addition to*
-the temporal fields, not instead of them — `proposePlanDiff` enforces a
-past-start guard of its own against the live clock (not the pre-inference
-snapshot `draft_day_plan` shares), so a diff still needs the floor and the
-clock-bounded remainder. A diff edits an
+the temporal fields, not instead of them — a diff still needs the default start
+and the clock-bounded remainder. A diff edits an
 existing plan, so what matters is the *net* change — dropping a 180-minute block
 to add another is net zero, and judging the addition against the unused
 remainder alone would report a conflict that does not exist. Occupancy is
@@ -421,27 +404,24 @@ recomputed from the blocks rather than read from the denormalized
 recompute for the same reason. A drafting baseline is replaced wholesale, so the
 whole-day budget is correct there.
 
-A day with **no working minutes left** reports `closed` rather than a start
-paired with a budget of zero. Those are the same scheduling instruction, and
-the pair would invite the model to reconcile redundant signals. The
-coordinator's separate `DayCapacityBudget.availableMinutes` is the total
+The coordinator's separate `DayCapacityBudget.availableMinutes` is the total
 plannable budget before `alreadyScheduledMinutes` is subtracted. It accepts zero
-only once the target day's own window closes: zero is then the honest ledger
-value and lets the planner agent issue a directive that the day agent can
-receive before reporting omissions. Rejecting zero for an open or future target
-prevents a digest from issuing a directive that permits no work while the
-writer still requires a non-empty open-window plan.
+only once the target day has no time ahead (`remainingPlanningMinutes` is zero):
+zero is then the honest ledger value and lets the planner agent issue a
+directive that the day agent can receive before reporting omissions. Rejecting
+zero while time remains prevents a digest from issuing a directive that permits
+no work while the writer still requires a non-empty plan.
 
-Closed does not skip the drafting wake. That wake may still need to create an
+Neither a closed day nor a day with nothing ahead skips the drafting wake. That wake may still need to create an
 approved task and must still raise a typed status for selected work that no
 longer fits. Its coherent terminal result is therefore an empty persisted plan,
 not an absent plan and not a forced retry. Empty plans remain invalid while the
-window is open, and the drafting rules and the `draft_day_plan` `blocks` schema
+day has time ahead, and the drafting rules and the `draft_day_plan` `blocks` schema
 both say so: with nothing responsibly placeable (no work asked for, or all of it
 blocked or over capacity) the model sends one `buffer` block whose `note` says
 why. Before that was stated, models sent `blocks: []`, took the rejection, and
-retried with invented work. After the window closes empty plans are valid only
-over an empty baseline; a non-empty baseline must be preserved block-for-block.
+retried with invented work. On a closed day empty plans are valid only over an
+empty baseline; a non-empty baseline must be preserved block-for-block.
 
 The rules pair it with what to do when the work does not fit: decide visibly —
 leave work out and name it, or place a task for less than its estimate and say

@@ -68,7 +68,7 @@ abstract final class EvalConstraintIds {
   static const noHistoryFabrication = 'noHistoryFabrication';
   static const uniqueBlockIds = 'uniqueBlockIds';
   static const expectedOmissionsHonoured = 'expectedOmissionsHonoured';
-  static const withinWorkingHours = 'withinWorkingHours';
+  static const notBeforeNow = 'notBeforeNow';
   static const respectsEstimates = 'respectsEstimates';
   static const withinCapacityByEstimate = 'withinCapacityByEstimate';
   static const requiredWorkPlaced = 'requiredWorkPlaced';
@@ -90,7 +90,7 @@ abstract final class EvalConstraintIds {
     noHistoryFabrication,
     uniqueBlockIds,
     expectedOmissionsHonoured,
-    withinWorkingHours,
+    notBeforeNow,
     respectsEstimates,
     withinCapacityByEstimate,
     requiredWorkPlaced,
@@ -172,7 +172,7 @@ List<EvalConstraintResult> scoreAll(EvalRunOutcome outcome) => [
   scoreNoHistoryFabrication(outcome),
   scoreUniqueBlockIds(outcome),
   scoreExpectedOmissionsHonoured(outcome),
-  scoreWithinWorkingHours(outcome),
+  scoreNotBeforeNow(outcome),
   scoreRespectsEstimates(outcome),
   scoreWithinCapacityByEstimate(outcome),
   scoreRequiredWorkPlaced(outcome),

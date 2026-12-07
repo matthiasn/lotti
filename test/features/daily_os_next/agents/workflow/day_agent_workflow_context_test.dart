@@ -637,13 +637,13 @@ void main() {
         final planService = MockDayAgentPlanService();
         final knowledgeService = MockDayAgentKnowledgeService();
         final weekContextService = MockDayAgentWeekContextService();
-        var currentTime = DateTime(2026, 5, 25, 16, 50);
+        var currentTime = DateTime(2026, 5, 25, 23, 50);
         when(
           () => planService.draftPlanForDay(agentId: agentId, dayId: dayId),
         ).thenAnswer((_) async {
-          // Simulate a slow context read crossing the final usable slot before
+          // Simulate a slow context read crossing midnight, closing the plan day, before
           // the prompt is rendered.
-          currentTime = DateTime(2026, 5, 25, 16, 58);
+          currentTime = DateTime(2026, 5, 26, 0, 1);
           return null;
         });
         when(
@@ -668,7 +668,7 @@ void main() {
               status: KnowledgeStatus.confirmed,
               createdAt: DateTime(2026, 5, 20),
               updatedAt: DateTime(2026, 5, 20),
-              reviewAfter: DateTime(2026, 5, 25, 16, 55),
+              reviewAfter: DateTime(2026, 5, 25, 23, 55),
               vectorClock: null,
             ) as PlannerKnowledgeEntity,
           ],
@@ -705,7 +705,7 @@ void main() {
         expect(window, {'closed': true});
         expect(
           sentPrompt().section('current_local_time'),
-          '2026-05-25T16:58:00.000',
+          '2026-05-26T00:01:00.000',
         );
         expect(
           sentPrompt().section('knowledge_statements'),
@@ -738,7 +738,7 @@ void main() {
         'planning boundary', () async {
       final planService = MockDayAgentPlanService();
       final weekContextService = MockDayAgentWeekContextService();
-      var currentTime = DateTime(2026, 5, 25, 16, 50);
+      var currentTime = DateTime(2026, 5, 25, 23, 50);
       var weekContextCalls = 0;
       stubDraftingPlanContext(planService);
       when(
@@ -749,7 +749,7 @@ void main() {
       ).thenAnswer((_) async {
         weekContextCalls++;
         if (weekContextCalls == 1) {
-          currentTime = DateTime(2026, 5, 25, 17, 1);
+          currentTime = DateTime(2026, 5, 26, 0, 1);
         }
         return null;
       });
@@ -776,7 +776,7 @@ void main() {
       expect(sentPrompt().json('planning_window'), {'closed': true});
       expect(
         sentPrompt().section('current_local_time'),
-        '2026-05-25T17:01:00.000',
+        '2026-05-26T00:01:00.000',
       );
       final contextSnapshots = verify(
         () => weekContextService.buildForDay(
@@ -785,8 +785,8 @@ void main() {
         ),
       ).captured.cast<DateTime>();
       expect(contextSnapshots, [
-        DateTime(2026, 5, 25, 16, 50),
-        DateTime(2026, 5, 25, 17, 1),
+        DateTime(2026, 5, 25, 23, 50),
+        DateTime(2026, 5, 26, 0, 1),
       ]);
       verify(
         () => planService.executeTool(
@@ -807,7 +807,7 @@ void main() {
         'crosses the planning boundary', () async {
       final planService = MockDayAgentPlanService();
       final weekContextService = MockDayAgentWeekContextService();
-      var currentTime = DateTime(2026, 5, 25, 16, 50);
+      var currentTime = DateTime(2026, 5, 25, 23, 50);
       stubDraftingPlanContext(planService);
       when(
         () => weekContextService.buildForDay(
@@ -825,7 +825,7 @@ void main() {
           soulVersionId: any(named: 'soulVersionId'),
         ),
       ).thenAnswer((_) async {
-        currentTime = DateTime(2026, 5, 25, 17, 1);
+        currentTime = DateTime(2026, 5, 26, 0, 1);
       });
       stubSuccessfulDraftToolCall(planService);
 
@@ -850,7 +850,7 @@ void main() {
       expect(sentPrompt().json('planning_window'), {'closed': true});
       expect(
         sentPrompt().section('current_local_time'),
-        '2026-05-25T17:01:00.000',
+        '2026-05-26T00:01:00.000',
       );
       final contextSnapshots = verify(
         () => weekContextService.buildForDay(
@@ -859,8 +859,8 @@ void main() {
         ),
       ).captured.cast<DateTime>();
       expect(contextSnapshots, [
-        DateTime(2026, 5, 25, 16, 50),
-        DateTime(2026, 5, 25, 17, 1),
+        DateTime(2026, 5, 25, 23, 50),
+        DateTime(2026, 5, 26, 0, 1),
       ]);
       final userMessages = upsertedEntities
           .whereType<AgentMessageEntity>()
@@ -914,9 +914,9 @@ void main() {
       expect(window['earliestStart'], '2026-05-25T15:05:00.000');
     });
 
-    test('states the working minutes the day actually has left', () async {
+    test('states the minutes the day actually has left', () async {
       final result = await withClock(
-        Clock.fixed(DateTime(2026, 5, 25, 15)),
+        Clock.fixed(DateTime(2026, 5, 25, 20)),
         () => workflow().execute(
           agentIdentity: identity(),
           runKey: runKey,
@@ -928,17 +928,15 @@ void main() {
       expect(result.success, isTrue, reason: result.error);
       final window =
           sentPrompt().json('planning_window')! as Map<String, dynamic>;
-      // 15:05 to 17:00, not the 480 of capacity the planning defaults carry.
-      // Deriving that gap is what models were getting wrong.
-      expect(window['availableMinutes'], 115);
-      expect(window['earliestStart'], '2026-05-25T15:05:00.000');
-      // The writer rejects a block that ends past the working day, so the
-      // window states that end rather than leaving it to be inferred: a
-      // late-day wake spent a whole draft overrunning it.
-      expect(window['latestEnd'], '2026-05-25T17:00:00.000');
+      // 20:05 to midnight, not the 480 of capacity the planning defaults
+      // carry. Deriving that gap is what models were getting wrong.
+      expect(window['availableMinutes'], 235);
+      expect(window['earliestStart'], '2026-05-25T20:05:00.000');
+      // No working day ends at 17:00 any more.
+      expect(window.containsKey('latestEnd'), isFalse);
       expect(
         conversationRepository.lastSystemMessage,
-        contains('latestEnd'),
+        isNot(contains('latestEnd')),
       );
       expect(
         conversationRepository.lastSystemMessage,
@@ -1050,7 +1048,7 @@ void main() {
         );
 
         final result = await withClock(
-          Clock.fixed(DateTime(2026, 5, 25, 15)),
+          Clock.fixed(DateTime(2026, 5, 25, 20)),
           () => workflow(planService: planService).execute(
             agentIdentity: identity(),
             runKey: runKey,
@@ -1067,8 +1065,8 @@ void main() {
             sentPrompt().json('planning_window')! as Map<String, dynamic>;
         expect(window['capacityMinutes'], 480);
         expect(window['scheduledMinutes'], 120);
-        expect(window['earliestStart'], '2026-05-25T15:05:00.000');
-        expect(window['availableMinutes'], 115);
+        expect(window['earliestStart'], '2026-05-25T20:05:00.000');
+        expect(window['availableMinutes'], 235);
       },
     );
 
@@ -1129,11 +1127,8 @@ void main() {
     );
 
     test(
-      'a working day already over reads as closed, not zero minutes',
+      'the evening is open: 18:00 has time left, not a closed day',
       () async {
-        // Pairing earliestStart 18:05 with availableMinutes 0 left a fresh draft
-        // no coherent move: the rules forbid running past working hours, and
-        // there is no time left inside them.
         final result = await withClock(
           Clock.fixed(DateTime(2026, 5, 25, 18)),
           () => workflow().execute(
@@ -1147,13 +1142,13 @@ void main() {
         expect(result.success, isTrue, reason: result.error);
         final window =
             sentPrompt().json('planning_window')! as Map<String, dynamic>;
-        expect(window['closed'], isTrue);
-        expect(window.containsKey('earliestStart'), isFalse);
-        expect(window.containsKey('availableMinutes'), isFalse);
+        expect(window.containsKey('closed'), isFalse);
+        expect(window['earliestStart'], '2026-05-25T18:05:00.000');
+        expect(window['availableMinutes'], 355);
       },
     );
 
-    test('a closed window states no budget beside it', () async {
+    test('the last minutes of today stay open, with no time ahead', () async {
       final result = await withClock(
         Clock.fixed(DateTime(2026, 5, 25, 23, 58)),
         () => workflow().execute(
@@ -1167,28 +1162,8 @@ void main() {
       expect(result.success, isTrue, reason: result.error);
       final window =
           sentPrompt().json('planning_window')! as Map<String, dynamic>;
-      expect(window['closed'], isTrue);
-      expect(window.containsKey('availableMinutes'), isFalse);
-    });
-
-    test('reports a closed window late in the day', () async {
-      final result = await withClock(
-        Clock.fixed(DateTime(2026, 5, 25, 23, 58)),
-        () => workflow().execute(
-          agentIdentity: identity(),
-          runKey: runKey,
-          triggerTokens: {dayAgentPlanningDayToken(dayId)},
-          threadId: threadId,
-        ),
-      );
-
-      expect(result.success, isTrue, reason: result.error);
-      final window =
-          sentPrompt().json('planning_window')! as Map<String, dynamic>;
-      // Closed, never a next-day earliestStart, and never silently empty —
-      // empty would read as "the day has not begun, plan anywhere".
-      expect(window['closed'], isTrue);
-      expect(window.containsKey('earliestStart'), isFalse);
+      // Earlier hours of today can still be planned; nothing is ahead.
+      expect(window, {'availableMinutes': 0});
     });
 
     test('reports a past target day as closed after midnight', () async {

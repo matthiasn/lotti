@@ -24,7 +24,8 @@ const _dayId = 'dayplan-2026-05-25';
 const _runKey = 'run-key-001';
 final _planDate = DateTime(2026, 5, 25);
 final _openAt = DateTime(2026, 5, 25, 9);
-final _closedAt = DateTime(2026, 5, 25, 18);
+// A retry after midnight: the plan day is over.
+final _closedAt = DateTime(2026, 5, 26, 0, 30);
 
 void main() {
   setUpAll(registerAllFallbackValues);

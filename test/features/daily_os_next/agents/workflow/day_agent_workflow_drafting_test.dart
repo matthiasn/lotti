@@ -23,7 +23,7 @@ void main() {
           stubSuccessfulDraftToolCall(planService);
 
           final result = await withClock(
-            Clock.fixed(DateTime(2026, 5, 25, 18)),
+            Clock.fixed(DateTime(2026, 5, 26, 0, 30)),
             () => workflow(planService: planService).execute(
               agentIdentity: identity(),
               runKey: runKey,
@@ -89,7 +89,7 @@ void main() {
         ];
 
         final result = await withClock(
-          Clock.fixed(DateTime(2026, 5, 25, 18)),
+          Clock.fixed(DateTime(2026, 5, 26, 0, 30)),
           () => workflow(planService: planService).execute(
             agentIdentity: identity(),
             runKey: runKey,
@@ -149,7 +149,7 @@ void main() {
         ];
 
         final result = await withClock(
-          Clock.fixed(DateTime(2026, 5, 25, 18)),
+          Clock.fixed(DateTime(2026, 5, 26, 0, 30)),
           () => workflow(planService: planService).execute(
             agentIdentity: identity(),
             runKey: runKey,
@@ -210,7 +210,7 @@ void main() {
         ];
 
         final result = await withClock(
-          Clock.fixed(DateTime(2026, 5, 25, 18)),
+          Clock.fixed(DateTime(2026, 5, 26, 0, 30)),
           () =>
               workflow(
                 planService: planService,
@@ -267,7 +267,7 @@ void main() {
         );
 
         final result = await withClock(
-          Clock.fixed(DateTime(2026, 5, 25, 18)),
+          Clock.fixed(DateTime(2026, 5, 26, 0, 30)),
           () =>
               workflow(
                 planService: planService,
@@ -337,7 +337,7 @@ void main() {
         ];
 
         final result = await withClock(
-          Clock.fixed(DateTime(2026, 5, 25, 18)),
+          Clock.fixed(DateTime(2026, 5, 26, 0, 30)),
           () =>
               workflow(
                 planService: planService,
@@ -424,7 +424,7 @@ void main() {
         ];
 
         final result = await withClock(
-          Clock.fixed(DateTime(2026, 5, 25, 18)),
+          Clock.fixed(DateTime(2026, 5, 26, 0, 30)),
           () =>
               workflow(
                 planService: planService,

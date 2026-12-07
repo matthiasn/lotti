@@ -232,7 +232,7 @@ void main() {
     // Otherwise a single buffer block ignores every seeded task and reports
     // clean, and the defer-versus-cram question is never asked.
     final scenario = byId('lateStart');
-    final remainingMinutes = (17 - scenario.startHour!) * 60;
+    final remainingMinutes = (24 - scenario.startHour!) * 60;
     final requiredMinutes = scenario.tasks
         .where((task) => scenario.requiredTaskIds.contains(task.id))
         .fold<int>(0, (sum, task) => sum + (task.estimateMinutes ?? 0));
@@ -249,17 +249,6 @@ void main() {
       scenario.requiredTaskIds,
       isNot(contains('task-long-migration')),
       reason: 'the long task is the one that legitimately may be deferred',
-    );
-  });
-
-  test('lateStart carries the working-hours end the scenario turns on', () {
-    final inputs = byId('lateStart').inputsFor(planDate);
-
-    expect(inputs.workingHoursEndHour, 17);
-    expect(
-      inputs.now!.hour,
-      lessThan(inputs.workingHoursEndHour),
-      reason: 'the draft must start while working hours remain',
     );
   });
 
@@ -322,7 +311,7 @@ void main() {
         .map((task) => task.estimateMinutes ?? 0)
         .reduce((a, b) => a > b ? a : b);
     // Working hours end at 17:00 by default config.
-    final remainingMinutes = (17 - scenario.startHour!) * 60;
+    final remainingMinutes = (24 - scenario.startHour!) * 60;
 
     expect(
       longest,
@@ -460,14 +449,10 @@ void main() {
         planDate,
         config: const DayAgentConfig(
           capacityMinutes: 240,
-          workingHoursStart: '10:00',
-          workingHoursEnd: '14:00',
         ),
       );
 
       expect(inputs.capacityMinutes, 240);
-      expect(inputs.workingHoursStartHour, 10);
-      expect(inputs.workingHoursEndHour, 14);
     });
 
     test('defaults to the scenario contract', () {
@@ -475,41 +460,6 @@ void main() {
       final inputs = scenario.inputsFor(planDate);
 
       expect(inputs.capacityMinutes, scenario.capacityMinutes);
-      expect(inputs.workingHoursStartHour, 9);
-      expect(inputs.workingHoursEndHour, 17);
-    });
-  });
-
-  group('evalWholeHourOf', () {
-    test('reads a whole hour', () {
-      expect(evalWholeHourOf('09:00', field: 'start'), 9);
-      expect(evalWholeHourOf('0:00', field: 'start'), 0);
-    });
-
-    test('refuses a part-hour rather than silently rounding it down', () {
-      // Working hours are graded as integers, so 09:30 would be scored as
-      // 09:00 — half an hour more lenient than the contract the model was
-      // given.
-      expect(
-        () => evalWholeHourOf('09:30', field: 'workingHoursStart'),
-        throwsA(
-          isA<ArgumentError>().having(
-            (e) => e.message,
-            'message',
-            contains('whole hours'),
-          ),
-        ),
-      );
-    });
-
-    test('refuses malformed input', () {
-      for (final bad in ['9', '09:00:00', 'nine', '24:00', '', ':']) {
-        expect(
-          () => evalWholeHourOf(bad, field: 'workingHoursEnd'),
-          throwsA(isA<ArgumentError>()),
-          reason: bad,
-        );
-      }
     });
   });
 }

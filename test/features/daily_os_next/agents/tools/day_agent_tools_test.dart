@@ -259,7 +259,9 @@ void main() {
           contains('unchanged'),
           // The writer rejects an empty draft while the window is open; the
           // schema must say so and name the non-inventive way out.
-          contains('While planning_window is open it must not be empty'),
+          contains(
+            'While the day has availableMinutes left it must not be empty',
+          ),
           contains('one buffer block whose note says why'),
         ),
       );

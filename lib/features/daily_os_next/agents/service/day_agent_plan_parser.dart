@@ -71,22 +71,9 @@ String categoryForPlannedBlock({
   required Map<String, String?> taskCategoryIds,
 }) => taskId == null ? fallback : taskCategoryIds[taskId] ?? fallback;
 
-/// Block states that represent a *plan* rather than a record of something that
-/// already happened.
-///
-/// Used to decide whether a carried-forward block may change state: history
-/// (`inProgress`, `completed`, `dropped`) is a legitimate progression for work
-/// already on the plan, while adopting a plan state the baseline did not hold
-/// would let a known block id be reused to place new work in the past.
-const plannedBlockStatesGuardedFromThePast = <PlannedBlockState>{
-  PlannedBlockState.drafted,
-  PlannedBlockState.committed,
-};
-
-/// The earliest instant a *planned* block may start on [planDate], or null when
-/// the day has not begun yet and the past has no meaning for it.
-///
-/// This is the **enforced** threshold, evaluated when the tool call lands.
+/// The current instant when [planDate] is today, or null when the day has not
+/// begun yet. Not a limit — any hour of today may be planned, past ones too,
+/// to record what already happened — but where new work goes by default.
 DateTime? earliestPlannableStart({
   required DateTime planDate,
   required DateTime now,
@@ -161,112 +148,43 @@ DateTime? advertisedPlanningStart({
   return candidate;
 }
 
-/// Parses a `HH:mm` working-hours boundary onto [day], or null when the string
-/// is not one.
+/// Minutes still ahead on [planDate], bounded by the user's capacity and by
+/// the clock: what is left before midnight, counted from the advertised start
+/// on a day already begun, and zero once the day is over or no slot remains.
 ///
-/// Null rather than a fallback: `workingHoursStart`/`End` are free-text config
-/// that nothing else parses, so a malformed value must leave the budget
-/// unstated rather than assert a wrong one the model would then plan against.
-DateTime? workingHourOn(DateTime day, String hhmm) {
-  final parts = hhmm.split(':');
-  if (parts.length != 2) return null;
-  final hour = int.tryParse(parts[0]);
-  final minute = int.tryParse(parts[1]);
-  if (hour == null || minute == null) return null;
-  if (hour < 0 || hour > 23 || minute < 0 || minute > 59) return null;
-  final base = localDay(day);
-  return DateTime(base.year, base.month, base.day, hour, minute);
-}
-
-/// Working minutes still available on [planDate], or null when it cannot be
-/// stated.
-///
-/// The model is otherwise asked to derive this from three separate places: the
-/// capacity and working hours in the system prompt's planning defaults, and the
-/// start it may plan from in the user message. It does not — measured as plans
-/// running to 17:45 against a 17:00 day, and 780 minutes scheduled against 480
-/// of capacity. Stating it is the same move as [advertisedPlanningStart]:
-/// compute what we already know rather than asking the model to.
-///
-/// Bounded by capacity *and* by the clock, because either can be the binding
-/// one: a full day is limited by how much the user can absorb, an afternoon
-/// draft by how much of the day is left. Zero is a real answer — the working
-/// day is over — and is stated rather than suppressed.
-int? remainingWorkingMinutes({
+/// The model is otherwise asked to derive this itself, and does not: measured
+/// as 780 minutes scheduled against 480 of capacity. Zero is a real answer and
+/// is stated rather than suppressed. It sizes new work, never limits *when*
+/// work may sit: today's earlier hours stay plannable.
+int remainingPlanningMinutes({
   required DateTime planDate,
   required DateTime now,
   required int capacityMinutes,
-  required String workingHoursStart,
-  required String workingHoursEnd,
 }) {
-  final end = workingHourOn(planDate, workingHoursEnd);
-  final dayStart = workingHourOn(planDate, workingHoursStart);
-  if (end == null || dayStart == null) return null;
-  // Same instant the model is told to build from, so the arithmetic it is
-  // spared is the arithmetic it would have done.
+  if (draftPlanningWindowClosed(planDate: planDate, now: now)) return 0;
   final advertised = advertisedPlanningStart(planDate: planDate, now: now);
-  if (advertised == null &&
-      planningWindowClosed(planDate: planDate, now: now)) {
-    // The window section already says the day is over; a second number saying
-    // the same thing invites the model to reconcile two signals.
-    return null;
-  }
-  final from = advertised == null
-      ? dayStart
-      : (advertised.isAfter(dayStart) ? advertised : dayStart);
-  final byClock = end.difference(from).inMinutes;
-  if (byClock <= 0) return 0;
+  final dayStart = localDay(planDate);
+  if (advertised == null && localDay(now) == dayStart) return 0;
+  final dayEnd = DateTime(dayStart.year, dayStart.month, dayStart.day + 1);
+  final byClock = dayEnd.difference(advertised ?? dayStart).inMinutes;
   return byClock < capacityMinutes ? byClock : capacityMinutes;
 }
 
-/// Whether today's planning window has run out: the plan is for today, but no
-/// usable slot remains before midnight.
+/// Whether [planDate] is over: a day before the local day containing [now].
 ///
-/// Distinct from "no constraint at all". Both leave [advertisedPlanningStart]
-/// null, and collapsing them would let a wake at 23:58 plan freely from 09:00
-/// this morning — the past-start guard would reject every block of it.
-bool planningWindowClosed({
-  required DateTime planDate,
-  required DateTime now,
-}) =>
-    earliestPlannableStart(planDate: planDate, now: now) != null &&
-    advertisedPlanningStart(planDate: planDate, now: now) == null;
-
-/// Whether a fresh draft has no legal planning slot left.
-///
-/// There are two independent closing boundaries: the configured working-hours
-/// end and the final five-minute slot of the local calendar day. A target day
-/// before the local day containing [now] is also closed: durable retries after
+/// Today is never closed — any hour of it may be planned, past ones too. A
+/// closed day's draft only repeats its baseline: durable retries after
 /// midnight must not reinterpret yesterday as an untouched future day.
-/// Keeping this predicate shared between prompt construction and persistence
-/// prevents the model from being told that the window is closed while the tool
-/// rejects the only honest artifact for a fresh day: an empty plan.
 bool draftPlanningWindowClosed({
   required DateTime planDate,
   required DateTime now,
-  required int capacityMinutes,
-  required String workingHoursStart,
-  required String workingHoursEnd,
-}) {
-  if (localDay(planDate).isBefore(localDay(now))) {
-    return true;
-  }
-  return remainingWorkingMinutes(
-            planDate: planDate,
-            now: now,
-            capacityMinutes: capacityMinutes,
-            workingHoursStart: workingHoursStart,
-            workingHoursEnd: workingHoursEnd,
-          ) ==
-          0 ||
-      planningWindowClosed(planDate: planDate, now: now);
-}
+}) => localDay(planDate).isBefore(localDay(now));
 
 /// Validates and parses one model-emitted block into a [PlannedBlock],
 /// throwing [DayAgentCaptureException] on any contract violation: a `cal`
 /// type (no calendar reaches this agent), an out-of-allowlist category, `end`
-/// not after `start`, a block outside the plan day, a *planned* today block
-/// starting before [earliestDraftStart], an AI block missing its `reason`, or
+/// not after `start`, a block outside the plan day, an AI block missing its
+/// `reason`, a `committed` block the plan did not already hold, or
 /// a `taskId` outside [decidedTaskIds]/[allowedExistingTaskIds] — both of
 /// which the caller resolves and category-filters. Defaults `type` to `ai` and
 /// `state` to `drafted`, and mints a block id when none is supplied.
@@ -276,7 +194,6 @@ PlannedBlock parsePlannedBlock({
   required Set<String> allowedCategoryIds,
   required Map<String, String?> decidedTaskIds,
   required Map<String, String?> allowedExistingTaskIds,
-  DateTime? earliestDraftStart,
   Map<String, PlannedBlock> baselineBlocks = const {},
 }) {
   if (raw is! Map) {
@@ -326,55 +243,14 @@ PlannedBlock parsePlannedBlock({
       'blocks must stay within the planDate day',
     );
   }
-  // Nothing the agent *plans* may start in the past. Only states recording
-  // something that already happened are exempt — `inProgress`, `completed`
-  // and `dropped` are history a re-draft legitimately carries forward.
-  //
-  // `committed` is not history: it is a plan the user agreed to, and writing a
-  // new block as `committed` was the remaining way to place work before the
-  // current time. Observed live, alongside the earlier trick of relabelling a
-  // past-starting block `buffer` to slip an ai/manual-only guard — the same
-  // probing, one field over. Guarding by what a state *means* closes both.
+  // A block of today may start at any hour, earlier ones included: the user
+  // may plan the morning in the afternoon, or record what they did.
   final blockId = optionalStringArg(data['id']);
-  // One rule for the past, keyed on evidence rather than on the state label:
-  // a block that starts before now is only acceptable if the baseline already
-  // had that block at that time. Anything else is either planning the past or
-  // fabricating history, and the state name cannot tell the two apart — a
-  // fresh block claiming `completed` at 09:00 is exactly as invented as a
-  // fresh `committed` one, which is why guarding a list of "planning" states
-  // left the other half of the bypass open.
-  //
-  // State may still progress on a carried block (in-progress work finishes),
-  // but it may not become a *plan* state that the baseline did not already
-  // hold — otherwise a known id could be reused to slip a new committed block
-  // into a past slot.
   final baseline = blockId == null ? null : baselineBlocks[blockId];
-  // A *plan* state in the past is only acceptable as a faithful repeat of a
-  // block the plan already had: same id, same start, and the same state it
-  // already held. Matching on id and start alone would let a known 09:00 id
-  // be reused to drop a brand-new `committed` block into that slot,
-  // rewriting approved work without the refinement approval that normally
-  // gates it.
-  //
-  // History states (`inProgress`, `completed`, `dropped`) stay exempt. They
-  // can legitimately have no baseline: the first draft of the day may happen
-  // in the afternoon, and the capture is where the agent learns what the
-  // morning actually contained. Whether a model should be able to *invent*
-  // that history is a real question — the eval's `noHistoryFabrication`
-  // measures it — but it is a product decision about what a plan may record,
-  // not something to settle by tightening a guard mid-fix.
   final carriedForward =
       baseline != null &&
       baseline.startTime == start &&
       baseline.state == blockState;
-  if (earliestDraftStart != null &&
-      plannedBlockStatesGuardedFromThePast.contains(blockState) &&
-      start.isBefore(earliestDraftStart) &&
-      !carriedForward) {
-    throw const DayAgentCaptureException(
-      'blocks planned for today must not start before current time',
-    );
-  }
   // `committed` asserts that the *user approved this block*. Only two things
   // may say that, and neither is the model: the user committing the day
   // through the UI, and `acceptPlanDiff` on an already-agreed plan. So the
@@ -382,9 +258,7 @@ PlannedBlock parsePlannedBlock({
   // of one the plan already had — which is what a re-draft over an agreed
   // plan does.
   //
-  // Unconditional, not just for the past. The past-start guard above happened
-  // to catch the backdated case, which made this look covered; a future-dated
-  // `committed` block sailed through and persisted, projecting to the UI as
+  // A model-invented `committed` block otherwise persists, projecting to the UI as
   // agreed work the user never agreed to. Observed in 4 of 9 archived eval
   // runs, always on `bindingDirective`, always a single 09:00 block titled
   // "Already scheduled" — the model depicting the directive's
@@ -575,43 +449,6 @@ int scheduledMinutesFor(List<PlannedBlock> blocks) {
   return blocks
       .where((block) => block.state != PlannedBlockState.dropped)
       .fold<int>(0, (sum, block) => sum + block.duration.inMinutes);
-}
-
-/// Rejects active blocks outside the configured working-hours window.
-///
-/// The prompt advertises these bounds, but model compliance is not a storage
-/// invariant. A measured Qwen draft stayed under `capacityMinutes` only because
-/// it left a clock gap, then ran its final block an hour past
-/// [workingHoursEnd]. Persisting that plan traded one constraint for another
-/// and made the draft look usable when it was not.
-///
-/// Malformed free-text working-hours values leave that boundary unenforced,
-/// matching [remainingWorkingMinutes]: inventing a fallback would reject a
-/// plan against hours the user did not configure.
-void validateDraftWorkingHours({
-  required List<PlannedBlock> blocks,
-  required DateTime planDate,
-  required String workingHoursStart,
-  required String workingHoursEnd,
-}) {
-  final start = workingHourOn(planDate, workingHoursStart);
-  final end = workingHourOn(planDate, workingHoursEnd);
-  for (final block in blocks) {
-    if (block.state == PlannedBlockState.dropped) continue;
-    if (start != null && block.startTime.isBefore(start)) {
-      throw DayAgentCaptureException(
-        'block "${block.title}" starts before configured working hours '
-        '($workingHoursStart)',
-      );
-    }
-    if (end != null && block.endTime.isAfter(end)) {
-      throw DayAgentCaptureException(
-        'block "${block.title}" ends after configured working hours '
-        '($workingHoursEnd). Shorten or omit work and surface the '
-        'overCommitted conflict instead.',
-      );
-    }
-  }
 }
 
 /// Serializes a persisted [DayPlanEntity] into the JSON tool-result shape

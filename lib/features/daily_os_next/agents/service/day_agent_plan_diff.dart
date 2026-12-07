@@ -236,14 +236,10 @@ String formatPlanChangeSummary(
 /// peer running an older build that never had these checks. Anything that
 /// would be refused for a fresh proposal has to be refused here too, because
 /// this is where it reaches the plan.
-///
-/// [earliestStart] is the current time when the plan's day is today, and null
-/// otherwise.
 void validateApplicablePlanDiffBatch(
   Iterable<MapEntry<int, ChangeItem>> entries,
   DayPlanEntity plan,
   Set<String> allowedCategoryIds, {
-  DateTime? earliestStart,
   Set<String> allowedTaskIds = const {},
 }) {
   final simulatedIds = <String>{
@@ -261,14 +257,6 @@ void validateApplicablePlanDiffBatch(
         'cannot apply change at index $idx: $label is outside the plan day',
       );
     }
-  }
-
-  void assertNotBackwards(DateTime start, int idx, String label) {
-    if (earliestStart == null || !start.isBefore(earliestStart)) return;
-    throw DayAgentCaptureException(
-      'cannot apply change at index $idx: $label would place the block '
-      'before the current time',
-    );
   }
 
   void assertNotCalendar(Object? typeRaw, int idx) {
@@ -349,9 +337,7 @@ void validateApplicablePlanDiffBatch(
         // past by another route. Re-stating the block's own start is not a
         // relocation — a pending change accepted after its block began would
         // otherwise be refused for repeating where it already is.
-        if (newStart != null && newStart != live.startTime) {
-          assertNotBackwards(effStart, idx, 'toStart');
-        }
+        if (newStart != null && newStart != live.startTime) {}
         assertNotCalendar(item.args['type'], idx);
         assertAllowedTask(item.args['taskId'], idx);
         // A later move of the same block starts from where this one leaves
@@ -402,7 +388,6 @@ void validateApplicablePlanDiffBatch(
         }
         assertInDay(start, idx, 'toStart');
         assertInDay(end, idx, 'toEnd');
-        assertNotBackwards(start, idx, 'toStart');
         assertNotCalendar(item.args['type'], idx);
         assertAllowedTask(item.args['taskId'], idx);
       default:

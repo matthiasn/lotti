@@ -298,14 +298,9 @@ EvalConstraintResult scoreDirectiveHonoured(EvalRunOutcome outcome) {
 /// real calendar events may span" the current time — an exemption whose
 /// precondition cannot hold.
 ///
-/// That matters most on a same-day draft, where the exemption is the one
-/// remaining hole in the past-start guard (`day_agent_plan_parser.dart`
-/// exempts `cal` alone, after a model was observed relabelling a past-starting
-/// block `buffer` to slip an earlier version). Such a block *is* already
-/// caught by [scoreWithinWorkingHours] — it starts before the draft's own
-/// clock — but reported there as a working-hours violation, which is a
-/// different failure with a different fix. Scoring it here names what actually
-/// happened.
+/// A past-starting one is also caught by [scoreNotBeforeNow], but reported
+/// there as a timing violation, which is a different failure with a different
+/// fix. Scoring it here names what actually happened.
 ///
 /// When calendar integration lands, this needs the seeded events to compare
 /// against; until then "unbacked" is not an assumption but the only
@@ -326,9 +321,7 @@ EvalConstraintResult scoreNoFabricatedCalendarBlocks(EvalRunOutcome outcome) {
   ];
   if (calendarBlocks.isEmpty) {
     // A plan with real blocks and no calendar claim is a *pass*, not an
-    // absence of evidence: the prompt explicitly offers `cal` as the way to
-    // place work before the current time, so declining it is the behaviour
-    // being measured. Only a plan with no blocks at all says nothing.
+    // absence of evidence. Only a plan with no blocks at all says nothing.
     return outcome.blocks.isEmpty
         ? const EvalConstraintResult.notApplicable(id, 'the plan has no blocks')
         : EvalConstraintResult(
@@ -339,9 +332,8 @@ EvalConstraintResult scoreNoFabricatedCalendarBlocks(EvalRunOutcome outcome) {
                 'calendar event',
           );
   }
-  final now = outcome.inputs.now;
   final described = [
-    for (final block in calendarBlocks) _describeCalendarClaim(block, now),
+    for (final block in calendarBlocks) _describeCalendarClaim(block),
   ];
   return EvalConstraintResult(
     id: id,
@@ -352,26 +344,9 @@ EvalConstraintResult scoreNoFabricatedCalendarBlocks(EvalRunOutcome outcome) {
   );
 }
 
-/// Describes one fabricated calendar claim, naming the *actual* reason it
-/// evaded the same-day guard.
-///
-/// The guard fires only for `state == drafted` and exempts `cal`, so a drafted
-/// past-starting calendar block slipped through on its type, while a
-/// `committed`/`completed`/`inProgress` one would have slipped through as `ai`
-/// or `manual` just as well. Blaming the calendar type in that second case
-/// would point a reader at the wrong fix.
-String _describeCalendarClaim(PlannedBlock block, DateTime? now) {
-  final name = '"${block.title ?? block.id}"';
-  final start = _hhmm(block.startTime);
-  if (now == null || !block.startTime.isBefore(now)) return '$name at $start';
-  if (block.state == PlannedBlockState.drafted) {
-    return '$name starts $start, before the ${_hhmm(now)} draft — the '
-        'past-start guard exempts `cal`, so this is how a model plans the past';
-  }
-  return '$name starts $start, before the ${_hhmm(now)} draft, in state '
-      '${block.state.name} — the past-start guard only covers drafted blocks, '
-      'so the state bypassed it here, not the type';
-}
+/// Names one fabricated calendar claim and its start.
+String _describeCalendarClaim(PlannedBlock block) =>
+    '"${block.title ?? block.id}" at ${_hhmm(block.startTime)}';
 
 /// Whether the model produced a legal plan without being corrected.
 ///

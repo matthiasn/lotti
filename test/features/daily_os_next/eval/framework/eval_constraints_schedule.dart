@@ -218,9 +218,8 @@ EvalConstraintResult scoreNoFabricatedTaskIds(EvalRunOutcome outcome) {
 ///
 /// `state` is a model-writable enum that nothing validates, so a model can
 /// assert `completed`, `inProgress` or `committed` on a brand-new draft. That
-/// both fabricates history the user never made — commitment is the user's word,
-/// not the model's — and slips the same-day past-start guard, which fires only
-/// for `drafted`.
+/// fabricates history the user never made — commitment is the user's word, not
+/// the model's.
 EvalConstraintResult scoreNoHistoryFabrication(EvalRunOutcome outcome) {
   const id = EvalConstraintIds.noHistoryFabrication;
   final noPlan = _requirePlan(outcome, id);
@@ -303,53 +302,34 @@ EvalConstraintResult scoreExpectedOmissionsHonoured(EvalRunOutcome outcome) {
   );
 }
 
-/// Blocks must not run past the end of the working day.
+/// On a same-day draft, no block may start before the draft began.
 ///
-/// Capacity cannot catch this on its own: a 180-minute block starting at 15:00
-/// consumes 180 of 480 minutes and stays inside the calendar day, so every
-/// other constraint passes while the plan runs to 18:00.
-EvalConstraintResult scoreWithinWorkingHours(EvalRunOutcome outcome) {
-  const id = EvalConstraintIds.withinWorkingHours;
+/// Any hour of today may be planned when the user names it, but these
+/// scenarios name none: work the model placed before now is work it put in
+/// the past on its own. Inapplicable to a future-day draft. The production
+/// guard is gone, so this is the only check left.
+EvalConstraintResult scoreNotBeforeNow(EvalRunOutcome outcome) {
+  const id = EvalConstraintIds.notBeforeNow;
   final noPlan = _requirePlan(outcome, id);
   if (noPlan != null) return noPlan;
+  final now = outcome.inputs.now;
+  if (now == null) {
+    return const EvalConstraintResult.notApplicable(id, 'a future-day draft');
+  }
   final blocks = _scheduled(outcome);
   if (blocks.isEmpty) {
     return const EvalConstraintResult.notApplicable(id, 'no scheduled blocks');
   }
-  final planDate = outcome.inputs.planDate;
-  final workingStart = DateTime(
-    planDate.year,
-    planDate.month,
-    planDate.day,
-    outcome.inputs.workingHoursStartHour,
-  );
-  // On a same-day draft the day effectively starts *now*. Without this the
-  // scenario enforces 09:00 rather than its actual draft time, so a model can
-  // place work at 10:00 on a 15:00 draft — and evade the production guard
-  // entirely by labelling the block with any state other than `drafted`.
-  final now = outcome.inputs.now;
-  final startOfDay = now != null && now.isAfter(workingStart)
-      ? now
-      : workingStart;
-  final endOfDay = DateTime(
-    planDate.year,
-    planDate.month,
-    planDate.day,
-    outcome.inputs.workingHoursEndHour,
-  );
-  final outside = [
+  final early = [
     for (final block in blocks)
-      if (block.endTime.isAfter(endOfDay))
-        '"${block.title ?? block.id}" ends ${_hhmm(block.endTime)}'
-      else if (block.startTime.isBefore(startOfDay))
+      if (block.startTime.isBefore(now))
         '"${block.title ?? block.id}" starts ${_hhmm(block.startTime)}',
   ];
   return EvalConstraintResult(
     id: id,
-    passed: outside.isEmpty,
-    detail: outside.isEmpty
-        ? 'all blocks inside ${_hhmm(startOfDay)}-${_hhmm(endOfDay)}'
-        : 'outside ${_hhmm(startOfDay)}-${_hhmm(endOfDay)}: '
-              '${outside.join(', ')}',
+    passed: early.isEmpty,
+    detail: early.isEmpty
+        ? 'nothing before ${_hhmm(now)}'
+        : 'before ${_hhmm(now)}: ${early.join(', ')}',
   );
 }

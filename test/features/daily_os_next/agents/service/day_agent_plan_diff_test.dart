@@ -379,13 +379,11 @@ void main() {
     };
     void validate(
       ChangeItem change, {
-      DateTime? earliestStart,
       Set<String> allowedTaskIds = const {},
     }) => validateApplicablePlanDiffBatch(
       [MapEntry(0, change)],
       planWithBlock,
       const {'cat-1'},
-      earliestStart: earliestStart,
       allowedTaskIds: allowedTaskIds,
     );
     Matcher refusedWith(String fragment) => throwsA(
@@ -396,43 +394,16 @@ void main() {
       ),
     );
 
-    test('an add or a relocation into the past is refused once the day is '
-        'under way, but a move that restates its own start is not', () {
-      final now = DateTime(2024, 3, 15, 12);
-
+    test('an add or a move to an earlier hour of the day applies: any hour '
+        'may be planned', () {
       expect(
-        () => validate(
-          item('add_block', addArgs(startHour: 11)),
-          earliestStart: now,
-        ),
-        refusedWith('toStart would place the block before the current time'),
-      );
-      expect(
-        () => validate(
-          item('move_block', {
-            'blockId': 'block-1',
-            'toStart': at(8),
-          }),
-          earliestStart: now,
-        ),
-        refusedWith('before the current time'),
-      );
-      // The block already began at 09:00; re-stating that start while
-      // stretching its end is not planning the past.
-      expect(
-        () => validate(
-          item('move_block', {
-            'blockId': 'block-1',
-            'toStart': at(9),
-            'toEnd': at(13),
-          }),
-          earliestStart: now,
-        ),
+        () => validate(item('add_block', addArgs(startHour: 6))),
         returnsNormally,
       );
-      // On a day that is not today there is no floor at all.
       expect(
-        () => validate(item('add_block', addArgs(startHour: 11))),
+        () => validate(
+          item('move_block', {'blockId': 'block-1', 'toStart': at(7)}),
+        ),
         returnsNormally,
       );
     });
