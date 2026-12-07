@@ -277,8 +277,10 @@ missing its span labels reads as a note.
 What stays the event's own is the photo: a photo row carries the picture in
 its footer as an **uncropped thumbnail** (`EventTimelinePhotoThumbnail`) —
 the whole photo fitted into a square whose edge is 40 % of the row, held
-between 112 and 200 logical pixels, so a landscape photo is that wide and
-shorter and a portrait one that tall and narrower. Beside it, to the right,
+between 112 and 200 logical pixels (`ControlSizes.timelinePhotoShare`,
+`timelinePhotoCompact` and `timelinePhoto` in the sizing tokens), so a
+landscape photo is that wide and shorter and a portrait one that tall and
+narrower. Beside it, to the right,
 its caption is the photo's **one-line summary** — the `oneLiner` of its
 newest image analysis (`imageAnalysisOneLiner`, the same source the journal's
 collapsed image row uses), falling back to the user's note — held to four

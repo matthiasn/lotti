@@ -299,15 +299,6 @@ class EventTimelinePhotoThumbnail extends StatefulWidget {
   /// Longest edge of the thumbnail, in logical pixels.
   final double extent;
 
-  /// Share of the row's width the thumbnail's longest edge takes…
-  static const double widthShare = 0.4;
-
-  /// …held between this on a narrow column…
-  static const double minExtent = 112;
-
-  /// …and this on a wide one.
-  static const double maxExtent = 200;
-
   /// Height over width of the fill that stands in for a missing picture.
   static const double placeholderAspect = 0.75;
 
@@ -316,9 +307,13 @@ class EventTimelinePhotoThumbnail extends StatefulWidget {
   /// photos again once per step rather than on every frame of the drag.
   static const int decodeStep = 64;
 
-  /// The thumbnail's longest edge for a row [width] wide.
+  /// The thumbnail's longest edge for a row [width] wide: its share of the
+  /// row, held between the compact and the full timeline photo sizes.
   static double extentFor(double width) =>
-      (width * widthShare).clamp(minExtent, maxExtent);
+      (width * ControlSizes.timelinePhotoShare).clamp(
+        ControlSizes.timelinePhotoCompact,
+        ControlSizes.timelinePhoto,
+      );
 
   /// Physical pixels a thumbnail of [extent] is decoded to, on either edge,
   /// at [devicePixelRatio]: its size on screen, rounded up to the next

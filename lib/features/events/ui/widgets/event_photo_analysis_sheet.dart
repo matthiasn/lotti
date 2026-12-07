@@ -74,7 +74,7 @@ class EventPhotoAnalysisView extends StatelessWidget {
         Center(
           child: EventTimelinePhotoThumbnail(
             photo: analysis.photo,
-            extent: EventTimelinePhotoThumbnail.maxExtent,
+            extent: ControlSizes.timelinePhoto,
           ),
         ),
         if (oneLiner != null && oneLiner.isNotEmpty) ...[

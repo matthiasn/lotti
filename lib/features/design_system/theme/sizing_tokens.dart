@@ -90,6 +90,27 @@ abstract final class ControlSizes {
   /// A container dimension, deliberately not borrowed from the spacing scale:
   /// it is the picture's size, and must not resize when gaps are retuned.
   static const double mediaThumbnail = 64;
+
+  /// 200 — the longest edge of a photo on a timeline row with room to spare
+  /// (an event's timeline on a desktop column, the photo's analysis sheet):
+  /// the whole picture fitted into a square this size, so a landscape photo
+  /// is this wide and a portrait one this tall.
+  ///
+  /// Far above [mediaThumbnail] because here the photo is the row's content
+  /// rather than a stand-in for a collapsed entry, and bounded so the words
+  /// beside it keep most of the column.
+  static const double timelinePhoto = 200;
+
+  /// 112 — the same photo on a narrow row, where [timelinePhoto] would leave
+  /// the caption beside it a column too thin to read. Still large enough to
+  /// tell what the picture shows.
+  static const double timelinePhotoCompact = 112;
+
+  /// 0.4 — the share of a timeline row's width its photo's longest edge
+  /// takes between [timelinePhotoCompact] and [timelinePhoto]. A fraction
+  /// rather than a dimension: under a half, so the caption beside the photo
+  /// always has the wider part of the row.
+  static const double timelinePhotoShare = 0.4;
 }
 
 /// Pointer interaction targets.

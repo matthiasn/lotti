@@ -42,6 +42,7 @@ import 'package:lotti/features/design_system/components/chips/active_filter_chip
 import 'package:lotti/features/design_system/components/task_filters/design_system_filter_selection_modal.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/icon_tokens.dart';
+import 'package:lotti/features/design_system/theme/sizing_tokens.dart';
 import 'package:lotti/features/events/state/events_controller.dart';
 import 'package:lotti/features/events/state/events_overview_controller.dart';
 import 'package:lotti/features/events/ui/pages/event_detail_page.dart';
@@ -194,7 +195,7 @@ AiResponseEntry _imageAnalysis(
 /// change that moves these fails loudly rather than rendering blank.
 const List<double> _thumbnailExtents = [
   128.8,
-  EventTimelinePhotoThumbnail.maxExtent,
+  ControlSizes.timelinePhoto,
 ];
 
 /// Puts every demo photo in the image cache under the key its timeline

@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
+import 'package:lotti/features/design_system/theme/sizing_tokens.dart';
 import 'package:lotti/features/events/ui/model/event_view_data.dart';
 import 'package:lotti/features/events/ui/widgets/event_photo_analysis_sheet.dart';
 import 'package:lotti/features/events/ui/widgets/event_timeline.dart';
@@ -37,7 +38,7 @@ void main() {
         find.byType(EventTimelinePhotoThumbnail),
       );
       expect(thumbnail.photo, same(analysis.photo));
-      expect(thumbnail.extent, EventTimelinePhotoThumbnail.maxExtent);
+      expect(thumbnail.extent, ControlSizes.timelinePhoto);
       final sheet = tester.getRect(find.byType(EventPhotoAnalysisView));
       expect(
         tester.getCenter(find.byType(EventTimelinePhotoThumbnail)).dx,

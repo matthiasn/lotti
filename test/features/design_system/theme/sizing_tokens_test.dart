@@ -70,6 +70,43 @@ void main() {
     });
   });
 
+  group('ControlSizes timeline photos', () {
+    test('the compact photo is smaller than the full one', () {
+      // The two are the ends of a clamp; converged or crossed, every row
+      // would get one size and the share between them would mean nothing.
+      expect(
+        ControlSizes.timelinePhotoCompact,
+        lessThan(ControlSizes.timelinePhoto),
+      );
+    });
+
+    test('even the compact photo is larger than a collapsed thumbnail', () {
+      // On a timeline the photo is the row's content; at the collapsed
+      // stand-in's size it would stop saying what the picture shows.
+      expect(
+        ControlSizes.timelinePhotoCompact,
+        greaterThan(ControlSizes.mediaThumbnail),
+      );
+    });
+
+    test('the photo takes the smaller part of its row', () {
+      // The caption sits beside it and must keep the wider part.
+      expect(ControlSizes.timelinePhotoShare, greaterThan(0));
+      expect(ControlSizes.timelinePhotoShare, lessThan(0.5));
+    });
+
+    test('the share reaches both ends of the clamp at plausible row '
+        'widths', () {
+      // A phone row is about 320 wide and a desktop column well past 500: the
+      // first must land between the bounds and the second on the full size,
+      // or the clamp would pin every row to one end.
+      const share = ControlSizes.timelinePhotoShare;
+      expect(320 * share, greaterThan(ControlSizes.timelinePhotoCompact));
+      expect(320 * share, lessThan(ControlSizes.timelinePhoto));
+      expect(500 * share, greaterThanOrEqualTo(ControlSizes.timelinePhoto));
+    });
+  });
+
   group('TapTargets', () {
     test('the compact floor stays at the platform guidance, under the '
         'recommended target', () {
