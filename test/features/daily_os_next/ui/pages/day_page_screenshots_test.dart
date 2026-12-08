@@ -1170,12 +1170,17 @@ Future<void> _switchToActivityView(WidgetTester tester) => _tapPlanViewSegment(
 );
 
 Future<void> _enableArrangeMode(WidgetTester tester) async {
-  await tester.tap(find.byKey(const Key('daily_os_timeline_arrange_toggle')));
+  final toggle = find.byKey(const Key('daily_os_timeline_arrange_toggle'));
+  // On a phone the toolbar scrolls with the timeline, which opens at now.
+  await tester.ensureVisible(toggle);
   await settleFrames(tester);
-  expect(
-    find.byKey(const Key('daily_os_move_block_blk-review')),
-    findsOneWidget,
-  );
+  await tester.tap(toggle);
+  await settleFrames(tester);
+  final moveHandle = find.byKey(const Key('daily_os_move_block_blk-review'));
+  expect(moveHandle, findsOneWidget);
+  // Back to the block being arranged, not the empty night above it.
+  await tester.ensureVisible(moveHandle);
+  await settleFrames(tester);
   expect(
     find.byKey(const Key('daily_os_resize_end_blk-review')),
     findsOneWidget,
