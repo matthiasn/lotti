@@ -264,6 +264,9 @@ class _AppScreenState extends ConsumerState<AppScreen> {
     // [isLogbookEntryDetailRoute] and [isEventDetailRoute].
     navService.journalDelegate,
     navService.eventsDelegate,
+    // So Daily OS docks its chat again when the time analysis pops; see
+    // [calendarRouteShowsDay].
+    navService.calendarDelegate,
   ]);
 
   /// Identity for the tab content across the desktop/mobile breakpoint.

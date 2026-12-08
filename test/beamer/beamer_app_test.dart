@@ -309,6 +309,22 @@ class _TestHabitsLocation extends HabitsLocation {
 /// An [EventsLocation] whose pages are inert stubs: route matching (and
 /// therefore [isEventDetailRoute]) behaves exactly like production, without
 /// building the events overview or event page dependency trees.
+/// A real [CalendarLocation] — its state decides whether the route shows the
+/// Day — that renders an empty page instead of Daily OS.
+class _TestCalendarLocation extends CalendarLocation {
+  new(super.routeInformation);
+
+  @override
+  List<BeamPage> buildPages(BuildContext context, BeamState state) {
+    return [
+      BeamPage(
+        key: ValueKey('test-calendar-${state.uri.path}'),
+        child: const SizedBox.shrink(),
+      ),
+    ];
+  }
+}
+
 class _TestEventsLocation extends EventsLocation {
   new(super.routeInformation);
 
@@ -390,6 +406,7 @@ Future<void> _stubNavService(
   BeamerDelegate? relationshipsDelegate,
   BeamerDelegate? eventsDelegate,
   BeamerDelegate? journalDelegate,
+  BeamerDelegate? calendarDelegate,
 }) async {
   final taskStack = ValueNotifier<List<String>>([]);
   when(() => navService.desktopTaskDetailStack).thenReturn(taskStack);
@@ -407,7 +424,7 @@ Future<void> _stubNavService(
   final tasksDelegate = await _createEmptyDelegate('/tasks');
   projectsDelegate ??= await _createEmptyDelegate('/projects');
   relationshipsDelegate ??= await _createEmptyDelegate('/people');
-  final calendarDelegate = await _createEmptyDelegate('/calendar');
+  calendarDelegate ??= await _createEmptyDelegate('/calendar');
   habitsDelegate ??= await _createEmptyDelegate('/habits');
   final dashboardsDelegate = await _createEmptyDelegate('/dashboards');
   journalDelegate ??= await _createEmptyDelegate('/journal');
@@ -1053,6 +1070,9 @@ void main() {
   Future<BeamerDelegate> eventsDelegateAt(String path) =>
       delegateAt('/events', path, _TestEventsLocation.new);
 
+  Future<BeamerDelegate> calendarDelegateAt(String path) =>
+      delegateAt('/calendar', path, _TestCalendarLocation.new);
+
   // Destination order with every tab enabled: Tasks, Daily OS, Projects,
   // Goals, Habits, Dashboards, People, Logbook, Events, Settings.
   const logbookDestination = 7;
@@ -1064,6 +1084,7 @@ void main() {
     Stream<int> indexStream, {
     BeamerDelegate? journalDelegate,
     BeamerDelegate? eventsDelegate,
+    BeamerDelegate? calendarDelegate,
   }) async {
     final nav = MockNavService()..relationshipsPageEnabled = true;
     await _stubNavService(
@@ -1077,9 +1098,49 @@ void main() {
       isEventsEnabled: () => true,
       journalDelegate: journalDelegate,
       eventsDelegate: eventsDelegate,
+      calendarDelegate: calendarDelegate,
     );
     return nav;
   }
+
+  testWidgets(
+    'Daily OS docks no chat on the time analysis and docks it again when '
+    'the route comes back to the Day, with no tab switch',
+    (tester) async {
+      final indexController = StreamController<int>.broadcast();
+      addTearDown(indexController.close);
+      final calendarDelegate = await calendarDelegateAt('/calendar');
+      addTearDown(calendarDelegate.dispose);
+      final nav = await stubEveryTab(
+        indexController.stream,
+        calendarDelegate: calendarDelegate,
+      );
+      const dailyOsDestination = 1;
+      when(() => nav.index).thenReturn(dailyOsDestination);
+      await _registerAppScreenGetIt(nav);
+      addTearDown(tearDownTestGetIt);
+      await _pumpAppScreen(tester, navService: nav);
+      indexController.add(dailyOsDestination);
+      await tester.pumpAndSettle();
+
+      final launcher = find.byType(MobileNavigationLauncher);
+      String? docked() =>
+          tester.widget<MobileNavigationLauncher>(launcher).pageAction?.label;
+      final plan = tester.element(launcher).messages.dailyOsPlannerChatOpen;
+      expect(docked(), plan);
+
+      calendarDelegate.beamToNamed('/calendar/time');
+      await tester.pumpAndSettle();
+      expect(docked(), isNull);
+
+      // Only the calendar delegate moves, as a system Back would.
+      calendarDelegate.beamToNamed('/calendar');
+      await tester.pumpAndSettle();
+      expect(docked(), plan);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+    },
+  );
 
   testWidgets(
     "the launcher leaves on an event's page, where the page docks its own "
