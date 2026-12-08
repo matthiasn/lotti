@@ -1164,6 +1164,12 @@ void main() {
           sentPrompt().json('planning_window')! as Map<String, dynamic>;
       // Earlier hours of today can still be planned; nothing is ahead.
       expect(window, {'availableMinutes': 0});
+      // The prompt reads that window as today with nothing ahead, not as a
+      // day that has not begun.
+      expect(
+        conversationRepository.lastSystemMessage,
+        contains('`{"availableMinutes": 0}` alone means today has no time'),
+      );
     });
 
     test('reports a past target day as closed after midnight', () async {

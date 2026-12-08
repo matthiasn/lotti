@@ -166,10 +166,22 @@ void main() {
 
     expect(
       normalized,
-      contains('While `<planning_window>` is open, `blocks` must not be empty'),
+      contains('.availableMinutes` is above zero, `blocks` must not'),
     );
     expect(normalized, contains('emit a single `buffer` block'));
     expect(normalized, contains('`note` says why'));
     expect(normalized, contains('rather than inventing work'));
+    // Today with nothing ahead (`{"availableMinutes": 0}`) accepts an empty
+    // draft, so the rule must not push the model into inventing a block.
+    expect(
+      normalized,
+      contains(
+        'When `availableMinutes` is 0 and the window is not closed (today, '
+        'nothing ahead), keep every baseline block unchanged and place the '
+        'work the user asked for at the earlier time of today they named. '
+        'Add nothing of your own: with no baseline and no such request, '
+        'call `draft_day_plan` with `blocks: []`.',
+      ),
+    );
   });
 }
