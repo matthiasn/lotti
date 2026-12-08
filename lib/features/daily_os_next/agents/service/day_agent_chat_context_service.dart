@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/day_plan.dart';
 import 'package:lotti/classes/event_status.dart';
@@ -96,8 +97,14 @@ class DayChatContext {
   ///   its title — so "let's plan tomorrow" cannot carry any task in; for
   ///   `dayPlanned`, it comes from [fitsAvailable];
   /// - a block with a `userTime`, the time they gave it, starts then.
+  ///
+  /// Liveness is checked again against the clock here, since a wake that
+  /// loaded tomorrow's draft before midnight can try to replace it after.
   String? checkDraft(Map<String, dynamic> args) {
-    if (planLive) {
+    final plan = this.plan;
+    if (planLive ||
+        (plan != null &&
+            !localDay(plan.planDate).isAfter(localDay(clock.now())))) {
       return 'Error: this plan is live (`planLive` is true): change it with '
           'propose_plan_diff, which the user accepts in the chat. Do not '
           'redraft it.';

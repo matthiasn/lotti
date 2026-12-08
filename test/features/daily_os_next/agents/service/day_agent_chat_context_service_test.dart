@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
@@ -599,11 +600,31 @@ void main() {
 
       expect(context.planLive, isFalse);
       expect(
-        context.checkDraft({
-          'askedFor': 'dayPlanned',
-          'blocks': const <Object>[],
-        }),
+        withClock(
+          Clock.fixed(DateTime(2026, 6, 7, 21, 1)),
+          () => context.checkDraft({
+            'askedFor': 'dayPlanned',
+            'blocks': const <Object>[],
+          }),
+        ),
         isNot(contains('planLive')),
+      );
+    });
+
+    test('a wake that loaded the plan before midnight cannot redraft it '
+        'after, once its day has begun', () async {
+      final context = await loadEve(planFor(const DayPlanStatus.draft()));
+
+      expect(context.planLive, isFalse);
+      expect(
+        withClock(
+          Clock.fixed(DateTime(2026, 6, 8, 0, 0, 30)),
+          () => context.checkDraft({
+            'askedFor': 'dayPlanned',
+            'blocks': const <Object>[],
+          }),
+        ),
+        allOf(contains('planLive'), contains('propose_plan_diff')),
       );
     });
 
