@@ -372,23 +372,28 @@ class _TasksTabPageBodyState extends ConsumerState<_TasksTabPageBody> {
     // The compact state of the header: this row alone stays put above the
     // scroll view. Its top inset (spacing.step3, 8 px) lives in
     // [TabSectionTitleRow].
-    // Search is behind its glyph: the field appears while it has focus or
-    // holds a query — a typed search is never hidden — and the glyph wears
-    // the activated treatment for as long as a query narrows the list.
+    // On a phone search is behind its glyph: the field appears while it has
+    // focus or holds a query — a typed search is never hidden — and the glyph
+    // wears the activated treatment for as long as a query narrows the list.
+    // On desktop the field is always there, so there is no glyph.
     final searchFocus = widget.searchFocusNode;
-    final searchVisible = searchFocus.hasFocus || state.match.isNotEmpty;
+    final desktop = isDesktopLayout(context);
+    final searchVisible =
+        desktop || searchFocus.hasFocus || state.match.isNotEmpty;
     final titleRow = TabSectionTitleRow(
       title: context.messages.navTabTitleTasks,
-      titleAction: TabHeaderIconButton(
-        key: tasksSearchToggleKey,
-        icon: LottiIcons.search,
-        tooltip: context.messages.searchTasksHint,
-        active: state.match.isNotEmpty,
-        // Tapping it with the field open and empty puts the field away.
-        onPressed: searchFocus.hasFocus
-            ? searchFocus.unfocus
-            : searchFocus.requestFocus,
-      ),
+      titleAction: desktop
+          ? null
+          : TabHeaderIconButton(
+              key: tasksSearchToggleKey,
+              icon: LottiIcons.search,
+              tooltip: context.messages.searchTasksHint,
+              active: state.match.isNotEmpty,
+              // Tapping it with the field open and empty puts the field away.
+              onPressed: searchFocus.hasFocus
+                  ? searchFocus.unfocus
+                  : searchFocus.requestFocus,
+            ),
       titleTrailing: const NotificationBell(),
       titleSuffix: titleSuffix == null
           ? null

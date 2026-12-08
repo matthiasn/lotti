@@ -74,6 +74,91 @@ void main() {
       );
     }
 
+    group('focus ring', () {
+      Future<FocusNode> pumpSearch(
+        WidgetTester tester, {
+        required bool glass,
+      }) async {
+        final focusNode = FocusNode();
+        addTearDown(focusNode.dispose);
+        await tester.pumpWidget(
+          makeTestableWidgetWithScaffold(
+            SizedBox(
+              width: 244,
+              child: DesignSystemSearch(
+                hintText: 'Find entries',
+                size: DesignSystemSearchSize.small,
+                glass: glass,
+                focusNode: focusNode,
+              ),
+            ),
+            theme: DesignSystemTheme.dark(),
+          ),
+        );
+        return focusNode;
+      }
+
+      Border? shellBorder(WidgetTester tester) =>
+          (tester
+                          .widget<DecoratedBox>(
+                            find.byKey(const Key('design-system-search-shell')),
+                          )
+                          .decoration
+                      as BoxDecoration)
+                  .border
+              as Border?;
+
+      testWidgets('a glass field wears the accent edge while focused and '
+          'the glass hairline again once focus leaves', (tester) async {
+        final focusNode = await pumpSearch(tester, glass: true);
+        final tokens = tester
+            .element(find.byType(DesignSystemSearch))
+            .designTokens;
+        expect(shellBorder(tester), dsGlassChipBorder(tokens));
+
+        focusNode.requestFocus();
+        await tester.pump();
+        expect(
+          shellBorder(tester),
+          Border.all(color: tokens.colors.interactive.enabled),
+        );
+
+        focusNode.unfocus();
+        await tester.pump();
+        expect(shellBorder(tester), dsGlassChipBorder(tokens));
+      });
+
+      testWidgets('the ring does not take focus from the text field', (
+        tester,
+      ) async {
+        final focusNode = await pumpSearch(tester, glass: true);
+
+        await tester.tap(find.byType(TextField));
+        await tester.pump();
+
+        expect(focusNode.hasFocus, isTrue);
+        await tester.enterText(find.byType(TextField), 'Lotti');
+        expect(find.text('Lotti'), findsOneWidget);
+      });
+
+      testWidgets('a field on a surface keeps its outline when focused', (
+        tester,
+      ) async {
+        final focusNode = await pumpSearch(tester, glass: false);
+        final tokens = tester
+            .element(find.byType(DesignSystemSearch))
+            .designTokens;
+
+        focusNode.requestFocus();
+        await tester.pump();
+
+        expect(
+          shellBorder(tester),
+          Border.all(color: tokens.colors.decorative.level01),
+        );
+      });
+    });
+
     testWidgets(
       'labels the editable field and clear action for screen readers',
       (
