@@ -54,7 +54,7 @@ lib/features/daily_os_next/
 ├── database/   # the outbox's row type; day_processing.sqlite itself is
 │               # lib/database/day_processing_db.dart
 ├── logic/      # day-agent interface + RealDayAgent (service writes), plan,
-│               # briefing and shutdown models, pure predicates
+│               # briefing models, pure predicates
 ├── services/   # processing jobs, outbox repository, job executor
 ├── state/      # Riverpod providers, selected date, runtime wiring
 ├── ui/         # Day page, planning chat pane, timeline, editors
@@ -96,14 +96,15 @@ events stay visible on the Day timeline — the default projection, plan or not 
 without creating a plan first. Empty mode says so honestly — the header
 briefing reads "There's no plan for this day yet…" and the Agenda view's
 capacity strip reads "No plan yet" — and hides the delete-plan menu entry. The
-footer is the same on both: **Plan in chat** beside the stage action
-(*Looks good* while drafted, *Wrap up* once committed). Without an inference
-route the footer is a single "Set up Daily OS" action instead.
+action is the same on both: **Plan in chat** — in the Day footer on desktop,
+on the shell's bottom launcher row on a phone — and nothing signs a day off
+([ADR 0184](../../../docs/adr/0184-a-day-plan-needs-no-sign-off.md)). Without an
+inference route it is a single "Set up Daily OS" action instead.
 
 Background agent or sync updates reload **stale-while-revalidate**: the root
 keeps rendering the last Day surface while the provider re-fetches, and only
 shows a loading shell on the initial route load. The same contract applies inside
-the planning chat and Shutdown — if an `AsyncValue`
+the planning chat — if an `AsyncValue`
 still has a previous value, that value is rendered rather than a spinner.
 
 # Concepts

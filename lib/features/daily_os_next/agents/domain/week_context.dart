@@ -93,7 +93,6 @@ WeekContext buildWeekContext({
   required List<AttentionRequestEntity> claims,
   required List<DayPlanEntity> dayPlans,
   required List<DaySummaryEntity> daySummaries,
-  required List<TomorrowNoteEntity> tomorrowNotes,
   required List<RecordedSpan> recordedSpans,
   required String? Function(String categoryId) categoryName,
 }) {
@@ -110,9 +109,6 @@ WeekContext buildWeekContext({
   };
   final summariesByDayId = <String, DaySummaryEntity>{
     for (final summary in daySummaries) summary.dayId: summary,
-  };
-  final tomorrowNotesByDayId = <String, TomorrowNoteEntity>{
-    for (final note in tomorrowNotes) note.dayId: note,
   };
   final spansByDay = <String, List<RecordedSpan>>{};
   for (final span in recordedSpans) {
@@ -135,12 +131,8 @@ WeekContext buildWeekContext({
     final dayId = dayPlanId(day);
     final plan = plansByDayId[dayId];
     final summary = summariesByDayId[dayId];
-    final tomorrowNote = tomorrowNotesByDayId[dayId];
     final spans = spansByDay[dayId] ?? const [];
-    if (plan != null ||
-        summary != null ||
-        tomorrowNote != null ||
-        spans.isNotEmpty) {
+    if (plan != null || summary != null || spans.isNotEmpty) {
       hasAnyInformation = true;
     }
     paragraphs.add(
@@ -149,7 +141,6 @@ WeekContext buildWeekContext({
         today: today,
         plan: plan,
         summary: summary,
-        tomorrowNote: tomorrowNote,
         spans: spans,
         resolveCategory: resolveCategory,
       ),
@@ -190,7 +181,6 @@ String _renderDayParagraph({
   required DateTime today,
   required DayPlanEntity? plan,
   required DaySummaryEntity? summary,
-  required TomorrowNoteEntity? tomorrowNote,
   required List<RecordedSpan> spans,
   required String Function(String?) resolveCategory,
 }) {
@@ -280,10 +270,6 @@ String _renderDayParagraph({
   return [
     factsLine,
     if (summary != null) 'Agent note: ${_capNote(summary.text)}',
-    // Written when the user closed the day, from its facts and their
-    // reflection: what that day handed to the next one.
-    if (tomorrowNote != null)
-      'Note for the next day: ${_capNote(tomorrowNote.text)}',
   ].join('\n');
 }
 

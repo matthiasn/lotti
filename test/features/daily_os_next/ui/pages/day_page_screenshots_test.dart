@@ -44,13 +44,14 @@ import 'package:lotti/features/daily_os_next/state/daily_os_preferences_controll
 import 'package:lotti/features/daily_os_next/state/day_activity_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
+import 'package:lotti/features/daily_os_next/ui/daily_os_dock_action.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/daily_os_next_root.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/day_page.dart';
-import 'package:lotti/features/daily_os_next/ui/pages/shutdown_page.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/agenda_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_activity_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_companion.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_strip.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_chat_pane.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_timeline.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_week_strip.dart';
@@ -698,7 +699,7 @@ class _ScreenshotPreferencesController extends DailyOsPreferencesController {
 /// deterministic so every capture tells the same connected Project Waddle
 /// story.
 class _ManualDailyOsAgent extends MockDayAgent {
-  new({this.committed = false})
+  new({this.live = false})
     : super(
         pendingLatency: Duration.zero,
         triageLatency: Duration.zero,
@@ -706,8 +707,9 @@ class _ManualDailyOsAgent extends MockDayAgent {
         summarizeLatency: Duration.zero,
       );
 
-  /// Only a committed day has proposals; a draft is redrafted instead.
-  final bool committed;
+  /// Only a live plan (its day begun) has proposals; one still ahead is
+  /// redrafted instead.
+  final bool live;
 
   /// The task the planner proposed in the chat, waiting for Create or Skip.
   @override
@@ -731,8 +733,8 @@ class _ManualDailyOsAgent extends MockDayAgent {
   /// The change the planner proposed in the chat, waiting for a verdict.
   @override
   Future<List<PlanDiff>> pendingDiffsForDate(DateTime date) async {
-    if (!committed) return const [];
-    final currentPlan = _plan().copyWith(state: DayState.committed);
+    if (!live) return const [];
+    final currentPlan = _plan();
     final updatedBlocks = [
       for (final block in currentPlan.blocks)
         if (block.id == 'blk-followup')
@@ -786,88 +788,6 @@ class _ManualDailyOsAgent extends MockDayAgent {
       ),
     ];
   }
-
-  @override
-  Future<
-    ({
-      List<CompletedItem> completed,
-      List<CarryoverItem> carryover,
-      ShutdownMetrics metrics,
-    })
-  >
-  surfaceShutdownData({required DateTime forDate}) async => (
-    completed: [
-      CompletedItem(
-        taskId: 'manual-habitat-inspection',
-        title: _t(
-          'Inspect orbital penguin habitat',
-          'Pinguin-Habitat im Orbit inspizieren',
-        ),
-        category: _deepWork,
-        durationMinutes: 93,
-        sessionCount: 2,
-        doneToday: true,
-      ),
-      CompletedItem(
-        taskId: 'manual-waddle-review',
-        title: _t(
-          'Project Waddle launch review',
-          'Startprüfung für Project Waddle',
-        ),
-        category: _client,
-        durationMinutes: 47,
-        sessionCount: 1,
-        doneToday: true,
-      ),
-      CompletedItem(
-        taskId: 'manual-sardine-futures',
-        title: _t('Negotiate sardine futures', 'Sardinen-Futures verhandeln'),
-        category: _client,
-        durationMinutes: 110,
-        sessionCount: 3,
-        doneToday: false,
-      ),
-    ],
-    carryover: [
-      CarryoverItem(
-        taskId: manualFishFeederTaskId,
-        title: _t('Zero-gravity fish feeder', 'Schwerelos-Futterautomat'),
-        category: _deepWork,
-        loggedMinutes: 40,
-        suggestedDate: DateTime(forDate.year, forDate.month, forDate.day + 1),
-      ),
-      CarryoverItem(
-        taskId: manualPenguinPassengerTaskId,
-        title: _t(
-          'Legal: Is a penguin a passenger?',
-          'Rechtsfrage: Ist ein Pinguin ein Passagier?',
-        ),
-        category: _admin,
-        loggedMinutes: 0,
-        suggestedDate: DateTime(forDate.year, forDate.month, forDate.day + 1),
-      ),
-    ],
-    metrics: const ShutdownMetrics(
-      focusMinutes: 250,
-      flowSessions: 4,
-      contextSwitches: 3,
-      contextSwitchesWeekAvg: 5.2,
-      energyScore: 8.3,
-      energyDeltaVsWeek: 1.1,
-    ),
-  );
-
-  @override
-  Future<TomorrowNote> generateTomorrowNote({
-    required DateTime forDate,
-  }) async => TomorrowNote(
-    body: _t(
-      'Start with the live fish-feeder demo at 09:00, then resolve the '
-          'penguin passenger question before the launch window opens.',
-      'Beginne um 09:00 Uhr mit der Live-Demo des Futterautomaten und kläre '
-          'danach die Pinguin-Passagierfrage, bevor sich das Startfenster öffnet.',
-    ),
-  );
 }
 
 /// The planner's answer once it drafted the day.
@@ -919,7 +839,7 @@ List<AgentChatMessage> get _draftChat => [
   ),
 ];
 
-/// A change asked of the committed day, and the planner's proposal.
+/// A change asked of the live day, and the planner's proposal.
 List<AgentChatMessage> get _changeChat => [
   ..._draftChat,
   AgentChatMessage(
@@ -957,7 +877,7 @@ class _OpenPlannerChat extends DayPlannerChatOpen {
   bool? build() => true;
 }
 
-/// What the manual asks the planner to change on the committed day.
+/// What the manual asks the planner to change on the live day.
 String get _refineRequest => _t(
   'Protect the launch review, move sardine negotiations later, and keep the '
       'fish-feeder demo clear.',
@@ -1067,9 +987,13 @@ Widget _dayShell(ScreenshotDevice device) {
         left: 0,
         right: 0,
         bottom: 0,
-        // Daily OS docks no page action, so the menu button stands alone
-        // in its corner over the day page.
-        child: MobileNavigationLauncher(onOpenMenu: () {}),
+        // The shell docks the day's next step on the launcher's row.
+        child: Consumer(
+          builder: (context, ref, _) => MobileNavigationLauncher(
+            onOpenMenu: () {},
+            pageAction: dailyOsDockAction(context, ref),
+          ),
+        ),
       ),
     ],
   );
@@ -1098,11 +1022,7 @@ Future<void> _pumpDayPage(
   final categories = _categoryCache();
   if (chat != null) getIt.registerSingleton<EntitiesCacheService>(categories);
   await withClock(Clock.fixed(_now), () async {
-    final draft = !hasPlan
-        ? DraftPlan.emptyForDay(_day)
-        : showPlannerReview
-        ? _plan()
-        : _plan().copyWith(state: DayState.committed);
+    final draft = !hasPlan ? DraftPlan.emptyForDay(_day) : _plan();
     await primeManualDemoCoverArt(
       tester,
       documentsDirectory: documentsDirectory,
@@ -1129,7 +1049,7 @@ Future<void> _pumpDayPage(
           // The day's agent, answering Refine and Reconcile with the
           // manual's Project Waddle story.
           dayAgentProvider.overrideWithValue(
-            _ManualDailyOsAgent(committed: hasPlan && !showPlannerReview),
+            _ManualDailyOsAgent(live: hasPlan && !showPlannerReview),
           ),
           agentIsRunningProvider.overrideWith(
             (ref, agentId) => Stream.value(false),
@@ -1221,34 +1141,6 @@ Future<void> _pumpDayPage(
 }
 
 /// The end-of-day shutdown, a page of its own: "Wrap up" beams to its route.
-Future<void> _pumpShutdownPage(
-  WidgetTester tester, {
-  required ScreenshotDevice device,
-  required Brightness brightness,
-}) async {
-  applyScreenshotDevice(tester, device);
-  await withClock(Clock.fixed(_now), () async {
-    await tester.pumpWidget(
-      _app(
-        brightness: brightness,
-        size: device.size,
-        overrides: [
-          captureControllerProvider.overrideWith(_stubCapture),
-          dayAgentProvider.overrideWithValue(_ManualDailyOsAgent()),
-          agentKnowledgeProvider(dailyOsPlannerAgentId).overrideWith(
-            (ref) async => _knowledgeView(),
-          ),
-          dailyOsPreferencesControllerProvider.overrideWith(
-            _ScreenshotPreferencesController.new,
-          ),
-        ],
-        home: ShutdownPage(forDate: _day),
-      ),
-    );
-    await settleFrames(tester, 6);
-  });
-}
-
 AppLocalizations _messages(WidgetTester tester) =>
     tester.element(find.byType(DayPage)).messages;
 
@@ -1447,6 +1339,26 @@ void main() {
       await captureScreenshot(tester, 'day_${device.name}_02_timeline_dark');
     });
   }
+
+  // On a phone the summary scrolls with the timeline: at the top it heads
+  // the day, above the lanes' toolbar.
+  testWidgets('mini timeline scrolled to the top — dark', (tester) async {
+    await _pumpDayPage(tester, device: miniDevice);
+    await _switchToDayView(tester);
+    final scroll = tester.widget<SingleChildScrollView>(
+      find.byKey(const Key('daily_os_timeline_scroll')),
+    );
+    scroll.controller!.jumpTo(0);
+    await tester.pump();
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('daily_os_timeline_scroll')),
+        matching: find.byType(DayBriefingStrip),
+      ),
+      findsOneWidget,
+    );
+    await captureScreenshot(tester, 'day_mini_02b_timeline_top_dark');
+  });
 
   // The companion who briefs the day, in the header's actions.
   for (final (device, brightness) in [
@@ -1686,7 +1598,7 @@ void main() {
         },
       );
 
-      // A change asked of the committed day: the planner's proposal waits
+      // A change asked of the live day: the planner's proposal waits
       // in its reply, one card per move, for Accept or Reject.
       testWidgets(
         'manual daily OS plan change ${deviceCase.viewport} — $theme',
@@ -1713,28 +1625,6 @@ void main() {
           await captureScreenshot(
             tester,
             'daily_os_plan_change_${deviceCase.viewport}_$theme',
-          );
-        },
-      );
-
-      testWidgets(
-        'manual daily OS shutdown ${deviceCase.viewport} — $theme',
-        (tester) async {
-          await _pumpShutdownPage(
-            tester,
-            device: deviceCase.device,
-            brightness: brightness,
-          );
-          expect(find.byType(ShutdownPage), findsOneWidget);
-          expect(
-            find.text(
-              _t('Zero-gravity fish feeder', 'Schwerelos-Futterautomat'),
-            ),
-            findsOneWidget,
-          );
-          await captureScreenshot(
-            tester,
-            'daily_os_shutdown_${deviceCase.viewport}_$theme',
           );
         },
       );

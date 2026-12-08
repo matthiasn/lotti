@@ -12,6 +12,7 @@ import 'package:lotti/beamer/chrome/recording_strip_shell.dart';
 import 'package:lotti/beamer/chrome/sidebar_activity_summary.dart';
 import 'package:lotti/beamer/desktop_menu.dart';
 import 'package:lotti/beamer/drawer_first_back_button_dispatcher.dart';
+import 'package:lotti/beamer/locations/calendar_location.dart';
 import 'package:lotti/beamer/locations/events_location.dart';
 import 'package:lotti/beamer/locations/goals_location.dart';
 import 'package:lotti/beamer/locations/habits_location.dart';
@@ -30,6 +31,7 @@ import 'package:lotti/features/daily_os_next/state/daily_os_onboarding_session_c
 import 'package:lotti/features/daily_os_next/state/daily_os_onboarding_trigger_service.dart';
 import 'package:lotti/features/daily_os_next/state/day_processing_runtime_provider.dart';
 import 'package:lotti/features/daily_os_next/state/selected_date_provider.dart';
+import 'package:lotti/features/daily_os_next/ui/daily_os_dock_action.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_view_side_panel.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/sidebar_calendar.dart';
 import 'package:lotti/features/demo/ui/demo_mode_banner.dart';

@@ -4,10 +4,10 @@ import 'package:lotti/features/daily_os_next/logic/day_agent_interface.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 
 /// Canonical recording fake for [DayAgentInterface], shared by the
-/// daily_os_next page tests (capture / day / refine / commit).
+/// daily_os_next page tests (capture / day / refine).
 ///
 /// Records the arguments of the mutating calls — [deletePlanForDate],
-/// [acceptDiff], [revertDiff], [commitDay] — and returns configurable
+/// [acceptDiff], [revertDiff] — and returns configurable
 /// results. Every other interface
 /// member is a benign default stub.
 class RecordingDayAgent implements DayAgentInterface {
@@ -18,8 +18,6 @@ class RecordingDayAgent implements DayAgentInterface {
     this.renameError,
     this.editError,
     this.editErrorOnCall,
-    this.commitError,
-    this.uncommitError,
     this.blockActionError,
     this.createdTaskNotLinked = false,
     Map<String, DayTaskProposal>? taskProposals,
@@ -111,12 +109,6 @@ class RecordingDayAgent implements DayAgentInterface {
   /// `updatedPlan`.
   final DraftPlan? acceptedPlan;
 
-  /// When set, [commitDay] throws this error.
-  final Error? commitError;
-
-  /// When set, [uncommitDay] throws this error.
-  final Error? uncommitError;
-
   /// When set, [renameBlock] throws this error.
   final Error? renameError;
 
@@ -165,8 +157,6 @@ class RecordingDayAgent implements DayAgentInterface {
   DraftPlan? revertOriginalPlan;
 
   DraftPlan? capturedPlan;
-  int commitCount = 0;
-  int uncommitCount = 0;
 
   // ---- Recorded members ----
 
@@ -196,22 +186,6 @@ class RecordingDayAgent implements DayAgentInterface {
     revertIndices = itemIndices;
     revertOriginalPlan = originalPlan;
     return originalPlan;
-  }
-
-  @override
-  Future<DraftPlan> commitDay(DraftPlan plan) async {
-    capturedPlan = plan;
-    commitCount++;
-    if (commitError != null) throw commitError!;
-    return plan.copyWith(state: DayState.committed);
-  }
-
-  @override
-  Future<DraftPlan> uncommitDay(DraftPlan plan) async {
-    capturedPlan = plan;
-    uncommitCount++;
-    if (uncommitError != null) throw uncommitError!;
-    return plan.copyWith(state: DayState.drafted);
   }
 
   @override
@@ -344,45 +318,4 @@ class RecordingDayAgent implements DayAgentInterface {
       createdTaskId: proposal.createdTaskId,
     );
   }
-
-  @override
-  Future<
-    ({
-      List<CompletedItem> completed,
-      List<CarryoverItem> carryover,
-      ShutdownMetrics metrics,
-    })
-  >
-  surfaceShutdownData({required DateTime forDate}) async => (
-    completed: const <CompletedItem>[],
-    carryover: const <CarryoverItem>[],
-    metrics: const ShutdownMetrics(
-      focusMinutes: 0,
-      flowSessions: 0,
-      contextSwitches: 0,
-    ),
-  );
-
-  @override
-  Future<void> recordReflection({
-    required DateTime forDate,
-    required String text,
-  }) async {}
-
-  @override
-  Future<String> ensureReflectionEntry({required DateTime forDate}) async =>
-      'reflection';
-
-  @override
-  Future<void> recordCarryoverDecision({
-    required DateTime forDate,
-    required String taskId,
-    required CarryoverAction action,
-    DateTime? when,
-  }) async {}
-
-  @override
-  Future<TomorrowNote> generateTomorrowNote({
-    required DateTime forDate,
-  }) async => const TomorrowNote(body: '');
 }

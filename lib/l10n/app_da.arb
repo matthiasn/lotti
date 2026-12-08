@@ -2548,8 +2548,6 @@
   "dailyOsNextCapturesPanelTitle": "Fangster",
   "dailyOsNextCaptureVoiceButtonReset": "Start forfra",
   "dailyOsNextCategoryFilterAll": "Alle kategorier",
-  "dailyOsNextCommitDone": "Planen ligger fast",
-  "dailyOsNextCommitFailed": "Planen kunne ikke lægges fast.",
   "dailyOsNextDayAgentStatusAttention": "Kræver opmærksomhed",
   "dailyOsNextDayAgentStatusDayClosed": "Dagen er lukket",
   "dailyOsNextDayAgentStatusWorking": "Planlægger…",
@@ -2581,7 +2579,6 @@
   "dailyOsNextDayRelationYesterday": "I går",
   "dailyOsNextDayTitle": "Din dag",
   "dailyOsNextDayWhyChipLabel": "Hvorfor",
-  "dailyOsNextDayWrapUpCta": "Afslutning",
   "dailyOsNextDraftingRetry": "Prøv igen",
   "dailyOsNextEditTitleHint": "Rediger titel",
   "dailyOsNextGenericError": "Noget gik galt. Prøv igen om et øjeblik.",
@@ -2610,53 +2607,6 @@
   "dailyOsNextRefineDiffMoved": "Flyttet",
   "dailyOsNextRefineDiffNewTask": "Ny opgave",
   "dailyOsNextRenameFailed": "Kunne ikke omdøbe — prøve igen.",
-  "dailyOsNextReviewLooksGood": "Ser godt ud",
-  "dailyOsNextShutdownCarryoverDrop": "Drop",
-  "dailyOsNextShutdownCarryoverDropped": "Droppet",
-  "dailyOsNextShutdownCarryoverEmpty": "Intet at flytte frem.",
-  "dailyOsNextShutdownCarryoverNotStarted": "Ikke påbegyndt",
-  "dailyOsNextShutdownCarryoverOverline": "Flyttes videre",
-  "dailyOsNextShutdownCarryoverPickDate": "Vælg en dato",
-  "dailyOsNextShutdownCarryoverStarted": "Påbegyndt — {minutes} min registreret",
-  "dailyOsNextShutdownCarryoverTomorrow": "I morgen",
-  "dailyOsNextShutdownCloseDay": "Luk dagen",
-  "dailyOsNextShutdownCompletedDoneToday": "Færdig i dag",
-  "dailyOsNextShutdownCompletedEmpty": "Intet registreret for denne dag endnu.",
-  "dailyOsNextShutdownCompletedOverline": "Hvad du nåede",
-  "dailyOsNextShutdownCompletedSessions": "{count, plural, =1{1 session} other{{count} sessioner}}",
-  "dailyOsNextShutdownMetricEnergy": "Energi",
-  "dailyOsNextShutdownMetricEnergyDelta": "{delta} vs. uge",
-  "@dailyOsNextShutdownMetricEnergyDelta": {
-    "placeholders": {
-      "delta": {
-        "type": "String",
-        "example": "⬆ 0.6"
-      }
-    }
-  },
-  "dailyOsNextShutdownMetricEnergyNoRatings": "Bedøm sessioner for at se den",
-  "dailyOsNextShutdownMetricFlow": "Flow-sessioner",
-  "dailyOsNextShutdownMetricFocus": "Fokustid",
-  "dailyOsNextShutdownMetricSwitches": "Kontekstskift",
-  "dailyOsNextShutdownMetricSwitchesAvg": "AVG {avg} denne uge",
-  "@dailyOsNextShutdownMetricSwitchesAvg": {
-    "placeholders": {
-      "avg": {
-        "type": "String",
-        "example": "8.0"
-      }
-    }
-  },
-  "dailyOsNextShutdownReflectionOverline": "Refleksion på én linje",
-  "dailyOsNextShutdownReflectionPlaceholder": "f.eks. var morgenen skarp, eftermiddagen trak ud efter kaffen med Sarah trak ud.",
-  "dailyOsNextShutdownReflectionPrompt": "Hvordan landede dagen i dag? (Dette fodrer morgendagens udkast.)",
-  "dailyOsNextShutdownReflectionSave": "Gem",
-  "dailyOsNextShutdownReflectionSpeak": "Sig det",
-  "dailyOsNextShutdownReflectionThanks": "Gemt — kommer med i noten til i morgen.",
-  "dailyOsNextShutdownTitle": "Afslutte dagen",
-  "dailyOsNextShutdownTomorrowError": "Noten til i morgen kunne ikke skrives.",
-  "dailyOsNextShutdownTomorrowNoProvider": "Opsæt en AI-udbyder for at få en note til i morgen.",
-  "dailyOsNextShutdownTomorrowOverline": "Til i morgen",
   "dailyOsNextTimelineActual": "Faktisk",
   "dailyOsNextTimelineArrange": "Arranger blokke",
   "dailyOsNextTimelineArrangeShort": "Arranger",
@@ -2708,7 +2658,6 @@
     }
   },
   "dailyOsNextTimeSpentTitle": "I dag indtil videre",
-  "dailyOsNextUncommitFailed": "Det kunne ikke fortrydes — planen ligger stadig fast.",
   "dailyOsNextWeekStripNextWeek": "Næste uge",
   "dailyOsNextWeekStripPreviousWeek": "Forrige uge",
   "dailyOsNextWeekStripSelectDay": "Vælg {date}",

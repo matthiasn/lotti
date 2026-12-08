@@ -57,7 +57,6 @@ import 'package:lotti/features/ai/services/profile_automation_service.dart';
 import 'package:lotti/features/ai/state/consts.dart';
 import 'package:lotti/features/ai_consumption/service/ai_attribution_service.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_config.dart';
-import 'package:lotti/features/daily_os_next/logic/day_agent_shutdown_models.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_job.dart';
 import 'package:lotti/features/goals/model/goal_checkin_weight.dart';
 import 'package:lotti/features/history/domain/history_entry.dart';
@@ -435,7 +434,6 @@ void registerAllFallbackValues() {
   // The change `ChecklistRepository.updateTaskChecklistIds` applies to the
   // stored checklist ids of a task.
   registerFallbackValue((List<String> stored) => stored);
-  registerFallbackValue(CarryoverAction.tomorrow);
   registerFallbackValue(
     const GoalCriterion.habit(
       criterionId: 'fallback',

@@ -2317,8 +2317,6 @@
   "dailyOsNextCapturesPanelTitle": "Záznamy",
   "dailyOsNextCaptureVoiceButtonReset": "Začít znovu",
   "dailyOsNextCategoryFilterAll": "Všechny kategorie",
-  "dailyOsNextCommitDone": "Plán potvrzen",
-  "dailyOsNextCommitFailed": "Plán se nepodařilo potvrdit.",
   "dailyOsNextDayAgentStatusAttention": "Vyžaduje pozornost",
   "dailyOsNextDayAgentStatusDayClosed": "Den uzavřen",
   "dailyOsNextDayAgentStatusWorking": "Plánuji…",
@@ -2350,7 +2348,6 @@
   "dailyOsNextDayRelationYesterday": "Včera",
   "dailyOsNextDayTitle": "Tvůj den",
   "dailyOsNextDayWhyChipLabel": "Proč",
-  "dailyOsNextDayWrapUpCta": "Ukončit",
   "dailyOsNextDraftingRetry": "Zkusit znovu",
   "dailyOsNextEditTitleHint": "Upravit název",
   "dailyOsNextGenericError": "Něco se pokazilo. Zkus to za chvíli znovu.",
@@ -2379,53 +2376,6 @@
   "dailyOsNextRefineDiffMoved": "Přesunuto",
   "dailyOsNextRefineDiffNewTask": "Nový úkol",
   "dailyOsNextRenameFailed": "Přejmenování se nepovedlo — zkus to znovu.",
-  "dailyOsNextReviewLooksGood": "Vypadá dobře",
-  "dailyOsNextShutdownCarryoverDrop": "Zahodit",
-  "dailyOsNextShutdownCarryoverDropped": "Zahozeno",
-  "dailyOsNextShutdownCarryoverEmpty": "Nic se nepřesouvá.",
-  "dailyOsNextShutdownCarryoverNotStarted": "Nezahájeno",
-  "dailyOsNextShutdownCarryoverOverline": "Převádí se",
-  "dailyOsNextShutdownCarryoverPickDate": "Vyber datum",
-  "dailyOsNextShutdownCarryoverStarted": "Rozpracováno — zaznamenáno {minutes} min",
-  "dailyOsNextShutdownCarryoverTomorrow": "Zítra",
-  "dailyOsNextShutdownCloseDay": "Uzavřít den",
-  "dailyOsNextShutdownCompletedDoneToday": "Hotovo dnes",
-  "dailyOsNextShutdownCompletedEmpty": "Pro tento den zatím nic nezaznamenáno.",
-  "dailyOsNextShutdownCompletedOverline": "Co jsi udělal",
-  "dailyOsNextShutdownCompletedSessions": "{count, plural, =1{1 relace} few{{count} relace} other{{count} relací}}",
-  "dailyOsNextShutdownMetricEnergy": "Energie",
-  "dailyOsNextShutdownMetricEnergyDelta": "{delta} vs. týden",
-  "@dailyOsNextShutdownMetricEnergyDelta": {
-    "placeholders": {
-      "delta": {
-        "type": "String",
-        "example": "⬆ 0.6"
-      }
-    }
-  },
-  "dailyOsNextShutdownMetricEnergyNoRatings": "Ohodnoť relace, abys viděl svou energii",
-  "dailyOsNextShutdownMetricFlow": "Flow relace",
-  "dailyOsNextShutdownMetricFocus": "Čas soustředění",
-  "dailyOsNextShutdownMetricSwitches": "Přepínání kontextu",
-  "dailyOsNextShutdownMetricSwitchesAvg": "průměr {avg} tento týden",
-  "@dailyOsNextShutdownMetricSwitchesAvg": {
-    "placeholders": {
-      "avg": {
-        "type": "String",
-        "example": "8.0"
-      }
-    }
-  },
-  "dailyOsNextShutdownReflectionOverline": "Jednořádková reflexe",
-  "dailyOsNextShutdownReflectionPlaceholder": "např.: ráno ostré, odpoledne se táhlo po dlouhém kafi se Sarah.",
-  "dailyOsNextShutdownReflectionPrompt": "Jak dnešek dopadl? (Naplní zítřejší návrh.)",
-  "dailyOsNextShutdownReflectionSave": "Uložit",
-  "dailyOsNextShutdownReflectionSpeak": "Řekni to",
-  "dailyOsNextShutdownReflectionThanks": "Uloženo — promítne se do poznámky na zítřek.",
-  "dailyOsNextShutdownTitle": "Uzavřít den",
-  "dailyOsNextShutdownTomorrowError": "Poznámku na zítřek se nepodařilo napsat.",
-  "dailyOsNextShutdownTomorrowNoProvider": "Nastav poskytovatele AI, abys dostal poznámku na zítřek.",
-  "dailyOsNextShutdownTomorrowOverline": "Na zítřek",
   "dailyOsNextTimelineActual": "Skutečnost",
   "dailyOsNextTimelineArrange": "Uspořádat bloky",
   "dailyOsNextTimelineArrangeShort": "Uspořádat",
@@ -2449,7 +2399,6 @@
   "dailyOsNextTimeSpentShowLess": "Zobrazit méně",
   "dailyOsNextTimeSpentSummary": "{duration} · {completedCount} hotovo",
   "dailyOsNextTimeSpentTitle": "Dnes zatím",
-  "dailyOsNextUncommitFailed": "Vrátit to nešlo — plán zůstává potvrzený.",
   "dailyOsNextWeekStripNextWeek": "Příští týden",
   "dailyOsNextWeekStripPreviousWeek": "Předchozí týden",
   "dailyOsNextWeekStripSelectDay": "Vybrat {date}",

@@ -40,7 +40,6 @@ extension AgentDomainEntityLwwTimestamp on AgentDomainEntity {
     parsedItem: (e) => e.createdAt,
     dayPlan: (e) => e.updatedAt,
     daySummary: (e) => e.updatedAt,
-    tomorrowNote: (e) => e.updatedAt,
     eveningPlan: (e) => e.updatedAt,
     dayDirective: (e) => e.updatedAt,
     dayStatusEvent: (e) => e.createdAt,
@@ -113,8 +112,6 @@ extension AgentDomainEntityLwwTimestamp on AgentDomainEntity {
     dayPlan: (e) =>
         (t) => e.copyWith(updatedAt: t),
     daySummary: (e) =>
-        (t) => e.copyWith(updatedAt: t),
-    tomorrowNote: (e) =>
         (t) => e.copyWith(updatedAt: t),
     eveningPlan: (e) =>
         (t) => e.copyWith(updatedAt: t),

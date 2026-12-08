@@ -125,12 +125,10 @@ import 'package:lotti/features/daily_os_next/agents/service/day_agent_directive_
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_knowledge_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_service.dart';
-import 'package:lotti/features/daily_os_next/agents/service/day_agent_shutdown_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_task_proposals.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_week_context_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_planner_chat_service.dart';
 import 'package:lotti/features/daily_os_next/agents/workflow/day_agent_workflow.dart';
-import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/services/day_audio_transcript_writer.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_outbox_processor.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_outbox_repository.dart';
@@ -300,8 +298,6 @@ import 'package:record/record.dart' as record;
 import 'package:sherpa_onnx/sherpa_onnx.dart' as sherpa;
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 import 'package:wechat_assets_picker/wechat_assets_picker.dart';
-
-import '../features/daily_os_next/test_doubles/mock_day_agent.dart';
 
 /// Generic mock for drift Selectable queries used in widget tests.
 class MockSelectable<T> extends Mock implements drift.Selectable<T> {
@@ -585,65 +581,6 @@ class MockEntitiesCacheService extends Mock implements EntitiesCacheService {
 }
 
 class MockUserActivityService extends Mock implements UserActivityService;
-
-class RefreshBlockingShutdownAgent extends MockDayAgent {
-  new()
-    : super(
-        pendingLatency: Duration.zero,
-        draftLatency: Duration.zero,
-        summarizeLatency: Duration.zero,
-      );
-
-  final pendingShutdownRefresh =
-      Completer<
-        ({
-          List<CompletedItem> completed,
-          List<CarryoverItem> carryover,
-          ShutdownMetrics metrics,
-        })
-      >();
-  int shutdownCalls = 0;
-
-  @override
-  Future<
-    ({
-      List<CompletedItem> completed,
-      List<CarryoverItem> carryover,
-      ShutdownMetrics metrics,
-    })
-  >
-  surfaceShutdownData({required DateTime forDate}) {
-    shutdownCalls += 1;
-    if (shutdownCalls == 1) return super.surfaceShutdownData(forDate: forDate);
-    return pendingShutdownRefresh.future;
-  }
-
-  @override
-  Future<TomorrowNote> generateTomorrowNote({required DateTime forDate}) async {
-    return const TomorrowNote(body: 'Tomorrow stays queued.');
-  }
-}
-
-class ThrowingShutdownAgent extends MockDayAgent {
-  new()
-    : super(
-        pendingLatency: Duration.zero,
-        draftLatency: Duration.zero,
-        summarizeLatency: Duration.zero,
-      );
-
-  @override
-  Future<
-    ({
-      List<CompletedItem> completed,
-      List<CarryoverItem> carryover,
-      ShutdownMetrics metrics,
-    })
-  >
-  surfaceShutdownData({required DateTime forDate}) async {
-    throw StateError('shutdown unavailable');
-  }
-}
 
 MockJournalDb mockJournalDbWithMeasurableTypes(
   List<MeasurableDataType> dataTypes,
@@ -1852,9 +1789,6 @@ class MockDayAgentCaptureService extends Mock implements DayAgentCaptureService;
 class MockDayAgentPlanService extends Mock implements DayAgentPlanService;
 
 class MockDayAgentTaskProposals extends Mock implements DayAgentTaskProposals;
-
-class MockDayAgentShutdownService extends Mock
-    implements DayAgentShutdownService;
 
 class MockDayAgentDirectiveService extends Mock
     implements DayAgentDirectiveService;

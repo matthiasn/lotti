@@ -29,8 +29,8 @@ part 'day_timeline_widgets.dart';
 /// - Content column with hour grid lines, energy bands behind, blocks
 ///   positioned absolutely by `start` / `end` minutes, and a now-line
 ///   if the current time falls inside the window.
-/// - Drafted blocks gain a 1 px dashed outline so the whole frame
-///   reads as provisional; committed blocks render solid.
+/// - Planned blocks gain a 1 px dashed outline so the plan reads as
+///   provisional; recorded blocks render solid.
 class DayTimeline extends StatefulWidget {
   const new({
     required this.draft,
@@ -48,6 +48,8 @@ class DayTimeline extends StatefulWidget {
     this.isRedacted,
     this.toolbarLeading,
     this.toolbarTrailing,
+    this.header,
+    this.contentPadding = EdgeInsets.zero,
     super.key,
   }) : assert(pxPerMinute > 0, 'pxPerMinute must be positive');
 
@@ -120,6 +122,15 @@ class DayTimeline extends StatefulWidget {
   /// lane-mode toggle. The docked day-view column puts its hide button here.
   final Widget? toolbarTrailing;
 
+  /// Shown above the day inside its scroll, toolbar and all, so it scrolls
+  /// away with the timeline — a phone's day summary, which would otherwise
+  /// hold a third of the screen.
+  final Widget? header;
+
+  /// The inset of the toolbar and the hour grid, but not of [header], which
+  /// keeps its own.
+  final EdgeInsets contentPadding;
+
   @override
   State<DayTimeline> createState() => _DayTimelineState();
 }
@@ -151,6 +162,16 @@ class _DayTimelineState extends State<DayTimeline> {
   /// Folding state from the most recent build, reused by [_centerOnNow]
   /// (which runs post-frame) instead of recomputing it from the blocks.
   TimelineFoldingState? _builtFoldingState;
+
+  /// Holds [DayTimeline.header] and the toolbar when they scroll with the
+  /// day; its height is where the hour grid starts in the scroll.
+  final GlobalKey _leadKey = GlobalKey();
+
+  double get _leadExtent =>
+      (_leadKey.currentContext?.findRenderObject() as RenderBox?)
+          ?.size
+          .height ??
+      0;
 
   /// Debounces [DayTimeline.onGesturesLearned] to one firing per lifetime.
   bool _gesturesLearnedFired = false;
@@ -271,10 +292,11 @@ class _DayTimelineState extends State<DayTimeline> {
       windowStart: windowStart,
       pxPerMinute: _pxPerMinute,
     );
-    final target = (nowTop - position.viewportDimension * 0.45).clamp(
-      0.0,
-      position.maxScrollExtent,
-    );
+    final target = (_leadExtent + nowTop - position.viewportDimension * 0.45)
+        .clamp(
+          0.0,
+          position.maxScrollExtent,
+        );
     _timelineScrollController.jumpTo(target);
   }
 
@@ -354,25 +376,33 @@ class _DayTimelineState extends State<DayTimeline> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final comparisonMode = _comparisonModeForWidth(constraints.maxWidth);
+        final comparisonMode = _comparisonModeForWidth(
+          constraints.maxWidth - widget.contentPadding.horizontal,
+        );
         final toolbarHeight = tokens.spacing.step9 + tokens.spacing.step3;
         final canArrange = widget.onRescheduleBlock != null;
         final showToolbar = constraints.maxHeight >= toolbarHeight;
+        final header = widget.header;
+        final toolbar = showToolbar
+            ? Padding(
+                padding: widget.contentPadding,
+                child: _TimelineToolbar(
+                  leading: widget.toolbarLeading,
+                  trailing: widget.toolbarTrailing,
+                  mode: comparisonMode,
+                  arrangeMode: _arrangeMode,
+                  timeRailWidth: timeRailWidth,
+                  onToggleMode: _toggleComparisonMode,
+                  onToggleArrange: canArrange ? _toggleArrangeMode : null,
+                  lanes: comparisonMode == _TimelineComparisonMode.paged
+                      ? _pageController
+                      : null,
+                ),
+              )
+            : null;
         return Column(
           children: [
-            if (showToolbar)
-              _TimelineToolbar(
-                leading: widget.toolbarLeading,
-                trailing: widget.toolbarTrailing,
-                mode: comparisonMode,
-                arrangeMode: _arrangeMode,
-                timeRailWidth: timeRailWidth,
-                onToggleMode: _toggleComparisonMode,
-                onToggleArrange: canArrange ? _toggleArrangeMode : null,
-                lanes: comparisonMode == _TimelineComparisonMode.paged
-                    ? _pageController
-                    : null,
-              ),
+            if (header == null) ?toolbar,
             Expanded(
               child: Listener(
                 onPointerDown: _handlePointerDown,
@@ -385,188 +415,198 @@ class _DayTimelineState extends State<DayTimeline> {
                 child: SingleChildScrollView(
                   key: const Key('daily_os_timeline_scroll'),
                   controller: _timelineScrollController,
-                  child: SizedBox(
-                    height: timelineContentHeight,
-                    child: Stack(
-                      children: [
-                        Positioned(
-                          left: timeRailWidth,
-                          top: timelineTopInset,
-                          right: tokens.spacing.step3,
-                          height: totalHeight,
-                          child: _GridLines(
-                            foldingState: foldingState,
-                            pxPerMinute: _pxPerMinute,
-                          ),
-                        ),
-                        Positioned.fill(
-                          left: timeRailWidth,
-                          child: Padding(
-                            padding: EdgeInsets.only(
+                  child: _scrollContent(
+                    header,
+                    toolbar,
+                    Padding(
+                      padding: widget.contentPadding,
+                      child: SizedBox(
+                        height: timelineContentHeight,
+                        child: Stack(
+                          children: [
+                            Positioned(
+                              left: timeRailWidth,
+                              top: timelineTopInset,
                               right: tokens.spacing.step3,
+                              height: totalHeight,
+                              child: _GridLines(
+                                foldingState: foldingState,
+                                pxPerMinute: _pxPerMinute,
+                              ),
                             ),
-                            child:
-                                comparisonMode == _TimelineComparisonMode.both
-                                ? Row(
-                                    children: [
-                                      Expanded(
-                                        child: _TimelinePane(
-                                          isRedacted: widget.isRedacted,
-                                          label: lanesNamedAbove
-                                              ? null
-                                              : context
-                                                    .messages
-                                                    .dailyOsNextTimelinePlanned,
-                                          blocks: widget.draft.blocks,
-                                          bands: widget.draft.bands,
-                                          paneKey: const Key(
-                                            'daily_os_timeline_plan_pane',
+                            Positioned.fill(
+                              left: timeRailWidth,
+                              child: Padding(
+                                padding: EdgeInsets.only(
+                                  right: tokens.spacing.step3,
+                                ),
+                                child:
+                                    comparisonMode ==
+                                        _TimelineComparisonMode.both
+                                    ? Row(
+                                        children: [
+                                          Expanded(
+                                            child: _TimelinePane(
+                                              isRedacted: widget.isRedacted,
+                                              label: lanesNamedAbove
+                                                  ? null
+                                                  : context
+                                                        .messages
+                                                        .dailyOsNextTimelinePlanned,
+                                              blocks: widget.draft.blocks,
+                                              bands: widget.draft.bands,
+                                              paneKey: const Key(
+                                                'daily_os_timeline_plan_pane',
+                                              ),
+                                              foldingState: foldingState,
+                                              labelHeight: paneLabelHeight,
+                                              totalHeight: totalHeight,
+                                              windowStart: windowStart,
+                                              pxPerMinute: _pxPerMinute,
+                                              now: nowInWindow ? _now : null,
+                                              currentTime: _now,
+                                              showBands: true,
+                                              tracked: false,
+                                              onRenameBlock:
+                                                  widget.onRenameBlock,
+                                              onEditBlock: widget.onEditBlock,
+                                              arrangeMode: _arrangeMode,
+                                              onRescheduleBlock:
+                                                  widget.onRescheduleBlock,
+                                            ),
                                           ),
-                                          foldingState: foldingState,
-                                          labelHeight: paneLabelHeight,
-                                          totalHeight: totalHeight,
-                                          windowStart: windowStart,
-                                          pxPerMinute: _pxPerMinute,
-                                          now: nowInWindow ? _now : null,
-                                          currentTime: _now,
-                                          showBands: true,
-                                          tracked: false,
-                                          onRenameBlock: widget.onRenameBlock,
-                                          onEditBlock: widget.onEditBlock,
-                                          arrangeMode: _arrangeMode,
-                                          onRescheduleBlock:
-                                              widget.onRescheduleBlock,
-                                        ),
-                                      ),
-                                      SizedBox(width: tokens.spacing.step3),
-                                      Expanded(
-                                        child: _TimelinePane(
-                                          isRedacted: widget.isRedacted,
-                                          label: lanesNamedAbove
-                                              ? null
-                                              : context
-                                                    .messages
-                                                    .dailyOsNextTimelineActual,
-                                          blocks: actualBlocks,
-                                          bands: const [],
-                                          paneKey: const Key(
-                                            'daily_os_timeline_actual_pane',
+                                          SizedBox(width: tokens.spacing.step3),
+                                          Expanded(
+                                            child: _TimelinePane(
+                                              isRedacted: widget.isRedacted,
+                                              label: lanesNamedAbove
+                                                  ? null
+                                                  : context
+                                                        .messages
+                                                        .dailyOsNextTimelineActual,
+                                              blocks: actualBlocks,
+                                              bands: const [],
+                                              paneKey: const Key(
+                                                'daily_os_timeline_actual_pane',
+                                              ),
+                                              foldingState: foldingState,
+                                              labelHeight: paneLabelHeight,
+                                              totalHeight: totalHeight,
+                                              windowStart: windowStart,
+                                              pxPerMinute: _pxPerMinute,
+                                              now: nowInWindow ? _now : null,
+                                              currentTime: _now,
+                                              showBands: false,
+                                              tracked: true,
+                                              onRenameBlock: null,
+                                              onEditBlock: null,
+                                              arrangeMode: false,
+                                              onRescheduleBlock: null,
+                                            ),
                                           ),
-                                          foldingState: foldingState,
-                                          labelHeight: paneLabelHeight,
-                                          totalHeight: totalHeight,
-                                          windowStart: windowStart,
-                                          pxPerMinute: _pxPerMinute,
-                                          now: nowInWindow ? _now : null,
-                                          currentTime: _now,
-                                          showBands: false,
-                                          tracked: true,
-                                          onRenameBlock: null,
-                                          onEditBlock: null,
-                                          arrangeMode: false,
-                                          onRescheduleBlock: null,
-                                        ),
-                                      ),
-                                    ],
-                                  )
-                                : PageView(
-                                    controller: _pageController,
-                                    padEnds: false,
-                                    children: [
-                                      _PagedLane(
+                                        ],
+                                      )
+                                    : PageView(
                                         controller: _pageController,
-                                        index: 0,
-                                        // The lane's blocks keep their own step3 edge inset;
-                                        // no further gutter before the peek.
-                                        child: _TimelinePane(
-                                          isRedacted: widget.isRedacted,
-                                          label: lanesNamedAbove
-                                              ? null
-                                              : context
-                                                    .messages
-                                                    .dailyOsNextTimelinePlanned,
-                                          blocks: widget.draft.blocks,
-                                          bands: widget.draft.bands,
-                                          paneKey: const Key(
-                                            'daily_os_timeline_plan_pane',
+                                        padEnds: false,
+                                        children: [
+                                          _PagedLane(
+                                            controller: _pageController,
+                                            index: 0,
+                                            // The lane's blocks keep their own step3 edge inset;
+                                            // no further gutter before the peek.
+                                            child: _TimelinePane(
+                                              isRedacted: widget.isRedacted,
+                                              label: lanesNamedAbove
+                                                  ? null
+                                                  : context
+                                                        .messages
+                                                        .dailyOsNextTimelinePlanned,
+                                              blocks: widget.draft.blocks,
+                                              bands: widget.draft.bands,
+                                              paneKey: const Key(
+                                                'daily_os_timeline_plan_pane',
+                                              ),
+                                              foldingState: foldingState,
+                                              labelHeight: paneLabelHeight,
+                                              totalHeight: totalHeight,
+                                              windowStart: windowStart,
+                                              pxPerMinute: _pxPerMinute,
+                                              now: nowInWindow ? _now : null,
+                                              currentTime: _now,
+                                              showBands: true,
+                                              tracked: false,
+                                              onRenameBlock:
+                                                  widget.onRenameBlock,
+                                              onEditBlock: widget.onEditBlock,
+                                              arrangeMode: _arrangeMode,
+                                              onRescheduleBlock:
+                                                  widget.onRescheduleBlock,
+                                            ),
                                           ),
-                                          foldingState: foldingState,
-                                          labelHeight: paneLabelHeight,
-                                          totalHeight: totalHeight,
-                                          windowStart: windowStart,
-                                          pxPerMinute: _pxPerMinute,
-                                          now: nowInWindow ? _now : null,
-                                          currentTime: _now,
-                                          showBands: true,
-                                          tracked: false,
-                                          onRenameBlock: widget.onRenameBlock,
-                                          onEditBlock: widget.onEditBlock,
-                                          arrangeMode: _arrangeMode,
-                                          onRescheduleBlock:
-                                              widget.onRescheduleBlock,
-                                        ),
-                                      ),
-                                      _PagedLane(
-                                        controller: _pageController,
-                                        index: 1,
-                                        // The lane's blocks keep their own step3 edge inset;
-                                        // no further gutter before the peek.
-                                        child: _TimelinePane(
-                                          isRedacted: widget.isRedacted,
-                                          label: lanesNamedAbove
-                                              ? null
-                                              : context
-                                                    .messages
-                                                    .dailyOsNextTimelineActual,
-                                          blocks: actualBlocks,
-                                          bands: const [],
-                                          paneKey: const Key(
-                                            'daily_os_timeline_actual_pane',
+                                          _PagedLane(
+                                            controller: _pageController,
+                                            index: 1,
+                                            // The lane's blocks keep their own step3 edge inset;
+                                            // no further gutter before the peek.
+                                            child: _TimelinePane(
+                                              isRedacted: widget.isRedacted,
+                                              label: lanesNamedAbove
+                                                  ? null
+                                                  : context
+                                                        .messages
+                                                        .dailyOsNextTimelineActual,
+                                              blocks: actualBlocks,
+                                              bands: const [],
+                                              paneKey: const Key(
+                                                'daily_os_timeline_actual_pane',
+                                              ),
+                                              foldingState: foldingState,
+                                              labelHeight: paneLabelHeight,
+                                              totalHeight: totalHeight,
+                                              windowStart: windowStart,
+                                              pxPerMinute: _pxPerMinute,
+                                              now: nowInWindow ? _now : null,
+                                              currentTime: _now,
+                                              showBands: false,
+                                              tracked: true,
+                                              onRenameBlock: null,
+                                              onEditBlock: null,
+                                              arrangeMode: false,
+                                              onRescheduleBlock: null,
+                                            ),
                                           ),
-                                          foldingState: foldingState,
-                                          labelHeight: paneLabelHeight,
-                                          totalHeight: totalHeight,
-                                          windowStart: windowStart,
-                                          pxPerMinute: _pxPerMinute,
-                                          now: nowInWindow ? _now : null,
-                                          currentTime: _now,
-                                          showBands: false,
-                                          tracked: true,
-                                          onRenameBlock: null,
-                                          onEditBlock: null,
-                                          arrangeMode: false,
-                                          onRescheduleBlock: null,
-                                        ),
+                                        ],
                                       ),
-                                    ],
-                                  ),
-                          ),
+                              ),
+                            ),
+                            Positioned(
+                              left: timeRailWidth,
+                              top: timelineTopInset,
+                              right: tokens.spacing.step3,
+                              height: totalHeight,
+                              child: FoldRegionLayer(
+                                foldingState: foldingState,
+                                pxPerMinute: _pxPerMinute,
+                                onToggleFoldRegion: _toggleFoldRegion,
+                              ),
+                            ),
+                            Positioned(
+                              left: 0,
+                              top: 0,
+                              bottom: 0,
+                              width: timeRailWidth,
+                              child: _SharedHourRail(
+                                foldingState: foldingState,
+                                pxPerMinute: _pxPerMinute,
+                                now: nowInWindow ? _now : null,
+                                windowStart: windowStart,
+                                topInset: timelineTopInset,
+                              ),
+                            ),
+                          ],
                         ),
-                        Positioned(
-                          left: timeRailWidth,
-                          top: timelineTopInset,
-                          right: tokens.spacing.step3,
-                          height: totalHeight,
-                          child: FoldRegionLayer(
-                            foldingState: foldingState,
-                            pxPerMinute: _pxPerMinute,
-                            onToggleFoldRegion: _toggleFoldRegion,
-                          ),
-                        ),
-                        Positioned(
-                          left: 0,
-                          top: 0,
-                          bottom: 0,
-                          width: timeRailWidth,
-                          child: _SharedHourRail(
-                            foldingState: foldingState,
-                            pxPerMinute: _pxPerMinute,
-                            now: nowInWindow ? _now : null,
-                            windowStart: windowStart,
-                            topInset: timelineTopInset,
-                          ),
-                        ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
@@ -577,6 +617,29 @@ class _DayTimelineState extends State<DayTimeline> {
       },
     );
   }
+
+  /// The scroll's content: the hour [grid] alone, or — under a
+  /// [DayTimeline.header] — the header and the [toolbar] above it, so both
+  /// scroll away with the day.
+  Widget _scrollContent(Widget? header, Widget? toolbar, Widget grid) =>
+      // One shape with or without a header: the grid keeps its place in the
+      // tree when the header comes or goes (a window crossing the desktop
+      // breakpoint), so its lane pager is never mounted twice.
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (header != null)
+            KeyedSubtree(
+              key: _leadKey,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [header, ?toolbar],
+              ),
+            ),
+          KeyedSubtree(key: const ValueKey('timeline_grid'), child: grid),
+        ],
+      );
 
   void _toggleComparisonMode() {
     // Discovering the lane toggle teaches the same fact as the swipe.
@@ -681,9 +744,11 @@ class _DayTimelineState extends State<DayTimeline> {
       // — so the controller is attached whenever a pinch reaches here.
       final currentOffset = _timelineScrollController.position.pixels;
       final scrollScale = next / currentPxPerMinute;
+      // Only the hour grid scales; a header scrolled with it keeps its height.
+      final lead = math.min(currentOffset, _leadExtent);
       setState(() {
         _pxPerMinute = next;
-        _timelineScrollOffset = currentOffset * scrollScale;
+        _timelineScrollOffset = lead + (currentOffset - lead) * scrollScale;
       });
       _scheduleTimelineScrollRestore();
     }

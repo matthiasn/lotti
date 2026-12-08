@@ -16,7 +16,6 @@ import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.d
 import 'package:lotti/features/daily_os_next/state/selected_date_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/daily_os_next_routes.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/daily_os_next_root.dart';
-import 'package:lotti/features/daily_os_next/ui/pages/shutdown_page.dart';
 import 'package:lotti/features/insights/ui/time_analysis_page.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/services/nav_service.dart';
@@ -29,28 +28,6 @@ import '../../mocks/mocks.dart';
 import '../../widget_test_utils.dart';
 
 class _MockBuildContext extends Mock implements BuildContext;
-
-const _category = DayAgentCategory(
-  id: 'cat_focus',
-  name: 'Focus',
-  colorHex: '0080FF',
-);
-
-DraftPlan _drafted() => DraftPlan(
-  dayDate: DateTime(2026, 5, 26),
-  blocks: const [],
-  bands: const [],
-  capacityMinutes: 240,
-  scheduledMinutes: 60,
-  agendaItems: const [
-    AgendaItem(
-      id: 'item_1',
-      title: 'Deep work',
-      category: _category,
-      linkedBlockIds: ['blk_1'],
-    ),
-  ],
-);
 
 CaptureController _stubCapture() {
   final recorder = MockAudioRecorderRepository();
@@ -73,32 +50,6 @@ class _RouteDayAgent extends MockDayAgent {
         draftLatency: Duration.zero,
         summarizeLatency: Duration.zero,
       );
-
-  @override
-  Future<
-    ({
-      List<CompletedItem> completed,
-      List<CarryoverItem> carryover,
-      ShutdownMetrics metrics,
-    })
-  >
-  surfaceShutdownData({required DateTime forDate}) async => (
-    completed: const <CompletedItem>[],
-    carryover: const <CarryoverItem>[],
-    metrics: const ShutdownMetrics(
-      focusMinutes: 0,
-      flowSessions: 0,
-      contextSwitches: 0,
-      contextSwitchesWeekAvg: 0,
-      energyScore: 0,
-      energyDeltaVsWeek: 0,
-    ),
-  );
-
-  @override
-  Future<TomorrowNote> generateTomorrowNote({required DateTime forDate}) async {
-    return const TomorrowNote(body: '');
-  }
 }
 
 MockDayAgent _stubDayAgent() {
@@ -150,7 +101,6 @@ void main() {
       expect(location.pathPatterns, [
         '/calendar',
         '/calendar/time',
-        '/calendar/shutdown/:date',
         '/calendar/plan/:date',
       ]);
     });
@@ -214,9 +164,9 @@ void main() {
       expect(pages[0].child, isA<CalendarRoot>());
     });
 
-    test('pushes the DailyOS Next shutdown route as a nested page', () {
+    test('pushes the DailyOS Next plan route as a nested page', () {
       final routeInformation = RouteInformation(
-        uri: Uri.parse('/calendar/shutdown/2026-05-26'),
+        uri: Uri.parse('/calendar/plan/2026-05-26'),
       );
       final location = CalendarLocation(routeInformation);
       final beamState = BeamState.fromRouteInformation(routeInformation);
@@ -225,7 +175,7 @@ void main() {
       expect(pages[0].child, isA<CalendarRoot>());
       expect(
         pages[1].key,
-        const ValueKey<String>('daily_os_next_shutdown_2026-05-26'),
+        const ValueKey<String>('daily_os_next_plan_2026-05-26'),
       );
     });
 
@@ -233,7 +183,9 @@ void main() {
       '/calendar/review/2026-05-26',
       // The old refine page is gone; its links land on the calendar.
       '/calendar/refine/2026-05-26',
-      '/calendar/shutdown/not-a-date',
+      // So is Shutdown: its old links land on the calendar.
+      '/calendar/shutdown/2026-05-26',
+      '/calendar/plan/not-a-date',
     ]) {
       test('ignores invalid DailyOS Next route $path', () {
         final routeInformation = RouteInformation(uri: Uri.parse(path));
@@ -248,6 +200,7 @@ void main() {
     glados.Glados3(
       glados.AnyUtils(glados.any).choose(const ['calendar', 'cal', 'journal']),
       glados.AnyUtils(glados.any).choose(const [
+        'plan',
         'refine',
         'commit',
         'shutdown',
@@ -323,25 +276,6 @@ void main() {
       );
       expect(container.read(dayPlannerChatOpenProvider), isTrue);
       expect(beamed, ['/calendar']);
-    });
-
-    testWidgets('DailyOS route resolves shutdown target for the date', (
-      tester,
-    ) async {
-      await tester.pumpWidget(
-        _wrapRouteChild(
-          _routeChildFor('/calendar/shutdown/2026-05-26', mockBuildContext),
-          overrides: [
-            currentDraftPlanProvider.overrideWith(
-              (ref, date) async => _drafted(),
-            ),
-          ],
-        ),
-      );
-      await tester.pump();
-      await tester.pump();
-
-      expect(find.byType(ShutdownPage), findsOneWidget);
     });
   });
 

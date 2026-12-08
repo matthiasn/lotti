@@ -3614,8 +3614,6 @@
   "dailyOsNextCapturesPanelTitle": "Captures",
   "dailyOsNextCaptureVoiceButtonReset": "Start over",
   "dailyOsNextCategoryFilterAll": "All categories",
-  "dailyOsNextCommitDone": "Plan committed",
-  "dailyOsNextCommitFailed": "The plan couldn't be committed.",
   "dailyOsNextDayAgentStatusAttention": "Needs attention",
   "@dailyOsNextDayAgentStatusAttention": {
     "description": "Day-header chip when the day agent raised attentionNeeded."
@@ -3664,7 +3662,6 @@
   "dailyOsNextDayRelationYesterday": "Yesterday",
   "dailyOsNextDayTitle": "Your day",
   "dailyOsNextDayWhyChipLabel": "Why",
-  "dailyOsNextDayWrapUpCta": "Wrap up",
   "dailyOsNextDraftingRetry": "Try again",
   "dailyOsNextEditTitleHint": "Edit title",
   "dailyOsNextGenericError": "Something went wrong. Try again in a moment.",
@@ -3693,69 +3690,6 @@
   "dailyOsNextRefineDiffMoved": "Moved",
   "dailyOsNextRefineDiffNewTask": "New task",
   "dailyOsNextRenameFailed": "Couldn't rename — try again.",
-  "dailyOsNextReviewLooksGood": "Looks good",
-  "dailyOsNextShutdownCarryoverDrop": "Drop",
-  "dailyOsNextShutdownCarryoverDropped": "Dropped",
-  "dailyOsNextShutdownCarryoverEmpty": "Nothing carries forward.",
-  "dailyOsNextShutdownCarryoverNotStarted": "Not started",
-  "dailyOsNextShutdownCarryoverOverline": "Carries forward",
-  "dailyOsNextShutdownCarryoverPickDate": "Pick a date",
-  "dailyOsNextShutdownCarryoverStarted": "Started — {minutes} min logged",
-  "@dailyOsNextShutdownCarryoverStarted": {
-    "placeholders": {
-      "minutes": {
-        "type": "int",
-        "example": "40"
-      }
-    }
-  },
-  "dailyOsNextShutdownCarryoverTomorrow": "Tomorrow",
-  "dailyOsNextShutdownCloseDay": "Close the day",
-  "dailyOsNextShutdownCompletedDoneToday": "Done today",
-  "dailyOsNextShutdownCompletedEmpty": "Nothing recorded for this day yet.",
-  "dailyOsNextShutdownCompletedOverline": "What you did",
-  "dailyOsNextShutdownCompletedSessions": "{count, plural, =1{1 session} other{{count} sessions}}",
-  "@dailyOsNextShutdownCompletedSessions": {
-    "placeholders": {
-      "count": {
-        "type": "int",
-        "example": "3"
-      }
-    }
-  },
-  "dailyOsNextShutdownMetricEnergy": "Energy",
-  "dailyOsNextShutdownMetricEnergyDelta": "{delta} vs. week",
-  "@dailyOsNextShutdownMetricEnergyDelta": {
-    "placeholders": {
-      "delta": {
-        "type": "String",
-        "example": "⬆ 0.6"
-      }
-    }
-  },
-  "dailyOsNextShutdownMetricEnergyNoRatings": "Rate sessions to see it",
-  "dailyOsNextShutdownMetricFlow": "Flow sessions",
-  "dailyOsNextShutdownMetricFocus": "Focus time",
-  "dailyOsNextShutdownMetricSwitches": "Context switches",
-  "dailyOsNextShutdownMetricSwitchesAvg": "avg {avg} this week",
-  "@dailyOsNextShutdownMetricSwitchesAvg": {
-    "placeholders": {
-      "avg": {
-        "type": "String",
-        "example": "8.0"
-      }
-    }
-  },
-  "dailyOsNextShutdownReflectionOverline": "One-line reflection",
-  "dailyOsNextShutdownReflectionPlaceholder": "e.g., morning was sharp, afternoon dragged after coffee with Sarah ran long.",
-  "dailyOsNextShutdownReflectionPrompt": "How did today land? (This feeds tomorrow's draft.)",
-  "dailyOsNextShutdownReflectionSave": "Save",
-  "dailyOsNextShutdownReflectionSpeak": "Speak it",
-  "dailyOsNextShutdownReflectionThanks": "Saved — it goes into tomorrow's note.",
-  "dailyOsNextShutdownTitle": "Close out the day",
-  "dailyOsNextShutdownTomorrowError": "The note for tomorrow couldn't be written.",
-  "dailyOsNextShutdownTomorrowNoProvider": "Set up an AI provider to get a note for tomorrow.",
-  "dailyOsNextShutdownTomorrowOverline": "For tomorrow",
   "dailyOsNextTimelineActual": "Actual",
   "dailyOsNextTimelineArrange": "Arrange blocks",
   "dailyOsNextTimelineArrangeShort": "Arrange",
@@ -3807,7 +3741,6 @@
     }
   },
   "dailyOsNextTimeSpentTitle": "Today so far",
-  "dailyOsNextUncommitFailed": "Couldn't undo — the plan stays committed.",
   "dailyOsNextWeekStripNextWeek": "Next week",
   "dailyOsNextWeekStripPreviousWeek": "Previous week",
   "dailyOsNextWeekStripSelectDay": "Select {date}",

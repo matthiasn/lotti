@@ -93,17 +93,6 @@
       }
     },
     {
-      "id": "daily-os/shutdown",
-      "title": "Daily OS end-of-day shutdown",
-      "sourceTest": "test/features/daily_os_next/ui/pages/day_page_screenshots_test.dart",
-      "variants": {
-        "mobile-light": "daily_os_shutdown_mobile_light.png",
-        "mobile-dark": "daily_os_shutdown_mobile_dark.png",
-        "desktop-light": "daily_os_shutdown_desktop_light.png",
-        "desktop-dark": "daily_os_shutdown_desktop_dark.png"
-      }
-    },
-    {
       "id": "settings/home",
       "title": "Settings home",
       "sourceTest": "test/features/settings/ui/settings_home_screenshots_test.dart",

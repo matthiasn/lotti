@@ -97,19 +97,6 @@
       "status": "verified"
     },
     {
-      "id": "daily-os-shutdown",
-      "title": "Daily OS shutdown",
-      "kind": "route-page",
-      "source": "lib/beamer/locations/calendar_location.dart",
-      "sourcePattern": "'/calendar/shutdown/:date'",
-      "locator": "/calendar/shutdown/:date",
-      "routes": [
-        "/calendar/shutdown/:date"
-      ],
-      "page": "plan-and-capture/daily-os",
-      "status": "verified"
-    },
-    {
       "id": "projects-list",
       "title": "Projects list",
       "kind": "route-page",

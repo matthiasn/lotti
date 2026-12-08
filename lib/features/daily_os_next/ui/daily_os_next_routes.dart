@@ -1,10 +1,6 @@
-/// The deep-linkable sub-surfaces of Daily OS Next. Each value maps to a
-/// `/calendar/<name>/<date>` route the day flow can push to (refine the
-/// plan, run the evening shutdown, plan the day in the evening chat).
-/// Committing has no page: "Looks good" commits in place on the Day surface.
-/// Daily OS deep links: the day's shutdown, and the day with its planning
-/// chat open (`plan`).
-enum DailyOsNextRouteTarget { shutdown, plan }
+/// Daily OS deep links, each a `/calendar/<name>/<date>` route: the day with
+/// its planning chat open (`plan`).
+enum DailyOsNextRouteTarget { plan }
 
 /// Builds the deep-link path for [target] on the local calendar day [date],
 /// e.g. `/calendar/plan/2026-06-16`.

@@ -8,7 +8,7 @@ import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_capture_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_parser.dart';
-import 'package:lotti/features/daily_os_next/agents/service/day_agent_shutdown_service.dart';
+import 'package:lotti/features/daily_os_next/agents/service/day_leftovers.dart';
 import 'package:lotti/utils/daily_os_preferences_keys.dart';
 
 /// How much of a day's planning chat a wake replays besides the turn it
@@ -30,6 +30,7 @@ class DayChatContext {
     this.availableMinutes,
     this.preferredName,
     this.plan,
+    this.planLive = false,
   });
 
   /// The user's words this wake answers, oldest first.
@@ -96,6 +97,11 @@ class DayChatContext {
   ///   `dayPlanned`, it comes from [fitsAvailable];
   /// - a block with a `userTime`, the time they gave it, starts then.
   String? checkDraft(Map<String, dynamic> args) {
+    if (planLive) {
+      return 'Error: this plan is live (`planLive` is true): change it with '
+          'propose_plan_diff, which the user accepts in the chat. Do not '
+          'redraft it.';
+    }
     // Read as the writer reads it — models send the array JSON-encoded in a
     // string too. What it cannot read, the writer refuses in its own words.
     final List<Object?> raw;
@@ -203,8 +209,10 @@ class DayChatContext {
   /// The day plan as it stands, when there is one.
   final DayPlanEntity? plan;
 
-  /// Whether the plan is committed, so changes go through a proposal.
-  bool get planCommitted => plan?.data.status is DayPlanStatusCommitted;
+  /// Whether the plan is the one being lived — its day has begun, or it was
+  /// committed before sign-off was removed — so the chat changes it only
+  /// through a proposal the user accepts, never by redrafting it.
+  final bool planLive;
 
   Map<String, Object?> toJson() {
     final plan = this.plan;
@@ -236,7 +244,7 @@ class DayChatContext {
         for (final category in categories)
           {'id': category.id, 'name': category.name},
       ],
-      'planCommitted': planCommitted,
+      'planLive': planLive,
       'plan': plan == null
           ? null
           : {
@@ -266,13 +274,11 @@ class DayAgentChatContextService {
     required this.agentRepository,
     required this.journalDb,
     required this.settingsDb,
-    required this.shutdownService,
   });
 
   final AgentRepository agentRepository;
   final JournalDb journalDb;
   final SettingsDb settingsDb;
-  final DayAgentShutdownService shutdownService;
 
   /// The chat context of the day agent [agentId] for [planDate], answering
   /// the user turns [pendingMessageIds], around the current [plan] and the
@@ -309,6 +315,12 @@ class DayAgentChatContextService {
       availableMinutes: availableMinutes,
       preferredName: await _preferredName(),
       plan: plan,
+      // Once its day has begun a plan is the one being lived, so the chat
+      // proposes changes to it rather than redrafting it.
+      planLive:
+          plan != null &&
+          (!localDay(planDate).isAfter(localDay(now)) ||
+              plan.data.status is DayPlanStatusCommitted),
     );
   }
 
@@ -366,10 +378,10 @@ class DayAgentChatContextService {
   ) async {
     final previous = DateTime(planDate.year, planDate.month, planDate.day - 1);
     if (previous.isAfter(now)) return const [];
-    final day = await shutdownService.shutdownDay(previous);
-    return [
-      for (final item in day.carryover)
-        (taskId: item.taskId, title: item.title),
-    ];
+    return dayLeftovers(
+      agentRepository: agentRepository,
+      journalDb: journalDb,
+      day: previous,
+    );
   }
 }

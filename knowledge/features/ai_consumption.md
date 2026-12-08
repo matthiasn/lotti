@@ -105,7 +105,6 @@ rather than wiring `captureStream` themselves. Its callers are:
 - the goal check-in digest and compaction
 - onboarding task structuring
 - system-health findings
-- the Daily OS tomorrow note
 
 Each caller supplies only a `OneShotGenerationAttribution`: work type, trigger,
 automation, captured context and, when it has them, category and task. The

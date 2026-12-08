@@ -2547,8 +2547,6 @@
   "dailyOsNextCapturesPanelTitle": "Capturas",
   "dailyOsNextCaptureVoiceButtonReset": "Recomeçar",
   "dailyOsNextCategoryFilterAll": "Todas as categorias",
-  "dailyOsNextCommitDone": "Plano confirmado",
-  "dailyOsNextCommitFailed": "Não foi possível confirmar o plano.",
   "dailyOsNextDayAgentStatusAttention": "Precisa de atenção",
   "dailyOsNextDayAgentStatusDayClosed": "Dia encerrado",
   "dailyOsNextDayAgentStatusWorking": "A planear…",
@@ -2580,7 +2578,6 @@
   "dailyOsNextDayRelationYesterday": "Ontem",
   "dailyOsNextDayTitle": "O teu dia",
   "dailyOsNextDayWhyChipLabel": "Por quê",
-  "dailyOsNextDayWrapUpCta": "Concluir",
   "dailyOsNextDraftingRetry": "Tente novamente",
   "dailyOsNextEditTitleHint": "Editar título",
   "dailyOsNextGenericError": "Algo deu errado. Tente novamente em alguns instantes.",
@@ -2609,53 +2606,6 @@
   "dailyOsNextRefineDiffMoved": "Movido",
   "dailyOsNextRefineDiffNewTask": "Nova tarefa",
   "dailyOsNextRenameFailed": "Não foi possível renomear. Tente novamente.",
-  "dailyOsNextReviewLooksGood": "Parece bom",
-  "dailyOsNextShutdownCarryoverDrop": "Soltar",
-  "dailyOsNextShutdownCarryoverDropped": "Caiu",
-  "dailyOsNextShutdownCarryoverEmpty": "Nada a transferir.",
-  "dailyOsNextShutdownCarryoverNotStarted": "Não iniciado",
-  "dailyOsNextShutdownCarryoverOverline": "Fica para depois",
-  "dailyOsNextShutdownCarryoverPickDate": "Escolha uma data",
-  "dailyOsNextShutdownCarryoverStarted": "Iniciado — {minutes} min registrados",
-  "dailyOsNextShutdownCarryoverTomorrow": "Amanhã",
-  "dailyOsNextShutdownCloseDay": "Fechar o dia",
-  "dailyOsNextShutdownCompletedDoneToday": "Concluído hoje",
-  "dailyOsNextShutdownCompletedEmpty": "Ainda não há nada registrado para este dia.",
-  "dailyOsNextShutdownCompletedOverline": "O que fizeste",
-  "dailyOsNextShutdownCompletedSessions": "{count, plural, =1{1 sessão} other{{count} sessões}}",
-  "dailyOsNextShutdownMetricEnergy": "Energia",
-  "dailyOsNextShutdownMetricEnergyDelta": "{delta} vs. semana",
-  "@dailyOsNextShutdownMetricEnergyDelta": {
-    "placeholders": {
-      "delta": {
-        "type": "String",
-        "example": "⬆ 0.6"
-      }
-    }
-  },
-  "dailyOsNextShutdownMetricEnergyNoRatings": "Avalie as sessões para ver a energia",
-  "dailyOsNextShutdownMetricFlow": "Sessões de flow",
-  "dailyOsNextShutdownMetricFocus": "Tempo de foco",
-  "dailyOsNextShutdownMetricSwitches": "Trocas de contexto",
-  "dailyOsNextShutdownMetricSwitchesAvg": "média {avg} esta semana",
-  "@dailyOsNextShutdownMetricSwitchesAvg": {
-    "placeholders": {
-      "avg": {
-        "type": "String",
-        "example": "8.0"
-      }
-    }
-  },
-  "dailyOsNextShutdownReflectionOverline": "Reflexão em uma linha",
-  "dailyOsNextShutdownReflectionPlaceholder": "por exemplo, a manhã foi nítida, a tarde arrastada depois do café com Sarah demorou muito.",
-  "dailyOsNextShutdownReflectionPrompt": "Como hoje pousou? (Isso alimenta o rascunho de amanhã.)",
-  "dailyOsNextShutdownReflectionSave": "Salvar",
-  "dailyOsNextShutdownReflectionSpeak": "Fale",
-  "dailyOsNextShutdownReflectionThanks": "Salvo — entra na nota para amanhã.",
-  "dailyOsNextShutdownTitle": "Encerre o dia",
-  "dailyOsNextShutdownTomorrowError": "Não foi possível escrever a nota para amanhã.",
-  "dailyOsNextShutdownTomorrowNoProvider": "Configure um provedor de IA para receber uma nota para amanhã.",
-  "dailyOsNextShutdownTomorrowOverline": "Para amanhã",
   "dailyOsNextTimelineActual": "Real",
   "dailyOsNextTimelineArrange": "Organizar blocos",
   "dailyOsNextTimelineArrangeShort": "Organizar",
@@ -2707,7 +2657,6 @@
     }
   },
   "dailyOsNextTimeSpentTitle": "Hoje até agora",
-  "dailyOsNextUncommitFailed": "Não foi possível desfazer: o plano continua confirmado.",
   "dailyOsNextWeekStripNextWeek": "Próxima semana",
   "dailyOsNextWeekStripPreviousWeek": "Semana anterior",
   "dailyOsNextWeekStripSelectDay": "Selecionar {date}",

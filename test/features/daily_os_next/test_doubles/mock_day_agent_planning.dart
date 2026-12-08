@@ -1,8 +1,6 @@
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/utils/date_utils_extension.dart';
 
-import 'mock_day_agent_fixtures.dart';
-
 /// Scripted planning/refine/shutdown half of `MockDayAgent`.
 ///
 /// Owns the plan-diff sequence counter and the pure corpus-filter
@@ -52,50 +50,6 @@ class MockDayAgentPlanning {
   }) async {
     await Future<void>.delayed(triageLatency);
     return originalPlan;
-  }
-
-  /// User verdict: take a committed [plan] back to a draft.
-  Future<DraftPlan> uncommitDay(DraftPlan plan) async {
-    return plan.copyWith(
-      state: DayState.drafted,
-      blocks: [
-        for (final block in plan.blocks)
-          if (block.state == TimeBlockState.committed)
-            block.copyWith(state: TimeBlockState.drafted)
-          else
-            block,
-      ],
-    );
-  }
-
-  /// User verdict: commit [plan].
-  Future<DraftPlan> commitDay(DraftPlan plan) async {
-    await Future<void>.delayed(triageLatency);
-    return plan.copyWith(
-      state: DayState.committed,
-      blocks: [
-        for (final block in plan.blocks)
-          // Drafted blocks read as solid after commit; cal events and
-          // already-committed blocks stay where they are.
-          if (block.state == TimeBlockState.drafted)
-            TimeBlock(
-              id: block.id,
-              title: block.title,
-              start: block.start,
-              end: block.end,
-              type: block.type,
-              state: TimeBlockState.committed,
-              category: block.category,
-              taskId: block.taskId,
-              reason: block.reason,
-              sessionIndex: block.sessionIndex,
-              sessionTotal: block.sessionTotal,
-              location: block.location,
-            )
-          else
-            block,
-      ],
-    );
   }
 
   /// Renames a standalone block in place.
@@ -209,98 +163,6 @@ class MockDayAgentPlanning {
           else
             item,
       ],
-    );
-  }
-
-  /// Tool: `surface_shutdown_data`.
-  Future<
-    ({
-      List<CompletedItem> completed,
-      List<CarryoverItem> carryover,
-      ShutdownMetrics metrics,
-    })
-  >
-  surfaceShutdownData({required DateTime forDate}) async {
-    await Future<void>.delayed(summarizeLatency);
-    return (
-      completed: const [
-        CompletedItem(
-          taskId: 't_deck_review',
-          title: 'Deck review — Q2 leadership update',
-          category: mockWorkCategory,
-          durationMinutes: 95,
-          sessionCount: 2,
-          doneToday: true,
-        ),
-        CompletedItem(
-          title: 'Morning run · 5km',
-          category: mockHealthCategory,
-          durationMinutes: 28,
-          sessionCount: 1,
-          doneToday: false,
-        ),
-      ],
-      carryover: [
-        CarryoverItem(
-          taskId: 't_onboarding_doc',
-          title: 'Finish the Onboarding doc',
-          category: mockWorkCategory,
-          loggedMinutes: 40,
-          suggestedDate: DateTime(forDate.year, forDate.month, forDate.day + 1),
-        ),
-        CarryoverItem(
-          taskId: 't_invoices',
-          title: 'Review outstanding invoices',
-          category: mockWorkCategory,
-          loggedMinutes: 0,
-          suggestedDate: DateTime(forDate.year, forDate.month, forDate.day + 1),
-        ),
-      ],
-      metrics: const ShutdownMetrics(
-        focusMinutes: 215,
-        flowSessions: 3,
-        contextSwitches: 5,
-        contextSwitchesWeekAvg: 8,
-        energyScore: 7.4,
-        energyDeltaVsWeek: 0.6,
-      ),
-    );
-  }
-
-  /// Tool: `record_reflection`.
-  Future<void> recordReflection({
-    required DateTime forDate,
-    required String text,
-  }) async {
-    await Future<void>.delayed(triageLatency);
-  }
-
-  /// The scripted reflection entry id for [forDate].
-  Future<String> ensureReflectionEntry({required DateTime forDate}) async {
-    await Future<void>.delayed(triageLatency);
-    return 'reflection-${forDate.year}-${forDate.month}-${forDate.day}';
-  }
-
-  /// Tool: `record_carryover_decision`.
-  Future<void> recordCarryoverDecision({
-    required DateTime forDate,
-    required String taskId,
-    required CarryoverAction action,
-    DateTime? when,
-  }) async {
-    await Future<void>.delayed(triageLatency);
-  }
-
-  /// Tool: `generate_tomorrow_note`.
-  Future<TomorrowNote> generateTomorrowNote({
-    required DateTime forDate,
-  }) async {
-    await Future<void>.delayed(summarizeLatency);
-    return const TomorrowNote(
-      body:
-          "You started the Onboarding doc and stopped 40m in. I'll start "
-          'the draft with it placed in your morning, alongside the '
-          'carryover, and ask if you want to keep that.',
     );
   }
 }

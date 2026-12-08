@@ -49,7 +49,6 @@ void main() {
       expect(copy.scheduledMinutes, original.scheduledMinutes);
       expect(copy.actualBlocks, original.actualBlocks);
       expect(copy.agendaItems, original.agendaItems);
-      expect(copy.state, original.state);
     });
 
     test('replaces only the supplied fields and keeps the rest', () {
@@ -93,7 +92,6 @@ void main() {
         scheduledMinutes: 60,
         actualBlocks: [newBlock],
         agendaItems: const [newAgenda],
-        state: DayState.committed,
       );
 
       expect(updated.dayDate, newDate);
@@ -103,12 +101,10 @@ void main() {
       expect(updated.scheduledMinutes, 60);
       expect(updated.actualBlocks, hasLength(1));
       expect(updated.agendaItems, hasLength(1));
-      expect(updated.state, DayState.committed);
 
       // The original is untouched (DraftPlan is immutable).
       expect(original.dayDate, DateTime(2026, 5, 25));
       expect(original.blocks, isEmpty);
-      expect(original.state, DayState.drafted);
     });
   });
 
@@ -362,16 +358,10 @@ void main() {
         PlanDiffChangeDecision.values.map((e) => e.name),
         ['pending', 'accepted', 'rejected'],
       );
-      expect(
-        CarryoverAction.values.map((e) => e.name),
-        ['tomorrow', 'pickDate', 'drop'],
-      );
     });
   });
 
   group('value-object field contracts', () {
-    const cat = DayAgentCategory(id: 'c1', name: 'Deep', colorHex: '3B82F6');
-
     test('PlanDiff carries its changes and the post-apply plan', () {
       final updated = DraftPlan(
         dayDate: DateTime(2024, 3, 15),
@@ -387,53 +377,6 @@ void main() {
       );
       expect(diff.updatedPlan.scheduledMinutes, 60);
       expect(diff.changes, isEmpty);
-    });
-
-    test('Shutdown models: metrics, completed/carryover items, note', () {
-      const metrics = ShutdownMetrics(
-        focusMinutes: 240,
-        flowSessions: 3,
-        contextSwitches: 12,
-        contextSwitchesWeekAvg: 15.5,
-        energyScore: 7.5,
-        energyDeltaVsWeek: 0.5,
-      );
-      expect(metrics.focusMinutes, 240);
-      expect(metrics.energyDeltaVsWeek, 0.5);
-
-      // Unmeasured metrics stay null rather than defaulting to zero: zero
-      // energy would read as a measurement.
-      const unmeasured = ShutdownMetrics(
-        focusMinutes: 0,
-        flowSessions: 0,
-        contextSwitches: 0,
-      );
-      expect(unmeasured.contextSwitchesWeekAvg, isNull);
-      expect(unmeasured.energyScore, isNull);
-      expect(unmeasured.energyDeltaVsWeek, isNull);
-
-      const completedItem = CompletedItem(
-        title: 'Ship release',
-        category: cat,
-        durationMinutes: 90,
-        sessionCount: 2,
-        doneToday: true,
-      );
-      expect(completedItem.taskId, isNull);
-      expect(completedItem.sessionCount, 2);
-
-      final carryover = CarryoverItem(
-        taskId: 't2',
-        title: 'Write docs',
-        category: cat,
-        loggedMinutes: 40,
-        suggestedDate: DateTime(2026, 10, 4),
-      );
-      expect(carryover.loggedMinutes, 40);
-      expect(carryover.suggestedDate, DateTime(2026, 10, 4));
-
-      const note = TomorrowNote(body: 'Start with the deck.');
-      expect(note.body, isNotEmpty);
     });
   });
 }

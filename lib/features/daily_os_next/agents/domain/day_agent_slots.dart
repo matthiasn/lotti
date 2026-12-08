@@ -31,12 +31,6 @@ String dayAgentPlanEntityId(String dayId) => 'day_agent_plan:$dayId';
 /// latent identity-recreation hazard, precedented and accepted).
 String dayAgentSummaryEntityId(String dayId) => 'day_agent_summary:$dayId';
 
-/// Deterministic agent-entity ID for the Shutdown "For tomorrow" note keyed
-/// by [dayId] — one register per day, rewritten in place when the day's facts
-/// change.
-String dayAgentTomorrowNoteEntityId(String dayId) =>
-    'day_agent_tomorrow_note:$dayId';
-
 /// Deterministic agent-entity ID for the evening plan made for [dayId] — one
 /// register per planned day.
 String eveningPlanEntityId(String dayId) => 'evening_plan:$dayId';

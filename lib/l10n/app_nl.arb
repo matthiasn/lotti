@@ -2547,8 +2547,6 @@
   "dailyOsNextCapturesPanelTitle": "Opnames",
   "dailyOsNextCaptureVoiceButtonReset": "Overnieuw beginnen",
   "dailyOsNextCategoryFilterAll": "Alle categorieën",
-  "dailyOsNextCommitDone": "Plan vastgelegd",
-  "dailyOsNextCommitFailed": "Het plan kon niet worden vastgelegd.",
   "dailyOsNextDayAgentStatusAttention": "Vraagt aandacht",
   "dailyOsNextDayAgentStatusDayClosed": "Dag afgesloten",
   "dailyOsNextDayAgentStatusWorking": "Bezig met plannen…",
@@ -2580,7 +2578,6 @@
   "dailyOsNextDayRelationYesterday": "Gisteren",
   "dailyOsNextDayTitle": "Jouw dag",
   "dailyOsNextDayWhyChipLabel": "Waarom",
-  "dailyOsNextDayWrapUpCta": "Afsluiten",
   "dailyOsNextDraftingRetry": "Probeer het opnieuw",
   "dailyOsNextEditTitleHint": "Titel bewerken",
   "dailyOsNextGenericError": "Er is iets misgegaan.",
@@ -2609,53 +2606,6 @@
   "dailyOsNextRefineDiffMoved": "Verplaatst",
   "dailyOsNextRefineDiffNewTask": "Nieuwe taak",
   "dailyOsNextRenameFailed": "Kon de naam van",
-  "dailyOsNextReviewLooksGood": "Ziet er goed uit",
-  "dailyOsNextShutdownCarryoverDrop": "Laat vallen",
-  "dailyOsNextShutdownCarryoverDropped": "Gedropt",
-  "dailyOsNextShutdownCarryoverEmpty": "Niets om door te schuiven.",
-  "dailyOsNextShutdownCarryoverNotStarted": "Niet begonnen",
-  "dailyOsNextShutdownCarryoverOverline": "Schuift door",
-  "dailyOsNextShutdownCarryoverPickDate": "Kies een datum",
-  "dailyOsNextShutdownCarryoverStarted": "Begonnen — {minutes} min vastgelegd",
-  "dailyOsNextShutdownCarryoverTomorrow": "Morgen",
-  "dailyOsNextShutdownCloseDay": "Sluit de dag",
-  "dailyOsNextShutdownCompletedDoneToday": "Vandaag afgerond",
-  "dailyOsNextShutdownCompletedEmpty": "Nog niets vastgelegd voor deze dag.",
-  "dailyOsNextShutdownCompletedOverline": "Wat je gedaan hebt",
-  "dailyOsNextShutdownCompletedSessions": "{count, plural, =1{1 sessie} other{{count} sessies}}",
-  "dailyOsNextShutdownMetricEnergy": "Energie",
-  "dailyOsNextShutdownMetricEnergyDelta": "{delta} vs. week",
-  "@dailyOsNextShutdownMetricEnergyDelta": {
-    "placeholders": {
-      "delta": {
-        "type": "String",
-        "example": "⬆ 0.6"
-      }
-    }
-  },
-  "dailyOsNextShutdownMetricEnergyNoRatings": "Beoordeel sessies om dit te zien",
-  "dailyOsNextShutdownMetricFlow": "Flowsessies",
-  "dailyOsNextShutdownMetricFocus": "Focustijd",
-  "dailyOsNextShutdownMetricSwitches": "Contextwisselingen",
-  "dailyOsNextShutdownMetricSwitchesAvg": "avg {avg} deze week",
-  "@dailyOsNextShutdownMetricSwitchesAvg": {
-    "placeholders": {
-      "avg": {
-        "type": "String",
-        "example": "8.0"
-      }
-    }
-  },
-  "dailyOsNextShutdownReflectionOverline": "Reflectie in één regel",
-  "dailyOsNextShutdownReflectionPlaceholder": "Bijvoorbeeld, de ochtend was scherp, de middag gesleept na de koffie met Sarah duurde lang.",
-  "dailyOsNextShutdownReflectionPrompt": "Hoe is vandaag geland? (Dit voedt de tocht van morgen.)",
-  "dailyOsNextShutdownReflectionSave": "Opslaan",
-  "dailyOsNextShutdownReflectionSpeak": "Zeg het",
-  "dailyOsNextShutdownReflectionThanks": "Opgeslagen — gaat mee in de notitie voor morgen.",
-  "dailyOsNextShutdownTitle": "Sluit de dag af",
-  "dailyOsNextShutdownTomorrowError": "De notitie voor morgen kon niet worden geschreven.",
-  "dailyOsNextShutdownTomorrowNoProvider": "Stel een AI-provider in om een notitie voor morgen te krijgen.",
-  "dailyOsNextShutdownTomorrowOverline": "Voor morgen",
   "dailyOsNextTimelineActual": "Werkelijk",
   "dailyOsNextTimelineArrange": "Blokjes ordenen",
   "dailyOsNextTimelineArrangeShort": "Ordenen",
@@ -2707,7 +2657,6 @@
     }
   },
   "dailyOsNextTimeSpentTitle": "Vandaag tot nu toe",
-  "dailyOsNextUncommitFailed": "Ongedaan maken lukte niet — het plan blijft vastgelegd.",
   "dailyOsNextWeekStripNextWeek": "Volgende week",
   "dailyOsNextWeekStripPreviousWeek": "Vorige week",
   "dailyOsNextWeekStripSelectDay": "{date} selecteren",

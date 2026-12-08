@@ -1,5 +1,17 @@
 # Knowledge Bundle Update Log
 
+## 2026-12-08
+* **Removal**: Daily OS Shutdown (`features/daily_os_next/shutdown.md`) — the
+  page, the tomorrow note and the sign-off are gone (ADR 0184); how the day
+  went is told in the day chat and kept with `write_day_summary`.
+* **Update**: [UI surfaces](features/daily_os_next/ui-surfaces.md),
+  [Planning chat](features/daily_os_next/planning-chat.md),
+  [Wake prompt](features/daily_os_next/wake-prompt.md),
+  [Daily OS](features/daily_os_next/overview.md) and
+  [Navigation](architecture/navigation.md) — `planLive` replaces the commit
+  step; on a phone "Plan in chat" docks on the launcher row, the summary
+  scrolls with the timeline and the chat covers the navigation.
+
 ## 2026-12-06
 * **Creation**: [Planning chat](features/daily_os_next/planning-chat.md) —
   each day's plan as a conversation with that day's planner (ADR 0181): the
@@ -250,7 +262,8 @@
   per-provider policy.
 
 ## 2026-10-03
-* **Addition**: [Daily OS Shutdown](features/daily_os_next/shutdown.md) —
+* **Addition**: Daily OS Shutdown (`features/daily_os_next/shutdown.md`,
+  removed on 2026-12-08 with ADR 0184) —
   closing a day from measured facts (recorded time, the plan, session
   ratings), carryover decisions written through triage, the per-day reflection
   entry, and the fingerprint-cached tomorrow note that the next day's draft

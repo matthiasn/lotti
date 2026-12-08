@@ -411,9 +411,8 @@ class DayBlock extends ConsumerWidget {
   final TimeBlock block;
   final bool tracked;
 
-  /// Whether the block ended before now. A planned block still to come is
-  /// what "Looks good" approves, so its title reads at full strength; one
-  /// already past recedes a step. Recorded blocks read at full strength
+  /// Whether the block ended before now. A planned block still to come reads
+  /// at full strength; one already past recedes a step. Recorded blocks read at full strength
   /// either way.
   final bool past;
 
@@ -457,8 +456,12 @@ class DayBlock extends ConsumerWidget {
     final canEdit =
         !tracked && effectiveBlock.type != TimeBlockType.cal && onEdit != null;
     final openEditor = canEdit ? () => onEdit!(effectiveBlock) : null;
-    final isDrafted =
-        !tracked && effectiveBlock.state == TimeBlockState.drafted;
+    // Planned work still ahead of the user, drafted or added through an
+    // accepted change alike: nobody signs a plan off, so the two look one.
+    final isPlanned =
+        !tracked &&
+        (effectiveBlock.state == TimeBlockState.drafted ||
+            effectiveBlock.state == TimeBlockState.committed);
     // A tracked calendar block projects a Lotti event, and an event has one
     // destination: its own page. Nothing else on the lane routes there.
     final eventId = tracked && effectiveBlock.type == TimeBlockType.cal
@@ -557,9 +560,9 @@ class DayBlock extends ConsumerWidget {
       ),
     );
 
-    // Drafted blocks read provisional via a dashed outline; committed
-    // and tracked blocks read solid.
-    final outlined = isDrafted
+    // Planned blocks read provisional via a dashed outline; tracked blocks
+    // read solid.
+    final outlined = isPlanned
         ? DsDashedBorder(
             color: category.withValues(
               alpha: timelinePlannedOutlineAlpha(isLight: isLight),

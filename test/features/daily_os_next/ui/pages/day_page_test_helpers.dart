@@ -28,7 +28,6 @@ const dayPageCategory = DayAgentCategory(
 );
 
 DraftPlan draftedPlan({
-  DayState state = DayState.drafted,
   String title = 'Deep work',
 }) => DraftPlan(
   dayDate: DateTime(2026, 5, 26),
@@ -36,7 +35,6 @@ DraftPlan draftedPlan({
   bands: const [],
   capacityMinutes: 240,
   scheduledMinutes: 120,
-  state: state,
   agendaItems: [
     AgendaItem(
       id: 'item_1',

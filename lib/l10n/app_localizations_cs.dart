@@ -5302,12 +5302,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get dailyOsNextCategoryFilterAll => 'Všechny kategorie';
 
   @override
-  String get dailyOsNextCommitDone => 'Plán potvrzen';
-
-  @override
-  String get dailyOsNextCommitFailed => 'Plán se nepodařilo potvrdit.';
-
-  @override
   String get dailyOsNextDayAgentStatusAttention => 'Vyžaduje pozornost';
 
   @override
@@ -5365,9 +5359,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get dailyOsNextDayWhyChipLabel => 'Proč';
-
-  @override
-  String get dailyOsNextDayWrapUpCta => 'Ukončit';
 
   @override
   String get dailyOsNextDraftingRetry => 'Zkusit znovu';
@@ -5452,121 +5443,6 @@ class AppLocalizationsCs extends AppLocalizations {
       'Přejmenování se nepovedlo — zkus to znovu.';
 
   @override
-  String get dailyOsNextReviewLooksGood => 'Vypadá dobře';
-
-  @override
-  String get dailyOsNextShutdownCarryoverDrop => 'Zahodit';
-
-  @override
-  String get dailyOsNextShutdownCarryoverDropped => 'Zahozeno';
-
-  @override
-  String get dailyOsNextShutdownCarryoverEmpty => 'Nic se nepřesouvá.';
-
-  @override
-  String get dailyOsNextShutdownCarryoverNotStarted => 'Nezahájeno';
-
-  @override
-  String get dailyOsNextShutdownCarryoverOverline => 'Převádí se';
-
-  @override
-  String get dailyOsNextShutdownCarryoverPickDate => 'Vyber datum';
-
-  @override
-  String dailyOsNextShutdownCarryoverStarted(int minutes) {
-    return 'Rozpracováno — zaznamenáno $minutes min';
-  }
-
-  @override
-  String get dailyOsNextShutdownCarryoverTomorrow => 'Zítra';
-
-  @override
-  String get dailyOsNextShutdownCloseDay => 'Uzavřít den';
-
-  @override
-  String get dailyOsNextShutdownCompletedDoneToday => 'Hotovo dnes';
-
-  @override
-  String get dailyOsNextShutdownCompletedEmpty =>
-      'Pro tento den zatím nic nezaznamenáno.';
-
-  @override
-  String get dailyOsNextShutdownCompletedOverline => 'Co jsi udělal';
-
-  @override
-  String dailyOsNextShutdownCompletedSessions(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count relací',
-      few: '$count relace',
-      one: '1 relace',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get dailyOsNextShutdownMetricEnergy => 'Energie';
-
-  @override
-  String dailyOsNextShutdownMetricEnergyDelta(String delta) {
-    return '$delta vs. týden';
-  }
-
-  @override
-  String get dailyOsNextShutdownMetricEnergyNoRatings =>
-      'Ohodnoť relace, abys viděl svou energii';
-
-  @override
-  String get dailyOsNextShutdownMetricFlow => 'Flow relace';
-
-  @override
-  String get dailyOsNextShutdownMetricFocus => 'Čas soustředění';
-
-  @override
-  String get dailyOsNextShutdownMetricSwitches => 'Přepínání kontextu';
-
-  @override
-  String dailyOsNextShutdownMetricSwitchesAvg(String avg) {
-    return 'průměr $avg tento týden';
-  }
-
-  @override
-  String get dailyOsNextShutdownReflectionOverline => 'Jednořádková reflexe';
-
-  @override
-  String get dailyOsNextShutdownReflectionPlaceholder =>
-      'např.: ráno ostré, odpoledne se táhlo po dlouhém kafi se Sarah.';
-
-  @override
-  String get dailyOsNextShutdownReflectionPrompt =>
-      'Jak dnešek dopadl? (Naplní zítřejší návrh.)';
-
-  @override
-  String get dailyOsNextShutdownReflectionSave => 'Uložit';
-
-  @override
-  String get dailyOsNextShutdownReflectionSpeak => 'Řekni to';
-
-  @override
-  String get dailyOsNextShutdownReflectionThanks =>
-      'Uloženo — promítne se do poznámky na zítřek.';
-
-  @override
-  String get dailyOsNextShutdownTitle => 'Uzavřít den';
-
-  @override
-  String get dailyOsNextShutdownTomorrowError =>
-      'Poznámku na zítřek se nepodařilo napsat.';
-
-  @override
-  String get dailyOsNextShutdownTomorrowNoProvider =>
-      'Nastav poskytovatele AI, abys dostal poznámku na zítřek.';
-
-  @override
-  String get dailyOsNextShutdownTomorrowOverline => 'Na zítřek';
-
-  @override
   String get dailyOsNextTimelineActual => 'Skutečnost';
 
   @override
@@ -5622,10 +5498,6 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get dailyOsNextTimeSpentTitle => 'Dnes zatím';
-
-  @override
-  String get dailyOsNextUncommitFailed =>
-      'Vrátit to nešlo — plán zůstává potvrzený.';
 
   @override
   String get dailyOsNextWeekStripNextWeek => 'Příští týden';

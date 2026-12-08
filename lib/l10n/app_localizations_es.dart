@@ -5295,12 +5295,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get dailyOsNextCategoryFilterAll => 'Todas las categorías';
 
   @override
-  String get dailyOsNextCommitDone => 'Plan confirmado';
-
-  @override
-  String get dailyOsNextCommitFailed => 'No se pudo confirmar el plan.';
-
-  @override
   String get dailyOsNextDayAgentStatusAttention => 'Necesita atención';
 
   @override
@@ -5358,9 +5352,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dailyOsNextDayWhyChipLabel => 'Por qué';
-
-  @override
-  String get dailyOsNextDayWrapUpCta => 'Cerrar día';
 
   @override
   String get dailyOsNextDraftingRetry => 'Intentar de nuevo';
@@ -5444,120 +5435,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo renombrar: inténtalo de nuevo.';
 
   @override
-  String get dailyOsNextReviewLooksGood => 'Se ve bien';
-
-  @override
-  String get dailyOsNextShutdownCarryoverDrop => 'Descartar';
-
-  @override
-  String get dailyOsNextShutdownCarryoverDropped => 'Descartado';
-
-  @override
-  String get dailyOsNextShutdownCarryoverEmpty => 'Nada que trasladar.';
-
-  @override
-  String get dailyOsNextShutdownCarryoverNotStarted => 'Sin empezar';
-
-  @override
-  String get dailyOsNextShutdownCarryoverOverline => 'Queda pendiente';
-
-  @override
-  String get dailyOsNextShutdownCarryoverPickDate => 'Elegir fecha';
-
-  @override
-  String dailyOsNextShutdownCarryoverStarted(int minutes) {
-    return 'Empezado — $minutes min registrados';
-  }
-
-  @override
-  String get dailyOsNextShutdownCarryoverTomorrow => 'Mañana';
-
-  @override
-  String get dailyOsNextShutdownCloseDay => 'Cerrar el día';
-
-  @override
-  String get dailyOsNextShutdownCompletedDoneToday => 'Hecho hoy';
-
-  @override
-  String get dailyOsNextShutdownCompletedEmpty =>
-      'Todavía no hay nada registrado para este día.';
-
-  @override
-  String get dailyOsNextShutdownCompletedOverline => 'Lo que hiciste';
-
-  @override
-  String dailyOsNextShutdownCompletedSessions(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count sesiones',
-      one: '1 sesión',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get dailyOsNextShutdownMetricEnergy => 'Energía';
-
-  @override
-  String dailyOsNextShutdownMetricEnergyDelta(String delta) {
-    return '$delta frente a la semana';
-  }
-
-  @override
-  String get dailyOsNextShutdownMetricEnergyNoRatings =>
-      'Valora tus sesiones para verla';
-
-  @override
-  String get dailyOsNextShutdownMetricFlow => 'Sesiones de flujo';
-
-  @override
-  String get dailyOsNextShutdownMetricFocus => 'Tiempo de foco';
-
-  @override
-  String get dailyOsNextShutdownMetricSwitches => 'Cambios de contexto';
-
-  @override
-  String dailyOsNextShutdownMetricSwitchesAvg(String avg) {
-    return 'promedio de $avg esta semana';
-  }
-
-  @override
-  String get dailyOsNextShutdownReflectionOverline => 'Reflexión en una línea';
-
-  @override
-  String get dailyOsNextShutdownReflectionPlaceholder =>
-      'p. ej., la mañana fue ágil, la tarde se hizo larga después del café con Sarah.';
-
-  @override
-  String get dailyOsNextShutdownReflectionPrompt =>
-      '¿Cómo aterrizó hoy? (Alimenta el borrador de mañana.)';
-
-  @override
-  String get dailyOsNextShutdownReflectionSave => 'Guardar';
-
-  @override
-  String get dailyOsNextShutdownReflectionSpeak => 'Háblalo';
-
-  @override
-  String get dailyOsNextShutdownReflectionThanks =>
-      'Guardado — entra en la nota para mañana.';
-
-  @override
-  String get dailyOsNextShutdownTitle => 'Cerrar el día';
-
-  @override
-  String get dailyOsNextShutdownTomorrowError =>
-      'No se pudo escribir la nota para mañana.';
-
-  @override
-  String get dailyOsNextShutdownTomorrowNoProvider =>
-      'Configura un proveedor de IA para recibir una nota para mañana.';
-
-  @override
-  String get dailyOsNextShutdownTomorrowOverline => 'Para mañana';
-
-  @override
   String get dailyOsNextTimelineActual => 'Real';
 
   @override
@@ -5616,10 +5493,6 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get dailyOsNextTimeSpentTitle => 'Hoy hasta ahora';
-
-  @override
-  String get dailyOsNextUncommitFailed =>
-      'No se pudo deshacer: el plan sigue confirmado.';
 
   @override
   String get dailyOsNextWeekStripNextWeek => 'Semana siguiente';

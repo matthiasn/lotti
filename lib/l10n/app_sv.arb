@@ -2548,8 +2548,6 @@
   "dailyOsNextCapturesPanelTitle": "Fångster",
   "dailyOsNextCaptureVoiceButtonReset": "Börja om",
   "dailyOsNextCategoryFilterAll": "Alla kategorier",
-  "dailyOsNextCommitDone": "Planen är satt",
-  "dailyOsNextCommitFailed": "Planen kunde inte sättas.",
   "dailyOsNextDayAgentStatusAttention": "Behöver åtgärdas",
   "dailyOsNextDayAgentStatusDayClosed": "Dagen är stängd",
   "dailyOsNextDayAgentStatusWorking": "Planerar…",
@@ -2581,7 +2579,6 @@
   "dailyOsNextDayRelationYesterday": "Igår",
   "dailyOsNextDayTitle": "Din dag",
   "dailyOsNextDayWhyChipLabel": "Varför",
-  "dailyOsNextDayWrapUpCta": "Avslutning",
   "dailyOsNextDraftingRetry": "Försök igen",
   "dailyOsNextEditTitleHint": "Redigera titeln",
   "dailyOsNextGenericError": "Något gick fel. Försök igen om en stund.",
@@ -2610,53 +2607,6 @@
   "dailyOsNextRefineDiffMoved": "Flyttad",
   "dailyOsNextRefineDiffNewTask": "Ny uppgift",
   "dailyOsNextRenameFailed": "Kunde inte byta namn – försöka igen.",
-  "dailyOsNextReviewLooksGood": "Ser bra ut",
-  "dailyOsNextShutdownCarryoverDrop": "Släpp",
-  "dailyOsNextShutdownCarryoverDropped": "Borttagen",
-  "dailyOsNextShutdownCarryoverEmpty": "Inget att flytta fram.",
-  "dailyOsNextShutdownCarryoverNotStarted": "Inte påbörjad",
-  "dailyOsNextShutdownCarryoverOverline": "Oavslutade uppgifter",
-  "dailyOsNextShutdownCarryoverPickDate": "Välj ett datum",
-  "dailyOsNextShutdownCarryoverStarted": "Påbörjad — {minutes} min registrerad tid",
-  "dailyOsNextShutdownCarryoverTomorrow": "I morgon",
-  "dailyOsNextShutdownCloseDay": "Avsluta dagen",
-  "dailyOsNextShutdownCompletedDoneToday": "Klart i dag",
-  "dailyOsNextShutdownCompletedEmpty": "Inget registrerat för den här dagen ännu.",
-  "dailyOsNextShutdownCompletedOverline": "Vad du gjorde",
-  "dailyOsNextShutdownCompletedSessions": "{count, plural, =1{1 pass} other{{count} pass}}",
-  "dailyOsNextShutdownMetricEnergy": "Energi",
-  "dailyOsNextShutdownMetricEnergyDelta": "{delta} vs. vecka",
-  "@dailyOsNextShutdownMetricEnergyDelta": {
-    "placeholders": {
-      "delta": {
-        "type": "String",
-        "example": "⬆ 0.6"
-      }
-    }
-  },
-  "dailyOsNextShutdownMetricEnergyNoRatings": "Betygsätt pass för att se den",
-  "dailyOsNextShutdownMetricFlow": "Flowpass",
-  "dailyOsNextShutdownMetricFocus": "Fokustid",
-  "dailyOsNextShutdownMetricSwitches": "Kontextbyten",
-  "dailyOsNextShutdownMetricSwitchesAvg": "AVG {avg} denna vecka",
-  "@dailyOsNextShutdownMetricSwitchesAvg": {
-    "placeholders": {
-      "avg": {
-        "type": "String",
-        "example": "8.0"
-      }
-    }
-  },
-  "dailyOsNextShutdownReflectionOverline": "Reflektion på en rad",
-  "dailyOsNextShutdownReflectionPlaceholder": "t.ex. morgonen var skarp, eftermiddagen släpade ut efter kaffet med Sarah som drog ut på tiden.",
-  "dailyOsNextShutdownReflectionPrompt": "Hur hamnade dagen? (Detta matar morgondagens utkast.)",
-  "dailyOsNextShutdownReflectionSave": "Spara",
-  "dailyOsNextShutdownReflectionSpeak": "Säg det",
-  "dailyOsNextShutdownReflectionThanks": "Sparat — kommer med i anteckningen inför i morgon.",
-  "dailyOsNextShutdownTitle": "Avsluta dagen",
-  "dailyOsNextShutdownTomorrowError": "Anteckningen inför i morgon kunde inte skrivas.",
-  "dailyOsNextShutdownTomorrowNoProvider": "Konfigurera en AI-leverantör för att få en anteckning inför i morgon.",
-  "dailyOsNextShutdownTomorrowOverline": "Till i morgon",
   "dailyOsNextTimelineActual": "Faktiskt",
   "dailyOsNextTimelineArrange": "Arrangera block",
   "dailyOsNextTimelineArrangeShort": "Ordna",
@@ -2708,7 +2658,6 @@
     }
   },
   "dailyOsNextTimeSpentTitle": "I dag hittills",
-  "dailyOsNextUncommitFailed": "Det gick inte att ångra — planen ligger kvar.",
   "dailyOsNextWeekStripNextWeek": "Nästa vecka",
   "dailyOsNextWeekStripPreviousWeek": "Föregående vecka",
   "dailyOsNextWeekStripSelectDay": "Välj {date}",

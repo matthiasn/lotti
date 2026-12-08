@@ -216,12 +216,6 @@ class DayAgentPlanService {
     itemIndices: itemIndices,
   );
 
-  /// Commit the day's draft plan.
-  Future<DayPlanEntity> commitDay({
-    required String agentId,
-    required String dayId,
-  }) => _editor.commitDay(agentId: agentId, dayId: dayId);
-
   /// Rename a standalone planned block in place.
   Future<DayPlanEntity> renameBlock({
     required String agentId,
@@ -314,12 +308,6 @@ class DayAgentPlanService {
   /// The tasks the planner proposed in the day chat, which wait for the
   /// user's Create or Skip ([DayAgentTaskProposals]).
   DayAgentTaskProposals get taskProposals => _taskProposals;
-
-  /// Revert a committed day plan back to draft.
-  Future<DayPlanEntity> uncommitDay({
-    required String agentId,
-    required String dayId,
-  }) => _editor.uncommitDay(agentId: agentId, dayId: dayId);
 
   /// Updates denormalized planned-block titles for blocks linked to [taskId].
   ///

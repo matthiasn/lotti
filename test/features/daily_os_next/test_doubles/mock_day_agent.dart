@@ -77,12 +77,6 @@ class MockDayAgent implements DayAgentInterface {
   );
 
   @override
-  Future<DraftPlan> commitDay(DraftPlan plan) => _planning.commitDay(plan);
-
-  @override
-  Future<DraftPlan> uncommitDay(DraftPlan plan) => _planning.uncommitDay(plan);
-
-  @override
   Future<DraftPlan> renameBlock({
     required DraftPlan plan,
     required String blockId,
@@ -146,42 +140,4 @@ class MockDayAgent implements DayAgentInterface {
     required DraftPlan plan,
     required String blockId,
   }) async => (plan: plan, taskId: 'task-for-$blockId');
-
-  @override
-  Future<
-    ({
-      List<CompletedItem> completed,
-      List<CarryoverItem> carryover,
-      ShutdownMetrics metrics,
-    })
-  >
-  surfaceShutdownData({required DateTime forDate}) =>
-      _planning.surfaceShutdownData(forDate: forDate);
-
-  @override
-  Future<void> recordReflection({
-    required DateTime forDate,
-    required String text,
-  }) => _planning.recordReflection(forDate: forDate, text: text);
-
-  @override
-  Future<String> ensureReflectionEntry({required DateTime forDate}) =>
-      _planning.ensureReflectionEntry(forDate: forDate);
-
-  @override
-  Future<void> recordCarryoverDecision({
-    required DateTime forDate,
-    required String taskId,
-    required CarryoverAction action,
-    DateTime? when,
-  }) => _planning.recordCarryoverDecision(
-    forDate: forDate,
-    taskId: taskId,
-    action: action,
-    when: when,
-  );
-
-  @override
-  Future<TomorrowNote> generateTomorrowNote({required DateTime forDate}) =>
-      _planning.generateTomorrowNote(forDate: forDate);
 }

@@ -119,7 +119,6 @@ void main() {
 
       expect(draft.blocks, hasLength(1));
       expect(draft.blocks.single.title, 'Deep work');
-      expect(draft.state, DayState.drafted);
 
       // The per-day agent identity was created for real, and the durable job
       // it ran through is on disk, terminal, and succeeded — proving the

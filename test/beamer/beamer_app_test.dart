@@ -14,6 +14,7 @@ import 'package:lotti/beamer/chrome/mobile_activity_island.dart';
 import 'package:lotti/beamer/chrome/sidebar_activity_summary.dart';
 import 'package:lotti/beamer/chrome/sidebar_audio_recording_section.dart';
 import 'package:lotti/beamer/desktop_menu.dart';
+import 'package:lotti/beamer/locations/calendar_location.dart';
 import 'package:lotti/beamer/locations/events_location.dart';
 import 'package:lotti/beamer/locations/goals_location.dart';
 import 'package:lotti/beamer/locations/habits_location.dart';
@@ -919,8 +920,7 @@ void main() {
       );
       expect(find.bySemanticsLabel(onTasks.label), findsOneWidget);
 
-      // Daily OS sits at index 1 and contributes nothing: the menu button
-      // goes back to being alone on the row.
+      // Daily OS sits at index 1 and docks its own step instead.
       index = 1;
       indexController.add(1);
       await tester.pumpAndSettle();
@@ -929,8 +929,12 @@ void main() {
             .widget<MobileNavigationLauncher>(
               find.byType(MobileNavigationLauncher),
             )
-            .pageAction,
-        isNull,
+            .pageAction
+            ?.label,
+        tester
+            .element(find.byType(MobileNavigationLauncher))
+            .messages
+            .dailyOsPlannerChatOpen,
       );
       expect(find.bySemanticsLabel(onTasks.label), findsNothing);
 
@@ -940,7 +944,8 @@ void main() {
 
   testWidgets(
     'every destination whose list floats a create button docks it on the '
-    'launcher instead, and no other destination docks anything',
+    'launcher instead, Daily OS docks the way into its chat, and no other '
+    'destination docks anything',
     (tester) async {
       final indexController = StreamController<int>.broadcast();
       addTearDown(indexController.close);
@@ -973,17 +978,22 @@ void main() {
       final messages = tester
           .element(find.byType(MobileNavigationLauncher))
           .messages;
-      final expected = <int, ({String? label, bool worded})>{
-        0: (label: messages.addActionCreateTask, worded: true),
-        1: (label: null, worded: false),
-        2: (label: messages.projectCreateButton, worded: false),
-        3: (label: messages.agentsCreateGoal, worded: false),
-        4: (label: messages.habitEditorCreateTitle, worded: false),
-        5: (label: null, worded: false),
-        6: (label: messages.relationshipCreateTitle, worded: true),
-        7: (label: messages.createEntryLabel, worded: false),
-        8: (label: messages.eventsNewEvent, worded: false),
-        9: (label: null, worded: false),
+      const add = LottiIcons.add;
+      final expected = <int, ({String? label, bool worded, IconData icon})>{
+        0: (label: messages.addActionCreateTask, worded: true, icon: add),
+        1: (
+          label: messages.dailyOsPlannerChatOpen,
+          worded: true,
+          icon: LottiIcons.chat,
+        ),
+        2: (label: messages.projectCreateButton, worded: false, icon: add),
+        3: (label: messages.agentsCreateGoal, worded: false, icon: add),
+        4: (label: messages.habitEditorCreateTitle, worded: false, icon: add),
+        5: (label: null, worded: false, icon: add),
+        6: (label: messages.relationshipCreateTitle, worded: true, icon: add),
+        7: (label: messages.createEntryLabel, worded: false, icon: add),
+        8: (label: messages.eventsNewEvent, worded: false, icon: add),
+        9: (label: null, worded: false, icon: add),
       };
 
       for (final entry in expected.entries) {
@@ -1004,7 +1014,11 @@ void main() {
           entry.value.label,
           reason: 'destination ${entry.key}',
         );
-        expect(action.icon, LottiIcons.add, reason: 'destination ${entry.key}');
+        expect(
+          action.icon,
+          entry.value.icon,
+          reason: 'destination ${entry.key}',
+        );
         expect(
           action.worded,
           entry.value.worded,
@@ -3593,6 +3607,33 @@ void main() {
     });
   });
 
+  group('calendarRouteShowsDay', () {
+    CalendarLocation calendarLocationFor(String path) =>
+        CalendarLocation(RouteInformation(uri: Uri.parse(path)));
+
+    test('every calendar route shows the day but Time Analysis', () {
+      expect(calendarRouteShowsDay(calendarLocationFor('/calendar')), isTrue);
+      expect(
+        calendarRouteShowsDay(calendarLocationFor('/calendar/plan/2026-06-08')),
+        isTrue,
+      );
+      expect(
+        calendarRouteShowsDay(calendarLocationFor('/calendar/time')),
+        isFalse,
+      );
+    });
+
+    test('no calendar location yet shows the day', () {
+      expect(calendarRouteShowsDay(null), isTrue);
+      expect(
+        calendarRouteShowsDay(
+          _ArbitraryLocation(RouteInformation(uri: Uri.parse('/x/time'))),
+        ),
+        isTrue,
+      );
+    });
+  });
+
   group('projectsRouteHidesBottomNav', () {
     ProjectsLocation projectsLocationFor(String path) =>
         ProjectsLocation(RouteInformation(uri: Uri.parse(path)));
@@ -4684,8 +4725,8 @@ void main() {
       await tester.pump();
       final onTasks = tester.getRect(menuButton);
 
-      // Daily OS (index 1) floats no create action.
-      indexController.add(1);
+      // Insights (index 4) floats no create action.
+      indexController.add(4);
       await tester.pump();
       expect(launcher(tester).pageAction, isNull);
       expect(tester.getRect(menuButton), onTasks);

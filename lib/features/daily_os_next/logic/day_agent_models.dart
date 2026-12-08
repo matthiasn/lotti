@@ -15,12 +15,9 @@
 ///   (`day_agent_plan_models.dart`).
 /// - `PlanDiff` — the planner's proposed changes to a committed plan
 ///   (`day_agent_learning_models.dart`).
-/// - `CompletedItem` / `CarryoverItem` / `ShutdownMetrics` — shutdown &
-///   corpus (`day_agent_shutdown_models.dart`).
 library;
 
 export 'package:lotti/features/daily_os_next/logic/day_agent_capture_models.dart';
 export 'package:lotti/features/daily_os_next/logic/day_agent_learning_models.dart';
 export 'package:lotti/features/daily_os_next/logic/day_agent_plan_models.dart';
-export 'package:lotti/features/daily_os_next/logic/day_agent_shutdown_models.dart';
 export 'package:lotti/features/daily_os_next/logic/day_agent_timeline_models.dart';

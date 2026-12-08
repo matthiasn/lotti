@@ -60,7 +60,8 @@ hosts the conversation:
 
 The pane is the shared `AgentChatView` with its voice-first composer, so the
 chat's recorder is the planning recorder. Changes the planner proposes to a
-committed day wait under the thread as `DiffRow`s with Accept and Reject each.
+live day (one that has begun) wait under the thread as `DiffRow`s with Accept
+and Reject each.
 
 On a wide window it is open beside the day until the user closes it. It
 opens from the Day footer's **Plan in chat**, from the route
@@ -444,8 +445,9 @@ alone, with the words as tooltip and semantics; "Done" keeps its word.
   plus the row inset), so the page's times stand on one vertical. Folded
   ranges are `8 AM–6 PM` on an opaque raised pill.
 - **Blocks.** Ranges write a shared period once (`1:00–2:30 PM`,
-  `formatClockRange`). A planned block still to come reads at full strength —
-  what "Looks good" approves — and one already past recedes a step; its
+  `formatClockRange`). A planned block still to come reads at full strength
+  and one already past recedes a step; drafted and committed blocks share the
+  same dashed outline, since nothing signs a plan off. Its
   category stripe is full strength and its dashed outline is stronger on a
   light canvas (`timelinePlannedOutlineAlpha`). A block too short for its
   time on its own line leads with the time; a recording still running leads
@@ -595,16 +597,26 @@ direct manipulation on planned non-calendar blocks: drag the body to move, or th
 top/bottom handles to resize. Preview motion is optimistic and snaps to
 fifteen-minute increments within the plan day.
 
-The footer carries the day's actions, right-aligned in an `OverflowBar` that
-wraps them onto a second line rather than overflowing at large text sizes or
-beside the docked chat: **Plan in chat** (only while the chat is closed),
-which opens the
-[planning chat](#the-planning-chat), and the day's stage action — *Looks good*
-while drafted, *Wrap up* (the shutdown) once committed — as the large primary
-`DesignSystemButton`, the page's one filled action, in thumb reach on a phone.
-When Daily OS
-has no inference route the footer is instead a single primary
-`DesignSystemButton`, *Set up Daily OS*.
+On desktop the footer carries **Plan in chat** (only while the chat is
+closed), which opens the [planning chat](#the-planning-chat), right-aligned in
+an `OverflowBar`. When Daily OS has no inference route the footer is instead a
+single primary `DesignSystemButton`, *Set up Daily OS*.
+
+**On a phone there is no footer.** The same action sits on the shell's bottom
+launcher row, beside the menu and the front-agent icons:
+`dailyOsDockAction`
+([daily_os_dock_action.dart](../../../lib/features/daily_os_next/ui/daily_os_dock_action.dart))
+returns a worded `MobileNavDockAction` — *Plan in chat*, which only flips
+`dayPlannerChatOpenProvider`, or *Set up Daily OS* without an inference route.
+The shell asks for it only while the calendar route shows the Day
+(`calendarRouteShowsDay`), not on `/calendar/time`. The phone chat is pushed on
+the **root** navigator, so it covers the shell's navigation as well as the day.
+
+On a phone the Day summary is not pinned either: `DayTimeline.header` carries
+it inside the timeline's own scroll, above the toolbar, so it scrolls away and
+the timeline gets the screen. The header's measured extent (`_leadKey`) is
+added when centring on now and kept fixed while pinching to zoom. On a wide
+pane the summary stays pinned above the timeline.
 When the timeline itself receives less height than its toolbar requires, the
 toolbar yields and the scrollable timeline takes the available space.
 
@@ -701,36 +713,15 @@ stored in sentence case in the catalogs and shown as written, with no
 [daily_os_sentence_case_test.dart](../../../test/l10n/daily_os_sentence_case_test.dart)
 fails on any `dailyOs*` catalog value carrying a fully capitalised word.
 
-# Committing the day
+# No sign-off
 
-**"Looks good" is the sign-off.** On a drafted day the footer's stage action
-offers *Looks good*; tapping it calls `DayAgentInterface.commitDay` in place —
-no confirmation page, no timed hold — and refreshes `currentDraftPlanProvider`. A success toast carries a countdown
-**Undo**, which calls `uncommitDay`. Both are user verdicts, never agent tools,
-and both go through `DayAgentPlanService`.
-
-```mermaid
-stateDiagram-v2
-  [*] --> Draft: draft_day_plan
-  Draft --> Committed: Looks good (commitDay)
-  Committed --> Draft: toast Undo (uncommitDay)
-  Draft --> Draft: draft_day_plan from a chat turn
-  Committed --> Committed: proposed change accepted
-```
-
-- **Commit** flips `DayPlanStatus.draft` → `committed` and every `drafted`
-  block to `committed`; the stage action becomes *Wrap up*, and from then on
-  the planner proposes changes instead of redrafting (see
-  [planning chat](planning-chat.md)). Re-committing is a no-op.
-- **Undo** walks it back: `committed` blocks return to `drafted`; blocks already
-  `inProgress`, `completed` or `dropped` keep their state, because they record
-  what happened. Undoing a draft is a no-op.
-- A failed commit shows an error toast and no Undo; a failed Undo says the plan
-  stays committed.
-
-The day used to pass through a separate *Lock it in* page with a one-second
-hold-to-confirm control between *Looks good* and the commit. It repeated the
-agenda the user had just approved and was removed.
+**Nothing signs a day off** ([ADR 0184](../../../docs/adr/0184-a-day-plan-needs-no-sign-off.md)).
+There is no *Looks good* and no *Wrap up*: the user's say over a day is the
+chat, where a day still ahead is redrafted and a day that has begun is changed
+only by proposals the user accepts or rejects (`planLive`, see
+[planning chat](planning-chat.md)). Plans stored as `committed` before the
+change keep their status and count as live. How the day went is told in the
+same chat and kept with `write_day_summary`; there is no Shutdown page.
 
 # The onboarding walkthrough
 

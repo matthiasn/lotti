@@ -5,9 +5,8 @@ import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 /// One-to-one with the §E tool inventory in
 /// `docs/implementation_plans/2026-05-25_day_agent_layer.md`. The capture,
 /// reconcile, plan draft/refine, knowledge, and week-context tools are backed
-/// by the real `DayAgentWorkflow` (`RealDayAgent`); the Shutdown surface by
-/// `DayAgentShutdownService`. Tests use a scripted implementation that lives
-/// under `test/`.
+/// by the real `DayAgentWorkflow` (`RealDayAgent`). Tests use a scripted
+/// implementation that lives under `test/`.
 abstract class DayAgentInterface {
   /// Returns the currently persisted [DraftPlan] for [date], if any.
   /// Used to route directly to the Day view on app open when a plan
@@ -70,19 +69,6 @@ abstract class DayAgentInterface {
     required DraftPlan originalPlan,
     List<int>? itemIndices,
   });
-
-  /// User verdict (UI-only, not an agent tool): toggles the day's
-  /// state from drafted to
-  /// committed. Blocks render solid (no dashed outline) once this
-  /// completes; the agent's role shifts to shepherding (no more
-  /// re-proposals unless the user invokes Refine).
-  Future<DraftPlan> commitDay(DraftPlan plan);
-
-  /// User verdict (UI-only, not an agent tool): takes a committed day back
-  /// to a draft — the Undo on the "Looks good" toast. Committed blocks
-  /// return to drafted; blocks already in progress, done or dropped keep
-  /// their state.
-  Future<DraftPlan> uncommitDay(DraftPlan plan);
 
   /// Renames a **standalone** block (no backing task) in place —
   /// the inline title-edit affordance on Agenda cards and Day blocks.
@@ -148,44 +134,6 @@ abstract class DayAgentInterface {
     required DraftPlan plan,
     required String blockId,
   });
-
-  /// Tool: `surface_shutdown_data`. Returns the three lists the
-  /// Shutdown screen needs: what the day's recorded time went to, the tasks
-  /// meant for it that are still open, and the metrics card payload.
-  Future<
-    ({
-      List<CompletedItem> completed,
-      List<CarryoverItem> carryover,
-      ShutdownMetrics metrics,
-    })
-  >
-  surfaceShutdownData({required DateTime forDate});
-
-  /// Tool: `record_reflection`. Appends the user's typed end-of-day
-  /// reflection to [forDate]'s reflection entry in the journal.
-  Future<void> recordReflection({
-    required DateTime forDate,
-    required String text,
-  });
-
-  /// The id of [forDate]'s reflection entry, created empty if the day has
-  /// none yet — the parent a spoken reflection's recording is linked to.
-  Future<String> ensureReflectionEntry({required DateTime forDate});
-
-  /// Tool: `record_carryover_decision`. Applies what the user chose for a
-  /// task left over from [forDate]: re-place it on the next day, on [when],
-  /// or drop it.
-  Future<void> recordCarryoverDecision({
-    required DateTime forDate,
-    required String taskId,
-    required CarryoverAction action,
-    DateTime? when,
-  });
-
-  /// Tool: `generate_tomorrow_note`. Returns the "For tomorrow" paragraph
-  /// for [forDate], written from the day's facts and reused while they do
-  /// not change.
-  Future<TomorrowNote> generateTomorrowNote({required DateTime forDate});
 }
 
 /// [DayAgentInterface.createTaskForBlock] created the task but could not link

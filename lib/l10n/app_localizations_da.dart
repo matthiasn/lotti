@@ -5219,12 +5219,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get dailyOsNextCategoryFilterAll => 'Alle kategorier';
 
   @override
-  String get dailyOsNextCommitDone => 'Planen ligger fast';
-
-  @override
-  String get dailyOsNextCommitFailed => 'Planen kunne ikke lægges fast.';
-
-  @override
   String get dailyOsNextDayAgentStatusAttention => 'Kræver opmærksomhed';
 
   @override
@@ -5282,9 +5276,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get dailyOsNextDayWhyChipLabel => 'Hvorfor';
-
-  @override
-  String get dailyOsNextDayWrapUpCta => 'Afslutning';
 
   @override
   String get dailyOsNextDraftingRetry => 'Prøv igen';
@@ -5366,120 +5357,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get dailyOsNextRenameFailed => 'Kunne ikke omdøbe — prøve igen.';
 
   @override
-  String get dailyOsNextReviewLooksGood => 'Ser godt ud';
-
-  @override
-  String get dailyOsNextShutdownCarryoverDrop => 'Drop';
-
-  @override
-  String get dailyOsNextShutdownCarryoverDropped => 'Droppet';
-
-  @override
-  String get dailyOsNextShutdownCarryoverEmpty => 'Intet at flytte frem.';
-
-  @override
-  String get dailyOsNextShutdownCarryoverNotStarted => 'Ikke påbegyndt';
-
-  @override
-  String get dailyOsNextShutdownCarryoverOverline => 'Flyttes videre';
-
-  @override
-  String get dailyOsNextShutdownCarryoverPickDate => 'Vælg en dato';
-
-  @override
-  String dailyOsNextShutdownCarryoverStarted(int minutes) {
-    return 'Påbegyndt — $minutes min registreret';
-  }
-
-  @override
-  String get dailyOsNextShutdownCarryoverTomorrow => 'I morgen';
-
-  @override
-  String get dailyOsNextShutdownCloseDay => 'Luk dagen';
-
-  @override
-  String get dailyOsNextShutdownCompletedDoneToday => 'Færdig i dag';
-
-  @override
-  String get dailyOsNextShutdownCompletedEmpty =>
-      'Intet registreret for denne dag endnu.';
-
-  @override
-  String get dailyOsNextShutdownCompletedOverline => 'Hvad du nåede';
-
-  @override
-  String dailyOsNextShutdownCompletedSessions(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count sessioner',
-      one: '1 session',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get dailyOsNextShutdownMetricEnergy => 'Energi';
-
-  @override
-  String dailyOsNextShutdownMetricEnergyDelta(String delta) {
-    return '$delta vs. uge';
-  }
-
-  @override
-  String get dailyOsNextShutdownMetricEnergyNoRatings =>
-      'Bedøm sessioner for at se den';
-
-  @override
-  String get dailyOsNextShutdownMetricFlow => 'Flow-sessioner';
-
-  @override
-  String get dailyOsNextShutdownMetricFocus => 'Fokustid';
-
-  @override
-  String get dailyOsNextShutdownMetricSwitches => 'Kontekstskift';
-
-  @override
-  String dailyOsNextShutdownMetricSwitchesAvg(String avg) {
-    return 'AVG $avg denne uge';
-  }
-
-  @override
-  String get dailyOsNextShutdownReflectionOverline => 'Refleksion på én linje';
-
-  @override
-  String get dailyOsNextShutdownReflectionPlaceholder =>
-      'f.eks. var morgenen skarp, eftermiddagen trak ud efter kaffen med Sarah trak ud.';
-
-  @override
-  String get dailyOsNextShutdownReflectionPrompt =>
-      'Hvordan landede dagen i dag? (Dette fodrer morgendagens udkast.)';
-
-  @override
-  String get dailyOsNextShutdownReflectionSave => 'Gem';
-
-  @override
-  String get dailyOsNextShutdownReflectionSpeak => 'Sig det';
-
-  @override
-  String get dailyOsNextShutdownReflectionThanks =>
-      'Gemt — kommer med i noten til i morgen.';
-
-  @override
-  String get dailyOsNextShutdownTitle => 'Afslutte dagen';
-
-  @override
-  String get dailyOsNextShutdownTomorrowError =>
-      'Noten til i morgen kunne ikke skrives.';
-
-  @override
-  String get dailyOsNextShutdownTomorrowNoProvider =>
-      'Opsæt en AI-udbyder for at få en note til i morgen.';
-
-  @override
-  String get dailyOsNextShutdownTomorrowOverline => 'Til i morgen';
-
-  @override
   String get dailyOsNextTimelineActual => 'Faktisk';
 
   @override
@@ -5532,10 +5409,6 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get dailyOsNextTimeSpentTitle => 'I dag indtil videre';
-
-  @override
-  String get dailyOsNextUncommitFailed =>
-      'Det kunne ikke fortrydes — planen ligger stadig fast.';
 
   @override
   String get dailyOsNextWeekStripNextWeek => 'Næste uge';

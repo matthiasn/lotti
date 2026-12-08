@@ -39,34 +39,22 @@ class DayPage extends ConsumerStatefulWidget {
   ConsumerState<DayPage> createState() => _DayPageState();
 }
 
-/// The day's footer: the way into its planning chat, and once there is a
-/// plan the day's next step — "Looks good" or "Wrap up" — beside it. With
-/// the chat open beside the day only the next step stays, and with nothing
-/// to show the footer is gone. When Daily OS has no inference route the
-/// chat would lead nowhere, so the footer is the one "Set up Daily OS"
-/// action instead.
+/// The day's footer: the way into its planning chat, gone while the chat is
+/// open beside the day. When Daily OS has no inference route the chat would
+/// lead nowhere, so the footer is the one "Set up Daily OS" action instead.
 class _DayFooter extends StatelessWidget {
   const new({
-    required this.draft,
-    required this.hasPlan,
     required this.chatOpen,
     required this.onOpenChat,
     required this.onOpenSetup,
     required this.needsInferenceSetup,
-    required this.onCommit,
-    required this.onShutdown,
   });
-
-  final DraftPlan draft;
-  final bool hasPlan;
 
   /// Whether the chat is open beside the day.
   final bool chatOpen;
   final VoidCallback onOpenChat;
   final VoidCallback onOpenSetup;
   final bool needsInferenceSetup;
-  final VoidCallback onCommit;
-  final VoidCallback onShutdown;
 
   @override
   Widget build(BuildContext context) {
@@ -85,19 +73,8 @@ class _DayFooter extends StatelessWidget {
           key: const Key('daily_os_day_open_planner_chat'),
           label: messages.dailyOsPlannerChatOpen,
           leadingIcon: LottiIcons.chat,
-          // The page's one filled button is the day's next step; without a
-          // plan, talking to the planner is that step.
-          variant: hasPlan
-              ? DesignSystemButtonVariant.secondary
-              : DesignSystemButtonVariant.primary,
           size: DesignSystemButtonSize.large,
           onPressed: onOpenChat,
-        ),
-      if (hasPlan && !needsInferenceSetup)
-        _DayStageAction(
-          draft: draft,
-          onCommit: onCommit,
-          onShutdown: onShutdown,
         ),
     ];
     if (children.isEmpty) return const SizedBox.shrink();
@@ -119,36 +96,6 @@ class _DayFooter extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-}
-
-/// The day's next step, beside the way into the chat: "Looks good" commits
-/// a drafted day (with Undo on its toast); once committed, "Wrap up" opens
-/// the shutdown. Either way it is the page's one filled button — the day's
-/// next step is always its primary action.
-class _DayStageAction extends StatelessWidget {
-  const new({
-    required this.draft,
-    required this.onCommit,
-    required this.onShutdown,
-  });
-
-  final DraftPlan draft;
-  final VoidCallback onCommit;
-  final VoidCallback onShutdown;
-
-  @override
-  Widget build(BuildContext context) {
-    final messages = context.messages;
-    final drafted = draft.state == DayState.drafted;
-    return DesignSystemButton(
-      key: const Key('daily_os_day_stage_action'),
-      label: drafted
-          ? messages.dailyOsNextReviewLooksGood
-          : messages.dailyOsNextDayWrapUpCta,
-      size: DesignSystemButtonSize.large,
-      onPressed: drafted ? onCommit : onShutdown,
     );
   }
 }

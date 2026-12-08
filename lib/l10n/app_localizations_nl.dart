@@ -5237,12 +5237,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dailyOsNextCategoryFilterAll => 'Alle categorieën';
 
   @override
-  String get dailyOsNextCommitDone => 'Plan vastgelegd';
-
-  @override
-  String get dailyOsNextCommitFailed => 'Het plan kon niet worden vastgelegd.';
-
-  @override
   String get dailyOsNextDayAgentStatusAttention => 'Vraagt aandacht';
 
   @override
@@ -5300,9 +5294,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dailyOsNextDayWhyChipLabel => 'Waarom';
-
-  @override
-  String get dailyOsNextDayWrapUpCta => 'Afsluiten';
 
   @override
   String get dailyOsNextDraftingRetry => 'Probeer het opnieuw';
@@ -5383,120 +5374,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get dailyOsNextRenameFailed => 'Kon de naam van';
 
   @override
-  String get dailyOsNextReviewLooksGood => 'Ziet er goed uit';
-
-  @override
-  String get dailyOsNextShutdownCarryoverDrop => 'Laat vallen';
-
-  @override
-  String get dailyOsNextShutdownCarryoverDropped => 'Gedropt';
-
-  @override
-  String get dailyOsNextShutdownCarryoverEmpty => 'Niets om door te schuiven.';
-
-  @override
-  String get dailyOsNextShutdownCarryoverNotStarted => 'Niet begonnen';
-
-  @override
-  String get dailyOsNextShutdownCarryoverOverline => 'Schuift door';
-
-  @override
-  String get dailyOsNextShutdownCarryoverPickDate => 'Kies een datum';
-
-  @override
-  String dailyOsNextShutdownCarryoverStarted(int minutes) {
-    return 'Begonnen — $minutes min vastgelegd';
-  }
-
-  @override
-  String get dailyOsNextShutdownCarryoverTomorrow => 'Morgen';
-
-  @override
-  String get dailyOsNextShutdownCloseDay => 'Sluit de dag';
-
-  @override
-  String get dailyOsNextShutdownCompletedDoneToday => 'Vandaag afgerond';
-
-  @override
-  String get dailyOsNextShutdownCompletedEmpty =>
-      'Nog niets vastgelegd voor deze dag.';
-
-  @override
-  String get dailyOsNextShutdownCompletedOverline => 'Wat je gedaan hebt';
-
-  @override
-  String dailyOsNextShutdownCompletedSessions(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count sessies',
-      one: '1 sessie',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get dailyOsNextShutdownMetricEnergy => 'Energie';
-
-  @override
-  String dailyOsNextShutdownMetricEnergyDelta(String delta) {
-    return '$delta vs. week';
-  }
-
-  @override
-  String get dailyOsNextShutdownMetricEnergyNoRatings =>
-      'Beoordeel sessies om dit te zien';
-
-  @override
-  String get dailyOsNextShutdownMetricFlow => 'Flowsessies';
-
-  @override
-  String get dailyOsNextShutdownMetricFocus => 'Focustijd';
-
-  @override
-  String get dailyOsNextShutdownMetricSwitches => 'Contextwisselingen';
-
-  @override
-  String dailyOsNextShutdownMetricSwitchesAvg(String avg) {
-    return 'avg $avg deze week';
-  }
-
-  @override
-  String get dailyOsNextShutdownReflectionOverline => 'Reflectie in één regel';
-
-  @override
-  String get dailyOsNextShutdownReflectionPlaceholder =>
-      'Bijvoorbeeld, de ochtend was scherp, de middag gesleept na de koffie met Sarah duurde lang.';
-
-  @override
-  String get dailyOsNextShutdownReflectionPrompt =>
-      'Hoe is vandaag geland? (Dit voedt de tocht van morgen.)';
-
-  @override
-  String get dailyOsNextShutdownReflectionSave => 'Opslaan';
-
-  @override
-  String get dailyOsNextShutdownReflectionSpeak => 'Zeg het';
-
-  @override
-  String get dailyOsNextShutdownReflectionThanks =>
-      'Opgeslagen — gaat mee in de notitie voor morgen.';
-
-  @override
-  String get dailyOsNextShutdownTitle => 'Sluit de dag af';
-
-  @override
-  String get dailyOsNextShutdownTomorrowError =>
-      'De notitie voor morgen kon niet worden geschreven.';
-
-  @override
-  String get dailyOsNextShutdownTomorrowNoProvider =>
-      'Stel een AI-provider in om een notitie voor morgen te krijgen.';
-
-  @override
-  String get dailyOsNextShutdownTomorrowOverline => 'Voor morgen';
-
-  @override
   String get dailyOsNextTimelineActual => 'Werkelijk';
 
   @override
@@ -5550,10 +5427,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dailyOsNextTimeSpentTitle => 'Vandaag tot nu toe';
-
-  @override
-  String get dailyOsNextUncommitFailed =>
-      'Ongedaan maken lukte niet — het plan blijft vastgelegd.';
 
   @override
   String get dailyOsNextWeekStripNextWeek => 'Volgende week';

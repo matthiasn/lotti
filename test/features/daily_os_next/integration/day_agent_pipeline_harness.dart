@@ -342,23 +342,6 @@ class DayAgentPipelineHarness {
       domainLogger: domainLogger,
       categoryNameResolver: (_) => null,
     );
-    // Shared by the chat context (yesterday's leftovers) and RealDayAgent;
-    // the pipeline under test never reaches Shutdown itself.
-    final shutdownService = MockDayAgentShutdownService();
-    when(() => shutdownService.shutdownDay(any())).thenAnswer(
-      (_) async => (
-        completed: const <CompletedItem>[],
-        carryover: const <CarryoverItem>[],
-        metrics: const ShutdownMetrics(
-          focusMinutes: 0,
-          flowSessions: 0,
-          contextSwitches: 0,
-          contextSwitchesWeekAvg: 0,
-          energyScore: 0,
-          energyDeltaVsWeek: 0,
-        ),
-      ),
-    );
     final settingsDb = MockSettingsDb();
     when(() => settingsDb.itemByKey(any())).thenAnswer((_) async => null);
     final dayWorkflow = DayAgentWorkflow(
@@ -389,7 +372,6 @@ class DayAgentPipelineHarness {
         agentRepository: agentRepository,
         journalDb: journalDb,
         settingsDb: settingsDb,
-        shutdownService: shutdownService,
       ),
       config: config,
       domainLogger: domainLogger,
@@ -464,7 +446,6 @@ class DayAgentPipelineHarness {
       planService: planService,
       dayAgentService: dayAgentService,
       journalDb: journalDb,
-      shutdownService: shutdownService,
     );
 
     return DayAgentPipelineHarness._(

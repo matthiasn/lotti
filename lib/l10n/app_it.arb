@@ -2548,8 +2548,6 @@
   "dailyOsNextCapturesPanelTitle": "Catture",
   "dailyOsNextCaptureVoiceButtonReset": "Ricomincia",
   "dailyOsNextCategoryFilterAll": "Tutte le categorie",
-  "dailyOsNextCommitDone": "Piano confermato",
-  "dailyOsNextCommitFailed": "Non è stato possibile confermare il piano.",
   "dailyOsNextDayAgentStatusAttention": "Richiede attenzione",
   "dailyOsNextDayAgentStatusDayClosed": "Giornata chiusa",
   "dailyOsNextDayAgentStatusWorking": "Pianificazione…",
@@ -2581,7 +2579,6 @@
   "dailyOsNextDayRelationYesterday": "Ieri",
   "dailyOsNextDayTitle": "La tua giornata",
   "dailyOsNextDayWhyChipLabel": "Perché",
-  "dailyOsNextDayWrapUpCta": "# Wrap up #",
   "dailyOsNextDraftingRetry": "Prova di nuovo",
   "dailyOsNextEditTitleHint": "Modifica del titolo",
   "dailyOsNextGenericError": "C'e' qualcosa che non va, riprova tra un attimo.",
@@ -2610,53 +2607,6 @@
   "dailyOsNextRefineDiffMoved": "Spostato",
   "dailyOsNextRefineDiffNewTask": "Nuova attività",
   "dailyOsNextRenameFailed": "Non poteva rinominare — riprovare.",
-  "dailyOsNextReviewLooksGood": "Va bene",
-  "dailyOsNextShutdownCarryoverDrop": "Goccia",
-  "dailyOsNextShutdownCarryoverDropped": "Gocciato",
-  "dailyOsNextShutdownCarryoverEmpty": "Niente da rimandare.",
-  "dailyOsNextShutdownCarryoverNotStarted": "Non iniziato",
-  "dailyOsNextShutdownCarryoverOverline": "Attività non completate",
-  "dailyOsNextShutdownCarryoverPickDate": "Scegli un appuntamento",
-  "dailyOsNextShutdownCarryoverStarted": "Iniziato — {minutes} min registrati",
-  "dailyOsNextShutdownCarryoverTomorrow": "Domani",
-  "dailyOsNextShutdownCloseDay": "Chiudere il giorno",
-  "dailyOsNextShutdownCompletedDoneToday": "Completato oggi",
-  "dailyOsNextShutdownCompletedEmpty": "Ancora niente di registrato per questo giorno.",
-  "dailyOsNextShutdownCompletedOverline": "Cosa hai fatto",
-  "dailyOsNextShutdownCompletedSessions": "{count, plural, =1{1 sessione} other{{count} sessioni}}",
-  "dailyOsNextShutdownMetricEnergy": "Energia",
-  "dailyOsNextShutdownMetricEnergyDelta": "{delta} vs. settimana",
-  "@dailyOsNextShutdownMetricEnergyDelta": {
-    "placeholders": {
-      "delta": {
-        "type": "String",
-        "example": "⬆ 0.6"
-      }
-    }
-  },
-  "dailyOsNextShutdownMetricEnergyNoRatings": "Valuta le sessioni per vederla",
-  "dailyOsNextShutdownMetricFlow": "Sessioni di flow",
-  "dailyOsNextShutdownMetricFocus": "Tempo di concentrazione",
-  "dailyOsNextShutdownMetricSwitches": "Cambi di contesto",
-  "dailyOsNextShutdownMetricSwitchesAvg": "avg {avg} questa settimana",
-  "@dailyOsNextShutdownMetricSwitchesAvg": {
-    "placeholders": {
-      "avg": {
-        "type": "String",
-        "example": "8.0"
-      }
-    }
-  },
-  "dailyOsNextShutdownReflectionOverline": "Riflessione in una riga",
-  "dailyOsNextShutdownReflectionPlaceholder": "ad esempio, la mattina era affilata, il pomeriggio trascinato dopo il caffè con Sarah ha corso a lungo.",
-  "dailyOsNextShutdownReflectionPrompt": "Come è atterrato oggi? (Questo nutre il progetto di domani.)",
-  "dailyOsNextShutdownReflectionSave": "Salva",
-  "dailyOsNextShutdownReflectionSpeak": "Dillo",
-  "dailyOsNextShutdownReflectionThanks": "Salvato — finisce nella nota per domani.",
-  "dailyOsNextShutdownTitle": "Chiudere il giorno",
-  "dailyOsNextShutdownTomorrowError": "Non è stato possibile scrivere la nota per domani.",
-  "dailyOsNextShutdownTomorrowNoProvider": "Configura un provider di IA per ricevere una nota per domani.",
-  "dailyOsNextShutdownTomorrowOverline": "Per domani",
   "dailyOsNextTimelineActual": "Effettivo",
   "dailyOsNextTimelineArrange": "Blocchi d'arrangiamento",
   "dailyOsNextTimelineArrangeShort": "Organizza",
@@ -2708,7 +2658,6 @@
     }
   },
   "dailyOsNextTimeSpentTitle": "Oggi finora",
-  "dailyOsNextUncommitFailed": "Impossibile annullare: il piano resta confermato.",
   "dailyOsNextWeekStripNextWeek": "Settimana successiva",
   "dailyOsNextWeekStripPreviousWeek": "Settimana precedente",
   "dailyOsNextWeekStripSelectDay": "Seleziona {date}",

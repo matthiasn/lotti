@@ -302,9 +302,9 @@ plus the plan date:
 1. **Facts first** — deterministic, template-rendered planned-versus-recorded
    minutes per category (integer-tenths arithmetic, **never doubles**), named
    block-level misses, plan status, total.
-2. **Then the agent's own contemporaneous day summary** as an `Agent note:` line.
-3. **Then the note the user's Shutdown wrote for the next day**, if any, as a
-   `Note for the next day:` line ([Shutdown](shutdown.md)).
+2. **Then the agent's own contemporaneous day summary** as an `Agent note:` line
+   — written with `write_day_summary`, also from what the user said in the day
+   chat about how the day went.
 
 Facts come exclusively from entities; the note is testimony rendered adjacent for
 self-auditing. **On contradiction the facts line wins.**
