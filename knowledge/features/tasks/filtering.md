@@ -423,14 +423,14 @@ The redesigned browse page preserves the existing non-filter behaviour:
 pull-to-refresh, the create-task FAB
 and auto-assign flow, and `/tasks/:taskId` navigation on row selection.
 
-# The header floats, the search waits behind its glyph
+# The header floats, the search waits behind its glyph on a phone
 
 The task list's header has two states on every layout, and the scroll position
 moves between them rather than a timer:
 
 - **Compact** — `TabSectionTitleRow` alone: the title, a suffix naming what
-  narrows the list, the search glyph and the notification bell. It sits above
-  the scroll view and never moves.
+  narrows the list, the search glyph (phone only) and the notification bell. It
+  sits above the scroll view and never moves.
 - **Expanded** — the title row plus the filter lanes: the mobile saved-filter
   rail, one lane holding the *Filters* chip and the due-date smart views, and
   the active-filter chip row.
@@ -461,8 +461,8 @@ flowchart TB
     Lanes --> Line --> List
   end
   Title --> Scroll
-  Search["DesignSystemSearch(glass) — over the foot of the pane, while focused or holding a query"]
-  Title -- search glyph focuses --> Search
+  Search["DesignSystemSearch(glass) — over the foot of the pane; desktop always, phone while focused or holding a query"]
+  Title -- phone: search glyph focuses --> Search
   Scroll -. scrolls under .-> Search
 ```
 
@@ -471,12 +471,14 @@ sliver paints at the overlap its predecessor leaves, so the line rides the
 lanes' bottom edge while they show and rests under the title row once they are
 gone: both states end in one line that never pops in or out.
 
-**Search waits behind its glyph and floats at the foot of the pane.** The
-field is `DesignSystemSearch(glass: true)` — a backdrop blur behind
-`dsGlassCardFill` and the glass hairline — positioned over the list one step
-above the mobile launcher's row
+**Search floats at the foot of the pane, behind a glyph on a phone and always
+present on desktop.** The field is `DesignSystemSearch(glass: true)` — a
+backdrop blur behind `dsGlassCardFill` and the glass hairline — positioned
+over the list one step above the mobile launcher's row
 (`DesignSystemBottomNavigationBar.occupiedHeight`, so just above the
-keyboard), or above the *Add a task* pill on desktop. It shows on one rule:
+keyboard), or above the *Add a task* pill on desktop. On desktop it is simply
+there — the pane has the room and no keyboard to cover the list — and the
+title row has no glyph. On a phone it shows on one rule:
 
 ```mermaid
 stateDiagram-v2
@@ -487,10 +489,11 @@ stateDiagram-v2
     Hidden --> Shown: a query arrives without focus (restored state, Recents)
 ```
 
-That is `searchFocusNode.hasFocus || state.match.isNotEmpty`, read in the
-page's build — no flag of its own — so a typed query can never be hidden. The
-field stays mounted while hidden (no taps, no semantics), which is what lets
-the glyph and Primary+F be plain focus requests; it rises and fades in over
+That is `searchFocusNode.hasFocus || state.match.isNotEmpty` (on desktop
+`isDesktopLayout` makes it constantly true), read in the page's build — no
+flag of its own — so a typed query can never be hidden. The field stays
+mounted while hidden (no taps, no semantics), which is what lets the glyph and
+Primary+F be plain focus requests; it rises and fades in over
 `MotionDurations.short4`. The glyph wears the activated treatment while a
 query narrows the list, the scroll view dismisses the keyboard on drag, and
 the list ends in a spacer that lets the last row scroll clear of the field.

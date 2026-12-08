@@ -60,7 +60,7 @@ import 'package:material_ui/material_ui.dart';
 part 'tasks_tab_page_active_filters_part.dart';
 part 'tasks_tab_page_chrome_part.dart';
 
-/// The search glyph in the task list's title row, for tests.
+/// The search glyph in the task list's title row on a phone, for tests.
 const Key tasksSearchToggleKey = ValueKey('tasks-search-toggle');
 
 /// Signature for the create-task action invoked by the [TasksTabPage] FAB.
@@ -372,23 +372,30 @@ class _TasksTabPageBodyState extends ConsumerState<_TasksTabPageBody> {
     // The compact state of the header: this row alone stays put above the
     // scroll view. Its top inset (spacing.step3, 8 px) lives in
     // [TabSectionTitleRow].
-    // Search is behind its glyph: the field appears while it has focus or
-    // holds a query — a typed search is never hidden — and the glyph wears
-    // the activated treatment for as long as a query narrows the list.
+    // On a phone search is behind its glyph: the field appears while it has
+    // focus or holds a query — a typed search is never hidden — and the
+    // glyph wears the activated treatment for as long as a query narrows the
+    // list. Desktop has the room and no keyboard to cover the list, so the
+    // field is always there at the foot of the pane and the glyph is gone.
+    final desktop = isDesktopLayout(context);
     final searchFocus = widget.searchFocusNode;
-    final searchVisible = searchFocus.hasFocus || state.match.isNotEmpty;
+    final searchVisible =
+        desktop || searchFocus.hasFocus || state.match.isNotEmpty;
     final titleRow = TabSectionTitleRow(
       title: context.messages.navTabTitleTasks,
-      titleAction: TabHeaderIconButton(
-        key: tasksSearchToggleKey,
-        icon: LottiIcons.search,
-        tooltip: context.messages.searchTasksHint,
-        active: state.match.isNotEmpty,
-        // Tapping it with the field open and empty puts the field away.
-        onPressed: searchFocus.hasFocus
-            ? searchFocus.unfocus
-            : searchFocus.requestFocus,
-      ),
+      titleAction: desktop
+          ? null
+          : TabHeaderIconButton(
+              key: tasksSearchToggleKey,
+              icon: LottiIcons.search,
+              tooltip: context.messages.searchTasksHint,
+              active: state.match.isNotEmpty,
+              // Tapping it with the field open and empty puts the field
+              // away.
+              onPressed: searchFocus.hasFocus
+                  ? searchFocus.unfocus
+                  : searchFocus.requestFocus,
+            ),
       titleTrailing: const NotificationBell(),
       titleSuffix: titleSuffix == null
           ? null

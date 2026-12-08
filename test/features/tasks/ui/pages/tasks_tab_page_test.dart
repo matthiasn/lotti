@@ -2722,13 +2722,44 @@ void main() {
       expect(find.byType(TextField).hitTestable(), findsOneWidget);
     });
 
+    testWidgets('on desktop the search is always at the foot of the pane, '
+        'with no glyph in the title row to open it', (tester) async {
+      await tester.pumpWidget(
+        buildSubject(state: longListState(), desktop: true),
+      );
+      await settleSearch(tester);
+
+      expect(searchToggle, findsNothing);
+      expect(find.byType(TabHeaderIconButton), findsNothing);
+      expect(searchOpacity(tester), 1);
+      expect(find.byType(TextField).hitTestable(), findsOneWidget);
+      expect(searchFocused(tester), isFalse);
+      // Typing works without anyone having opened it first.
+      await tester.enterText(find.byType(TextField), 'needle');
+      expect(fakeController.searchStringCalls, contains('needle'));
+    });
+
+    testWidgets('on desktop an empty search stays put when the list is '
+        'dragged, where a phone puts it away', (tester) async {
+      await tester.pumpWidget(
+        buildSubject(state: longListState(), desktop: true),
+      );
+      await settleSearch(tester);
+      await tester.tap(find.byType(TextField));
+      await settleSearch(tester);
+      expect(searchFocused(tester), isTrue);
+
+      await scrollLanesAway(tester);
+
+      expect(searchOpacity(tester), 1);
+      expect(find.byType(TextField).hitTestable(), findsOneWidget);
+    });
+
     testWidgets('on desktop the search sits one step above the Add-task '
         'pill, with the row to itself', (tester) async {
       await tester.pumpWidget(
         buildSubject(state: longListState(), desktop: true),
       );
-      await tester.pump();
-      await tester.tap(searchToggle);
       await settleSearch(tester);
 
       final searchRect = tester.getRect(search);
