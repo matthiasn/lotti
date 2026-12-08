@@ -720,8 +720,10 @@ There is no *Looks good* and no *Wrap up*: the user's say over a day is the
 chat. Without a plan the chat drafts one, whatever the day. A plan for a
 day still ahead is redrafted; once its day has begun the plan is live
 (`planLive`) and the chat changes it only by proposals the user accepts or
-rejects — checked again when a draft is written, so a wake that crosses
-midnight proposes too (see [planning chat](planning-chat.md)). A plan stored as
+rejects. `checkDraft` checks liveness again when a draft is written: a wake
+that crosses midnight has its redraft refused, with the instruction to use
+`propose_plan_diff` — nothing forces the proposal (see
+[planning chat](planning-chat.md)). A plan stored as
 `committed` before the change keeps its status and is live even for a future
 day. The rule binds the chat only: the user's own block edits and Arrange
 apply directly, as before. How the day went is told in the

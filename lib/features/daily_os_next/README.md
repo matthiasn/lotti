@@ -52,8 +52,10 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   editor — corrected text is respected and never overwritten by a late machine
   transcript.
 - **Hears how the day went in the same chat.** Tell the planner what got done
-  and what did not; for today or yesterday it keeps a short note that later days' planning
-  reads, and the next day's chat offers the work left open.
+  and what did not; for today or yesterday it keeps a short note that later
+  days' planning reads. The next day's chat offers the work left open: tasks
+  the day planned or had due that are still open, unless their due date has
+  since moved past that day — those come up as open work, not as leftovers.
 - **Plans tomorrow in the evening.** A banner offers "Plan tomorrow" at a time
   you pick, or when a goal it follows (your daily journal, say) is done; it
   opens tomorrow's chat. A "Tomorrow is planned" goal can count the evenings
