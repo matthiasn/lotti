@@ -4,6 +4,43 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.127]
+
+### Changed
+
+- **Daily OS no longer asks you to sign off or wrap up a day.** "Looks good"
+  and "Wrap up" are gone. A day still ahead is redrafted as you talk; once it
+  has begun, the planner proposes changes for you to accept or reject. Tell
+  the planner how the day went in the same chat, and later days take it into
+  account.
+- **The day planning chat asks before it makes a task.** When you name work
+  in the chat that no task holds, the planner no longer creates the task on
+  its own. It proposes it under its reply with the category it picked: change
+  the category if it is wrong, then Create task or Skip. Only Create makes the
+  task, starts the category's agent on it and ties its block in the plan to
+  it. Turning a plan block into a task now starts the category's agent too.
+- **The day planner now plans any hour of the day, earlier hours of today
+  included.** It refused anything before 09:00 or after 17:00, and anything
+  earlier than the current time today, so an early workout or an evening
+  errand could not be planned, and a morning could not be planned after the
+  fact. Ask for any time and the planner keeps it; work it places on its own
+  still goes after now.
+- **More room for the day on a phone.** "Plan" now sits on the bottom row
+  beside the menu, the day summary scrolls away with the timeline, and the
+  planning chat opens over the whole screen, navigation included.
+- **An event's timeline and tasks now sit in cards, as they do on goals,
+  people and tasks.** The timeline's entries share one card instead of lying
+  on the page, and a photo's caption beside its thumbnail is now plain text at
+  the size of a task's transcripts, no longer large bold italics. Linked tasks
+  are the same rows a task shows for its own linked tasks, with their status
+  glyphs, in one card.
+
+### Fixed
+
+- **The language picker's hover now spans the whole sheet.** When it was
+  opened from an event, a goal or a category, its rows lit up inset from both
+  edges.
+
 ## [1.1.126]
 
 ### Changed
