@@ -9080,7 +9080,7 @@ abstract class AppLocalizations {
   /// No description provided for @dailyOsPlannerChatOpen.
   ///
   /// In en, this message translates to:
-  /// **'Plan in chat'**
+  /// **'Plan'**
   String get dailyOsPlannerChatOpen;
 
   /// No description provided for @dailyOsPlannerChatProposed.

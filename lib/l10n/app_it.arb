@@ -2673,7 +2673,7 @@
   "dailyOsPlannerChatClose": "Chiudi la chat",
   "dailyOsPlannerChatEmpty": "Dimmi cosa deve contenere questa giornata. Preparo il piano accanto a te e lo cambio mentre parliamo.",
   "dailyOsPlannerChatHint": "Cosa vuoi portare a termine?",
-  "dailyOsPlannerChatOpen": "Pianifica in chat",
+  "dailyOsPlannerChatOpen": "Pianifica",
   "dailyOsPlannerChatProposed": "Modifiche proposte",
   "dailyOsPlannerChatReadAloud": "Leggi la risposta ad alta voce",
   "dailyOsPlannerChatSending": "Sto pianificando…",

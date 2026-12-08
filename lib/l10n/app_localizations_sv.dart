@@ -5447,7 +5447,7 @@ class AppLocalizationsSv extends AppLocalizations {
   String get dailyOsPlannerChatHint => 'Vad vill du hinna med?';
 
   @override
-  String get dailyOsPlannerChatOpen => 'Planera i chatten';
+  String get dailyOsPlannerChatOpen => 'Planera';
 
   @override
   String get dailyOsPlannerChatProposed => 'Föreslagna ändringar';

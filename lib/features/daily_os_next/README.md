@@ -15,7 +15,7 @@ via the rail's calendar button and resized by its edge; both survive restarts.
 ## What it does for the user
 
 - **Plans a day in a chat with its planner.** The day's conversation is open
-  beside the Day page on a wide window; on a phone "Plan in chat" sits on the
+  beside the Day page on a wide window; on a phone "Plan" sits on the
   bottom row beside the menu and opens it over the whole screen, navigation
   included. Its mic transcribes through the Settings default profile. Say what you want to get done; the planner finds the tasks you mean, creates
   the ones that do not exist yet, and drafts a timed plan that shows next to

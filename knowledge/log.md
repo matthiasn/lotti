@@ -9,7 +9,7 @@
   [Wake prompt](features/daily_os_next/wake-prompt.md),
   [Daily OS](features/daily_os_next/overview.md) and
   [Navigation](architecture/navigation.md) — `planLive` replaces the commit
-  step; on a phone "Plan in chat" docks on the launcher row, the summary
+  step; on a phone "Plan" docks on the launcher row, the summary
   scrolls with the timeline and the chat covers the navigation.
 
 ## 2026-12-06

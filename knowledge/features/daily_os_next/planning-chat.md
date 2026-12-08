@@ -219,8 +219,8 @@ A chat wake is never skipped as a stale planning day: the user asked.
 stateDiagram-v2
     [*] --> Docked: wide window, no choice yet
     [*] --> Closed: narrow window, or no inference route
-    Closed --> Docked: Plan in chat, wide window
-    Closed --> Page: Plan in chat, narrow window
+    Closed --> Docked: Plan, wide window
+    Closed --> Page: Plan, narrow window
     Docked --> Closed: close
     Page --> Closed: back
 ```
@@ -275,7 +275,7 @@ in a right column when the window is wide enough and pushes
 
 Ways in:
 
-- the Day footer's **Plan in chat**;
+- the Day footer's **Plan**;
 - the route `/calendar/plan/:date`, which selects the day, opens the chat and
   goes back to `/calendar` — the banner, the Day menu's "Plan tomorrow" and
   the settings section use it;

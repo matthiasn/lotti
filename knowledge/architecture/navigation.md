@@ -888,7 +888,7 @@ page floats a create button, and Daily OS, the one route-sensitive slot:
 | Goals | `unifiedGoalsDockAction` | glyph |
 | Habits | `habitsTabDockAction` | glyph |
 | Events | `eventsTabDockAction` | glyph — off on an event's page |
-| Daily OS | `dailyOsDockAction` | worded — "Plan in chat", or "Set up Daily OS" without an inference route; only while the calendar route shows the Day (`calendarRouteShowsDay`), not on `/calendar/time` |
+| Daily OS | `dailyOsDockAction` | worded — "Plan", or "Set up Daily OS" without an inference route; only while the calendar route shows the Day (`calendarRouteShowsDay`), not on `/calendar/time` |
 | Dashboards, Settings | — | none |
 
 Nothing is registered from inside a page: the `IndexedStack` keeps every tab

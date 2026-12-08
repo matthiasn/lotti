@@ -64,7 +64,7 @@ live day (one that has begun) wait under the thread as `DiffRow`s with Accept
 and Reject each.
 
 On a wide window it is open beside the day until the user closes it. It
-opens from the Day footer's **Plan in chat**, from the route
+opens from the Day footer's **Plan**, from the route
 `/calendar/plan/:date`, and from **Use** on a recording kept on the Activity
 tab, which sends that recording's words.
 
@@ -597,7 +597,7 @@ direct manipulation on planned non-calendar blocks: drag the body to move, or th
 top/bottom handles to resize. Preview motion is optimistic and snaps to
 fifteen-minute increments within the plan day.
 
-On desktop the footer carries **Plan in chat** (only while the chat is
+On desktop the footer carries **Plan** (only while the chat is
 closed), which opens the [planning chat](#the-planning-chat), right-aligned in
 an `OverflowBar`. When Daily OS has no inference route the footer is instead a
 single primary `DesignSystemButton`, *Set up Daily OS*.
@@ -606,7 +606,7 @@ single primary `DesignSystemButton`, *Set up Daily OS*.
 launcher row, beside the menu and the front-agent icons:
 `dailyOsDockAction`
 ([daily_os_dock_action.dart](../../../lib/features/daily_os_next/ui/daily_os_dock_action.dart))
-returns a worded `MobileNavDockAction` — *Plan in chat*, which only flips
+returns a worded `MobileNavDockAction` — *Plan*, which only flips
 `dayPlannerChatOpenProvider`, or *Set up Daily OS* without an inference route.
 The shell asks for it only while the calendar route shows the Day
 (`calendarRouteShowsDay`), not on `/calendar/time`. The phone chat is pushed on

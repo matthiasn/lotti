@@ -5510,7 +5510,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get dailyOsPlannerChatHint => 'Cosa vuoi portare a termine?';
 
   @override
-  String get dailyOsPlannerChatOpen => 'Pianifica in chat';
+  String get dailyOsPlannerChatOpen => 'Pianifica';
 
   @override
   String get dailyOsPlannerChatProposed => 'Modifiche proposte';
