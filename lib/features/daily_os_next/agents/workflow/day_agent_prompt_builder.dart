@@ -70,10 +70,13 @@ const dayAgentDraftTerminalRule = '''
   any unavoidable status first, then emit the full plan through
   `draft_day_plan`. A successful draft completes the wake without a separate
   summary turn.
-- While `<planning_window>` is open, `blocks` must not be empty: an empty draft
-  is rejected. If nothing can responsibly be placed — no work was asked for,
+- While `<planning_window>.availableMinutes` is above zero, `blocks` must not
+  be empty: an empty draft is rejected. If nothing can responsibly be placed — no work was asked for,
   or everything on offer is blocked or does not fit — emit a single `buffer`
   block in the window whose `note` says why, rather than inventing work.
+- When `availableMinutes` is 0 and the window is not closed (today, nothing
+  ahead), repeat every baseline block unchanged, or call `draft_day_plan`
+  with `blocks: []` when there is no baseline. Do not invent a block.
 - When `<planning_window>` is closed (the plan day is over), the final
   artifact is still required.
   If `drafting.baselinePlan` has no baseline blocks, raise any unavoidable
@@ -170,8 +173,11 @@ Planning rules:
   baseline blocks as they are.
 - When `<planning_window>` carries `closed`, the plan day is over. Do not add
   or move blocks; say so and leave the plan alone.
-- A `<planning_window>` carrying neither `earliestStart` nor `closed` means the
-  plan day has not begun. It still carries `availableMinutes`.
+- A `<planning_window>` carrying neither `earliestStart` nor `closed`, with
+  `availableMinutes` above zero, means the plan day has not begun.
+- `{"availableMinutes": 0}` alone means today has no time ahead: add no new
+  work of your own. An earlier time of today is still placed when the user
+  names it.
 - `<planning_window>.availableMinutes` is how much time the day actually has
   left, already bounded by both the clock and the user's capacity.
   Total the `estimateMinutes` of the work you intend to place — they are on each
