@@ -717,10 +717,14 @@ fails on any `dailyOs*` catalog value carrying a fully capitalised word.
 
 **Nothing signs a day off** ([ADR 0184](../../../docs/adr/0184-a-day-plan-needs-no-sign-off.md)).
 There is no *Looks good* and no *Wrap up*: the user's say over a day is the
-chat, where a day still ahead is redrafted and a day that has begun is changed
-only by proposals the user accepts or rejects (`planLive`, see
-[planning chat](planning-chat.md)). Plans stored as `committed` before the
-change keep their status and count as live. How the day went is told in the
+chat. Without a plan the chat drafts one, whatever the day. A plan for a
+day still ahead is redrafted; once its day has begun the plan is live
+(`planLive`) and the chat changes it only by proposals the user accepts or
+rejects — checked again when a draft is written, so a wake that crosses
+midnight proposes too (see [planning chat](planning-chat.md)). A plan stored as
+`committed` before the change keeps its status and is live even for a future
+day. The rule binds the chat only: the user's own block edits and Arrange
+apply directly, as before. How the day went is told in the
 same chat and kept with `write_day_summary`; there is no Shutdown page.
 
 # The onboarding walkthrough

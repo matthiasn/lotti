@@ -15,9 +15,9 @@ via the rail's calendar button and resized by its edge; both survive restarts.
 ## What it does for the user
 
 - **Plans a day in a chat with its planner.** The day's conversation is open
-  beside the Day page on a wide window; on a phone "Plan" sits on the
-  bottom row beside the menu and opens it over the whole screen, navigation
-  included. Its mic transcribes through the Settings default profile. Say what you want to get done; the planner finds the tasks you mean, creates
+  beside the Day page on a wide window; on a phone "Plan" sits on the bottom row beside the menu and opens it over the whole
+  screen, navigation included. Until Daily OS has a model to plan with, that
+  place offers "Set up Daily OS" instead, the way into its settings. Its mic transcribes through the Settings default profile. Say what you want to get done; the planner finds the tasks you mean, creates
   the ones that do not exist yet, and drafts a timed plan that shows next to
   the chat. A task it creates shows under its reply with its category, to
   change right there; a question with a few likely answers offers them to
@@ -25,8 +25,9 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   one more message in it.
 - **Changes a day under way only with your say.** A day still ahead is
   redrafted as you talk; once it has begun, what you ask for comes back as
-  proposed changes under the chat, each with Accept and Reject. There is no
-  sign-off step.
+  proposed changes under the chat, each with Accept and Reject. A plan
+  committed before the sign-off step was removed counts as begun too. There is
+  no sign-off step.
 - **Respects what's real.** The plan knows about tasks already tracked today, due
   dates, estimates, and which tasks are blocked by others.
 - **Opens on the calendar.** The Day timeline is the default view, plan or no
@@ -51,7 +52,7 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   editor — corrected text is respected and never overwritten by a late machine
   transcript.
 - **Hears how the day went in the same chat.** Tell the planner what got done
-  and what did not; it keeps a short note for the day that later days' planning
+  and what did not; for today or yesterday it keeps a short note that later days' planning
   reads, and the next day's chat offers the work left open.
 - **Plans tomorrow in the evening.** A banner offers "Plan tomorrow" at a time
   you pick, or when a goal it follows (your daily journal, say) is done; it

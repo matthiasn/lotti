@@ -138,8 +138,9 @@ as the `<day_chat>` prompt section:
 The prompt's day-chat rules tell the planner to act before it answers:
 `draft_day_plan` with the complete block list while `planLive` is false,
 `propose_plan_diff` once it is true — `draft_day_plan` on a live plan is refused
-and says so — then `reply_to_user` exactly once. When the user says how the day
-went, the planner keeps it with `write_day_summary`; there is no sign-off and
+and says so — then `reply_to_user` exactly once. When the user says how the day went, the planner keeps it with
+`write_day_summary` — for today or yesterday only, by the wall clock, so an
+older day's chat cannot rewrite its note; there is no sign-off and
 no Shutdown ([ADR 0184](../../../docs/adr/0184-a-day-plan-needs-no-sign-off.md)).
 Where they disagree with the general planning guidance, the chat rules win:
 

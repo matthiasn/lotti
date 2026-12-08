@@ -316,8 +316,13 @@ Future<Map<String, Object?>> _runCase({
     'followUpReplied': replies.length >= 2,
     if (live)
       'followUpProposed': changes.isNotEmpty
-    else
+    else ...{
       'followUpRedrafted': !_sameBlocks(blocks, afterBlocks),
+      // A redraft may move work; it may not drop what had to be placed.
+      'redraftKeptMustPlace': {
+        for (final b in afterBlocks) ?b.taskId,
+      }.containsAll(evalCase.mustPlace),
+    },
     if (evalCase.followUpTouches case final taskId?)
       'followUpTouchesAsked': live
           ? changes.any(
@@ -330,10 +335,12 @@ Future<Map<String, Object?>> _runCase({
                 ),
               ),
             )
-          : !_sameBlocks(
-              blocks.where((b) => b.taskId == taskId).toList(),
-              afterBlocks.where((b) => b.taskId == taskId).toList(),
-            ),
+          // Moved, not deleted: still there, somewhere else.
+          : afterBlocks.any((b) => b.taskId == taskId) &&
+                !_sameBlocks(
+                  blocks.where((b) => b.taskId == taskId).toList(),
+                  afterBlocks.where((b) => b.taskId == taskId).toList(),
+                ),
     if (evalCase.newWork case final word?) ...{
       'newWorkProposed': proposedTasks.any(
         (title) => title.toLowerCase().contains(word),
