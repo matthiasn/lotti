@@ -67,23 +67,28 @@ class TaskAgentAssignmentResult {
 ///
 /// The category's defaults travel with the new agent: its inference profile,
 /// and its `automaticAgentWakesEnabled` preference as the agent's starting
-/// automatic-updates value.
+/// automatic-updates value. [automaticUpdatesEnabled] replaces that starting
+/// value for a caller that knows the user is waiting on this one task —
+/// onboarding's first task, which would otherwise never be worked on: its
+/// creation wake is dropped while the task is blank, and a transcript only
+/// wakes an agent whose automatic updates are on.
 ///
-/// This is the funnel for every *UI* creation path, but not the only place a
-/// category-default task agent is built — the agent tools and onboarding
-/// create them too (`ProjectToolDispatcher._tryAutoAssignTaskAgent`,
-/// `FollowUpTaskHandler._tryAutoAssignAgent`,
-/// `OnboardingCaptureToTaskService._assignCategoryAgent`), forwarding the same
-/// category defaults themselves. Every one passes
-/// `setupOrigin: categorySnapshot`, so the agent follows its category — the
-/// category's profile at each run, else the Settings default — instead of
-/// keeping the profile it was created with as if the user had picked it. Any
-/// new category default added here has to be mirrored in all three.
+/// This is the funnel for every *UI* creation path — onboarding's first task
+/// included — but not the only place a category-default task agent is built:
+/// the agent tools create them too
+/// (`ProjectToolDispatcher._tryAutoAssignTaskAgent`,
+/// `FollowUpTaskHandler._tryAutoAssignAgent`), forwarding the same category
+/// defaults themselves. Every one passes `setupOrigin: categorySnapshot`, so
+/// the agent follows its category — the category's profile at each run, else
+/// the Settings default — instead of keeping the profile it was created with
+/// as if the user had picked it. Any new category default added here has to
+/// be mirrored in both.
 Future<TaskAgentAssignmentResult> assignCategoryDefaultTaskAgent({
   required TaskAgentService service,
   required Task task,
   required CategoryDefinition? category,
   bool awaitContent = true,
+  bool? automaticUpdatesEnabled,
 }) async {
   final categoryId = task.meta.categoryId;
   final templateId = category?.defaultTemplateId;
@@ -100,7 +105,9 @@ Future<TaskAgentAssignmentResult> assignCategoryDefaultTaskAgent({
       setupOriginEntityId: categoryId,
       allowedCategoryIds: {categoryId},
       awaitContent: awaitContent,
-      automaticUpdatesEnabled: category.automaticAgentWakesEnabledEffective,
+      automaticUpdatesEnabled:
+          automaticUpdatesEnabled ??
+          category.automaticAgentWakesEnabledEffective,
     );
     return TaskAgentAssignmentResult.assigned(agent);
   } catch (e, s) {

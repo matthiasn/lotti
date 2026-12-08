@@ -38,7 +38,6 @@ import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/services/day_activity_repository.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_job.dart';
 import 'package:lotti/features/daily_os_next/state/actual_time_blocks_provider.dart';
-import 'package:lotti/features/daily_os_next/state/capture_controller.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_inference_providers.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_preferences_controller.dart';
 import 'package:lotti/features/daily_os_next/state/day_activity_provider.dart';
@@ -672,19 +671,6 @@ AgentKnowledgeView _knowledgeView() => AgentKnowledgeView(
   ],
 );
 
-CaptureController _stubCapture() {
-  final recorder = MockAudioRecorderRepository();
-  final transcriber = MockAudioTranscriptionService();
-  when(recorder.stopRecording).thenAnswer((_) async {});
-  return CaptureController(
-    recorder: recorder,
-    transcriber: transcriber,
-    docDir: Directory.systemTemp.createTempSync,
-    persistAudio: (_) async => null,
-    now: () => _now,
-  );
-}
-
 class _ScreenshotPreferencesController extends DailyOsPreferencesController {
   new();
 
@@ -1061,7 +1047,6 @@ Future<void> _pumpDayPage(
           dailyOsActualTimeBlocksProvider.overrideWith(
             (ref, date) async => actuals,
           ),
-          captureControllerProvider.overrideWith(_stubCapture),
           if (chat != null) ...[
             dayPlannerChatOpenProvider.overrideWith(_OpenPlannerChat.new),
             // A task the planner made, read as the journal holds it, in its

@@ -8681,24 +8681,6 @@ abstract class AppLocalizations {
   /// **'{duration} tracked'**
   String dailyOsNextBriefingTrackedCaption(String duration);
 
-  /// No description provided for @dailyOsNextCaptureDoneCta.
-  ///
-  /// In en, this message translates to:
-  /// **'Done'**
-  String get dailyOsNextCaptureDoneCta;
-
-  /// No description provided for @dailyOsNextCaptureIdleClick.
-  ///
-  /// In en, this message translates to:
-  /// **'Click to talk'**
-  String get dailyOsNextCaptureIdleClick;
-
-  /// No description provided for @dailyOsNextCaptureIdleTalk.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap to talk'**
-  String get dailyOsNextCaptureIdleTalk;
-
   /// No description provided for @dailyOsNextCaptureRecordingSavedStatus.
   ///
   /// In en, this message translates to:
@@ -8710,12 +8692,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Captures'**
   String get dailyOsNextCapturesPanelTitle;
-
-  /// No description provided for @dailyOsNextCaptureVoiceButtonReset.
-  ///
-  /// In en, this message translates to:
-  /// **'Start over'**
-  String get dailyOsNextCaptureVoiceButtonReset;
 
   /// No description provided for @dailyOsNextCategoryFilterAll.
   ///
@@ -19651,47 +19627,11 @@ abstract class AppLocalizations {
   /// **'Verifying…'**
   String get onboardingApiKeyVerifying;
 
-  /// No description provided for @onboardingCaptureCategoryPrompt.
-  ///
-  /// In en, this message translates to:
-  /// **'Where should this land?'**
-  String get onboardingCaptureCategoryPrompt;
-
-  /// No description provided for @onboardingCaptureListening.
-  ///
-  /// In en, this message translates to:
-  /// **'Listening… tap when you\'re done'**
-  String get onboardingCaptureListening;
-
-  /// No description provided for @onboardingCaptureOrbLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Record your thought'**
-  String get onboardingCaptureOrbLabel;
-
-  /// No description provided for @onboardingCaptureRatherType.
-  ///
-  /// In en, this message translates to:
-  /// **'Rather type?'**
-  String get onboardingCaptureRatherType;
-
-  /// No description provided for @onboardingCaptureReassurance.
-  ///
-  /// In en, this message translates to:
-  /// **'You\'ll be able to edit everything next.'**
-  String get onboardingCaptureReassurance;
-
   /// No description provided for @onboardingCaptureThinking.
   ///
   /// In en, this message translates to:
   /// **'Turning your words into a task…'**
   String get onboardingCaptureThinking;
-
-  /// No description provided for @onboardingCaptureTypePrompt.
-  ///
-  /// In en, this message translates to:
-  /// **'Type your thought'**
-  String get onboardingCaptureTypePrompt;
 
   /// No description provided for @onboardingCategoryAddOwn.
   ///
@@ -19873,53 +19813,11 @@ abstract class AppLocalizations {
   /// **'Recommended'**
   String get onboardingConnectRecommended;
 
-  /// No description provided for @onboardingFirstTaskCreatedCaption.
-  ///
-  /// In en, this message translates to:
-  /// **'Your task'**
-  String get onboardingFirstTaskCreatedCaption;
-
-  /// No description provided for @onboardingFirstTaskCreatedText.
-  ///
-  /// In en, this message translates to:
-  /// **'It\'s in {area}. Open it to see the steps I suggest.'**
-  String onboardingFirstTaskCreatedText(String area);
-
   /// No description provided for @onboardingFirstTaskCreatedTitle.
   ///
   /// In en, this message translates to:
   /// **'Your first task is ready'**
   String get onboardingFirstTaskCreatedTitle;
-
-  /// No description provided for @onboardingFirstTaskGuidance.
-  ///
-  /// In en, this message translates to:
-  /// **'Tap to talk and say what needs doing — I\'ll turn it into a real task.'**
-  String get onboardingFirstTaskGuidance;
-
-  /// No description provided for @onboardingFirstTaskSuggestionDentist.
-  ///
-  /// In en, this message translates to:
-  /// **'Book a dentist appointment'**
-  String get onboardingFirstTaskSuggestionDentist;
-
-  /// No description provided for @onboardingFirstTaskSuggestionMeeting.
-  ///
-  /// In en, this message translates to:
-  /// **'Prepare for Monday\'s meeting'**
-  String get onboardingFirstTaskSuggestionMeeting;
-
-  /// No description provided for @onboardingFirstTaskSuggestionPlanWeek.
-  ///
-  /// In en, this message translates to:
-  /// **'Plan my week'**
-  String get onboardingFirstTaskSuggestionPlanWeek;
-
-  /// No description provided for @onboardingFirstTaskSuggestionsLabel.
-  ///
-  /// In en, this message translates to:
-  /// **'Or tap one to make it your first task'**
-  String get onboardingFirstTaskSuggestionsLabel;
 
   /// No description provided for @onboardingFirstTaskTitle.
   ///
@@ -19986,6 +19884,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Step {current} of {total}'**
   String onboardingStageProgress(int current, int total);
+
+  /// No description provided for @onboardingTaskGuideCreatedText.
+  ///
+  /// In en, this message translates to:
+  /// **'This is how every task works. Everything on it is yours to edit.'**
+  String get onboardingTaskGuideCreatedText;
+
+  /// No description provided for @onboardingTaskGuideDismiss.
+  ///
+  /// In en, this message translates to:
+  /// **'Got it'**
+  String get onboardingTaskGuideDismiss;
+
+  /// No description provided for @onboardingTaskGuideInviteText.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap the microphone below and say what needs doing. I\'ll turn your words into a title and steps.'**
+  String get onboardingTaskGuideInviteText;
+
+  /// No description provided for @onboardingTaskGuideInviteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s create your first task'**
+  String get onboardingTaskGuideInviteTitle;
+
+  /// No description provided for @onboardingTaskGuideListeningText.
+  ///
+  /// In en, this message translates to:
+  /// **'Say what needs doing, then stop the recording.'**
+  String get onboardingTaskGuideListeningText;
+
+  /// No description provided for @onboardingTaskGuideListeningTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'I\'m listening'**
+  String get onboardingTaskGuideListeningTitle;
+
+  /// No description provided for @onboardingTaskGuideThinkingText.
+  ///
+  /// In en, this message translates to:
+  /// **'The title and my suggestions appear here in a moment. You can also type a title yourself.'**
+  String get onboardingTaskGuideThinkingText;
 
   /// No description provided for @onboardingWelcomeConnectButton.
   ///

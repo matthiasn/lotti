@@ -57,4 +57,49 @@ void main() {
     // No entrance animations are constructed under reduced motion.
     expect(find.byType(Animate), findsNothing);
   });
+
+  // Each entrance sits under its child's key: without it the column matches
+  // the wrappers by position and remounts every child after a removed one.
+  testWidgets('a keyed child keeps its state when one ahead of it leaves', (
+    tester,
+  ) async {
+    Widget build({required bool withFirst}) => makeTestableWidget(
+      StaggeredEntrance(
+        children: [
+          if (withFirst) const SizedBox(key: k0, height: 24, width: 120),
+          const _Counter(key: k1),
+        ],
+      ),
+    );
+
+    await tester.pumpWidget(build(withFirst: true));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(k1));
+    await tester.pump();
+    expect(find.text('1'), findsOneWidget);
+
+    await tester.pumpWidget(build(withFirst: false));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(k0), findsNothing);
+    expect(find.text('1'), findsOneWidget);
+  });
+}
+
+/// A child with state of its own: taps counted since it was mounted.
+class _Counter extends StatefulWidget {
+  const new({super.key});
+
+  @override
+  State<_Counter> createState() => _CounterState();
+}
+
+class _CounterState extends State<_Counter> {
+  var _taps = 0;
+
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    onTap: () => setState(() => _taps++),
+    child: Text('$_taps'),
+  );
 }

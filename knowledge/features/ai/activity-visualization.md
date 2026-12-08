@@ -40,11 +40,10 @@ time and the presence envelope change, rather than allocating a native shader
 every frame. When the program cannot load, `AiThinkingLineFallbackPainter` draws
 a CPU approximation.
 
-No voice shader exists. The Daily OS `VoiceButton` — the microphone button on
-Capture, Refine and onboarding's first task — is a plain disc: while listening
-it shows a teal stop mark inside a ring frame, and the ring (and, where the host
-paints one, the core) swells with the live dBFS level. The recorder draws no orb either: its level line is the one picture
-of a voice (see [Recording UI](../speech/recording-ui.md)).
+No voice shader exists, and no voice button of its own either: the round
+Daily OS microphone button has been removed. The recorder draws no orb: its
+level line is the one picture of a voice (see
+[Recording UI](../speech/recording-ui.md)).
 
 # Two adapters
 

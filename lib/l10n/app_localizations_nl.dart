@@ -5216,22 +5216,10 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get dailyOsNextCaptureDoneCta => 'Klaar';
-
-  @override
-  String get dailyOsNextCaptureIdleClick => 'Klik om te praten';
-
-  @override
-  String get dailyOsNextCaptureIdleTalk => 'Tik om te praten';
-
-  @override
   String get dailyOsNextCaptureRecordingSavedStatus => 'Opname opgeslagen';
 
   @override
   String get dailyOsNextCapturesPanelTitle => 'Opnames';
-
-  @override
-  String get dailyOsNextCaptureVoiceButtonReset => 'Overnieuw beginnen';
 
   @override
   String get dailyOsNextCategoryFilterAll => 'Alle categorieën';
@@ -11714,26 +11702,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get onboardingApiKeyVerifying => 'Verifiëren...';
 
   @override
-  String get onboardingCaptureCategoryPrompt => 'Waar moet dit land zijn?';
-
-  @override
-  String get onboardingCaptureListening => 'Luisteren... tik als je klaar bent';
-
-  @override
-  String get onboardingCaptureOrbLabel => 'Neem je gedachte op';
-
-  @override
-  String get onboardingCaptureRatherType => 'Liever typen?';
-
-  @override
-  String get onboardingCaptureReassurance => 'Dan kun je alles aanpassen.';
-
-  @override
   String get onboardingCaptureThinking =>
       'Je woorden veranderen in een taak...';
-
-  @override
-  String get onboardingCaptureTypePrompt => 'Typ je gedachten';
 
   @override
   String get onboardingCategoryAddOwn => 'Voeg je eigen toe';
@@ -11837,34 +11807,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get onboardingConnectRecommended => 'Aanbevolen';
 
   @override
-  String get onboardingFirstTaskCreatedCaption => 'Je taak';
-
-  @override
-  String onboardingFirstTaskCreatedText(String area) {
-    return 'Hij staat in $area. Open hem om de stappen te zien die ik voorstel.';
-  }
-
-  @override
   String get onboardingFirstTaskCreatedTitle => 'Je eerste taak is klaar.';
-
-  @override
-  String get onboardingFirstTaskGuidance =>
-      'Tik om te praten en zeg wat er moet gebeuren — ik maak er een echte taak van.';
-
-  @override
-  String get onboardingFirstTaskSuggestionDentist =>
-      'Boek een afspraak bij de tandarts';
-
-  @override
-  String get onboardingFirstTaskSuggestionMeeting =>
-      'Bereid je voor op de vergadering van maandag';
-
-  @override
-  String get onboardingFirstTaskSuggestionPlanWeek => 'Plan mijn week';
-
-  @override
-  String get onboardingFirstTaskSuggestionsLabel =>
-      'Of tik op een om er je eerste taak van te maken';
 
   @override
   String get onboardingFirstTaskTitle => 'Maak je eerste taak aan';
@@ -11903,6 +11846,31 @@ class AppLocalizationsNl extends AppLocalizations {
   String onboardingStageProgress(int current, int total) {
     return 'Stap $current van $total';
   }
+
+  @override
+  String get onboardingTaskGuideCreatedText =>
+      'Zo werkt elke taak. Je kunt alles erin aanpassen.';
+
+  @override
+  String get onboardingTaskGuideDismiss => 'Begrepen';
+
+  @override
+  String get onboardingTaskGuideInviteText =>
+      'Tik hieronder op de microfoon en zeg wat er moet gebeuren. Ik maak van je woorden een titel en stappen.';
+
+  @override
+  String get onboardingTaskGuideInviteTitle => 'Laten we je eerste taak maken';
+
+  @override
+  String get onboardingTaskGuideListeningText =>
+      'Zeg wat er moet gebeuren en stop dan de opname.';
+
+  @override
+  String get onboardingTaskGuideListeningTitle => 'Ik luister';
+
+  @override
+  String get onboardingTaskGuideThinkingText =>
+      'De titel en mijn suggesties verschijnen hier zo. Je kunt ook zelf een titel typen.';
 
   @override
   String get onboardingWelcomeConnectButton => 'Kies je AI-brein';

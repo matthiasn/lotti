@@ -54,22 +54,28 @@ enum OnboardingEventName {
   /// Microphone permission resolved (reason carries granted|denied).
   micPermissionOutcome,
 
-  /// A real voice note was captured (value bucket carries a duration bucket).
+  /// The first task got its first content with a saved recording on it.
   firstAudioCaptured,
 
-  /// The user used the typed-capture fallback instead of voice.
+  /// The first task got its first content without a recording.
   typedCaptureUsed,
 
-  /// The user tapped "make this a task" / started structuring.
+  /// The first task first held something — a recording, typed text or a
+  /// checklist — for its agent to work on.
   makeTaskTapped,
 
-  /// The marquee aha: a real-LLM structured task (title + checklist) landed.
+  /// The marquee aha: the first task got its first title with a saved
+  /// recording on it — the words came back as a task. A first task titled
+  /// with no recording on it never emits it.
   realAha,
 
   /// The structuring failure floor: a title-only task was produced instead.
+  /// No longer emitted — onboarding makes no structuring call of its own —
+  /// and kept so the events already stored still decode.
   structuringFloorUsed,
 
-  /// Structuring failed (reason carries the error class).
+  /// Structuring failed (reason carries the error class). No longer
+  /// emitted, kept as [structuringFloorUsed] is.
   structuringFailed,
 
   /// The user started a second in-session capture.

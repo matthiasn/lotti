@@ -5,13 +5,13 @@ description: The first-run path to the "speak a thought, watch it become a task"
 resource: ../../lib/features/onboarding
 tags: [onboarding, ftue, metrics, activation]
 status: stable
-generated: { by: claude-code/sonnet-5.5, at: 2026-12-04T17:00:00Z }
+generated: { by: claude-code/fable-5.2, at: 2026-12-07T12:00:00Z }
 stale_after: 2027-03-04
 sources:
   - id: src
     resource: ../../lib/features/onboarding
     title: Onboarding feature source
-    last_modified: 2026-11-18
+    last_modified: 2026-12-07
   - id: metrics-db
     resource: ../../lib/database/onboarding_metrics_db.dart
     title: OnboardingMetricsDb
@@ -22,7 +22,7 @@ Onboarding guides a brand-new user to the core moment — **speak a thought, wat
 it become a structured task** — and measures whether that landed.
 
 **Status:** the measurement substrate, the welcome and connect-your-brain front
-door, the live voice→task moment, the auto-show trigger and re-show cadence, and
+door, the first task made on the real task page under her guide, the auto-show trigger and re-show cadence, and
 the Settings → Onboarding replay entry are implemented. The D1 return loop is
 not.
 
@@ -45,20 +45,26 @@ flowchart TD
     CN -->|Continue with the chosen provider| KEY[the key · verified live]
     CNO -->|choose a card| CN
     KEY -->|Connect| AR[areas · she says the key worked]
-    AR -->|Continue| FT[first task · speak, tap a suggestion or type]
+    AR -->|Continue| MK[a blank task in the first chosen area it can be guided in]
+    MK -->|written| TP[pop · the real task page, her guide on it]
+    MK -->|could not be written| DONE
+    AR -->|Continue · no such area| DONE
     WL -->|Explore with sample data| DEMO[the demo world · nothing recorded]
     WL -->|close| SK[skip → onDismiss · no persistence, grace period preserved]
     CN -->|close| SK
     KEY -->|close| SK
     AR -->|close| DONE[pop · the welcome is completed, the key is kept]
-    FT -->|close| DONE
 ```
 
-**Five panels, each asking for one thing.** Nothing optional stands between
+**Four panels, each asking for one thing — and then the app itself.** Nothing optional stands between
 the welcome and the key, and no panel exists only to be tapped away: a
 connected key opens the areas directly, and that step's bubble is where the
 connection is confirmed. Her look and her voices are settings (Settings ›
 Companion, Settings › Speech), not steps of the first run.
+
+**The first task is not a panel.** Onboarding has no surface of its own for
+it: the areas step makes a real, blank task and opens its page — see
+[The first task, on the real task page](#the-first-task-on-the-real-task-page).
 
 **Skipping preserves the grace period** — it records no completion, so the
 welcome remains eligible to reappear within its cadence budget.
@@ -77,12 +83,13 @@ what the step is about. From the top:
 - **A bar**: the way back, the progress, and the close button. Both buttons
   are in place on every step past the welcome, disabled — not removed — where
   a step cannot use them: back from the areas (a connected key is not undone
-  here) and from the first task once something is being said, close while
-  the key is being set up or the areas written (`showBack`, `showClose`). The
+  here), close while the key is being set up or the areas and the first task
+  written (`showBack`, `showClose`). The
   progress
   (`OnboardingProgress`) is three segments, one per thing asked for — the key,
   the areas, the first task — filled when done and part filled while in
-  progress, in a neutral ink: the accent is the main button's. The welcome
+  progress (the third is never filled here: writing the task is the
+  last thing Continue does before the modal closes), in a neutral ink: the accent is the main button's. The welcome
   shows none, since nothing is started and its tray lists the three things.
 - **The companion**, standing full length at one height on every step of a
   screen: full size only on a tall one (`OnboardingStage.fullFrom`), a size
@@ -111,8 +118,7 @@ phone's height. **The tray takes exactly what is left**, its foot pinned and
 only what is over it scrolling, under a fade where it runs into the foot — so
 a list that opens never pushes the main button away, and she and her bubble
 never move. Content starts at the top of the tray, at the same height on
-every step; only the recorder and the thinking pulse, the one thing on their
-frames, sit in its middle (`centered`).
+every step.
 Where no host sets a height the tray is its content's height or its least,
 whichever is more.
 
@@ -123,17 +129,14 @@ it can be told to take what is left.
 **On a phone the panel is the whole screen**, so there is no dimmed app
 around it to tap, and the close button in the bar is the way out on every
 step. In a window the panel is a dialog, and a tap outside it closes the flow
-on the welcome only: past it, one stray click must not throw away a key or a
-recording.
+on the welcome only: past it, one stray click must not throw away a key.
 
 **Choices look one way.** Every choice is made on one
 `OnboardingSelectableSurface`: a quiet outlined surface, the chosen one
 marked by the accent on its outline and a check — never a solid fill, which
 is the main button's alone. The provider cards (`OnboardingProviderCard`)
-and the chips (`OnboardingChoiceChip`: an area, the area a task lands in, a
-starter suggestion, "Add your own") are built on it, with one label style and
-one corner radius. An action rather than a choice ends in its own icon: the
-starter suggestions, which make the task at once, end in an arrow.
+and the chips (`OnboardingChoiceChip`: an area, "Add your own") are built on
+it, with one label style and one corner radius.
 
 **System back and Escape do what the bar does.** On a step that shows the
 back arrow they go back with it, or do nothing while it is disabled, instead
@@ -170,8 +173,9 @@ The [companion](companion.md) leads onboarding
 app. Her lines sit in speech bubbles (`OnboardingSpeechBubble`) whose tail
 points at her.
 
-She stands on the stage on every step, at the same size, and the bubble under
-her is that step's headline.
+She stands on the stage on every step of the welcome, at the same size, and
+the bubble under her is that step's headline. On the task page she is a bust
+beside her words.
 
 - **The welcome.** Her bubble is her greeting, then the one key she needs
   (`onboardingCompanionWelcomeLine`). The tray lists the three things in
@@ -202,19 +206,9 @@ her is that step's headline.
   does not say it: said that early, it would start in the voice on hand and
   start over in the cloud voice a moment later. A lookup that fails is final
   (`onboardingConnectedProfileProvider` does not retry), for the same reason.
-- **The first-task step.** Her bubble is the frame's headline
-  (`OnboardingFirstTaskView.companion`) with a second line on every frame:
-  the guidance at the prompt, the live caption while she listens, that
-  nothing is final while she thinks, and where the task landed once it has;
-  the view stays free of providers and the step builds her for the frame. At
-  the prompt the tray holds where the task will land, then the starter
-  suggestions, and the main button opens the mic; back returns to the areas,
-  which reuse what they created. The recorder — the voice button over its
-  level bars — stands in the tray only once the mic is open; "Done", with a check, then ends the recording, and the link
-  is "Start over", which drops the take and opens the prompt again —
-  "Rather type?" is not offered while the mic is open. The landed task is a
-  preview on the shared surface, marked done with its check, its area under
-  its title, under the caption "Your task"; "Open task" opens it.
+- **The first task.** On the task page she is the guide
+  (`OnboardingTaskGuide`): her beat follows the task
+  (`OnboardingCompanionBeat.of`), and her line is the guide's title and text.
 
 Each moment is an `OnboardingCompanionBeat`:
 
@@ -224,10 +218,10 @@ Each moment is an `OnboardingCompanionBeat`:
 | `key` · `keyChecking` · `keyVerified` · `keyRejected` | the key step, by its check | waits · holds `think` · thumbs up · shrugs |
 | `areas` | the area step, reached as the key works | celebrates once, saying her first words |
 | `recommend` | the connect step | presents the recommended card once |
-| `prompt` | the first-task prompt | waves once |
-| `listening` | the mic is open | holds `listen` |
-| `thinking` | the words are structured | holds `think` |
-| `created` | the task landed | celebrates once |
+| `prompt` | the guide on an empty first task | waves once |
+| `listening` | a take is running on the task | holds `listen` |
+| `thinking` | the task has content but no title yet | holds `think` |
+| `created` | the task has its title | celebrates once |
 
 A held gesture is `CompanionView.holding`: replayed whenever it relaxes, for as
 long as the beat lasts.
@@ -237,8 +231,8 @@ surface already shows. She speaks it only where the voice is on hand —
 `enable_ai_summary_tts` on, a device voice, and its model **already
 installed** — and never starts the model download: on a true first run she is
 silent and the caption carries the words, the areas' line in a connected
-provider's cloud voice excepted. The line is `null` while the mic is
-open, which stops her, so she never talks into the recording. Turning
+provider's cloud voice excepted. The line is `null` while a take is
+running, which stops her, so she never talks into the recording. Turning
 read-aloud off, here or by sync from another device, silences her at once —
 again except the areas' line in a cloud voice, which the flag neither starts
 nor stops. The welcome's
@@ -258,6 +252,134 @@ leaving a step ends only its own. She is dressed for one subject on every step
 builds or tears down, when Riverpod refuses a provider write. Written there, the
 voice's `stop` threw before reaching the player and was swallowed, and she
 talked on over the recording; `_sayLater` defers each to a microtask.
+
+# The first task, on the real task page
+
+Onboarding shows nothing the app does not show again. The step that used to
+be a capture panel of its own — a round voice button, starter suggestions, a
+"Rather type?" dialog and a preview card — is gone; the first task is made
+where every task is made.
+
+```mermaid
+sequenceDiagram
+    participant A as Areas step
+    participant S as OnboardingFirstTaskService
+    participant G as taskPageGuideProvider
+    participant P as Task page (TaskForm)
+    participant U as User
+    A->>S: createFirstTask(first chosen area)
+    S->>S: read the area from the repository
+    S->>S: createTaskEntry · blank, open, the area's profile
+    S->>S: assignCategoryDefaultTaskAgent · waits for content
+    S-->>A: the task (null if it could not be written)
+    A->>G: showOnboardingTaskGuide(taskId)
+    A->>P: pop the modal · beam to /tasks/<id>
+    P->>G: watchTaskPageGuide(taskId)
+    G-->>P: OnboardingTaskGuide, between header and content
+    U->>P: the action bar's microphone · speak · Stop
+    P-->>U: recording → transcript → the agent's title and checklist
+    U->>G: "Got it" or close · dismiss(taskId)
+```
+
+**The task is made the way the Tasks page's create button makes one**
+(`OnboardingFirstTaskService`, `services/onboarding_first_task_service.dart`):
+blank, open, carrying its area's inference profile, with the area's default
+agent assigned and waiting for content ([task agents](agents/task-agents.md)).
+
+**Which area.** The first chosen one, in the order the options are shown (not
+the order they were tapped), that a spoken task can actually be guided in:
+`automaticInferenceEnabled` is true (the recording is transcribed) and
+`automaticAgentWakesEnabled` is not false (its agent may act unasked). Every
+area onboarding creates qualifies; a reused one the user had switched either
+off in keeps that choice and is passed over. If none qualifies, no task is
+made and the flow ends on the areas — the guide never promises a title that
+cannot arrive.
+
+**Its agent starts with automatic updates on**, whatever the area's default
+(`assignCategoryDefaultTaskAgent(automaticUpdatesEnabled: true)`). The
+creation wake of a blank task is dropped by the content gate, and a transcript
+only *wakes* an agent whose updates are on — otherwise it just marks the
+report stale, and the task would never get its title.
+
+**No agent, no guide.** `createFirstTask` reports whether the agent was
+assigned. Where it was not (the area could not be read, or the assignment
+failed) the task still opens, as a plain one, but the guide is not shown:
+nothing would name the task, and the page's own first-run block offers the
+agent there.
+
+The one other difference from the create button is where the area
+is read from: the repository, not the entities cache the button uses. The
+area was written a moment earlier in the same flow and the cache catches up
+off the notification stream — too late, so a task made from it would land
+with neither profile nor agent. A task that cannot be written ends the flow
+as closing the areas does; an agent that cannot be assigned leaves a plain
+task, and both are logged under `LogDomain.onboarding`.
+
+**The guide is a guest of the task page, not part of it.** The tasks feature
+ranks below onboarding in the layer order and may not import it, so the page
+offers a slot instead: `taskPageGuideProvider`
+(`lib/features/tasks/ui/widgets/task_page_guide.dart`) holds at most one
+`TaskPageGuide` — a task id and a builder — and `TaskForm` draws it in a
+size-reported band between the header and the task's content, for that task
+only. Onboarding fills the slot (`showOnboardingTaskGuide`); the page knows
+nothing about who is guiding or why. The guide is not persisted: it lasts
+until it is dismissed or the app is closed, and a dismissal names its task,
+so a late one never removes a successor.
+
+**The guide follows the task rather than driving it.** Its phase
+(`OnboardingTaskGuidePhase`, `onboardingTaskGuidePhaseProvider`) is read
+from what is really there:
+
+```mermaid
+stateDiagram-v2
+    [*] --> invite
+    invite --> listening: a take starts on the task
+    invite --> thinking: content without a take (typed, a checklist)
+    listening --> thinking: the take ends · the recording is linked
+    listening --> invite: the take is discarded
+    thinking --> listening: another take starts
+    thinking --> created: the task has a title
+    invite --> created: the user names the task
+    created --> listening: another take starts
+    listening --> created: the take ends on a titled task
+```
+
+A running take on this task outranks everything, then a title, then content.
+"Content" is what the task page itself counts: a checklist, body text, or a
+linked entry such as the recording — not a linked task, which the page shows
+in a section of its own. The guide points at the action bar's microphone,
+not at the first-run block's "Record a voice note" row: that block stands
+down once an agent is on the task
+([task detail](tasks/detail-composition.md#the-first-run-band)), which the
+first task's is, while the microphone is on every task. "Got it" is offered
+only once the task is created; the close button is there throughout. Either
+leaves the task exactly as it is — a blank one included, as the create button
+would.
+
+**The funnel is counted from the same phases**
+(`OnboardingTaskGuideFunnel`), each event once per task for the session, so
+the page coming and going counts nothing twice: `firstAudioCaptured` (a
+saved recording is linked to the task, `onboardingTaskHasRecordingProvider`)
+or `typedCaptureUsed` (none is) together with `makeTaskTapped` when the task
+first has content, and `realAha` when the task gets its first title with a
+recording on it. A take that was discarded leaves nothing and counts as
+nothing; a title that arrives with no recording is a task too, but not that
+moment, and a recording made afterwards does not earn it. The first title
+is seen whenever it lands (`onboardingTaskHasTitleProvider`), a take running
+over it included, and nothing is counted or marked while the recording
+answer is still loading (null), except that a title landing under a running
+take is marked even then — a page that comes back to a titled task
+knows its phase before it knows what is linked under it. The guide listens
+to all three, so the answer arriving is what counts it. A title already
+there when a take starts is not one that landed under it, and waits for the
+answer like any other. All of this holds only while the guide is mounted:
+once it is dismissed, or while its page is away, nothing listens, and what
+happens then is counted on the next look or not at all. The
+guide
+hands them to the modal's own recorder with the provider that was connected.
+`structuringFailed` and `structuringFloorUsed` are no longer emitted: there
+is no structuring call of onboarding's own to fail, the task agent does that
+work as it does for every task.
 
 # A dedicated measurement store
 
@@ -292,7 +414,7 @@ planner. See
 
 Onboarding sets a category's `automaticInferenceEnabled` to `true` at the moment
 it creates the areas: having just connected a provider and picked those areas *is*
-the consent. It is written **before** the first capture, not because of it —
+the consent. It is written **before** the first task is made, not because of it —
 otherwise the flow would teach "speak and it transcribes" while the app stopped
 doing so the next day.
 

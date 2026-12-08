@@ -78,7 +78,6 @@
     "lib/features/daily_os_next/ui/widgets/diff_row.dart": {"spacing":2},
     "lib/features/daily_os_next/ui/widgets/edge_fade.dart": {"color":2},
     "lib/features/daily_os_next/ui/widgets/sidebar_calendar.dart": {"spacing":1},
-    "lib/features/daily_os_next/ui/widgets/voice_button.dart": {"color":1},
     "lib/features/dashboards/ui/pages/dashboard_page.dart": {"spacing":1,"color":1},
     "lib/features/dashboards/ui/pages/measurables/measurables_page.dart": {"spacing":2},
     "lib/features/dashboards/ui/settings/dashboard_settings_page.dart": {"spacing":1},

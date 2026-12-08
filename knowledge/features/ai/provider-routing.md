@@ -573,8 +573,7 @@ A model row's `isReasoningModel` flag, combined with a prompt's `useReasoning`,
 changes only the temperature in `UnifiedAiInferenceRepository` — `1.0` instead
 of `0.6`, because OpenAI's reasoning models reject any other value — except on
 Mistral, which recommends 0.0–0.7 for every model and keeps `0.6`
-(`samplingTemperature`; onboarding task structuring applies the same rule to
-its `0.3`). It sends no effort of its own.
+(`samplingTemperature`). It sends no effort of its own.
 
 # Speech dictionaries
 

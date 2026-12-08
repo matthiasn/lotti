@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -20,16 +21,17 @@ import 'package:lotti/features/categories/repository/categories_repository.dart'
 import 'package:lotti/features/companion/animation/mouth_track.dart';
 import 'package:lotti/features/companion/rig/companion_painter.dart';
 import 'package:lotti/features/companion/state/spoken_track.dart';
-import 'package:lotti/features/daily_os_next/state/capture_controller.dart';
 import 'package:lotti/features/demo/state/demo_mode_gateway.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
-import 'package:lotti/features/onboarding/services/onboarding_capture_to_task_service.dart';
+import 'package:lotti/features/onboarding/services/onboarding_first_task_service.dart';
 import 'package:lotti/features/onboarding/ui/onboarding_welcome_modal.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_companion.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_hero.dart';
 import 'package:lotti/features/onboarding/ui/widgets/onboarding_speech_bubble.dart';
+import 'package:lotti/features/onboarding/ui/widgets/onboarding_task_guide.dart';
+import 'package:lotti/features/tasks/ui/widgets/task_page_guide.dart';
 import 'package:lotti/features/tts/cloud/cloud_speech_synthesizer.dart';
 import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:lotti/get_it.dart';
@@ -65,6 +67,10 @@ void main() {
   late OnboardingMetricsRepository repo;
   var idSeq = 0;
 
+  // Where the flow navigated: Continue on the areas opens the first task's
+  // page, so every test that gets that far would otherwise need a NavService.
+  late List<String> beamed;
+
   // Reduced motion so the looping constellation controller stops and
   // pumpAndSettle can complete.
   // Phone-width, and tall: the panel fills the height and grows past it
@@ -76,6 +82,8 @@ void main() {
 
   setUp(() {
     idSeq = 0;
+    beamed = [];
+    beamToNamedOverride = beamed.add;
     db = OnboardingMetricsDb(inMemoryDatabase: true);
     repo = OnboardingMetricsRepository(
       db: db,
@@ -91,6 +99,7 @@ void main() {
   });
 
   tearDown(() async {
+    beamToNamedOverride = null;
     await db.close();
     if (getIt.isRegistered<LoggingService>()) {
       await getIt.unregister<LoggingService>();
@@ -637,18 +646,21 @@ void main() {
   );
 
   /// Drives the full flow welcome → connect → Ollama → verified → Connect →
-  /// category → Continue, landing on the in-panel first-task step. Ollama needs no key and its FTUE setup only touches the
-  /// category repository, so it's the cheapest provider to drive. Returns the
-  /// mocks the caller asserts against.
+  /// category → Continue, which makes the blank first task and closes the
+  /// flow onto its page. Ollama needs no key and its FTUE setup only touches
+  /// the category repository, so it's the cheapest provider to drive. Returns
+  /// the mocks the caller asserts against.
   Future<
     ({
       MockAiConfigRepository aiRepo,
       MockCategoryRepository catRepo,
-      MockOnboardingCaptureToTaskService captureService,
+      MockOnboardingFirstTaskService firstTasks,
     })
   >
-  driveToFirstTaskStep(
+  driveThroughAreas(
     WidgetTester tester, {
+    bool firstTaskFails = false,
+    bool firstTaskHasAgent = true,
     List<CategoryDefinition> existingCategories = const [],
     bool failCategoryWrites = false,
     VoidCallback? onCompleted,
@@ -693,10 +705,24 @@ void main() {
           automaticInferenceEnabled: any(named: 'automaticInferenceEnabled'),
         ),
       ).thenAnswer(
-        (_) async => CategoryTestUtils.createTestCategory(id: 'c1', name: 'AI'),
+        // As the real repository does: the area comes back as it was asked
+        // to be made.
+        (invocation) async => CategoryTestUtils.createTestCategory(
+          id: 'c1',
+          name: invocation.namedArguments[#name]! as String,
+          automaticInferenceEnabled:
+              invocation.namedArguments[#automaticInferenceEnabled] as bool?,
+        ),
       );
     }
-    final captureService = MockOnboardingCaptureToTaskService();
+    final firstTasks = MockOnboardingFirstTaskService();
+    when(
+      () => firstTasks.createFirstTask(categoryId: any(named: 'categoryId')),
+    ).thenAnswer(
+      (_) async => firstTaskFails
+          ? null
+          : (task: MockTask(id: 'task-1'), hasAgent: firstTaskHasAgent),
+    );
 
     await tester.pumpWidget(
       makeTestableWidget(
@@ -705,13 +731,9 @@ void main() {
         overrides: [
           aiConfigRepositoryProvider.overrideWithValue(aiRepo),
           categoryRepositoryProvider.overrideWithValue(catRepo),
-          // The category step now advances to the in-panel first-task step;
-          // override its providers so the step renders without the real mic
-          // pipeline or a live structuring round-trip.
-          captureControllerProvider.overrideWith(FakeCaptureController.new),
-          onboardingCaptureToTaskServiceProvider.overrideWithValue(
-            captureService,
-          ),
+          // Continue on the areas makes the blank first task; the service
+          // is the seam, so no journal is written here.
+          onboardingFirstTaskServiceProvider.overrideWithValue(firstTasks),
           connectionVerifierClientProvider.overrideWith(
             (ref) =>
                 () => MockClient((_) async => http.Response('', 200)),
@@ -778,9 +800,8 @@ void main() {
     expect(find.text('Hobbies'), findsOneWidget);
 
     // Pick a preset area too, then continue with both selected. The flow
-    // advances in place — the first-task finale stays inside the panel. Its
-    // recording visual's tickers never settle, so step the crossfade with
-    // bounded pumps rather than pumpAndSettle.
+    // closes onto the first task's page; stepped with bounded pumps so a
+    // test can hold Continue mid-write.
     await tester.tap(find.text('Work'));
     await tester.pump();
     await tester.tap(find.text('Continue'));
@@ -788,7 +809,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 400));
 
-    return (aiRepo: aiRepo, catRepo: catRepo, captureService: captureService);
+    return (aiRepo: aiRepo, catRepo: catRepo, firstTasks: firstTasks);
   }
 
   /// Opens the flow and connects Ollama, landing on the category step. The
@@ -796,6 +817,7 @@ void main() {
   Future<void> connectOllama(
     WidgetTester tester, {
     required MockProfileResolver resolver,
+    VoidCallback? onCompleted,
   }) async {
     final aiRepo = MockAiConfigRepository();
     when(() => aiRepo.saveConfig(any())).thenAnswer((_) async {});
@@ -806,7 +828,7 @@ void main() {
     when(cloudFile.existsSync).thenReturn(false);
     await tester.pumpWidget(
       makeTestableWidget(
-        host(),
+        host(onCompleted: onCompleted),
         mediaQueryData: mq,
         overrides: [
           aiConfigRepositoryProvider.overrideWithValue(aiRepo),
@@ -967,24 +989,23 @@ void main() {
     );
   });
 
-  testWidgets('the category step advances to the in-panel first-task step and '
-      'a landed task pops the modal onto the task page', (tester) async {
-    final beamed = <String>[];
-    beamToNamedOverride = beamed.add;
-    addTearDown(() => beamToNamedOverride = null);
+  /// The guide standing on a task page, read from the app's own scope.
+  TaskPageGuide? shownGuide(WidgetTester tester) => ProviderScope.containerOf(
+    tester.element(find.text('open')),
+  ).read(taskPageGuideProvider);
 
+  testWidgets('Continue on the areas makes the blank first task in the first '
+      'area, stands her guide on it and closes the flow onto its page', (
+    tester,
+  ) async {
     var completedCount = 0;
-    final mocks = await driveToFirstTaskStep(
+    final mocks = await driveThroughAreas(
       tester,
       onCompleted: () => completedCount++,
     );
 
-    // The finale renders inside the panel: guided suggestions over the same
-    // modal surface, no full-screen takeover. Provider creation + FTUE setup
-    // ran; both chosen areas became categories bound to the provider's seeded
-    // inference profile.
-    expect(find.text('Create your first task'), findsOneWidget);
-    expect(find.text('Plan my week'), findsOneWidget);
+    // Provider creation + FTUE setup ran; both chosen areas became
+    // categories bound to the provider's seeded inference profile.
     verify(() => mocks.aiRepo.saveConfig(any())).called(1);
     verify(
       () => mocks.catRepo.createCategory(
@@ -1006,90 +1027,55 @@ void main() {
       ),
     ).called(1);
 
-    // A tapped starter suggestion rides the typed path through structuring;
-    // the landed task is revealed inside the panel as a tappable card.
-    when(
-      () => mocks.captureService.createTaskFromTranscript(
-        transcript: any(named: 'transcript'),
-        categoryId: any(named: 'categoryId'),
-        providerName: any(named: 'providerName'),
-        audioId: any(named: 'audioId'),
-      ),
-    ).thenAnswer(
-      (_) async => OnboardingCaptureResult(
-        task: MockTask(id: 'task-1'),
-        title: 'Plan the week',
-      ),
-    );
-    await tester.tap(find.text('Plan my week'), warnIfMissed: false);
-    await tester.pump();
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-
-    // The created beat stays inside the dialogue: the card shows the task and
-    // the modal is still up until the user taps it.
-    expect(find.text('Your first task is ready'), findsOneWidget);
-    expect(find.text('Plan the week'), findsOneWidget);
-    // The checklist is deliberately NOT previewed on the created card — it
-    // lands on the task page as confirmable proposals instead.
-    expect(find.text('Monday'), findsNothing);
-    expect(beamed, isEmpty);
-
-    // The main button pops the modal and deep-links to the real task page.
-    await tester.tap(find.text('Open task'), warnIfMissed: false);
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-
-    expect(find.text('Create your first task'), findsNothing);
+    // One blank task, in the first area; nothing of onboarding's own stands
+    // between the areas and its page.
+    verify(() => mocks.firstTasks.createFirstTask(categoryId: 'c1')).called(1);
+    expect(find.text('Where should your AI work?'), findsNothing);
     expect(beamed, ['/tasks/task-1']);
-    verify(
-      () => mocks.captureService.createTaskFromTranscript(
-        transcript: 'Plan my week',
-        categoryId: 'c1',
-        providerName: 'Ollama',
-        // ignore: avoid_redundant_argument_values
-        audioId: null,
-      ),
-    ).called(1);
+
+    // Her guide is on that task's page, and it is onboarding's.
+    final guide = shownGuide(tester);
+    expect(guide?.taskId, 'task-1');
+    final built = guide!.builder(tester.element(find.text('open')));
+    expect(
+      built,
+      isA<OnboardingTaskGuide>().having((g) => g.taskId, 'taskId', 'task-1'),
+    );
+
+    // What the guide counts reaches the funnel, tagged with the provider.
+    (built as OnboardingTaskGuide).onEvent!(OnboardingEventName.realAha);
+    await tester.pump();
+
     // Connecting a provider drove the flow to completion: onCompleted fires
     // exactly once when the modal pops, so the caller can retire the welcome.
     expect(completedCount, 1);
     final state = await repo.funnelState();
     expect(state.reached(OnboardingEventName.providerConnected), isTrue);
+    expect(state.reached(OnboardingEventName.realAha), isTrue);
   });
 
-  testWidgets('a total structuring failure finishes onboarding without '
-      'navigating anywhere', (tester) async {
-    final beamed = <String>[];
-    beamToNamedOverride = beamed.add;
-    addTearDown(() => beamToNamedOverride = null);
+  // Nothing would name the task, so she must not stand there promising it.
+  testWidgets('a first task whose agent could not be assigned opens as a '
+      'plain task, without the guide', (tester) async {
+    await driveThroughAreas(tester, firstTaskHasAgent: false);
 
-    final mocks = await driveToFirstTaskStep(tester);
-    expect(find.text('Create your first task'), findsOneWidget);
+    expect(beamed, ['/tasks/task-1']);
+    expect(shownGuide(tester), isNull);
+  });
 
-    // The orchestrator couldn't land even a floor task — the step finishes
-    // onboarding (the modal pops); connected is still recorded, but there is
-    // no task page to open.
-    when(
-      () => mocks.captureService.createTaskFromTranscript(
-        transcript: any(named: 'transcript'),
-        categoryId: any(named: 'categoryId'),
-        providerName: any(named: 'providerName'),
-        audioId: any(named: 'audioId'),
-      ),
-    ).thenAnswer(
-      (_) async => const OnboardingCaptureResult(
-        task: null,
-        title: '',
-      ),
+  testWidgets('a first task that cannot be written finishes onboarding with '
+      'the key and the areas kept, no guide and nowhere to go', (tester) async {
+    var completedCount = 0;
+    await driveThroughAreas(
+      tester,
+      firstTaskFails: true,
+      onCompleted: () => completedCount++,
     );
-    await tester.tap(find.text('Plan my week'), warnIfMissed: false);
-    await tester.pump();
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.text('Create your first task'), findsNothing);
+    expect(find.text('Where should your AI work?'), findsNothing);
     expect(beamed, isEmpty);
+    expect(shownGuide(tester), isNull);
+    expect(completedCount, 1);
     final state = await repo.funnelState();
     expect(state.reached(OnboardingEventName.providerConnected), isTrue);
   });
@@ -1102,8 +1088,8 @@ void main() {
     // still bound to a stale profile. Its row keeps the UNIQUE name, so a
     // blind create would throw and Continue used to die silently. The reuse
     // must resurrect it (undelete + reactivate) and rebind the just-seeded
-    // profile so first-task structuring can actually run.
-    final mocks = await driveToFirstTaskStep(
+    // profile so the first task's recording can actually be worked on.
+    final mocks = await driveThroughAreas(
       tester,
       existingCategories: [
         CategoryTestUtils.createTestCategory(
@@ -1116,8 +1102,8 @@ void main() {
       ],
     );
 
-    // The flow still advanced into the first-task step…
-    expect(find.text('Create your first task'), findsOneWidget);
+    // The flow still went on to the first task…
+    expect(find.text('Where should your AI work?'), findsNothing);
     // …"Work" was reused, only the custom "Hobbies" area was created…
     verifyNever(
       () => mocks.catRepo.createCategory(
@@ -1153,34 +1139,10 @@ void main() {
     // A category that never decided gets automation on, like a fresh one.
     expect(updated.automaticInferenceEnabled, isTrue);
 
-    // …and the reused category is the pre-selected destination, so the
-    // structured task lands in the user's real existing area.
-    when(
-      () => mocks.captureService.createTaskFromTranscript(
-        transcript: any(named: 'transcript'),
-        categoryId: any(named: 'categoryId'),
-        providerName: any(named: 'providerName'),
-        audioId: any(named: 'audioId'),
-      ),
-    ).thenAnswer(
-      (_) async => OnboardingCaptureResult(
-        task: MockTask(id: 'task-2'),
-        title: 'Planned',
-      ),
-    );
-    await tester.tap(find.text('Plan my week'), warnIfMissed: false);
-    await tester.pump();
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-
+    // …and the reused category, chosen first, is where the first task is
+    // made: in the user's real existing area.
     verify(
-      () => mocks.captureService.createTaskFromTranscript(
-        transcript: 'Plan my week',
-        categoryId: 'existing-work',
-        providerName: 'Ollama',
-        // ignore: avoid_redundant_argument_values
-        audioId: null,
-      ),
+      () => mocks.firstTasks.createFirstTask(categoryId: 'existing-work'),
     ).called(1);
   });
 
@@ -1191,7 +1153,7 @@ void main() {
   testWidgets('reusing a category respects an explicit automation opt-out', (
     tester,
   ) async {
-    final mocks = await driveToFirstTaskStep(
+    final mocks = await driveThroughAreas(
       tester,
       existingCategories: [
         CategoryTestUtils.createTestCategory(
@@ -1214,9 +1176,81 @@ void main() {
     expect(updated.automaticInferenceEnabled, isFalse);
   });
 
+  // A recording in an opted-out area is never transcribed, so a task there
+  // would never get its title and her guide would wait forever.
+  testWidgets('the first task skips an area whose automation is switched '
+      'off, for the next chosen one that can be guided', (tester) async {
+    final mocks = await driveThroughAreas(
+      tester,
+      existingCategories: [
+        CategoryTestUtils.createTestCategory(
+          id: 'existing-work',
+          name: 'work',
+          automaticInferenceEnabled: false,
+        ),
+      ],
+    );
+
+    // "Work" was chosen first, yet the task is made in the created area.
+    verify(() => mocks.firstTasks.createFirstTask(categoryId: 'c1')).called(1);
+    verifyNever(
+      () => mocks.firstTasks.createFirstTask(categoryId: 'existing-work'),
+    );
+    expect(beamed, ['/tasks/task-1']);
+  });
+
+  testWidgets('the first task skips an area whose agent may not act on its '
+      'own', (tester) async {
+    final mocks = await driveThroughAreas(
+      tester,
+      existingCategories: [
+        CategoryTestUtils.createTestCategory(
+          id: 'existing-work',
+          name: 'work',
+          automaticInferenceEnabled: true,
+          automaticAgentWakesEnabled: false,
+        ),
+      ],
+    );
+
+    verify(() => mocks.firstTasks.createFirstTask(categoryId: 'c1')).called(1);
+    verifyNever(
+      () => mocks.firstTasks.createFirstTask(categoryId: 'existing-work'),
+    );
+  });
+
+  testWidgets('with no chosen area that can be guided, onboarding ends on '
+      'the areas: no task, no guide, the welcome still completed', (
+    tester,
+  ) async {
+    var completed = 0;
+    final mocks = await driveThroughAreas(
+      tester,
+      onCompleted: () => completed++,
+      existingCategories: [
+        for (final name in ['work', 'hobbies'])
+          CategoryTestUtils.createTestCategory(
+            id: 'existing-$name',
+            name: name,
+            automaticInferenceEnabled: false,
+          ),
+      ],
+    );
+
+    verifyNever(
+      () => mocks.firstTasks.createFirstTask(
+        categoryId: any(named: 'categoryId'),
+      ),
+    );
+    expect(shownGuide(tester), isNull);
+    expect(beamed, isEmpty);
+    expect(find.text('Where should your AI work?'), findsNothing);
+    expect(completed, 1);
+  });
+
   testWidgets('reusing a category preserves a user-chosen default agent '
       'template instead of overwriting it with Laura', (tester) async {
-    final mocks = await driveToFirstTaskStep(
+    final mocks = await driveThroughAreas(
       tester,
       existingCategories: [
         CategoryTestUtils.createTestCategory(
@@ -1242,7 +1276,7 @@ void main() {
   testWidgets('while the areas are being written the close button is off, '
       'and the flow goes on to the first task once they are', (tester) async {
     final gate = Completer<List<CategoryDefinition>>();
-    await driveToFirstTaskStep(tester, categoriesGate: gate);
+    await driveThroughAreas(tester, categoriesGate: gate);
 
     // Continue is in flight: still on the areas, and no way to close the
     // flow from under the write.
@@ -1259,7 +1293,7 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Create your first task'), findsOneWidget);
+    expect(find.text('Where should your AI work?'), findsNothing);
   });
 
   testWidgets('a tap outside the panel closes the flow on the welcome only: '
@@ -1289,19 +1323,6 @@ void main() {
     await tester.tapAt(Offset(left - 20, 700));
     await tester.pumpAndSettle();
     expect(dismissed, isTrue);
-  });
-
-  testWidgets('back from the first-task prompt returns to the areas', (
-    tester,
-  ) async {
-    await driveToFirstTaskStep(tester);
-    expect(find.text('Create your first task'), findsOneWidget);
-
-    await tester.tap(find.byIcon(LottiIcons.back));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('Where should your AI work?'), findsOneWidget);
   });
 
   testWidgets('in a short landscape window the panel scrolls as a whole and '
@@ -1341,30 +1362,36 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('the close button on the first task ends the flow as '
-      'completed, the key kept', (tester) async {
+  testWidgets('the close button on the areas ends the flow as completed, '
+      'the key kept and no first task made', (tester) async {
     var completed = 0;
-    final mocks = await driveToFirstTaskStep(
+    final resolver = MockProfileResolver();
+    when(
+      () => resolver.resolveByProfileId(any()),
+    ).thenAnswer((_) async => null);
+    await connectOllama(
       tester,
+      resolver: resolver,
       onCompleted: () => completed++,
     );
-    expect(find.text('Create your first task'), findsOneWidget);
+    expect(find.text('Where should your AI work?'), findsOneWidget);
 
     await tester.tap(find.byIcon(LottiIcons.close));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     await tester.pump(const Duration(milliseconds: 400));
 
-    expect(find.text('Create your first task'), findsNothing);
+    expect(find.text('Where should your AI work?'), findsNothing);
     expect(completed, 1);
-    verify(() => mocks.aiRepo.saveConfig(any())).called(1);
+    expect(beamed, isEmpty);
+    expect(shownGuide(tester), isNull);
   });
 
   testWidgets('on the areas, where the arrow is disabled, system back does '
       'nothing rather than end onboarding', (tester) async {
     var completed = 0;
     final gate = Completer<List<CategoryDefinition>>();
-    await driveToFirstTaskStep(
+    await driveThroughAreas(
       tester,
       categoriesGate: gate,
       onCompleted: () => completed++,
@@ -1386,12 +1413,16 @@ void main() {
 
   testWidgets('a category write failure surfaces an error toast and keeps '
       'the category step usable', (tester) async {
-    await driveToFirstTaskStep(tester, failCategoryWrites: true);
+    final mocks = await driveThroughAreas(tester, failCategoryWrites: true);
 
-    // Continue failed: the flow did NOT advance to the first-task step, the
-    // category step is still up for a retry, and the failure surfaced as an
-    // error toast instead of dying silently under the button.
-    expect(find.text('Create your first task'), findsNothing);
+    // Continue failed: no first task was made, the category step is still
+    // up for a retry, and the failure surfaced as an error toast instead of
+    // dying silently under the button.
+    verifyNever(
+      () => mocks.firstTasks.createFirstTask(
+        categoryId: any(named: 'categoryId'),
+      ),
+    );
     expect(find.text('Where should your AI work?'), findsOneWidget);
     expect(find.byType(DesignSystemToast), findsOneWidget);
     expect(
@@ -1468,10 +1499,6 @@ void main() {
       // The deep link (rather than a bare detail-stack push) also switches to
       // the Tasks destination, so the task is visible even when onboarding was
       // launched from another tab (e.g. Settings → Maintenance).
-      final beamed = <String>[];
-      beamToNamedOverride = beamed.add;
-      addTearDown(() => beamToNamedOverride = null);
-
       openOnboardingCreatedTask('task-9');
 
       expect(beamed, ['/tasks/task-9']);

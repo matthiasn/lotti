@@ -460,6 +460,9 @@ double? _bottomInViewport(RenderObject? renderObject) {
 /// Smoothly follows child height changes while keeping later visible content
 /// stationary when this entire region is already above the viewport.
 ///
+/// Under reduced motion the height is not animated; the region is still
+/// reported and held.
+///
 /// Outside [TaskScrollStabilityScope] this is a pass-through, which keeps the
 /// behavior deliberately scoped to task details.
 class ViewportStableAnimatedSize extends StatefulWidget {
@@ -483,6 +486,10 @@ class _ViewportStableAnimatedSizeState
     extends State<ViewportStableAnimatedSize> {
   ScrollController? _controller;
   bool _shouldReportHeightDelta = false;
+
+  /// Holds the child's state across the two shapes this builds — with the
+  /// size animation and, under reduced motion, without.
+  final GlobalKey _childKey = GlobalKey();
 
   @override
   void didChangeDependencies() {
@@ -513,6 +520,7 @@ class _ViewportStableAnimatedSizeState
   Widget build(BuildContext context) {
     if (_controller == null) return widget.child;
     final reduceMotion = MediaQuery.disableAnimationsOf(context);
+    final child = KeyedSubtree(key: _childKey, child: widget.child);
     return _LayoutInvalidationReporter(
       onWillLayout: (_) => _holdIfFullyAboveViewport(),
       onHeightDelta: (delta) {
@@ -522,18 +530,24 @@ class _ViewportStableAnimatedSizeState
           controller._reportExtentDelta(delta);
         }
       },
-      child: AnimatedSize(
-        alignment: Alignment.topCenter,
-        duration: reduceMotion ? Duration.zero : widget.duration,
-        curve: widget.curve,
-        onEnd: () {
-          final controller = _controller;
-          if (controller is ViewportStableScrollController) {
-            controller._releaseAfterFrame();
-          }
-        },
-        child: widget.child,
-      ),
+      // Under reduced motion the region takes its new height at once. Not
+      // an AnimatedSize of no length: that one finishes inside its own
+      // layout and dirties itself there, which the framework rejects. The
+      // hold is released by its timer.
+      child: reduceMotion
+          ? child
+          : AnimatedSize(
+              alignment: Alignment.topCenter,
+              duration: widget.duration,
+              curve: widget.curve,
+              onEnd: () {
+                final controller = _controller;
+                if (controller is ViewportStableScrollController) {
+                  controller._releaseAfterFrame();
+                }
+              },
+              child: child,
+            ),
     );
   }
 }

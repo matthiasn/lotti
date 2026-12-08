@@ -585,6 +585,12 @@ Future<SyncTestDevice> _createHostedSyncTestDevice({
   required bool collectSyncMetrics,
   required AttachmentIndex? attachmentIndex,
 }) async {
+  // As `registerSyncIsolate` does before it starts the worker: this
+  // connection creates the schema of the device's new `sync.sqlite` first.
+  // Opening is lazy, so without the probe the worker's connection and this
+  // one both find an empty file and both create it — one of them then fails
+  // with "index already exists" or "database is locked".
+  await syncDb.customSelect('SELECT 1').get();
   final activityGate = UserActivityGate(activityService: activityService);
   final host = SyncIsolateHost(
     logger: loggingService,

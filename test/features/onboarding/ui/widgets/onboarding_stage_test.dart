@@ -473,13 +473,11 @@ void main() {
   group('the height of a stage', () {
     OnboardingStage stage({
       Widget child = const Text('Content'),
-      bool centered = false,
       String? caption,
     }) => OnboardingStage(
       companion: her,
       title: 'Headline',
       caption: caption,
-      centered: centered,
       primary: OnboardingStageAction(label: 'Go', onPressed: () {}),
       child: child,
     );
@@ -575,33 +573,6 @@ void main() {
         buttonBottom(tester),
         closeTo(panel.bottom - tokens.spacing.step5, 0.01),
       );
-    });
-
-    testWidgets('centred content sits midway over the actions; listed '
-        'content sits at the top', (tester) async {
-      Future<double> contentMid({required bool centered}) async {
-        await pumpStage(
-          tester,
-          stage(
-            centered: centered,
-            caption: 'Caption',
-            child: const SizedBox(height: 40, child: Text('Content')),
-          ),
-          stageHeight: 900,
-        );
-        return tester.getCenter(find.text('Content')).dy;
-      }
-
-      final top = await contentMid(centered: false);
-      final mid = await contentMid(centered: true);
-      final caption = tester.getBottomLeft(find.text('Caption')).dy;
-      // With no link, the foot is the main button.
-      final foot = tester.getTopLeft(find.byType(DesignSystemButton)).dy;
-      expect(mid, greaterThan(top));
-      // Equal room above and below, give or take the gap over the foot.
-      final above = mid - caption;
-      final below = foot - mid;
-      expect((above - below).abs(), lessThan(tokensOf(tester).spacing.step6));
     });
 
     testWidgets('measures the same without laying out: its dry size and '

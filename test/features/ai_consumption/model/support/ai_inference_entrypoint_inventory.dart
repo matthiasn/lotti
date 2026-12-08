@@ -95,13 +95,6 @@ const aiInferenceEntrypoints = <AiInferenceEntrypoint>[
     outputCarrier: 'EmbeddingStore vector set keyed by entity/content hash',
   ),
   AiInferenceEntrypoint(
-    id: 'onboarding-task-structuring',
-    owner: 'lib/features/onboarding/services/onboarding_task_structuring_service.dart',
-    workTypes: {AiWorkType.textGeneration},
-    coverage: AiAttributionCoverage.interactionOnly,
-    outputCarrier: null,
-  ),
-  AiInferenceEntrypoint(
     id: 'batch-audio-transcription',
     owner: 'lib/features/ai/services/audio_transcription_service.dart',
     workTypes: {AiWorkType.audioTranscription},

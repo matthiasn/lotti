@@ -18,7 +18,6 @@ import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/features/agents/knowledge/agent_knowledge_providers.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/state/actual_time_blocks_provider.dart';
-import 'package:lotti/features/daily_os_next/state/capture_controller.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_inference_providers.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/day_page.dart';
@@ -31,15 +30,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../test/features/daily_os_next/test_doubles/mock_day_agent.dart';
 import 'manual_screenshot_utils.dart';
-
-const _captured = CaptureState(
-  phase: CapturePhase.captured,
-  transcript:
-      'Inspect the orbital penguin habitat, run the emperor penguin roll '
-      'call, negotiate the sardine futures contract, and protect lunch '
-      'because coffee is not a vegetable.',
-  amplitudes: [],
-);
 
 final _day = DateTime(2026, 6, 8);
 final _now = DateTime(2026, 6, 8, 15, 55);
@@ -245,20 +235,6 @@ List<TimeBlock> _actuals() => [
   ),
 ];
 
-class _CapturedController extends CaptureController {
-  @override
-  CaptureState build() => _captured;
-
-  @override
-  void reset() => state = const CaptureState.idle();
-
-  @override
-  Future<void> toggle({
-    DateTime? forDate,
-    AudioCaptureIntent intent = AudioCaptureIntent.dayPlan,
-  }) async {}
-}
-
 Future<void> _settle(WidgetTester tester) async {
   for (var frame = 0; frame < 14; frame++) {
     await tester.pump(const Duration(milliseconds: 80));
@@ -282,7 +258,6 @@ Widget _desktopDayApp() {
         dailyOsActualTimeBlocksProvider.overrideWith(
           (ref, date) async => _actuals(),
         ),
-        captureControllerProvider.overrideWith(_CapturedController.new),
         dayAgentProvider.overrideWithValue(
           MockDayAgent(
             pendingLatency: Duration.zero,

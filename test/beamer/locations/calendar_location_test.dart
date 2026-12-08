@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:io';
 
 import 'package:beamer/beamer.dart';
 import 'package:clock/clock.dart';
@@ -9,7 +8,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' as glados;
 import 'package:lotti/beamer/locations/calendar_location.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
-import 'package:lotti/features/daily_os_next/state/capture_controller.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_preferences_controller.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
@@ -28,19 +26,6 @@ import '../../mocks/mocks.dart';
 import '../../widget_test_utils.dart';
 
 class _MockBuildContext extends Mock implements BuildContext;
-
-CaptureController _stubCapture() {
-  final recorder = MockAudioRecorderRepository();
-  final transcriber = MockAudioTranscriptionService();
-  when(recorder.stopRecording).thenAnswer((_) async {});
-  return CaptureController(
-    recorder: recorder,
-    transcriber: transcriber,
-    docDir: Directory.systemTemp.createTempSync,
-    persistAudio: (_) async => null,
-    now: () => DateTime(2026, 5, 26, 9),
-  );
-}
 
 class _RouteDayAgent extends MockDayAgent {
   new()
@@ -75,7 +60,6 @@ Widget _wrapRouteChild(
 }) {
   return ProviderScope(
     overrides: withServiceOverrides([
-      captureControllerProvider.overrideWith(_stubCapture),
       dailyOsPreferencesControllerProvider.overrideWith(
         _SeededPreferencesController.new,
       ),

@@ -1051,8 +1051,8 @@
     },
     {
       "id": "onboarding/first-task",
-      "title": "Onboarding first-task voice capture",
-      "sourceTest": "test/features/onboarding/ui/onboarding_manual_screenshots_test.dart",
+      "title": "Onboarding first task on the task page",
+      "sourceTest": "test/features/tasks/ui/widgets/task_manual_screenshots_test.dart",
       "variants": {
         "mobile-light": "onboarding_first_task_mobile_light.png",
         "mobile-dark": "onboarding_first_task_mobile_dark.png",
@@ -1063,7 +1063,7 @@
     {
       "id": "onboarding/task-created",
       "title": "Onboarding task created",
-      "sourceTest": "test/features/onboarding/ui/onboarding_manual_screenshots_test.dart",
+      "sourceTest": "test/features/tasks/ui/widgets/task_manual_screenshots_test.dart",
       "variants": {
         "mobile-light": "onboarding_task_created_mobile_light.png",
         "mobile-dark": "onboarding_task_created_mobile_dark.png",

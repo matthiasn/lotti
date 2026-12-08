@@ -5,15 +5,25 @@ them to one moment: speak a thought, and watch it become a structured task.
 
 ## What it does for the user
 
-- **Explains the promise, then delivers it.** Five panels, each asking for one
-  thing: a short welcome, the one key, pasting it, picking areas, and the live
-  voice-to-task moment — not a tour of menus, and nothing optional on the way.
-  Her look and her voices are settings, in Settings › Companion and Settings ›
+- **Explains the promise, then delivers it.** Four panels, each asking for one
+  thing — a short welcome, the one key, pasting it, picking areas — and then
+  the app itself: not a tour of menus, and nothing optional on the way. Her
+  look and her voices are settings, in Settings › Companion and Settings ›
   Speech.
-- **Looks the same from step to step.** She stands in one place, her speech
-  bubble under her says what the step is about, and the step's own content
-  sits in a tray below with the main button at its foot. Three segments at
-  the top show how far along the key, the areas and the first task are.
+- **Makes the first task on the real task page.** Picking the areas closes
+  the welcome onto a blank task in the first of them that transcribes
+  recordings and lets its agent act (none, and the welcome just closes) —
+  the same page every
+  task has, with nothing on it that is not there the next day. The only
+  addition is the companion with a few words above the task's content: she
+  points at the page's own microphone, listens, says the task
+  agent is at work, and says so once the task has its title. She can be
+  closed at any point, and the task stays.
+- **Looks the same from step to step.** In the welcome she stands in one
+  place, her speech bubble under her says what the step is about, and the
+  step's own content sits in a tray below with the main button at its foot.
+  Three segments at the top show how far along the key, the areas and the
+  first task are.
 - **Hears her for the first time when the key works.** She thinks while the
   key is checked and, once it is connected, the areas open with her first
   words, in the provider's own voice where it has one (Mistral's Voxtral). No
@@ -28,8 +38,10 @@ them to one moment: speak a thought, and watch it become a structured task.
   window and then stops. Completing it retires the offer entirely.
 - **Has a face.** The companion leads it, whether or not she is switched on
   elsewhere: she introduces herself on the welcome, recommends the one key,
-  then waves the user on, listens while they record, thinks while the task is
-  structured and celebrates when it lands. Her lines are speech bubbles. Where
+  and on the task page waves the user on, listens while they record, thinks
+  while the task agent works and celebrates when the task has its title. Her
+  lines are speech bubbles in the welcome and a short text beside her on the
+  task page. Where
   the on-device voice is already installed she says the headlines aloud. On a
   first run it is not, so she is silent until the key works, and after that
   too unless the connected provider gives her a cloud voice.
@@ -44,15 +56,21 @@ behind a flag and off by default.
 
 ## What it owns
 
-The welcome and connect flow; the first-capture experience; the auto-show trigger
-and re-show cadence; the Settings replay entry; and the onboarding metrics
-store and its funnel derivations.
+The welcome and connect flow; the blank first task and the guide that stands
+on its page; the auto-show trigger and re-show cadence; the Settings replay
+entry; and the onboarding metrics store and its funnel derivations.
+
+It delegates the first task itself: the page, the recorder, the transcription
+and the agent that names and structures the task are the
+[tasks](../tasks/README.md), speech and agents features' own. The task page
+offers a slot for a guide (`TaskPageGuide`) and knows nothing about
+onboarding.
 
 ## Where the code lives
 
 ```text
 lib/features/onboarding/
-├── model/ · repository/ · state/
+├── model/ · repository/ · services/ · state/
 └── ui/
 ```
 

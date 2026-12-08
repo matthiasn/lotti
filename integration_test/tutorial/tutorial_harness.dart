@@ -586,7 +586,8 @@ class TutorialAppHarness {
       loggingService: domainLogger,
     );
     // The onboarding flow's measurement store, as `get_it.dart` wires it:
-    // the first-task structuring service reads the repository from getIt.
+    // the welcome flow records its funnel events through the repository in
+    // getIt.
     // In memory, like every other store here.
     final onboardingMetricsDb = OnboardingMetricsDb(
       inMemoryDatabase: true,

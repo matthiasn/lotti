@@ -134,7 +134,6 @@ import 'package:lotti/features/daily_os_next/services/day_processing_outbox_proc
 import 'package:lotti/features/daily_os_next/services/day_processing_outbox_repository.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_runtime.dart';
 import 'package:lotti/features/daily_os_next/services/evening_plan_prompts.dart';
-import 'package:lotti/features/daily_os_next/state/capture_controller.dart';
 import 'package:lotti/features/demo/state/demo_mode_gateway.dart';
 import 'package:lotti/features/demo/state/live_world_services.dart';
 import 'package:lotti/features/documents/repository/task_document_repository.dart';
@@ -177,8 +176,7 @@ import 'package:lotti/features/notifications/repository/notification_repository.
 import 'package:lotti/features/notifications/routing/notification_tap_router.dart';
 import 'package:lotti/features/notifications/scheduler/notification_scheduler.dart';
 import 'package:lotti/features/nudges/service/nudge_interactions.dart';
-import 'package:lotti/features/onboarding/services/onboarding_capture_to_task_service.dart';
-import 'package:lotti/features/onboarding/services/onboarding_task_structuring_service.dart';
+import 'package:lotti/features/onboarding/services/onboarding_first_task_service.dart';
 import 'package:lotti/features/profiles/service/profile_switcher.dart';
 import 'package:lotti/features/profiles/service/world_handle.dart';
 import 'package:lotti/features/projects/service/project_lifecycle_service.dart';
@@ -898,46 +896,6 @@ class FakeSettingsNavService implements NavService {
   );
 }
 
-/// Fake [CaptureController] that lets a test push [CaptureState]s directly,
-/// bypassing the real mic / realtime pipeline. `toggle()` is wired to a
-/// test-supplied callback so a record-tap is observable; the rest of the
-/// public API mirrors the real controller's effect on `state`.
-class FakeCaptureController extends CaptureController {
-  VoidCallback? onToggle;
-
-  @override
-  CaptureState build() => const CaptureState.idle();
-
-  @override
-  Future<void> toggle({
-    DateTime? forDate,
-    AudioCaptureIntent intent = AudioCaptureIntent.dayPlan,
-  }) async => onToggle?.call();
-
-  @override
-  void startTyping() {
-    emit(
-      const CaptureState(
-        phase: CapturePhase.captured,
-        transcript: '',
-        amplitudes: <double>[],
-      ),
-    );
-  }
-
-  @override
-  void updateTranscript(String transcript) {
-    emit(state.copyWith(transcript: transcript));
-  }
-
-  @override
-  void reset() => emit(const CaptureState.idle());
-
-  /// Test seam: push an arbitrary state through the notifier.
-  // ignore: use_setters_to_change_properties
-  void emit(CaptureState next) => state = next;
-}
-
 /// Recording [BeamerDelegate] for navigation tests — captures every
 /// `beamToNamed` URI instead of routing anywhere.
 class RecordingBeamerDelegate extends BeamerDelegate {
@@ -1527,11 +1485,8 @@ class FakeMistralInferenceRepository extends MistralInferenceRepository {
 class MockOnboardingMetricsRepository extends Mock
     implements OnboardingMetricsRepository;
 
-class MockOnboardingTaskStructuringService extends Mock
-    implements OnboardingTaskStructuringService;
-
-class MockOnboardingCaptureToTaskService extends Mock
-    implements OnboardingCaptureToTaskService;
+class MockOnboardingFirstTaskService extends Mock
+    implements OnboardingFirstTaskService;
 
 class MockJournalRepository extends Mock implements JournalRepository;
 

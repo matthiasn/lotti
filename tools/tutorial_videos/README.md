@@ -304,8 +304,10 @@ open by itself (`autoShowOnboarding: true`). The Melious key it pastes comes
 from `MELIOUS_API_KEY`; the field stays obscured and the test asserts that
 before and after typing, so the published video only ever shows dots. The
 harness registers the onboarding metrics store (in memory) because the
-first-task structuring reads it from getIt — without it the flow dies on the
-thinking frame.
+welcome flow records its funnel events through it from getIt. The first task
+is dictated on the real task page the areas step opens — the page's own
+microphone and recording strip, with the companion's guide above the task's
+content.
 
 ## Adding a scenario or locale
 
