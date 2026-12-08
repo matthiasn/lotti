@@ -177,8 +177,10 @@ void main() {
       normalized,
       contains(
         'When `availableMinutes` is 0 and the window is not closed (today, '
-        'nothing ahead), repeat every baseline block unchanged, or call '
-        '`draft_day_plan` with `blocks: []` when there is no baseline.',
+        'nothing ahead), keep every baseline block unchanged and place the '
+        'work the user asked for at the earlier time of today they named. '
+        'Add nothing of your own: with no baseline and no such request, '
+        'call `draft_day_plan` with `blocks: []`.',
       ),
     );
   });

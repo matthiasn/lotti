@@ -71,12 +71,15 @@ const dayAgentDraftTerminalRule = '''
   `draft_day_plan`. A successful draft completes the wake without a separate
   summary turn.
 - While `<planning_window>.availableMinutes` is above zero, `blocks` must not
-  be empty: an empty draft is rejected. If nothing can responsibly be placed — no work was asked for,
-  or everything on offer is blocked or does not fit — emit a single `buffer`
-  block in the window whose `note` says why, rather than inventing work.
+  be empty: an empty draft is rejected. If nothing can responsibly be
+  placed — no work was asked for, or everything on offer is blocked or does
+  not fit — emit a single `buffer` block in the window whose `note` says
+  why, rather than inventing work.
 - When `availableMinutes` is 0 and the window is not closed (today, nothing
-  ahead), repeat every baseline block unchanged, or call `draft_day_plan`
-  with `blocks: []` when there is no baseline. Do not invent a block.
+  ahead), keep every baseline block unchanged and place the work the user
+  asked for at the earlier time of today they named. Add nothing of your
+  own: with no baseline and no such request, call `draft_day_plan` with
+  `blocks: []`.
 - When `<planning_window>` is closed (the plan day is over), the final
   artifact is still required.
   If `drafting.baselinePlan` has no baseline blocks, raise any unavoidable
