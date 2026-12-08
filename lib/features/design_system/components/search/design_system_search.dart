@@ -75,6 +75,11 @@ class _DesignSystemSearchState extends State<DesignSystemSearch> {
     leadingDistribution: ui.TextLeadingDistribution.even,
   );
 
+  /// Whether the text field has focus. Read for the glass variant's ring: a
+  /// translucent field has no fill step to show it, so focus is an accent
+  /// edge — the glass round button's `outlineColor` treatment.
+  bool _focused = false;
+
   TextEditingController? _internalController;
   TextEditingController get _controller =>
       widget.controller ??
@@ -157,107 +162,120 @@ class _DesignSystemSearchState extends State<DesignSystemSearch> {
             : tokens.colors.surface.enabled,
         borderRadius: radius,
         border: widget.glass
-            ? dsGlassChipBorder(tokens)
+            ? _focused
+                  ? Border.all(color: tokens.colors.interactive.enabled)
+                  : dsGlassChipBorder(tokens)
             : Border.all(color: tokens.colors.decorative.level01),
       ),
-      child: ConstrainedBox(
-        constraints: BoxConstraints(minHeight: minHeight),
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: spec.horizontalPadding,
-            vertical: spec.verticalPadding,
-          ),
-          child: Row(
-            children: [
-              _SearchActionButton(
-                size: spec,
-                enabled: widget.enabled,
-                semanticsLabel: MaterialLocalizations.of(
-                  context,
-                ).searchFieldLabel,
-                onPressed: widget.enabled && widget.onSearchPressed != null
-                    ? _handleSearchPressed
-                    : null,
-              ),
-              SizedBox(width: spec.gap),
-              Expanded(
-                child: Stack(
-                  alignment: Alignment.centerLeft,
-                  children: [
-                    if (!hasText)
-                      IgnorePointer(
-                        child: ExcludeSemantics(
-                          child: Text(
-                            widget.hintText,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: hintStyle,
-                            textHeightBehavior: _textHeightBehavior,
-                          ),
-                        ),
-                      ),
-                    Semantics(
-                      container: true,
-                      label: widget.semanticsLabel ?? widget.hintText,
-                      child: TextSelectionTheme(
-                        data: TextSelectionThemeData(
-                          cursorColor: tokens.colors.interactive.enabled,
-                          selectionColor: tokens.colors.interactive.enabled
-                              .withValues(alpha: 0.3),
-                          selectionHandleColor:
-                              tokens.colors.interactive.enabled,
-                        ),
-                        child: TextField(
-                          controller: _controller,
-                          focusNode: widget.focusNode,
-                          autofocus: widget.autofocus,
-                          enabled: widget.enabled,
-                          onChanged: widget.onChanged,
-                          onSubmitted: widget.onSubmitted,
-                          textInputAction: TextInputAction.search,
-                          // Material's default caret and selection are a lilac
-                          // that belongs to no token in this system, and it was
-                          // the only unowned hue on any surface using this field.
-                          cursorColor: tokens.colors.interactive.enabled,
-                          cursorHeight: scaledTextHeight,
-                          selectionHeightStyle: ui.BoxHeightStyle.tight,
-                          strutStyle: StrutStyle.fromTextStyle(
-                            textStyle,
-                            forceStrutHeight: true,
-                          ),
-                          style: textStyle,
-                          textAlignVertical: const TextAlignVertical(y: -0.3),
-                          decoration: const InputDecoration(
-                            hint: ExcludeSemantics(
-                              child: SizedBox.shrink(),
-                            ),
-                            border: _noBorder,
-                            enabledBorder: _noBorder,
-                            disabledBorder: _noBorder,
-                            focusedBorder: _noBorder,
-                            errorBorder: _noBorder,
-                            focusedErrorBorder: _noBorder,
-                            contentPadding: EdgeInsets.zero,
-                            isDense: true,
-                            isCollapsed: true,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (hasText) ...[
-                SizedBox(width: spec.gap),
-                _SearchClearButton(
+      child: Focus(
+        // Listens only: the text field stays the focus owner.
+        canRequestFocus: false,
+        skipTraversal: true,
+        onFocusChange: (focused) {
+          if (widget.glass && focused != _focused) {
+            setState(() => _focused = focused);
+          }
+        },
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: minHeight),
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: spec.horizontalPadding,
+              vertical: spec.verticalPadding,
+            ),
+            child: Row(
+              children: [
+                _SearchActionButton(
                   size: spec,
                   enabled: widget.enabled,
-                  color: tokens.colors.text.highEmphasis,
-                  semanticsLabel: context.messages.designSystemSearchClearLabel,
-                  onPressed: widget.enabled ? _handleClearPressed : null,
+                  semanticsLabel: MaterialLocalizations.of(
+                    context,
+                  ).searchFieldLabel,
+                  onPressed: widget.enabled && widget.onSearchPressed != null
+                      ? _handleSearchPressed
+                      : null,
                 ),
+                SizedBox(width: spec.gap),
+                Expanded(
+                  child: Stack(
+                    alignment: Alignment.centerLeft,
+                    children: [
+                      if (!hasText)
+                        IgnorePointer(
+                          child: ExcludeSemantics(
+                            child: Text(
+                              widget.hintText,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: hintStyle,
+                              textHeightBehavior: _textHeightBehavior,
+                            ),
+                          ),
+                        ),
+                      Semantics(
+                        container: true,
+                        label: widget.semanticsLabel ?? widget.hintText,
+                        child: TextSelectionTheme(
+                          data: TextSelectionThemeData(
+                            cursorColor: tokens.colors.interactive.enabled,
+                            selectionColor: tokens.colors.interactive.enabled
+                                .withValues(alpha: 0.3),
+                            selectionHandleColor:
+                                tokens.colors.interactive.enabled,
+                          ),
+                          child: TextField(
+                            controller: _controller,
+                            focusNode: widget.focusNode,
+                            autofocus: widget.autofocus,
+                            enabled: widget.enabled,
+                            onChanged: widget.onChanged,
+                            onSubmitted: widget.onSubmitted,
+                            textInputAction: TextInputAction.search,
+                            // Material's default caret and selection are a lilac
+                            // that belongs to no token in this system, and it was
+                            // the only unowned hue on any surface using this field.
+                            cursorColor: tokens.colors.interactive.enabled,
+                            cursorHeight: scaledTextHeight,
+                            selectionHeightStyle: ui.BoxHeightStyle.tight,
+                            strutStyle: StrutStyle.fromTextStyle(
+                              textStyle,
+                              forceStrutHeight: true,
+                            ),
+                            style: textStyle,
+                            textAlignVertical: const TextAlignVertical(y: -0.3),
+                            decoration: const InputDecoration(
+                              hint: ExcludeSemantics(
+                                child: SizedBox.shrink(),
+                              ),
+                              border: _noBorder,
+                              enabledBorder: _noBorder,
+                              disabledBorder: _noBorder,
+                              focusedBorder: _noBorder,
+                              errorBorder: _noBorder,
+                              focusedErrorBorder: _noBorder,
+                              contentPadding: EdgeInsets.zero,
+                              isDense: true,
+                              isCollapsed: true,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (hasText) ...[
+                  SizedBox(width: spec.gap),
+                  _SearchClearButton(
+                    size: spec,
+                    enabled: widget.enabled,
+                    color: tokens.colors.text.highEmphasis,
+                    semanticsLabel:
+                        context.messages.designSystemSearchClearLabel,
+                    onPressed: widget.enabled ? _handleClearPressed : null,
+                  ),
+                ],
               ],
-            ],
+            ),
           ),
         ),
       ),
