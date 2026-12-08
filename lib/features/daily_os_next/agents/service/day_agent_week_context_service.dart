@@ -114,7 +114,6 @@ class DayAgentWeekContextService {
         for (final day in lookbackDays) ...[
           dayAgentPlanEntityId(dayPlanId(day)),
           dayAgentSummaryEntityId(dayPlanId(day)),
-          dayAgentTomorrowNoteEntityId(dayPlanId(day)),
         ],
         for (final day in lookaheadDays) dayAgentPlanEntityId(dayPlanId(day)),
       };
@@ -137,13 +136,6 @@ class DayAgentWeekContextService {
               entity.deletedAt == null)
             entity,
       ];
-      final tomorrowNotes = <TomorrowNoteEntity>[
-        for (final entity in entitiesById.values)
-          if (entity is TomorrowNoteEntity &&
-              isDailyOsDayOwner(entity.agentId) &&
-              entity.deletedAt == null)
-            entity,
-      ];
 
       // Claim deadlines are anchored to the wall clock (today .. today+5).
       final claims = await agentRepository.getAttentionClaimsForWindow(
@@ -161,7 +153,6 @@ class DayAgentWeekContextService {
         claims: claims,
         dayPlans: dayPlans,
         daySummaries: daySummaries,
-        tomorrowNotes: tomorrowNotes,
         recordedSpans: await _recordedSpans(anchor: anchor, today: today),
         categoryName: _resolveCategoryName,
       );

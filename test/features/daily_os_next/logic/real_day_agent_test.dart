@@ -1,5 +1,3 @@
-// ignore_for_file: avoid_redundant_argument_values
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
@@ -83,21 +81,18 @@ class _TestBench {
   new _()
     : planService = MockDayAgentPlanService(),
       dayAgentService = MockDayAgentService(),
-      shutdownService = MockDayAgentShutdownService(),
       journalDb = MockJournalDb();
 
   factory create() => _TestBench._();
 
   final MockDayAgentPlanService planService;
   final MockDayAgentService dayAgentService;
-  final MockDayAgentShutdownService shutdownService;
   final MockJournalDb journalDb;
 
   late final RealDayAgent adapter = RealDayAgent(
     planService: planService,
     dayAgentService: dayAgentService,
     journalDb: journalDb,
-    shutdownService: shutdownService,
   );
 }
 
@@ -413,213 +408,6 @@ void main() {
           () =>
               bench.planService.draftPlanForDay(agentId: agentId, dayId: dayId),
         ).called(1);
-      },
-    );
-  });
-
-  group('RealDayAgent.commitDay', () {
-    late _TestBench bench;
-
-    setUp(() => bench = _TestBench.create());
-
-    test(
-      'calls commitDay on the plan service and projects the result',
-      () async {
-        const agentId = 'day-agent-001';
-        final dayDate = DateTime(_asOf.year, _asOf.month, _asOf.day);
-        final committedAt = dayDate.add(const Duration(hours: 9));
-        when(() => bench.dayAgentService.getDayAgentForDate(any())).thenAnswer(
-          (_) async => makeTestIdentity(
-            id: agentId,
-            agentId: agentId,
-            kind: AgentKinds.dayAgent,
-          ),
-        );
-        when(
-          () => bench.planService.commitDay(
-            agentId: any(named: 'agentId'),
-            dayId: any(named: 'dayId'),
-          ),
-        ).thenAnswer(
-          (_) async => AgentDomainEntity.dayPlan(
-            id: 'day_agent_plan:${dayAgentIdForDate(dayDate)}',
-            agentId: agentId,
-            dayId: dayAgentIdForDate(dayDate),
-            planDate: dayDate,
-            data: DayPlanData(
-              planDate: dayDate,
-              status: DayPlanStatus.committed(committedAt: committedAt),
-              plannedBlocks: [
-                PlannedBlock(
-                  id: 'block_1',
-                  categoryId: 'work',
-                  startTime: dayDate.add(const Duration(hours: 9)),
-                  endTime: dayDate.add(const Duration(hours: 10)),
-                  title: 'Focus block',
-                  state: PlannedBlockState.committed,
-                ),
-              ],
-            ),
-            scheduledMinutes: 60,
-            createdAt: dayDate,
-            updatedAt: committedAt,
-            vectorClock: null,
-          ) as DayPlanEntity,
-        );
-        when(
-          () => bench.journalDb.getCategoryById(any()),
-        ).thenAnswer((_) async => null);
-
-        final plan = DraftPlan(
-          dayDate: dayDate,
-          blocks: const [],
-          bands: const [],
-          capacityMinutes: 480,
-          scheduledMinutes: 60,
-        );
-
-        final result = await bench.adapter.commitDay(plan);
-
-        expect(result.state, DayState.committed);
-        expect(result.blocks, hasLength(1));
-        expect(result.blocks.single.state, TimeBlockState.committed);
-        verify(
-          () => bench.planService.commitDay(
-            agentId: agentId,
-            dayId: dayAgentIdForDate(dayDate),
-          ),
-        ).called(1);
-      },
-    );
-
-    test(
-      'throws DayAgentInteractionException when no day-agent exists',
-      () async {
-        when(
-          () => bench.dayAgentService.getDayAgentForDate(any()),
-        ).thenAnswer((_) async => null);
-
-        final plan = DraftPlan(
-          dayDate: _asOf,
-          blocks: const [],
-          bands: const [],
-          capacityMinutes: 480,
-          scheduledMinutes: 0,
-        );
-
-        await expectLater(
-          bench.adapter.commitDay(plan),
-          throwsA(isA<DayAgentInteractionException>()),
-        );
-        verifyNever(
-          () => bench.planService.commitDay(
-            agentId: any(named: 'agentId'),
-            dayId: any(named: 'dayId'),
-          ),
-        );
-      },
-    );
-  });
-
-  group('RealDayAgent.uncommitDay', () {
-    late _TestBench bench;
-
-    setUp(() => bench = _TestBench.create());
-
-    test(
-      'calls uncommitDay on the plan service and projects the draft back',
-      () async {
-        const agentId = 'day-agent-001';
-        final dayDate = DateTime(_asOf.year, _asOf.month, _asOf.day);
-        when(() => bench.dayAgentService.getDayAgentForDate(any())).thenAnswer(
-          (_) async => makeTestIdentity(
-            id: agentId,
-            agentId: agentId,
-            kind: AgentKinds.dayAgent,
-          ),
-        );
-        when(
-          () => bench.planService.uncommitDay(
-            agentId: any(named: 'agentId'),
-            dayId: any(named: 'dayId'),
-          ),
-        ).thenAnswer(
-          (_) async => AgentDomainEntity.dayPlan(
-            id: 'day_agent_plan:${dayAgentIdForDate(dayDate)}',
-            agentId: agentId,
-            dayId: dayAgentIdForDate(dayDate),
-            planDate: dayDate,
-            data: DayPlanData(
-              planDate: dayDate,
-              status: const DayPlanStatus.draft(),
-              plannedBlocks: [
-                PlannedBlock(
-                  id: 'block_1',
-                  categoryId: 'work',
-                  startTime: dayDate.add(const Duration(hours: 9)),
-                  endTime: dayDate.add(const Duration(hours: 10)),
-                  title: 'Focus block',
-                  state: PlannedBlockState.drafted,
-                ),
-              ],
-            ),
-            scheduledMinutes: 60,
-            createdAt: dayDate,
-            updatedAt: dayDate,
-            vectorClock: null,
-          ) as DayPlanEntity,
-        );
-        when(
-          () => bench.journalDb.getCategoryById(any()),
-        ).thenAnswer((_) async => null);
-
-        final plan = DraftPlan(
-          dayDate: dayDate,
-          blocks: const [],
-          bands: const [],
-          capacityMinutes: 480,
-          scheduledMinutes: 60,
-          state: DayState.committed,
-        );
-
-        final result = await bench.adapter.uncommitDay(plan);
-
-        expect(result.state, DayState.drafted);
-        expect(result.blocks.single.state, TimeBlockState.drafted);
-        verify(
-          () => bench.planService.uncommitDay(
-            agentId: agentId,
-            dayId: dayAgentIdForDate(dayDate),
-          ),
-        ).called(1);
-      },
-    );
-
-    test(
-      'throws DayAgentInteractionException when no day-agent exists',
-      () async {
-        when(
-          () => bench.dayAgentService.getDayAgentForDate(any()),
-        ).thenAnswer((_) async => null);
-
-        final plan = DraftPlan(
-          dayDate: _asOf,
-          blocks: const [],
-          bands: const [],
-          capacityMinutes: 480,
-          scheduledMinutes: 0,
-        );
-
-        await expectLater(
-          bench.adapter.uncommitDay(plan),
-          throwsA(isA<DayAgentInteractionException>()),
-        );
-        verifyNever(
-          () => bench.planService.uncommitDay(
-            agentId: any(named: 'agentId'),
-            dayId: any(named: 'dayId'),
-          ),
-        );
       },
     );
   });
@@ -1138,7 +926,6 @@ void main() {
         final plan = await bench.adapter.currentPlanForDate(_asOf);
         expect(plan, isNotNull);
         expect(plan!.dayDate, _asOf);
-        expect(plan.state, DayState.drafted);
       },
     );
 
@@ -1334,7 +1121,8 @@ void main() {
     }
 
     test(
-      'commitDay projects every block type/state + energy band and groups '
+      'currentPlanForDate projects every block type/state + energy band and '
+      'groups '
       'agenda items per taskId',
       () async {
         const agentId = 'agent-projection';
@@ -1424,23 +1212,14 @@ void main() {
         );
 
         when(
-          () => bench.planService.commitDay(
+          () => bench.planService.draftPlanForDay(
             agentId: any(named: 'agentId'),
             dayId: any(named: 'dayId'),
           ),
         ).thenAnswer((_) async => entity);
 
-        final plan = DraftPlan(
-          dayDate: _asOf,
-          blocks: const [],
-          bands: const [],
-          capacityMinutes: 480,
-          scheduledMinutes: 0,
-        );
+        final result = (await bench.adapter.currentPlanForDate(_asOf))!;
 
-        final result = await bench.adapter.commitDay(plan);
-
-        expect(result.state, DayState.committed);
         expect(result.bands.map((b) => b.level), [
           EnergyLevel.high,
           EnergyLevel.low,
@@ -1485,139 +1264,9 @@ void main() {
         expect(manualAgenda.state, AgendaItemState.open);
       },
     );
-
-    test('legacy "agreed" status collapses to DayState.committed', () async {
-      const agentId = 'agent-agreed';
-      when(() => bench.dayAgentService.getDayAgentForDate(any())).thenAnswer(
-        (_) async => makeTestIdentity(
-          id: agentId,
-          agentId: agentId,
-          kind: AgentKinds.dayAgent,
-        ),
-      );
-      when(
-        () => bench.planService.commitDay(
-          agentId: any(named: 'agentId'),
-          dayId: any(named: 'dayId'),
-        ),
-      ).thenAnswer(
-        (_) async => buildPlanEntity(
-          agentId: agentId,
-          status: DayPlanStatus.agreed(agreedAt: _asOf),
-        ),
-      );
-
-      final plan = DraftPlan(
-        dayDate: _asOf,
-        blocks: const [],
-        bands: const [],
-        capacityMinutes: 480,
-        scheduledMinutes: 0,
-      );
-      final result = await bench.adapter.commitDay(plan);
-      expect(result.state, DayState.committed);
-    });
   });
 
-  group('RealDayAgent Shutdown delegation', () {
-    late _TestBench bench;
-
-    setUp(() => bench = _TestBench.create());
-
-    test('surfaceShutdownData returns the service facts for the day', () async {
-      final day = (
-        completed: const <CompletedItem>[],
-        carryover: <CarryoverItem>[],
-        metrics: const ShutdownMetrics(
-          focusMinutes: 95,
-          flowSessions: 1,
-          contextSwitches: 2,
-        ),
-      );
-      when(
-        () => bench.shutdownService.shutdownDay(_asOf),
-      ).thenAnswer((_) async => day);
-
-      expect(
-        await bench.adapter.surfaceShutdownData(forDate: _asOf),
-        same(day),
-      );
-    });
-
-    test('generateTomorrowNote returns the service note', () async {
-      when(
-        () => bench.shutdownService.tomorrowNote(_asOf),
-      ).thenAnswer((_) async => const TomorrowNote(body: 'Invoices first.'));
-
-      expect(
-        (await bench.adapter.generateTomorrowNote(forDate: _asOf)).body,
-        'Invoices first.',
-      );
-    });
-
-    test('recordReflection forwards the day and text', () async {
-      when(
-        () => bench.shutdownService.recordReflection(
-          forDate: _asOf,
-          text: 'sharp morning',
-        ),
-      ).thenAnswer((_) async {});
-
-      await bench.adapter.recordReflection(
-        forDate: _asOf,
-        text: 'sharp morning',
-      );
-
-      verify(
-        () => bench.shutdownService.recordReflection(
-          forDate: _asOf,
-          text: 'sharp morning',
-        ),
-      ).called(1);
-    });
-
-    test('ensureReflectionEntry returns the entry id', () async {
-      when(
-        () => bench.shutdownService.ensureReflectionEntry(_asOf),
-      ).thenAnswer((_) async => 'reflection-id');
-
-      expect(
-        await bench.adapter.ensureReflectionEntry(forDate: _asOf),
-        'reflection-id',
-      );
-    });
-
-    test(
-      'recordCarryoverDecision forwards day, task, action and date',
-      () async {
-        final when_ = DateTime(2026, 5, 27);
-        when(
-          () => bench.shutdownService.recordCarryoverDecision(
-            forDate: _asOf,
-            taskId: 'task-x',
-            action: CarryoverAction.pickDate,
-            when: when_,
-          ),
-        ).thenAnswer((_) async {});
-
-        await bench.adapter.recordCarryoverDecision(
-          forDate: _asOf,
-          taskId: 'task-x',
-          action: CarryoverAction.pickDate,
-          when: when_,
-        );
-
-        verify(
-          () => bench.shutdownService.recordCarryoverDecision(
-            forDate: _asOf,
-            taskId: 'task-x',
-            action: CarryoverAction.pickDate,
-            when: when_,
-          ),
-        ).called(1);
-      },
-    );
-
+  group('interaction errors', () {
     test('DayAgentInteractionException stringifies with its message', () {
       const ex = DayAgentInteractionException('oops');
       expect(ex.toString(), contains('oops'));

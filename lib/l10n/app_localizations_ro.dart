@@ -5318,12 +5318,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextCategoryFilterAll => 'Toate categoriile';
 
   @override
-  String get dailyOsNextCommitDone => 'Plan confirmat';
-
-  @override
-  String get dailyOsNextCommitFailed => 'Planul nu a putut fi confirmat.';
-
-  @override
   String get dailyOsNextDayAgentStatusAttention => 'Necesită atenție';
 
   @override
@@ -5381,9 +5375,6 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get dailyOsNextDayWhyChipLabel => 'De ce';
-
-  @override
-  String get dailyOsNextDayWrapUpCta => 'Încheie';
 
   @override
   String get dailyOsNextDraftingRetry => 'Încercați din nou';
@@ -5468,121 +5459,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Redenumirea nu a reușit — încercați din nou.';
 
   @override
-  String get dailyOsNextReviewLooksGood => 'Arată bine';
-
-  @override
-  String get dailyOsNextShutdownCarryoverDrop => 'Renunță';
-
-  @override
-  String get dailyOsNextShutdownCarryoverDropped => 'Renunțat';
-
-  @override
-  String get dailyOsNextShutdownCarryoverEmpty => 'Nimic de reportat.';
-
-  @override
-  String get dailyOsNextShutdownCarryoverNotStarted => 'Neînceput';
-
-  @override
-  String get dailyOsNextShutdownCarryoverOverline => 'Se reportează';
-
-  @override
-  String get dailyOsNextShutdownCarryoverPickDate => 'Alegeți data';
-
-  @override
-  String dailyOsNextShutdownCarryoverStarted(int minutes) {
-    return 'Început — $minutes min înregistrate';
-  }
-
-  @override
-  String get dailyOsNextShutdownCarryoverTomorrow => 'Mâine';
-
-  @override
-  String get dailyOsNextShutdownCloseDay => 'Închideți ziua';
-
-  @override
-  String get dailyOsNextShutdownCompletedDoneToday => 'Finalizat azi';
-
-  @override
-  String get dailyOsNextShutdownCompletedEmpty =>
-      'Nimic înregistrat pentru această zi deocamdată.';
-
-  @override
-  String get dailyOsNextShutdownCompletedOverline => 'Ce ați făcut';
-
-  @override
-  String dailyOsNextShutdownCompletedSessions(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count de sesiuni',
-      few: '$count sesiuni',
-      one: '1 sesiune',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get dailyOsNextShutdownMetricEnergy => 'Energie';
-
-  @override
-  String dailyOsNextShutdownMetricEnergyDelta(String delta) {
-    return '$delta vs. săptămână';
-  }
-
-  @override
-  String get dailyOsNextShutdownMetricEnergyNoRatings =>
-      'Evaluați sesiunile pentru a o vedea';
-
-  @override
-  String get dailyOsNextShutdownMetricFlow => 'Sesiuni de flow';
-
-  @override
-  String get dailyOsNextShutdownMetricFocus => 'Timp de focus';
-
-  @override
-  String get dailyOsNextShutdownMetricSwitches => 'Schimbări de context';
-
-  @override
-  String dailyOsNextShutdownMetricSwitchesAvg(String avg) {
-    return 'media $avg săptămâna aceasta';
-  }
-
-  @override
-  String get dailyOsNextShutdownReflectionOverline => 'Reflecție într-un rând';
-
-  @override
-  String get dailyOsNextShutdownReflectionPlaceholder =>
-      'ex.: dimineață ascuțită, după-amiază trenantă după o cafea lungă cu Sarah.';
-
-  @override
-  String get dailyOsNextShutdownReflectionPrompt =>
-      'Cum a fost ziua? (Asta alimentează schița de mâine.)';
-
-  @override
-  String get dailyOsNextShutdownReflectionSave => 'Salvați';
-
-  @override
-  String get dailyOsNextShutdownReflectionSpeak => 'Spuneți';
-
-  @override
-  String get dailyOsNextShutdownReflectionThanks =>
-      'Salvat — va fi inclus în nota pentru mâine.';
-
-  @override
-  String get dailyOsNextShutdownTitle => 'Închideți ziua';
-
-  @override
-  String get dailyOsNextShutdownTomorrowError =>
-      'Nota pentru mâine nu a putut fi scrisă.';
-
-  @override
-  String get dailyOsNextShutdownTomorrowNoProvider =>
-      'Configurați un furnizor de AI pentru a primi o notă pentru mâine.';
-
-  @override
-  String get dailyOsNextShutdownTomorrowOverline => 'Pentru mâine';
-
-  @override
   String get dailyOsNextTimelineActual => 'Real';
 
   @override
@@ -5646,10 +5522,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsNextTimeSpentTitle => 'Azi până acum';
 
   @override
-  String get dailyOsNextUncommitFailed =>
-      'Anularea nu a reușit — planul rămâne confirmat.';
-
-  @override
   String get dailyOsNextWeekStripNextWeek => 'Săptămâna următoare';
 
   @override
@@ -5671,7 +5543,7 @@ class AppLocalizationsRo extends AppLocalizations {
   String get dailyOsPlannerChatHint => 'Ce doriți să realizați?';
 
   @override
-  String get dailyOsPlannerChatOpen => 'Planificați în chat';
+  String get dailyOsPlannerChatOpen => 'Planificați';
 
   @override
   String get dailyOsPlannerChatProposed => 'Modificări propuse';

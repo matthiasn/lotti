@@ -133,11 +133,15 @@ as the `<day_chat>` prompt section:
 | `openTasks` | the user's open work as the capture wake's corpus has it — overdue and due first, then in progress — with estimates and blockers (`buildTaskCorpusSnapshot`) |
 | `fitsAvailable` | the `openTasks` ids, in order, whose estimates fit the working minutes left once appointments are taken out; blocked and unsized tasks skipped |
 | `categories` | the live, active categories the agent may touch (`allowedCategoryIds`; all when empty), `{id, name}` by name; private ones follow the device's privacy toggle (`getAllCategories`) |
-| `planCommitted`, `plan` | the day plan as it stands |
+| `planLive`, `plan` | the day plan as it stands; live once its day has begun, or when a legacy plan was committed |
 
 The prompt's day-chat rules tell the planner to act before it answers:
-`draft_day_plan` with the complete block list while the plan is a draft,
-`propose_plan_diff` once it is committed — then `reply_to_user` exactly once.
+`draft_day_plan` with the complete block list while `planLive` is false,
+`propose_plan_diff` once it is true — `draft_day_plan` on a live plan is refused
+and says so — then `reply_to_user` exactly once. When the user says how the day went, the planner keeps it with
+`write_day_summary` — for today or yesterday only, by the wall clock, so an
+older day's chat cannot rewrite its note; there is no sign-off and
+no Shutdown ([ADR 0184](../../../docs/adr/0184-a-day-plan-needs-no-sign-off.md)).
 Where they disagree with the general planning guidance, the chat rules win:
 
 - **Work is planned as tasks.** A block for work in `openTasks` carries its
@@ -216,8 +220,8 @@ A chat wake is never skipped as a stale planning day: the user asked.
 stateDiagram-v2
     [*] --> Docked: wide window, no choice yet
     [*] --> Closed: narrow window, or no inference route
-    Closed --> Docked: Plan in chat, wide window
-    Closed --> Page: Plan in chat, narrow window
+    Closed --> Docked: Plan, wide window
+    Closed --> Page: Plan, narrow window
     Docked --> Closed: close
     Page --> Closed: back
 ```
@@ -272,7 +276,7 @@ in a right column when the window is wide enough and pushes
 
 Ways in:
 
-- the Day footer's **Plan in chat**;
+- the Day footer's **Plan**;
 - the route `/calendar/plan/:date`, which selects the day, opens the chat and
   goes back to `/calendar` — the banner, the Day menu's "Plan tomorrow" and
   the settings section use it;

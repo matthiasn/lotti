@@ -20,7 +20,7 @@ import 'package:lotti/services/db_notification.dart';
 /// agent layer, including the capture/reconcile tools
 /// (`submitCapture`, `parseCaptureToItems`, `surfacePendingDecisions`,
 /// `applyTriage`, `breakCaptureLink`), day-plan drafting/refinement/commit
-/// calls, plan summary reads, and the Shutdown surface.
+/// calls and plan summary reads.
 ///
 /// Tests override this provider with their own implementation via
 /// `ProviderScope(overrides: [...])` — typically the scripted `MockDayAgent`
@@ -30,7 +30,6 @@ final dayAgentProvider = Provider<DayAgentInterface>((ref) {
     planService: ref.watch(dayAgentPlanServiceProvider),
     dayAgentService: ref.watch(dayAgentServiceProvider),
     journalDb: ref.watch(journalDbProvider),
-    shutdownService: ref.watch(dayAgentShutdownServiceProvider),
   );
 });
 

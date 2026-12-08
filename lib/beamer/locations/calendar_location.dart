@@ -5,7 +5,6 @@ import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.d
 import 'package:lotti/features/daily_os_next/state/selected_date_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/daily_os_next_routes.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/daily_os_next_root.dart';
-import 'package:lotti/features/daily_os_next/ui/pages/shutdown_page.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/insights/ui/time_analysis_page.dart';
 import 'package:lotti/get_it.dart';
@@ -19,7 +18,6 @@ class CalendarLocation extends BeamLocation<BeamState> {
   List<String> get pathPatterns => [
     '/calendar',
     '/calendar/time',
-    '/calendar/shutdown/:date',
     '/calendar/plan/:date',
   ];
 
@@ -108,7 +106,6 @@ class _DailyOsNextRoutePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => switch (target) {
-    DailyOsNextRouteTarget.shutdown => ShutdownPage(forDate: date),
     DailyOsNextRouteTarget.plan => _PlanningChatRedirect(date: date),
   };
 }

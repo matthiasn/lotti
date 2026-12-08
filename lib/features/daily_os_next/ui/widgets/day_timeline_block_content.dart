@@ -53,9 +53,8 @@ class _BlockContent extends StatelessWidget {
     // else (cal events, buffers, task-linked, tracked) is read-only.
     final editable =
         !tracked && !isBuffer && !isCal && !isTaskLinked && onRename != null;
-    // Recorded titles and the plan still to come read at full strength —
-    // what is left of the plan is what "Looks good" approves; a planned
-    // block already past recedes a step.
+    // Recorded titles and the plan still to come read at full strength; a
+    // planned block already past recedes a step.
     final titleStyle = tokens.typography.styles.body.bodySmall.copyWith(
       color: tracked || !past
           ? tokens.colors.text.highEmphasis

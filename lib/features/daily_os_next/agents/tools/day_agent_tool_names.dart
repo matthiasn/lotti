@@ -109,8 +109,8 @@ abstract final class DayAgentToolNames {
 
   /// Plan-mutation tools delegated to the plan service (draft + refine).
   ///
-  /// Deliberately excludes the user-verdict actions (accept/revert diff,
-  /// commit/uncommit day): those are the user's decisions per ADR 0006 and
+  /// Deliberately excludes the user-verdict actions (accept/revert diff):
+  /// those are the user's decisions per ADR 0006 and
   /// must stay structurally unreachable from the model. The UI invokes the
   /// corresponding `DayAgentPlanService` methods directly.
   static const planTools = <String>{

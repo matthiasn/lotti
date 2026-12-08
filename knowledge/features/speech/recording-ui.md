@@ -136,8 +136,7 @@ Every microphone that is not a check-in's goes through one call,
 [`recording_session.dart`](../../../lib/features/speech/state/recording_session.dart)
 — a task's, project's, goal's and entry's action bar and the Add sheet's *Record a
 voice note* (all through `EntryCreationService.startRecording`), a task's
-first-run actions, a goal's charter card and reflection voice note, and the
-Daily OS shutdown reflection. It:
+first-run actions, and a goal's charter card and reflection voice note. It:
 
 - asks the one start rule,
   [`decideRecordingStart`](../../../lib/features/speech/state/recording_start_guard.dart),

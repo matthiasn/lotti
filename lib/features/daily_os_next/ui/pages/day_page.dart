@@ -14,7 +14,6 @@ import 'package:lotti/features/daily_os_next/state/daily_os_preferences_controll
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
 import 'package:lotti/features/daily_os_next/state/plan_view_provider.dart';
-import 'package:lotti/features/daily_os_next/ui/daily_os_next_routes.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/day_page_header.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/agenda_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_activity_view.dart';
@@ -74,7 +73,7 @@ class _DayPageState extends ConsumerState<DayPage> {
   }
 
   /// Where the chat does not fit beside the day, an open chat is shown over
-  /// the page; closing it there closes it for good, so a wider window later
+  /// the page and the navigation; closing it there closes it for good, so a wider window later
   /// does not bring it back unasked.
   bool _pushingChat = false;
 
@@ -84,7 +83,9 @@ class _DayPageState extends ConsumerState<DayPage> {
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       if (!mounted) return;
       ref.read(dayPlannerChatOpenProvider.notifier).close();
-      await Navigator.of(context).push<void>(
+      // Over the whole shell, launcher included: the chat's own input owns
+      // the bottom edge.
+      await Navigator.of(context, rootNavigator: true).push<void>(
         MaterialPageRoute<void>(
           builder: (_) => DayPlannerChatPage(day: widget.draft.dayDate),
         ),
@@ -98,63 +99,6 @@ class _DayPageState extends ConsumerState<DayPage> {
     final transcript = entry.transcript?.trim();
     if (transcript == null || transcript.isEmpty) return;
     _openChat(words: transcript);
-  }
-
-  /// "Looks good" is the sign-off: it commits the day in place, with an
-  /// Undo on the toast rather than a confirmation page in front of it.
-  Future<void> _commitDay() async {
-    try {
-      await ref.read(dayAgentProvider).commitDay(widget.draft);
-    } catch (_) {
-      if (mounted) {
-        context.showToast(
-          tone: DesignSystemToastTone.error,
-          title: context.messages.dailyOsNextCommitFailed,
-          replaceCurrent: true,
-        );
-      }
-      return;
-    }
-    ref.invalidate(currentDraftPlanProvider(widget.draft.dayDate));
-    if (!mounted) return;
-    context.showToast(
-      tone: DesignSystemToastTone.success,
-      title: context.messages.dailyOsNextCommitDone,
-      action: ToastAction(
-        label: context.messages.designSystemUndoLabel,
-        onPressed: () async {
-          ScaffoldMessenger.of(context).hideCurrentSnackBar();
-          await _uncommitDay();
-        },
-      ),
-      countdown: true,
-      replaceCurrent: true,
-    );
-  }
-
-  Future<void> _uncommitDay() async {
-    try {
-      await ref.read(dayAgentProvider).uncommitDay(widget.draft);
-    } catch (_) {
-      if (mounted) {
-        context.showToast(
-          tone: DesignSystemToastTone.error,
-          title: context.messages.dailyOsNextUncommitFailed,
-          replaceCurrent: true,
-        );
-      }
-      return;
-    }
-    ref.invalidate(currentDraftPlanProvider(widget.draft.dayDate));
-  }
-
-  void _openShutdown() {
-    nav_service.beamToNamed(
-      dailyOsNextRoutePath(
-        DailyOsNextRouteTarget.shutdown,
-        widget.draft.dayDate,
-      ),
-    );
   }
 
   /// Resolves the day-agent identity for the current day and opens its
@@ -398,12 +342,12 @@ class _DayPageState extends ConsumerState<DayPage> {
             Expanded(
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  // On a phone the summary scrolls away with the Agenda and
-                  // the Activity, giving the screen back to the day; over
-                  // the timeline it stays, reduced to its sentence and line.
-                  // On a wide pane it stays above every tab.
+                  // On a phone the summary scrolls away with every tab,
+                  // giving the screen back to the day; over the timeline it
+                  // is reduced to its sentence and line. On a wide pane it
+                  // stays above every tab.
                   final compact = !isDesktopLayout(context);
-                  final pinned = !compact || _view == PlanView.day;
+                  final pinned = !compact;
                   final summary = Column(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -487,29 +431,28 @@ class _DayPageState extends ConsumerState<DayPage> {
                             // page keeps one right edge; the lanes sit side
                             // by side wherever the docked panel's would.
                             PlanView.day => _OnPageColumn(
-                              // The step5 rail the Agenda and Activity keep,
-                              // so the page has one left and one right edge.
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(
+                              child: DayTimeline(
+                                header: pinned ? null : summary,
+                                // The step5 rail the Agenda and Activity
+                                // keep, so the page has one left and one
+                                // right edge; the summary keeps its own.
+                                contentPadding: EdgeInsets.symmetric(
                                   horizontal: tokens.spacing.step5,
                                 ),
-                                child: DayTimeline(
-                                  comparisonBreakpoint:
-                                      kDayViewSidePanelComparisonBreakpoint,
-                                  draft: widget.draft,
-                                  actualBlocks: actualBlocks,
-                                  onRenameBlock: onRenameBlock,
-                                  onEditBlock: onEditBlock,
-                                  onRescheduleBlock: onRescheduleBlock,
-                                  showGestureHint:
-                                      !prefs.timelineGesturesLearned,
-                                  onGesturesLearned: ref
-                                      .read(
-                                        dailyOsPreferencesControllerProvider
-                                            .notifier,
-                                      )
-                                      .markTimelineGesturesLearned,
-                                ),
+                                comparisonBreakpoint:
+                                    kDayViewSidePanelComparisonBreakpoint,
+                                draft: widget.draft,
+                                actualBlocks: actualBlocks,
+                                onRenameBlock: onRenameBlock,
+                                onEditBlock: onEditBlock,
+                                onRescheduleBlock: onRescheduleBlock,
+                                showGestureHint: !prefs.timelineGesturesLearned,
+                                onGesturesLearned: ref
+                                    .read(
+                                      dailyOsPreferencesControllerProvider
+                                          .notifier,
+                                    )
+                                    .markTimelineGesturesLearned,
                               ),
                             ),
                             PlanView.activity => _OnPageColumn(
@@ -529,16 +472,16 @@ class _DayPageState extends ConsumerState<DayPage> {
                 },
               ),
             ),
-            _DayFooter(
-              draft: widget.draft,
-              hasPlan: widget.hasPlan,
-              chatOpen: chatOpen,
-              onOpenChat: _openChat,
-              onOpenSetup: () => nav_service.beamToNamed('/settings/daily-os'),
-              needsInferenceSetup: needsInferenceSetup,
-              onCommit: _commitDay,
-              onShutdown: _openShutdown,
-            ),
+            // On a phone the launcher row carries this step beside the menu
+            // and the companion (see dailyOsDockAction).
+            if (isDesktopLayout(context))
+              _DayFooter(
+                chatOpen: chatOpen,
+                onOpenChat: _openChat,
+                onOpenSetup: () =>
+                    nav_service.beamToNamed('/settings/daily-os'),
+                needsInferenceSetup: needsInferenceSetup,
+              ),
           ],
         ),
       ),

@@ -109,6 +109,15 @@ bool settingsRouteHidesBottomNav(BeamLocation<dynamic>? location) {
 /// The `/projects` list root keeps the bar, and so does the reserved
 /// `/projects/create` slug: it is a stale deep link from the retired
 /// full-screen create route that [ProjectsLocation] renders as the list.
+/// True unless the calendar beamer location is the full-screen Time
+/// Analysis page (`/calendar/time`): every other calendar route shows the
+/// day, whose planning chat the launcher docks a way into.
+bool calendarRouteShowsDay(BeamLocation<dynamic>? location) {
+  if (location is! CalendarLocation) return true;
+  final segments = location.state.uri.pathSegments;
+  return segments.length < 2 || segments[1] != 'time';
+}
+
 bool projectsRouteHidesBottomNav(BeamLocation<dynamic>? location) {
   if (location is! ProjectsLocation) return false;
   final segments = location.state.uri.pathSegments;

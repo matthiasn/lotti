@@ -8723,18 +8723,6 @@ abstract class AppLocalizations {
   /// **'All categories'**
   String get dailyOsNextCategoryFilterAll;
 
-  /// No description provided for @dailyOsNextCommitDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Plan committed'**
-  String get dailyOsNextCommitDone;
-
-  /// No description provided for @dailyOsNextCommitFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'The plan couldn\'t be committed.'**
-  String get dailyOsNextCommitFailed;
-
   /// Day-header chip when the day agent raised attentionNeeded.
   ///
   /// In en, this message translates to:
@@ -8842,12 +8830,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Why'**
   String get dailyOsNextDayWhyChipLabel;
-
-  /// No description provided for @dailyOsNextDayWrapUpCta.
-  ///
-  /// In en, this message translates to:
-  /// **'Wrap up'**
-  String get dailyOsNextDayWrapUpCta;
 
   /// No description provided for @dailyOsNextDraftingRetry.
   ///
@@ -8975,192 +8957,6 @@ abstract class AppLocalizations {
   /// **'Couldn\'t rename — try again.'**
   String get dailyOsNextRenameFailed;
 
-  /// No description provided for @dailyOsNextReviewLooksGood.
-  ///
-  /// In en, this message translates to:
-  /// **'Looks good'**
-  String get dailyOsNextReviewLooksGood;
-
-  /// No description provided for @dailyOsNextShutdownCarryoverDrop.
-  ///
-  /// In en, this message translates to:
-  /// **'Drop'**
-  String get dailyOsNextShutdownCarryoverDrop;
-
-  /// No description provided for @dailyOsNextShutdownCarryoverDropped.
-  ///
-  /// In en, this message translates to:
-  /// **'Dropped'**
-  String get dailyOsNextShutdownCarryoverDropped;
-
-  /// No description provided for @dailyOsNextShutdownCarryoverEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing carries forward.'**
-  String get dailyOsNextShutdownCarryoverEmpty;
-
-  /// No description provided for @dailyOsNextShutdownCarryoverNotStarted.
-  ///
-  /// In en, this message translates to:
-  /// **'Not started'**
-  String get dailyOsNextShutdownCarryoverNotStarted;
-
-  /// No description provided for @dailyOsNextShutdownCarryoverOverline.
-  ///
-  /// In en, this message translates to:
-  /// **'Carries forward'**
-  String get dailyOsNextShutdownCarryoverOverline;
-
-  /// No description provided for @dailyOsNextShutdownCarryoverPickDate.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick a date'**
-  String get dailyOsNextShutdownCarryoverPickDate;
-
-  /// No description provided for @dailyOsNextShutdownCarryoverStarted.
-  ///
-  /// In en, this message translates to:
-  /// **'Started — {minutes} min logged'**
-  String dailyOsNextShutdownCarryoverStarted(int minutes);
-
-  /// No description provided for @dailyOsNextShutdownCarryoverTomorrow.
-  ///
-  /// In en, this message translates to:
-  /// **'Tomorrow'**
-  String get dailyOsNextShutdownCarryoverTomorrow;
-
-  /// No description provided for @dailyOsNextShutdownCloseDay.
-  ///
-  /// In en, this message translates to:
-  /// **'Close the day'**
-  String get dailyOsNextShutdownCloseDay;
-
-  /// No description provided for @dailyOsNextShutdownCompletedDoneToday.
-  ///
-  /// In en, this message translates to:
-  /// **'Done today'**
-  String get dailyOsNextShutdownCompletedDoneToday;
-
-  /// No description provided for @dailyOsNextShutdownCompletedEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'Nothing recorded for this day yet.'**
-  String get dailyOsNextShutdownCompletedEmpty;
-
-  /// No description provided for @dailyOsNextShutdownCompletedOverline.
-  ///
-  /// In en, this message translates to:
-  /// **'What you did'**
-  String get dailyOsNextShutdownCompletedOverline;
-
-  /// No description provided for @dailyOsNextShutdownCompletedSessions.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, =1{1 session} other{{count} sessions}}'**
-  String dailyOsNextShutdownCompletedSessions(int count);
-
-  /// No description provided for @dailyOsNextShutdownMetricEnergy.
-  ///
-  /// In en, this message translates to:
-  /// **'Energy'**
-  String get dailyOsNextShutdownMetricEnergy;
-
-  /// No description provided for @dailyOsNextShutdownMetricEnergyDelta.
-  ///
-  /// In en, this message translates to:
-  /// **'{delta} vs. week'**
-  String dailyOsNextShutdownMetricEnergyDelta(String delta);
-
-  /// No description provided for @dailyOsNextShutdownMetricEnergyNoRatings.
-  ///
-  /// In en, this message translates to:
-  /// **'Rate sessions to see it'**
-  String get dailyOsNextShutdownMetricEnergyNoRatings;
-
-  /// No description provided for @dailyOsNextShutdownMetricFlow.
-  ///
-  /// In en, this message translates to:
-  /// **'Flow sessions'**
-  String get dailyOsNextShutdownMetricFlow;
-
-  /// No description provided for @dailyOsNextShutdownMetricFocus.
-  ///
-  /// In en, this message translates to:
-  /// **'Focus time'**
-  String get dailyOsNextShutdownMetricFocus;
-
-  /// No description provided for @dailyOsNextShutdownMetricSwitches.
-  ///
-  /// In en, this message translates to:
-  /// **'Context switches'**
-  String get dailyOsNextShutdownMetricSwitches;
-
-  /// No description provided for @dailyOsNextShutdownMetricSwitchesAvg.
-  ///
-  /// In en, this message translates to:
-  /// **'avg {avg} this week'**
-  String dailyOsNextShutdownMetricSwitchesAvg(String avg);
-
-  /// No description provided for @dailyOsNextShutdownReflectionOverline.
-  ///
-  /// In en, this message translates to:
-  /// **'One-line reflection'**
-  String get dailyOsNextShutdownReflectionOverline;
-
-  /// No description provided for @dailyOsNextShutdownReflectionPlaceholder.
-  ///
-  /// In en, this message translates to:
-  /// **'e.g., morning was sharp, afternoon dragged after coffee with Sarah ran long.'**
-  String get dailyOsNextShutdownReflectionPlaceholder;
-
-  /// No description provided for @dailyOsNextShutdownReflectionPrompt.
-  ///
-  /// In en, this message translates to:
-  /// **'How did today land? (This feeds tomorrow\'s draft.)'**
-  String get dailyOsNextShutdownReflectionPrompt;
-
-  /// No description provided for @dailyOsNextShutdownReflectionSave.
-  ///
-  /// In en, this message translates to:
-  /// **'Save'**
-  String get dailyOsNextShutdownReflectionSave;
-
-  /// No description provided for @dailyOsNextShutdownReflectionSpeak.
-  ///
-  /// In en, this message translates to:
-  /// **'Speak it'**
-  String get dailyOsNextShutdownReflectionSpeak;
-
-  /// No description provided for @dailyOsNextShutdownReflectionThanks.
-  ///
-  /// In en, this message translates to:
-  /// **'Saved — it goes into tomorrow\'s note.'**
-  String get dailyOsNextShutdownReflectionThanks;
-
-  /// No description provided for @dailyOsNextShutdownTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Close out the day'**
-  String get dailyOsNextShutdownTitle;
-
-  /// No description provided for @dailyOsNextShutdownTomorrowError.
-  ///
-  /// In en, this message translates to:
-  /// **'The note for tomorrow couldn\'t be written.'**
-  String get dailyOsNextShutdownTomorrowError;
-
-  /// No description provided for @dailyOsNextShutdownTomorrowNoProvider.
-  ///
-  /// In en, this message translates to:
-  /// **'Set up an AI provider to get a note for tomorrow.'**
-  String get dailyOsNextShutdownTomorrowNoProvider;
-
-  /// No description provided for @dailyOsNextShutdownTomorrowOverline.
-  ///
-  /// In en, this message translates to:
-  /// **'For tomorrow'**
-  String get dailyOsNextShutdownTomorrowOverline;
-
   /// No description provided for @dailyOsNextTimelineActual.
   ///
   /// In en, this message translates to:
@@ -9245,12 +9041,6 @@ abstract class AppLocalizations {
   /// **'Today so far'**
   String get dailyOsNextTimeSpentTitle;
 
-  /// No description provided for @dailyOsNextUncommitFailed.
-  ///
-  /// In en, this message translates to:
-  /// **'Couldn\'t undo — the plan stays committed.'**
-  String get dailyOsNextUncommitFailed;
-
   /// No description provided for @dailyOsNextWeekStripNextWeek.
   ///
   /// In en, this message translates to:
@@ -9290,7 +9080,7 @@ abstract class AppLocalizations {
   /// No description provided for @dailyOsPlannerChatOpen.
   ///
   /// In en, this message translates to:
-  /// **'Plan in chat'**
+  /// **'Plan'**
   String get dailyOsPlannerChatOpen;
 
   /// No description provided for @dailyOsPlannerChatProposed.

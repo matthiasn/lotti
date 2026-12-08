@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
@@ -14,8 +15,8 @@ import 'package:lotti/features/daily_os_next/services/day_activity_repository.da
 import 'package:lotti/features/daily_os_next/services/day_processing_job.dart';
 import 'package:lotti/features/daily_os_next/state/daily_os_inference_providers.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
 import 'package:lotti/features/daily_os_next/state/evening_plan_prompt_providers.dart';
-import 'package:lotti/features/daily_os_next/ui/daily_os_next_routes.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/day_page.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/day_page_header.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/agenda_view.dart';
@@ -35,7 +36,6 @@ import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart' as nav_service;
-import 'package:lotti/widgets/nav_bar/design_system_bottom_navigation_bar.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -50,7 +50,7 @@ import 'day_page_test_helpers.dart';
 // The fixtures live in day_page_test_helpers.dart, shared with the
 // header-layout suite; these aliases keep this file's call sites unchanged.
 const DayAgentCategory _category = dayPageCategory;
-const DraftPlan Function({DayState state, String title}) _drafted = draftedPlan;
+const DraftPlan Function({String title}) _drafted = draftedPlan;
 const Widget Function(
   Widget, {
   List<TimeBlock> actualBlocks,
@@ -447,7 +447,7 @@ void main() {
     });
 
     testWidgets('a wide day opens with its chat beside it; closing puts the '
-        'way in back, and Plan in chat opens it again', (tester) async {
+        'way in back, and Plan opens it again', (tester) async {
       _setSurface(tester);
       final day = DateTime(2026, 5, 26);
       await tester.pumpWidget(
@@ -516,25 +516,42 @@ void main() {
       );
     });
 
-    testWidgets('on a narrow screen the chat opens as its own page over the '
-        'day', (tester) async {
-      setTestSurfaceSize(tester, const Size(400, 900));
+    testWidgets('on a phone the chat opens as its own page over the day and '
+        'the navigation, past the tab navigator', (tester) async {
+      setTestSurfaceSize(tester, phoneMediaQueryData.size);
       final day = DateTime(2026, 5, 26);
+      const tabNavigator = Key('tab_navigator');
       await tester.pumpWidget(
         _wrap(
-          DayPage(draft: _drafted()),
+          // The tab's nested navigator, as the shell's beamer gives it.
+          Navigator(
+            key: tabNavigator,
+            onGenerateRoute: (_) => MaterialPageRoute<void>(
+              builder: (_) => DayPage(draft: _drafted()),
+            ),
+          ),
           overrides: _chatWorld(day).overrides,
-          size: const Size(400, 900),
+          mediaQueryData: phoneMediaQueryData,
         ),
       );
       await tester.pump();
 
-      await tester.tap(find.byKey(const Key('daily_os_day_open_planner_chat')));
+      // The launcher's dock action only flips the provider.
+      ProviderScope.containerOf(tester.element(find.byType(DayPage)))
+          .read(dayPlannerChatOpenProvider.notifier)
+          .open();
       await tester.pump();
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 400));
 
       expect(find.byType(DayPlannerChatPage), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(tabNavigator),
+          matching: find.byType(DayPlannerChatPage),
+        ),
+        findsNothing,
+      );
     });
 
     testWidgets(
@@ -1368,9 +1385,8 @@ void main() {
       expect(find.byType(DayTimeline), findsOneWidget);
     });
 
-    testWidgets('a drafted day: Looks good beside the way into the chat', (
-      tester,
-    ) async {
+    testWidgets('the footer holds only the way into the chat, as the '
+        "page's filled primary — no sign-off, no Wrap up", (tester) async {
       _setSurface(tester);
       await tester.pumpWidget(
         _wrap(
@@ -1380,107 +1396,37 @@ void main() {
       );
       await tester.pump();
 
-      final messages = tester.element(find.byType(DayPage)).messages;
-      final footer = find.byType(DesignSystemGlassStrip);
-      // The day's next step sits in the footer, in thumb reach — never in
-      // the header.
+      final chat = find.byKey(const Key('daily_os_day_open_planner_chat'));
       expect(
         find.descendant(
-          of: footer,
-          matching: find.text(messages.dailyOsNextReviewLooksGood),
+          of: find.byType(DesignSystemGlassStrip),
+          matching: chat,
         ),
         findsOneWidget,
       );
       expect(
-        find.descendant(
-          of: find.byType(DayHeader),
-          matching: find.text(messages.dailyOsNextReviewLooksGood),
-        ),
+        find.descendant(of: find.byType(DayHeader), matching: chat),
         findsNothing,
       );
-      expect(find.text(messages.dailyOsNextDayWrapUpCta), findsNothing);
-      // With a plan, the chat is the second voice beside the day's step.
-      expect(
-        tester
-            .widget<DesignSystemButton>(
-              find.byKey(const Key('daily_os_day_open_planner_chat')),
-            )
-            .variant,
-        DesignSystemButtonVariant.secondary,
-      );
+      final button = tester.widget<DesignSystemButton>(chat);
+      expect(button.variant, DesignSystemButtonVariant.primary);
+      expect(button.size, DesignSystemButtonSize.large);
+      expect(find.byKey(const Key('daily_os_day_stage_action')), findsNothing);
       // The block reasons stay on the blocks, not repeated in the footer.
       expect(
         find.descendant(
-          of: footer,
+          of: find.byType(DesignSystemGlassStrip),
           matching: find.text('Morning is the strongest focus window.'),
         ),
         findsNothing,
       );
     });
 
-    testWidgets('a committed day: Wrap up beside the way into the chat', (
-      tester,
-    ) async {
-      _setSurface(tester);
-      await tester.pumpWidget(
-        _wrap(
-          DayPage(draft: _drafted(state: DayState.committed)),
-          overrides: [closedPlannerChat],
-        ),
-      );
-      await tester.pump();
-
-      final messages = tester.element(find.byType(DayPage)).messages;
-      expect(
-        find.descendant(
-          of: find.byType(DesignSystemGlassStrip),
-          matching: find.text(messages.dailyOsNextDayWrapUpCta),
-        ),
-        findsOneWidget,
-      );
-      expect(find.text(messages.dailyOsNextReviewLooksGood), findsNothing);
-      expect(
-        find.byKey(const Key('daily_os_day_open_planner_chat')),
-        findsOneWidget,
-      );
-    });
-
-    for (final state in [DayState.drafted, DayState.committed]) {
-      testWidgets("the day's next step is the page's filled primary "
-          '(${state.name})', (tester) async {
-        _setSurface(tester);
-        await tester.pumpWidget(_wrap(DayPage(draft: _drafted(state: state))));
-        await tester.pump();
-
-        final action = tester.widget<DesignSystemButton>(
-          find.byKey(const Key('daily_os_day_stage_action')),
-        );
-        expect(action.variant, DesignSystemButtonVariant.primary);
-        expect(action.size, DesignSystemButtonSize.large);
-      });
-    }
-
-    testWidgets('Wrap up opens the shutdown for the day', (tester) async {
-      String? route;
-      nav_service.beamToNamedOverride = (path) => route = path;
-      _setSurface(tester);
-      await tester.pumpWidget(
-        _wrap(DayPage(draft: _drafted(state: DayState.committed))),
-      );
-      await tester.pump();
-
-      final messages = tester.element(find.byType(DayPage)).messages;
-      await tester.tap(find.text(messages.dailyOsNextDayWrapUpCta));
-      await tester.pump();
-
-      expect(route, contains('shutdown'));
-    });
-
     for (final (name, size, scale) in [
       ('an iPhone SE viewport', const Size(320, 568), 1.0),
       ('an iPhone SE viewport at large text', const Size(320, 568), 2.0),
     ]) {
-      testWidgets('the drafted footer and header fit $name', (tester) async {
+      testWidgets('the header and the day fit $name', (tester) async {
         final mediaQueryData = phoneMediaQueryData.copyWith(
           size: size,
           textScaler: TextScaler.linear(scale),
@@ -1494,20 +1440,14 @@ void main() {
         );
         await tester.pump();
 
-        final messages = tester.element(find.byType(DayPage)).messages;
-        expect(find.text(messages.dailyOsNextReviewLooksGood), findsOneWidget);
-        expect(
-          find.byKey(const Key('daily_os_day_open_planner_chat')),
-          findsOneWidget,
-        );
-        // Both buttons fit beside each other: no overflow.
+        expect(find.byType(DayTimeline), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }
 
     testWidgets(
-      'on a short screen at large text the briefing scrolls within half the '
-      'room, and the day keeps the rest',
+      'on a phone the briefing scrolls away with the timeline, so the day '
+      'keeps the whole screen below the header',
       (tester) async {
         const size = Size(320, 568);
         setTestSurfaceSize(tester, size);
@@ -1522,14 +1462,16 @@ void main() {
         );
         await tester.pump();
 
-        final summary = find.ancestor(
-          of: find.byType(DayBriefingStrip),
-          matching: find.byType(SingleChildScrollView),
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('daily_os_timeline_scroll')),
+            matching: find.byType(DayBriefingStrip),
+          ),
+          findsOneWidget,
         );
-        final body = tester.getRect(find.byType(DayTimeline));
-        final summaryRect = tester.getRect(summary);
-        expect(body.height, greaterThanOrEqualTo(summaryRect.height));
-        expect(body.top, greaterThanOrEqualTo(summaryRect.bottom));
+        final header = tester.getRect(find.byType(DayHeader));
+        final day = tester.getRect(find.byType(DayTimeline));
+        expect(day.top, lessThanOrEqualTo(header.bottom + 1));
         expect(tester.takeException(), isNull);
       },
     );
@@ -1557,9 +1499,24 @@ void main() {
       expect(find.text('Evening meeting'), findsOneWidget);
     });
 
-    testWidgets('mobile footer clears the bottom navigation hit area', (
-      tester,
-    ) async {
+    testWidgets('on a wide pane the briefing stays pinned above the '
+        'timeline, outside its scroll', (tester) async {
+      _setSurface(tester);
+      await tester.pumpWidget(_wrap(DayPage(draft: _drafted())));
+      await tester.pump();
+
+      expect(find.byType(DayBriefingStrip), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('daily_os_timeline_scroll')),
+          matching: find.byType(DayBriefingStrip),
+        ),
+        findsNothing,
+      );
+    });
+
+    testWidgets('on a phone the page floats no footer: the launcher row '
+        'carries the way into the chat', (tester) async {
       await tester.pumpWidget(
         _wrap(
           DayPage(draft: _drafted()),
@@ -1568,23 +1525,11 @@ void main() {
       );
       await tester.pump();
 
-      final context = tester.element(find.byType(DayPage));
-      final bottomNavHeight = DesignSystemBottomNavigationBar.occupiedHeight(
-        context,
-      );
-      // The lowest footer button, wherever the footer stacks them.
-      final footerBottom = [
-        for (final key in const [
-          Key('daily_os_day_open_planner_chat'),
-          Key('daily_os_day_stage_action'),
-        ])
-          tester.getBottomLeft(find.byKey(key)).dy,
-      ].reduce((a, b) => a > b ? a : b);
-
       expect(
-        footerBottom,
-        lessThanOrEqualTo(phoneMediaQueryData.size.height - bottomNavHeight),
+        find.byKey(const Key('daily_os_day_open_planner_chat')),
+        findsNothing,
       );
+      expect(find.byType(DesignSystemGlassStrip), findsNothing);
     });
 
     testWidgets('popup menu lists the agent rows in the shared order: '
@@ -1714,95 +1659,6 @@ void main() {
 
         expect(popped, isTrue);
         expect(find.byType(DayPage), findsNothing);
-      },
-    );
-
-    testWidgets(
-      'Looks good commits the day in place, and Undo takes it back',
-      (tester) async {
-        final agent = RecordingDayAgent();
-        String? route;
-        nav_service.beamToNamedOverride = (path) => route = path;
-        final draft = _drafted();
-        await _pumpDayPage(tester, draft: draft, agent: agent);
-
-        final messages = tester.element(find.byType(DayPage)).messages;
-        await tester.tap(find.text(messages.dailyOsNextReviewLooksGood));
-        await tester.pump();
-        await tester.pump();
-
-        // No sign-off page in between: the tap is the commit.
-        expect(route, isNull);
-        expect(agent.commitCount, 1);
-        expect(agent.capturedPlan, draft);
-        expect(find.text(messages.dailyOsNextCommitDone), findsOneWidget);
-
-        final toast = tester.widget<DesignSystemToast>(
-          find.byType(DesignSystemToast),
-        );
-        expect(toast.action?.label, messages.designSystemUndoLabel);
-        toast.action!.onPressed();
-        await tester.pump();
-        await tester.pump();
-
-        expect(agent.uncommitCount, 1);
-        expect(find.text(messages.dailyOsNextUncommitFailed), findsNothing);
-      },
-    );
-
-    testWidgets('a failed commit says so and offers no undo', (tester) async {
-      final agent = RecordingDayAgent(commitError: StateError('offline'));
-      await _pumpDayPage(tester, draft: _drafted(), agent: agent);
-
-      final messages = tester.element(find.byType(DayPage)).messages;
-      await tester.tap(find.text(messages.dailyOsNextReviewLooksGood));
-      await tester.pump();
-      await tester.pump();
-
-      expect(agent.commitCount, 1);
-      expect(find.text(messages.dailyOsNextCommitFailed), findsOneWidget);
-      expect(find.text(messages.dailyOsNextCommitDone), findsNothing);
-      expect(find.text(messages.designSystemUndoLabel), findsNothing);
-      expect(agent.uncommitCount, 0);
-    });
-
-    testWidgets('a failed undo says the plan stays committed', (tester) async {
-      final agent = RecordingDayAgent(uncommitError: StateError('offline'));
-      await _pumpDayPage(tester, draft: _drafted(), agent: agent);
-
-      final messages = tester.element(find.byType(DayPage)).messages;
-      await tester.tap(find.text(messages.dailyOsNextReviewLooksGood));
-      await tester.pump();
-      await tester.pump();
-      tester
-          .widget<DesignSystemToast>(find.byType(DesignSystemToast))
-          .action!
-          .onPressed();
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
-
-      expect(agent.uncommitCount, 1);
-      expect(find.text(messages.dailyOsNextUncommitFailed), findsOneWidget);
-    });
-
-    testWidgets(
-      'tapping Wrap up beams to the DailyOS shutdown route',
-      (tester) async {
-        final agent = RecordingDayAgent();
-        String? route;
-        nav_service.beamToNamedOverride = (path) => route = path;
-        final draft = _drafted(state: DayState.committed);
-        await _pumpDayPage(tester, draft: draft, agent: agent);
-
-        final messages = tester.element(find.byType(DayPage)).messages;
-        await tester.tap(find.text(messages.dailyOsNextDayWrapUpCta));
-        await tester.pump();
-
-        expect(
-          route,
-          dailyOsNextRoutePath(DailyOsNextRouteTarget.shutdown, draft.dayDate),
-        );
-        expect(find.byType(DayPage), findsOneWidget);
       },
     );
 

@@ -1645,9 +1645,59 @@ void main() {
       },
     );
 
+    testWidgets('a header scrolls with the day, the toolbar under it; '
+        'without one the toolbar stays above the scroll', (tester) async {
+      _setView(tester, const Size(390, 844));
+      final scroll = find.byKey(const Key('daily_os_timeline_scroll'));
+      final arrange = find.text('Arrange');
+
+      Future<void> pumpWith({Widget? header}) async {
+        await tester.pumpWidget(
+          _wrap(
+            DayTimeline(
+              draft: _draftWithBlocks(
+                blocks: [
+                  _timeBlock(
+                    id: 'b',
+                    title: 'Block',
+                    startHour: 8,
+                    endHour: 9,
+                  ),
+                ],
+              ),
+              header: header,
+              onRescheduleBlock: (_, _, _) async => true,
+              clock: () => DateTime(2026, 5, 25, 9, 15),
+            ),
+            size: const Size(390, 844),
+          ),
+        );
+        await tester.pump();
+      }
+
+      await pumpWith(header: const Text('The day in a sentence'));
+      expect(
+        find.descendant(
+          of: scroll,
+          matching: find.text('The day in a sentence'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.descendant(of: scroll, matching: arrange), findsOneWidget);
+      // The header is above the toolbar.
+      expect(
+        tester.getRect(find.text('The day in a sentence')).bottom,
+        lessThanOrEqualTo(tester.getRect(arrange).top),
+      );
+
+      await pumpWith();
+      expect(arrange, findsOneWidget);
+      expect(find.descendant(of: scroll, matching: arrange), findsNothing);
+    });
+
     testWidgets(
-      'drafted plan blocks read provisional via a dashed outline; '
-      'committed blocks render solid',
+      'every planned block reads provisional via a dashed outline, a block '
+      'committed before sign-off was removed too; a completed block is solid',
       (tester) async {
         _setView(tester, const Size(1280, 900));
 
@@ -1672,6 +1722,15 @@ void main() {
                     category: _work,
                     reason: 'Window selected for focused work.',
                   ),
+                  TimeBlock(
+                    id: 'completed',
+                    title: 'Completed block',
+                    start: DateTime(2026, 5, 25, 6),
+                    end: DateTime(2026, 5, 25, 7),
+                    type: TimeBlockType.ai,
+                    state: TimeBlockState.completed,
+                    category: _work,
+                  ),
                 ],
               ),
               clock: () => DateTime(2026, 5, 25, 9, 15),
@@ -1681,21 +1740,14 @@ void main() {
         );
         await tester.pump();
 
-        // Exactly one block (the drafted one) carries the dashed border.
-        expect(
-          find.ancestor(
-            of: find.text('Drafted block'),
-            matching: find.byType(DsDashedBorder),
-          ),
-          findsOneWidget,
+        Finder dashed(String title) => find.ancestor(
+          of: find.text(title),
+          matching: find.byType(DsDashedBorder),
         );
-        expect(
-          find.ancestor(
-            of: find.text('Committed block'),
-            matching: find.byType(DsDashedBorder),
-          ),
-          findsNothing,
-        );
+        // Dashed means planned and not yet done, whatever the plan's status.
+        expect(dashed('Drafted block'), findsOneWidget);
+        expect(dashed('Committed block'), findsOneWidget);
+        expect(dashed('Completed block'), findsNothing);
       },
     );
 

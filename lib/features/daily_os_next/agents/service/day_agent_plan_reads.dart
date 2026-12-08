@@ -17,8 +17,8 @@ class DayAgentPlanReads {
   final AgentRepository agentRepository;
 
   /// Fetch the persisted plan for one day. Soft-deleted entities are
-  /// hidden so callers that come in after `deletePlanForDay` (commit,
-  /// uncommit, refine, the UI's `currentPlanForDate` projection) all
+  /// hidden so callers that come in after `deletePlanForDay` (refine, the
+  /// UI's `currentPlanForDate` projection) all
   /// see the same "no plan" state instead of operating on the deleted
   /// row.
   ///

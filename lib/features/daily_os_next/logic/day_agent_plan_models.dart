@@ -2,11 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_capture_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_timeline_models.dart';
 
-/// Lifecycle state of a [DraftPlan]. Toggles once when the user
-/// signs off in the Commit screen. Day view renders drafted blocks
-/// with a dashed outline; committed blocks read solid.
-enum DayState { drafted, committed }
-
 /// Output of `draft_day_plan`. Carries the placed blocks, the day's
 /// energy bands, and the budget metadata the Agenda/Day surfaces need
 /// for the capacity meter + summary strip.
@@ -20,7 +15,6 @@ class DraftPlan {
     required this.scheduledMinutes,
     this.actualBlocks = const [],
     this.agendaItems = const [],
-    this.state = DayState.drafted,
   });
 
   /// Empty aggregate for a day with no drafted plan — lets the Day
@@ -55,9 +49,6 @@ class DraftPlan {
   /// [AgendaItem.linkedBlockIds].
   final List<AgendaItem> agendaItems;
 
-  /// Drafted (default) until the user signs off in Commit.
-  final DayState state;
-
   DraftPlan copyWith({
     DateTime? dayDate,
     List<TimeBlock>? blocks,
@@ -66,7 +57,6 @@ class DraftPlan {
     int? scheduledMinutes,
     List<TimeBlock>? actualBlocks,
     List<AgendaItem>? agendaItems,
-    DayState? state,
   }) {
     return DraftPlan(
       dayDate: dayDate ?? this.dayDate,
@@ -76,7 +66,6 @@ class DraftPlan {
       scheduledMinutes: scheduledMinutes ?? this.scheduledMinutes,
       actualBlocks: actualBlocks ?? this.actualBlocks,
       agendaItems: agendaItems ?? this.agendaItems,
-      state: state ?? this.state,
     );
   }
 }

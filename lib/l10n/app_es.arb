@@ -2310,8 +2310,6 @@
   "dailyOsNextCapturesPanelTitle": "Capturas",
   "dailyOsNextCaptureVoiceButtonReset": "Empezar de nuevo",
   "dailyOsNextCategoryFilterAll": "Todas las categorías",
-  "dailyOsNextCommitDone": "Plan confirmado",
-  "dailyOsNextCommitFailed": "No se pudo confirmar el plan.",
   "dailyOsNextDayAgentStatusAttention": "Necesita atención",
   "dailyOsNextDayAgentStatusDayClosed": "Día cerrado",
   "dailyOsNextDayAgentStatusWorking": "Planificando…",
@@ -2343,7 +2341,6 @@
   "dailyOsNextDayRelationYesterday": "Ayer",
   "dailyOsNextDayTitle": "Tu día",
   "dailyOsNextDayWhyChipLabel": "Por qué",
-  "dailyOsNextDayWrapUpCta": "Cerrar día",
   "dailyOsNextDraftingRetry": "Intentar de nuevo",
   "dailyOsNextEditTitleHint": "Editar título",
   "dailyOsNextGenericError": "Algo salió mal. Inténtalo de nuevo en un momento.",
@@ -2372,53 +2369,6 @@
   "dailyOsNextRefineDiffMoved": "Movido",
   "dailyOsNextRefineDiffNewTask": "Nueva tarea",
   "dailyOsNextRenameFailed": "No se pudo renombrar: inténtalo de nuevo.",
-  "dailyOsNextReviewLooksGood": "Se ve bien",
-  "dailyOsNextShutdownCarryoverDrop": "Descartar",
-  "dailyOsNextShutdownCarryoverDropped": "Descartado",
-  "dailyOsNextShutdownCarryoverEmpty": "Nada que trasladar.",
-  "dailyOsNextShutdownCarryoverNotStarted": "Sin empezar",
-  "dailyOsNextShutdownCarryoverOverline": "Queda pendiente",
-  "dailyOsNextShutdownCarryoverPickDate": "Elegir fecha",
-  "dailyOsNextShutdownCarryoverStarted": "Empezado — {minutes} min registrados",
-  "dailyOsNextShutdownCarryoverTomorrow": "Mañana",
-  "dailyOsNextShutdownCloseDay": "Cerrar el día",
-  "dailyOsNextShutdownCompletedDoneToday": "Hecho hoy",
-  "dailyOsNextShutdownCompletedEmpty": "Todavía no hay nada registrado para este día.",
-  "dailyOsNextShutdownCompletedOverline": "Lo que hiciste",
-  "dailyOsNextShutdownCompletedSessions": "{count, plural, =1{1 sesión} other{{count} sesiones}}",
-  "dailyOsNextShutdownMetricEnergy": "Energía",
-  "dailyOsNextShutdownMetricEnergyDelta": "{delta} frente a la semana",
-  "@dailyOsNextShutdownMetricEnergyDelta": {
-    "placeholders": {
-      "delta": {
-        "type": "String",
-        "example": "⬆ 0.6"
-      }
-    }
-  },
-  "dailyOsNextShutdownMetricEnergyNoRatings": "Valora tus sesiones para verla",
-  "dailyOsNextShutdownMetricFlow": "Sesiones de flujo",
-  "dailyOsNextShutdownMetricFocus": "Tiempo de foco",
-  "dailyOsNextShutdownMetricSwitches": "Cambios de contexto",
-  "dailyOsNextShutdownMetricSwitchesAvg": "promedio de {avg} esta semana",
-  "@dailyOsNextShutdownMetricSwitchesAvg": {
-    "placeholders": {
-      "avg": {
-        "type": "String",
-        "example": "8.0"
-      }
-    }
-  },
-  "dailyOsNextShutdownReflectionOverline": "Reflexión en una línea",
-  "dailyOsNextShutdownReflectionPlaceholder": "p. ej., la mañana fue ágil, la tarde se hizo larga después del café con Sarah.",
-  "dailyOsNextShutdownReflectionPrompt": "¿Cómo aterrizó hoy? (Alimenta el borrador de mañana.)",
-  "dailyOsNextShutdownReflectionSave": "Guardar",
-  "dailyOsNextShutdownReflectionSpeak": "Háblalo",
-  "dailyOsNextShutdownReflectionThanks": "Guardado — entra en la nota para mañana.",
-  "dailyOsNextShutdownTitle": "Cerrar el día",
-  "dailyOsNextShutdownTomorrowError": "No se pudo escribir la nota para mañana.",
-  "dailyOsNextShutdownTomorrowNoProvider": "Configura un proveedor de IA para recibir una nota para mañana.",
-  "dailyOsNextShutdownTomorrowOverline": "Para mañana",
   "dailyOsNextTimelineActual": "Real",
   "dailyOsNextTimelineArrange": "Organizar bloques",
   "dailyOsNextTimelineArrangeShort": "Ordenar",
@@ -2442,7 +2392,6 @@
   "dailyOsNextTimeSpentShowLess": "Mostrar menos",
   "dailyOsNextTimeSpentSummary": "{duration} · {completedCount, plural, =1{1 tarea completada} other{{completedCount} tareas completadas}}",
   "dailyOsNextTimeSpentTitle": "Hoy hasta ahora",
-  "dailyOsNextUncommitFailed": "No se pudo deshacer: el plan sigue confirmado.",
   "dailyOsNextWeekStripNextWeek": "Semana siguiente",
   "dailyOsNextWeekStripPreviousWeek": "Semana anterior",
   "dailyOsNextWeekStripSelectDay": "Seleccionar {date}",
@@ -2458,7 +2407,7 @@
   "dailyOsPlannerChatClose": "Cerrar el chat",
   "dailyOsPlannerChatEmpty": "Dime qué debe tener este día. Prepararé el plan a tu lado y lo cambiaré mientras hablamos.",
   "dailyOsPlannerChatHint": "¿Qué quieres sacar adelante?",
-  "dailyOsPlannerChatOpen": "Planifica en el chat",
+  "dailyOsPlannerChatOpen": "Planifica",
   "dailyOsPlannerChatProposed": "Cambios propuestos",
   "dailyOsPlannerChatReadAloud": "Leer la respuesta en voz alta",
   "dailyOsPlannerChatSending": "Planificando…",

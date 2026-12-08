@@ -887,9 +887,9 @@ So a task reopened and completed again reports its latest completion in the
 window; one completed and reopened since is still listed — the user did
 complete it then — marked *reopened since* on its line and its card; one
 completed yesterday and again today counts on each day for that day's
-question. This departs from Daily OS Shutdown, which reads a day by the
-last status set before it ends (`getTasksClosedSince`): a recap of what was
-finished must not lose a completion to a later reopen. The candidates come
+question, rather than reading a day by the last status set before it
+ends: a recap of what was finished must not lose a completion to a later
+reopen. The candidates come
 from `JournalDb.getTasksUpdatedSince`: tasks of any status whose row changed
 since the window began (a status change moves `updated_at`, which only
 moves forward), private entries only while shown, through

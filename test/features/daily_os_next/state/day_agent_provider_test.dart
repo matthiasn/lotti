@@ -39,7 +39,6 @@ void main() {
       MockDayAgentCaptureService captureService,
       MockDayAgentPlanService planService,
       MockDayAgentService dayAgentService,
-      MockDayAgentShutdownService shutdownService,
       MockJournalDb journalDb,
       MockDayProcessingOutboxRepository outbox,
       MockDayProcessingRuntime runtime,
@@ -48,7 +47,6 @@ void main() {
       final captureService = MockDayAgentCaptureService();
       final planService = MockDayAgentPlanService();
       final dayAgentService = MockDayAgentService();
-      final shutdownService = MockDayAgentShutdownService();
       final journalDb = MockJournalDb();
       final outbox = MockDayProcessingOutboxRepository();
       final runtime = MockDayProcessingRuntime();
@@ -57,7 +55,6 @@ void main() {
           dayAgentCaptureServiceProvider.overrideWithValue(captureService),
           dayAgentPlanServiceProvider.overrideWithValue(planService),
           dayAgentServiceProvider.overrideWithValue(dayAgentService),
-          dayAgentShutdownServiceProvider.overrideWithValue(shutdownService),
           journalDbProvider.overrideWithValue(journalDb),
           dayProcessingOutboxRepositoryProvider.overrideWithValue(outbox),
           dayProcessingRuntimeProvider.overrideWithValue(runtime),
@@ -71,7 +68,6 @@ void main() {
         captureService: captureService,
         planService: planService,
         dayAgentService: dayAgentService,
-        shutdownService: shutdownService,
         journalDb: journalDb,
         outbox: outbox,
         runtime: runtime,
@@ -86,7 +82,6 @@ void main() {
         expect(fixture.agent.planService, same(fixture.planService));
         expect(fixture.agent.dayAgentService, same(fixture.dayAgentService));
         expect(fixture.agent.journalDb, same(fixture.journalDb));
-        expect(fixture.agent.shutdownService, same(fixture.shutdownService));
       },
     );
   });

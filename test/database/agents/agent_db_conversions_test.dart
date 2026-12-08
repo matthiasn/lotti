@@ -446,6 +446,32 @@ void main() {
       expect(result.id, 'unknown-002');
       expect(result.agentId, agentId);
     });
+
+    test('a closing note written before Shutdown was removed still reads, '
+        'as unknown', () {
+      final row = AgentEntity(
+        id: 'day_agent_tomorrow_note:dayplan-2026-06-09',
+        agentId: agentId,
+        type: 'tomorrowNote',
+        createdAt: createdAt,
+        updatedAt: createdAt,
+        serialized: jsonEncode({
+          'runtimeType': 'tomorrowNote',
+          'id': 'day_agent_tomorrow_note:dayplan-2026-06-09',
+          'agentId': agentId,
+          'dayId': 'dayplan-2026-06-09',
+          'text': 'Invoices first.',
+          'createdAt': createdAt.toIso8601String(),
+          'updatedAt': createdAt.toIso8601String(),
+          'vectorClock': null,
+        }),
+        schemaVersion: 1,
+      );
+
+      final result = AgentDbConversions.fromEntityRow(row);
+      expect(result, isA<AgentUnknownEntity>());
+      expect(result.id, 'day_agent_tomorrow_note:dayplan-2026-06-09');
+    });
   });
 
   group('AgentDbConversions — messagePayload link variant', () {
@@ -2141,7 +2167,6 @@ void main() {
           makeTestParsedItem(),
           makeTestDayPlan(),
           makeTestDaySummary(),
-          makeTestTomorrowNote(),
           makeTestDayDirective(),
           makeTestDayStatusEvent(),
           makeTestWeekRollup(),

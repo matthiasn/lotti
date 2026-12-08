@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
@@ -7,10 +8,9 @@ import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_chat_context_service.dart';
-import 'package:lotti/features/daily_os_next/agents/service/day_agent_shutdown_service.dart';
-import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/utils/daily_os_preferences_keys.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -38,24 +38,10 @@ JournalEvent _event(
   ),
 );
 
-ShutdownDay _shutdown(List<CarryoverItem> carryover) => (
-  completed: const [],
-  carryover: carryover,
-  metrics: const ShutdownMetrics(
-    focusMinutes: 0,
-    flowSessions: 0,
-    contextSwitches: 0,
-    contextSwitchesWeekAvg: 0,
-    energyScore: 0,
-    energyDeltaVsWeek: 0,
-  ),
-);
-
 void main() {
   late MockAgentRepository repository;
   late MockJournalDb journalDb;
   late MockSettingsDb settingsDb;
-  late MockDayAgentShutdownService shutdown;
   late DayAgentChatContextService service;
   final payloads = <String, AgentDomainEntity>{};
 
@@ -90,12 +76,10 @@ void main() {
     settingsDb = MockSettingsDb();
     when(() => settingsDb.itemByKey(any())).thenAnswer((_) async => null);
     when(journalDb.getAllCategories).thenAnswer((_) async => const []);
-    shutdown = MockDayAgentShutdownService();
     service = DayAgentChatContextService(
       agentRepository: repository,
       journalDb: journalDb,
       settingsDb: settingsDb,
-      shutdownService: shutdown,
     );
     when(() => repository.getEntity(any())).thenAnswer(
       (invocation) async => payloads[invocation.positionalArguments.first],
@@ -106,9 +90,10 @@ void main() {
         rangeEnd: any(named: 'rangeEnd'),
       ),
     ).thenAnswer((_) async => const []);
-    when(() => shutdown.shutdownDay(any())).thenAnswer(
-      (_) async => _shutdown(const []),
-    );
+    when(() => journalDb.getTasksDueOn(any())).thenAnswer((_) async => []);
+    when(
+      () => journalDb.getJournalEntitiesForIdsUnordered(any()),
+    ).thenAnswer((_) async => []);
   });
 
   void stubMessages(List<AgentMessageEntity> messages) {
@@ -147,7 +132,7 @@ void main() {
       {'from': 'you', 'text': 'Drafted it.'},
     ]);
     expect(json['plan'], isNull);
-    expect(json['planCommitted'], isFalse);
+    expect(json['planLive'], isFalse);
   });
 
   test("carries the user's open work into the prompt as given, and an "
@@ -482,21 +467,33 @@ void main() {
   test('carries what yesterday left open, but nothing for a day whose eve '
       'has not begun', () async {
     stubMessages(const []);
-    when(() => shutdown.shutdownDay(DateTime(2026, 6, 7))).thenAnswer(
-      (_) async => _shutdown([
-        CarryoverItem(
-          taskId: 't1',
-          title: 'Fish feeder',
-          category: const DayAgentCategory(
-            id: 'c',
-            name: 'C',
-            colorHex: '000000',
-          ),
-          loggedMinutes: 40,
-          suggestedDate: _day,
+    final fishFeeder = Task(
+      meta: Metadata(
+        id: 't1',
+        createdAt: DateTime(2026, 6),
+        updatedAt: DateTime(2026, 6),
+        dateFrom: DateTime(2026, 6),
+        dateTo: DateTime(2026, 6),
+      ),
+      data: TaskData(
+        status: TaskStatus.open(
+          id: 't1-open',
+          createdAt: DateTime(2026, 6),
+          utcOffset: 0,
         ),
-      ]),
+        title: 'Fish feeder',
+        statusHistory: const <TaskStatus>[],
+        dateFrom: DateTime(2026, 6),
+        dateTo: DateTime(2026, 6),
+        due: DateTime(2026, 6, 7),
+      ),
     );
+    when(
+      () => journalDb.getTasksDueOn(DateTime(2026, 6, 7)),
+    ).thenAnswer((_) async => [fishFeeder]);
+    when(
+      () => journalDb.getJournalEntitiesForIdsUnordered(any()),
+    ).thenAnswer((_) async => [fishFeeder]);
 
     final today = await service.load(
       agentId: _agentId,
@@ -517,10 +514,11 @@ void main() {
       plan: null,
     );
     expect(dayAfterTomorrow.leftovers, isEmpty);
-    verifyNever(() => shutdown.shutdownDay(DateTime(2026, 6, 9)));
+    verifyNever(() => journalDb.getTasksDueOn(DateTime(2026, 6, 9)));
   });
 
-  test('a committed plan says so and lists its blocks', () async {
+  test('a plan whose day has begun is live, lists its blocks, and refuses '
+      'a redraft', () async {
     stubMessages(const []);
     final plan = makeTestDayPlan(
       dayId: 'dayplan-2026-06-08',
@@ -528,7 +526,7 @@ void main() {
       scheduledMinutes: 90,
       data: DayPlanData(
         planDate: _day,
-        status: DayPlanStatus.committed(committedAt: DateTime(2026, 6, 8, 8)),
+        status: const DayPlanStatus.draft(),
         plannedBlocks: [
           PlannedBlock(
             id: 'b1',
@@ -550,9 +548,16 @@ void main() {
       plan: plan,
     );
 
-    expect(context.planCommitted, isTrue);
+    expect(context.planLive, isTrue);
+    expect(
+      context.checkDraft({
+        'askedFor': 'dayPlanned',
+        'blocks': const <Object>[],
+      }),
+      allOf(contains('planLive'), contains('propose_plan_diff')),
+    );
     final json = context.toJson();
-    expect(json['planCommitted'], isTrue);
+    expect(json['planLive'], isTrue);
     expect(json['plan'], {
       'planId': plan.id,
       'capacityMinutes': 480,
@@ -568,6 +573,67 @@ void main() {
           'state': PlannedBlockState.drafted.name,
         },
       ],
+    });
+  });
+
+  group('planLive before the plan day', () {
+    DayPlanEntity planFor(DayPlanStatus status) => makeTestDayPlan(
+      dayId: 'dayplan-2026-06-08',
+      planDate: _day,
+      data: DayPlanData(planDate: _day, status: status),
+    );
+
+    Future<DayChatContext> loadEve(DayPlanEntity plan) {
+      stubMessages(const []);
+      return service.load(
+        agentId: _agentId,
+        planDate: _day,
+        now: DateTime(2026, 6, 7, 21),
+        pendingMessageIds: const [],
+        plan: plan,
+      );
+    }
+
+    test('a drafted plan for a day still ahead is not live and may be '
+        'redrafted', () async {
+      final context = await loadEve(planFor(const DayPlanStatus.draft()));
+
+      expect(context.planLive, isFalse);
+      expect(
+        withClock(
+          Clock.fixed(DateTime(2026, 6, 7, 21, 1)),
+          () => context.checkDraft({
+            'askedFor': 'dayPlanned',
+            'blocks': const <Object>[],
+          }),
+        ),
+        isNot(contains('planLive')),
+      );
+    });
+
+    test('a wake that loaded the plan before midnight cannot redraft it '
+        'after, once its day has begun', () async {
+      final context = await loadEve(planFor(const DayPlanStatus.draft()));
+
+      expect(context.planLive, isFalse);
+      expect(
+        withClock(
+          Clock.fixed(DateTime(2026, 6, 8, 0, 0, 30)),
+          () => context.checkDraft({
+            'askedFor': 'dayPlanned',
+            'blocks': const <Object>[],
+          }),
+        ),
+        allOf(contains('planLive'), contains('propose_plan_diff')),
+      );
+    });
+
+    test('a plan committed before sign-off was removed stays live', () async {
+      final context = await loadEve(
+        planFor(DayPlanStatus.committed(committedAt: DateTime(2026, 6, 7, 20))),
+      );
+
+      expect(context.planLive, isTrue);
     });
   });
 }

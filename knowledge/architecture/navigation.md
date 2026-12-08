@@ -425,7 +425,7 @@ Each delegate routes into one `BeamLocation` under
 |----------|----------|
 | `JournalLocation` | `/journal`, `/journal/:entryId`, `/journal/fill_survey/:surveyType` |
 | `TasksLocation` | `/tasks`, `/tasks/:taskId`, `/tasks/:taskId/documents/:documentId` and task sub-surfaces |
-| `CalendarLocation` | `/calendar`, `/calendar/time`, `/calendar/refine/:date`, `/calendar/shutdown/:date` |
+| `CalendarLocation` | `/calendar`, `/calendar/time`, `/calendar/plan/:date` |
 | `ProjectsLocation` | `/projects`, `/projects/:projectId` |
 | `DashboardsLocation` | `/dashboards`, `/dashboards/impact`, `/dashboards/:dashboardId` |
 | `EventsLocation` | `/events`, `/events/:eventId`, `/events/:eventId/entries/:entryId` (an entry opened from the event's timeline, stacked over it) |
@@ -875,9 +875,9 @@ transparent gap between the chips and smear the page the launcher exists to
 leave visible.
 
 `MobileNavigationLauncher.pageAction` is the second slot. The **shell** decides
-who fills it, from the active destination alone
-(`_AppScreenState._launcherDockAction`) — exactly the seven destinations whose
-list page floats a create button:
+who fills it, from the active destination
+(`_AppScreenState._launcherDockAction`) — the seven destinations whose list
+page floats a create button, and Daily OS, the one route-sensitive slot:
 
 | Destination | Factory | Chip |
 |---|---|---|
@@ -888,7 +888,8 @@ list page floats a create button:
 | Goals | `unifiedGoalsDockAction` | glyph |
 | Habits | `habitsTabDockAction` | glyph |
 | Events | `eventsTabDockAction` | glyph — off on an event's page |
-| Daily OS, Dashboards, Settings | — | none |
+| Daily OS | `dailyOsDockAction` | worded — "Plan", or "Set up Daily OS" without an inference route; only while the calendar route shows the Day (`calendarRouteShowsDay`), not on `/calendar/time` |
+| Dashboards, Settings | — | none |
 
 Nothing is registered from inside a page: the `IndexedStack` keeps every tab
 mounted, so a page-owned registry would keep its action docked on every other

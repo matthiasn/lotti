@@ -218,4 +218,14 @@ const seedDirectiveChangelog = <SeedDirectiveChange>[
         'for attentionNeeded, at most one event per wake, silence means '
         'on-track.',
   ),
+  SeedDirectiveChange(
+    date: '2026-12-08',
+    kind: AgentTemplateKind.dayAgent,
+    description:
+        'There is no sign-off and no Shutdown any more: a day plan is never '
+        'committed by the user. In the day chat a plan whose day has begun '
+        'is live (`planLive`) and changes only through `propose_plan_diff`; '
+        'what the user says about how the day went is kept with '
+        '`write_day_summary`.',
+  ),
 ];

@@ -48,7 +48,6 @@ DayAgentWorkflow dayAgentWorkflow(Ref ref) {
       agentRepository: ref.watch(agentRepositoryProvider),
       journalDb: ref.watch(journalDbProvider),
       settingsDb: settingsDb,
-      shutdownService: ref.watch(dayAgentShutdownServiceProvider),
     ),
     dependencyResolver: ref.watch(taskDependencyResolverProvider),
     soulDocumentService: ref.watch(soulDocumentServiceProvider),

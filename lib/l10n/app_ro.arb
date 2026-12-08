@@ -2310,8 +2310,6 @@
   "dailyOsNextCapturesPanelTitle": "Capturi",
   "dailyOsNextCaptureVoiceButtonReset": "Reîncepeți",
   "dailyOsNextCategoryFilterAll": "Toate categoriile",
-  "dailyOsNextCommitDone": "Plan confirmat",
-  "dailyOsNextCommitFailed": "Planul nu a putut fi confirmat.",
   "dailyOsNextDayAgentStatusAttention": "Necesită atenție",
   "dailyOsNextDayAgentStatusDayClosed": "Zi încheiată",
   "dailyOsNextDayAgentStatusWorking": "Se planifică…",
@@ -2343,7 +2341,6 @@
   "dailyOsNextDayRelationYesterday": "Ieri",
   "dailyOsNextDayTitle": "Ziua dvs.",
   "dailyOsNextDayWhyChipLabel": "De ce",
-  "dailyOsNextDayWrapUpCta": "Încheie",
   "dailyOsNextDraftingRetry": "Încercați din nou",
   "dailyOsNextEditTitleHint": "Editați titlul",
   "dailyOsNextGenericError": "Ceva nu a mers bine. Încercați din nou în câteva momente.",
@@ -2372,53 +2369,6 @@
   "dailyOsNextRefineDiffMoved": "Mutat",
   "dailyOsNextRefineDiffNewTask": "Sarcină nouă",
   "dailyOsNextRenameFailed": "Redenumirea nu a reușit — încercați din nou.",
-  "dailyOsNextReviewLooksGood": "Arată bine",
-  "dailyOsNextShutdownCarryoverDrop": "Renunță",
-  "dailyOsNextShutdownCarryoverDropped": "Renunțat",
-  "dailyOsNextShutdownCarryoverEmpty": "Nimic de reportat.",
-  "dailyOsNextShutdownCarryoverNotStarted": "Neînceput",
-  "dailyOsNextShutdownCarryoverOverline": "Se reportează",
-  "dailyOsNextShutdownCarryoverPickDate": "Alegeți data",
-  "dailyOsNextShutdownCarryoverStarted": "Început — {minutes} min înregistrate",
-  "dailyOsNextShutdownCarryoverTomorrow": "Mâine",
-  "dailyOsNextShutdownCloseDay": "Închideți ziua",
-  "dailyOsNextShutdownCompletedDoneToday": "Finalizat azi",
-  "dailyOsNextShutdownCompletedEmpty": "Nimic înregistrat pentru această zi deocamdată.",
-  "dailyOsNextShutdownCompletedOverline": "Ce ați făcut",
-  "dailyOsNextShutdownCompletedSessions": "{count, plural, =1{1 sesiune} few{{count} sesiuni} other{{count} de sesiuni}}",
-  "dailyOsNextShutdownMetricEnergy": "Energie",
-  "dailyOsNextShutdownMetricEnergyDelta": "{delta} vs. săptămână",
-  "@dailyOsNextShutdownMetricEnergyDelta": {
-    "placeholders": {
-      "delta": {
-        "type": "String",
-        "example": "⬆ 0.6"
-      }
-    }
-  },
-  "dailyOsNextShutdownMetricEnergyNoRatings": "Evaluați sesiunile pentru a o vedea",
-  "dailyOsNextShutdownMetricFlow": "Sesiuni de flow",
-  "dailyOsNextShutdownMetricFocus": "Timp de focus",
-  "dailyOsNextShutdownMetricSwitches": "Schimbări de context",
-  "dailyOsNextShutdownMetricSwitchesAvg": "media {avg} săptămâna aceasta",
-  "@dailyOsNextShutdownMetricSwitchesAvg": {
-    "placeholders": {
-      "avg": {
-        "type": "String",
-        "example": "8.0"
-      }
-    }
-  },
-  "dailyOsNextShutdownReflectionOverline": "Reflecție într-un rând",
-  "dailyOsNextShutdownReflectionPlaceholder": "ex.: dimineață ascuțită, după-amiază trenantă după o cafea lungă cu Sarah.",
-  "dailyOsNextShutdownReflectionPrompt": "Cum a fost ziua? (Asta alimentează schița de mâine.)",
-  "dailyOsNextShutdownReflectionSave": "Salvați",
-  "dailyOsNextShutdownReflectionSpeak": "Spuneți",
-  "dailyOsNextShutdownReflectionThanks": "Salvat — va fi inclus în nota pentru mâine.",
-  "dailyOsNextShutdownTitle": "Închideți ziua",
-  "dailyOsNextShutdownTomorrowError": "Nota pentru mâine nu a putut fi scrisă.",
-  "dailyOsNextShutdownTomorrowNoProvider": "Configurați un furnizor de AI pentru a primi o notă pentru mâine.",
-  "dailyOsNextShutdownTomorrowOverline": "Pentru mâine",
   "dailyOsNextTimelineActual": "Real",
   "dailyOsNextTimelineArrange": "Aranjați blocurile",
   "dailyOsNextTimelineArrangeShort": "Aranjați",
@@ -2442,7 +2392,6 @@
   "dailyOsNextTimeSpentShowLess": "Afișați mai puțin",
   "dailyOsNextTimeSpentSummary": "{duration} · {completedCount, plural, =1{1 finalizată} few{{completedCount} finalizate} other{{completedCount} de finalizate}}",
   "dailyOsNextTimeSpentTitle": "Azi până acum",
-  "dailyOsNextUncommitFailed": "Anularea nu a reușit — planul rămâne confirmat.",
   "dailyOsNextWeekStripNextWeek": "Săptămâna următoare",
   "dailyOsNextWeekStripPreviousWeek": "Săptămâna anterioară",
   "dailyOsNextWeekStripSelectDay": "Selectați {date}",
@@ -2458,7 +2407,7 @@
   "dailyOsPlannerChatClose": "Închideți chatul",
   "dailyOsPlannerChatEmpty": "Spuneți-mi ce ar trebui să cuprindă această zi. Pregătesc planul alături de dumneavoastră și îl schimb pe măsură ce vorbim.",
   "dailyOsPlannerChatHint": "Ce doriți să realizați?",
-  "dailyOsPlannerChatOpen": "Planificați în chat",
+  "dailyOsPlannerChatOpen": "Planificați",
   "dailyOsPlannerChatProposed": "Modificări propuse",
   "dailyOsPlannerChatReadAloud": "Citiți răspunsul cu voce tare",
   "dailyOsPlannerChatSending": "Planific…",

@@ -113,6 +113,19 @@ void main() {
           offered,
           isNot(contains(DayAgentToolNames.createTaskFromPhrase)),
         );
+        // How the day went is kept as the day's note, and a plan whose day
+        // has begun changes only by proposal: no sign-off, no Shutdown.
+        expect(offered, contains(DayAgentToolNames.writeDaySummary));
+        expect(
+          systemPrompt,
+          contains('When they tell you how the day went'),
+        );
+        expect(
+          systemPrompt,
+          contains("Once `planLive` is true — the plan's day has begun"),
+        );
+        expect(systemPrompt, isNot(contains('Looks good')));
+        expect(systemPrompt, isNot(contains('Shutdown')));
         expect(
           systemPrompt,
           contains('even when that time of today is already past'),

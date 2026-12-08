@@ -1223,8 +1223,8 @@ change:
   large text. Enter while an IME is composing commits the candidate, not the
   message.
 - **A host's next step joins the row, not the page.** `leading` takes the
-  helper's place at the start of the bottom row while composing — the Daily OS
-  footer's *Looks good* / *Wrap up* beside the mic — instead of a second row
+  helper's place at the start of the bottom row while composing — the front
+  chat's own controls beside the mic — instead of a second row
   next to or under the card.
 - **States are props, not swapped widgets.** `phase` (compose, recording,
   transcribing), `busyText` (her answer on its way: the field says so and

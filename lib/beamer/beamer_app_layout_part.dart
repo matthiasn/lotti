@@ -523,26 +523,6 @@ extension _AppScreenLayout on _AppScreenState {
     );
   }
 
-  /// The active page's primary action, docked on the mobile navigation
-  /// launcher's row instead of floating in the page's own corner.
-  ///
-  /// Exactly the destinations whose list page floats a create button on
-  /// desktop: leaving it in the corner would stack two floating controls
-  /// above the launcher, neither of them looking placed. Daily OS,
-  /// Dashboards and Settings float nothing, so they leave the menu button
-  /// alone on the row — which is what makes a docked action read as
-  /// belonging to the page rather than to the shell. The action sits in the
-  /// trailing corner, opposite the menu button.
-  ///
-  /// The page decides the chip's wording, not this switch: the task and
-  /// people lists word their actions, the lists whose own heading says what
-  /// gets added keep the bare glyph (see [MobileNavDockAction]).
-  ///
-  /// Not route-sensitive: no tab's detail page keeps the launcher while
-  /// owning a different action. The projects, goals, habits and people tabs
-  /// slide the whole launcher away on their detail routes, and an entry's or
-  /// an event's page unmounts it for its own action bar, so a stale action is
-  /// never on screen.
   /// The companion's row in the desktop rail: her glyph and her name, a
   /// sheet opener rather than a destination, so it is never active.
   DesktopSidebarDestination _frontChatDestination(BuildContext context) =>
@@ -552,6 +532,29 @@ extension _AppScreenLayout on _AppScreenState {
             const Icon(LottiIcons.assistant),
       );
 
+  /// The active page's primary action, docked on the mobile navigation
+  /// launcher's row instead of floating in the page's own corner.
+  ///
+  /// Exactly the destinations whose list page floats a create button on
+  /// desktop: leaving it in the corner would stack two floating controls
+  /// above the launcher, neither of them looking placed — and Daily OS, which
+  /// docks the way into the day's planning chat in place of a footer of its
+  /// own, except on the full-screen Time Analysis page, which has no chat.
+  /// Dashboards and Settings float nothing, so they leave the menu button
+  /// alone on the row — which is what makes a docked action read as
+  /// belonging to the page rather than to the shell. The action sits in the
+  /// trailing corner, opposite the menu button.
+  ///
+  /// The page decides the chip's wording, not this switch: the task and
+  /// people lists word their actions, the lists whose own heading says what
+  /// gets added keep the bare glyph (see [MobileNavDockAction]).
+  ///
+  /// Route-sensitive only on Daily OS, whose Time Analysis page keeps the
+  /// launcher but has no chat. No other tab's detail page keeps the launcher
+  /// while owning a different action: the projects, goals, habits and people
+  /// tabs slide the whole launcher away on their detail routes, and an
+  /// entry's or an event's page unmounts it for its own action bar, so a
+  /// stale action is never on screen.
   MobileNavDockAction? _launcherDockAction(
     BuildContext context,
     _AppNavigationDestinationKind kind,
@@ -566,7 +569,10 @@ extension _AppScreenLayout on _AppScreenState {
     ),
     _AppNavigationDestinationKind.people => peopleTabDockAction(context),
     _AppNavigationDestinationKind.events => eventsTabDockAction(context),
-    _AppNavigationDestinationKind.dailyOs ||
+    _AppNavigationDestinationKind.dailyOs =>
+      calendarRouteShowsDay(navService.calendarDelegate.currentBeamLocation)
+          ? dailyOsDockAction(context, ref)
+          : null,
     _AppNavigationDestinationKind.dashboards ||
     _AppNavigationDestinationKind.settings => null,
   };

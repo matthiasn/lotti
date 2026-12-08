@@ -15,18 +15,19 @@ via the rail's calendar button and resized by its edge; both survive restarts.
 ## What it does for the user
 
 - **Plans a day in a chat with its planner.** The day's conversation is open
-  beside the Day page on a wide window; on a phone "Plan in chat" opens it full
-  screen. Its mic transcribes through the Settings default profile. Say what you want to get done; the planner finds the tasks you mean, creates
+  beside the Day page on a wide window; on a phone "Plan" sits on the bottom row beside the menu and opens it over the whole
+  screen, navigation included. Until Daily OS has a model to plan with, that
+  place offers "Set up Daily OS" instead, the way into its settings. Its mic transcribes through the Settings default profile. Say what you want to get done; the planner finds the tasks you mean, creates
   the ones that do not exist yet, and drafts a timed plan that shows next to
   the chat. A task it creates shows under its reply with its category, to
   change right there; a question with a few likely answers offers them to
   tap. Each day keeps its own conversation; a check-in later in the day is
   one more message in it.
-- **Changes a committed day only with your say.** Once the day is committed,
-  what you ask for comes back as proposed changes under the chat, each with
-  Accept and Reject.
-- **Commits with one tap.** "Looks good" commits the drafted day in place; the
-  confirmation offers Undo for a few seconds.
+- **Changes a day under way only with your say.** A day still ahead is
+  redrafted as you talk; once it has begun, what you ask for comes back as
+  proposed changes under the chat, each with Accept and Reject. A plan
+  committed before the sign-off step was removed counts as begun too. There is
+  no sign-off step.
 - **Respects what's real.** The plan knows about tasks already tracked today, due
   dates, estimates, and which tasks are blocked by others.
 - **Opens on the calendar.** The Day timeline is the default view, plan or no
@@ -50,12 +51,12 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   recategorized or deleted, and a recording's text can be corrected in the normal
   editor — corrected text is respected and never overwritten by a late machine
   transcript.
-- **Closes the day honestly.** Shutdown shows what the recorded time went to,
-  which planned or due tasks are still open — re-placed tomorrow, on a picked
-  date or dropped with one tap — focus, flow sessions, context switches and
-  rated energy, a reflection saved to the journal (typed or spoken), and a short
-  note for tomorrow that tomorrow's plan reads. Anything not measured shows a
-  dash, not a guess.
+- **Hears how the day went in the same chat.** Tell the planner what got done
+  and what did not; for today or yesterday it keeps a short note that later
+  days' planning reads. The next day's chat offers the work left open: tasks
+  the day planned or had due that are still open, unless they are now due
+  after that day — those can still come up among the open work, not as
+  leftovers.
 - **Plans tomorrow in the evening.** A banner offers "Plan tomorrow" at a time
   you pick, or when a goal it follows (your daily journal, say) is done; it
   opens tomorrow's chat. A "Tomorrow is planned" goal can count the evenings

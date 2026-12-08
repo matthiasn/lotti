@@ -11,7 +11,6 @@ import 'package:lotti/database/database.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_block_actions.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_plan_service.dart';
 import 'package:lotti/features/daily_os_next/agents/service/day_agent_service.dart';
-import 'package:lotti/features/daily_os_next/agents/service/day_agent_shutdown_service.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_interface.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 
@@ -26,24 +25,18 @@ part 'real_day_agent_projection.dart';
 /// scripted fallback that pretends the call succeeded:
 /// `submitCapture`, `parseCaptureToItems`, `surfacePendingDecisions`,
 /// `applyTriage`, `breakCaptureLink`, `summarizeRecentPatterns`,
-/// `draftDayPlan`, `proposePlanDiff`, `acceptDiff`, `revertDiff`, `commitDay`,
+/// `draftDayPlan`, `proposePlanDiff`, `acceptDiff`, `revertDiff`,
 /// `currentPlanForDate`, `deletePlanForDate`.
-///
-/// **Shutdown** — `surfaceShutdownData`, `recordReflection`,
-/// `ensureReflectionEntry`, `recordCarryoverDecision` and
-/// `generateTomorrowNote` call [DayAgentShutdownService].
 class RealDayAgent implements DayAgentInterface {
   new({
     required this.planService,
     required this.dayAgentService,
     required this.journalDb,
-    required this.shutdownService,
   });
 
   final DayAgentPlanService planService;
   final DayAgentService dayAgentService;
   final JournalDb journalDb;
-  final DayAgentShutdownService shutdownService;
 
   /// In-memory cache so the adapter does not hit the categories
   /// table once per parsed item / pending item. Cleared on adapter
@@ -245,36 +238,6 @@ class RealDayAgent implements DayAgentInterface {
   }
 
   @override
-  Future<DraftPlan> commitDay(DraftPlan plan) async {
-    final identity = await dayAgentService.getDayAgentForDate(plan.dayDate);
-    if (identity is! AgentIdentityEntity) {
-      throw DayAgentInteractionException(
-        'No day agent exists for ${dayAgentIdForDate(plan.dayDate)}.',
-      );
-    }
-    final committed = await planService.commitDay(
-      agentId: identity.agentId,
-      dayId: dayAgentIdForDate(plan.dayDate),
-    );
-    return _projectDayPlan(committed, plan.dayDate);
-  }
-
-  @override
-  Future<DraftPlan> uncommitDay(DraftPlan plan) async {
-    final identity = await dayAgentService.getDayAgentForDate(plan.dayDate);
-    if (identity is! AgentIdentityEntity) {
-      throw DayAgentInteractionException(
-        'No day agent exists for ${dayAgentIdForDate(plan.dayDate)}.',
-      );
-    }
-    final draft = await planService.uncommitDay(
-      agentId: identity.agentId,
-      dayId: dayAgentIdForDate(plan.dayDate),
-    );
-    return _projectDayPlan(draft, plan.dayDate);
-  }
-
-  @override
   Future<DraftPlan> renameBlock({
     required DraftPlan plan,
     required String blockId,
@@ -419,44 +382,6 @@ class RealDayAgent implements DayAgentInterface {
       taskId: created.task.meta.id,
     );
   }
-
-  @override
-  Future<
-    ({
-      List<CompletedItem> completed,
-      List<CarryoverItem> carryover,
-      ShutdownMetrics metrics,
-    })
-  >
-  surfaceShutdownData({required DateTime forDate}) =>
-      shutdownService.shutdownDay(forDate);
-
-  @override
-  Future<void> recordReflection({
-    required DateTime forDate,
-    required String text,
-  }) => shutdownService.recordReflection(forDate: forDate, text: text);
-
-  @override
-  Future<String> ensureReflectionEntry({required DateTime forDate}) =>
-      shutdownService.ensureReflectionEntry(forDate);
-
-  @override
-  Future<void> recordCarryoverDecision({
-    required DateTime forDate,
-    required String taskId,
-    required CarryoverAction action,
-    DateTime? when,
-  }) => shutdownService.recordCarryoverDecision(
-    forDate: forDate,
-    taskId: taskId,
-    action: action,
-    when: when,
-  );
-
-  @override
-  Future<TomorrowNote> generateTomorrowNote({required DateTime forDate}) =>
-      shutdownService.tomorrowNote(forDate);
 }
 
 /// Thrown by [RealDayAgent] when a graduated path cannot complete —

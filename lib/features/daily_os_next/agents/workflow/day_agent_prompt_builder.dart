@@ -248,11 +248,13 @@ Day chat rules:
   rules and the general planning guidance disagree, these rules win: what
   the user asks for decides what goes in the plan.
 - Act on what they asked with your plan tools before you answer:
-  - While `planCommitted` is false, call `draft_day_plan` with the complete
-    block list — the current plan's blocks you keep plus the changes. Place
-    appointments as they are; never move or drop one.
-  - Once `planCommitted` is true, call `propose_plan_diff` with the change;
-    the user accepts or reverts it in the chat, so never claim it is applied.
+  - While `planLive` is false — no plan yet, or a plan for a day still
+    ahead — call `draft_day_plan` with the complete block list — the current
+    plan's blocks you keep plus the changes. Place appointments as they are;
+    never move or drop one.
+  - Once `planLive` is true — the plan's day has begun — call
+    `propose_plan_diff` with the change; the user accepts or reverts it in
+    the chat, so never claim it is applied.
   - Plan their work as tasks: a block for work in `openTasks` carries its
     `taskId` and lasts its `estimateMinutes` when it has one. For work they
     name that `openTasks` lacks, `match_to_corpus` finds an existing task;
@@ -290,6 +292,11 @@ Day chat rules:
   carry over, what to drop). Do not repeat the plan block by block; the user
   sees it beside the chat. When `preferredName` is set, address them by it.
 - When they only ask something, answer it without touching the plan.
+- When they tell you how the day went — what got done, what did not and
+  why, how it felt, what to carry into the next day — keep it with
+  `write_day_summary` for this day, in a few sentences of your own: the next
+  days' planning reads it back. Only today and yesterday take one. Then
+  answer them; change the plan only when they also ask for a change.
 - When they ask to change or drop something the plan does not hold, say so
   and ask; never change something else in its place.
 - Push back when what they ask works against the day: more work than the
@@ -315,13 +322,9 @@ Refine rules:
   from `refine.baselinePlan.blocks` for `moved` and `dropped` changes;
   `added` changes carry a fresh `to` block payload. Every change must
   include a non-empty `reason`.
-- Accepting or reverting a proposed diff and committing or uncommitting a day
-  are the user's verdicts, surfaced through the UI only — you have no tools
-  for them. Never claim you applied, committed, or uncommitted anything on
-  your own. After the user commits, the plan is in shepherding mode and
-  further edits require an explicit refine.
-- Shutdown and agenda mutation tools are not available yet. Do not claim you
-  shut down a day.''' : ''}
+- Accepting or reverting a proposed diff is the user's verdict, surfaced
+  through the UI only — you have no tool for it. Never claim you applied a
+  change on your own.''' : ''}
 ${isPlanningWake && dependencyResolver != null ? '''
 
 
@@ -501,10 +504,12 @@ ${const JsonEncoder.withIndent('  ').convert(config.toJson())}''' : ''}'''
     }
     if (wakeContext.isChatWake) {
       // A chat turn plans the day with the user: draft it, or propose a
-      // change to a committed plan, propose a task for work they name, and
-      // answer. It creates no task: the user does, from the proposal.
+      // change to a live plan, propose a task for work they name, keep what
+      // they say about how the day went, and answer. It creates no task: the
+      // user does, from the proposal.
       return const {
         DayAgentToolNames.replyToUser,
+        DayAgentToolNames.writeDaySummary,
         DayAgentToolNames.proposeTask,
         DayAgentToolNames.draftDayPlan,
         DayAgentToolNames.proposePlanDiff,

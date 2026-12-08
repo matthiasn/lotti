@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:clock/clock.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -34,8 +35,8 @@ import 'framework/eval_scenario.dart';
 import 'framework/eval_test_setup.dart';
 
 /// Talks to the day planner the way the planning chat does: a first turn that
-/// should draft the day, then — once the day is committed — a change request
-/// that should come back as a proposal. Every turn goes through
+/// should draft the day, then a change request — a proposal when the plan's
+/// day has begun (its plan is live), a redraft while the day is still ahead. Every turn goes through
 /// [DayPlannerChatService] into a real chat wake against a live model.
 ///
 /// Objective checks decide `passed`; the replies, blocks and proposals are
@@ -245,7 +246,6 @@ Future<Map<String, Object?>> _runCase({
     if (drafted == null || drafted.blocks.isEmpty) {
       throw StateError('The first turn drafted no plan.');
     }
-    await harness.realDayAgent.commitDay(drafted);
     final before = {
       for (final set in await harness.planService.pendingPlanDiffsForDay(
         agentId: agentId,
@@ -289,6 +289,10 @@ Future<Map<String, Object?>> _runCase({
       if (m.role == AgentChatRole.agent) m.text,
   ];
   final blocks = drafted?.blocks ?? const <TimeBlock>[];
+  final afterBlocks = afterFollowUp?.blocks ?? const <TimeBlock>[];
+  // The chat changes a plan whose day has begun only through a proposal; a
+  // day still ahead it redrafts.
+  final live = evalCase.chatDayOffset >= 0;
   final placed = {for (final b in blocks) ?b.taskId};
   String hhmm(DateTime t) =>
       '${t.hour.toString().padLeft(2, '0')}:'
@@ -310,18 +314,33 @@ Future<Map<String, Object?>> _runCase({
     if (evalCase.capacityBound)
       'withinCapacity': scheduledMinutes <= scenario.capacityMinutes,
     'followUpReplied': replies.length >= 2,
-    'followUpProposed': changes.isNotEmpty,
+    if (live)
+      'followUpProposed': changes.isNotEmpty
+    else ...{
+      'followUpRedrafted': !_sameBlocks(blocks, afterBlocks),
+      // A redraft may move work; it may not drop what had to be placed.
+      'redraftKeptMustPlace': {
+        for (final b in afterBlocks) ?b.taskId,
+      }.containsAll(evalCase.mustPlace),
+    },
     if (evalCase.followUpTouches case final taskId?)
-      'followUpTouchesAsked': changes.any(
-        (set) => set.items.any(
-          (item) => blocks.any(
-            (b) =>
-                b.taskId == taskId &&
-                (item.args['blockId'] == b.id ||
-                    item.humanSummary.contains('"${b.title}"')),
-          ),
-        ),
-      ),
+      'followUpTouchesAsked': live
+          ? changes.any(
+              (set) => set.items.any(
+                (item) => blocks.any(
+                  (b) =>
+                      b.taskId == taskId &&
+                      (item.args['blockId'] == b.id ||
+                          item.humanSummary.contains('"${b.title}"')),
+                ),
+              ),
+            )
+          // Moved, not deleted: still there, somewhere else.
+          : afterBlocks.any((b) => b.taskId == taskId) &&
+                !_sameBlocks(
+                  blocks.where((b) => b.taskId == taskId).toList(),
+                  afterBlocks.where((b) => b.taskId == taskId).toList(),
+                ),
     if (evalCase.newWork case final word?) ...{
       'newWorkProposed': proposedTasks.any(
         (title) => title.toLowerCase().contains(word),
@@ -409,4 +428,14 @@ class _TranscriptRecorder extends EvalPromptRecorder {
     toolTurns.add([for (final m in messages) m.toJson()]);
     super.deleteConversation(conversationId);
   }
+}
+
+/// Whether [a] and [b] place the same blocks at the same times.
+bool _sameBlocks(List<TimeBlock> a, List<TimeBlock> b) {
+  String key(TimeBlock block) =>
+      '${block.taskId ?? block.title}@${block.start}-${block.end}';
+  return const SetEquality<String>().equals(
+    {for (final block in a) key(block)},
+    {for (final block in b) key(block)},
+  );
 }
