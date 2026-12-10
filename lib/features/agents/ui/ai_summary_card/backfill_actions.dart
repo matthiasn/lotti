@@ -18,7 +18,7 @@ ToolExecutionResult confirmBackfillSuggestion(
   ref
       .read(inferenceBackfillQueueProvider.notifier)
       .enqueue(
-        taskId: suggestion.changeSet.taskId,
+        subjectId: suggestion.changeSet.taskId,
         candidate: suggestion.backfill!,
       );
   return const ToolExecutionResult(success: true, output: 'queued');

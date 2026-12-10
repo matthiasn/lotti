@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/ai/backfill/inference_backfill.dart';
 import 'package:lotti/features/ai/backfill/inference_backfill_detector.dart';
 import 'package:lotti/features/ai/services/profile_automation_service.dart';
@@ -44,18 +45,48 @@ class InferenceBackfillQueue extends Notifier<Set<String>> {
   /// Completes once every job accepted so far has finished.
   Future<void> get idle => _tail;
 
-  /// Queues [candidate] of [taskId]. Returns false when it is already queued.
+  /// Queues [candidate] of [subjectId] — a task or an event. Returns false
+  /// when it is already queued.
   bool enqueue({
-    required String taskId,
+    required String subjectId,
     required InferenceBackfillCandidate candidate,
   }) {
     if (state.contains(candidate.key)) return false;
     state = {...state, candidate.key};
-    _tail = _tail.then((_) => _run(taskId, candidate));
+    _tail = _tail.then((_) => _run(subjectId, candidate));
     return true;
   }
 
-  Future<void> _run(String taskId, InferenceBackfillCandidate candidate) async {
+  /// Queues everything [subjectId]'s media is missing that its automation
+  /// would run ([InferenceBackfillDetector.scan]), without asking — for a
+  /// moment the user already said yes, such as assigning an agent to an
+  /// event that holds photos and recordings from before it had one.
+  ///
+  /// Never throws: callers fire it and move on, so a failed scan is logged.
+  Future<void> enqueueAllMissing(String subjectId) async {
+    try {
+      final scan = await ref
+          .read(inferenceBackfillDetectorProvider)
+          .scan(subjectId);
+      for (final candidate in scan.candidates) {
+        enqueue(subjectId: subjectId, candidate: candidate);
+      }
+    } catch (exception, stackTrace) {
+      ref
+          .read(domainLoggerProvider)
+          .error(
+            LogDomain.ai,
+            exception,
+            stackTrace: stackTrace,
+            subDomain: _subDomain,
+          );
+    }
+  }
+
+  Future<void> _run(
+    String subjectId,
+    InferenceBackfillCandidate candidate,
+  ) async {
     final logger = ref.read(domainLoggerProvider);
     final entryId = DomainLogger.sanitizeId(candidate.entryId);
     void skip(String reason) => logger.log(
@@ -78,21 +109,21 @@ class InferenceBackfillQueue extends Notifier<Set<String>> {
       final automation = ref.read(profileAutomationServiceProvider);
       final result = await switch (candidate.kind) {
         InferenceBackfillKind.imageAnalysis => automation.tryAnalyzeImage(
-          subjectId: taskId,
+          subjectId: subjectId,
         ),
         InferenceBackfillKind.transcription => automation.tryTranscribe(
-          subjectId: taskId,
+          subjectId: subjectId,
         ),
         InferenceBackfillKind.audioSummary => automation.trySummarizeAudio(
-          subjectId: taskId,
+          subjectId: subjectId,
         ),
       };
       if (!result.handled) {
-        skip('automation no longer handles it for this task');
+        skip('automation no longer handles it for this subject');
         return;
       }
 
-      await _dispatch(taskId, candidate, result);
+      await _dispatch(subjectId, candidate, result);
     } catch (exception, stackTrace) {
       logger.error(
         LogDomain.ai,
@@ -118,26 +149,33 @@ class InferenceBackfillQueue extends Notifier<Set<String>> {
       );
 
   Future<void> _dispatch(
-    String taskId,
+    String subjectId,
     InferenceBackfillCandidate candidate,
     AutomationResult result,
-  ) {
+  ) async {
     final runner = ref.read(skillInferenceRunnerProvider);
+    // An image run reads `linkedTaskId` as the subject that frames it, a task
+    // or an event; a recording run files it as the spend's task, so a
+    // non-task subject must not reach it there.
+    Future<String?> taskId() async =>
+        await ref.read(journalDbProvider).journalEntityById(subjectId) is Task
+        ? subjectId
+        : null;
     return switch (candidate.kind) {
       InferenceBackfillKind.imageAnalysis => runner.runImageAnalysis(
         imageEntryId: candidate.entryId,
         automationResult: result,
-        linkedTaskId: taskId,
+        linkedTaskId: subjectId,
       ),
       InferenceBackfillKind.transcription => runner.runTranscription(
         audioEntryId: candidate.entryId,
         automationResult: result,
-        linkedTaskId: taskId,
+        linkedTaskId: await taskId(),
       ),
       InferenceBackfillKind.audioSummary => runner.runAudioSummary(
         audioEntryId: candidate.entryId,
         automationResult: result,
-        linkedTaskId: taskId,
+        linkedTaskId: await taskId(),
       ),
     };
   }

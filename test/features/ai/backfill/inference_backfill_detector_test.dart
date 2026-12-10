@@ -1,6 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/skill_type.dart';
 import 'package:lotti/classes/ai_response_type.dart';
+import 'package:lotti/classes/event_data.dart';
+import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/ai/backfill/inference_backfill.dart';
 import 'package:lotti/features/ai/backfill/inference_backfill_detector.dart';
@@ -63,6 +65,47 @@ void main() {
       expect(scan.candidates, isEmpty);
       expect(scan.watchedIds, isEmpty);
       verifyNever(() => db.getLinkedEntities(any()));
+    });
+
+    test('scans an event like a task, asking the gate for the event', () async {
+      const eventId = 'event-1';
+      final now = DateTime(2024, 3, 4);
+      when(() => db.journalEntityById(eventId)).thenAnswer(
+        (_) async => JournalEntity.event(
+          meta: Metadata(
+            id: eventId,
+            createdAt: now,
+            updatedAt: now,
+            dateFrom: now,
+            dateTo: now,
+          ),
+          data: const EventData(
+            title: 'Picnic',
+            stars: 0,
+            status: EventStatus.completed,
+          ),
+        ),
+      );
+      when(
+        () => db.getLinkedEntities(eventId),
+      ).thenAnswer((_) async => [backfillImage(id: 'photo')]);
+      when(
+        () => db.getBulkLinkedEntities(any()),
+      ).thenAnswer((_) async => const {});
+      allowKinds(SkillType.values.toSet());
+
+      final scan = await detector.scan(eventId);
+
+      expect(
+        scan.candidates.map((c) => (c.entryId, c.kind)),
+        [('photo', InferenceBackfillKind.imageAnalysis)],
+      );
+      verify(
+        () => automation.hasAutomatedSkillType(
+          subjectId: eventId,
+          skillType: SkillType.imageAnalysis,
+        ),
+      ).called(1);
     });
 
     test('finds nothing for a deleted task', () async {

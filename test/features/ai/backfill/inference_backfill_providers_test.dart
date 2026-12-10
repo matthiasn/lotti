@@ -509,7 +509,7 @@ void main() {
 
       container
           .read(inferenceBackfillQueueProvider.notifier)
-          .enqueue(taskId: _taskId, candidate: _candidate('img'));
+          .enqueue(subjectId: _taskId, candidate: _candidate('img'));
 
       expect(container.read(inferenceBackfillSuggestionsProvider(_taskId)), [
         _candidate('b'),

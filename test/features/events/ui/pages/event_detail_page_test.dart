@@ -15,6 +15,7 @@ import 'package:lotti/features/agents/state/event_agent_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/events/ui/pages/event_detail_page.dart';
+import 'package:lotti/features/events/ui/widgets/event_ai_summary_card.dart';
 import 'package:lotti/features/events/ui/widgets/event_cover_image.dart';
 import 'package:lotti/features/events/ui/widgets/event_cover_picker.dart';
 import 'package:lotti/features/events/ui/widgets/event_detail_view.dart';
@@ -421,18 +422,13 @@ void main() {
           ),
           findsOneWidget,
         );
-        // The TLDR stays in the recap card under the hero, not in the hero.
-        expect(
-          find.descendant(
-            of: hero,
-            matching: find.text('Everyone stayed until the last song.'),
-          ),
-          findsNothing,
-        );
+        // The TLDR is not on the page at all: the quiet "AI summary" link
+        // under the hero opens it.
         expect(
           find.text('Everyone stayed until the last song.'),
-          findsOneWidget,
+          findsNothing,
         );
+        expect(find.byType(EventAiSummaryLabel), findsOneWidget);
       });
 
       testWidgets('a recap without a one-liner adds no hero line', (

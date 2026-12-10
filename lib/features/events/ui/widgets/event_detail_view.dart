@@ -76,7 +76,7 @@ class EventDetailView extends StatelessWidget {
   final VoidCallback? onEditPeople;
 
   /// The event agent's one-line recap of what happened, carried in the hero
-  /// under the title. The longer TLDR lives in [aiSummaryCard].
+  /// under the title. The whole recap is a tap away, through [aiSummaryCard].
   final String? recapOneLiner;
   final VoidCallback? onBack;
 

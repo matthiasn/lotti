@@ -212,7 +212,7 @@ void main() {
 
       expect(queue.queued, hasLength(1));
       expect(queue.queued.single.candidate.entryId, 'img-1');
-      expect(queue.queued.single.taskId, AgentTestBench.taskId);
+      expect(queue.queued.single.subjectId, AgentTestBench.taskId);
       verifyNever(() => service.confirmItem(any(), any()));
       expect(find.byType(ProposalRow), findsNothing);
     });

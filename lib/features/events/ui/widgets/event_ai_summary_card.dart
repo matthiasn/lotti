@@ -11,19 +11,29 @@ import 'package:lotti/features/agents/ui/ai_summary_card/assign_agent_cta_part.d
 import 'package:lotti/features/agents/ui/ai_summary_card/tldr_section_part.dart';
 import 'package:lotti/features/agents/ui/task_agent_model_identity.dart';
 import 'package:lotti/features/agents/ui/widgets/ai_card_chrome.dart';
+import 'package:lotti/features/design_system/components/ds_quiet_ink.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/events/ui/widgets/event_passive_summary_card.dart';
 import 'package:lotti/features/events/ui/widgets/event_suggestions_band.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/widgets/modal/modal_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The event agent's living recap, on the same card the task and project
-/// agents use.
+/// The event agent's living recap.
 ///
-/// [AgentSummaryCardSurface] gives it the shared AI surface — the faint fill,
-/// violet outline and radius, and no shadow — and the reading order is the task
-/// card's: the identity header (the agent's name opens its internals), the
-/// recap's TLDR with *Read more* for the full recap, then the freshness strip
+/// On the page it is only [EventAiSummaryLabel] — a small sparkle and
+/// "AI summary", one target that opens the full recap in a sheet — with the
+/// agent's proposals ([EventSuggestionsBand]) below it; the recap's one-liner
+/// already reads under the event's title. Each piece watches its own provider,
+/// so a recap the agent finishes in the background lands without a rebuild of
+/// the page.
+///
+/// The sheet holds the full recap on the same card the task and project
+/// agents use. [AgentSummaryCardSurface] gives it the shared AI surface — the
+/// faint fill, violet outline and radius, and no shadow — and the reading order
+/// is the task card's: the identity header (the agent's name opens its
+/// internals), the recap opened in full (its disclosure folds it back to the
+/// TLDR), then the freshness strip
 /// with *Update now*, which re-wakes the agent, then the agent's proposals in
 /// the task card's rows ([EventSuggestionsBand]). Before the first recap the
 /// body is the awaiting hint; a report that fails to load says so instead.
@@ -52,7 +62,25 @@ class EventAiSummaryCard extends ConsumerWidget {
     final agentAsync = ref.watch(eventAgentProvider(eventId));
     final agent = agentAsync.value?.mapOrNull(agent: (a) => a);
     if (agent != null) {
-      return _EventAgentRecapCard(identity: agent, eventId: eventId);
+      // The recap's one-liner already reads under the title, so the page
+      // keeps only a quiet way into the whole recap — and, below it, what
+      // the agent proposes, which is decided here rather than in a sheet.
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          EventAiSummaryLabel(
+            onTap: () => ModalUtils.showSinglePageModal<void>(
+              context: context,
+              builder: (_) => _EventAgentRecapCard(
+                identity: agent,
+                eventId: eventId,
+                initiallyExpanded: true,
+              ),
+            ),
+          ),
+          EventSuggestionsBand(eventId: eventId),
+        ],
+      );
     }
 
     final fallback = fallbackSummary?.trim();
@@ -78,11 +106,63 @@ class EventAiSummaryCard extends ConsumerWidget {
   }
 }
 
+/// The event agent's recap folded to one quiet link on the event page: a small
+/// sparkle and "AI summary" in `bodySmall`, the whole row — glyph included —
+/// a single target that opens the full recap.
+class EventAiSummaryLabel extends StatelessWidget {
+  const new({required this.onTap, super.key});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    final label = context.messages.aiCardTitle;
+    // The ink's own node carries the tap and focus; the text names it.
+    return Semantics(
+      button: true,
+      child: DsQuietInk(
+        onTap: onTap,
+        focusRing: true,
+        borderRadius: BorderRadius.circular(tokens.radii.s),
+        builder: (context, highlighted) => ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: TapTargets.minimum),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                LottiIcons.aiSpark,
+                size: IconSizes.xs,
+                color: tokens.colors.aiCard.accent,
+              ),
+              SizedBox(width: tokens.spacing.step2),
+              Text(
+                label,
+                style: tokens.typography.styles.body.bodySmall.copyWith(
+                  color: highlighted
+                      ? tokens.colors.aiCard.accent
+                      : tokens.colors.text.mediumEmphasis,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The full recap card, as [EventAiSummaryLabel] opens it in a sheet.
 class _EventAgentRecapCard extends ConsumerStatefulWidget {
-  const new({required this.identity, required this.eventId});
+  const new({
+    required this.identity,
+    required this.eventId,
+    this.initiallyExpanded = false,
+  });
 
   final AgentIdentityEntity identity;
   final String eventId;
+  final bool initiallyExpanded;
 
   @override
   ConsumerState<_EventAgentRecapCard> createState() =>
@@ -90,7 +170,7 @@ class _EventAgentRecapCard extends ConsumerStatefulWidget {
 }
 
 class _EventAgentRecapCardState extends ConsumerState<_EventAgentRecapCard> {
-  bool _expanded = false;
+  late bool _expanded = widget.initiallyExpanded;
 
   @override
   Widget build(BuildContext context) {

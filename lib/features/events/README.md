@@ -31,10 +31,12 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
   appears on each person's timeline — adding someone to an event and
   putting the event on their timeline are the same thing.
 - **Says what happened.** With an event agent attached, its recap's one-liner
-  reads under the title and its summary in the card below; each photo on the
-  timeline carries the one-line caption its image analysis wrote, or the
-  user's own note. An event without an agent offers **Assign Agent** in that
-  card, the same row a task without one shows.
+  reads under the title, and a small **AI summary** link below opens the whole
+  recap; each photo on the timeline carries the one-line caption its image
+  analysis wrote, or the user's own note. An event without an agent offers
+  **Assign Agent** there, the same row a task without one shows — and once
+  assigned, the agent catches up: photos and voice memos the event already
+  holds are analysed and transcribed straight away.
 - **Describes a photo for what it shows.** A photo added to an event is
   analysed in the light of the event — its title, time and note — never as
   if it belonged to a task, and a tap on it in the timeline opens the whole

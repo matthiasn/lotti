@@ -553,7 +553,7 @@ void main() {
         for (final s in backfill) s.backfill,
       ]);
       expect(
-        queue.queued.map((job) => job.taskId).toSet(),
+        queue.queued.map((job) => job.subjectId).toSet(),
         {AgentTestBench.taskId},
       );
       // Only the persisted set goes to the confirmation service.

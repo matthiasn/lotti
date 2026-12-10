@@ -2,7 +2,11 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/event_data.dart';
+import 'package:lotti/classes/event_status.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/ai/backfill/inference_backfill.dart';
+import 'package:lotti/features/ai/backfill/inference_backfill_detector.dart';
 import 'package:lotti/features/ai/backfill/inference_backfill_queue.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/services/profile_automation_service.dart';
@@ -21,6 +25,22 @@ import '../test_utils.dart';
 import 'backfill_fixtures.dart';
 
 const _taskId = 'task-1';
+const _eventId = 'event-1';
+
+final _event = JournalEntity.event(
+  meta: Metadata(
+    id: _eventId,
+    createdAt: testFixedDate,
+    updatedAt: testFixedDate,
+    dateFrom: testFixedDate,
+    dateTo: testFixedDate,
+  ),
+  data: const EventData(
+    title: 'Picnic',
+    stars: 0,
+    status: EventStatus.completed,
+  ),
+);
 
 InferenceBackfillCandidate _candidate(
   String entryId, [
@@ -54,6 +74,7 @@ void main() {
   late MockProfileAutomationService automation;
   late MockSkillInferenceRunner runner;
   late MockDomainLogger logger;
+  late MockJournalDb db;
   late ProviderContainer container;
 
   InferenceBackfillQueue queue() =>
@@ -64,15 +85,24 @@ void main() {
     automation = MockProfileAutomationService();
     runner = MockSkillInferenceRunner();
     logger = MockDomainLogger();
+    db = MockJournalDb();
     container = ProviderContainer(
       overrides: [
         inferenceBackfillDetectorProvider.overrideWithValue(detector),
         profileAutomationServiceProvider.overrideWithValue(automation),
         skillInferenceRunnerProvider.overrideWithValue(runner),
         domainLoggerProvider.overrideWithValue(logger),
+        journalDbProvider.overrideWithValue(db),
       ],
     );
     addTearDown(container.dispose);
+
+    when(
+      () => db.journalEntityById(_taskId),
+    ).thenAnswer((_) async => TestTaskFactory.create(id: _taskId));
+    when(
+      () => db.journalEntityById(_eventId),
+    ).thenAnswer((_) async => _event);
 
     when(() => detector.isStillMissing(any())).thenAnswer((_) async => true);
     when(
@@ -103,7 +133,7 @@ void main() {
     ).thenAnswer((_) async => result);
 
     expect(
-      queue().enqueue(taskId: _taskId, candidate: _candidate('img')),
+      queue().enqueue(subjectId: _taskId, candidate: _candidate('img')),
       isTrue,
     );
     await queue().idle;
@@ -144,11 +174,11 @@ void main() {
 
     queue()
       ..enqueue(
-        taskId: _taskId,
+        subjectId: _taskId,
         candidate: _candidate('rec', InferenceBackfillKind.transcription),
       )
       ..enqueue(
-        taskId: _taskId,
+        subjectId: _taskId,
         candidate: _candidate('long', InferenceBackfillKind.audioSummary),
       );
     await queue().idle;
@@ -169,6 +199,90 @@ void main() {
     ).called(1);
   });
 
+  test(
+    'an event frames its photo but is never passed as the task of a recording',
+    () async {
+      final transcription = _handled('speech-model');
+      when(
+        () => automation.tryTranscribe(subjectId: _eventId),
+      ).thenAnswer((_) async => transcription);
+      when(
+        () => runner.runTranscription(
+          audioEntryId: any(named: 'audioEntryId'),
+          automationResult: any(named: 'automationResult'),
+          linkedTaskId: any(named: 'linkedTaskId'),
+        ),
+      ).thenAnswer((_) async {});
+
+      queue()
+        ..enqueue(subjectId: _eventId, candidate: _candidate('photo'))
+        ..enqueue(
+          subjectId: _eventId,
+          candidate: _candidate('memo', InferenceBackfillKind.transcription),
+        );
+      await queue().idle;
+
+      verify(
+        () => automation.tryAnalyzeImage(subjectId: _eventId),
+      ).called(1);
+      verify(
+        () => runner.runImageAnalysis(
+          imageEntryId: 'photo',
+          automationResult: any(named: 'automationResult'),
+          linkedTaskId: _eventId,
+        ),
+      ).called(1);
+      verify(
+        () => runner.runTranscription(
+          audioEntryId: 'memo',
+          automationResult: transcription,
+          // ignore: avoid_redundant_argument_values
+          linkedTaskId: null,
+        ),
+      ).called(1);
+    },
+  );
+
+  group('enqueueAllMissing', () {
+    test('queues every candidate the scan finds, without asking', () async {
+      when(() => detector.scan(_eventId)).thenAnswer(
+        (_) async => InferenceBackfillScan(
+          candidates: [_candidate('a'), _candidate('b')],
+          watchedIds: const {_eventId, 'a', 'b'},
+        ),
+      );
+
+      await queue().enqueueAllMissing(_eventId);
+      await queue().idle;
+
+      for (final id in ['a', 'b']) {
+        verify(
+          () => runner.runImageAnalysis(
+            imageEntryId: id,
+            automationResult: any(named: 'automationResult'),
+            linkedTaskId: _eventId,
+          ),
+        ).called(1);
+      }
+    });
+
+    test('logs a failed scan instead of throwing', () async {
+      when(() => detector.scan(_eventId)).thenThrow(StateError('db closed'));
+
+      await queue().enqueueAllMissing(_eventId);
+
+      verify(
+        () => logger.error(
+          LogDomain.ai,
+          any<Object>(that: isA<StateError>()),
+          stackTrace: any(named: 'stackTrace'),
+          subDomain: 'inferenceBackfill',
+        ),
+      ).called(1);
+      expect(container.read(inferenceBackfillQueueProvider), isEmpty);
+    });
+  });
+
   test('accept-all queues every suggestion and runs them one at a time, in '
       'order', () async {
     final releases = <String, Completer<void>>{};
@@ -186,7 +300,7 @@ void main() {
     });
 
     for (final id in ['a', 'b', 'c']) {
-      queue().enqueue(taskId: _taskId, candidate: _candidate(id));
+      queue().enqueue(subjectId: _taskId, candidate: _candidate(id));
     }
     expect(container.read(inferenceBackfillQueueProvider), {
       'imageAnalysis:a',
@@ -216,11 +330,11 @@ void main() {
 
   test('accepting a queued suggestion again does not run it twice', () async {
     expect(
-      queue().enqueue(taskId: _taskId, candidate: _candidate('img')),
+      queue().enqueue(subjectId: _taskId, candidate: _candidate('img')),
       isTrue,
     );
     expect(
-      queue().enqueue(taskId: _taskId, candidate: _candidate('img')),
+      queue().enqueue(subjectId: _taskId, candidate: _candidate('img')),
       isFalse,
     );
     await queue().idle;
@@ -247,8 +361,8 @@ void main() {
       ).thenAnswer((_) => first.future);
 
       queue()
-        ..enqueue(taskId: _taskId, candidate: _candidate('a'))
-        ..enqueue(taskId: _taskId, candidate: _candidate('b'));
+        ..enqueue(subjectId: _taskId, candidate: _candidate('a'))
+        ..enqueue(subjectId: _taskId, candidate: _candidate('b'));
       await pumpEventQueue();
 
       // The task's profile changes while b waits its turn.
@@ -286,7 +400,7 @@ void main() {
           .read(inferenceStatusControllerProvider(status).notifier)
           .setStatus(InferenceStatus.running);
 
-      queue().enqueue(taskId: _taskId, candidate: _candidate('entry', kind));
+      queue().enqueue(subjectId: _taskId, candidate: _candidate('entry', kind));
       await queue().idle;
 
       verifySkipped('already running');
@@ -298,7 +412,7 @@ void main() {
   test('skips an entry whose inference landed after it was offered', () async {
     when(() => detector.isStillMissing(any())).thenAnswer((_) async => false);
 
-    queue().enqueue(taskId: _taskId, candidate: _candidate('img'));
+    queue().enqueue(subjectId: _taskId, candidate: _candidate('img'));
     await queue().idle;
 
     verifySkipped('no longer missing');
@@ -313,7 +427,7 @@ void main() {
       () => automation.tryAnalyzeImage(subjectId: _taskId),
     ).thenAnswer((_) async => AutomationResult.notHandled);
 
-    queue().enqueue(taskId: _taskId, candidate: _candidate('img'));
+    queue().enqueue(subjectId: _taskId, candidate: _candidate('img'));
     await queue().idle;
 
     verifySkipped('no longer handles it');
@@ -337,8 +451,8 @@ void main() {
     ).thenAnswer((_) async => throw failure);
 
     queue()
-      ..enqueue(taskId: _taskId, candidate: _candidate('a'))
-      ..enqueue(taskId: _taskId, candidate: _candidate('b'));
+      ..enqueue(subjectId: _taskId, candidate: _candidate('a'))
+      ..enqueue(subjectId: _taskId, candidate: _candidate('b'));
     await queue().idle;
 
     verify(
