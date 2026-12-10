@@ -11,7 +11,18 @@ void main() {
 
   test('the prompt carries the ADR 0040 honesty rules and the privacy '
       'boundary', () {
-    expect(relationshipAgentSystemPrompt, contains('ONLY captured check-ins'));
+    expect(relationshipAgentSystemPrompt, contains('Reference ONLY FACTS'));
+    expect(
+      relationshipAgentSystemPrompt,
+      contains('a past meeting is time together'),
+      reason: 'a linked event is evidence, not something to ignore',
+    );
+    expect(relationshipAgentSystemPrompt, contains('RELATIONSHIP GOAL'));
+    expect(
+      relationshipAgentSystemPrompt,
+      contains('or recalled entries'),
+      reason: 'what search_relationship_memory returns may be cited',
+    );
     expect(relationshipAgentSystemPrompt, contains('recency'));
     expect(
       relationshipAgentSystemPrompt,

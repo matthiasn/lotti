@@ -1386,6 +1386,26 @@ removed:
   it can persist. The exact enum stays confined to the `healthBand` tool field
   so it cannot leak into user-facing prose.
 
+  **The goal and the timeline ride along.** Under the person, a
+  `RELATIONSHIP GOAL` block states what the user set — stay in touch every
+  *n* days with reminders (paused while the person is not active), or no
+  contact goal when reminders are off — and the status (active, dormant,
+  archived); a person has no free-text goal
+  field. After the linked tasks come the timeline sections (ADR 0138):
+  notes, voice notes and photos, then `PAST MEETINGS` — the newest
+  `relationshipPastMeetingLookback` (10) `JournalEvent`s that have begun
+  and took place (`eventTookPlace`: not cancelled, missed or postponed),
+  each with its own words and — only when the event has an agent with a
+  `current` report — its **recap**: that newest report's TLDR, or its body
+  when the TLDR is blank, read for exactly those meetings in two batched
+  calls (`getLinksToMultiple` over `agent_event` links, then
+  `getLatestReportsByAgentIds`); a failed read is logged and the wake goes
+  on without recaps — then the upcoming meetings. A past meeting
+  is not a check-in and does not move the cadence (Phase A counts it as
+  evidence only), but the system prompt tells the model it is time spent
+  together, so a person seen last week no longer reads as one with nothing
+  on record.
+
   **A photo added to a check-in is described the way a photo dropped on a
   task is.** `CheckInPhotoAnalysisTrigger` runs the shared profile automation
   with the **person** as the subject — their agent's profile, falling back to

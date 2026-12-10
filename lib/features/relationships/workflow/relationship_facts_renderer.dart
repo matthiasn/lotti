@@ -6,10 +6,12 @@ import 'package:lotti/classes/check_in_data.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/nudge_models.dart';
+import 'package:lotti/classes/relationship_data.dart';
 import 'package:lotti/classes/relationship_trigger_tokens.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/agents/memory/observation_digest_service.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
+import 'package:lotti/features/daily_os_next/logic/recorded_time.dart';
 import 'package:lotti/features/nudges/logic/nudge_banner_snooze.dart';
 import 'package:lotti/features/nudges/model/nudge_entity_view.dart';
 import 'package:lotti/features/relationships/model/relationship_calendar.dart';
@@ -46,6 +48,35 @@ const relationshipUpcomingMeetingDays = 30;
 /// How many of the soonest meetings in that window the FACTS block carries;
 /// a dense calendar must not crowd out the evidence the briefing is for.
 const relationshipUpcomingMeetingLookback = 5;
+
+/// How many of the person's newest past meetings the FACTS block carries,
+/// each with its own words and its event agent's recap.
+const relationshipPastMeetingLookback = 10;
+
+/// The meetings on a person's timeline that have already started and took
+/// place ([eventTookPlace]: not cancelled, missed or postponed), newest
+/// first, bounded by [relationshipPastMeetingLookback]: time the user spent
+/// with the person. The workflow reads event recaps for these only, the way
+/// [relationshipTimelineMedia] bounds the photo descriptions it reads.
+List<JournalEvent> relationshipPastMeetings(
+  List<JournalEntity> entries,
+  DateTime now,
+) {
+  final from = now.toUtc();
+  return (entries
+          .whereType<JournalEvent>()
+          .where((e) => eventTookPlace(e) && !_meetingStart(e).isAfter(from))
+          .toList()
+        ..sort((a, b) => _meetingStart(b).compareTo(_meetingStart(a))))
+      .take(relationshipPastMeetingLookback)
+      .toList();
+}
+
+/// A meeting's start rebuilt with its stored offset (ADR 0114): a meeting
+/// written on a device in another zone is ahead or behind by the same
+/// instant on every device.
+DateTime _meetingStart(JournalEvent e) =>
+    storedInstant(e.meta.dateFrom, e.meta.utcOffset);
 
 /// The voice notes and photos on a person's timeline the FACTS block
 /// carries: the newest [relationshipTimelineMediaLookback] of each, newest
@@ -132,8 +163,8 @@ Set<String> relationshipFactsPhotoIds(
 /// The context boundary is ADR 0040 Decision 4, as ADR 0138 widened it: the
 /// renderer receives the relationship, its check-ins, linked task
 /// titles/statuses, the notes, voice notes, photos and meetings on the
-/// person's timeline, the previous briefing, and banner state — and nothing
-/// else. The person's avatar and banner are not timeline entries, so they
+/// person's timeline (each past meeting with its event agent's recap), the
+/// previous briefing, and banner state — and nothing else. The person's avatar and banner are not timeline entries, so they
 /// never reach it.
 ///
 /// Contact channels and contact refs ride along inside [RelationshipEntry],
@@ -166,6 +197,7 @@ class RelationshipFactsRenderer {
     Map<String, List<JournalEntity>> checkInEntries = const {},
     Map<String, String> imageDescriptions = const {},
     List<JournalEntity> timelineEntries = const [],
+    Map<String, String> eventRecaps = const {},
   }) {
     final data = relationship.data;
     final buffer = StringBuffer()
@@ -192,6 +224,26 @@ class RelationshipFactsRenderer {
     }
     buffer
       ..writeln('- trackingSince: ${_day(relationship.meta.dateFrom)}')
+      ..writeln('RELATIONSHIP GOAL (what the user set for this person):')
+      ..writeln(
+        switch ((data.important, data.status)) {
+          (false, _) => '- no contact goal: reminders are off for this person',
+          (true, RelationshipActive()) =>
+            '- stay in touch at least every ${derivation.cadenceDays} days, '
+                'with reminders',
+          // Phase A clears reminders for a person who is not active.
+          (true, _) =>
+            '- stay in touch at least every ${derivation.cadenceDays} days; '
+                'reminders paused while not active',
+        },
+      )
+      ..writeln(
+        '- status: ${switch (data.status) {
+          RelationshipActive() => 'active',
+          RelationshipDormant() => 'dormant (kept, not currently nurtured)',
+          RelationshipArchived() => 'archived (closed)',
+        }}',
+      )
       ..writeln('CADENCE:')
       ..writeln('- desiredIntervalDays: ${derivation.cadenceDays}')
       ..writeln('- status: ${derivation.status.name}')
@@ -312,7 +364,13 @@ class RelationshipFactsRenderer {
       );
     }
 
-    _renderTimeline(buffer, timelineEntries, imageDescriptions, now);
+    _renderTimeline(
+      buffer,
+      timelineEntries,
+      imageDescriptions,
+      eventRecaps,
+      now,
+    );
 
     if (previousReport == null) {
       buffer.writeln('PREVIOUS BRIEFING: none yet — this is the first.');
@@ -412,11 +470,13 @@ class RelationshipFactsRenderer {
   /// The person's timeline beyond check-ins and tasks (ADR 0138): the
   /// user's own notes about them — pinned ones first, as what the user wants
   /// remembered — then recent voice notes and photos, then the meetings
-  /// ahead. Every section is bounded and says so.
+  /// already had, with their recaps, then the meetings ahead. Every section
+  /// is bounded and says so.
   void _renderTimeline(
     StringBuffer buffer,
     List<JournalEntity> entries,
     Map<String, String> imageDescriptions,
+    Map<String, String> eventRecaps,
     DateTime now,
   ) {
     int newestFirst(JournalEntity a, JournalEntity b) =>
@@ -455,11 +515,26 @@ class RelationshipFactsRenderer {
       buffer.writeln('- ${_entryLine(entry, imageDescriptions)}');
     }
 
-    // Instants rebuilt with each meeting's stored offset (ADR 0114): a
-    // meeting written on a device in another zone is ahead or behind by the
-    // same instant on every device.
-    DateTime startOf(JournalEvent e) =>
-        storedInstant(e.meta.dateFrom, e.meta.utcOffset);
+    // Time spent together: a meeting on the timeline is contact the user
+    // had, and its recap is what happened — without this section a person
+    // seen last week read as one with nothing on record.
+    final past = relationshipPastMeetings(entries, now);
+    buffer.writeln(
+      'PAST MEETINGS (time spent together, newest first, at most '
+      '$relationshipPastMeetingLookback):',
+    );
+    if (past.isEmpty) buffer.writeln('- none');
+    for (final meeting in past) {
+      buffer.writeln(
+        '- ${_minute(meeting.meta.dateFrom)} | ${meeting.data.title} '
+        '[${meeting.data.status.name}]',
+      );
+      final words = meeting.entryText?.plainText.trim() ?? '';
+      if (words.isNotEmpty) buffer.writeln('  note: ${_excerpt(words)}');
+      final recap = eventRecaps[meeting.id]?.trim() ?? '';
+      if (recap.isNotEmpty) buffer.writeln('  recap: ${_excerpt(recap)}');
+    }
+
     final from = now.toUtc();
     final horizon = from.add(
       const Duration(days: relationshipUpcomingMeetingDays),
@@ -468,10 +543,12 @@ class RelationshipFactsRenderer {
         entries
             .whereType<JournalEvent>()
             .where(
-              (e) => startOf(e).isAfter(from) && startOf(e).isBefore(horizon),
+              (e) =>
+                  _meetingStart(e).isAfter(from) &&
+                  _meetingStart(e).isBefore(horizon),
             )
             .toList()
-          ..sort((a, b) => startOf(a).compareTo(startOf(b)));
+          ..sort((a, b) => _meetingStart(a).compareTo(_meetingStart(b)));
     final meetings = ahead.take(relationshipUpcomingMeetingLookback);
     buffer.writeln(
       'UPCOMING MEETINGS (next $relationshipUpcomingMeetingDays days, '
