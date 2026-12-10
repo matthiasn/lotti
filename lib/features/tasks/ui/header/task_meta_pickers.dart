@@ -146,6 +146,12 @@ abstract final class TaskMetaPickers {
         categoryId: categoryId,
         taskIsPrivate: taskIsPrivate,
         currentProjectId: current?.meta.id,
+        onLinkAfterDismiss: (created) => linkCreatedProjectAfterDismiss(
+          repository,
+          taskId: taskId,
+          openedWithProjectId: current?.meta.id,
+          created: created,
+        ),
         onProjectSelected: (selected) async {
           if (selected == null) {
             return repository.unlinkTaskFromProject(taskId);
@@ -157,6 +163,26 @@ abstract final class TaskMetaPickers {
           }
         },
       ),
+    );
+  }
+
+  /// Links [created] to the task when its picker was dismissed while the
+  /// project was still being made, unless the task's project is no longer the
+  /// one the picker opened with: a project the user chose in the meantime
+  /// (another visit to the picker, or a sync) is not overwritten by a late
+  /// completion.
+  @visibleForTesting
+  static Future<void> linkCreatedProjectAfterDismiss(
+    ProjectRepository repository, {
+    required String taskId,
+    required String? openedWithProjectId,
+    required ProjectEntry created,
+  }) async {
+    final now = await repository.getProjectForTask(taskId);
+    if (now?.meta.id != openedWithProjectId) return;
+    await repository.linkTaskToProject(
+      projectId: created.meta.id,
+      taskId: taskId,
     );
   }
 

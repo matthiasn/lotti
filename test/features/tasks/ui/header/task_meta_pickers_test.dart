@@ -11,19 +11,26 @@ import 'package:lotti/classes/task.dart';
 import 'package:lotti/database/conversions.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/fts5_db.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
+import 'package:lotti/features/agents/state/agent_providers.dart';
+import 'package:lotti/features/agents/state/project_agent_providers.dart';
 import 'package:lotti/features/categories/ui/widgets/category_picker_sheet.dart';
 import 'package:lotti/features/design_system/components/time_pickers/design_system_picker_wheels.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
+import 'package:lotti/features/tasks/ui/header/project_selection_modal_content.dart';
 import 'package:lotti/features/tasks/ui/header/task_meta_pickers.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/logic/persistence_logic.dart';
+import 'package:lotti/logic/repositories/project_repository.dart';
+import 'package:lotti/providers/project_lookup_providers.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/editor_state_service.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/services/time_service.dart';
 import 'package:lotti/themes/legacy_material_bridge.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:lotti/widgets/picker/entity_picker_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -34,6 +41,7 @@ import '../../../../helpers/service_overrides.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../test_utils/material_ui_finders.dart';
 import '../../../../widget_test_utils.dart';
+import '../../../projects/test_utils.dart';
 
 /// Hosts one button per picker so each [TaskMetaPickers] entry point can be
 /// exercised directly, independent of the fly-out or the header.
@@ -368,6 +376,160 @@ void main() {
       await settle(tester);
 
       expect(find.byType(EntityPickerSheet), findsOneWidget);
+    });
+  });
+
+  group('TaskMetaPickers — linking a project made in a dismissed picker', () {
+    late MockProjectRepository repository;
+    final created = makeTestProject(id: 'p-new');
+
+    setUp(() {
+      repository = MockProjectRepository();
+      when(
+        () => repository.linkTaskToProject(
+          projectId: any(named: 'projectId'),
+          taskId: any(named: 'taskId'),
+        ),
+      ).thenAnswer((_) async => true);
+    });
+
+    Future<void> run(String? openedWith) =>
+        TaskMetaPickers.linkCreatedProjectAfterDismiss(
+          repository,
+          taskId: 't1',
+          openedWithProjectId: openedWith,
+          created: created,
+        );
+
+    for (final openedWith in <String?>[null, 'p-old']) {
+      test('links when the task still has the project it opened with '
+          '(${openedWith ?? 'none'})', () async {
+        when(
+          () => repository.getProjectForTask('t1'),
+        ).thenAnswer(
+          (_) async =>
+              openedWith == null ? null : makeTestProject(id: openedWith),
+        );
+
+        await run(openedWith);
+
+        verify(
+          () => repository.linkTaskToProject(projectId: 'p-new', taskId: 't1'),
+        ).called(1);
+      });
+    }
+
+    test('leaves a project chosen in the meantime alone', () async {
+      when(
+        () => repository.getProjectForTask('t1'),
+      ).thenAnswer((_) async => makeTestProject(id: 'p-alpha'));
+
+      await run(null);
+
+      verifyNever(
+        () => repository.linkTaskToProject(
+          projectId: any(named: 'projectId'),
+          taskId: any(named: 'taskId'),
+        ),
+      );
+    });
+  });
+
+  group('TaskMetaPickers — the project picker wires the late link', () {
+    testWidgets('a picker dismissed while its project is being made still '
+        'links the task, through the repository', (tester) async {
+      final repository = MockProjectRepository();
+      final persistence = MockPersistenceLogic();
+      final write = Completer<ProjectEntry?>();
+      final created = makeTestProject(id: 'p-new', title: 'Gamma');
+      registerFallbackValue(created);
+      when(
+        () => persistence.createMetadata(
+          dateFrom: any(named: 'dateFrom'),
+          dateTo: any(named: 'dateTo'),
+          categoryId: any(named: 'categoryId'),
+          private: any(named: 'private'),
+        ),
+      ).thenAnswer((_) async => created.meta);
+      when(
+        () => repository.createProject(project: any(named: 'project')),
+      ).thenAnswer((_) => write.future);
+      when(() => repository.getProjectForTask('t1'))
+          .thenAnswer((_) async => null);
+      when(
+        () => repository.linkTaskToProject(
+          projectId: any(named: 'projectId'),
+          taskId: any(named: 'taskId'),
+        ),
+      ).thenAnswer((_) async => true);
+      final templates = MockAgentTemplateService();
+      when(templates.listTemplates).thenAnswer((_) async => []);
+      when(
+        () => templates.listTemplatesForCategory(any()),
+      ).thenAnswer((_) async => []);
+      await getIt.unregister<PersistenceLogic>();
+      getIt.registerSingleton<PersistenceLogic>(persistence);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...withServiceOverrides([
+              projectRepositoryProvider.overrideWithValue(repository),
+              agentTemplateServiceProvider.overrideWithValue(templates),
+              projectAgentServiceProvider.overrideWithValue(
+                MockProjectAgentService(),
+              ),
+            ]),
+            projectsForCategoryProvider(
+              'cat-1',
+            ).overrideWith((ref) async => <ProjectEntry>[]),
+            configFlagProvider(
+              enableProjectsFlag,
+            ).overrideWith((ref) => Stream.value(false)),
+          ],
+          child: MaterialApp(
+            builder: LegacyMaterialBridge.builder,
+            theme: DesignSystemTheme.dark(),
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              FormBuilderLocalizations.delegate,
+              ...GlobalMaterialLocalizations.delegates,
+            ],
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: Consumer(
+                builder: (context, ref, _) => TextButton(
+                  onPressed: () => TaskMetaPickers.showProjectPicker(
+                    context,
+                    ref,
+                    taskId: 't1',
+                    categoryId: 'cat-1',
+                    taskIsPrivate: false,
+                  ),
+                  child: const Text('open-project'),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open-project'));
+      await settle(tester);
+      await tester.enterText(find.byType(TextField), 'Gamma');
+      await settle(tester);
+      await tester.tap(find.byKey(const ValueKey('project-picker-create')));
+      await tester.pump();
+
+      Navigator.of(
+        tester.element(find.byType(ProjectSelectionModalContent)),
+      ).pop();
+      await tester.pumpAndSettle();
+      write.complete(created);
+      await tester.pumpAndSettle();
+
+      verify(
+        () => repository.linkTaskToProject(projectId: 'p-new', taskId: 't1'),
+      ).called(1);
     });
   });
 

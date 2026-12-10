@@ -83,6 +83,7 @@ class EntityPickerSheet extends ConsumerStatefulWidget {
     this.shouldShowCreate,
     this.createRowKey,
     this.createSemanticsLabel,
+    this.createLabel,
     this.onQueryResolve,
     this.searchDebounce = entityPickerSearchDebounce,
     this.reserveFooterInset = true,
@@ -138,6 +139,12 @@ class EntityPickerSheet extends ConsumerStatefulWidget {
   /// the row announces only the query, indistinguishable from an existing
   /// result — see [_PickerCreateRow.semanticsLabel].
   final String Function(String query)? createSemanticsLabel;
+
+  /// Builds the create row's visible text from the current query. Without it
+  /// the row shows the bare query beside a plus, which reads as an existing
+  /// result; with it the row says what tapping does (a verb-led phrase naming
+  /// the query).
+  final String Function(String query)? createLabel;
 
   /// Loads whatever [entriesBuilder] and [shouldShowCreate] need before they
   /// can answer for a query — a full-text lookup, in the task picker.
@@ -473,6 +480,7 @@ class _EntityPickerSheetState extends ConsumerState<EntityPickerSheet> {
             // unavailable rather than silently swallowing a second tap.
             onTap: _creating ? null : _create,
             rowKey: widget.createRowKey,
+            visibleLabel: widget.createLabel?.call(_query.trim()),
             semanticsLabel: widget.createSemanticsLabel?.call(_query.trim()),
           ),
       ],
@@ -579,10 +587,14 @@ class _PickerCreateRow extends StatelessWidget {
     required this.query,
     required this.onTap,
     this.rowKey,
+    this.visibleLabel,
     this.semanticsLabel,
   });
 
   final String query;
+
+  /// The visible text; the bare [query] when null.
+  final String? visibleLabel;
   final VoidCallback? onTap;
   final Key? rowKey;
 
@@ -597,7 +609,7 @@ class _PickerCreateRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final row = DesignSystemSelectionRow(
       key: rowKey,
-      title: query,
+      title: visibleLabel ?? query,
       leading: const Icon(LottiIcons.addCircled),
       type: DesignSystemSelectionRowType.action,
       onTap: onTap,

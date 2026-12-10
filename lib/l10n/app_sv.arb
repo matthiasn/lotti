@@ -5307,6 +5307,7 @@
   "projectNextStepsSwipeHint": "Svep ett steg åt höger för att lägga till det, åt vänster för att avfärda det.",
   "projectNoProjects": "Inga projekt än",
   "projectNotFound": "Projekt ej hittat",
+  "projectPickerCreateLabel": "Skapa projekt ”{title}”",
   "projectPickerLabel": "Projekt",
   "projectPickerOpenProject": "Öppna {project}",
   "projectPickerUnassigned": "Inget projekt",

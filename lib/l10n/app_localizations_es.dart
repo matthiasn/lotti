@@ -12627,6 +12627,11 @@ class AppLocalizationsEs extends AppLocalizations {
   String get projectNotFound => 'Proyecto no encontrado';
 
   @override
+  String projectPickerCreateLabel(String title) {
+    return 'Crear proyecto «$title»';
+  }
+
+  @override
   String get projectPickerLabel => 'Proyecto';
 
   @override

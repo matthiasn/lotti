@@ -5307,6 +5307,7 @@
   "projectNextStepsSwipeHint": "Swipe et skridt til højre for at tilføje det, til venstre for at afvise det.",
   "projectNoProjects": "Ingen projekter endnu",
   "projectNotFound": "Projekt ikke fundet",
+  "projectPickerCreateLabel": "Opret projekt “{title}”",
   "projectPickerLabel": "Projekt",
   "projectPickerOpenProject": "Åbn {project}",
   "projectPickerUnassigned": "Intet projekt",

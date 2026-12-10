@@ -4777,6 +4777,7 @@
   "projectNextStepsSwipeHint": "Glisați un pas spre dreapta pentru a-l adăuga, spre stânga pentru a-l respinge.",
   "projectNoProjects": "Niciun proiect încă",
   "projectNotFound": "Proiectul nu a fost găsit",
+  "projectPickerCreateLabel": "Creați proiectul „{title}”",
   "projectPickerLabel": "Proiect",
   "projectPickerOpenProject": "Deschideți {project}",
   "projectPickerUnassigned": "Fără proiect",

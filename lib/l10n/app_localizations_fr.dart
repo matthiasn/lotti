@@ -12663,6 +12663,11 @@ class AppLocalizationsFr extends AppLocalizations {
   String get projectNotFound => 'Projet introuvable';
 
   @override
+  String projectPickerCreateLabel(String title) {
+    return 'Créer le projet « $title »';
+  }
+
+  @override
   String get projectPickerLabel => 'Projet';
 
   @override

@@ -4784,6 +4784,7 @@
   "projectNextStepsSwipeHint": "Přejeď krokem doprava pro přidání, doleva pro zahození.",
   "projectNoProjects": "Zatím žádné projekty",
   "projectNotFound": "Projekt nenalezen",
+  "projectPickerCreateLabel": "Vytvořit projekt „{title}“",
   "projectPickerLabel": "Projekt",
   "projectPickerOpenProject": "Otevřít {project}",
   "projectPickerUnassigned": "Žádný projekt",

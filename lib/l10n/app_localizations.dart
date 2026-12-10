@@ -20839,6 +20839,12 @@ abstract class AppLocalizations {
   /// **'Project not found'**
   String get projectNotFound;
 
+  /// The project picker's create row, shown as its text and spoken as its name. States that activating it creates a project with the typed title rather than selecting an existing one.
+  ///
+  /// In en, this message translates to:
+  /// **'Create project “{title}”'**
+  String projectPickerCreateLabel(String title);
+
   /// No description provided for @projectPickerLabel.
   ///
   /// In en, this message translates to:

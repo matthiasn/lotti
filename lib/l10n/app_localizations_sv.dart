@@ -12475,6 +12475,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get projectNotFound => 'Projekt ej hittat';
 
   @override
+  String projectPickerCreateLabel(String title) {
+    return 'Skapa projekt ”$title”';
+  }
+
+  @override
   String get projectPickerLabel => 'Projekt';
 
   @override

@@ -8251,6 +8251,15 @@
   "projectNextStepsSwipeHint": "Swipe a step right to add it, left to dismiss it.",
   "projectNoProjects": "No projects yet",
   "projectNotFound": "Project not found",
+  "projectPickerCreateLabel": "Create project “{title}”",
+  "@projectPickerCreateLabel": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    },
+    "description": "The project picker's create row, shown as its text and spoken as its name. States that activating it creates a project with the typed title rather than selecting an existing one."
+  },
   "projectPickerLabel": "Project",
   "projectPickerOpenProject": "Open {project}",
   "@projectPickerOpenProject": {

@@ -12483,6 +12483,11 @@ class AppLocalizationsNl extends AppLocalizations {
   String get projectNotFound => 'Project niet gevonden';
 
   @override
+  String projectPickerCreateLabel(String title) {
+    return 'Project “$title” maken';
+  }
+
+  @override
   String get projectPickerLabel => 'Project';
 
   @override

@@ -5306,6 +5306,7 @@
   "projectNextStepsSwipeHint": "Desliza um passo para a direita para o adicionar e para a esquerda para o descartar.",
   "projectNoProjects": "Ainda não há projetos",
   "projectNotFound": "Projeto não encontrado",
+  "projectPickerCreateLabel": "Criar projeto “{title}”",
   "projectPickerLabel": "Projeto",
   "projectPickerOpenProject": "Abrir {project}",
   "projectPickerUnassigned": "Nenhum projeto",
