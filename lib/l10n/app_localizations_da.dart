@@ -12447,6 +12447,11 @@ class AppLocalizationsDa extends AppLocalizations {
   String get projectNotFound => 'Projekt ikke fundet';
 
   @override
+  String projectPickerCreateLabel(String title) {
+    return 'Opret projekt “$title”';
+  }
+
+  @override
   String get projectPickerLabel => 'Projekt';
 
   @override

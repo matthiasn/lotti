@@ -5,13 +5,17 @@ description: The band order on the detail page, the header's two lanes and edit 
 resource: ../../../lib/features/tasks/ui/header
 tags: [tasks, detail, header, scroll-stability, design-tokens]
 status: stable
-generated: { by: claude-code/fable-5.2, at: 2026-12-07T12:00:00Z }
-stale_after: 2027-02-02
+generated: { by: claude-code/sonnet-5.5, at: 2026-12-10T12:00:00Z }
+stale_after: 2027-03-02
 sources:
   - id: header
     resource: ../../../lib/features/tasks/ui/header
     title: Desktop task header, metadata section, fly-out and details column
     last_modified: 2026-10-05
+  - id: project-creation
+    resource: ../../../lib/features/agents/service/project_creation.dart
+    title: createProjectWithAgent — the project and its agent, shared by the form and the picker
+    last_modified: 2026-12-10
   - id: linked-task-row
     resource: ../../../lib/features/tasks/ui/linked_tasks/linked_task_row.dart
     title: Linked task row
@@ -348,6 +352,26 @@ its project: it closes the picker *without* writing a link and beams to
 tab's root (Tasks) instead, and while wide lockdown hides Projects
 (`NavService.isDelegateAllowed`) it refuses the beam outright. Either way the
 arrow would not open the project, so it is not offered.
+
+**A typed title no project carries offers to create it.** The sheet's create
+row (`project-picker-create`, worded *Create project “<typed>”* through
+`EntityPickerSheet.createLabel`, so it never reads as an existing project) appears for a query that is not, compared whole
+and ignoring case, the title of a listed project; tapping it (or Enter) calls
+`createProjectWithAgent` (`lib/features/agents/service/project_creation.dart`,
+shared with the Projects tab's create form): an open project titled as typed,
+in the task's category and with the task's privacy — the only kind this picker
+lists and `linkTaskToProject` accepts — plus the project agent a template
+provides. The picker then links the task to it and closes. The category's
+list reloads on its own schedule (the write's notification invalidates it, so
+the reload can land before or after the link), so the body keeps the new
+project in `_created` and merges it into the rows, the create offer and the
+pick until the list carries it; a failed link can then be retried from its
+row instead of creating a second project. A refused or failed create keeps the sheet open with a
+callout; a picker dismissed while the project is being made still links the
+task to it (`TaskMetaPickers.linkCreatedProjectAfterDismiss`), since the sheet
+will no longer pick it — but only while the task's project is still the one
+the picker opened with, so a choice made in the meantime is never overwritten. To refine the name, status or target date the user reopens the picker
+and uses the new row's open action, which beams to the project's page.
 
 **Metadata is set once and rarely changed, so it no longer wears
 always-visible button-styled chrome.** The summary lane is read-outs only:

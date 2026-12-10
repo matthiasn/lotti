@@ -155,7 +155,7 @@
     "lib/features/projects/state/project_task_list_options_controller.dart": {"isRegistered": 2},
     "lib/features/projects/ui/pages/project_detail_page.dart": {"lookups": 1, "isRegistered": 3},
     "lib/features/projects/ui/pages/projects_tab_page.dart": {"lookups": 2},
-    "lib/features/projects/ui/widgets/project_create_modal.dart": {"lookups": 2},
+    "lib/features/projects/ui/widgets/project_create_modal.dart": {"lookups": 1},
     "lib/features/relationships/repository/relationship_repository.dart": {"lookups": 6},
     "lib/features/relationships/service/contact_launcher.dart": {"lookups": 1, "isRegistered": 1},
     "lib/features/relationships/service/contacts_service.dart": {"lookups": 1, "isRegistered": 1},

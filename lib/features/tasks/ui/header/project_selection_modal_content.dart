@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
+import 'package:lotti/features/agents/service/project_creation.dart';
 import 'package:lotti/features/design_system/components/callouts/design_system_inline_callout.dart';
 import 'package:lotti/features/design_system/components/selection/design_system_selection_row.dart';
 import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
@@ -27,11 +28,16 @@ const String _kProjectPickerNoneSentinel = '__project_picker_none__';
 /// every project row also offers to open that project's page. Otherwise a beam
 /// to it would land on another tab or be refused, so the action is not
 /// offered.
+///
+/// A typed title no project in the category carries offers to create one:
+/// the new project takes the category and the privacy of the task, gets its
+/// project agent like one made on the Projects tab, and is linked at once.
 class ProjectSelectionModalContent extends ConsumerWidget {
   const new({
     required this.categoryId,
     required this.taskIsPrivate,
     required this.onProjectSelected,
+    this.onLinkAfterDismiss,
     this.currentProjectId,
     super.key,
   });
@@ -39,6 +45,9 @@ class ProjectSelectionModalContent extends ConsumerWidget {
   final String categoryId;
   final bool taskIsPrivate;
   final Future<bool> Function(ProjectEntry? project) onProjectSelected;
+
+  /// See [ProjectSelectionModalBody.onLinkAfterDismiss].
+  final Future<void> Function(ProjectEntry project)? onLinkAfterDismiss;
   final String? currentProjectId;
 
   @override
@@ -70,7 +79,14 @@ class ProjectSelectionModalContent extends ConsumerWidget {
     return ProjectSelectionModalBody(
       projectsAsync: projectsAsync,
       onProjectSelected: onProjectSelected,
+      onLinkAfterDismiss: onLinkAfterDismiss,
       currentProjectId: currentProjectId,
+      onCreateProject: (title) => createProjectWithAgent(
+        ref,
+        title: title,
+        categoryId: categoryId,
+        isPrivate: taskIsPrivate,
+      ),
       onOpenProject: projectsReachable
           ? (project) => navService.beamToNamed('/projects/${project.meta.id}')
           : null,
@@ -90,6 +106,11 @@ class ProjectSelectionModalContent extends ConsumerWidget {
 /// a rejected or failed write keeps the picker open and explains itself in an
 /// inline callout above the search field.
 ///
+/// With [onCreateProject] set, a typed title that no listed project carries
+/// (compared whole, ignoring case) adds a create row: it makes the project and
+/// picks it, so the task is linked in the same tap. The row for it is there
+/// the next time the picker opens, with its open action.
+///
 /// With [onOpenProject] set, each project row carries an open action at its
 /// trailing edge: it closes the picker without writing a link, then hands the
 /// project to [onOpenProject].
@@ -97,8 +118,10 @@ class ProjectSelectionModalBody extends StatefulWidget {
   const new({
     required this.projectsAsync,
     required this.onProjectSelected,
+    this.onLinkAfterDismiss,
     this.currentProjectId,
     this.onOpenProject,
+    this.onCreateProject,
     super.key,
   });
 
@@ -108,12 +131,23 @@ class ProjectSelectionModalBody extends StatefulWidget {
   /// was accepted; a `false` or a throw keeps the picker open.
   final Future<bool> Function(ProjectEntry? project) onProjectSelected;
 
+  /// Links a project that was created here after the picker had already been
+  /// dismissed, when the sheet can no longer pick it. It is the caller's to
+  /// say whether the task may still take it: the user may have chosen another
+  /// project in the meantime, and that choice wins. Null leaves such a project
+  /// unlinked.
+  final Future<void> Function(ProjectEntry project)? onLinkAfterDismiss;
+
   /// The project the task is linked to, pinned and selected at the top.
   final String? currentProjectId;
 
   /// Navigates to a project's page, after the picker has closed. Null hides
   /// the open action.
   final ValueChanged<ProjectEntry>? onOpenProject;
+
+  /// Creates a project titled as typed, in the task's category and privacy.
+  /// Resolves to `null` when it was refused. Null hides the create row.
+  final Future<ProjectEntry?> Function(String title)? onCreateProject;
 
   @override
   State<ProjectSelectionModalBody> createState() =>
@@ -123,6 +157,28 @@ class ProjectSelectionModalBody extends StatefulWidget {
 class _ProjectSelectionModalBodyState extends State<ProjectSelectionModalBody> {
   /// The last pick was refused or failed; the callout explaining it is shown.
   bool _selectionRejected = false;
+
+  /// The last create was refused or threw; its callout is shown.
+  bool _createRejected = false;
+
+  /// Projects made from this sheet, by id. The category's list reloads on its
+  /// own schedule — possibly after the link that follows a create — so the
+  /// pick has to find its project here, not mistake the missing id for "No
+  /// project", and a failed link can be retried from the new project's row.
+  final Map<String, ProjectEntry> _created = {};
+
+  /// [projects] plus what this sheet created that the list has not caught up
+  /// with, so rows, the create offer and picks all see the same set.
+  ///
+  /// A created project the list carries is dropped from `_created`: the list
+  /// is the authority from then on, so a later deletion or sync removes the
+  /// row instead of the cache resurrecting it.
+  List<ProjectEntry> _withCreated(List<ProjectEntry> projects) {
+    if (_created.isEmpty) return projects;
+    final known = {for (final p in projects) p.meta.id};
+    _created.removeWhere((id, _) => known.contains(id));
+    return [...projects, ..._created.values];
+  }
 
   /// A pick's write is in flight. Rows stay hit-testable across that await,
   /// so without this a second tap would start a second link write.
@@ -222,7 +278,9 @@ class _ProjectSelectionModalBodyState extends State<ProjectSelectionModalBody> {
 
     final project = id == _kProjectPickerNoneSentinel
         ? null
-        : projects.where((p) => p.meta.id == id).firstOrNull;
+        // The sheet's closure may predate the create, so `_created` answers
+        // for a project the list has not carried yet.
+        : projects.where((p) => p.meta.id == id).firstOrNull ?? _created[id];
     // A tap on the row that is already selected changes nothing: close without
     // a write rather than re-linking the task to the project it is in.
     if (project?.meta.id == widget.currentProjectId) {
@@ -233,6 +291,7 @@ class _ProjectSelectionModalBodyState extends State<ProjectSelectionModalBody> {
     setState(() {
       _picking = true;
       _selectionRejected = false;
+      _createRejected = false;
     });
     var accepted = false;
     try {
@@ -249,6 +308,55 @@ class _ProjectSelectionModalBodyState extends State<ProjectSelectionModalBody> {
       return;
     }
     Navigator.pop(context);
+  }
+
+  /// Whether [query] — already trimmed — names a project that is not there
+  /// yet.
+  bool _shouldShowCreate(List<ProjectEntry> projects, String query) {
+    if (query.isEmpty) return false;
+    final q = query.toLowerCase();
+    return !projects.any((p) => p.data.title.trim().toLowerCase() == q);
+  }
+
+  /// Creates the project for the create row and hands its id back to the
+  /// sheet, which picks it. Null keeps the picker open with the callout.
+  Future<String?> _createFromQuery(String query) async {
+    final create = widget.onCreateProject;
+    if (create == null || _picking) return null;
+    setState(() {
+      _picking = true;
+      _createRejected = false;
+      _selectionRejected = false;
+    });
+    ProjectEntry? created;
+    try {
+      created = await create(query);
+    } catch (_) {
+      created = null;
+    }
+    if (!mounted) {
+      // Dismissed while the project was being made: the sheet will not pick
+      // it, so link it here rather than leave a saved project unlinked.
+      if (created != null) {
+        try {
+          await widget.onLinkAfterDismiss?.call(created);
+        } catch (_) {
+          // Nothing on screen to explain it; the project stays pickable.
+        }
+      }
+      return null;
+    }
+    if (created == null) {
+      setState(() {
+        _picking = false;
+        _createRejected = true;
+      });
+      return null;
+    }
+    _created[created.meta.id] = created;
+    // `_onPick` takes over from here and sets the flag again for the link.
+    setState(() => _picking = false);
+    return created.meta.id;
   }
 
   @override
@@ -272,43 +380,61 @@ class _ProjectSelectionModalBodyState extends State<ProjectSelectionModalBody> {
           ),
         ),
       ),
-      data: (List<ProjectEntry> projects) => Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if (_selectionRejected)
-            Padding(
-              // No bottom inset: the sheet's own top inset is the gap between
-              // the callout and the search field.
-              padding: EdgeInsets.only(
-                left: tokens.spacing.step5,
-                top: tokens.spacing.step5,
-                right: tokens.spacing.step5,
-              ),
-              child: DesignSystemInlineCallout(
-                key: const ValueKey('project-picker-rejected'),
-                icon: LottiIcons.error,
-                tone: tokens.colors.alert.error.defaultColor,
-                text: messages.projectPickerUpdateFailed,
-                announce: true,
-              ),
-            ),
-          EntityPickerSheet(
-            mode: PickerMode.single,
-            entriesBuilder: (query) => _entries(projects, query),
-            searchHintText: messages.projectShowcaseSearchHint,
-            // A category without projects says so, rather than reporting a
-            // search that found nothing.
-            emptyMessage: projects.isEmpty
-                ? messages.projectNoProjects
-                : messages.filterSelectionNoMatches,
-            selectedId: widget.currentProjectId,
-            // The selected band marks the current project; a check would push
-            // its status chip out of line with every other row's.
-            showSelectedMarker: false,
-            onPick: (id) => _onPick(projects, id),
-          ),
-        ],
+      data: (List<ProjectEntry> listed) => _body(
+        context,
+        _withCreated(listed),
       ),
+    );
+  }
+
+  Widget _body(BuildContext context, List<ProjectEntry> projects) {
+    final messages = context.messages;
+    final tokens = context.designTokens;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (_selectionRejected || _createRejected)
+          Padding(
+            // No bottom inset: the sheet's own top inset is the gap between
+            // the callout and the search field.
+            padding: EdgeInsets.only(
+              left: tokens.spacing.step5,
+              top: tokens.spacing.step5,
+              right: tokens.spacing.step5,
+            ),
+            child: DesignSystemInlineCallout(
+              key: const ValueKey('project-picker-rejected'),
+              icon: LottiIcons.error,
+              tone: tokens.colors.alert.error.defaultColor,
+              text: _createRejected
+                  ? messages.projectErrorCreateFailed
+                  : messages.projectPickerUpdateFailed,
+              announce: true,
+            ),
+          ),
+        EntityPickerSheet(
+          mode: PickerMode.single,
+          entriesBuilder: (query) => _entries(projects, query),
+          searchHintText: messages.projectShowcaseSearchHint,
+          // A category without projects says so, rather than reporting a
+          // search that found nothing.
+          emptyMessage: projects.isEmpty
+              ? messages.projectNoProjects
+              : messages.filterSelectionNoMatches,
+          selectedId: widget.currentProjectId,
+          // The selected band marks the current project; a check would push
+          // its status chip out of line with every other row's.
+          showSelectedMarker: false,
+          onPick: (id) => _onPick(projects, id),
+          createFromQuery: widget.onCreateProject == null
+              ? null
+              : _createFromQuery,
+          shouldShowCreate: (query) => _shouldShowCreate(projects, query),
+          createRowKey: const ValueKey('project-picker-create'),
+          createLabel: messages.projectPickerCreateLabel,
+          createSemanticsLabel: messages.projectPickerCreateLabel,
+        ),
+      ],
     );
   }
 }

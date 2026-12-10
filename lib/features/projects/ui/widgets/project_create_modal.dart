@@ -1,12 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lotti/classes/agents/agent_domain_entity.dart';
-import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/journal_entities.dart';
-import 'package:lotti/classes/project_data.dart';
-import 'package:lotti/features/agents/service/agent_template_service.dart';
-import 'package:lotti/features/agents/service/project_agent_service.dart';
-import 'package:lotti/features/agents/state/agent_providers.dart';
-import 'package:lotti/features/agents/state/project_agent_providers.dart';
+import 'package:lotti/features/agents/service/project_creation.dart';
 import 'package:lotti/features/categories/ui/widgets/category_picker_sheet.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_modal_action_bar.dart';
@@ -27,7 +21,6 @@ import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/utils/color.dart';
-import 'package:lotti/utils/file_utils.dart';
 import 'package:lotti/widgets/category_icon_data.dart';
 import 'package:lotti/widgets/modal/modal_utils.dart';
 import 'package:material_ui/material_ui.dart';
@@ -113,56 +106,17 @@ class _ProjectCreateFormState extends ConsumerState<ProjectCreateForm> {
 
     setState(() => _isSaving = true);
 
-    // Capture services before any async gap so provisioning still completes
-    // even if the modal is dismissed during an in-flight await.
-    final repository = ref.read(projectRepositoryProvider);
-    final templateService = ref.read(agentTemplateServiceProvider);
-    final agentService = ref.read(projectAgentServiceProvider);
-    final persistence = ref.read(persistenceLogicProvider);
     final logger = ref.read(domainLoggerProvider);
-    final categoryId = _categoryId;
-    final categoryProfileId = getIt<EntitiesCacheService>()
-        .getCategoryById(categoryId)
-        ?.defaultProfileId;
 
     try {
-      final now = DateTime.now();
-      final meta = await persistence.createMetadata(
-        dateFrom: now,
-        dateTo: now,
-        categoryId: categoryId,
+      final created = await createProjectWithAgent(
+        ref,
+        title: title,
+        categoryId: _categoryId,
+        targetDate: _targetDate,
       );
 
-      final project = JournalEntity.project(
-        meta: meta,
-        data: ProjectData(
-          title: title,
-          status: ProjectStatus.open(
-            id: uuid.v1(),
-            createdAt: now,
-            utcOffset: now.timeZoneOffset.inMinutes,
-          ),
-          dateFrom: now,
-          dateTo: now,
-          targetDate: _targetDate,
-        ),
-      ) as ProjectEntry;
-
-      final created = await repository.createProject(project: project);
-
       if (created != null) {
-        // Provision a project agent if a projectAgent template exists.
-        // Uses pre-captured services so this works even after the modal closes.
-        await _provisionProjectAgent(
-          logger: logger,
-          templateService: templateService,
-          agentService: agentService,
-          projectId: created.meta.id,
-          displayName: title,
-          categoryId: categoryId,
-          categoryProfileId: categoryProfileId,
-        );
-
         // The created project is returned to the caller, which decides the
         // follow-up: the Projects page opens it (`createProjectAndOpen`).
         //
@@ -222,81 +176,6 @@ class _ProjectCreateFormState extends ConsumerState<ProjectCreateForm> {
     );
     if (!mounted || result == null) return;
     setState(() => _categoryId = result.categoryOrNull?.id);
-  }
-
-  /// Finds the first available projectAgent template and provisions an agent.
-  ///
-  /// Accepts pre-captured service references so that provisioning succeeds
-  /// even if the modal was closed during the preceding async gap (e.g., the
-  /// user dismissed it while `createProject` was in-flight).
-  ///
-  /// Prefers category-scoped templates when a category ID is available,
-  /// falling back to the global template list — consistent with the
-  /// task-agent flow in `task_agent_report_section.dart`.
-  /// Silently skips if no template exists — agent creation is non-fatal, and
-  /// a failure is reported to [logger].
-  ///
-  /// The agent takes the category's default inference profile
-  /// ([categoryProfileId]), the same default a new task's agent gets, so a
-  /// project agent never silently runs on the template's built-in model when
-  /// the category says otherwise. A category without a default passes no
-  /// profile, and the agent keeps the template's profile or model — unlike a
-  /// task agent, which is created disabled in that case.
-  Future<void> _provisionProjectAgent({
-    required DomainLogger logger,
-    required AgentTemplateService templateService,
-    required ProjectAgentService agentService,
-    required String projectId,
-    required String displayName,
-    required String? categoryId,
-    required String? categoryProfileId,
-  }) async {
-    try {
-      // Prefer category-scoped templates; fall back to global templates if
-      // category lookup fails or yields no projectAgent template.
-      var categoryTemplates = <AgentTemplateEntity>[];
-      if (categoryId != null) {
-        try {
-          categoryTemplates = await templateService.listTemplatesForCategory(
-            categoryId,
-          );
-        } catch (_) {
-          // Continue with global fallback.
-        }
-      }
-      var projectTemplate = categoryTemplates
-          .where((t) => t.kind == AgentTemplateKind.projectAgent)
-          .firstOrNull;
-      if (projectTemplate == null) {
-        final globalTemplates = await templateService.listTemplates();
-        projectTemplate = globalTemplates
-            .where(
-              (t) =>
-                  t.kind == AgentTemplateKind.projectAgent &&
-                  t.categoryIds.isEmpty,
-            )
-            .firstOrNull;
-      }
-      if (projectTemplate == null) return;
-
-      await agentService.createProjectAgent(
-        projectId: projectId,
-        templateId: projectTemplate.id,
-        displayName: displayName,
-        allowedCategoryIds: {?categoryId},
-        profileId: categoryProfileId,
-        setupOrigin: AgentInferenceSetupOrigin.categorySnapshot,
-        setupOriginEntityId: categoryId,
-      );
-    } catch (e, s) {
-      logger.error(
-        LogDomain.tasks,
-        e,
-        stackTrace: s,
-        subDomain: 'ProjectCreateForm',
-        message: 'Failed to provision project agent',
-      );
-    }
   }
 
   @override

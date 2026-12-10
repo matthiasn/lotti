@@ -42,6 +42,7 @@ void main() {
     FutureOr<void> Function(String id)? onPick,
     Future<String?> Function(String query)? createFromQuery,
     bool Function(String query)? shouldShowCreate,
+    String Function(String query)? createLabel,
     int titleMaxLines = 1,
     bool showSelectedMarker = true,
     Future<void> Function(String query)? onQueryResolve,
@@ -64,6 +65,7 @@ void main() {
             createFromQuery: createFromQuery,
             shouldShowCreate: shouldShowCreate,
             createRowKey: const ValueKey('create'),
+            createLabel: createLabel,
             onQueryResolve: onQueryResolve,
           ),
         ),
@@ -71,6 +73,33 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  group('create row text', () {
+    testWidgets('shows the bare query by default and the label when given', (
+      tester,
+    ) async {
+      Future<String> shown({String Function(String)? label}) async {
+        await pumpSheet(
+          tester,
+          mode: PickerMode.single,
+          entriesBuilder: (_) => [],
+          shouldShowCreate: (query) => query.isNotEmpty,
+          createFromQuery: (_) async => null,
+          createLabel: label,
+        );
+        await tester.enterText(find.byType(TextField), 'New thing');
+        await tester.pump();
+        return tester
+            .widget<DesignSystemSelectionRow>(
+              find.byKey(const ValueKey('create')),
+            )
+            .title;
+      }
+
+      expect(await shown(), 'New thing');
+      expect(await shown(label: (q) => 'Create “$q”'), 'Create “New thing”');
+    });
+  });
 
   // Creating is an exclusive act: the rows stay mounted and hit-testable
   // across the await, and whatever the pick starts (a link write, in the task

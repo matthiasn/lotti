@@ -12643,6 +12643,11 @@ class AppLocalizationsCs extends AppLocalizations {
   String get projectNotFound => 'Projekt nenalezen';
 
   @override
+  String projectPickerCreateLabel(String title) {
+    return 'Vytvořit projekt „$title“';
+  }
+
+  @override
   String get projectPickerLabel => 'Projekt';
 
   @override

@@ -20,6 +20,7 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/project_repository.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -76,6 +77,7 @@ void main() {
   tearDown(tearDownTestGetIt);
 
   List<Override> overrides() => withServiceOverrides([
+    entitiesCacheServiceProvider.overrideWithValue(mockEntitiesCacheService),
     projectRepositoryProvider.overrideWithValue(mockProjectRepo),
     agentTemplateServiceProvider.overrideWithValue(mockTemplateService),
     projectAgentServiceProvider.overrideWithValue(mockAgentService),

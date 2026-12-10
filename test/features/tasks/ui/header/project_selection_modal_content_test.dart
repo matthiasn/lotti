@@ -5,14 +5,20 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
+import 'package:lotti/features/agents/state/agent_providers.dart';
+import 'package:lotti/features/agents/state/project_agent_providers.dart';
 import 'package:lotti/features/design_system/components/callouts/design_system_inline_callout.dart';
 import 'package:lotti/features/design_system/components/search/design_system_search.dart';
 import 'package:lotti/features/design_system/components/selection/design_system_selection_row.dart';
 import 'package:lotti/features/design_system/components/spinners/design_system_spinner.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/tasks/ui/header/project_selection_modal_content.dart';
+import 'package:lotti/get_it.dart';
+import 'package:lotti/logic/persistence_logic.dart';
+import 'package:lotti/logic/repositories/project_repository.dart';
 import 'package:lotti/providers/project_lookup_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:lotti/widgets/picker/entity_picker_sheet.dart';
@@ -20,6 +26,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/fallbacks.dart';
+import '../../../../helpers/service_overrides.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../projects/test_utils.dart';
@@ -178,6 +185,8 @@ void main() {
     required Future<bool> Function(ProjectEntry? project) onProjectSelected,
     String? currentProjectId,
     ValueChanged<ProjectEntry>? onOpenProject,
+    Future<ProjectEntry?> Function(String title)? onCreateProject,
+    Future<void> Function(ProjectEntry project)? onLinkAfterDismiss,
   }) => pumpPushed(
     tester,
     ProjectSelectionModalBody(
@@ -185,6 +194,8 @@ void main() {
       onProjectSelected: onProjectSelected,
       currentProjectId: currentProjectId,
       onOpenProject: onOpenProject,
+      onCreateProject: onCreateProject,
+      onLinkAfterDismiss: onLinkAfterDismiss,
     ),
   );
 
@@ -830,6 +841,326 @@ void main() {
       await tester.pump();
 
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('creating from the typed title', () {
+    final createRow = row('project-picker-create');
+    final gamma = project('p-gamma', 'Gamma');
+
+    testWidgets('offers no create row without a create action', (
+      tester,
+    ) async {
+      await pumpPushedBody(
+        tester,
+        projects: [alpha],
+        onProjectSelected: (_) async => true,
+      );
+      await search(tester, 'Gamma');
+
+      expect(createRow, findsNothing);
+    });
+
+    testWidgets('offers one for a title no project carries, not for an empty '
+        'query or a whole-title match in any case', (tester) async {
+      await pumpPushedBody(
+        tester,
+        projects: [alpha, alpine],
+        onProjectSelected: (_) async => true,
+        onCreateProject: (_) async => gamma,
+      );
+
+      expect(createRow, findsNothing);
+
+      await search(tester, 'Gamma');
+      expect(createRow, findsOneWidget);
+      // The row says what it does, not just the echoed query.
+      expect(
+        rowWidget(tester, 'project-picker-create').title,
+        'Create project “Gamma”',
+      );
+
+      // A prefix of an existing title still names a new project.
+      await search(tester, 'Alp');
+      expect(createRow, findsOneWidget);
+
+      await search(tester, 'aLpHa');
+      expect(createRow, findsNothing);
+    });
+
+    testWidgets('creates the typed, trimmed title, links the new project '
+        'and closes', (tester) async {
+      final created = <String>[];
+      final picked = <ProjectEntry?>[];
+      await pumpPushedBody(
+        tester,
+        projects: [alpha],
+        onCreateProject: (title) async {
+          created.add(title);
+          return gamma;
+        },
+        onProjectSelected: (project) async {
+          picked.add(project);
+          return true;
+        },
+      );
+      await search(tester, '  Gamma ');
+      await tester.tap(createRow);
+      await tester.pumpAndSettle();
+
+      expect(created, ['Gamma']);
+      // The project is not in the category's list yet; the pick must still
+      // find it rather than read the unknown id as "No project".
+      expect(picked, [gamma]);
+      expect(find.byType(ProjectSelectionModalBody), findsNothing);
+    });
+
+    testWidgets("the content creates in the task's category and privacy, then "
+        'links the new project', (tester) async {
+      final persistence = MockPersistenceLogic();
+      final repository = MockProjectRepository();
+      final templates = MockAgentTemplateService();
+      final cache = MockEntitiesCacheService();
+      when(() => cache.getCategoryById(any())).thenReturn(null);
+      when(templates.listTemplates).thenAnswer((_) async => []);
+      when(
+        () => templates.listTemplatesForCategory(any()),
+      ).thenAnswer((_) async => []);
+      when(
+        () => persistence.createMetadata(
+          dateFrom: any(named: 'dateFrom'),
+          dateTo: any(named: 'dateTo'),
+          categoryId: any(named: 'categoryId'),
+          private: any(named: 'private'),
+        ),
+      ).thenAnswer(
+        (invocation) async => Metadata(
+          id: 'p-new',
+          createdAt: DateTime(2026, 12, 10),
+          updatedAt: DateTime(2026, 12, 10),
+          dateFrom: DateTime(2026, 12, 10),
+          dateTo: DateTime(2026, 12, 10),
+          categoryId: invocation.namedArguments[#categoryId] as String?,
+          private: invocation.namedArguments[#private] as bool?,
+        ),
+      );
+      when(
+        () => repository.createProject(project: any(named: 'project')),
+      ).thenAnswer(
+        (invocation) async =>
+            invocation.namedArguments[#project] as ProjectEntry,
+      );
+      await setUpTestGetIt(
+        additionalSetup: () {
+          getIt
+            ..registerSingleton<PersistenceLogic>(persistence)
+            ..registerSingleton<EntitiesCacheService>(cache);
+        },
+      );
+      addTearDown(tearDownTestGetIt);
+      final picked = <ProjectEntry?>[];
+
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(
+          Scaffold(
+            body: ProjectSelectionModalContent(
+              categoryId: categoryId,
+              taskIsPrivate: true,
+              onProjectSelected: (project) async {
+                picked.add(project);
+                return true;
+              },
+            ),
+          ),
+          overrides: [
+            ...contentOverrides(
+              loadProjects: () async => [
+                project('p-a', 'Alpha', private: true),
+              ],
+            ),
+            ...withServiceOverrides([
+              projectRepositoryProvider.overrideWithValue(repository),
+              agentTemplateServiceProvider.overrideWithValue(templates),
+              projectAgentServiceProvider.overrideWithValue(
+                MockProjectAgentService(),
+              ),
+            ]),
+          ],
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      await search(tester, 'Gamma');
+      await tester.tap(find.byKey(const ValueKey('project-picker-create')));
+      await tester.pump();
+      await tester.pump();
+
+      final written =
+          verify(
+                () => repository.createProject(
+                  project: captureAny(named: 'project'),
+                ),
+              ).captured.single
+              as ProjectEntry;
+      expect(written.data.title, 'Gamma');
+      expect(written.meta.categoryId, categoryId);
+      expect(written.meta.private, isTrue);
+      expect(picked.single?.meta.id, 'p-new');
+    });
+
+    testWidgets('a project made here stays pickable and is not offered again '
+        'when its link failed before the list reloaded', (tester) async {
+      var attempts = 0;
+      final picked = <ProjectEntry?>[];
+      var created = 0;
+      await pumpPushedBody(
+        tester,
+        projects: [alpha],
+        onCreateProject: (_) async {
+          created++;
+          return gamma;
+        },
+        onProjectSelected: (project) async {
+          picked.add(project);
+          return ++attempts > 1;
+        },
+      );
+      await search(tester, 'Gamma');
+      await tester.tap(createRow);
+      await tester.pumpAndSettle();
+
+      // The link was refused: the sheet stays open.
+      expect(find.byType(ProjectSelectionModalBody), findsOneWidget);
+      // Gamma is listed from memory and no longer offered for creation.
+      expect(createRow, findsNothing);
+      expect(row('project-p-gamma'), findsOneWidget);
+
+      await tester.tap(row('project-p-gamma'));
+      await tester.pumpAndSettle();
+
+      expect(created, 1);
+      expect(picked, [gamma, gamma]);
+      expect(find.byType(ProjectSelectionModalBody), findsNothing);
+    });
+
+    testWidgets('once the list carries a project made here the list rules: a '
+        'later removal drops its row and offers creation again', (
+      tester,
+    ) async {
+      Widget body(List<ProjectEntry> projects) => makeTestableWidgetNoScroll(
+        Scaffold(
+          body: ProjectSelectionModalBody(
+            projectsAsync: AsyncData(projects),
+            onProjectSelected: (_) async => false,
+            onCreateProject: (_) async => gamma,
+          ),
+        ),
+      );
+      await tester.pumpWidget(body([alpha]));
+      await search(tester, 'Gamma');
+      await tester.tap(createRow);
+      await tester.pumpAndSettle();
+      // Link refused; Gamma is shown from memory.
+      expect(row('project-p-gamma'), findsOneWidget);
+
+      // The list catches up, then a sync removes the project again.
+      await tester.pumpWidget(body([alpha, gamma]));
+      await tester.pump();
+      expect(row('project-p-gamma'), findsOneWidget);
+      await tester.pumpWidget(body([alpha]));
+      await tester.pump();
+
+      expect(row('project-p-gamma'), findsNothing);
+      expect(createRow, findsOneWidget);
+    });
+
+    testWidgets('a picker dismissed while the project is being made still '
+        'links the task to it', (tester) async {
+      final write = Completer<ProjectEntry?>();
+      final picked = <ProjectEntry?>[];
+      await pumpPushedBody(
+        tester,
+        projects: [alpha],
+        onCreateProject: (_) => write.future,
+        onProjectSelected: (_) async => true,
+        onLinkAfterDismiss: (project) async => picked.add(project),
+      );
+      await search(tester, 'Gamma');
+      await tester.tap(createRow);
+      await tester.pump();
+
+      Navigator.of(tester.element(find.byType(ProjectSelectionModalBody)))
+          .pop();
+      await tester.pumpAndSettle();
+      expect(find.byType(ProjectSelectionModalBody), findsNothing);
+
+      write.complete(gamma);
+      await tester.pumpAndSettle();
+
+      expect(picked, [gamma]);
+    });
+
+    testWidgets('a link that throws after the picker was dismissed is '
+        'swallowed', (tester) async {
+      final write = Completer<ProjectEntry?>();
+      await pumpPushedBody(
+        tester,
+        projects: [alpha],
+        onCreateProject: (_) => write.future,
+        onProjectSelected: (_) async => true,
+        onLinkAfterDismiss: (_) async => throw StateError('db down'),
+      );
+      await search(tester, 'Gamma');
+      await tester.tap(createRow);
+      await tester.pump();
+      Navigator.of(tester.element(find.byType(ProjectSelectionModalBody)))
+          .pop();
+      await tester.pumpAndSettle();
+
+      write.complete(gamma);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('a refused create says so and keeps the picker open', (
+      tester,
+    ) async {
+      final picked = <ProjectEntry?>[];
+      await pumpPushedBody(
+        tester,
+        projects: [alpha],
+        onCreateProject: (_) async => null,
+        onProjectSelected: (project) async {
+          picked.add(project);
+          return true;
+        },
+      );
+      await search(tester, 'Gamma');
+      await tester.tap(createRow);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey('project-picker-rejected')), findsOne);
+      expect(find.text('Error creating project.'), findsOneWidget);
+      expect(picked, isEmpty);
+      expect(find.byType(ProjectSelectionModalBody), findsOneWidget);
+    });
+
+    testWidgets('a create that throws is reported the same way', (
+      tester,
+    ) async {
+      await pumpPushedBody(
+        tester,
+        projects: [alpha],
+        onCreateProject: (_) async => throw StateError('db down'),
+        onProjectSelected: (_) async => true,
+      );
+      await search(tester, 'Gamma');
+      await tester.tap(createRow);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Error creating project.'), findsOneWidget);
+      expect(find.byType(ProjectSelectionModalBody), findsOneWidget);
     });
   });
 }

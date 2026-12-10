@@ -12703,6 +12703,11 @@ class AppLocalizationsRo extends AppLocalizations {
   String get projectNotFound => 'Proiectul nu a fost găsit';
 
   @override
+  String projectPickerCreateLabel(String title) {
+    return 'Creați proiectul „$title”';
+  }
+
+  @override
   String get projectPickerLabel => 'Proiect';
 
   @override

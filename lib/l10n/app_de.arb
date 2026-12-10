@@ -4777,6 +4777,7 @@
   "projectNextStepsSwipeHint": "Wische einen Schritt nach rechts, um ihn hinzuzufügen, nach links, um ihn zu übergehen.",
   "projectNoProjects": "Noch keine Projekte",
   "projectNotFound": "Projekt nicht gefunden",
+  "projectPickerCreateLabel": "Projekt „{title}“ erstellen",
   "projectPickerLabel": "Projekt",
   "projectPickerOpenProject": "{project} öffnen",
   "projectPickerUnassigned": "Kein Projekt",

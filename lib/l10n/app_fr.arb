@@ -4777,6 +4777,7 @@
   "projectNextStepsSwipeHint": "Glisse une étape vers la droite pour l’ajouter, vers la gauche pour l’ignorer.",
   "projectNoProjects": "Pas encore de projets",
   "projectNotFound": "Projet introuvable",
+  "projectPickerCreateLabel": "Créer le projet « {title} »",
   "projectPickerLabel": "Projet",
   "projectPickerOpenProject": "Ouvrir {project}",
   "projectPickerUnassigned": "Aucun projet",
