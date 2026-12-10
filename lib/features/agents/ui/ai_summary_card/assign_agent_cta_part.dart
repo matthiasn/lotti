@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
@@ -159,7 +157,8 @@ Future<void> showAssignEventAgentPicker(
           profileId: result.profileId,
           allowedCategoryIds: allowedCategoryIds,
         );
-    unawaited(backfill.enqueueAllMissing(eventId));
+    // Only waits for the scan; the runs themselves queue behind it.
+    await backfill.enqueueAllMissing(eventId);
     return agent;
   },
   onCreated: () => ref.invalidate(eventAgentProvider(eventId)),
