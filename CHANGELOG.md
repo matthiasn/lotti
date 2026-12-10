@@ -4,6 +4,65 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.128]
+
+### Added
+
+- **Create a project right from a task's project picker.** Type a name no
+  project in the category has yet and the picker offers to create it: the new
+  project takes the task's category and privacy, gets its project agent like
+  any other, and the task is linked to it at once. Open it from the picker
+  afterwards to refine its name, status or target date.
+- **Giving an event an agent now catches up on what it already holds.** When
+  you assign an agent to an event that already has photos or voice memos, the
+  photos are analysed and the recordings transcribed and summarised straight
+  away, one after another — whatever the category's automatic inference would
+  have done had the agent been there from the start. Nothing runs when
+  automatic inference is switched off for the category.
+
+### Changed
+
+- **Onboarding now ends on a real task instead of a capture screen of its
+  own.** The last step used to be a separate panel — a round voice button,
+  starter suggestions, a "Rather type?" dialog and a preview card — that
+  appeared nowhere else in the app. Picking your areas now closes the welcome
+  and opens a new, empty task in the first of the areas you chose, in the
+  order they are listed, on the same task page every task has. An existing
+  area you had switched automatic inference or automatic assistant wakes off
+  for is passed over for the next one; with none left, the welcome closes
+  without opening a task. Lotti stands above the task's content with a few
+  words: she points at the page's own microphone, listens while you record,
+  says she is on it while the recording becomes a task, and tells you when it
+  has its title. Close her at any point and the task stays as it is.
+- **On desktop, the task list's search field is always at the bottom of the
+  list.** The search icon beside the *Tasks* title is gone there: the field
+  stands just above the *Add a task* button without having to be opened
+  first, lights up with an accent edge while you type, and Primary+F still
+  jumps to it. On a phone nothing changes — the icon opens the field as
+  before.
+- **An event's AI summary is now a small link instead of a large card.** The
+  event page shows a little sparkle and "AI summary" where the card with its
+  icon tile, heading and agent name used to be; the recap's one-line summary
+  still reads under the title. A tap on the link — the sparkle included —
+  opens the whole recap, with *Update now* and the agent's history. The
+  agent's suggestions stay on the page below it.
+
+### Removed
+
+- **The round voice button is gone.** It was last used by onboarding's
+  capture step; recording now happens everywhere through the one recorder
+  tasks, check-ins and chats already share.
+
+### Fixed
+
+- **A person's assistant now knows about the meetings you had with them.**
+  An event linked to a person showed on their timeline, yet asked about that
+  person the assistant said there was nothing to report: it only ever saw
+  meetings still ahead. It now reads your past meetings with the person,
+  each with its own notes and its AI summary, and it knows the goal you set
+  for the relationship — how often you want to stay in touch, or that
+  reminders are off.
+
 ## [1.1.127]
 
 ### Changed
