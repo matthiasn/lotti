@@ -4,6 +4,7 @@ import 'package:lotti/classes/agents/agent_config.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
+import 'package:lotti/classes/agents/agent_link.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
@@ -269,6 +270,7 @@ class RelationshipAgentWorkflow with AgentErrorLogging {
         .getImageDescriptions(
           relationshipFactsPhotoIds(checkInEntries, timelineEntries),
         );
+    final eventRecaps = await _eventRecaps(timelineEntries, now);
     RelationshipModelResolution? resolved;
     try {
       resolved = await resolveRelationshipAgentModel(
@@ -337,6 +339,7 @@ class RelationshipAgentWorkflow with AgentErrorLogging {
       checkInEntries: checkInEntries,
       imageDescriptions: imageDescriptions,
       timelineEntries: timelineEntries,
+      eventRecaps: eventRecaps,
     );
     if (interactive) {
       factsBlock =

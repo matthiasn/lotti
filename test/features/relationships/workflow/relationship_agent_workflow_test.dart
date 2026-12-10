@@ -13,6 +13,8 @@ import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/classes/check_in_data.dart';
 import 'package:lotti/classes/entry_text.dart';
+import 'package:lotti/classes/event_data.dart';
+import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/nudge_models.dart';
 import 'package:lotti/classes/relationship_data.dart';
@@ -41,6 +43,7 @@ import 'package:openai_dart/openai_dart.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
+import '../../agents/test_data/entity_factories.dart';
 import '../../agents/workflow/task_agent_workflow_test_helpers.dart';
 
 void main() {
@@ -501,6 +504,92 @@ void main() {
     await run(tokens: {relationshipReportRefreshTriggerToken});
 
     expect(facts, contains('photo: Pip at the launch pad.'));
+  });
+
+  // The bug report: a dinner linked to the person, with its event agent's
+  // summary, showed on their timeline while the agent, asked about them,
+  // said there was nothing to report.
+  test('asked about the person, the agent reads a past linked event with its '
+      "event agent's recap", () async {
+    stubGlmResolution();
+    final dinnerAt = now.subtract(const Duration(days: 2));
+    when(
+      () => relationshipRepository.getAllTimelineEntries(any()),
+    ).thenAnswer(
+      (_) async => [
+        JournalEntity.event(
+          meta: Metadata(
+            id: 'dinner',
+            createdAt: dinnerAt,
+            updatedAt: dinnerAt,
+            dateFrom: dinnerAt,
+            dateTo: dinnerAt.add(const Duration(hours: 2)),
+          ),
+          data: const EventData(
+            title: 'Dinner',
+            stars: 0,
+            status: EventStatus.completed,
+          ),
+        ),
+      ],
+    );
+    when(
+      () => repository.getLinksToMultiple(
+        ['dinner'],
+        type: AgentLinkTypes.agentEvent,
+      ),
+    ).thenAnswer(
+      (_) async => {
+        'dinner': [
+          AgentLink.agentEvent(
+            id: 'event-link',
+            fromId: 'event-agent',
+            toId: 'dinner',
+            createdAt: dinnerAt,
+            updatedAt: dinnerAt,
+            vectorClock: null,
+          ),
+        ],
+      },
+    );
+    when(
+      () => repository.getLatestReportsByAgentIds(
+        ['event-agent'],
+        AgentReportScopes.current,
+      ),
+    ).thenAnswer(
+      (_) async => {
+        'event-agent': makeTestReport(
+          agentId: 'event-agent',
+          tldr: 'Really nice event going out for dinner.',
+        ),
+      },
+    );
+    String? facts;
+    conversationRepository
+      ..maxDelegateCalls = 1
+      ..sendMessageDelegate =
+          ({
+            required conversationId,
+            required message,
+            required model,
+            required provider,
+            required inferenceRepo,
+            tools,
+            toolChoice,
+            temperature = 0,
+            strategy,
+          }) async {
+            facts = message;
+            return null;
+          };
+
+    await run(pendingUserMessage: 'How is Anna?');
+
+    expect(facts, contains('PAST MEETINGS'));
+    expect(facts, contains('| Dinner [completed]'));
+    expect(facts, contains('  recap: Really nice event going out for dinner.'));
+    expect(facts, contains('RELATIONSHIP GOAL'));
   });
 
   // A person with many photos on their timeline: the FACTS carry the newest

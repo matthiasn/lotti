@@ -116,9 +116,11 @@ void main() {
     Map<String, List<JournalEntity>> checkInEntries = const {},
     Map<String, String> imageDescriptions = const {},
     List<JournalEntity> timeline = const [],
+    Map<String, String> eventRecaps = const {},
     DateTime? birthday,
+    RelationshipEntry? person,
   }) => renderer.render(
-    relationship: relationship(birthday: birthday),
+    relationship: person ?? relationship(birthday: birthday),
     derivation: d ?? derivation(),
     checkIns: checkIns,
     linkedTasks: tasks,
@@ -132,7 +134,58 @@ void main() {
     checkInEntries: checkInEntries,
     imageDescriptions: imageDescriptions,
     timelineEntries: timeline,
+    eventRecaps: eventRecaps,
   );
+
+  group('relationship goal', () {
+    test('an important person carries the contact goal the user set', () {
+      expect(
+        render(),
+        contains(
+          'RELATIONSHIP GOAL (what the user set for this person):\n'
+          '- stay in touch at least every 7 days, with reminders\n'
+          '- status: active\n',
+        ),
+      );
+    });
+
+    test('reminders off and a dormant status are stated, not left out', () {
+      final base = relationship();
+      final facts = render(
+        person: base.copyWith(
+          data: base.data.copyWith(
+            important: false,
+            status: RelationshipStatus.dormant(
+              id: 'status-2',
+              createdAt: testDate,
+              utcOffset: 0,
+            ),
+          ),
+        ),
+      );
+      expect(facts, contains('- no contact goal: reminders are off'));
+      expect(
+        facts,
+        contains('- status: dormant (kept, not currently nurtured)'),
+      );
+    });
+
+    test('an archived person reads as closed', () {
+      final base = relationship();
+      final facts = render(
+        person: base.copyWith(
+          data: base.data.copyWith(
+            status: RelationshipStatus.archived(
+              id: 'status-3',
+              createdAt: testDate,
+              utcOffset: 0,
+            ),
+          ),
+        ),
+      );
+      expect(facts, contains('- status: archived (closed)'));
+    });
+  });
 
   group('older notes, condensed by month (ADR 0176)', () {
     test('the digests follow the notes they continue, newest month first, '
@@ -281,6 +334,61 @@ void main() {
       expect(section(facts, 'NOTES ABOUT THE PERSON'), contains('- none'));
       expect(section(facts, 'VOICE NOTES AND PHOTOS'), contains('- none'));
       expect(section(facts, 'UPCOMING MEETINGS'), contains('- none'));
+      expect(section(facts, 'PAST MEETINGS'), contains('- none'));
+    });
+
+    test('a past meeting is listed as time spent together, with its own '
+        'words and its AI recap, even with no check-in recorded', () {
+      final dinner = meeting(
+        'dinner',
+        DateTime(2026, 8, 14, 19),
+        status: EventStatus.completed,
+      );
+      final facts = render(
+        timeline: [
+          dinner.copyWith(
+            entryText: const EntryText(plainText: 'Tried the new place.'),
+          ),
+        ],
+        eventRecaps: {
+          'dinner': 'Really nice event going out for dinner.',
+        },
+      );
+
+      final past = section(facts, 'PAST MEETINGS');
+      expect(
+        past,
+        contains(
+          '- 2026-08-14 19:00 | Coffee dinner [completed]\n'
+          '  note: Tried the new place.\n'
+          '  recap: Really nice event going out for dinner.',
+        ),
+      );
+      expect(
+        section(facts, 'UPCOMING MEETINGS'),
+        isNot(contains('Coffee dinner')),
+      );
+    });
+
+    test('past meetings run newest first, bounded, and a meeting without a '
+        'recap or words is listed alone', () {
+      final facts = render(
+        timeline: [
+          for (var i = 0; i < relationshipPastMeetingLookback + 2; i++)
+            meeting('p$i', DateTime(2026, 7, 1 + i, 18)),
+          meeting('ahead', now.add(const Duration(days: 1))),
+        ],
+      );
+
+      final lines = section(
+        facts,
+        'PAST MEETINGS',
+      ).split('\n').where((l) => l.trim().isNotEmpty).skip(1).toList();
+      expect(lines.length, relationshipPastMeetingLookback);
+      expect(lines.first, '- 2026-07-12 18:00 | Coffee p11 [planned]');
+      expect(lines.every((l) => l.startsWith('- ')), isTrue);
+      expect(lines.join('\n'), isNot(contains('Coffee ahead')));
+      expect(lines.join('\n'), isNot(contains('Coffee p1 ')));
     });
 
     test('pinned notes lead, then the newest unpinned ones, each bounded', () {

@@ -9,6 +9,36 @@ extension _RelationshipAgentWorkflowInternals on RelationshipAgentWorkflow {
     '${brief.tagline?.toLowerCase().trim() ?? ''}',
   );
 
+  /// The AI summary of each past meeting FACTS lists
+  /// ([relationshipPastMeetings]) — its event agent's newest `current`
+  /// report, TLDR first — by event id. A meeting without an event agent, or
+  /// whose agent has not written yet, is absent.
+  Future<Map<String, String>> _eventRecaps(
+    List<JournalEntity> timelineEntries,
+    DateTime now,
+  ) async {
+    final meetings = relationshipPastMeetings(timelineEntries, now);
+    if (meetings.isEmpty) return const {};
+    final links = await _repository.getLinksToMultiple(
+      [for (final meeting in meetings) meeting.id],
+      type: AgentLinkTypes.agentEvent,
+    );
+    final agentByEvent = {
+      for (final MapEntry(:key, :value) in links.entries)
+        if (value.isNotEmpty) key: value.selectPrimary().fromId,
+    };
+    if (agentByEvent.isEmpty) return const {};
+    final reports = await _repository.getLatestReportsByAgentIds(
+      agentByEvent.values.toSet().toList(),
+      AgentReportScopes.current,
+    );
+    return {
+      for (final MapEntry(key: eventId, value: agentId) in agentByEvent.entries)
+        if (reports[agentId] case final report?)
+          eventId: report.tldr ?? report.content,
+    };
+  }
+
   bool _dismissedToday(List<RelationshipNudgeEntity> nudges, DateTime now) {
     for (final nudge in nudges) {
       final dismissedAt = nudge.dismissedForDayAt ?? nudge.dismissedAt;
