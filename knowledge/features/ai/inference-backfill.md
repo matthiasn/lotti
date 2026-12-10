@@ -1,7 +1,7 @@
 ---
 type: Feature Module
 title: Inference backfill suggestions
-description: How a task's images and recordings that never got their analysis, transcript or summary are found mechanically and offered as one suggestion each.
+description: How the images and recordings of a task or event that never got their analysis, transcript or summary are found mechanically — offered as one suggestion each on a task, queued all at once when an event gets its agent.
 resource: ../../../lib/features/ai/backfill
 tags: [ai, backfill, image-analysis, transcription, audio-summary, suggestions, agents]
 status: draft
@@ -15,11 +15,11 @@ sources:
   - id: detector
     resource: ../../../lib/features/ai/backfill/inference_backfill_detector.dart
     title: InferenceBackfillDetector
-    last_modified: 2026-10-06
+    last_modified: 2026-12-11
   - id: queue
     resource: ../../../lib/features/ai/backfill/inference_backfill_queue.dart
     title: InferenceBackfillQueue
-    last_modified: 2026-10-06
+    last_modified: 2026-12-11
   - id: providers
     resource: ../../../lib/features/ai/backfill/inference_backfill_providers.dart
     title: Scan, dismissals and the suggestion list
@@ -36,6 +36,10 @@ sources:
     resource: ../../../lib/features/agents/ui/ai_summary_card/backfill_actions.dart
     title: confirmBackfillSuggestion and dismissBackfillSuggestion
     last_modified: 2026-10-20
+  - id: event-assign
+    resource: ../../../lib/features/agents/ui/ai_summary_card/assign_agent_cta_part.dart
+    title: showAssignEventAgentPicker, which catches an event up
+    last_modified: 2026-12-11
   - id: gate
     resource: ../../../lib/features/ai/services/profile_automation_service.dart
     title: hasAutomatedSkillType, the try* resolvers and the transcription fallback
@@ -221,8 +225,37 @@ accepted and makes a second accept of the same row a no-op.
    switched while the job waited is the one that runs; a category whose switch
    was turned off runs nothing.
 4. Dispatch to `SkillInferenceRunner.runImageAnalysis`, `runTranscription` or
-   `runAudioSummary` with the task as `linkedTaskId` — the same task context the
-   automatic triggers pass.
+   `runAudioSummary` with the subject as `linkedTaskId` — the same context the
+   automatic triggers pass. An image run reads it as the subject that frames
+   the analysis, a task or an event; a recording run files it as the spend's
+   task, so for an event the recording runs get `null`, as
+   `AutomaticPromptTrigger` does.
+
+# Events catch up when an agent is assigned
+
+The detector and the queue take an **event** as their subject as well as a
+task. An event has no suggestion list for these rows; instead, assigning an
+agent to an existing event (`showAssignEventAgentPicker`) is itself the yes:
+once `createEventAgent` succeeds it calls
+`InferenceBackfillQueue.enqueueAllMissing`, which scans the event and queues
+every candidate at once. The consent gate and every run-time check above still
+apply, so a category with automatic inference off catches up on nothing, and
+the queue stays sequential. Text needs no backfill: the agent's creation wake
+reads the event's notes itself.
+
+```mermaid
+flowchart LR
+  Assign["Assign Agent on an event"] --> Create["EventAgentService.createEventAgent"]
+  Create --> All["enqueueAllMissing(eventId)"]
+  All --> Scan["detector.scan(eventId)<br/>gate per kind"]
+  Scan --> Queue["InferenceBackfillQueue<br/>one job at a time"]
+  Queue --> Runs["image analysis framed by the event<br/>transcription, summary"]
+  Runs --> Wake["event agent reads the results"]
+```
+
+Media added *after* the agent exists never needs this: a photo runs
+`AutomaticImageAnalysisTrigger` and a voice memo `AutomaticPromptTrigger`, both
+with the event as the subject.
 
 A failing job is logged and the next one runs. The run reports through the
 entry's own inference status like any other run, and a failed one returns to the

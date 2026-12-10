@@ -313,16 +313,23 @@ PendingSuggestion makeBackfillPending(
 
 /// Records what the card queues, running no inference.
 class RecordingBackfillQueue extends InferenceBackfillQueue {
-  final queued = <({String taskId, InferenceBackfillCandidate candidate})>[];
+  final queued = <({String subjectId, InferenceBackfillCandidate candidate})>[];
 
   @override
   bool enqueue({
-    required String taskId,
+    required String subjectId,
     required InferenceBackfillCandidate candidate,
   }) {
-    queued.add((taskId: taskId, candidate: candidate));
+    queued.add((subjectId: subjectId, candidate: candidate));
     return true;
   }
+
+  /// The subjects whose missing inference was queued wholesale.
+  final caughtUp = <String>[];
+
+  @override
+  Future<void> enqueueAllMissing(String subjectId) async =>
+      caughtUp.add(subjectId);
 }
 
 /// Records what the card dismisses, touching no settings database.

@@ -12,6 +12,7 @@ import 'package:lotti/features/agents/state/event_agent_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/assign_agent_cta_part.dart';
+import 'package:lotti/features/ai/backfill/inference_backfill_queue.dart';
 import 'package:lotti/features/ai/state/inference_profile_controller.dart';
 import 'package:lotti/features/journal/model/entry_state.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
@@ -31,6 +32,7 @@ import '../../../../widget_test_utils.dart';
 import '../../test_data/ai_config_factories.dart';
 import '../../test_data/entity_factories.dart';
 import '../../test_data/template_factories.dart';
+import 'test_bench.dart';
 
 /// Tests for the AI summary card's "Assign Agent" CTA path. The CTA
 /// drives `_createTaskAgent` in `assign_agent_cta_part.dart`, which
@@ -399,12 +401,37 @@ void main() {
           ),
         ).called(1);
 
+        // The event's photos and recordings from before it had an agent
+        // catch up, without a further gesture.
+        expect(harness.backfill.caughtUp, [harness.event.meta.id]);
+
         // The invalidated provider re-resolved to the new agent, so the
         // offer is replaced by what the host renders for an attached agent.
         expect(find.text('Assign Agent'), findsNothing);
         expect(find.text('agent attached'), findsOneWidget);
       },
     );
+
+    testWidgets('a failed creation queues no catch-up', (tester) async {
+      final harness = _EventHarness.create(categoryId: 'cat-events');
+      when(
+        () => harness.eventAgentService.createEventAgent(
+          eventId: any(named: 'eventId'),
+          templateId: any(named: 'templateId'),
+          allowedCategoryIds: any(named: 'allowedCategoryIds'),
+          profileId: any(named: 'profileId'),
+        ),
+      ).thenThrow(StateError('already has an agent'));
+
+      await tester.pumpWidget(harness.build());
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Assign Agent'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Solo'));
+      await tester.pumpAndSettle();
+
+      expect(harness.backfill.caughtUp, isEmpty);
+    });
 
     testWidgets('an entry that is not an event creates nothing', (
       tester,
@@ -613,6 +640,9 @@ class _EventHarness {
   final MockEventAgentService eventAgentService;
   final AiConfig profile;
 
+  /// Records the catch-up queued once the agent exists.
+  final backfill = RecordingBackfillQueue();
+
   bool _agentAttached = false;
 
   /// Flip `eventAgentProvider` so the post-create invalidate re-resolves to a
@@ -631,6 +661,7 @@ class _EventHarness {
         journalDbProvider.overrideWithValue(_dbReturning(eventId, entity)),
         agentTemplateServiceProvider.overrideWith((ref) => templateService),
         eventAgentServiceProvider.overrideWithValue(eventAgentService),
+        inferenceBackfillQueueProvider.overrideWith(() => backfill),
         inferenceProfileControllerProvider.overrideWith(
           () => _FakeInferenceProfileController([profile]),
         ),

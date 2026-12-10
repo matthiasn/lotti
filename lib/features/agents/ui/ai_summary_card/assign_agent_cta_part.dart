@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
@@ -7,6 +9,7 @@ import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/event_agent_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/agents/ui/agent_creation_modal.dart';
+import 'package:lotti/features/ai/backfill/inference_backfill_queue.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
@@ -128,6 +131,12 @@ Future<void> showAssignTaskAgentPicker(
 /// The agent is created behind the same content gate the category default
 /// uses: its creation wake runs at once when the event already has a photo or
 /// note, and waits for the first one when it has neither.
+///
+/// Once it exists, the photos and recordings the event gathered before it had
+/// an agent catch up: every image analysis, transcription and recording
+/// summary the category's automation would have run is queued at once
+/// ([InferenceBackfillQueue.enqueueAllMissing]), behind the same automatic
+/// inference switch the live triggers obey.
 Future<void> showAssignEventAgentPicker(
   BuildContext context,
   WidgetRef ref,
@@ -138,14 +147,21 @@ Future<void> showAssignEventAgentPicker(
   subjectId: eventId,
   kind: AgentTemplateKind.eventAgent,
   isSubject: (entity) => entity is JournalEvent,
-  create: (result, allowedCategoryIds) => ref
-      .read(eventAgentServiceProvider)
-      .createEventAgent(
-        eventId: eventId,
-        templateId: result.templateId,
-        profileId: result.profileId,
-        allowedCategoryIds: allowedCategoryIds,
-      ),
+  create: (result, allowedCategoryIds) async {
+    // Read before the await: the CTA leaves the tree as soon as the agent
+    // appears, and its ref goes with it.
+    final backfill = ref.read(inferenceBackfillQueueProvider.notifier);
+    final agent = await ref
+        .read(eventAgentServiceProvider)
+        .createEventAgent(
+          eventId: eventId,
+          templateId: result.templateId,
+          profileId: result.profileId,
+          allowedCategoryIds: allowedCategoryIds,
+        );
+    unawaited(backfill.enqueueAllMissing(eventId));
+    return agent;
+  },
   onCreated: () => ref.invalidate(eventAgentProvider(eventId)),
 );
 

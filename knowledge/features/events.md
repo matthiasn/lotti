@@ -204,20 +204,30 @@ keeps the last line through a background reload. With no agent, or no
 one-liner yet, the hero is title and date alone — the user's own note never
 stands in for it.
 
-**The recap card is the task agent's card.** `EventAiSummaryCard` builds on
+**On the page the recap is one quiet link.** With an agent attached,
+`EventAiSummaryCard` renders only `EventAiSummaryLabel` — a 12 px sparkle and
+"AI summary" in `bodySmall`, the whole row (glyph included) one `DsQuietInk`
+target at least `TapTargets.minimum` tall — and the agent's open proposals
+below it. The one-liner under the title already says what happened; the
+label opens the full recap in a `ModalUtils.showSinglePageModal` sheet. Both
+watch their providers, so a recap the agent finishes in the background lands
+in place.
+
+**The sheet is the task agent's card.** It builds on
 `AgentSummaryCardSurface` — the shared `aiCardDecoration` fill, hairline and
 radius, with no shadow — in the task card's reading order: `TldrHeader` (the
-agent's name opens `AgentInternalsPanel`), `TldrBody` with *Read more* for the
-full recap, then the compact `AgentAutomationRow` whose *Update now* re-wakes
-the agent through `EventAgentService.triggerReanalysis`. The agent's open
-proposals follow inside the same surface: `EventSuggestionsBand` reads
+agent's name opens `AgentInternalsPanel`), `TldrBody` opened in full (its
+disclosure folds it to the TLDR), then the compact `AgentAutomationRow` whose
+*Update now* re-wakes the agent through `EventAgentService.triggerReanalysis`.
+The agent's open proposals follow inside the same surface — and on the page
+under the label, without their history: `EventSuggestionsBand` reads
 `eventSuggestionListProvider` (pending items deduped, the proposal ledger as
 history) and renders the task card's `ProposalsSection` and `ProposalRow` —
 kind chip, sentence, the words it came from, ✕/✓ and *Confirm all* — through
 the event's `ChangeSetConfirmationService`; a suggested **note** of what
 happened carries the whole note under its row as `FoldedWords`, and confirming
 adds it to the timeline as the user's own note; the history shows only with
-*Read more*. Before the first recap
+the full recap. Before the first recap
 the body is the awaiting hint; a failed load says so instead; a first load in
 flight shows the header alone. Without an agent, the passive summary (the
 event note or the newest linked AI response) sits on the plain

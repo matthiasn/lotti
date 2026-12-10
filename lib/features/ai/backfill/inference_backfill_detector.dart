@@ -36,25 +36,28 @@ class InferenceBackfillDetector {
   final JournalDb _db;
   final ProfileAutomationService _automation;
 
-  /// Scans the media entries linked from [taskId].
+  /// Scans the media entries linked from [subjectId] — a task, or an event,
+  /// whose agent catches up on them when it is assigned.
   ///
-  /// A kind is offered only when automation would run it for this task:
-  /// the category has automatic inference switched on and a profile the task
-  /// resolves to automates that skill with its model slot set
+  /// A kind is offered only when automation would run it for this subject:
+  /// the category has automatic inference switched on and a profile the
+  /// subject resolves to automates that skill with its model slot set
   /// ([ProfileAutomationService.hasAutomatedSkillType]). That is the consent
   /// the automatic triggers rely on; a backfill offers what they would have
   /// done, not more.
-  Future<InferenceBackfillScan> scan(String taskId) async {
-    final task = await _db.journalEntityById(taskId);
-    if (task is! Task || task.meta.deletedAt != null) {
+  Future<InferenceBackfillScan> scan(String subjectId) async {
+    final subject = await _db.journalEntityById(subjectId);
+    if (subject == null ||
+        subject.meta.deletedAt != null ||
+        (subject is! Task && subject is! JournalEvent)) {
       return InferenceBackfillScan.empty;
     }
 
-    final media = (await _db.getLinkedEntities(taskId))
+    final media = (await _db.getLinkedEntities(subjectId))
         .where((entry) => entry is JournalImage || entry is JournalAudio)
         .toList();
     final mediaIds = {for (final entry in media) entry.meta.id};
-    final watchedIds = {taskId, ...mediaIds};
+    final watchedIds = {subjectId, ...mediaIds};
     if (media.isEmpty) {
       return InferenceBackfillScan(
         candidates: const [],
@@ -70,7 +73,7 @@ class InferenceBackfillDetector {
     final allowedKinds = <InferenceBackfillKind>{};
     for (final kind in {for (final c in missing) c.kind}) {
       if (await _automation.hasAutomatedSkillType(
-        subjectId: taskId,
+        subjectId: subjectId,
         skillType: kind.skillType,
       )) {
         allowedKinds.add(kind);

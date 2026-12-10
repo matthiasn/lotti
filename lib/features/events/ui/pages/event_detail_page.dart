@@ -349,8 +349,8 @@ class EventDetailPage extends ConsumerWidget {
       onOpenPerson: (personId) => beamToNamed('/people/$personId'),
       onEditPeople: editPeople,
       recapOneLiner: recapOneLiner,
-      // The agent's recap, with its proposals inside the same card, as on a
-      // task.
+      // The agent's recap as a small link to its full card, with its
+      // proposals below.
       aiSummaryCard: EventAiSummaryCard(
         eventId: eventId,
         fallbackSummary: data.summary,
