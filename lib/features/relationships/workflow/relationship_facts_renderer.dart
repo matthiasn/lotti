@@ -11,6 +11,7 @@ import 'package:lotti/classes/relationship_trigger_tokens.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/agents/memory/observation_digest_service.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
+import 'package:lotti/features/daily_os_next/logic/recorded_time.dart';
 import 'package:lotti/features/nudges/logic/nudge_banner_snooze.dart';
 import 'package:lotti/features/nudges/model/nudge_entity_view.dart';
 import 'package:lotti/features/relationships/model/relationship_calendar.dart';
@@ -52,7 +53,8 @@ const relationshipUpcomingMeetingLookback = 5;
 /// each with its own words and its event agent's recap.
 const relationshipPastMeetingLookback = 10;
 
-/// The meetings on a person's timeline that have already started, newest
+/// The meetings on a person's timeline that have already started and took
+/// place ([eventTookPlace]: not cancelled, missed or postponed), newest
 /// first, bounded by [relationshipPastMeetingLookback]: time the user spent
 /// with the person. The workflow reads event recaps for these only, the way
 /// [relationshipTimelineMedia] bounds the photo descriptions it reads.
@@ -63,7 +65,7 @@ List<JournalEvent> relationshipPastMeetings(
   final from = now.toUtc();
   return (entries
           .whereType<JournalEvent>()
-          .where((e) => !_meetingStart(e).isAfter(from))
+          .where((e) => eventTookPlace(e) && !_meetingStart(e).isAfter(from))
           .toList()
         ..sort((a, b) => _meetingStart(b).compareTo(_meetingStart(a))))
       .take(relationshipPastMeetingLookback)
@@ -224,10 +226,16 @@ class RelationshipFactsRenderer {
       ..writeln('- trackingSince: ${_day(relationship.meta.dateFrom)}')
       ..writeln('RELATIONSHIP GOAL (what the user set for this person):')
       ..writeln(
-        data.important
-            ? '- stay in touch at least every ${derivation.cadenceDays} days, '
-                  'with reminders'
-            : '- no contact goal: reminders are off for this person',
+        switch ((data.important, data.status)) {
+          (false, _) => '- no contact goal: reminders are off for this person',
+          (true, RelationshipActive()) =>
+            '- stay in touch at least every ${derivation.cadenceDays} days, '
+                'with reminders',
+          // Phase A clears reminders for a person who is not active.
+          (true, _) =>
+            '- stay in touch at least every ${derivation.cadenceDays} days; '
+                'reminders paused while not active',
+        },
       )
       ..writeln(
         '- status: ${switch (data.status) {

@@ -11,14 +11,31 @@ extension _RelationshipAgentWorkflowInternals on RelationshipAgentWorkflow {
 
   /// The AI summary of each past meeting FACTS lists
   /// ([relationshipPastMeetings]) — its event agent's newest `current`
-  /// report, TLDR first — by event id. A meeting without an event agent, or
-  /// whose agent has not written yet, is absent.
+  /// report, its TLDR unless blank, else its body — by event id. A meeting
+  /// without an event agent, or whose agent has not written yet, is absent.
+  /// The recaps are optional context: a failed read is logged and the wake
+  /// goes on without them, rather than leaving before its failure handling.
   Future<Map<String, String>> _eventRecaps(
     List<JournalEntity> timelineEntries,
     DateTime now,
   ) async {
     final meetings = relationshipPastMeetings(timelineEntries, now);
     if (meetings.isEmpty) return const {};
+    try {
+      return await _readEventRecaps(meetings);
+    } catch (error, stackTrace) {
+      logError(
+        'failed to read event recaps; the wake goes on without them',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      return const {};
+    }
+  }
+
+  Future<Map<String, String>> _readEventRecaps(
+    List<JournalEvent> meetings,
+  ) async {
     final links = await _repository.getLinksToMultiple(
       [for (final meeting in meetings) meeting.id],
       type: AgentLinkTypes.agentEvent,
@@ -35,7 +52,10 @@ extension _RelationshipAgentWorkflowInternals on RelationshipAgentWorkflow {
     return {
       for (final MapEntry(key: eventId, value: agentId) in agentByEvent.entries)
         if (reports[agentId] case final report?)
-          eventId: report.tldr ?? report.content,
+          eventId: switch (report.tldr?.trim()) {
+            final tldr? when tldr.isNotEmpty => tldr,
+            _ => report.content,
+          },
     };
   }
 

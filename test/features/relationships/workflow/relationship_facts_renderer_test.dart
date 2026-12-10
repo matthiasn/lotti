@@ -184,6 +184,15 @@ void main() {
         ),
       );
       expect(facts, contains('- status: archived (closed)'));
+      expect(
+        facts,
+        contains(
+          '- stay in touch at least every 7 days; reminders paused while '
+          'not active',
+        ),
+        reason: 'Phase A clears reminders for a person who is not active',
+      );
+      expect(facts, isNot(contains('with reminders')));
     });
   });
 
@@ -368,6 +377,30 @@ void main() {
         section(facts, 'UPCOMING MEETINGS'),
         isNot(contains('Coffee dinner')),
       );
+    });
+
+    test('a meeting that did not take place is not time spent together', () {
+      final facts = render(
+        timeline: [
+          for (final status in [
+            EventStatus.cancelled,
+            EventStatus.missed,
+            EventStatus.postponed,
+          ])
+            meeting(status.name, DateTime(2026, 8, 10), status: status),
+          meeting(
+            'held',
+            DateTime(2026, 8, 9),
+            status: EventStatus.completed,
+          ),
+        ],
+      );
+
+      final past = section(facts, 'PAST MEETINGS');
+      expect(past, contains('Coffee held [completed]'));
+      expect(past, isNot(contains('Coffee cancelled')));
+      expect(past, isNot(contains('Coffee missed')));
+      expect(past, isNot(contains('Coffee postponed')));
     });
 
     test('past meetings run newest first, bounded, and a meeting without a '

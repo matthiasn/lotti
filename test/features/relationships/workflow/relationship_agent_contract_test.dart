@@ -18,6 +18,11 @@ void main() {
       reason: 'a linked event is evidence, not something to ignore',
     );
     expect(relationshipAgentSystemPrompt, contains('RELATIONSHIP GOAL'));
+    expect(
+      relationshipAgentSystemPrompt,
+      contains('or recalled entries'),
+      reason: 'what search_relationship_memory returns may be cited',
+    );
     expect(relationshipAgentSystemPrompt, contains('recency'));
     expect(
       relationshipAgentSystemPrompt,
