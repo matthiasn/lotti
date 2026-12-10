@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
@@ -242,6 +243,38 @@ void main() {
       expect(
         tester.getSize(find.byType(EventAiSummaryLabel)).height,
         greaterThanOrEqualTo(TapTargets.minimum),
+      );
+    });
+
+    testWidgets('hovering the link turns its words to the AI accent', (
+      tester,
+    ) async {
+      await pumpCard(
+        tester,
+        overrides: agentOverrides(
+          agent: agentIdentity,
+          report: () => makeTestReport(agentId: agentId, tldr: 'A recap.'),
+        ),
+      );
+      final words = find.descendant(
+        of: find.byType(EventAiSummaryLabel),
+        matching: find.text('AI summary'),
+      );
+      final tokens = tester.element(words).designTokens;
+      expect(
+        tester.widget<Text>(words).style?.color,
+        tokens.colors.text.mediumEmphasis,
+      );
+
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.moveTo(tester.getCenter(words));
+      await tester.pump();
+
+      expect(
+        tester.widget<Text>(words).style?.color,
+        tokens.colors.aiCard.accent,
       );
     });
 
