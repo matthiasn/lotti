@@ -11,10 +11,10 @@ void main() {
 
   test('the prompt carries the ADR 0040 honesty rules and the privacy '
       'boundary', () {
-    expect(relationshipAgentSystemPrompt, contains('ONLY what FACTS record'));
+    expect(relationshipAgentSystemPrompt, contains('Reference ONLY FACTS'));
     expect(
       relationshipAgentSystemPrompt,
-      contains('past meetings and their recaps'),
+      contains('a past meeting is time together'),
       reason: 'a linked event is evidence, not something to ignore',
     );
     expect(relationshipAgentSystemPrompt, contains('RELATIONSHIP GOAL'));
