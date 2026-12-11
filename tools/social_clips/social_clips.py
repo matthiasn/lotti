@@ -35,6 +35,7 @@ import json
 import math
 import os
 import re
+import shutil
 import subprocess
 import sys
 import urllib.request
@@ -58,6 +59,9 @@ END_CARD = 3.2      # or this long, when the brief has an end card
 CARD_TAIL = 1.2     # or this long, when she speaks over the end card
 CAPTION = 46        # characters a caption holds: two lines at the size the stage sets it
 # The voice at the loudness the platforms play at, so a clip is not quieter than its neighbours in a feed.
+# A moving screen's pictures a second, as the app draws them for a clip.
+FRAME_RATE = 30
+STORIES = Path(__file__).resolve().parent / "stories"
 LOUDNESS = "loudnorm=I=-14:TP=-1.5:LRA=11"
 # A phone's small speaker: no bass, little treble, each cut twice over for a steep edge, and the level it loses made up.
 PHONE = ("highpass=f=450", "highpass=f=450", "lowpass=f=3000", "lowpass=f=3000", "volume=1.5")
@@ -127,6 +131,9 @@ def problems(brief: dict, moods: tuple, gestures: tuple) -> list[str]:
             out.append(f"{at}: dictate is true, on a full beat")
         if "playback" in beat and (beat["playback"] is not True or beat.get("layout") != "corner"):
             out.append(f"{at}: playback is true, on a corner beat")
+        if "frames" in beat and not (isinstance(beat["frames"], str) and re.fullmatch(r"[a-z0-9_]+", beat["frames"])
+                                     and beat.get("layout") == "corner"):
+            out.append(f"{at}: frames is a folder name in small letters, on a corner beat")
         if "card" in beat and (beat["card"] is not True or n + 1 < len(beats) or end is None):
             out.append(f"{at}: card is true, on the last beat of a brief with an end card")
     return out
@@ -212,7 +219,7 @@ def screen(ref: str, brief_dir: Path, cache: Path) -> str:
 
 
 def stage_config(brief: dict, timing: dict, lips: dict, screens: dict[str, str], lines: list[dict],
-                 dictated: dict[str, list[dict]] | None = None) -> dict:
+                 dictated: dict[str, list[dict]] | None = None, drawn=None) -> dict:
     """What stage.html needs: every beat with the moment it starts, the mouth shapes, the captions, the end card, her clothes.
 
     `dictated` holds, by beat id, the words of each beat she dictates.
@@ -222,7 +229,18 @@ def stage_config(brief: dict, timing: dict, lips: dict, screens: dict[str, str],
               "words": (dictated or {}).get(b["id"], []),
               "logos": [{**logo, "image": screens[logo["image"]]} for logo in b.get("logos", [])]}
              for b in brief["beats"]]
-    config = {"lead": LEAD_IN, "duration": timing["duration"], "beats": beats}
+    config = {"lead": LEAD_IN, "duration": timing["duration"], "beats": beats, "frameRate": FRAME_RATE}
+    # A moving screen's pictures, from `drawn(run)`; without it (a still, a test) the screen stays a still.
+    for run in moving(config, lips) if drawn else []:
+        shots = drawn(run)
+        for beat in beats:
+            if beat.get("frames") == run["frames"] and run["from"] <= beat["t"] < run["until"]:
+                beat.update(frames=shots, framesFrom=run["from"])
+    for beat in beats:
+        # A screen that moves is its own subject: nothing on it is ringed, drawn or not.
+        beat["moving"] = "frames" in beat
+        if isinstance(beat.get("frames"), str):
+            del beat["frames"]
     return {**config, "visemes": listening(lips["visemes"], playbacks(config)), "captions": lines, "end": brief.get("end"), "outfit": brief.get("outfit", {})}
 
 
@@ -231,6 +249,61 @@ def tail(config: dict) -> float:
     if not config["end"]:
         return TAIL
     return CARD_TAIL if any(b.get("card") for b in config["beats"]) else END_CARD
+
+
+def moving(config: dict, lips: dict) -> list[dict]:
+    """Every screen that moves: a run of beats naming the same `frames`, and what is spoken in it.
+
+    The app draws such a screen picture by picture (FRAME_RATE a second, from the run's start), with
+    its own figure speaking what Lotti reads aloud. `visemes` are that speech's mouth shapes, timed
+    from the run's start; `count` is how many pictures the run takes.
+    """
+    beats, runs = config["beats"], []
+    for n, beat in enumerate(beats):
+        if not beat.get("frames"):
+            continue
+        until = beats[n + 1]["t"] if n + 1 < len(beats) else config["duration"]
+        if runs and runs[-1]["until"] == beat["t"] and runs[-1]["frames"] == beat["frames"]:
+            runs[-1]["until"] = until
+        else:
+            runs.append({"frames": beat["frames"], "from": beat["t"], "until": until})
+    spans = playbacks(config)
+    for run in runs:
+        said = [(a, b) for a, b in spans if run["from"] <= a < run["until"]]
+        shapes = [{"t": round(v["t"] - run["from"], 3), "shape": v["shape"]}
+                  for v in lips["visemes"] if any(a <= v["t"] < b for a, b in said)]
+        shapes += [{"t": round(b - run["from"], 3), "shape": "X"} for _, b in said]
+        run.update(fps=FRAME_RATE, count=math.ceil((run["until"] - run["from"]) * FRAME_RATE),
+                   speaking=[[round(a - run["from"], 3), round(b - run["from"], 3)] for a, b in said],
+                   visemes=sorted(shapes, key=lambda v: v["t"]))
+    return runs
+
+
+def pictures_of(run: dict, ui: Path, story: str) -> list[str]:
+    """The file URIs of a moving screen's pictures, in order; a stop when the app has not drawn them all."""
+    found = sorted((ui / run["frames"]).glob("*.png"))
+    if len(found) != run["count"]:
+        sys.exit(f"`{run['frames']}` needs {run['count']} pictures in {ui / run['frames']} and has {len(found)}. "
+                 f"The voice has changed or they were never drawn; draw them with:\n"
+                 f"  LOTTI_CLIP_STORY={story} LOTTI_CLIP_SPEECH={ui / (run['frames'] + '.json')} \\\n"
+                 f"  LOTTI_SCREENSHOT_DIR={ui} fvm flutter test \\\n"
+                 f"  test/features/agents/ui/ai_summary_card/screenshots_test.dart --name \"pro clip companion speaking dark\"")
+    return [f.resolve().as_uri() for f in found]
+
+
+def lip_method(placeholder: bool, rhubarb: str | None) -> str:
+    """How the mouth shapes are made: by Rhubarb Lip Sync from the voice, or not at all.
+
+    The rig would guess them from the text, then from loudness, when Rhubarb is missing; a clip
+    made that way looks worse and says nothing of it, so a missing Rhubarb stops the render.
+    Tones in place of a voice have no speech to read: their mouth follows loudness, as asked for.
+    """
+    if placeholder:
+        return "loudness"
+    if not rhubarb or not (shutil.which(rhubarb) or Path(rhubarb).is_file()):
+        sys.exit("Rhubarb Lip Sync is not installed: put `rhubarb` on the PATH or name it in RHUBARB "
+                 "(https://github.com/DanielSWolf/rhubarb-lip-sync/releases). Nothing was sent to ElevenLabs.")
+    return "rhubarb"
 
 
 def playbacks(config: dict) -> list[tuple[float, float]]:
@@ -330,11 +403,12 @@ def main() -> int:
     if not voice:
         sys.exit("the brief names no voice")
     api_key()
+    method = lip_method(args.placeholder, analyse.rhubarb())           # before the voice is paid for
     key = None if args.placeholder else narrate.api_key()
     if not args.placeholder and not key:
         sys.exit(f"{KEY} is not set (environment or .env); --placeholder needs none")
     print(f"voice: {narrate.narrate(seg, voice, folder, key)} ({voice['name']})")
-    print(f"lip sync: {analyse.analyse(seg, folder, language=brief.get('language', 'en'))}")
+    print(f"lip sync: {analyse.analyse(seg, folder, method, brief.get('language', 'en'))}")
 
     timing = json.loads((folder / f"{brief['id']}.timing.json").read_text())
     lips = json.loads((folder / f"{brief['id']}.lipsync.json").read_text())
@@ -350,7 +424,13 @@ def main() -> int:
             if not words:
                 sys.exit(f"beat {beat['id']}: the take does not hold its words as the brief has them")
             dictated[beat["id"]] = words
-    config = stage_config(brief, timing, lips, screens, lines, dictated)
+    def drawn(run: dict) -> list[str]:
+        (folder / "ui").mkdir(parents=True, exist_ok=True)
+        (folder / "ui" / f"{run['frames']}.json").write_text(json.dumps(run))
+        return pictures_of(run, folder / "ui", STORIES / f"{brief.get('story', brief['id'])}.json")
+
+    # Tones are not her take: their timings fit no pictures drawn for it, so a placeholder's screens stay still.
+    config = stage_config(brief, timing, lips, screens, lines, dictated, None if args.placeholder else drawn)
     name = f"{brief['id']}_{args.format}"
     out = folder / (f"{name}_{args.still:g}s.png" if args.still is not None else f"{name}.mp4")
     render(config, args.format, folder / timing["audio"], out, found / "narrator", args.fps, args.still)

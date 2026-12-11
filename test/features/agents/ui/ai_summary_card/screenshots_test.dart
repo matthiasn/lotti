@@ -14,6 +14,8 @@
 /// A social clip names its story in `LOTTI_CLIP_STORY` (see
 /// `tools/social_clips`): the summary and the agent's name are then shown in
 /// the clip's words, and one more capture shows the stage her bust opens.
+/// With `LOTTI_CLIP_SPEECH` naming what the clip has her read there (the
+/// tool writes that file), she is drawn reading it, picture by picture.
 ///
 /// PNGs are written to `LOTTI_SCREENSHOT_DIR`. When only
 /// `LOTTI_CAPTURE_SCREENSHOTS=true` is set, they are written to
@@ -28,8 +30,12 @@
 /// ```
 library;
 
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:clock/clock.dart';
 import 'package:flutter/gestures.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_config.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
@@ -39,12 +45,19 @@ import 'package:lotti/features/agents/model/agent_report_provenance.dart';
 import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/companion_stage_page.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
+import 'package:lotti/features/companion/animation/mouth_track.dart';
+import 'package:lotti/features/companion/model/mouth_shape.dart';
+import 'package:lotti/features/companion/state/spoken_track.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/tts/cloud/tts_cloud_route.dart';
+import 'package:lotti/features/tts/model/tts_playback_state.dart';
+import 'package:lotti/features/tts/state/tts_playback_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../helpers/clip_story.dart';
 import '../../../../test_utils/material_ui_finders.dart';
+import '../../../companion/companion_overrides.dart';
 import '../../../daily_os_next/screenshot_harness.dart';
 import '../../test_data/entity_factories.dart';
 import 'test_bench.dart';
@@ -177,6 +190,130 @@ UnifiedSuggestionList _suggestions({bool withOpen = false}) =>
       agentName: _agentName,
     );
 
+/// What a clip has her read on her stage, from the file `tools/social_clips`
+/// writes beside its screens: how many pictures to draw and how fast, when
+/// she speaks, and the mouth shapes of the clip's own voice.
+class _ClipSpeech implements MouthTrack {
+  new({
+    required this.frames,
+    required this.fps,
+    required this.count,
+    required this.speaking,
+    required this.shapes,
+  });
+
+  /// Null when no clip asks for her to speak.
+  static _ClipSpeech? fromEnvironment() {
+    final path = Platform.environment['LOTTI_CLIP_SPEECH'];
+    if (path == null) return null;
+    final json = jsonDecode(File(path).readAsStringSync()) as Map;
+    Duration seconds(Object? value) =>
+        Duration(microseconds: ((value! as num) * 1000000).round());
+    return _ClipSpeech(
+      frames: json['frames'] as String,
+      fps: json['fps'] as int,
+      count: json['count'] as int,
+      speaking: [
+        for (final span in json['speaking'] as List)
+          (
+            from: seconds((span as List)[0]),
+            until: seconds(span[1]),
+          ),
+      ],
+      shapes: [
+        for (final viseme in json['visemes'] as List)
+          (
+            at: seconds((viseme as Map)['t']),
+            shape: Viseme.values
+                .byName((viseme['shape'] as String).toLowerCase())
+                .shape,
+          ),
+      ],
+    );
+  }
+
+  /// The folder the pictures go to.
+  final String frames;
+  final int fps;
+  final int count;
+  final List<({Duration from, Duration until})> speaking;
+  final List<({Duration at, MouthShape shape})> shapes;
+
+  /// How long one shape takes to become the next.
+  static const _blend = Duration(milliseconds: 60);
+
+  /// When the speech [now] falls in began, or null between speeches.
+  Duration? speakingFrom(Duration now) {
+    for (final span in speaking) {
+      if (now >= span.from && now < span.until) return span.from;
+    }
+    return null;
+  }
+
+  @override
+  Duration get length => Duration(microseconds: count * 1000000 ~/ fps);
+
+  @override
+  MouthShape mouthAt(Duration position) {
+    var index = -1;
+    while (index + 1 < shapes.length && shapes[index + 1].at <= position) {
+      index++;
+    }
+    if (index < 0) return Viseme.x.shape;
+    final before = index == 0 ? Viseme.x.shape : shapes[index - 1].shape;
+    final into =
+        (position - shapes[index].at).inMicroseconds / _blend.inMicroseconds;
+    return before.blend(shapes[index].shape, into.clamp(0, 1));
+  }
+
+  @override
+  double loudnessAt(Duration position) =>
+      speakingFrom(position) == null ? 0 : 0.6;
+
+  @override
+  Duration? timeOf(int offset) => null;
+}
+
+/// The player as a clip drives it: speaking what it is told to, at the
+/// moment it is told, with no voice and no file.
+class _ClipPlayback extends TtsPlaybackController {
+  @override
+  TtsPlaybackState build() => const TtsPlaybackState();
+
+  /// Speaks [text] for [sourceId], the playhead [at] the clip's own time.
+  void say(String sourceId, String text, {required Duration at}) {
+    state = TtsPlaybackState(
+      status: TtsPlaybackStatus.playing,
+      sourceId: sourceId,
+      position: at,
+      duration: at,
+      clip: (path: 'clip.wav', text: text),
+    );
+  }
+
+  /// Says nothing.
+  void rest() {
+    if (state.status != TtsPlaybackStatus.idle) {
+      state = const TtsPlaybackState();
+    }
+  }
+
+  @override
+  Future<void> prepare({
+    required String sourceId,
+    required String text,
+    required Future<bool> Function() canPrepare,
+    String language = kDefaultTtsLanguage,
+    TtsCloudRoute? cloudRoute,
+  }) async {}
+
+  @override
+  void discardPrepared({String? sourceId}) {}
+
+  @override
+  Future<void> stop({String? sourceId}) async => rest();
+}
+
 /// Rests a real mouse pointer on [target] and lets the ink overlay settle.
 /// A synthetic tap does not produce a hover state — only a
 /// [PointerDeviceKind.mouse] gesture does.
@@ -202,6 +339,7 @@ Future<void> _capture(
   bool unmetRequest = false,
   String summary = _summary,
   String? nameSuffix,
+  _ClipSpeech? speech,
 }) async {
   // A clip's story rewords the summary, as it does the agent's name.
   final shown = clipStoryText(summary);
@@ -258,6 +396,14 @@ Future<void> _capture(
           resolvedSetup: _resolvedSetup,
           enableSummaryTts: true,
           enableCompanion: companion,
+          playback: speech == null ? null : _ClipPlayback.new,
+          extraOverrides: [
+            if (clipStoryActive) ...clipCompanionOverrides(),
+            if (speech != null)
+              spokenTrackLoaderProvider.overrideWithValue(
+                (path, text) async => speech,
+              ),
+          ],
           isRunning: mode == _Mode.running,
           mediaQueryData: MediaQueryData(
             size: device.size,
@@ -289,7 +435,34 @@ Future<void> _capture(
       await tester.tap(findMaterialTooltip('View companion full screen'));
       await settleFrames(tester, 10);
     }
+    if (speech != null) {
+      final page = tester.widget<CompanionStagePage>(
+        find.byType(CompanionStagePage),
+      );
+      final playback = ProviderScope.containerOf(
+        tester.element(find.byType(CompanionStagePage)),
+      ).read(ttsPlaybackControllerProvider.notifier) as _ClipPlayback;
+      final step = Duration(microseconds: 1000000 ~/ speech.fps);
+      for (var frame = 0; frame < speech.count; frame++) {
+        final now = step * frame;
+        final from = speech.speakingFrom(now);
+        if (from == null) {
+          playback.rest();
+        } else {
+          playback.say(page.sourceId, page.spokenText, at: now);
+        }
+        await tester.pump(step);
+        await captureScreenshot(
+          tester,
+          '${speech.frames}/${'${frame + 1}'.padLeft(4, '0')}',
+          subdir: _subdir,
+        );
+      }
+    }
   });
+
+  // The pictures are the capture.
+  if (speech != null) return;
 
   // Guard the fixture itself: a capture of the wrong content is worse than no
   // capture, because a review panel scores it as if it were real. The chrome
@@ -493,6 +666,22 @@ void main() {
           );
         });
       }
+    }
+    // A clip has her read the summary on her stage: one picture for every
+    // frame of the clip, her mouth on the shapes of the clip's own voice.
+    final speech = _ClipSpeech.fromEnvironment();
+    if (clipStoryActive && speech != null) {
+      testWidgets('pro clip companion speaking dark', (tester) async {
+        await _capture(
+          tester,
+          device: proDevice,
+          brightness: Brightness.dark,
+          mode: _Mode.manual,
+          companion: true,
+          stage: true,
+          speech: speech,
+        );
+      });
     }
     // A clip shows the stage her bust opens, where she reads the summary.
     if (clipStoryActive) {

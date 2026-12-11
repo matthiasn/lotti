@@ -195,6 +195,53 @@ class StageConfigTest(unittest.TestCase):
         for band in clips.PHONE:
             self.assertIn(f"{band}:enable='between(t,2.400,4.900)'", clips.sound(0.4, [(2.0, 4.5)]))
 
+    def test_a_moving_screen_is_a_run_of_beats_with_the_speech_in_it_and_stops_without_its_pictures(self):
+        read = {**BEAT, "id": "b", "layout": "corner", "ui": "tasks/detail", "playback": True, "frames": "stage"}
+        after = {**BEAT, "id": "c", "layout": "corner", "ui": "tasks/detail", "frames": "stage"}
+        brief = {"id": "clip", "beats": [BEAT, read, after, {**BEAT, "id": "d"}]}
+        self.assertEqual(clips.problems(brief, MOODS, GESTURES), [])
+        self.assertIn("frames", " ".join(clips.problems({"id": "clip", "beats": [{**BEAT, "frames": "stage"}]}, MOODS, GESTURES)))
+        timing = {"duration": 8.0, "cues": [{"step": "a", "t": 0.0}, {"step": "b", "t": 2.0}, {"step": "c", "t": 4.5},
+                                            {"step": "d", "t": 6.0}]}
+        lips = {"visemes": [{"t": 0.5, "shape": "B"}, {"t": 2.0, "shape": "C"}, {"t": 3.1, "shape": "D"}, {"t": 4.5, "shape": "F"}]}
+        screens = {"tasks/detail": "file:///x.webp"}
+        runs = []
+
+        def drawn(run):
+            runs.append(run)
+            return [f"file:///{n}.png" for n in range(run["count"])]
+
+        config = clips.stage_config(brief, timing, lips, screens, [], drawn=drawn)
+        self.assertEqual(len(runs), 1)
+        self.assertEqual({k: runs[0][k] for k in ("frames", "from", "until", "fps", "count", "speaking")},
+                         {"frames": "stage", "from": 2.0, "until": 6.0, "fps": 30, "count": 120, "speaking": [[0.0, 2.5]]})
+        self.assertEqual([(v["t"], v["shape"]) for v in runs[0]["visemes"]], [(0.0, "C"), (1.1, "D"), (2.5, "X")])
+        b, c = config["beats"][1], config["beats"][2]
+        self.assertEqual((len(b["frames"]), b["framesFrom"], c["framesFrom"], c["frames"][0]), (120, 2.0, 2.0, "file:///0.png"))
+        self.assertNotIn("frames", config["beats"][0])
+        self.assertEqual([x["moving"] for x in config["beats"]], [False, True, True, False])
+        # A still or a test draws nothing: the screen stays the still it names.
+        self.assertNotIn("frames", clips.stage_config(brief, timing, lips, screens, [])["beats"][1])
+        with tempfile.TemporaryDirectory() as tmp:
+            ui = Path(tmp)
+            (ui / "stage").mkdir()
+            (ui / "stage" / "0001.png").write_bytes(b"")
+            with self.assertRaises(SystemExit) as stop:
+                clips.pictures_of(runs[0], ui, "stories/clip.json")
+            self.assertIn("needs 120 pictures", str(stop.exception))
+            self.assertIn("pro clip companion speaking dark", str(stop.exception))
+            for n in range(2, 121):
+                (ui / "stage" / f"{n:04d}.png").write_bytes(b"")
+            self.assertEqual(len(clips.pictures_of(runs[0], ui, "stories/clip.json")), 120)
+
+    def test_without_rhubarb_a_render_stops_and_never_guesses_the_mouth(self):
+        for missing in (None, "", "/no/such/rhubarb"):
+            with self.assertRaises(SystemExit) as stop:
+                clips.lip_method(False, missing)
+            self.assertIn("Rhubarb Lip Sync is not installed", str(stop.exception))
+        self.assertEqual(clips.lip_method(False, sys.executable), "rhubarb")
+        self.assertEqual(clips.lip_method(True, None), "loudness")
+
     def test_a_beats_logos_are_given_to_the_stage_as_files_with_their_names(self):
         one = {"beats": [{"id": "send", "say": "Send.", "logos": [{"image": "logos/a.svg", "name": "A"}]}]}
         timing = {"duration": 1.0, "cues": [{"step": "send", "t": 0.0}]}

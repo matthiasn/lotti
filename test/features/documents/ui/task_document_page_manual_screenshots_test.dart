@@ -2,6 +2,10 @@
 /// agent's version, its History, an older version, and the review of what
 /// the agent changed — at phone and desktop sizes, light and dark.
 ///
+/// A social clip names its story in `LOTTI_CLIP_STORY` (see
+/// `tools/social_clips`): one more capture then shows the page with the
+/// clip's own document on it.
+///
 /// Opt in with `LOTTI_SCREENSHOT_DIR=<external-dir>`; generated PNGs are
 /// staging inputs for PR descriptions and are never committed here.
 library;
@@ -20,6 +24,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../classes/task_document_fixtures.dart';
+import '../../../helpers/clip_story.dart';
 import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
 import '../../daily_os_next/screenshot_harness.dart';
@@ -31,6 +36,9 @@ const ({String taskId, String documentId}) _key = (
 
 /// The text scale of the large-text captures.
 const _largeTextScale = 1.5;
+
+/// The document's title, in a clip's own words when a clip tells its story.
+final String _title = clipStoryText('Habitat roll-call summary');
 
 /// The user's own first version.
 final TaskDocumentVersionEntry _first = taskDocumentVersionEntry(
@@ -53,16 +61,19 @@ final TaskDocumentVersionEntry _second = taskDocumentVersionEntry(
   documentId: _key.documentId,
   author: TaskDocumentAuthor.agent,
   baseVersionId: 'version-1',
-  changeSummary: 'Corrected the head count and added the swim check.',
+  changeSummary: clipStoryText(
+    'Corrected the head count and added the swim check.',
+  ),
   writtenSecond: 90 * 60,
-  markdown:
-      '# Habitat roll-call\n\n'
-      'All 37 penguins answered the morning roll-call in the orbital '
-      'habitat, Pip included.\n\n'
-      '## Next steps\n\n'
-      '- Recalibrate the ice-floe heaters before the night cycle\n'
-      '- Share the fish-delivery schedule with Mission Control\n\n'
-      'Book the Thursday swim check for the whole colony.',
+  markdown: clipStoryText(
+    '# Habitat roll-call\n\n'
+    'All 37 penguins answered the morning roll-call in the orbital '
+    'habitat, Pip included.\n\n'
+    '## Next steps\n\n'
+    '- Recalibrate the ice-floe heaters before the night cycle\n'
+    '- Share the fish-delivery schedule with Mission Control\n\n'
+    'Book the Thursday swim check for the whole colony.',
+  ),
 );
 
 void main() {
@@ -108,7 +119,7 @@ void main() {
         );
         // What the capture is of: the title, the agent's text and the
         // actions — and no Ask of the page's own.
-        expect(find.text('Habitat roll-call summary'), findsOneWidget);
+        expect(find.text(_title), findsOneWidget);
         expect(
           find.textContaining('All 37 penguins answered'),
           findsOneWidget,
@@ -125,6 +136,24 @@ void main() {
         expect(find.text('Ask about this task'), findsNothing);
         await capture(tester, 'page');
       });
+
+      // A clip shows the document its narrator asked for, as the agent
+      // left it.
+      if (clipStoryActive && device.isPhone && !largeText) {
+        _testAtCaptureTime('$viewport clip task document page — $theme', (
+          tester,
+        ) async {
+          await _pumpPage(
+            tester,
+            device: device,
+            brightness: brightness,
+            largeText: largeText,
+          );
+          expect(find.text(_title), findsOneWidget);
+          expect(find.byKey(TaskDocumentPageKeys.review), findsOneWidget);
+          await capture(tester, 'clip_page');
+        });
+      }
 
       _testAtCaptureTime('$viewport task document history — $theme', (
         tester,
@@ -205,7 +234,7 @@ Future<void> _pumpPage(
   final document = taskDocumentEntry(
     clock: {'a': 1},
     id: _key.documentId,
-    title: 'Habitat roll-call summary',
+    title: _title,
     current: _second.ref,
   );
   final repository = MockTaskDocumentRepository();

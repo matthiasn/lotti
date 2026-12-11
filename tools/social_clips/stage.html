@@ -182,7 +182,7 @@ const smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 *
 const lerp = (a, b, k) => a + (b - a) * k;
 const place = (el, r) => Object.assign(el.style, { left: r[0] + 'px', top: r[1] + 'px', width: r[2] + 'px', height: r[3] + 'px' });
 
-let C, F, who, clock = 0, current = -1, screens = [], rows = [], passing = [], ended = false;
+let C, F, who, loading = [], clock = 0, current = -1, screens = [], rows = [], passing = [], ended = false;
 const bounces = {};                 // each mood's bounce as the narrator defines it
 
 // The park going by, drawn in the frame's own pixels so that a tree is as
@@ -339,7 +339,15 @@ function dictate(beat, t) {
 }
 
 // The picture at `v` seconds of the video; the voice starts `lead` seconds in.
+// The picture of a moment. A moving screen's own picture of that moment has to be loaded first,
+// so this answers with a promise the renderer waits for.
 function frame(v) {
+  loading = [];
+  draw(v);
+  return Promise.all(loading);
+}
+
+function draw(v) {
   const t = v - C.lead;
   clock = t;
   let i = 0;
@@ -409,10 +417,23 @@ function frame(v) {
     // Gone once the next one is in, or a shorter picture would show the rest of this one below it.
     const next = screens[n + 1];
     s.img.style.opacity = next && t >= next.beat.t + FADE ? 0 : smooth((t - s.beat.t) / FADE);
+    // A screen the app drew picture by picture shows the one of this moment.
+    const shots = s.beat.frames;
+    if (shots && s.img.style.opacity > 0) {
+      const at = Math.min(shots.length - 1, Math.max(0, Math.floor((t - s.beat.framesFrom) * C.frameRate)));
+      if (s.shot !== at) {
+        s.shot = at;
+        loading.push(new Promise((done, failed) => {
+          s.img.onload = done;
+          s.img.onerror = () => failed(new Error(`no picture ${shots[at]}`));
+          s.img.src = shots[at];
+        }));
+      }
+    }
   });
   $('screen').style.transform = `translateY(${-follow(i, t, pan)}px)`;
   const shown = screens.find((x) => x.beat === beat);
-  const on = shown && beat.focus ? smooth((t - beat.t - POINT) / 0.4) : 0;
+  const on = shown && beat.focus && !beat.moving ? smooth((t - beat.t - POINT) / 0.4) : 0;
   $('ring').style.opacity = on;
   if (on > 0) {
     const [x, y, w, h] = beat.focus;
