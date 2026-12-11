@@ -5,80 +5,31 @@
     "name": "Eleanor",
     "id": "2qQJWjw5XdG80GreshqG",
     "model": "eleven_v4",
-    "settings": {"stability": 0.6, "similarity_boost": 0.75, "style": 0, "speed": 1.0},
+    "settings": {
+      "stability": 0.6,
+      "similarity_boost": 0.75,
+      "style": 0,
+      "speed": 1.0
+    },
     "filter": "deesser=i=0.5:m=0.6:f=0.5,equalizer=f=3500:t=q:w=1.2:g=-4,highshelf=f=6000:g=-4"
   },
   "beats": [
-    {
-      "id": "hello",
-      "say": "I'm a software engineer, dear. Have been for longer than you've been alive.",
-      "layout": "full", "scene": "park", "mood": "bright", "gesture": "wave",
-      "headline": "Smart Granny. Software engineer."
-    },
-    {
-      "id": "hook",
-      "say": "This morning I fed the ducks, and I shipped a feature.",
-      "layout": "full", "scene": "park", "mood": "bright",
-      "headline": "Smart Granny. Software engineer."
-    },
-    {
-      "id": "invite",
-      "say": "Let me show you how.",
-      "layout": "full", "scene": "park", "mood": "bright"
-    },
-    {
-      "id": "capture",
-      "say": "I just tell Lotti what I want. Out loud, like chatting to a neighbour.",
-      "layout": "corner", "scene": "park",
-      "ui": "recording_on_task_mobile_dark.png", "focus": [0.02, 0.915, 0.96, 0.08], "voice": "user"
-    },
-    {
-      "id": "proposal",
-      "say": "Ten seconds later, there's my task. It suggests a title, a due date, a checklist.",
-      "layout": "corner", "scene": "park",
-      "ui": "task_agent_suggestions_mobile_dark.png", "focus": [0.012, 0.033, 0.976, 0.205], "voice": "agent"
-    },
-    {
-      "id": "ask",
-      "say": "And then it asks me first. As it should.",
-      "layout": "corner", "scene": "park", "mood": "proud",
-      "ui": "task_agent_suggestions_mobile_dark.png", "focus": [0.02, 0.572, 0.96, 0.262], "voice": "agent"
-    },
-    {
-      "id": "handoff",
-      "say": "Then one more little message: turn this into instructions for a coding agent. Copy.",
-      "layout": "corner", "scene": "park",
-      "ui": "ai_skills_mobile_dark.png", "focus": [0.01, 0.73, 0.98, 0.265], "voice": "agent"
-    },
-    {
-      "id": "cutaway",
-      "say": "Paste. Send. And back to the ducks.",
-      "layout": "full", "scene": "park", "mood": "delighted", "gesture": "openBoth",
-      "logos": [
-        {"image": "logos/claude.svg", "name": "Claude"},
-        {"image": "logos/antigravity.png", "name": "Antigravity"},
-        {"image": "logos/codex.svg", "name": "Codex"},
-        {"image": "logos/opencode.svg", "name": "OpenCode"},
-        {"image": "logos/pi.svg", "name": "Pi"}
-      ]
-    },
-    {
-      "id": "payoff",
-      "say": "By the time the kettle's on, the work is waiting. Lotti has read it through, shows me the before and after,",
-      "layout": "corner", "scene": "home",
-      "ui": "task_agent_expanded_mobile_dark.png", "focus": [0.01, 0.108, 0.98, 0.54], "voice": "agent"
-    },
-    {
-      "id": "review",
-      "say": "and ticks off what's done. I have a look, and I say yes.",
-      "layout": "corner", "scene": "home",
-      "ui": "task_agent_expanded_mobile_dark.png", "focus": [0.02, 0.665, 0.96, 0.25], "voice": "agent"
-    },
-    {
-      "id": "closer",
-      "say": "I went for a walk. This got done.",
-      "layout": "full", "scene": "home", "mood": "proud", "gesture": "thumbs"
-    }
+    {"id": "hello", "say": "I'm a software engineer, dear.", "layout": "full", "scene": "walk", "mood": "bright", "gesture": "wave", "headline": "Smart Granny. Software engineer."},
+    {"id": "hook", "say": "This morning I went for a walk, and I shipped a feature.", "layout": "full", "scene": "walk", "mood": "bright", "headline": "Smart Granny. Software engineer."},
+    {"id": "capture", "say": "I just tell Lotti.", "layout": "full", "scene": "walk"},
+    {"id": "dictate", "say": "Right. The knitting club. People keep ringing me to sign up, so we need a sheet on the website. Their name, which Thursday, a thank-you after. Oh, and a list I can print.", "layout": "full", "scene": "walk", "dictate": true},
+    {"id": "proposal", "say": "A few steps later, there's my task.", "layout": "corner", "scene": "walk", "ui": "task_agent_suggestions_mobile_dark.png", "focus": [0.012, 0.06, 0.976, 0.1], "voice": "agent"},
+    {"id": "readback", "say": "And Lotti reads it back to me.", "layout": "corner", "scene": "walk", "ui": "task_agent_suggestions_mobile_dark.png", "focus": [0.03, 0.345, 0.94, 0.15], "voice": "agent"},
+    {"id": "aloud", "say": "The sign-up sheet needs a name, a choice of Thursdays, and a thank-you message.", "layout": "corner", "scene": "walk", "ui": "pro_manual_clip-stage_dark.png", "focus": [0.18, 0.13, 0.64, 0.5], "voice": "agent", "playback": true},
+    {"id": "me", "say": "Oh! That's me in there. Nice cardigan.", "layout": "corner", "scene": "walk", "mood": "delighted", "ui": "pro_manual_clip-stage_dark.png", "focus": [0.18, 0.13, 0.64, 0.5], "voice": "user"},
+    {"id": "message", "say": "Then one more little message:", "layout": "corner", "scene": "walk", "ui": "task_agent_suggestions_mobile_dark.png", "focus": [0.535, 0.932, 0.125, 0.062], "voice": "user"},
+    {"id": "handoff", "say": "turn this into instructions for a coding agent.", "layout": "corner", "scene": "walk", "ui": "ai_skills_mobile_dark.png", "focus": [0.01, 0.73, 0.98, 0.265], "voice": "agent"},
+    {"id": "cutaway", "say": "Paste. Send. And on to the ducks.", "layout": "full", "scene": "park", "mood": "delighted", "gesture": "openBoth", "headline": "Any coding agent."},
+    {"id": "payoff", "say": "By the time the kettle's on, the work is waiting.", "layout": "corner", "scene": "home", "ui": "task_agent_expanded_mobile_dark.png", "focus": [0.01, 0.108, 0.98, 0.54], "voice": "agent"},
+    {"id": "ticked", "say": "Lotti ticks off what's done.", "layout": "corner", "scene": "home", "ui": "task_agent_expanded_mobile_dark.png", "focus": [0.02, 0.665, 0.96, 0.25], "voice": "agent"},
+    {"id": "yes", "say": "I have a look, and I say yes.", "layout": "corner", "scene": "home", "mood": "proud", "ui": "task_agent_expanded_mobile_dark.png", "focus": [0.04, 0.478, 0.92, 0.08], "voice": "user"},
+    {"id": "closer", "say": "I went for a walk. This got done.", "layout": "full", "scene": "home", "mood": "proud", "gesture": "thumbs"},
+    {"id": "card", "say": "Lotti. Free, and open source.", "layout": "full", "scene": "home", "card": true}
   ],
   "end": {
     "title": "Lotti",

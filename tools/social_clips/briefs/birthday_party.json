@@ -1,0 +1,36 @@
+{
+  "id": "birthday_party",
+  "outfit": {"cardigan": "#8E5BA8", "cardiganShade": "#6F4288", "cardiganLight": "#A97BC2", "dress": "#F3E9D8", "dressShade": "#D9CBB3", "dressLight": "#FBF5EA", "scarf": "#E0A526", "scarfDot": "#FFF3D0"},
+  "language": "en",
+  "voice": {
+    "name": "Eleanor",
+    "id": "2qQJWjw5XdG80GreshqG",
+    "model": "eleven_v4",
+    "settings": {
+      "stability": 0.6,
+      "similarity_boost": 0.75,
+      "style": 0,
+      "speed": 1.0
+    },
+    "filter": "deesser=i=0.5:m=0.6:f=0.5,equalizer=f=3500:t=q:w=1.2:g=-4,highshelf=f=6000:g=-4"
+  },
+  "beats": [
+    {"id": "hello", "say": "My grandson turns seven, dear.", "layout": "full", "scene": "walk", "mood": "bright", "gesture": "wave", "headline": "Smart Granny. Party planner."},
+    {"id": "hook", "say": "And I planned his whole party on this walk.", "layout": "full", "scene": "walk", "mood": "bright", "headline": "Smart Granny. Party planner."},
+    {"id": "dictate", "say": "Right. Leo's birthday. Dinosaurs, in the garden. Invitations for eight, a dinosaur cake, balloons, and party bags. Oh, and no clowns. He hates clowns.", "layout": "full", "scene": "walk", "dictate": true},
+    {"id": "proposal", "say": "By the next bench, it's a proper task.", "layout": "corner", "scene": "walk", "ui": "task_agent_suggestions_mobile_dark.png", "focus": [0.012, 0.104, 0.976, 0.09], "voice": "agent"},
+    {"id": "shape", "say": "A title, a due date, the lot.", "layout": "corner", "scene": "walk", "ui": "task_agent_suggestions_mobile_dark.png", "focus": [0.012, 0.104, 0.976, 0.175], "voice": "agent"},
+    {"id": "forgot", "say": "And it spots what I forgot. The candles!", "layout": "corner", "scene": "walk", "ui": "task_agent_suggestions_mobile_dark.png", "focus": [0.05, 0.612, 0.9, 0.08], "voice": "agent"},
+    {"id": "ask", "say": "It asks first, and I say yes.", "layout": "corner", "scene": "walk", "mood": "proud", "ui": "task_agent_suggestions_mobile_dark.png", "focus": [0.03, 0.572, 0.94, 0.262], "voice": "agent"},
+    {"id": "cutaway", "say": "No notebook. No desk. Just a nice walk.", "layout": "full", "scene": "park", "mood": "delighted", "gesture": "openBoth", "headline": "No notebook. No desk."},
+    {"id": "ticked", "say": "Back home, I tick things off as they get done.", "layout": "corner", "scene": "home", "ui": "task_agent_expanded_mobile_dark.png", "focus": [0.02, 0.6, 0.96, 0.31], "voice": "user"},
+    {"id": "next", "say": "And Lotti tells me what's next.", "layout": "corner", "scene": "home", "ui": "task_agent_expanded_mobile_dark.png", "focus": [0.05, 0.405, 0.9, 0.085], "voice": "agent"},
+    {"id": "closer", "say": "Eight children, one dinosaur, and nothing forgotten.", "layout": "full", "scene": "home", "mood": "proud", "gesture": "thumbs"},
+    {"id": "card", "say": "Lotti. Free, and open source.", "layout": "full", "scene": "home", "card": true}
+  ],
+  "end": {
+    "title": "Lotti",
+    "link": "github.com/matthiasn/lotti",
+    "line": "Privacy-focused · local-first · your choice of AI\nOpen source · iOS, macOS, Android and Linux"
+  }
+}

@@ -12,9 +12,10 @@
   :root { --dark: #181818; --teal: #5ED4B7; --violet: #A99BFF; --quiet: #C9C9C9; }
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--dark); font-family: Inter, sans-serif; }
   body > div { position: absolute; }
-  #world, .scene, .scene svg, #dim, #scrim { position: absolute; inset: 0; width: 100%; height: 100%; }
-  #dim { background: var(--dark); }
-  #scrim { top: auto; }
+  #world, .scene, .scene svg, #dim, #scrim, #vignette { position: absolute; inset: 0; width: 100%; height: 100%; }
+  /* The foot of the picture is darkened by multiplying, which keeps the scene's colour: black laid over grass turns to mud. */
+  #scrim { top: auto; mix-blend-mode: multiply; background: linear-gradient(to bottom, #fff, #77828f); }
+  #vignette { background: radial-gradient(ellipse at 50% 44%, rgba(12, 22, 34, 0) 58%, rgba(12, 22, 34, .24) 100%); }
 
   /* The Lotti screen: a window onto a screenshot wider than a phone would show it. */
   #window { overflow: hidden; border-radius: 40px; background: var(--dark); box-shadow: 0 24px 70px rgba(0, 0, 0, .5); }
@@ -23,55 +24,112 @@
   #ring { position: absolute; border: 5px solid; border-radius: 22px; box-sizing: border-box; }
 
   /* Her, cut out: the canvas is transparent, and her lower edge fades instead of ending in a line. */
-  #who { overflow: hidden; -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 99%); mask-image: linear-gradient(to bottom, #000 78%, transparent 99%); }
+  #who { overflow: hidden; filter: drop-shadow(0 22px 34px rgba(14, 26, 38, .3)); }
   #host { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 
   #mark { font-weight: 800; font-size: 40px; letter-spacing: -0.02em; }
   #headline { color: var(--dark); font-weight: 800; line-height: 1.04; letter-spacing: -0.03em; text-align: center; text-wrap: balance; }
   #caption { color: #fff; font-weight: 700; line-height: 1.16; letter-spacing: -0.01em; text-wrap: balance;
              overflow-wrap: anywhere;      /* a web address longer than a line breaks instead of leaving the frame */
-             text-shadow: 0 2px 14px rgba(0, 0, 0, .55); display: flex; }
+             display: flex; }
+  /* Her words stand on a card of their own, as her dictation does, so they read the same on grass, sky or a wall. */
+  #caption span { display: inline-block; box-sizing: border-box; max-width: 100%; border-radius: .46em; }
   #caption b { font-weight: 700; color: var(--teal); }
+  /* What Lotti reads aloud is in the agent's violet, the product's name with it. */
+  #caption.playback, #caption.playback b { color: var(--violet); }
   /* A beat's logos: app-icon tiles in a row, each with its name. */
   #logos { display: flex; justify-content: center; align-items: flex-start; }
   #logos .row { position: absolute; left: 0; top: 0; width: 100%; display: flex; justify-content: center; gap: 4%; }
   #logos .logo { display: flex; flex-direction: column; align-items: center; color: var(--dark); font-weight: 700; }
   #logos .tile { background: #fff; border-radius: 22%; box-shadow: 0 14px 34px rgba(24, 24, 24, .22); display: flex; align-items: center; justify-content: center; }
   #logos img { width: 62%; height: 62%; object-fit: contain; }
+  /* What she dictates: a recorder's strip, and under it her words as they are spoken. */
+  #note { box-sizing: border-box; background: rgba(24, 24, 24, .9); color: #fff; box-shadow: 0 24px 70px rgba(0, 0, 0, .35); }
+  #note .strip { display: flex; align-items: center; color: var(--quiet); font-weight: 600; font-variant-numeric: tabular-nums; }
+  #note .dot { border-radius: 50%; background: #E5484D; flex: none; }
+  #note .wave { flex: 1; display: flex; align-items: center; justify-content: space-between; }
+  #note .wave i { background: var(--teal); border-radius: 99px; }
+  #note .words { font-weight: 600; line-height: 1.28; letter-spacing: -0.01em; }
   #end { color: #fff; }
   #end .title { font-weight: 800; letter-spacing: -0.04em; line-height: 1; }
   #end .link { color: var(--teal); font-weight: 600; margin-top: 0.5em; }
   #end .line { color: var(--quiet); font-weight: 500; margin-top: 0.5em; text-wrap: balance; white-space: pre-line; line-height: 1.5; }
 </style>
 
+<!-- The paints the scenes share: every form is lit from the upper left, so sky, hills, trees and floor each run from light to shade. -->
+<svg width="0" height="0" style="position: absolute"><defs>
+  <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#56a8ea"/><stop offset=".62" stop-color="#b3dcf6"/><stop offset="1" stop-color="#fdf0d2"/></linearGradient>
+  <radialGradient id="g-sun"><stop offset="0" stop-color="#fffbe6" stop-opacity=".95"/><stop offset=".22" stop-color="#fff3c4" stop-opacity=".5"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/></radialGradient>
+  <linearGradient id="g-hill-far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3e6cf"/><stop offset="1" stop-color="#a3d5ac"/></linearGradient>
+  <linearGradient id="g-hill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a2da99"/><stop offset="1" stop-color="#7cc47c"/></linearGradient>
+  <linearGradient id="g-grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd184"/><stop offset="1" stop-color="#47975a"/></linearGradient>
+  <linearGradient id="g-path" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f5e9cd"/><stop offset="1" stop-color="#dfcaa0"/></linearGradient>
+  <linearGradient id="g-pond" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#aadff8"/><stop offset="1" stop-color="#559fd6"/></linearGradient>
+  <radialGradient id="g-crown" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#93d68a"/><stop offset=".6" stop-color="#5fae62"/><stop offset="1" stop-color="#3d874a"/></radialGradient>
+  <radialGradient id="g-crown-far" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#b0dfae"/><stop offset="1" stop-color="#76ba7d"/></radialGradient>
+  <linearGradient id="g-trunk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a07a53"/><stop offset="1" stop-color="#6c4f35"/></linearGradient>
+  <linearGradient id="g-wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f8ecda"/><stop offset="1" stop-color="#ead2b4"/></linearGradient>
+  <linearGradient id="g-floor" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c4945f"/><stop offset="1" stop-color="#8a613d"/></linearGradient>
+  <linearGradient id="g-pane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fc8f0"/><stop offset="1" stop-color="#e6f3fb"/></linearGradient>
+  <linearGradient id="g-light" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0" stop-opacity=".5"/><stop offset="1" stop-color="#fffaf0" stop-opacity="0"/></linearGradient>
+</defs></svg>
 <div id="world">
   <div class="scene" data-scene="park">
     <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-      <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd3f2"/><stop offset="1" stop-color="#e6f4ea"/></linearGradient></defs>
-      <rect width="100" height="100" fill="url(#sky)"/>
-      <ellipse cx="20" cy="46" rx="55" ry="12" fill="#a9d8a0"/>
-      <ellipse cx="85" cy="48" rx="50" ry="11" fill="#97cf8f"/>
-      <rect y="46" width="100" height="54" fill="#7dc276"/>
-      <ellipse cx="50" cy="60" rx="46" ry="5" fill="#79bfe6"/>
+      <rect width="100" height="50" fill="url(#g-sky)"/>
+      <ellipse cx="78" cy="11" rx="40" ry="22" fill="url(#g-sun)"/>
+      <ellipse cx="66" cy="47" rx="62" ry="8" fill="url(#g-hill-far)"/>
+      <ellipse cx="18" cy="48" rx="55" ry="10" fill="url(#g-hill)"/>
+      <ellipse cx="90" cy="49.5" rx="48" ry="8" fill="url(#g-hill)"/>
+      <rect y="47" width="100" height="53" fill="url(#g-grass)"/>
+      <ellipse cx="50" cy="60.5" rx="47.2" ry="5.5" fill="#2f7d4a" opacity=".4"/>
+      <ellipse cx="50" cy="60" rx="46" ry="5" fill="url(#g-pond)"/>
+      <ellipse cx="36" cy="58.4" rx="15" ry=".45" fill="#fff" opacity=".5"/><ellipse cx="66" cy="61.6" rx="10" ry=".32" fill="#fff" opacity=".38"/>
     </svg>
     <svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet">
       <defs><g id="duck">
-        <ellipse cx="0" cy="0" rx="34" ry="20" fill="#fff"/><circle cx="30" cy="-22" r="14" fill="#fff"/>
+        <ellipse cx="2" cy="20" rx="36" ry="7" fill="#2c78b4" opacity=".32"/>
+        <ellipse cx="0" cy="0" rx="34" ry="20" fill="#fff"/><path d="M-22 -2 q18 -16 38 0 q-18 13 -38 0z" fill="#e3e9ee"/><circle cx="30" cy="-22" r="14" fill="#fff"/>
         <path d="M42 -24 l20 4 l-20 6z" fill="#f2a33a"/><circle cx="34" cy="-25" r="2.4" fill="#222"/>
       </g></defs>
-      <g id="ducks"><use href="#duck" x="120" y="590"/><use href="#duck" x="270" y="612"/><use href="#duck" x="760" y="596"/></g>
+      <g id="ducks"><use href="#duck" x="20" y="596"/><use href="#duck" x="105" y="618"/><use href="#duck" x="815" y="590"/><use href="#duck" x="900" y="612"/></g>
+      <!-- The ducks keep to either side of her, where she does not hide them. A tree at either edge, and clouds that drift. -->
+      <g fill="#2f6b3c" opacity=".28"><ellipse cx="40" cy="482" rx="70" ry="10"/><ellipse cx="962" cy="482" rx="62" ry="9"/></g>
+      <g fill="url(#g-trunk)"><rect x="22" y="330" width="16" height="150"/><rect x="962" y="350" width="16" height="130"/></g>
+      <g fill="url(#g-crown)"><circle cx="30" cy="300" r="78"/><circle cx="970" cy="318" r="70"/><circle cx="62" cy="262" r="46"/><circle cx="940" cy="280" r="42"/></g>
+      <g id="clouds" fill="#fff" opacity=".9">
+        <g transform="translate(90 96)"><ellipse rx="70" ry="20"/><ellipse cx="-22" cy="-16" rx="34" ry="20"/><ellipse cx="24" cy="-20" rx="40" ry="24"/></g>
+        <g transform="translate(820 150) scale(.7)"><ellipse rx="70" ry="20"/><ellipse cx="-22" cy="-16" rx="34" ry="20"/><ellipse cx="24" cy="-20" rx="40" ry="24"/></g>
+      </g>
     </svg>
   </div>
+  <div class="scene" data-scene="walk"></div>
   <div class="scene" data-scene="home">
     <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-      <rect width="100" height="100" fill="#f1dfc8"/>
-      <rect y="70" width="100" height="30" fill="#b98a5e"/>
-      <rect x="72" y="3" width="24" height="13" rx="1" fill="#cfe8f7" stroke="#fff" stroke-width="1.2"/>
+      <rect width="100" height="70" fill="url(#g-wall)"/>
+      <!-- Daylight from the window falls across the wall and thins out towards the floor. -->
+      <path d="M70 16 L98 16 L70 70 L24 70 Z" fill="url(#g-light)"/>
+      <rect y="70" width="100" height="30" fill="url(#g-floor)"/>
+      <rect y="68.4" width="100" height="1.8" fill="#fbf3e6"/><rect y="70.2" width="100" height=".5" fill="#6f4c2f" opacity=".35"/>
+      <rect x="71.4" y="2.6" width="25.2" height="14.2" rx="1" fill="#b99f80" opacity=".45"/>
+      <rect x="72" y="3" width="24" height="13" rx="1" fill="url(#g-pane)" stroke="#fff" stroke-width="1.2"/>
       <path d="M84 3 v13 M72 9.5 h24" stroke="#fff" stroke-width="1"/>
+    </svg>
+    <!-- The kettle is on: a shelf beside her, clear of her head, and steam that rises. -->
+    <svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet">
+      <rect x="0" y="344" width="250" height="16" fill="#8a6a48" opacity=".22"/>
+      <rect x="0" y="330" width="250" height="14" rx="4" fill="#a37850"/><rect x="0" y="330" width="250" height="4" rx="2" fill="#c39a6e"/>
+      <rect x="150" y="240" width="60" height="90" rx="6" fill="#7c9a6d"/><rect x="150" y="240" width="18" height="90" rx="6" fill="#91ad82"/><path d="M180 240 q-40 -70 -64 -30 M180 240 q6 -84 40 -52 M180 240 q-8 -60 -4 -96" stroke="#5f8a57" stroke-width="10" fill="none" stroke-linecap="round"/>
+      <g transform="translate(20 0)">
+        <path d="M14 330 v-52 q0 -40 44 -40 q44 0 44 40 v52 z" fill="#d8dde0"/><path d="M26 326 v-48 q0 -26 20 -32 q-8 10 -8 32 v48 z" fill="#f3f5f6"/><rect x="38" y="226" width="40" height="14" rx="6" fill="#aab3b8"/>
+        <path d="M100 286 l34 -22 l6 12 l-40 30 z" fill="#c3cacf"/><path d="M14 270 q-30 10 0 44" stroke="#3a3a3a" stroke-width="9" fill="none" stroke-linecap="round"/>
+        <g id="steam" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round"><path d="M140 250 q-14 -22 0 -44 q14 -22 0 -44"/><path d="M162 256 q-12 -18 0 -36 q12 -18 0 -36"/></g>
+      </g>
     </svg>
   </div>
 </div>
 <div id="dim"></div>
+<div id="vignette"></div>
 <div id="window"><div id="screen"></div><div id="ring"></div></div>
 <div id="who"><div id="host"></div></div>
 <div id="scrim"></div>
@@ -79,6 +137,7 @@
 <div id="headline"></div>
 <div id="logos"></div>
 <div id="caption"></div>
+<div id="note"><div class="strip"><div class="dot"></div><div class="wave"></div><div class="time"></div></div><div class="words"></div></div>
 <div id="end"><div class="title"></div><div class="link"></div><div class="line"></div></div>
 
 <script>
@@ -90,9 +149,9 @@
 // their own buttons.
 const FORMATS = {
   vertical: {
-    full: [-108, 250, 1296, 1403], corner: [-20, 1120, 520, 563], end: [215, 900, 650, 704],
-    window: [60, 130, 880, 1060], scrim: 700, mark: [60, 50],
-    caption: [60, 1446, 960, 160, 64, 'center'], captionCorner: [490, 1262, 450, 300, 54, 'left'],
+    full: [-160, 410, 1400, 1516], corner: [-20, 1120, 520, 563], end: [215, 900, 650, 704],
+    window: [50, 130, 980, 1060], scrim: 560, mark: [60, 50],
+    caption: [60, 1436, 960, 170, 60, 'center'], captionCorner: [490, 1262, 450, 300, 54, 'left'],
     headline: [60, 110, 960, 200, 84], logo: 210, endText: [60, 430, 960, 'center', 180],
   },
   square: {
@@ -112,6 +171,9 @@ const TURN = 0.6;       // seconds a change of layout or scene takes
 const FADE = 0.3;       // seconds a new screen takes to appear
 const BOUNCE = 1.2;     // seconds a mood's bounce of joy lasts
 const POINT = 0.7;      // seconds a screen is shown whole before the ring picks out its point
+const STRIDE = 1.8;     // her steps a second on the `walk` scene
+const BARS = 36;        // bars of the recorder's wave over what she dictates
+const PUSH = 0.035;     // how much closer the screen has come by the time she turns away from it
 // Her skin, a step darker and warmer than the rig's palette, which reads pale against a bright scene.
 const SKIN = { skin: '#E9C3A6', skinShade: '#CFA385', skinDeep: '#B5856A', skinLight: '#F4D8C1' };
 
@@ -120,16 +182,48 @@ const smooth = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 *
 const lerp = (a, b, k) => a + (b - a) * k;
 const place = (el, r) => Object.assign(el.style, { left: r[0] + 'px', top: r[1] + 'px', width: r[2] + 'px', height: r[3] + 'px' });
 
-let C, F, who, clock = 0, current = -1, screens = [], rows = [], ended = false;
+let C, F, who, clock = 0, current = -1, screens = [], rows = [], passing = [], ended = false;
 const bounces = {};                 // each mood's bounce as the narrator defines it
+
+// The park going by, drawn in the frame's own pixels so that a tree is as
+// round on a wide frame as on a tall one: the sky, hills, a path, and two
+// rows of trees and shrubs that frame() moves past her, the near row faster.
+function walkScene(wide, high) {
+  const u = high / 100;
+  const tree = (x, foot, size, crown) => `<g data-x="${x}" data-far="${size < 1 ? 1 : 0}">
+    <ellipse cx="${1.2 * u * size}" cy="${foot}" rx="${4.6 * u * size}" ry="${0.7 * u * size}" fill="#2f6b3c" opacity=".26"/>
+    <rect x="${-0.5 * u * size}" y="${foot - 7 * u * size}" width="${u * size}" height="${7 * u * size}" fill="url(#g-trunk)"/>
+    <circle cx="${1.6 * u * size}" cy="${foot - 12 * u * size}" r="${3.2 * u * size}" fill="url(#${crown})"/>
+    <circle cx="0" cy="${foot - 10 * u * size}" r="${5 * u * size}" fill="url(#${crown})"/></g>`;
+  const shrub = (x, foot) => `<g data-x="${x}" data-far="0">
+    <ellipse cx="${2 * u}" cy="${foot + 2.1 * u}" rx="${7.4 * u}" ry="${0.8 * u}" fill="#2f6b3c" opacity=".24"/>
+    <ellipse cx="0" cy="${foot}" rx="${5 * u}" ry="${2.6 * u}" fill="url(#g-crown)"/><ellipse cx="${4 * u}" cy="${foot + 0.4 * u}" rx="${3.4 * u}" ry="${1.9 * u}" fill="url(#g-crown)"/></g>`;
+  const far = [0.04, 0.2, 0.31, 0.5, 0.66, 0.79, 0.93].map((x, n) => tree(x, 47 * u, 0.55 + 0.1 * (n % 3), 'g-crown-far'));
+  const near = [0.1, 0.42, 0.74].map((x) => tree(x, 57 * u, 1.5, 'g-crown')).concat([0.27, 0.6, 0.9].map((x) => shrub(x, 57 * u)));
+  return `<svg viewBox="0 0 ${wide} ${high}">
+    <rect width="${wide}" height="${50 * u}" fill="url(#g-sky)"/>
+    <ellipse cx="${0.78 * wide}" cy="${11 * u}" rx="${22 * u}" ry="${22 * u}" fill="url(#g-sun)"/>
+    <ellipse cx="${0.66 * wide}" cy="${47 * u}" rx="${0.62 * wide}" ry="${6 * u}" fill="url(#g-hill-far)"/>
+    <ellipse cx="${0.2 * wide}" cy="${48 * u}" rx="${0.6 * wide}" ry="${7 * u}" fill="url(#g-hill)"/>
+    <ellipse cx="${0.88 * wide}" cy="${49 * u}" rx="${0.55 * wide}" ry="${6 * u}" fill="url(#g-hill)"/>
+    <rect y="${47 * u}" width="${wide}" height="${53 * u}" fill="url(#g-grass)"/>
+    ${far.join('')}
+    <rect y="${59 * u}" width="${wide}" height="${7 * u}" fill="url(#g-path)"/>
+    <rect y="${59 * u}" width="${wide}" height="${0.35 * u}" fill="#c9b386"/>
+    <rect y="${66 * u}" width="${wide}" height="${0.6 * u}" fill="#2f6b3c" opacity=".3"/>
+    ${near.join('')}
+  </svg>`;
+}
 
 async function setup(config) {
   C = config;
   F = FORMATS[config.format];
+  const walk = document.querySelector('[data-scene=walk]');
+  walk.innerHTML = walkScene(innerWidth, innerHeight);
+  passing = [...walk.querySelectorAll('g[data-x]')];
   place($('window'), F.window);
   Object.assign($('mark').style, { left: F.mark[0] + 'px', top: F.mark[1] + 'px' });
   $('scrim').style.height = F.scrim + 'px';
-  $('scrim').style.background = 'linear-gradient(to bottom, rgba(24,24,24,0), rgba(24,24,24,.82) 55%, #181818)';
   $('host').style.width = F.full[2] + 'px';
   $('host').style.height = F.full[3] + 'px';
   place($('headline'), F.headline);
@@ -169,6 +263,14 @@ async function setup(config) {
     $('logos').appendChild(row);
     rows.push({ beat: beat, el: row });
   }
+  // What she dictates stands where the captions do.
+  const size = F.caption[4] * 0.78;
+  Object.assign($('note').style, { left: F.caption[0] + 'px', width: F.caption[2] + 'px', borderRadius: size * 0.8 + 'px',
+                                   padding: `${size * 0.7}px ${size * 0.9}px ${size * 0.8}px` });
+  Object.assign($('note').querySelector('.strip').style, { gap: size * 0.45 + 'px', fontSize: size * 0.62 + 'px', height: size + 'px', marginBottom: size * 0.5 + 'px' });
+  Object.assign($('note').querySelector('.dot').style, { width: size * 0.42 + 'px', height: size * 0.42 + 'px' });
+  $('note').querySelector('.words').style.fontSize = size + 'px';
+  for (let n = 0; n < BARS; n++) $('note').querySelector('.wave').appendChild(Object.assign(document.createElement('i'), { style: `width: ${size * 0.12}px` }));
   if (C.end) {
     const [x, y, w, align, size] = F.endText;
     Object.assign($('end').style, { left: x + 'px', top: y + 'px', width: w + 'px', textAlign: align });
@@ -178,7 +280,7 @@ async function setup(config) {
     $('end').querySelector('.line').style.fontSize = size * 0.185 + 'px';
   }
   await document.fonts.load('800 40px Inter');
-  Object.assign(GM_COLORS, SKIN);
+  Object.assign(GM_COLORS, SKIN, C.outfit);
   who = window.Narrators.grandma($('host'), { framing: 'half', still: true });
   who.speak(C.visemes, () => clock);
   for (const [name, mood] of Object.entries(GM_MOODS)) bounces[name] = mood.bounce;
@@ -212,6 +314,30 @@ function say(el, line) {
   el.appendChild(span);
 }
 
+// Her dictation for a beat: every word in its place from the start, so the
+// lines never move, and shown from the moment it is spoken, the newest in teal.
+function dictate(beat, t) {
+  const note = $('note'), words = note.querySelector('.words');
+  if (note.dataset.beat !== beat.id) {
+    note.dataset.beat = beat.id;
+    words.textContent = '';
+    for (const word of beat.words) words.append(Object.assign(document.createElement('span'), { textContent: word.text }), ' ');
+    note.style.top = F.caption[1] + F.caption[3] - note.offsetHeight + 'px';
+  }
+  let last = -1;
+  beat.words.forEach((word, n) => { if (word.t <= t) last = n; });
+  [...words.children].forEach((span, n) => {
+    span.style.opacity = n <= last ? 1 : 0;
+    span.style.color = n === last ? 'var(--teal)' : '#fff';
+  });
+  note.querySelector('.time').textContent = `00:${String(Math.max(0, Math.floor(t - beat.t))).padStart(2, '0')}`;
+  // The wave moves while she speaks: each bar on a rhythm of its own, low before her first word.
+  const loud = last < 0 ? 0.15 : 1, high = parseFloat(words.style.fontSize);
+  [...note.querySelector('.wave').children].forEach((bar, n) => {
+    bar.style.height = high * (0.14 + 0.72 * loud * Math.abs(Math.sin(t * (5 + n % 5) + n * 1.9)) * Math.abs(Math.sin(t * 2.3 + n * 0.4))) + 'px';
+  });
+}
+
 // The picture at `v` seconds of the video; the voice starts `lead` seconds in.
 function frame(v) {
   const t = v - C.lead;
@@ -223,8 +349,9 @@ function frame(v) {
     current = i;
     if (beat.gesture) who.play(beat.gesture);
   }
-  // The end card comes up once she has finished speaking.
-  const e = C.end ? smooth((t - C.duration - 0.15) / TURN) : 0;
+  // The end card comes up once she has finished speaking, or with the beat she says over it.
+  const over = C.beats.find((b) => b.card);
+  const e = C.end ? smooth((t - (over ? over.t : C.duration + 0.15)) / TURN) : 0;
   if (e > 0 && !ended) { ended = true; who.play('wave'); }
 
   // A mood other than `calm` bobs her upper body three times a second for as
@@ -249,14 +376,35 @@ function frame(v) {
     scene.style.opacity = follow(i, t, (b) => b.scene === scene.dataset.scene ? 1 : 0);
   const away = Math.max(k, e);
   $('world').style.transform = `scale(${1.04 + 0.05 * Math.max(0, t) / C.duration})`;
-  $('world').style.filter = away > 0.01 ? `blur(${12 * away}px)` : 'none';
-  $('dim').style.opacity = Math.max(0.5 * k, 0.86 * e);
-  $('ducks').setAttribute('transform', `translate(${6 * v} ${2 * Math.sin(v * 1.3)})`);
+  $('world').style.filter = away > 0.01 ? `blur(${16 * away}px)` : 'none';
+  // Behind a screen or the end card the scene is a dark ground, darkest at the foot where she and her words stand.
+  $('dim').style.background = `linear-gradient(to bottom, rgba(24, 24, 24, ${lerp(0.6, 0.84, e)}), rgba(24, 24, 24, .94) 60%)`;
+  $('dim').style.opacity = away;
+  $('vignette').style.opacity = 1 - away;
+  $('scrim').style.opacity = 1 - away;
+  $('ducks').setAttribute('transform', `translate(${1.2 * v} ${2 * Math.sin(v * 1.3)})`);
+  $('clouds').setAttribute('transform', `translate(${5 * v} 0)`);
+  // On a walk the park goes by from right to left, the far trees at a third of the near row's pace; each comes round again.
+  const lap = innerWidth + 0.5 * innerHeight;
+  for (const one of passing) {
+    const gone = (one.dataset.far === '1' ? 0.045 : 0.14) * innerHeight * v;
+    one.setAttribute('transform', `translate(${(((one.dataset.x * lap - gone) % lap) + lap) % lap - 0.25 * innerHeight} 0)`);
+  }
+  // Steam rises from the kettle and thins out, over and over.
+  const rise = (v * 0.5) % 1;
+  $('steam').setAttribute('transform', `translate(0 ${-26 * rise})`);
+  $('steam').setAttribute('opacity', 0.7 * Math.sin(Math.PI * rise));
 
   // The screen: the window comes up with k; the screenshot inside slides to
   // the beat's point, then the ring picks it out and dims the rest.
   $('window').style.opacity = k;
-  $('window').style.transform = `translateY(${(1 - k) * 70}px)`;
+  // While she stays beside the screen it comes slowly closer, so a still is never quite still.
+  let from = i, to = i;
+  while (from > 0 && C.beats[from - 1].layout === 'corner') from--;
+  while (to + 1 < C.beats.length && C.beats[to + 1].layout === 'corner') to++;
+  const until = to + 1 < C.beats.length ? C.beats[to + 1].t : C.duration;
+  const near = beat.layout === 'corner' ? (t - C.beats[from].t) / (until - C.beats[from].t) : 0;
+  $('window').style.transform = `translateY(${(1 - k) * 70}px) scale(${1 + PUSH * Math.min(1, Math.max(0, near))})`;
   screens.forEach((s, n) => {
     // Gone once the next one is in, or a shorter picture would show the rest of this one below it.
     const next = screens[n + 1];
@@ -270,24 +418,29 @@ function frame(v) {
     const [x, y, w, h] = beat.focus;
     place($('ring'), [x * F.window[2], y * shown.high - pan(beat), w * F.window[2], h * shown.high]);
     $('ring').style.borderColor = beat.voice === 'agent' ? 'var(--violet)' : 'var(--teal)';
-    $('ring').style.boxShadow = `0 0 0 3000px rgba(24, 24, 24, ${0.6 * on})`;
+    $('ring').style.boxShadow = `0 0 0 3000px rgba(24, 24, 24, ${0.5 * on})`;
   }
 
   // Her frame goes from one layout's place to the next; the figure inside is scaled to fill it.
   const at = F.full.map((x, n) => lerp(lerp(x, F.corner[n], k), F.end[n], e));
+  // On a walk she rises and falls with her steps, beside a screen as well, where she is small.
+  at[1] -= follow(i, t, (b) => b.scene === 'walk' ? 1 : 0) * (1 - e) * 0.012 * at[3] * Math.abs(Math.sin(Math.PI * STRIDE * v));
   place($('who'), at);
+  // Filling the picture she runs off its foot; small, beside a screen or on the end card, her lower edge fades into the dark ground.
+  const fade = `linear-gradient(to bottom, #000 ${lerp(100, 78, away)}%, transparent ${lerp(100.1, 99, away)}%)`;
+  Object.assign($('who').style, { maskImage: fade, webkitMaskImage: fade });
   $('host').style.transform = `scale(${at[2] / F.full[2]})`;
 
   // Text. The headline comes up as its beat is spoken and holds across beats
-  // that share it; the small mark names the product whenever no headline or
-  // end card does.
+  // that share it; the small mark names the product from the first frame
+  // until the end card does.
   const next = C.beats[i + 1];
   const same = (b) => b && b.headline === beat.headline;
   const head = !beat.headline ? 0
     : (same(C.beats[i - 1]) ? 1 : smooth((t - beat.t) / 0.3)) * (same(next) ? 1 : smooth(((next ? next.t : C.duration) - t) / 0.4));
   $('headline').textContent = beat.headline || '';
   $('headline').style.opacity = head * (1 - e);
-  $('mark').style.opacity = beat.headline || beat.logos.length ? 0 : 1 - e;
+  $('mark').style.opacity = 1 - e;
   $('mark').style.color = k > 0.5 ? '#fff' : 'var(--dark)';
 
   // A beat's logos come up one after the other as it starts and leave with it.
@@ -301,15 +454,25 @@ function frame(v) {
     });
   }
 
-  let line = '';
-  if (t <= C.duration + 0.15) for (const c of C.captions) if (c.t <= t) line = c.text;
-  if (line === beat.headline) line = '';      // the headline is saying it
+  let line = '', since = 0;
+  if (t <= C.duration + 0.15) for (const c of C.captions) if (c.t <= t) { line = c.text; since = c.t; }
+  if (line === beat.headline || beat.card) line = '';      // the headline is saying it, or the end card
+  // What she dictates is shown word by word in its own box, in the caption's
+  // place; its last words are not a caption for the pause before the next beat.
+  $('note').style.opacity = beat.words.length ? smooth((t - beat.t) / 0.3) * smooth(((next ? next.t : C.duration) - t) / 0.3) * (1 - e) : 0;
+  if (beat.words.length) { dictate(beat, t); line = ''; }
+  if (i > 0 && C.beats[i - 1].words.length && since < beat.t) line = '';
   const box = k > 0.5 ? F.captionCorner : F.caption;
   place($('caption'), box);
   Object.assign($('caption').style, { fontSize: box[4] + 'px', textAlign: box[5], justifyContent: box[5] === 'left' ? 'flex-start' : 'center',
                                       alignItems: k > 0.5 ? 'center' : 'flex-start',
                                       opacity: (1 - e) * smooth(Math.abs(2 * k - 1) * 2.5) });      // out and in again while it changes place
   say($('caption'), line);
+  $('caption').className = beat.playback ? 'playback' : '';
+  // The card is for a scene behind her words; on the dark ground beside a screen they need none.
+  const card = $('caption').firstChild;
+  if (card) Object.assign(card.style, k > 0.5 ? { background: 'none', padding: '0' }
+                                               : { background: line ? 'rgba(24, 24, 24, .9)' : 'none', padding: '.3em .62em .36em' });
   $('end').style.opacity = e;
   $('end').style.transform = `translateY(${(1 - e) * 40}px)`;
 

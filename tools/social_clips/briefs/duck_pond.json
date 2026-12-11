@@ -1,0 +1,37 @@
+{
+  "id": "duck_pond",
+  "outfit": {"cardigan": "#D9573F", "cardiganShade": "#B4402B", "cardiganLight": "#EC7A63", "dress": "#27496D", "dressShade": "#1D3853", "dressLight": "#34608D", "scarf": "#F6E7C3", "scarfDot": "#C2405A"},
+  "language": "en",
+  "voice": {
+    "name": "Eleanor",
+    "id": "2qQJWjw5XdG80GreshqG",
+    "model": "eleven_v4",
+    "settings": {
+      "stability": 0.6,
+      "similarity_boost": 0.75,
+      "style": 0,
+      "speed": 1.0
+    },
+    "filter": "deesser=i=0.5:m=0.6:f=0.5,equalizer=f=3500:t=q:w=1.2:g=-4,highshelf=f=6000:g=-4"
+  },
+  "beats": [
+    {"id": "hello", "say": "I'm building a new feature, dear.", "layout": "full", "scene": "park", "mood": "bright", "gesture": "wave", "headline": "Smart Granny. Ships from the pond."},
+    {"id": "hook", "say": "From the duck pond. With a handful of oats.", "layout": "full", "scene": "park", "mood": "bright", "headline": "Smart Granny. Ships from the pond."},
+    {"id": "dictate", "say": "Right, Lotti. I want documents. Attach a file to a task, find it again by searching, and sync it like everything else. Recipes, letters, the boiler manual.", "layout": "full", "scene": "park", "dictate": true},
+    {"id": "proposal", "say": "And Lotti imagines the whole feature.", "layout": "corner", "scene": "park", "ui": "task_agent_suggestions_mobile_dark.png", "focus": [0.012, 0.09, 0.976, 0.1], "voice": "agent"},
+    {"id": "shape", "say": "A title, a description, a checklist.", "layout": "corner", "scene": "park", "ui": "task_agent_suggestions_mobile_dark.png", "focus": [0.012, 0.09, 0.976, 0.278], "voice": "agent"},
+    {"id": "forgot", "say": "Then it asks what I left out. How big may a file be?", "layout": "corner", "scene": "park", "ui": "task_agent_suggestions_mobile_dark.png", "focus": [0.05, 0.612, 0.9, 0.08], "voice": "agent"},
+    {"id": "ask", "say": "Good question. Yes, add it.", "layout": "corner", "scene": "park", "mood": "proud", "ui": "task_agent_suggestions_mobile_dark.png", "focus": [0.03, 0.572, 0.94, 0.262], "voice": "user"},
+    {"id": "handoff", "say": "Then it writes the prompt for my coding agent.", "layout": "corner", "scene": "park", "ui": "ai_skills_mobile_dark.png", "focus": [0.01, 0.73, 0.98, 0.265], "voice": "agent"},
+    {"id": "cutaway", "say": "Paste. Send. More oats, ducks?", "layout": "full", "scene": "park", "mood": "delighted", "gesture": "openBoth", "headline": "Lotti specs it. The agent builds it."},
+    {"id": "payoff", "say": "One bag of oats later, there's a pull request.", "layout": "corner", "scene": "park", "ui": "task_agent_expanded_mobile_dark.png", "focus": [0.03, 0.27, 0.94, 0.19], "voice": "agent"},
+    {"id": "ticked", "say": "And Lotti ticks off what's built.", "layout": "corner", "scene": "park", "ui": "task_agent_expanded_mobile_dark.png", "focus": [0.02, 0.6, 0.96, 0.31], "voice": "agent"},
+    {"id": "closer", "say": "I fed the ducks. Lotti fed the agent.", "layout": "full", "scene": "park", "mood": "proud", "gesture": "thumbs"},
+    {"id": "card", "say": "Lotti. Free, and open source.", "layout": "full", "scene": "park", "card": true}
+  ],
+  "end": {
+    "title": "Lotti",
+    "link": "github.com/matthiasn/lotti",
+    "line": "Privacy-focused · local-first · your choice of AI\nOpen source · iOS, macOS, Android and Linux"
+  }
+}

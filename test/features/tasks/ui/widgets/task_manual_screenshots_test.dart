@@ -835,6 +835,12 @@ void main() {
           findsOneWidget,
         );
         expect(find.text(messages.aiCardShowLess), findsOneWidget);
+        if (clipStoryActive) {
+          // A clip's narrator says what has been ticked off, so its
+          // checklist shows every item, the done ones among them.
+          await tester.tap(find.text(messages.taskStatusAll));
+          await settleFrames(tester, 8);
+        }
         await captureScreenshot(
           tester,
           'task_agent_expanded_${viewport}_$theme',

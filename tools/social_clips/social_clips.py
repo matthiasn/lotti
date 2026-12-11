@@ -7,8 +7,8 @@
     ... --still 12.5               # one PNG of that second of the video, to judge a layout
 
 The brief is a list of beats: what Lotti the grandmother says, whether she
-fills the frame or stands beside a Lotti screen, her mood, a gesture, and the
-part of the screen she is talking about.
+fills the frame or stands beside a Lotti screen, her mood, a gesture, the
+part of the screen she is talking about, and whether she is dictating.
 Four steps, each a file in build/social_clips/<id>/:
 
 1. voice     ElevenLabs reads all beats in one take, with character timestamps
@@ -49,12 +49,18 @@ MANUAL = "https://pub-3df7bcf4b8ca493fa6acea182d69d9c7.r2.dev/manual/screenshots
 
 FORMATS = {"vertical": (1080, 1920), "square": (1080, 1080), "landscape": (1920, 1080)}
 LAYOUTS = ("full", "corner")
-SCENES = ("park", "home")
+CLOTHES = ("dress", "dressShade", "dressLight", "cardigan", "cardiganShade", "cardiganLight", "scarf", "scarfDot")
+SCENES = ("park", "walk", "home")      # `walk` is the park going by: she is on her way
 VOICES = ("user", "agent")      # whose doing a ring points out: teal for the user's hand, violet for the agent's
 LEAD_IN = 0.4       # seconds of picture before the first word
 TAIL = 0.8          # and after the last
 END_CARD = 3.2      # or this long, when the brief has an end card
+CARD_TAIL = 1.2     # or this long, when she speaks over the end card
 CAPTION = 46        # characters a caption holds: two lines at the size the stage sets it
+# The voice at the loudness the platforms play at, so a clip is not quieter than its neighbours in a feed.
+LOUDNESS = "loudnorm=I=-14:TP=-1.5:LRA=11"
+# A phone's small speaker: no bass, little treble, each cut twice over for a steep edge, and the level it loses made up.
+PHONE = ("highpass=f=450", "highpass=f=450", "lowpass=f=3000", "lowpass=f=3000", "volume=1.5")
 
 
 def above(name: str) -> Path | None:
@@ -82,6 +88,10 @@ def problems(brief: dict, moods: tuple, gestures: tuple) -> list[str]:
     beats = brief.get("beats") or []
     if not beats:
         out.append("beats: at least one")
+    outfit = brief.get("outfit", {})
+    if not (isinstance(outfit, dict) and all(k in CLOTHES and isinstance(v, str) and re.fullmatch(r"#[0-9A-Fa-f]{6}", v)
+                                             for k, v in outfit.items())):
+        out.append(f"outfit: colours like #8E5BA8 for any of {', '.join(CLOTHES)}")
     end = brief.get("end")
     if end is not None and not (isinstance(end, dict) and isinstance(end.get("title"), str) and end["title"].strip()):
         out.append("end: a card with at least a title")
@@ -113,7 +123,28 @@ def problems(brief: dict, moods: tuple, gestures: tuple) -> list[str]:
             out.append(f"{at}: focus is [left, top, width, height] as shares of the screenshot, 0 to 1")
         if beat.get("voice", "user") not in VOICES:
             out.append(f"{at}: voice is one of {', '.join(VOICES)}")
+        if "dictate" in beat and (beat["dictate"] is not True or beat.get("layout") != "full"):
+            out.append(f"{at}: dictate is true, on a full beat")
+        if "playback" in beat and (beat["playback"] is not True or beat.get("layout") != "corner"):
+            out.append(f"{at}: playback is true, on a corner beat")
+        if "card" in beat and (beat["card"] is not True or n + 1 < len(beats) or end is None):
+            out.append(f"{at}: card is true, on the last beat of a brief with an end card")
     return out
+
+
+def dictation(text: str, say: str, time_of, start: int = 0) -> tuple[list[dict], int]:
+    """A beat's words, each with the moment it is spoken, and where the beat ends in `text`.
+
+    `text` is the whole take and `say` the beat's line, found from `start` on
+    whatever white space the take put between its words. Nothing found is an
+    empty list: the take does not hold the line as the brief has it.
+    """
+    found = re.compile(r"\s+".join(re.escape(word) for word in say.split())).search(text, start)
+    if not found:
+        return [], start
+    words = [{"t": round(time_of(m.start()), 3), "text": m.group()} for m in re.finditer(r"\S+", text[:found.end()])
+             if m.start() >= found.start()]
+    return words, found.end()
 
 
 def captions(text: str, time_of, limit: int = CAPTION) -> list[dict]:
@@ -180,14 +211,52 @@ def screen(ref: str, brief_dir: Path, cache: Path) -> str:
     return kept.as_uri()
 
 
-def stage_config(brief: dict, timing: dict, lips: dict, screens: dict[str, str], lines: list[dict]) -> dict:
-    """What stage.html needs: every beat with the moment it starts, the mouth shapes, the captions, the end card."""
+def stage_config(brief: dict, timing: dict, lips: dict, screens: dict[str, str], lines: list[dict],
+                 dictated: dict[str, list[dict]] | None = None) -> dict:
+    """What stage.html needs: every beat with the moment it starts, the mouth shapes, the captions, the end card, her clothes.
+
+    `dictated` holds, by beat id, the words of each beat she dictates.
+    """
     starts = {cue["step"]: cue["t"] for cue in timing["cues"]}
     beats = [{**{k: v for k, v in b.items() if k != "say"}, "t": starts[b["id"]], "ui": screens.get(b.get("ui")),
+              "words": (dictated or {}).get(b["id"], []),
               "logos": [{**logo, "image": screens[logo["image"]]} for logo in b.get("logos", [])]}
              for b in brief["beats"]]
-    return {"lead": LEAD_IN, "duration": timing["duration"], "beats": beats,
-            "visemes": lips["visemes"], "captions": lines, "end": brief.get("end")}
+    config = {"lead": LEAD_IN, "duration": timing["duration"], "beats": beats}
+    return {**config, "visemes": listening(lips["visemes"], playbacks(config)), "captions": lines, "end": brief.get("end"), "outfit": brief.get("outfit", {})}
+
+
+def tail(config: dict) -> float:
+    """Seconds of picture after her last word: the end card's, unless she has spoken over it."""
+    if not config["end"]:
+        return TAIL
+    return CARD_TAIL if any(b.get("card") for b in config["beats"]) else END_CARD
+
+
+def playbacks(config: dict) -> list[tuple[float, float]]:
+    """From when to when, in seconds of the voice, Lotti reads aloud: each `playback` beat, up to the next beat."""
+    beats = config["beats"]
+    return [(b["t"], beats[n + 1]["t"] if n + 1 < len(beats) else config["duration"])
+            for n, b in enumerate(beats) if b.get("playback")]
+
+
+def listening(visemes: list[dict], spans: list[tuple[float, float]]) -> list[dict]:
+    """Her mouth shapes without the ones for what Lotti reads aloud: she listens with her mouth at rest."""
+    out = [v for v in visemes if not any(a <= v["t"] < b for a, b in spans)]
+    out += [{"t": a, "shape": "X"} for a, _ in spans]
+    return sorted(out, key=lambda v: v["t"])
+
+
+def sound(lead: float, spans: list[tuple[float, float]] = ()) -> str:
+    """The ffmpeg filter for her voice: evened out, starting `lead` seconds in, then silence to the end.
+
+    loudnorm leaves holes in the timestamps where it passes silence on, and a player that ignores
+    them plays her voice early, ahead of her mouth. The resampler fills each hole with real silence.
+    Over each of `spans`, where Lotti reads aloud, the voice is narrowed to what a phone's speaker gives.
+    """
+    phone = "".join(f",{band}:enable='between(t,{a + lead:.3f},{b + lead:.3f})'"
+                    for a, b in spans for band in PHONE)
+    return f"{LOUDNESS},adelay={round(lead * 1000)}:all=1,aresample=async=1:first_pts=0{phone},apad"
 
 
 def render(config: dict, fmt: str, audio: Path, out: Path, narrator: Path, fps: int, still: float | None) -> None:
@@ -195,7 +264,7 @@ def render(config: dict, fmt: str, audio: Path, out: Path, narrator: Path, fps: 
     from playwright.sync_api import sync_playwright
 
     width, height = FORMATS[fmt]
-    frames = math.ceil((config["lead"] + config["duration"] + (END_CARD if config["end"] else TAIL)) * fps)
+    frames = math.ceil((config["lead"] + config["duration"] + tail(config)) * fps)
     errors: list[str] = []
     with sync_playwright() as p:
         # The stage reads the app's font from assets/, which a file: page may only do with this off.
@@ -214,7 +283,7 @@ def render(config: dict, fmt: str, audio: Path, out: Path, narrator: Path, fps: 
         else:
             ffmpeg = subprocess.Popen(
                 ["ffmpeg", "-v", "error", "-y", "-f", "image2pipe", "-framerate", str(fps), "-c:v", "png", "-i", "-",
-                 "-i", str(audio), "-af", f"adelay={round(config['lead'] * 1000)}:all=1,apad", "-t", f"{frames / fps:.3f}",
+                 "-i", str(audio), "-af", sound(config["lead"], playbacks(config)), "-ar", "48000", "-t", f"{frames / fps:.3f}",
                  "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "18", "-c:a", "aac", "-b:a", "192k",
                  "-movflags", "+faststart", str(out)], stdin=subprocess.PIPE)
             for n in range(frames):
@@ -274,7 +343,14 @@ def main() -> int:
     screens = {ref: screen(ref, args.brief.parent, folder / "ui") for ref in pictures}
     alignment = json.loads((folder / f"{brief['id']}.alignment.json").read_text())
     lines = captions(alignment["text"], lambda i: analyse.char_time(alignment, i))
-    config = stage_config(brief, timing, lips, screens, lines)
+    dictated, at = {}, 0
+    for beat in brief["beats"]:
+        words, at = dictation(alignment["text"], beat["say"], lambda i: analyse.char_time(alignment, i), at)
+        if beat.get("dictate"):
+            if not words:
+                sys.exit(f"beat {beat['id']}: the take does not hold its words as the brief has them")
+            dictated[beat["id"]] = words
+    config = stage_config(brief, timing, lips, screens, lines, dictated)
     name = f"{brief['id']}_{args.format}"
     out = folder / (f"{name}_{args.still:g}s.png" if args.still is not None else f"{name}.mp4")
     render(config, args.format, folder / timing["audio"], out, found / "narrator", args.fps, args.still)
