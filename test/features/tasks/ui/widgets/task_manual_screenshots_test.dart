@@ -24,6 +24,7 @@ import 'package:lotti/classes/ai_response_type.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/journal_page_state.dart';
+import 'package:lotti/classes/pull_request_data.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/fts5_db.dart';
@@ -44,6 +45,10 @@ import 'package:lotti/features/demo/seed/demo_world_ai.dart';
 import 'package:lotti/features/design_system/components/headers/tab_section_header.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/github/service/pull_request_service.dart';
+import 'package:lotti/features/github/state/github_providers.dart';
+import 'package:lotti/features/github/ui/pull_request_row.dart';
+import 'package:lotti/features/github/ui/task_pull_requests_section.dart';
 import 'package:lotti/features/journal/repository/clipboard_images.dart';
 import 'package:lotti/features/journal/state/journal_page_controller.dart';
 import 'package:lotti/features/journal/state/journal_page_scope.dart';
@@ -74,6 +79,7 @@ import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/logic/health_import.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
+import 'package:lotti/providers/project_lookup_providers.dart';
 import 'package:lotti/services/editor_state_service.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/link_service.dart';
@@ -97,6 +103,8 @@ import '../../../agents/test_data/change_set_factories.dart';
 import '../../../agents/test_data/entity_factories.dart';
 import '../../../companion/companion_overrides.dart';
 import '../../../daily_os_next/screenshot_harness.dart';
+import '../../../github/pull_request_fixtures.dart';
+import '../../../projects/test_utils.dart';
 import '../../../tts/test_utils.dart';
 import '../../shown_items_stub.dart';
 import '../pages/task_details_page_test_helpers.dart';
@@ -803,6 +811,66 @@ void main() {
         );
       });
 
+      // A clip follows the pull request its coding agent opened: on the
+      // task's own page, while its checks run, once they passed, and merged.
+      if (clipStoryActive && device.isPhone) {
+        for (final MapEntry(key: state, value: snapshot)
+            in _clipPullRequestStates.entries) {
+          testWidgets('$viewport clip task pull request $state — $theme', (
+            tester,
+          ) async {
+            final taskId = world.orbitalHabitatTask.meta.id;
+            registerFallbackValue(prEntry(clock: {'a': 1}));
+            final service = MockPullRequestService();
+            when(() => service.refresh(any())).thenAnswer(
+              (_) async => PullRequestRefreshed(snapshot),
+            );
+            await _pumpTaskSurface(
+              tester,
+              device: device,
+              brightness: brightness,
+              world: world,
+              pageController: pageController,
+              journalRepository: journalRepository,
+              surface: TaskDetailsPage(taskId: taskId),
+              extraOverrides: [
+                taskPullRequestsProvider(taskId).overrideWithValue([
+                  prEntry(clock: {'a': 1}, snapshot: snapshot),
+                ]),
+                pullRequestServiceProvider.overrideWithValue(service),
+                pullRequestHoldersProvider.overrideWith(
+                  (ref, pr) => Stream.value(const <String>{}),
+                ),
+              ],
+            );
+            final section = find.byType(TaskPullRequestsSection);
+            final scrollable = find.byType(Scrollable).first;
+            await tester.scrollUntilVisible(
+              section,
+              420,
+              scrollable: scrollable,
+            );
+            await settleFrames(tester, 6);
+            // The card at one height in every state, so the clip's picture
+            // holds still while the pull request's status changes.
+            final position = tester.state<ScrollableState>(scrollable).position;
+            position.jumpTo(
+              (position.pixels + tester.getTopLeft(section).dy - 440).clamp(
+                position.minScrollExtent,
+                position.maxScrollExtent,
+              ),
+            );
+            await settleFrames(tester, 6);
+            expect(find.byType(PullRequestRow), findsOneWidget);
+            await captureScreenshot(
+              tester,
+              'task_pull_request_${state}_${viewport}_$theme',
+              subdir: 'manual',
+            );
+          });
+        }
+      }
+
       testWidgets('$viewport task agent expanded — $theme', (tester) async {
         await _pumpTaskSurface(
           tester,
@@ -1397,6 +1465,44 @@ TaskDueViewCounts _manualDueViewCounts(ManualDemoWorld world) {
   );
 }
 
+/// The project a clip's story puts its task in, or the label of a task with
+/// none when the story names no project.
+final String _clipProject = clipStoryText('No project');
+
+/// The pull request of a clip's story as GitHub showed it at each moment the
+/// clip looks at it, opened half an hour before the captures' fixed now.
+final Map<String, PullRequestSnapshot> _clipPullRequestStates = () {
+  final opened = manualDemoNow.toUtc().subtract(const Duration(minutes: 30));
+  final open = prSnapshot(
+    title: clipStoryText('Track pull requests'),
+    createdAt: opened,
+  ).copyWith(additions: 412, deletions: 38, changedFiles: 9);
+  const passed = PullRequestChecks(
+    rollup: PullRequestCheckRollup.passing,
+    total: 12,
+    passed: 12,
+  );
+  return {
+    'running': open.copyWith(
+      checks: const PullRequestChecks(
+        rollup: PullRequestCheckRollup.pending,
+        total: 12,
+        passed: 7,
+        pending: 5,
+      ),
+    ),
+    'passed': open.copyWith(
+      checks: passed,
+      mergeability: PullRequestMergeability.clean,
+    ),
+    'merged': open.copyWith(
+      status: PullRequestStatus.merged,
+      checks: passed,
+      mergedAt: opened.add(const Duration(minutes: 20)),
+    ),
+  };
+}();
+
 Future<void> _pumpTaskSurface(
   WidgetTester tester, {
   required ScreenshotDevice device,
@@ -1490,6 +1596,16 @@ Future<void> _pumpTaskSurface(
               ),
             ),
             if (clipStoryActive) ...[
+              // A story that names a project puts its task in it.
+              if (_clipProject != 'No project')
+                projectForTaskProvider(
+                  world.orbitalHabitatTask.meta.id,
+                ).overrideWith(
+                  (ref) async => makeTestProject(
+                    id: 'clip-project',
+                    title: _clipProject,
+                  ),
+                ),
               ...clipCompanionOverrides(),
               ttsEngineProvider.overrideWithValue(FakeTtsEngine()),
               ttsAudioPlayerProvider.overrideWithValue(FakeTtsAudioPlayer()),

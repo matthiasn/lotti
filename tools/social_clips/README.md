@@ -31,6 +31,12 @@ the same brief gives the same video. A script that has not changed is not sent
 to ElevenLabs again. The voice is brought towards -14 LUFS as the video is
 written, the loudness the platforms play at.
 
+The mouth shapes come from [Rhubarb Lip Sync](https://github.com/DanielSWolf/rhubarb-lip-sync),
+which listens to the voice. It must be on the PATH or named in `RHUBARB`:
+without it a render stops before anything is sent to ElevenLabs. There is no
+guessing the mouth from the text. Only `--placeholder`, whose tones are not
+speech, moves the mouth by loudness.
+
 The narrator, the ElevenLabs call and the lip sync are not copied here. They
 are used in place from `../enablement_workshop/elearning` (`narrator/grandma`,
 `tools/narrate.py`, `tools/analyse.py`); `ELEARNING_DIR` names another
@@ -59,6 +65,7 @@ as the narrator has it. A beat:
 | `gesture` | played once as the beat starts: `wave`, `openBoth`, `thumbs`, … |
 | `dictate` | `true` on a `full` beat: what she says is what she tells Lotti. Her words come up one by one under a recorder's strip as she speaks them, in the caption's place. |
 | `playback` | `true` on a `corner` beat: Lotti reads this line aloud, not she. It is spoken in the same take, sounds as from a phone's speaker, and is captioned in the agent's violet; her mouth rests while she listens. |
+| `frames` | on a `corner` beat: the folder of pictures the app drew of this screen, one for every frame (see "A screen that moves"). `ui` stays the still a placeholder run shows. |
 | `card` | `true` on the last beat: the end card comes up as she starts it, so she says its line over it and the clip does not end in silence |
 
 A line that changes layout or focus half way is two beats (`proposal` and
@@ -84,16 +91,18 @@ the demo world's English wording to the clip's (`stories/walk_in_the_park.json`
 turns the habitat inspection into the knitting club's sign-up sheet,
 `stories/birthday_party.json` into a grandson's birthday party, and
 `stories/duck_pond.json` into task documents for Lotti itself, which Lotti
-writes and updates; each has a brief of the same name). The task, recorder,
-summary card and task document screenshot suites read it from
-`LOTTI_CLIP_STORY` (no other suite does) and draw the same
-screens with those words, into the clip's `ui` folder:
+writes and updates; each has a brief of the same name). A brief that tells
+another's story names it in `story`: `briefs/duck_pond_full_circle.json` takes
+the duck pond's on to the pull request coming back. The task, recorder,
+summary card and task document screenshot suites read the story from
+`LOTTI_CLIP_STORY` (no other suite does) and draw the same screens with those
+words, into the clip's `ui` folder:
 
 ```sh
 export LOTTI_CLIP_STORY=$PWD/tools/social_clips/stories/walk_in_the_park.json
 export LOTTI_SCREENSHOT_DIR=$PWD/build/social_clips/walk_in_the_park/ui
 fvm flutter test test/features/tasks/ui/widgets/task_manual_screenshots_test.dart \
-  --name "mobile task (agent suggestions|agent expanded|AI skills) — dark"
+  --name "mobile (task (agent suggestions|agent expanded|AI skills)|clip task pull request \w+) — dark"
 fvm flutter test \
   test/features/speech/ui/widgets/recording/audio_recording_manual_screenshots_test.dart --plain-name mobile
 fvm flutter test test/features/agents/ui/ai_summary_card/screenshots_test.dart \
@@ -102,16 +111,42 @@ fvm flutter test test/features/documents/ui/task_document_page_manual_screenshot
   --name "mobile clip task document page — dark"
 ```
 
-The last one is a task document as the agent left it, in the story's words
-(`task_document_clip_page_mobile_dark.png`); task documents are behind the
-`enable_task_documents` flag in the app. The one before it is the stage the companion's bust opens, where she reads the
-task's summary aloud (`pro_manual_clip-stage_dark.png`): the screen for a
-`playback` beat. With a clip story the task's own captures show her too: her
-bust on the summary card and, on its right, the button that reads the summary
-aloud. In every clip capture she is drawn as the narrator is, in the pitch
-videos' outfit and with their blue eyes (`clipCompanionOverrides`); the app's
-own default is brown. The companion is behind the `enable_companion` flag in the
-app.
+What a story adds to the task's captures:
+
+- **Her on the summary card.** Her bust on the card and, on its right, the
+  button that reads the summary aloud. In every clip capture she is drawn as
+  the narrator is, in the pitch videos' outfit and with their blue eyes
+  (`clipCompanionOverrides`); the app's own default is brown. The companion is
+  behind the `enable_companion` flag in the app.
+- **A project.** A story that words `No project` puts the task in a project of
+  that name, so the breadcrumb reads `Lotti / Documents`.
+- **A pull request on the task's page**, titled by the story's wording of
+  `Track pull requests`: while its checks run, once they passed, and merged
+  (`task_pull_request_<state>_mobile_dark.png`), the page held at one height.
+
+The summary card suite draws the stage her bust opens
+(`pro_manual_clip-stage_dark.png`), and the document suite a task document as
+the agent left it (`task_document_clip_page_mobile_dark.png`); task documents
+are behind the `enable_task_documents` flag in the app.
+
+### A screen that moves
+
+On a `playback` beat the app's own figure reads the line, so that screen is
+not a still: the app draws it once for every frame of the clip. A beat names
+the folder in `frames`, and the beats after it that name the same folder run
+on from it (she listens, then she is seen reacting). It takes two passes,
+because the pictures follow the voice:
+
+1. Render. The voice and its mouth shapes are made, the tool writes
+   `ui/<frames>.json` (how many pictures, when she speaks, which shapes), and
+   stops with the command for the next step.
+2. Run that command. `pro clip companion speaking dark` opens her stage, has
+   the player speak with the playhead on each frame's moment and her mouth on
+   Rhubarb's shapes, and writes `ui/<frames>/0001.png` onwards.
+3. Render again.
+
+A new take changes the count, and the render stops until the pictures are
+drawn again. Nothing on a moving screen is ringed.
 
 A beat then names the capture, e.g. `"ui": "task_agent_suggestions_mobile_dark.png"`.
 A story changes words only: the task keeps the demo task's shape (its chips,
@@ -132,9 +167,9 @@ drops out of the story without a warning, so look at the captures.
   shared gradients and contact shadows, not painted or photographed; trees
   pass on `walk`, clouds, ducks and the kettle's steam move, and the screen
   beside her comes slowly closer.
-- The companion on the stage is a still: her mouth does not move while the
-  summary is read, and the reading is the narrator's own voice narrowed to a
-  phone's speaker, not the app's voice.
+- What the app's figure reads aloud is the narrator's own voice narrowed to a
+  phone's speaker, not the app's voice, and her mouth takes Rhubarb's shapes
+  for it, not the ones the app works out from its own clip.
 - The recorder's strip over a dictation is drawn by the stage, not captured
   from the app, and its wave follows no sound.
 - There is no music.
