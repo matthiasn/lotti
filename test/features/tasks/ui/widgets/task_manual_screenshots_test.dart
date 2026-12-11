@@ -66,6 +66,8 @@ import 'package:lotti/features/tasks/ui/task_form.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_action_bar.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_page_guide.dart';
 import 'package:lotti/features/tasks/util/due_date_utils.dart';
+import 'package:lotti/features/tts/state/tts_audio_player.dart';
+import 'package:lotti/features/tts/state/tts_engine_provider.dart';
 import 'package:lotti/features/user_activity/state/user_activity_service.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations.dart';
@@ -78,6 +80,7 @@ import 'package:lotti/services/link_service.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/services/time_service.dart';
 import 'package:lotti/themes/legacy_material_bridge.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -92,7 +95,9 @@ import '../../../../test_utils/fake_journal_page_controller.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../agents/test_data/change_set_factories.dart';
 import '../../../agents/test_data/entity_factories.dart';
+import '../../../companion/companion_overrides.dart';
 import '../../../daily_os_next/screenshot_harness.dart';
+import '../../../tts/test_utils.dart';
 import '../../shown_items_stub.dart';
 import '../pages/task_details_page_test_helpers.dart';
 
@@ -1475,9 +1480,20 @@ Future<void> _pumpTaskSurface(
               true,
             ).overrideWith(() => pageController),
             taskAgentServiceProvider.overrideWithValue(MockTaskAgentService()),
+            // A clip shows her beside the summary, with the button that
+            // reads it aloud; the manual shows the card without either.
             configFlagProvider.overrideWith(
-              (ref, flagName) => Stream.value(false),
+              (ref, flagName) => Stream.value(
+                clipStoryActive &&
+                    (flagName == enableCompanionFlag ||
+                        flagName == enableAiSummaryTtsFlag),
+              ),
             ),
+            if (clipStoryActive) ...[
+              ...clipCompanionOverrides(),
+              ttsEngineProvider.overrideWithValue(FakeTtsEngine()),
+              ttsAudioPlayerProvider.overrideWithValue(FakeTtsAudioPlayer()),
+            ],
             // The smart views count the world itself, against the same
             // fixed "now" every capture renders at.
             taskDueViewCountsProvider.overrideWith(

@@ -45,6 +45,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../helpers/clip_story.dart';
 import '../../../../test_utils/material_ui_finders.dart';
+import '../../../companion/companion_overrides.dart';
 import '../../../daily_os_next/screenshot_harness.dart';
 import '../../test_data/entity_factories.dart';
 import 'test_bench.dart';
@@ -258,6 +259,7 @@ Future<void> _capture(
           resolvedSetup: _resolvedSetup,
           enableSummaryTts: true,
           enableCompanion: companion,
+          extraOverrides: [if (clipStoryActive) ...clipCompanionOverrides()],
           isRunning: mode == _Mode.running,
           mediaQueryData: MediaQueryData(
             size: device.size,

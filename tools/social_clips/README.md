@@ -102,7 +102,11 @@ fvm flutter test test/features/agents/ui/ai_summary_card/screenshots_test.dart \
 
 The last one is the stage the companion's bust opens, where she reads the
 task's summary aloud (`pro_manual_clip-stage_dark.png`): the screen for a
-`playback` beat. The companion is behind the `enable_companion` flag in the
+`playback` beat. With a clip story the task's own captures show her too: her
+bust on the summary card and, on its right, the button that reads the summary
+aloud. In every clip capture she is drawn as the narrator is, in the pitch
+videos' outfit and with their blue eyes (`clipCompanionOverrides`); the app's
+own default is brown. The companion is behind the `enable_companion` flag in the
 app.
 
 A beat then names the capture, e.g. `"ui": "task_agent_suggestions_mobile_dark.png"`.

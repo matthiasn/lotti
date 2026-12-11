@@ -19,7 +19,7 @@
     {"id": "capture", "say": "I just tell Lotti.", "layout": "full", "scene": "walk"},
     {"id": "dictate", "say": "Right. The knitting club. People keep ringing me to sign up, so we need a sheet on the website. Their name, which Thursday, a thank-you after. Oh, and a list I can print.", "layout": "full", "scene": "walk", "dictate": true},
     {"id": "proposal", "say": "A few steps later, there's my task.", "layout": "corner", "scene": "walk", "ui": "task_agent_suggestions_mobile_dark.png", "focus": [0.012, 0.06, 0.976, 0.1], "voice": "agent"},
-    {"id": "readback", "say": "And Lotti reads it back to me.", "layout": "corner", "scene": "walk", "ui": "task_agent_suggestions_mobile_dark.png", "focus": [0.03, 0.345, 0.94, 0.15], "voice": "agent"},
+    {"id": "readback", "say": "And Lotti reads it back to me.", "layout": "corner", "scene": "walk", "ui": "task_agent_suggestions_mobile_dark.png", "focus": [0.04, 0.347, 0.92, 0.072], "voice": "agent"},
     {"id": "aloud", "say": "The sign-up sheet needs a name, a choice of Thursdays, and a thank-you message.", "layout": "corner", "scene": "walk", "ui": "pro_manual_clip-stage_dark.png", "focus": [0.18, 0.13, 0.64, 0.5], "voice": "agent", "playback": true},
     {"id": "me", "say": "Oh! That's me in there. Nice cardigan.", "layout": "corner", "scene": "walk", "mood": "delighted", "ui": "pro_manual_clip-stage_dark.png", "focus": [0.18, 0.13, 0.64, 0.5], "voice": "user"},
     {"id": "message", "say": "Then one more little message:", "layout": "corner", "scene": "walk", "ui": "task_agent_suggestions_mobile_dark.png", "focus": [0.535, 0.932, 0.125, 0.062], "voice": "user"},
