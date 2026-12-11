@@ -83,10 +83,10 @@ talks about a task of her own tells its story: a file in `stories/` that maps
 the demo world's English wording to the clip's (`stories/walk_in_the_park.json`
 turns the habitat inspection into the knitting club's sign-up sheet,
 `stories/birthday_party.json` into a grandson's birthday party, and
-`stories/duck_pond.json` into a documents feature for Lotti itself; each has
-a brief of the same name). The
-task and recorder screenshot suites read it from `LOTTI_CLIP_STORY` (no other
-suite does) and draw the same
+`stories/duck_pond.json` into task documents for Lotti itself, which Lotti
+writes and updates; each has a brief of the same name). The task, recorder,
+summary card and task document screenshot suites read it from
+`LOTTI_CLIP_STORY` (no other suite does) and draw the same
 screens with those words, into the clip's `ui` folder:
 
 ```sh
@@ -98,9 +98,13 @@ fvm flutter test \
   test/features/speech/ui/widgets/recording/audio_recording_manual_screenshots_test.dart --plain-name mobile
 fvm flutter test test/features/agents/ui/ai_summary_card/screenshots_test.dart \
   --name "pro clip companion stage dark"
+fvm flutter test test/features/documents/ui/task_document_page_manual_screenshots_test.dart \
+  --name "mobile clip task document page — dark"
 ```
 
-The last one is the stage the companion's bust opens, where she reads the
+The last one is a task document as the agent left it, in the story's words
+(`task_document_clip_page_mobile_dark.png`); task documents are behind the
+`enable_task_documents` flag in the app. The one before it is the stage the companion's bust opens, where she reads the
 task's summary aloud (`pro_manual_clip-stage_dark.png`): the screen for a
 `playback` beat. With a clip story the task's own captures show her too: her
 bust on the summary card and, on its right, the button that reads the summary
