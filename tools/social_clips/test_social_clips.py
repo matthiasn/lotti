@@ -1,7 +1,10 @@
 """python3 -m unittest tools/social_clips/test_social_clips.py"""
 
+import array
 import json
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -28,7 +31,11 @@ class BriefTest(unittest.TestCase):
                               ({"scene": "moon"}, "scene"), ({"say": "  "}, "says nothing"),
                               ({"focus": [0.1, 0.2, 1.5, 0.1]}, "focus"), ({"focus": [0.1, 0.2]}, "focus"),
                               ({"voice": "narrator"}, "voice"), ({"logos": ["claude.svg"]}, "logos"),
-                              ({"logos": [{"image": "claude.svg"}]}, "logos")]:
+                              ({"logos": [{"image": "claude.svg"}]}, "logos"), ({"card": True}, "card"),
+                              ({"dictate": "yes"}, "dictate"), ({"dictate": False}, "dictate"),
+                              ({"dictate": True, "layout": "corner", "ui": "tasks/detail"}, "dictate"),
+                              ({"playback": True}, "playback"),
+                              ({"playback": "yes", "layout": "corner", "ui": "tasks/detail"}, "playback")]:
             found = clips.problems(brief(**changes), MOODS, GESTURES)
             self.assertEqual(len(found), 1, changes)
             self.assertIn("beat 1 (a)", found[0])
@@ -40,6 +47,27 @@ class BriefTest(unittest.TestCase):
             with self.subTest(end=end):
                 self.assertEqual(clips.problems({**brief(), "end": end}, MOODS, GESTURES),
                                  ["end: a card with at least a title"])
+
+    def test_she_may_dictate_on_a_full_beat_and_walk_while_she_does(self):
+        self.assertEqual(clips.problems(brief(dictate=True, scene="walk"), MOODS, GESTURES), [])
+
+    def test_she_speaks_over_the_end_card_only_on_the_last_beat(self):
+        end = {"title": "Lotti"}
+        over = {**BEAT, "id": "b", "card": True}
+        self.assertEqual(clips.problems({"id": "clip", "beats": [BEAT, over], "end": end}, MOODS, GESTURES), [])
+        for beats in ([over, BEAT], [BEAT, {**over, "card": "yes"}]):
+            with self.subTest(beats=beats):
+                found = clips.problems({"id": "clip", "beats": beats, "end": end}, MOODS, GESTURES)
+                self.assertEqual(len(found), 1)
+                self.assertIn("card", found[0])
+
+    def test_an_outfit_colours_her_clothes_and_nothing_else(self):
+        self.assertEqual(clips.problems({**brief(), "outfit": {"cardigan": "#8E5BA8", "scarfDot": "#fff3d0"}}, MOODS, GESTURES), [])
+        for outfit in ({"skin": "#8E5BA8"}, {"cardigan": "plum"}, {"cardigan": "#8E5"}, ["#8E5BA8"]):
+            with self.subTest(outfit=outfit):
+                found = clips.problems({**brief(), "outfit": outfit}, MOODS, GESTURES)
+                self.assertEqual(len(found), 1)
+                self.assertIn("outfit", found[0])
 
     def test_two_beats_cannot_share_an_id(self):
         twice = {"id": "clip", "beats": [BEAT, BEAT]}
@@ -93,6 +121,31 @@ class CaptionsTest(unittest.TestCase):
         self.assertEqual(" ".join(line for _, line in lines), text)
 
 
+class DictationTest(unittest.TestCase):
+    TAKE = "So I tell Lotti.\nThe club needs a sheet. A list I can print.\nA list, done."
+
+    def words(self, say: str, start: int = 0) -> tuple[list[tuple[int, str]], int]:
+        # Each character is spoken at its own index, so a word's time is where it starts in the take.
+        found, end = clips.dictation(self.TAKE, say, lambda i: i, start)
+        return [(w["t"], w["text"]) for w in found], end
+
+    def test_each_word_of_the_beat_has_the_moment_it_is_spoken(self):
+        words, end = self.words("The club needs a sheet. A list I can print.")
+        self.assertEqual(words, [(17, "The"), (21, "club"), (26, "needs"), (32, "a"), (34, "sheet."),
+                                 (41, "A"), (43, "list"), (48, "I"), (50, "can"), (54, "print.")])
+        self.assertEqual(self.TAKE[end:], "\nA list, done.")
+
+    def test_the_take_may_space_the_words_differently_from_the_brief(self):
+        self.assertEqual(self.words("Lotti. The  club")[0], [(10, "Lotti."), (17, "The"), (21, "club")])
+
+    def test_words_said_twice_are_found_after_the_beat_before(self):
+        _, end = self.words("A list I can print.")
+        self.assertEqual(self.words("A list,", end)[0], [(61, "A"), (63, "list,")])
+
+    def test_a_line_the_take_does_not_hold_gives_no_words_and_stays_where_it_was(self):
+        self.assertEqual(self.words("The club needs a form.", 5), ([], 5))
+
+
 class StageConfigTest(unittest.TestCase):
     def test_a_beat_gets_its_start_and_its_screen_and_loses_its_text(self):
         two = {"id": "clip", "beats": [BEAT, {**BEAT, "id": "b", "layout": "corner", "ui": "tasks/detail"}]}
@@ -103,15 +156,74 @@ class StageConfigTest(unittest.TestCase):
                                     [{"t": 0.0, "text": "Hello, dear."}])
         self.assertEqual(config["captions"], [{"t": 0.0, "text": "Hello, dear."}])
         self.assertEqual(config["end"], end)
+        self.assertEqual(config["outfit"], {})
+        dressed = clips.stage_config({**two, "outfit": {"cardigan": "#8E5BA8"}}, timing, {"visemes": []},
+                                     {"tasks/detail": "file:///x.webp"}, [])
+        self.assertEqual(dressed["outfit"], {"cardigan": "#8E5BA8"})
         self.assertEqual([(b["id"], b["t"], b["ui"]) for b in config["beats"]],
                          [("a", 0.0, None), ("b", 2.5, "file:///x.webp")])
         self.assertNotIn("say", config["beats"][0])
+        self.assertEqual([b["words"] for b in config["beats"]], [[], []])
+
+    def test_a_dictated_beat_gets_its_words(self):
+        one = {"beats": [{**BEAT, "dictate": True}]}
+        timing = {"duration": 1.0, "cues": [{"step": "a", "t": 0.0}]}
+        words = [{"t": 0.0, "text": "Hello,"}, {"t": 0.4, "text": "dear."}]
+        config = clips.stage_config(one, timing, {"visemes": []}, {}, [], {"a": words})
+        self.assertEqual(config["beats"][0]["words"], words)
+
+    def test_the_picture_after_her_last_word_is_short_when_she_has_spoken_over_the_end_card(self):
+        end = {"title": "Lotti"}
+        self.assertEqual(clips.tail({"end": None, "beats": [{"id": "a"}]}), clips.TAIL)
+        self.assertEqual(clips.tail({"end": end, "beats": [{"id": "a"}]}), clips.END_CARD)
+        self.assertEqual(clips.tail({"end": end, "beats": [{"id": "a"}, {"id": "b", "card": True}]}), clips.CARD_TAIL)
+
+    def test_while_lotti_reads_aloud_her_mouth_rests_and_the_voice_sounds_as_from_a_phone(self):
+        read = {**BEAT, "id": "b", "layout": "corner", "ui": "tasks/detail", "playback": True}
+        three = {"beats": [BEAT, read, {**BEAT, "id": "c"}]}
+        self.assertEqual(clips.problems({"id": "clip", **three}, MOODS, GESTURES), [])
+        timing = {"duration": 6.0, "cues": [{"step": "a", "t": 0.0}, {"step": "b", "t": 2.0}, {"step": "c", "t": 4.5}]}
+        lips = {"visemes": [{"t": 0.0, "shape": "X"}, {"t": 0.5, "shape": "B"}, {"t": 2.0, "shape": "C"},
+                            {"t": 3.1, "shape": "D"}, {"t": 4.5, "shape": "F"}, {"t": 5.0, "shape": "X"}]}
+        config = clips.stage_config(three, timing, lips, {"tasks/detail": "file:///x.webp"}, [])
+        self.assertEqual(clips.playbacks(config), [(2.0, 4.5)])
+        self.assertEqual([(v["t"], v["shape"]) for v in config["visemes"]],
+                         [(0.0, "X"), (0.5, "B"), (2.0, "X"), (4.5, "F"), (5.0, "X")])
+        last = {"duration": 6.0, "beats": [{"id": "a", "t": 0.0}, {"id": "b", "t": 2.0, "playback": True}]}
+        self.assertEqual(clips.playbacks(last), [(2.0, 6.0)])
+        self.assertNotIn("highpass", clips.sound(0.4))
+        for band in clips.PHONE:
+            self.assertIn(f"{band}:enable='between(t,2.400,4.900)'", clips.sound(0.4, [(2.0, 4.5)]))
 
     def test_a_beats_logos_are_given_to_the_stage_as_files_with_their_names(self):
         one = {"beats": [{"id": "send", "say": "Send.", "logos": [{"image": "logos/a.svg", "name": "A"}]}]}
         timing = {"duration": 1.0, "cues": [{"step": "send", "t": 0.0}]}
         config = clips.stage_config(one, timing, {"visemes": []}, {"logos/a.svg": "file:///ui/logos/a.svg"}, [])
         self.assertEqual(config["beats"][0]["logos"], [{"image": "file:///ui/logos/a.svg", "name": "A"}])
+
+
+class SoundTest(unittest.TestCase):
+    def test_her_voice_starts_after_the_lead_in_as_real_silence_with_no_hole_in_the_timestamps(self):
+        if not (shutil.which("ffmpeg") and shutil.which("ffprobe")):
+            self.skipTest("no ffmpeg")
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "voice.m4a"
+            # A tone, a pause, a tone: loudnorm passes the pause on as a hole in the timestamps.
+            tone = "sine=f=220:d=1,apad=pad_dur=1[a];sine=f=220:d=1[b];[a][b]concat=n=2:v=0:a=1"
+            subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", tone, "-af", clips.sound(0.4, [(2.0, 3.0)]), "-ar", "48000",
+                            "-t", "4", "-c:a", "aac", str(out)], check=True)
+            found = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries",
+                                    "packet=pts_time,duration_time", "-of", "csv=p=0", str(out)],
+                                   check=True, capture_output=True, text=True).stdout
+            pcm = subprocess.run(["ffmpeg", "-v", "error", "-i", str(out), "-ac", "1", "-ar", "48000", "-f", "s16le", "-"],
+                                 check=True, capture_output=True).stdout
+        packets = [tuple(float(x) for x in line.split(",")[:2]) for line in found.split()]
+        holes = [(a, b) for (a, length), (b, _) in zip(packets, packets[1:]) if b - a > length + 0.001]
+        self.assertEqual(holes, [])
+        samples = array.array("h", pcm)
+        self.assertAlmostEqual(len(samples) / 48000, 4.0, delta=0.05)
+        first = next(i for i, v in enumerate(samples) if abs(v) > 500) / 48000
+        self.assertAlmostEqual(first, 0.4, delta=0.03)
 
 
 if __name__ == "__main__":

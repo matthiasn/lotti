@@ -10,10 +10,13 @@
   "Run zero-gravity sardine feeder test": "Try the form on a phone",
   "Add: \"Run zero-gravity sardine feeder test\"": "Add: \"Try the form on a phone\"",
   "Pre-launch checks": "Sign-up sheet",
+  "Walk pressure seals A–F": "A choice of Thursdays",
   "Count all 37 emperor penguins": "Field for the name",
   "Route the sardine cargo pods": "Thank-you message after signing up",
   "Request Mission Control clearance": "List of names for me to print",
   "Habitat walk-through": "Sign-up sheet idea",
   "Draft launch-review prompt": "Coding prompt",
-  "Prepare a complete AI prompt for the next Mission Control review.": "Turn this task into complete instructions for a coding agent."
+  "Prepare a complete AI prompt for the next Mission Control review.": "Turn this task into complete instructions for a coding agent.",
+  "New task created from audio dictation about making task agent auto-wake optional to reduce token consumption. Eight checklist items cover the redesign workflow from implementation to PR merge. Active phase: Planning and design.": "The sign-up sheet needs a name, a choice of Thursdays and a thank-you message. What is still open is how it looks on a phone.",
+  "Task Laura": "Club helper"
 }

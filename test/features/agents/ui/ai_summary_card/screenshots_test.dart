@@ -11,6 +11,10 @@
 /// never fires `InkWell.onHover` — and the card with the companion beside the
 /// summary (`enable_companion`).
 ///
+/// A social clip names its story in `LOTTI_CLIP_STORY` (see
+/// `tools/social_clips`): the summary and the agent's name are then shown in
+/// the clip's words, and one more capture shows the stage her bust opens.
+///
 /// PNGs are written to `LOTTI_SCREENSHOT_DIR`. When only
 /// `LOTTI_CAPTURE_SCREENSHOTS=true` is set, they are written to
 /// `screenshots/task_agent_card`. Point `LOTTI_SCREENSHOT_DIR` at a fresh
@@ -39,12 +43,16 @@ import 'package:lotti/features/design_system/theme/design_system_theme.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../helpers/clip_story.dart';
 import '../../../../test_utils/material_ui_finders.dart';
 import '../../../daily_os_next/screenshot_harness.dart';
 import '../../test_data/entity_factories.dart';
 import 'test_bench.dart';
 
 const _subdir = 'task_agent_card';
+
+/// The agent's name, in a clip's own words when a clip tells its story.
+final String _agentName = clipStoryText('Task Laura');
 final _now = DateTime(2026, 7, 16, 21);
 
 // Production centers task content in a 760px column with 15px horizontal
@@ -111,7 +119,7 @@ enum _Hover { none, header }
 AgentTemplateEntity _template() => AgentDomainEntity.agentTemplate(
   id: 'template-laura',
   agentId: 'template-laura',
-  displayName: 'Task Laura',
+  displayName: _agentName,
   kind: AgentTemplateKind.taskAgent,
   modelId: 'qwen-3.5-397b-a17b',
   categoryIds: const {},
@@ -166,7 +174,7 @@ UnifiedSuggestionList _suggestions({bool withOpen = false}) =>
                 : ChangeItemStatus.rejected,
           ),
       ],
-      agentName: 'Task Laura',
+      agentName: _agentName,
     );
 
 /// Rests a real mouse pointer on [target] and lets the ink overlay settle.
@@ -195,6 +203,8 @@ Future<void> _capture(
   String summary = _summary,
   String? nameSuffix,
 }) async {
+  // A clip's story rewords the summary, as it does the agent's name.
+  final shown = clipStoryText(summary);
   // The toggle and entrance widgets are stateful. Explicitly unmount the
   // previous fixture before applying the next viewport so sequential matrix
   // captures cannot retain a prior visual state in the shared test binding.
@@ -207,7 +217,7 @@ Future<void> _capture(
       : const EdgeInsets.fromLTRB(12, 16, 12, 12);
   final automaticUpdates = mode == _Mode.scheduled || mode == _Mode.running;
   final identity = makeTestIdentity(
-    displayName: 'Task Laura',
+    displayName: _agentName,
     config: AgentConfig(automaticUpdatesEnabled: automaticUpdates),
   );
   final state =
@@ -240,7 +250,7 @@ Future<void> _capture(
       RepaintBoundary(
         key: screenshotBoundaryKey,
         child: AgentTestBench(
-          report: _report(summary: summary),
+          report: _report(summary: shown),
           suggestions: _suggestions(withOpen: mode == _Mode.proposals),
           state: state,
           identity: identity,
@@ -290,14 +300,14 @@ Future<void> _capture(
     expect(find.byType(CompanionStagePage), findsOneWidget);
   } else {
     // Expanded, the full report opens with the summary again.
-    expect(find.text(summary), expanded ? findsNWidgets(2) : findsOneWidget);
+    expect(find.text(shown), expanded ? findsNWidgets(2) : findsOneWidget);
   }
   if (unmetRequest) {
     expect(find.text("I couldn't do what you asked"), findsOneWidget);
   }
   if (locale == null && !stage) {
     expect(find.text('AI summary'), findsOneWidget);
-    expect(find.text('Task Laura'), findsOneWidget);
+    expect(find.text(_agentName), findsOneWidget);
   }
 
   final theme = brightness == Brightness.dark ? 'dark' : 'light';
@@ -483,6 +493,20 @@ void main() {
           );
         });
       }
+    }
+    // A clip shows the stage her bust opens, where she reads the summary.
+    if (clipStoryActive) {
+      testWidgets('pro clip companion stage dark', (tester) async {
+        await _capture(
+          tester,
+          device: proDevice,
+          brightness: Brightness.dark,
+          mode: _Mode.manual,
+          companion: true,
+          stage: true,
+          nameSuffix: 'clip-stage',
+        );
+      });
     }
     testWidgets('desktop manual companion expanded dark', (tester) async {
       await _capture(
