@@ -436,6 +436,17 @@ from a personal journal. Treat their results as hypotheses for Lotti's evals.
   answering. Test combinations of history size, linked rows, tool visibility,
   result size and turn limits against behavioral quality.
 
+## Implementation plans
+
+The three proposed plans cover the thirteen recommendations below. Start
+with the measurement baseline and run the clock regression in parallel.
+
+| Plan | Recommendations | First deliverable |
+|---|---|---|
+| [Measurement and accounting](../implementation_plans/2026-12-12_agent_cache_measurement.md) | 1, 3 | Reliable per-call cache counts and separate opening-request metrics |
+| [Context construction and retrieval](../implementation_plans/2026-12-12_agent_context_construction.md) | 2, 4, 5, 8, 9, 10 | Stable goal facts and a bounded project directory |
+| [Provider routing and tool stability](../implementation_plans/2026-12-12_agent_cache_providers.md) | 6, 7, 11, 12, 13 | A controlled project-agent routing experiment |
+
 ## Prioritized implementation candidates
 
 Impact reflects expected improvement potential. S means a localized change,
