@@ -5,9 +5,13 @@ description: The primary agent workflow — inference setup resolution, the auto
 resource: ../../../lib/features/agents/workflow/task_agent_workflow.dart
 tags: [agents, task-agent, tools, proposals, inference]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-11-23T09:00:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-12T22:11:00Z }
 stale_after: 2027-02-01
 sources:
+  - id: task-agent-service
+    resource: ../../../lib/features/agents/service/task_agent_service.dart
+    title: Task agent assignment and runtime recovery
+    last_modified: 2026-12-12
   - id: adr-0166
     resource: ../../../docs/adr/0166-the-task-agent-writes-its-report-as-sections.md
     title: ADR 0166 — The task agent writes its report as sections
@@ -216,19 +220,44 @@ sources:
 
 # Creation
 
-`TaskAgentService.createTaskAgent()` runs inside an agent-sync transaction:
+`TaskAgentService.createTaskAgent()` resolves the template id first, preferring
+the seeded Laura template when the caller supplies no id. Steps 1–5 share an
+agent-sync transaction.
 
-1. Validate the task has no task agent already — on this device; see
-   [one agent per task](#one-agent-per-task-across-devices) for what happens
-   when another device assigns it too.
-2. Resolve a template, defaulting to the seeded Laura template when present.
-3. Create the agent identity and state.
-4. Set `slots.activeTaskId`.
-5. Create `agent_task` and `template_assignment` links.
-6. Announce the assignment on `UpdateNotifications` **after the transaction
-   commits**.
-7. Register a task subscription.
-8. Enqueue a creation wake, triggered by the task's own id.
+1. Validate the template and check for an existing local task agent. See
+   [one agent per task](#one-agent-per-task-across-devices) for simultaneous
+   assignments on different devices.
+2. Resolve inference settings.
+3. Create the identity and state. Disabled inference starts dormant.
+4. Set `slots.activeTaskId` and `awaitingContent`.
+5. Create the `agent_task` and `template_assignment` links.
+6. After commit, announce the assignment to UI observers.
+7. For an active agent with inference enabled, register its task subscription
+   and mirror its cadence, automatic updates and content gate.
+8. Enqueue one creation wake for that eligible agent using the task id.
+
+`AgentSyncService.runInTransaction` can throw while flushing the outbox
+after the database commits. On failure after both writes, `_recoverAssignment`
+looks up the fresh task link by id and checks both endpoints. It reads
+the state, then the identity so it sees any preferences changed during
+the state lookup. If the identity exists and the state still names the
+task, it calls the same `_finishAssignment` as a successful return without
+another await. The original error still reaches the caller. A retry hits the
+duplicate check before staging any link, so it cannot enqueue another wake.
+
+```mermaid
+flowchart TD
+    A[Write assignment] -->|Commit and flush succeed| B[Finish local setup]
+    A -->|Error after staging links| C{Live link, identity and task state agree?}
+    C -->|Yes| B
+    C -->|No or read fails| D[Propagate original error]
+    A -->|Validation or write fails| D
+    B --> E[Notify UI]
+    E --> F{Active with inference enabled?}
+    F -->|Yes| G[Subscribe, mirror settings and enqueue creation wake]
+    F -->|No| H[Return identity or propagate original error]
+    G --> H
+```
 
 ## The category seeds automatic updates
 
@@ -250,41 +279,22 @@ device default (*at most hourly*). Unlike the seed, a category's cadence reaches
 every task that has not chosen its own, existing ones too. See
 [task-agent wake cadence](wake-orchestration.md#task-agent-wake-cadence).
 
-**The seed is mirrored into the orchestrator, not just persisted.** Step 6 calls
-`enableAutomaticUpdatesRuntime` when it is on and
-`disableAutomaticUpdatesRuntime` when it is off. The orchestrator keeps its own
-`_automaticUpdatesDisabledAgents` set, and an agent parked there only leaves it
-via an explicit per-task toggle or the next app start's `restoreSubscriptions` —
-**so persisting alone would make the category switch look dead until a restart.**
+Step 7 calls `enableAutomaticUpdatesRuntime` or
+`disableAutomaticUpdatesRuntime` according to the saved preference. This
+keeps the orchestrator's `_automaticUpdatesDisabledAgents` set in sync
+from the first session.
 
-Five category-default paths construct a task agent and each forwards those
-defaults itself:
+Three paths forward category defaults with `setupOrigin: categorySnapshot`
+and the category id. Update all three when adding a category default.
 
-- `assignCategoryDefaultTaskAgent()` — the shared helper, called from
-  `create_entry.dart` for UI task creation **and** from the day agent's capture
-  tools, so it is not a UI-only path
-- `_assignCategoryAgentForTask()` in `day_agent_capture_service_tools.dart` — a
-  task the day agent creates from a capture, which reaches the helper above
-- `EntryController.updateCategoryId()` — a task created without a category
-  and given its first one later (the task header's or a category button's
-  picker), when it has no agent yet; it reaches the helper through
-  `autoAssignCategoryAgentWith`. A move between categories starts nothing.
-- `ProjectToolDispatcher._tryAutoAssignTaskAgent()` — tasks a project agent creates
-- `FollowUpTaskHandler._tryAutoAssignAgent()` — follow-up tasks a task agent creates
-- `OnboardingFirstTaskService.createFirstTask()` — the blank first task onboarding
-  makes, through the shared helper with the area read from the repository
-  (the cache has not caught up with an area written a moment earlier)
+- `assignCategoryDefaultTaskAgent()` serves UI task creation, first category
+  assignment, onboarding, day agent captures and block actions, and the
+  relationship agent.
+- `ProjectToolDispatcher._tryAutoAssignTaskAgent()` handles project tasks.
+- `FollowUpTaskHandler._tryAutoAssignAgent()` handles follow-up tasks.
 
-The manual *Assign agent* CTA is **excluded on purpose**: the user picks template
-and profile in a modal and the result is marked `setupOrigin: user`, so it is an
-explicit setup gesture rather than the category acting on the user's behalf.
-
-The three non-helper paths forward the category defaults themselves rather
-than routing through `assignCategoryDefaultTaskAgent`, and each passes
-`setupOrigin: categorySnapshot` with the category id, so their agents follow
-the category like the helper's instead of keeping the profile they were
-created with as if the user had picked it. **Any new category default has to
-be added to all three.**
+The manual *Assign agent* action uses `setupOrigin: user` because the user
+selects a template and profile.
 
 ## Why the announcement exists
 

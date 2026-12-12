@@ -8,6 +8,7 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/agent_link.dart';
 import 'package:lotti/classes/vector_clock.dart';
+import 'package:lotti/features/agents/service/agent_service.dart';
 import 'package:lotti/features/agents/service/agent_template_service.dart';
 import 'package:lotti/features/agents/service/category_snapshot_setup.dart';
 import 'package:lotti/features/agents/service/task_agent_service.dart';
@@ -19,6 +20,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
+import '../agent_test_device.dart';
 import '../test_utils.dart';
 
 class _PostCommitFailingAgentSyncService extends MockAgentSyncService {
@@ -331,6 +333,110 @@ void main() {
 
   group('TaskAgentService', () {
     group('createTaskAgent', () {
+      for (final enabled in [true, false]) {
+        test(
+          'finishes a committed assignment once when the outbox fails '
+          '(inference enabled: $enabled)',
+          () async {
+            final device = AgentTestDevice('host-a', background: false);
+            addTearDown(device.close);
+            await device.repository.upsertEntity(makeTestTemplate());
+            final logger = MockDomainLogger();
+            final agents = AgentService(
+              repository: device.repository,
+              orchestrator: mockOrchestrator,
+              syncService: device.sync,
+              domainLogger: logger,
+            );
+            final tasks = TaskAgentService(
+              agentService: agents,
+              repository: device.repository,
+              orchestrator: mockOrchestrator,
+              syncService: device.sync,
+              domainLogger: logger,
+              updateNotifications: mockUpdateNotifications,
+            );
+            Future<AgentIdentityEntity> create() => tasks.createTaskAgent(
+              taskId: 'task-1',
+              templateId: kTestTemplateId,
+              allowedCategoryIds: {'cat-1'},
+              profileId: enabled ? 'profile-1' : null,
+              automaticUpdatesEnabled: true,
+              awaitContent: true,
+            );
+
+            device.outboxFails = true;
+            await expectLater(
+              create(),
+              throwsA(
+                isA<StateError>().having(
+                  (e) => e.message,
+                  'message',
+                  'outbox unavailable after commit',
+                ),
+              ),
+            );
+            final links = await device.repository.getLinksTo(
+              'task-1',
+              type: AgentLinkTypes.agentTask,
+            );
+            final id = links.single.fromId;
+            final agent = await agents.getAgent(id);
+            expect(agent!.config.automaticUpdatesEnabled, isTrue);
+            final state = await device.repository.getAgentState(id);
+            expect(state!.awaitingContent, isTrue);
+            expect(state.slots.activeTaskId, 'task-1');
+            verify(
+              () => mockUpdateNotifications.notifyUiOnly({
+                id,
+                'task-1',
+                agentNotification,
+              }),
+            ).called(1);
+
+            device.outboxFails = false;
+            await expectLater(
+              create(),
+              throwsA(
+                isA<StateError>().having(
+                  (e) => e.message,
+                  'message',
+                  contains('already exists for task task-1 (agent $id)'),
+                ),
+              ),
+            );
+            expect(await agents.listAgents(), [agent]);
+            expect(device.sent, isEmpty);
+            verifyNever(() => mockUpdateNotifications.notifyUiOnly(any()));
+            if (!enabled) {
+              expect(agent.lifecycle, AgentLifecycle.dormant);
+              verifyZeroInteractions(mockOrchestrator);
+              return;
+            }
+            final calls = verify(
+              () => mockOrchestrator.addSubscription(captureAny()),
+            ).captured;
+            final subscription = calls.single as AgentSubscription;
+            expect(subscription.agentId, id);
+            expect(subscription.matchEntityIds, contains('task-1'));
+            verify(() => mockOrchestrator.mirrorTaskWakeCadence(agent))
+                .called(1);
+            verify(() => mockOrchestrator.enableAutomaticUpdatesRuntime(id))
+                .called(1);
+            verify(
+              () => mockOrchestrator.setAwaitingContent(id, awaiting: true),
+            ).called(1);
+            verify(
+              () => mockOrchestrator.enqueueManualWake(
+                agentId: id,
+                reason: 'creation',
+                triggerTokens: {'task-1'},
+              ),
+            ).called(1);
+          },
+        );
+      }
+
       glados.Glados(
         glados.any.taskAgentCreateScenario,
         glados.ExploreConfig(numRuns: 180),
@@ -998,6 +1104,7 @@ void main() {
           await service.createTaskAgent(
             taskId: 'task-blank',
             templateId: kTestTemplateId,
+            profileId: 'profile-1',
             allowedCategoryIds: const {},
             awaitContent: true,
           );
@@ -1047,6 +1154,7 @@ void main() {
           await service.createTaskAgent(
             taskId: 'task-warm',
             templateId: kTestTemplateId,
+            profileId: 'profile-1',
             allowedCategoryIds: const {},
           );
 
@@ -1107,6 +1215,7 @@ void main() {
           await target.createTaskAgent(
             taskId: taskId,
             templateId: kTestTemplateId,
+            profileId: 'profile-1',
             allowedCategoryIds: const {},
           );
         }
@@ -1202,6 +1311,12 @@ void main() {
       // existed the value was hardcoded `false`, so every new task agent
       // started with wakes off no matter what the category wanted.
       group('automatic updates seed', () {
+        setUp(() {
+          when(
+            () => mockRepository.getAgentState('agent-1'),
+          ).thenAnswer((_) async => makeState());
+        });
+
         Future<AgentConfig> createWith({bool? automaticUpdatesEnabled}) async {
           when(
             () => mockRepository.getLinksTo('task-seed', type: 'agent_task'),
@@ -1213,10 +1328,11 @@ void main() {
               config: any(named: 'config'),
               allowedCategoryIds: any(named: 'allowedCategoryIds'),
             ),
-          ).thenAnswer((_) async => makeIdentity());
-          when(
-            () => mockRepository.getAgentState('agent-1'),
-          ).thenAnswer((_) async => makeState());
+          ).thenAnswer(
+            (invocation) async => makeIdentity(
+              config: invocation.namedArguments[#config]! as AgentConfig,
+            ),
+          );
           when(() => mockOrchestrator.addSubscription(any())).thenReturn(null);
           when(
             () => mockOrchestrator.setAwaitingContent(
@@ -1228,6 +1344,7 @@ void main() {
           await service.createTaskAgent(
             taskId: 'task-seed',
             templateId: kTestTemplateId,
+            profileId: 'profile-1',
             allowedCategoryIds: const {},
             automaticUpdatesEnabled: automaticUpdatesEnabled ?? false,
           );
@@ -1241,6 +1358,80 @@ void main() {
                 ),
               ).captured.single
               as AgentConfig;
+        }
+
+        test(
+          'recovery respects a preference changed during the state read',
+          () async {
+            mockSyncService.transactionDelegate = commitThenThrowTransaction;
+            var recovering = false;
+            var saved = makeIdentity(
+              config: const AgentConfig(automaticUpdatesEnabled: false),
+            );
+            when(() => mockAgentService.getAgent('agent-1'))
+                .thenAnswer((_) async => saved);
+            when(() => mockRepository.getLinkById(any()))
+                .thenAnswer((call) async {
+                  recovering = true;
+                  return makeTestAgentTaskLink(
+                    id: call.positionalArguments.single as String,
+                    fromId: 'agent-1',
+                    toId: 'task-seed',
+                  );
+                });
+            when(() => mockRepository.getAgentState('agent-1')).thenAnswer((
+              _,
+            ) async {
+              if (!recovering) return makeState();
+              // A concurrent toggle commits while recovery is awaiting state.
+              saved = saved.copyWith(
+                config: saved.config.copyWith(automaticUpdatesEnabled: true),
+              );
+              return makeState(activeTaskId: 'task-seed');
+            });
+
+            await expectLater(createWith(), throwsStateError);
+            verify(
+              () => mockOrchestrator.enableAutomaticUpdatesRuntime('agent-1'),
+            ).called(1);
+            verifyNever(
+              () => mockOrchestrator.disableAutomaticUpdatesRuntime(any()),
+            );
+          },
+        );
+
+        for (final failure in ['missing link', 'changed task', 'read error']) {
+          test('skips unconfirmed setup after a $failure', () async {
+            mockSyncService.transactionDelegate = commitThenThrowTransaction;
+            when(() => mockRepository.getLinkById(any()))
+                .thenAnswer((call) async {
+                  if (failure == 'read error') throw StateError('read failed');
+                  if (failure == 'missing link') return null;
+                  // The state no longer points at the assigned task.
+                  return makeTestAgentTaskLink(
+                    id: call.positionalArguments.single as String,
+                    fromId: 'agent-1',
+                    toId: 'task-seed',
+                  );
+                });
+
+            await expectLater(
+              createWith(automaticUpdatesEnabled: true),
+              throwsA(
+                isA<StateError>().having(
+                  (e) => e.message,
+                  'message',
+                  'outbox flush failed',
+                ),
+              ),
+            );
+            final written = verify(
+              () => mockSyncService.upsertLink(captureAny()),
+            ).captured.whereType<AgentTaskLink>().single;
+            verify(() => mockRepository.getLinkById(written.id)).called(1);
+            verifyNever(() => mockUpdateNotifications.notifyUiOnly(any()));
+            verifyZeroInteractions(mockOrchestrator);
+          });
         }
 
         test('persists the seeded preference on the new agent', () async {
