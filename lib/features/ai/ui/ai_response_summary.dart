@@ -36,6 +36,8 @@ const _fadeOutPreviewMaxHeight = 200.0;
 /// renders on the same card.
 ///
 /// Collapse modes:
+/// - [compact]: show a single disclosure row for each audio summary or
+///   generated prompt in a task recording, even for short responses.
 /// - [collapsible]: binary show-full-or-collapsed. Long content (by
 ///   [_collapseCharThreshold] / [_collapseNewlineThreshold]) starts fully
 ///   collapsed — no body at all, just the "Show more" toggle and the
@@ -51,6 +53,7 @@ class AiResponseSummary extends StatefulWidget {
     this.aiResponse, {
     required this.fadeOut,
     this.collapsible = false,
+    this.compact = false,
     this.readAloud,
     super.key,
   });
@@ -58,6 +61,7 @@ class AiResponseSummary extends StatefulWidget {
   final AiResponseEntry aiResponse;
   final bool fadeOut;
   final bool collapsible;
+  final bool compact;
 
   /// Passed to a generated prompt's card; see [GeneratedPromptCard.readAloud].
   final Widget Function(String fullPrompt)? readAloud;
@@ -88,8 +92,13 @@ class _AiResponseSummaryState extends State<AiResponseSummary> {
   /// and hiding the toggle on a brief summary would take that away for no
   /// gain. Everything else falls back to the length heuristic.
   bool get _canCollapse =>
+      _compactSummary ||
       widget.collapsible &&
-      (_tldr != null || _isLongContent(widget.aiResponse.data.response));
+          (_tldr != null || _isLongContent(widget.aiResponse.data.response));
+
+  bool get _compactSummary =>
+      widget.compact &&
+      widget.aiResponse.data.type == AiResponseType.audioSummary;
 
   @override
   void initState() {
@@ -101,7 +110,8 @@ class _AiResponseSummaryState extends State<AiResponseSummary> {
   void didUpdateWidget(covariant AiResponseSummary oldWidget) {
     super.didUpdateWidget(oldWidget);
     // Re-derive the default when the card is reused for different content.
-    if (oldWidget.aiResponse.meta.id != widget.aiResponse.meta.id) {
+    if (oldWidget.aiResponse.meta.id != widget.aiResponse.meta.id ||
+        oldWidget.compact != widget.compact) {
       _collapsed = _canCollapse;
     }
   }
@@ -187,7 +197,17 @@ class _AiResponseSummaryState extends State<AiResponseSummary> {
       return GeneratedPromptCard(
         aiResponse,
         framed: !widget.fadeOut,
+        compact: widget.compact,
         readAloud: widget.readAloud,
+      );
+    }
+
+    if (_compactSummary && _collapsed) {
+      return CompactAiResponseRow(
+        icon: AiResponseType.audioSummary.icon,
+        label: context.messages.aiConsumptionTypeAudioSummary,
+        preview: aiResponse.data.oneLiner,
+        onOpen: () => setState(() => _collapsed = false),
       );
     }
 

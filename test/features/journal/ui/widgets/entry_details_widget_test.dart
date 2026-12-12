@@ -22,6 +22,7 @@ import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
+import 'package:lotti/features/ai/ui/ai_response_card.dart';
 import 'package:lotti/features/ai/ui/ai_response_summary.dart';
 import 'package:lotti/features/ai_consumption/state/consumption_providers.dart';
 import 'package:lotti/features/ai_consumption/ui/widgets/ai_attribution_summary.dart';
@@ -63,6 +64,7 @@ import 'package:lotti/themes/theme.dart';
 import 'package:lotti/utils/color.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:lotti/widgets/layout/viewport_stable_animated_size.dart';
+import 'package:lotti/widgets/markdown/agent_markdown_view.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path_provider/path_provider.dart';
@@ -3922,7 +3924,7 @@ void main() {
       });
     });
 
-    group('collapsed audio one-liner source', () {
+    group('task audio timeline', () {
       final collapsedAudioLink = EntryLink.basic(
         id: 'link-audio-oneliner',
         fromId: testTask.meta.id,
@@ -3957,53 +3959,251 @@ void main() {
         ),
       );
 
-      Future<void> pumpCollapsedAudio(
+      Future<void> pumpAudio(
         WidgetTester tester,
-        List<AiResponseEntry> responses,
-      ) async {
+        List<AiResponseEntry> responses, {
+        bool collapsed = true,
+        JournalAudio? recording,
+      }) async {
         final mockJournalRepository = MockJournalRepository();
+        final audio = recording ?? testAudioEntry;
+        when(
+          () => mockJournalRepository.getParentTaskIds(any()),
+        ).thenAnswer((_) async => {});
         when(
           () => mockJournalRepository.getLinksFromId(testAudioEntry.meta.id),
         ).thenAnswer((_) async => <EntryLink>[]);
 
         await tester.pumpWidget(
           makeTestableWidgetWithScaffold(
-            ProviderScope(
-              overrides: withServiceOverrides([
-                entryControllerProvider(
-                  testAudioEntry.meta.id,
-                ).overrideWith(() => _FakeEntryController(testAudioEntry)),
-                journalRepositoryProvider.overrideWithValue(
-                  mockJournalRepository,
-                ),
-                linkedAiResponsesControllerProvider(
-                  testAudioEntry.meta.id,
-                ).overrideWith(
-                  () => _FakeLinkedAiResponsesController(
-                    testAudioEntry.meta.id,
-                    responses,
-                  ),
-                ),
-              ]),
+            SingleChildScrollView(
               child: EntryDetailsWidget(
-                itemId: testAudioEntry.meta.id,
+                itemId: audio.id,
                 showAiEntry: false,
                 linkedFrom: testTask,
-                link: collapsedAudioLink,
+                link: collapsedAudioLink.copyWith(collapsed: collapsed),
               ),
             ),
+            overrides: [
+              entryControllerProvider(audio.id).overrideWith(
+                () => _ControllableEntryController(audio),
+              ),
+              journalRepositoryProvider.overrideWithValue(
+                mockJournalRepository,
+              ),
+              linkedAiResponsesControllerProvider(audio.id).overrideWith(
+                () => _FakeLinkedAiResponsesController(audio.id, responses),
+              ),
+            ],
           ),
         );
-
-        await tester.pump();
-        await tester.pump(AppTheme.chevronRotationDuration);
+        await tester.pumpAndSettle();
       }
+
+      testWidgets('a long recording folds to six lines and opens the full '
+          'editor in one tap', (tester) async {
+        final words = List.generate(9, (i) => 'Meeting note $i').join('\n');
+        await pumpAudio(
+          tester,
+          const [],
+          collapsed: false,
+          recording: testAudioEntry.copyWith(
+            entryText: EntryText(plainText: words),
+          ),
+        );
+        final preview = find.text(words);
+        expect(tester.widget<Text>(preview).maxLines, 6);
+        expect(tester.widget<Text>(preview).overflow, TextOverflow.ellipsis);
+        expect(find.byType(QuillEditor), findsNothing);
+
+        await tester.tap(find.text('Show more'));
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .widget<QuillEditor>(find.byType(QuillEditor))
+              .controller
+              .document
+              .toPlainText()
+              .trim(),
+          words,
+        );
+        await tester.tap(find.text('Show less'));
+        await tester.pumpAndSettle();
+        expect(tester.widget<Text>(preview).maxLines, 6);
+      });
+
+      testWidgets(
+        'a restored draft stays editable while the saved transcript is long',
+        (tester) async {
+          await pumpAudio(
+            tester,
+            const [],
+            collapsed: false,
+            recording: testAudioEntry.copyWith(
+              entryText: EntryText(
+                plainText: List.filled(8, 'Meeting notes').join('\n'),
+              ),
+            ),
+          );
+          final controller =
+              ProviderScope.containerOf(
+                  tester.element(find.byType(EntryDetailsContent)),
+                ).read(entryControllerProvider(testAudioEntry.id).notifier)
+                ..setDirty(value: true, requestFocus: false);
+          await tester.pumpAndSettle();
+          expect(find.text('Show more'), findsNothing);
+          expect(
+            tester.widget<QuillEditor>(find.byType(QuillEditor)).controller,
+            same(controller.controller),
+          );
+        },
+      );
+
+      testWidgets('a short recording keeps its editor without a toggle', (
+        tester,
+      ) async {
+        await pumpAudio(tester, const [], collapsed: false);
+        expect(find.text('Show more'), findsNothing);
+        expect(
+          tester
+              .widget<QuillEditor>(find.byType(QuillEditor))
+              .controller
+              .document
+              .toPlainText()
+              .trim(),
+          testAudioEntry.entryText!.plainText,
+        );
+      });
+
+      testWidgets('only the newest one-liner is visible while closed', (
+        tester,
+      ) async {
+        await pumpAudio(tester, [
+          for (final n in [2, 1])
+            summaryEntry(
+              id: 's$n',
+              oneLiner: 'Decision $n',
+              dateFrom: DateTime(2024, n),
+            ),
+          _aiResponseEntry(id: 'p', type: AiResponseType.promptGeneration),
+        ]);
+        expect(find.text('Decision 2').hitTestable(), findsOneWidget);
+        expect(find.text('Decision 1').hitTestable(), findsNothing);
+        expect(find.byType(AudioPlayerWidget).hitTestable(), findsNothing);
+        expect(find.byType(QuillEditor).hitTestable(), findsNothing);
+        expect(find.byType(AgentMarkdownView).hitTestable(), findsNothing);
+        expect(find.byKey(const Key('p')).hitTestable(), findsNothing);
+      });
+
+      testWidgets('a short legacy summary opens from its job name', (
+        tester,
+      ) async {
+        final legacy = _testLinkedAiResponse.copyWith(
+          data: _testLinkedAiResponse.data.copyWith(
+            type: AiResponseType.audioSummary,
+          ),
+        );
+        await pumpAudio(tester, [legacy], collapsed: false);
+        expect(find.byType(AgentMarkdownView), findsNothing);
+        await tester.tap(find.text('Summary'));
+        await tester.pumpAndSettle();
+        expect(
+          tester.widget<AgentMarkdownView>(find.byType(AgentMarkdownView)).text,
+          legacy.data.response,
+        );
+      });
+
+      testWidgets('summaries and coding prompts open independently', (
+        tester,
+      ) async {
+        await pumpAudio(tester, [
+          for (final n in [1, 2]) ...[
+            summaryEntry(
+              id: 's$n',
+              oneLiner: 'Decision $n',
+              dateFrom: DateTime(2024, n),
+            ),
+            _aiResponseEntry(id: 'p$n', type: AiResponseType.promptGeneration),
+          ],
+        ], collapsed: false);
+        Finder inside(String id, Finder child) => find.descendant(
+          of: find.byKey(Key(id)),
+          matching: child,
+        );
+        Future<void> tap(Finder control) async {
+          await tester.ensureVisible(control);
+          await tester.tap(control);
+          await tester.pumpAndSettle();
+        }
+
+        expect(find.byType(AgentMarkdownView), findsNothing);
+        for (final n in [1, 2]) {
+          expect(
+            tester
+                .widget<Text>(inside('s$n', find.text('Decision $n')))
+                .maxLines,
+            1,
+          );
+          expect(
+            tester
+                .widget<Text>(inside('p$n', find.text('Fix the gap')))
+                .maxLines,
+            1,
+          );
+        }
+        // The copy action must not make a prompt taller than its summary
+        // neighbour. Both rows grow with the text, with one small gap.
+        final summary = inside('s1', find.byType(CompactAiResponseRow));
+        final prompt = inside('p1', find.byType(CompactAiResponseRow));
+        final spacing = tester.element(summary).designTokens.spacing;
+        final line = tester.getSize(inside('s1', find.text('Decision 1')));
+        final rowHeight = line.height + 2 * spacing.step3;
+        expect(tester.getSize(summary).height, rowHeight);
+        expect(tester.getSize(prompt).height, rowHeight);
+        expect(
+          tester.getTopLeft(prompt).dy - tester.getBottomLeft(summary).dy,
+          spacing.step2,
+        );
+
+        await tap(inside('s2', find.text('Decision 2')));
+        expect(
+          tester
+              .widget<AgentMarkdownView>(
+                inside('s2', find.byType(AgentMarkdownView)),
+              )
+              .text,
+          'full markdown body',
+        );
+        expect(inside('s1', find.byType(AgentMarkdownView)), findsNothing);
+        await tap(inside('p1', find.byIcon(LottiIcons.expand)));
+        expect(
+          tester
+              .widgetList<AgentMarkdownView>(
+                inside('p1', find.byType(AgentMarkdownView)),
+              )
+              .map((view) => view.text),
+          contains('Do the work'),
+        );
+        expect(inside('p2', find.byType(AgentMarkdownView)), findsNothing);
+        await tap(inside('s2', find.byKey(AiResponseCard.collapseToggleKey)));
+        expect(inside('s2', find.byType(AgentMarkdownView)), findsNothing);
+        expect(
+          tester
+              .widgetList<AgentMarkdownView>(
+                inside('p1', find.byType(AgentMarkdownView)),
+              )
+              .map((view) => view.text),
+          contains('Do the work'),
+        );
+        await tap(inside('p1', find.byIcon(LottiIcons.expand)));
+        expect(find.byType(AgentMarkdownView), findsNothing);
+      });
 
       testWidgets(
         'falls back to the transcript preview when no summary exists — a '
         'recording that was never summarized still needs a label',
         (tester) async {
-          await pumpCollapsedAudio(tester, const []);
+          await pumpAudio(tester, const []);
 
           final preview = find.text('test image entry text');
           expect(preview, findsOneWidget);
@@ -4020,7 +4220,7 @@ void main() {
       testWidgets(
         "prefers the summary's one-liner over the transcript preview",
         (tester) async {
-          await pumpCollapsedAudio(tester, [
+          await pumpAudio(tester, [
             summaryEntry(
               id: 'summary-1',
               oneLiner: 'Agreed to ship the export flow behind a flag.',
@@ -4028,9 +4228,11 @@ void main() {
             ),
           ]);
 
-          final line = find.text(
-            'Agreed to ship the export flow behind a flag.',
-          );
+          final line = find
+              .text(
+                'Agreed to ship the export flow behind a flag.',
+              )
+              .hitTestable();
           expect(line, findsOneWidget);
           expect(find.text('test image entry text'), findsNothing);
 
@@ -4038,7 +4240,7 @@ void main() {
           // its sparkle, so they cannot pass for the user's own note.
           final accent = tester.element(line).designTokens.colors.aiCard.accent;
           expect(tester.widget<Text>(line).style?.color, accent);
-          final sparkle = find.byIcon(LottiIcons.magic);
+          final sparkle = find.byIcon(LottiIcons.magic).hitTestable();
           expect(sparkle, findsOneWidget);
           expect(tester.widget<Icon>(sparkle).color, accent);
           expect(
@@ -4063,7 +4265,7 @@ void main() {
               'The team agreed to ship the export flow behind a flag, '
               'moved the migration to next sprint, and asked design for a '
               'second pass on the empty state before the review on Friday.';
-          await pumpCollapsedAudio(tester, [
+          await pumpAudio(tester, [
             summaryEntry(
               id: 'summary-multiline',
               oneLiner: summary,
@@ -4071,14 +4273,16 @@ void main() {
             ),
           ]);
 
-          final rendered = tester.widget<Text>(find.text(summary));
+          final rendered = tester.widget<Text>(
+            find.text(summary).hitTestable(),
+          );
           expect(rendered.maxLines, 5);
           expect(rendered.overflow, TextOverflow.ellipsis);
           // Not just the property: the collapsed card actually gives the
           // summary the height to use those lines.
           final style = rendered.style!;
           expect(
-            tester.getSize(find.text(summary)).height,
+            tester.getSize(find.text(summary).hitTestable()).height,
             greaterThan(style.fontSize! * 2),
           );
         },
@@ -4088,7 +4292,7 @@ void main() {
         'the raw-transcript fallback stays on one line — it is a preview of '
         'what expanding shows in full, not a condensation of it',
         (tester) async {
-          await pumpCollapsedAudio(tester, const []);
+          await pumpAudio(tester, const []);
 
           expect(
             tester.widget<Text>(find.text('test image entry text')).maxLines,
@@ -4103,7 +4307,7 @@ void main() {
         (tester) async {
           // The controller sorts newest-first; mirror that here rather than
           // relying on list order matching chronology.
-          await pumpCollapsedAudio(tester, [
+          await pumpAudio(tester, [
             summaryEntry(
               id: 'summary-new',
               oneLiner: 'Rollout was pushed to next sprint.',
@@ -4117,11 +4321,13 @@ void main() {
           ]);
 
           expect(
-            find.text('Rollout was pushed to next sprint.'),
+            find.text('Rollout was pushed to next sprint.').hitTestable(),
             findsOneWidget,
           );
           expect(
-            find.text('Agreed to ship the export flow behind a flag.'),
+            find
+                .text('Agreed to ship the export flow behind a flag.')
+                .hitTestable(),
             findsNothing,
           );
         },
@@ -4131,7 +4337,7 @@ void main() {
         'ignores a non-summary linked response — an image analysis or coding '
         'prompt on the same recording must not become its label',
         (tester) async {
-          await pumpCollapsedAudio(tester, [
+          await pumpAudio(tester, [
             summaryEntry(
               id: 'prompt-1',
               oneLiner: 'Not a summary one-liner.',
@@ -4149,7 +4355,7 @@ void main() {
         'falls back when a summary carries no one-liner, as one synced from a '
         'client that predates the tiers would not',
         (tester) async {
-          await pumpCollapsedAudio(tester, [
+          await pumpAudio(tester, [
             AiResponseEntry(
               meta: Metadata(
                 id: 'summary-untiered',

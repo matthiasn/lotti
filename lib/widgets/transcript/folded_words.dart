@@ -8,7 +8,7 @@ import 'package:material_ui/material_ui.dart';
 /// recording on the same rail read in one voice.
 ///
 /// Shows the [summary] when one was written (a recording's one-liner), else
-/// the first [foldedLines] lines of [words] — and, when there is more,
+/// the first [lineLimit] lines of [words] — and, when there is more,
 /// *Show more* to read all of [words] in place, *Show less* to fold them
 /// again. A minute of speech set out in full made every spoken row the
 /// longest on the page.
@@ -28,11 +28,24 @@ class FoldedWords extends StatefulWidget {
     required this.words,
     this.summary,
     this.style,
+    this.lineLimit = foldedLines,
+    this.fullContent,
+    this.canFold = true,
     super.key,
   });
 
   /// How many lines show while folded.
   static const int foldedLines = 3;
+
+  /// Lines to measure and show before offering the disclosure.
+  final int lineLimit;
+
+  /// An editor or rich view to use whenever the words are shown in full,
+  /// including when they already fit without folding.
+  final Widget? fullContent;
+
+  /// Keep an active editor mounted while its draft differs from [words].
+  final bool canFold;
 
   /// The entry the words belong to, naming the keys.
   final String id;
@@ -66,10 +79,11 @@ bool _overflows(
   String words,
   TextStyle style,
   double maxWidth,
+  int lineLimit,
 ) {
   final painter = TextPainter(
     text: TextSpan(text: words, style: style),
-    maxLines: FoldedWords.foldedLines,
+    maxLines: lineLimit,
     textDirection: Directionality.of(context),
     textScaler: MediaQuery.textScalerOf(context),
   )..layout(maxWidth: maxWidth);
@@ -106,20 +120,30 @@ class _FoldedWordsState extends State<FoldedWords>
         // when the words run past the fold — measured, so words that already
         // fit never carry a *Show more* that reveals nothing.
         final overflows =
-            summary != null ||
-            _overflows(context, words, style, constraints.maxWidth);
+            widget.canFold &&
+            (summary != null ||
+                _overflows(
+                  context,
+                  words,
+                  style,
+                  constraints.maxWidth,
+                  widget.lineLimit,
+                ));
         final shown = _expanded ? words : (summary ?? words);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              shown,
-              key: ValueKey('folded-words-${widget.id}'),
-              maxLines: _expanded ? null : FoldedWords.foldedLines,
-              overflow: _expanded ? null : TextOverflow.ellipsis,
-              style: style,
-            ),
+            if ((_expanded || !overflows) && widget.fullContent != null)
+              widget.fullContent!
+            else
+              Text(
+                shown,
+                key: ValueKey('folded-words-${widget.id}'),
+                maxLines: _expanded ? null : widget.lineLimit,
+                overflow: _expanded ? null : TextOverflow.ellipsis,
+                style: style,
+              ),
             if (overflows)
               DsQuietInk(
                 key: ValueKey('folded-words-more-${widget.id}'),

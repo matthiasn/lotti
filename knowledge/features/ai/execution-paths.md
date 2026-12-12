@@ -561,11 +561,16 @@ The two sources are clamped differently, because they are different things. A
 **summary** gets up to five lines: at phone width one line left the reader with
 a first clause and an ellipsis, which is the opposite of what condensing an
 hour of notes is for, and five lines are still a fraction of the transcript the
-collapsed state folds away. The **transcript fallback** stays at one line — it
-previews what expanding shows in full rather than condensing it. `AiResponseSummary` renders a response that
-carries a `tldr` collapsed-to-TLDR rather than collapsed-to-nothing, and is
-always collapsible regardless of body length, since the tiers exist precisely so
-the reader can choose the short version.
+collapsed state folds away. The **transcript fallback** stays at one line.
+
+Inside an open recording on a task, `NestedAiResponsesWidget` uses compact
+rows for audio summaries and generated prompts. Each summary leads with its
+own one-liner, or the localized job name if missing. A prompt leads with its
+brief and keeps its copy action. Each row opens directly to the full response
+and attribution. Response IDs keep each choice with its own result as newer
+ones arrive. The task ownership filter still applies to coding prompts.
+Elsewhere, a collapsible `AiResponseSummary` with a `tldr` starts with that
+short version regardless of body length.
 
 ## Tiered image analysis
 
@@ -643,7 +648,7 @@ above `ai` (see [which voice speaks](../tts.md#which-voice-speaks)); the card ow
 attribution caption. A response shown as its own entry — the faded
 `fadeOut` preview, e.g. a coding prompt linked to a task — renders with
 `framed: false`: the same accent and body colours, no tint, border or inset,
-because the entry card already frames it. Nested under a recording or a photo, a
+because the entry card already frames it. In the full card layout, a
 summary, analysis or transcription opens with a row naming its job in the
 accent (*Summary*, *Image analysis*), the way a generated prompt opens with its
 title, and every card fills the entry's width so siblings share both edges.
@@ -651,9 +656,8 @@ A prompt's copy and expand controls sit in the framed card's top trailing
 corner (`AiResponseCard.headerActions`), over the inset rather than in the
 title row, so its title starts level with a summary's above or below it;
 unframed, where there is no inset, they ride in the row.
-There the cards collapse binarily, so long analyses (full
-OCR) start fully collapsed to a Show more/Show less toggle plus the attribution
-caption, while short summaries stay visible. Running text is capped at the
+Long analyses (full OCR) without a short version start with a Show more
+toggle and the attribution caption. Running text is capped at the
 reading measure (`kProseMeasureWidth`) inside the full-width card.
 
 The body goes through `AgentMarkdownView`, so an analysis nested in an image or

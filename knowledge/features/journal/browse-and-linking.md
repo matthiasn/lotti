@@ -243,6 +243,11 @@ Runtime details that matter:
 - **A collapsed recording's line says who wrote it.** An AI summary's one-liner
   reads in the agent's violet behind its sparkle; the transcript's opening
   line, which is what the user said, stays in neutral ink.
+- In a task, opening the recording reveals the player and six lines of
+  transcript. `FoldedWords` measures at the available reading width and text
+  scale. Short transcripts keep the editor directly. Longer ones offer
+  *Show more* to open that editor in place and *Show less* to fold it again.
+  This choice is local to the row and leaves the stored link untouched.
 - **Outgoing links are ordered by the linked entity's editable `dateFrom`, not by
   link creation time**, with a user-selectable direction via
   `LinkedEntriesSortController`. Links whose target has not resolved yet fall back
