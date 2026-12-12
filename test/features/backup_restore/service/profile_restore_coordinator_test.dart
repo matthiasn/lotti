@@ -163,6 +163,7 @@ void main() {
     Future<void> Function()? verify,
     Future<void> Function(Directory root)? settle,
   }) => ProfileRestoreCoordinator(
+    logger: MockDomainLogger(),
     runClosed: runner.run,
     currentProfile: () => profile,
     preflight: ProfileRestorePreflight(
@@ -568,6 +569,7 @@ void main() {
 
     ProfileRestoreCoordinator restorer({Future<void> Function()? verify}) =>
         ProfileRestoreCoordinator(
+          logger: MockDomainLogger(),
           runClosed: switcher.runWithGenerationClosed<void>,
           preflight: ProfileRestorePreflight(codec: codec()),
           verifyRestarted: verify,
@@ -581,6 +583,7 @@ void main() {
       // The production defaults: the codec takes its key-derivation cost
       // from the bundle, so the default preflight opens it as it is.
       await ProfileRestoreCoordinator(
+        logger: MockDomainLogger(),
         runClosed: switcher.runWithGenerationClosed<void>,
       ).restore(bundle: bundle, passphrase: _passphrase);
 

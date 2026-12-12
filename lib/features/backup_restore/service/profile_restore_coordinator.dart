@@ -19,6 +19,7 @@ import 'package:lotti/features/backup_restore/service/profile_restore_preflight.
 import 'package:lotti/features/profiles/model/profile_context.dart';
 import 'package:lotti/features/profiles/service/profile_switcher.dart';
 import 'package:lotti/get_it.dart';
+import 'package:lotti/services/domain_logging.dart';
 import 'package:meta/meta.dart';
 
 /// Closes the running profile, runs the work, and restarts it — with a
@@ -89,6 +90,7 @@ Future<void> verifyProfileDatabasesOpen({GetIt? serviceLocator}) async {
 class ProfileRestoreCoordinator {
   new({
     required this._runClosed,
+    required this._logger,
     ProfileContext Function()? currentProfile,
     ProfileRestorePreflight? preflight,
     Future<void> Function()? verifyRestarted,
@@ -99,6 +101,7 @@ class ProfileRestoreCoordinator {
        _settleDatabases = settleDatabases ?? settleProfileDatabases;
 
   final RestoringGenerationRunner _runClosed;
+  final DomainLogger _logger;
   final ProfileContext Function() _currentProfile;
   final ProfileRestorePreflight _preflight;
   final Future<void> Function() _verifyRestarted;
@@ -163,7 +166,7 @@ class ProfileRestoreCoordinator {
           },
           verifyRestarted: () async {
             await _verifyRestarted();
-            swap.commit();
+            swap.commit(_logger);
           },
           rollBack: () async {
             // The rejected generation's databases must be fully closed before

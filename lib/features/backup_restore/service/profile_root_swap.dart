@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:lotti/features/backup_restore/domain/profile_backup_catalog.dart';
-import 'package:lotti/services/dev_logger.dart';
+import 'package:lotti/services/domain_logging.dart';
 import 'package:meta/meta.dart';
 import 'package:path/path.dart' as p;
 
@@ -160,7 +160,7 @@ class ProfileRootSwap {
 
   /// Makes the restore permanent: records that it succeeded, then deletes
   /// the original profile and the working folders.
-  void commit() {
+  void commit(DomainLogger logger) {
     final journal = _readJournal(root);
     if (journal != null && journal.restoreId != restoreId) {
       throw const ProfileRestoreSwapException(
@@ -182,10 +182,10 @@ class ProfileRootSwap {
     try {
       _cleanUp();
     } on FileSystemException catch (error, stackTrace) {
-      DevLogger.log(
-        name: 'ProfileRootSwap',
+      logger.error(
+        LogDomain.persistence,
+        error,
         message: 'Restore committed. Cleanup will resume on launch.',
-        error: error,
         stackTrace: stackTrace,
       );
     }

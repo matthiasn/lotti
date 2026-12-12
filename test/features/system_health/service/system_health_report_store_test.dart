@@ -106,6 +106,25 @@ void main() {
     },
   );
 
+  test('a failed publish releases the name for a retry', () async {
+    final at = DateTime(2026, 9, 12, 9);
+    final destination = Directory(
+      p.join(store.directory.path, 'system-health-2026-09-12-090000.md'),
+    );
+    // A directory at the destination prevents the final file rename.
+    await destination.create(recursive: true);
+    await expectLater(
+      store.save(report(at, '### Blocked')),
+      throwsA(isA<FileSystemException>()),
+    );
+    expect(destination.existsSync(), isTrue);
+    expect(File('${destination.path}.tmp').existsSync(), isFalse);
+    await destination.delete();
+    final saved = await store.save(report(at, '### Retry'));
+    expect(saved.path, destination.path);
+    expect((await store.loadLatest())?.markdown, saved.markdown);
+  });
+
   test('loadLatest returns the newest report split into its parts', () async {
     await store.save(report(DateTime(2026, 9, 10, 8), '### Old'));
     await store.save(report(DateTime(2026, 9, 12, 9), '### New'));

@@ -4,11 +4,16 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/backup_restore/domain/profile_backup_catalog.dart';
 import 'package:lotti/features/backup_restore/service/profile_root_swap.dart';
+import 'package:lotti/services/domain_logging.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as p;
+
+import '../../../mocks/mocks.dart';
 
 void main() {
   late Directory root;
   late ProfileRootSwap swap;
+  late MockDomainLogger logger;
 
   /// Everything the original profile holds, by relative path.
   const original = {
@@ -69,6 +74,7 @@ void main() {
   );
 
   setUp(() {
+    logger = MockDomainLogger();
     root = Directory.systemTemp.createTempSync('lotti_root_swap_');
     write(root, {...original, ...device});
     swap = ProfileRootSwap(root, restoreId: 'r1');
@@ -108,7 +114,7 @@ void main() {
     test('keeps the restored profile and removes everything else', () {
       swap
         ..swapIn()
-        ..commit();
+        ..commit(logger);
 
       expect(contents(root, includeWork: true), {...incoming, ...device});
       expect(
@@ -122,11 +128,17 @@ void main() {
     test('refuses to commit a swap that never finished', () {
       writeJournal('movingIn');
 
-      expect(swap.commit, throwsA(isA<ProfileRestoreSwapException>()));
+      expect(
+        () => swap.commit(logger),
+        throwsA(isA<ProfileRestoreSwapException>()),
+      );
     });
 
     test('refuses to commit without any swap', () {
-      expect(swap.commit, throwsA(isA<ProfileRestoreSwapException>()));
+      expect(
+        () => swap.commit(logger),
+        throwsA(isA<ProfileRestoreSwapException>()),
+      );
     });
   });
 
@@ -240,7 +252,7 @@ void main() {
     test('a different restore cannot commit this swap', () {
       swap.swapIn();
       expect(
-        ProfileRootSwap(root, restoreId: 'other').commit,
+        () => ProfileRootSwap(root, restoreId: 'other').commit(logger),
         throwsA(isA<ProfileRestoreSwapException>()),
       );
       ProfileRootSwap.recover(root);
@@ -317,7 +329,17 @@ void main() {
     test('while a commit deletes the originals keeps the restored profile, '
         'never rolling it back', () {
       swap.swapIn();
-      crashingAt(1).commit();
+      crashingAt(1).commit(logger);
+      final logged = verify(
+        () => logger.error(
+          LogDomain.persistence,
+          captureAny(),
+          message: 'Restore committed. Cleanup will resume on launch.',
+          stackTrace: captureAny(named: 'stackTrace'),
+        ),
+      ).captured;
+      expect(logged.first, isA<FileSystemException>());
+      expect(logged.last, isA<StackTrace>());
       expect(journal().existsSync(), isTrue);
       expect(contents(root), {...incoming, ...device});
 
@@ -410,7 +432,7 @@ void main() {
     expect(ProfileRootSwap.hasPendingRestore(root), isFalse);
     swap.swapIn();
     expect(ProfileRootSwap.hasPendingRestore(root), isTrue);
-    swap.commit();
+    swap.commit(logger);
     expect(ProfileRootSwap.hasPendingRestore(root), isFalse);
   });
 
