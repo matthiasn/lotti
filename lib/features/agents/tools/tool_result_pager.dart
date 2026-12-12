@@ -47,19 +47,25 @@ class ToolResultPager {
     // Include JSON escaping and the continuation itself in the allowance.
     var low = start;
     var high = min(text.length, start + tokenBudget * 4);
-    if (estimateInputTokens(page(high)) <= tokenBudget) low = high;
+    // A final page has no continuation overhead. Check it separately.
+    if (high == text.length && estimateInputTokens(page(high)) <= tokenBudget) {
+      low = high;
+    }
     while (low < high) {
       final mid = (low + high + 1) ~/ 2;
-      if (estimateInputTokens(page(mid)) <= tokenBudget) {
-        low = mid;
+      // Measure whole code points. A dangling high surrogate becomes a
+      // six-byte JSON escape and can incorrectly rule out a fitting pair.
+      final end =
+          mid < text.length &&
+              (text.codeUnitAt(mid - 1) & 0xfc00) == 0xd800 &&
+              (text.codeUnitAt(mid) & 0xfc00) == 0xdc00
+          ? mid + 1
+          : mid;
+      if (estimateInputTokens(page(end)) <= tokenBudget) {
+        low = end;
       } else {
         high = mid - 1;
       }
-    }
-    if (low > start &&
-        low < text.length &&
-        (text.codeUnitAt(low - 1) & 0xfc00) == 0xd800) {
-      low--;
     }
     if (low <= start) return refused;
     if (low == text.length) {

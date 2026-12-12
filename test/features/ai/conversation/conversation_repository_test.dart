@@ -1950,8 +1950,9 @@ void main() {
       });
 
       test(
-        'returns accumulated usage across multi-turn conversation',
+        'logs each turn separately and returns accumulated usage',
         () async {
+          when(() => mockLogger.enabledDomains).thenReturn({LogDomain.ai});
           var callCount = 0;
 
           _stubGenerateText(mockOllamaRepo).thenAnswer((_) {
@@ -2041,6 +2042,22 @@ void main() {
           );
 
           expect(usage, isNotNull);
+          final turns = verify(
+            () => mockLogger.log(
+              LogDomain.ai,
+              captureAny(that: contains('estimatedInput=')),
+              subDomain: any(named: 'subDomain'),
+            ),
+          ).captured.cast<String>();
+          expect(turns, [
+            contains('reportedInput=80 '),
+            contains('reportedInput=120 '),
+          ]);
+          int estimate(String line) => int.parse(
+            RegExp(r'estimatedInput=(\d+)').firstMatch(line)!.group(1)!,
+          );
+          expect(estimate(turns.last), greaterThan(estimate(turns.first)));
+          expect(turns.join(), isNot(contains('Multi-turn')));
           // 80 + 120 = 200 input, 20 + 30 = 50 output
           expect(usage!.inputTokens, 200);
           expect(usage.outputTokens, 50);

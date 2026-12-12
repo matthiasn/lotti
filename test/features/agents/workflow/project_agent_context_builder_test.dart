@@ -593,14 +593,7 @@ void main() {
       expect(json, '{}');
     });
 
-    test('embeds latest task-agent report summary for linked task', () async {
-      final task = taskEntity(
-        status: TaskStatus.inProgress(
-          id: 's',
-          createdAt: DateTime(2024, 6, 15),
-          utcOffset: 0,
-        ),
-      );
+    void stubLinkedTask(Task task) {
       when(
         () => journalRepository.getLinkedEntities(linkedTo: 'project-001'),
       ).thenAnswer((_) async => [task]);
@@ -616,6 +609,127 @@ void main() {
           ],
         },
       );
+      when(() => journalRepository.getJournalEntityById('project-001'))
+          .thenAnswer((_) async => projectEntity());
+    }
+
+    test('puts the earliest deadline first and undated tasks last in either input order', () async {
+      Task due(String id, int day) {
+        final task = taskEntity(id: id);
+        return task.copyWith(
+          data: task.data.copyWith(due: DateTime(2026, 12, day)),
+        );
+      }
+
+      final tasks = [taskEntity(id: 'a'), due('b', 14), due('c', 13)];
+      when(
+        () => agentRepository.getLinksToMultiple(
+          any(),
+          type: AgentLinkTypes.agentTask,
+        ),
+      ).thenAnswer((_) async => {});
+      for (final input in [tasks, tasks.reversed.toList()]) {
+        when(() => journalRepository.getLinkedEntities(linkedTo: 'project-001'))
+            .thenAnswer((_) async => input);
+        final directory = await builder.buildLinkedTasksContext(
+          projectEntity(),
+        );
+        final result = jsonDecode(directory.json) as Map<String, dynamic>;
+        final rows = (result['linked_tasks'] as List<dynamic>)
+            .cast<Map<String, dynamic>>();
+        expect(rows.map((row) => row['id']), ['c', 'b', 'a']);
+      }
+    });
+
+    test('a missing TLDR yields a bounded briefing only on request', () async {
+      stubLinkedTask(taskEntity());
+      final body = '${'x' * 1498}🐧private tail';
+      when(
+        () => agentRepository.getLatestReportsByAgentIds(
+          any(),
+          AgentReportScopes.current,
+        ),
+      ).thenAnswer(
+        (_) async => {
+          'agent-9': makeTestReport(
+            agentId: 'agent-9',
+            content: body,
+            tldr: '  ',
+          ),
+        },
+      );
+      final directory = await builder.buildLinkedTasksContext(projectEntity());
+      expect(directory.json, isNot(contains('xxx')));
+      final answer = jsonDecode(await directory.read('task-001'));
+      expect(answer, {'id': 'task-001', 'briefing': '${'x' * 1498}…'});
+    });
+
+    test(
+      'a failed live membership check withholds details and logs the failure',
+      () async {
+        stubLinkedTask(taskEntity());
+        when(
+          () => agentRepository.getLatestReportsByAgentIds(
+            any(),
+            AgentReportScopes.current,
+          ),
+        ).thenAnswer(
+          (_) async => {
+            'agent-9': makeTestReport(agentId: 'agent-9', content: 'sensitive'),
+          },
+        );
+        final directory = await builder.buildLinkedTasksContext(
+          projectEntity(),
+        );
+        final failure = StateError('links unavailable');
+        when(() => journalRepository.getLinkedEntities(linkedTo: 'project-001'))
+            .thenThrow(failure);
+        final result = await directory.read('task-001');
+        expect(result, contains('unavailable'));
+        expect(result, isNot(contains('sensitive')));
+        expect(loggedErrors.single.error, same(failure));
+        verify(
+          () => agentRepository.getLatestReportsByAgentIds(
+            any(),
+            AgentReportScopes.current,
+          ),
+        ).called(1);
+      },
+    );
+
+    test(
+      'a failed report lookup preserves the task directory without a briefing',
+      () async {
+        stubLinkedTask(taskEntity());
+        final failure = StateError('reports unavailable');
+        when(
+          () => agentRepository.getLatestReportsByAgentIds(
+            any(),
+            AgentReportScopes.current,
+          ),
+        ).thenThrow(failure);
+        final directory = await builder.buildLinkedTasksContext(
+          projectEntity(),
+        );
+        expect(loggedErrors.single.error, same(failure));
+        expect(directory.json, contains('task-001'));
+        expect(
+          directory.json,
+          isNot(contains('latestTaskAgentReportOneLiner')),
+        );
+        expect(await directory.read('task-001'), 'No task briefing available.');
+      },
+    );
+
+    test('embeds latest task-agent report summary for linked task', () async {
+      final task = taskEntity(
+        status: TaskStatus.inProgress(
+          id: 's',
+          createdAt: DateTime(2024, 6, 15),
+          utcOffset: 0,
+        ),
+      );
+      stubLinkedTask(task);
       when(
         () => agentRepository.getLatestReportsByAgentIds(
           any(),
@@ -634,8 +748,6 @@ void main() {
 
       final directory = await builder.buildLinkedTasksContext(projectEntity());
       final json = directory.json;
-      when(() => journalRepository.getJournalEntityById('project-001'))
-          .thenAnswer((_) async => projectEntity());
       expect(await directory.read('not-listed'), contains('unavailable'));
       expect(await directory.read('task-001'), contains('Login done.'));
       when(() => journalRepository.getLinkedEntities(linkedTo: 'project-001'))
@@ -658,21 +770,7 @@ void main() {
       'skips empty-bodied reports and leaves the task summary absent',
       () async {
         final task = taskEntity();
-        when(
-          () => journalRepository.getLinkedEntities(linkedTo: 'project-001'),
-        ).thenAnswer((_) async => [task]);
-        when(
-          () => agentRepository.getLinksToMultiple(
-            any(),
-            type: AgentLinkTypes.agentTask,
-          ),
-        ).thenAnswer(
-          (_) async => {
-            'task-001': [
-              makeTestAgentTaskLink(fromId: 'agent-9'),
-            ],
-          },
-        );
+        stubLinkedTask(task);
         when(
           () => agentRepository.getLatestReportsByAgentIds(
             any(),

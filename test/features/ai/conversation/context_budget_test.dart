@@ -9,24 +9,28 @@ void main() {
       final messages = [ChatMessage.system('policy'), ChatMessage.user('ask')];
       int estimate({
         List<Tool>? tools,
+        ToolChoice? choice,
         Map<String, String> signatures = const {},
       }) => estimateConversationInput(
         messages: messages,
         tools: tools,
-        toolChoice: null,
+        toolChoice: choice,
         signatures: signatures,
       );
       final first = estimate();
       expect(first, greaterThan(estimateInputTokens('policy ask')));
-      final withTools = estimate(
-        tools: [
-          const Tool(
-            type: 'function',
-            function: FunctionDefinition(name: 'read'),
-          ),
-        ],
-      );
+      const tools = [
+        Tool(
+          type: 'function',
+          function: FunctionDefinition(name: 'read'),
+        ),
+      ];
+      final withTools = estimate(tools: tools);
       expect(withTools, greaterThan(first));
+      expect(
+        estimate(tools: tools, choice: ToolChoice.function('read')),
+        greaterThan(withTools),
+      );
       messages.add(ChatMessage.tool(toolCallId: 'id', content: '雪' * 1000));
       final next = estimate();
       expect(next - first, greaterThanOrEqualTo(750));

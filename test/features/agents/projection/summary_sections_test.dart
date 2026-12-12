@@ -152,6 +152,55 @@ void main() {
       },
     );
 
+    test('oversized audio uses its transcript and counts duration once', () {
+      final transcript = 'ice shelf ' * 120;
+      final at = DateTime.utc(2026, 3, 10);
+      final source = RenderedSource(
+        contentEntryId: 'audio-1',
+        sourceCreatedAt: at,
+        content: {
+          'entryType': 'audio',
+          'text': '',
+          'audioTranscript': transcript,
+          'loggedDuration': '00:17',
+        },
+      );
+      final parts = summaryBatches([
+        (source: source, at: at),
+      ], 50).expand((batch) => batch).toList();
+      expect(parts.length, greaterThan(1));
+      expect(parts.map((p) => p.source.content['text']).join(), transcript);
+      expect(parts.first.source.content['loggedDuration'], '00:17');
+      expect(
+        parts.skip(1).map((p) => p.source.content['loggedDuration']),
+        everyElement(isNull),
+      );
+      expect(
+        parts.map((p) => p.source.contentEntryId),
+        everyElement('audio-1'),
+      );
+    });
+
+    test(
+      'refuses oversized metadata before the writer can replace a checkpoint',
+      () async {
+        var writes = 0;
+        await expectLater(
+          foldIntoSections(
+            prior: const SummarySections(open: 'previous'),
+            sources: [entry(1, '')],
+            batchTokens: 1,
+            write: ({required sources, priorSummary}) async {
+              writes++;
+              return 'replacement';
+            },
+          ),
+          throwsStateError,
+        );
+        expect(writes, 0);
+      },
+    );
+
     test('a failed middle part cannot advance coverage', () async {
       const prior = SummarySections(open: 'previous');
       var calls = 0;

@@ -43,6 +43,32 @@ void main() {
     );
   });
 
+  test('a page that fits exactly never drops the last complete emoji', () {
+    // Vary the alignment of the two-unit characters against the search
+    // midpoint. A lone surrogate costs more in JSON than the entire emoji.
+    for (var padding = 0; padding < 8; padding++) {
+      final body = '${'a' * padding}${'🐧' * 100}';
+      const budget = 32;
+      final page = ToolResultPager().read(
+        scope: 'report',
+        text: body,
+        cursor: null,
+        tokenBudget: budget,
+      );
+      final data = jsonDecode(page.text) as Map<String, dynamic>;
+      final part = data['userData'] as String;
+      expect(body, startsWith(part));
+      expect(part.runes.last, '🐧'.runes.single);
+      expect(estimateInputTokens(page.text), lessThanOrEqualTo(budget));
+      final longer = jsonEncode({...data, 'userData': '$part🐧'});
+      expect(
+        estimateInputTokens(longer),
+        greaterThan(budget),
+        reason: 'padding $padding',
+      );
+    }
+  });
+
   test('at the budget a short result stays byte identical', () {
     const body = 'A short result.';
     final page = ToolResultPager().read(
