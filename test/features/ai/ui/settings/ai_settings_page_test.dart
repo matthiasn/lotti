@@ -2273,6 +2273,21 @@ void main() {
       },
     );
 
+    testWidgets('a duplicate that fails says so instead of losing the error', (
+      tester,
+    ) async {
+      when(
+        () => library.duplicate(any(), name: any(named: 'name')),
+      ).thenThrow(StateError('store unavailable'));
+      await pumpSkills(tester);
+      await openMenu(tester, documentSkillMeetingSummaryId);
+
+      await tester.tap(find.text('Duplicate'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Error'), findsOneWidget);
+    });
+
     testWidgets('a changed default resets only once the user confirms', (
       tester,
     ) async {

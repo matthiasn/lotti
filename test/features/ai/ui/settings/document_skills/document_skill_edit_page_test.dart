@@ -233,6 +233,27 @@ void main() {
     ).called(1);
   });
 
+  testWidgets('a save that fails keeps the form and says so', (tester) async {
+    when(
+      () => library.create(
+        name: any(named: 'name'),
+        description: any(named: 'description'),
+        instructions: any(named: 'instructions'),
+        preferredModelId: any(named: 'preferredModelId'),
+      ),
+    ).thenThrow(StateError('store unavailable'));
+    await pumpPage(tester);
+
+    await type(tester, DocumentSkillEditKeys.name, 'Haiku');
+    await tester.tap(saveButton(enabled: true));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Error'), findsOneWidget);
+    expect(fieldText(tester, DocumentSkillEditKeys.name), 'Haiku');
+    // Not stuck saving: the user can try again.
+    expect(saveButton(enabled: true), findsOneWidget);
+  });
+
   testWidgets('a skill that no longer exists says so', (tester) async {
     await pumpPage(tester, skillId: 'document-skill-gone');
     skills.add([shipped]);

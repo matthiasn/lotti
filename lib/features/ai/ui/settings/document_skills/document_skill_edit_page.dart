@@ -7,6 +7,8 @@ import 'package:lotti/features/ai/ui/settings/form_bottom_bar.dart';
 import 'package:lotti/features/ai/ui/settings/util/ai_settings_back_nav.dart';
 import 'package:lotti/features/design_system/components/inputs/design_system_text_input.dart';
 import 'package:lotti/features/design_system/components/textareas/design_system_textarea.dart';
+import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
+import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
@@ -141,10 +143,20 @@ class _DocumentSkillFormState extends ConsumerState<_DocumentSkillForm> {
           preferredModelId: _modelId,
         );
       }
-    } finally {
-      if (mounted) setState(() => _saving = false);
+    } on Object {
+      // Nothing was saved: keep the form, and what was typed, on screen.
+      if (mounted) {
+        setState(() => _saving = false);
+        context.showToast(
+          tone: DesignSystemToastTone.error,
+          title: context.messages.commonError,
+        );
+      }
+      return;
     }
-    if (mounted) await popAiSettingsDetail(context);
+    if (!mounted) return;
+    setState(() => _saving = false);
+    await popAiSettingsDetail(context);
   }
 
   @override

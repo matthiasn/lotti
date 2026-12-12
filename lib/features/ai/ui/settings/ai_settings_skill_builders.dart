@@ -51,8 +51,8 @@ extension _AiSettingsSkillBuilders on _AiSettingsPageState {
       AiCardMenuAction(
         icon: LottiIcons.copy,
         label: messages.aiCardMenuActionDuplicate,
-        onSelected: () => unawaited(
-          library.duplicate(
+        onSelected: () => _runSkillAction(
+          () => library.duplicate(
             skill,
             name: messages.documentSkillCopyName(name),
           ),
@@ -63,8 +63,8 @@ extension _AiSettingsSkillBuilders on _AiSettingsPageState {
           icon: LottiIcons.restore,
           label: messages.aiCardMenuActionReset,
           isDestructive: true,
-          onSelected: () => unawaited(
-            _confirmThen(
+          onSelected: () => _runSkillAction(
+            () => _confirmThen(
               message: messages.documentSkillResetMessage(name),
               confirmLabel: messages.documentSkillResetConfirm,
               action: () => library.reset(skill),
@@ -76,8 +76,8 @@ extension _AiSettingsSkillBuilders on _AiSettingsPageState {
           icon: LottiIcons.delete,
           label: messages.aiCardMenuActionDelete,
           isDestructive: true,
-          onSelected: () => unawaited(
-            _confirmThen(
+          onSelected: () => _runSkillAction(
+            () => _confirmThen(
               message: messages.documentSkillDeleteMessage(name),
               confirmLabel: messages.aiCardMenuActionDelete,
               action: () => library.delete(skill),
@@ -85,6 +85,21 @@ extension _AiSettingsSkillBuilders on _AiSettingsPageState {
           ),
         ),
     ];
+  }
+
+  /// Runs a card-menu [action], telling the user when it fails rather than
+  /// losing the error: the menu's callback cannot await it.
+  Future<void> _runSkillAction(Future<Object?> Function() action) async {
+    try {
+      await action();
+    } on Object {
+      if (mounted) {
+        context.showToast(
+          tone: DesignSystemToastTone.error,
+          title: context.messages.commonError,
+        );
+      }
+    }
   }
 
   /// Runs [action] once the user confirms [message].
