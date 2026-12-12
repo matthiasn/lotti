@@ -30,6 +30,7 @@ class GeneratedPromptCard extends StatefulWidget {
   const new(
     this.aiResponse, {
     this.framed = true,
+    this.compact = false,
     this.readAloud,
     super.key,
   });
@@ -38,6 +39,9 @@ class GeneratedPromptCard extends StatefulWidget {
 
   /// Whether to draw the AI card surface; see [AiResponseCard.framed].
   final bool framed;
+
+  /// Keep copy available beside a single-line preview in a task recording.
+  final bool compact;
 
   /// Builds the control that reads the full prompt aloud, shown beside the
   /// expanded view's copy button; none when null. The host supplies it
@@ -187,18 +191,30 @@ class _GeneratedPromptCardState extends State<GeneratedPromptCard>
     final tokens = context.designTokens;
     final ai = tokens.colors.aiCard;
     final bodyStyle = AiResponseCard.bodyStyle(context);
+    final copy = IconButton(
+      icon: Icon(LottiIcons.copy, color: ai.accent, size: IconSizes.s),
+      style: _headerButtonStyle(tokens),
+      tooltip: _isImagePrompt
+          ? context.messages.imagePromptGenerationCopyTooltip
+          : context.messages.promptGenerationCopyTooltip,
+      onPressed: _copyToClipboard,
+    );
+    final icon = _isImagePrompt
+        ? AiResponseType.imagePromptGeneration.icon
+        : AiResponseType.promptGeneration.icon;
+    if (widget.compact && !_isExpanded) {
+      return CompactAiResponseRow(
+        icon: icon,
+        label: _cardTitle(context),
+        preview: _summary,
+        copyAction: copy,
+        onOpen: _toggleExpanded,
+      );
+    }
     final actions = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Copy button (prominent)
-        IconButton(
-          icon: Icon(LottiIcons.copy, color: ai.accent, size: IconSizes.s),
-          style: _headerButtonStyle(tokens),
-          tooltip: _isImagePrompt
-              ? context.messages.imagePromptGenerationCopyTooltip
-              : context.messages.promptGenerationCopyTooltip,
-          onPressed: _copyToClipboard,
-        ),
+        copy,
         // Expand/collapse button
         RotationTransition(
           turns: _rotationAnimation,
@@ -233,9 +249,7 @@ class _GeneratedPromptCardState extends State<GeneratedPromptCard>
         child: Row(
           children: [
             Icon(
-              _isImagePrompt
-                  ? AiResponseType.imagePromptGeneration.icon
-                  : AiResponseType.promptGeneration.icon,
+              icon,
               color: ai.accent,
               size: IconSizes.s,
             ),

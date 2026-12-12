@@ -13,6 +13,7 @@ import 'package:lotti/features/ai_consumption/ui/widgets/ai_attribution_summary.
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/journal/model/entry_state.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
 import 'package:lotti/features/journal/state/entry_summary_providers.dart';
 import 'package:lotti/features/journal/state/journal_detail_slots.dart';
@@ -44,6 +45,7 @@ import 'package:lotti/themes/theme.dart';
 import 'package:lotti/utils/color.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:lotti/widgets/layout/viewport_stable_animated_size.dart';
+import 'package:lotti/widgets/transcript/folded_words.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Renders a single journal entry of any type, watching
@@ -565,6 +567,9 @@ class _EntryDetailsContentState extends ConsumerState<EntryDetailsContent> {
         _bodyEditor(
           itemId,
           stabilizeGeneratedText: item is JournalImage || item is JournalAudio,
+          recording: item is JournalAudio && linkedFrom is Task
+              ? entryState
+              : null,
         ),
     ];
     final expandedContent = Column(
@@ -642,11 +647,23 @@ class _EntryDetailsContentState extends ConsumerState<EntryDetailsContent> {
   Widget _bodyEditor(
     String itemId, {
     required bool stabilizeGeneratedText,
+    EntryState? recording,
   }) {
     // Running text keeps the reading measure however wide the card is.
+    final field = EditorWidget(entryId: itemId, margin: EdgeInsets.zero);
     final editor = ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: kProseMeasureWidth),
-      child: EditorWidget(entryId: itemId, margin: EdgeInsets.zero),
+      child: recording == null
+          ? field
+          : FoldedWords(
+              id: itemId,
+              words: recording.entry?.entryText?.plainText.trimRight() ?? '',
+              canFold:
+                  recording is! EntryStateDirty &&
+                  !recording.shouldShowEditorToolBar,
+              lineLimit: 6,
+              fullContent: field,
+            ),
     );
     if (!stabilizeGeneratedText) return editor;
 

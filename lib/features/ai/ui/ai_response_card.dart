@@ -1,6 +1,7 @@
 import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/ai_consumption/ui/widgets/ai_attribution_summary.dart';
+import 'package:lotti/features/design_system/components/ds_quiet_ink.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
@@ -148,6 +149,70 @@ class AiResponseCard extends StatelessWidget {
               child: actions,
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// A single disclosure row in place of a framed response until it is opened.
+/// The job label identifies the icon and doubles as a fallback for older
+/// responses without a preview.
+class CompactAiResponseRow extends StatelessWidget {
+  const new({
+    required this.icon,
+    required this.label,
+    required this.preview,
+    required this.onOpen,
+    this.copyAction,
+    super.key,
+  });
+
+  final IconData icon;
+  final String label;
+  final String? preview;
+  final VoidCallback onOpen;
+  final Widget? copyAction;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = context.designTokens;
+    final ai = tokens.colors.aiCard;
+    final line = preview?.trim();
+    return Semantics(
+      button: true,
+      expanded: false,
+      child: DsQuietInk(
+        onTap: onOpen,
+        builder: (context, highlighted) => ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: TapTargets.compact),
+          child: Row(
+            spacing: tokens.spacing.step2,
+            children: [
+              Icon(
+                icon,
+                semanticLabel: label,
+                size: IconSizes.s,
+                color: ai.accent,
+              ),
+              Expanded(
+                child: Text(
+                  line == null || line.isEmpty ? label : line,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: tokens.typography.styles.body.bodySmall.copyWith(
+                    color: highlighted ? ai.accent : ai.bodyText,
+                  ),
+                ),
+              ),
+              ?copyAction,
+              Icon(
+                LottiIcons.expand,
+                size: IconSizes.s,
+                color: highlighted ? ai.accent : ai.metaText,
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -197,9 +197,10 @@ class _NestedAiResponsesWidgetState
         child: AiResponseSummary(
           response,
           fadeOut: false,
-          // Long analyses (e.g. a full OCR extraction) start collapsed to a
-          // faded preview so one card cannot dominate the nested thread.
           collapsible: true,
+          compact:
+              widget.contextTaskId != null &&
+              widget.linkedFromEntity is JournalAudio,
           readAloud: (text) => TaskPromptReadAloudButton(
             taskId: widget.contextTaskId,
             sourceId: response.meta.id,
