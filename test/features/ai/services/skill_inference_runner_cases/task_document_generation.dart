@@ -168,6 +168,41 @@ extension _TaskDocumentGenerationCases on _SkillInferenceTestSetup {
         },
       );
 
+      test('refuses a task that no longer exists before any call', () async {
+        when(
+          () => mockAiInputRepo.getEntity('task-gone'),
+        ).thenAnswer((_) async => null);
+
+        await expectLater(
+          runner.generateTaskDocument(
+            skill: testPromptGenSkill,
+            profile: profileWithHighEnd(),
+            taskId: 'task-gone',
+            request: 'A coding prompt.',
+            output: output,
+          ),
+          throwsA(
+            isA<StateError>().having(
+              (e) => e.message,
+              'message',
+              contains('task-gone not found'),
+            ),
+          ),
+        );
+        verifyNever(
+          () => mockCloudRepo.generate(
+            any(),
+            model: any(named: 'model'),
+            temperature: any(named: 'temperature'),
+            baseUrl: any(named: 'baseUrl'),
+            apiKey: any(named: 'apiKey'),
+            provider: any(named: 'provider'),
+            systemMessage: any(named: 'systemMessage'),
+            impactCollector: any(named: 'impactCollector'),
+          ),
+        );
+      });
+
       test('fails on an empty response instead of returning no text', () async {
         stubTaskContext();
         stubResponse('   ');

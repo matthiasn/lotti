@@ -3621,6 +3621,7 @@ void main() {
       group('write_coding_prompt', () {
         late MockSkillInferenceRunner runner;
         late List<Map<String, dynamic>> written;
+        late List<(String, Map<String, dynamic>)> handled;
         final highEnd = ResolvedProfile(
           thinkingModelId: 'models/thinking',
           thinkingProvider: testInferenceProvider(),
@@ -3633,6 +3634,7 @@ void main() {
         setUp(() {
           runner = MockSkillInferenceRunner();
           written = [];
+          handled = [];
           when(
             () => mockExecutor.execute(
               toolName: 'write_coding_prompt',
@@ -3646,6 +3648,8 @@ void main() {
             written.add(
               invocation.namedArguments[#args] as Map<String, dynamic>,
             );
+            // As the real executor does: the write runs through the handler.
+            await (invocation.namedArguments[#executeHandler] as Function)();
             return const ToolExecutionResult(
               success: true,
               output: 'Document `doc-9` now shows this version.',
@@ -3678,6 +3682,10 @@ void main() {
           skillRunner: withRunner ? runner : null,
           profile: profile,
           domainLogger: logger,
+          executeToolHandler: (toolName, args, _) async {
+            handled.add((toolName, args));
+            return const ToolExecutionResult(success: true, output: 'ok');
+          },
         ).strategy;
 
         Future<void> ask(
@@ -3730,6 +3738,9 @@ void main() {
             );
             final args = written.single;
             final effectKey = args['effectKey'] as String;
+            // The executor's handler writes exactly what it was asked to.
+            expect(handled.single.$1, 'write_coding_prompt');
+            expect(handled.single.$2, same(args));
             expect(
               captured[3],
               AiArtifactReference(
