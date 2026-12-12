@@ -280,9 +280,19 @@ extension TaskAgentToolHandlers on TaskAgentStrategy {
       callId: callId,
       manager: manager,
       error: error,
-      answer: () => fullReport
-          ? lookup!.report(requestedTaskId)
-          : lookup!.tldr(requestedTaskId),
+      answer: () async {
+        final result = await (fullReport
+            ? lookup!.report(requestedTaskId)
+            : lookup!.tldr(requestedTaskId));
+        if (result == null) return null;
+        return _pages
+            .read(
+              scope: '$toolName/$requestedTaskId',
+              text: result,
+              cursor: args['cursor'],
+            )
+            .text;
+      },
       failure: 'Error: task "$requestedTaskId" could not be read.',
     );
   }

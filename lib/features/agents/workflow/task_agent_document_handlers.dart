@@ -31,9 +31,22 @@ extension TaskAgentDocumentHandlers on TaskAgentStrategy {
               'Error: this task holds no document `$documentId`. Use an id '
               'the Documents section lists.';
         } else {
-          // What a version written later in this wake is written over.
-          _readDocumentVersions[documentId] = text.summary.versionId;
-          response = renderTaskDocumentText(text);
+          final page = _pages.read(
+            scope: '$tool/$documentId/${text.summary.versionId}',
+            text: renderTaskDocumentText(text),
+            cursor: args['cursor'],
+          );
+          // Only a complete read of the same version authorizes a write.
+          if (page.complete) {
+            _readDocumentVersions[documentId] = text.summary.versionId;
+          } else {
+            _readDocumentVersions.remove(documentId);
+          }
+          if (page.text == ToolResultPager.unavailable) {
+            errorMessage = page.text;
+          } else {
+            response = page.text;
+          }
         }
       } catch (error, stackTrace) {
         _domainLogger.error(

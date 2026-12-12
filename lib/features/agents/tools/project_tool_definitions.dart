@@ -14,6 +14,7 @@ abstract final class ProjectAgentToolNames {
   static const recommendNextSteps = 'recommend_next_steps';
   static const updateProjectStatus = 'update_project_status';
   static const createTask = 'create_task';
+  static const readProjectTasks = 'read_project_tasks';
   static const retractSuggestions = 'retract_suggestions';
 }
 
@@ -77,6 +78,22 @@ TaskPriority? parseTaskPriority(Object? rawPriority) {
 
 /// All tools available to the Project Agent.
 final projectAgentTools = <AgentToolDefinition>[
+  const AgentToolDefinition(
+    name: ProjectAgentToolNames.readProjectTasks,
+    description:
+        'Read a linked task briefing by listed task id, or the next '
+        'page of visible tasks using the directory’s next reference.',
+    parameters: {
+      'type': 'object',
+      'properties': {
+        'reference': {
+          'type': 'string',
+          'description': 'Listed task id or next reference.',
+        },
+      },
+      'required': ['reference'],
+    },
+  ),
   const AgentToolDefinition(
     name: ProjectAgentToolNames.updateProjectReport,
     description:

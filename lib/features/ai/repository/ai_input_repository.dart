@@ -102,21 +102,11 @@ class AiInputRepository {
   }
 
   Future<AiInputTaskObject?> generate(String id) async {
-    // Provider is keepAlive, so ref is always valid - no keepAlive() needed
-    final progressRepository = ref.read(taskProgressRepositoryProvider);
+    final task = await getEntity(id);
+    return task is Task ? _taskInput(task, includeLogEntries: true) : null;
+  }
 
-    final entry = await getEntity(id);
-
-    if (entry is! Task) {
-      return null;
-    }
-
-    final task = entry;
-    final timeSpent = await calculateTimeSpentWithRepo(
-      task.id,
-      progressRepository,
-    );
-
+  Future<List<AiInputLogEntryObject>> _logEntries(String id) async {
     final logEntries = <AiInputLogEntryObject>[];
     final linkedEntities = await _db.getLinkedEntities(id);
     final aiResponsesByImageId = await fetchAiResponsesForImages(
@@ -183,6 +173,22 @@ class AiInputRepository {
       }
     }
 
+    return logEntries;
+  }
+
+  Future<AiInputTaskObject> _taskInput(
+    Task task, {
+    required bool includeLogEntries,
+  }) async {
+    final progressRepository = ref.read(taskProgressRepositoryProvider);
+    final timeSpent = await calculateTimeSpentWithRepo(
+      task.id,
+      progressRepository,
+    );
+
+    final logEntries = includeLogEntries
+        ? await _logEntries(task.id)
+        : const <AiInputLogEntryObject>[];
     final checklistIds = task.data.checklistIds ?? [];
 
     final checklists = [
@@ -299,35 +305,36 @@ class AiInputRepository {
   /// the mutable task facts (status, time, due, labels, checklist with item
   /// ids). Returns null when [id] does not resolve to a task.
   ///
-  /// [includeTimeSpent] is passed through to [renderTaskStateMarkdown].
-  Future<String?> buildTaskStateMarkdown(
-    String id, {
-    bool includeTimeSpent = true,
-  }) async {
-    final aiInput = await generate(id);
-    if (aiInput == null) return null;
+  /// Materialize once per wake. Defer the visible variant until the wake
+  /// passes the unchanged-input gate, without querying the log or images.
+  Future<({String fingerprint, String Function() prompt})?>
+  buildTaskStateMarkdown(String id) async {
+    final entity = await getEntity(id);
+    if (entity is! Task) return null;
+    final aiInput = await _taskInput(entity, includeLogEntries: false);
 
     var labels = const <Map<String, String>>[];
     var suppressedLabelIds = const <String>[];
     try {
-      final entity = await _db.journalEntityById(id);
-      if (entity is Task) {
-        final ids = entity.meta.labelIds ?? const <String>[];
-        if (ids.isNotEmpty) {
-          labels = await buildAssignedLabelTuples(db: _db, ids: ids);
-        }
-        suppressedLabelIds =
-            entity.data.aiSuppressedLabelIds?.toList() ?? const <String>[];
+      final ids = entity.meta.labelIds ?? const <String>[];
+      if (ids.isNotEmpty) {
+        labels = await buildAssignedLabelTuples(db: _db, ids: ids);
       }
+      suppressedLabelIds =
+          entity.data.aiSuppressedLabelIds?.toList() ?? const <String>[];
     } catch (_) {
       // On lookup failure, omit the labels extension silently (the same
       // contract as buildTaskDetailsJson).
     }
-    return renderTaskStateMarkdown(
+    String render({required bool includeTimeSpent}) => renderTaskStateMarkdown(
       aiInput,
       labels: labels,
       suppressedLabelIds: suppressedLabelIds,
       includeTimeSpent: includeTimeSpent,
+    );
+    return (
+      fingerprint: render(includeTimeSpent: false),
+      prompt: () => render(includeTimeSpent: true),
     );
   }
 
@@ -422,8 +429,9 @@ class AiInputRepository {
   ///
   /// Shared by [buildLinkedTasksJson] and Task Agent context assembly.
   Future<List<AiLinkedTaskContext>> buildLinkedFromContext(
-    String taskId,
-  ) async {
+    String taskId, {
+    bool includeSummaries = false,
+  }) async {
     // Get entities that link TO this task (where toId = taskId)
     final linkedEntities = await _db.getLinkedToEntities(taskId);
     final tasks =
@@ -432,16 +440,28 @@ class AiInputRepository {
             .whereType<Task>()
             .where((t) => t.meta.deletedAt == null)
             .toList()
-          ..sort((a, b) => a.meta.createdAt.compareTo(b.meta.createdAt));
+          ..sort(_byCreationThenId);
 
-    return _linkedTaskContextBuilder.buildBatched(tasks);
+    return _linkedTaskContextBuilder.buildBatched(
+      tasks,
+      includeSummaries: includeSummaries,
+    );
+  }
+
+  // Linked tasks created together can arrive in different orders after sync.
+  static int _byCreationThenId(Task a, Task b) {
+    final byDate = a.meta.createdAt.compareTo(b.meta.createdAt);
+    return byDate != 0 ? byDate : a.id.compareTo(b.id);
   }
 
   /// Build context for tasks this task links TO (parents/epics).
   /// These are tasks where the current task is the source of the link.
   ///
   /// Shared by [buildLinkedTasksJson] and Task Agent context assembly.
-  Future<List<AiLinkedTaskContext>> buildLinkedToContext(String taskId) async {
+  Future<List<AiLinkedTaskContext>> buildLinkedToContext(
+    String taskId, {
+    bool includeSummaries = false,
+  }) async {
     // Get entities that this task links TO (where fromId = taskId)
     final linkedEntities = await _db.getLinkedEntities(taskId);
     final tasks =
@@ -449,9 +469,12 @@ class AiInputRepository {
             .whereType<Task>()
             .where((t) => t.meta.deletedAt == null)
             .toList()
-          ..sort((a, b) => a.meta.createdAt.compareTo(b.meta.createdAt));
+          ..sort(_byCreationThenId);
 
-    return _linkedTaskContextBuilder.buildBatched(tasks);
+    return _linkedTaskContextBuilder.buildBatched(
+      tasks,
+      includeSummaries: includeSummaries,
+    );
   }
 
   // Legacy `_getLatestSummaryFromEntities` removed — summary resolution
@@ -468,8 +491,11 @@ class AiInputRepository {
   /// `PromptBuilderHelper._buildLinkedTasksJson()` to maintain separation of
   /// concerns between data construction and prompt building.
   Future<String> buildLinkedTasksJson(String taskId) async {
-    final linkedFrom = await buildLinkedFromContext(taskId);
-    final linkedTo = await buildLinkedToContext(taskId);
+    final linkedFrom = await buildLinkedFromContext(
+      taskId,
+      includeSummaries: true,
+    );
+    final linkedTo = await buildLinkedToContext(taskId, includeSummaries: true);
 
     final data = <String, dynamic>{
       'linked_from': linkedFrom.map((c) => c.toJson()).toList(),

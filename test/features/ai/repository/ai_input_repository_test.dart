@@ -1356,9 +1356,13 @@ void main() {
           () => mockDb.getLinkedEntities(taskId),
         ).thenAnswer((_) async => [linkedEntry]);
 
-        final markdown = await repository.buildTaskStateMarkdown(taskId);
+        final state = await repository.buildTaskStateMarkdown(taskId);
+        final markdown = state!.prompt();
 
         expect(markdown, isNotNull);
+        verifyNever(() => mockDb.getLinkedEntities(taskId));
+        verifyNever(() => mockDb.getBulkLinkedEntities(any()));
+        verify(() => mockDb.journalEntityById(taskId)).called(1);
         expect(markdown, contains('- Title: Markdown Task'));
         expect(markdown, contains('- Status: IN PROGRESS'));
         expect(markdown, contains('Estimate: 00:30'));
@@ -1369,10 +1373,7 @@ void main() {
         expect(markdown, isNot(contains('{')));
 
         // The wake-input fingerprint's variant drops only the moving total.
-        final withoutTime = await repository.buildTaskStateMarkdown(
-          taskId,
-          includeTimeSpent: false,
-        );
+        final withoutTime = state.fingerprint;
         expect(withoutTime, contains('Estimate: 00:30'));
         expect(withoutTime, isNot(contains('Time spent')));
       });
@@ -1421,7 +1422,8 @@ void main() {
           ],
         );
 
-        final markdown = await repository.buildTaskStateMarkdown(taskId);
+        final state = await repository.buildTaskStateMarkdown(taskId);
+        final markdown = state!.prompt();
 
         expect(markdown, contains('- Labels: deep work'));
       });
@@ -3001,6 +3003,21 @@ void main() {
       );
     }
 
+    test('equal creation dates break ties by id on both sides', () async {
+      final tasks = [
+        createTestTask(id: 'z', title: 'First from the database'),
+        createTestTask(id: 'a', title: 'Second from the database'),
+      ];
+      when(() => mockDbLinked.getLinkedToEntities(taskId))
+          .thenAnswer((_) async => tasks.map(createDbEntityFromTask).toList());
+      when(() => mockDbLinked.getLinkedEntities(taskId))
+          .thenAnswer((_) async => tasks);
+      final from = await repositoryLinked.buildLinkedFromContext(taskId);
+      final to = await repositoryLinked.buildLinkedToContext(taskId);
+      expect(from.map((t) => t.id), ['a', 'z']);
+      expect(to.map((t) => t.id), ['a', 'z']);
+    });
+
     group('buildLinkedFromContext', () {
       test('returns empty list when no tasks link to this task', () async {
         when(
@@ -3363,7 +3380,10 @@ void main() {
           ),
         ).thenAnswer((_) async => (null, <String, TimeRange>{}));
 
-        final result = await repositoryLinked.buildLinkedFromContext(taskId);
+        final result = await repositoryLinked.buildLinkedFromContext(
+          taskId,
+          includeSummaries: true,
+        );
 
         expect(result.length, equals(1));
         expect(result[0].latestSummary, isNull);
@@ -3404,7 +3424,10 @@ void main() {
           },
         );
 
-        final result = await repositoryLinked.buildLinkedFromContext(taskId);
+        final result = await repositoryLinked.buildLinkedFromContext(
+          taskId,
+          includeSummaries: true,
+        );
 
         expect(result.length, equals(1));
         expect(result[0].latestSummary, isNotNull);
@@ -3466,7 +3489,10 @@ void main() {
           },
         );
 
-        final result = await repositoryLinked.buildLinkedFromContext(taskId);
+        final result = await repositoryLinked.buildLinkedFromContext(
+          taskId,
+          includeSummaries: true,
+        );
 
         expect(result.length, equals(1));
         expect(
@@ -3509,7 +3535,10 @@ void main() {
           ),
         ).thenAnswer((_) async => (null, <String, TimeRange>{}));
 
-        final result = await repositoryLinked.buildLinkedFromContext(taskId);
+        final result = await repositoryLinked.buildLinkedFromContext(
+          taskId,
+          includeSummaries: true,
+        );
 
         expect(result.length, equals(1));
         expect(result[0].latestSummary, isNull);
@@ -3561,7 +3590,10 @@ void main() {
           ),
         );
 
-        final result = await repositoryLinked.buildLinkedFromContext(taskId);
+        final result = await repositoryLinked.buildLinkedFromContext(
+          taskId,
+          includeSummaries: true,
+        );
 
         expect(result.length, equals(1));
         expect(result[0].labels.length, equals(2));
@@ -3586,7 +3618,10 @@ void main() {
           ),
         ).thenAnswer((_) async => (null, <String, TimeRange>{}));
 
-        final result = await repositoryLinked.buildLinkedFromContext(taskId);
+        final result = await repositoryLinked.buildLinkedFromContext(
+          taskId,
+          includeSummaries: true,
+        );
 
         expect(result.length, equals(1));
         expect(result[0].labels, isEmpty);

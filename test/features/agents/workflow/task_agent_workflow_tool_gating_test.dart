@@ -233,6 +233,35 @@ void main() {
     );
 
     test(
+      'a failed capture read retries the links before gating time edits',
+      () async {
+        final bench = createTaskAgentWorkflowTestBench(narrowToolSurface: true);
+        final entry = makeLinkedTimeEntry(
+          id: 'completed-entry',
+          dateFrom: DateTime(2024, 6, 13, 10),
+          dateTo: DateTime(2024, 6, 13, 11),
+          text: 'past work',
+        );
+        var reads = 0;
+        when(() => bench.mockJournalDb.getLinkedEntities(taskId))
+            .thenAnswer((_) async {
+              if (++reads == 1) throw StateError('capture unavailable');
+              return [entry];
+            });
+        final turns = await exposedToolNamesPerTurn(bench);
+        expect(reads, greaterThan(1));
+        expect(
+          turns.first.handedOver,
+          contains(TaskAgentToolNames.updateTimeEntry),
+        );
+        expect(
+          turns.first.handedOver,
+          isNot(contains(TaskAgentToolNames.updateChecklistItems)),
+        );
+      },
+    );
+
+    test(
       'offers each gated tool once the task supplies its precondition',
       () async {
         final projectRepository = MockProjectRepository();

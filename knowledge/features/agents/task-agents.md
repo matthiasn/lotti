@@ -1385,10 +1385,11 @@ themselves (ADR 0167).
   volatile tail, after Pull Requests (`renderTaskDocumentDirectory`). Their
   text never enters the context unread — a deliberate exception to omitting
   the prior report's prose, since a document is the user's work product.
-- **`read_document {documentId}`** is **read-only**, handled in the strategy
+- **`read_document {documentId, cursor?}`** is **read-only**, handled in the strategy
   (`task_agent_document_handlers.dart`). It answers with the version's
   markdown fenced as the user's data, or a sentence for an unknown id or a
-  failed read.
+  failed read. A paged read authorizes a revision only after the final
+  page of the same version. The write still checks the current version.
 - **`write_document_version {documentId | newTitle, markdown,
   changeSummary}`** is **not deferred**: it writes during the wake, and the
   version is the document's text at once (ADR 0167, decision 3). The
@@ -1422,6 +1423,15 @@ one-liners: injecting their TL;DRs into every wake polluted the context
 window, and so did injecting siblings'. Everything deeper is fetched when the
 model decides it needs it ([ADR 0155](../../../docs/adr/0155-the-task-agent-finds-related-tasks-on-demand.md),
 [ADR 0157](../../../docs/adr/0157-linked-tasks-reach-the-wake-as-one-liners.md)).
+
+**Task state is prepared once per wake.** The unchanged-input check and
+the compact Markdown header use the same materialized task, checklist,
+labels and time data. Only the visible variant renders time spent. Neither
+loads inline journal entries or image analyses. Capture supplies the log
+and shares the outgoing entries with time cues and tool availability.
+Capture failure still permits the full JSON fallback. The linked directory
+skips legacy summary resolution, which the full JSON path still requests.
+These reads confer no write authority.
 
 **The Linked Tasks section is budgeted.**
 `TaskAgentContextBuilder.buildLinkedTasksContext` reads both link directions

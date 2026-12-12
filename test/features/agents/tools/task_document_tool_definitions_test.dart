@@ -8,9 +8,12 @@ void main() {
   group('read_document', () {
     final tool = toolNamed(TaskAgentToolNames.readDocument);
 
-    test('takes exactly a document id, and is read-only', () {
+    test('takes a document id and optional cursor and is read-only', () {
       expect(tool.parameters['required'], ['documentId']);
-      expect((tool.parameters['properties'] as Map).keys, ['documentId']);
+      expect((tool.parameters['properties'] as Map).keys, [
+        'cursor',
+        'documentId',
+      ]);
       expect(tool.parameters['additionalProperties'], isFalse);
       expect(tool.description, startsWith('Read-only.'));
       expect(

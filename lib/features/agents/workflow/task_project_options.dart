@@ -95,7 +95,10 @@ Future<List<TaskProjectOption>> loadTaskProjectOptions({
         tldr: _nonEmpty(reports[index]?.tldr),
         isCurrent: project.meta.id == current?.meta.id,
       ),
-  ]..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+  ]..sort((a, b) {
+    final byTitle = a.title.toLowerCase().compareTo(b.title.toLowerCase());
+    return byTitle != 0 ? byTitle : a.id.compareTo(b.id);
+  });
 }
 
 /// The option [reference] names: its id, or else its title compared by

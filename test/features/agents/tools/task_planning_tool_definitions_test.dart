@@ -27,7 +27,7 @@ void main() {
 
         test('takes exactly one required string taskId', () {
           final properties = tool.parameters['properties'] as Map;
-          expect(properties.keys, ['taskId']);
+          expect(properties.keys, ['cursor', 'taskId']);
           expect((properties['taskId'] as Map)['type'], equals('string'));
           expect(tool.parameters['required'], ['taskId']);
           expect(tool.parameters['additionalProperties'], isFalse);

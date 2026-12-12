@@ -438,7 +438,12 @@ void _stubWorkflow({
   ).thenAnswer((_) async => _taskDetailsJson(task));
   when(
     () => mocks.aiInputRepository.buildTaskStateMarkdown(taskId),
-  ).thenAnswer((_) async => _taskStateMarkdown(task));
+  ).thenAnswer(
+    (_) async => (
+      fingerprint: _taskStateMarkdown(task),
+      prompt: () => _taskStateMarkdown(task),
+    ),
+  );
   when(
     () => mocks.aiInputRepository.buildProjectContextJsonForTask(taskId),
   ).thenAnswer((_) async => _projectContextJson);

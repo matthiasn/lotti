@@ -1964,10 +1964,10 @@ void main() {
           threadId: threadId,
         );
 
-        // Compact summary (tldr/oneLiner) is embedded…
-        expect(capturedMessage, contains('80% complete'));
+        // Only the one-liner is inline.
+        expect(capturedMessage, isNot(contains('80% complete')));
         expect(capturedMessage, contains('Tests nearly done.'));
-        expect(capturedMessage, contains('task-agent-1'));
+        expect(capturedMessage, isNot(contains('task-agent-1')));
         expect(
           capturedMessage,
           isNot(contains('latestTaskAgentReportCreatedAt')),
@@ -3064,7 +3064,10 @@ void main() {
         expect(result.success, isTrue);
         // Task still appears but without a task-agent report.
         expect(capturedMessage, contains('Error Task'));
-        expect(capturedMessage, isNot(contains('taskAgentId')));
+        expect(
+          capturedMessage,
+          isNot(contains('latestTaskAgentReportOneLiner')),
+        );
       });
 
       test('skips task-agent with empty report content', () async {
@@ -3440,7 +3443,7 @@ void main() {
 
         final newerReport = makeTestReport(
           agentId: 'new-agent',
-          tldr: 'Newer agent report.',
+          oneLiner: 'Newer agent report.',
           content: 'Newer agent report.',
         );
 
@@ -3479,7 +3482,7 @@ void main() {
 
         // Should use the newer link's agent report.
         expect(capturedMessage, contains('Newer agent report'));
-        expect(capturedMessage, contains('new-agent'));
+        expect(capturedMessage, isNot(contains('new-agent')));
       });
 
       test(
@@ -3526,7 +3529,7 @@ void main() {
 
           final olderReport = makeTestReport(
             agentId: 'older-agent',
-            tldr: 'Older agent still has the useful report.',
+            oneLiner: 'Older agent still has the useful report.',
             content: 'Older agent still has the useful report.',
           );
           when(
@@ -3564,7 +3567,7 @@ void main() {
             capturedMessage,
             contains('Older agent still has the useful report.'),
           );
-          expect(capturedMessage, contains('older-agent'));
+          expect(capturedMessage, isNot(contains('older-agent')));
           expect(capturedMessage, isNot(contains('newer-agent')));
         },
       );

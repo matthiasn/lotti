@@ -150,13 +150,30 @@ void main() {
     expect(prompts.single, isNot(contains('(none yet)')));
   });
 
+  test('one oversized transcript is folded in order with provenance', () async {
+    scriptedOutputs = [
+      for (var i = 0; i < 80; i++) ['updated'],
+    ];
+    await summarizer(maxInputTokensPerCall: 50).summarize(
+      sources: [src('e1', 'first ${'雪' * 500} last')],
+      model: 'm',
+      provider: provider,
+    );
+    expect(prompts.length, greaterThan(1));
+    expect(prompts.first, contains('first '));
+    expect(prompts.first, isNot(contains(' last')));
+    expect(prompts.last, contains(' last'));
+    expect(prompts, everyElement(contains('id: e1')));
+    expect(prompts.last, contains('Running summary so far:\nupdated'));
+  });
+
   test('chunks an oversized fold set and rolls the summary through', () async {
     scriptedOutputs = [
       ['S1'],
       ['S2'],
     ];
-    // A 1-token budget forces one source per chunk (entries are never split).
-    final result = await summarizer(maxInputTokensPerCall: 1).summarize(
+    // Enough for either entry with its provenance, but not both.
+    final result = await summarizer(maxInputTokensPerCall: 20).summarize(
       sources: [src('e1', 'alpha'), src('e2', 'beta', day: 11)],
       model: 'm',
       provider: provider,

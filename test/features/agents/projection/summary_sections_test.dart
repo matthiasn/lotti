@@ -122,19 +122,102 @@ void main() {
       expect(folded.openFrom, DateTime.utc(2026, 3, 5));
     });
 
-    test('an entry larger than a batch still goes through whole', () async {
-      final seen = <int>[];
-      await foldIntoSections(
-        prior: const SummarySections(),
-        sources: [entry(1, words(400)), entry(2)],
-        write: ({required sources, priorSummary}) async {
-          seen.add(sources.length);
-          return 'ok';
-        },
-        batchTokens: 50,
-      );
+    test(
+      'an oversized event keeps its identity and every character in order',
+      () async {
+        final original = entry(1, '雪🥝' * 400);
+        final parts = <RenderedSource>[];
+        await foldIntoSections(
+          prior: const SummarySections(),
+          sources: [original],
+          write: ({required sources, priorSummary}) async {
+            parts.addAll(sources);
+            return 'ok';
+          },
+          batchTokens: 50,
+        );
+        expect(parts.length, greaterThan(1));
+        expect(
+          parts.map((s) => s.content['text']).join(),
+          original.source.content['text'],
+        );
+        for (final part in parts) {
+          expect(part.contentEntryId, original.source.contentEntryId);
+          expect(part.sourceCreatedAt, original.source.sourceCreatedAt);
+          expect(
+            part.content['text'].toString().runes,
+            isNot(contains(0xfffd)),
+          );
+        }
+      },
+    );
 
-      expect(seen, [1, 1]);
+    test('oversized audio uses its transcript and counts duration once', () {
+      final transcript = 'ice shelf ' * 120;
+      final at = DateTime.utc(2026, 3, 10);
+      final source = RenderedSource(
+        contentEntryId: 'audio-1',
+        sourceCreatedAt: at,
+        content: {
+          'entryType': 'audio',
+          'text': '',
+          'audioTranscript': transcript,
+          'loggedDuration': '00:17',
+        },
+      );
+      final parts = summaryBatches([
+        (source: source, at: at),
+      ], 50).expand((batch) => batch).toList();
+      expect(parts.length, greaterThan(1));
+      expect(parts.map((p) => p.source.content['text']).join(), transcript);
+      expect(parts.first.source.content['loggedDuration'], '00:17');
+      expect(
+        parts.skip(1).map((p) => p.source.content['loggedDuration']),
+        everyElement(isNull),
+      );
+      expect(
+        parts.map((p) => p.source.contentEntryId),
+        everyElement('audio-1'),
+      );
+    });
+
+    test(
+      'refuses oversized metadata before the writer can replace a checkpoint',
+      () async {
+        var writes = 0;
+        await expectLater(
+          foldIntoSections(
+            prior: const SummarySections(open: 'previous'),
+            sources: [entry(1, '')],
+            batchTokens: 1,
+            write: ({required sources, priorSummary}) async {
+              writes++;
+              return 'replacement';
+            },
+          ),
+          throwsStateError,
+        );
+        expect(writes, 0);
+      },
+    );
+
+    test('a failed middle part cannot advance coverage', () async {
+      const prior = SummarySections(open: 'previous');
+      var calls = 0;
+      await expectLater(
+        foldIntoSections(
+          prior: prior,
+          sources: [entry(1, words(400))],
+          batchTokens: 50,
+          write: ({required sources, priorSummary}) async {
+            if (++calls == 2) throw StateError('failed');
+            return 'part';
+          },
+        ),
+        throwsStateError,
+      );
+      expect(calls, 2);
+      expect(prior.open, 'previous');
     });
 
     test('a writer that refuses ends the fold with nothing returned', () {

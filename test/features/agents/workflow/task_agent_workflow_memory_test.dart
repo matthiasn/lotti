@@ -298,8 +298,7 @@ void main() {
     });
 
     group('compaction read-flip (ADR 0017/0020)', () {
-      test('assembles the task log from the captured frontier and drops the '
-          'inline journal log', () async {
+      Future<void> checkCapturedWake({required bool retryState}) async {
         // The captured frontier holds one source; with no summary yet it is
         // the verbatim tail.
         const tailContent = {
@@ -344,9 +343,17 @@ void main() {
             content: tailContent,
           ),
         );
+        var stateReads = 0;
         when(
           () => mockAiInputRepository.buildTaskStateMarkdown(taskId),
-        ).thenAnswer((_) async => '- Title: Slim header');
+        ).thenAnswer((_) async {
+          stateReads++;
+          if (retryState && stateReads == 1) return null;
+          return (
+            fingerprint: '- Title: Stable fingerprint',
+            prompt: () => '- Title: Slim header',
+          );
+        });
         stubFullExecutePath(
           mockAgentRepository: mockAgentRepository,
           mockAiInputRepository: mockAiInputRepository,
@@ -405,14 +412,16 @@ void main() {
         );
 
         expect(result.success, isTrue);
-        verify(
-          () => mockAiInputRepository.buildTaskStateMarkdown(taskId),
-        ).called(1);
+        expect(stateReads, retryState ? 2 : 1);
+        verifyNever(
+          () => mockAiInputRepository.buildTaskDetailsJson(id: taskId),
+        );
 
         // The SENT prompt carries the slim header + the assembled task log
         // (the captured tail) — proving the read-flip.
         final userText = sentMessages.first;
         expect(userText, contains('Slim header'));
+        expect(userText, isNot(contains('Stable fingerprint')));
         expect(userText, contains('## Task Log'));
         expect(userText, contains('captured tail content'));
         // Nothing is folded yet, so the whole log is in the prompt and there
@@ -442,7 +451,18 @@ void main() {
         expect(record['tail'], isNot(contains('captured tail content')));
         final marker = record['log']! as Map<String, Object?>;
         expect(marker['until'], isNotNull);
-      });
+      }
+
+      test(
+        'assembles the task log from the captured frontier and drops the '
+        'inline journal log',
+        () => checkCapturedWake(retryState: false),
+      );
+
+      test(
+        'retries missing fingerprint state and keeps the captured log',
+        () => checkCapturedWake(retryState: true),
+      );
 
       test('falls back to the inline log when nothing is captured yet', () async {
         // Compaction on, but the captured frontier is empty (capture unwired or
@@ -503,7 +523,8 @@ void main() {
         verify(
           () => mockAiInputRepository.buildTaskDetailsJson(id: taskId),
         ).called(1);
-        verifyNever(() => mockAiInputRepository.buildTaskStateMarkdown(taskId));
+        verify(() => mockAiInputRepository.buildTaskStateMarkdown(taskId))
+            .called(1);
         final captured = verify(
           () => mockSyncService.upsertEntity(captureAny()),
         ).captured;
@@ -598,7 +619,8 @@ void main() {
         verify(
           () => mockAiInputRepository.buildTaskDetailsJson(id: taskId),
         ).called(1);
-        verifyNever(() => mockAiInputRepository.buildTaskStateMarkdown(taskId));
+        verify(() => mockAiInputRepository.buildTaskStateMarkdown(taskId))
+            .called(1);
         final captured = verify(
           () => mockSyncService.upsertEntity(captureAny()),
         ).captured;
@@ -676,7 +698,12 @@ void main() {
         );
         when(
           () => mockAiInputRepository.buildTaskStateMarkdown(taskId),
-        ).thenAnswer((_) async => '- Title: Slim header');
+        ).thenAnswer(
+          (_) async => (
+            fingerprint: '- Title: Slim header',
+            prompt: () => '- Title: Slim header',
+          ),
+        );
         stubFullExecutePath(
           mockAgentRepository: mockAgentRepository,
           mockAiInputRepository: mockAiInputRepository,
@@ -805,7 +832,12 @@ void main() {
         );
         when(
           () => mockAiInputRepository.buildTaskStateMarkdown(taskId),
-        ).thenAnswer((_) async => '- Title: Slim header');
+        ).thenAnswer(
+          (_) async => (
+            fingerprint: '- Title: Slim header',
+            prompt: () => '- Title: Slim header',
+          ),
+        );
         stubFullExecutePath(
           mockAgentRepository: mockAgentRepository,
           mockAiInputRepository: mockAiInputRepository,
@@ -979,7 +1011,8 @@ void main() {
         verify(
           () => mockAiInputRepository.buildTaskDetailsJson(id: taskId),
         ).called(1);
-        verifyNever(() => mockAiInputRepository.buildTaskStateMarkdown(taskId));
+        verify(() => mockAiInputRepository.buildTaskStateMarkdown(taskId))
+            .called(1);
       });
 
       test('a saturated resolved-decision window logs loudly and the wake '
@@ -1107,7 +1140,12 @@ void main() {
         );
         when(
           () => mockAiInputRepository.buildTaskStateMarkdown(taskId),
-        ).thenAnswer((_) async => '- Title: Slim header');
+        ).thenAnswer(
+          (_) async => (
+            fingerprint: '- Title: Slim header',
+            prompt: () => '- Title: Slim header',
+          ),
+        );
         stubFullExecutePath(
           mockAgentRepository: mockAgentRepository,
           mockAiInputRepository: mockAiInputRepository,
@@ -1254,7 +1292,12 @@ void main() {
         );
         when(
           () => mockAiInputRepository.buildTaskStateMarkdown(taskId),
-        ).thenAnswer((_) async => '- Title: Slim header');
+        ).thenAnswer(
+          (_) async => (
+            fingerprint: '- Title: Slim header',
+            prompt: () => '- Title: Slim header',
+          ),
+        );
 
         stubFullExecutePath(
           mockAgentRepository: mockAgentRepository,

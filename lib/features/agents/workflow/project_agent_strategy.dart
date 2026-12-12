@@ -21,7 +21,7 @@ import 'package:openai_dart/openai_dart.dart';
 
 /// [ConversationStrategy] implementation for the Project Agent.
 ///
-/// Handles two immediate tools locally:
+/// Handles immediate tools locally, including read-only project task lookup:
 /// - `update_project_report` — accumulates the project report markdown.
 /// - `record_observations` — accumulates private observation notes.
 ///
@@ -42,6 +42,7 @@ class ProjectAgentStrategy extends ConversationStrategy
     this.currentProjectStatus,
     this.retractionService,
     this.memoryRecall,
+    this.readProjectTasks,
   });
 
   /// Sync-aware write service for persisting messages.
@@ -82,6 +83,8 @@ class ProjectAgentStrategy extends ConversationStrategy
   /// entries included. Null leaves the tool answering that it is not
   /// available.
   final AgentMemoryRecall? memoryRecall;
+
+  final Future<String> Function(String)? readProjectTasks;
 
   final _stagedRetractions = <StagedRetraction>[];
   final _stagedRetractionKeys = <String>{};
@@ -146,6 +149,19 @@ class ProjectAgentStrategy extends ConversationStrategy
 
       if (toolName == ProjectAgentToolNames.retractSuggestions) {
         await _handleRetractSuggestions(args, call.id, manager);
+        continue;
+      }
+
+      if (toolName == ProjectAgentToolNames.readProjectTasks) {
+        final reference = args['reference'];
+        final read = readProjectTasks;
+        manager.addToolResponse(
+          toolCallId: call.id,
+          response: read != null && reference is String
+              ? await read(reference.trim())
+              : 'Provide a listed task id or next page reference.',
+        );
+        await recordToolResultMessage(toolName: toolName);
         continue;
       }
 

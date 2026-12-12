@@ -2345,11 +2345,10 @@ void main() {
           () => mockJournalDb.getLinkedToEntities(taskId),
         ).thenAnswer((_) async => []);
         when(
-          () => mockAiInputRepository.buildTaskStateMarkdown(
-            taskId,
-            includeTimeSpent: false,
-          ),
-        ).thenAnswer((_) async => taskState);
+          () => mockAiInputRepository.buildTaskStateMarkdown(taskId),
+        ).thenAnswer(
+          (_) async => (fingerprint: taskState, prompt: () => taskState),
+        );
         when(() => mockAgentRepository.getWakeRunByRunKey(any())).thenAnswer(
           (invocation) async => makeTestWakeRun(
             runKey: invocation.positionalArguments.single as String,
@@ -2431,10 +2430,7 @@ void main() {
       test('fails open: an unreadable task state never skips', () async {
         await completeFirstWake();
         when(
-          () => mockAiInputRepository.buildTaskStateMarkdown(
-            taskId,
-            includeTimeSpent: false,
-          ),
+          () => mockAiInputRepository.buildTaskStateMarkdown(taskId),
         ).thenThrow(StateError('db closed'));
 
         expect(await wakeAndCountInferenceCalls(), greaterThan(0));

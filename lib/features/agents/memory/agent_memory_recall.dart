@@ -12,6 +12,7 @@ import 'package:lotti/features/agents/projection/input_events.dart';
 import 'package:lotti/features/agents/sync/agent_log_compactor.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
+import 'package:lotti/features/agents/tools/tool_result_pager.dart';
 import 'package:lotti/services/domain_logging.dart';
 
 /// The tool's name, shared with the day agent's.
@@ -21,12 +22,10 @@ const agentMemorySearchToolName = 'search_memory';
 /// it up by id reads it whole, up to [agentMemoryResultTokenBudget].
 const int agentMemoryHitTokenBudget = 250;
 
-/// How much one recall may add to a wake. Hits past it are counted, not
-/// listed.
+/// Per-page allowance including framing. A continuation uses another recall.
 const int agentMemoryResultTokenBudget = 1500;
 
-/// What a single pulled-up entry leaves of [agentMemoryResultTokenBudget]
-/// for the header, the entry's date, kind, id and links around its text.
+/// Framing reserve for callers that render a bounded single hit without paging.
 const int agentMemoryRenderReserveTokens = 200;
 
 /// How many recalls one wake may make. A wake that needs more is fishing.
@@ -50,7 +49,11 @@ const agentMemorySearchTool = AgentToolDefinition(
       '`from`/`to`, only entries in that period — put a date there, never '
       'in `query`; with `ids`, pulls up entries by id. Never use it to '
       'restate what the log already shows. At most three calls per wake.',
-  parameters: memorySearchParameters,
+  parameters: {
+    'type': 'object',
+    'additionalProperties': false,
+    'properties': {...memorySearchProperties, 'cursor': continuationParameter},
+  },
 );
 
 /// Runs one recall for a wake: the `search_memory` call's arguments in, what
@@ -74,6 +77,7 @@ AgentMemoryRecall agentMemoryRecall({
   List<InputEvent> inlineEvents = const [],
   Future<List<InputEvent>> Function()? loadInlineEvents,
 }) {
+  final pages = ToolResultPager();
   var searches = 0;
   List<InputEvent>? loaded;
   return (args) async {
@@ -105,16 +109,19 @@ AgentMemoryRecall agentMemoryRecall({
         agentId,
         request,
       );
-      return formatMemorySearchResult(
+      final result = formatMemorySearchResult(
         request,
         hits,
-        // By id is how a cut hit is read whole, so an id gets the recall's
-        // whole budget rather than the slice a search already showed.
-        hitTokenBudget: request.ids.isNotEmpty
-            ? agentMemoryResultTokenBudget - agentMemoryRenderReserveTokens
-            : agentMemoryHitTokenBudget,
-        totalTokenBudget: agentMemoryResultTokenBudget,
+        hitTokenBudget: request.ids.isEmpty ? agentMemoryHitTokenBudget : null,
       );
+      return pages
+          .read(
+            scope: request.toString(),
+            text: result,
+            cursor: args['cursor'],
+            tokenBudget: agentMemoryResultTokenBudget,
+          )
+          .text;
     } catch (error, stackTrace) {
       logger.error(
         LogDomain.agentWorkflow,

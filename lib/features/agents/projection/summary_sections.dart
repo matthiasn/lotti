@@ -9,9 +9,12 @@
 /// sections it has room for and says what the rest cover.
 library;
 
+import 'dart:math';
+
 import 'package:equatable/equatable.dart';
 import 'package:lotti/features/agents/projection/compaction_summary.dart';
 import 'package:lotti/features/agents/projection/input_capture.dart';
+import 'package:lotti/features/ai/conversation/context_budget.dart';
 import 'package:lotti/features/ai/service/text_chunker.dart';
 
 /// Words past which the open section is frozen and a new one begun. A
@@ -169,11 +172,12 @@ Future<SummarySections> foldIntoSections({
   var open = prior.open.trim();
   var openFrom = prior.openFrom;
 
-  for (final batch in _batches(sources, batchTokens)) {
+  for (final batch in summaryBatches(sources, batchTokens)) {
     open = (await write(
       sources: [for (final folded in batch) folded.source],
       priorSummary: open.isEmpty ? null : open,
     )).trim();
+    if (open.isEmpty) throw StateError('Empty summary section');
     openFrom ??= batch.first.at;
     if (_words(open) > freezeWords) {
       frozen.add(
@@ -186,27 +190,82 @@ Future<SummarySections> foldIntoSections({
   return SummarySections(frozen: frozen, open: open, openFrom: openFrom);
 }
 
-List<List<FoldedSource>> _batches(
-  List<FoldedSource> sources,
+int _cost(RenderedSource source) =>
+    estimateInputTokens(renderCompactedSourceLine(source));
+
+/// The same chronological batches drive both section freezing and direct
+/// summarization. Parts are transient. Only the original event participates
+/// in checkpoint coverage, once every call has succeeded.
+Iterable<List<FoldedSource>> summaryBatches(
+  Iterable<FoldedSource> sources,
   int batchTokens,
-) {
-  final batches = <List<FoldedSource>>[];
+) sync* {
   var current = <FoldedSource>[];
   var tokens = 0;
   for (final folded in sources) {
-    final cost = TextChunker.estimateTokens(
-      renderCompactedSourceLine(folded.source),
-    );
-    if (current.isNotEmpty && tokens + cost > batchTokens) {
-      batches.add(current);
-      current = <FoldedSource>[];
-      tokens = 0;
+    for (final source in _parts(folded.source, batchTokens)) {
+      final cost = _cost(source);
+      if (current.isNotEmpty && tokens + 1 + cost > batchTokens) {
+        yield current;
+        current = [];
+        tokens = 0;
+      }
+      if (current.isNotEmpty) tokens++;
+      current.add((source: source, at: folded.at));
+      tokens += cost;
     }
-    current.add(folded);
-    tokens += cost;
   }
-  if (current.isNotEmpty) batches.add(current);
-  return batches;
+  if (current.isNotEmpty) yield current;
+}
+
+Iterable<RenderedSource> _parts(RenderedSource source, int limit) sync* {
+  if (_cost(source) <= limit) {
+    yield source;
+    return;
+  }
+  final data = source.content;
+  final text = data['text'];
+  final body = text is String && text.isNotEmpty
+      ? text
+      : data['audioTranscript'];
+  if (body is! String || body.isEmpty) {
+    throw StateError('Source metadata exceeds the summary budget');
+  }
+  var start = 0;
+  var part = 1;
+  while (start < body.length) {
+    RenderedSource slice(int end) => RenderedSource(
+      contentEntryId: source.contentEntryId,
+      sourceCreatedAt: source.sourceCreatedAt,
+      content: {
+        ...data,
+        'entryType': '${data['entryType'] ?? 'entry'}, part $part',
+        'text': body.substring(start, end),
+        if (part > 1) 'loggedDuration': null,
+      },
+    );
+    // Bound the search even for a multi-megabyte paste. Never split a
+    // surrogate pair. Refuse an impossible budget rather than lose evidence.
+    var low = start;
+    var high = min(body.length, start + limit * 4);
+    while (low < high) {
+      final mid = (low + high + 1) ~/ 2;
+      if (_cost(slice(mid)) <= limit) {
+        low = mid;
+      } else {
+        high = mid - 1;
+      }
+    }
+    if (low > start &&
+        low < body.length &&
+        (body.codeUnitAt(low - 1) & 0xfc00) == 0xd800) {
+      low--;
+    }
+    if (low <= start) throw StateError('Source cannot fit the summary budget');
+    yield slice(low);
+    start = low;
+    part++;
+  }
 }
 
 String _day(DateTime at) => at.toUtc().toIso8601String().substring(0, 10);

@@ -155,7 +155,9 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
     );
 
     // 6c. Load linked tasks and their task-agent reports.
-    final linkedTasksContext = await _buildLinkedTasksContext(projectId);
+    final directory = await _contextBuilder.buildLinkedTasksContext(
+      projectEntity,
+    );
 
     // 6d. Load the proposals the user has not decided yet. Wakes used to be
     // blind to them and re-proposed the same change every time, so the
@@ -174,7 +176,7 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
       projectEntity: projectEntity,
       lastReport: lastReport,
       observations: journalObservations,
-      linkedTasksContext: linkedTasksContext,
+      linkedTasksContext: directory.json,
       triggerTokens: triggerTokens,
       ledger: ledger,
       // Only attach the compacted log when the read actually flips; the
@@ -246,6 +248,7 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
         threadId: threadId,
         runKey: runKey,
         projectId: projectId,
+        readProjectTasks: directory.read,
         currentProjectStatus: projectEntity.maybeMap(
           project: (project) => project.data.status,
           orElse: () => null,

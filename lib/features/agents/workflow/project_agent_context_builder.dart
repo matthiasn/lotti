@@ -9,6 +9,7 @@ import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/database/agents/agent_repository.dart';
 import 'package:lotti/features/agents/projection/compaction_summary.dart';
+import 'package:lotti/features/agents/projection/content_digest.dart';
 import 'package:lotti/features/agents/projection/input_capture.dart';
 import 'package:lotti/features/agents/tools/project_tool_definitions.dart';
 import 'package:lotti/features/agents/util/agent_error_logging.dart';
@@ -106,6 +107,10 @@ Use `record_observations` for private notes that should persist across wakes
 but are not shown in the user-facing report.
 
 ## Tool Usage
+
+The linked_tasks directory lists blockers first. Use read_project_tasks
+with a listed task id for its briefing or with next to see more tasks.
+The totals cover visible tasks. Do not infer completion from a partial list.
 
 When several independent updates are warranted in one wake, issue them as
 parallel tool calls in a single turn rather than one per turn.
@@ -342,91 +347,215 @@ is listed under `## Open Proposal Guard` with its fingerprint.
 
   // ── Linked-task context ───────────────────────────────────────────────────
 
-  /// Builds a JSON string with linked tasks and their task-agent reports.
-  ///
-  /// Project links are stored as `project -> task`, so this must resolve the
-  /// project's outgoing links. Uses batch queries (2 SQL statements total) for
-  /// the agent-link and report lookups to avoid an N+1 pattern when many tasks
-  /// are linked to the project.
-  Future<String> buildLinkedTasksContext(String projectId) async {
+  /// The directory and its read capability belong to this wake alone.
+  Future<({String json, Future<String> Function(String) read})>
+  buildLinkedTasksContext(JournalEntity project) async {
+    final directory = _ProjectTasks(this, project);
+    return (json: await directory.open(), read: directory.read);
+  }
+
+  /// Only resolve reports for the current page. The newest usable agent
+  /// wins, including when a newer link has no published report yet.
+  Future<Map<String, AgentReportEntity>> _reports(List<String> taskIds) async {
+    if (taskIds.isEmpty) return {};
+    // 1. Batch-fetch all agent_task links for the linked tasks (1 query).
+    var linksByTaskId = <String, List<AgentLink>>{};
     try {
-      final linkedEntities = await journalRepository.getLinkedEntities(
-        linkedTo: projectId,
+      linksByTaskId = await agentRepository.getLinksToMultiple(
+        taskIds,
+        type: AgentLinkTypes.agentTask,
       );
+    } catch (e, s) {
+      logError('batch link lookup failed', error: e, stackTrace: s);
+    }
 
-      final taskEntities = linkedEntities.whereType<Task>().toList();
-
-      if (taskEntities.isEmpty) return '{}';
-
-      final taskIds = taskEntities.map((t) => t.meta.id).toList();
-
-      // 1. Batch-fetch all agent_task links for the linked tasks (1 query).
-      var linksByTaskId = <String, List<AgentLink>>{};
+    // 2. Batch-fetch the latest reports for all linked task agents (1 query).
+    var reportsByAgentId = <String, AgentReportEntity>{};
+    final linkedAgentIds = linksByTaskId.values
+        .expand((links) => links.map((link) => link.fromId))
+        .toSet()
+        .toList();
+    if (linkedAgentIds.isNotEmpty) {
       try {
-        linksByTaskId = await agentRepository.getLinksToMultiple(
-          taskIds,
-          type: AgentLinkTypes.agentTask,
+        reportsByAgentId = await agentRepository.getLatestReportsByAgentIds(
+          linkedAgentIds,
+          AgentReportScopes.current,
         );
       } catch (e, s) {
-        logError('batch link lookup failed', error: e, stackTrace: s);
+        logError('batch report lookup failed', error: e, stackTrace: s);
       }
+    }
 
-      // 2. Batch-fetch the latest reports for all linked task agents (1 query).
-      var reportsByAgentId = <String, AgentReportEntity>{};
-      final linkedAgentIds = linksByTaskId.values
-          .expand((links) => links.map((link) => link.fromId))
-          .toSet()
-          .toList();
-      if (linkedAgentIds.isNotEmpty) {
-        try {
-          reportsByAgentId = await agentRepository.getLatestReportsByAgentIds(
-            linkedAgentIds,
-            AgentReportScopes.current,
-          );
-        } catch (e, s) {
-          logError('batch report lookup failed', error: e, stackTrace: s);
-        }
-      }
+    return {
+      for (final entry in linksByTaskId.entries)
+        entry.key: ?entry.value
+            .orderedPrimaryFirst()
+            .map((link) => reportsByAgentId[link.fromId])
+            .whereType<AgentReportEntity>()
+            .where((report) => report.content.trim().isNotEmpty)
+            .firstOrNull,
+    };
+  }
+}
 
-      // 3. Assemble rows, preserving the prior fallback behavior:
-      // newest link wins only if that agent has a non-empty current report.
-      final taskRows = <Map<String, dynamic>>[];
-      for (final task in taskEntities) {
-        final row = <String, dynamic>{
-          'id': task.meta.id,
-          'title': task.data.title,
-          'status': _taskStatusLabel(task.data.status),
-        };
+/// One wake's project membership and issued page references. The directory
+/// never authorizes reads by itself. Each call checks current visibility.
+class _ProjectTasks {
+  new(this.builder, this.project);
 
-        final taskLinks = linksByTaskId[task.meta.id];
-        if (taskLinks != null) {
-          for (final link in taskLinks.orderedPrimaryFirst()) {
-            final report = reportsByAgentId[link.fromId];
-            if (report == null) continue;
-            // Gate on a non-empty body so only "real" reports surface, but
-            // embed just the compact summary to keep wake prefill small.
-            if (report.content.trim().isEmpty) continue;
-            row['taskAgentId'] = link.fromId;
-            row['latestTaskAgentReportOneLiner'] = report.oneLiner;
-            row['latestTaskAgentReportTldr'] = report.tldr;
-            break;
-          }
-        }
+  final ProjectAgentContextBuilder builder;
+  final JournalEntity project;
+  final _shown = <String>{};
+  final _pages = <String, int>{};
+  String? _revision;
 
-        taskRows.add(row);
-      }
+  static const _unavailable =
+      'Task or page unavailable. Use only a listed '
+      'task id or the next reference from this directory.';
+  static const _maxRows = 30;
+  static const _maxBytes = 12000;
 
-      return const JsonEncoder.withIndent('    ').convert(<String, dynamic>{
-        'linked_tasks': taskRows,
-      });
+  Future<List<Task>> _tasks() async {
+    final entries = await builder.journalRepository.getLinkedEntities(
+      linkedTo: project.meta.id,
+    );
+    final visible = {
+      for (final task in entries.whereType<Task>())
+        if (task.meta.deletedAt == null &&
+            (task.meta.private ?? false) == (project.meta.private ?? false) &&
+            task.meta.categoryId == project.meta.categoryId)
+          task.meta.id: task,
+    };
+    return visible.values.toList()..sort(_compare);
+  }
+
+  static int _rank(Task t) => switch (t.data.status) {
+    TaskBlocked() => 0,
+    TaskDone() || TaskRejected() => 2,
+    _ => 1,
+  };
+
+  static int _compare(Task a, Task b) {
+    final rank = _rank(a).compareTo(_rank(b));
+    if (rank != 0) return rank;
+    final dueA = a.data.due;
+    final dueB = b.data.due;
+    if (dueA != dueB) {
+      if (dueA == null) return 1;
+      if (dueB == null) return -1;
+      final date = dueA.compareTo(dueB);
+      if (date != 0) return date;
+    }
+    final recent = b.meta.updatedAt.compareTo(a.meta.updatedAt);
+    return recent != 0 ? recent : a.meta.id.compareTo(b.meta.id);
+  }
+
+  String _version(List<Task> tasks) => ContentDigest.of([
+    project.meta.id,
+    for (final task in tasks) [task.meta.id, task.meta.updatedAt],
+  ]);
+
+  Future<String> open() async {
+    if (project is! ProjectEntry || project.meta.deletedAt != null) return '{}';
+    try {
+      final tasks = await _tasks();
+      if (tasks.isEmpty) return '{}';
+      _revision = _version(tasks);
+      return await _page(tasks, 0);
     } catch (e, stackTrace) {
-      logError(
+      builder.logError(
         'failed to build linked tasks context',
         error: e,
         stackTrace: stackTrace,
       );
       return '{}';
     }
+  }
+
+  Future<String> read(String ref) async {
+    final offset = _pages[ref];
+    if (offset == null && !_shown.contains(ref)) return _unavailable;
+    try {
+      final current = await builder.journalRepository.getJournalEntityById(
+        project.meta.id,
+      );
+      if (current is! ProjectEntry ||
+          current.meta.deletedAt != null ||
+          current.meta.categoryId != project.meta.categoryId ||
+          current.meta.private != project.meta.private) {
+        return _unavailable;
+      }
+      final tasks = await _tasks();
+      if (offset != null) {
+        if (_version(tasks) != _revision) return _unavailable;
+        return await _page(tasks, offset);
+      }
+      final task = tasks.where((t) => t.meta.id == ref).firstOrNull;
+      if (task == null || (task.meta.private ?? false)) return _unavailable;
+      final report = (await builder._reports([ref]))[ref];
+      if (report == null) return 'No task briefing available.';
+      return jsonEncode({
+        'id': ref,
+        'briefing': _clip(
+          report.tldr?.trim().isNotEmpty ?? false
+              ? report.tldr!
+              : report.content,
+          1500,
+        ),
+      });
+    } catch (e, stackTrace) {
+      builder.logError(
+        'failed to read project tasks',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      return _unavailable;
+    }
+  }
+
+  static String _clip(String value, int limit) {
+    if (value.length <= limit) return value;
+    var end = limit - 1;
+    if ((value.codeUnitAt(end - 1) & 0xfc00) == 0xd800) end--;
+    return '${value.substring(0, end)}…';
+  }
+
+  Future<String> _page(List<Task> tasks, int offset) async {
+    final candidates = tasks.skip(offset).take(_maxRows);
+    final reports = await builder._reports([
+      for (final task in candidates) task.meta.id,
+    ]);
+    final rows = <Map<String, Object>>[];
+    // Reserve room for counts, keys and the fixed-width continuation digest.
+    var remaining = _maxBytes - 256;
+    for (final task in candidates) {
+      final id = task.meta.id;
+      final row = {
+        'id': id,
+        'title': _clip(task.data.title, 160),
+        'status': _taskStatusLabel(task.data.status),
+        if (reports[id]?.oneLiner case final line?)
+          'latestTaskAgentReportOneLiner': _clip(line, 240),
+      };
+      final cost = utf8.encode(jsonEncode(row)).length + 1;
+      if (cost > remaining) break;
+      remaining -= cost;
+      rows.add(row);
+      _shown.add(id);
+    }
+    final end = offset + rows.length;
+    final next = end < tasks.length && rows.isNotEmpty
+        ? ContentDigest.of([_revision, end])
+        : null;
+    if (next != null) _pages[next] = end;
+    return jsonEncode({
+      'linked_tasks': rows,
+      'total': tasks.length,
+      if (offset > 0) 'offset': offset,
+      'shown': rows.length,
+      'omitted': tasks.length - end,
+      'next': ?next,
+    });
   }
 
   static String _taskStatusLabel(TaskStatus status) {
