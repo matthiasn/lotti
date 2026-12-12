@@ -747,7 +747,7 @@ DateTime? dueFromAnchor(String? raw, DateTime now) {
   final trimmed = raw.trim();
   final due = switch (trimmed.toLowerCase()) {
     'today' => endOfDay(now),
-    'tomorrow' => endOfDay(now.addCalendarDays(1)),
+    'tomorrow' => endOfDay(now.dateOnly.addCalendarDays(1)),
     _ => _parseDueDate(trimmed),
   };
   if (due == null) {
@@ -772,10 +772,19 @@ DateTime? _parseDueDate(String value) {
   final year = int.parse(fields[1]!);
   final month = int.parse(fields[2]!);
   final day = int.parse(fields[3]!);
-  final date = DateTime.utc(year, month, day);
-  if (date.year != year || date.month != month || date.day != day) {
-    return null;
-  }
+  // Midnight UTC can be outside Dart's range even when the instant after
+  // applying the supplied offset is representable.
+  // Extreme six-digit years can wrap in Dart's microsecond conversion.
+  // Leave the exact boundary instant to the offset-aware parser.
+  if (year < -271821 || year > 275760) return null;
+  final leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+  final lastDay = switch (month) {
+    2 => leap ? 29 : 28,
+    4 || 6 || 9 || 11 => 30,
+    >= 1 && <= 12 => 31,
+    _ => 0,
+  };
+  if (day < 1 || day > lastDay) return null;
   return DateTime.tryParse(value);
 }
 

@@ -145,6 +145,23 @@ void main() {
     );
   });
 
+  test('a late initial listing survives a failed refresh without replacing the new report', () async {
+    final history = _ControlledHistory(store().directory)..failRefresh = true;
+    final container = makeContainer(history: history);
+    final original = SystemHealthReportDocument.fromMarkdown(
+      'Older report',
+      generatedAt: DateTime(2026, 9, 10),
+      path: 'older.md',
+    );
+    final generated = await run(container);
+    history.initial.complete([original]);
+    await container.pump();
+    final state = container.read(systemHealthControllerProvider);
+    expect(state.savedReports.single.path, original.path);
+    expect(state.document, same(generated.document));
+    expect(state.failure, isNull);
+  });
+
   test('listing errors do not escape or fail successful analysis', () async {
     final history = _ControlledHistory(store().directory)..failRefresh = true;
     final container = makeContainer(history: history)

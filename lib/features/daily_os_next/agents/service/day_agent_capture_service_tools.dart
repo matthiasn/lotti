@@ -213,11 +213,10 @@ extension _DayAgentCaptureToolHandlers on DayAgentCaptureService {
         );
       }
       task = existing;
-      // A crash can leave the journal write ahead of both agent writes.
+      // Assignment can fail independently of the capture link.
       // Respect any prior assignment, even one the user later removed.
       // createTaskAgent rechecks uniqueness in its own transaction.
       final needsAssignment =
-          item?.matchedTaskId == null &&
           taskAgentService != null &&
           category.defaultTemplateId != null &&
           (await agentRepository.getLinksTouchingIncludingDeleted(

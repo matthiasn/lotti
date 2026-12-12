@@ -5,7 +5,7 @@ description: How the on-demand log report is built — which daily files are rea
 resource: ../../lib/features/system_health
 tags: [system-health, logging, diagnostics, redaction, slow-queries, settings]
 status: draft
-generated: { by: codex/gpt-6, at: 2026-12-12T19:12:01Z }
+generated: { by: codex/gpt-6, at: 2026-12-12T19:54:38Z }
 stale_after: 2027-03-08
 sources:
   - id: analyzer
@@ -239,8 +239,9 @@ Generated t" caption under the report and the subtitle of each row in
 report newest first (an unreadable file is skipped, not fatal);
 `SystemHealthState.savedReports` holds that list, refreshed after every run,
 and `showSaved` swaps the shown document without touching the last run's
-report. A request counter prevents an earlier list completion from replacing
-a later refresh. Errors listing history are redacted and logged separately
+report. Only a newer successful listing supersedes an earlier one.
+An initial listing that finishes after a failed refresh can still populate
+history without displacing the current report. Errors listing history are redacted and logged separately
 so the last good history and a successful analysis remain visible.
 
 # The controller

@@ -26,23 +26,19 @@ bool isClosedTask(Task task) {
   return closedTaskStatuses.contains(task.data.status.toDbString);
 }
 
-/// End-of-day timestamp for [date], preserving its UTC/local zone so
-/// callers comparing the resulting `due` against other UTC timestamps
-/// (created_at, etc.) don't get a local→UTC offset surprise.
+/// Last millisecond before the next calendar date in the same zone.
+/// Some zones skip the final hour, so 23:59 is not always on this date.
 DateTime endOfDay(DateTime date) {
-  if (date is tz.TZDateTime) {
-    return tz.TZDateTime(
-      date.location,
+  final nextDay = date.day + 1;
+  final midnight = switch (date) {
+    tz.TZDateTime(:final location) => tz.TZDateTime(
+      location,
       date.year,
       date.month,
-      date.day,
-      23,
-      59,
-      59,
-      999,
-    );
-  }
-  return date.isUtc
-      ? DateTime.utc(date.year, date.month, date.day, 23, 59, 59, 999)
-      : DateTime(date.year, date.month, date.day, 23, 59, 59, 999);
+      nextDay,
+    ),
+    _ when date.isUtc => DateTime.utc(date.year, date.month, nextDay),
+    _ => DateTime(date.year, date.month, nextDay),
+  };
+  return midnight.subtract(const Duration(milliseconds: 1));
 }

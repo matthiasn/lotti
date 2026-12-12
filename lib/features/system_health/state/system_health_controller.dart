@@ -186,6 +186,7 @@ class SystemHealthController extends Notifier<SystemHealthState> {
   }
 
   int _historyRequest = 0;
+  int _appliedHistoryRequest = 0;
 
   /// Lists the saved reports and, on first load, shows the newest one.
   Future<void> _loadSaved({required bool restoreLatest}) async {
@@ -208,7 +209,9 @@ class SystemHealthController extends Notifier<SystemHealthState> {
       }
       return;
     }
-    if (!ref.mounted || request != _historyRequest) return;
+    // A newer failed read must not suppress the only usable history.
+    if (!ref.mounted || request < _appliedHistoryRequest) return;
+    _appliedHistoryRequest = request;
     // A run that finished first wins; the saved file is only a fallback.
     final document = restoreLatest && state.document == null
         ? saved.firstOrNull

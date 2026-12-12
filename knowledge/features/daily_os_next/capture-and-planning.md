@@ -5,7 +5,7 @@ description: The day agent's tool surface and wake modes, the draft and refine w
 resource: ../../../lib/features/daily_os_next/agents/service
 tags: [daily-os, capture, planning, transcription, tools]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-12T19:27:06Z }
+generated: { by: codex/gpt-6, at: 2026-12-12T19:54:38Z }
 stale_after: 2027-02-01
 sources:
   - id: services
@@ -66,16 +66,17 @@ agent before writing. Requests for one item on the same journal instance
 queue behind one another. A UUID v5 derived from agent, item and generation
 lets another wake recover a journal write even if the agent transaction
 failed. Each soft-deleted task link for a generated ID advances the generation
-so an explicit unlink permits a fresh task. Before completing an interrupted
-link, a retry resumes default agent assignment only if there is no prior
-assignment, including a deleted one. The agent service checks uniqueness
+so an explicit unlink permits a fresh task. A retry checks for a missing
+default agent independently of the capture link. Any prior assignment,
+including a deleted one, prevents reassigning the task. The agent service checks uniqueness
 inside its transaction. A replay refuses deleted tasks and category conflicts
-and checks for a competing match again inside the link transaction. A manual match wins. The two
-databases do not share a transaction, so the task can remain unlinked until
+and checks for a competing match again inside the link transaction. A manual
+match wins. The two databases do not share a transaction, so the task can remain unlinked until
 a retry. Without an item ID each request creates an independent task.
 
 Direct creation and chat proposals resolve `tomorrow` by calendar day and
-preserve the input zone at day end. ISO date fields must form a real date
+use the last millisecond before the next local date, even if a zone skips
+the final hour. ISO date fields must form a real date
 before applying any explicit offset.
 
 `submit_capture` persists a `CaptureEntity` and enqueues a durable
