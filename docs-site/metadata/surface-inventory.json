@@ -414,6 +414,32 @@
       "status": "verified"
     },
     {
+      "id": "settings-ai-writing-skills",
+      "title": "AI writing skills",
+      "kind": "settings-page",
+      "source": "lib/features/settings/domain/settings_tree_data.dart",
+      "sourcePattern": "'ai/skills'",
+      "locator": "settings:ai/skills",
+      "routes": [
+        "/settings/ai/skills"
+      ],
+      "page": "ai-and-automation/models-and-profiles",
+      "status": "planned"
+    },
+    {
+      "id": "settings-ai-writing-skill-editor",
+      "title": "AI writing skill editor",
+      "kind": "settings-page",
+      "source": "lib/features/settings/routing/settings_routes.dart",
+      "sourcePattern": "'/settings/ai/skill/:skillId'",
+      "locator": "/settings/ai/skill/:skillId",
+      "routes": [
+        "/settings/ai/skill/:skillId"
+      ],
+      "page": "ai-and-automation/models-and-profiles",
+      "status": "planned"
+    },
+    {
       "id": "settings-ai-legacy-profiles",
       "title": "Legacy inference profiles",
       "kind": "settings-page",
