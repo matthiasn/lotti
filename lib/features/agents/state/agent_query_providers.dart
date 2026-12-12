@@ -457,17 +457,11 @@ Future<AgentTokenUsageSummary?> tokenUsageForThread(
       .toList();
   if (threadRecords.isEmpty) return null;
 
-  return threadRecords.fold<AgentTokenUsageSummary>(
-    AgentTokenUsageSummary(modelId: threadRecords.first.modelId),
-    (summary, r) => AgentTokenUsageSummary(
-      modelId: summary.modelId,
-      inputTokens: summary.inputTokens + (r.inputTokens ?? 0),
-      outputTokens: summary.outputTokens + (r.outputTokens ?? 0),
-      thoughtsTokens: summary.thoughtsTokens + (r.thoughtsTokens ?? 0),
-      cachedInputTokens: summary.cachedInputTokens + (r.cachedInputTokens ?? 0),
-      wakeCount: summary.wakeCount + 1,
-    ),
-  );
+  return threadRecords
+      .map(AgentTokenUsageSummary.fromWake)
+      .reduce(
+        (summary, next) => summary.plus(next),
+      );
 }
 
 /// Resolve the model ID used for a specific wake thread.
@@ -549,16 +543,8 @@ List<AgentTokenUsageSummary> aggregateByModel(
 ) {
   final map = <String, AgentTokenUsageSummary>{};
   for (final r in records) {
-    final existing = map[r.modelId];
-    map[r.modelId] = AgentTokenUsageSummary(
-      modelId: r.modelId,
-      inputTokens: (existing?.inputTokens ?? 0) + (r.inputTokens ?? 0),
-      outputTokens: (existing?.outputTokens ?? 0) + (r.outputTokens ?? 0),
-      thoughtsTokens: (existing?.thoughtsTokens ?? 0) + (r.thoughtsTokens ?? 0),
-      cachedInputTokens:
-          (existing?.cachedInputTokens ?? 0) + (r.cachedInputTokens ?? 0),
-      wakeCount: (existing?.wakeCount ?? 0) + 1,
-    );
+    final wake = AgentTokenUsageSummary.fromWake(r);
+    map[r.modelId] = map[r.modelId]?.plus(wake) ?? wake;
   }
   return map.values.toList()
     ..sort((a, b) => b.totalTokens.compareTo(a.totalTokens));

@@ -119,22 +119,12 @@ Stream<ChatStreamEvent> generateGeminiTextWithMessages({
   var emittedAny = false;
   var toolCallIndex = 0;
 
-  // Track usage metadata
-  int? promptTokens;
-  int? candidatesTokens;
-  int? thoughtsTokens;
+  final usage = GeminiUsage();
 
   await for (final chunk in streamed.stream.transform(utf8.decoder)) {
     final objs = parser.addChunk(chunk);
     for (final obj in objs) {
-      // Parse usageMetadata if present
-      final usage = obj['usageMetadata'];
-      if (usage is Map<String, dynamic>) {
-        promptTokens = usage['promptTokenCount'] as int? ?? promptTokens;
-        candidatesTokens =
-            usage['candidatesTokenCount'] as int? ?? candidatesTokens;
-        thoughtsTokens = usage['thoughtsTokenCount'] as int? ?? thoughtsTokens;
-      }
+      usage.update(obj['usageMetadata']);
 
       final candidates = obj['candidates'];
       if (candidates is! List || candidates.isEmpty) continue;
@@ -237,14 +227,12 @@ Stream<ChatStreamEvent> generateGeminiTextWithMessages({
   }
 
   // Emit usage metadata
-  if (promptTokens != null || candidatesTokens != null) {
+  if (usage.value case final counts?) {
     yield createUsageChunk(
       id: idPrefix,
       created: created,
       model: model,
-      promptTokens: promptTokens,
-      completionTokens: candidatesTokens,
-      thoughtsTokens: thoughtsTokens,
+      usage: counts,
     );
   }
 

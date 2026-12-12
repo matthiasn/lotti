@@ -240,7 +240,7 @@ class FrontAgentWorkflow with AgentErrorLogging {
       // A call of its own, outside her conversation, on her model and
       // billed to her turn: a month of pull requests never enters it. Its
       // tokens count toward the wake's usage too.
-      InferenceUsage? asideUsage;
+      final asideUsage = <InferenceUsage?>[];
       Future<String?> askOnce({
         required String systemMessage,
         required String prompt,
@@ -249,22 +249,20 @@ class FrontAgentWorkflow with AgentErrorLogging {
           systemMessage: systemMessage,
           maxTurns: 1,
         );
+        InferenceUsage? filterUsage;
         try {
-          asideUsage = _merge(
-            asideUsage,
-            await _conversationRepository.sendMessage(
-              conversationId: id,
-              message: prompt,
-              model: resolved.modelId,
-              provider: resolved.provider,
-              inferenceRepo: inferenceRepo,
-              temperature: 0,
-              consumptionAgentId: recordConsumption ? agentId : null,
-              consumptionWakeRunKey: recordConsumption ? runKey : null,
-              consumptionThreadId: recordConsumption ? threadId : null,
-              rethrowInferenceErrors: true,
-              turnBudget: 1,
-            ),
+          filterUsage = await _conversationRepository.sendMessage(
+            conversationId: id,
+            message: prompt,
+            model: resolved.modelId,
+            provider: resolved.provider,
+            inferenceRepo: inferenceRepo,
+            temperature: 0,
+            consumptionAgentId: recordConsumption ? agentId : null,
+            consumptionWakeRunKey: recordConsumption ? runKey : null,
+            consumptionThreadId: recordConsumption ? threadId : null,
+            rethrowInferenceErrors: true,
+            turnBudget: 1,
           );
           return _conversationRepository
               .getConversation(id)
@@ -273,6 +271,9 @@ class FrontAgentWorkflow with AgentErrorLogging {
               .lastOrNull
               ?.content;
         } finally {
+          // A failed filter is caught by the lookup. The wake can still
+          // finish, but its cache measurement is then incomplete.
+          asideUsage.add(filterUsage);
           _conversationRepository.deleteConversation(id);
         }
       }
@@ -377,7 +378,7 @@ class FrontAgentWorkflow with AgentErrorLogging {
       int callsSoFar() => manager?.turnCount ?? frontProviderCallsPerTurn;
       while (!strategy.hasTerminalOutput &&
           callsSoFar() < frontProviderCallsPerTurn) {
-        usage = _merge(
+        usage = InferenceUsage.sumCalls([
           usage,
           await _conversationRepository.sendMessage(
             conversationId: conversationId,
@@ -398,7 +399,7 @@ class FrontAgentWorkflow with AgentErrorLogging {
             rethrowInferenceErrors: true,
             turnBudget: frontProviderCallsPerTurn - callsSoFar(),
           ),
-        );
+        ]);
         frontTakeAnswer(strategy, manager);
         if (strategy.replyToUser == null) onLiveAnswer?.call(null);
       }
@@ -448,7 +449,7 @@ class FrontAgentWorkflow with AgentErrorLogging {
       }
       await persistWakeTokenUsage(
         syncService: _syncService,
-        usage: _merge(usage, asideUsage),
+        usage: InferenceUsage.sumCalls([usage, ...asideUsage]),
         agentId: agentId,
         runKey: runKey,
         threadId: threadId,
@@ -763,9 +764,6 @@ class FrontAgentWorkflow with AgentErrorLogging {
     loggedTime: strategy.loggedTimeChart,
     pullRequests: strategy.pullRequestChart,
   );
-
-  InferenceUsage? _merge(InferenceUsage? a, InferenceUsage? b) =>
-      a == null ? b : (b == null ? a : a.merge(b));
 }
 
 /// Hands [strategy] the message she ended the model call on, as her answer.

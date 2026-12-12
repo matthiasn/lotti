@@ -140,13 +140,13 @@ void main() {
       expect(summary.totalTokens, 175);
     });
 
-    test('defaults to zero for all counts', () {
+    test('defaults to unknown cache usage and zero other counts', () {
       const summary = AgentTokenUsageSummary(modelId: 'test');
 
       expect(summary.inputTokens, 0);
       expect(summary.outputTokens, 0);
       expect(summary.thoughtsTokens, 0);
-      expect(summary.cachedInputTokens, 0);
+      expect(summary.cachedInputTokens, isNull);
       expect(summary.wakeCount, 0);
       expect(summary.totalTokens, 0);
     });
@@ -166,6 +166,7 @@ void main() {
         const summary = AgentTokenUsageSummary(
           modelId: 'test',
           inputTokens: 500,
+          cachedInputTokens: 0,
         );
 
         expect(summary.cacheHitRate, 0.0);

@@ -592,9 +592,7 @@ class GoalAgentWorkflow with AgentErrorLogging {
             dailyBriefing: dailyBriefing,
           ),
         );
-        if (retryUsage != null) {
-          usage = usage == null ? retryUsage : usage.merge(retryUsage);
-        }
+        usage = InferenceUsage.sumCalls([usage, retryUsage]);
       }
 
       // Policy row P5 is deterministic: offTrack + no fresh active ad +
@@ -624,9 +622,7 @@ class GoalAgentWorkflow with AgentErrorLogging {
           threadId: recordConsumption ? threadId : null,
           userRequestedAd: userRequestedAd,
         );
-        if (retryUsage != null) {
-          usage = usage == null ? retryUsage : usage.merge(retryUsage);
-        }
+        usage = InferenceUsage.sumCalls([usage, retryUsage]);
       }
 
       // A batch can contain a plausible reply alongside a rejected mutation.
@@ -666,9 +662,7 @@ class GoalAgentWorkflow with AgentErrorLogging {
                 strategy.createdAds.isNotEmpty ||
                 strategy.rerunRequests.isNotEmpty,
           );
-          if (replyUsage != null) {
-            usage = usage == null ? replyUsage : usage.merge(replyUsage);
-          }
+          usage = InferenceUsage.sumCalls([usage, replyUsage]);
         }
         final visibleReply = strategy.replyToUser ?? strategy.finalResponse;
         if (visibleReply == null || visibleReply.trim().isEmpty) {

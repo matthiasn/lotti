@@ -650,7 +650,7 @@ void main() {
         expect(result[0].inputTokens, 0);
         expect(result[0].outputTokens, 0);
         expect(result[0].thoughtsTokens, 0);
-        expect(result[0].cachedInputTokens, 0);
+        expect(result[0].cachedInputTokens, isNull);
         expect(result[0].wakeCount, 1);
       });
     });

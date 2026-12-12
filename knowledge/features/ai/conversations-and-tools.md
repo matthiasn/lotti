@@ -56,6 +56,15 @@ compare the estimate with reported input counts without logging content.
 Window and output reserve remain unknown at this boundary. Estimates do
 not trim messages or change routing.
 
+Each provider turn contributes one usage snapshot. `sendMessage` retains
+the latest reported values within the stream for both the per-call
+consumption event and the returned usage. A final accounting chunk can
+have empty choices. A response containing only usage adds no assistant
+message. [`InferenceUsage.sumCalls`](../../../lib/features/ai/model/inference_usage.dart)
+adds separate attempts once. If any attempted call lacks a cache count,
+the combined count is unknown. Other reported totals and individual
+consumption events remain available. No usage at all returns null.
+
 Task document and related report reads use `ToolResultPager` with 3,000
 estimated tokens per response. Task and project memory recall use 1,500
 and retain the three-call limit. Short results keep their original format.
@@ -77,6 +86,7 @@ stateDiagram-v2
   Queued --> Requesting: turn added, canContinue() true
   Requesting --> [*]: stream error, rethrowInferenceErrors
   Requesting --> Done: stream error stored in lastError
+  Requesting --> Done: usage only, no assistant message
   Requesting --> Done: reply without tool calls, or no strategy
   Requesting --> RunningTools: reply with tool calls
   RunningTools --> Done: strategy throws, completes or waits

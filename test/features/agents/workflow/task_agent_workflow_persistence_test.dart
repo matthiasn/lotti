@@ -1275,7 +1275,9 @@ not describe task configuration or tool activity as progress.
       test(
         'persists wakeTokenUsage entity when usage data is returned',
         () async {
-          // Return non-null usage from sendMessage.
+          // A current report means this wake really makes only one call.
+          when(() => mockAgentRepository.getLatestReport(agentId, 'current'))
+              .thenAnswer((_) async => makeTestReport());
           mockConversationRepository.sendMessageDelegate =
               ({
                 required conversationId,
@@ -1320,6 +1322,7 @@ not describe task configuration or tool activity as progress.
           expect(entity.inputTokens, 150);
           expect(entity.outputTokens, 75);
           expect(entity.thoughtsTokens, 30);
+          expect(mockConversationRepository.turnBudgets, [null]);
           expect(entity.cachedInputTokens, 20);
         },
       );
@@ -2069,58 +2072,72 @@ not describe task configuration or tool activity as progress.
         expect(observationPayloads, hasLength(1));
       });
 
-      test(
-        'accumulates token usage across the main call and the forced retry',
-        () async {
-          mockConversationRepository
-            ..maxDelegateCalls = 2
-            ..sendMessageDelegate =
-                ({
-                  required conversationId,
-                  required message,
-                  required model,
-                  required provider,
-                  required inferenceRepo,
-                  tools,
-                  toolChoice,
-                  temperature = 0.7,
-                  strategy,
-                }) async {
-                  // First call returns usage; retry (forced tool choice)
-                  // returns more usage. Both must be merged and persisted.
-                  if (toolChoice == null) {
-                    return const InferenceUsage(
-                      inputTokens: 100,
-                      outputTokens: 40,
+      for (final (retryCached, reportsUsage) in [
+        (15, true),
+        (0, true),
+        (null, true),
+        (null, false),
+      ]) {
+        test(
+          'merges a forced retry once (usage $reportsUsage, cached $retryCached)',
+          () async {
+            mockConversationRepository
+              ..maxDelegateCalls = 2
+              ..sendMessageDelegate =
+                  ({
+                    required conversationId,
+                    required message,
+                    required model,
+                    required provider,
+                    required inferenceRepo,
+                    tools,
+                    toolChoice,
+                    temperature = 0.7,
+                    strategy,
+                  }) async {
+                    // First call returns usage; retry (forced tool choice)
+                    // returns more usage. Both must be merged and persisted.
+                    if (toolChoice == null) {
+                      return const InferenceUsage(
+                        inputTokens: 100,
+                        cachedInputTokens: 40,
+                        outputTokens: 40,
+                      );
+                    }
+                    if (!reportsUsage) return null;
+                    return InferenceUsage(
+                      inputTokens: 25,
+                      cachedInputTokens: retryCached,
+                      outputTokens: 15,
                     );
-                  }
-                  return const InferenceUsage(
-                    inputTokens: 25,
-                    outputTokens: 15,
-                  );
-                };
+                  };
 
-          final result = await workflow.execute(
-            agentIdentity: testAgentIdentity,
-            runKey: runKey,
-            triggerTokens: {'entity-a'},
-            threadId: threadId,
-          );
+            final result = await workflow.execute(
+              agentIdentity: testAgentIdentity,
+              runKey: runKey,
+              triggerTokens: {'entity-a'},
+              threadId: threadId,
+            );
 
-          expect(result.success, isTrue);
+            expect(result.success, isTrue);
 
-          final captured = verify(
-            () => mockSyncService.upsertEntity(captureAny()),
-          ).captured;
-          final tokenUsageEntities = capturedTokenUsageEntities(captured);
+            final captured = verify(
+              () => mockSyncService.upsertEntity(captureAny()),
+            ).captured;
+            final tokenUsageEntities = capturedTokenUsageEntities(captured);
 
-          expect(tokenUsageEntities, hasLength(1));
-          final entity = tokenUsageEntities.first;
-          expect(entity.inputTokens, 125);
-          expect(entity.outputTokens, 55);
-        },
-      );
-
+            expect(tokenUsageEntities, hasLength(1));
+            final entity = tokenUsageEntities.first;
+            expect(entity.inputTokens, reportsUsage ? 125 : 100);
+            expect(entity.outputTokens, reportsUsage ? 55 : 40);
+            expect(
+              entity.cachedInputTokens,
+              retryCached == null ? isNull : 40 + retryCached,
+            );
+            expect(mockConversationRepository.sendMessageDelegateCallCount, 2);
+          },
+        );
+      }
       test(
         'does NOT issue a retry when the strategy already published a report',
         () async {

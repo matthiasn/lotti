@@ -1758,9 +1758,7 @@ void main() {
   });
 
   group('which task some work was in', () {
-    test('the pull requests of the window are filtered by a call of its '
-        'own, outside her conversation; only what it kept reaches her, and '
-        'her reply shows it as a card with its task', () async {
+    Future<void> checkFilter({required bool fails}) async {
       PullRequestStatRowRecord row(int number) => (
         entryId: 'e-$number',
         key: 'matthiasn/lotti#$number',
@@ -1833,13 +1831,18 @@ void main() {
               if (strategy == null) {
                 // The filter: no tools, nothing of her turn.
                 expect(tools, isNull);
+                if (fails) throw StateError('filter stream interrupted');
                 filterPrompts.add(message);
                 when(() => manager.messages).thenReturn([
                   const AssistantMessage(
                     content: 'matthiasn/lotti#7',
                   ),
                 ]);
-                return const InferenceUsage(inputTokens: 900, outputTokens: 4);
+                return const InferenceUsage(
+                  inputTokens: 900,
+                  outputTokens: 4,
+                  cachedInputTokens: 600,
+                );
               }
               turns++;
               when(() => manager.turnCount).thenReturn(turns);
@@ -1862,7 +1865,11 @@ void main() {
                   ),
                 ]);
               }
-              return const InferenceUsage(inputTokens: 100, outputTokens: 10);
+              return const InferenceUsage(
+                inputTokens: 100,
+                outputTokens: 10,
+                cachedInputTokens: 40,
+              );
             };
       final told = <String>[];
       when(
@@ -1884,6 +1891,13 @@ void main() {
         frontAgentSystemMessage(CompanionSass.cheeky),
         frontPullRequestFilterSystemMessage,
       ]);
+      final usage = upserts.whereType<WakeTokenUsageEntity>().single;
+      if (fails) {
+        expect(told.single, contains('search failed'));
+        expect((usage.inputTokens, usage.outputTokens), (200, 20));
+        expect(usage.cachedInputTokens, isNull);
+        return;
+      }
       expect(filterPrompts.single, contains('Topic: the watering schedule'));
       expect(filterPrompts.single, contains('- matthiasn/lotti#7 |'));
       expect(filterPrompts.single, contains('- matthiasn/lotti#8 |'));
@@ -1894,8 +1908,8 @@ void main() {
       expect(conversationRepository.turnBudgets[1], 1);
       expect(conversationRepository.deletedConversationIds, hasLength(2));
       // Its tokens count toward the wake: both of her calls and the filter.
-      final usage = upserts.whereType<WakeTokenUsageEntity>().single;
       expect((usage.inputTokens, usage.outputTokens), (1100, 24));
+      expect(usage.cachedInputTokens, 680);
       final reply = upserts.whereType<AgentMessagePayloadEntity>().singleWhere(
         (p) => p.content.containsKey('surface'),
       );
@@ -1907,7 +1921,16 @@ void main() {
         FrontReplySurface.fromJson(reply.content['surface'])!.pullRequestCards,
         [(key: 'matthiasn/lotti#7', taskId: 'garden')],
       );
-    });
+    }
+
+    test(
+      'a separate filter call contributes usage and only kept cards',
+      () => checkFilter(fails: false),
+    );
+    test(
+      'an interrupted filter leaves the wake cache count unknown',
+      () => checkFilter(fails: true),
+    );
 
     test('the pull requests the conversation showed are listed after its '
         'tasks, before the clock', () {

@@ -332,6 +332,7 @@ void main() {
             ),
             AgentTokenUsageSummary(
               modelId: 'local-model',
+              inputTokens: 900,
               outputTokens: 12,
               wakeCount: 1,
             ),
@@ -346,16 +347,43 @@ void main() {
         findsOneWidget,
       );
       // 567 of 1,234 input tokens cached; the total row carries the same
-      // share because the second model sent no input.
+      // share because the second model did not report cache usage.
       expect(find.text('567'), findsNWidgets(2));
       expect(find.text('46%'), findsNWidgets(2));
-      // No input to measure against: a dash, never a measured 0%.
-      expect(find.text('—'), findsOneWidget);
+      // Neither a count nor a hit rate was reported for the local model.
+      expect(find.text('—'), findsNWidgets(2));
       expect(find.text('0%'), findsNothing);
     });
   });
 
   group('TokenUsageTable - narrow layout', () {
+    testWidgets('distinguishes a reported miss from missing cache data', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(390, 844)
+        ..devicePixelRatio = 1.0;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      await tester.pumpWidget(
+        _buildSubject(
+          summariesOverride: (ref, id) async => const [
+            AgentTokenUsageSummary(modelId: 'unknown', inputTokens: 80),
+            AgentTokenUsageSummary(
+              modelId: 'miss',
+              inputTokens: 40,
+              cachedInputTokens: 0,
+            ),
+          ],
+        ),
+      );
+      await tester.pump();
+      expect(find.byType(Table), findsNothing);
+      expect(find.text('—'), findsNWidgets(2));
+      // The measured model and the aggregate both report a real zero.
+      expect(find.text('0%'), findsNWidgets(2));
+    });
+
     testWidgets('renders card layout instead of Table at narrow width', (
       tester,
     ) async {

@@ -23,6 +23,26 @@ void main() {
   }
 
   group('createBaseRequest tool-choice resolution', () {
+    test('buffered and unknown routes omit stream options', () {
+      for (final url in [
+        null,
+        'https://proxy.example/v1',
+        'http://api.openai.com/v1',
+        'https://api.openai.com/v1/proxy',
+      ]) {
+        final request = helpers.createBaseRequest(
+          messages: const [],
+          model: 'test',
+          streamingBaseUrl: url,
+        );
+        expect(
+          request.toJson(),
+          isNot(contains('stream_options')),
+          reason: url,
+        );
+      }
+    });
+
     test('explicit toolChoice is forwarded verbatim', () {
       const explicit = ToolChoiceNone();
       final request = helpers.createBaseRequest(

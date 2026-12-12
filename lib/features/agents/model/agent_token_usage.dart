@@ -1,4 +1,5 @@
 import 'package:collection/collection.dart';
+import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:meta/meta.dart';
 
@@ -13,15 +14,31 @@ class AgentTokenUsageSummary {
     this.inputTokens = 0,
     this.outputTokens = 0,
     this.thoughtsTokens = 0,
-    this.cachedInputTokens = 0,
+    this.cachedInputTokens,
     this.wakeCount = 0,
-  });
+    int? measuredInputTokens,
+  }) : measuredInputTokens =
+           measuredInputTokens ?? (cachedInputTokens == null ? 0 : inputTokens);
+
+  factory fromWake(WakeTokenUsageEntity wake) => AgentTokenUsageSummary(
+    modelId: wake.modelId,
+    inputTokens: wake.inputTokens ?? 0,
+    outputTokens: wake.outputTokens ?? 0,
+    thoughtsTokens: wake.thoughtsTokens ?? 0,
+    cachedInputTokens: wake.cachedInputTokens,
+    wakeCount: 1,
+  );
 
   final String modelId;
   final int inputTokens;
   final int outputTokens;
   final int thoughtsTokens;
-  final int cachedInputTokens;
+
+  /// Sum of reported cache counts, or null if no wake reported one.
+  final int? cachedInputTokens;
+
+  /// Input tokens from wakes that reported cache usage, including misses.
+  final int measuredInputTokens;
   final int wakeCount;
 
   /// Total tokens (input + output + thoughts).
@@ -30,15 +47,27 @@ class AgentTokenUsageSummary {
   /// served from cache), so it is not added separately.
   int get totalTokens => inputTokens + outputTokens + thoughtsTokens;
 
-  /// Share of [inputTokens] served from the provider's prompt cache, from 0
-  /// to 1, or null when there was no input to measure it against.
-  ///
-  /// Cached input is billed below fresh input, so this is the number that
-  /// says how much a model's repeated context is saving. Clamped because a
-  /// provider reporting more cached than prompt tokens is a provider bug,
-  /// not a hit rate above 100%.
-  double? get cacheHitRate => inputTokens > 0
-      ? (cachedInputTokens / inputTokens).clamp(0.0, 1.0)
+  /// Keep the denominator paired with the measured subset when rolling up
+  /// models, threads or historical records with missing cache data.
+  AgentTokenUsageSummary plus(AgentTokenUsageSummary other) {
+    final cached = cachedInputTokens;
+    final next = other.cachedInputTokens;
+    return AgentTokenUsageSummary(
+      modelId: modelId,
+      inputTokens: inputTokens + other.inputTokens,
+      outputTokens: outputTokens + other.outputTokens,
+      thoughtsTokens: thoughtsTokens + other.thoughtsTokens,
+      cachedInputTokens: cached == null ? next : cached + (next ?? 0),
+      measuredInputTokens: measuredInputTokens + other.measuredInputTokens,
+      wakeCount: wakeCount + other.wakeCount,
+    );
+  }
+
+  /// Share of measured input served from cache. Clamp inconsistent provider
+  /// counts so a hit rate can never exceed 100%.
+  double? get cacheHitRate =>
+      measuredInputTokens > 0 && cachedInputTokens != null
+      ? (cachedInputTokens! / measuredInputTokens).clamp(0.0, 1.0)
       : null;
 
   @override
@@ -50,6 +79,7 @@ class AgentTokenUsageSummary {
           outputTokens == other.outputTokens &&
           thoughtsTokens == other.thoughtsTokens &&
           cachedInputTokens == other.cachedInputTokens &&
+          measuredInputTokens == other.measuredInputTokens &&
           wakeCount == other.wakeCount;
 
   @override
@@ -59,6 +89,7 @@ class AgentTokenUsageSummary {
     outputTokens,
     thoughtsTokens,
     cachedInputTokens,
+    measuredInputTokens,
     wakeCount,
   );
 

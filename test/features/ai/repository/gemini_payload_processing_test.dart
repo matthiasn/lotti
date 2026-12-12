@@ -93,14 +93,29 @@ void main() {
               'promptTokenCount': 10,
               'candidatesTokenCount': 5,
               'thoughtsTokenCount': 7,
+              'cachedContentTokenCount': 4,
             };
 
       final result = processGeminiPayload(decoded, includeThoughts: true);
 
       expect(result.usage?.promptTokens, 10);
       expect(result.usage?.completionTokens, 5);
+      expect(result.usage?.promptTokensDetails?.cachedTokens, 4);
       expect(result.usage?.totalTokens, 15);
       expect(result.usage?.completionTokensDetails?.reasoningTokens, 7);
+    });
+
+    test('distinguishes an explicit cache miss from absent metadata', () {
+      for (final count in [0, null]) {
+        final result = processGeminiPayload({
+          'usageMetadata': {
+            'promptTokenCount': 10,
+            'cachedContentTokenCount': ?count,
+          },
+        }, includeThoughts: false);
+        expect(result.usage!.promptTokensDetails?.cachedTokens, count);
+        if (count == null) expect(result.usage!.promptTokensDetails, isNull);
+      }
     });
 
     test('returns empty result for malformed payloads', () {

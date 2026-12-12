@@ -1,6 +1,6 @@
 # Measuring agent context reuse and inference cost
 
-**Proposed · 12 December 2026** · [Research review](../research/2026-12-12_agent_context_and_prompt_caching.md) · Recommendations 1 and 3
+**Accounting implemented, benchmarks proposed · 12 December 2026** · [Research review](../research/2026-12-12_agent_context_and_prompt_caching.md) · Recommendations 1 and 3
 
 ## Goal and sequencing
 
@@ -11,7 +11,7 @@ shows why a single percentage for the whole wake cannot answer these questions.
 
 Ship the accounting repair first. The offline comparison harness can proceed
 in parallel. Use the resulting baseline to evaluate [context changes](./2026-12-12_agent_context_construction.md)
-and [provider experiments](./2026-12-12_agent_cache_providers.md). Each section below is a proposed PR.
+and [provider experiments](./2026-12-12_agent_cache_providers.md). Each section is scoped to a separate PR.
 
 ## 1. Preserve cache counts through the adapters
 
@@ -21,20 +21,20 @@ Assert that the final usage event carries its ten cached tokens. Reproduce
 the loss in the [multi-turn suite](../../test/features/ai/repository/gemini_multiturn_inference_test.dart)
 and the [non-streaming fallback](../../test/features/ai/repository/gemini_payload_processing_test.dart).
 
-- [ ] In [`createUsageChunk`](../../lib/features/ai/repository/gemini_chunk_factories.dart),
-  accept a nullable cached input count and populate `PromptTokensDetails`
-  only when the count is available. Preserve prompt, completion and reasoning
+- [x] In [`GeminiUsage` and `createUsageChunk`](../../lib/features/ai/repository/gemini_chunk_factories.dart),
+  carry the nullable cached input count through `PromptTokensDetails`
+  only when available. Preserve prompt, completion and reasoning
   counts. Cached tokens are already part of Gemini's prompt total.
-- [ ] Extract `cachedContentTokenCount` in [multi-turn streaming](../../lib/features/ai/repository/gemini_multiturn_inference.dart)
+- [x] Extract `cachedContentTokenCount` in [multi-turn streaming](../../lib/features/ai/repository/gemini_multiturn_inference.dart)
   and [fallback processing](../../lib/features/ai/repository/gemini_payload_processing.dart).
   Forward the count already read by [single-turn streaming](../../lib/features/ai/repository/gemini_inference_repository.dart).
   Retain the latest non-null value across cumulative chunks within one request.
-- [ ] In [`createBaseRequest`](../../lib/features/ai/repository/cloud_inference_request_helpers.dart)
+- [x] In [`createBaseRequest`](../../lib/features/ai/repository/cloud_inference_request_helpers.dart)
   and [the router](../../lib/features/ai/repository/cloud_inference_generate_more.dart),
   request streaming usage for endpoints known to support it. Snapshot the
   serialized request for supported and unknown endpoints. Leave unknown
   endpoints unchanged. Avoid retrying a partially consumed stream for metrics.
-- [ ] Follow usage through [`ConversationRepository.sendMessage`](../../lib/features/ai/conversation/conversation_repository.dart),
+- [x] Follow usage through [`ConversationRepository.sendMessage`](../../lib/features/ai/conversation/conversation_repository.dart),
   [`InferenceUsage.merge`](../../lib/features/ai/model/inference_usage.dart) and
   [`persistWakeTokenUsage`](../../lib/features/agents/workflow/wake_token_usage.dart).
   Verify that ordinary turns and forced retries contribute once. Keep the

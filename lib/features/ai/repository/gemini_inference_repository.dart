@@ -40,7 +40,7 @@ export 'package:lotti/features/ai/repository/gemini_inference_payloads.dart'
 /// - Captures thought signatures from Gemini 3 function calls for potential
 ///   multi-turn conversation support.
 /// - Parses `usageMetadata` from responses and emits usage statistics
-///   (prompt tokens, completion tokens, thought tokens) in the final chunk.
+///   (prompt, cached, completion and thought tokens) in the final chunk.
 /// - Provides a non-streaming fallback (`:generateContent`) that runs only
 ///   if the streaming path produced no events; the fallback compacts all
 ///   thinking, visible text, and tool calls into at most three deltas
@@ -185,11 +185,7 @@ class GeminiInferenceRepository {
     var visibleChars = 0;
     var totalCharsEmitted = 0;
     var toolCallIndex = 0; // ensure unique IDs/indices across tool calls
-    // Track usage metadata from Gemini response
-    int? promptTokens;
-    int? candidatesTokens;
-    int? thoughtsTokens;
-    int? cachedTokens;
+    final usage = GeminiUsage();
     // Whether Gemini stopped the candidate at its output-token limit.
     var cutAtTokenLimit = false;
     await for (final chunk in streamed.stream.transform(utf8.decoder)) {
@@ -198,17 +194,7 @@ class GeminiInferenceRepository {
         final objs = parser.addChunk(chunk);
         for (final obj in objs) {
           if (geminiCutAtTokenLimit(obj)) cutAtTokenLimit = true;
-          // Parse usageMetadata if present (Gemini includes this at root level)
-          final usage = obj['usageMetadata'];
-          if (usage is Map<String, dynamic>) {
-            promptTokens = usage['promptTokenCount'] as int? ?? promptTokens;
-            candidatesTokens =
-                usage['candidatesTokenCount'] as int? ?? candidatesTokens;
-            thoughtsTokens =
-                usage['thoughtsTokenCount'] as int? ?? thoughtsTokens;
-            cachedTokens =
-                usage['cachedContentTokenCount'] as int? ?? cachedTokens;
-          }
+          usage.update(obj['usageMetadata']);
 
           final candidates = obj['candidates'];
           if (candidates is! List || candidates.isEmpty) {
@@ -352,111 +338,106 @@ class GeminiInferenceRepository {
       );
     }
 
-    // Emit final response with usage metadata if available
-    if (promptTokens != null || candidatesTokens != null) {
-      yield createUsageChunk(
-        id: idPrefix,
-        created: created,
-        model: model,
-        promptTokens: promptTokens,
-        completionTokens: candidatesTokens,
-        thoughtsTokens: thoughtsTokens,
-      );
-    }
-
     // Fallback: If the streaming API produced no deltas at all, perform a
     // non-streaming call and emit chunks so the UI doesn't show an empty
     // bubble. If we already emitted anything (thinking/text/tool), skip
     // fallback to avoid duplicate output.
-    if (!emittedAny) {
-      final nonStreamingUri = GeminiUtils.buildGenerateContentUri(
-        baseUrl: provider.baseUrl,
-        model: model,
-      );
-      final nonStreamingEndpoint = GeminiUtils.redactedEndpoint(
-        nonStreamingUri,
-      );
-      final fallbackResp = await _httpClient
-          .post(
-            nonStreamingUri,
-            headers: GeminiUtils.buildRequestHeaders(
-              apiKey: provider.apiKey,
-              accept: 'application/json',
-            ),
-            body: jsonEncode(body),
-          )
-          .timeout(kNonStreamingTimeout);
-      if (fallbackResp.statusCode >= 200 && fallbackResp.statusCode < 300) {
-        final decoded = jsonDecode(fallbackResp.body) as Map<String, dynamic>;
-        final payload = processGeminiPayload(
-          decoded,
-          includeThoughts: thinkingConfig.includeThoughts,
+    Usage? fallbackUsage;
+    try {
+      if (!emittedAny) {
+        final nonStreamingUri = GeminiUtils.buildGenerateContentUri(
+          baseUrl: provider.baseUrl,
+          model: model,
         );
-        if (geminiCutAtTokenLimit(decoded)) {
-          yield createLengthFinishChunk(
-            id: idPrefix,
-            created: created,
-            model: model,
-          );
-        }
-
-        // Add captured signatures to collector
-        if (signatureCollector != null && payload.signatures.isNotEmpty) {
-          for (final entry in payload.signatures.entries) {
-            signatureCollector.addSignature(entry.key, entry.value);
-          }
-        }
-
-        if (payload.thinking.isNotEmpty) {
-          yield createThinkingChunk(
-            id: idPrefix,
-            created: created,
-            model: model,
-            thinking: payload.thinking,
-          );
-        }
-        if (payload.visible.isNotEmpty) {
-          yield createTextChunk(
-            id: idPrefix,
-            created: created,
-            model: model,
-            text: payload.visible,
-          );
-        }
-        if (payload.toolChunks.isNotEmpty) {
-          yield ChatStreamEvent(
-            id: idPrefix,
-            created: created,
-            model: model,
-            choices: [
-              ChatStreamChoice(
-                index: 0,
-                delta: ChatDelta(
-                  toolCalls: payload.toolChunks,
-                ),
+        final nonStreamingEndpoint = GeminiUtils.redactedEndpoint(
+          nonStreamingUri,
+        );
+        final fallbackResp = await _httpClient
+            .post(
+              nonStreamingUri,
+              headers: GeminiUtils.buildRequestHeaders(
+                apiKey: provider.apiKey,
+                accept: 'application/json',
               ),
-            ],
+              body: jsonEncode(body),
+            )
+            .timeout(kNonStreamingTimeout);
+        if (fallbackResp.statusCode >= 200 && fallbackResp.statusCode < 300) {
+          final decoded = jsonDecode(fallbackResp.body) as Map<String, dynamic>;
+          final payload = processGeminiPayload(
+            decoded,
+            includeThoughts: thinkingConfig.includeThoughts,
+          );
+          fallbackUsage = payload.usage;
+          if (geminiCutAtTokenLimit(decoded)) {
+            yield createLengthFinishChunk(
+              id: idPrefix,
+              created: created,
+              model: model,
+            );
+          }
+
+          // Add captured signatures to collector
+          if (signatureCollector != null && payload.signatures.isNotEmpty) {
+            for (final entry in payload.signatures.entries) {
+              signatureCollector.addSignature(entry.key, entry.value);
+            }
+          }
+
+          if (payload.thinking.isNotEmpty) {
+            yield createThinkingChunk(
+              id: idPrefix,
+              created: created,
+              model: model,
+              thinking: payload.thinking,
+            );
+          }
+          if (payload.visible.isNotEmpty) {
+            yield createTextChunk(
+              id: idPrefix,
+              created: created,
+              model: model,
+              text: payload.visible,
+            );
+          }
+          if (payload.toolChunks.isNotEmpty) {
+            yield ChatStreamEvent(
+              id: idPrefix,
+              created: created,
+              model: model,
+              choices: [
+                ChatStreamChoice(
+                  index: 0,
+                  delta: ChatDelta(
+                    toolCalls: payload.toolChunks,
+                  ),
+                ),
+              ],
+            );
+          }
+        } else {
+          _domainLogger.error(
+            LogDomain.ai,
+            'Gemini non-stream fallback failed: HTTP ${fallbackResp.statusCode}',
+            subDomain: 'GeminiInferenceRepository',
+            message:
+                'model "$model" at $nonStreamingEndpoint '
+                '(body: ${fallbackResp.body.length} chars, not logged — it can '
+                'echo the prompt)',
           );
         }
-        // Emit usage for fallback response
-        if (payload.usage != null) {
-          yield ChatStreamEvent(
-            id: idPrefix,
-            created: created,
-            model: model,
-            choices: const [],
-            usage: payload.usage,
-          );
-        }
-      } else {
-        _domainLogger.error(
-          LogDomain.ai,
-          'Gemini non-stream fallback failed: HTTP ${fallbackResp.statusCode}',
-          subDomain: 'GeminiInferenceRepository',
-          message:
-              'model "$model" at $nonStreamingEndpoint '
-              '(body: ${fallbackResp.body.length} chars, not logged — it can '
-              'echo the prompt)',
+      }
+    } finally {
+      // Emit once even if the buffered request fails after a billed stream.
+      final counts = emittedAny
+          ? usage.value
+          : usage.withFallback(fallbackUsage);
+      if (counts != null) {
+        yield createUsageChunk(
+          id: idPrefix,
+          created: created,
+          model: model,
+          usage: counts,
         );
       }
     }

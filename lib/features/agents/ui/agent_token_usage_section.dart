@@ -174,7 +174,7 @@ class _WideTokenUsageLayout extends StatelessWidget {
               _cell(numberFormat.format(summary.outputTokens), valueStyle),
               _cell(numberFormat.format(summary.thoughtsTokens), valueStyle),
               _cell(
-                numberFormat.format(summary.cachedInputTokens),
+                _formatCached(summary, numberFormat),
                 valueStyle,
               ),
               _cell(formatCacheHitRate(summary, percentFormat), valueStyle),
@@ -198,7 +198,7 @@ class _WideTokenUsageLayout extends StatelessWidget {
                 valueStyle,
               ),
               _cell(
-                numberFormat.format(grandTotal.cachedInputTokens),
+                _formatCached(grandTotal, numberFormat),
                 valueStyle,
               ),
               _cell(
@@ -324,7 +324,7 @@ class _ModelCard extends StatelessWidget {
             ),
             _labelValue(
               messages.agentTokenUsageCachedTokens,
-              numberFormat.format(summary.cachedInputTokens),
+              _formatCached(summary, numberFormat),
               labelStyle,
               valueStyle,
             ),
@@ -362,6 +362,11 @@ class _ModelCard extends StatelessWidget {
   }
 }
 
+String _formatCached(AgentTokenUsageSummary summary, NumberFormat format) {
+  final count = summary.cachedInputTokens;
+  return count == null ? '\u2014' : format.format(count);
+}
+
 /// Formats [AgentTokenUsageSummary.cacheHitRate] with [percentFormat]
 /// (e.g. "46%"), or an em dash when there was no input to measure it
 /// against, so an empty rate never reads as a measured 0%.
@@ -388,13 +393,6 @@ AgentTokenUsageSummary _computeGrandTotal(
 ) {
   return summaries.fold<AgentTokenUsageSummary>(
     const AgentTokenUsageSummary(modelId: ''),
-    (acc, s) => AgentTokenUsageSummary(
-      modelId: '',
-      inputTokens: acc.inputTokens + s.inputTokens,
-      outputTokens: acc.outputTokens + s.outputTokens,
-      thoughtsTokens: acc.thoughtsTokens + s.thoughtsTokens,
-      cachedInputTokens: acc.cachedInputTokens + s.cachedInputTokens,
-      wakeCount: acc.wakeCount + s.wakeCount,
-    ),
+    (acc, summary) => acc.plus(summary),
   );
 }

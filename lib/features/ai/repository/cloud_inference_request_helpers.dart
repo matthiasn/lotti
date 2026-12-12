@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/features/ai/constants/provider_config.dart';
 import 'package:lotti/features/ai/repository/gemini_thinking_config.dart';
 import 'package:openai_dart/openai_dart.dart';
 
@@ -27,10 +28,13 @@ class CloudInferenceRequestHelpers {
     ),
   );
 
-  /// Helper method to create common request parameters
+  /// Set [streamingBaseUrl] only for streaming chat completions. A custom
+  /// OpenAI-compatible endpoint may reject stream_options, even when the
+  /// user selected the OpenAI provider type. Never probe by replaying a call.
   ChatCompletionCreateRequest createBaseRequest({
     required List<ChatMessage> messages,
     required String model,
+    String? streamingBaseUrl,
     double? temperature,
     int? maxCompletionTokens,
     int? maxTokens,
@@ -47,7 +51,14 @@ class CloudInferenceRequestHelpers {
       effectiveToolChoice = null;
     }
 
+    final openAi =
+        ProviderConfig.defaultBaseUrls[InferenceProviderType.openAi]!;
+    final requestUsage =
+        streamingBaseUrl == openAi || streamingBaseUrl == '$openAi/';
     return ChatCompletionCreateRequest(
+      streamOptions: requestUsage
+          ? const StreamOptions(includeUsage: true)
+          : null,
       messages: messages,
       model: model,
       temperature: temperature,

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:lotti/features/ai/repository/gemini_chunk_factories.dart';
 import 'package:lotti/features/ai/repository/gemini_inference_payloads.dart';
 import 'package:openai_dart/openai_dart.dart';
 
@@ -64,31 +65,13 @@ ProcessedGeminiPayload processGeminiPayload(
     }
   }
 
-  // Parse usage metadata
-  Usage? usage;
-  final usageMetadata = decoded['usageMetadata'];
-  if (usageMetadata is Map<String, dynamic>) {
-    final promptTokens = usageMetadata['promptTokenCount'] as int?;
-    final candidatesTokens = usageMetadata['candidatesTokenCount'] as int?;
-    final thoughtsTokens = usageMetadata['thoughtsTokenCount'] as int?;
-
-    if (promptTokens != null || candidatesTokens != null) {
-      usage = Usage(
-        promptTokens: promptTokens ?? 0,
-        completionTokens: candidatesTokens,
-        totalTokens: (promptTokens ?? 0) + (candidatesTokens ?? 0),
-        completionTokensDetails: thoughtsTokens != null
-            ? CompletionTokensDetails(reasoningTokens: thoughtsTokens)
-            : null,
-      );
-    }
-  }
+  final usage = GeminiUsage()..update(decoded['usageMetadata']);
 
   return ProcessedGeminiPayload(
     thinking: tb.toString(),
     visible: cb.toString(),
     toolChunks: toolChunks,
     signatures: signatures,
-    usage: usage,
+    usage: usage.value,
   );
 }

@@ -195,10 +195,11 @@ class TaskAgentReportEditor {
           consumptionThreadId: consumptionThreadId,
           rethrowInferenceErrors: true,
         );
-        if (attemptUsage != null) {
-          usage = usage == null ? attemptUsage : usage.merge(attemptUsage);
-        }
+        usage = attempts == 0
+            ? attemptUsage
+            : InferenceUsage.sumCalls([usage, attemptUsage]);
       } catch (error, stackTrace) {
+        usage = InferenceUsage.sumCalls([usage, null]);
         attemptError = error;
         attemptStackTrace = stackTrace;
       } finally {

@@ -2025,6 +2025,7 @@ turn task metadata or a checklist edit into an accomplishment.
     expect(result.validationIssues, isEmpty);
     expect(result.usage?.inputTokens, 90);
     expect(result.usage?.outputTokens, 18);
+    expect(result.usage?.cachedInputTokens, 20);
     final repairMessages = jsonEncode(
       inferenceRepository.requests.last.messages
           .map((message) => message.toJson())
@@ -2194,6 +2195,7 @@ turn task metadata or a checklist edit into an accomplishment.
     expect(result.error, isA<StateError>());
     expect(result.attempts, 2);
     expect(result.usage?.inputTokens, 5);
+    expect(result.usage?.cachedInputTokens, isNull);
     expect(result.usage?.outputTokens, 2);
     expect(repository.deleteCount, 2);
   });
@@ -2354,7 +2356,11 @@ class _ThrowingConversationRepository extends ConversationRepository {
       ],
       manager: _manager,
     );
-    return const InferenceUsage(inputTokens: 5, outputTokens: 2);
+    return const InferenceUsage(
+      inputTokens: 5,
+      outputTokens: 2,
+      cachedInputTokens: 3,
+    );
   }
 
   @override
@@ -2374,6 +2380,7 @@ ChatStreamEvent _usage({
     created: 0,
     usage: Usage(
       promptTokens: inputTokens,
+      promptTokensDetails: const PromptTokensDetails(cachedTokens: 10),
       completionTokens: outputTokens,
       totalTokens: inputTokens + outputTokens,
     ),

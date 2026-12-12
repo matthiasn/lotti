@@ -791,9 +791,20 @@ void main() {
       });
     });
 
-    test('fallback emits usage from non-streaming response', () async {
+    Future<void> checkFallbackUsage({
+      int? streamPrompt,
+      int? streamCached,
+      int? fallbackCached,
+      int? expectedCached,
+    }) async {
       // Streaming yields empty parts to trigger fallback
       final streamLine = jsonEncode({
+        if (streamPrompt != null)
+          'usageMetadata': {
+            'promptTokenCount': streamPrompt,
+            'candidatesTokenCount': 3,
+            'cachedContentTokenCount': ?streamCached,
+          },
         'candidates': [
           {
             'content': {'parts': <Object?>[]},
@@ -814,12 +825,13 @@ void main() {
         ],
         'usageMetadata': {
           'promptTokenCount': 50,
+          'cachedContentTokenCount': ?fallbackCached,
           'candidatesTokenCount': 20,
           'thoughtsTokenCount': 10,
         },
       });
 
-      final client = RoutingFakeClient(
+      final client = RoutingCountingClient(
         streamLines: [streamLine],
         fallbackBody: fallback,
       );
@@ -852,9 +864,39 @@ void main() {
 
       final usageEvent = events[1];
       expect(usageEvent.usage, isNotNull);
-      expect(usageEvent.usage!.promptTokens, 50);
-      expect(usageEvent.usage!.completionTokens, 20);
+      expect(usageEvent.usage!.promptTokens, 50 + (streamPrompt ?? 0));
+      expect(
+        usageEvent.usage!.completionTokens,
+        streamPrompt == null ? 20 : 23,
+      );
+      expect(
+        usageEvent.usage!.promptTokensDetails?.cachedTokens,
+        expectedCached,
+      );
       expect(usageEvent.usage!.completionTokensDetails?.reasoningTokens, 10);
+      expect(client.streamCalls, 1);
+      expect(client.fallbackCalls, 1);
+    }
+
+    test('fallback emits usage from non-streaming response', () async {
+      await checkFallbackUsage(fallbackCached: 8, expectedCached: 8);
+    });
+
+    test(
+      'an empty but billed stream and its fallback contribute once',
+      () async {
+        await checkFallbackUsage(
+          streamPrompt: 40,
+          streamCached: 6,
+          fallbackCached: 8,
+          expectedCached: 14,
+        );
+      },
+    );
+
+    test('partial cache measurements stay unknown across fallback', () async {
+      await checkFallbackUsage(streamPrompt: 40, streamCached: 6);
+      await checkFallbackUsage(streamPrompt: 40, fallbackCached: 8);
     });
 
     test('a candidate stopped at the output-token limit ends the stream '
@@ -973,6 +1015,8 @@ void main() {
       expect(usageEvent.usage, isNotNull);
       expect(usageEvent.usage!.promptTokens, 100);
       expect(usageEvent.usage!.completionTokens, 50);
+      expect(usageEvent.usage!.promptTokensDetails?.cachedTokens, 10);
+      expect(usageEvent.usage!.totalTokens, 150);
       expect(usageEvent.usage!.completionTokensDetails?.reasoningTokens, 25);
     });
 
@@ -989,6 +1033,7 @@ void main() {
           },
         ],
         'usageMetadata': {
+          'cachedContentTokenCount': 0,
           'promptTokenCount': 100,
         },
       });
@@ -1043,6 +1088,7 @@ void main() {
       final usageEvent = events.last;
       expect(usageEvent.usage, isNotNull);
       expect(usageEvent.usage!.promptTokens, 100);
+      expect(usageEvent.usage!.promptTokensDetails?.cachedTokens, 0);
       expect(usageEvent.usage!.completionTokens, 50);
       expect(usageEvent.usage!.completionTokensDetails?.reasoningTokens, 25);
     });

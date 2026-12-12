@@ -25,7 +25,8 @@ class InferenceUsage {
   /// Number of tokens used for thinking/reasoning (Gemini-specific)
   final int? thoughtsTokens;
 
-  /// Number of input tokens served from cache
+  /// Input tokens served from cache. Null means missing or incomplete
+  /// measurement, while zero is a reported cache miss.
   final int? cachedInputTokens;
 
   /// Total tokens used (input + output)
@@ -41,18 +42,31 @@ class InferenceUsage {
       thoughtsTokens != null ||
       cachedInputTokens != null;
 
-  /// Merges this usage with another, summing the token counts.
-  /// Useful for aggregating usage across multiple API calls.
+  /// Sums reported tokens from two distinct calls. A partial cache count
+  /// would understate reuse when divided by the combined prompt total.
+  /// Individual measurements remain on their respective consumption events.
   InferenceUsage merge(InferenceUsage other) {
     return InferenceUsage(
       inputTokens: _addNullable(inputTokens, other.inputTokens),
       outputTokens: _addNullable(outputTokens, other.outputTokens),
       thoughtsTokens: _addNullable(thoughtsTokens, other.thoughtsTokens),
-      cachedInputTokens: _addNullable(
-        cachedInputTokens,
-        other.cachedInputTokens,
-      ),
+      cachedInputTokens:
+          cachedInputTokens == null || other.cachedInputTokens == null
+          ? null
+          : cachedInputTokens! + other.cachedInputTokens!,
     );
+  }
+
+  /// Each entry is one attempted call, including calls with no usage event.
+  /// An absent call (such as a retry that was never needed) contributes no
+  /// entry. Never use this for cumulative updates within a single stream.
+  static InferenceUsage? sumCalls(Iterable<InferenceUsage?> calls) {
+    InferenceUsage? total;
+    for (final usage in calls) {
+      final current = usage ?? empty;
+      total = total?.merge(current) ?? current;
+    }
+    return (total?.hasData ?? false) ? total : null;
   }
 
   static int? _addNullable(int? a, int? b) {

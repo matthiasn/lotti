@@ -146,9 +146,15 @@ every kind at once:
   It is null when there is no template or no active version, and it throws on
   a broken soul chain.
 - [`persistWakeTokenUsage`](../../../lib/features/agents/workflow/wake_token_usage.dart)
-  writes one usage row per inference pass, attributed to the template when
-  there is one. It is contained in every kind: a lost usage row never fails,
-  or re-runs, a wake.
+  skips empty usage and writes one row per reported pass, attributed to
+  the template when present. Forced continuations and retries count toward
+  the main pass. The task report editor retains its own model and usage,
+  including repair attempts. A failed write never fails or repeats the wake.
+  [`AgentTokenUsageSummary`](../../../lib/features/agents/model/agent_token_usage.dart)
+  combines all reported token totals. The cache hit rate divides reported
+  cached tokens by input tokens from those same measured rows, including
+  explicit misses. The usage table shows a dash for unknown cache data.
+  Historical rows need no backfill.
 - `ConversationManager.finalAssistantContent` (in
   [`conversation_manager.dart`](../../../lib/features/ai/conversation/conversation_manager.dart))
   is what the model last *said*. It skips tool-call-only turns whether the
