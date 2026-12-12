@@ -72,6 +72,21 @@ void main() {
   });
 
   group('loadTaskProjectOptions', () {
+    test('case-equivalent titles are ordered by project id', () async {
+      final sameTitle = makeTestProject(
+        id: iceShelf.meta.id,
+        title: colony.data.title.toUpperCase(),
+        categoryId: categoryId,
+      );
+      when(
+        () => projectRepository.getProjectsForCategory(categoryId),
+      ).thenAnswer((_) async => [sameTitle, colony]);
+      expect((await load()).map((p) => p.id), [
+        colony.meta.id,
+        iceShelf.meta.id,
+      ]);
+    });
+
     test(
       "lists the category's projects by title, with report summaries",
       () async {

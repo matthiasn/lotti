@@ -317,9 +317,6 @@ class ProjectAgentWorkflow with AgentErrorLogging {
     }
   }
 
-  Future<String> _buildLinkedTasksContext(String projectId) =>
-      _contextBuilder.buildLinkedTasksContext(projectId);
-
   /// Builds a user-readable summary for a deferred tool call.
   static String _buildHumanSummary(
     String toolName,

@@ -122,19 +122,53 @@ void main() {
       expect(folded.openFrom, DateTime.utc(2026, 3, 5));
     });
 
-    test('an entry larger than a batch still goes through whole', () async {
-      final seen = <int>[];
-      await foldIntoSections(
-        prior: const SummarySections(),
-        sources: [entry(1, words(400)), entry(2)],
-        write: ({required sources, priorSummary}) async {
-          seen.add(sources.length);
-          return 'ok';
-        },
-        batchTokens: 50,
-      );
+    test(
+      'an oversized event keeps its identity and every character in order',
+      () async {
+        final original = entry(1, '雪🥝' * 400);
+        final parts = <RenderedSource>[];
+        await foldIntoSections(
+          prior: const SummarySections(),
+          sources: [original],
+          write: ({required sources, priorSummary}) async {
+            parts.addAll(sources);
+            return 'ok';
+          },
+          batchTokens: 50,
+        );
+        expect(parts.length, greaterThan(1));
+        expect(
+          parts.map((s) => s.content['text']).join(),
+          original.source.content['text'],
+        );
+        for (final part in parts) {
+          expect(part.contentEntryId, original.source.contentEntryId);
+          expect(part.sourceCreatedAt, original.source.sourceCreatedAt);
+          expect(
+            part.content['text'].toString().runes,
+            isNot(contains(0xfffd)),
+          );
+        }
+      },
+    );
 
-      expect(seen, [1, 1]);
+    test('a failed middle part cannot advance coverage', () async {
+      const prior = SummarySections(open: 'previous');
+      var calls = 0;
+      await expectLater(
+        foldIntoSections(
+          prior: prior,
+          sources: [entry(1, words(400))],
+          batchTokens: 50,
+          write: ({required sources, priorSummary}) async {
+            if (++calls == 2) throw StateError('failed');
+            return 'part';
+          },
+        ),
+        throwsStateError,
+      );
+      expect(calls, 2);
+      expect(prior.open, 'previous');
     });
 
     test('a writer that refuses ends the fold with nothing returned', () {

@@ -346,7 +346,12 @@ void main() {
         );
         when(
           () => mockAiInputRepository.buildTaskStateMarkdown(taskId),
-        ).thenAnswer((_) async => '- Title: Slim header');
+        ).thenAnswer(
+          (_) async => (
+            fingerprint: '- Title: Slim header',
+            prompt: () => '- Title: Slim header',
+          ),
+        );
         stubFullExecutePath(
           mockAgentRepository: mockAgentRepository,
           mockAiInputRepository: mockAiInputRepository,
@@ -503,7 +508,8 @@ void main() {
         verify(
           () => mockAiInputRepository.buildTaskDetailsJson(id: taskId),
         ).called(1);
-        verifyNever(() => mockAiInputRepository.buildTaskStateMarkdown(taskId));
+        verify(() => mockAiInputRepository.buildTaskStateMarkdown(taskId))
+            .called(1);
         final captured = verify(
           () => mockSyncService.upsertEntity(captureAny()),
         ).captured;
@@ -598,7 +604,8 @@ void main() {
         verify(
           () => mockAiInputRepository.buildTaskDetailsJson(id: taskId),
         ).called(1);
-        verifyNever(() => mockAiInputRepository.buildTaskStateMarkdown(taskId));
+        verify(() => mockAiInputRepository.buildTaskStateMarkdown(taskId))
+            .called(1);
         final captured = verify(
           () => mockSyncService.upsertEntity(captureAny()),
         ).captured;
@@ -676,7 +683,12 @@ void main() {
         );
         when(
           () => mockAiInputRepository.buildTaskStateMarkdown(taskId),
-        ).thenAnswer((_) async => '- Title: Slim header');
+        ).thenAnswer(
+          (_) async => (
+            fingerprint: '- Title: Slim header',
+            prompt: () => '- Title: Slim header',
+          ),
+        );
         stubFullExecutePath(
           mockAgentRepository: mockAgentRepository,
           mockAiInputRepository: mockAiInputRepository,
@@ -805,7 +817,12 @@ void main() {
         );
         when(
           () => mockAiInputRepository.buildTaskStateMarkdown(taskId),
-        ).thenAnswer((_) async => '- Title: Slim header');
+        ).thenAnswer(
+          (_) async => (
+            fingerprint: '- Title: Slim header',
+            prompt: () => '- Title: Slim header',
+          ),
+        );
         stubFullExecutePath(
           mockAgentRepository: mockAgentRepository,
           mockAiInputRepository: mockAiInputRepository,
@@ -979,7 +996,8 @@ void main() {
         verify(
           () => mockAiInputRepository.buildTaskDetailsJson(id: taskId),
         ).called(1);
-        verifyNever(() => mockAiInputRepository.buildTaskStateMarkdown(taskId));
+        verify(() => mockAiInputRepository.buildTaskStateMarkdown(taskId))
+            .called(1);
       });
 
       test('a saturated resolved-decision window logs loudly and the wake '
@@ -1107,7 +1125,12 @@ void main() {
         );
         when(
           () => mockAiInputRepository.buildTaskStateMarkdown(taskId),
-        ).thenAnswer((_) async => '- Title: Slim header');
+        ).thenAnswer(
+          (_) async => (
+            fingerprint: '- Title: Slim header',
+            prompt: () => '- Title: Slim header',
+          ),
+        );
         stubFullExecutePath(
           mockAgentRepository: mockAgentRepository,
           mockAiInputRepository: mockAiInputRepository,
@@ -1254,7 +1277,12 @@ void main() {
         );
         when(
           () => mockAiInputRepository.buildTaskStateMarkdown(taskId),
-        ).thenAnswer((_) async => '- Title: Slim header');
+        ).thenAnswer(
+          (_) async => (
+            fingerprint: '- Title: Slim header',
+            prompt: () => '- Title: Slim header',
+          ),
+        );
 
         stubFullExecutePath(
           mockAgentRepository: mockAgentRepository,

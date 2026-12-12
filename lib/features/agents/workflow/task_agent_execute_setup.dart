@@ -5,12 +5,12 @@ part of 'task_agent_workflow.dart';
 /// and conversation strategy it runs with.
 extension _TaskAgentExecuteSetup on TaskAgentWorkflow {
   /// Renders the task's linked entities as this wake's sources, together
-  /// with the ids of those outgoing links.
+  /// with the same outgoing entries for the prompt and tool gates.
   ///
   /// Rendered once: input capture logs these sources, and the
   /// unchanged-input gate fingerprints them. Sources are null when rendering
   /// failed, which skips both rather than aborting the wake.
-  Future<({List<RenderedSource>? sources, Set<String> linkedEntityIds})>
+  Future<({List<RenderedSource>? sources, List<JournalEntity>? linkedEntries})>
   _renderWakeSources(String taskId) async {
     try {
       final linked = await journalDb.getLinkedEntities(taskId);
@@ -36,12 +36,12 @@ extension _TaskAgentExecuteSetup on TaskAgentWorkflow {
       );
       return (
         sources: sources,
-        linkedEntityIds: {for (final entity in linked) entity.meta.id},
+        linkedEntries: List<JournalEntity>.unmodifiable(linked),
       );
     } catch (e) {
       logError('failed to render wake sources', error: e);
     }
-    return (sources: null, linkedEntityIds: const <String>{});
+    return (sources: null, linkedEntries: null);
   }
 
   /// Persists the wake's prompts for inspectability before the LLM call.

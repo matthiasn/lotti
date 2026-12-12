@@ -503,12 +503,92 @@ void main() {
   });
 
   group('buildLinkedTasksContext', () {
+    test(
+      'the row boundary and counts exclude hidden, deleted and duplicate tasks',
+      () async {
+        final task = taskEntity();
+        final tasks = [
+          for (var i = 0; i < 30; i++) taskEntity(id: 'visible-$i'),
+          taskEntity(id: 'visible-0'),
+          task.copyWith(meta: task.meta.copyWith(id: 'hidden', private: true)),
+          task.copyWith(
+            meta: task.meta.copyWith(id: 'removed', deletedAt: DateTime(2026)),
+          ),
+          task.copyWith(
+            meta: task.meta.copyWith(id: 'other', categoryId: 'other'),
+          ),
+        ];
+        when(() => journalRepository.getLinkedEntities(linkedTo: 'project-001'))
+            .thenAnswer((_) async => tasks);
+        final directory = await builder.buildLinkedTasksContext(
+          projectEntity(),
+        );
+        final first = jsonDecode(directory.json) as Map<String, dynamic>;
+        expect(first['total'], 30);
+        expect(first['shown'], 30);
+        expect(first['omitted'], 0);
+        expect(first, isNot(contains('next')));
+        expect(directory.json, isNot(contains('hidden')));
+        expect(await directory.read('hidden'), contains('unavailable'));
+        tasks.add(taskEntity(id: 'visible-30'));
+        final more = await builder.buildLinkedTasksContext(projectEntity());
+        final page = jsonDecode(more.json) as Map<String, dynamic>;
+        expect(page['shown'], 30);
+        expect(page['omitted'], 1);
+        expect(page['next'], isA<String>());
+      },
+    );
+
+    test('bounds a shuffled directory and puts blockers first', () async {
+      final tasks = [
+        for (var i = 0; i < 300; i++)
+          taskEntity(id: 'task-$i', title: '🐧' * 110),
+        taskEntity(
+          id: 'blocker',
+          status: TaskStatus.blocked(
+            id: 'blocked',
+            createdAt: DateTime(2024),
+            utcOffset: 0,
+            reason: 'Missing ice',
+          ),
+        ),
+      ];
+      when(() => journalRepository.getLinkedEntities(linkedTo: 'project-001'))
+          .thenAnswer((_) async => tasks);
+      final directory = await builder.buildLinkedTasksContext(projectEntity());
+      final page = directory.json;
+      final decoded = jsonDecode(page) as Map<String, dynamic>;
+      final rows = decoded['linked_tasks'] as List<dynamic>;
+      expect(rows.length, inInclusiveRange(1, 30));
+      expect((rows.first as Map<String, dynamic>)['id'], 'blocker');
+      expect(utf8.encode(page).length, lessThanOrEqualTo(12000));
+      expect(decoded['omitted'], tasks.length - rows.length);
+      expect(decoded['total'], tasks.length);
+      expect(decoded['shown'], rows.length);
+      when(() => journalRepository.getLinkedEntities(linkedTo: 'project-001'))
+          .thenAnswer((_) async => tasks.reversed.toList());
+      expect(
+        (await builder.buildLinkedTasksContext(projectEntity())).json,
+        page,
+      );
+      when(() => journalRepository.getJournalEntityById('project-001'))
+          .thenAnswer((_) async => projectEntity());
+      final next = decoded['next'] as String;
+      final second =
+          jsonDecode(await directory.read(next)) as Map<String, dynamic>;
+      expect(second['omitted'] as int, lessThan(decoded['omitted'] as int));
+      expect(second['linked_tasks'].toString(), isNot(contains('blocker')));
+      tasks.removeLast();
+      expect(await directory.read(next), contains('unavailable'));
+    });
+
     test('returns empty object when no tasks are linked', () async {
       when(
         () => journalRepository.getLinkedEntities(linkedTo: 'project-001'),
       ).thenAnswer((_) async => <JournalEntity>[]);
 
-      final json = await builder.buildLinkedTasksContext('project-001');
+      final json = (await builder.buildLinkedTasksContext(projectEntity()))
+          .json;
 
       expect(json, '{}');
     });
@@ -552,7 +632,15 @@ void main() {
         },
       );
 
-      final json = await builder.buildLinkedTasksContext('project-001');
+      final directory = await builder.buildLinkedTasksContext(projectEntity());
+      final json = directory.json;
+      when(() => journalRepository.getJournalEntityById('project-001'))
+          .thenAnswer((_) async => projectEntity());
+      expect(await directory.read('not-listed'), contains('unavailable'));
+      expect(await directory.read('task-001'), contains('Login done.'));
+      when(() => journalRepository.getLinkedEntities(linkedTo: 'project-001'))
+          .thenAnswer((_) async => []);
+      expect(await directory.read('task-001'), contains('unavailable'));
       final decoded = jsonDecode(json) as Map<String, dynamic>;
       final rows = decoded['linked_tasks'] as List<dynamic>;
 
@@ -560,9 +648,9 @@ void main() {
       final row = rows.first as Map<String, dynamic>;
       expect(row['id'], 'task-001');
       expect(row['status'], 'in_progress');
-      expect(row['taskAgentId'], 'agent-9');
+      expect(row.containsKey('taskAgentId'), isFalse);
       expect(row['latestTaskAgentReportOneLiner'], 'Halfway there.');
-      expect(row['latestTaskAgentReportTldr'], 'Login done.');
+      expect(row.containsKey('latestTaskAgentReportTldr'), isFalse);
       expect(row.containsKey('latestTaskAgentReportCreatedAt'), isFalse);
     });
 
@@ -596,13 +684,14 @@ void main() {
           },
         );
 
-        final json = await builder.buildLinkedTasksContext('project-001');
+        final json = (await builder.buildLinkedTasksContext(projectEntity()))
+            .json;
         final decoded = jsonDecode(json) as Map<String, dynamic>;
         final row =
             (decoded['linked_tasks'] as List<dynamic>).first
                 as Map<String, dynamic>;
 
-        expect(row.containsKey('taskAgentId'), isFalse);
+        expect(row.containsKey('latestTaskAgentReportOneLiner'), isFalse);
       },
     );
 
@@ -613,7 +702,8 @@ void main() {
           () => journalRepository.getLinkedEntities(linkedTo: 'project-001'),
         ).thenThrow(Exception('db down'));
 
-        final json = await builder.buildLinkedTasksContext('project-001');
+        final json = (await builder.buildLinkedTasksContext(projectEntity()))
+            .json;
 
         expect(json, '{}');
         expect(

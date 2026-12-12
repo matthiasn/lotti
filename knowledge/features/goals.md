@@ -1612,7 +1612,9 @@ handler would retract it; that wiring is a follow-up.
   `GptMarkdown` renders block elements as `WidgetSpan`s that each count as
   one "line", so a line clamp never bites on markdown-heavy replies — the
   toggle appears exactly when the laid-out content overflows the collapsed
-  viewport, so it can never be a visible no-op. Goal FACTS include the local timestamp, UTC offset, and time-zone name
+  viewport, so it can never be a visible no-op. Goal FACTS end with the clock so a
+  minute change preserves the preceding prompt prefix. The final fields
+  include the local timestamp, UTC offset, and time-zone name
   beside their canonical UTC generation time, allowing relative snooze requests
   to be interpreted against the user's clock. A successful chat wake explicitly
   invalidates the visible-chat, active-banner, and history projections because

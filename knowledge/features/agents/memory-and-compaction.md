@@ -274,6 +274,10 @@ stateDiagram-v2
     Frozen --> [*]: checkpoint invalidated by a late arrival — rebuilt from the log
 ```
 
+- **Oversized entries** pass through `summaryBatches` in both section
+  folding and direct summarization. Ordered parts keep the original ID
+  and time. Only the first carries the logged duration. These parts exist
+  only during the fold. A failed part aborts it before coverage advances.
 - **`foldIntoSections`** hands the model only the open section and the folded
   entries, a batch of at most `summaryFoldBatchTokens` (12,000) at a time,
   and freezes the open section once it passes `summarySectionFreezeWords`

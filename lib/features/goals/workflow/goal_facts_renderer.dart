@@ -148,12 +148,6 @@ class GoalFactsRenderer {
     final leafCriteria = _leafCriteriaById(version.criteria);
 
     return _factsBlock({
-      'generatedAt': now.toUtc().toIso8601String(),
-      'localTime': {
-        'iso8601': now.toIso8601String(),
-        'utcOffsetMinutes': now.timeZoneOffset.inMinutes,
-        'timeZoneName': now.timeZoneName,
-      },
       // The language every word of prose is written in — the system prompt
       // points here. Always present: without a language of its own the line
       // says to follow the user's words, as goals did before one could be
@@ -306,6 +300,13 @@ class GoalFactsRenderer {
           'entries': userVoice,
           'interpretationPolicy': goalUserVoiceInterpretationPolicy,
         },
+      // Keep the per-request clock behind all reusable facts.
+      'generatedAt': now.toUtc().toIso8601String(),
+      'localTime': {
+        'iso8601': now.toIso8601String(),
+        'utcOffsetMinutes': now.timeZoneOffset.inMinutes,
+        'timeZoneName': now.timeZoneName,
+      },
     });
   }
 

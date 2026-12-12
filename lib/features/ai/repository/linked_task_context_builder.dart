@@ -27,7 +27,7 @@ class LinkedTaskContextBuilder {
   ///
   /// **N+1 Query Avoidance**: This method fetches all linked entities for all
   /// tasks in a single database call via [JournalDb.getBulkLinkedEntities],
-  /// then asks [TaskSummaryResolver.resolveMany] to batch agent-report lookups
+  /// then, for full JSON only, asks [TaskSummaryResolver.resolveMany] to batch agent-report lookups
   /// before falling back to the pre-fetched legacy AI summary entries.
   ///
   /// For each task, the method:
@@ -35,7 +35,10 @@ class LinkedTaskContextBuilder {
   ///    linked entities
   /// 2. Finds the latest task summary (agent report or legacy AI response)
   /// 3. Resolves labels via O(1) cache lookups
-  Future<List<AiLinkedTaskContext>> buildBatched(List<Task> tasks) async {
+  Future<List<AiLinkedTaskContext>> buildBatched(
+    List<Task> tasks, {
+    bool includeSummaries = false,
+  }) async {
     if (tasks.isEmpty) return [];
 
     // Collect all task IDs for bulk fetch
@@ -43,10 +46,12 @@ class LinkedTaskContextBuilder {
 
     // Single bulk query to get all linked entities for all tasks
     final bulkLinkedEntities = await _db.getBulkLinkedEntities(taskIds);
-    final summariesByTaskId = await _taskSummaryResolver.resolveMany(
-      taskIds,
-      linkedEntitiesByTaskId: bulkLinkedEntities,
-    );
+    final summariesByTaskId = includeSummaries
+        ? await _taskSummaryResolver.resolveMany(
+            taskIds,
+            linkedEntitiesByTaskId: bulkLinkedEntities,
+          )
+        : const <String, String>{};
 
     // Build context for each task using the pre-fetched data
     final results = <AiLinkedTaskContext>[];

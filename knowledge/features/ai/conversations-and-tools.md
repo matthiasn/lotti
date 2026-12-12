@@ -50,6 +50,20 @@ sequenceDiagram
   Repo->>Manager: answerPendingToolCalls()
 ```
 
+When AI domain logging is enabled, each turn estimates the serialized
+messages, selected tools, tool choice and Gemini signatures. Diagnostics
+compare the estimate with reported input counts without logging content.
+Window and output reserve remain unknown at this boundary. Estimates do
+not trim messages or change routing.
+
+Task document and related report reads use `ToolResultPager` with 3,000
+estimated tokens per response. Task and project memory recall use 1,500
+and retain the three-call limit. Short results keep their original format.
+Long results return a JSON `userData` fragment and, until the last page,
+a `next` value to pass as `cursor` on the same read. A wake keeps only the
+continuation digest and offset. A changed result invalidates the cursor.
+Earlier pages remain in the conversation and count toward the next estimate.
+
 `CloudInferenceWrapper` adapts `CloudInferenceRepository` to
 `InferenceRepositoryInterface`, so cloud and local providers participate in the
 same loop without the loop knowing which is which.

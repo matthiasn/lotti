@@ -195,6 +195,12 @@ void main() {
     );
   });
 
+  test('a forged continuation cannot retrieve a memory result', () async {
+    final answer = await recall()({'query': 'ridge', 'cursor': 'guessed'});
+    expect(answer, contains('unavailable'));
+    expect(answer, isNot(contains('ridge')));
+  });
+
   test('a search that fails is an answer, and is logged', () async {
     await device.db.close();
 
@@ -214,6 +220,9 @@ void main() {
 
   test('the tool is the shared search under the shared name', () {
     expect(agentMemorySearchTool.name, 'search_memory');
-    expect(agentMemorySearchTool.parameters, memorySearchParameters);
+    expect(agentMemorySearchTool.parameters['properties'], <String, Object>{
+      ...memorySearchProperties,
+      'cursor': isA<Map<String, String>>(),
+    });
   });
 }

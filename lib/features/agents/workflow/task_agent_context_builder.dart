@@ -395,11 +395,13 @@ class TaskAgentContextBuilder {
 
   Future<String> _buildEditableTimeEntriesSection(
     TimeService? timeService,
+    List<JournalEntity>? snapshot,
     String taskId,
   ) async {
     try {
       final runningId = timeService?.getCurrent()?.meta.id;
-      final linkedEntries = await journalDb.getLinkedEntities(taskId);
+      final linkedEntries =
+          snapshot ?? await journalDb.getLinkedEntities(taskId);
       final entries =
           linkedEntries
               .whereType<JournalEntry>()
@@ -447,6 +449,7 @@ class TaskAgentContextBuilder {
   /// spent. A failed read answers null: the cue is optional, the wake is not.
   Future<String?> _openStatusCue(
     Task? task,
+    List<JournalEntity>? snapshot,
     TimeService? timeService,
     String taskId,
   ) async {
@@ -460,7 +463,7 @@ class TaskAgentContextBuilder {
       return taskTimeTrackedWhileOpenNotice;
     }
     try {
-      final linked = await journalDb.getLinkedEntities(taskId);
+      final linked = snapshot ?? await journalDb.getLinkedEntities(taskId);
       return TaskProgressRepository.sumTimeSpentFromEntities(linked) >
               Duration.zero
           ? taskTimeTrackedWhileOpenNotice
@@ -535,6 +538,7 @@ class TaskAgentContextBuilder {
     required String linkedTasksJson,
     required Set<String> triggerTokens,
     required String taskId,
+    List<JournalEntity>? linkedEntries,
     ProposalLedger ledger = const ProposalLedger.empty(),
     List<AttentionRequestEntity> attentionClaims = const [],
     Task? task,
@@ -721,13 +725,19 @@ class TaskAgentContextBuilder {
 
     final editableTimeEntriesSection = await _buildEditableTimeEntriesSection(
       timeService,
+      linkedEntries,
       taskId,
     );
     if (editableTimeEntriesSection.isNotEmpty) {
       buffer.write(editableTimeEntriesSection);
     }
 
-    final statusCue = await _openStatusCue(resolvedTask, timeService, taskId);
+    final statusCue = await _openStatusCue(
+      resolvedTask,
+      linkedEntries,
+      timeService,
+      taskId,
+    );
     if (statusCue != null) {
       buffer
         ..writeln('## Status')

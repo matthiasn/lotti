@@ -55,7 +55,7 @@ extension TaskAgentExecute on TaskAgentWorkflow {
       logSummarizer: logSummarizer,
       domainLogger: domainLogger,
     );
-    final (:sources, :linkedEntityIds) = await _renderWakeSources(taskId);
+    final (:sources, :linkedEntries) = await _renderWakeSources(taskId);
 
     var captureSucceeded = false;
     final renderedSources = sources;
@@ -144,17 +144,21 @@ extension TaskAgentExecute on TaskAgentWorkflow {
     // completed wake's would show the model the same task again, so it ends
     // here, before compaction, prompt assembly and inference. The completed
     // run keeps the report fresh and carries the fingerprint forward.
+    String Function()? renderState;
+    String? knowledge;
     if (renderedSources != null) {
-      final skipped = await _recordInputFingerprint(
+      final result = await _recordInputFingerprint(
         agentId: agentId,
         taskId: taskId,
         runKey: runKey,
         sources: renderedSources,
-        linkedEntityIds: linkedEntityIds,
+        linkedEntityIds: {for (final entry in linkedEntries!) entry.meta.id},
         templateCtx: templateCtx,
         modelId: modelId,
       );
-      if (skipped) return const WakeResult(success: true);
+      if (result.skip) return const WakeResult(success: true);
+      renderState = result.renderState;
+      knowledge = result.knowledge;
     }
     final runSnapshot = InferenceRunSnapshot(
       runKey: runKey,
@@ -244,11 +248,17 @@ extension TaskAgentExecute on TaskAgentWorkflow {
       // event material supplied separately); legacy wakes keep the full JSON
       // header with the inline log entries.
       useCompactedLog
-          ? this.aiInputRepository.buildTaskStateMarkdown(taskId)
+          ? renderState == null
+                ? this.aiInputRepository
+                      .buildTaskStateMarkdown(taskId)
+                      .then((state) => state?.prompt())
+                : Future.syncValue(renderState())
           : this.aiInputRepository.buildTaskDetailsJson(id: taskId),
       this.aiInputRepository.buildProjectContextJsonForTask(taskId),
       _buildLinkedTasksContext(taskId),
-      this.aiInputRepository.buildCategoryKnowledge(taskId),
+      renderState == null
+          ? this.aiInputRepository.buildCategoryKnowledge(taskId)
+          : Future.syncValue(knowledge),
       _buildPullRequestsContext(taskId),
       _taskDocumentDirectory(taskId),
       _deletedTaskDocuments(taskId),
@@ -298,6 +308,7 @@ extension TaskAgentExecute on TaskAgentWorkflow {
       agentId: agentId,
       hasReport: lastReport != null,
       journalObservations: journalObservations,
+      linkedEntries: linkedEntries,
       taskDetails: taskDetails,
       projectContextJson: projectContextJson,
       linkedTasksJson: linkedTasks.json,
@@ -378,13 +389,17 @@ extension TaskAgentExecute on TaskAgentWorkflow {
       // all is decided on every wake, and so is whether the related-task
       // tools do: a search that cannot run has nothing to find, and with no
       // linked task either there is nothing to read.
-      final pullRequests = await _pullRequestToolAvailability(taskId);
+      final pullRequests = await _pullRequestToolAvailability(
+        taskId,
+        linkedEntries,
+      );
       final relatedTasks = await _relatedTaskLookup(
         agentIdentity.allowedCategoryIds,
         linkedIds: linkedTasks.taskIds,
       );
       final wakeFacts = narrowToolSurface
           ? await _resolveWakeFacts(
+              linkedEntries: linkedEntries,
               taskId: taskId,
               ledger: ledger,
               attentionClaims: taskAttentionContext.claims,
@@ -754,6 +769,7 @@ extension TaskAgentExecute on TaskAgentWorkflow {
   /// [_pullRequestToolAvailability]).
   Future<TaskAgentWakeFacts> _resolveWakeFacts({
     required String taskId,
+    required List<JournalEntity>? linkedEntries,
     required ProposalLedger ledger,
     required List<AttentionRequestEntity> attentionClaims,
     required bool hasCategoryProjects,
@@ -768,7 +784,7 @@ extension TaskAgentExecute on TaskAgentWorkflow {
 
     // A timer running for this task is linked from it like any other entry,
     // so its text is editable too; one belonging to another task is not.
-    final linked = await journalDb.getLinkedEntities(taskId);
+    final linked = linkedEntries ?? await journalDb.getLinkedEntities(taskId);
     final hasTimeRecords = linked.whereType<JournalEntry>().isNotEmpty;
 
     final labelDefinitions = await journalDb.getAllLabelDefinitions();
@@ -830,6 +846,7 @@ extension TaskAgentExecute on TaskAgentWorkflow {
   /// is asked when a tool is called. Unwired, both are false.
   Future<({bool repository, bool linked})> _pullRequestToolAvailability(
     String taskId,
+    List<JournalEntity>? linkedEntries,
   ) async {
     final links = pullRequestLinks;
     var repository = false;
@@ -847,9 +864,13 @@ extension TaskAgentExecute on TaskAgentWorkflow {
     var linked = false;
     if (pullRequestContextService != null) {
       try {
-        linked = (await journalDb.getLinkedEntities(
-          taskId,
-        )).whereType<PullRequestEntry>().isNotEmpty;
+        linked =
+            (linkedEntries ??
+                    await journalDb.getLinkedEntities(
+                      taskId,
+                    ))
+                .whereType<PullRequestEntry>()
+                .isNotEmpty;
       } catch (error, stackTrace) {
         // The wake goes on without the refresh tool, as it goes on without
         // the sections that read the same links.
@@ -908,7 +929,8 @@ extension TaskAgentExecute on TaskAgentWorkflow {
 
   /// Fingerprints this wake's inputs (see [taskWakeInputFingerprint]) and
   /// records the fingerprint on the run, returning whether the wake should
-  /// be skipped as unchanged. [linkedEntityIds] are the task's outgoing
+  /// be skipped as unchanged and the prepared state for the prompt.
+  /// [linkedEntityIds] are the task's outgoing
   /// links; the incoming ones are looked up here.
   ///
   /// Only automatic subscription wakes are skipped. Manual, creation,
@@ -916,7 +938,8 @@ extension TaskAgentExecute on TaskAgentWorkflow {
   /// for them — but still record their fingerprint, so a no-op edit right
   /// after an "Update now" is recognised. Any failure means "changed": the
   /// gate never costs a wake that should have run.
-  Future<bool> _recordInputFingerprint({
+  Future<({bool skip, String Function()? renderState, String? knowledge})>
+  _recordInputFingerprint({
     required String agentId,
     required String taskId,
     required String runKey,
@@ -925,23 +948,28 @@ extension TaskAgentExecute on TaskAgentWorkflow {
     required AgentTemplateContext templateCtx,
     required String modelId,
   }) async {
+    String Function()? renderState;
+    String? knowledge;
     try {
       final taskState = await this.aiInputRepository.buildTaskStateMarkdown(
         taskId,
-        includeTimeSpent: false,
       );
-      if (taskState == null) return false;
+      if (taskState == null) {
+        return (skip: false, renderState: null, knowledge: null);
+      }
+      knowledge = await this.aiInputRepository.buildCategoryKnowledge(
+        taskId,
+      );
+      renderState = taskState.prompt;
       final fingerprint = taskWakeInputFingerprint(
-        taskState: taskState,
+        taskState: taskState.fingerprint,
         sources: sources,
         linkedEntityIds: {
           ...linkedEntityIds,
           for (final entity in await journalDb.getLinkedToEntities(taskId))
             entity.id,
         },
-        categoryKnowledge: await this.aiInputRepository.buildCategoryKnowledge(
-          taskId,
-        ),
+        categoryKnowledge: knowledge,
         templateVersionId: templateCtx.version.id,
         soulVersionId: templateCtx.soulVersion?.id,
         modelId: modelId,
@@ -959,10 +987,10 @@ extension TaskAgentExecute on TaskAgentWorkflow {
           subDomain: 'execute',
         );
       }
-      return skip;
+      return (skip: skip, renderState: taskState.prompt, knowledge: knowledge);
     } catch (e) {
       logError('failed to fingerprint wake inputs', error: e);
-      return false;
+      return (skip: false, renderState: renderState, knowledge: knowledge);
     }
   }
 }

@@ -373,6 +373,7 @@ void main() {
       });
 
       test('adds user message and gets response', () async {
+        when(() => mockLogger.enabledDomains).thenReturn({LogDomain.ai});
         _stubGenerateText(mockOllamaRepo).thenAnswer(
           (_) => Stream.fromIterable([
             const ChatStreamEvent(
@@ -404,6 +405,17 @@ void main() {
         expect(manager.messages.length, 2);
         expect(manager.messages[0].role, 'user');
         expect(manager.messages[1].role, 'assistant');
+        final diagnostic =
+            verify(
+                  () => mockLogger.log(
+                    LogDomain.ai,
+                    captureAny(that: contains('estimatedInput=')),
+                    subDomain: any(named: 'subDomain'),
+                  ),
+                ).captured.single
+                as String;
+        expect(diagnostic, contains('capacity=unknown'));
+        expect(diagnostic, isNot(contains('Hello')));
         expect(manager.messages[1].text, 'Hello, human!');
       });
 

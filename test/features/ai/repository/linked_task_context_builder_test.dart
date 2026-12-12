@@ -80,6 +80,14 @@ void main() {
       verifyNever(() => db.getBulkLinkedEntities(any()));
     });
 
+    test('directory rows skip the discarded legacy summaries', () async {
+      when(() => db.getBulkLinkedEntities(any())).thenAnswer((_) async => {});
+      final rows = await builder.buildBatched([_task(id: 'a')]);
+      expect(rows.single.id, 'a');
+      expect(rows.single.latestSummary, isNull);
+      verifyZeroInteractions(resolver);
+    });
+
     test('builds one context per task from a single bulk query and the '
         'summary resolver', () async {
       final taskA = _task(
@@ -112,7 +120,10 @@ void main() {
         ),
       );
 
-      final contexts = await builder.buildBatched([taskA, taskB]);
+      final contexts = await builder.buildBatched([
+        taskA,
+        taskB,
+      ], includeSummaries: true);
 
       expect(contexts, hasLength(2));
       final a = contexts.first;

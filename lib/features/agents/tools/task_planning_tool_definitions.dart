@@ -1,4 +1,5 @@
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
+import 'package:lotti/features/agents/tools/tool_result_pager.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
 import 'package:lotti/features/agents/workflow/task_agent_report_policy.dart';
 import 'package:lotti/features/agents/workflow/task_observation_contract.dart';
@@ -47,6 +48,7 @@ final taskPlanningTools = <AgentToolDefinition>[
     parameters: {
       'type': 'object',
       'properties': {
+        'cursor': continuationParameter,
         'taskId': {
           'type': 'string',
           'description':
@@ -69,6 +71,7 @@ final taskPlanningTools = <AgentToolDefinition>[
     parameters: {
       'type': 'object',
       'properties': {
+        'cursor': continuationParameter,
         'taskId': {
           'type': 'string',
           'description':

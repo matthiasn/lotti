@@ -5,6 +5,7 @@ import 'package:lotti/classes/ai/ai_call_impact.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/classes/ai_consumption/ai_consumption_enums.dart';
+import 'package:lotti/features/ai/conversation/context_budget.dart';
 import 'package:lotti/features/ai/conversation/conversation_manager.dart';
 import 'package:lotti/features/ai/model/gemini_tool_call.dart';
 import 'package:lotti/features/ai/model/inference_usage.dart';
@@ -371,6 +372,21 @@ class ConversationRepository extends Notifier<void> {
                   )) ??
             tools;
 
+        // Observation only. Keep the extra serialization off the normal path.
+        int? estimatedInput;
+        try {
+          if (_logger.enabledDomains.contains(LogDomain.ai)) {
+            estimatedInput = estimateConversationInput(
+              messages: messages,
+              tools: turnTools,
+              toolChoice: toolChoice,
+              signatures: manager.thoughtSignatures,
+            );
+          }
+        } catch (_) {
+          // A provider-specific payload that cannot be measured must still run.
+        }
+
         // Collect response
         final toolCalls = <ToolCall>[];
         final contentBuffer = StringBuffer();
@@ -496,6 +512,15 @@ class ConversationRepository extends Notifier<void> {
           continue;
         }
 
+        if (estimatedInput != null) {
+          _logger.log(
+            LogDomain.ai,
+            'turn=$turnIndex estimatedInput=$estimatedInput '
+            'reportedInput=${turnUsage?.inputTokens ?? 'unknown'} '
+            'capacity=unknown reserve=unknown',
+            subDomain: _subDomain,
+          );
+        }
         // Accumulate token usage from this turn.
         if (turnUsage != null) {
           accumulated = accumulated.merge(turnUsage);

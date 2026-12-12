@@ -365,12 +365,25 @@ either update preserves fields the other committed while it was waiting.
 for an update slot it re-reads the state and returns without inference when
 the report is already fresh. Otherwise it loads the project entity and prior
 observations, resolves template/version and inference profile, builds
-linked-task context **including task-agent reports**, reads the proposal
+a directory of linked tasks, reads the proposal
 ledger for the project, runs the conversation with `ProjectAgentStrategy`, and
 persists token usage, final thought, report, observations, staged
 retractions, the deduplicated deferred change set and updated state.
 State that lacks `activeProjectId` enters the same shared failure path as a
 missing project or provider: the failure is counted and the next slot armed.
+
+The compacted project log comes first, followed by project context, the
+linked task directory and the full previous report. Without compaction,
+recent project entries and observations follow the report.
+
+`ProjectAgentContextBuilder` orders visible linked tasks by blocked, active
+and closed status, then deadline, most recent update and ID. A page admits
+up to 30 rows in 12,000 UTF-8 bytes including framing. Only ID, title, status
+and an optional task-agent one-liner appear inline. Counts and `next` expose
+omissions. The read-only `read_project_tasks` accepts a listed ID for a
+briefing or a page reference issued in this wake. It rechecks the project,
+current links, deletion, category and privacy on each read. A changed roster
+invalidates pagination. Private tasks never return detailed briefings.
 
 Project reports follow the same inline task-link contract as task reports: when
 linked-task context includes a task id, the report may point at `/tasks/<taskId>`

@@ -2,9 +2,9 @@ import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/features/agents/projection/compaction_summary.dart';
 import 'package:lotti/features/agents/projection/input_capture.dart';
+import 'package:lotti/features/agents/projection/summary_sections.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai/repository/one_shot_text_generation.dart';
-import 'package:lotti/features/ai/service/text_chunker.dart';
 
 /// The LLM edge of input-log compaction (ADR 0017): distills folded
 /// [RenderedSource]s into rolling summary prose with a one-shot generation
@@ -91,9 +91,10 @@ class AgentLogLlmSummarizer {
     String? priorSummary,
   }) async {
     var rolling = priorSummary?.trim();
-    for (final chunk in _chunkByTokens(sources)) {
+    final folded = sources.map((s) => (source: s, at: s.sourceCreatedAt));
+    for (final chunk in summaryBatches(folded, maxInputTokensPerCall)) {
       rolling = await _distill(
-        chunk: chunk,
+        chunk: [for (final entry in chunk) entry.source],
         priorSummary: rolling,
         model: model,
         provider: provider,
@@ -104,30 +105,6 @@ class AgentLogLlmSummarizer {
       throw StateError('summarizer produced no summary text');
     }
     return result;
-  }
-
-  /// Splits [sources] into chronological chunks whose rendered text fits
-  /// [maxInputTokensPerCall] (always at least one source per chunk — a single
-  /// oversized entry still goes through whole; entries are never split).
-  List<List<RenderedSource>> _chunkByTokens(List<RenderedSource> sources) {
-    final chunks = <List<RenderedSource>>[];
-    var current = <RenderedSource>[];
-    var currentTokens = 0;
-    for (final source in sources) {
-      final tokens = TextChunker.estimateTokens(
-        renderCompactedSourceLine(source),
-      );
-      if (current.isNotEmpty &&
-          currentTokens + tokens > maxInputTokensPerCall) {
-        chunks.add(current);
-        current = <RenderedSource>[];
-        currentTokens = 0;
-      }
-      current.add(source);
-      currentTokens += tokens;
-    }
-    if (current.isNotEmpty) chunks.add(current);
-    return chunks;
   }
 
   Future<String> _distill({

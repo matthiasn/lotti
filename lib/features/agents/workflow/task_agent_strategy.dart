@@ -21,6 +21,7 @@ import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/agents/tools/change_effect.dart';
 import 'package:lotti/features/agents/tools/task_agent_staged_tool_exposure.dart';
 import 'package:lotti/features/agents/tools/task_project_create_handler.dart';
+import 'package:lotti/features/agents/tools/tool_result_pager.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
 import 'package:lotti/features/agents/workflow/change_proposal_filter.dart';
 import 'package:lotti/features/agents/workflow/change_set_builder.dart';
@@ -267,6 +268,8 @@ class TaskAgentStrategy extends ConversationStrategy {
   /// in this wake. Prevents smaller models from burning all turns on a
   /// single tool (e.g. calling `set_task_title` 4 times).
   final _usedDeferredTools = <String>{};
+
+  final _pages = ToolResultPager();
 
   /// The version each document read in this wake showed (null for one with
   /// no text yet): what a version written afterwards is written over.

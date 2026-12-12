@@ -1,4 +1,5 @@
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
+import 'package:lotti/features/agents/tools/tool_result_pager.dart';
 
 /// Tools for the markdown documents a task holds (ADR 0167).
 ///
@@ -18,6 +19,7 @@ const taskDocumentTools = <AgentToolDefinition>[
     parameters: {
       'type': 'object',
       'properties': {
+        'cursor': continuationParameter,
         'documentId': {
           'type': 'string',
           'description': 'The document id, as listed in the Documents section.',

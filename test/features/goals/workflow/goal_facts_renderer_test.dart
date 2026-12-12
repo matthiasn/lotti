@@ -201,6 +201,33 @@ void main() {
     );
   });
 
+  test('clock-only changes preserve the complete non-clock prefix', () {
+    String renderAt(DateTime at) => withClock(
+      Clock.fixed(at),
+      () => renderer.render(
+        version: version(),
+        facts: facts(),
+        priorRegisters: const [],
+        nudges: const [],
+        evaluationReference: now,
+        charter: const {'text': 'Walk to the colony'},
+        knowledge: const {'route': 'North'},
+        userVoice: const [
+          {'text': 'More walks'},
+        ],
+      ),
+    );
+    final first = renderAt(now);
+    final later = now.add(const Duration(minutes: 1));
+    final second = renderAt(later);
+    final prefix = first.substring(0, first.indexOf('"generatedAt"'));
+    expect(prefix, contains('More walks'));
+    expect(second, startsWith(prefix));
+    expect(second, contains(later.toUtc().toIso8601String()));
+    expect(second, contains(later.toIso8601String()));
+    expect(first, isNot(second));
+  });
+
   test('renders the exact section vocabulary the evals validated', () {
     final json = renderedJson();
     expect(json.keys, {

@@ -13,38 +13,41 @@ import 'package:lotti/features/ai/service/text_chunker.dart';
 /// `from`/`to` period, or `ids` to pull up, and a `limit`.
 const Map<String, Object?> memorySearchParameters = {
   'type': 'object',
-  'properties': {
-    'query': {
-      'type': 'string',
-      'description': 'Keywords to match (all must appear, any order).',
-    },
-    'ids': {
-      'type': 'array',
-      'items': {'type': 'string'},
-      'description':
-          'Specific entry ids to pull up (e.g. to follow a '
-          '[[relation:id]] link). Provide query, a period, or ids.',
-    },
-    'from': {
-      'type': 'string',
-      'description':
-          'Only entries on or after this local day (YYYY-MM-DD). With or '
-          'without query.',
-    },
-    'to': {
-      'type': 'string',
-      'description':
-          'Only entries on or before this local day (YYYY-MM-DD). With or '
-          'without query.',
-    },
-    'limit': {
-      'type': 'integer',
-      'description': 'Max entries to return (1-20, default 8).',
-      'minimum': 1,
-      'maximum': 20,
-    },
-  },
+  'properties': memorySearchProperties,
   'additionalProperties': false,
+};
+
+/// Shared so log-reading agents can additionally advertise continuations.
+const Map<String, Object> memorySearchProperties = {
+  'query': {
+    'type': 'string',
+    'description': 'Keywords to match (all must appear, any order).',
+  },
+  'ids': {
+    'type': 'array',
+    'items': {'type': 'string'},
+    'description':
+        'Specific entry ids to pull up (e.g. to follow a '
+        '[[relation:id]] link). Provide query, a period, or ids.',
+  },
+  'from': {
+    'type': 'string',
+    'description':
+        'Only entries on or after this local day (YYYY-MM-DD). With or '
+        'without query.',
+  },
+  'to': {
+    'type': 'string',
+    'description':
+        'Only entries on or before this local day (YYYY-MM-DD). With or '
+        'without query.',
+  },
+  'limit': {
+    'type': 'integer',
+    'description': 'Max entries to return (1-20, default 8).',
+    'minimum': 1,
+    'maximum': 20,
+  },
 };
 
 /// What the model answers when it asked for nothing.

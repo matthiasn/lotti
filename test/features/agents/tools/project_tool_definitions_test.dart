@@ -97,8 +97,12 @@ void main() {
   });
 
   group('projectAgentTools', () {
-    test('contains exactly 5 tool definitions', () {
-      expect(projectAgentTools, hasLength(5));
+    test('offers read-only project task retrieval', () {
+      expect(
+        projectAgentTools.map((t) => t.name),
+        contains('read_project_tasks'),
+      );
+      expect(projectDeferredTools, isNot(contains('read_project_tasks')));
     });
 
     test('all tools have non-empty name and description', () {

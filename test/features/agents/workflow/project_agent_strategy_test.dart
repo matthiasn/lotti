@@ -66,6 +66,33 @@ void main() {
   });
 
   group('ProjectAgentStrategy', () {
+    test('project reads answer the call without staging a change', () async {
+      final reader = ProjectAgentStrategy(
+        domainLogger: mockDomainLogger,
+        syncService: mockSyncService,
+        agentId: _agentId,
+        threadId: _threadId,
+        runKey: _runKey,
+        readProjectTasks: (ref) async => 'Briefing for $ref',
+      );
+      await reader.processToolCalls(
+        toolCalls: [
+          _makeToolCall(
+            name: 'read_project_tasks',
+            args: {'reference': 'task-id'},
+          ),
+        ],
+        manager: mockManager,
+      );
+      verify(
+        () => mockManager.addToolResponse(
+          toolCallId: 'call-1',
+          response: 'Briefing for task-id',
+        ),
+      ).called(1);
+      expect(reader.extractDeferredItems(), isEmpty);
+    });
+
     group('update_project_report', () {
       test('accumulates report content, tldr, and oneLiner', () async {
         final toolCalls = [

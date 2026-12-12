@@ -3656,6 +3656,74 @@ void main() {
           readTaskDocument: read,
         );
 
+        test(
+          'a partial read cannot authorize writing or continue after an edit',
+          () async {
+            var body = 'a' * 18000;
+            final b = docBench(
+              read: (_) async =>
+                  TaskDocumentText(summary: brief, markdown: body),
+            );
+            await b.strategy.processToolCalls(
+              toolCalls: [
+                call('read_document', {'documentId': 'doc-1'}),
+                call('write_document_version', {
+                  'documentId': 'doc-1',
+                  'markdown': 'new',
+                  'changeSummary': 'change',
+                }, id: 'call-2'),
+              ],
+              manager: mockManager,
+            );
+            expect(written, isEmpty);
+            final page =
+                jsonDecode(responseTo('call-1')) as Map<String, dynamic>;
+            expect(page['next'], isA<String>());
+            body = 'replacement';
+            await b.strategy.processToolCalls(
+              toolCalls: [
+                call('read_document', {
+                  'documentId': 'doc-1',
+                  'cursor': page['next'],
+                }, id: 'call-3'),
+              ],
+              manager: mockManager,
+            );
+            final stale = responseTo('call-3');
+            expect(stale, contains('unavailable'));
+            expect(stale, isNot(contains('replacement')));
+          },
+        );
+
+        test('the final page permits an edit over the version read', () async {
+          final b = docBench(
+            read: (_) async =>
+                TaskDocumentText(summary: brief, markdown: 'a' * 18000),
+          );
+          await b.strategy.processToolCalls(
+            toolCalls: [
+              call('read_document', {'documentId': 'doc-1'}),
+            ],
+            manager: mockManager,
+          );
+          final page = jsonDecode(responseTo('call-1')) as Map<String, dynamic>;
+          await b.strategy.processToolCalls(
+            toolCalls: [
+              call('read_document', {
+                'documentId': 'doc-1',
+                'cursor': page['next'],
+              }, id: 'call-2'),
+              call('write_document_version', {
+                'documentId': 'doc-1',
+                'markdown': 'new',
+                'changeSummary': 'change',
+              }, id: 'call-3'),
+            ],
+            manager: mockManager,
+          );
+          expect(written.single['baseVersionId'], brief.versionId);
+        });
+
         test('read_document answers with the text as fenced user data, '
             'proposing nothing', () async {
           final b = docBench(
