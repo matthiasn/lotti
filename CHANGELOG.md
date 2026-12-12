@@ -4,6 +4,27 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.129]
+
+### Changed
+
+- **Recordings take up less space in task timelines.** Open a recording to
+  preview six lines of transcript. Use Show more to read or edit the rest.
+  Each AI summary and coding prompt opens separately from a single row.
+- **Project agents check blocked tasks first on large projects.** They can
+  look up more tasks and read individual briefings as needed. Task agents
+  can also read long documents and related reports in smaller pieces.
+
+### Fixed
+
+- **Retrying a Daily OS capture could create a duplicate task.** A retry now
+  reuses the task already created for that capture item.
+- **Tomorrow could land on the wrong day when clocks changed.** Daily OS now
+  uses the next calendar date and rejects impossible dates.
+- **System health reports could overwrite each other.** Reports saved in the
+  same second now stay separate, and a slow history refresh can no longer
+  hide a newer report.
+
 ## [1.1.128]
 
 ### Added
