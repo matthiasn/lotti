@@ -1311,6 +1311,12 @@ void main() {
       // existed the value was hardcoded `false`, so every new task agent
       // started with wakes off no matter what the category wanted.
       group('automatic updates seed', () {
+        setUp(() {
+          when(
+            () => mockRepository.getAgentState('agent-1'),
+          ).thenAnswer((_) async => makeState());
+        });
+
         Future<AgentConfig> createWith({bool? automaticUpdatesEnabled}) async {
           when(
             () => mockRepository.getLinksTo('task-seed', type: 'agent_task'),
@@ -1327,9 +1333,6 @@ void main() {
               config: invocation.namedArguments[#config]! as AgentConfig,
             ),
           );
-          when(
-            () => mockRepository.getAgentState('agent-1'),
-          ).thenAnswer((_) async => makeState());
           when(() => mockOrchestrator.addSubscription(any())).thenReturn(null);
           when(
             () => mockOrchestrator.setAwaitingContent(
@@ -1356,6 +1359,46 @@ void main() {
               ).captured.single
               as AgentConfig;
         }
+
+        test(
+          'recovery respects a preference changed during the state read',
+          () async {
+            mockSyncService.transactionDelegate = commitThenThrowTransaction;
+            var recovering = false;
+            var saved = makeIdentity(
+              config: const AgentConfig(automaticUpdatesEnabled: false),
+            );
+            when(() => mockAgentService.getAgent('agent-1'))
+                .thenAnswer((_) async => saved);
+            when(() => mockRepository.getLinkById(any()))
+                .thenAnswer((call) async {
+                  recovering = true;
+                  return makeTestAgentTaskLink(
+                    id: call.positionalArguments.single as String,
+                    fromId: 'agent-1',
+                    toId: 'task-seed',
+                  );
+                });
+            when(() => mockRepository.getAgentState('agent-1')).thenAnswer((
+              _,
+            ) async {
+              if (!recovering) return makeState();
+              // A concurrent toggle commits while recovery is awaiting state.
+              saved = saved.copyWith(
+                config: saved.config.copyWith(automaticUpdatesEnabled: true),
+              );
+              return makeState(activeTaskId: 'task-seed');
+            });
+
+            await expectLater(createWith(), throwsStateError);
+            verify(
+              () => mockOrchestrator.enableAutomaticUpdatesRuntime('agent-1'),
+            ).called(1);
+            verifyNever(
+              () => mockOrchestrator.disableAutomaticUpdatesRuntime(any()),
+            );
+          },
+        );
 
         for (final failure in ['missing link', 'changed task', 'read error']) {
           test('skips unconfirmed setup after a $failure', () async {

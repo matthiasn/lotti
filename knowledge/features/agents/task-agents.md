@@ -238,10 +238,11 @@ agent-sync transaction.
 
 `AgentSyncService.runInTransaction` can throw while flushing the outbox
 after the database commits. On failure after both writes, `_recoverAssignment`
-looks up the fresh task link by id and checks both endpoints. It rereads
-the agent and confirms its state still names the task. Only then does it
-run the same `_finishAssignment` as a successful return, using the stored
-settings. The original error still reaches the caller. A retry hits the
+looks up the fresh task link by id and checks both endpoints. It reads
+the state, then the identity so it sees any preferences changed during
+the state lookup. If the identity exists and the state still names the
+task, it calls the same `_finishAssignment` as a successful return without
+another await. The original error still reaches the caller. A retry hits the
 duplicate check before staging any link, so it cannot enqueue another wake.
 
 ```mermaid

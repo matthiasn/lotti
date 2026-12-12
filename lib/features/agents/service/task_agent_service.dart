@@ -254,8 +254,9 @@ class TaskAgentService {
           link.toId != attempted.toId) {
         return;
       }
-      final identity = await agentService.getAgent(link.fromId);
       final state = await repository.getAgentState(link.fromId);
+      // Read preferences last. A toggle can commit during the state lookup.
+      final identity = await agentService.getAgent(link.fromId);
       if (identity == null ||
           state == null ||
           state.slots.activeTaskId != link.toId) {
