@@ -25,7 +25,15 @@ independent-create behavior.
    a retry complete the missing assignment. Respect existing and deliberately
    removed assignments. Use the [agent service](../../../lib/features/agents/service/task_agent_service.dart)
    to check uniqueness in the transaction that creates the agent.
-4. Recheck the item in the agent transaction before linking. If the journal
+4. Recover runtime setup even when the assignment exists. The
+   [sync service](../../../lib/features/agents/sync/agent_sync_service.dart)
+   can throw during outbox enqueue after committing the agent. At that
+   boundary, reread the committed assignment and finish setup for the same
+   agent before reporting the delivery error. Share the normal setup path
+   with recovery. Notify observers, register subscriptions and mirror the
+   persisted settings for eligible agents. Deduplicate the creation wake by
+   agent ID and respect disabled inference. Retry delivery independently.
+5. Recheck the item in the agent transaction before linking. If the journal
    write survived a failed transaction, resume the missing association.
    Preserve a newer manual match and report the conflict. Keep chat's
    approval requirement unchanged.
@@ -40,6 +48,11 @@ starts. Repeat after throwing on link save and recreating the service.
 - [ ] A retry returns the original ID, one persisted task and one live link.
 - [ ] Interrupt between task persistence and default agent assignment. Race
       two retries and verify one agent start and one active capture link.
+- [ ] Fail outbox enqueue immediately after the agent transaction commits.
+      Keep the same service alive and verify the assignment notification,
+      subscription, wake settings and one creation wake for the existing
+      agent. Replay and check that no second agent or wake appears. Repeat
+      with inference disabled and expect no subscription or wake.
 - [ ] Missing, foreign or deleted items cause zero task writes. Retrying a
       deleted task never resurrects it.
 - [ ] Explicit unlink, a competing manual match, distinct captures with the
