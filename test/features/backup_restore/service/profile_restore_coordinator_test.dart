@@ -52,6 +52,7 @@ class _FakeRunner {
   final calls = <String>[];
   Exception? closeFailure;
   FutureOr<void> Function()? beforeWork;
+  void Function()? onCompleted;
 
   Future<void> run(
     Future<void> Function(ClosedProfileGeneration closed) whileClosed, {
@@ -84,6 +85,7 @@ class _FakeRunner {
       calls.add('restart');
       throw ProfileRolledBackException(e, st);
     }
+    onCompleted?.call();
   }
 }
 
@@ -186,6 +188,54 @@ void main() {
       runner = _FakeRunner(
         ClosedProfileGeneration(profile: profile.profile, root: profileRoot),
       );
+    });
+
+    test(
+      'a crash at switch completion preserves edits to the restored profile',
+      () async {
+        final bundle = await backupSaying('restored');
+        runner.onCompleted = () {
+          File(p.join(profileRoot.path, 'after.txt'))
+              .writeAsStringSync('new edit');
+          throw StateError('process stopped after switch');
+        };
+        await expectLater(
+          coordinator(
+            runner,
+            profile,
+          ).restore(bundle: bundle, passphrase: _passphrase),
+          throwsStateError,
+        );
+        ProfileRootSwap.recover(profileRoot);
+        ProfileRootSwap.recover(profileRoot);
+        expect(probe(profileRoot, 'db.sqlite'), 'restored');
+        expect(
+          File(p.join(profileRoot.path, 'after.txt')).readAsStringSync(),
+          'new edit',
+        );
+      },
+    );
+
+    test('a failed marker write rolls back before switch completion', () async {
+      final bundle = await backupSaying('restored');
+      final blocker = Directory(
+        p.join(work().path, 'restore-journal.json.tmp'),
+      );
+      await expectLater(
+        coordinator(
+          runner,
+          profile,
+          verify: () async {
+            blocker.createSync();
+          },
+          settle: (_) async {
+            if (blocker.existsSync()) blocker.deleteSync();
+          },
+        ).restore(bundle: bundle, passphrase: _passphrase),
+        throwsA(isA<ProfileRolledBackException>()),
+      );
+      expect(runner.calls, ['close', 'restart', 'rollBack', 'restart']);
+      expect(probe(profileRoot, 'db.sqlite'), 'current');
     });
 
     test('replaces the profile, keeps it once it proves healthy', () async {

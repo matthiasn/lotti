@@ -5,13 +5,13 @@ description: The day agent's tool surface and wake modes, the draft and refine w
 resource: ../../../lib/features/daily_os_next/agents/service
 tags: [daily-os, capture, planning, transcription, tools]
 status: stable
-generated: { by: claude-code/fable-5.2, at: 2026-12-07T12:00:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-12T19:27:06Z }
 stale_after: 2027-02-01
 sources:
   - id: services
     resource: ../../../lib/features/daily_os_next/agents/service
     title: Capture and plan services
-    last_modified: 2026-10-24
+    last_modified: 2026-12-12
   - id: prompt-builder
     resource: ../../../lib/features/daily_os_next/agents/workflow/day_agent_prompt_builder.dart
     title: Day-agent prompt builder
@@ -54,12 +54,29 @@ through the workflow handler:
 | Planning | draft and refine tools, plus `summarize_recent_patterns` |
 | Week context | `write_day_summary` |
 | Coordination | `issue_day_directive` (coordinator only), `raise_day_status` |
-| Chat | `reply_to_user` (chat wakes only) |
+| Chat | `reply_to_user` and `propose_task` (chat wakes only) |
 
 `DayAgentCaptureService` owns the direct Capture/Reconcile mutations.
 **`apply_triage` and `create_task_from_phrase` both enforce the planner
 identity's category allow-list** — the planner cannot close, re-date, or create
 tasks outside its configured categories.
+
+With a capture item ID, direct creation verifies the live item belongs to the
+agent before writing. Requests for one item on the same journal instance
+queue behind one another. A UUID v5 derived from agent, item and generation
+lets another wake recover a journal write even if the agent transaction
+failed. Each soft-deleted task link for a generated ID advances the generation
+so an explicit unlink permits a fresh task. Before completing an interrupted
+link, a retry resumes default agent assignment only if there is no prior
+assignment, including a deleted one. The agent service checks uniqueness
+inside its transaction. A replay refuses deleted tasks and category conflicts
+and checks for a competing match again inside the link transaction. A manual match wins. The two
+databases do not share a transaction, so the task can remain unlinked until
+a retry. Without an item ID each request creates an independent task.
+
+Direct creation and chat proposals resolve `tomorrow` by calendar day and
+preserve the input zone at day end. ISO date fields must form a real date
+before applying any explicit offset.
 
 `submit_capture` persists a `CaptureEntity` and enqueues a durable
 `parseCapture` outbox job. Its executor later starts the agent wake with a
@@ -85,7 +102,7 @@ Each user-facing wake now has a narrow tool surface:
 
 | Wake | Tools exposed |
 |---|---|
-| Planning chat | `draft_day_plan`, `propose_plan_diff`, `create_task_from_phrase`, `match_to_corpus`, `search_memory`, private observations, `propose_knowledge`, `raise_day_status`, and `reply_to_user`, which no other wake gets; see [planning chat](planning-chat.md) |
+| Planning chat | `draft_day_plan`, `propose_plan_diff`, `propose_task`, `write_day_summary`, `match_to_corpus`, `search_memory`, private observations, `propose_knowledge`, `raise_day_status`, and `reply_to_user`, which no other wake gets; see [planning chat](planning-chat.md) |
 | Capture submitted | `parse_capture_to_items` only |
 | Drafting | `create_task_from_phrase`, `raise_day_status`, `draft_day_plan` |
 | Refine | `create_task_from_phrase`, `propose_plan_diff`, durable knowledge/recall, `write_day_summary`, and `raise_day_status` |

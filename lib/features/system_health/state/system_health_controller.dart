@@ -185,10 +185,30 @@ class SystemHealthController extends Notifier<SystemHealthState> {
     return const SystemHealthState();
   }
 
+  int _historyRequest = 0;
+
   /// Lists the saved reports and, on first load, shows the newest one.
   Future<void> _loadSaved({required bool restoreLatest}) async {
-    final saved = await ref.read(systemHealthReportStoreProvider).list();
-    if (!ref.mounted) return;
+    final request = ++_historyRequest;
+    final List<SystemHealthReportDocument> saved;
+    try {
+      saved = await ref.read(systemHealthReportStoreProvider).list();
+    } catch (error, stackTrace) {
+      // History is best effort. A listing failure must neither escape build
+      // nor turn a successful analysis into a failed run.
+      if (ref.mounted && request == _historyRequest) {
+        ref
+            .read(domainLoggerProvider)
+            .error(
+              LogDomain.general,
+              _redactor.redact(error.toString()),
+              message: 'Could not load system health history',
+              stackTrace: stackTrace,
+            );
+      }
+      return;
+    }
+    if (!ref.mounted || request != _historyRequest) return;
     // A run that finished first wins; the saved file is only a fallback.
     final document = restoreLatest && state.document == null
         ? saved.firstOrNull

@@ -5,7 +5,7 @@ description: How the on-demand log report is built — which daily files are rea
 resource: ../../lib/features/system_health
 tags: [system-health, logging, diagnostics, redaction, slow-queries, settings]
 status: draft
-generated: { by: claude-code/fable-5-1, at: 2026-09-12T16:30:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-12T19:12:01Z }
 stale_after: 2027-03-08
 sources:
   - id: analyzer
@@ -31,11 +31,11 @@ sources:
   - id: store
     resource: ../../lib/features/system_health/service/system_health_report_store.dart
     title: SystemHealthReportStore
-    last_modified: 2026-09-12
+    last_modified: 2026-12-12
   - id: controller
     resource: ../../lib/features/system_health/state/system_health_controller.dart
     title: SystemHealthController and providers
-    last_modified: 2026-09-12
+    last_modified: 2026-12-12
   - id: page
     resource: ../../lib/features/system_health/ui/system_health_page.dart
     title: SystemHealthPage / SystemHealthBody
@@ -216,15 +216,15 @@ lands in `SystemHealthState.failure` and surfaces as a toast.
 
 # Saved reports
 
-A run's full Markdown is written by `SystemHealthReportStore` to
-`<documents>/logs/system_health/system-health-<yyyy-MM-dd-HHmmss>.md`, next
-to the files it was built from, and the page shows the path under the report.
-The store never indexes anything: the newest file is the one whose name
-carries the latest stamp, and `loadLatest` splits it back into summary and
-digest at the last `<details>` marker
-(`SystemHealthReportDocument.fromMarkdown`) — the last, because model findings
-may open collapsed sections of their own.
-Saving is best effort — a write failure costs the path, not the report.
+The store publishes each report beside the logs in
+`<documents>/logs/system_health/system-health-<yyyy-MM-dd-HHmmss>[-sequence].md`.
+An exclusive temporary file reserves a name. Writers skip occupied names,
+flush the body and rename the file into view. Readers ignore staging files.
+The original unsuffixed name sorts behind numbered reports from the same
+second. `loadLatest` stops after reading the first usable document in descending
+order. `SystemHealthReportDocument.fromMarkdown` splits the summary and digest
+at the last `<details>` marker because findings can include their own
+collapsed sections. A save failure leaves the report available without a path.
 
 The page therefore renders a `SystemHealthReportDocument`, never the report
 itself: a fresh run's document comes from `SystemHealthReport.toDocument`, and
@@ -239,7 +239,9 @@ Generated t" caption under the report and the subtitle of each row in
 report newest first (an unreadable file is skipped, not fatal);
 `SystemHealthState.savedReports` holds that list, refreshed after every run,
 and `showSaved` swaps the shown document without touching the last run's
-report.
+report. A request counter prevents an earlier list completion from replacing
+a later refresh. Errors listing history are redacted and logged separately
+so the last good history and a successful analysis remain visible.
 
 # The controller
 

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:clock/clock.dart';
@@ -28,6 +29,7 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/services/domain_logging.dart';
+import 'package:lotti/utils/date_utils_extension.dart';
 import 'package:lotti/utils/day_agent_capture_helpers.dart';
 import 'package:uuid/uuid.dart';
 
@@ -745,8 +747,8 @@ DateTime? dueFromAnchor(String? raw, DateTime now) {
   final trimmed = raw.trim();
   final due = switch (trimmed.toLowerCase()) {
     'today' => endOfDay(now),
-    'tomorrow' => endOfDay(now.add(const Duration(days: 1))),
-    _ => DateTime.tryParse(trimmed),
+    'tomorrow' => endOfDay(now.addCalendarDays(1)),
+    _ => _parseDueDate(trimmed),
   };
   if (due == null) {
     // Surfacing this as a structured failure (rather than silently dropping
@@ -758,6 +760,23 @@ DateTime? dueFromAnchor(String? raw, DateTime now) {
     );
   }
   return due;
+}
+
+// DateTime.tryParse normalizes impossible dates. Check the original calendar
+// fields before an explicit offset can shift the result to a different day.
+final _isoCalendarDate = RegExp(r'^([+-]?\d{4,6})-?(\d\d)-?(\d\d)(?=[ T]|$)');
+
+DateTime? _parseDueDate(String value) {
+  final fields = _isoCalendarDate.firstMatch(value);
+  if (fields == null) return null;
+  final year = int.parse(fields[1]!);
+  final month = int.parse(fields[2]!);
+  final day = int.parse(fields[3]!);
+  final date = DateTime.utc(year, month, day);
+  if (date.year != year || date.month != month || date.day != day) {
+    return null;
+  }
+  return DateTime.tryParse(value);
 }
 
 /// The production [DayAgentTaskFactory]: an open task through

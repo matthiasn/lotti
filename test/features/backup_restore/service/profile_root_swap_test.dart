@@ -237,6 +237,16 @@ void main() {
       expect(contents(root, includeWork: true), {...original, ...device});
     });
 
+    test('a different restore cannot commit this swap', () {
+      swap.swapIn();
+      expect(
+        ProfileRootSwap(root, restoreId: 'other').commit,
+        throwsA(isA<ProfileRestoreSwapException>()),
+      );
+      ProfileRootSwap.recover(root);
+      expect(contents(root, includeWork: true), {...original, ...device});
+    });
+
     test('never undoes a committed restore', () {
       swap.swapIn();
       writeJournal('committed');
@@ -307,7 +317,9 @@ void main() {
     test('while a commit deletes the originals keeps the restored profile, '
         'never rolling it back', () {
       swap.swapIn();
-      expect(() => crashingAt(1).commit(), throwsA(isA<FileSystemException>()));
+      crashingAt(1).commit();
+      expect(journal().existsSync(), isTrue);
+      expect(contents(root), {...incoming, ...device});
 
       ProfileRootSwap.recover(root);
 

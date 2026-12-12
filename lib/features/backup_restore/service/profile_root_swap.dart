@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:lotti/features/backup_restore/domain/profile_backup_catalog.dart';
+import 'package:lotti/services/dev_logger.dart';
 import 'package:meta/meta.dart';
 import 'package:path/path.dart' as p;
 
@@ -160,15 +161,34 @@ class ProfileRootSwap {
   /// Makes the restore permanent: records that it succeeded, then deletes
   /// the original profile and the working folders.
   void commit() {
-    final phase = _readJournal(root)?.phase;
+    final journal = _readJournal(root);
+    if (journal != null && journal.restoreId != restoreId) {
+      throw const ProfileRestoreSwapException(
+        'A different restore is pending.',
+      );
+    }
+    final phase = journal?.phase;
     if (phase != ProfileRestorePhase.restored &&
         phase != ProfileRestorePhase.committed) {
       throw ProfileRestoreSwapException(
         'Cannot commit a restore in phase ${phase?.name ?? 'none'}.',
       );
     }
-    _writeJournal(ProfileRestorePhase.committed);
-    _cleanUp();
+    if (phase != ProfileRestorePhase.committed) {
+      _writeJournal(ProfileRestorePhase.committed);
+    }
+    // From this point rollback is forbidden. A failed cleanup leaves the
+    // committed journal for recovery and must not reject the running profile.
+    try {
+      _cleanUp();
+    } on FileSystemException catch (error, stackTrace) {
+      DevLogger.log(
+        name: 'ProfileRootSwap',
+        message: 'Restore committed. Cleanup will resume on launch.',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
   }
 
   /// Finishes or undoes a restore a crash interrupted in [root], at launch

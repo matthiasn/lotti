@@ -81,7 +81,8 @@ Future<void> verifyProfileDatabasesOpen({GetIt? serviceLocator}) async {
 /// 3. **Start** the restored profile and open every database
 ///    ([verifyProfileDatabasesOpen]). If that fails, the swap is undone and
 ///    the original profile starts again ([ProfileRolledBackException]).
-/// 4. **Commit**: the original is deleted.
+/// 4. **Commit** inside the restart guard, before exposing the new profile.
+///    Cleanup is recoverable once the commit marker is on disk.
 ///
 /// A crash anywhere between 2 and 4 is finished or undone at the next launch
 /// by `ProfileRootSwap.recover`.
@@ -160,7 +161,10 @@ class ProfileRestoreCoordinator {
               rethrow;
             }
           },
-          verifyRestarted: _verifyRestarted,
+          verifyRestarted: () async {
+            await _verifyRestarted();
+            swap.commit();
+          },
           rollBack: () async {
             // The rejected generation's databases must be fully closed before
             // its files move out; if they are not, the rollback fails and the
@@ -178,7 +182,6 @@ class ProfileRestoreCoordinator {
         if (!swapped) prepared.discard();
         rethrow;
       }
-      swap.commit();
       return prepared.manifest;
     } finally {
       _running = false;

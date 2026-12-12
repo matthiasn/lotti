@@ -1,5 +1,6 @@
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
+import 'package:timezone/timezone.dart' as tz;
 
 /// Pure helpers shared across the day-agent capture/corpus/triage
 /// collaborators. Kept free of instance state so each collaborator can
@@ -29,6 +30,18 @@ bool isClosedTask(Task task) {
 /// callers comparing the resulting `due` against other UTC timestamps
 /// (created_at, etc.) don't get a local→UTC offset surprise.
 DateTime endOfDay(DateTime date) {
+  if (date is tz.TZDateTime) {
+    return tz.TZDateTime(
+      date.location,
+      date.year,
+      date.month,
+      date.day,
+      23,
+      59,
+      59,
+      999,
+    );
+  }
   return date.isUtc
       ? DateTime.utc(date.year, date.month, date.day, 23, 59, 59, 999)
       : DateTime(date.year, date.month, date.day, 23, 59, 59, 999);
