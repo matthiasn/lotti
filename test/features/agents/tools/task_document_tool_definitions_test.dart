@@ -57,26 +57,30 @@ void main() {
     );
   });
 
-  group('write_coding_prompt', () {
-    final tool = toolNamed(TaskAgentToolNames.writeCodingPrompt);
+  group('write_document_with_skill', () {
+    final tool = toolNamed(TaskAgentToolNames.writeDocumentWithSkill);
 
     test(
-      "takes only a title and the request; the text is not the agent's",
+      "takes the skill, a title and the request; the text is not the agent's",
       () {
-        expect(tool.parameters['required'], ['newTitle', 'request']);
+        expect(tool.parameters['required'], ['skillId', 'newTitle', 'request']);
         expect((tool.parameters['properties'] as Map).keys, [
+          'skillId',
           'newTitle',
           'request',
         ]);
         expect(tool.parameters['additionalProperties'], isFalse);
-        expect(tool.description, contains('Do not write the prompt yourself'));
+        expect(
+          tool.description,
+          contains('Do not write the document yourself'),
+        );
         expect(
           tool.description,
           contains(TaskAgentToolNames.writeDocumentVersion),
         );
         expect(
           AgentToolRegistry.deferredTools,
-          isNot(contains(TaskAgentToolNames.writeCodingPrompt)),
+          isNot(contains(TaskAgentToolNames.writeDocumentWithSkill)),
         );
       },
     );

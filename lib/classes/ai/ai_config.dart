@@ -268,6 +268,11 @@ sealed class AiConfig with _$AiConfig {
     DateTime? updatedAt,
     String? description,
 
+    /// The model a document skill writes with, an `AiConfigModel.id`; null
+    /// uses the task's profile. An older client drops it when it re-saves the
+    /// skill, which then falls back to the profile (ADR 0186).
+    String? preferredModelId,
+
     /// When set, the user deleted this config. The row is kept so the deletion
     /// replicates through the normal config sync path — a hard delete would
     /// leave every peer free to re-seed a bundled default it never saw removed

@@ -1,0 +1,103 @@
+part of 'ai_settings_page.dart';
+
+/// The Writing skills tab of [_AiSettingsPageState]: the library's skills as
+/// cards, each with Edit, Duplicate, and Reset (a changed default) or Delete
+/// (the user's own) in its menu (ADR 0186).
+extension _AiSettingsSkillBuilders on _AiSettingsPageState {
+  Widget _buildSkillsList(
+    List<DocumentSkill>? skills,
+    List<AiConfigModel> models,
+  ) {
+    // Only the first load waits; a reload keeps the cards on screen.
+    if (skills == null) {
+      return const SliverFillRemaining(child: ConfigLoadingState());
+    }
+    final messages = context.messages;
+    final query = _filterState.searchQuery;
+    final filtered = query.isEmpty
+        ? skills
+        : skills.where((skill) {
+            final labels = documentSkillLabels(messages, skill);
+            return labels.name.toLowerCase().contains(query) ||
+                labels.when.toLowerCase().contains(query);
+          }).toList();
+    if (filtered.isEmpty) {
+      return _emptyTabSliver(messages.multiSelectNoItemsFound);
+    }
+    final modelNames = {for (final model in models) model.id: model.name};
+    return _buildCardList<DocumentSkill>(
+      tokens: context.designTokens,
+      items: filtered,
+      buildCard: (skill) => DocumentSkillCard(
+        key: ValueKey(skill.id),
+        skill: skill,
+        modelName: modelNames[skill.skill.preferredModelId],
+        onTap: () => _navigationService.navigateToDocumentSkill(skill.id),
+        menuActions: _buildSkillMenu(skill),
+      ),
+    );
+  }
+
+  List<AiCardMenuAction> _buildSkillMenu(DocumentSkill skill) {
+    final messages = context.messages;
+    final library = ref.read(documentSkillLibraryProvider);
+    final name = documentSkillLabels(messages, skill).name;
+    return [
+      AiCardMenuAction(
+        icon: LottiIcons.edit,
+        label: messages.aiCardMenuActionEdit,
+        onSelected: () => _navigationService.navigateToDocumentSkill(skill.id),
+      ),
+      AiCardMenuAction(
+        icon: LottiIcons.copy,
+        label: messages.aiCardMenuActionDuplicate,
+        onSelected: () => unawaited(
+          library.duplicate(
+            skill,
+            name: messages.documentSkillCopyName(name),
+          ),
+        ),
+      ),
+      if (skill.isCustomized)
+        AiCardMenuAction(
+          icon: LottiIcons.restore,
+          label: messages.aiCardMenuActionReset,
+          isDestructive: true,
+          onSelected: () => unawaited(
+            _confirmThen(
+              message: messages.documentSkillResetMessage(name),
+              confirmLabel: messages.documentSkillResetConfirm,
+              action: () => library.reset(skill),
+            ),
+          ),
+        ),
+      if (skill.isDeletable)
+        AiCardMenuAction(
+          icon: LottiIcons.delete,
+          label: messages.aiCardMenuActionDelete,
+          isDestructive: true,
+          onSelected: () => unawaited(
+            _confirmThen(
+              message: messages.documentSkillDeleteMessage(name),
+              confirmLabel: messages.aiCardMenuActionDelete,
+              action: () => library.delete(skill),
+            ),
+          ),
+        ),
+    ];
+  }
+
+  /// Runs [action] once the user confirms [message].
+  Future<void> _confirmThen({
+    required String message,
+    required String confirmLabel,
+    required Future<void> Function() action,
+  }) async {
+    final confirmed = await showConfirmationModal(
+      context: context,
+      message: message,
+      confirmLabel: confirmLabel,
+    );
+    if (confirmed) await action();
+  }
+}

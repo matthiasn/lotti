@@ -64,6 +64,21 @@ void main() {
       expect(generatedPromptBody('##  PROMPT\nBody'), 'Body');
     });
 
+    test(
+      "a document skill's Document section is the body, and ends its summary",
+      () {
+        const response =
+            '## Summary\nThe roll-call outcome.\n\n## Document\n# Roll-call\n'
+            '\n## Documentation\nAll 37 present.';
+
+        expect(
+          generatedPromptBody(response),
+          '# Roll-call\n\n## Documentation\nAll 37 present.',
+        );
+        expect(generatedPromptSummary(response), 'The roll-call outcome.');
+      },
+    );
+
     test('a response without a Prompt section is copied whole', () {
       expect(generatedPromptBody('No sections here.'), 'No sections here.');
     });

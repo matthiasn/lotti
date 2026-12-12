@@ -303,7 +303,7 @@ class TaskToolDispatcher {
           effect: effect,
         );
 
-      case TaskAgentToolNames.writeCodingPrompt:
+      case TaskAgentToolNames.writeDocumentWithSkill:
         return applyDocumentVersion(
           source: taskDocuments,
           taskId: taskId,

@@ -1,5 +1,6 @@
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/ai/ui/inference_profile_form.dart';
+import 'package:lotti/features/ai/ui/settings/document_skills/document_skill_edit_page.dart';
 import 'package:lotti/features/ai/ui/settings/inference_model_edit_page.dart';
 import 'package:lotti/features/ai/ui/settings/inference_provider_edit_page.dart';
 import 'package:lotti/services/nav_service.dart' as nav_service;
@@ -115,6 +116,19 @@ class AiSettingsNavigationService {
       builder: (context) => InferenceModelEditPage(
         preselectedProviderId: preselectedProviderId,
       ),
+    );
+    await Navigator.of(context).push(route);
+  }
+
+  /// Opens writing skill [skillId] — the id documents record — in its edit
+  /// page, swapped into the settings detail pane on desktop.
+  void navigateToDocumentSkill(String skillId) =>
+      nav_service.beamToNamed('/settings/ai/skill/$skillId');
+
+  /// Navigates to create a new writing skill.
+  Future<void> navigateToCreateDocumentSkill(BuildContext context) async {
+    final route = _createSlideRoute(
+      builder: (context) => const DocumentSkillEditPage(),
     );
     await Navigator.of(context).push(route);
   }

@@ -862,7 +862,7 @@ void main() {
       'its summary and skill',
       () async {
         final result = await documentDispatcher.dispatch(
-          TaskAgentToolNames.writeCodingPrompt,
+          TaskAgentToolNames.writeDocumentWithSkill,
           const {
             'newTitle': 'Sync fix prompt',
             'markdown': 'You are fixing it.',

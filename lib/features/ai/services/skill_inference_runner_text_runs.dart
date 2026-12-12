@@ -188,26 +188,23 @@ extension _SkillTextRuns on SkillInferenceRunner {
     required String request,
     required AiArtifactReference output,
   }) async {
-    final provider = profile.thinkingHighEndProvider;
-    final modelId = profile.thinkingHighEndModelId;
-    if (provider == null || modelId == null) {
-      throw StateError('Profile ${profile.profileId} has no high-end model');
-    }
-    final target = (
-      provider: provider,
-      modelId: modelId,
-      model: profile.thinkingHighEndModel,
-    );
+    final target = await _documentTarget(skill, profile);
     final task = await _aiInputRepository.getEntity(taskId);
     if (task == null) {
       throw StateError('Task $taskId not found for document generation');
     }
+    // The format is the code's, not the skill's: a user's instructions may
+    // leave it out, and the document needs its summary and body apart.
+    final framed = skill.copyWith(
+      systemInstructions:
+          '${skill.systemInstructions}\n\n$documentSkillOutputFormat',
+    );
     final generated = await _generatePrompt(
-      skill: skill,
+      skill: framed,
       automationResult: AutomationResult(
         handled: true,
         resolvedProfile: profile,
-        skill: skill,
+        skill: framed,
       ),
       target: target,
       thinkingMode: _thinkingModeForTarget(target, null),
@@ -230,6 +227,41 @@ extension _SkillTextRuns on SkillInferenceRunner {
       markdown: generatedPromptBody(response),
       summary: summary == null || summary.isEmpty ? null : summary,
     );
+  }
+
+  /// The model [skill] writes with: its own where it names one, else
+  /// [profile]'s high-end thinking model. Neither falls back to another: a
+  /// missing one throws [DocumentModelUnavailable] before any call.
+  Future<_InferenceTarget> _documentTarget(
+    AiConfigSkill skill,
+    ResolvedProfile profile,
+  ) async {
+    final assigned = skill.preferredModelId;
+    if (assigned == null) {
+      final provider = profile.thinkingHighEndProvider;
+      final modelId = profile.thinkingHighEndModelId;
+      if (provider == null || modelId == null) {
+        throw const DocumentModelUnavailable(
+          DocumentModelProblem.noHighEndModel,
+        );
+      }
+      return (
+        provider: provider,
+        modelId: modelId,
+        model: profile.thinkingHighEndModel,
+      );
+    }
+    final repository = _ref.read(aiConfigRepositoryProvider);
+    final model = await repository.getConfigById(assigned);
+    final provider = model is AiConfigModel
+        ? await repository.getConfigById(model.inferenceProviderId)
+        : null;
+    if (model is! AiConfigModel || provider is! AiConfigInferenceProvider) {
+      throw const DocumentModelUnavailable(
+        DocumentModelProblem.assignedModelUnavailable,
+      );
+    }
+    return (provider: provider, modelId: model.providerModelId, model: model);
   }
 
   /// The call every prompt skill makes: [entryContent] framed by the task's

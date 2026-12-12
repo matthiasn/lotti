@@ -1704,7 +1704,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiCardMenuActionDelete => 'Delete';
 
   @override
+  String get aiCardMenuActionDuplicate => 'Duplicate';
+
+  @override
   String get aiCardMenuActionEdit => 'Edit';
+
+  @override
+  String get aiCardMenuActionReset => 'Reset to default';
 
   @override
   String get aiCardMenuTooltip => 'More actions';
@@ -2586,6 +2592,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get aiSettingsAddProviderButton => 'Add provider';
 
   @override
+  String get aiSettingsAddSkillButton => 'Add writing skill';
+
+  @override
   String get aiSettingsAgentWakeConcurrencyDescription =>
       'Choose how many different agents can run inference at once. Higher values respond faster but use more provider and device capacity.';
 
@@ -2692,6 +2701,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get aiSettingsTabProviders => 'Providers';
+
+  @override
+  String get aiSettingsTabSkills => 'Writing skills';
 
   @override
   String get aiSetupPreviewAcceptButton => 'Accept & finish';
@@ -6542,6 +6554,129 @@ class AppLocalizationsEn extends AppLocalizations {
   String documentReviewUndo(int number) {
     return 'Restore v$number';
   }
+
+  @override
+  String documentSkillCopyName(String name) {
+    return '$name (copy)';
+  }
+
+  @override
+  String get documentSkillCreateTitle => 'New writing skill';
+
+  @override
+  String get documentSkillCustomizedBadge => 'Customized';
+
+  @override
+  String get documentSkillDefaultCodingName => 'Coding prompt';
+
+  @override
+  String get documentSkillDefaultCodingWhen =>
+      'Instructions for an AI coding assistant such as Claude Code or Codex.';
+
+  @override
+  String get documentSkillDefaultDesignName => 'Design prompt';
+
+  @override
+  String get documentSkillDefaultDesignWhen =>
+      'A brief for an AI design tool to explore UI and UX directions.';
+
+  @override
+  String get documentSkillDefaultEmailName => 'Follow-up email';
+
+  @override
+  String get documentSkillDefaultEmailWhen =>
+      'An email after a meeting, call or delivery, ready to send.';
+
+  @override
+  String get documentSkillDefaultGeneralName => 'General writing';
+
+  @override
+  String get documentSkillDefaultGeneralWhen =>
+      'Any document no other skill fits: notes, plans, explanations and drafts.';
+
+  @override
+  String get documentSkillDefaultImageName => 'Image prompt';
+
+  @override
+  String get documentSkillDefaultImageWhen =>
+      'A prompt for an AI image generator, from the task and its notes.';
+
+  @override
+  String get documentSkillDefaultMeetingName => 'Meeting summary';
+
+  @override
+  String get documentSkillDefaultMeetingWhen =>
+      'A summary of a meeting or call: decisions, open questions and next steps.';
+
+  @override
+  String get documentSkillDefaultOnePagerName => 'One-pager';
+
+  @override
+  String get documentSkillDefaultOnePagerWhen =>
+      'A single page that explains the task to a newcomer.';
+
+  @override
+  String get documentSkillDefaultResearchName => 'Research prompt';
+
+  @override
+  String get documentSkillDefaultResearchWhen =>
+      'A research brief, such as market research or a competitor analysis.';
+
+  @override
+  String get documentSkillDefaultStatusName => 'Status report';
+
+  @override
+  String get documentSkillDefaultStatusWhen =>
+      'Where the task stands for someone outside it: progress, risks and what comes next.';
+
+  @override
+  String documentSkillDeleteMessage(String name) {
+    return '\"$name\" is deleted. Documents written with it stay as they are.';
+  }
+
+  @override
+  String get documentSkillEditTitle => 'Edit writing skill';
+
+  @override
+  String get documentSkillInstructionsHelper =>
+      'How the document is written. Its summary and layout are added for you.';
+
+  @override
+  String get documentSkillInstructionsLabel => 'Writing instructions';
+
+  @override
+  String get documentSkillModelLabel => 'Writing model';
+
+  @override
+  String get documentSkillNameLabel => 'Name';
+
+  @override
+  String get documentSkillNameRequired => 'Give the skill a name.';
+
+  @override
+  String get documentSkillNotFound => 'This writing skill no longer exists.';
+
+  @override
+  String get documentSkillProfileModelBadge => 'Profile\'s high-end model';
+
+  @override
+  String get documentSkillResetConfirm => 'Reset';
+
+  @override
+  String documentSkillResetMessage(String name) {
+    return 'Your changes to \"$name\" are lost. Documents written with it stay as they are.';
+  }
+
+  @override
+  String get documentSkillSyncNote =>
+      'Writing skills sync with your AI settings. Editing one runs no AI.';
+
+  @override
+  String get documentSkillWhenHelper =>
+      'The agent reads this to choose a skill for a request.';
+
+  @override
+  String get documentSkillWhenLabel => 'When to use it';
 
   @override
   String get doneButton => 'Done';
@@ -14580,6 +14715,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsAiProvidersTitle => 'Providers';
 
   @override
+  String get settingsAiSkillsSubtitle => 'How the agent writes documents';
+
+  @override
   String get settingsAiSubtitle =>
       'Configure AI providers, models, and prompts';
 
@@ -17394,13 +17532,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get taskDocumentsWrittenAsCodingPrompt => 'Coding prompt by the agent';
-
-  @override
   String get taskDocumentsWrittenByAgent => 'Written by the agent';
 
   @override
   String get taskDocumentsWrittenByYou => 'Written by you';
+
+  @override
+  String taskDocumentsWrittenWithSkill(String skill) {
+    return '$skill by the agent';
+  }
 
   @override
   String get taskDueDateLabel => 'Due date';

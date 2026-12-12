@@ -148,13 +148,16 @@ void main() {
           isFalse,
         );
 
-        // Profiles tab - never has active filters
-        expect(
-          AiSettingsFilterState.initial()
-              .copyWith(activeTab: AiSettingsTab.profiles)
-              .hasActiveFilters,
-          isFalse,
-        );
+        // Profiles and skills tabs - never have active filters
+        for (final tab in [AiSettingsTab.profiles, AiSettingsTab.skills]) {
+          expect(
+            AiSettingsFilterState.initial()
+                .copyWith(activeTab: tab, selectedProviders: {'provider1'})
+                .hasActiveFilters,
+            isFalse,
+            reason: '$tab',
+          );
+        }
       },
     );
 
@@ -198,16 +201,25 @@ void main() {
         expect(resetProfileState.selectedProviders, {
           'provider1',
         }); // Should NOT be reset
+
+        // Test on Skills tab (should not change anything)
+        const skillState = AiSettingsFilterState(
+          searchQuery: 'test',
+          selectedProviders: {'provider1'},
+          activeTab: AiSettingsTab.skills,
+        );
+        expect(skillState.resetCurrentTabFilters(), skillState);
       },
     );
   });
 
   group('AiSettingsTab', () {
     test('contains expected tab values', () {
-      expect(AiSettingsTab.values, hasLength(3));
+      expect(AiSettingsTab.values, hasLength(4));
       expect(AiSettingsTab.values, contains(AiSettingsTab.providers));
       expect(AiSettingsTab.values, contains(AiSettingsTab.models));
       expect(AiSettingsTab.values, contains(AiSettingsTab.profiles));
+      expect(AiSettingsTab.values, contains(AiSettingsTab.skills));
     });
   });
 

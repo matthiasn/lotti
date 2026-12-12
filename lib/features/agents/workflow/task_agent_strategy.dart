@@ -37,7 +37,7 @@ import 'package:lotti/features/ai/conversation/conversation_manager.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/model/skill_document_draft.dart';
 import 'package:lotti/features/ai/services/skill_inference_runner.dart';
-import 'package:lotti/features/ai/skills/built_in_skills.dart';
+import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/logic/services/metadata_service.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:openai_dart/openai_dart.dart';
@@ -119,6 +119,7 @@ class TaskAgentStrategy extends ConversationStrategy {
     this.taskDocuments = const [],
     this.readTaskDocument,
     this.skillRunner,
+    this.documentSkills,
     this.profile,
     this.flushChangeSet,
     this.stagedToolExposure,
@@ -262,12 +263,16 @@ class TaskAgentStrategy extends ConversationStrategy {
   /// documents feature is not wired.
   final Future<TaskDocumentText?> Function(String documentId)? readTaskDocument;
 
-  /// Writes the text of `write_coding_prompt` on [profile]'s high-end model;
-  /// null where it is not wired, which refuses the tool.
+  /// Writes the text of `write_document_with_skill`; null where it is not
+  /// wired, which refuses the tool.
   final SkillInferenceRunner? skillRunner;
 
+  /// The writing skills `write_document_with_skill` names, and whose current
+  /// instructions `read_document` returns with a skill-written version.
+  final DocumentSkillLibrary? documentSkills;
+
   /// The inference profile the wake resolved, whose high-end slot writes a
-  /// coding prompt; null when none resolved.
+  /// document whose skill names no model; null when none resolved.
   final ResolvedProfile? profile;
 
   String? _reportContent;
@@ -489,8 +494,8 @@ class TaskAgentStrategy extends ConversationStrategy {
         await _handleWriteDocumentVersion(args, call.id, manager);
         continue;
       }
-      if (toolName == TaskAgentToolNames.writeCodingPrompt) {
-        await _handleWriteCodingPrompt(args, call.id, manager);
+      if (toolName == TaskAgentToolNames.writeDocumentWithSkill) {
+        await _handleWriteDocumentWithSkill(args, call.id, manager);
         continue;
       }
       if (toolName == retractSuggestionsToolName) {

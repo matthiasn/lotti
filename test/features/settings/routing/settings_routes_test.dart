@@ -184,6 +184,7 @@ void main() {
       'ai/providers': (null, AiSettingsBody),
       'ai/models': (null, AiSettingsBody),
       'ai/profiles': (InferenceProfilePage, AiSettingsBody),
+      'ai/skills': (null, AiSettingsBody),
       'ai/usage': (null, ImpactAnalysisBody),
       'agents': (AgentSettingsPage, AgentSettingsBody),
       'agents/templates': (null, AgentSettingsBody),

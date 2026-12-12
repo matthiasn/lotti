@@ -18,6 +18,7 @@ class AiSettingsTabBar extends StatelessWidget {
     required this.modelCount,
     required this.profileCount,
     required this.onTabChanged,
+    this.skillCount = 0,
     super.key,
   });
 
@@ -25,6 +26,9 @@ class AiSettingsTabBar extends StatelessWidget {
   final int providerCount;
   final int modelCount;
   final int profileCount;
+
+  /// How many writing skills the library holds.
+  final int skillCount;
   final ValueChanged<AiSettingsTab> onTabChanged;
 
   @override
@@ -67,6 +71,10 @@ class AiSettingsTabBar extends StatelessWidget {
           _CounterTab(
             label: messages.aiSettingsTabProfiles,
             count: profileCount,
+          ),
+          _CounterTab(
+            label: messages.aiSettingsTabSkills,
+            count: skillCount,
           ),
         ],
       ),

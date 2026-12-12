@@ -1720,7 +1720,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get aiCardMenuActionDelete => 'Radera';
 
   @override
+  String get aiCardMenuActionDuplicate => 'Duplicera';
+
+  @override
   String get aiCardMenuActionEdit => 'Redigera';
+
+  @override
+  String get aiCardMenuActionReset => 'Återställ standard';
 
   @override
   String get aiCardMenuTooltip => 'Fler åtgärder';
@@ -2604,6 +2610,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get aiSettingsAddProviderButton => 'Lägg till leverantör';
 
   @override
+  String get aiSettingsAddSkillButton => 'Lägg till skrivfärdighet';
+
+  @override
   String get aiSettingsAgentWakeConcurrencyDescription =>
       'Välj hur många olika agenter som kan köra inferens samtidigt. Högre värden svarar snabbare men använder mer kapacitet för leverantörer och enheter.';
 
@@ -2711,6 +2720,9 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get aiSettingsTabProviders => 'Leverantörer';
+
+  @override
+  String get aiSettingsTabSkills => 'Skrivfärdigheter';
 
   @override
   String get aiSetupPreviewAcceptButton => 'Acceptera och avsluta';
@@ -6583,6 +6595,130 @@ class AppLocalizationsSv extends AppLocalizations {
   String documentReviewUndo(int number) {
     return 'Återställ v$number';
   }
+
+  @override
+  String documentSkillCopyName(String name) {
+    return '$name (kopia)';
+  }
+
+  @override
+  String get documentSkillCreateTitle => 'Ny skrivfärdighet';
+
+  @override
+  String get documentSkillCustomizedBadge => 'Anpassad';
+
+  @override
+  String get documentSkillDefaultCodingName => 'Kodprompt';
+
+  @override
+  String get documentSkillDefaultCodingWhen =>
+      'Instruktioner till en AI-kodassistent som Claude Code eller Codex.';
+
+  @override
+  String get documentSkillDefaultDesignName => 'Designprompt';
+
+  @override
+  String get documentSkillDefaultDesignWhen =>
+      'En brief till ett AI-designverktyg för att utforska UI- och UX-riktningar.';
+
+  @override
+  String get documentSkillDefaultEmailName => 'Uppföljningsmejl';
+
+  @override
+  String get documentSkillDefaultEmailWhen =>
+      'Ett mejl efter ett möte, samtal eller en leverans, klart att skicka.';
+
+  @override
+  String get documentSkillDefaultGeneralName => 'Allmänt skrivande';
+
+  @override
+  String get documentSkillDefaultGeneralWhen =>
+      'Alla dokument som ingen annan färdighet passar: anteckningar, planer, förklaringar och utkast.';
+
+  @override
+  String get documentSkillDefaultImageName => 'Bildprompt';
+
+  @override
+  String get documentSkillDefaultImageWhen =>
+      'En prompt till en AI-bildgenerator, utifrån uppgiften och dess anteckningar.';
+
+  @override
+  String get documentSkillDefaultMeetingName => 'Mötesanteckningar';
+
+  @override
+  String get documentSkillDefaultMeetingWhen =>
+      'En sammanfattning av ett möte eller samtal: beslut, öppna frågor och nästa steg.';
+
+  @override
+  String get documentSkillDefaultOnePagerName => 'One-pager';
+
+  @override
+  String get documentSkillDefaultOnePagerWhen =>
+      'En enda sida som förklarar uppgiften för någon som är ny.';
+
+  @override
+  String get documentSkillDefaultResearchName => 'Researchprompt';
+
+  @override
+  String get documentSkillDefaultResearchWhen =>
+      'En researchbrief, till exempel marknadsundersökning eller konkurrentanalys.';
+
+  @override
+  String get documentSkillDefaultStatusName => 'Statusrapport';
+
+  @override
+  String get documentSkillDefaultStatusWhen =>
+      'Var uppgiften står, för någon utanför: framsteg, risker och vad som kommer härnäst.';
+
+  @override
+  String documentSkillDeleteMessage(String name) {
+    return '”$name” raderas. Dokument som skrivits med den förblir som de är.';
+  }
+
+  @override
+  String get documentSkillEditTitle => 'Redigera skrivfärdighet';
+
+  @override
+  String get documentSkillInstructionsHelper =>
+      'Hur dokumentet skrivs. Sammanfattning och upplägg läggs till åt dig.';
+
+  @override
+  String get documentSkillInstructionsLabel => 'Skrivinstruktioner';
+
+  @override
+  String get documentSkillModelLabel => 'Skrivmodell';
+
+  @override
+  String get documentSkillNameLabel => 'Namn';
+
+  @override
+  String get documentSkillNameRequired => 'Ge färdigheten ett namn.';
+
+  @override
+  String get documentSkillNotFound =>
+      'Den här skrivfärdigheten finns inte längre.';
+
+  @override
+  String get documentSkillProfileModelBadge => 'Profilens toppmodell';
+
+  @override
+  String get documentSkillResetConfirm => 'Återställ';
+
+  @override
+  String documentSkillResetMessage(String name) {
+    return 'Dina ändringar i ”$name” går förlorade. Dokument som skrivits med den förblir som de är.';
+  }
+
+  @override
+  String get documentSkillSyncNote =>
+      'Skrivfärdigheter synkas med dina AI-inställningar. Att redigera en kör ingen AI.';
+
+  @override
+  String get documentSkillWhenHelper =>
+      'Agenten läser detta för att välja färdighet för en förfrågan.';
+
+  @override
+  String get documentSkillWhenLabel => 'När den ska användas';
 
   @override
   String get doneButton => 'Klart';
@@ -14675,6 +14811,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get settingsAiProvidersTitle => 'Leverantörer';
 
   @override
+  String get settingsAiSkillsSubtitle => 'Hur agenten skriver dokument';
+
+  @override
   String get settingsAiSubtitle =>
       'Konfigurera AI-leverantörer, modeller och prompts';
 
@@ -17518,13 +17657,15 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get taskDocumentsWrittenAsCodingPrompt => 'Kodprompt från agenten';
-
-  @override
   String get taskDocumentsWrittenByAgent => 'Skrivet av agenten';
 
   @override
   String get taskDocumentsWrittenByYou => 'Skrivet av dig';
+
+  @override
+  String taskDocumentsWrittenWithSkill(String skill) {
+    return '$skill från agenten';
+  }
 
   @override
   String get taskDueDateLabel => 'Förfallodatum';

@@ -73,6 +73,7 @@ import 'package:lotti/features/ai/repository/related_task_finder.dart';
 import 'package:lotti/features/ai/repository/vector_search_repository.dart';
 import 'package:lotti/features/ai/service/embedding_processor.dart';
 import 'package:lotti/features/ai/services/skill_inference_runner.dart';
+import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/ai/util/forced_tool_choice.dart';
 import 'package:lotti/features/ai/util/image_ai_responses.dart';
 import 'package:lotti/features/ai/util/known_models.dart';
@@ -143,6 +144,7 @@ class TaskAgentWorkflow with AgentErrorLogging {
     this.pullRequestLinks,
     this.taskDocuments,
     this.skillRunner,
+    this.documentSkills,
     this.changeSetNotificationService,
     this.inputCaptureService,
     this.logSummarizer,
@@ -218,9 +220,13 @@ class TaskAgentWorkflow with AgentErrorLogging {
   /// both document tools.
   final TaskDocumentSource? taskDocuments;
 
-  /// Writes a coding prompt for `write_coding_prompt` on the profile's
-  /// high-end model, which the wake stores as a document; null refuses it.
+  /// Writes a document for `write_document_with_skill` with the writing
+  /// skill the agent chose, which the wake stores; null refuses it.
   final SkillInferenceRunner? skillRunner;
+
+  /// The writing skills the wake lists and `write_document_with_skill` names;
+  /// null lists none and refuses the tool.
+  final DocumentSkillLibrary? documentSkills;
 
   /// Optional bridge that keeps task-suggestion notifications aligned with
   /// agent change-set resolution.
@@ -457,6 +463,35 @@ class TaskAgentWorkflow with AgentErrorLogging {
       );
       return const [];
     }
+  }
+
+  /// The body of the wake's `## Documents` section: the task's documents
+  /// and the ones the user deleted, then — while a document can be written
+  /// with a skill — the writing skills to choose from. A failed skill read
+  /// leaves the skills out for that wake.
+  Future<String> _documentsContext(
+    List<TaskDocumentSummary> documents,
+    List<TaskDocumentSummary> deleted,
+  ) async {
+    final directory = renderTaskDocumentDirectory(documents, deleted: deleted);
+    final library = documentSkills;
+    if (taskDocuments == null || skillRunner == null || library == null) {
+      return directory;
+    }
+    var skills = const <DocumentSkill>[];
+    try {
+      skills = await library.list();
+    } catch (error, stackTrace) {
+      logError(
+        'document skills read failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+    return [
+      directory,
+      renderDocumentSkillDirectory(skills),
+    ].where((part) => part.isNotEmpty).join('\n\n');
   }
 
   Future<({List<AttentionRequestEntity> claims, Task? task})>

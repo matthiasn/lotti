@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/agents/model/task_document_source.dart';
 import 'package:lotti/features/agents/workflow/task_document_context.dart';
 import 'package:lotti/features/ai/skills/built_in_skills.dart';
+import 'package:lotti/features/ai/skills/document_skills.dart';
+import 'package:lotti/features/ai/state/document_skill_library.dart';
 
 void main() {
   const brief = TaskDocumentSummary(
@@ -93,13 +95,17 @@ void main() {
       "follows a skill-written document's text with that skill's "
       'instructions, after the fence',
       () {
-        final skill = findBuiltInSkill(skillPromptGenId)!;
+        final skill = findBuiltInSkill(skillPromptGenId)!.copyWith(
+          name: 'Penguin coding prompt',
+          systemInstructions: 'Always name the Flutter version.',
+        );
         final rendered = renderTaskDocumentText(
           const TaskDocumentText(
             summary: brief,
             markdown: '# Brief',
             skillId: skillPromptGenId,
           ),
+          skill: skill,
         );
 
         final fenceEnd = rendered.indexOf('```', rendered.indexOf('# Brief'));
@@ -112,7 +118,7 @@ void main() {
       },
     );
 
-    test('adds no instructions for a skill it does not know', () {
+    test('adds no instructions when no skill is given', () {
       expect(
         renderTaskDocumentText(
           const TaskDocumentText(
@@ -133,5 +139,40 @@ void main() {
         'Document `doc-2` "Roll-call summary" has no text yet.',
       );
     });
+  });
+
+  group('renderDocumentSkillDirectory', () {
+    test(
+      'lists each skill by the id documents record, its name and when to '
+      'use it, and nothing for no skills',
+      () {
+        final codingDefault = findBuiltInSkill(skillPromptGenId)!;
+        final rendered = renderDocumentSkillDirectory([
+          DocumentSkill(
+            skill: codingDefault.copyWith(
+              id: documentSkillCustomizationId(skillPromptGenId),
+              name: 'Penguin coding prompt',
+              description: ' For the colony app. ',
+            ),
+            defaultSkill: codingDefault,
+          ),
+          DocumentSkill(
+            skill: codingDefault.copyWith(
+              id: 'document-skill-own',
+              name: 'Ice report',
+              description: '  ',
+            ),
+          ),
+        ]);
+
+        expect(rendered.split('\n'), [
+          startsWith('Writing skills for `write_document_with_skill`'),
+          '- id `$skillPromptGenId`, "Penguin coding prompt": For the colony app.',
+          '- id `document-skill-own`, "Ice report"',
+        ]);
+        expect(rendered, isNot(contains(codingDefault.systemInstructions)));
+        expect(renderDocumentSkillDirectory(const []), isEmpty);
+      },
+    );
   });
 }

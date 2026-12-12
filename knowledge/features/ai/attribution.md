@@ -69,7 +69,7 @@ generation. The per-run code lives in the runner's part files
 logical call records usage, digests, and provider-reported cost/impact. The
 completed output embeds the authoritative attribution, and only then is the local
 query projection updated. A task document a skill writes for the task agent
-(`generateTaskDocument`, ADR 0185) is the exception: the attribution names the
+(`generateTaskDocument`, ADR 0185, ADR 0186) is the exception: the attribution names the
 version's id, derived before the call, as its intended output and is finalized
 before the version is written, so the version itself carries none.
 

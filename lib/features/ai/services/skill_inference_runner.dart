@@ -35,6 +35,7 @@ import 'package:lotti/features/ai/repository/tool_call_accumulator.dart';
 import 'package:lotti/features/ai/repository/transcription_exception.dart';
 import 'package:lotti/features/ai/services/profile_automation_service.dart';
 import 'package:lotti/features/ai/skills/built_in_skills.dart';
+import 'package:lotti/features/ai/skills/document_skills.dart';
 import 'package:lotti/features/ai/skills/entry_summary_tool.dart';
 import 'package:lotti/features/ai/skills/recording_summary_tool.dart';
 import 'package:lotti/features/ai/state/consts.dart';
@@ -427,13 +428,15 @@ class SkillInferenceRunner {
     geminiThinkingMode: geminiThinkingMode,
   );
 
-  /// Writes [skill]'s text for task [taskId] on [profile]'s high-end thinking
-  /// model and returns it unsaved, its usage attributed to [output]: the task
-  /// agent stores it as a document version.
+  /// Writes [skill]'s text for task [taskId] and returns it unsaved, its
+  /// usage attributed to [output]: the task agent stores it as a document
+  /// version. The model is the skill's own where it names one, else
+  /// [profile]'s high-end thinking model; the output format is appended to
+  /// the skill's instructions ([documentSkillOutputFormat]).
   ///
   /// [request] is what the user asked for, framed by the task's context.
-  /// Throws a [StateError] when [profile] has no high-end model or the model
-  /// answers with nothing.
+  /// Throws [DocumentModelUnavailable] before any call when that model is
+  /// missing, and a [StateError] when the model answers with nothing.
   Future<SkillDocumentDraft> generateTaskDocument({
     required AiConfigSkill skill,
     required ResolvedProfile profile,

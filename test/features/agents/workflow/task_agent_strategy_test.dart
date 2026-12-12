@@ -5,7 +5,6 @@ import 'package:glados/glados.dart' as glados;
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/agent_report_section.dart';
-import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/database/logging_types.dart';
@@ -29,6 +28,8 @@ import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/model/skill_document_draft.dart';
 import 'package:lotti/features/ai/services/skill_inference_runner.dart';
 import 'package:lotti/features/ai/skills/built_in_skills.dart';
+import 'package:lotti/features/ai/skills/document_skills.dart';
+import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/logic/services/metadata_service.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
@@ -194,6 +195,7 @@ ToolCall _toolCall({
   List<TaskDocumentSummary> taskDocuments = const [],
   Future<TaskDocumentText?> Function(String documentId)? readTaskDocument,
   SkillInferenceRunner? skillRunner,
+  DocumentSkillLibrary? documentSkills,
   ResolvedProfile? profile,
   Future<void> Function()? flushChangeSet,
   TaskAgentStagedToolExposure? stagedToolExposure,
@@ -249,6 +251,7 @@ ToolCall _toolCall({
     taskDocuments: taskDocuments,
     readTaskDocument: readTaskDocument,
     skillRunner: skillRunner,
+    documentSkills: documentSkills,
     profile: profile,
     flushChangeSet: flushChangeSet,
     stagedToolExposure: stagedToolExposure,
@@ -3618,9 +3621,19 @@ void main() {
         });
       });
 
-      group('write_coding_prompt', () {
+      group('write_document_with_skill', () {
         late MockSkillInferenceRunner runner;
+        late MockDocumentSkillLibrary library;
         late List<Map<String, dynamic>> written;
+        final codingDefault = findBuiltInSkill(skillPromptGenId)!;
+        // The user's version of the default, which is what writes.
+        final coding = DocumentSkill(
+          skill: codingDefault.copyWith(
+            id: documentSkillCustomizationId(skillPromptGenId),
+            name: 'Penguin coding prompt',
+          ),
+          defaultSkill: codingDefault,
+        );
         late List<(String, Map<String, dynamic>)> handled;
         final highEnd = ResolvedProfile(
           thinkingModelId: 'models/thinking',
@@ -3633,11 +3646,16 @@ void main() {
 
         setUp(() {
           runner = MockSkillInferenceRunner();
+          library = MockDocumentSkillLibrary();
+          when(() => library.find(any())).thenAnswer((_) async => null);
+          when(
+            () => library.find(skillPromptGenId),
+          ).thenAnswer((_) async => coding);
           written = [];
           handled = [];
           when(
             () => mockExecutor.execute(
-              toolName: 'write_coding_prompt',
+              toolName: 'write_document_with_skill',
               args: any(named: 'args'),
               targetEntityId: any(named: 'targetEntityId'),
               resolveCategoryId: any(named: 'resolveCategoryId'),
@@ -3675,11 +3693,13 @@ void main() {
         TaskAgentStrategy bench({
           ResolvedProfile? profile,
           bool withRunner = true,
+          bool withLibrary = true,
           DomainLogger? logger,
         }) => _createStrategy(
           executor: mockExecutor,
           syncService: mockSyncService,
           skillRunner: withRunner ? runner : null,
+          documentSkills: withLibrary ? library : null,
           profile: profile,
           domainLogger: logger,
           executeToolHandler: (toolName, args, _) async {
@@ -3693,11 +3713,12 @@ void main() {
           Map<String, dynamic> args, {
           String id = 'call-1',
         }) => strategy.processToolCalls(
-          toolCalls: [call('write_coding_prompt', args, id: id)],
+          toolCalls: [call('write_document_with_skill', args, id: id)],
           manager: mockManager,
         );
 
         const request = {
+          'skillId': ' $skillPromptGenId ',
           'newTitle': ' Sync fix prompt ',
           'request': ' Describe the sync stall and its acceptance tests. ',
         };
@@ -3713,9 +3734,9 @@ void main() {
         );
 
         test(
-          "writes the prompt with the Coding Prompt skill on the profile's "
-          'high-end model and stores it as a new document carrying the '
-          'skill and summary, the cost attributed to that version',
+          "writes with the user's version of the skill the agent chose and "
+          'stores it as a new document carrying the default skill id and the '
+          'summary, the cost attributed to that version',
           () async {
             final strategy = bench(profile: highEnd);
 
@@ -3730,7 +3751,7 @@ void main() {
                 output: captureAny(named: 'output'),
               ),
             ).captured;
-            expect((captured[0] as AiConfigSkill).id, skillPromptGenId);
+            expect(captured[0], coding.skill);
             expect(captured[1], highEnd);
             expect(
               captured[2],
@@ -3739,7 +3760,7 @@ void main() {
             final args = written.single;
             final effectKey = args['effectKey'] as String;
             // The executor's handler writes exactly what it was asked to.
-            expect(handled.single.$1, 'write_coding_prompt');
+            expect(handled.single.$1, 'write_document_with_skill');
             expect(handled.single.$2, same(args));
             expect(
               captured[3],
@@ -3764,47 +3785,101 @@ void main() {
               'Document `doc-9` now shows this version.',
             );
             final mutation = strategy.extractSuccessfulMutations().single;
-            expect(mutation.toolName, 'write_coding_prompt');
+            expect(mutation.toolName, 'write_document_with_skill');
             expect(mutation.arguments, isNot(contains('markdown')));
           },
         );
 
+        void unavailable(DocumentModelProblem problem) => when(
+          () => runner.generateTaskDocument(
+            skill: any(named: 'skill'),
+            profile: any(named: 'profile'),
+            taskId: any(named: 'taskId'),
+            request: any(named: 'request'),
+            output: any(named: 'output'),
+          ),
+        ).thenThrow(DocumentModelUnavailable(problem));
+
         test(
-          'refuses, without paying for a call, when the profile has no '
-          'high-end model — the agent tells the user instead of writing it',
+          'when no model can write the skill, writes nothing and tells the '
+          'agent which choice the user has to make, without logging an error',
           () async {
-            final strategy = bench(
-              profile: ResolvedProfile(
-                thinkingModelId: 'models/thinking',
-                thinkingProvider: testInferenceProvider(),
+            final logger = MockDomainLogger();
+            for (final (problem, choice) in [
+              (DocumentModelProblem.noHighEndModel, 'high-end model'),
+              (
+                DocumentModelProblem.assignedModelUnavailable,
+                'another model for the skill',
+              ),
+            ]) {
+              unavailable(problem);
+              final strategy = bench(profile: highEnd, logger: logger);
+
+              await ask(strategy, request, id: problem.name);
+
+              final response = responseTo(problem.name);
+              expect(response, contains(choice));
+              expect(response, contains('"Penguin coding prompt"'));
+              expect(response, contains('Do not write the document yourself'));
+            }
+            expect(written, isEmpty);
+            verifyNever(
+              () => logger.error(
+                any(),
+                any(),
+                stackTrace: any(named: 'stackTrace'),
+                subDomain: any(named: 'subDomain'),
+                message: any(named: 'message'),
               ),
             );
-
-            await ask(strategy, request);
-
-            expectNoCall();
-            expect(written, isEmpty);
-            final response = responseTo('call-1');
-            expect(response, contains('no high-end thinking'));
-            expect(response, contains('Do not write the prompt'));
           },
         );
 
-        test('refuses when no runner is wired', () async {
+        test(
+          'refuses a skill the library does not hold, before any call',
+          () async {
+            final strategy = bench(profile: highEnd);
+
+            await ask(strategy, {...request, 'skillId': 'skill-made-up'});
+
+            expectNoCall();
+            expect(written, isEmpty);
+            expect(
+              responseTo('call-1'),
+              contains('there is no writing skill `skill-made-up`'),
+            );
+          },
+        );
+
+        test('refuses when no runner, library or profile is wired', () async {
           await ask(bench(profile: highEnd, withRunner: false), request);
-
-          expect(written, isEmpty);
-          expect(responseTo('call-1'), contains('is not configured'));
-        });
-
-        test('refuses a call without a request or a title', () async {
-          final strategy = bench(profile: highEnd);
-
-          await ask(strategy, {'newTitle': 'Prompt', 'request': ' '});
+          await ask(
+            bench(profile: highEnd, withLibrary: false),
+            request,
+            id: 'call-2',
+          );
+          await ask(bench(), request, id: 'call-3');
 
           expectNoCall();
           expect(written, isEmpty);
-          expect(responseTo('call-1'), contains('requires "newTitle"'));
+          for (final id in ['call-1', 'call-2', 'call-3']) {
+            expect(responseTo(id), contains('is not configured'));
+          }
+        });
+
+        test('refuses a call without a skill, a title or a request', () async {
+          final strategy = bench(profile: highEnd);
+
+          for (final (id, missing) in [
+            ('no-skill', 'skillId'),
+            ('no-title', 'newTitle'),
+            ('no-request', 'request'),
+          ]) {
+            await ask(strategy, {...request, missing: ' '}, id: id);
+            expect(responseTo(id), contains('requires "skillId"'));
+          }
+          expectNoCall();
+          expect(written, isEmpty);
         });
 
         test(
@@ -3833,7 +3908,7 @@ void main() {
                 any(),
                 stackTrace: any(named: 'stackTrace', that: isNotNull),
                 subDomain: 'TaskAgentStrategy',
-                message: 'Failed to write a coding prompt',
+                message: 'Failed to write a document with a skill',
               ),
             ).called(1);
           },
@@ -3847,6 +3922,7 @@ void main() {
 
             await ask(strategy, request);
             await ask(strategy, {
+              'skillId': skillPromptGenId,
               'newTitle': 'SYNC FIX PROMPT',
               'request': 'Again.',
             }, id: 'call-2');
@@ -3911,11 +3987,13 @@ void main() {
         ({TaskAgentStrategy strategy, ChangeSetBuilder builder}) docBench({
           Future<TaskDocumentText?> Function(String id)? read,
           List<TaskDocumentSummary> documents = const [brief],
+          DocumentSkillLibrary? skills,
         }) => _createStrategy(
           executor: mockExecutor,
           syncService: mockSyncService,
           taskDocuments: documents,
           readTaskDocument: read,
+          documentSkills: skills,
         );
 
         test(
@@ -4009,6 +4087,52 @@ void main() {
           );
           expect(b.builder.items, isEmpty);
         });
+
+        test(
+          "read_document returns a skill-written version with the user's "
+          'version of its skill as it reads now, and a skill the library no '
+          'longer holds with none',
+          () async {
+            final codingDefault = findBuiltInSkill(skillPromptGenId)!;
+            final library = MockDocumentSkillLibrary();
+            when(() => library.find(any())).thenAnswer((_) async => null);
+            when(() => library.find(skillPromptGenId)).thenAnswer(
+              (_) async => DocumentSkill(
+                skill: codingDefault.copyWith(
+                  systemInstructions: 'Always name the Flutter version.',
+                ),
+                defaultSkill: codingDefault,
+              ),
+            );
+            final b = docBench(
+              skills: library,
+              read: (id) async => TaskDocumentText(
+                summary: brief,
+                markdown: '# Brief',
+                skillId: id == 'doc-1' ? skillPromptGenId : 'skill-deleted',
+              ),
+            );
+
+            await b.strategy.processToolCalls(
+              toolCalls: [
+                call('read_document', {'documentId': 'doc-1'}),
+                call('read_document', {'documentId': 'doc-2'}, id: 'call-2'),
+              ],
+              manager: mockManager,
+            );
+
+            final withSkill = responseTo('call-1');
+            expect(withSkill, contains('Always name the Flutter version.'));
+            expect(
+              withSkill,
+              isNot(contains(codingDefault.systemInstructions)),
+            );
+            expect(
+              responseTo('call-2'),
+              isNot(contains('<skill-instructions>')),
+            );
+          },
+        );
 
         test('read_document answers with a sentence when the read fails or '
             'nothing is wired', () async {

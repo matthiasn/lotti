@@ -22,11 +22,13 @@ import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/features/agents/state/ritual_review_providers.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
+import 'package:lotti/features/ai/skills/document_skills.dart';
 import 'package:lotti/features/ai/state/paired_sync_nodes_provider.dart';
 import 'package:lotti/features/ai/ui/inference_profile_detail_page.dart';
 import 'package:lotti/features/ai/ui/inference_profile_page.dart';
 import 'package:lotti/features/ai/ui/settings/ai_settings_filter_state.dart';
 import 'package:lotti/features/ai/ui/settings/ai_settings_page.dart';
+import 'package:lotti/features/ai/ui/settings/document_skills/document_skill_edit_page.dart';
 import 'package:lotti/features/ai/ui/settings/inference_model_edit_page.dart';
 import 'package:lotti/features/ai/ui/settings/inference_provider_edit_page.dart';
 import 'package:lotti/features/ai/ui/settings/provider/ai_provider_detail_page.dart';
@@ -74,8 +76,40 @@ enum _AiSurface {
   providerDetail,
   modelEditor,
   profileEditor,
+  skills,
+  skillEditor,
   legacyProfiles,
 }
+
+/// The penguin world's writing skills: its meeting summary rewritten for the
+/// colony's huddles, writing with Waddle Command, and a skill of its own.
+final List<AiConfig> _manualSkills = [
+  findDocumentSkillDefault(documentSkillMeetingSummaryId)!.copyWith(
+    id: documentSkillCustomizationId(documentSkillMeetingSummaryId),
+    name: _t('Huddle recap', 'Huddle-Rückblick'),
+    description: _t(
+      'After a colony huddle: who keeps the eggs warm, and the fish count.',
+      'Nach einem Kolonie-Huddle: wer die Eier wärmt, und die Fischzählung.',
+    ),
+    preferredModelId: manualWaddleCommandModelId,
+    isPreconfigured: false,
+  ),
+  findDocumentSkillDefault(documentSkillGeneralId)!.copyWith(
+    id: 'document-skill-fish-supply-memo',
+    name: _t('Fish supply memo', 'Fischvorrat-Memo'),
+    description: _t(
+      'A short memo to the supply penguins about stock and routes.',
+      'Ein kurzes Memo an die Vorratspinguine zu Bestand und Routen.',
+    ),
+    systemInstructions: _t(
+      'Write a memo for the supply penguins. Lead with what changes on the '
+          'ice this week, then the stock per fishing hole.',
+      'Schreib ein Memo für die Vorratspinguine. Beginne damit, was sich '
+          'diese Woche auf dem Eis ändert, dann der Bestand je Fischloch.',
+    ),
+    isPreconfigured: false,
+  ),
+];
 
 final CategoryDefinition _missionControlCategory = CategoryDefinition(
   id: 'manual-mission-control',
@@ -229,6 +263,10 @@ Widget _mobilePage(_AiSurface surface) => switch (surface) {
   _AiSurface.profileEditor => const InferenceProfileDetailPage(
     profileId: manualProjectWaddleProfileId,
   ),
+  _AiSurface.skills => const AiSettingsPage(initialTab: AiSettingsTab.skills),
+  _AiSurface.skillEditor => const DocumentSkillEditPage(
+    skillId: documentSkillMeetingSummaryId,
+  ),
   _AiSurface.legacyProfiles => const InferenceProfilePage(),
 };
 
@@ -271,6 +309,14 @@ Future<void> _selectDesktopSurface(
       route.value = (
         path: '/settings/ai/profile/$manualProjectWaddleProfileId',
         pathParameters: const {'profileId': manualProjectWaddleProfileId},
+        queryParameters: const <String, String>{},
+      );
+    case _AiSurface.skills:
+      tree.onNodeTap('ai/skills', depth: 1, hasChildren: false);
+    case _AiSurface.skillEditor:
+      route.value = (
+        path: '/settings/ai/skill/$documentSkillMeetingSummaryId',
+        pathParameters: const {'skillId': documentSkillMeetingSummaryId},
         queryParameters: const <String, String>{},
       );
     case _AiSurface.legacyProfiles:
@@ -366,6 +412,9 @@ void main() {
     when(
       () => aiRepository.watchConfigsByType(AiConfigType.inferenceProfile),
     ).thenAnswer((_) => Stream.value(manualDemoAiProfiles));
+    when(
+      () => aiRepository.watchConfigsByType(AiConfigType.skill),
+    ).thenAnswer((_) => Stream.value(_manualSkills));
     when(aiRepository.watchProfiles).thenAnswer(
       (_) => Stream.value(manualDemoAiProfiles),
     );
@@ -575,6 +624,60 @@ void main() {
           await captureScreenshot(
             tester,
             'ai_profiles_${viewport}_$theme',
+            subdir: _subdir,
+          );
+        });
+      });
+
+      testWidgets('$viewport AI writing skills — $theme', (tester) async {
+        await _withDevicePlatform(device, () async {
+          final world = ManualDemoWorld.penguinLogistics();
+          await pumpSurface(
+            tester,
+            surface: _AiSurface.skills,
+            device: device,
+            brightness: brightness,
+            world: world,
+          );
+          final messages = _messages(tester);
+          expect(
+            find.text(messages.documentSkillDefaultCodingName),
+            findsOneWidget,
+          );
+          // The customized meeting summary sits below the fold on a phone.
+          await _expectReachableThenTop(
+            tester,
+            find.text(_t('Huddle recap', 'Huddle-Rückblick')),
+          );
+          await captureScreenshot(
+            tester,
+            'ai_skills_${viewport}_$theme',
+            subdir: _subdir,
+          );
+        });
+      });
+
+      testWidgets('$viewport AI writing skill editor — $theme', (
+        tester,
+      ) async {
+        await _withDevicePlatform(device, () async {
+          final world = ManualDemoWorld.penguinLogistics();
+          await pumpSurface(
+            tester,
+            surface: _AiSurface.skillEditor,
+            device: device,
+            brightness: brightness,
+            world: world,
+          );
+          final messages = _messages(tester);
+          expect(find.text(messages.documentSkillEditTitle), findsOneWidget);
+          expect(
+            find.text(_t('Waddle Command 70B', 'Watschelkommando 70B')),
+            findsOneWidget,
+          );
+          await captureScreenshot(
+            tester,
+            'ai_skill_editor_${viewport}_$theme',
             subdir: _subdir,
           );
         });

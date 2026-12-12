@@ -57,6 +57,10 @@ class AiSettingsFloatingActionButton extends StatelessWidget {
         icon,
         context.messages.aiSettingsAddProfileButton,
       ),
+      AiSettingsTab.skills => (
+        icon,
+        context.messages.aiSettingsAddSkillButton,
+      ),
     };
   }
 }

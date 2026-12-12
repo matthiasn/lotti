@@ -582,14 +582,15 @@ void main() {
   group('buildSettingsTree — child ordering', () {
     test('AI has Providers / Models / Profiles in tab order', () {
       // v4 split the AI branch into per-tab leaves so the sidebar
-      // exposes the same three surfaces as the in-page tab bar
-      // (Providers → Models → Profiles), keeping the navigation grammar
+      // exposes the same surfaces as the in-page tab bar
+      // (Providers → Models → Profiles → Writing skills), keeping the navigation grammar
       // consistent between desktop sidebar and mobile tabs.
       final ai = _tree().firstWhere((n) => n.id == 'ai');
       expect(ai.children!.map((n) => n.id).toList(), [
         'ai/providers',
         'ai/models',
         'ai/profiles',
+        'ai/skills',
         'ai/usage',
       ]);
     });

@@ -49,6 +49,11 @@ SettingsTreeLabelResolver settingsTreeLabelsFor(BuildContext context) {
           title: m.settingsAiProfilesTitle,
           desc: m.settingsAiProfilesSubtitle,
         );
+      case 'ai/skills':
+        return (
+          title: m.aiSettingsTabSkills,
+          desc: m.settingsAiSkillsSubtitle,
+        );
       case 'agents':
         return (title: m.agentSettingsTitle, desc: m.agentSettingsSubtitle);
       case 'agents/templates':

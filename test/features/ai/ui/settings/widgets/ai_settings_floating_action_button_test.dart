@@ -76,6 +76,10 @@ void main() {
             AiSettingsTab.profiles,
             (AppLocalizations m) => m.aiSettingsAddProfileButton,
           ),
+          (
+            AiSettingsTab.skills,
+            (AppLocalizations m) => m.aiSettingsAddSkillButton,
+          ),
         ]) {
           await pumpFab(tester, activeTab: tab);
 

@@ -23,6 +23,7 @@ import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/ai/helpers/automatic_image_analysis_trigger.dart';
 import 'package:lotti/features/ai/model/image_generation_error.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
+import 'package:lotti/features/ai/model/skill_document_draft.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/repository/ai_input_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
@@ -31,6 +32,7 @@ import 'package:lotti/features/ai/repository/transcription_exception.dart';
 import 'package:lotti/features/ai/services/profile_automation_service.dart';
 import 'package:lotti/features/ai/services/skill_inference_runner.dart';
 import 'package:lotti/features/ai/skills/built_in_skills.dart';
+import 'package:lotti/features/ai/skills/document_skills.dart';
 import 'package:lotti/features/ai/skills/entry_summary_tool.dart';
 import 'package:lotti/features/ai/skills/recording_summary_tool.dart';
 import 'package:lotti/features/ai/skills/transcript_name_correction_tool.dart';
@@ -79,10 +81,10 @@ part 'skill_inference_runner_cases/prompt_generation_scenarios.dart';
 part 'skill_inference_runner_cases/task_document_generation.dart';
 part 'skill_inference_runner_cases/test_setup.dart';
 part 'skill_inference_runner_cases/transcription.dart';
+part 'skill_inference_runner_cases/transcription_composite.dart';
 part 'skill_inference_runner_cases/transcription_context_and_errors.dart';
 part 'skill_inference_runner_cases/transcription_save.dart';
 part 'skill_inference_runner_cases/transcription_summary.dart';
-part 'skill_inference_runner_cases/transcription_composite.dart';
 
 void main() {
   final setup = _SkillInferenceTestSetup()..registerLifecycle();

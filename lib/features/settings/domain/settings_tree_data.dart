@@ -99,13 +99,14 @@ List<SettingsNode> buildSettingsTree({
     branch(
       'ai',
       LottiIcons.reasoning,
-      // Children mirror the three tabs inside the v3 AI Settings
-      // page so the desktop sidebar shows the same three list views
-      // (Providers / Models / Profiles) without the in-pane TabBar.
+      // Children mirror the tabs inside the v3 AI Settings page so the
+      // desktop sidebar shows the same list views (Providers / Models /
+      // Profiles / Writing skills) without the in-pane TabBar.
       children: [
         leaf('ai/providers', LottiIcons.bolt),
         leaf('ai/models', LottiIcons.reasoning),
         leaf('ai/profiles', LottiIcons.tune),
+        leaf('ai/skills', LottiIcons.description),
         leaf('ai/usage', LottiIcons.eco),
       ],
     ),

@@ -72,18 +72,24 @@ const taskDocumentTools = <AgentToolDefinition>[
     },
   ),
   AgentToolDefinition(
-    name: TaskAgentToolNames.writeCodingPrompt,
+    name: TaskAgentToolNames.writeDocumentWithSkill,
     description:
-        'Create a new document holding a coding prompt — instructions for an '
-        'AI coding assistant — when the user asked for one. Do not write the '
-        "prompt yourself: a dedicated call on the profile's high-end model "
-        'writes it from your request and the full task context, its log '
-        'included, and it becomes a document at once. To change an existing '
-        'coding prompt, read it and write a new version with '
-        '${TaskAgentToolNames.writeDocumentVersion} instead.',
+        'Create a new document with one of the writing skills listed under '
+        'Documents, when the user asked for a document that skill fits. Do '
+        'not write the document yourself: a dedicated call writes it with '
+        "the skill's instructions, from your request and the full task "
+        'context, its log included, and it becomes a document at once. To '
+        'change a document the task holds, read it and write a new version '
+        'with ${TaskAgentToolNames.writeDocumentVersion} instead.',
     parameters: {
       'type': 'object',
       'properties': {
+        'skillId': {
+          'type': 'string',
+          'description':
+              'The id of the writing skill, exactly as the Documents section '
+              'lists it.',
+        },
         'newTitle': {
           'type': 'string',
           'description': 'The title of the new document, in the task language.',
@@ -91,12 +97,12 @@ const taskDocumentTools = <AgentToolDefinition>[
         'request': {
           'type': 'string',
           'description':
-              'What the user asked the prompt to cover, in their words where '
-              'you can: the problem, the change wanted, constraints and '
-              'acceptance criteria they named.',
+              'What the user asked the document to cover, in their words '
+              'where you can: its purpose, audience and anything they said '
+              'it must include.',
         },
       },
-      'required': ['newTitle', 'request'],
+      'required': ['skillId', 'newTitle', 'request'],
       'additionalProperties': false,
     },
   ),

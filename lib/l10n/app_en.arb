@@ -1299,7 +1299,15 @@
     }
   },
   "aiCardMenuActionDelete": "Delete",
+  "aiCardMenuActionDuplicate": "Duplicate",
+  "@aiCardMenuActionDuplicate": {
+    "description": "Card menu action that copies a writing skill as a new one."
+  },
   "aiCardMenuActionEdit": "Edit",
+  "aiCardMenuActionReset": "Reset to default",
+  "@aiCardMenuActionReset": {
+    "description": "Card menu action that undoes the user's changes to a default writing skill."
+  },
   "aiCardMenuTooltip": "More actions",
   "aiCardProposalConfirmed": "Confirmed",
   "aiCardProposalDismissed": "Dismissed",
@@ -1871,6 +1879,10 @@
   "aiSettingsAddModelTooltip": "Add this model to your provider",
   "aiSettingsAddProfileButton": "Add Profile",
   "aiSettingsAddProviderButton": "Add provider",
+  "aiSettingsAddSkillButton": "Add writing skill",
+  "@aiSettingsAddSkillButton": {
+    "description": "Accessibility label of the add button on the Writing skills tab."
+  },
   "aiSettingsAgentWakeConcurrencyDescription": "Choose how many different agents can run inference at once. Higher values respond faster but use more provider and device capacity.",
   "aiSettingsAgentWakeConcurrencyLabel": "Concurrent agent wakes",
   "aiSettingsClearAllFiltersTooltip": "Clear all filters",
@@ -1920,6 +1932,10 @@
   "aiSettingsTabModels": "Models",
   "aiSettingsTabProfiles": "Profiles",
   "aiSettingsTabProviders": "Providers",
+  "aiSettingsTabSkills": "Writing skills",
+  "@aiSettingsTabSkills": {
+    "description": "AI settings tab and sidebar entry listing the document writing skills."
+  },
   "aiSetupPreviewAcceptButton": "Accept & finish",
   "aiSetupPreviewAlreadyAddedSectionLabel": "Already added",
   "aiSetupPreviewCategoryFooter": "Set up a test category {categoryName} to try it out.",
@@ -4290,6 +4306,161 @@
         "example": "3"
       }
     }
+  },
+  "documentSkillCopyName": "{name} (copy)",
+  "@documentSkillCopyName": {
+    "description": "Name of a duplicated writing skill.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "documentSkillCreateTitle": "New writing skill",
+  "@documentSkillCreateTitle": {
+    "description": "Title of the page that creates a writing skill."
+  },
+  "documentSkillCustomizedBadge": "Customized",
+  "@documentSkillCustomizedBadge": {
+    "description": "Badge on a default writing skill the user changed."
+  },
+  "documentSkillDefaultCodingName": "Coding prompt",
+  "@documentSkillDefaultCodingName": {
+    "description": "Name of the default writing skill for prompts to an AI coding assistant."
+  },
+  "documentSkillDefaultCodingWhen": "Instructions for an AI coding assistant such as Claude Code or Codex.",
+  "@documentSkillDefaultCodingWhen": {
+    "description": "When to use the coding prompt skill."
+  },
+  "documentSkillDefaultDesignName": "Design prompt",
+  "@documentSkillDefaultDesignName": {
+    "description": "Name of the default writing skill for design exploration briefs."
+  },
+  "documentSkillDefaultDesignWhen": "A brief for an AI design tool to explore UI and UX directions.",
+  "@documentSkillDefaultDesignWhen": {
+    "description": "When to use the design prompt skill."
+  },
+  "documentSkillDefaultEmailName": "Follow-up email",
+  "@documentSkillDefaultEmailName": {
+    "description": "Name of the default writing skill for follow-up emails."
+  },
+  "documentSkillDefaultEmailWhen": "An email after a meeting, call or delivery, ready to send.",
+  "@documentSkillDefaultEmailWhen": {
+    "description": "When to use the follow-up email skill."
+  },
+  "documentSkillDefaultGeneralName": "General writing",
+  "@documentSkillDefaultGeneralName": {
+    "description": "Name of the default writing skill for any document."
+  },
+  "documentSkillDefaultGeneralWhen": "Any document no other skill fits: notes, plans, explanations and drafts.",
+  "@documentSkillDefaultGeneralWhen": {
+    "description": "When to use the general writing skill."
+  },
+  "documentSkillDefaultImageName": "Image prompt",
+  "@documentSkillDefaultImageName": {
+    "description": "Name of the default writing skill for prompts to an image generator."
+  },
+  "documentSkillDefaultImageWhen": "A prompt for an AI image generator, from the task and its notes.",
+  "@documentSkillDefaultImageWhen": {
+    "description": "When to use the image prompt skill."
+  },
+  "documentSkillDefaultMeetingName": "Meeting summary",
+  "@documentSkillDefaultMeetingName": {
+    "description": "Name of the default writing skill for meeting summaries."
+  },
+  "documentSkillDefaultMeetingWhen": "A summary of a meeting or call: decisions, open questions and next steps.",
+  "@documentSkillDefaultMeetingWhen": {
+    "description": "When to use the meeting summary skill."
+  },
+  "documentSkillDefaultOnePagerName": "One-pager",
+  "@documentSkillDefaultOnePagerName": {
+    "description": "Name of the default writing skill for one-page overviews."
+  },
+  "documentSkillDefaultOnePagerWhen": "A single page that explains the task to a newcomer.",
+  "@documentSkillDefaultOnePagerWhen": {
+    "description": "When to use the one-pager skill."
+  },
+  "documentSkillDefaultResearchName": "Research prompt",
+  "@documentSkillDefaultResearchName": {
+    "description": "Name of the default writing skill for research briefs."
+  },
+  "documentSkillDefaultResearchWhen": "A research brief, such as market research or a competitor analysis.",
+  "@documentSkillDefaultResearchWhen": {
+    "description": "When to use the research prompt skill."
+  },
+  "documentSkillDefaultStatusName": "Status report",
+  "@documentSkillDefaultStatusName": {
+    "description": "Name of the default writing skill for status reports."
+  },
+  "documentSkillDefaultStatusWhen": "Where the task stands for someone outside it: progress, risks and what comes next.",
+  "@documentSkillDefaultStatusWhen": {
+    "description": "When to use the status report skill."
+  },
+  "documentSkillDeleteMessage": "\"{name}\" is deleted. Documents written with it stay as they are.",
+  "@documentSkillDeleteMessage": {
+    "description": "Confirmation before deleting a writing skill.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "documentSkillEditTitle": "Edit writing skill",
+  "@documentSkillEditTitle": {
+    "description": "Title of the page that edits a writing skill."
+  },
+  "documentSkillInstructionsHelper": "How the document is written. Its summary and layout are added for you.",
+  "@documentSkillInstructionsHelper": {
+    "description": "Helper text under the writing instructions field."
+  },
+  "documentSkillInstructionsLabel": "Writing instructions",
+  "@documentSkillInstructionsLabel": {
+    "description": "Label of a writing skill's instructions field."
+  },
+  "documentSkillModelLabel": "Writing model",
+  "@documentSkillModelLabel": {
+    "description": "Label of the model a writing skill writes with."
+  },
+  "documentSkillNameLabel": "Name",
+  "@documentSkillNameLabel": {
+    "description": "Label of a writing skill's name field."
+  },
+  "documentSkillNameRequired": "Give the skill a name.",
+  "@documentSkillNameRequired": {
+    "description": "Error when a writing skill is saved without a name."
+  },
+  "documentSkillNotFound": "This writing skill no longer exists.",
+  "@documentSkillNotFound": {
+    "description": "Shown when the writing skill being opened was deleted."
+  },
+  "documentSkillProfileModelBadge": "Profile's high-end model",
+  "@documentSkillProfileModelBadge": {
+    "description": "Shown for a writing skill without its own model: it writes with the task profile's high-end thinking model."
+  },
+  "documentSkillResetConfirm": "Reset",
+  "@documentSkillResetConfirm": {
+    "description": "Confirm button for resetting a writing skill."
+  },
+  "documentSkillResetMessage": "Your changes to \"{name}\" are lost. Documents written with it stay as they are.",
+  "@documentSkillResetMessage": {
+    "description": "Confirmation before resetting a writing skill to its default.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "documentSkillSyncNote": "Writing skills sync with your AI settings. Editing one runs no AI.",
+  "@documentSkillSyncNote": {
+    "description": "Note on the writing skill edit page."
+  },
+  "documentSkillWhenHelper": "The agent reads this to choose a skill for a request.",
+  "@documentSkillWhenHelper": {
+    "description": "Helper text under the When to use it field."
+  },
+  "documentSkillWhenLabel": "When to use it",
+  "@documentSkillWhenLabel": {
+    "description": "Label of the field describing when the agent should choose this writing skill."
   },
   "doneButton": "Done",
   "downloadSizeMegabytes": "{megabytes} MB",
@@ -9936,6 +10107,10 @@
   "settingsAiProfilesTitle": "Inference Profiles",
   "settingsAiProvidersSubtitle": "Connected AI providers and keys",
   "settingsAiProvidersTitle": "Providers",
+  "settingsAiSkillsSubtitle": "How the agent writes documents",
+  "@settingsAiSkillsSubtitle": {
+    "description": "Subtitle of the Writing skills entry in the settings sidebar."
+  },
   "settingsAiSubtitle": "Configure AI providers, models, and prompts",
   "settingsAiTitle": "AI Settings",
   "settingsAiUsageSubtitle": "Cost, energy, and CO₂e of AI calls",
@@ -11417,10 +11592,6 @@
       }
     }
   },
-  "taskDocumentsWrittenAsCodingPrompt": "Coding prompt by the agent",
-  "@taskDocumentsWrittenAsCodingPrompt": {
-    "description": "Who wrote a document version: the task agent, through the Coding Prompt writing skill."
-  },
   "taskDocumentsWrittenByAgent": "Written by the agent",
   "@taskDocumentsWrittenByAgent": {
     "description": "Who wrote a document version: the task agent."
@@ -11428,6 +11599,15 @@
   "taskDocumentsWrittenByYou": "Written by you",
   "@taskDocumentsWrittenByYou": {
     "description": "Who wrote a document version: the user, by hand."
+  },
+  "taskDocumentsWrittenWithSkill": "{skill} by the agent",
+  "@taskDocumentsWrittenWithSkill": {
+    "description": "Who wrote a document version: the task agent, with the named writing skill.",
+    "placeholders": {
+      "skill": {
+        "type": "String"
+      }
+    }
   },
   "taskDueDateLabel": "Due date",
   "taskDueDateWithDate": "Due: {date}",

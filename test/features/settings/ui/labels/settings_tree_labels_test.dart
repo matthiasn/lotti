@@ -209,6 +209,8 @@ void main() {
       final resolve = await _buildResolver(tester);
       expect(resolve('ai/providers').title, 'Providers');
       expect(resolve('ai/models').title, 'Models');
+      expect(resolve('ai/skills').title, 'Writing skills');
+      expect(resolve('ai/skills').desc, 'How the agent writes documents');
       expect(resolve('ai/usage').title, 'Usage & Impact');
       expect(resolve('ai/usage').desc, 'Cost, energy, and CO₂e of AI calls');
     });

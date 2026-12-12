@@ -190,7 +190,7 @@ void main() {
         {
           TaskAgentToolNames.readDocument,
           TaskAgentToolNames.writeDocumentVersion,
-          TaskAgentToolNames.writeCodingPrompt,
+          TaskAgentToolNames.writeDocumentWithSkill,
         },
       );
     });

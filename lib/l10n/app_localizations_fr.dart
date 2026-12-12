@@ -1735,7 +1735,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aiCardMenuActionDelete => 'Supprimer';
 
   @override
+  String get aiCardMenuActionDuplicate => 'Dupliquer';
+
+  @override
   String get aiCardMenuActionEdit => 'Modifier';
+
+  @override
+  String get aiCardMenuActionReset => 'Rétablir par défaut';
 
   @override
   String get aiCardMenuTooltip => 'Plus d\'actions';
@@ -2631,6 +2637,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get aiSettingsAddProviderButton => 'Ajouter un fournisseur';
 
   @override
+  String get aiSettingsAddSkillButton => 'Ajouter une compétence d\'écriture';
+
+  @override
   String get aiSettingsAgentWakeConcurrencyDescription =>
       'Choisis combien d’agents différents peuvent lancer une inférence en même temps. Une valeur élevée accélère les réponses, mais utilise plus de capacité chez le fournisseur et sur ton appareil.';
 
@@ -2741,6 +2750,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get aiSettingsTabProviders => 'Fournisseurs';
+
+  @override
+  String get aiSettingsTabSkills => 'Compétences d\'écriture';
 
   @override
   String get aiSetupPreviewAcceptButton => 'Accepter et terminer';
@@ -6681,6 +6693,130 @@ class AppLocalizationsFr extends AppLocalizations {
   String documentReviewUndo(int number) {
     return 'Restaurer v$number';
   }
+
+  @override
+  String documentSkillCopyName(String name) {
+    return '$name (copie)';
+  }
+
+  @override
+  String get documentSkillCreateTitle => 'Nouvelle compétence d\'écriture';
+
+  @override
+  String get documentSkillCustomizedBadge => 'Personnalisée';
+
+  @override
+  String get documentSkillDefaultCodingName => 'Prompt de code';
+
+  @override
+  String get documentSkillDefaultCodingWhen =>
+      'Des instructions pour un assistant de code IA comme Claude Code ou Codex.';
+
+  @override
+  String get documentSkillDefaultDesignName => 'Prompt de design';
+
+  @override
+  String get documentSkillDefaultDesignWhen =>
+      'Un brief pour un outil de design IA afin d\'explorer des pistes UI et UX.';
+
+  @override
+  String get documentSkillDefaultEmailName => 'E-mail de suivi';
+
+  @override
+  String get documentSkillDefaultEmailWhen =>
+      'Un e-mail après une réunion, un appel ou une livraison, prêt à envoyer.';
+
+  @override
+  String get documentSkillDefaultGeneralName => 'Écriture générale';
+
+  @override
+  String get documentSkillDefaultGeneralWhen =>
+      'Tout document qu\'aucune autre compétence ne couvre : notes, plans, explications et brouillons.';
+
+  @override
+  String get documentSkillDefaultImageName => 'Prompt d\'image';
+
+  @override
+  String get documentSkillDefaultImageWhen =>
+      'Un prompt pour un générateur d\'images IA, à partir de la tâche et de ses notes.';
+
+  @override
+  String get documentSkillDefaultMeetingName => 'Compte rendu de réunion';
+
+  @override
+  String get documentSkillDefaultMeetingWhen =>
+      'Le résumé d\'une réunion ou d\'un appel : décisions, questions ouvertes et prochaines étapes.';
+
+  @override
+  String get documentSkillDefaultOnePagerName => 'One-pager';
+
+  @override
+  String get documentSkillDefaultOnePagerWhen =>
+      'Une seule page qui explique la tâche à quelqu\'un qui la découvre.';
+
+  @override
+  String get documentSkillDefaultResearchName => 'Prompt de recherche';
+
+  @override
+  String get documentSkillDefaultResearchWhen =>
+      'Un brief de recherche, comme une étude de marché ou une analyse de la concurrence.';
+
+  @override
+  String get documentSkillDefaultStatusName => 'Point d\'avancement';
+
+  @override
+  String get documentSkillDefaultStatusWhen =>
+      'Où en est la tâche, pour quelqu\'un d\'extérieur : avancées, risques et suite.';
+
+  @override
+  String documentSkillDeleteMessage(String name) {
+    return '« $name » sera supprimée. Les documents écrits avec restent tels quels.';
+  }
+
+  @override
+  String get documentSkillEditTitle => 'Modifier la compétence d\'écriture';
+
+  @override
+  String get documentSkillInstructionsHelper =>
+      'Comment le document est écrit. Son résumé et sa mise en forme sont ajoutés pour toi.';
+
+  @override
+  String get documentSkillInstructionsLabel => 'Instructions d\'écriture';
+
+  @override
+  String get documentSkillModelLabel => 'Modèle d\'écriture';
+
+  @override
+  String get documentSkillNameLabel => 'Nom';
+
+  @override
+  String get documentSkillNameRequired => 'Donne un nom à la compétence.';
+
+  @override
+  String get documentSkillNotFound =>
+      'Cette compétence d\'écriture n\'existe plus.';
+
+  @override
+  String get documentSkillProfileModelBadge => 'Modèle haut de gamme du profil';
+
+  @override
+  String get documentSkillResetConfirm => 'Rétablir';
+
+  @override
+  String documentSkillResetMessage(String name) {
+    return 'Tes modifications de « $name » seront perdues. Les documents écrits avec restent tels quels.';
+  }
+
+  @override
+  String get documentSkillSyncNote =>
+      'Les compétences d\'écriture se synchronisent avec tes réglages d\'IA. En modifier une ne lance aucune IA.';
+
+  @override
+  String get documentSkillWhenHelper =>
+      'L\'agent lit ceci pour choisir une compétence pour une demande.';
+
+  @override
+  String get documentSkillWhenLabel => 'Quand l\'utiliser';
 
   @override
   String get doneButton => 'Terminé';
@@ -14896,6 +15032,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settingsAiProvidersTitle => 'Fournisseurs';
 
   @override
+  String get settingsAiSkillsSubtitle => 'Comment l\'agent écrit les documents';
+
+  @override
   String get settingsAiSubtitle =>
       'Configurer les fournisseurs d\'IA, les modèles et les prompts';
 
@@ -17779,14 +17918,15 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
-  String get taskDocumentsWrittenAsCodingPrompt =>
-      'Prompt de code par l\'agent';
-
-  @override
   String get taskDocumentsWrittenByAgent => 'Écrit par l\'agent';
 
   @override
   String get taskDocumentsWrittenByYou => 'Écrit par toi';
+
+  @override
+  String taskDocumentsWrittenWithSkill(String skill) {
+    return '$skill par l\'agent';
+  }
 
   @override
   String get taskDueDateLabel => 'Date d\'échéance';

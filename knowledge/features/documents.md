@@ -16,6 +16,10 @@ sources:
     resource: ../../lib/features/agents/workflow/task_agent_document_handlers.dart
     title: The strategy's document handlers
     last_modified: 2026-11-27
+  - id: skill-library
+    resource: ../../lib/features/ai/state/document_skill_library.dart
+    title: DocumentSkillLibrary — the writing skills the agent chooses from
+    last_modified: 2026-12-13
   - id: document-context
     resource: ../../lib/features/agents/workflow/task_document_context.dart
     title: The wake's Documents section and the read answer
@@ -279,7 +283,7 @@ flowchart TD
   CH[Change request in task chat] --> P[QueryTaskActionPlanner]
   W --> RD["read_document, for a document that has text"]
   RD --> TOOL["write_document_version"]
-  W --> SKILL["write_coding_prompt: the Coding Prompt skill writes the text"]
+  W --> SKILL["write_document_with_skill: the chosen writing skill writes the text"]
   SKILL --> X
   P --> ITEM[ChangeItem of the answer, applied when the answer is saved]
   TOOL --> X[TaskToolDispatcher]
@@ -342,14 +346,27 @@ flowchart TD
 - **Where it shows that the agent wrote.** The version is the agent's
   (`author: agent`), and the task's document row, the document page and the
   history say so ([Where it shows](#where-it-shows)).
-- **A coding prompt is written by its skill** (ADR 0185). Asked for one, the
-  agent calls `write_coding_prompt` with a title and the request, never the
-  text. The strategy runs the Coding Prompt skill as one call on the
-  profile's high-end thinking model, with the whole task in context, and
-  writes its prompt as a new document with the skill's id and summary. With
-  no high-end model it is refused before the call and the agent says so in
-  its report. A revision is an ordinary `write_document_version`, and
-  `read_document` returns the skill's instructions after the text.
+- **A document a writing skill fits is written by that skill** (ADR 0185,
+  ADR 0186). The wake's Documents section lists the library's skills — id,
+  name, when to use it — and the agent calls `write_document_with_skill` with
+  the skill it chose, a title and the request, never the text. The strategy
+  runs the skill as one call, with the whole task in context, on the skill's
+  own model or else the profile's high-end thinking model, and writes the
+  result as a new document with the skill's id and summary. A model that does
+  not resolve is refused before the call, never replaced, and the agent says
+  so in its report. A revision is an ordinary `write_document_version`, and
+  `read_document` returns the skill's instructions, the user's own if they
+  changed them, after the text.
+- **The writing-skill library**
+  ([`DocumentSkillLibrary`](../../lib/features/ai/state/document_skill_library.dart))
+  is the defaults in code
+  ([`documentSkillDefaults`](../../lib/features/ai/skills/document_skills.dart))
+  with each replaced by the user's customization where one is stored, then
+  the user's own skills. Customizations and own skills are `AiConfigSkill`
+  rows that sync with the AI settings, told apart by their ids; a version
+  records the default's id. Settings → AI → Writing skills edits them
+  ([`DocumentSkillEditPage`](../../lib/features/ai/ui/settings/document_skills/document_skill_edit_page.dart)).
+  The runner appends the summary-and-document output format to every skill.
 - **Hand edits** are the user's own writes, through the same repository.
 
 ## Writing an agent version
@@ -512,8 +529,9 @@ A device on an older build skips both variants as undeserializable.
   column). Under the bar: the title, the version on show
   ([`TaskDocumentVersionLine`](../../lib/features/documents/ui/widgets/task_document_version_line.dart):
   an outlined tag, "v2", then who wrote it and when, "Written by the agent
-  · 2 h ago", or "Coding prompt by the agent" for the agent's version the
-  Coding Prompt skill wrote — the one way a version is named on the page, in History and
+  · 2 h ago", or "Meeting summary by the agent" for the agent's version a
+  default writing skill wrote (a skill of the user's own reads as the agent's)
+  — the one way a version is named on the page, in History and
   in the review), then the text rendered by `AgentMarkdownView`, with no
   rule between the header and it.
   Header and text share `kProseMeasureWidth`. A leading `# heading` that only

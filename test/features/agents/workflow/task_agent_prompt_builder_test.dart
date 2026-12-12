@@ -475,11 +475,13 @@ Use the task language and omit empty sections.
       expect(rules, contains('ONLY when the user asks for it'));
       expect(rules, contains('asks for a NEW\ndocument'));
       expect(rules, contains('a request one of them answered\nis closed'));
-      // A coding prompt goes to its own writer, never the agent's pen.
-      expect(rules, contains('call `write_coding_prompt`'));
+      // A document a listed skill fits goes to that skill's writer, never
+      // the agent's pen; general writing only when asked.
+      expect(rules, contains('`write_document_with_skill` with that skill'));
+      expect(rules, contains('general writing skill only\nwhen the user asks'));
       expect(
         rules,
-        contains('do not write the prompt with `write_document_version`'),
+        contains('do not write the document with `write_document_version`'),
       );
 
       for (final modelId in ['models/gemini-flash', 'qwen3.5-122b-a10b']) {

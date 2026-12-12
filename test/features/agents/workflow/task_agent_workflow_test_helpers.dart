@@ -23,6 +23,8 @@ import 'package:lotti/features/ai/conversation/conversation_repository.dart';
 import 'package:lotti/features/ai/model/inference_usage.dart';
 import 'package:lotti/features/ai/repository/inference_repository_interface.dart';
 import 'package:lotti/features/ai/repository/vector_search_repository.dart';
+import 'package:lotti/features/ai/services/skill_inference_runner.dart';
+import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/github/context/pull_request_context_renderer.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
@@ -518,6 +520,8 @@ TaskAgentWorkflowTestBench createTaskAgentWorkflowTestBench({
   ProjectRepository? projectRepository,
   PullRequestLinkSource? pullRequestLinks,
   TaskDocumentSource? taskDocuments,
+  SkillInferenceRunner? skillRunner,
+  DocumentSkillLibrary? documentSkills,
   VectorSearchRepository? vectorSearch,
 }) {
   const agentId = taskAgentTestAgentId;
@@ -732,6 +736,8 @@ TaskAgentWorkflowTestBench createTaskAgentWorkflowTestBench({
     projectRepository: projectRepository,
     pullRequestLinks: pullRequestLinks,
     taskDocuments: taskDocuments,
+    skillRunner: skillRunner,
+    documentSkills: documentSkills,
     vectorSearch: vectorSearch,
     narrowToolSurface: narrowToolSurface,
     domainLogger: DomainLogger(loggingService: LoggingService())

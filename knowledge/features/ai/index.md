@@ -16,7 +16,7 @@ conversation state and embeddings. It does not own agent lifecycles.
 * [Embedding vectors sync](embedding-vector-sync.md) - one device's vectors shared with the others, as a tracked register.
 * [AI work attribution](attribution.md) - how every call becomes an auditable, costed record.
 * [Activity visualization](activity-visualization.md) - the shader-driven activity surfaces.
-* [AI settings UI](settings-ui.md) - the single-scroll layout, three tabs, and the first-run path.
+* [AI settings UI](settings-ui.md) - the single-scroll layout, four tabs (writing skills included), and the first-run path.
 * [Model evaluation](model-evaluation.md) - LottiGym assessment, harness fidelity, recovery and evidence limits.
 
 # Related
