@@ -17550,6 +17550,9 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get taskDocumentsWrittenAsCodingPrompt => 'Codeerprompt van de agent';
+
+  @override
   String get taskDocumentsWrittenByAgent => 'Door de agent geschreven';
 
   @override

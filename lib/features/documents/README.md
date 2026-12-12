@@ -10,7 +10,9 @@ an older version, and copy the markdown out.
 The feature is being built in steps (ADR 0167). Today a user can write a
 document by hand, read it, edit it, look back through its versions, restore
 one, delete it and copy it out, and the task's agent writes and revises
-documents when a voice note, a note or the task's chat asks it to. A version
+documents when a voice note, a note or the task's chat asks it to. A coding
+prompt it is asked for is written by the Coding Prompt skill on the profile's
+high-end model, and the page says so (ADR 0185). A version
 can be laid beside the one before it, and the document page opens the task's
 chat beside the document. Still to come: a notification that the agent wrote
 a version.

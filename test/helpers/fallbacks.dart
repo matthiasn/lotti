@@ -53,7 +53,9 @@ import 'package:lotti/features/agents/workflow/agent_observations.dart';
 import 'package:lotti/features/ai/database/embedding_register.dart';
 import 'package:lotti/features/ai/database/objectbox_embedding_entity.dart';
 import 'package:lotti/features/ai/embedding_sync/synced_embedding_sink.dart';
+import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/services/profile_automation_service.dart';
+import 'package:lotti/features/ai/skills/built_in_skills.dart';
 import 'package:lotti/features/ai/state/consts.dart';
 import 'package:lotti/features/ai_consumption/service/ai_attribution_service.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_config.dart';
@@ -329,6 +331,17 @@ void registerAllFallbackValues() {
   );
   registerFallbackValue(Future<void>.value());
   registerFallbackValue(TaskDocumentAuthor.user);
+  final codingPromptSkill = findBuiltInSkill(skillPromptGenId)!;
+  registerFallbackValue(codingPromptSkill);
+  registerFallbackValue(
+    ResolvedProfile(
+      thinkingModelId: 'fallback',
+      thinkingProvider: fallbackAiConfig as AiConfigInferenceProvider,
+    ),
+  );
+  registerFallbackValue(
+    const AiArtifactReference(type: AiArtifactType.journalEntry, id: 'x'),
+  );
   const fallbackRegister = EmbeddingRegister(
     entityId: 'fallback',
     modelId: 'fallback',

@@ -206,7 +206,9 @@ flowchart LR
   a newer build added reads as `user`), and provenance: `baseVersionId`,
   `changeSummary`, `changeEffectKey` (the change item's effect key) for an
   agent version written from task chat, `restoredFromVersionId` for a
-  restore.
+  restore. A version a writing skill drafted also carries the skill's
+  `skillId` and its `summary` of the whole text; a version written over it
+  keeps the `skillId` and drops the `summary` (ADR 0185).
 - **A document's versions are an indexed lookup.**
   [`toDbEntity`](../../lib/database/conversions.dart) writes a version's
   `documentId` into the `subtype` column (the goal snapshot precedent), and
@@ -277,6 +279,8 @@ flowchart TD
   CH[Change request in task chat] --> P[QueryTaskActionPlanner]
   W --> RD["read_document, for a document that has text"]
   RD --> TOOL["write_document_version"]
+  W --> SKILL["write_coding_prompt: the Coding Prompt skill writes the text"]
+  SKILL --> X
   P --> ITEM[ChangeItem of the answer, applied when the answer is saved]
   TOOL --> X[TaskToolDispatcher]
   ITEM --> X
@@ -338,6 +342,14 @@ flowchart TD
 - **Where it shows that the agent wrote.** The version is the agent's
   (`author: agent`), and the task's document row, the document page and the
   history say so ([Where it shows](#where-it-shows)).
+- **A coding prompt is written by its skill** (ADR 0185). Asked for one, the
+  agent calls `write_coding_prompt` with a title and the request, never the
+  text. The strategy runs the Coding Prompt skill as one call on the
+  profile's high-end thinking model, with the whole task in context, and
+  writes its prompt as a new document with the skill's id and summary. With
+  no high-end model it is refused before the call and the agent says so in
+  its report. A revision is an ordinary `write_document_version`, and
+  `read_document` returns the skill's instructions after the text.
 - **Hand edits** are the user's own writes, through the same repository.
 
 ## Writing an agent version
@@ -500,7 +512,8 @@ A device on an older build skips both variants as undeserializable.
   column). Under the bar: the title, the version on show
   ([`TaskDocumentVersionLine`](../../lib/features/documents/ui/widgets/task_document_version_line.dart):
   an outlined tag, "v2", then who wrote it and when, "Written by the agent
-  · 2 h ago" — the one way a version is named on the page, in History and
+  · 2 h ago", or "Coding prompt by the agent" for the agent's version the
+  Coding Prompt skill wrote — the one way a version is named on the page, in History and
   in the review), then the text rendered by `AgentMarkdownView`, with no
   rule between the header and it.
   Header and text share `kProseMeasureWidth`. A leading `# heading` that only
@@ -513,8 +526,9 @@ A device on an older build skips both variants as undeserializable.
   version on show while the next loads, so the text is replaced in place.
   While the version on show is the agent's, one card on the agent's
   surface between the version line and the text says what the version did:
-  the agent's own change summary where it left one, "The agent wrote this
-  version" where it did not, and under it how much changed as a sentence
+  the agent's own change summary where it left one, else a writing skill's
+  summary of the whole text, "The agent wrote this version" where there is
+  neither, and under it how much changed as a sentence
   ("1 added, 0 removed, 2 rewritten") — the same two lines, in the same
   styles, that head the review. The summary is the version's own
   (`taskDocumentChangeSummary`) and shows at once; only the counts are

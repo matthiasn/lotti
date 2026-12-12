@@ -17731,6 +17731,10 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get taskDocumentsWrittenAsCodingPrompt =>
+      'Prompt pro programování od agenta';
+
+  @override
   String get taskDocumentsWrittenByAgent => 'Napsáno agentem';
 
   @override

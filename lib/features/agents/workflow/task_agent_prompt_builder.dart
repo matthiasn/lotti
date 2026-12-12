@@ -555,6 +555,15 @@ in the language the user asked in, draw on what the task holds — its notes,
 transcripts and checklists — and state no fact the task does not support.
 `changeSummary` says in one sentence what the version changes; the user reads
 it in the document's history.
+
+A request for a coding prompt — instructions for an AI coding assistant such
+as Claude Code or Codex — is never written by you: call `write_coding_prompt`
+with a `newTitle` and the `request`, what the user asked it to cover. A
+dedicated call writes the prompt from that and the whole task, and it becomes a
+new document at once. When the tool refuses, tell the user why in your report
+and do not write the prompt with `write_document_version` instead. A change to
+a coding prompt the task already holds is a revision like any other: read it,
+then write its new version, keeping to the instructions the read returns.
 ''';
 
   /// Parent-project and linked-task context guidance for task agents.

@@ -55,12 +55,12 @@ void main() {
   });
 
   group('AgentToolRegistry.taskAgentTools', () {
-    test('contains exactly 32 tool definitions', () {
-      expect(AgentToolRegistry.taskAgentTools, hasLength(32));
+    test('contains exactly 33 tool definitions', () {
+      expect(AgentToolRegistry.taskAgentTools, hasLength(33));
     });
 
     test(
-      'offers the two document tools, neither of them a proposal: a '
+      'offers the three document tools, none of them a proposal: a '
       'version is written as the wake runs',
       () {
         expect(
@@ -68,11 +68,13 @@ void main() {
           containsAll(<String>[
             TaskAgentToolNames.readDocument,
             TaskAgentToolNames.writeDocumentVersion,
+            TaskAgentToolNames.writeCodingPrompt,
           ]),
         );
         for (final name in [
           TaskAgentToolNames.readDocument,
           TaskAgentToolNames.writeDocumentVersion,
+          TaskAgentToolNames.writeCodingPrompt,
         ]) {
           expect(AgentToolRegistry.deferredTools, isNot(contains(name)));
           expect(

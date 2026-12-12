@@ -475,6 +475,12 @@ Use the task language and omit empty sections.
       expect(rules, contains('ONLY when the user asks for it'));
       expect(rules, contains('asks for a NEW\ndocument'));
       expect(rules, contains('a request one of them answered\nis closed'));
+      // A coding prompt goes to its own writer, never the agent's pen.
+      expect(rules, contains('call `write_coding_prompt`'));
+      expect(
+        rules,
+        contains('do not write the prompt with `write_document_version`'),
+      );
 
       for (final modelId in ['models/gemini-flash', 'qwen3.5-122b-a10b']) {
         final prompt = TaskAgentPromptBuilder.buildSystemPrompt(

@@ -15,6 +15,39 @@ import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 
 void main() {
+  group('taskDocumentChangeSummary', () {
+    TaskDocumentVersionEntry withLines({String? change, String? summary}) {
+      final version = taskDocumentVersionEntry(
+        author: TaskDocumentAuthor.agent,
+      );
+      return version.copyWith(
+        data: version.data.copyWith(changeSummary: change, summary: summary),
+      );
+    }
+
+    test('is the change line, trimmed, when the version has one', () {
+      expect(
+        taskDocumentChangeSummary(
+          withLines(change: ' Adds dates. ', summary: 'The whole brief.'),
+        ),
+        'Adds dates.',
+      );
+    });
+
+    test("falls back to a skill's summary of the whole text", () {
+      expect(
+        taskDocumentChangeSummary(
+          withLines(change: '  ', summary: ' Fix the roll-call. '),
+        ),
+        'Fix the roll-call.',
+      );
+    });
+
+    test('is null when the version carries neither', () {
+      expect(taskDocumentChangeSummary(withLines(summary: ' ')), isNull);
+    });
+  });
+
   setUpAll(registerAllFallbackValues);
 
   const taskId = 'task-1';

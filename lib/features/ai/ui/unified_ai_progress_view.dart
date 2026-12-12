@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/features/ai/helpers/generated_prompt_summary.dart';
 import 'package:lotti/features/ai/repository/ollama_inference_repository.dart';
 import 'package:lotti/features/ai/state/active_inference_controller.dart';
 import 'package:lotti/features/ai/state/consts.dart';
@@ -11,7 +12,6 @@ import 'package:lotti/features/ai/state/settings/ai_config_by_type_controller.da
 import 'package:lotti/features/ai/state/skill_trigger_providers.dart';
 import 'package:lotti/features/ai/state/unified_ai_controller.dart';
 import 'package:lotti/features/ai/ui/animation/ai_running_animation.dart';
-import 'package:lotti/features/ai/ui/generated_prompt_card.dart';
 import 'package:lotti/features/ai/ui/ollama_model_install_dialog.dart';
 import 'package:lotti/features/ai/ui/widgets/ai_error_display.dart';
 import 'package:lotti/features/ai/util/ai_error_utils.dart';
@@ -309,11 +309,7 @@ class _UnifiedAiProgressContentState
             promptConfig.aiResponseType == AiResponseType.imagePromptGeneration;
         String? extractedPrompt;
         if (isPromptGeneration && state.isNotEmpty) {
-          // Reuse static regex from GeneratedPromptCard to avoid duplication
-          final match = GeneratedPromptCard.promptSectionRegex.firstMatch(
-            state,
-          );
-          extractedPrompt = match?.group(1)?.trim() ?? state;
+          extractedPrompt = generatedPromptBody(state);
         }
 
         // Extract conditional strings for cleaner widget tree

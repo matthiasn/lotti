@@ -48,13 +48,6 @@ class GeneratedPromptCard extends StatefulWidget {
   /// because the voice lives in features ranked above this one.
   final Widget Function(String fullPrompt)? readAloud;
 
-  // Static regex patterns compiled once for performance.
-  // Public so they can be reused by other widgets (e.g., UnifiedAiProgressView).
-  static final promptSectionRegex = RegExp(
-    r'##\s*Prompt\s*\n+([\s\S]*)',
-    caseSensitive: false,
-  );
-
   @override
   State<GeneratedPromptCard> createState() => _GeneratedPromptCardState();
 }
@@ -142,15 +135,11 @@ class _GeneratedPromptCardState extends State<GeneratedPromptCard>
     // ## Prompt
     // <full prompt>
 
-    final promptMatch = GeneratedPromptCard.promptSectionRegex.firstMatch(
-      response,
-    );
-
     // Fallback: if no Summary section found, use first line as summary.
     // If no Prompt section found, use entire response as the prompt.
     // This handles malformed or non-standard AI responses gracefully.
     _summary = generatedPromptSummary(response);
-    _fullPrompt = promptMatch?.group(1)?.trim() ?? response;
+    _fullPrompt = generatedPromptBody(response);
   }
 
   void _toggleExpanded() {

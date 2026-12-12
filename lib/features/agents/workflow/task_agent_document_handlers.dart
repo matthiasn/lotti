@@ -193,4 +193,119 @@ extension TaskAgentDocumentHandlers on TaskAgentStrategy {
       _readDocumentVersions.remove(documentId);
     }
   }
+
+  /// Creates a coding prompt for `write_coding_prompt`: a dedicated call on
+  /// the profile's high-end model writes it with the built-in Coding Prompt
+  /// skill, from the agent's request and the full task context, and it is
+  /// stored at once as a new document of the task that carries the skill and
+  /// a summary of its text.
+  ///
+  /// Refused before anything is paid for when the title or request is
+  /// missing, a document of that title was created in this wake already, or
+  /// the profile has no high-end model — the agent tells the user then,
+  /// rather than writing the prompt itself. A failed model call is refused
+  /// too, and not retried: another attempt would be another charge.
+  Future<void> _handleWriteCodingPrompt(
+    Map<String, dynamic> args,
+    String callId,
+    ConversationManager manager,
+  ) async {
+    const tool = TaskAgentToolNames.writeCodingPrompt;
+    Future<void> refuse(String message) async {
+      await _recordActionMessage(toolName: tool, args: args);
+      manager.addToolResponse(toolCallId: callId, response: message);
+      await _recordToolResultMessage(toolName: tool, errorMessage: message);
+    }
+
+    final rawTitle = args['newTitle'];
+    final rawRequest = args['request'];
+    final newTitle = rawTitle is String ? rawTitle.trim() : '';
+    final request = rawRequest is String ? rawRequest.trim() : '';
+    if (newTitle.isEmpty || request.isEmpty) {
+      return refuse(
+        'ERROR: $tool requires "newTitle" and "request". Nothing was '
+        'written.',
+      );
+    }
+    final writtenKey = 'title:${newTitle.toLowerCase()}';
+    if (_writtenDocuments.contains(writtenKey)) {
+      return refuse(
+        'ERROR: you already created ${jsonEncode(newTitle)} in this wake. '
+        'Nothing was written.',
+      );
+    }
+    final runner = skillRunner;
+    final skill = findBuiltInSkill(skillPromptGenId);
+    if (runner == null || skill == null) {
+      return refuse('ERROR: $tool is not configured. Nothing was written.');
+    }
+    final resolved = profile;
+    if (resolved == null ||
+        resolved.thinkingHighEndModelId == null ||
+        resolved.thinkingHighEndProvider == null) {
+      return refuse(
+        "ERROR: this task's inference profile has no high-end thinking "
+        'model, which writes coding prompts. Do not write the prompt '
+        'yourself: tell the user, in your report, to choose a high-end '
+        'model in the profile. Nothing was written.',
+      );
+    }
+
+    // The version's id is known before the call, so its cost is attributed
+    // to the version it pays for.
+    final effectKey = 'document-write:${const Uuid().v4()}';
+    final versionId = MetadataService.deterministicId(
+      ChangeEffect(key: effectKey).entityInput(taskDocumentVersionEffectRole),
+    );
+    final SkillDocumentDraft draft;
+    try {
+      draft = await runner.generateTaskDocument(
+        skill: skill,
+        profile: resolved,
+        taskId: taskId,
+        request: request,
+        output: AiArtifactReference(
+          type: AiArtifactType.journalEntry,
+          id: versionId,
+        ),
+      );
+    } catch (error, stackTrace) {
+      _domainLogger.error(
+        LogDomain.agentWorkflow,
+        error,
+        stackTrace: stackTrace,
+        subDomain: 'TaskAgentStrategy',
+        message: 'Failed to write a coding prompt',
+      );
+      return refuse(
+        'ERROR: the coding prompt could not be written: the call that '
+        'writes it failed. Do not try again in this wake; tell the user in '
+        'your report. Nothing was written.',
+      );
+    }
+
+    final canonicalArgs = <String, dynamic>{
+      'newTitle': newTitle,
+      'markdown': draft.markdown,
+      'summary': ?draft.summary,
+      'skillId': skill.id,
+      'effectKey': effectKey,
+    };
+    final result = await executor.execute(
+      toolName: tool,
+      args: canonicalArgs,
+      targetEntityId: taskId,
+      resolveCategoryId: resolveCategoryId,
+      executeHandler: () => executeToolHandler(tool, canonicalArgs, manager),
+      readVectorClock: readVectorClock,
+    );
+    manager.addToolResponse(toolCallId: callId, response: result.output);
+    if (result.success) {
+      _writtenDocuments.add(writtenKey);
+      _recordSuccessfulMutation(
+        tool,
+        {...canonicalArgs}..remove('markdown'),
+      );
+    }
+  }
 }

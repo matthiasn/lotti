@@ -17622,6 +17622,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get taskDocumentsWrittenAsCodingPrompt => 'Coding-Prompt vom Agenten';
+
+  @override
   String get taskDocumentsWrittenByAgent => 'Vom Agenten geschrieben';
 
   @override

@@ -7263,6 +7263,7 @@
   "taskDocumentsTitle": "Documenten",
   "taskDocumentsTitleLabel": "Titel",
   "taskDocumentsVersion": "v{number}",
+  "taskDocumentsWrittenAsCodingPrompt": "Codeerprompt van de agent",
   "taskDocumentsWrittenByAgent": "Door de agent geschreven",
   "taskDocumentsWrittenByYou": "Door jou geschreven",
   "taskDueDateLabel": "Vervaldatum",

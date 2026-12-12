@@ -6645,6 +6645,7 @@
   "taskDocumentsTitle": "Documente",
   "taskDocumentsTitleLabel": "Titlu",
   "taskDocumentsVersion": "v{number}",
+  "taskDocumentsWrittenAsCodingPrompt": "Prompt de programare de la agent",
   "taskDocumentsWrittenByAgent": "Scris de agent",
   "taskDocumentsWrittenByYou": "Scris de dvs.",
   "taskDueDateLabel": "Data scadenței",

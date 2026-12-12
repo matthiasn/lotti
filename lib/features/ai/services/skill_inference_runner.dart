@@ -15,12 +15,14 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/logging_types.dart';
 import 'package:lotti/features/ai/helpers/automatic_image_analysis_trigger.dart';
 import 'package:lotti/features/ai/helpers/entity_state_helper.dart';
+import 'package:lotti/features/ai/helpers/generated_prompt_summary.dart';
 import 'package:lotti/features/ai/helpers/image_analysis_framing.dart';
 import 'package:lotti/features/ai/helpers/prompt_builder_helper.dart';
 import 'package:lotti/features/ai/helpers/skill_prompt_builder.dart';
 import 'package:lotti/features/ai/model/image_generation_error.dart';
 import 'package:lotti/features/ai/model/pull_request_context_source.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
+import 'package:lotti/features/ai/model/skill_document_draft.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/repository/ai_consumption_mapping.dart';
 import 'package:lotti/features/ai/repository/ai_input_repository.dart';
@@ -423,6 +425,27 @@ class SkillInferenceRunner {
     referenceImages: referenceImages,
     overrideModelId: overrideModelId,
     geminiThinkingMode: geminiThinkingMode,
+  );
+
+  /// Writes [skill]'s text for task [taskId] on [profile]'s high-end thinking
+  /// model and returns it unsaved, its usage attributed to [output]: the task
+  /// agent stores it as a document version.
+  ///
+  /// [request] is what the user asked for, framed by the task's context.
+  /// Throws a [StateError] when [profile] has no high-end model or the model
+  /// answers with nothing.
+  Future<SkillDocumentDraft> generateTaskDocument({
+    required AiConfigSkill skill,
+    required ResolvedProfile profile,
+    required String taskId,
+    required String request,
+    required AiArtifactReference output,
+  }) => _generateTaskDocument(
+    skill: skill,
+    profile: profile,
+    taskId: taskId,
+    request: request,
+    output: output,
   );
 
   /// Run skill-based image generation on a [JournalAudio] or [JournalEntry].

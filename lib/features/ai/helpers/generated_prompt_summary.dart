@@ -14,3 +14,16 @@ final RegExp generatedPromptSummarySection = RegExp(
 String generatedPromptSummary(String response) =>
     generatedPromptSummarySection.firstMatch(response)?.group(1)?.trim() ??
     response.split('\n').first.trim();
+
+/// The `## Prompt` section of a generated prompt, to its end.
+final RegExp _generatedPromptBodySection = RegExp(
+  r'##\s*Prompt\s*\n+([\s\S]*)',
+  caseSensitive: false,
+);
+
+/// The text a generated prompt is for — what gets copied: its `## Prompt`
+/// section, else the whole response, so a response that did not follow the
+/// format is still copied whole.
+String generatedPromptBody(String response) =>
+    _generatedPromptBodySection.firstMatch(response)?.group(1)?.trim() ??
+    response;
