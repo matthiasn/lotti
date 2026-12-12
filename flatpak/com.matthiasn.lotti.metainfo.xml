@@ -40,6 +40,15 @@
   <launchable type="desktop-id">com.matthiasn.lotti.desktop</launchable>
   <icon type="stock">com.matthiasn.lotti</icon>
   <releases>
+    <release version="1.1.129" date="2026-12-12">
+      <description>
+        <p>Changed: recordings take up less space in task timelines. Open a recording to preview six lines of transcript. Use Show more to read or edit the rest. Each AI summary and coding prompt opens separately from a single row.</p>
+        <p>Changed: project agents check blocked tasks first on large projects. They can look up more tasks and read individual briefings as needed. Task agents can also read long documents and related reports in smaller pieces.</p>
+        <p>Fixed: retrying a Daily OS capture could create a duplicate task. A retry now reuses the task already created for that capture item.</p>
+        <p>Fixed: tomorrow could land on the wrong day when clocks changed. Daily OS now uses the next calendar date and rejects impossible dates.</p>
+        <p>Fixed: system health reports could overwrite each other. Reports saved in the same second now stay separate, and a slow history refresh can no longer hide a newer report.</p>
+      </description>
+    </release>
     <release version="1.1.128" date="2026-12-11">
       <description>
         <p>Added: create a project right from a task's project picker. Type a name no project in the category has yet and the picker offers to create it: the new project takes the task's category and privacy, gets its project agent like any other, and the task is linked to it at once. Open it from the picker afterwards to refine its name, status or target date.</p>
