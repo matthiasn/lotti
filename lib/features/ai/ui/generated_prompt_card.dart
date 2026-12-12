@@ -177,23 +177,29 @@ class _GeneratedPromptCardState extends State<GeneratedPromptCard>
     }
   }
 
-  /// The header's icon buttons: the glyph inside one card inset on every
-  /// side ([AiResponseCard.actionExtent] square), with no minimum beyond it.
-  static ButtonStyle _headerButtonStyle(DsTokens tokens) =>
-      IconButton.styleFrom(
-        padding: EdgeInsets.all(tokens.spacing.step4),
-        minimumSize: Size.zero,
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      );
+  /// Keep the full horizontal target in the compact row while letting the
+  /// padded text set its height. Card headers use one card inset on each side.
+  static ButtonStyle _headerButtonStyle(
+    DsTokens tokens, {
+    bool compact = false,
+  }) => IconButton.styleFrom(
+    padding: EdgeInsets.symmetric(
+      horizontal: tokens.spacing.step4,
+      vertical: compact ? tokens.spacing.step3 : tokens.spacing.step4,
+    ),
+    minimumSize: Size.zero,
+    tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+  );
 
   @override
   Widget build(BuildContext context) {
     final tokens = context.designTokens;
     final ai = tokens.colors.aiCard;
     final bodyStyle = AiResponseCard.bodyStyle(context);
+    final compact = widget.compact && !_isExpanded;
     final copy = IconButton(
       icon: Icon(LottiIcons.copy, color: ai.accent, size: IconSizes.s),
-      style: _headerButtonStyle(tokens),
+      style: _headerButtonStyle(tokens, compact: compact),
       tooltip: _isImagePrompt
           ? context.messages.imagePromptGenerationCopyTooltip
           : context.messages.promptGenerationCopyTooltip,
@@ -202,7 +208,7 @@ class _GeneratedPromptCardState extends State<GeneratedPromptCard>
     final icon = _isImagePrompt
         ? AiResponseType.imagePromptGeneration.icon
         : AiResponseType.promptGeneration.icon;
-    if (widget.compact && !_isExpanded) {
+    if (compact) {
       return CompactAiResponseRow(
         icon: icon,
         label: _cardTitle(context),

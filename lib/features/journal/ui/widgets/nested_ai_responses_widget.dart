@@ -66,6 +66,9 @@ class _NestedAiResponsesWidgetState
   bool _receivedInitialResponses = false;
   bool _animateSection = false;
 
+  bool get _compact =>
+      widget.contextTaskId != null && widget.linkedFromEntity is JournalAudio;
+
   @override
   void initState() {
     super.initState();
@@ -159,7 +162,11 @@ class _NestedAiResponsesWidgetState
               key: ValueKey('nested-ai-response-${response.meta.id}'),
               animate: newlyArrived.contains(response.meta.id),
               child: Padding(
-                padding: EdgeInsets.only(top: tokens.spacing.cardItemSpacing),
+                padding: EdgeInsets.only(
+                  top: _compact
+                      ? tokens.spacing.step2
+                      : tokens.spacing.cardItemSpacing,
+                ),
                 child: _buildAiResponseCard(context, response),
               ),
             ),
@@ -198,9 +205,7 @@ class _NestedAiResponsesWidgetState
           response,
           fadeOut: false,
           collapsible: true,
-          compact:
-              widget.contextTaskId != null &&
-              widget.linkedFromEntity is JournalAudio,
+          compact: _compact,
           readAloud: (text) => TaskPromptReadAloudButton(
             taskId: widget.contextTaskId,
             sourceId: response.meta.id,

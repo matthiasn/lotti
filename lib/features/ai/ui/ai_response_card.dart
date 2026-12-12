@@ -183,18 +183,18 @@ class CompactAiResponseRow extends StatelessWidget {
       expanded: false,
       child: DsQuietInk(
         onTap: onOpen,
-        builder: (context, highlighted) => ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: TapTargets.compact),
-          child: Row(
-            spacing: tokens.spacing.step2,
-            children: [
-              Icon(
-                icon,
-                semanticLabel: label,
-                size: IconSizes.s,
-                color: ai.accent,
-              ),
-              Expanded(
+        builder: (context, highlighted) => Row(
+          spacing: tokens.spacing.step2,
+          children: [
+            Icon(
+              icon,
+              semanticLabel: label,
+              size: IconSizes.s,
+              color: ai.accent,
+            ),
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: tokens.spacing.step3),
                 child: Text(
                   line == null || line.isEmpty ? label : line,
                   maxLines: 1,
@@ -204,14 +204,14 @@ class CompactAiResponseRow extends StatelessWidget {
                   ),
                 ),
               ),
-              ?copyAction,
-              Icon(
-                LottiIcons.expand,
-                size: IconSizes.s,
-                color: highlighted ? ai.accent : ai.metaText,
-              ),
-            ],
-          ),
+            ),
+            ?copyAction,
+            Icon(
+              LottiIcons.expand,
+              size: IconSizes.s,
+              color: highlighted ? ai.accent : ai.metaText,
+            ),
+          ],
         ),
       ),
     );

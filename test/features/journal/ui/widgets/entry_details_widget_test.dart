@@ -4151,6 +4151,20 @@ void main() {
             1,
           );
         }
+        // The copy action must not make a prompt taller than its summary
+        // neighbour. Both rows grow with the text, with one small gap.
+        final summary = inside('s1', find.byType(CompactAiResponseRow));
+        final prompt = inside('p1', find.byType(CompactAiResponseRow));
+        final spacing = tester.element(summary).designTokens.spacing;
+        final line = tester.getSize(inside('s1', find.text('Decision 1')));
+        final rowHeight = line.height + 2 * spacing.step3;
+        expect(tester.getSize(summary).height, rowHeight);
+        expect(tester.getSize(prompt).height, rowHeight);
+        expect(
+          tester.getTopLeft(prompt).dy - tester.getBottomLeft(summary).dy,
+          spacing.step2,
+        );
+
         await tap(inside('s2', find.text('Decision 2')));
         expect(
           tester
