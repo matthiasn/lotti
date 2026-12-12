@@ -24,7 +24,4 @@ class DocumentModelUnavailable implements Exception {
   const new(this.problem);
 
   final DocumentModelProblem problem;
-
-  @override
-  String toString() => 'DocumentModelUnavailable(${problem.name})';
 }

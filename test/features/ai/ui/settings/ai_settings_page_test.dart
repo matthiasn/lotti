@@ -2235,6 +2235,29 @@ void main() {
       expect(find.text('Release notes'), findsOneWidget);
     });
 
+    testWidgets('a search nothing matches says so', (tester) async {
+      await pumpSkills(tester);
+
+      await tester.enterText(find.byType(TextField).first, 'zzz');
+      await tester.pump();
+      await settleTimers(tester);
+
+      expect(find.byType(DocumentSkillCard), findsNothing);
+      expect(find.text('No items found'), findsOneWidget);
+    });
+
+    testWidgets('Edit in the menu opens the skill', (tester) async {
+      await pumpSkills(tester);
+      await openMenu(tester, own.id);
+
+      await tester.tap(find.text('Edit'));
+      await tester.pumpAndSettle();
+
+      verify(
+        () => mockNavService.beamToNamed('/settings/ai/skill/${own.id}'),
+      ).called(1);
+    });
+
     testWidgets('tapping a card opens the skill by the id documents record', (
       tester,
     ) async {

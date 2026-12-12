@@ -200,6 +200,84 @@ void main() {
     ).called(1);
   });
 
+  testWidgets(
+    "clearing the skill's model writes with the profile's model again",
+    (tester) async {
+      final assigned = DocumentSkill(
+        skill: meeting.copyWith(
+          id: documentSkillCustomizationId(meeting.id),
+          preferredModelId: writer.id,
+        ),
+        defaultSkill: meeting,
+      );
+      await pumpPage(tester, skillId: documentSkillMeetingSummaryId);
+      skills.add([assigned]);
+      await tester.pump();
+      await tester.pump();
+
+      await tester.tap(find.byIcon(LottiIcons.close));
+      await tester.pump();
+      expect(find.text('Writer Pro'), findsNothing);
+
+      await tester.tap(saveButton(enabled: true));
+      await tester.pumpAndSettle();
+
+      verify(
+        () => library.save(
+          assigned,
+          name: any(named: 'name'),
+          description: any(named: 'description'),
+          instructions: any(named: 'instructions'),
+          preferredModelId: null,
+        ),
+      ).called(1);
+    },
+  );
+
+  for (final (label, leave) in <(String, Finder Function())>[
+    ('Cancel', () => find.text('Cancel')),
+    ('the back arrow', () => find.byIcon(LottiIcons.back)),
+  ]) {
+    testWidgets('$label leaves without saving', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 1400));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(
+          Builder(
+            builder: (context) => TextButton(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => const DocumentSkillEditPage(),
+                ),
+              ),
+              child: const Text('open'),
+            ),
+          ),
+          overrides: [
+            documentSkillLibraryProvider.overrideWithValue(library),
+            aiConfigRepositoryProvider.overrideWithValue(repository),
+          ],
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await type(tester, DocumentSkillEditKeys.name, 'Haiku');
+
+      await tester.tap(leave());
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DocumentSkillEditPage), findsNothing);
+      verifyNever(
+        () => library.create(
+          name: any(named: 'name'),
+          description: any(named: 'description'),
+          instructions: any(named: 'instructions'),
+          preferredModelId: any(named: 'preferredModelId'),
+        ),
+      );
+    });
+  }
+
   testWidgets('a new skill needs a name before it is created', (tester) async {
     await pumpPage(tester);
 
