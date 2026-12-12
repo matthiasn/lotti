@@ -303,6 +303,15 @@ class TaskToolDispatcher {
           effect: effect,
         );
 
+      case TaskAgentToolNames.writeCodingPrompt:
+        return applyDocumentVersion(
+          source: taskDocuments,
+          taskId: taskId,
+          args: normalizedArgs,
+          effect: effect,
+          generated: true,
+        );
+
       case TaskAgentToolNames.createTimeEntry:
         return handleCreateTimeEntry(normalizedArgs, taskId, effect: effect);
 

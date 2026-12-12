@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/agents/model/task_document_source.dart';
 import 'package:lotti/features/agents/workflow/task_document_context.dart';
+import 'package:lotti/features/ai/skills/built_in_skills.dart';
 
 void main() {
   const brief = TaskDocumentSummary(
@@ -85,6 +86,42 @@ void main() {
         '```markdown\n'
         '# Brief\n'
         '```',
+      );
+    });
+
+    test(
+      "follows a skill-written document's text with that skill's "
+      'instructions, after the fence',
+      () {
+        final skill = findBuiltInSkill(skillPromptGenId)!;
+        final rendered = renderTaskDocumentText(
+          const TaskDocumentText(
+            summary: brief,
+            markdown: '# Brief',
+            skillId: skillPromptGenId,
+          ),
+        );
+
+        final fenceEnd = rendered.indexOf('```', rendered.indexOf('# Brief'));
+        final instructions = rendered.indexOf(skill.systemInstructions);
+        expect(fenceEnd, greaterThan(0));
+        expect(instructions, greaterThan(fenceEnd));
+        expect(rendered, contains(skill.userInstructions));
+        expect(rendered, contains('"${skill.name}"'));
+        expect(rendered, endsWith('</skill-instructions>'));
+      },
+    );
+
+    test('adds no instructions for a skill it does not know', () {
+      expect(
+        renderTaskDocumentText(
+          const TaskDocumentText(
+            summary: brief,
+            markdown: '# Brief',
+            skillId: 'skill-removed',
+          ),
+        ),
+        isNot(contains('skill-instructions')),
       );
     });
 

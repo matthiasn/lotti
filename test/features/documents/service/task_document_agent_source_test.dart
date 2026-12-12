@@ -10,6 +10,8 @@ import '../../../helpers/real_journal_persistence.dart';
 import '../../../test_data/test_data.dart';
 
 void main() {
+  // The harness fakes the documents path through the binding's messenger.
+  TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(registerAllFallbackValues);
 
   final harness = RealJournalPersistence();
@@ -133,6 +135,42 @@ void main() {
       expect(current.data.author, TaskDocumentAuthor.agent);
       expect(current.data.changeSummary, 'Tightens the tone.');
       expect(current.data.changeEffectKey, 'change-set-1:0');
+    },
+  );
+
+  test(
+    'a skill-drafted document keeps its summary and skill; reading it names '
+    "the skill, and the agent's revision keeps the skill but not the summary",
+    () async {
+      final created = await source.apply(
+        taskId: taskId,
+        markdown: 'You are fixing the sync stall.',
+        newTitle: 'Sync fix prompt',
+        summary: 'Fix the sync stall.',
+        skillId: 'skill-prompt-gen-001',
+        documentUuidV5Input: 'own:task-document',
+        versionUuidV5Input: 'own:task-document-version',
+      );
+      final first = created as TaskDocumentApplied;
+      final version = await repository.version(first.versionId);
+      expect(version!.data.summary, 'Fix the sync stall.');
+      expect(version.data.skillId, 'skill-prompt-gen-001');
+
+      final text = await source.read(
+        taskId: taskId,
+        documentId: first.documentId,
+      );
+      expect(text!.skillId, 'skill-prompt-gen-001');
+
+      final revised = await apply(
+        documentId: first.documentId,
+        baseVersionId: first.versionId,
+      );
+      final next = await repository.version(
+        (revised as TaskDocumentApplied).versionId,
+      );
+      expect(next!.data.skillId, 'skill-prompt-gen-001');
+      expect(next.data.summary, isNull);
     },
   );
 
@@ -269,6 +307,8 @@ class _WritesWith extends TaskDocumentRepository {
     String? changeSummary,
     String? changeEffectKey,
     String? restoredFromVersionId,
+    String? summary,
+    String? skillId,
     String? uuidV5Input,
   }) async => (status: status, version: null);
 }

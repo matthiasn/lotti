@@ -976,7 +976,7 @@ of the payload.
 | `resolve_attention_request` | this agent holds no active attention claim on the task |
 | `get_category_projects`, `set_task_project` | the task's category has no projects, or the workflow has no `ProjectRepository` |
 | `get_unlinked_pull_requests`, `link_pull_request` | the task's category names no GitHub repository, this device holds no token, or the workflow has no `PullRequestLinkSource` (`canListFor`, local reads only) |
-| `read_document`, `write_document_version` | the workflow has no `TaskDocumentSource` — the documents feature is not wired (`hasDocumentSource`) |
+| `read_document`, `write_document_version`, `write_coding_prompt` | the workflow has no `TaskDocumentSource` — the documents feature is not wired (`hasDocumentSource`) |
 | `read_document` | the task holds no document (`hasDocuments`); the write stays offered, since it can create the first |
 | `refresh_pull_requests` | the task links no pull request, or the workflow has no `PullRequestContextSource`. A merged one keeps it offered: the wake's own refresh may have timed out and shown it as not refreshed, then stored it as merged in the background before the facts were read |
 | `find_related_tasks` | search by meaning cannot run on this device (`hasRelatedTaskSearch`) |
@@ -1048,8 +1048,12 @@ oldest part of the log with a summary and those entries are not read again
 ([memory and compaction](memory-and-compaction.md)); this is how the agent
 reads one when the summary states it too briefly to act on.
 
-Three run immediately but route through `AgentToolExecutor` → `TaskToolDispatcher`:
+Four run immediately but route through `AgentToolExecutor` → `TaskToolDispatcher`:
 
+- `write_coding_prompt` — has the Coding Prompt skill write a new document
+  from the user's request, as one call on the profile's high-end model, then
+  writes it like `write_document_version` ([Task documents](#task-documents),
+  ADR 0185).
 - `write_document_version` — writes a version of one of the task's documents,
   after the strategy's own checks ([Task documents](#task-documents)). It is
   the one immediate tool that changes what the user reads, which is why it is
@@ -1415,6 +1419,18 @@ themselves (ADR 0167).
   it. A write the document refuses because it moved on meanwhile tells the
   agent to read again, and the read is required again before another try.
   A successful write is recorded among the wake's mutations without its
+  text.
+- **`write_coding_prompt {newTitle, request}`** never carries text: the
+  strategy (`_handleWriteCodingPrompt`) refuses it without both arguments,
+  for a title already created in this wake, without a skill runner, or when
+  the profile names no high-end thinking model — before anything is paid
+  for. Otherwise it derives the version's id from a key of its own,
+  attributes the skill call to it (`SkillInferenceRunner.generateTaskDocument`),
+  and runs the write with the skill's id and summary through the executor
+  and dispatcher, which applies it with `applyDocumentVersion(generated:
+  true)`. A failed call is logged and refused for the rest of the wake. A
+  later revision is an ordinary `write_document_version`; `read_document`
+  of a skill-written version returns the skill's instructions after the
   text.
 - **Only when asked.** The system prompt's `## Documents` rules and the tool
   description say so: a request in a note, voice note or chat message, never

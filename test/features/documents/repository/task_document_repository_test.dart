@@ -73,6 +73,8 @@ class _RacingPersistenceLogic extends PersistenceLogic {
 }
 
 void main() {
+  // The harness fakes the documents path through the binding's messenger.
+  TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(registerAllFallbackValues);
 
   final harness = RealJournalPersistence();
@@ -238,6 +240,43 @@ void main() {
   });
 
   group('writeVersion', () {
+    test(
+      "a hand edit of a skill's version keeps the skill but not its summary, "
+      'and an explicit skill wins',
+      () async {
+        final document = (await repository.create(
+          taskId: taskId,
+          title: 'Sync fix prompt',
+        ))!;
+        final first = (await repository.writeVersion(
+          documentId: document.id,
+          markdown: 'Generated.',
+          author: TaskDocumentAuthor.agent,
+          baseVersionId: null,
+          summary: 'What it is.',
+          skillId: 'skill-a',
+        )).version!;
+        expect(first.data.summary, 'What it is.');
+
+        final edited = (await repository.writeVersion(
+          documentId: document.id,
+          markdown: 'Edited by hand.',
+          author: TaskDocumentAuthor.user,
+          baseVersionId: first.id,
+        )).version!;
+        expect(edited.data.skillId, 'skill-a');
+        expect(edited.data.summary, isNull);
+
+        final restyled = (await repository.writeVersion(
+          documentId: document.id,
+          markdown: 'Rewritten.',
+          author: TaskDocumentAuthor.agent,
+          baseVersionId: edited.id,
+          skillId: 'skill-b',
+        )).version!;
+        expect(restyled.data.skillId, 'skill-b');
+      },
+    );
     test(
       'writes a first version and points the document at it, with its '
       'author and provenance',

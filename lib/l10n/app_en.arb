@@ -11417,6 +11417,10 @@
       }
     }
   },
+  "taskDocumentsWrittenAsCodingPrompt": "Coding prompt by the agent",
+  "@taskDocumentsWrittenAsCodingPrompt": {
+    "description": "Who wrote a document version: the task agent, through the Coding Prompt writing skill."
+  },
   "taskDocumentsWrittenByAgent": "Written by the agent",
   "@taskDocumentsWrittenByAgent": {
     "description": "Who wrote a document version: the task agent."

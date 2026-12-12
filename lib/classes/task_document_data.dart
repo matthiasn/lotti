@@ -93,6 +93,16 @@ abstract class TaskDocumentVersionData with _$TaskDocumentVersionData {
 
     /// For a restore, the older version whose text this repeats.
     String? restoredFromVersionId,
+
+    /// What the whole text is, in a sentence or two, unlike
+    /// [changeSummary], which says what changed. Set when a skill wrote the
+    /// version; null otherwise.
+    String? summary,
+
+    /// The writing skill whose instructions the text follows
+    /// (`AiConfigSkill.id`): set on the version a skill wrote and carried to
+    /// the agent's revisions of it, so they keep to the same instructions.
+    String? skillId,
   }) = _TaskDocumentVersionData;
 
   factory fromJson(Map<String, dynamic> json) =>

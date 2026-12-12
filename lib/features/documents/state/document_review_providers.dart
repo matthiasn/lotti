@@ -6,14 +6,16 @@ import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:meta/meta.dart';
 
-/// [version]'s own line on what it changes, trimmed; null when it carries
-/// none, or only blanks. The one reading of it — the page's notice shows it
+/// [version]'s own line on what it changes, trimmed — else, for a version a
+/// writing skill drafted, its summary of the whole text; null when it carries
+/// neither, or only blanks. The one reading of it — the page's notice shows it
 /// straight from the version on show, without waiting for a review to load.
-String? taskDocumentChangeSummary(TaskDocumentVersionEntry version) =>
-    switch (version.data.changeSummary) {
-      final String summary when summary.trim().isNotEmpty => summary.trim(),
-      _ => null,
-    };
+String? taskDocumentChangeSummary(TaskDocumentVersionEntry version) {
+  for (final line in [version.data.changeSummary, version.data.summary]) {
+    if (line != null && line.trim().isNotEmpty) return line.trim();
+  }
+  return null;
+}
 
 /// Which version of which document a review is of: the review shows what
 /// that version changed, against the version it was written over.

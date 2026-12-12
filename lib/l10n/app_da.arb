@@ -7264,6 +7264,7 @@
   "taskDocumentsTitle": "Dokumenter",
   "taskDocumentsTitleLabel": "Titel",
   "taskDocumentsVersion": "v{number}",
+  "taskDocumentsWrittenAsCodingPrompt": "Kodningsprompt fra agenten",
   "taskDocumentsWrittenByAgent": "Skrevet af agenten",
   "taskDocumentsWrittenByYou": "Skrevet af dig",
   "taskDueDateLabel": "Forfaldsdato",

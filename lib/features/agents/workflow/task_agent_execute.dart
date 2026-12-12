@@ -454,6 +454,7 @@ extension TaskAgentExecute on TaskAgentWorkflow {
           inlineEvents: decisionEventsFromLedger(ledger.resolved),
         ),
         documents: documents,
+        profile: resolvedProfile,
         priorObservationTexts: [
           for (final observation in journalObservations) observation.text,
         ],

@@ -18,6 +18,7 @@ import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/repository/ai_input_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai/repository/vector_search_repository.dart';
+import 'package:lotti/features/ai/services/skill_inference_runner.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/ai/state/pull_request_context_source_provider.dart';
 import 'package:lotti/features/labels/repository/labels_repository.dart';
@@ -128,6 +129,7 @@ TaskAgentWorkflow taskAgentWorkflow(Ref ref) {
     pullRequestContextService: ref.watch(pullRequestContextSourceProvider),
     pullRequestLinks: ref.watch(pullRequestLinkSourceProvider),
     taskDocuments: ref.watch(taskDocumentSourceProvider),
+    skillRunner: ref.watch(skillInferenceRunnerProvider),
     changeSetNotificationService: notificationService,
     inputCaptureService: AgentInputCaptureService(
       syncService: ref.watch(agentSyncServiceProvider),

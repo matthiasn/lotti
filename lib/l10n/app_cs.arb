@@ -6652,6 +6652,7 @@
   "taskDocumentsTitle": "Dokumenty",
   "taskDocumentsTitleLabel": "Název",
   "taskDocumentsVersion": "v{number}",
+  "taskDocumentsWrittenAsCodingPrompt": "Prompt pro programování od agenta",
   "taskDocumentsWrittenByAgent": "Napsáno agentem",
   "taskDocumentsWrittenByYou": "Napsáno tebou",
   "taskDueDateLabel": "Datum splnění",

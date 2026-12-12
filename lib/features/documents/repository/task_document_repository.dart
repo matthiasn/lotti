@@ -155,7 +155,11 @@ class TaskDocumentRepository {
   /// peer may have written the same derived row and shown it, and a deletion
   /// wins over every copy (#5255).
   ///
-  /// [author] and the provenance fields are stored on the version as given.
+  /// [author], the provenance fields and [summary] are stored on the version
+  /// as given. [skillId] too; without one the version keeps its base's, so a
+  /// document a skill wrote stays that skill's through every later edit, by
+  /// hand or by the agent. The summary is not carried: it described the
+  /// text before.
   ///
   /// [uuidV5Input] derives the version's id, so a write from task chat applied
   /// twice — on two devices, or again after a crash — writes one version
@@ -175,6 +179,8 @@ class TaskDocumentRepository {
     String? changeSummary,
     String? changeEffectKey,
     String? restoredFromVersionId,
+    String? summary,
+    String? skillId,
     String? uuidV5Input,
   }) async {
     TaskDocumentVersionEntry? existing;
@@ -197,6 +203,11 @@ class TaskDocumentRepository {
       return _result(TaskDocumentWriteStatus.stale);
     }
 
+    final inheritedSkillId =
+        skillId ??
+        (existing != null || base == null
+            ? null
+            : (await this.version(base))?.data.skillId);
     final version =
         existing ??
         TaskDocumentVersionEntry(
@@ -214,6 +225,8 @@ class TaskDocumentRepository {
             changeSummary: changeSummary,
             changeEffectKey: changeEffectKey,
             restoredFromVersionId: restoredFromVersionId,
+            summary: summary,
+            skillId: inheritedSkillId,
           ),
         );
     if (existing == null) {

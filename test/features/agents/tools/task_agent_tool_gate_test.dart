@@ -179,7 +179,7 @@ void main() {
       );
     });
 
-    test('hides both document tools where the documents feature is not '
+    test('hides every document tool where the documents feature is not '
         'wired', () {
       expect(
         visibleTaskAgentToolNames(TaskAgentWakeFacts.permissive).difference(
@@ -190,6 +190,7 @@ void main() {
         {
           TaskAgentToolNames.readDocument,
           TaskAgentToolNames.writeDocumentVersion,
+          TaskAgentToolNames.writeCodingPrompt,
         },
       );
     });

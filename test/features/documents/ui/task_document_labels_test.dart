@@ -33,6 +33,33 @@ void main() {
     );
   });
 
+  test(
+    "an agent's coding prompt is named by its skill; a hand edit of it is "
+    "still the user's",
+    () {
+      final prompt = taskDocumentVersionEntry(author: TaskDocumentAuthor.agent);
+      expect(
+        taskDocumentAuthorship(
+          messages,
+          prompt.copyWith(
+            data: prompt.data.copyWith(skillId: 'skill-prompt-gen-001'),
+          ),
+        ),
+        'Coding prompt by the agent',
+      );
+      final edited = taskDocumentVersionEntry(number: 2);
+      expect(
+        taskDocumentAuthorship(
+          messages,
+          edited.copyWith(
+            data: edited.data.copyWith(skillId: 'skill-prompt-gen-001'),
+          ),
+        ),
+        'Written by you',
+      );
+    },
+  );
+
   test('the author line is who wrote it and its age, without its number', () {
     expect(
       taskDocumentAuthorLine(

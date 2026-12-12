@@ -34,12 +34,17 @@ class TaskDocumentText {
   const new({
     required this.summary,
     required this.markdown,
+    this.skillId,
   });
 
   final TaskDocumentSummary summary;
 
   /// Empty for a document with no version yet.
   final String markdown;
+
+  /// The writing skill the text follows, when a skill wrote the document;
+  /// its instructions go along with the text so a revision keeps to them.
+  final String? skillId;
 }
 
 /// What writing an agent's version of a document came to.
@@ -102,7 +107,8 @@ abstract interface class TaskDocumentSource {
   /// The version is written over [baseVersionId], the one the agent read,
   /// and only while the document still shows it. The two inputs derive the
   /// ids of what this creates, so applying the same write twice writes once
-  /// ([TaskDocumentApplied] either way).
+  /// ([TaskDocumentApplied] either way). [summary] and [skillId] are set on
+  /// a version a writing skill drafted.
   Future<TaskDocumentApplyOutcome> apply({
     required String taskId,
     required String markdown,
@@ -113,5 +119,7 @@ abstract interface class TaskDocumentSource {
     String? baseVersionId,
     String? changeSummary,
     String? changeEffectKey,
+    String? summary,
+    String? skillId,
   });
 }

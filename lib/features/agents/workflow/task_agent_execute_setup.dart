@@ -208,6 +208,7 @@ extension _TaskAgentExecuteSetup on TaskAgentWorkflow {
     RelatedTaskLookup? relatedTasks,
     AgentMemoryRecall? memoryRecall,
     List<TaskDocumentSummary> documents = const [],
+    ResolvedProfile? profile,
     List<String> priorObservationTexts = const [],
   }) {
     final pendingSets = ledger.pendingSets;
@@ -369,6 +370,8 @@ extension _TaskAgentExecuteSetup on TaskAgentWorkflow {
       },
       // The task's documents as listed, and the reader for `read_document`.
       taskDocuments: documents,
+      skillRunner: skillRunner,
+      profile: profile,
       readTaskDocument: switch (taskDocuments) {
         final TaskDocumentSource source => (documentId) => source.read(
           taskId: taskId,

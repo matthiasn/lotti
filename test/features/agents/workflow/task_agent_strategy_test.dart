@@ -5,6 +5,8 @@ import 'package:glados/glados.dart' as glados;
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/agent_report_section.dart';
+import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/database/logging_types.dart';
 import 'package:lotti/features/agents/memory/agent_memory_recall.dart';
@@ -13,18 +15,26 @@ import 'package:lotti/features/agents/model/task_document_source.dart';
 import 'package:lotti/features/agents/service/suggestion_retraction_service.dart';
 import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
+import 'package:lotti/features/agents/tools/change_effect.dart';
 import 'package:lotti/features/agents/tools/task_agent_staged_tool_exposure.dart';
 import 'package:lotti/features/agents/workflow/change_proposal_filter.dart';
 import 'package:lotti/features/agents/workflow/change_set_builder.dart';
 import 'package:lotti/features/agents/workflow/related_task_lookup.dart';
 import 'package:lotti/features/agents/workflow/task_agent_strategy.dart';
+import 'package:lotti/features/agents/workflow/task_document_tool_handler.dart';
 import 'package:lotti/features/agents/workflow/task_project_options.dart';
 import 'package:lotti/features/agents/workflow/task_pull_request_candidates.dart';
 import 'package:lotti/features/ai/conversation/conversation_manager.dart';
+import 'package:lotti/features/ai/model/resolved_profile.dart';
+import 'package:lotti/features/ai/model/skill_document_draft.dart';
+import 'package:lotti/features/ai/services/skill_inference_runner.dart';
+import 'package:lotti/features/ai/skills/built_in_skills.dart';
+import 'package:lotti/logic/services/metadata_service.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:openai_dart/openai_dart.dart';
 
+import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../test_utils.dart';
 
@@ -183,6 +193,8 @@ ToolCall _toolCall({
   Future<String> Function()? refreshLinkedPullRequests,
   List<TaskDocumentSummary> taskDocuments = const [],
   Future<TaskDocumentText?> Function(String documentId)? readTaskDocument,
+  SkillInferenceRunner? skillRunner,
+  ResolvedProfile? profile,
   Future<void> Function()? flushChangeSet,
   TaskAgentStagedToolExposure? stagedToolExposure,
   DomainLogger? domainLogger,
@@ -236,6 +248,8 @@ ToolCall _toolCall({
     refreshLinkedPullRequests: refreshLinkedPullRequests,
     taskDocuments: taskDocuments,
     readTaskDocument: readTaskDocument,
+    skillRunner: skillRunner,
+    profile: profile,
     flushChangeSet: flushChangeSet,
     stagedToolExposure: stagedToolExposure,
     priorObservationTexts: priorObservationTexts,
@@ -3602,6 +3616,254 @@ void main() {
             'Error: refresh_pull_requests is not available.',
           );
         });
+      });
+
+      group('write_coding_prompt', () {
+        late MockSkillInferenceRunner runner;
+        late List<Map<String, dynamic>> written;
+        late List<(String, Map<String, dynamic>)> handled;
+        final highEnd = ResolvedProfile(
+          thinkingModelId: 'models/thinking',
+          thinkingProvider: testInferenceProvider(),
+          thinkingHighEndModelId: 'models/high-end',
+          thinkingHighEndProvider: testInferenceProvider(id: 'p-high-end'),
+        );
+
+        setUpAll(registerAllFallbackValues);
+
+        setUp(() {
+          runner = MockSkillInferenceRunner();
+          written = [];
+          handled = [];
+          when(
+            () => mockExecutor.execute(
+              toolName: 'write_coding_prompt',
+              args: any(named: 'args'),
+              targetEntityId: any(named: 'targetEntityId'),
+              resolveCategoryId: any(named: 'resolveCategoryId'),
+              executeHandler: any(named: 'executeHandler'),
+              readVectorClock: any(named: 'readVectorClock'),
+            ),
+          ).thenAnswer((invocation) async {
+            written.add(
+              invocation.namedArguments[#args] as Map<String, dynamic>,
+            );
+            // As the real executor does: the write runs through the handler.
+            await (invocation.namedArguments[#executeHandler] as Function)();
+            return const ToolExecutionResult(
+              success: true,
+              output: 'Document `doc-9` now shows this version.',
+              mutatedEntityId: 'doc-9',
+            );
+          });
+          when(
+            () => runner.generateTaskDocument(
+              skill: any(named: 'skill'),
+              profile: any(named: 'profile'),
+              taskId: any(named: 'taskId'),
+              request: any(named: 'request'),
+              output: any(named: 'output'),
+            ),
+          ).thenAnswer(
+            (_) async => const SkillDocumentDraft(
+              markdown: 'You are fixing the sync stall.',
+              summary: 'Fix the sync stall.',
+            ),
+          );
+        });
+
+        TaskAgentStrategy bench({
+          ResolvedProfile? profile,
+          bool withRunner = true,
+          DomainLogger? logger,
+        }) => _createStrategy(
+          executor: mockExecutor,
+          syncService: mockSyncService,
+          skillRunner: withRunner ? runner : null,
+          profile: profile,
+          domainLogger: logger,
+          executeToolHandler: (toolName, args, _) async {
+            handled.add((toolName, args));
+            return const ToolExecutionResult(success: true, output: 'ok');
+          },
+        ).strategy;
+
+        Future<void> ask(
+          TaskAgentStrategy strategy,
+          Map<String, dynamic> args, {
+          String id = 'call-1',
+        }) => strategy.processToolCalls(
+          toolCalls: [call('write_coding_prompt', args, id: id)],
+          manager: mockManager,
+        );
+
+        const request = {
+          'newTitle': ' Sync fix prompt ',
+          'request': ' Describe the sync stall and its acceptance tests. ',
+        };
+
+        void expectNoCall() => verifyNever(
+          () => runner.generateTaskDocument(
+            skill: any(named: 'skill'),
+            profile: any(named: 'profile'),
+            taskId: any(named: 'taskId'),
+            request: any(named: 'request'),
+            output: any(named: 'output'),
+          ),
+        );
+
+        test(
+          "writes the prompt with the Coding Prompt skill on the profile's "
+          'high-end model and stores it as a new document carrying the '
+          'skill and summary, the cost attributed to that version',
+          () async {
+            final strategy = bench(profile: highEnd);
+
+            await ask(strategy, request);
+
+            final captured = verify(
+              () => runner.generateTaskDocument(
+                skill: captureAny(named: 'skill'),
+                profile: captureAny(named: 'profile'),
+                taskId: 'task-001',
+                request: captureAny(named: 'request'),
+                output: captureAny(named: 'output'),
+              ),
+            ).captured;
+            expect((captured[0] as AiConfigSkill).id, skillPromptGenId);
+            expect(captured[1], highEnd);
+            expect(
+              captured[2],
+              'Describe the sync stall and its acceptance tests.',
+            );
+            final args = written.single;
+            final effectKey = args['effectKey'] as String;
+            // The executor's handler writes exactly what it was asked to.
+            expect(handled.single.$1, 'write_coding_prompt');
+            expect(handled.single.$2, same(args));
+            expect(
+              captured[3],
+              AiArtifactReference(
+                type: AiArtifactType.journalEntry,
+                id: MetadataService.deterministicId(
+                  ChangeEffect(
+                    key: effectKey,
+                  ).entityInput(taskDocumentVersionEffectRole),
+                ),
+              ),
+            );
+            expect(args, {
+              'newTitle': 'Sync fix prompt',
+              'markdown': 'You are fixing the sync stall.',
+              'summary': 'Fix the sync stall.',
+              'skillId': skillPromptGenId,
+              'effectKey': effectKey,
+            });
+            expect(
+              responseTo('call-1'),
+              'Document `doc-9` now shows this version.',
+            );
+            final mutation = strategy.extractSuccessfulMutations().single;
+            expect(mutation.toolName, 'write_coding_prompt');
+            expect(mutation.arguments, isNot(contains('markdown')));
+          },
+        );
+
+        test(
+          'refuses, without paying for a call, when the profile has no '
+          'high-end model — the agent tells the user instead of writing it',
+          () async {
+            final strategy = bench(
+              profile: ResolvedProfile(
+                thinkingModelId: 'models/thinking',
+                thinkingProvider: testInferenceProvider(),
+              ),
+            );
+
+            await ask(strategy, request);
+
+            expectNoCall();
+            expect(written, isEmpty);
+            final response = responseTo('call-1');
+            expect(response, contains('no high-end thinking'));
+            expect(response, contains('Do not write the prompt'));
+          },
+        );
+
+        test('refuses when no runner is wired', () async {
+          await ask(bench(profile: highEnd, withRunner: false), request);
+
+          expect(written, isEmpty);
+          expect(responseTo('call-1'), contains('is not configured'));
+        });
+
+        test('refuses a call without a request or a title', () async {
+          final strategy = bench(profile: highEnd);
+
+          await ask(strategy, {'newTitle': 'Prompt', 'request': ' '});
+
+          expectNoCall();
+          expect(written, isEmpty);
+          expect(responseTo('call-1'), contains('requires "newTitle"'));
+        });
+
+        test(
+          'a failed call writes nothing, is logged with its stack trace, '
+          'and tells the agent not to try again',
+          () async {
+            final logger = MockDomainLogger();
+            when(
+              () => runner.generateTaskDocument(
+                skill: any(named: 'skill'),
+                profile: any(named: 'profile'),
+                taskId: any(named: 'taskId'),
+                request: any(named: 'request'),
+                output: any(named: 'output'),
+              ),
+            ).thenAnswer((_) async => throw StateError('model down'));
+            final strategy = bench(profile: highEnd, logger: logger);
+
+            await ask(strategy, request);
+
+            expect(written, isEmpty);
+            expect(responseTo('call-1'), contains('Do not try again'));
+            verify(
+              () => logger.error(
+                LogDomain.agentWorkflow,
+                any(),
+                stackTrace: any(named: 'stackTrace', that: isNotNull),
+                subDomain: 'TaskAgentStrategy',
+                message: 'Failed to write a coding prompt',
+              ),
+            ).called(1);
+          },
+        );
+
+        test(
+          'creates one document per title in a wake: a second call for the '
+          'same title is refused before a second charge',
+          () async {
+            final strategy = bench(profile: highEnd);
+
+            await ask(strategy, request);
+            await ask(strategy, {
+              'newTitle': 'SYNC FIX PROMPT',
+              'request': 'Again.',
+            }, id: 'call-2');
+
+            verify(
+              () => runner.generateTaskDocument(
+                skill: any(named: 'skill'),
+                profile: any(named: 'profile'),
+                taskId: any(named: 'taskId'),
+                request: any(named: 'request'),
+                output: any(named: 'output'),
+              ),
+            ).called(1);
+            expect(written, hasLength(1));
+            expect(responseTo('call-2'), contains('already created'));
+          },
+        );
       });
 
       group('document tools', () {

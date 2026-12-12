@@ -35,6 +35,7 @@ class TaskDocumentAgentSource implements TaskDocumentSource {
     return TaskDocumentText(
       summary: _summaryOf(document),
       markdown: version?.data.markdown ?? '',
+      skillId: version?.data.skillId,
     );
   }
 
@@ -49,6 +50,8 @@ class TaskDocumentAgentSource implements TaskDocumentSource {
     String? baseVersionId,
     String? changeSummary,
     String? changeEffectKey,
+    String? summary,
+    String? skillId,
   }) async {
     final String targetId;
     var base = baseVersionId;
@@ -91,6 +94,8 @@ class TaskDocumentAgentSource implements TaskDocumentSource {
       baseVersionId: base,
       changeSummary: changeSummary,
       changeEffectKey: changeEffectKey,
+      summary: summary,
+      skillId: skillId,
       uuidV5Input: versionUuidV5Input,
     );
     return switch (result.status) {

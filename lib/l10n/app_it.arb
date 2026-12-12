@@ -7264,6 +7264,7 @@
   "taskDocumentsTitle": "Documenti",
   "taskDocumentsTitleLabel": "Titolo",
   "taskDocumentsVersion": "v{number}",
+  "taskDocumentsWrittenAsCodingPrompt": "Prompt di programmazione dall'agente",
   "taskDocumentsWrittenByAgent": "Scritto dall'agente",
   "taskDocumentsWrittenByYou": "Scritto da te",
   "taskDueDateLabel": "Data di scadenza",

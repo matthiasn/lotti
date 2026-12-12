@@ -63,6 +63,7 @@ import 'package:lotti/features/ai/conversation/conversation_repository.dart';
 import 'package:lotti/features/ai/database/embedding_store.dart';
 import 'package:lotti/features/ai/model/inference_usage.dart';
 import 'package:lotti/features/ai/model/pull_request_context_source.dart';
+import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/on_device_embedding/on_device_embedding_repository.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/repository/ai_input_repository.dart';
@@ -71,6 +72,7 @@ import 'package:lotti/features/ai/repository/cloud_inference_wrapper.dart';
 import 'package:lotti/features/ai/repository/related_task_finder.dart';
 import 'package:lotti/features/ai/repository/vector_search_repository.dart';
 import 'package:lotti/features/ai/service/embedding_processor.dart';
+import 'package:lotti/features/ai/services/skill_inference_runner.dart';
 import 'package:lotti/features/ai/util/forced_tool_choice.dart';
 import 'package:lotti/features/ai/util/image_ai_responses.dart';
 import 'package:lotti/features/ai/util/known_models.dart';
@@ -140,6 +142,7 @@ class TaskAgentWorkflow with AgentErrorLogging {
     this.pullRequestContextService,
     this.pullRequestLinks,
     this.taskDocuments,
+    this.skillRunner,
     this.changeSetNotificationService,
     this.inputCaptureService,
     this.logSummarizer,
@@ -214,6 +217,10 @@ class TaskAgentWorkflow with AgentErrorLogging {
   /// `read_document`, and validates `write_document_version`; null hides
   /// both document tools.
   final TaskDocumentSource? taskDocuments;
+
+  /// Writes a coding prompt for `write_coding_prompt` on the profile's
+  /// high-end model, which the wake stores as a document; null refuses it.
+  final SkillInferenceRunner? skillRunner;
 
   /// Optional bridge that keeps task-suggestion notifications aligned with
   /// agent change-set resolution.

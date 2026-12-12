@@ -25,7 +25,6 @@ extension _SkillTextRuns on SkillInferenceRunner {
     // Unlike the optional transcription/image slots, the prompt-generation
     // fallback is the profile's required thinking slot, so the resolved
     // target always carries a provider and model id.
-    final provider = target.provider!;
     final modelId = target.modelId!;
     final effectiveThinkingMode = _thinkingModeForTarget(
       target,
@@ -54,127 +53,26 @@ extension _SkillTextRuns on SkillInferenceRunner {
         // 2. Extract the entry content (transcript or typed text).
         final entryContent = _resolveEntryContent(entity);
 
-        // 3. Build task context (parallel for independent calls). The
-        // category brief rides along so the coding prompt is framed by the
-        // same knowledge a task-agent wake is, and a coding prompt also gets
-        // the task's pull requests, refreshed from GitHub for it.
-        final (
-          String? taskContext,
-          String? linkedTasks,
-          String? categoryKnowledge,
-          String? pullRequests,
-        ) = linkedTaskId != null
-            ? await (
-                _aiInputRepository.buildTaskDetailsJson(id: linkedTaskId),
-                _aiInputRepository.buildLinkedTasksJson(linkedTaskId),
-                _aiInputRepository.buildCategoryKnowledge(linkedTaskId),
-                SkillInferenceRunner._carriesPullRequests(skill)
-                    ? _pullRequestContext(linkedTaskId)
-                    : Future<String?>.value(),
-              ).wait
-            : (null, null, null, null);
-
-        // 4. Build prompts via SkillPromptBuilder.
-        const promptBuilder = SkillPromptBuilder();
-        final promptResult = promptBuilder.build(
-          skill: skill,
-          entryContent: entryContent,
-          taskContext: taskContext,
-          linkedTasks: linkedTasks,
-          categoryKnowledge: categoryKnowledge,
-          pullRequests: pullRequests,
-        );
-
-        // 5. Call inference, using the existing multimodal request path only
-        // when the user selected task images. Empty selection is deliberately
-        // identical to the historical text-only request.
-        final start = DateTime.now();
         final responseId = uuid.v4();
-        final attribution = await _beginAttribution(
-          workType: skill.skillType == SkillType.promptGeneration
-              ? AiWorkType.codingPrompt
-              : AiWorkType.textGeneration,
+        final generated = await _generatePrompt(
+          skill: skill,
+          automationResult: automationResult,
+          target: target,
+          thinkingMode: effectiveThinkingMode,
           source: entity,
+          entryContent: entryContent,
+          taskId: linkedTaskId,
           output: AiArtifactReference(
             type: AiArtifactType.journalAiResponse,
             id: responseId,
           ),
-          skill: skill,
-          automationResult: automationResult,
-          taskId: linkedTaskId,
+          referenceImages: referenceImages,
         );
-        final impactCollector = InferenceImpactCollector();
-        final requestedImageCount = referenceImages?.length ?? 0;
-        final resolvedModel = target.model;
-        final selectedImages =
-            resolvedModel != null &&
-                supportsChatImageInput(
-                  model: resolvedModel,
-                  provider: target.provider,
-                )
-            ? referenceImages ?? const []
-            : const <ProcessedReferenceImage>[];
-        if (requestedImageCount > 0 && selectedImages.isEmpty) {
-          _loggingService.log(
-            LogDomain.ai,
-            resolvedModel == null
-                ? 'Dropping $requestedImageCount selected image(s) for '
-                      '$entryId: model metadata is unavailable for $modelId'
-                : 'Dropping $requestedImageCount selected image(s) for '
-                      '$entryId: resolved model $modelId does not accept '
-                      'chat images',
-            subDomain: 'runPromptGeneration',
-          );
-        }
-        final responseStream = selectedImages.isEmpty
-            ? _cloudRepository.generate(
-                promptResult.userMessage,
-                model: modelId,
-                temperature: null,
-                baseUrl: provider.baseUrl,
-                apiKey: provider.apiKey,
-                provider: provider,
-                systemMessage: promptResult.systemMessage,
-                geminiThinkingMode: effectiveThinkingMode,
-                impactCollector: impactCollector,
-              )
-            : _cloudRepository.generateWithImages(
-                promptResult.userMessage,
-                model: modelId,
-                temperature: null,
-                baseUrl: provider.baseUrl,
-                apiKey: provider.apiKey,
-                provider: provider,
-                systemMessage: promptResult.systemMessage,
-                images: selectedImages
-                    .map((image) => image.base64Data)
-                    .toList(growable: false),
-                geminiThinkingMode: effectiveThinkingMode,
-                impactCollector: impactCollector,
-              );
+        final start = generated.start;
+        final attributionEnvelope = generated.attributionEnvelope;
+        final promptResult = generated.promptResult;
 
-        // 6. Collect streaming response.
-        final collected = await _collectStream(responseStream);
-
-        final attributionEnvelope = await _recordAttributedConsumption(
-          attribution: attribution,
-          entryId: entryId,
-          taskId: linkedTaskId,
-          categoryId: entity.meta.categoryId,
-          skillId: skill.id,
-          provider: provider,
-          modelId: modelId,
-          responseType: skill.skillType.toResponseType,
-          usage: collected.usage,
-          impact: impactCollector.impact,
-          start: start,
-          interactionKind: AiInteractionKind.textGeneration,
-          requestText:
-              '${promptResult.systemMessage}\n${promptResult.userMessage}',
-          responseText: collected.content,
-        );
-
-        final response = collected.content.trim();
+        final response = generated.response;
         if (response.isEmpty) {
           throw StateError(
             'Empty prompt generation response for $entryId',
@@ -272,6 +170,210 @@ extension _SkillTextRuns on SkillInferenceRunner {
           subDomain: 'runPromptGeneration',
         );
       },
+    );
+  }
+
+  /// Writes [skill]'s text for task [taskId] on the profile's high-end
+  /// thinking slot, and returns it unsaved: the caller stores it where
+  /// [output] names — a task document version the task agent writes.
+  ///
+  /// [request] is what the user asked for, in the agent's words, framed by
+  /// the task's context — whose log carries the recording or note the request
+  /// came in. Throws a [StateError] when the profile has no high-end model or
+  /// the model answers with nothing.
+  Future<SkillDocumentDraft> _generateTaskDocument({
+    required AiConfigSkill skill,
+    required ResolvedProfile profile,
+    required String taskId,
+    required String request,
+    required AiArtifactReference output,
+  }) async {
+    final provider = profile.thinkingHighEndProvider;
+    final modelId = profile.thinkingHighEndModelId;
+    if (provider == null || modelId == null) {
+      throw StateError('Profile ${profile.profileId} has no high-end model');
+    }
+    final target = (
+      provider: provider,
+      modelId: modelId,
+      model: profile.thinkingHighEndModel,
+    );
+    final task = await _aiInputRepository.getEntity(taskId);
+    if (task == null) {
+      throw StateError('Task $taskId not found for document generation');
+    }
+    final generated = await _generatePrompt(
+      skill: skill,
+      automationResult: AutomationResult(
+        handled: true,
+        resolvedProfile: profile,
+        skill: skill,
+      ),
+      target: target,
+      thinkingMode: _thinkingModeForTarget(target, null),
+      source: task,
+      entryContent: request,
+      taskId: taskId,
+      output: output,
+    );
+    final response = generated.response;
+    if (response.isEmpty) {
+      throw StateError('Empty document generation response for $taskId');
+    }
+    // Finalized before the caller writes: the call was paid for either way.
+    await _finalizeAttribution(generated.attributionEnvelope);
+    final summary = generatedPromptSummarySection
+        .firstMatch(response)
+        ?.group(1)
+        ?.trim();
+    return SkillDocumentDraft(
+      markdown: generatedPromptBody(response),
+      summary: summary == null || summary.isEmpty ? null : summary,
+    );
+  }
+
+  /// The call every prompt skill makes: [entryContent] framed by the task's
+  /// context, sent to [target], its usage recorded against [output].
+  ///
+  /// The category brief rides along so the prompt is framed by the same
+  /// knowledge a task-agent wake is, and a coding prompt also gets the task's
+  /// pull requests, refreshed from GitHub for it. [referenceImages] go along
+  /// only when the target accepts chat images; an empty selection is the
+  /// text-only request.
+  Future<
+    ({
+      String response,
+      DateTime start,
+      AiWorkAttribution? attributionEnvelope,
+      SkillPromptResult promptResult,
+    })
+  >
+  _generatePrompt({
+    required AiConfigSkill skill,
+    required AutomationResult automationResult,
+    required _InferenceTarget target,
+    required GeminiThinkingMode? thinkingMode,
+    required JournalEntity source,
+    required String entryContent,
+    required String? taskId,
+    required AiArtifactReference output,
+    List<ProcessedReferenceImage>? referenceImages,
+  }) async {
+    final provider = target.provider!;
+    final modelId = target.modelId!;
+    final entryId = source.id;
+    final (
+      String? taskContext,
+      String? linkedTasks,
+      String? categoryKnowledge,
+      String? pullRequests,
+    ) = taskId != null
+        ? await (
+            _aiInputRepository.buildTaskDetailsJson(id: taskId),
+            _aiInputRepository.buildLinkedTasksJson(taskId),
+            _aiInputRepository.buildCategoryKnowledge(taskId),
+            SkillInferenceRunner._carriesPullRequests(skill)
+                ? _pullRequestContext(taskId)
+                : Future<String?>.value(),
+          ).wait
+        : (null, null, null, null);
+
+    const promptBuilder = SkillPromptBuilder();
+    final promptResult = promptBuilder.build(
+      skill: skill,
+      entryContent: entryContent,
+      taskContext: taskContext,
+      linkedTasks: linkedTasks,
+      categoryKnowledge: categoryKnowledge,
+      pullRequests: pullRequests,
+    );
+
+    final start = DateTime.now();
+    final attribution = await _beginAttribution(
+      workType: skill.skillType == SkillType.promptGeneration
+          ? AiWorkType.codingPrompt
+          : AiWorkType.textGeneration,
+      source: source,
+      output: output,
+      skill: skill,
+      automationResult: automationResult,
+      taskId: taskId,
+    );
+    final impactCollector = InferenceImpactCollector();
+    final requestedImageCount = referenceImages?.length ?? 0;
+    final resolvedModel = target.model;
+    final selectedImages =
+        resolvedModel != null &&
+            supportsChatImageInput(
+              model: resolvedModel,
+              provider: target.provider,
+            )
+        ? referenceImages ?? const []
+        : const <ProcessedReferenceImage>[];
+    if (requestedImageCount > 0 && selectedImages.isEmpty) {
+      _loggingService.log(
+        LogDomain.ai,
+        resolvedModel == null
+            ? 'Dropping $requestedImageCount selected image(s) for '
+                  '$entryId: model metadata is unavailable for $modelId'
+            : 'Dropping $requestedImageCount selected image(s) for '
+                  '$entryId: resolved model $modelId does not accept '
+                  'chat images',
+        subDomain: 'runPromptGeneration',
+      );
+    }
+    final responseStream = selectedImages.isEmpty
+        ? _cloudRepository.generate(
+            promptResult.userMessage,
+            model: modelId,
+            temperature: null,
+            baseUrl: provider.baseUrl,
+            apiKey: provider.apiKey,
+            provider: provider,
+            systemMessage: promptResult.systemMessage,
+            geminiThinkingMode: thinkingMode,
+            impactCollector: impactCollector,
+          )
+        : _cloudRepository.generateWithImages(
+            promptResult.userMessage,
+            model: modelId,
+            temperature: null,
+            baseUrl: provider.baseUrl,
+            apiKey: provider.apiKey,
+            provider: provider,
+            systemMessage: promptResult.systemMessage,
+            images: selectedImages
+                .map((image) => image.base64Data)
+                .toList(growable: false),
+            geminiThinkingMode: thinkingMode,
+            impactCollector: impactCollector,
+          );
+
+    // 6. Collect streaming response.
+    final collected = await _collectStream(responseStream);
+
+    final attributionEnvelope = await _recordAttributedConsumption(
+      attribution: attribution,
+      entryId: entryId,
+      taskId: taskId,
+      categoryId: source.meta.categoryId,
+      skillId: skill.id,
+      provider: provider,
+      modelId: modelId,
+      responseType: skill.skillType.toResponseType,
+      usage: collected.usage,
+      impact: impactCollector.impact,
+      start: start,
+      interactionKind: AiInteractionKind.textGeneration,
+      requestText: '${promptResult.systemMessage}\n${promptResult.userMessage}',
+      responseText: collected.content,
+    );
+
+    return (
+      response: collected.content.trim(),
+      start: start,
+      attributionEnvelope: attributionEnvelope,
+      promptResult: promptResult,
     );
   }
 }

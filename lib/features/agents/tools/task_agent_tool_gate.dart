@@ -161,6 +161,7 @@ Set<String> visibleTaskAgentToolNames(TaskAgentWakeFacts facts) {
     if (!facts.hasDocumentSource) ...{
       TaskAgentToolNames.readDocument,
       TaskAgentToolNames.writeDocumentVersion,
+      TaskAgentToolNames.writeCodingPrompt,
     },
     if (!facts.hasDocuments) TaskAgentToolNames.readDocument,
     if (!facts.hasRelatedTaskSearch) TaskAgentToolNames.findRelatedTasks,

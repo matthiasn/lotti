@@ -71,4 +71,33 @@ const taskDocumentTools = <AgentToolDefinition>[
       'additionalProperties': false,
     },
   ),
+  AgentToolDefinition(
+    name: TaskAgentToolNames.writeCodingPrompt,
+    description:
+        'Create a new document holding a coding prompt — instructions for an '
+        'AI coding assistant — when the user asked for one. Do not write the '
+        "prompt yourself: a dedicated call on the profile's high-end model "
+        'writes it from your request and the full task context, its log '
+        'included, and it becomes a document at once. To change an existing '
+        'coding prompt, read it and write a new version with '
+        '${TaskAgentToolNames.writeDocumentVersion} instead.',
+    parameters: {
+      'type': 'object',
+      'properties': {
+        'newTitle': {
+          'type': 'string',
+          'description': 'The title of the new document, in the task language.',
+        },
+        'request': {
+          'type': 'string',
+          'description':
+              'What the user asked the prompt to cover, in their words where '
+              'you can: the problem, the change wanted, constraints and '
+              'acceptance criteria they named.',
+        },
+      },
+      'required': ['newTitle', 'request'],
+      'additionalProperties': false,
+    },
+  ),
 ];

@@ -6645,6 +6645,7 @@
   "taskDocumentsTitle": "Documentos",
   "taskDocumentsTitleLabel": "Título",
   "taskDocumentsVersion": "v{number}",
+  "taskDocumentsWrittenAsCodingPrompt": "Prompt de programación del agente",
   "taskDocumentsWrittenByAgent": "Escrito por el agente",
   "taskDocumentsWrittenByYou": "Escrito por ti",
   "taskDueDateLabel": "Fecha de vencimiento",

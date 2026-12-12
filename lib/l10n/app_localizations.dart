@@ -29015,6 +29015,12 @@ abstract class AppLocalizations {
   /// **'v{number}'**
   String taskDocumentsVersion(int number);
 
+  /// Who wrote a document version: the task agent, through the Coding Prompt writing skill.
+  ///
+  /// In en, this message translates to:
+  /// **'Coding prompt by the agent'**
+  String get taskDocumentsWrittenAsCodingPrompt;
+
   /// Who wrote a document version: the task agent.
   ///
   /// In en, this message translates to:

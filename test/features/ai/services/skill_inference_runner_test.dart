@@ -76,6 +76,7 @@ part 'skill_inference_runner_cases/prompt_generation_persistence.dart';
 part 'skill_inference_runner_cases/prompt_generation_properties.dart';
 part 'skill_inference_runner_cases/prompt_generation_routing.dart';
 part 'skill_inference_runner_cases/prompt_generation_scenarios.dart';
+part 'skill_inference_runner_cases/task_document_generation.dart';
 part 'skill_inference_runner_cases/test_setup.dart';
 part 'skill_inference_runner_cases/transcription.dart';
 part 'skill_inference_runner_cases/transcription_context_and_errors.dart';
@@ -132,7 +133,9 @@ void main() {
         ..registerImageGenerationPersistenceErrors()
         ..registerImageGenerationReferenceImages();
     });
-    setup.registerEntityDisappeared();
+    setup
+      ..registerTaskDocumentGeneration()
+      ..registerEntityDisappeared();
 
     test(
       'skillInferenceRunnerProvider wires the runner to the watched input '

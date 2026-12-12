@@ -50,6 +50,8 @@ class ActionEvalDocuments implements TaskDocumentSource {
     String? baseVersionId,
     String? changeSummary,
     String? changeEffectKey,
+    String? summary,
+    String? skillId,
   }) => throw UnsupportedError('An eval proposes; it never applies.');
 }
 

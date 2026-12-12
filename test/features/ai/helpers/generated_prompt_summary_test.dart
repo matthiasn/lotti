@@ -51,4 +51,21 @@ void main() {
     );
     expect(match!.group(1)!.trim(), 'A.');
   });
+
+  group('generatedPromptBody', () {
+    test('is the Prompt section, trimmed, to the end', () {
+      expect(
+        generatedPromptBody('## Summary\nShort.\n\n## Prompt\n\nDo it.\n'),
+        'Do it.',
+      );
+    });
+
+    test('reads the heading whatever its case or spacing', () {
+      expect(generatedPromptBody('##  PROMPT\nBody'), 'Body');
+    });
+
+    test('a response without a Prompt section is copied whole', () {
+      expect(generatedPromptBody('No sections here.'), 'No sections here.');
+    });
+  });
 }
