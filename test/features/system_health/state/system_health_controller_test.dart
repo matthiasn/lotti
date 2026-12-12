@@ -25,6 +25,21 @@ import '../../../widget_test_utils.dart';
 import '../../agents/test_data/ai_config_factories.dart';
 import '../system_health_test_fixtures.dart';
 
+class _ControlledHistory extends SystemHealthReportStore {
+  new(Directory directory) : super(directory: directory);
+
+  final initial = Completer<List<SystemHealthReportDocument>>();
+  int reads = 0;
+  bool failRefresh = false;
+
+  @override
+  Future<List<SystemHealthReportDocument>> list() async {
+    if (++reads == 1) return initial.future;
+    if (failRefresh) throw const FileSystemException('cannot list');
+    return super.list();
+  }
+}
+
 void main() {
   // Late enough that the fixture's evening slow queries fall inside 24 h.
   final now = DateTime(2026, 9, 12, 20);
@@ -75,10 +90,11 @@ void main() {
   ProviderContainer makeContainer({
     List<AiConfigInferenceProfile>? profiles,
     SystemHealthAnalyzer? analyzer,
+    SystemHealthReportStore? history,
   }) {
     final container = ProviderContainer(
       overrides: withServiceOverrides([
-        systemHealthReportStoreProvider.overrideWithValue(store()),
+        systemHealthReportStoreProvider.overrideWithValue(history ?? store()),
         aiConfigRepositoryProvider.overrideWithValue(configs),
         taskAgentSetupOptionsProvider.overrideWith(
           (ref) async => TaskAgentSetupOptions(
@@ -115,6 +131,48 @@ void main() {
     );
     return container.read(systemHealthControllerProvider);
   }
+
+  test('an initial history read cannot replace a newer refresh', () async {
+    final history = _ControlledHistory(store().directory);
+    final container = makeContainer(history: history);
+    final state = await run(container);
+    expect(state.savedReports.single.path, state.document!.path);
+    history.initial.complete([]);
+    await container.pump();
+    expect(
+      container.read(systemHealthControllerProvider).savedReports.single.path,
+      state.document!.path,
+    );
+  });
+
+  test('a late initial listing survives a failed refresh without replacing the new report', () async {
+    final history = _ControlledHistory(store().directory)..failRefresh = true;
+    final container = makeContainer(history: history);
+    final original = SystemHealthReportDocument.fromMarkdown(
+      'Older report',
+      generatedAt: DateTime(2026, 9, 10),
+      path: 'older.md',
+    );
+    final generated = await run(container);
+    history.initial.complete([original]);
+    await container.pump();
+    final state = container.read(systemHealthControllerProvider);
+    expect(state.savedReports.single.path, original.path);
+    expect(state.document, same(generated.document));
+    expect(state.failure, isNull);
+  });
+
+  test('listing errors do not escape or fail successful analysis', () async {
+    final history = _ControlledHistory(store().directory)..failRefresh = true;
+    final container = makeContainer(history: history)
+      ..read(systemHealthControllerProvider);
+    history.initial.completeError(const FileSystemException('initial read'));
+    await container.pump();
+    final state = await run(container);
+    expect(state.document?.markdown, contains('### Finding'));
+    expect(state.failure, isNull);
+    expect(state.isRunning, isFalse);
+  });
 
   group('choices', () {
     test('starts on the last 24 hours following the default model', () {

@@ -74,6 +74,57 @@ void main() {
     },
   );
 
+  test('simultaneous reports survive the same timestamp and reopen', () async {
+    final at = DateTime(2026, 9, 12, 9);
+    final docs = await Future.wait([
+      for (final name in ['One', 'Two', 'Three'])
+        store.save(report(at, '### $name')),
+    ]);
+    expect(docs.map((d) => d.path).toSet(), hasLength(3));
+    final reopened = SystemHealthReportStore(directory: store.directory);
+    final listed = await reopened.list();
+    expect(
+      listed.map((d) => d.markdown),
+      unorderedEquals(docs.map((d) => d.markdown)),
+    );
+    expect((await reopened.loadLatest())?.path, listed.first.path);
+    expect(listed.map((d) => d.path), (await store.list()).map((d) => d.path));
+  });
+
+  test(
+    'sequential saves skip abandoned staging files and retain earlier bodies',
+    () async {
+      final at = DateTime(2026, 9, 12, 9);
+      final first = await store.save(report(at, '### One'));
+      final pending = File(first.path!.replaceFirst('.md', '-1.md.tmp'));
+      await pending.writeAsString('incomplete');
+      final next = await store.save(report(at, '### Two'));
+      expect(next.path, endsWith('-2.md'));
+      expect((await store.loadLatest())?.path, next.path);
+      expect((await store.list()).last.markdown, first.markdown);
+      expect(await pending.readAsString(), 'incomplete');
+    },
+  );
+
+  test('a failed publish releases the name for a retry', () async {
+    final at = DateTime(2026, 9, 12, 9);
+    final destination = Directory(
+      p.join(store.directory.path, 'system-health-2026-09-12-090000.md'),
+    );
+    // A directory at the destination prevents the final file rename.
+    await destination.create(recursive: true);
+    await expectLater(
+      store.save(report(at, '### Blocked')),
+      throwsA(isA<FileSystemException>()),
+    );
+    expect(destination.existsSync(), isTrue);
+    expect(File('${destination.path}.tmp').existsSync(), isFalse);
+    await destination.delete();
+    final saved = await store.save(report(at, '### Retry'));
+    expect(saved.path, destination.path);
+    expect((await store.loadLatest())?.markdown, saved.markdown);
+  });
+
   test('loadLatest returns the newest report split into its parts', () async {
     await store.save(report(DateTime(2026, 9, 10, 8), '### Old'));
     await store.save(report(DateTime(2026, 9, 12, 9), '### New'));

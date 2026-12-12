@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:clock/clock.dart';
@@ -28,6 +29,7 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/services/domain_logging.dart';
+import 'package:lotti/utils/date_utils_extension.dart';
 import 'package:lotti/utils/day_agent_capture_helpers.dart';
 import 'package:uuid/uuid.dart';
 
@@ -745,8 +747,8 @@ DateTime? dueFromAnchor(String? raw, DateTime now) {
   final trimmed = raw.trim();
   final due = switch (trimmed.toLowerCase()) {
     'today' => endOfDay(now),
-    'tomorrow' => endOfDay(now.add(const Duration(days: 1))),
-    _ => DateTime.tryParse(trimmed),
+    'tomorrow' => endOfDay(now.dateOnly.addCalendarDays(1)),
+    _ => _parseDueDate(trimmed),
   };
   if (due == null) {
     // Surfacing this as a structured failure (rather than silently dropping
@@ -758,6 +760,32 @@ DateTime? dueFromAnchor(String? raw, DateTime now) {
     );
   }
   return due;
+}
+
+// DateTime.tryParse normalizes impossible dates. Check the original calendar
+// fields before an explicit offset can shift the result to a different day.
+final _isoCalendarDate = RegExp(r'^([+-]?\d{4,6})-?(\d\d)-?(\d\d)(?=[ T]|$)');
+
+DateTime? _parseDueDate(String value) {
+  final fields = _isoCalendarDate.firstMatch(value);
+  if (fields == null) return null;
+  final year = int.parse(fields[1]!);
+  final month = int.parse(fields[2]!);
+  final day = int.parse(fields[3]!);
+  // Midnight UTC can be outside Dart's range even when the instant after
+  // applying the supplied offset is representable.
+  // Extreme six-digit years can wrap in Dart's microsecond conversion.
+  // Leave the exact boundary instant to the offset-aware parser.
+  if (year < -271821 || year > 275760) return null;
+  final leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+  final lastDay = switch (month) {
+    2 => leap ? 29 : 28,
+    4 || 6 || 9 || 11 => 30,
+    >= 1 && <= 12 => 31,
+    _ => 0,
+  };
+  if (day < 1 || day > lastDay) return null;
+  return DateTime.tryParse(value);
 }
 
 /// The production [DayAgentTaskFactory]: an open task through

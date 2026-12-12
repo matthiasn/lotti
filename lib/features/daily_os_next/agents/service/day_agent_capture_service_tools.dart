@@ -122,6 +122,61 @@ extension _DayAgentCaptureToolHandlers on DayAgentCaptureService {
     required String agentId,
     required Map<String, dynamic> args,
   }) async {
+    final captureItemId = args['captureItemId'] == null
+        ? null
+        : _requiredString(args, 'captureItemId');
+    if (captureItemId == null) return _createTask(agentId, args, null);
+
+    // Multiple wakes can have different service instances for the same
+    // profile. Serialize only this item's writes, and release on failure.
+    final key = (journalDb, captureItemId);
+    final previous = _pendingCreates[key];
+    final done = Completer<void>();
+    _pendingCreates[key] = done;
+    try {
+      if (previous != null) await previous.future;
+      return await _createTask(agentId, args, captureItemId);
+    } finally {
+      if (_pendingCreates[key] == done) _pendingCreates.remove(key);
+      done.complete();
+    }
+  }
+
+  static final _pendingCreates = <(JournalDb, String), Completer<void>>{};
+
+  Future<ParsedItemEntity> _ownedItem(String agentId, String id) async {
+    final item = await _requireParsedItem(id);
+    if (item.agentId != agentId || item.deletedAt != null) {
+      throw DayAgentCaptureException('parsed item $id not found');
+    }
+    return item;
+  }
+
+  // A soft-deleted link records an explicit unlink. Advance to a fresh,
+  // deterministic task ID only for that decision, never for a failed write.
+  Future<String> _captureTaskId(ParsedItemEntity item) async {
+    for (var generation = 0; ; generation++) {
+      final id = _uuid.v5(
+        Namespace.nil.value,
+        jsonEncode([
+          'capture-task',
+          item.agentId,
+          item.id,
+          generation,
+        ]),
+      );
+      final link = await agentRepository.getLinkByIdIncludingDeleted(
+        'parsed_item_to_task:${item.id}:$id',
+      );
+      if (link?.deletedAt == null) return id;
+    }
+  }
+
+  Future<Map<String, Object?>> _createTask(
+    String agentId,
+    Map<String, dynamic> args,
+    String? captureItemId,
+  ) async {
     final identity = await _requireIdentity(agentId);
     final phrase = _requiredString(args, 'phrase');
     final categoryId = _requiredString(args, 'category');
@@ -135,56 +190,92 @@ extension _DayAgentCaptureToolHandlers on DayAgentCaptureService {
         'category $categoryId does not exist; use the id of a listed category',
       );
     }
-    final task = await _taskFactory(
-      title: phrase,
-      categoryId: categoryId,
-      now: now,
-      estimateMinutes: _optionalInt(args['estimate']),
-      due: dueFromAnchor(_optionalString(args['dueAnchor']), now),
-      profileId: category.defaultProfileId,
-    );
-    if (task == null) {
-      throw const DayAgentCaptureException('failed to create task');
+    final item = captureItemId == null
+        ? null
+        : await _ownedItem(agentId, captureItemId);
+    final id = item == null ? null : await _captureTaskId(item);
+    if (item?.matchedTaskId != null && item?.matchedTaskId != id) {
+      throw const DayAgentCaptureException(
+        'capture item already linked to another task',
+      );
     }
-    final assignment = await _assignCategoryAgentForTask(
-      task: task,
-      category: category,
-    );
-
-    final captureItemId = _optionalString(args['captureItemId']);
-    ParsedItemEntity? updatedParsedItem;
-    AgentLink? taskLink;
-    if (captureItemId != null) {
-      final entity = await agentRepository.getEntity(captureItemId);
-      if (entity is ParsedItemEntity && entity.agentId == agentId) {
-        updatedParsedItem = entity.copyWith(
-          matchedTaskId: task.id,
-          categoryId: task.meta.categoryId ?? categoryId,
-          kind: ParsedItemKind.matched,
-          confidence: ParsedItemConfidence.high,
-          lowConfidence: false,
-        );
-        taskLink = AgentLink.parsedItemToTask(
-          id: 'parsed_item_to_task:$captureItemId:${task.id}',
-          fromId: captureItemId,
-          toId: task.id,
-          createdAt: now,
-          updatedAt: now,
-          vectorClock: null,
+    final existing = id == null
+        ? null
+        : await journalDb.journalEntityByIdIncludingDeleted(id);
+    final Task task;
+    final TaskAgentAssignmentResult assignment;
+    if (existing != null || item?.matchedTaskId != null) {
+      if (existing is! Task ||
+          existing.isDeleted ||
+          existing.meta.categoryId != categoryId) {
+        throw const DayAgentCaptureException(
+          'capture task is unavailable or has changed category',
         );
       }
+      task = existing;
+      // Assignment can fail independently of the capture link.
+      // Respect any prior assignment, even one the user later removed.
+      // createTaskAgent rechecks uniqueness in its own transaction.
+      final needsAssignment =
+          taskAgentService != null &&
+          category.defaultTemplateId != null &&
+          (await agentRepository.getLinksTouchingIncludingDeleted(
+            [task.id],
+            type: AgentLinkTypes.agentTask,
+          )).isEmpty;
+      assignment = needsAssignment
+          ? await _assignCategoryAgentForTask(task: task, category: category)
+          : const TaskAgentAssignmentResult.skipped();
+    } else {
+      final created = await _taskFactory(
+        id: id,
+        title: phrase,
+        categoryId: categoryId,
+        now: now,
+        estimateMinutes: _optionalInt(args['estimate']),
+        due: dueFromAnchor(_optionalString(args['dueAnchor']), now),
+        profileId: category.defaultProfileId,
+      );
+      if (created == null) {
+        throw const DayAgentCaptureException('failed to create task');
+      }
+      task = created;
+      assignment = await _assignCategoryAgentForTask(
+        task: task,
+        category: category,
+      );
     }
 
-    if (updatedParsedItem != null || taskLink != null) {
+    if (item != null && item.matchedTaskId == null) {
       await syncService.runInTransaction(() async {
-        if (updatedParsedItem != null) {
-          await syncService.upsertEntity(updatedParsedItem);
+        final current = await _ownedItem(agentId, item.id);
+        if (current.matchedTaskId == task.id) return;
+        if (current.matchedTaskId != null ||
+            await _captureTaskId(current) != task.id) {
+          throw const DayAgentCaptureException(
+            'capture link changed during creation',
+          );
         }
-        final link = taskLink;
-        if (link != null) {
-          await _softDeleteTaskLinksForParsedItem(captureItemId!, now);
-          await syncService.upsertLink(link);
-        }
+        await syncService.upsertEntity(
+          current.copyWith(
+            matchedTaskId: task.id,
+            categoryId: task.meta.categoryId ?? categoryId,
+            kind: ParsedItemKind.matched,
+            confidence: ParsedItemConfidence.high,
+            lowConfidence: false,
+          ),
+        );
+        await _softDeleteTaskLinksForParsedItem(item.id, now);
+        await syncService.upsertLink(
+          AgentLink.parsedItemToTask(
+            id: 'parsed_item_to_task:${item.id}:${task.id}',
+            fromId: item.id,
+            toId: task.id,
+            createdAt: now,
+            updatedAt: now,
+            vectorClock: null,
+          ),
+        );
       });
     }
 

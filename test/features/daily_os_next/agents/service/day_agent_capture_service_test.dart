@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:isolate';
 
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,9 +21,12 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:timezone/data/latest.dart' as tz_data;
+import 'package:timezone/timezone.dart' as tz;
 
 import '../../../../helpers/fallbacks.dart';
 import '../../../../helpers/fts5_stubs.dart';
+import '../../../../helpers/real_journal_persistence.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../agents/test_data/entity_factories.dart';
 import '../../../categories/test_utils.dart';
@@ -129,7 +133,7 @@ DayAgentTaskFactory _makeTaskFactory(
       profileId: profileId,
     ));
     final baseTask = _task(
-      id: 'created-task-${requests.length}',
+      id: id ?? 'created-task-${requests.length}',
       title: title,
       status: _openStatus(),
       categoryId: categoryId,
@@ -147,6 +151,7 @@ DayAgentTaskFactory _makeTaskFactory(
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   setUpAll(registerAllFallbackValues);
 
   late MockAgentRepository agentRepository;
@@ -167,16 +172,18 @@ void main() {
   late List<String> notifications;
   late List<_CreatedTaskRequest> createdTaskRequests;
 
-  DayAgentCaptureService createService() {
+  DayAgentCaptureService createService({RealJournalPersistence? real}) {
     return DayAgentCaptureService(
       agentRepository: agentRepository,
       syncService: syncService,
-      journalDb: journalDb,
+      journalDb: real?.journalDb ?? journalDb,
       journalRepository: journalRepository,
       fts5Db: fts5Db,
       outbox: outbox,
       domainLogger: domainLogger,
-      taskFactory: _makeTaskFactory(journalEntities, createdTaskRequests),
+      taskFactory: real == null
+          ? _makeTaskFactory(journalEntities, createdTaskRequests)
+          : null,
       taskAgentService: taskAgentService,
       onPersistedStateChanged: notifications.add,
       nudgeProcessing: () => nudgeCount++,
@@ -248,6 +255,14 @@ void main() {
     ) async {
       return journalEntities[invocation.positionalArguments.single as String];
     });
+    when(() => journalDb.journalEntityByIdIncludingDeleted(any())).thenAnswer(
+      (invocation) async =>
+          journalEntities[invocation.positionalArguments.single as String],
+    );
+    when(() => agentRepository.getLinkByIdIncludingDeleted(any())).thenAnswer(
+      (invocation) async =>
+          linksById[invocation.positionalArguments.single as String],
+    );
     // Any id names a live category, unless a test says otherwise.
     when(() => journalDb.getCategoryById(any())).thenAnswer(
       (invocation) async => CategoryTestUtils.createTestCategory(
@@ -1257,6 +1272,279 @@ void main() {
       expect(decoded['items'], isA<List<dynamic>>());
     });
 
+    // Load named fixtures without resetting the suite's timezone database.
+    late tz.Location berlin;
+    late tz.Location nuuk;
+    setUpAll(() async {
+      (berlin, nuuk) = await Isolate.run(() {
+        tz_data.initializeTimeZones();
+        return (
+          tz.getLocation('Europe/Berlin'),
+          tz.getLocation('America/Nuuk'),
+        );
+      });
+    });
+
+    test('a skipped final hour does not move today to another date', () {
+      final due =
+          dueFromAnchor('today', tz.TZDateTime(nuuk, 2026, 3, 28, 12))!
+              as tz.TZDateTime;
+      expect(due.location, same(nuuk));
+      expect(
+        dueFromAnchor('tomorrow', tz.TZDateTime(nuuk, 2026, 3, 27, 23, 30)),
+        due,
+      );
+      expect(
+        (due.month, due.day, due.hour, due.minute, due.second, due.millisecond),
+        (3, 28, 22, 59, 59, 999),
+      );
+    });
+
+    test('an offset can bring a boundary date into the supported range', () {
+      expect(
+        dueFromAnchor('-271821-04-19T23:30:00-01:00', _now),
+        DateTime.utc(-271821, 4, 20, 0, 30),
+      );
+      expect(
+        () => dueFromAnchor('999999-12-01', _now),
+        throwsA(isA<DayAgentCaptureException>()),
+      );
+    });
+
+    test('tomorrow follows the Berlin calendar and preserves the zone', () {
+      for (final (month, day, hour) in [(3, 28, 23), (10, 25, 0)]) {
+        final due = dueFromAnchor(
+          'tomorrow',
+          tz.TZDateTime(berlin, 2026, month, day, hour, 30),
+        );
+        expect(
+          due,
+          tz.TZDateTime(berlin, 2026, month, day + 1, 23, 59, 59, 999),
+        );
+      }
+      expect(
+        dueFromAnchor('tomorrow', DateTime.utc(2027, 12, 31)),
+        DateTime.utc(2028, 1, 1, 23, 59, 59, 999),
+      );
+    });
+
+    test('rejects date overflow before applying an ISO offset', () {
+      for (final input in [
+        '2026-02-30',
+        '2026-13-01',
+        '2026-04-31T23:15:00-03:00',
+        '20260229',
+        '1900-02-29',
+        '2026-01-00',
+      ]) {
+        expect(
+          () => dueFromAnchor(input, _now),
+          throwsA(isA<DayAgentCaptureException>()),
+        );
+      }
+      expect(
+        dueFromAnchor('2028-02-29T00:15:00+02:00', _now),
+        DateTime.utc(2028, 2, 28, 22, 15),
+      );
+    });
+
+    group('capture task replay', () {
+      late ParsedItemEntity item;
+
+      setUp(() {
+        item = AgentDomainEntity.parsedItem(
+          id: 'item',
+          agentId: _agentId,
+          captureId: 'capture',
+          kind: ParsedItemKind.newTask,
+          title: 'Coffee',
+          categoryId: 'work',
+          confidence: ParsedItemConfidence.high,
+          confidenceScore: 1,
+          createdAt: _now,
+          vectorClock: null,
+        ) as ParsedItemEntity;
+        agentEntities[item.id] = item;
+      });
+
+      Future<DayAgentDirectToolResult> create({RealJournalPersistence? real}) =>
+          withClock(
+            Clock.fixed(_now),
+            () => createService(real: real).executeTool(
+              agentId: _agentId,
+              threadId: _threadId,
+              runKey: _runKey,
+              toolName: DayAgentToolNames.createTaskFromPhrase,
+              args: const {
+                'phrase': 'Coffee',
+                'category': 'work',
+                'captureItemId': 'item',
+              },
+            ),
+          );
+
+      test(
+        'rejects missing, foreign and deleted captures before writing',
+        () async {
+          agentEntities.remove(item.id);
+          expect((await create()).success, isFalse);
+          agentEntities[item.id] = item.copyWith(agentId: 'other');
+          expect((await create()).success, isFalse);
+          agentEntities[item.id] = item.copyWith(deletedAt: _now);
+          expect((await create()).success, isFalse);
+          expect(createdTaskRequests, isEmpty);
+        },
+      );
+
+      test(
+        'concurrent calls and later replays reuse the task and link',
+        () async {
+          final results = await Future.wait([create(), create()]);
+          final replay = await create();
+          expect([...results, replay].every((r) => r.success), isTrue);
+          expect(createdTaskRequests, hasLength(1));
+          expect(upsertedLinks.single.toId, journalEntities.keys.single);
+          for (final result in [...results, replay]) {
+            expect(
+              (jsonDecode(result.output) as Map<String, dynamic>)['taskId'],
+              journalEntities.keys.single,
+            );
+          }
+        },
+      );
+
+      test('retries the link after the journal write survives a failed transaction', () async {
+        syncService.transactionDelegate = <T>(action) async =>
+            throw StateError('link failed');
+        expect((await create()).success, isFalse);
+        final id = journalEntities.keys.single;
+        syncService.transactionDelegate = null;
+        expect((await create()).success, isTrue);
+        expect(createdTaskRequests, hasLength(1));
+        expect(upsertedLinks.single.toId, id);
+      });
+
+      test('a recreated service relinks the one task persisted in the real journal', () async {
+        final real = RealJournalPersistence();
+        await real.setUp();
+        addTearDown(real.tearDown);
+        await real.journalDb.upsertEntityDefinition(
+          CategoryTestUtils.createTestCategory(id: 'work'),
+        );
+        syncService.transactionDelegate = <T>(action) async =>
+            throw StateError('failed link');
+        final first = await create(real: real);
+        expect(first.output, contains('failed link'));
+        final original =
+            (await real.journalDb.getOpenTasksForDayAgentCorpus()).single;
+        syncService.transactionDelegate = null;
+        final replay = await create(real: real);
+        expect(replay.success, isTrue, reason: replay.output);
+        final remaining = await real.journalDb.getOpenTasksForDayAgentCorpus();
+        expect(remaining.single.id, original.id);
+        expect(upsertedLinks.single.toId, original.id);
+      });
+
+      for (final failLink in [true, false]) {
+        test(
+          'concurrent retries recover a missing default agent once (failed link: $failLink)',
+          () async {
+            when(() => journalDb.getCategoryById('work')).thenAnswer(
+              (_) async => CategoryTestUtils.createTestCategory(
+                id: 'work',
+                defaultTemplateId: 'template-work',
+              ),
+            );
+            final assignments = <AgentLink>[];
+            when(
+              () => agentRepository.getLinksTouchingIncludingDeleted(
+                any(),
+                type: AgentLinkTypes.agentTask,
+              ),
+            ).thenAnswer((_) async => assignments);
+            var attempts = 0;
+            when(
+              () => taskAgentService.createTaskAgent(
+                taskId: any(named: 'taskId'),
+                templateId: 'template-work',
+                setupOrigin: AgentInferenceSetupOrigin.categorySnapshot,
+                setupOriginEntityId: 'work',
+                allowedCategoryIds: {'work'},
+              ),
+            ).thenAnswer((call) async {
+              if (++attempts == 1) throw StateError('interrupted assignment');
+              assignments.add(
+                AgentLink.agentTask(
+                  id: 'agent-link',
+                  fromId: 'agent',
+                  toId: call.namedArguments[#taskId]! as String,
+                  createdAt: _now,
+                  updatedAt: _now,
+                  vectorClock: null,
+                ),
+              );
+              return makeTestIdentity(id: 'agent', agentId: 'agent');
+            });
+            if (failLink) {
+              syncService.transactionDelegate = <T>(action) async =>
+                  throw StateError('interrupted link');
+            }
+            final initial = await create();
+            expect(initial.success, !failLink);
+            expect(attempts, 1);
+            // Race two retries both before and after the link has committed.
+            await Future.wait([create(), create()]);
+            syncService.transactionDelegate = null;
+            final result = await create();
+            expect(result.success, isTrue, reason: result.output);
+            expect(attempts, 2);
+            expect(assignments.single.toId, journalEntities.keys.single);
+            expect(upsertedLinks.single.toId, assignments.single.toId);
+            expect(createdTaskRequests, hasLength(1));
+          },
+        );
+      }
+
+      test('retry refuses to resurrect a deleted task', () async {
+        expect((await create()).success, isTrue);
+        final task = journalEntities.values.single as Task;
+        journalEntities[task.id] = task.copyWith(
+          meta: task.meta.copyWith(deletedAt: _now),
+        );
+        expect((await create()).success, isFalse);
+        expect(createdTaskRequests, hasLength(1));
+        expect(upsertedLinks, hasLength(1));
+      });
+
+      test('a manual match made during creation wins', () async {
+        syncService.transactionDelegate = <T>(action) async {
+          agentEntities[item.id] = item.copyWith(matchedTaskId: 'manual');
+          return action();
+        };
+        expect((await create()).success, isFalse);
+        expect(upsertedLinks, isEmpty);
+        expect(
+          (agentEntities[item.id]! as ParsedItemEntity).matchedTaskId,
+          'manual',
+        );
+      });
+
+      test('an explicit unlink permits a separate task', () async {
+        expect((await create()).success, isTrue);
+        final first = upsertedLinks.single;
+        linksByFromAndType['item:${AgentLinkTypes.parsedItemToTask}'] = [first];
+        await withClock(
+          Clock.fixed(_now),
+          () => createService().breakCaptureLink(item.id),
+        );
+        linksByFromAndType.clear();
+        expect((await create()).success, isTrue);
+        expect((await create()).success, isTrue);
+        expect(journalEntities, hasLength(2));
+        expect(upsertedLinks.last.toId, isNot(first.toId));
+      });
+    });
+
     test(
       'executeTool creates a task and links the parsed capture item',
       () async {
@@ -1292,7 +1580,8 @@ void main() {
 
         expect(result.success, isTrue);
         final decoded = jsonDecode(result.output) as Map<String, dynamic>;
-        expect(decoded['taskId'], 'created-task-1');
+        final createdId = journalEntities.keys.single;
+        expect(decoded['taskId'], createdId);
         expect(decoded['estimateMinutes'], 15);
         expect(
           DateTime.parse(decoded['due'] as String),
@@ -1306,11 +1595,11 @@ void main() {
             .single;
         expect(updatedParsed.id, 'parsed-1');
         expect(updatedParsed.kind, ParsedItemKind.matched);
-        expect(updatedParsed.matchedTaskId, 'created-task-1');
+        expect(updatedParsed.matchedTaskId, createdId);
         expect(upsertedLinks.whereType<ParsedItemToTaskLink>(), hasLength(1));
         expect(
           notifications,
-          containsAll([_agentId, 'created-task-1', 'parsed-1']),
+          containsAll([_agentId, createdId, 'parsed-1']),
         );
       },
     );

@@ -5,7 +5,7 @@ description: The profile storage catalog, integrity manifest, verified quiesced 
 resource: ../../lib/features/backup_restore
 tags: [backup, restore, recovery, integrity, local-first]
 status: draft
-generated: { by: claude-code/opus-5.5, at: 2026-09-23T12:00:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-12T19:12:01Z }
 stale_after: 2027-02-22
 sources:
   - id: catalog
@@ -55,11 +55,11 @@ sources:
   - id: root-swap
     resource: ../../lib/features/backup_restore/service/profile_root_swap.dart
     title: ProfileRootSwap journal and recovery
-    last_modified: 2026-09-23
+    last_modified: 2026-12-12
   - id: restore-coordinator
     resource: ../../lib/features/backup_restore/service/profile_restore_coordinator.dart
     title: ProfileRestoreCoordinator
-    last_modified: 2026-09-23
+    last_modified: 2026-12-12
   - id: ai-key-storage
     resource: ../../lib/features/ai/database/ai_config_db.dart
     title: AI provider key references
@@ -425,11 +425,11 @@ stateDiagram-v2
   [*] --> movingOut: profile closed strictly
   movingOut --> movingIn: profile entries moved to previous-id
   movingIn --> restored: backup entries moved into the root
-  restored --> committed: restarted profile opened every database
+  restored --> committed: database checks passed and commit marker published
   committed --> [*]: previous-id deleted
   movingOut --> rollingBack: a move failed, or crash
   movingIn --> rollingBack: a move failed, restart or check failed, or crash
-  restored --> rollingBack: restart or check failed, or crash
+  restored --> rollingBack: restart, check or marker failed, or crash before commit
   rollingBack --> [*]: backup entries parked in failed-id, originals moved back
 ```
 
@@ -443,10 +443,13 @@ worlds, logs and `.restore/` itself) are never moved.
 The swap runs inside `ProfileSwitcher.runWithGenerationClosed`, strictly
 closed exactly as a backup is, and settles the databases before any file
 moves — before the swap and again before a rollback, which also requires the
-rejected generation's teardown to be clean. Its `verifyRestarted` step is
-`verifyProfileDatabasesOpen`, which queries every registered database: Drift
-opens a database and runs its migrations on the first query, so a bootstrap
-that returned proves nothing yet. If the restart or that check fails, the
+rejected generation's teardown to be clean. Inside `verifyRestarted`,
+`verifyProfileDatabasesOpen` queries every registered database to force Drift
+to open it and run migrations. The same callback checks the restore ID and
+publishes the committed journal before the switcher can expose the profile.
+A filesystem failure deleting the originals after commitment is logged and
+launch recovery resumes cleanup. If restart, verification or publication
+fails before commitment, the
 switcher tears the rejected generation down, `rollBack` puts the original
 entries back, the original boots again, and the caller gets
 `ProfileRolledBackException`. A swap that fails partway undoes itself before

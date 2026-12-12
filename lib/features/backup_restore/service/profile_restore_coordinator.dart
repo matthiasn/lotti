@@ -19,6 +19,7 @@ import 'package:lotti/features/backup_restore/service/profile_restore_preflight.
 import 'package:lotti/features/profiles/model/profile_context.dart';
 import 'package:lotti/features/profiles/service/profile_switcher.dart';
 import 'package:lotti/get_it.dart';
+import 'package:lotti/services/domain_logging.dart';
 import 'package:meta/meta.dart';
 
 /// Closes the running profile, runs the work, and restarts it — with a
@@ -81,13 +82,15 @@ Future<void> verifyProfileDatabasesOpen({GetIt? serviceLocator}) async {
 /// 3. **Start** the restored profile and open every database
 ///    ([verifyProfileDatabasesOpen]). If that fails, the swap is undone and
 ///    the original profile starts again ([ProfileRolledBackException]).
-/// 4. **Commit**: the original is deleted.
+/// 4. **Commit** inside the restart guard, before exposing the new profile.
+///    Cleanup is recoverable once the commit marker is on disk.
 ///
 /// A crash anywhere between 2 and 4 is finished or undone at the next launch
 /// by `ProfileRootSwap.recover`.
 class ProfileRestoreCoordinator {
   new({
     required this._runClosed,
+    required this._logger,
     ProfileContext Function()? currentProfile,
     ProfileRestorePreflight? preflight,
     Future<void> Function()? verifyRestarted,
@@ -98,6 +101,7 @@ class ProfileRestoreCoordinator {
        _settleDatabases = settleDatabases ?? settleProfileDatabases;
 
   final RestoringGenerationRunner _runClosed;
+  final DomainLogger _logger;
   final ProfileContext Function() _currentProfile;
   final ProfileRestorePreflight _preflight;
   final Future<void> Function() _verifyRestarted;
@@ -160,7 +164,10 @@ class ProfileRestoreCoordinator {
               rethrow;
             }
           },
-          verifyRestarted: _verifyRestarted,
+          verifyRestarted: () async {
+            await _verifyRestarted();
+            swap.commit(_logger);
+          },
           rollBack: () async {
             // The rejected generation's databases must be fully closed before
             // its files move out; if they are not, the rollback fails and the
@@ -178,7 +185,6 @@ class ProfileRestoreCoordinator {
         if (!swapped) prepared.discard();
         rethrow;
       }
-      swap.commit();
       return prepared.manifest;
     } finally {
       _running = false;
