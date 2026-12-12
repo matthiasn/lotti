@@ -21,9 +21,12 @@ independent-create behavior.
    protection in [block actions](../../../lib/features/daily_os_next/agents/service/day_agent_block_actions.dart).
    Check the journal's write semantics for concurrent inserts. Use an atomic
    claim or insert-if-absent and reread the winner. A preliminary read alone
-   leaves a race. Only the creator should start the default agent.
+   leaves a race. If the task survived but its default agent did not, let
+   a retry complete the missing assignment. Respect existing and deliberately
+   removed assignments. Use the [agent service](../../../lib/features/agents/service/task_agent_service.dart)
+   to check uniqueness in the transaction that creates the agent.
 4. Recheck the item in the agent transaction before linking. If the journal
-   write survived a failed transaction, retry only the missing association.
+   write survived a failed transaction, resume the missing association.
    Preserve a newer manual match and report the conflict. Keep chat's
    approval requirement unchanged.
 
@@ -35,6 +38,8 @@ write boundary, release them together and count rows, live links and agent
 starts. Repeat after throwing on link save and recreating the service.
 
 - [ ] A retry returns the original ID, one persisted task and one live link.
+- [ ] Interrupt between task persistence and default agent assignment. Race
+      two retries and verify one agent start and one active capture link.
 - [ ] Missing, foreign or deleted items cause zero task writes. Retrying a
       deleted task never resurrects it.
 - [ ] Explicit unlink, a competing manual match, distinct captures with the

@@ -39,8 +39,9 @@ outside the measured region and verify the returned IDs or content first.
 ## Acceptance
 
 Publish the fixture recipe and before/after counts with the implementing PR.
-Require equal requested content across history sizes. Enable a check only
-after repeat runs agree and a known regression fails. Expand one workload
-at a time. Keep slower diagnostic runs opt-in.
+For fixed requests, verify equal content across history sizes. For growing
+results, verify the expected IDs and content at each size against the fixture.
+Enable a check only after repeat runs agree and a known regression fails.
+Expand one workload at a time. Keep slower diagnostic runs opt-in.
 
 [Back to the quality review](../../research/2026-12-12_quality_review.md)
