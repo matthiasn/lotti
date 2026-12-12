@@ -93,23 +93,11 @@ class TaskAgentService {
 
   /// Create a new Task Agent for [taskId].
   ///
-  /// Steps:
-  /// 1. Create the agent via [AgentService.createAgent] with kind `'task_agent'`.
-  /// 2. Update the agent's state with `activeTaskId = taskId`.
-  /// 3. Create an [AgentTaskLink] from agentId → taskId.
-  /// 4. Register a wake subscription for the task's entity ID.
+  /// [automaticUpdatesEnabled] seeds the per-task preference. Later category
+  /// changes leave it alone. [awaitContent] gates the first wake on content.
   ///
-  /// Returns the created [AgentIdentityEntity].
-  ///
-  /// [automaticUpdatesEnabled] is the agent's *starting* preference for waking
-  /// on task changes, seeded from `CategoryDefinition.automaticAgentWakesEnabled`
-  /// by the category-default creation paths. The per-task switch on the AI
-  /// summary card owns it from then on, so a later category edit does not
-  /// reach back into agents that already exist. Defaults to off, which is what
-  /// this hardcoded before the category could express a preference. The value
-  /// is both persisted on the config and mirrored into the orchestrator's
-  /// runtime, so a seeded-on agent wakes in the session it was created in
-  /// rather than after the next app start.
+  /// If sync fails after commit, finish local setup for this assignment
+  /// before propagating the delivery error.
   ///
   /// Throws [StateError] if a Task Agent already exists for [taskId]. That
   /// check sees only this device's links: when another device assigns the
@@ -126,8 +114,6 @@ class TaskAgentService {
     bool awaitContent = false,
     bool automaticUpdatesEnabled = false,
   }) async {
-    // Resolve template: use the provided ID or fall back to the first
-    // available template from the repository.
     final resolvedTemplateId = templateId ?? await _resolveDefaultTemplateId();
     if (resolvedTemplateId == null) {
       throw StateError(
@@ -135,10 +121,8 @@ class TaskAgentService {
       );
     }
 
-    final identity = await syncService.runInTransaction(() async {
-      // All validation inside the transaction to prevent TOCTOU races.
-
-      // Validate that the resolved template actually exists.
+    AgentLink? attempted;
+    Future<AgentIdentityEntity> writeAssignment() async {
       final templateEntity = await repository.getEntity(resolvedTemplateId);
       if (templateEntity is! AgentTemplateEntity ||
           templateEntity.deletedAt != null) {
@@ -221,18 +205,15 @@ class TaskAgentService {
       );
       await syncService.upsertEntity(updatedState);
 
-      // Create agent_task link: agent → task.
-      final taskLinkId = _uuid.v4();
-      await syncService.upsertLink(
-        AgentLink.agentTask(
-          id: taskLinkId,
-          fromId: identity.agentId,
-          toId: taskId,
-          createdAt: now,
-          updatedAt: now,
-          vectorClock: null,
-        ),
+      final taskLink = AgentLink.agentTask(
+        id: _uuid.v4(),
+        fromId: identity.agentId,
+        toId: taskId,
+        createdAt: now,
+        updatedAt: now,
+        vectorClock: null,
       );
+      await syncService.upsertLink(taskLink);
 
       // Create template_assignment link: template → agent.
       final templateLinkId = _uuid.v4();
@@ -247,46 +228,81 @@ class TaskAgentService {
         ),
       );
 
+      attempted = taskLink;
       return identity;
-    });
-
-    // Announce the assignment before any wake work. The transaction has
-    // committed, so a provider that refetches now sees the agent — which is
-    // the whole point: the card must fill in as the task opens, not once the
-    // first wake returns.
-    _notifyTaskAgentAssigned(agentId: identity.agentId, taskId: taskId);
-
-    final inferenceEnabled =
-        identity.config.inferenceSetup?.mode !=
-        AgentInferenceSetupMode.disabled;
-    if (inferenceEnabled) {
-      _registerTaskSubscription(identity.agentId, taskId);
-      orchestrator.mirrorTaskWakeCadence(identity);
-      // Mirror the persisted preference into the runtime. Unconditionally
-      // disabling was correct while this was hardcoded off; now it would park
-      // a seeded-on agent in the disabled set, where only an explicit per-task
-      // toggle or the next app start (`restoreSubscriptions`) could free it —
-      // so the category switch would appear to do nothing until a restart.
-      if (automaticUpdatesEnabled) {
-        orchestrator.enableAutomaticUpdatesRuntime(identity.agentId);
-      } else {
-        orchestrator.disableAutomaticUpdatesRuntime(identity.agentId);
-      }
     }
 
-    // Mirror the persisted awaitingContent flag in the orchestrator so that
-    // subscription notifications for a brand-new blank task do not surface a
-    // 2-minute throttle countdown in the UI.
-    //
-    // Always enqueue the creation wake. The content gate in
-    // WakeOrchestrator._shouldSkipForAwaitingContent() will defer execution
-    // for blank tasks and immediately activate agents whose task already has
-    // meaningful content.
-    if (inferenceEnabled) {
+    final AgentIdentityEntity identity;
+    try {
+      identity = await syncService.runInTransaction(writeAssignment);
+    } catch (_) {
+      final link = attempted;
+      if (link != null) await _recoverAssignment(link);
+      rethrow;
+    }
+    _finishAssignment(identity, taskId, awaitContent: awaitContent);
+    return identity;
+  }
+
+  /// A completed write callback can still roll back. Only the fresh link
+  /// from this attempt proves the assignment committed.
+  Future<void> _recoverAssignment(AgentLink attempted) async {
+    try {
+      final link = await repository.getLinkById(attempted.id);
+      if (link is! AgentTaskLink ||
+          link.fromId != attempted.fromId ||
+          link.toId != attempted.toId) {
+        return;
+      }
+      final identity = await agentService.getAgent(link.fromId);
+      final state = await repository.getAgentState(link.fromId);
+      if (identity == null ||
+          state == null ||
+          state.slots.activeTaskId != link.toId) {
+        return;
+      }
+      _finishAssignment(
+        identity,
+        link.toId,
+        awaitContent: state.awaitingContent,
+      );
+    } catch (error, stackTrace) {
+      // Preserve the transaction error even if the recovery read fails.
+      domainLogger.error(
+        LogDomain.agentRuntime,
+        error,
+        message: 'failed to recover task agent assignment',
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
+  void _finishAssignment(
+    AgentIdentityEntity identity,
+    String taskId, {
+    required bool awaitContent,
+  }) {
+    final agentId = identity.agentId;
+    // The card refreshes on the task id. Keep this off the wake stream so
+    // our own assignment cannot trigger a second wake.
+    updateNotifications?.notifyUiOnly({agentId, taskId, agentNotification});
+
+    if (identity.lifecycle == AgentLifecycle.active &&
+        identity.config.inferenceSetup?.mode !=
+            AgentInferenceSetupMode.disabled) {
+      _registerTaskSubscription(agentId, taskId);
+      orchestrator.mirrorTaskWakeCadence(identity);
+      if (identity.config.automaticUpdatesEnabledEffective) {
+        orchestrator.enableAutomaticUpdatesRuntime(agentId);
+      } else {
+        orchestrator.disableAutomaticUpdatesRuntime(agentId);
+      }
+
+      // Set the content gate before the first wake so blank tasks wait.
       orchestrator
-        ..setAwaitingContent(identity.agentId, awaiting: awaitContent)
+        ..setAwaitingContent(agentId, awaiting: awaitContent)
         ..enqueueManualWake(
-          agentId: identity.agentId,
+          agentId: agentId,
           reason: WakeReason.creation.name,
           triggerTokens: {taskId},
         );
@@ -294,25 +310,11 @@ class TaskAgentService {
 
     domainLogger.log(
       LogDomain.agentRuntime,
-      'created task agent ${DomainLogger.sanitizeId(identity.agentId)} '
+      'created task agent ${DomainLogger.sanitizeId(agentId)} '
       'for task ${DomainLogger.sanitizeId(taskId)}'
       '${awaitContent ? ' (awaiting content)' : ''}',
       subDomain: 'lifecycle',
     );
-
-    return identity;
-  }
-
-  /// Tells UI providers keyed on [taskId] that [agentId] is now assigned.
-  ///
-  /// Deliberately `notifyUiOnly`: this is the agent system announcing its own
-  /// write, and the wake orchestrator must not treat it as task content
-  /// changing and schedule a wake on top of the creation wake.
-  void _notifyTaskAgentAssigned({
-    required String agentId,
-    required String taskId,
-  }) {
-    updateNotifications?.notifyUiOnly({agentId, taskId, agentNotification});
   }
 
   /// Find the Task Agent for [taskId], or `null` if none exists.
