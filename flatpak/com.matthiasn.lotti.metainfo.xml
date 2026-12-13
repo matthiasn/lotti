@@ -40,6 +40,14 @@
   <launchable type="desktop-id">com.matthiasn.lotti.desktop</launchable>
   <icon type="stock">com.matthiasn.lotti</icon>
   <releases>
+    <release version="1.1.133" date="2026-12-13">
+      <description>
+        <p>Added: the Daily OS agenda shows what each day had due. Pick any day and the Agenda lists every task due on it, from every category, in two groups - not done and done - each with the most urgent first. On a past day, a task that is still open says it is overdue; on a day ahead you see what falls due then. Each row carries its category's colour and opens the task.</p>
+        <p>Added: time per task on the agenda. Under the day's due tasks, the Agenda adds up the time recorded on each task that day, most first, each row opening its task. The Activity tab keeps the session-by-session list, which a day without a plan no longer repeats on the Agenda.</p>
+        <p>Changed: the New document sheet's pickers slide in as its next page. Choosing a writing skill or model no longer stacks a second sheet on top: the list replaces the form within the same sheet, with a back arrow, and what you typed is still there when you return.</p>
+        <p>Fixed: sync keeps track of each attachment version when several arrive together. When two updates used the same file path, sync could lose track of the earlier version and pause while it looked it up again. Each entry can now find its own attachment even when a newer version has already arrived.</p>
+      </description>
+    </release>
     <release version="1.1.132" date="2026-12-13">
       <description>
         <p>Added: act on a goal from Today. Mark a named habit done, choose which habit to log or answer a question by voice or in writing. Today shows recorded outcomes and hides advice that predates them.</p>

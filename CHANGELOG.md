@@ -4,6 +4,34 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.133]
+
+### Added
+
+- **The Daily OS agenda shows what each day had due.** Pick any day and the
+  Agenda lists every task due on it, from every category, in two groups — not
+  done and done — each with the most urgent first. On a past day, a task that
+  is still open says it is overdue; on a day ahead you see what falls due
+  then. Each row carries its category's colour and opens the task.
+- **Time per task on the agenda.** Under the day's due tasks, the Agenda adds
+  up the time recorded on each task that day, most first, each row opening its
+  task. The Activity tab keeps the session-by-session list, which a day
+  without a plan no longer repeats on the Agenda.
+
+### Changed
+
+- **The New document sheet's pickers slide in as its next page.** Choosing
+  a writing skill or model no longer stacks a second sheet on top: the
+  list replaces the form within the same sheet, with a back arrow, and
+  what you typed is still there when you return.
+
+### Fixed
+
+- **Sync keeps track of each attachment version when several arrive together.**
+  When two updates used the same file path, sync could lose track of the
+  earlier version and pause while it looked it up again. Each entry can now
+  find its own attachment even when a newer version has already arrived.
+
 ## [1.1.132]
 
 ### Added
