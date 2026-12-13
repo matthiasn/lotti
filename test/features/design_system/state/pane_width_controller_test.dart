@@ -485,16 +485,10 @@ void main() {
         ..collapseListPane()
         ..collapseListPane();
       verify(
-        () => getIt<SettingsDb>().saveSettingsItem(
-          listPaneWidthKey,
-          '${defaultListPaneWidth + 30}',
-        ),
-      ).called(1);
-      verify(
-        () => getIt<SettingsDb>().saveSettingsItem(
-          listPaneCollapsedKey,
-          'true',
-        ),
+        () => getIt<SettingsDb>().saveSettingsItems({
+          listPaneWidthKey: '${defaultListPaneWidth + 30}',
+          listPaneCollapsedKey: 'true',
+        }),
       ).called(1);
 
       container.read(paneWidthControllerProvider.notifier)
@@ -526,10 +520,10 @@ void main() {
           isTrue,
         );
         verify(
-          () => getIt<SettingsDb>().saveSettingsItem(
-            listPaneCollapsedKey,
-            'true',
-          ),
+          () => getIt<SettingsDb>().saveSettingsItems({
+            listPaneWidthKey: '$defaultListPaneWidth',
+            listPaneCollapsedKey: 'true',
+          }),
         ).called(1);
       },
     );
@@ -788,16 +782,10 @@ void main() {
         ..hideDayViewPanel()
         ..hideDayViewPanel();
       verify(
-        () => getIt<SettingsDb>().saveSettingsItem(
-          dayViewPanelWidthKey,
-          '${defaultDayViewPanelWidth + 30}',
-        ),
-      ).called(1);
-      verify(
-        () => getIt<SettingsDb>().saveSettingsItem(
-          dayViewPanelHiddenKey,
-          'true',
-        ),
+        () => getIt<SettingsDb>().saveSettingsItems({
+          dayViewPanelWidthKey: '${defaultDayViewPanelWidth + 30}',
+          dayViewPanelHiddenKey: 'true',
+        }),
       ).called(1);
 
       container.read(paneWidthControllerProvider.notifier)

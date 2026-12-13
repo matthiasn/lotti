@@ -404,16 +404,9 @@ extension WakeDrainPolicy on WakeOrchestrator {
         // suppression is cleared below so the agent can re-trigger on its
         // next legitimate notification.
         //
-        // The two race futures are tagged with an explicit sentinel so we
-        // can disambiguate "executor returned null" from "abort fired" —
-        // checking `aborted.isCompleted && !completed.isCompleted` after
-        // the await is racy because the executor can settle in between
-        // microtasks (e.g. `aborted` wins, then the executor finishes its
-        // own then-handler before we reach the branch), which previously
-        // misclassified an aborted run as `completed`.
-        final abortFuture = lease.abortFuture;
-        final completed = Completer<Map<String, VectorClock>?>();
-        final aborted = Completer<void>();
+        // Tag the abort branch so a normal null result stays distinguishable
+        // even if both futures settle before the awaiting code resumes.
+        var aborted = false;
         final abortSentinel = Object();
 
         final executorFuture = runZoned(
@@ -427,30 +420,16 @@ extension WakeDrainPolicy on WakeOrchestrator {
             agentExecutionZoneKey: true,
             // Read by the conversation loop before each model turn, so an
             // abort stops further paid turns instead of only being ignored.
-            agentWakeAbortedZoneKey: () => aborted.isCompleted,
+            agentWakeAbortedZoneKey: () => aborted,
           },
         );
         _trackExecutor(job, executorFuture);
-        unawaited(
-          executorFuture.then(
-            (value) {
-              if (!completed.isCompleted) completed.complete(value);
-            },
-            onError: (Object e, StackTrace s) {
-              if (!completed.isCompleted) completed.completeError(e, s);
-            },
-          ),
-        );
-
-        unawaited(
-          abortFuture.then((_) {
-            if (!aborted.isCompleted) aborted.complete();
-          }),
-        );
-
         final winner = await Future.any<Object?>([
-          completed.future,
-          aborted.future.then((_) => abortSentinel),
+          executorFuture,
+          lease.abortFuture.then((_) {
+            aborted = true;
+            return abortSentinel;
+          }),
         ]);
         timeoutTimer.cancel();
 
@@ -564,7 +543,7 @@ extension WakeDrainPolicy on WakeOrchestrator {
             job.agentId,
             workspaceKey: job.workspaceKey,
           )) {
-            unawaited(processNext());
+            _requestDrain();
           }
         }
       } catch (e) {

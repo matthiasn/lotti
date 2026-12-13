@@ -135,6 +135,32 @@ void main() {
       expect(event.inputTokens, isNull);
     });
 
+    test(
+      'cancellation waits for provider cleanup and reports its failure',
+      () async {
+        final listening = Completer<void>();
+        final released = Completer<void>();
+        final source = StreamController<String>(
+          onListen: listening.complete,
+          onCancel: () => released.future,
+        );
+        final subscription = captureSource(() => source.stream).listen((_) {});
+        await listening.future;
+        final failure = StateError('provider cleanup failed');
+        final stopped = expectLater(
+          subscription.cancel(),
+          throwsA(same(failure)),
+        );
+        released.completeError(failure);
+        await stopped;
+        await source.close();
+        expect(
+          bench.recordedInteractions.single.interactionStatus,
+          AiInteractionStatus.cancelled,
+        );
+      },
+    );
+
     test('cancelling during attribution prevents the provider call', () async {
       final identityPending = Completer<AiActorSnapshot>();
       final resolving = Completer<void>();

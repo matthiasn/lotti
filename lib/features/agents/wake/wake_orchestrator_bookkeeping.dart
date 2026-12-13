@@ -50,30 +50,25 @@ extension _WakeOrchestratorBookkeeping on WakeOrchestrator {
   }
 
   void _trackExecutor(WakeJob job, Future<Map<String, VectorClock>?> future) {
-    final settled = Completer<void>();
+    Future<void> settle() async {
+      try {
+        await future;
+      } catch (_) {
+        // The drain handles executor errors. Both outcomes release the slot.
+      }
+      _activeExecutors.remove(job.runKey);
+      _reportedHungExecutors.remove(job.runKey);
+      _settleIntent(job);
+      // A job held back because this executor was still live can run now.
+      if (queue.hasQueuedJobForAgent(job.agentId)) _requestDrain();
+    }
+
     _activeExecutors[job.runKey] = (
       agentId: job.agentId,
       workspaceKey: job.workspaceKey,
       triggerTokens: job.triggerTokens,
-      settled: settled.future,
+      settled: settle(),
       startedAt: clock.now(),
-    );
-    void complete() {
-      _activeExecutors.remove(job.runKey);
-      _reportedHungExecutors.remove(job.runKey);
-      settled.complete();
-      _settleIntent(job);
-      // A job held back because this executor was still live can run now.
-      if (queue.hasQueuedJobForAgent(job.agentId)) unawaited(processNext());
-    }
-
-    unawaited(
-      future.then(
-        (_) => complete(),
-        onError: (Object _, StackTrace _) {
-          complete();
-        },
-      ),
     );
   }
 
@@ -313,7 +308,7 @@ extension _WakeOrchestratorBookkeeping on WakeOrchestrator {
           );
       if (!queue.isEmpty && needsDrain) {
         _log('safety-net drain: queue=${queue.length}');
-        unawaited(processNext());
+        _requestDrain();
       }
     });
   }

@@ -331,16 +331,10 @@ void main() {
           ..elapse(persistDebounce);
 
         verify(
-          () => getIt<SettingsDb>().saveSettingsItem(
-            sidebarCollapsedKey,
-            'true',
-          ),
-        ).called(1);
-        verify(
-          () => getIt<SettingsDb>().saveSettingsItem(
-            sidebarWidthKey,
-            '286.0',
-          ),
+          () => getIt<SettingsDb>().saveSettingsItems({
+            sidebarWidthKey: '286.0',
+            sidebarCollapsedKey: 'true',
+          }),
         ).called(1);
       });
     });
@@ -397,19 +391,17 @@ void main() {
         container.read(paneWidthControllerProvider.notifier)
           ..updateSidebarWidth(30) // 286, debounce pending
           ..collapseSidebar();
-        async
-          ..flushMicrotasks()
-          ..elapse(persistDebounce);
-
-        // The debounced write must not fire a second time. Collapse flushes
-        // the current width synchronously so the debounce has nothing left
-        // to do — sidebarWidth is written exactly once with the final value.
         verify(
-          () => getIt<SettingsDb>().saveSettingsItem(
-            sidebarWidthKey,
-            '286.0',
-          ),
+          () => getIt<SettingsDb>().saveSettingsItems({
+            sidebarWidthKey: '286.0',
+            sidebarCollapsedKey: 'true',
+          }),
         ).called(1);
+        async.elapse(persistDebounce);
+        verifyNever(
+          () => getIt<SettingsDb>().saveSettingsItem(sidebarWidthKey, any()),
+        );
+        verifyNever(() => getIt<SettingsDb>().saveSettingsItems(any()));
       });
     });
   });

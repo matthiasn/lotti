@@ -78,7 +78,7 @@ class InboundWorker {
   final Duration _idleTick;
 
   Completer<void>? _stopRequested;
-  Completer<void>? _loopCompleted;
+  Future<void>? _loopFuture;
   bool _running = false;
 
   /// Starts the drain loop in the background. Idempotent: a call while already
@@ -88,8 +88,7 @@ class InboundWorker {
     if (_running) return;
     _running = true;
     _stopRequested = Completer<void>();
-    _loopCompleted = Completer<void>();
-    unawaited(_loop());
+    _loopFuture = _loop();
   }
 
   /// Signals the drain loop to stop and awaits its graceful exit, so callers
@@ -98,7 +97,7 @@ class InboundWorker {
     if (!_running) return;
     _running = false;
     _stopRequested?.complete();
-    await _loopCompleted?.future;
+    await _loopFuture;
   }
 
   /// Drains every entry that is ready at call time, then returns how many
@@ -142,7 +141,7 @@ class InboundWorker {
       }
     } finally {
       _running = false;
-      _loopCompleted?.complete();
+      _loopFuture = null;
     }
   }
 

@@ -5,8 +5,8 @@ description: The Drift-backed inbound queue, the anchored catch-up bridge, per-r
 resource: ../../../lib/features/sync/queue
 tags: [sync, inbound-queue, catch-up, matrix]
 status: stable
-generated: { by: claude-code/fable-5.2, at: 2026-11-29T12:00:00Z }
-stale_after: 2027-02-01
+generated: { by: codex/gpt-6, at: 2026-12-13T17:28:51Z }
+stale_after: 2027-03-13
 sources:
   - id: descriptor-recovery
     resource: ../../../lib/features/sync/matrix/sync_event_processor_descriptor_cache.dart
@@ -35,7 +35,7 @@ sources:
   - id: queue
     resource: ../../../lib/features/sync/queue
     title: Inbound queue pipeline
-    last_modified: 2026-10-03
+    last_modified: 2026-12-13
   - id: event-trust
     resource: ../../../lib/features/sync/matrix/sync_event_trust.dart
     title: SyncEventTrust — which senders inbound sync accepts
@@ -695,6 +695,12 @@ stateDiagram-v2
 ```
 
 </details>
+
+Stopping the bridge waits for gap claims and marker reads as well as the
+active history walk. The worker's stop signal wakes the drain loop and
+shutdown waits for the loop itself. The coordinator waits for every active
+attachment path write, including overlapping batches that finish out of
+order. It also waits for those writes when unwinding a failed start.
 
 A room change marks active rows from the old Matrix room as abandoned via
 `InboundQueue.pruneStrandedEntries`. That maintenance query uses **literal**

@@ -35,8 +35,8 @@ class WakeThrottleCoordinator with AgentErrorLogging {
 
   final _throttleDeadlines = <String, DateTime>{};
   final _deferredDrainTimers = <String, Timer>{};
-  final _pendingClears = <String, Future<void>>{};
-  final _queuedClears = <({String agentId, Completer<void> completion})>[];
+  final _clearing = <String>{};
+  final _queuedClears = <String>{};
   bool _clearWorkerScheduled = false;
 
   void _log(String message, {String? subDomain}) {
@@ -78,16 +78,9 @@ class WakeThrottleCoordinator with AgentErrorLogging {
       return;
     }
     final deadline = customDeadline ?? now.add(throttleWindowFor(agentId));
-    // A new deadline starts a new generation: a later clear must run after
-    // its persistence, even if the previous generation is still clearing.
-    unawaited(_pendingClears.remove(agentId));
-    _throttleDeadlines[agentId] = deadline;
+    // Arm the timer even if the best-effort write below fails.
+    _armDeadline(agentId, deadline);
 
-    // Schedule the deferred drain FIRST (synchronous) so the timer is always
-    // created regardless of whether the DB write succeeds.
-    _scheduleDeferredDrain(agentId, deadline);
-
-    // Then persist (best-effort, non-blocking).
     // Write directly to repository (bypassing AgentSyncService) because
     // throttle state is per-device and should NOT be synced to other devices.
     // Each device maintains its own wake cooldown window independently.
@@ -121,9 +114,14 @@ class WakeThrottleCoordinator with AgentErrorLogging {
   /// the past is ignored so a stale timestamp doesn't fire a drain immediately.
   void setDeadlineFromHydration(String agentId, DateTime deadline) {
     if (deadline.isBefore(clock.now())) return;
+    _armDeadline(agentId, deadline);
+  }
+
+  void _armDeadline(String agentId, DateTime deadline) {
     // A new deadline starts a new generation: a later clear must run after
     // its persistence, even if the previous generation is still clearing.
-    unawaited(_pendingClears.remove(agentId));
+    _clearing.remove(agentId);
+    _queuedClears.remove(agentId);
     _throttleDeadlines[agentId] = deadline;
     _scheduleDeferredDrain(agentId, deadline);
   }
@@ -132,7 +130,7 @@ class WakeThrottleCoordinator with AgentErrorLogging {
   /// deferred drain timer, and clears the persisted `nextWakeAt`. Used when a
   /// wake is forced (e.g. manual re-analysis) and the countdown is moot.
   /// Concurrent clears share a bulk read and transaction. Repeated clears for
-  /// one agent share their completion until that deadline generation changes.
+  /// one agent coalesce until that deadline generation changes.
   /// Even unhydrated persisted deadlines are retired.
   void clearThrottle(String agentId) {
     _throttleDeadlines.remove(agentId);
@@ -144,7 +142,7 @@ class WakeThrottleCoordinator with AgentErrorLogging {
       sampleKey: 'throttle.clear',
       subDomain: 'throttle',
     );
-    unawaited(_clearPersistedThrottle(agentId));
+    _queueClear(agentId);
   }
 
   /// Cancels all outstanding deferred-drain timers. Call on teardown so
@@ -158,55 +156,44 @@ class WakeThrottleCoordinator with AgentErrorLogging {
 
   /// Queues device-local clears for one bulk read per burst. The worker keeps
   /// at most one clear transaction in flight; new requests join the next batch.
-  Future<void> _clearPersistedThrottle(String agentId) {
-    final pending = _pendingClears[agentId];
-    if (pending != null) return pending;
-    final completion = Completer<void>();
-    _pendingClears[agentId] = completion.future;
-    _queuedClears.add((agentId: agentId, completion: completion));
+  void _queueClear(String agentId) {
+    if (_clearing.contains(agentId) || !_queuedClears.add(agentId)) return;
     if (!_clearWorkerScheduled) {
       _clearWorkerScheduled = true;
       scheduleMicrotask(() => unawaited(_flushPersistedClears()));
     }
-    return completion.future;
   }
 
   Future<void> _flushPersistedClears() async {
     while (_queuedClears.isNotEmpty) {
-      final batch = List.of(_queuedClears);
+      final agentIds = _queuedClears.toList();
       _queuedClears.clear();
-      final agentIds = batch
-          .map((request) => request.agentId)
-          .toSet()
-          .where((id) => !_throttleDeadlines.containsKey(id))
-          .toList();
+      _clearing.addAll(agentIds);
       try {
         final changed = <String>[];
-        if (agentIds.isNotEmpty) {
-          // Read and write inside the same transaction as other partial state
-          // writers. Only pending rows are decoded; idle agents cost no writes.
-          await repository.runInTransaction(() async {
-            final states = agentIds.length == 1
-                ? {
-                    agentIds.single: await repository.getAgentState(
-                      agentIds.single,
-                    ),
-                  }
-                : await repository.getAgentStatesWithPendingWakes(agentIds);
-            for (final agentId in agentIds) {
-              final state = states[agentId];
-              if (_throttleDeadlines.containsKey(agentId) ||
-                  state == null ||
-                  state.nextWakeAt == null) {
-                continue;
-              }
-              await repository.upsertEntity(
-                state.copyWith(nextWakeAt: null),
-              );
-              changed.add(agentId);
+        // Read and write inside the same transaction as other partial state
+        // writers. Only pending rows are decoded; idle agents cost no writes.
+        await repository.runInTransaction(() async {
+          final states = agentIds.length == 1
+              ? {
+                  agentIds.single: await repository.getAgentState(
+                    agentIds.single,
+                  ),
+                }
+              : await repository.getAgentStatesWithPendingWakes(agentIds);
+          for (final agentId in agentIds) {
+            final state = states[agentId];
+            if (!_clearing.contains(agentId) ||
+                state == null ||
+                state.nextWakeAt == null) {
+              continue;
             }
-          });
-        }
+            await repository.upsertEntity(
+              state.copyWith(nextWakeAt: null),
+            );
+            changed.add(agentId);
+          }
+        });
         final onChanged = onPersistedStateChanged;
         if (onChanged != null) {
           for (final agentId in changed) {
@@ -228,17 +215,9 @@ class WakeThrottleCoordinator with AgentErrorLogging {
           stackTrace: s,
         );
       } finally {
-        for (final request in batch) {
-          // A newly armed deadline can queue another clear while this batch
-          // awaits storage. Completing the older batch must not evict it.
-          if (identical(
-            _pendingClears[request.agentId],
-            request.completion.future,
-          )) {
-            unawaited(_pendingClears.remove(request.agentId));
-          }
-          request.completion.complete();
-        }
+        // A re-armed deadline may already have queued a new clear. Only
+        // release the batch in progress, leaving that next batch intact.
+        _clearing.clear();
       }
     }
     _clearWorkerScheduled = false;
@@ -250,7 +229,7 @@ class WakeThrottleCoordinator with AgentErrorLogging {
     if (remaining <= Duration.zero) {
       _deferredDrainTimers.remove(agentId);
       _throttleDeadlines.remove(agentId);
-      unawaited(_clearPersistedThrottle(agentId));
+      _queueClear(agentId);
       scheduleMicrotask(() => unawaited(onDrainRequested()));
       return;
     }
@@ -267,7 +246,7 @@ class WakeThrottleCoordinator with AgentErrorLogging {
       );
       _deferredDrainTimers.remove(agentId);
       _throttleDeadlines.remove(agentId);
-      unawaited(_clearPersistedThrottle(agentId));
+      _queueClear(agentId);
       unawaited(onDrainRequested());
     });
   }

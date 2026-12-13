@@ -186,11 +186,11 @@ class ScheduledWakeManager with AgentErrorLogging {
   /// Start periodic checking. Also immediately checks for missed wakes.
   void start() {
     _homeZone = Zone.current;
-    unawaited(_checkAndEnqueue());
+    requestCheck();
 
     _timer?.cancel();
     _timer = Timer.periodic(checkInterval, (_) {
-      unawaited(_checkAndEnqueue());
+      requestCheck();
     });
 
     _log('started (interval: ${checkInterval.inMinutes}min)');
@@ -231,7 +231,7 @@ class ScheduledWakeManager with AgentErrorLogging {
         _settleTimer = null;
         _recheckAt = null;
         if (generation != _generation) return;
-        unawaited(_checkAndEnqueue());
+        requestCheck();
       },
     );
   }
@@ -312,7 +312,7 @@ class ScheduledWakeManager with AgentErrorLogging {
       // scan, so hand it to a fresh invocation now that the guard is clear.
       final restarted = _rerunRequested && _rerunGeneration == _generation;
       _rerunRequested = false;
-      if (restarted) unawaited(_checkAndEnqueue(handled));
+      if (restarted) await _checkAndEnqueue(handled);
     }
   }
 

@@ -5,13 +5,13 @@ description: How a local change becomes an agent wake — subscription matching,
 resource: ../../../lib/features/agents/wake
 tags: [agents, wake, scheduling, concurrency]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-13T01:04:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-13T17:28:51Z }
 stale_after: 2027-03-13
 sources:
   - id: wake
     resource: ../../../lib/features/agents/wake
     title: WakeOrchestrator, WakeQueue, WakeRunner, drain engine, AgentWakeCoordinator
-    last_modified: 2026-10-03
+    last_modified: 2026-12-13
   - id: lease-gate
     resource: ../../../lib/features/agents/wake/sync_lease_gate.dart
     title: SyncLeaseGate — connected, with the inbox drained
@@ -19,7 +19,7 @@ sources:
   - id: scheduled-wakes
     resource: ../../../lib/features/agents/wake/scheduled_wake_manager.dart
     title: ScheduledWakeManager — leases, the sync gate and exclusive slot groups
-    last_modified: 2026-11-15
+    last_modified: 2026-12-13
   - id: governor-spec
     resource: ../../../specs/tla/ProjectWakeGovernor.tla
     title: TLA+ model of how much work a project agent does
@@ -345,12 +345,11 @@ A microtask starts the worker, which runs at most one clear batch at a time;
 requests arriving during that batch wait for the next one. Failed transactions
 produce no change callbacks and release requests so a later clear can retry.
 
-Repeated clears for one agent share their pending completion. Setting or
-hydrating a new deadline starts a new generation: its later clear cannot join
-an older request, and completing that older request cannot evict the newer one.
-Completion releases the sharing state, so later clears still check for
-unhydrated stale deadlines. The worker checks in-memory deadlines before the
-transaction and again after the state read, preserving re-armed cooldowns.
+The worker keeps separate sets of queued and active agent IDs. Repeated
+clears for the same deadline coalesce. Setting or hydrating a new deadline
+removes the ID from both sets. After reading state the worker checks active
+membership again, so a stale clear skips the new deadline. A subsequent
+clear joins the next batch and survives the current batch's cleanup.
 Routine clear diagnostics use counted sampling rather than one line per call.
 
 A subscription can instead opt **out of the window entirely** with
@@ -441,6 +440,11 @@ flowchart TD
   after such a run always goes ahead.
 
 # Concurrency
+
+Synchronous enqueue and notification handlers use `_requestDrain` to log
+background scheduling failures. Callers awaiting `processNext` receive its
+errors directly. A lease abort can release a drain slot while the executor
+is still settling. The orchestrator tracks that executor separately.
 
 Two independent limits apply:
 

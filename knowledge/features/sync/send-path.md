@@ -5,13 +5,13 @@ description: Outbox staging as one immutable row per version, the dequeue-time c
 resource: ../../../lib/features/sync/outbox
 tags: [sync, outbox, bundling, retries]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-10-02T23:30:00Z }
-stale_after: 2026-12-25
+generated: { by: codex/gpt-6, at: 2026-12-13T17:28:51Z }
+stale_after: 2027-03-13
 sources:
   - id: outbox
     resource: ../../../lib/features/sync/outbox
     title: Outbox service, processor, repository
-    last_modified: 2026-10-02
+    last_modified: 2026-12-13
   - id: outbox-db
     resource: ../../../lib/database/sync_db_outbox.dart
     title: SyncDatabase outbox queue — claim, release, mark
@@ -104,6 +104,12 @@ post-drain settle, and stops with the retry backoff if the user became active in
 between. A pass already running — one `processQueue()` call — is not
 interrupted. What feeds the queue — the enqueue writers, the 10 s watchdog, the
 daily prune — is not gated.
+
+Each scheduled send retains its own timer, so staggered reconnect retries
+keep their deadlines. Watchdog ticks skip a check already in progress, and
+the startup and periodic prune share a single active pass. Disposal cancels
+the timers and waits for queued sends, the watchdog and the prune before
+releasing the service's dependencies.
 
 # Media attachments: one decision, two places
 

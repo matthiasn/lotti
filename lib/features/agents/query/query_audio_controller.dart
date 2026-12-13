@@ -107,15 +107,15 @@ class QueryAudioController extends Notifier<QueryAudioState> {
     _tts = ref.read(ttsPlaybackControllerProvider.notifier);
     ref
       ..listen(configFlagProvider('private'), (previous, next) {
-        if (previous?.value == true && next.value != true) unawaited(stop());
+        if (previous?.value == true && next.value != true) _interrupt();
       })
-      ..listen(lockdownControllerProvider, (_, _) => unawaited(stop()))
+      ..listen(lockdownControllerProvider, (_, _) => _interrupt())
       ..listen(chatRecorderControllerProvider.select((s) => s.status), (
         _,
         status,
       ) {
         if (status == ChatRecorderStatus.recording) {
-          unawaited(stop());
+          _interrupt();
         } else {
           _schedulePreparation();
         }
@@ -123,7 +123,7 @@ class QueryAudioController extends Notifier<QueryAudioState> {
       ..listen(configFlagProvider(enableAiSummaryTtsFlag), (_, next) {
         if (next.value != true) {
           _discardPreparation();
-          if (_ttsSourceId != null) unawaited(stop());
+          if (_ttsSourceId != null) _interrupt();
         } else {
           _schedulePreparation();
         }
@@ -139,7 +139,7 @@ class QueryAudioController extends Notifier<QueryAudioState> {
       ..listen(queryChatDataProvider(key.home), (_, next) {
         final data = next.value;
         if (next.hasError || data == null || !_visible(data)) {
-          unawaited(stop());
+          _interrupt();
         } else {
           _schedulePreparation();
         }
@@ -148,14 +148,14 @@ class QueryAudioController extends Notifier<QueryAudioState> {
         _,
         status,
       ) {
-        if (status == AudioPlayerStatus.playing) unawaited(stop());
+        if (status == AudioPlayerStatus.playing) _interrupt();
       })
       ..listen(ttsPlaybackControllerProvider, (previous, next) {
         if (_preparationDeferred && previous?.isBusy == true && !next.isBusy) {
           _schedulePreparation();
         }
         if (_ttsSourceId == null && _player != null && next.isBusy) {
-          unawaited(stop());
+          _interrupt();
         }
         if (_ttsSourceId == null || !ref.mounted) return;
         if (next.sourceId == _ttsSourceId) {
@@ -370,7 +370,7 @@ class QueryAudioController extends Notifier<QueryAudioState> {
       }
       if (generate &&
           file.lengthSync() > QueryAudioTimingService.maxUploadBytes) {
-        _error(run, actionId, QueryAudioStatus.tooLarge);
+        await _error(run, actionId, QueryAudioStatus.tooLarge);
         return;
       }
       final hash = (await sha256.bind(file.openRead()).first).toString();
@@ -451,7 +451,7 @@ class QueryAudioController extends Notifier<QueryAudioState> {
       run.check();
       final player = _player = ref.read(playerFactoryProvider)();
       _completed = player.stream.completed.listen((done) {
-        if (done) unawaited(stop());
+        if (done) _interrupt();
       });
       await player.open(
         Media(file.path, start: excerpt.start, end: excerpt.end),
@@ -468,13 +468,13 @@ class QueryAudioController extends Notifier<QueryAudioState> {
     } on QueryCancelled {
       if (identical(_run, run)) await stop();
     } on QueryAudioTimingUnavailable {
-      _error(run, actionId, QueryAudioStatus.unavailable);
+      await _error(run, actionId, QueryAudioStatus.unavailable);
     } on _StaleAudioTiming {
-      _error(run, actionId, QueryAudioStatus.stale);
+      await _error(run, actionId, QueryAudioStatus.stale);
     } on FileSystemException {
-      _error(run, actionId, QueryAudioStatus.missingFile);
+      await _error(run, actionId, QueryAudioStatus.missingFile);
     } on Object {
-      _error(run, actionId, QueryAudioStatus.failed);
+      await _error(run, actionId, QueryAudioStatus.failed);
     }
   }
 
@@ -537,22 +537,33 @@ class QueryAudioController extends Notifier<QueryAudioState> {
     } on QueryCancelled {
       if (identical(_run, run)) await stop();
     } on Object {
-      _error(run, answerId, QueryAudioStatus.failed);
+      await _error(run, answerId, QueryAudioStatus.failed);
     }
   }
 
-  void _error(QueryCancellation run, String id, QueryAudioStatus status) {
+  Future<void> _error(
+    QueryCancellation run,
+    String id,
+    QueryAudioStatus status,
+  ) async {
     if (!ref.mounted || run.isCancelled || !identical(_run, run)) return;
     run.cancel();
-    unawaited(_release());
+    _beginRelease();
     state = QueryAudioState(actionId: id, status: status);
+    await _releasing;
   }
 
-  Future<void> stop() {
+  /// Includes cleanup already started by a synchronous listener.
+  Future<void> stop() async {
+    _interrupt();
+    await _releasing;
+  }
+
+  void _interrupt() {
     _intent++;
     _discardPreparation();
     _discardSpoken();
-    return _cancelCurrent();
+    _cancelCurrent();
   }
 
   /// Drops the clip the voice kept of this chat's last answer for a replay:
@@ -567,7 +578,8 @@ class QueryAudioController extends Notifier<QueryAudioState> {
 
   Future<QueryCancellation?> _start(String actionId) async {
     final intent = ++_intent;
-    await _cancelCurrent();
+    _cancelCurrent();
+    await _releasing;
     if (!ref.mounted || intent != _intent) return null;
     final run = _run = QueryCancellation();
     state = QueryAudioState(
@@ -577,12 +589,12 @@ class QueryAudioController extends Notifier<QueryAudioState> {
     return run;
   }
 
-  Future<void> _cancelCurrent() {
+  void _cancelCurrent() {
     _run?.cancel();
     _run = null;
     _activeEvidence = null;
     if (ref.mounted) state = const QueryAudioState();
-    return _release();
+    _beginRelease();
   }
 
   /// Riverpod forbids provider state writes inside lifecycle callbacks. Abort
@@ -596,13 +608,22 @@ class QueryAudioController extends Notifier<QueryAudioState> {
     _run?.cancel();
     _run = null;
     _activeEvidence = null;
-    unawaited(_release(deferSpeech: true));
+    _beginRelease(deferSpeech: true);
     scheduleMicrotask(() {
       if (ref.mounted && intent == _intent) state = const QueryAudioState();
     });
   }
 
-  Future<void> _release({bool deferSpeech = false}) async {
+  // Only _start can acquire playback, and it waits for the previous release.
+  // Repeated interruptions must not replace a pending release with a no-op.
+  Future<void>? _releasing;
+
+  void _beginRelease({bool deferSpeech = false}) {
+    if (_player == null && _ttsSourceId == null && _completed == null) return;
+    _releasing = _release(deferSpeech: deferSpeech);
+  }
+
+  Future<void> _release({required bool deferSpeech}) async {
     final player = _player;
     _player = null;
     final ttsSource = _ttsSourceId;

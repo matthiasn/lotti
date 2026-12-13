@@ -5,8 +5,8 @@ description: The day agent's tool surface and wake modes, the draft and refine w
 resource: ../../../lib/features/daily_os_next/agents/service
 tags: [daily-os, capture, planning, transcription, tools]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-12T19:54:38Z }
-stale_after: 2027-02-01
+generated: { by: codex/gpt-6, at: 2026-12-13T17:28:51Z }
+stale_after: 2027-03-13
 sources:
   - id: services
     resource: ../../../lib/features/daily_os_next/agents/service
@@ -23,7 +23,7 @@ sources:
   - id: processing-runtime
     resource: ../../../lib/features/daily_os_next/services/day_processing_runtime.dart
     title: Durable processing runtime
-    last_modified: 2026-07-27
+    last_modified: 2026-12-13
   - id: state
     resource: ../../../lib/features/daily_os_next/state
     title: Controllers and runtime wiring
@@ -147,9 +147,9 @@ must distinguish its own claim/status writes from genuinely new work. It
 cancels the outbox subscription during the mutation phase, re-subscribes before
 the due-work query, and lets that query schedule anything that arrived while
 unsubscribed. A later change sets `_followUpNudgeRequested`, ensuring one immediate
-follow-up after `_nudgeFuture` clears. This avoids both a lost capture and the
-redundant drain chain that would result from treating every processor status
-write as a new enqueue.
+follow-up within the same `_nudgeFuture`. Callers wait for that follow-up
+without triggering a new drain for each internal status write. Disposal
+rejects new requests and waits for active drains and network checks.
 
 ![Why one plan is multiple wakes](diagrams/capture-and-planning-1.svg)
 
@@ -166,7 +166,7 @@ stateDiagram-v2
     Draining --> Idle: drain throws — retry after failureRetryDelay (30 s)
     Inspecting --> FollowUpRequested: external change sets _followUpNudgeRequested
     Inspecting --> Idle: query schedules due work or finds none
-    FollowUpRequested --> Draining: active future clears, immediate nudge
+    FollowUpRequested --> Draining: repeat within the active drain
     Idle --> Draining: due-work timer or external change
     Idle --> [*]: dispose
 ```

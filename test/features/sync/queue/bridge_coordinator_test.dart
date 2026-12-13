@@ -476,6 +476,53 @@ void main() {
     },
   );
 
+  test(
+    'stop joins gap claims and marker reads before the queue closes',
+    () async {
+      final claim = Completer<void>();
+      final read = Completer<BridgeMarker>();
+      final claimed = Completer<void>();
+      final reading = Completer<void>();
+      var resolutions = 0;
+      final coordinator = buildCoordinator(
+        claimGap: (_) {
+          claimed.complete();
+          return claim.future;
+        },
+        readMarker: () {
+          reading.complete();
+          return read.future;
+        },
+        resolveRoom: () async {
+          resolutions++;
+          return null;
+        },
+      )..start();
+      syncCtl
+        ..add(_limitedSyncFor(roomId))
+        ..add(_roomKeySyncFor(roomId));
+      await Future.wait([claimed.future, reading.future]);
+
+      var stopped = false;
+      final shutdown = coordinator.stop().whenComplete(() => stopped = true);
+      await pumpEventQueue();
+      expect(stopped, isFalse);
+      claim.complete();
+      await pumpEventQueue();
+      expect(stopped, isFalse);
+      read.complete(
+        const BridgeMarker(
+          lastAppliedTs: 1000,
+          lastAppliedEventId: null,
+          resumeFloorTs: 500,
+        ),
+      );
+      await shutdown;
+      expect(stopped, isTrue);
+      expect(resolutions, 0);
+    },
+  );
+
   test('a claim that throws is logged and the pass still runs', () async {
     final room = MockRoom();
     when(() => room.id).thenReturn(const RoomId(roomId));
@@ -504,7 +551,7 @@ void main() {
   test('non-limited syncs are ignored', () async {
     final coordinator = buildCoordinator()..start();
     syncCtl.add(_nonLimitedSyncFor(roomId));
-    await Future<void>.delayed(Duration.zero);
+    await pumpEventQueue();
     verifyNever(
       () => logging.log(
         any<LogDomain>(),
@@ -610,7 +657,7 @@ void main() {
     () async {
       final coordinator = buildCoordinator()..start();
       syncCtl.add(_limitedSyncFor(roomId));
-      await Future<void>.delayed(Duration.zero);
+      await pumpEventQueue();
       verify(
         () => logging.log(
           any<LogDomain>(),
@@ -813,7 +860,7 @@ void main() {
   test('other-room limited=true syncs are ignored', () async {
     final coordinator = buildCoordinator()..start();
     syncCtl.add(_limitedSyncFor('!wrongRoom:example.org'));
-    await Future<void>.delayed(Duration.zero);
+    await pumpEventQueue();
     verifyNever(
       () => logging.log(
         any<LogDomain>(),
@@ -830,7 +877,7 @@ void main() {
     () async {
       final coordinator = buildCoordinator()..start();
       syncCtl.addError(StateError('sync pipe broken'), StackTrace.empty);
-      await Future<void>.delayed(Duration.zero);
+      await pumpEventQueue();
       verify(
         () => logging.error(
           any<LogDomain>(),
@@ -1238,19 +1285,13 @@ void main() {
         // first is still gated — the second should coalesce into a
         // rerun rather than start its own walk.
         final firstBridge = coordinator.bridgeNow();
-        await Future<void>.delayed(Duration.zero);
-        unawaited(coordinator.bridgeNow());
-        await Future<void>.delayed(Duration.zero);
+        await pumpEventQueue();
+        final secondBridge = coordinator.bridgeNow();
         expect(callCount, 1);
         expect(completions, 0);
 
         firstCallGate.complete();
-        await firstBridge;
-        // Drain the unawaited rerun so its finally block can fire.
-        for (var i = 0; i < 20; i++) {
-          await Future<void>.delayed(Duration.zero);
-          if (callCount >= 2) break;
-        }
+        await Future.wait([firstBridge, secondBridge]);
         expect(callCount, 2);
         expect(completions, 1);
         await coordinator.stop();
@@ -1280,9 +1321,9 @@ void main() {
         // complete — the finally block must observe `_stopped == true`
         // and skip the completion callback.
         final walk = coordinator.bridgeNow();
-        await Future<void>.delayed(Duration.zero);
+        await pumpEventQueue();
         final shutdown = coordinator.stop();
-        await Future<void>.delayed(Duration.zero);
+        await pumpEventQueue();
         gate.complete();
         await walk;
         await shutdown;
@@ -1310,7 +1351,7 @@ void main() {
         expect(coordinator.isBridgeInFlight, isFalse);
 
         final walk = coordinator.bridgeNow();
-        await Future<void>.delayed(Duration.zero);
+        await pumpEventQueue();
         expect(coordinator.isBridgeInFlight, isTrue);
 
         gate.complete();

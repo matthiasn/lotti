@@ -6,6 +6,23 @@ part of 'wake_orchestrator.dart';
 extension WakeDrainEngine on WakeOrchestrator {
   // ── Dispatch ───────────────────────────────────────────────────────────────
 
+  // Notifications, timers and synchronous enqueue calls cannot wait for a
+  // drain. Keep scheduler failures local to these requests. Explicit callers
+  // of processNext still receive the original error.
+  void _requestDrain() => unawaited(_drainInBackground());
+
+  Future<void> _drainInBackground() async {
+    try {
+      await processNext();
+    } catch (error, stackTrace) {
+      logError(
+        'Background wake drain failed',
+        error: error,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
   /// Dequeue and execute pending wake jobs.
   ///
   /// Loops through the queue processing jobs until it is empty or all
@@ -174,7 +191,7 @@ extension WakeDrainEngine on WakeOrchestrator {
     if (_takeDrainOwnedCancellation(job) == null) return false;
     _settleIntent(job);
     if (lease != null) _releaseDrainLease(generation, lease);
-    if (_drainGeneration != generation) unawaited(processNext());
+    if (_drainGeneration != generation) _requestDrain();
     return true;
   }
 
@@ -213,7 +230,7 @@ extension WakeDrainEngine on WakeOrchestrator {
     if (lease != null) _releaseDrainLease(generation, lease);
     _forgetDrainOwnedJob(job);
     queue.requeue(job);
-    unawaited(processNext());
+    _requestDrain();
   }
 
   /// Bounded dispatch pass: execute ready jobs up to the configured limit.

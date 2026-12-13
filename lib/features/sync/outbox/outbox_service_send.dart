@@ -11,6 +11,9 @@ mixin _OutboxSend on _OutboxServiceBase {
   String? _lastLoggedSendNextState;
   DateTime? _lastLoggedSendNextStateAt;
 
+  Future<void>? _activePrune;
+  Future<void>? _activeWatchdog;
+
   void _startRunner() {
     _clientRunner = ClientRunner<int>(
       callback: (event) async {
@@ -31,9 +34,6 @@ mixin _OutboxSend on _OutboxServiceBase {
       },
     );
 
-    // Safety watchdog: if there are pending items and we appear idle (no
-    // queued work), periodically nudge the runner. This recovers from missed
-    // signals or platform-specific timer quirks after reconnects/resumes.
     // Prune `sent` outbox rows older than [SyncTuning.outboxSentRetention]
     // on startup (after a short grace window so it doesn't race init) and
     // then at [SyncTuning.outboxPruneInterval]. Error rows are kept forever
@@ -74,6 +74,12 @@ mixin _OutboxSend on _OutboxServiceBase {
       }
     }
 
+    void requestPrune() {
+      _activePrune ??= runPrune().whenComplete(() {
+        _activePrune = null;
+      });
+    }
+
     // Kickoff once on startup. Delay so init and first-send paths do
     // not contend with the DELETE. Stored in a field so `dispose()` can
     // cancel it if the service is torn down before the 30s elapses —
@@ -83,16 +89,16 @@ mixin _OutboxSend on _OutboxServiceBase {
     _startupPruneTimer?.cancel();
     _startupPruneTimer = Timer(const Duration(seconds: 30), () {
       _startupPruneTimer = null;
-      unawaited(runPrune());
+      requestPrune();
     });
     _pruneTimer = Timer.periodic(SyncTuning.outboxPruneInterval, (_) {
-      unawaited(runPrune());
+      requestPrune();
     });
 
-    _watchdogTimer?.cancel();
-    _watchdogTimer = Timer.periodic(SyncTuning.outboxWatchdogInterval, (
-      Timer _,
-    ) async {
+    // Safety watchdog: if there are pending items and we appear idle (no
+    // queued work), periodically nudge the runner. This recovers from missed
+    // signals or platform-specific timer quirks after reconnects/resumes.
+    Future<void> checkQueue() async {
       if (_isDisposed) return;
       try {
         final loggedIn = _matrixService?.isLoggedIn() ?? true;
@@ -107,6 +113,7 @@ mixin _OutboxSend on _OutboxServiceBase {
         final hasPending = (await _repository.fetchPending(
           limit: 1,
         )).isNotEmpty;
+        if (_isDisposed) return;
         final idleQueue = _clientRunner.queueSize == 0;
         // A drained pass gives rows failed a window ago one more attempt
         // (OutboxProcessor), so failed rows never wait for the next write.
@@ -117,9 +124,9 @@ mixin _OutboxSend on _OutboxServiceBase {
             : await _failedRecheckDue()
             ? 'watchdog: failed rows → drained pass'
             : null;
-        if (reason != null) {
+        if (!_isDisposed && reason != null) {
           _loggingService.log(LogDomain.sync, reason, subDomain: 'watchdog');
-          unawaited(enqueueNextSendRequest(delay: Duration.zero));
+          enqueueNextSendRequest(delay: Duration.zero);
         }
       } catch (e, st) {
         _loggingService.error(
@@ -129,6 +136,13 @@ mixin _OutboxSend on _OutboxServiceBase {
           subDomain: 'watchdog',
         );
       }
+    }
+
+    _watchdogTimer?.cancel();
+    _watchdogTimer = Timer.periodic(SyncTuning.outboxWatchdogInterval, (_) {
+      _activeWatchdog ??= checkQueue().whenComplete(() {
+        _activeWatchdog = null;
+      });
     });
   }
 
@@ -173,10 +187,8 @@ mixin _OutboxSend on _OutboxServiceBase {
     }
     _backoffScheduledAt = when;
     final delay = when.difference(DateTime.now());
-    unawaited(
-      enqueueNextSendRequest(
-        delay: delay.isNegative ? Duration.zero : delay,
-      ),
+    enqueueNextSendRequest(
+      delay: delay.isNegative ? Duration.zero : delay,
     );
   }
 
@@ -230,7 +242,7 @@ mixin _OutboxSend on _OutboxServiceBase {
     } catch (_) {
       // best-effort logging only
     }
-    await enqueueNextSendRequest(delay: Duration.zero);
+    enqueueNextSendRequest(delay: Duration.zero);
     return false;
   }
 
@@ -272,11 +284,9 @@ mixin _OutboxSend on _OutboxServiceBase {
   /// after the next generation released that row and sent newer ones.
   Future<void>? _activeSend;
 
-  /// Waits for every drain queued so far; each stops after its current pass
-  /// once the service is disposed.
-  Future<void> _quiesceActiveSend() async {
-    final active = _activeSend;
-    if (active != null) await active;
+  /// Waits for the last queued send and any maintenance still using the DB.
+  Future<void> _quiesceRunner() async {
+    await Future.wait<void>([?_activeSend, ?_activePrune, ?_activeWatchdog]);
   }
 
   Future<void> _sendNext() async {
@@ -407,22 +417,28 @@ mixin _OutboxSend on _OutboxServiceBase {
     }
   }
 
-  /// Schedules a [sendNext] pass on the [ClientRunner] queue after [delay],
-  /// clamped forward to respect the current backoff gate (see
-  /// [computeEnqueueDelay]). The actual enqueue is fire-and-forget; a disposal
-  /// in the interim cancels it. This is the single funnel every trigger
-  /// (enqueue, connectivity regain, watchdog, retry backoff) routes through.
-  Future<void> enqueueNextSendRequest({
+  final _sendTimers = <Timer>{};
+
+  void _cancelSendRequests() {
+    for (final timer in _sendTimers) {
+      timer.cancel();
+    }
+    _sendTimers.clear();
+  }
+
+  /// Schedules a [sendNext] pass after [delay], respecting the backoff gate.
+  /// Each trigger owns a separate deadline, including the staggered reconnect
+  /// retries. Disposal cancels all remaining timers before closing the runner.
+  void enqueueNextSendRequest({
     Duration delay = const Duration(milliseconds: 1),
-  }) async {
+  }) {
     if (_isDisposed) return;
-    final adjustedDelay = computeEnqueueDelay(delay);
-    unawaited(
-      Future<void>.delayed(adjustedDelay).then((_) {
-        if (_isDisposed) return;
-        _clientRunner.enqueueRequest(DateTime.now().millisecondsSinceEpoch);
-      }),
-    );
+    late final Timer timer;
+    timer = Timer(computeEnqueueDelay(delay), () {
+      _sendTimers.remove(timer);
+      _clientRunner.enqueueRequest(DateTime.now().millisecondsSinceEpoch);
+    });
+    _sendTimers.add(timer);
   }
 }
 

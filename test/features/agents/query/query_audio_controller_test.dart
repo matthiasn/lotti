@@ -830,8 +830,22 @@ void main() {
   test(
     'native playback failure releases the player and can be retried',
     () async {
-      when(bench.player.play).thenThrow(StateError('native failure'));
-      await play();
+      final disposing = Completer<void>();
+      final released = Completer<void>();
+      when(bench.player.dispose).thenAnswer((_) {
+        disposing.complete();
+        return released.future;
+      });
+      when(bench.player.play)
+          .thenAnswer((_) async => throw StateError('native failure'));
+      var finished = false;
+      final playback = play().whenComplete(() => finished = true);
+      await disposing.future;
+      await pumpEventQueue();
+      expect(finished, isFalse);
+      released.complete();
+      await playback;
+      when(bench.player.dispose).thenAnswer((_) async {});
       expect(container.read(provider).status, QueryAudioStatus.failed);
       verify(bench.player.dispose).called(1);
       when(bench.player.play).thenAnswer((_) async {});
@@ -886,6 +900,8 @@ void main() {
   });
 
   test('playing another recording stops the query excerpt', () async {
+    final released = Completer<void>();
+    when(bench.player.dispose).thenAnswer((_) => released.future);
     await play();
     container
         .read(audioPlayerControllerProvider.notifier)
@@ -897,6 +913,13 @@ void main() {
     await container.pump();
     expect(container.read(provider).status, QueryAudioStatus.idle);
     verify(bench.player.dispose).called(1);
+    var stopped = false;
+    final stop = controller.stop().whenComplete(() => stopped = true);
+    await pumpEventQueue();
+    expect(stopped, isFalse);
+    released.complete();
+    await stop;
+    expect(stopped, isTrue);
   });
 
   test('another surface reading aloud stops the query excerpt', () async {

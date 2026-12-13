@@ -5,7 +5,7 @@ description: Ten independent Beamer stacks behind one IndexedStack, how the acti
 resource: ../../lib/beamer
 tags: [architecture, navigation, beamer, routing, app-shell]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-11-24T12:00:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-13T17:33:55Z }
 stale_after: 2027-04-03
 sources:
   - id: route-mirror
@@ -67,7 +67,7 @@ sources:
   - id: pane-width-controller
     resource: ../../lib/features/design_system/state/pane_width_controller.dart
     title: Persisted desktop pane widths and collapse state
-    last_modified: 2026-08-15
+    last_modified: 2026-12-13
   - id: list-detail-focus
     resource: ../../lib/features/keyboard/ui/list_detail_focus_traversal.dart
     title: Shared list/detail focus ownership
@@ -173,6 +173,10 @@ Because its divider sits on the column's leading edge, the shell inverts drag
 deltas before forwarding them. See
 [Daily OS UI surfaces](../features/daily_os_next/ui-surfaces.md#the-docked-day-view-column-desktop-shell)
 for the column's own behaviour.
+
+Hiding the day-view column or collapsing the sidebar or list cancels the
+pending width debounce. One settings transaction saves the restore width
+and visibility flag together. Expanding updates just the flag.
 
 # Desktop list focus is not Back navigation
 

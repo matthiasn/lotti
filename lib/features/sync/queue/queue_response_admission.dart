@@ -80,21 +80,9 @@ extension QueueResponseAdmission on QueuePipelineCoordinator {
         );
       }
       if (_roomManager.currentRoomId == roomId) {
-        unawaited(
-          _bridge.bridgeNow().catchError((
-            Object repairError,
-            StackTrace repairStack,
-          ) {
-            _logging.error(
-              LogDomain.sync,
-              repairError,
-              stackTrace: repairStack,
-              subDomain: '$_logSub.responseAdmission.repair',
-            );
-          }),
-        );
+        _requestBridge('responseAdmission.repair');
       }
     });
-    _trackEnqueue(_syncAdmissionTail);
+    _trackPending(_inFlightEnqueues, _syncAdmissionTail);
   }
 }

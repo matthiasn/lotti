@@ -150,7 +150,7 @@ extension QueueLifecycle on QueuePipelineCoordinator {
       // limited, those events would be silently missed. Fire-and-forget
       // so `start()` does not block on a slow /messages walk.
       if (roomId != null) {
-        unawaited(_safeStartupBridge());
+        _requestBridge('startupBridge');
       }
     } catch (error, stackTrace) {
       _started = false;
@@ -173,15 +173,7 @@ extension QueueLifecycle on QueuePipelineCoordinator {
       // queue down further — `resurrectByPaths` opens a writer
       // transaction and we must not race it against `_queue` disposal on
       // the error path.
-      final pendingFlush = _attachmentPathFlushInFlight;
-      _attachmentPathFlushInFlight = null;
-      if (pendingFlush != null) {
-        try {
-          await pendingFlush;
-        } catch (_) {
-          // Already logged on the flush side.
-        }
-      }
+      await Future.wait(_attachmentPathFlushes);
       // A complete response may already be admitting payloads while startup
       // fails. Drain those writes after cancelling producers and before
       // stopping the bridge, just as normal shutdown does.
@@ -260,12 +252,10 @@ extension QueueLifecycle on QueuePipelineCoordinator {
         _attachmentPathFlushTimer = null;
         _pendingPathResurrections.clear();
       });
-      final pendingPathFlush = _attachmentPathFlushInFlight;
-      _attachmentPathFlushInFlight = null;
-      if (pendingPathFlush != null) {
+      if (_attachmentPathFlushes.isNotEmpty) {
         await tryRun(
           'attachmentPathFlush',
-          () async => pendingPathFlush,
+          () => Future.wait(_attachmentPathFlushes),
         );
       }
       // Wait for fire-and-forget enqueues spawned from the now-

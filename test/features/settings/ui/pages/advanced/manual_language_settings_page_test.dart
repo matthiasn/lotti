@@ -121,6 +121,36 @@ void main() {
     },
   );
 
+  testWidgets(
+    'a failed save keeps the session choice and allows another selection',
+    (tester) async {
+      when(
+        () =>
+            mocks.settingsDb.saveSettingsItem(manualLanguageSettingsKey, 'de'),
+      ).thenAnswer((_) async => throw StateError('write failed'));
+      await pumpPage(tester);
+      final messages = tester
+          .element(find.byType(ManualLanguageSettingsBody))
+          .messages;
+      await tester.tap(find.text(messages.settingsManualLanguageGermanTitle));
+      await tester.pump();
+      expect(
+        rowFor(tester, messages.settingsManualLanguageGermanTitle).selected,
+        isTrue,
+      );
+      await tester.tap(find.text(messages.settingsManualLanguageFrenchTitle));
+      await tester.pump();
+      expect(
+        rowFor(tester, messages.settingsManualLanguageFrenchTitle).selected,
+        isTrue,
+      );
+      verify(
+        () =>
+            mocks.settingsDb.saveSettingsItem(manualLanguageSettingsKey, 'fr'),
+      ).called(1);
+    },
+  );
+
   testWidgets('the trailing radio control selects French', (tester) async {
     await pumpPage(tester);
     final context = tester.element(find.byType(ManualLanguageSettingsBody));
