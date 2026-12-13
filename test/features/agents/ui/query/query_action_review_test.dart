@@ -123,7 +123,6 @@ void main() {
         QueryActionReview(
           chatKey: key,
           chatId: 'chat',
-          taskId: 'task',
           answer: response,
           approved: approved,
           access: access,

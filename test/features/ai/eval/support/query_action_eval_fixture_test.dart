@@ -36,9 +36,9 @@ void main() {
       // The running timer is editable too, through update_time_entry.
       expect(context.timeEntryIds, contains(ActionEvalIds.timer));
       expect(context.runningTimerId, ActionEvalIds.timer);
-      // A task chat with a document source, holding no documents yet: the
-      // planner offers a new document, and nothing to revise.
-      expect(context.documents, isEmpty);
+      // A task chat with a document source holding the calibration notes:
+      // the planner offers a new document and a revision of the notes.
+      expect(context.documents!.keys, [ActionEvalIds.document]);
       expect(
         context.input.toString(),
         isNot(contains('Private medical appointment')),

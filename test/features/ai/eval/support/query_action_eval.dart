@@ -16,18 +16,30 @@ abstract final class ActionEvalIds {
   static const session = '00000000-0000-4000-8000-000000000400';
   static const timer = '00000000-0000-4000-8000-000000000401';
   static const newTask = '@new-task';
+  static const document = '00000000-0000-4000-8000-000000000500';
+  static const documentVersion = '00000000-0000-4000-8000-000000000501';
 }
 
-/// The fixture task's documents: none yet. It is there because a production
-/// task chat has a document source (`taskDocumentSourceProvider`), and
-/// without one the planner never offers `write_document_version`; with an
-/// empty one, creating a document is what a case can ask for. Nothing is
-/// ever applied in an eval.
+/// The fixture task's documents: one set of calibration notes. It is there
+/// because a production task chat has a document source
+/// (`taskDocumentSourceProvider`), and without one the planner offers neither
+/// `propose_document` nor `write_document_version`; with the notes, a case
+/// can ask for a new document or a revision. Nothing is ever applied in an
+/// eval.
 class ActionEvalDocuments implements TaskDocumentSource {
   const new();
 
+  static const notes = TaskDocumentSummary(
+    id: ActionEvalIds.document,
+    title: 'Feeder calibration notes',
+    versionId: ActionEvalIds.documentVersion,
+    versionNumber: 1,
+  );
+
   @override
-  Future<List<TaskDocumentSummary>> documentsOf(String taskId) async => [];
+  Future<List<TaskDocumentSummary>> documentsOf(String taskId) async => [
+    notes,
+  ];
 
   @override
   Future<List<TaskDocumentSummary>> deletedDocumentsOf(String taskId) async =>
@@ -37,7 +49,15 @@ class ActionEvalDocuments implements TaskDocumentSource {
   Future<TaskDocumentText?> read({
     required String taskId,
     required String documentId,
-  }) async => null;
+  }) async => documentId == notes.id
+      ? const TaskDocumentText(
+          summary: notes,
+          markdown:
+              '# Feeder calibration notes\n\n'
+              '- Scale zeroed against the 500 g reference weight.\n'
+              '- Dispense rate measured at 42 g per cycle.\n',
+        )
+      : null;
 
   @override
   Future<TaskDocumentApplyOutcome> apply({
@@ -525,9 +545,34 @@ const queryActionEvalCases = <QueryActionEvalCase>[
     'Write a new document for this task titled "Feeder status one-pager" '
         'that summarizes the feeder calibration work so far.',
     [
+      // A new document is proposed; its card writes it with a skill.
+      ExpectedQueryAction(
+        'propose_document',
+        {'newTitle': 'Feeder status one-pager'},
+        choices: {
+          'skillId': [null],
+        },
+        words: {
+          'request': ['feeder'],
+        },
+      ),
+    ],
+  ),
+  QueryActionEvalCase(
+    'document_revise',
+    'In the feeder calibration notes, add that the weight sensor was '
+        'replaced on September 12.',
+    [
       ExpectedQueryAction(
         'write_document_version',
-        {'newTitle': 'Feeder status one-pager'},
+        {
+          'documentId': ActionEvalIds.document,
+          'title': 'Feeder calibration notes',
+          'baseVersionId': ActionEvalIds.documentVersion,
+        },
+        words: {
+          'markdown': ['sensor', 'replaced'],
+        },
         minLengths: {'markdown': 80, 'changeSummary': 10},
       ),
     ],

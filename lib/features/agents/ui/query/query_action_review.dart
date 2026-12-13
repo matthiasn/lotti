@@ -37,7 +37,6 @@ class QueryActionReview extends ConsumerStatefulWidget {
   const new({
     required this.chatKey,
     required this.chatId,
-    required this.taskId,
     required this.answer,
     this.approved,
     this.access,
@@ -48,9 +47,6 @@ class QueryActionReview extends ConsumerStatefulWidget {
 
   final QueryChatKey chatKey;
   final String chatId;
-
-  /// The task the chat is about, which a proposed document is written on.
-  final String taskId;
   final QueryChatAnswer answer;
   final bool? approved;
   final QueryAccessSnapshot? access;
@@ -135,7 +131,8 @@ class _QueryActionReviewState extends ConsumerState<QueryActionReview> {
     return DocumentProposalCard.decidedBy(
       key: ValueKey('chat-proposal-${widget.answer.questionId}-$index'),
       item: item,
-      taskId: widget.taskId,
+      // The task the chat is about, which the document is written on.
+      taskId: widget.chatKey.scope.id,
       effectKey: item.effectKeyIn(
         QueryChatStore.actionSetId(widget.answer.questionId),
         index,
