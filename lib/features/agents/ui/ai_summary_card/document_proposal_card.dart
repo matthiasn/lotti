@@ -217,9 +217,7 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
           if (provider is AiConfigInferenceProvider) ...[
             SizedBox(height: tokens.spacing.step1),
             Text(
-              ProviderConfig.noApiKeyRequired.contains(
-                    provider.inferenceProviderType,
-                  )
+              ProviderConfig.runsOnThisDevice(provider)
                   ? messages.documentProposalRunsLocally(provider.name)
                   : messages.documentProposalRunsInCloud(provider.name),
               style: tokens.typography.styles.others.caption.copyWith(

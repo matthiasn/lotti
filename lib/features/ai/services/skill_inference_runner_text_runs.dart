@@ -324,7 +324,7 @@ extension _SkillTextRuns on SkillInferenceRunner {
         : (null, null, null, null);
     bool held(String? context) => context != null && context.trim().isNotEmpty;
     final read = {
-      if (held(linkedTasks)) DocumentSource.linkedTasks,
+      if (_holdsLinkedTask(linkedTasks)) DocumentSource.linkedTasks,
       if (held(categoryKnowledge)) DocumentSource.categoryKnowledge,
       if (held(pullRequests)) DocumentSource.pullRequests,
     };
@@ -426,4 +426,20 @@ extension _SkillTextRuns on SkillInferenceRunner {
       sources: read,
     );
   }
+}
+
+/// Whether [linkedTasksJson] names a linked task: an unlinked task's JSON
+/// still holds its two empty lists.
+bool _holdsLinkedTask(String? linkedTasksJson) {
+  if (linkedTasksJson == null) return false;
+  final Object? data;
+  try {
+    data = jsonDecode(linkedTasksJson);
+  } on FormatException {
+    return linkedTasksJson.trim().isNotEmpty;
+  }
+  return data is Map &&
+      [data['linked_from'], data['linked_to']].any(
+        (tasks) => tasks is List && tasks.isNotEmpty,
+      );
 }

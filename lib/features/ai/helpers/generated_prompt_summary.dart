@@ -19,7 +19,7 @@ String generatedPromptSummary(String response) =>
 /// The `## One-liner` section of a generated document, up to the next
 /// second-level heading.
 final RegExp _generatedDocumentOneLinerSection = RegExp(
-  r'(?<!#)##\s*One[- ]liner\s*\n+([\s\S]*?)(?=(?<!#)##\s|$)',
+  r'(?<!#)##[ \t]*One[- ]liner[ \t]*\n([\s\S]*?)(?=\n[ \t]*##[ \t]|$)',
   caseSensitive: false,
 );
 

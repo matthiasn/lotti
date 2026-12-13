@@ -14,7 +14,9 @@ extension _TaskDocumentGenerationCases on _SkillInferenceTestSetup {
       ).thenAnswer((_) async => '{"id":"task-doc"}');
       when(
         () => mockAiInputRepo.buildLinkedTasksJson('task-doc'),
-      ).thenAnswer((_) async => '{"linked":[]}');
+      ).thenAnswer(
+        (_) async => '{"linked_from":[{"id":"task-floe"}],"linked_to":[]}',
+      );
       when(
         () => mockAiInputRepo.getEntity('task-doc'),
       ).thenAnswer((_) async => makeTaskEntity('task-doc'));
@@ -109,6 +111,30 @@ extension _TaskDocumentGenerationCases on _SkillInferenceTestSetup {
           verify(
             () => mockAiInputRepo.buildTaskDetailsJson(id: 'task-doc'),
           ).called(1);
+        },
+      );
+
+      test(
+        'an unlinked task does not name linked tasks among its sources',
+        () async {
+          stubTaskContext();
+          when(
+            () => mockAiInputRepo.buildLinkedTasksJson('task-doc'),
+          ).thenAnswer(
+            (_) async => '{"linked_from":[],"linked_to":[]}',
+          );
+          stubResponse('## Summary\nS\n\n## Document\nD');
+          stubLoggingEvent();
+
+          final draft = await runner.generateTaskDocument(
+            skill: testPromptGenSkill,
+            profile: profileWithHighEnd(),
+            taskId: 'task-doc',
+            request: 'Notes.',
+            output: output,
+          );
+
+          expect(draft.sources, isEmpty);
         },
       );
 

@@ -377,4 +377,38 @@ void main() {
       );
     });
   });
+
+  test(
+    'a provider runs on this device when its endpoint is this machine, '
+    'whatever it needs a key for',
+    () {
+      AiConfigInferenceProvider provider(
+        InferenceProviderType type,
+        String baseUrl,
+      ) => AiConfigInferenceProvider(
+        id: 'p',
+        name: 'p',
+        baseUrl: baseUrl,
+        apiKey: '',
+        createdAt: DateTime(2026, 12, 13),
+        inferenceProviderType: type,
+      );
+
+      for (final (type, baseUrl, local) in [
+        (InferenceProviderType.ollama, 'http://localhost:11434', true),
+        (InferenceProviderType.omlx, 'http://127.0.0.1:8003/v1', true),
+        (InferenceProviderType.genericOpenAi, 'http://[::1]:8002/v1', true),
+        (InferenceProviderType.sherpa, '', true),
+        (InferenceProviderType.ollama, 'http://igloo.lan:11434', false),
+        (InferenceProviderType.mistral, 'https://api.mistral.ai/v1', false),
+        (InferenceProviderType.ollama, '', false),
+      ]) {
+        expect(
+          ProviderConfig.runsOnThisDevice(provider(type, baseUrl)),
+          local,
+          reason: '$type at "$baseUrl"',
+        );
+      }
+    },
+  );
 }

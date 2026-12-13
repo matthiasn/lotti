@@ -110,6 +110,15 @@ void main() {
       expect(generatedPromptBody(response), 'Every penguin.');
     });
 
+    test('a "##" inside the sentence does not end it', () {
+      expect(
+        generatedDocumentOneLiner(
+          '## One-liner\nA guide to the ## operator.\n\n## Summary\nS',
+        ),
+        'A guide to the ## operator.',
+      );
+    });
+
     test('is null for a response without one, or with an empty one', () {
       expect(
         generatedDocumentOneLiner('## Summary\nS\n\n## Document\nD'),

@@ -132,7 +132,8 @@ class TaskDocumentRow extends ConsumerWidget {
           )),
         )
         .value;
-    final shown = version != null && version.id == current?.id ? version : null;
+    // The version read last stays shown while the next one loads.
+    final shown = current == null ? null : version;
     final byAgent = shown?.data.author == TaskDocumentAuthor.agent;
     // What a skill said its text is, in a sentence: it describes the text
     // better than when it was written.

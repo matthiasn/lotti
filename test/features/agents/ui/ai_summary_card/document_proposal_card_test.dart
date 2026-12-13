@@ -61,6 +61,7 @@ void main() {
     id: 'p-local',
     name: 'Igloo Ollama',
     type: InferenceProviderType.ollama,
+    baseUrl: 'http://localhost:11434',
   );
   final profile = AiConfig.inferenceProfile(
     id: 'profile-1',

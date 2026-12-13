@@ -109,6 +109,21 @@ abstract final class ProviderConfig {
   static bool supportsDynamicCatalog(InferenceProviderType type) {
     return dynamicCatalogProviders.contains(type);
   }
+
+  /// Whether [provider] runs on this device: the embedded runtime, or an
+  /// endpoint on this machine's loopback address. Decided from the endpoint
+  /// a call is sent to, never from whether the provider needs a key — an
+  /// Ollama can sit on another machine, and an oMLX on this one needs a key.
+  static bool runsOnThisDevice(AiConfigInferenceProvider provider) {
+    if (provider.inferenceProviderType == InferenceProviderType.sherpa) {
+      return true;
+    }
+    final host = Uri.tryParse(provider.baseUrl.trim())?.host.toLowerCase();
+    return host == 'localhost' ||
+        host == '::1' ||
+        host == '[::1]' ||
+        (host != null && host.startsWith('127.'));
+  }
 }
 
 /// Connectivity check for a saved provider row.

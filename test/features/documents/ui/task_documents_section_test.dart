@@ -175,6 +175,27 @@ void main() {
   );
 
   testWidgets(
+    'while the next version loads, the row keeps the one-liner it shows',
+    (tester) async {
+      // The provider holds the version read last while it reads the one the
+      // document points at now.
+      final earlier = taskDocumentVersionEntry(
+        number: 2,
+        id: 'version-2',
+        documentId: 'doc-brief',
+        author: TaskDocumentAuthor.agent,
+      );
+      current = earlier.copyWith(
+        data: earlier.data.copyWith(oneLiner: 'Who answered the roll-call.'),
+      );
+      await pump(tester);
+      await tester.pump();
+
+      expect(find.text('Who answered the roll-call.'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
     "Copy puts the current version's markdown on the clipboard and says so",
     (tester) async {
       final copied = <String>[];
