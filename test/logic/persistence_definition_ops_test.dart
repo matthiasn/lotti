@@ -13,7 +13,7 @@ import 'package:lotti/features/notifications/scheduler/notification_scheduler.da
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_definition_ops.dart';
 import 'package:lotti/services/db_notification.dart';
-import 'package:lotti/services/dev_logger.dart';
+import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/services/notification_service.dart';
 import 'package:lotti/services/outbox_service.dart';
 import 'package:lotti/services/vector_clock_service.dart';
@@ -34,6 +34,7 @@ import '../widget_test_utils.dart';
 /// `*Impl`, so a mocked facade is asserted to receive that call.
 void main() {
   late MockPersistenceLogic logic;
+  late MockDomainLogger logger;
   late MockNotificationService notificationService;
   late MockNotificationScheduler notificationScheduler;
   late MockOutboxService outboxService;
@@ -59,6 +60,7 @@ void main() {
   setUp(() async {
     registerAllFallbackValues();
     registerFallbackValue(measurableHydration);
+    logger = MockDomainLogger();
     notificationService = MockNotificationService();
     notificationScheduler = MockNotificationScheduler();
     outboxService = MockOutboxService();
@@ -67,6 +69,8 @@ void main() {
     mocks = await setUpTestGetIt(
       additionalSetup: () {
         getIt
+          ..unregister<DomainLogger>()
+          ..registerSingleton<DomainLogger>(logger)
           ..registerSingleton<VectorClockService>(vectorClockService)
           ..registerSingleton<OutboxService>(outboxService)
           ..registerSingleton<Fts5Db>(fts5Db)
@@ -303,23 +307,22 @@ void main() {
         rangeEnd: any(named: 'rangeEnd'),
       ),
     ).thenAnswer((_) async => entries);
+    final failure = StateError('fts5 locked');
     when(
       () => fts5Db.reindexMeasurements(any(), entries),
-    ).thenThrow(StateError('fts5 locked'));
-    DevLogger.clear();
+    ).thenThrow(failure);
 
     final affected = await ops.upsertEntityDefinitionImpl(renamed);
 
     expect(affected, 1);
-    expect(
-      DevLogger.capturedLogs,
-      contains(
-        allOf(
-          contains('EXCEPTION'),
-          contains('upsertEntityDefinition.reindexMeasurements'),
-        ),
+    verify(
+      () => logger.error(
+        LogDomain.persistence,
+        any(that: same(failure)),
+        stackTrace: any(named: 'stackTrace', that: isNotNull),
+        subDomain: 'upsertEntityDefinition.reindexMeasurements',
       ),
-    );
+    ).called(1);
     verify(() => outboxService.enqueueMessage(any())).called(1);
   });
 
@@ -615,8 +618,11 @@ void main() {
 
   // A platform failure must be observable without losing the saved setting
   // or its version in the outbound sync message.
-  Future<void> expectSavedDespiteFailure(ConfigFlag flag, String step) async {
-    DevLogger.clear();
+  Future<void> expectSavedDespiteFailure(
+    ConfigFlag flag,
+    String step,
+    Object failure,
+  ) async {
     await ops.setConfigFlagImpl(flag);
     final timestamp =
         verify(
@@ -638,10 +644,14 @@ void main() {
         updatedAt: timestamp,
       ),
     );
-    expect(
-      DevLogger.capturedLogs,
-      contains(contains('EXCEPTION notifications $step')),
-    );
+    verify(
+      () => logger.error(
+        LogDomain.notifications,
+        any(that: same(failure)),
+        stackTrace: any(named: 'stackTrace', that: isNotNull),
+        subDomain: step,
+      ),
+    ).called(1);
   }
 
   group('setConfigFlagImpl refreshes the badge for the notifications flag', () {
@@ -739,12 +749,14 @@ void main() {
     });
 
     test('a badge failure does not fail the settings write', () async {
+      final failure = StateError('channel');
       withStoredStatus(status: true);
       when(notificationService.updateBadge)
-          .thenAnswer((_) async => throw StateError('channel'));
+          .thenAnswer((_) async => throw failure);
       await expectSavedDespiteFailure(
         notificationsFlag(status: false),
         'notificationPreference.badge',
+        failure,
       );
       verify(notificationService.updateBadge).called(1);
     });
@@ -805,14 +817,16 @@ void main() {
     });
 
     test('a sweep failure still clears the badge and saves', () async {
+      final failure = StateError('channel');
       withStoredStatus(status: true);
       when(
         notificationService.cancelAllNotifications,
-      ).thenAnswer((_) async => throw StateError('channel'));
+      ).thenAnswer((_) async => throw failure);
 
       await expectSavedDespiteFailure(
         notificationsFlag(status: false),
         'notificationPreference.cancelAll',
+        failure,
       );
       verify(notificationService.cancelAllNotifications).called(1);
       verify(notificationService.updateBadge).called(1);
@@ -851,14 +865,16 @@ void main() {
     });
 
     test('a reconcile failure does not fail the settings write', () async {
+      final failure = StateError('db gone');
       withStoredStatus(status: false);
       when(
         () => notificationScheduler.reconcile(now: any(named: 'now')),
-      ).thenAnswer((_) async => throw StateError('db gone'));
+      ).thenAnswer((_) async => throw failure);
       withHabits();
       await expectSavedDespiteFailure(
         notificationsFlag(status: true),
         'reconcile',
+        failure,
       );
       verify(() => notificationScheduler.reconcile(now: any(named: 'now')))
           .called(1);
@@ -984,14 +1000,16 @@ void main() {
     });
 
     test('a habit sweep failure does not fail the settings write', () async {
+      final failure = StateError('db gone');
       withStored(notifyHabitRemindersFlag, status: true);
       when(
         () => mocks.journalDb.getAllHabitDefinitionsAllPrivate(),
-      ).thenAnswer((_) async => throw StateError('db gone'));
+      ).thenAnswer((_) async => throw failure);
 
       await expectSavedDespiteFailure(
         flagOf(notifyHabitRemindersFlag, status: false),
         'notificationPreference.habitReminders',
+        failure,
       );
       verify(() => mocks.journalDb.getAllHabitDefinitionsAllPrivate())
           .called(1);
