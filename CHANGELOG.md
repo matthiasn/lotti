@@ -4,6 +4,53 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.132]
+
+### Added
+
+- **Act on a goal from Today.** Mark a named habit done, choose which habit
+  to log or answer a question by voice or in writing. Today shows recorded
+  outcomes and hides advice that predates them.
+- **Resume an unfinished written check-in on this device.** Closing the sheet
+  keeps a draft for that goal. Time away is excluded, and you can hide the
+  timer, review the duration or discard the draft.
+- **Show the writing model the task's images.** When the chosen model can
+  see images, the task's images appear under Sources as thumbnails; the ones
+  you pick, up to five, are sent with the writing call. None are picked by
+  default, and a text-only model does not offer them.
+
+### Changed
+
+- **Goals now recognize when you're getting back on pace.** You can see
+  recent improvement alongside the effort remaining and tell when you've
+  reached a goal.
+- **One way to start a document, and writing controls that look like the
+  rest of the app.** A task's Documents card now has a single +, which opens
+  one New document sheet. The agent writes it with general writing unless
+  you pick another skill, from what you say it should cover; "Write it
+  yourself", the last choice, lets you type the text instead. The
+  proposed-document card and the sheet share one small set of text sizes,
+  the skill and model fields look alike, and sources are toggle chips
+  instead of loose checkboxes.
+
+### Fixed
+
+- **Goals separates completed, skipped and missed habits.** Skips and misses
+  no longer count as work left today or add to progress. Filters sit with
+  the habits they control and stay available when a selection is empty.
+- **The Gym example now starts at twice a week.** Review your original
+  intention alongside each target and see how daily and rolling periods
+  count before creating a goal.
+- **A document's one-liner no longer just repeats its title, and is no
+  longer cut off.** The writing call now asks for one or two sentences on
+  what the document holds, never its title again; a one-liner that only
+  repeats the title is not shown, also for documents already written. In
+  the Documents list it gets up to three lines instead of one.
+- **Sync health could show older counts after a refresh.** A slow background
+  check could replace the numbers you just refreshed. The latest refresh now
+  wins, and switching back to the page during a count triggers a fresh count
+  as soon as the first one finishes.
+
 ## [1.1.131]
 
 ### Changed
