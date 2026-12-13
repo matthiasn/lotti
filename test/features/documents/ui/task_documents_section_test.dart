@@ -15,6 +15,7 @@ import 'package:lotti/features/documents/ui/new_skill_document_sheet.dart';
 import 'package:lotti/features/documents/ui/task_document_editor.dart';
 import 'package:lotti/features/documents/ui/task_document_page.dart';
 import 'package:lotti/features/documents/ui/task_documents_section.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../classes/task_document_fixtures.dart';
@@ -121,6 +122,10 @@ void main() {
     },
   );
 
+  IconData? iconOf(WidgetTester tester, String documentId) => tester
+      .widget<Icon>(find.byKey(TaskDocumentsSectionKeys.icon(documentId)))
+      .icon;
+
   testWidgets(
     'lists each document with its version and age, or that it has no text '
     'yet, and offers Copy only where there is text',
@@ -135,6 +140,21 @@ void main() {
       expect(find.text('Documents'), findsOneWidget);
       expect(find.text('Launch brief'), findsOneWidget);
       expect(find.text('v3 · 2 h ago'), findsOneWidget);
+      // Written by hand: a page, in the row's own grey.
+      expect(iconOf(tester, 'doc-brief'), LottiIcons.description);
+      expect(
+        tester
+            .widget<DesignSystemListItem>(
+              find.byKey(TaskDocumentsSectionKeys.row('doc-brief')),
+            )
+            .subtitleEmphasis,
+        tester
+            .element(find.byType(TaskDocumentsSection))
+            .designTokens
+            .colors
+            .text
+            .mediumEmphasis,
+      );
       expect(find.text('Roll-call summary'), findsOneWidget);
       expect(find.text('No text yet'), findsOneWidget);
       expect(
@@ -166,6 +186,9 @@ void main() {
 
       expect(find.text('v3 · Written by the agent · 2 h ago'), findsOneWidget);
       expect(find.text('v3 · 2 h ago'), findsNothing);
+      // The agent's spark marks the row; the empty one stays a page.
+      expect(iconOf(tester, 'doc-brief'), LottiIcons.aiSpark);
+      expect(iconOf(tester, 'doc-empty'), LottiIcons.description);
     },
   );
 
@@ -184,6 +207,17 @@ void main() {
 
       expect(find.text('Who answered the roll-call.'), findsOneWidget);
       expect(find.textContaining('Written by the agent'), findsNothing);
+      // In the agent's violet, as every AI-written one-liner reads.
+      final row = tester.element(find.byType(TaskDocumentsSection));
+      expect(
+        tester
+            .widget<DesignSystemListItem>(
+              find.byKey(TaskDocumentsSectionKeys.row('doc-brief')),
+            )
+            .subtitleEmphasis,
+        row.designTokens.colors.aiCard.accent,
+      );
+      expect(iconOf(tester, 'doc-brief'), LottiIcons.aiSpark);
     },
   );
 

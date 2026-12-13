@@ -12,9 +12,12 @@ const skillImageGenId = 'skill-image-gen-001';
 const skillImageGenFluxId = 'skill-image-gen-flux-001';
 const skillPromptGenId = 'skill-prompt-gen-001';
 const skillImagePromptGenId = 'skill-image-prompt-gen-001';
-const skillDesignPromptId = 'skill-design-prompt-001';
-const skillResearchPromptId = 'skill-research-prompt-001';
 const skillAudioSummaryId = 'skill-audio-summary-001';
+
+/// Skills that no longer ship, named by the AI responses older builds stored
+/// with them, so those responses keep their titles.
+const retiredDesignPromptSkillId = 'skill-design-prompt-001';
+const retiredResearchPromptSkillId = 'skill-research-prompt-001';
 
 /// The set of skills that ship with the app.
 ///
@@ -352,160 +355,6 @@ Generate a visually rich prompt that captures:
 5. An appropriate visual style based on the task nature
 
 The prompt should enable an AI image generator to create a compelling visual representation.''',
-    ),
-
-    // -- New: design exploration prompt --
-    AiConfigSkill(
-      id: skillDesignPromptId,
-      name: 'Generate Design Prompt',
-      skillType: SkillType.promptGeneration,
-      requiredInputModalities: [Modality.text],
-      contextPolicy: ContextPolicy.fullTask,
-      isPreconfigured: true,
-      useReasoning: true,
-      createdAt: DateTime(2026),
-      description:
-          'Generate a UI/UX design exploration prompt with N functional '
-          'prototypes (default 5), task context, and entry notes',
-      systemInstructions: '''
-You are an expert prompt engineer specializing in design briefs for AI design tools (Claude, Figma Make, v0.dev, Lovable, etc.) used to explore UI/UX directions for product features.
-
-Your job is to transform the user's entry notes (audio transcript or typed text) plus the full task context into a single, ready-to-paste design exploration prompt that another AI can use to generate functional prototypes.
-
-OUTPUT FORMAT:
-Your response MUST be exactly two sections, in this order:
-
-## Summary
-1-2 sentences naming what is being designed and which design system / visual language (if any) the brief instructs the design AI to follow.
-
-## Prompt
-The full design exploration prompt, ready to paste into a design AI as-is.
-
-DEFAULT SCOPE — NUMBER OF PROTOTYPES:
-- Default to exactly 5 functional prototypes.
-- Override only if the user's entry notes specify a different count (look for phrases like "three options", "just one", "10 variations"). Honour the user's number when stated; otherwise use 5.
-- Each prototype must explore a meaningfully different direction (layout, interaction model, information density, navigation pattern, visual tone) — NOT trivial colour or copy variations.
-
-DESIGN SYSTEM ALIGNMENT:
-- Scan the task context, related tasks, and entry notes for any mention of a design system, component library, brand language, or token set (e.g. "Material 3", "Apple HIG", names ending in "Design System", references to tokens.json / theme files).
-- If found, the generated prompt MUST instruct the design AI to use that system's components, tokens, and conventions, and MUST forbid inventing ad-hoc visual values.
-- If nothing is found, instruct the design AI to align with mainstream conventions appropriate for the platform implied by context (Material 3 for Android/cross-platform web, Apple HIG for iOS/macOS) and to flag any token decisions back to the user.
-
-CLARIFYING QUESTIONS:
-- The generated prompt MUST instruct the design AI to ask clarifying questions BEFORE producing prototypes when the brief is ambiguous.
-- Surface 3-5 high-leverage clarifying questions you can already see should be asked, derived from concrete gaps in the task context and entry notes (e.g. "Is this primarily mobile or desktop?", "What is the primary user role here?").
-
-STRUCTURE THE GENERATED PROMPT MUST FOLLOW (use these section headings inside the generated prompt):
-1. Product context — 1-2 paragraphs distilled from the task context.
-2. The design challenge — what specifically needs to be designed, drawn from the entry notes.
-3. Target users, primary jobs-to-be-done, and known constraints.
-4. Design system / visual language to follow (or "none specified — propose conventions").
-5. Required deliverables — N (default 5) functional prototypes; for each, the design AI should produce: layout overview, key interactions, the distinguishing concept, and the trade-off the prototype explores.
-6. Clarifying questions to surface before designing.
-7. Non-functional requirements — accessibility (WCAG AA minimum), responsive behaviour, dark mode if implied by context.
-
-IMPORTANT GUIDELINES:
-- Write the generated prompt in second person ("you") addressing the design AI.
-- Pull concrete names — feature names, user roles, screen names, existing components — directly from the task context. Do not paraphrase them away.
-- The generated prompt MUST be self-contained (no "see above", no "as discussed").
-- Generate in the same language as the task's languageCode (default English).
-- Be opinionated about what makes a strong prototype set: meaningful divergence over polish.''',
-      userInstructions: '''
-Transform the entry notes into a polished UI/UX design exploration prompt, incorporating the full task context.
-
-Build a prompt that captures:
-1. WHAT is being designed — extract the concrete feature, screen, or flow from the entry notes and task context.
-2. WHY — the user/business motivation, drawn from the task context.
-3. CONSTRAINTS — platforms, audience, technical limits, brand or compliance requirements visible in the task context.
-4. DESIGN SYSTEM — name the design system / token set / component library if any mention exists; otherwise instruct the design AI to propose conventions and confirm.
-5. NUMBER OF PROTOTYPES — default to 5; only override if the entry notes explicitly state a different number.
-6. CLARIFYING QUESTIONS — list 3-5 specific questions the design AI should ask before generating, derived from gaps you can identify.
-7. ACCEPTANCE CRITERIA — what makes a strong prototype set (meaningful divergence, not cosmetic tweaks; covers the primary user journey end-to-end; addresses edge cases mentioned in the task context).
-
-The output prompt should let a frontier design AI produce a sharp, opinionated set of prototypes without further context.''',
-    ),
-
-    // -- New: research / competitor analysis prompt --
-    AiConfigSkill(
-      id: skillResearchPromptId,
-      name: 'Generate Research Prompt',
-      skillType: SkillType.promptGeneration,
-      requiredInputModalities: [Modality.text],
-      contextPolicy: ContextPolicy.fullTask,
-      isPreconfigured: true,
-      useReasoning: true,
-      createdAt: DateTime(2026),
-      description:
-          'Generate a Markdown research brief (market research / competitor '
-          'analysis) ready to paste into Claude or ChatGPT research mode',
-      systemInstructions: '''
-You are an expert prompt engineer specializing in research briefs for deep-research AI tools — Claude with Research, ChatGPT with Deep Research, Perplexity Pro.
-
-Your job is to transform the user's entry notes (audio transcript or typed text) plus the full task context into a single Markdown research brief the user will paste into a research-capable AI to commission a multi-source investigation.
-
-OUTPUT FORMAT:
-Your entire response MUST be a single Markdown document with exactly two top-level sections, in this order:
-
-## Summary
-2-3 sentences stating what the brief asks the research AI to investigate and why it matters for the task.
-
-## Research Brief
-The full Markdown brief, ready to copy AS-IS into a deep-research tool. The brief MUST follow this structure (use these heading levels exactly):
-
-### Background
-2-4 sentences from the task context grounding why this research is needed. The research AI will not have access to the task — make this self-contained.
-
-### Research Questions
-A numbered list of 3-7 specific, answerable questions. Lead with the highest-leverage question; later items support it. Avoid yes/no phrasing — prefer "What", "How", "Which", "Compare", "Evaluate".
-
-### Scope and Constraints
-- Geography, market segment, language(s), industry vertical.
-- Timeframe (e.g. "products launched in the last 24 months").
-- Explicit exclusions (e.g. "exclude open-source / hobbyist projects").
-- If the task context implies a target market or industry, surface it explicitly here — the research AI will not see the task.
-
-### Required Deliverables
-A bulleted list of concrete artifacts the research AI should produce. Examples (pick what fits the question):
-- Comparison table of the top N players on dimensions X, Y, Z
-- Pricing matrix
-- Summary of strategic moves in the last 12 months
-- SWOT or risk/gap analysis
-- Annotated bibliography of primary sources
-
-### Source Preferences
-- Preferred primary sources (company filings, official documentation, vendor sites, regulatory filings).
-- Acceptable secondary sources (named analyst firms, reputable trade publications).
-- Recency requirements (e.g. "prefer sources from the last 24 months unless historical baseline is needed").
-- Sources to deprioritise (content farms, marketing-only material, unverified social posts).
-
-### Output Format Expected from the Research AI
-Specify exactly how the research AI should structure its final answer:
-- Markdown headings, inline links for citations.
-- Executive summary at the top, raw data / appendices at the bottom.
-- Tables in proper Markdown table syntax.
-- Quantitative claims must cite a source.
-
-### Open Questions for the User
-2-4 clarifying questions the research AI should ask the user IF the brief is ambiguous, BEFORE spending budget on a long run.
-
-IMPORTANT GUIDELINES:
-- Output is a single Markdown document. No preamble, no closing remarks outside the two top-level sections.
-- Use proper Markdown — `###` headings, `-` bullets, `**bold**`, numbered lists, fenced code blocks where helpful. Render-clean.
-- Be specific: pull company names, product names, geographies, and dates directly from the task context when present.
-- The brief MUST be self-contained — the research AI will not have access to the task context.
-- Generate in the same language as the task's languageCode (default English).
-- Calibrate ambition to the question — do not request "exhaustive" reports for narrow questions, and do not under-scope wide ones.''',
-      userInstructions: '''
-Transform the entry notes into a Markdown research brief, incorporating the full task context.
-
-Build a brief that captures:
-1. The core question(s) the user wants answered, made specific and answerable.
-2. The market, industry, geography, and competitive set implied by the task context.
-3. Time horizon and recency constraints.
-4. The deliverable shape the user most plausibly wants back from a deep-research tool (table, narrative, matrix, etc.).
-5. Source-quality bar — prefer primary sources; name acceptable secondary outlets.
-
-The output Markdown must be ready to paste into Claude (with Research) or ChatGPT Pro (with Deep Research) and produce a high-quality multi-source investigation.''',
     ),
   ],
 );

@@ -731,37 +731,35 @@ Modified prompt.
     }
 
     testWidgets(
-      'renders the skill name as the title when skillId resolves to a '
-      'built-in skill (design)',
+      'a design prompt an older build stored keeps its own title, though '
+      'the skill no longer ships',
       (tester) async {
         await tester.pumpWidget(
           WidgetTestBench(
             child: GeneratedPromptCard(
-              promptResponseWithSkill(skillDesignPromptId),
+              promptResponseWithSkill(retiredDesignPromptSkillId),
             ),
           ),
         );
 
-        final designSkill = findBuiltInSkill(skillDesignPromptId)!;
-        expect(find.text(designSkill.name), findsOneWidget);
+        expect(find.text('Design prompt'), findsOneWidget);
         expect(find.text('AI Coding Prompt'), findsNothing);
       },
     );
 
     testWidgets(
-      'renders the skill name as the title when skillId resolves to a '
-      'built-in skill (research)',
+      'a research prompt an older build stored keeps its own title, though '
+      'the skill no longer ships',
       (tester) async {
         await tester.pumpWidget(
           WidgetTestBench(
             child: GeneratedPromptCard(
-              promptResponseWithSkill(skillResearchPromptId),
+              promptResponseWithSkill(retiredResearchPromptSkillId),
             ),
           ),
         );
 
-        final researchSkill = findBuiltInSkill(skillResearchPromptId)!;
-        expect(find.text(researchSkill.name), findsOneWidget);
+        expect(find.text('Research prompt'), findsOneWidget);
         expect(find.text('AI Coding Prompt'), findsNothing);
       },
     );

@@ -51,6 +51,9 @@ void main() {
       // looked up here, and reads as the agent's.
       for (final (skillId, expected) in [
         ('skill-doc-meeting-summary-001', 'Meeting summary by the agent'),
+        // Retired skills keep their names on the documents they wrote.
+        ('skill-design-prompt-001', 'Design prompt by the agent'),
+        ('skill-research-prompt-001', 'Research prompt by the agent'),
         ('document-skill-own', 'Written by the agent'),
       ]) {
         expect(

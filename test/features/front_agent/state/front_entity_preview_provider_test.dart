@@ -679,8 +679,16 @@ void main() {
         'one', () async {
       expect(
         await promptOf([
-          response('d', text: 'Design it.', skillId: skillDesignPromptId),
-          response('r', text: 'Research it.', skillId: skillResearchPromptId),
+          response(
+            'd',
+            text: 'Design it.',
+            skillId: retiredDesignPromptSkillId,
+          ),
+          response(
+            'r',
+            text: 'Research it.',
+            skillId: retiredResearchPromptSkillId,
+          ),
           response(
             'a',
             text: 'A photo.',

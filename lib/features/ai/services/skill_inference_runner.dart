@@ -218,7 +218,7 @@ class SkillInferenceRunner {
         LogDomain.ai,
         error,
         stackTrace: stackTrace,
-        subDomain: 'runPromptGeneration.pullRequests',
+        subDomain: 'promptPullRequests',
       );
       return null;
     }
@@ -413,31 +413,6 @@ class SkillInferenceRunner {
     overrideModelId: overrideModelId,
     geminiThinkingMode: geminiThinkingMode,
     fillEmptyText: true,
-  );
-
-  /// Run skill-based prompt generation on a [JournalAudio] or [JournalEntry].
-  ///
-  /// Uses the profile's high-end thinking model (falling back to the regular
-  /// thinking model) to transform the entry's content (audio transcript or
-  /// typed text) plus task context into a detailed prompt. The result is
-  /// saved as an [AiResponseEntry] linked to the source entry.
-  /// When [referenceImages] is non-empty and the resolved target model still
-  /// supports image input, they are forwarded with the text as a multimodal
-  /// prompt-generation request.
-  Future<void> runPromptGeneration({
-    required String entryId,
-    required AutomationResult automationResult,
-    String? linkedTaskId,
-    List<ProcessedReferenceImage>? referenceImages,
-    String? overrideModelId,
-    GeminiThinkingMode? geminiThinkingMode,
-  }) => _runPromptGeneration(
-    entryId: entryId,
-    automationResult: automationResult,
-    linkedTaskId: linkedTaskId,
-    referenceImages: referenceImages,
-    overrideModelId: overrideModelId,
-    geminiThinkingMode: geminiThinkingMode,
   );
 
   /// Writes [skill]'s text for task [taskId] and returns it unsaved, its
@@ -804,7 +779,6 @@ typedef _InferenceTarget = ({
 enum _OverrideSlotKind {
   transcription('transcription'),
   imageAnalysis('image analysis'),
-  promptGeneration('prompt generation'),
   imageGeneration('image generation'),
   audioSummary('audio summary');
 

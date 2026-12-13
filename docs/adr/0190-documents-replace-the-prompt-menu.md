@@ -3,6 +3,7 @@
 - Status: Proposed
 - Date: 2026-12-13
 - Completes: the cutover begun in [ADR 0189](0189-every-new-document-goes-through-its-review-card.md)
+- Amended by: [ADR 0191](0191-no-built-in-design-or-research-prompt.md), which removes the design and research prompts
 - Concepts: [task documents](../../knowledge/features/documents.md), [task agents](../../knowledge/features/agents/task-agents.md), [front agent](../../knowledge/features/front_agent.md)
 
 ## Context

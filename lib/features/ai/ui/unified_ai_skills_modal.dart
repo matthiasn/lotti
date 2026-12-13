@@ -14,11 +14,8 @@ import 'package:lotti/features/ai/state/consts.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/ai/state/skill_trigger_providers.dart';
 import 'package:lotti/features/ai/ui/image_generation/cover_art_skill_modal.dart';
-import 'package:lotti/features/ai/ui/image_generation/reference_image_selection_modal.dart';
 import 'package:lotti/features/ai/ui/widgets/gemini_thinking_mode_picker_modal.dart';
 import 'package:lotti/features/ai/ui/widgets/inference_provider_model_picker_modal.dart';
-import 'package:lotti/features/ai/util/image_processing_utils.dart';
-import 'package:lotti/features/ai/util/known_models.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations.dart';
@@ -85,12 +82,6 @@ _ProfileSlotValue _imageAnalysisSlot(ResolvedProfile p) => (
   providerId: p.imageRecognitionProvider?.id,
 );
 
-_ProfileSlotValue _highEndThinkingSlot(ResolvedProfile p) => (
-  configId: p.effectiveHighEndModel?.id,
-  modelId: p.effectiveHighEndModelId,
-  providerId: p.effectiveHighEndProvider.id,
-);
-
 /// Skill types that open a model-override picker on tap, keyed by
 /// [SkillType]. Skill types not in this map fall through to the
 /// straight `triggerSkillProvider` call in [UnifiedAiModal.show].
@@ -107,18 +98,6 @@ const _modelOverrideConfigs = <SkillType, _SkillModelOverrideConfig>{
     titleSelector: _imageAnalysisTitleSelector,
     defaultBadgeSelector: _imageAnalysisBadgeSelector,
   ),
-  SkillType.promptGeneration: _SkillModelOverrideConfig(
-    modality: Modality.text,
-    slotAccessor: _highEndThinkingSlot,
-    titleSelector: _promptGenerationTitleSelector,
-    defaultBadgeSelector: _promptGenerationBadgeSelector,
-  ),
-  SkillType.imagePromptGeneration: _SkillModelOverrideConfig(
-    modality: Modality.text,
-    slotAccessor: _highEndThinkingSlot,
-    titleSelector: _promptGenerationTitleSelector,
-    defaultBadgeSelector: _promptGenerationBadgeSelector,
-  ),
 };
 
 String _transcriptionTitleSelector(AppLocalizations m) =>
@@ -129,10 +108,6 @@ String _imageAnalysisTitleSelector(AppLocalizations m) =>
     m.aiImageAnalysisPickerTitle;
 String _imageAnalysisBadgeSelector(AppLocalizations m) =>
     m.aiImageAnalysisPickerDefaultBadge;
-String _promptGenerationTitleSelector(AppLocalizations m) =>
-    m.aiPromptGenerationPickerTitle;
-String _promptGenerationBadgeSelector(AppLocalizations m) =>
-    m.designSystemDefaultLabel;
 
 class UnifiedAiModal {
   static Future<void> show<T>({
@@ -380,19 +355,11 @@ class UnifiedAiModal {
     // state. The installed-model probe hashes every downloaded speech model
     // once per process — gigabyte-scale reads with Whisper installed — and
     // waiting on it whenever a sherpa provider merely existed stalled the
-    // coding-prompt picker for seconds after each app start, although a text
-    // or image skill can never dispatch to a speech model.
+    // picker for seconds after each app start, although an image skill can
+    // never dispatch to a speech model.
     final candidates = allConfigs
         .whereType<AiConfigModel>()
         .where((model) => model.inputModalities.contains(config.modality))
-        .where(
-          (model) =>
-              skill.skillType != SkillType.promptGeneration ||
-              supportsChatCompletions(
-                model: model,
-                provider: providersById[model.inferenceProviderId],
-              ),
-        )
         .toList();
     final modalityCapable = modelsAvailableOnDevice(
       models: candidates,
@@ -475,24 +442,6 @@ class UnifiedAiModal {
     // the profile slot. Different id → forward as override.
     final overrideId = picked == defaultModelId ? null : picked;
 
-    List<ProcessedReferenceImage>? referenceImages;
-    if (skill.skillType == SkillType.promptGeneration &&
-        linkedTaskId != null &&
-        selectedModel != null &&
-        supportsChatImageInput(
-          model: selectedModel,
-          provider: selectedProvider,
-        ) &&
-        context.mounted) {
-      final selected = await ReferenceImageSelectionModal.show(
-        context: context,
-        taskId: linkedTaskId,
-        maxImages: kMaxCodingPromptImages,
-      );
-      if (selected == null) return;
-      referenceImages = selected.isEmpty ? null : selected;
-    }
-
     // Fire-and-forget via the captured container (not `ref`/`context`), so a
     // rebuilt or disposed entry card can't swallow the inference.
     unawaited(
@@ -501,7 +450,7 @@ class UnifiedAiModal {
           entityId: journalEntity.id,
           skillId: skill.id,
           linkedTaskId: linkedTaskId,
-          referenceImages: referenceImages,
+          referenceImages: null,
           overrideModelId: overrideId,
           geminiThinkingMode: geminiThinkingMode,
         )).future,

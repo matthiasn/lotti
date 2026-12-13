@@ -2254,10 +2254,6 @@ class AppLocalizationsRo extends AppLocalizations {
   String get aiProfileSlotModelMissing => 'lipsește';
 
   @override
-  String get aiPromptGenerationPickerTitle =>
-      'Alegeți un model pentru generarea prompturilor';
-
-  @override
   String get aiProviderAlibabaName => 'Alibaba Cloud (Qwen)';
 
   @override
@@ -6069,6 +6065,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get demoTryButton => 'Încercați demo-ul';
 
   @override
+  String get designPromptGenerationCardTitle => 'Prompt de design';
+
+  @override
   String get designSystemActionVariantTitle => 'Cu acțiune';
 
   @override
@@ -6797,13 +6796,6 @@ class AppLocalizationsRo extends AppLocalizations {
       'Instrucțiuni pentru un asistent de programare AI, precum Claude Code sau Codex.';
 
   @override
-  String get documentSkillDefaultDesignName => 'Prompt de design';
-
-  @override
-  String get documentSkillDefaultDesignWhen =>
-      'Un brief pentru un instrument de design AI care explorează direcții de UI și UX.';
-
-  @override
   String get documentSkillDefaultEmailName => 'E-mail de follow-up';
 
   @override
@@ -6837,13 +6829,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get documentSkillDefaultOnePagerWhen =>
       'O singură pagină care explică sarcina cuiva nou.';
-
-  @override
-  String get documentSkillDefaultResearchName => 'Prompt de cercetare';
-
-  @override
-  String get documentSkillDefaultResearchWhen =>
-      'Un brief de cercetare, de exemplu un studiu de piață sau o analiză a concurenței.';
 
   @override
   String get documentSkillDefaultStatusName => 'Raport de stare';
@@ -14984,6 +14969,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get reportTodoOnChecklist => 'Este deja în lista de verificare';
+
+  @override
+  String get researchPromptGenerationCardTitle => 'Prompt de cercetare';
 
   @override
   String get saveButton => 'Salvați';

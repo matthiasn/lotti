@@ -73,19 +73,33 @@ void main() {
       },
     );
 
-    test(
-      'ignores deleted rows, skills of another kind and customizations of a '
-      'default that no longer ships',
-      () {
-        final skills = mergeDocumentSkills([
-          own.copyWith(deletedAt: now),
-          findBuiltInSkill(skillTranscribeId)!,
-          own.copyWith(id: documentSkillCustomizationId('skill-gone-001')),
-          fallbackAiConfig,
-        ]);
+    test('ignores deleted rows and skills of another kind', () {
+      final skills = mergeDocumentSkills([
+        own.copyWith(deletedAt: now),
+        findBuiltInSkill(skillTranscribeId)!,
+        fallbackAiConfig,
+      ]);
 
-        expect(skills, hasLength(documentSkillDefaults.length));
-        expect(skills.any((skill) => skill.isCustomized), isFalse);
+      expect(skills, hasLength(documentSkillDefaults.length));
+      expect(skills.any((skill) => skill.isCustomized), isFalse);
+    });
+
+    test(
+      "keeps the user's version of a default that no longer ships as a skill "
+      'of their own, so the design prompt they edited does not vanish',
+      () {
+        final editedDesign = own.copyWith(
+          id: documentSkillCustomizationId(retiredDesignPromptSkillId),
+          name: 'Design brief for the penguin app',
+        );
+
+        final skills = mergeDocumentSkills([editedDesign]);
+
+        expect(skills, hasLength(documentSkillDefaults.length + 1));
+        final kept = skills.last;
+        expect(kept.skill, editedDesign);
+        expect(kept.isDeletable, isTrue);
+        expect(kept.isCustomized, isFalse);
       },
     );
   });

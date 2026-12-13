@@ -1,5 +1,6 @@
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
+import 'package:lotti/features/ai/skills/built_in_skills.dart';
 import 'package:lotti/features/ai/ui/settings/document_skills/document_skill_labels.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/utils/relative_age_label.dart';
@@ -17,7 +18,8 @@ String taskDocumentAuthorship(
   return switch (version.data.author) {
     TaskDocumentAuthor.user => messages.taskDocumentsWrittenByYou,
     TaskDocumentAuthor.agent => switch (version.data.skillId) {
-      final String id => switch (documentSkillDefaultName(messages, id)) {
+      final String id => switch (documentSkillDefaultName(messages, id) ??
+          _retiredSkillName(messages, id)) {
         final String skill => messages.taskDocumentsWrittenWithSkill(skill),
         null => messages.taskDocumentsWrittenByAgent,
       },
@@ -45,3 +47,11 @@ String taskDocumentVersionLine(
 }) =>
     '${messages.taskDocumentsVersion(version.data.number)} · '
     '${taskDocumentAuthorLine(messages, version, now: now)}';
+
+/// The name of a writing skill that no longer ships, for the documents it
+/// wrote before it was retired.
+String? _retiredSkillName(AppLocalizations messages, String id) => switch (id) {
+  retiredDesignPromptSkillId => messages.designPromptGenerationCardTitle,
+  retiredResearchPromptSkillId => messages.researchPromptGenerationCardTitle,
+  _ => null,
+};

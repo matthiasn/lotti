@@ -20,13 +20,11 @@ import 'package:lotti/features/ai/repository/ai_config_repository.dart'
 import 'package:lotti/features/ai/speech/sherpa_installed_models_provider.dart';
 import 'package:lotti/features/ai/state/consts.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
-import 'package:lotti/features/ai/state/reference_image_selection_controller.dart';
 import 'package:lotti/features/ai/state/settings/ai_config_by_type_controller.dart';
 import 'package:lotti/features/ai/state/skill_entity_provider.dart';
 import 'package:lotti/features/ai/state/skill_trigger_providers.dart';
 import 'package:lotti/features/ai/ui/unified_ai_popup_menu.dart';
 import 'package:lotti/features/ai/ui/unified_ai_skills_modal.dart';
-import 'package:lotti/features/ai/util/image_processing_utils.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/get_it.dart';
@@ -39,7 +37,6 @@ import '../../../helpers/service_overrides.dart';
 import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
 import '../test_utils.dart' show MockAiConfigByTypeController;
-import 'image_generation/test_utils.dart';
 
 void main() {
   late JournalEntity testTaskEntity;
@@ -746,65 +743,6 @@ void main() {
       scrollController.dispose();
     });
 
-    testWidgets('GLM 5.2 dispatches without showing the image selector', (
-      tester,
-    ) async {
-      // Arrange
-      final now = DateTime(2024, 3, 15, 10);
-      final promptModel = _buildModel(
-        id: 'prompt-model',
-        name: 'GLM 5.2',
-        providerModelId: 'glm-5.2',
-        providerId: 'provider-openai',
-        modality: Modality.text,
-        t: now,
-      );
-      final promptProvider = _buildProvider(
-        id: 'provider-openai',
-        name: 'OpenAI',
-        t: now,
-      );
-      TriggerSkillParams? capturedParams;
-      await tester.pumpWidget(
-        buildTestWidget(
-          UnifiedAiPopUpMenu(journalEntity: testTaskEntity, linkedFromId: null),
-          overrides: [
-            ..._baseOverrides(
-              entity: testTaskEntity,
-              skill: testSkills.last,
-              models: [promptModel],
-              resolver: _NullProfileResolver(),
-              configs: [promptModel, promptProvider],
-            ),
-            triggerSkillProvider.overrideWith((ref, params) async {
-              capturedParams = params;
-            }),
-          ],
-        ),
-      );
-
-      await tester.pump();
-
-      await tester.pump(const Duration(milliseconds: 300));
-
-      // Act - Open the modal
-      await tester.tap(find.byIcon(LottiIcons.assistant));
-      await tester.pumpAndSettle();
-
-      // Verify modal is open
-      expect(find.byType(UnifiedAiSkillsList), findsOneWidget);
-
-      // Select a skill
-      await tester.tap(find.text('Prompt Generation Skill'));
-      await tester.pumpAndSettle();
-
-      // Assert - Modal should be closed
-      expect(find.byType(UnifiedAiSkillsList), findsNothing);
-      expect(find.text('Select Reference Images'), findsNothing);
-      expect(capturedParams?.overrideModelId, promptModel.id);
-      expect(capturedParams?.referenceImages, isNull);
-    });
-
     testWidgets(
       'an audio summary skill has no model-override slot, so it dispatches '
       'straight to triggerSkillProvider without opening a picker',
@@ -859,384 +797,6 @@ void main() {
       },
     );
 
-    testWidgets(
-      'Kimi K3 shows the shared 10-image selector and forwards its selection',
-      (tester) async {
-        final now = DateTime(2024, 3, 15, 10);
-        final kimiModel = _buildModel(
-          id: 'kimi-k3-model',
-          name: 'Kimi K3',
-          providerModelId: 'kimi-k3',
-          providerId: 'provider-melious',
-          modality: Modality.image,
-          t: now,
-        );
-        final provider = _buildProvider(
-          id: 'provider-melious',
-          name: 'Melious',
-          t: now,
-        );
-        const processedImages = [
-          ProcessedReferenceImage(
-            base64Data: 'kimi-reference',
-            mimeType: 'image/jpeg',
-          ),
-        ];
-        final selectionState = ReferenceImageSelectionState(
-          availableImages: [buildTestReferenceImage('task-image')],
-          selectedImageIds: const {'task-image'},
-        );
-        TriggerSkillParams? capturedParams;
-
-        await tester.pumpWidget(
-          buildTestWidget(
-            UnifiedAiPopUpMenu(
-              journalEntity: testTaskEntity,
-              linkedFromId: null,
-            ),
-            overrides: [
-              ..._baseOverrides(
-                entity: testTaskEntity,
-                skill: testSkills.last,
-                models: [kimiModel],
-                resolver: _NullProfileResolver(),
-                configs: [kimiModel, provider],
-              ),
-              referenceImageSelectionControllerProvider(
-                testTaskEntity.id,
-              ).overrideWith(
-                () => FakeReferenceImageSelectionController(
-                  selectionState,
-                  processedImages: processedImages,
-                ),
-              ),
-              triggerSkillProvider.overrideWith((ref, params) async {
-                capturedParams = params;
-              }),
-            ],
-          ),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-
-        await tester.tap(find.byIcon(LottiIcons.assistant));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-        await tester.tap(find.text('Prompt Generation Skill'));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-
-        expect(find.text('Select Reference Images'), findsOneWidget);
-        expect(find.text('1/$kMaxCodingPromptImages'), findsOneWidget);
-        expect(capturedParams, isNull);
-
-        await tester.ensureVisible(find.text('Continue (1)'));
-        await tester.pump();
-        await tester.tap(find.text('Continue (1)'));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-
-        expect(capturedParams, isNotNull);
-        expect(capturedParams!.overrideModelId, kimiModel.id);
-        expect(capturedParams!.referenceImages, processedImages);
-      },
-    );
-
-    testWidgets(
-      'coding-prompt picker excludes dedicated Mistral OCR models',
-      (tester) async {
-        final now = DateTime(2024, 3, 15, 10);
-        final provider = _buildProvider(
-          id: 'provider-mistral',
-          name: 'Mistral',
-          type: InferenceProviderType.mistral,
-          t: now,
-        );
-        final ocrModel = _buildModel(
-          id: 'mistral-ocr',
-          name: 'Mistral OCR',
-          providerModelId: 'mistral-ocr-latest',
-          providerId: provider.id,
-          modality: Modality.image,
-          t: now,
-        );
-        final pixtralModel = _buildModel(
-          id: 'pixtral',
-          name: 'Pixtral',
-          providerModelId: 'pixtral-large-latest',
-          providerId: provider.id,
-          modality: Modality.image,
-          t: now,
-        );
-        final mistralSmallModel = _buildModel(
-          id: 'mistral-small',
-          name: 'Mistral Small Vision',
-          providerModelId: 'mistral-small-latest',
-          providerId: provider.id,
-          modality: Modality.image,
-          t: now,
-        );
-
-        await tester.pumpWidget(
-          buildTestWidget(
-            UnifiedAiPopUpMenu(
-              journalEntity: testTaskEntity,
-              linkedFromId: null,
-            ),
-            overrides: _baseOverrides(
-              entity: testTaskEntity,
-              skill: testSkills.last,
-              models: [ocrModel, pixtralModel, mistralSmallModel],
-              resolver: _NullProfileResolver(),
-              configs: [
-                ocrModel,
-                pixtralModel,
-                mistralSmallModel,
-                provider,
-              ],
-            ),
-          ),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-
-        await tester.tap(find.byIcon(LottiIcons.assistant));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Prompt Generation Skill'));
-        await tester.pumpAndSettle();
-
-        expect(find.text('Mistral OCR'), findsNothing);
-        expect(find.text('Pixtral'), findsOneWidget);
-        expect(find.text('Mistral Small Vision'), findsOneWidget);
-      },
-    );
-
-    testWidgets(
-      'Gemini 3 prompt generation asks for thinking mode and forwards it',
-      (tester) async {
-        final now = DateTime(2024, 3, 15, 10);
-        final geminiProvider = AiConfig.inferenceProvider(
-          id: 'provider-gemini',
-          baseUrl: 'https://generativelanguage.googleapis.com',
-          name: 'Gemini',
-          inferenceProviderType: InferenceProviderType.gemini,
-          apiKey: '',
-          createdAt: now,
-        ) as AiConfigInferenceProvider;
-        final geminiModel = AiConfig.model(
-          id: 'gemini-text-model',
-          name: 'Gemini 3 Flash',
-          providerModelId: 'gemini-3-flash-preview',
-          inferenceProviderId: geminiProvider.id,
-          createdAt: now,
-          inputModalities: const [Modality.text],
-          outputModalities: const [Modality.text],
-          isReasoningModel: true,
-        ) as AiConfigModel;
-        TriggerSkillParams? capturedParams;
-
-        await tester.pumpWidget(
-          buildTestWidget(
-            UnifiedAiPopUpMenu(
-              journalEntity: testTaskEntity,
-              linkedFromId: null,
-            ),
-            overrides: [
-              ..._baseOverrides(
-                entity: testTaskEntity,
-                skill: testSkills.last,
-                models: [geminiModel],
-                resolver: _NullProfileResolver(),
-                configs: [geminiModel, geminiProvider],
-              ),
-              triggerSkillProvider.overrideWith((ref, params) async {
-                capturedParams = params;
-              }),
-            ],
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        await tester.tap(find.byIcon(LottiIcons.assistant));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Prompt Generation Skill'));
-        await tester.pumpAndSettle();
-
-        expect(find.byType(UnifiedAiSkillsList), findsNothing);
-        expect(find.text('Gemini thinking mode'), findsOneWidget);
-
-        await tester.tap(find.text('High'));
-        await tester.pumpAndSettle();
-
-        expect(capturedParams?.overrideModelId, geminiModel.id);
-        expect(capturedParams?.geminiThinkingMode, GeminiThinkingMode.high);
-      },
-    );
-
-    testWidgets(
-      'prompt generation marks the profile high-end thinking row as the '
-      'picker default via its AiConfigModel.id and collapses picking it '
-      'to a null override',
-      (tester) async {
-        final now = DateTime(2024, 3, 15, 10);
-        final provider = _buildProvider(id: 'p-a', name: 'Provider A', t: now);
-        final defaultModel = _buildModel(
-          id: 'm-default',
-          name: 'Default Thinker',
-          providerModelId: 'wire-a',
-          providerId: 'p-a',
-          modality: Modality.text,
-          t: now,
-        );
-        final otherModel = _buildModel(
-          id: 'm-other',
-          name: 'Other Thinker',
-          providerModelId: 'wire-b',
-          providerId: 'p-a',
-          modality: Modality.text,
-          t: now,
-        );
-        // The profile's high-end slot resolved to the actual model row, so
-        // the popup must match it by AiConfigModel.id — not by walking the
-        // wire-level providerModelId.
-        final profile = ResolvedProfile(
-          thinkingModelId: 'wire-a',
-          thinkingProvider: provider,
-          thinkingModel: defaultModel,
-        );
-        TriggerSkillParams? capturedParams;
-
-        await tester.pumpWidget(
-          buildTestWidget(
-            UnifiedAiPopUpMenu(
-              journalEntity: testTaskEntity,
-              linkedFromId: null,
-            ),
-            overrides: [
-              ..._baseOverrides(
-                entity: testTaskEntity,
-                skill: testSkills.last,
-                models: [defaultModel, otherModel],
-                resolver: _FixedProfileResolver(profile),
-                configs: [defaultModel, otherModel, provider],
-              ),
-              triggerSkillProvider.overrideWith((ref, params) async {
-                capturedParams = params;
-              }),
-            ],
-          ),
-        );
-        await tester.pumpAndSettle();
-
-        await tester.tap(find.byIcon(LottiIcons.assistant));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Prompt Generation Skill'));
-        await tester.pumpAndSettle();
-
-        // Single provider -> straight to the model list with both rows.
-        expect(find.text('Default Thinker'), findsOneWidget);
-        expect(find.text('Other Thinker'), findsOneWidget);
-
-        // Picking the default row collapses the override to null so the
-        // runner reads the profile slot.
-        await tester.tap(find.text('Default Thinker'));
-        await tester.pumpAndSettle();
-
-        expect(capturedParams, isNotNull);
-        expect(capturedParams!.overrideModelId, isNull);
-        expect(capturedParams!.geminiThinkingMode, isNull);
-      },
-    );
-
-    testWidgets(
-      'prompt generation resolves a graph-linked task before dispatching',
-      (tester) async {
-        final now = DateTime(2024, 3, 15, 10);
-        final entity = _audioEntityFactory(
-          id: 'audio-coding-popup',
-          categoryId: 'cat-audio',
-        );
-        final linkedTask = Task(
-          meta: Metadata(
-            id: 'task-coding-popup',
-            createdAt: now,
-            updatedAt: now,
-            dateFrom: now,
-            dateTo: now.add(const Duration(hours: 1)),
-            categoryId: 'cat-task',
-          ),
-          data: TaskData(
-            title: 'Coding task',
-            status: TaskStatus.open(
-              id: 'status-coding-popup',
-              createdAt: now,
-              utcOffset: 0,
-            ),
-            statusHistory: const [],
-            dateFrom: now,
-            dateTo: now.add(const Duration(hours: 1)),
-          ),
-        );
-        final provider = _buildProvider(id: 'p-text', name: 'Text AI', t: now);
-        final model = _buildModel(
-          id: 'm-text',
-          name: 'Prompt Model',
-          providerModelId: 'wire-text',
-          providerId: provider.id,
-          modality: Modality.text,
-          t: now,
-        );
-        final profile = ResolvedProfile(
-          thinkingModelId: model.providerModelId,
-          thinkingProvider: provider,
-          thinkingModel: model,
-        );
-        final resolver = _RecordingProfileResolver(profile);
-        TriggerSkillParams? capturedParams;
-
-        when(
-          () => mockJournalDb.getLinkedToEntities(entity.id),
-        ).thenAnswer((_) async => [toDbEntity(linkedTask)]);
-
-        await tester.pumpWidget(
-          buildTestWidget(
-            UnifiedAiPopUpMenu(journalEntity: entity, linkedFromId: null),
-            overrides: [
-              entryControllerProvider(
-                entity.id,
-              ).overrideWith(() => FakeEntryController(entity)),
-              ..._baseOverrides(
-                entity: entity,
-                skill: testSkills.last,
-                models: [model],
-                resolver: resolver,
-                configs: [model, provider],
-              ),
-              triggerSkillProvider.overrideWith((ref, params) async {
-                capturedParams = params;
-              }),
-            ],
-          ),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-
-        await tester.tap(find.byIcon(LottiIcons.assistant));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-        await tester.tap(find.text('Prompt Generation Skill'));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-
-        expect(resolver.resolveForSubjectCalls, [linkedTask.id]);
-        expect(resolver.resolveForCategoryCalls, isEmpty);
-        expect(capturedParams, isNotNull);
-        expect(capturedParams!.entityId, entity.id);
-        expect(capturedParams!.linkedTaskId, linkedTask.id);
-        expect(capturedParams!.overrideModelId, isNull);
-      },
-    );
-
     // A recording in Task A and its follow-up Task B: the popup dispatches
     // for the task it was opened in, and opened from the logbook it names no
     // task at all instead of whichever one the link graph lists first.
@@ -1246,7 +806,7 @@ void main() {
       (null, null),
     ]) {
       testWidgets(
-        'prompt generation for a recording in two tasks dispatches for '
+        'a picker skill for a recording in two tasks dispatches for '
         '${openedIn ?? 'no task, opened from the logbook'}',
         (tester) async {
           final now = DateTime(2024, 3, 15, 10);
@@ -1282,17 +842,19 @@ void main() {
           );
           final model = _buildModel(
             id: 'm-text',
-            name: 'Prompt Model',
+            name: 'Speech Model',
             providerModelId: 'wire-text',
             providerId: provider.id,
-            modality: Modality.text,
+            modality: Modality.audio,
             t: now,
           );
           final resolver = _RecordingProfileResolver(
             ResolvedProfile(
               thinkingModelId: model.providerModelId,
               thinkingProvider: provider,
-              thinkingModel: model,
+              transcriptionModelId: model.providerModelId,
+              transcriptionProvider: provider,
+              transcriptionModel: model,
             ),
           );
           TriggerSkillParams? capturedParams;
@@ -1322,7 +884,7 @@ void main() {
                 ).overrideWith(() => FakeEntryController(entity)),
                 ..._baseOverrides(
                   entity: entity,
-                  skill: testSkills.last,
+                  skill: testSkills.first,
                   models: [model],
                   resolver: resolver,
                   configs: [model, provider],
@@ -1340,7 +902,7 @@ void main() {
           await tester.tap(find.byIcon(LottiIcons.assistant));
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 300));
-          await tester.tap(find.text('Prompt Generation Skill'));
+          await tester.tap(find.text('Audio Transcription Skill'));
           await tester.pump();
           await tester.pump(const Duration(milliseconds: 300));
 
@@ -1956,92 +1518,6 @@ void main() {
     );
 
     testWidgets(
-      'prompt generation opens its picker without probing installed sherpa '
-      'models, even with a speech model configured on a sherpa provider',
-      (tester) async {
-        final now = DateTime(2024, 3, 15, 10);
-        final textProvider = _buildProvider(
-          id: 'p-text',
-          name: 'Text AI',
-          t: now,
-        );
-        final sherpaProvider = _buildProvider(
-          id: 'p-sherpa',
-          name: 'On device',
-          t: now,
-          type: InferenceProviderType.sherpa,
-        );
-        final textModelA = _buildModel(
-          id: 'm-text-a',
-          name: 'Text Model A',
-          providerModelId: 'text-a',
-          providerId: 'p-text',
-          modality: Modality.text,
-          t: now,
-        );
-        final textModelB = _buildModel(
-          id: 'm-text-b',
-          name: 'Text Model B',
-          providerModelId: 'text-b',
-          providerId: 'p-text',
-          modality: Modality.text,
-          t: now,
-        );
-        // Sherpa rows are audio-in only, like the catalog creates them.
-        final speechModel = _buildModel(
-          id: 'm-speech',
-          name: 'Whisper Large v3 (on device)',
-          providerModelId: 'large-v3',
-          providerId: 'p-sherpa',
-          modality: Modality.audio,
-          t: now,
-        ).copyWith(inputModalities: const [Modality.audio]);
-        var probeCount = 0;
-        await tester.pumpWidget(
-          buildTestWidget(
-            UnifiedAiPopUpMenu(
-              journalEntity: testTaskEntity,
-              linkedFromId: null,
-            ),
-            overrides: [
-              ..._baseOverrides(
-                entity: testTaskEntity,
-                skill: testSkills.last,
-                models: [textModelA, textModelB, speechModel],
-                resolver: _NullProfileResolver(),
-                configs: [
-                  textModelA,
-                  textModelB,
-                  speechModel,
-                  textProvider,
-                  sherpaProvider,
-                ],
-              ),
-              sherpaInstalledModelIdsProvider.overrideWith((ref) async {
-                probeCount++;
-                return const <String>{};
-              }),
-              triggerSkillProvider.overrideWith((ref, params) async {}),
-            ],
-          ),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-        await tester.tap(find.byIcon(LottiIcons.assistant));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-        await tester.tap(find.text('Prompt Generation Skill'));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-
-        expect(find.text(textModelA.name), findsOneWidget);
-        expect(find.text(textModelB.name), findsOneWidget);
-        expect(find.text(speechModel.name), findsNothing);
-        expect(probeCount, 0);
-      },
-    );
-
-    testWidgets(
       'multi-provider override: drilling provider -> model fires the trigger '
       'with that model id (the provider-first two-page flow end to end '
       'through the popup, not just the picker in isolation)',
@@ -2198,82 +1674,6 @@ void main() {
 
         expect(capturedParams, isNotNull);
         expect(capturedParams!.overrideModelId, 'm-a');
-      },
-    );
-
-    testWidgets(
-      'vision prompt dispatch survives disposal while the model picker is '
-      'open and continues without image selection',
-      (tester) async {
-        final t = DateTime(2024, 3, 15, 10);
-        final provider = _buildProvider(
-          id: 'provider-melious',
-          name: 'Melious',
-          t: t,
-        );
-        final modelA = _buildModel(
-          id: 'kimi-a',
-          name: 'Kimi K3 A',
-          providerModelId: 'kimi-k3-a',
-          providerId: provider.id,
-          modality: Modality.image,
-          t: t,
-        );
-        final modelB = _buildModel(
-          id: 'kimi-b',
-          name: 'Kimi K3 B',
-          providerModelId: 'kimi-k3-b',
-          providerId: provider.id,
-          modality: Modality.image,
-          t: t,
-        );
-        final showButton = ValueNotifier(true);
-        addTearDown(showButton.dispose);
-        TriggerSkillParams? capturedParams;
-
-        await tester.pumpWidget(
-          buildTestWidget(
-            ValueListenableBuilder<bool>(
-              valueListenable: showButton,
-              builder: (_, show, _) => show
-                  ? UnifiedAiPopUpMenu(
-                      journalEntity: testTaskEntity,
-                      linkedFromId: null,
-                    )
-                  : const SizedBox.shrink(),
-            ),
-            overrides: [
-              ..._baseOverrides(
-                entity: testTaskEntity,
-                skill: testSkills.last,
-                models: [modelA, modelB],
-                resolver: _NullProfileResolver(),
-                configs: [modelA, modelB, provider],
-              ),
-              triggerSkillProvider.overrideWith((ref, params) async {
-                capturedParams = params;
-              }),
-            ],
-          ),
-        );
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-
-        await tester.tap(find.byIcon(LottiIcons.assistant));
-        await tester.pumpAndSettle();
-        await tester.tap(find.text('Prompt Generation Skill'));
-        await tester.pumpAndSettle();
-        expect(find.text(modelA.name), findsOneWidget);
-
-        showButton.value = false;
-        await tester.pump();
-        await tester.tap(find.text(modelA.name));
-        await tester.pumpAndSettle();
-
-        expect(find.text('Select Reference Images'), findsNothing);
-        expect(capturedParams, isNotNull);
-        expect(capturedParams!.overrideModelId, modelA.id);
-        expect(capturedParams!.referenceImages, isNull);
       },
     );
 

@@ -88,9 +88,8 @@ subject — the task, else the first live goal, person, project or event entry
 linking to the recording — and its category: that is
 [the transcription profile](#the-transcription-profile) rule, or nothing; a recording
 summary that resolves no profile falls back to `resolveDefaultProfile`. So does
-a **generating skill on a task** — cover art, or a design or research prompt
-(the coding and image prompts are task documents now, ADR 0190) — whose task
-resolves no profile that can run it: a task filed in
+**cover art on a task** (a prompt is a task document now, ADR 0190) whose task
+resolves no profile that can draw it: a task filed in
 no category has no agent and no profile of its own (a task made in the
 companion's chat often is one), and cover art needs a profile naming an
 image-generation model. The Settings default is taken only when it can run the

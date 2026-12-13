@@ -15,8 +15,6 @@ void main() {
         containsAll([
           skillPromptGenId,
           skillImagePromptGenId,
-          skillDesignPromptId,
-          skillResearchPromptId,
           documentSkillGeneralId,
           documentSkillMeetingSummaryId,
           documentSkillStatusReportId,

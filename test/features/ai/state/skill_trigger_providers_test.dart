@@ -571,7 +571,7 @@ void main() {
         final promptSkill = createSkill(
           id: 'skill-prompt',
           name: 'Coding Prompt',
-          skillType: SkillType.promptGeneration,
+          skillType: SkillType.audioSummary,
           modalities: [Modality.audio],
         );
 
@@ -634,7 +634,7 @@ void main() {
         final promptSkill = createSkill(
           id: 'skill-prompt',
           name: 'Coding Prompt',
-          skillType: SkillType.promptGeneration,
+          skillType: SkillType.audioSummary,
           modalities: [Modality.audio],
         );
 
@@ -696,7 +696,7 @@ void main() {
       final promptSkill = createSkill(
         id: 'skill-prompt',
         name: 'Coding Prompt',
-        skillType: SkillType.promptGeneration,
+        skillType: SkillType.audioSummary,
         modalities: [Modality.audio],
       );
 
@@ -850,7 +850,7 @@ void main() {
         final textSkill = createSkill(
           id: 'skill-text-only',
           name: 'Generate Coding Prompt',
-          skillType: SkillType.promptGeneration,
+          skillType: SkillType.audioSummary,
           modalities: [Modality.text],
         );
 
@@ -885,7 +885,7 @@ void main() {
         final textSkill = createSkill(
           id: 'skill-text-only',
           name: 'Generate Coding Prompt',
-          skillType: SkillType.promptGeneration,
+          skillType: SkillType.audioSummary,
           modalities: [Modality.text],
         );
 
@@ -1096,7 +1096,7 @@ void main() {
     });
 
     test(
-      'shows fullTask prompt skills for audio entries linked from a task',
+      'shows fullTask skills for audio entries linked from a task',
       () async {
         final now = DateTime(2024, 3, 15);
         final audioEntity = JournalAudio(
@@ -1144,7 +1144,7 @@ void main() {
         final codingPrompt = createSkill(
           id: 'skill-coding-prompt',
           name: 'Generate Coding Prompt',
-          skillType: SkillType.promptGeneration,
+          skillType: SkillType.imageGeneration,
           modalities: [Modality.text],
           contextPolicy: ContextPolicy.fullTask,
         );
@@ -1183,21 +1183,16 @@ void main() {
       },
     );
 
-    test('never offers the coding or image prompt: each is a document now; '
-        'the design and research prompts stay (ADR 0190)', () async {
+    test('never offers a prompt skill: a prompt is a task document, written '
+        'with a writing skill (ADR 0190)', () async {
       final recording = testAudioEntry.copyWith(
         meta: testAudioEntry.meta.copyWith(id: 'recording-in-a-task'),
       );
       final testContainer = ProviderContainer(
         overrides: withServiceOverrides([
           skillRegistryProvider.overrideWithValue([
-            for (final id in [
-              skillPromptGenId,
-              skillImagePromptGenId,
-              skillDesignPromptId,
-              skillResearchPromptId,
-            ])
-              findBuiltInSkill(id)!,
+            findBuiltInSkill(skillPromptGenId)!,
+            findBuiltInSkill(skillImagePromptGenId)!,
           ]),
           skillEntityProvider.overrideWith(skillEntityFromJournal),
           createEntryControllerOverride(recording),
@@ -1213,13 +1208,10 @@ void main() {
         )).future,
       );
 
-      expect(offered.map((skill) => skill.id), [
-        skillDesignPromptId,
-        skillResearchPromptId,
-      ]);
+      expect(offered, isEmpty);
     });
 
-    test('offers the coding prompt for a recording in a task and its '
+    test('offers a fullTask skill for a recording in a task and its '
         'follow-up only from inside one of them', () async {
       final recording = testAudioEntry.copyWith(
         meta: testAudioEntry.meta.copyWith(id: 'recording-in-two-tasks'),
@@ -1235,7 +1227,7 @@ void main() {
       final codingPrompt = createSkill(
         id: 'skill-coding-prompt',
         name: 'Generate Coding Prompt',
-        skillType: SkillType.promptGeneration,
+        skillType: SkillType.imageGeneration,
         modalities: [Modality.text],
         contextPolicy: ContextPolicy.fullTask,
       );
@@ -3099,218 +3091,6 @@ void main() {
       },
     );
 
-    test('routes selected images with prompt generation', () async {
-      final skill = AiConfig.skill(
-        id: 'skill-prompt',
-        name: 'Generate Coding Prompt',
-        createdAt: DateTime(2024, 3, 15),
-        skillType: SkillType.promptGeneration,
-        requiredInputModalities: [Modality.audio],
-        systemInstructions: 'System',
-        userInstructions: 'User',
-      ) as AiConfigSkill;
-
-      final thinkingProvider = AiConfig.inferenceProvider(
-        id: 'gemini-prov',
-        name: 'Gemini',
-        inferenceProviderType: InferenceProviderType.gemini,
-        apiKey: 'key',
-        baseUrl: 'https://generativelanguage.googleapis.com',
-        createdAt: DateTime(2024, 3, 15),
-      ) as AiConfigInferenceProvider;
-
-      final resolvedProfile = ResolvedProfile(
-        thinkingModelId: 'flash',
-        thinkingProvider: thinkingProvider,
-      );
-
-      when(
-        () => mockResolver.resolveForSubject('task-prompt'),
-      ).thenAnswer((_) async => resolvedProfile);
-
-      when(
-        () => mockRunner.runPromptGeneration(
-          entryId: any(named: 'entryId'),
-          automationResult: any(named: 'automationResult'),
-          linkedTaskId: any(named: 'linkedTaskId'),
-          referenceImages: any(named: 'referenceImages'),
-          overrideModelId: any(named: 'overrideModelId'),
-          geminiThinkingMode: any(named: 'geminiThinkingMode'),
-        ),
-      ).thenAnswer((_) async {});
-
-      final testContainer = ProviderContainer(
-        overrides: withServiceOverrides([
-          skillRegistryProvider.overrideWithValue([skill]),
-          profileAutomationResolverProvider.overrideWithValue(mockResolver),
-          profileAutomationServiceProvider.overrideWithValue(
-            mockAutomationService,
-          ),
-          skillInferenceRunnerProvider.overrideWithValue(mockRunner),
-        ]),
-      );
-      containersToDispose.add(testContainer);
-
-      const referenceImages = [
-        ProcessedReferenceImage(
-          base64Data: 'coding-image',
-          mimeType: 'image/jpeg',
-        ),
-      ];
-
-      await testContainer.read(
-        triggerSkillProvider((
-          entityId: 'audio-entry-2',
-          skillId: 'skill-prompt',
-          linkedTaskId: 'task-prompt',
-          referenceImages: referenceImages,
-          overrideModelId: null,
-          geminiThinkingMode: null,
-        )).future,
-      );
-
-      verify(
-        () => mockRunner.runPromptGeneration(
-          entryId: 'audio-entry-2',
-          automationResult: any(named: 'automationResult'),
-          linkedTaskId: 'task-prompt',
-          referenceImages: referenceImages,
-          overrideModelId: any(named: 'overrideModelId'),
-          geminiThinkingMode: any(named: 'geminiThinkingMode'),
-        ),
-      ).called(1);
-    });
-
-    for (final outgoing in [false, true]) {
-      test(
-        'resolves a graph-linked task before routing prompt generation '
-        '(${outgoing ? 'entry links to task' : 'task links to entry'})',
-        () async {
-          final now = DateTime(2024, 3, 15);
-          final skill = AiConfig.skill(
-            id: 'skill-prompt',
-            name: 'Generate Coding Prompt',
-            createdAt: now,
-            skillType: SkillType.promptGeneration,
-            requiredInputModalities: [Modality.text],
-            contextPolicy: ContextPolicy.fullTask,
-            systemInstructions: 'System',
-            userInstructions: 'User',
-          ) as AiConfigSkill;
-          final audioEntity = JournalAudio(
-            meta: Metadata(
-              id: 'audio-entry-graph',
-              createdAt: now,
-              updatedAt: now,
-              dateFrom: now,
-              dateTo: now,
-            ),
-            data: AudioData(
-              dateFrom: now,
-              dateTo: now,
-              audioFile: 'prompt-note.mp3',
-              audioDirectory: '/x',
-              duration: const Duration(minutes: 1),
-            ),
-          );
-          final linkedTask = Task(
-            meta: Metadata(
-              id: 'task-graph-parent',
-              createdAt: now,
-              updatedAt: now,
-              dateFrom: now,
-              dateTo: now,
-            ),
-            data: TaskData(
-              title: 'Graph parent',
-              status: TaskStatus.open(
-                id: 'status-graph',
-                createdAt: now,
-                utcOffset: 0,
-              ),
-              statusHistory: const [],
-              dateFrom: now,
-              dateTo: now,
-            ),
-          );
-          final thinkingProvider = AiConfig.inferenceProvider(
-            id: 'gemini-prov',
-            name: 'Gemini',
-            inferenceProviderType: InferenceProviderType.gemini,
-            apiKey: 'key',
-            baseUrl: 'https://generativelanguage.googleapis.com',
-            createdAt: now,
-          ) as AiConfigInferenceProvider;
-          final resolvedProfile = ResolvedProfile(
-            thinkingModelId: 'flash',
-            thinkingProvider: thinkingProvider,
-          );
-
-          when(
-            () => mockJournalDb.journalEntityById(audioEntity.id),
-          ).thenAnswer((_) async => audioEntity);
-          if (outgoing) {
-            when(
-              () => mockJournalDb.getLinkedEntities(audioEntity.id),
-            ).thenAnswer((_) async => [linkedTask]);
-          } else {
-            when(
-              () => mockJournalDb.getLinkedToEntities(audioEntity.id),
-            ).thenAnswer((_) async => [toDbEntity(linkedTask)]);
-          }
-          when(
-            () => mockResolver.resolveForSubject(linkedTask.id),
-          ).thenAnswer((_) async => resolvedProfile);
-          when(
-            () => mockRunner.runPromptGeneration(
-              entryId: any(named: 'entryId'),
-              automationResult: any(named: 'automationResult'),
-              linkedTaskId: any(named: 'linkedTaskId'),
-              referenceImages: any(named: 'referenceImages'),
-              overrideModelId: any(named: 'overrideModelId'),
-              geminiThinkingMode: any(named: 'geminiThinkingMode'),
-            ),
-          ).thenAnswer((_) async {});
-
-          final testContainer = ProviderContainer(
-            overrides: withServiceOverrides([
-              skillRegistryProvider.overrideWithValue([skill]),
-              profileAutomationResolverProvider.overrideWithValue(mockResolver),
-              profileAutomationServiceProvider.overrideWithValue(
-                mockAutomationService,
-              ),
-              skillInferenceRunnerProvider.overrideWithValue(mockRunner),
-            ]),
-          );
-          containersToDispose.add(testContainer);
-
-          await testContainer.read(
-            triggerSkillProvider((
-              entityId: audioEntity.id,
-              skillId: skill.id,
-              linkedTaskId: null,
-              referenceImages: null,
-              overrideModelId: null,
-              geminiThinkingMode: null,
-            )).future,
-          );
-
-          verify(() => mockResolver.resolveForSubject(linkedTask.id)).called(1);
-          verifyNever(() => mockResolver.resolveForCategory(any()));
-          verify(
-            () => mockRunner.runPromptGeneration(
-              entryId: audioEntity.id,
-              automationResult: any(named: 'automationResult'),
-              linkedTaskId: linkedTask.id,
-              referenceImages: any(named: 'referenceImages'),
-              overrideModelId: any(named: 'overrideModelId'),
-              geminiThinkingMode: any(named: 'geminiThinkingMode'),
-            ),
-          ).called(1);
-        },
-      );
-    }
-
     test('does not guess a task for a recording in a task and its '
         'follow-up when no task is given', () async {
       final now = DateTime(2024, 3, 15);
@@ -3318,7 +3098,7 @@ void main() {
         id: 'skill-prompt',
         name: 'Generate Coding Prompt',
         createdAt: now,
-        skillType: SkillType.promptGeneration,
+        skillType: SkillType.imageGeneration,
         requiredInputModalities: [Modality.text],
         contextPolicy: ContextPolicy.fullTask,
         systemInstructions: 'System',
@@ -3364,19 +3144,10 @@ void main() {
         )).future,
       );
 
-      // Neither task's profile is asked and no prompt is generated: the
-      // prompt has no task it could be written to that someone chose.
+      // Neither task's profile is asked and nothing is drawn: the art has
+      // no task it could belong to that someone chose.
       verifyNever(() => mockResolver.resolveForSubject(any()));
-      verifyNever(
-        () => mockRunner.runPromptGeneration(
-          entryId: any(named: 'entryId'),
-          automationResult: any(named: 'automationResult'),
-          linkedTaskId: any(named: 'linkedTaskId'),
-          referenceImages: any(named: 'referenceImages'),
-          overrideModelId: any(named: 'overrideModelId'),
-          geminiThinkingMode: any(named: 'geminiThinkingMode'),
-        ),
-      );
+      verifyZeroInteractions(mockRunner);
     });
 
     group('a task with no profile that can generate', () {
@@ -3426,21 +3197,6 @@ void main() {
             linkedTaskId: any(named: 'linkedTaskId'),
             referenceImages: any(named: 'referenceImages'),
             overrideModelId: any(named: 'overrideModelId'),
-          ),
-        ).thenAnswer((invocation) async {
-          ranOn.add(
-            (invocation.namedArguments[#automationResult] as AutomationResult)
-                .resolvedProfile,
-          );
-        });
-        when(
-          () => mockRunner.runPromptGeneration(
-            entryId: any(named: 'entryId'),
-            automationResult: any(named: 'automationResult'),
-            linkedTaskId: any(named: 'linkedTaskId'),
-            referenceImages: any(named: 'referenceImages'),
-            overrideModelId: any(named: 'overrideModelId'),
-            geminiThinkingMode: any(named: 'geminiThinkingMode'),
           ),
         ).thenAnswer((invocation) async {
           ranOn.add(
@@ -3609,34 +3365,6 @@ void main() {
         expect(ranWith, 'picked');
       });
 
-      for (final type in [
-        SkillType.promptGeneration,
-        SkillType.imagePromptGeneration,
-      ]) {
-        test('${type.name} for a task with no profile is written on the '
-            'Settings default, which needs no image model', () async {
-          final settingsDefault = profile('default');
-
-          await trigger(type, ofTask: null, settingsDefault: settingsDefault);
-
-          expect(ranOn, [settingsDefault]);
-        });
-
-        test('${type.name} on a task with a profile never asks the '
-            'default', () async {
-          final ofTask = profile('task');
-
-          await trigger(
-            type,
-            ofTask: ofTask,
-            settingsDefault: profile('default'),
-          );
-
-          expect(ranOn, [ofTask]);
-          verifyNever(() => mockResolver.resolveDefaultProfile());
-        });
-      }
-
       test(
         'a run declined for want of a profile says so under the task '
         'as well as the entry, so a surface following the task sees it',
@@ -3651,7 +3379,7 @@ void main() {
           scope = ProviderContainer(
             overrides: withServiceOverrides([
               skillRegistryProvider.overrideWithValue([
-                skillOf(SkillType.promptGeneration),
+                skillOf(SkillType.imageGeneration),
               ]),
               profileAutomationResolverProvider.overrideWithValue(mockResolver),
               profileAutomationServiceProvider.overrideWithValue(
@@ -3667,14 +3395,14 @@ void main() {
               ..listen(
                 inferenceStatusControllerProvider((
                   id: id,
-                  aiResponseType: AiResponseType.promptGeneration,
+                  aiResponseType: AiResponseType.imageGeneration,
                 )),
                 (_, _) {},
               )
               ..listen(
                 inferenceErrorControllerProvider((
                   id: id,
-                  aiResponseType: AiResponseType.promptGeneration,
+                  aiResponseType: AiResponseType.imageGeneration,
                 )),
                 (_, _) {},
               );
@@ -3683,7 +3411,7 @@ void main() {
           await scope.read(
             triggerSkillProvider((
               entityId: 'words-1',
-              skillId: 'skill-${SkillType.promptGeneration.name}',
+              skillId: 'skill-${SkillType.imageGeneration.name}',
               linkedTaskId: 'task-1',
               referenceImages: null,
               overrideModelId: null,
@@ -3697,7 +3425,7 @@ void main() {
               scope.read(
                 inferenceStatusControllerProvider((
                   id: id,
-                  aiResponseType: AiResponseType.promptGeneration,
+                  aiResponseType: AiResponseType.imageGeneration,
                 )),
               ),
               InferenceStatus.error,
@@ -3707,7 +3435,7 @@ void main() {
               scope.read(
                 inferenceErrorControllerProvider((
                   id: id,
-                  aiResponseType: AiResponseType.promptGeneration,
+                  aiResponseType: AiResponseType.imageGeneration,
                 )),
               ),
               isNotNull,
@@ -3968,49 +3696,46 @@ void main() {
       ).called(1);
     });
 
-    test(
-      'routes imagePromptGeneration skills through runPromptGeneration',
-      () async {
+    for (final type in [
+      SkillType.promptGeneration,
+      SkillType.imagePromptGeneration,
+    ]) {
+      test('a ${type.name} skill triggered from an entry starts no run and '
+          'logs why: a prompt is a task document (ADR 0190)', () async {
         final skill = AiConfig.skill(
-          id: 'skill-img-prompt',
-          name: 'Generate Image Prompt',
+          id: 'skill-${type.name}',
+          name: 'Prompt',
           createdAt: DateTime(2024, 3, 15),
-          skillType: SkillType.imagePromptGeneration,
+          skillType: type,
           requiredInputModalities: [Modality.text],
-          contextPolicy: ContextPolicy.fullTask,
           systemInstructions: 'System',
           userInstructions: 'User',
         ) as AiConfigSkill;
-
-        final thinkingProvider = AiConfig.inferenceProvider(
-          id: 'gemini-prov',
-          name: 'Gemini',
-          inferenceProviderType: InferenceProviderType.gemini,
-          apiKey: 'key',
-          baseUrl: 'https://generativelanguage.googleapis.com',
-          createdAt: DateTime(2024, 3, 15),
-        ) as AiConfigInferenceProvider;
-
-        final resolvedProfile = ResolvedProfile(
-          thinkingModelId: 'thinking-model',
-          thinkingProvider: thinkingProvider,
-        );
-
-        when(
-          () => mockResolver.resolveForSubject('task-img-prompt'),
-        ).thenAnswer((_) async => resolvedProfile);
-
-        when(
-          () => mockRunner.runPromptGeneration(
-            entryId: any(named: 'entryId'),
-            automationResult: any(named: 'automationResult'),
-            linkedTaskId: any(named: 'linkedTaskId'),
-            referenceImages: any(named: 'referenceImages'),
-            overrideModelId: any(named: 'overrideModelId'),
-            geminiThinkingMode: any(named: 'geminiThinkingMode'),
+        when(() => mockJournalDb.journalEntityById('entry-prompt')).thenAnswer(
+          (_) async => JournalEntry(
+            meta: Metadata(
+              id: 'entry-prompt',
+              createdAt: DateTime(2024, 3, 15),
+              updatedAt: DateTime(2024, 3, 15),
+              dateFrom: DateTime(2024, 3, 15),
+              dateTo: DateTime(2024, 3, 15),
+              categoryId: 'cat-prompt',
+            ),
           ),
-        ).thenAnswer((_) async {});
-
+        );
+        when(() => mockResolver.resolveForCategory('cat-prompt')).thenAnswer(
+          (_) async => ResolvedProfile(
+            thinkingModelId: 'flash',
+            thinkingProvider: AiConfig.inferenceProvider(
+              id: 'gemini-prov',
+              name: 'Gemini',
+              inferenceProviderType: InferenceProviderType.gemini,
+              apiKey: 'key',
+              baseUrl: 'https://generativelanguage.googleapis.com',
+              createdAt: DateTime(2024, 3, 15),
+            ) as AiConfigInferenceProvider,
+          ),
+        );
         final testContainer = ProviderContainer(
           overrides: withServiceOverrides([
             skillRegistryProvider.overrideWithValue([skill]),
@@ -4019,41 +3744,37 @@ void main() {
               mockAutomationService,
             ),
             skillInferenceRunnerProvider.overrideWithValue(mockRunner),
+            journalDbProvider.overrideWithValue(mockJournalDb),
           ]),
         );
         containersToDispose.add(testContainer);
 
         await testContainer.read(
           triggerSkillProvider((
-            entityId: 'entry-img-prompt',
-            skillId: 'skill-img-prompt',
-            linkedTaskId: 'task-img-prompt',
+            entityId: 'entry-prompt',
+            skillId: skill.id,
+            linkedTaskId: null,
             referenceImages: null,
             overrideModelId: null,
             geminiThinkingMode: null,
           )).future,
         );
 
-        verify(
-          () => mockRunner.runPromptGeneration(
-            entryId: 'entry-img-prompt',
-            automationResult: any(named: 'automationResult'),
-            linkedTaskId: 'task-img-prompt',
-            referenceImages: any(named: 'referenceImages'),
-            overrideModelId: any(named: 'overrideModelId'),
-            geminiThinkingMode: any(named: 'geminiThinkingMode'),
+        verifyZeroInteractions(mockRunner);
+        final captured = verify(
+          () => mockDomainLogger.error(
+            LogDomain.ai,
+            captureAny<Object>(),
+            stackTrace: any<StackTrace>(named: 'stackTrace'),
+            subDomain: 'triggerSkillProvider',
           ),
-        ).called(1);
-        verifyNever(
-          () => mockRunner.runImageGeneration(
-            entryId: any(named: 'entryId'),
-            automationResult: any(named: 'automationResult'),
-            linkedTaskId: any(named: 'linkedTaskId'),
-            referenceImages: any(named: 'referenceImages'),
-          ),
+        ).captured;
+        expect(
+          (captured.single as StateError).message,
+          contains('writes a task document'),
         );
-      },
-    );
+      });
+    }
 
     test(
       'throws and logs when imageGeneration skill runs without a linkedTaskId',
@@ -4907,6 +4628,11 @@ class _SkillFilterScenario {
   }
 
   bool get expectIncluded {
+    // A prompt is a task document, never an entry's menu item (ADR 0190).
+    if (skillType == SkillType.promptGeneration ||
+        skillType == SkillType.imagePromptGeneration) {
+      return false;
+    }
     final isTask = entityKind == 2;
     final hasTaskContext = isTask || hasLinkedFrom;
     if (skillType == SkillType.imageGeneration &&

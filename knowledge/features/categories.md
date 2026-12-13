@@ -87,8 +87,8 @@ flowchart LR
 Four rules keep it honest:
 
 - **One seam, two injectors.** Both the task-agent wake
-  (`TaskAgentContextBuilder.buildUserMessage`) and the coding prompt
-  (`SkillInferenceRunner.runPromptGeneration` → `SkillPromptBuilder`) read the
+  (`TaskAgentContextBuilder.buildUserMessage`) and a task document's writing
+  call (`SkillInferenceRunner.generateTaskDocument` → `SkillPromptBuilder`) read the
   brief through `AiInputRepository.buildCategoryKnowledge`, so they can never
   disagree on what it says. The lookup itself is
   `categoryKnowledgeBriefOf` in `domain/category_knowledge_brief.dart`.

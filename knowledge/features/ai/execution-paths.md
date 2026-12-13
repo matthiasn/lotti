@@ -90,8 +90,9 @@ sequenceDiagram
 ```
 
 `AiResponseType.taskSummary` and `AiResponseType.checklistUpdates` are
-**deprecated**, kept only for persistence compatibility. Prompt generation also
-exists on the skill path via `SkillInferenceRunner.runPromptGeneration()`.
+**deprecated**, kept only for persistence compatibility. A prompt is a task
+document now (ADR 0190), written by `SkillInferenceRunner.generateTaskDocument`;
+prompts older builds stored as AI responses keep their cards.
 `UnifiedAiInferenceRepository.runInference` skips prompts of those types and of
 `AiResponseType.imageGeneration`, whose prompt path the cover-art skill replaced
 (`isLegacyType`).
@@ -103,25 +104,14 @@ Two entry styles, with deliberately different reach:
 | Entry | Covers |
 |-------|--------|
 | **Automatic** — `ProfileAutomationService` | `tryTranscribe()`, `tryAnalyzeImage()` and `trySummarizeAudio()` only |
-| **Direct** — `triggerSkillProvider` | transcription, image analysis, audio summary, prompt generation, image-prompt generation, image generation |
+| **Direct** — `triggerSkillProvider` | transcription, image analysis, audio summary, image generation |
 
-`promptGeneration` and `imagePromptGeneration` share one dispatch arm: both route
-to `runner.runPromptGeneration()`, which derives the persisted response type from
-`skill.skillType.toResponseType`. When the caller passes no parent task id,
-`triggerSkillProvider` recovers one from the entry-link graph, preferring
-entry → task links and falling back to task → entry child links.
-
-For prompt generation from the popup — the design and research prompts since
-the coding prompt became a document (ADR 0190) — the per-run model picker also inspects the chosen
-`AiConfigModel.inputModalities` and provider route. A chat-capable model carrying
-`Modality.image` opens the same task-image selector used by cover-art generation,
-with the coding-specific `kMaxCodingPromptImages` limit (currently 10). A
-text-only model such as GLM 5.2 dispatches immediately and never mounts the
-selector. Dedicated Mistral OCR models are excluded even though their catalog
-modalities include text and image: `/v1/ocr` accepts documents, not coding-prompt
-instructions. Continuing with no selection keeps the historical `generate()`
-request; one or more selections route through `generateWithImages()` with the
-unchanged prompt text.
+The popup offers no prompt skill: `availableSkillsForEntityProvider` keeps only
+the four types above, and a `promptGeneration` or `imagePromptGeneration` skill
+that reaches `triggerSkillProvider` anyway throws, logged, and starts no run.
+When the caller passes no parent task id, `triggerSkillProvider` recovers one
+from the entry-link graph, preferring entry → task links and falling back to
+task → entry child links.
 
 The selector grid is driven only by `ReferenceImageSelectionState.availableImages`:
 directly linked `JournalImage` records first, then de-duplicated cover art from
@@ -332,8 +322,7 @@ default profile, whose `task.data.profileId` is null.
 | Transcription | Appends to `JournalAudio.transcripts` and sets `entryText` (see [saving a transcript](#saving-a-transcript)), then runs the audio summary that follows it (see below). A speech-to-text engine's transcript that a summary follows holds its text back until the summary has corrected it ([speech dictionary](../speech/dictionary.md#correcting-a-speech-to-text-transcript)) |
 | Audio summary | Creates an `AiResponseEntry` linked from the `JournalAudio`, carrying `oneLiner` / `tldr` on `AiResponseData` plus the full markdown in `response` — **one per run**, newest wins |
 | Image analysis | Creates an `AiResponseEntry` linked from the `JournalImage` — **one per run**, so an image accumulates multiple analyses (a brief summary, a full OCR extraction), distinguished by model. Carries `oneLiner` / `tldr` when the vision model can call tools (see below) |
-| Prompt generation (coding/design/research) | Creates an `AiResponseEntry` linked to the parent task when one resolves, **and** back to the source audio/text entry so the prompt appears in both linked-entries lists (falling back to a single link on the source entry when no task resolves) |
-| Image-prompt generation | Keeps the entry link |
+| Prompt generation, image-prompt generation | No longer run from an entry: a prompt is a task document (ADR 0190). A prompt an older build stored is an `AiResponseEntry` linked to its parent task **and** back to the source audio/text entry (or to the source entry alone when no task resolved), and keeps its card |
 | Image generation | Imports the generated image, sets it as task cover art, then triggers automatic image analysis on it |
 
 ## Saving a transcript
@@ -702,12 +691,10 @@ In linked-entries lists, generated prompts render under the `Code` activity
 filter pill and are **exempt** from the generic `showAiEntry` gate that keeps
 transcripts and image analyses collapsed.
 
-**Which task a coding prompt belongs to.** The popup resolves the task once —
-the task the entry was opened in, else the entity itself when it is a `Task`,
-else the sole linked task — and that id rides the trigger parameters into
-`runPromptGeneration` as `linkedTaskId`. The runner keeps no per-run state, so
-any number of runs across tasks can be in flight at once: each persists its
-prompt linked **from its own task** and back-linked from the source entry. The
+**Which task a stored coding prompt belongs to.** An older build resolved the
+task once — the task the entry was opened in, else the entity itself when it
+is a `Task`, else the sole linked task — and stored each prompt linked **from
+its own task** and back-linked from the source entry. The
 back-link is what lets a recording show its prompts nested under it, and it is
 also why a recording in two tasks carries both tasks' prompts. The nested view
 (`NestedAiResponsesWidget`) is therefore scoped: shown inside a task it reads
@@ -720,10 +707,9 @@ the entry itself and show in every task.
 
 ```mermaid
 flowchart LR
-  Popup["AI popup<br/>opened in Task B"] -->|"linkedTaskId = B"| Trigger[triggerSkillProvider]
-  Trigger --> Runner["runPromptGeneration<br/>(stateless per call)"]
-  Runner -->|"primary link"| TaskB[Task B]
-  Runner -->|"back-link"| Rec[Recording<br/>in Task A and B]
+  Prompt["Stored coding prompt<br/>(older build, opened in Task B)"]
+  Prompt -->|"primary link"| TaskB[Task B]
+  Prompt -->|"back-link"| Rec[Recording<br/>in Task A and B]
   Rec --> Nested["Nested view in Task B<br/>drops prompts Task A links to"]
 ```
 
@@ -745,7 +731,8 @@ URL-formatting rules for image analysis.
 
 Under `fullTask`, the linked task's **category knowledge brief** leads the task
 material as a `**Category Knowledge:**` block ahead of `**Task Context:**`.
-`runPromptGeneration` reads it beside the task JSON through
+The writing call of a task document (`generateTaskDocument`) reads it beside
+the task JSON through
 `AiInputRepository.buildCategoryKnowledge` — the same seam the task-agent wake
 uses, so a coding prompt and an agent wake are framed by identical knowledge —
 and passes it as `categoryKnowledge`. Transcription and `taskSummary`-policy
@@ -754,16 +741,14 @@ prompts never carry it, and a blank brief adds nothing. See
 
 A **coding prompt** (the built-in `skillPromptGenId` skill) also carries
 the linked task's **pull requests**, as a `**Pull Requests:**` block after
-`**Related Tasks:**`. `runPromptGeneration` fetches it in the same parallel
+`**Related Tasks:**`. The writing call fetches it in the same parallel
 read through `PullRequestContextService`, which refreshes each pull request
 from GitHub first; a pull request that could not be refreshed shows its last
 known state, labelled with its age as possibly out of date. The block opens by
 telling the model to ask only for what remains and to list any mismatch
 between the pull requests, the checklist and the entry notes at the top of the
-prompt. The design and research prompts share the coding prompt's
-`SkillType.promptGeneration` but never ask: the block's guidance is about code,
-and would distort them. Neither do other text skills, and a failure is logged
-and leaves the block out. See [GitHub pull requests](../github.md).
+prompt. No other writing skill asks: the block's guidance is about code, and
+would distort them. A failure is logged and leaves the block out. See [GitHub pull requests](../github.md).
 
 `TaskSummaryResolver` is the shared summary lookup. For single-task prompt
 building it checks the current agent report first, then falls back to legacy
@@ -786,16 +771,16 @@ per entity; the popup uses it via `hasAvailableSkillsProvider`.
   caller passes `linkedFromId`, or when the link graph resolves **exactly one**
   parent task across both directions (`soleLinkedTask`). Other full-task skills
   are hidden only when **all three** checks fail. An entry in two tasks — a task
-  and its follow-up — opened from the logbook therefore gets no design or
-  research prompt, or cover art: no link says which task the result belongs in, and the popup,
+  and its follow-up — opened from the logbook therefore gets no cover art: no
+  link says which task the result belongs in, and the popup,
   the trigger and the availability filter all share that one rule rather than
   taking whichever task the database lists first.
-- **Document-only skills** — the coding prompt (`skillPromptGenId`) and the
-  image prompt (`skillImagePromptGenId`) are never offered
-  (`documentOnlySkillIds`): each is a task document now, written with its
-  writing skill from the task's Documents (ADR 0190). The design and
-  research prompts, which share the coding prompt's response type, stay.
-  Prompts those two stored as AI responses keep their cards.
+- **No prompt skills** — only transcription, image analysis, audio summary
+  and image generation are offered. A prompt is a task document now, written
+  with a writing skill from the task's Documents (ADR 0190); the design and
+  research prompt skills no longer ship, and a user who wants one writes it
+  in the skill library. Prompts older builds stored as AI responses keep their
+  cards, design and research ones under their own titles.
 - **Audio-summary modality** — `SkillType.audioSummary` declares
   `Modality.audio` even though its input is the transcript's *text*. The field
   selects the source **entry** type, and `Modality.text` would also match
@@ -816,13 +801,13 @@ context.
 
 # Per-invocation model overrides
 
-Skill types with an override slot — transcription, image analysis, prompt
-generation, image-prompt generation — open the model picker *before* firing
-`triggerSkillProvider`, so a single voice note, photo or prompt run can be routed
+Skill types with an override slot — transcription and image analysis — open
+the model picker *before* firing `triggerSkillProvider`, so a single voice note
+or photo can be routed
 to any modality-capable model without editing the profile.
 
-The candidate list is narrowed to the slot's modality (and, for prompt
-generation, to chat-capable models) **before** device availability is consulted.
+The candidate list is narrowed to the slot's modality **before** device
+availability is consulted.
 The installed-speech-model probe (`sherpaInstalledModelIdsProvider`) hashes
 every downloaded sherpa model once per process — gigabyte-scale reads with
 Whisper installed — so `needsSherpaAvailability` gates it on a candidate that
@@ -830,11 +815,11 @@ actually routes through a sherpa provider. A text or image skill therefore never
 waits on speech-model verification; only a transcription tap with a sherpa
 candidate pays that first-per-process cost. Merely having a sherpa provider
 configured used to trigger the probe on every slot, which stalled the
-coding-prompt picker for seconds after each app start.
+picker for seconds after each app start.
 
 ```mermaid
 stateDiagram-v2
-  [*] --> SkillTap: tap transcription / image-analysis / prompt-generation / image-prompt-generation skill in popup
+  [*] --> SkillTap: tap transcription / image-analysis skill in popup
   SkillTap --> ResolveProfile: resolveForSubject(task) or resolveForCategory(category)
   ResolveProfile --> LoadModels: read AiConfigModel list via repository
   LoadModels --> ComputeDefault: filter by slot modality and device availability, variant.slotAccessor(profile) → AiConfigModel.id
@@ -852,11 +837,9 @@ stateDiagram-v2
   PickedDefault --> ThinkingMode: overrideModelId = null
   PickedOther --> ThinkingMode: overrideModelId = picked id
   ThinkingMode --> Dismissed: Gemini 3 model, mode sheet dismissed
-  ThinkingMode --> ImageSelection: mode chosen, or not a Gemini 3 model
-  ImageSelection --> Dismissed: task-image selector dismissed
-  ImageSelection --> FireTrigger: images chosen, or not a prompt-generation run with a task and an image-capable chat model
+  ThinkingMode --> FireTrigger: mode chosen, or not a Gemini 3 model
   FireTrigger --> Dispatch: triggerSkillProvider routes by skill.skillType
-  Dispatch --> Runner: runTranscription / runImageAnalysis / runPromptGeneration(overrideModelId)
+  Dispatch --> Runner: runTranscription / runImageAnalysis(overrideModelId)
   Runner --> ResolveTarget: _resolveOverrideTarget(override)
   ResolveTarget --> OverrideOk: override resolves to AiConfigModel + provider
   ResolveTarget --> FallBack: override null / stale model / missing parent provider
@@ -871,7 +854,7 @@ model, and the provider step is skipped when one provider owns all capable
 models.
 
 The flow is **one parameterised path** — the variant table `_modelOverrideConfigs`
-(four entries) plugs in the per-slot modality filter, profile-slot accessor and
+(two entries) plugs in the per-slot modality filter, profile-slot accessor and
 l10n strings. Adding another override slot is a one-line entry plus a
 corresponding `_resolveOverrideTarget` call on the runner.
 

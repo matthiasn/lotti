@@ -37,11 +37,6 @@ typedef SkillsAvailabilityParams = ({String entityId, String? linkedFromId});
 
 /// Provider to get available skills for a given entity.
 ///
-/// The skills the entry AI menu no longer offers: a coding or an image
-/// prompt is a task document now, written with its skill from the task's
-/// Documents (ADR 0190). Prompts they stored as AI responses keep their cards.
-const documentOnlySkillIds = {skillPromptGenId, skillImagePromptGenId};
-
 /// Filters skills from the built-in skill registry by:
 /// 1. Matching the entity type to the skill's `requiredInputModalities`:
 ///    - [Modality.audio] → entity must be [JournalAudio]
@@ -52,7 +47,9 @@ const documentOnlySkillIds = {skillPromptGenId, skillImagePromptGenId};
 ///      via title/notes, [JournalImage] via its overlay text). Other
 ///      [JournalEntity] variants (measurements, ratings, workouts,
 ///      etc.) carry no free-form text and are filtered out.
-/// 2. Leaving out [documentOnlySkillIds].
+/// 2. Offering only the skill types the menu runs: prompts are task
+///    documents now, written with a writing skill from the task's Documents
+///    (ADR 0190), and prompts stored as AI responses keep their cards.
 /// 3. Filtering out skills whose `contextPolicy` is
 ///    [ContextPolicy.fullTask] when the entity has no task context — i.e.
 ///    the entity itself is not a [Task] and `linkedFromId` is `null`.
@@ -66,12 +63,9 @@ final availableSkillsForEntityProvider = FutureProvider.autoDispose
 
         final registry = ref.watch(skillRegistryProvider);
 
-        // Only show skill types that have a working implementation.
         const supportedTypes = {
           SkillType.transcription,
           SkillType.imageAnalysis,
-          SkillType.promptGeneration,
-          SkillType.imagePromptGeneration,
           SkillType.imageGeneration,
           SkillType.audioSummary,
         };
@@ -99,7 +93,6 @@ final availableSkillsForEntityProvider = FutureProvider.autoDispose
 
         return registry.where((skill) {
           if (!supportedTypes.contains(skill.skillType)) return false;
-          if (documentOnlySkillIds.contains(skill.id)) return false;
           if (skill.skillType == SkillType.imageGeneration &&
               (!hasTaskContext ||
                   (entity is! JournalAudio && entity is! JournalEntry))) {
@@ -238,27 +231,23 @@ final triggerSkillProvider = FutureProvider.autoDispose
           String? entryCategoryId;
           if (linkedTaskId != null) {
             resolvedProfile = await resolver.resolveForSubject(linkedTaskId);
-            // A task with no profile of its own — one filed in no category,
-            // as a task made in the companion's chat often is — generates on
-            // the device's Settings default, the profile the companion
-            // herself falls back to. So does cover art whose task profile
-            // names no image model, when the default names one. A model the
+            // Cover art for a task with no profile that can draw — one filed
+            // in no category, as a task made in the companion's chat often
+            // is, or one whose profile names no image model — draws on the
+            // device's Settings default when that names one. A model the
             // user picked by hand needs no image slot, so a task profile
             // without one stands and the default is not asked; a task with
             // no profile at all still takes the default, as the profile the
-            // picked model runs under — the picked model is the one used.
-            // A default that cannot run the skill either changes nothing:
-            // the run then declines or fails where it did before.
-            if (_generates(skill) &&
-                !_canGenerate(
+            // picked model runs under. A default that cannot draw either
+            // changes nothing: the run then declines or fails as before.
+            if (skill.skillType == SkillType.imageGeneration &&
+                !_canDraw(
                   resolvedProfile,
-                  skill,
                   overrideModelId: params.overrideModelId,
                 )) {
               final fallback = await resolver.resolveDefaultProfile();
-              if (_canGenerate(
+              if (_canDraw(
                 fallback,
-                skill,
                 overrideModelId: params.overrideModelId,
               )) {
                 loggingService.log(
@@ -394,13 +383,10 @@ final triggerSkillProvider = FutureProvider.autoDispose
               );
             case SkillType.promptGeneration:
             case SkillType.imagePromptGeneration:
-              await runner.runPromptGeneration(
-                entryId: params.entityId,
-                automationResult: automationResult,
-                linkedTaskId: linkedTaskId,
-                referenceImages: params.referenceImages,
-                overrideModelId: params.overrideModelId,
-                geminiThinkingMode: params.geminiThinkingMode,
+              // A prompt is a task document, written through the writing
+              // call, never from an entry (ADR 0190).
+              throw StateError(
+                'Skill ${skill.id} writes a task document, not an entry run',
               );
             case SkillType.audioSummary:
               await runner.runAudioSummary(
@@ -444,29 +430,11 @@ final triggerSkillProvider = FutureProvider.autoDispose
       },
     );
 
-/// Whether [skill] writes or draws something for a task: a coding, design,
-/// research or image prompt, or cover art.
-bool _generates(AiConfigSkill skill) => switch (skill.skillType) {
-  SkillType.imageGeneration ||
-  SkillType.promptGeneration ||
-  SkillType.imagePromptGeneration => true,
-  SkillType.transcription ||
-  SkillType.imageAnalysis ||
-  SkillType.audioSummary => false,
-};
-
-/// Whether [profile] can run the generating [skill]: any profile writes a
-/// prompt on its thinking model, and cover art needs an image-generation
-/// model — the profile's own, or one picked by hand ([overrideModelId]).
-bool _canGenerate(
-  ResolvedProfile? profile,
-  AiConfigSkill skill, {
-  required String? overrideModelId,
-}) =>
+/// Whether [profile] can draw cover art: it needs an image-generation model,
+/// the profile's own or one picked by hand ([overrideModelId]).
+bool _canDraw(ResolvedProfile? profile, {required String? overrideModelId}) =>
     profile != null &&
-    (skill.skillType != SkillType.imageGeneration ||
-        overrideModelId != null ||
-        profile.imageGenerationProvider != null);
+    (overrideModelId != null || profile.imageGenerationProvider != null);
 
 /// Records a transcription that will not run, where the user can see it.
 ///
