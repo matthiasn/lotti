@@ -158,6 +158,22 @@ void main() {
       expect(find.text('field'), findsOneWidget);
     });
 
+    testWidgets('a resize keeps the later page and its answer', (
+      tester,
+    ) async {
+      final answers = <String?>[];
+      await openSheet(tester, answers);
+
+      await tester.binding.setSurfaceSize(const Size(1400, 900));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await tester.pumpAndSettle();
+      expect(find.text('Provider'), findsOneWidget);
+
+      await tester.tap(find.text('Teal'));
+      await tester.pumpAndSettle();
+      expect(answers, ['Teal']);
+    });
+
     testWidgets('closing the sheet on a later page answers null and runs '
         'onClosed once the sheet is gone', (tester) async {
       final answers = <String?>[];
