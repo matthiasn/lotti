@@ -25,6 +25,7 @@ import 'package:lotti/providers/task_focus_controller.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:wolt_modal_sheet/wolt_modal_sheet.dart';
 
 import '../../../classes/task_document_fixtures.dart';
 import '../../../helpers/fallbacks.dart';
@@ -144,14 +145,9 @@ void main() {
         Scaffold(
           body: Builder(
             builder: (context) => TextButton(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const Scaffold(
-                    body: SingleChildScrollView(
-                      child: NewDocumentSheet(taskId: 'task-1'),
-                    ),
-                  ),
-                ),
+              onPressed: () => showNewDocumentSheet(
+                context,
+                taskId: 'task-1',
               ),
               child: const Text('open'),
             ),
@@ -217,6 +213,41 @@ void main() {
     );
     await tester.pump();
   }
+
+  testWidgets(
+    "the skill picker is the sheet's next page, not a second sheet, and "
+    'what was typed is still there when it slides back',
+    (tester) async {
+      await open(tester);
+      final sheets = find.byWidgetPredicate((w) => w is WoltModalSheet);
+      await tester.enterText(
+        find.byKey(NewDocumentSheetKeys.titleField),
+        'Roll-call fix prompt',
+      );
+      await tester.enterText(
+        find.byKey(NewDocumentSheetKeys.requestField),
+        'Fix the double count at the roll-call.',
+      );
+
+      await tester.tap(find.byKey(DocumentWritingControlsKeys.skillField));
+      await tester.pumpAndSettle();
+      expect(sheets, findsOneWidget);
+      expect(find.byKey(NewDocumentSheetKeys.titleField), findsNothing);
+
+      // Back keeps the choice and the text.
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('Roll-call fix prompt'), findsOneWidget);
+      expect(find.text('Fix the double count at the roll-call.'), findsOne);
+      expect(find.text('General writing'), findsOneWidget);
+
+      await chooseSkill(tester, skillPromptGenId);
+      expect(sheets, findsOneWidget);
+      expect(find.text('Coding prompt'), findsOneWidget);
+      expect(find.text('Roll-call fix prompt'), findsOneWidget);
+      expect(find.text('Fix the double count at the roll-call.'), findsOne);
+    },
+  );
 
   group('written by hand, the last choice in the picker', () {
     DesignSystemButton save(WidgetTester tester) => tester

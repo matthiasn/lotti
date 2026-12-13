@@ -601,7 +601,10 @@ A device on an older build skips both variants as undeserializable.
   takes a title and a writing skill: General Writing
   (`documentSkillGeneralId`) unless the user picks another, so leaving the
   skill alone still has the agent write; "Write it yourself" is the
-  picker's last row. Written by hand, it takes the text and Save creates the document (a
+  picker's last row. The skill and model pickers are the sheet's next
+  pages (`SheetPages`), not sheets on top; since Wolt builds only the page
+  that shows, what the user typed and chose lives in a `NewDocumentDraft`
+  that lasts as long as the sheet. Written by hand, it takes the text and Save creates the document (a
   version only when there is text), publishes `TaskFocusTarget.documents`
   so the page scrolls to the band, and a retry after a failed text write
   never creates it twice. A version that lands on the new document first

@@ -5,6 +5,7 @@ import 'package:lotti/features/ai/ui/widgets/inference_selection_rows.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/widgets/modal/modal_utils.dart';
+import 'package:lotti/widgets/modal/sheet_pages.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Bottom-sheet / dialog picker for choosing which model handles one
@@ -24,6 +25,9 @@ import 'package:material_ui/material_ui.dart';
 /// - **2+ providers** → a two-page flow: page 1 lists the providers (with a
 ///   one-tap "Current default" shortcut at the top), page 2 lists the chosen
 ///   provider's models with a back button.
+///
+/// Its pages are [SheetPages]: opened from a field inside such a sheet, they
+/// slide in as that sheet's next pages rather than a second sheet on top.
 ///
 /// The profile default is rendered as the same model row wherever it appears
 /// and carries a `Default` marker. The currently selected override is rendered
@@ -85,23 +89,20 @@ class InferenceProviderModelPickerModal {
     // models they are looking at.
     if (providerOrder.length == 1) {
       final onlyProvider = providersById[providerOrder.first];
-      return ModalUtils.showSinglePageModal<String>(
+      return SheetPages.push<String>(
         context: context,
         titleWidget: _ProviderPageTitle(provider: onlyProvider),
         padding: EdgeInsets.zero,
-        builder: (modalContext) => _ModelList(
+        builder: (_, done) => _ModelList(
           models: orderModelsDefaultFirst(validModels, defaultModelId),
           providerType: onlyProvider?.inferenceProviderType,
           defaultModelId: defaultModelId,
           selectedModelId: effectiveSelectedModelId,
           defaultBadgeLabel: defaultBadgeLabel,
-          onSelected: (id) => Navigator.of(modalContext).pop(id),
+          onSelected: done,
         ),
       );
     }
-
-    final selectedProvider = ValueNotifier<AiConfigInferenceProvider?>(null);
-    final pageIndexNotifier = ValueNotifier<int>(0);
 
     // The profile default (when it resolves to one of the offered models) gets
     // a one-tap shortcut at the top of the provider page.
@@ -109,68 +110,43 @@ class InferenceProviderModelPickerModal {
         ? null
         : validModels.firstWhereOrNull((model) => model.id == defaultModelId);
 
-    // Wolt completes its route future before every reverse-transition widget
-    // has been unmounted. These notifiers therefore must remain usable through
-    // the route's teardown; once the modal releases them they are garbage
-    // collected with the page closures.
-    return ModalUtils.showMultiPageModal<String>(
+    return SheetPages.push<String>(
       context: context,
-      pageIndexNotifier: pageIndexNotifier,
-      pageListBuilder: (modalContext) => [
-        ModalUtils.modalSheetPage(
-          context: modalContext,
-          title: title,
-          showCloseButton: true,
-          padding: EdgeInsets.zero,
-          child: _ProviderPage(
-            providerOrder: providerOrder,
-            modelsByProvider: modelsByProvider,
-            providersById: providersById,
-            defaultModel: defaultModel,
-            defaultProvider: defaultModel == null
-                ? null
-                : providersById[defaultModel.inferenceProviderId],
-            selectedModelId: effectiveSelectedModelId,
-            defaultBadgeLabel: defaultBadgeLabel,
-            onDefaultSelected: () =>
-                Navigator.of(modalContext).pop(defaultModel!.id),
-            onProviderSelected: (provider) {
-              selectedProvider.value = provider;
-              pageIndexNotifier.value = 1;
-            },
-          ),
-        ),
-        ModalUtils.modalSheetPage(
-          context: modalContext,
-          // Same dismiss affordance as page 1 so the two pages read as one
-          // picker (back arrow + branded title + close).
-          showCloseButton: true,
-          padding: EdgeInsets.zero,
-          onTapBack: () => pageIndexNotifier.value = 0,
-          titleWidget: ValueListenableBuilder<AiConfigInferenceProvider?>(
-            valueListenable: selectedProvider,
-            builder: (context, provider, _) =>
-                _ProviderPageTitle(provider: provider),
-          ),
-          child: ValueListenableBuilder<AiConfigInferenceProvider?>(
-            valueListenable: selectedProvider,
-            builder: (context, provider, _) {
-              if (provider == null) return const SizedBox.shrink();
-              return _ModelList(
-                models: orderModelsDefaultFirst(
-                  modelsByProvider[provider.id] ?? const [],
-                  defaultModelId,
-                ),
-                providerType: provider.inferenceProviderType,
-                defaultModelId: defaultModelId,
-                selectedModelId: effectiveSelectedModelId,
-                defaultBadgeLabel: defaultBadgeLabel,
-                onSelected: (id) => Navigator.of(modalContext).pop(id),
-              );
-            },
-          ),
-        ),
-      ],
+      title: title,
+      padding: EdgeInsets.zero,
+      builder: (pageContext, done) => _ProviderPage(
+        providerOrder: providerOrder,
+        modelsByProvider: modelsByProvider,
+        providersById: providersById,
+        defaultModel: defaultModel,
+        defaultProvider: defaultModel == null
+            ? null
+            : providersById[defaultModel.inferenceProviderId],
+        selectedModelId: effectiveSelectedModelId,
+        defaultBadgeLabel: defaultBadgeLabel,
+        onDefaultSelected: () => done(defaultModel!.id),
+        // The provider's models are the next page; a model chosen there
+        // answers this page's question.
+        onProviderSelected: (provider) async {
+          final id = await SheetPages.push<String>(
+            context: pageContext,
+            titleWidget: _ProviderPageTitle(provider: provider),
+            padding: EdgeInsets.zero,
+            builder: (_, chosen) => _ModelList(
+              models: orderModelsDefaultFirst(
+                modelsByProvider[provider.id] ?? const [],
+                defaultModelId,
+              ),
+              providerType: provider.inferenceProviderType,
+              defaultModelId: defaultModelId,
+              selectedModelId: effectiveSelectedModelId,
+              defaultBadgeLabel: defaultBadgeLabel,
+              onSelected: chosen,
+            ),
+          );
+          if (id != null) done(id);
+        },
+      ),
     );
   }
 

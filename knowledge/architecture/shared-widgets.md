@@ -110,7 +110,9 @@ stateDiagram-v2
 `ModalUtils` is the **only public export** of `lib/widgets/modal/`, and it is how
 every adaptive sheet is presented: a draggable bottom sheet on narrow layouts, a
 centred dialog on wide ones, from one call. It backs the single-page pickers and
-the multi-page settings flows.
+the multi-page settings flows. `SheetPages` (`sheet_pages.dart`) builds on it for
+a sheet whose pickers slide in as its next pages: Wolt builds only the page that
+shows, so such a sheet keeps what the user typed outside its widgets.
 
 Centralizing it is what keeps the responsive contract consistent — a feature that
 builds its own sheet has to re-derive the breakpoint, the insets, the barrier

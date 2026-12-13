@@ -190,7 +190,8 @@ the persisted selection **without exposing internal model ids**.
 `InferenceProviderModelPickerModal` renders model choices for profile slots,
 task-agent overrides, Daily OS overrides and per-invocation skill overrides. With
 multiple providers it drills provider → model; with one it opens the model list
-directly. `selectedModelId` identifies the active choice while `defaultModelId`
+directly. Its pages are `SheetPages`: opened from a field inside such a sheet
+(the New document sheet), they slide in as that sheet's next pages. `selectedModelId` identifies the active choice while `defaultModelId`
 independently marks the profile default. Callers needing an explicit
 confirmation even with a single compatible model pass
 `autoSelectSingleCandidate: false` — Daily OS does, so a single configured
