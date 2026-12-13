@@ -100,9 +100,13 @@ For Dart changes, follow these steps.
 3. Use `dart-mcp.run_tests` **only for test files corresponding to touched
    files**. Run broader suites locally only when requested or when the change
    genuinely cannot be scoped. Leave the full suite to CI.
-4. Confirm changed code compiles and targeted tests pass before reporting
-   success. PRs must pass analysis and the full test suite in CI. The local
-   equivalents are `make analyze` and `make test`.
+4. Before pushing an API or wiring change, run `fvm dart analyze --fatal-infos`
+   with no path arguments, so callers in untouched files and `integration_test/`
+   are checked, plus every `dart run tool/…` validator in
+   [flutter-analyze.yml](.github/workflows/flutter-analyze.yml). Several are
+   ratchets that only shrink. `make analyze` runs the analyzer alone.
+5. Confirm changed code compiles and targeted tests pass before reporting
+   success. PRs must pass the analyze workflow and the full test suite in CI.
 
 ## UI changes
 
@@ -126,9 +130,11 @@ Read the [design system](knowledge/features/design_system/) and
 - **Keep displayed content visible and mounted during reloads**, even on
   failure. Replace it in place when fresh data arrives. Show a loading shell
   only on first load or a deliberate change of subject. Read async state
-  with `.value`. Avoid bare `.when`, `whenData` and `unwrapPrevious`
-  where they discard displayed data. Key movable children and give builder
-  lists a `findChildIndexCallback`. Test [stay while reload](knowledge/conventions/stay-while-reload.md).
+  with `.value`. Never read shown content through a bare `.when`, which runs
+  `loading:` on every reload, or through `whenData` or `unwrapPrevious`, which
+  drop the value. Key movable children and give builder lists a
+  `findChildIndexCallback`. Test it as [stay while reload](knowledge/conventions/stay-while-reload.md)
+  describes.
 - Capture matching `after/` images for every surface and relevant variant.
   Inspect each pair, publish to R2 with `make pr_screenshots_publish` after
   committing the code and link the public URLs in the PR. Never commit
