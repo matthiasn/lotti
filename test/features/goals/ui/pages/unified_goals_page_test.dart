@@ -410,9 +410,8 @@ void main() {
   ) async {
     final controller = await pump(tester, baseState());
 
-    // The segmented toggle renders a sizing/active text pair per segment —
-    // both share the same hit area, so tapping the first is unambiguous.
-    await tester.tap(find.text('Recorded').first);
+    // The sizing duplicate does not participate in hit testing.
+    await tester.tap(find.text('Recorded').hitTestable());
     await tester.pump();
 
     expect(
