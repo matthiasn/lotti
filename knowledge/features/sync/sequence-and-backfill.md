@@ -5,8 +5,8 @@ description: Causal accounting over (hostId, counter) pairs, bounded initial-onb
 resource: ../../../lib/features/sync/sequence
 tags: [sync, sequence-log, backfill, gap-detection, deep-backfill]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-09-27T22:00:00Z }
-stale_after: 2026-12-27
+generated: { by: codex/gpt-6, at: 2026-12-13T18:45:42Z }
+stale_after: 2027-03-13
 sources:
   - id: sequence-heads
     resource: ../../../lib/features/sync/backfill/sync_sequence_head_tracker.dart
@@ -15,7 +15,7 @@ sources:
   - id: periodic-recovery
     resource: ../../../lib/features/sync/backfill/sync_recovery_service.dart
     title: Periodic durable-intent recovery and awaited shutdown
-    last_modified: 2026-09-25
+    last_modified: 2026-12-13
   - id: tla-spec
     resource: ../../../specs/tla/SyncSequence.tla
     title: TLA+ model of the sequence log and backfill protocol
@@ -79,7 +79,7 @@ sources:
   - id: backfill
     resource: ../../../lib/features/sync/backfill
     title: Backfill request and response services
-    last_modified: 2026-08-03
+    last_modified: 2026-12-13
   - id: onboarding-sync
     resource: ../../../lib/features/sync/onboarding/onboarding_sync_service.dart
     title: OnboardingSyncService
@@ -314,10 +314,11 @@ enabled. Active writes and unavailable stores remain protected by the settlement
 guards above. The unnamed-reservation audit runs once after a successful pass.
 
 Startup tracks the first pass, and `ServiceDisposer` drains active recovery
-before closing the outbox or databases. Automatic backfill also stops its timer
-and drains its active request pass before those dependencies close. These drains
-have no timeout: abandoning
-the await would leave the same pass using stores that teardown had closed.
+before closing the outbox or databases. Manual requests, periodic passes and
+queue-drain nudges share one active backfill pass. A drain during a pass
+queues one follow-up. Shutdown stops the timer, drops that follow-up and
+waits for both the active pass and cancellation of the queue-depth listener.
+These drains have no timeout because the pass still needs its stores.
 A slow pass therefore delays shutdown or a profile switch until it finishes;
 the later GetIt disposal hook then observes an already-drained service.
 Stopping or suspending the app stops progress; the guarantee still assumes

@@ -169,7 +169,7 @@
     "lib/features/speech/state/audio_waveform_provider.dart": {"lookups": 1},
     "lib/features/surveys/tools/calculate.dart": {"lookups": 1},
     "lib/features/sync/repository/sync_node_profile_repository.dart": {"lookups": 2},
-    "lib/features/sync/state/backfill_stats_controller.dart": {"lookups": 8},
+    "lib/features/sync/state/backfill_stats_controller.dart": {"lookups": 7},
     "lib/features/sync/state/conflict_notification_observer.dart": {"lookups": 3, "isRegistered": 1},
     "lib/features/sync/state/conflict_resolution_service.dart": {"lookups": 1},
     "lib/features/sync/state/deep_backfill_controller.dart": {"lookups": 2, "isRegistered": 1},

@@ -84,7 +84,7 @@ void main() {
   });
 
   tearDown(() async {
-    notifier.dispose();
+    await notifier.dispose();
     await completions.close();
   });
 
@@ -273,12 +273,71 @@ void main() {
     expect(rows().expand((row) => row.habitIds).toSet(), {'walk', 'water'});
   });
 
-  test('nothing pending is written after dispose', () {
-    run((async) {
+  for (final fails in [false, true]) {
+    test(
+      'shutdown waits for a notification write without retrying (failure=$fails)',
+      () async {
+        final write = Completer<void>();
+        final async = FakeAsync(initialTime: now);
+        when(
+          () => notifications.createHabitAutoCompletion(
+            linkedHabitIds: any(named: 'linkedHabitIds'),
+            dayKey: any(named: 'dayKey'),
+            title: any(named: 'title'),
+            body: any(named: 'body'),
+          ),
+        ).thenAnswer((_) async {
+          await write.future;
+          return null;
+        });
+        async.run((_) {
+          notifier.start();
+          completions.add(completion(id: 'water', name: 'Drink water'));
+          async.elapse(notifier.groupingWindow);
+        });
+        expect(rows().single.habitIds, ['water']);
+        var stopped = false;
+        final stop = notifier.dispose().then((_) => stopped = true);
+        await pumpEventQueue();
+        final stoppedEarly = stopped;
+        final failure = StateError('notification unavailable');
+        if (fails) {
+          write.completeError(failure);
+        } else {
+          write.complete();
+        }
+        await pumpEventQueue();
+        async.flushMicrotasks();
+        await stop;
+        expect(stoppedEarly, isFalse);
+        expect(stopped, isTrue);
+        if (fails) {
+          verify(
+            () => logger.error(
+              any(),
+              failure,
+              stackTrace: any(named: 'stackTrace', that: isNotNull),
+              subDomain: 'autoCompletion.notify',
+            ),
+          ).called(1);
+        }
+        expect(async.pendingTimers, isEmpty);
+        async.elapse(notifier.groupingWindow);
+        // rows() consumed the initial write.
+        verifyNoMoreInteractions(notifications);
+      },
+    );
+  }
+
+  test('nothing pending is written after dispose', () async {
+    final async = FakeAsync(initialTime: now);
+    async.run((_) {
+      notifier.start();
       completions.add(completion(id: 'walk', name: 'Walk'));
-      notifier.dispose();
-      async.elapse(const Duration(seconds: 4));
+      async.flushMicrotasks();
     });
+    await notifier.dispose();
+    async.elapse(const Duration(seconds: 4));
     verifyNever(
       () => notifications.createHabitAutoCompletion(
         linkedHabitIds: any(named: 'linkedHabitIds'),

@@ -1526,6 +1526,25 @@ void main() {
       return (seen, summarizer);
     }
 
+    test('a late initial read cannot replace a newer blocker', () async {
+      final first = Completer<PullRequestEntry?>();
+      var reads = 0;
+      when(() => entries.liveEntry(entry.id)).thenAnswer(
+        (_) => ++reads == 1 ? first.future : Future.syncValue(entry),
+      );
+      automaticInference = false;
+      final (seen, _) = watch();
+      await pumpEventQueue();
+      expect(reads, 1);
+      updates.add({entry.id});
+      await pumpEventQueue();
+      expect(seen, [PullRequestSummaryOutcome.notAllowed]);
+
+      first.complete(null);
+      await pumpEventQueue();
+      expect(seen, [PullRequestSummaryOutcome.notAllowed]);
+    });
+
     test(
       'is asked again when the category or an agent changes, not for '
       'unrelated changes',

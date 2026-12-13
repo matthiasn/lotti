@@ -88,6 +88,75 @@ void main() {
   });
 
   group('ProjectActivityMonitor', () {
+    for (final localFirst in [true, false]) {
+      final pending = localFirst ? 'sync reconciliation' : 'local resolution';
+      test('stop waits for $pending when it finishes last', () async {
+        final local = Completer<void>();
+        final synced = Completer<void>();
+        final scopeUpdates = <String>[];
+        when(() => projectRepository.resolveAffectedProjectIds(any()))
+            .thenAnswer((_) async {
+              await local.future;
+              return {};
+            });
+        when(() => projectRepository.getProjectById('project-live')).thenAnswer(
+          (_) async => projects.makeTestProject(id: 'project-live'),
+        );
+        monitor = ProjectActivityMonitor(
+          notifications: notifications,
+          agentRepository: repository,
+          projectRepository: projectRepository,
+          syncService: syncService,
+          domainLogger: MockDomainLogger(),
+          clock: Clock.fixed(now),
+          updateProjectAgentScopes: (id, _) {
+            scopeUpdates.add(id);
+            return synced.future;
+          },
+        )..start();
+        updateController.add({'item'});
+        syncUpdateController.add({'project-live', projectNotification});
+        await pumpEventQueue();
+        expect(scopeUpdates, ['project-live']);
+        verify(() => projectRepository.resolveAffectedProjectIds({'item'}))
+            .called(1);
+        var stopped = false;
+        final stop = monitor.stop().then((_) => stopped = true);
+        final (first, last) = localFirst ? (local, synced) : (synced, local);
+        first.complete();
+        await pumpEventQueue();
+        final stoppedEarly = stopped;
+        last.complete();
+        await stop;
+        expect(stoppedEarly, isFalse, reason: '$pending was still pending');
+        expect(stopped, isTrue);
+      });
+    }
+
+    test(
+      'a failed local lookup is logged and later batches still run',
+      () async {
+        final failure = StateError('lookup failed');
+        when(() => projectRepository.resolveAffectedProjectIds({'item'}))
+            .thenThrow(failure);
+        monitor.start();
+        updateController.add({'item'});
+        await pumpEventQueue();
+        verify(
+          () => monitor.domainLogger.error(
+            any(),
+            failure,
+            message: any(named: 'message'),
+            stackTrace: any(named: 'stackTrace', that: isNotNull),
+          ),
+        ).called(1);
+        updateController.add({'another'});
+        await pumpEventQueue();
+        verify(() => projectRepository.resolveAffectedProjectIds({'another'}))
+            .called(1);
+      },
+    );
+
     test(
       'retires every linked agent when sync tombstones its project',
       () async {

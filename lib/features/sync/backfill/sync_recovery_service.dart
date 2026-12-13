@@ -25,16 +25,17 @@ class SyncRecoveryService {
   /// Repeated starts share an active pass and do not create extra timers.
   Future<void> start() {
     if (_disposed) return Future<void>.value();
-    _timer ??= Timer.periodic(_interval, (_) => unawaited(_run()));
-    return _run();
+    _timer ??= Timer.periodic(_interval, (_) => _requestRecovery());
+    _requestRecovery();
+    return _running!;
   }
 
-  Future<void> _run() {
-    if (_disposed) return Future<void>.value();
+  void _requestRecovery() {
+    if (_disposed) return;
     // Future.sync also captures callbacks that throw before returning a Future.
     // Its continuations run after _running is assigned, so even those failures
     // clear the flight and allow the next timer tick to retry.
-    return _running ??= Future<void>.sync(_recover)
+    _running ??= Future<void>.sync(_recover)
         .catchError((Object error, StackTrace stackTrace) {
           _logging.error(
             LogDomain.sync,

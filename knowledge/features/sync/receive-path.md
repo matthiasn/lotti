@@ -5,7 +5,7 @@ description: The Drift-backed inbound queue, the anchored catch-up bridge, per-r
 resource: ../../../lib/features/sync/queue
 tags: [sync, inbound-queue, catch-up, matrix]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-13T17:28:51Z }
+generated: { by: codex/gpt-6, at: 2026-12-13T18:45:42Z }
 stale_after: 2027-03-13
 sources:
   - id: descriptor-recovery
@@ -71,11 +71,11 @@ sources:
   - id: record-counts-poller
     resource: ../../../lib/features/sync/state/deep_backfill_controller.dart
     title: Change-driven record counts and held embedding versions on the Sync health page
-    last_modified: 2026-11-01
+    last_modified: 2026-12-13
   - id: backfill-stats-controller
     resource: ../../../lib/features/sync/state/backfill_stats_controller.dart
     title: Sync health stats refresh, paused off screen
-    last_modified: 2026-10-02
+    last_modified: 2026-12-13
   - id: deep-backfill-store
     resource: ../../../lib/features/sync/deep_backfill/deep_backfill_store.dart
     title: Per-table counts and change notifications
@@ -734,8 +734,12 @@ the page:
   `ref.onResume` on return). The poller — and `BackfillStatsController`'s
   30-second stats refresh, for the same reason — therefore runs only while
   its page is on screen *and* the app is visible, skips a tick whose
-  previous count is still running, counts in full at once on return, and
-  stops when the page goes (auto-dispose). Pausing alone would not stop
+  previous count is still running, and stops when the page goes (auto-dispose).
+  On return the poller counts all types immediately or, if a scan is still
+  running, once when it finishes. Cancelling its stream stops the timer and
+  waits for the current scan and the change subscription to finish.
+  A manual stats refresh supersedes a slower background read, so its counts
+  and errors cannot be overwritten by the old read. Pausing alone would not stop
   either: a paused subscription silences the listener, not the provider's
   own timer.
 

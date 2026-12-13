@@ -5,7 +5,7 @@ description: Outbox staging as one immutable row per version, the dequeue-time c
 resource: ../../../lib/features/sync/outbox
 tags: [sync, outbox, bundling, retries]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-13T17:28:51Z }
+generated: { by: codex/gpt-6, at: 2026-12-13T19:02:28Z }
 stale_after: 2027-03-13
 sources:
   - id: outbox
@@ -249,11 +249,15 @@ every launch. They are saved only once the request is queued: a failed
 enqueue costs no attempt, in memory or on disk. Flushes run one at a time,
 so an older flush cannot store its counts over a newer one's.
 
-Media repair disposal cancels its debounce and clears pending ids and attempt
-counts. A host or holder lookup completing after disposal cannot enqueue a request; a
-pending enqueue failure cannot restore cleared state or arm another retry.
-Failures while the service remains active still restore the batch and its
-attempt budget for the normal debounced retry.
+A failed host lookup is logged and leaves the ids pending. Reporting the
+same missing file again starts a new debounce window only if no timer is
+running. Reports during a window keep its original deadline. An enqueue
+failure restores the batch and its attempt budget for the normal retry.
+
+Media repair disposal cancels the debounce and clears pending ids and
+attempt counts. A late lookup cannot enqueue a request or restore cleared
+state. Shutdown waits for the settings read and any active send and save
+before closing the outbox and settings database.
 
 ![Self-healing: repairing a blob that never arrived](diagrams/send-path-3.svg)
 

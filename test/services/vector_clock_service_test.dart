@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' as glados2;
@@ -35,6 +36,7 @@ void main() {
 
   tearDown(() async {
     await getIt.reset();
+    await settingsDb.close();
   });
 
   group('VectorClockService', () {
@@ -89,38 +91,40 @@ void main() {
       expect(counter, 42);
     });
 
-    test('getHostHash returns SHA1 hash of host', () async {
-      final host = await service.getHost();
-      final hash = await service.getHostHash();
-
-      expect(hash, isNotNull);
-      expect(hash, hasLength(40)); // SHA1 produces 40 hex characters
-      expect(hash, isNot(host)); // Hash should differ from original
-    });
-
     test(
-      'getHostHash returns a valid hash after service initialization',
+      'an existing host keeps its SHA-1 identity across counter changes',
       () async {
-        // Create a new service without initializing properly
-        await getIt.reset();
-        final emptySettingsDb = SettingsDb(inMemoryDatabase: true);
-        getIt.registerSingleton<SettingsDb>(emptySettingsDb);
+        await settingsDb.saveSettingsItem(hostKey, 'penguin-host');
+        final restored = VectorClockService(settingsDb: settingsDb);
+        await restored.initialized;
 
-        // Create service and wait for init
-        final uninitializedService = buildVectorClockService();
-        await uninitializedService.initialized;
-
-        final hash = await uninitializedService.getHostHash();
-        expect(hash, isNotNull);
+        const expected = '2760b4b57d489e92f8a78b468f1868d8837cbadd';
+        expect(await restored.getHostHash(), expected);
+        await restored.increment();
+        expect(await restored.getHostHash(), expected);
       },
     );
 
-    test('getNextVectorClock returns clock with current host', () async {
-      final host = await service.getHost();
-      final clock = await service.getNextVectorClock();
-
-      expect(clock.vclock, containsPair(host, anything));
+    test('a new host replaces the identity in memory and on restart', () async {
+      final original = await service.getHostHash();
+      final host = await service.setNewHost();
+      final expected = sha1.convert(utf8.encode(host)).toString();
+      expect(expected, isNot(original));
+      expect(await service.getHostHash(), expected);
+      final restarted = VectorClockService(settingsDb: settingsDb);
+      await restarted.initialized;
+      expect(await restarted.getHost(), host);
+      expect(await restarted.getHostHash(), expected);
     });
+
+    test(
+      'the first clock reserves the first counter for this host alone',
+      () async {
+        final host = (await service.getHost())!;
+        final clock = await service.getNextVectorClock();
+        expect(clock.vclock, {host: firstVectorClockCounter});
+      },
+    );
 
     test('getNextVectorClock increments counter', () async {
       final initialCounter = await service.getNextAvailableCounter();

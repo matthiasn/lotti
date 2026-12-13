@@ -21,15 +21,18 @@ import 'package:lotti/features/habits/service/habit_auto_completion_service.dart
 import 'package:lotti/features/sync/backfill/backfill_request_service.dart';
 import 'package:lotti/features/sync/backfill/sync_recovery_service.dart';
 import 'package:lotti/features/sync/isolate/isolate_apply_loop.dart';
+import 'package:lotti/features/sync/media/media_repair_service.dart';
 import 'package:lotti/features/sync/sync_service.dart';
 import 'package:lotti/service_disposer.dart';
 import 'package:lotti/services/outbox_service.dart';
 import 'package:lotti/services/time_service.dart';
 import 'package:mocktail/mocktail.dart';
 
+import 'helpers/fallbacks.dart';
 import 'mocks/mocks.dart';
 
 void main() {
+  setUpAll(registerAllFallbackValues);
   late GetIt testGetIt;
   late List<({Object error, StackTrace stackTrace, String service})>
   loggedErrors;
@@ -48,6 +51,68 @@ void main() {
   });
 
   group('ServiceDisposer', () {
+    test('drains both habit services before closing the journal', () {
+      fakeAsync((async) {
+        final write = Completer<void>();
+        final read = Completer<void>();
+        final notifier = MockHabitAutoCompletionNotifier();
+        final engine = MockHabitAutoCompletionService();
+        when(notifier.dispose).thenAnswer((_) => write.future);
+        when(engine.dispose).thenAnswer((_) => read.future);
+        final journal = MockJournalDb();
+        when(journal.close).thenAnswer((_) async {});
+        testGetIt
+          ..registerSingleton<HabitAutoCompletionNotifier>(notifier)
+          ..registerSingleton<HabitAutoCompletionService>(engine)
+          ..registerSingleton<JournalDb>(journal);
+
+        List<ServiceDisposalFailure>? failures;
+        unawaited(disposer.disposeAll().then((result) => failures = result));
+        async.elapse(const Duration(seconds: 4));
+        verify(notifier.dispose).called(1);
+        verify(engine.dispose).called(1);
+        verifyNever(journal.close);
+        write.completeError(StateError('notification failed'));
+        async.flushMicrotasks();
+        verifyNever(journal.close);
+        read.complete();
+        async.flushMicrotasks();
+        verify(journal.close).called(1);
+        expect(failures, hasLength(1));
+        expect(loggedErrors.single.service, 'HabitAutoCompletionNotifier');
+      });
+    });
+
+    test('keeps the outbox open until a media request settles', () {
+      fakeAsync((async) {
+        final outbox = MockOutboxService();
+        final clock = MockVectorClockService();
+        final send = Completer<void>();
+        when(clock.getHost).thenAnswer((_) async => 'host');
+        when(() => outbox.enqueueMessage(any())).thenAnswer((_) => send.future);
+        when(outbox.dispose).thenAnswer((_) async {});
+        final repair = MediaRepairService(
+          outboxService: outbox,
+          vectorClockService: clock,
+          loggingService: MockDomainLogger(),
+          debounce: const Duration(seconds: 1),
+        );
+        testGetIt
+          ..registerSingleton<MediaRepairService>(repair)
+          ..registerSingleton<OutboxService>(outbox);
+        repair.reportMissing(entryId: 'image', relativePath: '/images/1');
+        async.elapse(const Duration(seconds: 1));
+        verify(() => outbox.enqueueMessage(any())).called(1);
+        unawaited(disposer.disposeAll());
+        async.elapse(const Duration(seconds: 4));
+        verifyNever(outbox.dispose);
+        send.complete();
+        async.flushMicrotasks();
+        verify(outbox.dispose).called(1);
+        expect(loggedErrors, isEmpty);
+      });
+    });
+
     test('drains automatic backfill before closing its stores', () {
       fakeAsync((async) {
         final pending = Completer<void>();
@@ -150,11 +215,11 @@ void main() {
       });
 
       final autoCompletionNotifier = MockHabitAutoCompletionNotifier();
-      when(autoCompletionNotifier.dispose).thenAnswer((_) {
+      when(autoCompletionNotifier.dispose).thenAnswer((_) async {
         order.add('HabitAutoCompletionNotifier');
       });
       final autoCompletion = MockHabitAutoCompletionService();
-      when(autoCompletion.dispose).thenAnswer((_) {
+      when(autoCompletion.dispose).thenAnswer((_) async {
         order.add('HabitAutoCompletionService');
       });
       final backfill = MockBackfillRequestService();
