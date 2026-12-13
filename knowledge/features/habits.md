@@ -5,13 +5,13 @@ description: Two record streams reconciled into "what should the user see now" �
 resource: ../../lib/features/habits
 tags: [habits, derivation, streaks, heatmap]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-11-24T12:00:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-13T18:45:42Z }
 stale_after: 2027-04-03
 sources:
   - id: src
     resource: ../../lib/features/habits
     title: Habits feature source
-    last_modified: 2026-09-01
+    last_modified: 2026-12-13
   - id: definitions
     resource: ../../lib/classes/entity_definitions.dart
     title: HabitDefinition
@@ -394,6 +394,10 @@ Triggers, in order of what actually happens:
    re-arms, so a day whose data was already there is checked off as soon as it
    begins.
 
+The engine serializes evaluations. On shutdown it cancels both timers and
+the journal subscription, skips queued evaluations and waits for active
+reads and writes. A late candidate read cannot restart the debounce.
+
 Each evaluation covers **today and yesterday**: a health import that lands
 after midnight still counts for the day it belongs to, and such a completion
 is written at the last instant of that day (`23:59:59.999`) and flagged
@@ -422,6 +426,8 @@ projects to an OS banner on write (see
 completion reads `✓ {habit} done` / `Checked off automatically from {signal}.`;
 a late one names the day it counted for; a group reads
 `{n} habits checked off automatically` with the names as the body.
+Disposal discards batches still in the grouping window, waits for writes
+already started and prevents failures from scheduling another retry.
 
 **Gotcha — its own write is a trigger.** The completion emits the habit's id,
 which is a legitimate token for any *other* habit whose rule references this

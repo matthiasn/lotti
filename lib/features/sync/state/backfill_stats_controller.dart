@@ -107,17 +107,11 @@ class BackfillStatsController extends Notifier<BackfillStatsState> {
   /// False while every listener is paused: the page is mounted off screen.
   bool _listened = true;
 
-  /// Guard against overlapping silent refreshes when the underlying
-  /// aggregation query runs slower than [_autoRefreshInterval] (large
-  /// `sync_sequence_log`, contended SQLite). Without this, the timer
-  /// would stack concurrent `getBackfillStats` reads and overwrite
-  /// `state.stats` with potentially out-of-order results.
-  bool _silentRefreshInFlight = false;
+  Future<void>? _statsRead;
 
   @override
   BackfillStatsState build() {
-    // Load stats on build
-    _loadStats();
+    _startRead();
 
     // Track app visibility so a backgrounded app (with the Backfill
     // Settings provider still technically alive because a nav stack
@@ -152,7 +146,7 @@ class BackfillStatsController extends Notifier<BackfillStatsState> {
     _appVisible = appVisible ?? _appVisible;
     if (_active == wasActive) return;
     if (_active) {
-      if (!_silentRefreshInFlight) unawaited(_loadStatsSilent());
+      _startRead(silent: true);
       _startTimer();
     } else {
       _autoRefreshTimer?.cancel();
@@ -175,55 +169,42 @@ class BackfillStatsController extends Notifier<BackfillStatsState> {
           state.isResettingAllUnresolvable) {
         return;
       }
-      // Skip if the previous silent refresh hasn't returned yet. A
-      // slow query under contention must not cause us to stack N
-      // pending reads that will each rewrite `state.stats` in
-      // whatever order they happen to land.
-      if (_silentRefreshInFlight) return;
-      _loadStatsSilent();
+      _startRead(silent: true);
     });
   }
 
-  Future<void> _loadStats() async {
-    try {
-      final sequenceLogService = getIt<SyncSequenceLogService>();
-      final stats = await sequenceLogService.getBackfillStats();
-      if (!ref.mounted) return;
-      state = state.copyWith(
-        stats: stats,
-        isLoading: false,
-        clearError: true,
-      );
-    } catch (e) {
-      if (!ref.mounted) return;
-      state = state.copyWith(
-        isLoading: false,
-        error: e.toString(),
-      );
-    }
+  /// Background ticks never stack up behind a slow aggregation. A manual
+  /// refresh can supersede an older read, whose data and errors are stale.
+  void _startRead({bool silent = false}) {
+    if (silent && _statsRead != null) return;
+    late final Future<void> read;
+    read = Future.sync(() => getIt<SyncSequenceLogService>().getBackfillStats())
+        .then<void>(
+          (stats) {
+            if (!ref.mounted || !identical(_statsRead, read)) return;
+            // A silent refresh preserves a manual action's error and loading state.
+            state = silent
+                ? state.copyWith(stats: stats)
+                : state.copyWith(
+                    stats: stats,
+                    isLoading: false,
+                    clearError: true,
+                  );
+          },
+          onError: (Object error, StackTrace _) {
+            if (silent || !ref.mounted || !identical(_statsRead, read)) return;
+            state = state.copyWith(isLoading: false, error: error.toString());
+          },
+        )
+        .whenComplete(() {
+          if (identical(_statsRead, read)) _statsRead = null;
+        });
+    _statsRead = read;
   }
 
-  /// Background refresh variant that only updates `stats` — it does NOT
-  /// clear an existing error or toggle `isLoading`, so a manual action
-  /// that surfaced an error keeps the error visible until the user
-  /// explicitly refreshes or triggers a new action. Used by the
-  /// auto-refresh timer. Sets [_silentRefreshInFlight] for the
-  /// duration of the query so the timer can short-circuit overlapping
-  /// fires while a slow aggregation is still running.
-  Future<void> _loadStatsSilent() async {
-    _silentRefreshInFlight = true;
-    try {
-      final sequenceLogService = getIt<SyncSequenceLogService>();
-      final stats = await sequenceLogService.getBackfillStats();
-      if (!ref.mounted) return;
-      state = state.copyWith(stats: stats);
-    } catch (_) {
-      // Intentionally swallow — a transient DB error during background
-      // refresh should not surface as a UI error banner; the next tick
-      // or a manual refresh will retry.
-    } finally {
-      _silentRefreshInFlight = false;
-    }
+  Future<void> _loadStats() {
+    _startRead();
+    return _statsRead!;
   }
 
   /// Refresh stats from database.

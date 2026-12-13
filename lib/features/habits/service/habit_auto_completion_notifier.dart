@@ -45,6 +45,7 @@ class HabitAutoCompletionNotifier {
   final _attempts = <String, int>{};
   StreamSubscription<HabitAutoCompletion>? _subscription;
   Timer? _flushTimer;
+  final _writes = <Future<void>>{};
 
   void start() {
     _subscription ??= _service.completions.listen(_onCompletion);
@@ -53,16 +54,22 @@ class HabitAutoCompletionNotifier {
   void _onCompletion(HabitAutoCompletion completion) {
     if (!completion.habit.autoCompleteNotify) return;
     _pending.add(completion);
+    _scheduleFlush();
+  }
+
+  void _scheduleFlush() {
     _flushTimer ??= Timer(groupingWindow, () {
       _flushTimer = null;
-      unawaited(flush());
+      late final Future<void> write;
+      write = _flush().whenComplete(() => _writes.remove(write));
+      _writes.add(write);
     });
   }
 
   /// Writes the pending batch. Completions for different days (a late import
   /// for yesterday next to today's) become separate rows so each can say
   /// which day it counted for.
-  Future<void> flush() async {
+  Future<void> _flush() async {
     if (_pending.isEmpty) return;
     final batch = [..._pending];
     _pending.clear();
@@ -101,12 +108,7 @@ class HabitAutoCompletionNotifier {
       _attempts[completion.entry.meta.id] = attempts;
       _pending.add(completion);
     }
-    if (_pending.isNotEmpty) {
-      _flushTimer ??= Timer(groupingWindow, () {
-        _flushTimer = null;
-        unawaited(flush());
-      });
-    }
+    if (_pending.isNotEmpty) _scheduleFlush();
   }
 
   Future<void> _write(DateTime day, List<HabitAutoCompletion> group) async {
@@ -137,12 +139,15 @@ class HabitAutoCompletionNotifier {
     );
   }
 
-  void dispose() {
-    _subscription?.cancel();
+  /// Discard unstarted batches and let active writes finish before the
+  /// notification store closes.
+  Future<void> dispose() async {
+    final cancelled = _subscription?.cancel();
     _subscription = null;
     _flushTimer?.cancel();
     _flushTimer = null;
     _pending.clear();
     _attempts.clear();
+    await Future.wait<void>([?cancelled, ..._writes]);
   }
 }

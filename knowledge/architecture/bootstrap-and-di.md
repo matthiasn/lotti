@@ -5,7 +5,7 @@ description: How the app starts, which singletons GetIt owns, and why registrati
 resource: ../../lib/get_it.dart
 tags: [architecture, startup, dependency-injection, get-it, riverpod]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-13T00:54:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-13T18:45:42Z }
 stale_after: 2027-04-03
 sources:
   - id: task-creator
@@ -301,10 +301,11 @@ plugin may ask the OS for, and when, is in
 is written while the journal and the outbox are still open — otherwise the
 time since its last autosave is lost
 ([detail and saving](../features/journal/detail-and-saving.md#every-stop-writes-the-end)).
-It then stops `HabitAutoCompletionService` — it holds a journal-update
-subscription and timers that must not fire into a closing database — before
-the sync stack and then every Drift database in order. A profile switch runs
-the same disposer, so it stops the timer the same way.
+After draining sync recovery, it stops `HabitAutoCompletionNotifier` and
+`HabitAutoCompletionService` together. Both finish active work before
+teardown proceeds to backfill, media repair, embeddings and the apply loop.
+The outbox and sync service close before the databases. A profile switch
+uses the same disposer.
 
 Desktop close paths converge on one ordered teardown. `AppLifecycleListener`'s
 `onExitRequested` and the window-manager close event both call

@@ -5,8 +5,8 @@ description: The digest-shaped project agent whose changes only mark its report 
 resource: ../../../lib/features/agents/workflow/project_agent_workflow.dart
 tags: [agents, project-agent, event-agent, digest, notifications]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-10-03T12:00:00Z }
-stale_after: 2027-01-02
+generated: { by: codex/gpt-6, at: 2026-12-13T18:45:42Z }
+stale_after: 2027-03-13
 sources:
   - id: adr-0113
     resource: ../../../docs/adr/0113-project-agents-update-in-synced-slots.md
@@ -27,7 +27,7 @@ sources:
   - id: activity-monitor
     resource: ../../../lib/features/agents/service/project_activity_monitor.dart
     title: ProjectActivityMonitor — marks reports stale and arms
-    last_modified: 2026-10-03
+    last_modified: 2026-12-13
   - id: adr-0112
     resource: ../../../docs/adr/0112-a-daily-wake-budget-bounds-every-agent-wake.md
     title: ADR 0112 — automation defaults off; a daily budget bounds every wake
@@ -199,6 +199,10 @@ cancels queued/running work, and attempts every linked agent even if one fails.
 A project restored during link lookup instead receives scope reconciliation.
 Surviving projects retain only agents whose templates permit the synced category. This is reconciliation only: synced edits never enter the
 local activity path and therefore never arm a new wake.
+
+The monitor tracks batches from both streams. A failed local project lookup
+is logged without interrupting later batches. `stop()` detaches both listeners
+and waits for the batches already delivered, including queued mutations.
 
 ## Announcing a newly created agent
 

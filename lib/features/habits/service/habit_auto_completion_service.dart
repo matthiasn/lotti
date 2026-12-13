@@ -96,6 +96,7 @@ class HabitAutoCompletionService {
   StreamSubscription<Set<String>>? _subscription;
   Timer? _debounceTimer;
   Timer? _midnightTimer;
+  final _updates = <Future<void>>{};
   Future<void>? _inFlight;
   bool _disposed = false;
 
@@ -120,16 +121,28 @@ class HabitAutoCompletionService {
     if (_disposed || _subscription != null) return;
     _subscription = _updateNotifications.updateStream.listen(_onUpdate);
     _scheduleMidnightPass();
-    unawaited(evaluateAll());
+    _queueEvaluation(null);
   }
 
   /// Evaluates every candidate habit for today and yesterday. Runs are
   /// serialised: a call while one is in flight waits for it.
-  Future<void> evaluateAll() => _run(null);
+  Future<void> evaluateAll() {
+    _queueEvaluation(null);
+    return _inFlight ?? Future<void>.value();
+  }
+
+  void _queueEvaluation(Set<String>? ids) {
+    if (_disposed) return;
+    late final Future<void> pass;
+    pass = _run(_inFlight, ids).whenComplete(() {
+      if (identical(_inFlight, pass)) _inFlight = null;
+    });
+    _inFlight = pass;
+  }
 
   Future<void> _onUpdateAsync(Set<String> affectedIds) async {
     final candidates = await _candidates();
-    if (candidates.isEmpty) return;
+    if (_disposed || candidates.isEmpty) return;
     var touched = false;
     for (final habit in candidates) {
       final tokens = SignalNeeds.of(habit.autoCompleteRule!).notificationTokens;
@@ -144,39 +157,38 @@ class HabitAutoCompletionService {
       _debounceTimer = null;
       final ids = {..._pendingHabitIds};
       _pendingHabitIds.clear();
-      unawaited(_run(ids));
+      _queueEvaluation(ids);
     });
   }
 
   void _onUpdate(Set<String> affectedIds) {
     if (_disposed) return;
-    unawaited(
-      _onUpdateAsync(affectedIds).catchError((Object error, StackTrace stack) {
-        _logger.error(
-          LogDomain.habits,
-          error,
-          stackTrace: stack,
-          subDomain: 'autoCompletion.onUpdate',
-        );
-      }),
-    );
+    late final Future<void> update;
+    update = _onUpdateAsync(affectedIds)
+        .catchError((Object error, StackTrace stack) {
+          _logger.error(
+            LogDomain.habits,
+            error,
+            stackTrace: stack,
+            subDomain: 'autoCompletion.onUpdate',
+          );
+        })
+        .whenComplete(() => _updates.remove(update));
+    _updates.add(update);
   }
 
-  Future<void> _run(Set<String>? onlyHabitIds) async {
-    if (_disposed) return;
-    final previous = _inFlight;
-    final completer = Completer<void>();
-    _inFlight = completer.future;
+  Future<void> _run(Future<void>? previous, Set<String>? onlyHabitIds) async {
     try {
       if (previous != null) await previous;
+      if (_disposed) return;
       final habits = await _candidates();
       final now = clock.now();
       final today = signalDayKey(now);
       final yesterday = today.subtract(const Duration(days: 1));
       for (final habit in habits) {
         if (onlyHabitIds != null && !onlyHabitIds.contains(habit.id)) continue;
-        if (_disposed) return;
         for (final day in [yesterday, today]) {
+          if (_disposed) return;
           await _evaluateDay(habit, day, now);
         }
       }
@@ -187,8 +199,6 @@ class HabitAutoCompletionService {
         stackTrace: stack,
         subDomain: 'autoCompletion.run',
       );
-    } finally {
-      completer.complete();
     }
   }
 
@@ -324,18 +334,25 @@ class HabitAutoCompletionService {
       nextMidnight.difference(now) + const Duration(seconds: 1),
       () {
         if (_disposed) return;
-        unawaited(evaluateAll());
+        _queueEvaluation(null);
         _scheduleMidnightPass();
       },
     );
   }
 
-  void dispose() {
+  /// Stop new passes immediately and drain reads and writes before the
+  /// journal closes.
+  Future<void> dispose() async {
     _disposed = true;
-    _subscription?.cancel();
+    final cancelled = _subscription?.cancel();
     _subscription = null;
     _debounceTimer?.cancel();
     _midnightTimer?.cancel();
-    _completions.close();
+    await Future.wait<void>([
+      ?cancelled,
+      ?_inFlight,
+      ..._updates,
+      _completions.close(),
+    ]);
   }
 }
