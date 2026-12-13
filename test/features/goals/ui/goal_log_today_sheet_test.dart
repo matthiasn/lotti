@@ -1,22 +1,30 @@
 import 'package:clock/clock.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/entity_definitions.dart';
+import 'package:lotti/classes/habit_completion_record.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/goals/ui/goal_log_today_sheet.dart';
+import 'package:lotti/features/habits/state/habits_controller.dart';
+import 'package:lotti/features/habits/state/habits_state.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
+import '../../habits/test_utils.dart';
 
 void main() {
   final today = DateTime.utc(2026, 8, 13);
+  late FakeHabitsController habits;
   late MockGoalHabitCompletionService completionService;
 
   setUpAll(registerAllFallbackValues);
 
   setUp(() {
+    habits = FakeHabitsController(HabitsState.initial());
     completionService = MockGoalHabitCompletionService();
   });
 
@@ -72,6 +80,7 @@ void main() {
           ),
         ),
         overrides: [
+          habitsControllerProvider.overrideWith(() => habits),
           goalHabitCompletionServiceProvider.overrideWithValue(
             completionService,
           ),
@@ -168,6 +177,59 @@ void main() {
     },
   );
 
+  testWidgets('a later clear reopens a synced skip in the same detail sheet', (
+    tester,
+  ) async {
+    when(
+      () => completionService.markDoneIfOpen(
+        agentId: 'goal-1',
+        habitId: 'measure',
+        day: today,
+      ),
+    ).thenAnswer((_) async => GoalHabitWriteResult.alreadyRecorded);
+    await pumpSheet(tester);
+    final action = find.byKey(const ValueKey('goal-log-today-mark-measure'));
+    await withClock(Clock.fixed(today), () async {
+      await tester.tap(action);
+      await tester.pumpAndSettle();
+    });
+    // The detail page keeps the habits controller mounted behind the sheet.
+    final scope = ProviderScope.containerOf(
+      tester.element(find.byType(GoalLogTodaySheet)),
+      listen: false,
+    );
+    final subscription = scope.listen(habitsControllerProvider, (_, _) {});
+    addTearDown(subscription.close);
+    Future<void> sync(HabitCompletionType? type) async {
+      habits.emit(
+        HabitsState.initial().copyWith(
+          habitCompletions: [
+            HabitCompletionRecord(
+              habitId: 'measure',
+              dateFrom: today,
+              completionType: type,
+              writtenAt: today.add(Duration(hours: type == null ? 11 : 10)),
+            ),
+          ],
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    await sync(HabitCompletionType.skip);
+    expect(action, findsNothing);
+    expect(find.text('Recorded today'), findsOneWidget);
+    await sync(null);
+    expect(action, findsOneWidget);
+    expect(find.text('Recorded today'), findsNothing);
+    await sync(HabitCompletionType.success);
+    expect(action, findsNothing);
+    expect(
+      find.byKey(const ValueKey('goal-log-today-done-measure')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('a failed save keeps the button and reports the failure', (
     tester,
   ) async {
@@ -250,6 +312,7 @@ void main() {
           body: GoalLogTodaySheet(agentId: 'goal-1', progress: manyHabits),
         ),
         overrides: [
+          habitsControllerProvider.overrideWith(() => habits),
           goalHabitCompletionServiceProvider.overrideWithValue(
             completionService,
           ),
@@ -295,6 +358,7 @@ void main() {
           ),
         ),
         overrides: [
+          habitsControllerProvider.overrideWith(() => habits),
           goalHabitCompletionServiceProvider.overrideWithValue(
             completionService,
           ),

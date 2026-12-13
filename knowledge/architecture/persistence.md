@@ -5,8 +5,8 @@ description: The eleven Drift/SQLite databases, attachment storage, how connecti
 resource: ../../lib/database
 tags: [architecture, persistence, drift, sqlite, migrations]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-10-03T12:00:00Z }
-stale_after: 2026-12-25
+generated: { by: codex/gpt-6, at: 2026-12-13T20:41:19Z }
+stale_after: 2027-04-03
 sources:
   - id: adr-0079
     resource: ../../docs/adr/0079-recovery-never-replaces-a-live-database.md

@@ -5,7 +5,7 @@ description: Two record streams reconciled into "what should the user see now" â
 resource: ../../lib/features/habits
 tags: [habits, derivation, streaks, heatmap]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-13T18:45:42Z }
+generated: { by: codex/gpt-6, at: 2026-12-13T20:41:19Z }
 stale_after: 2027-04-03
 sources:
   - id: src
