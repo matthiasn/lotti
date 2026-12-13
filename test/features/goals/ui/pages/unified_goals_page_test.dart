@@ -895,7 +895,9 @@ void main() {
             habitCompletions: [
               HabitCompletionRecord(
                 habitId: habitFlossing.id,
-                dateFrom: _now,
+                // The sheet opened before the report and saved after it.
+                dateFrom: _now.subtract(const Duration(hours: 2)),
+                writtenAt: _now.toUtc(),
                 completionType: HabitCompletionType.skip,
               ),
             ],

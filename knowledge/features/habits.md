@@ -125,20 +125,17 @@ writes share the same effective day.
 
 Both the tab controller and the heatmap read completions through
 `JournalDb.getHabitCompletionRecordsInRange`, which returns
-`HabitCompletionRecord` — **`habitId`, `dateFrom`, `completionType`, `source`,
-`autoCompleteReason`** — and not
-the `HabitCompletionEntry` entity.
+`HabitCompletionRecord` with `habitId`, `dateFrom`, `writtenAt`, `completionType`,
+`source` and `autoCompleteReason`. The recorded wall clock (`dateFrom`) places
+the outcome on its calendar day. The winning edit instant (`writtenAt`) lets
+[Goals](goals.md) compare that outcome with the agent's report.
 
-These fields carry the outcome and its auto-completion attribution. Carrying the whole entity
-was the cost: the read averaged **636 ms** in the 2026-06/07 slow-query logs
+Reading whole entities averaged **636 ms** in the 2026-06/07 slow-query logs
 while the SQL itself measures ~29 ms on a comparable 10,000-row / 1,460-result
 set. The gap is ~20 columns per row — including the fat `serialized` JSON blob —
 crossing the isolate port, which the interceptor measures because it wraps the
 executor on the calling side. Decoding those blobs into `JournalEntity` then
 costs the *calling* isolate more work again, outside that measurement.
-
-The ranking contract is unchanged: one winning row per habit/day, last write
-wins, ordered `updated_at DESC, created_at DESC, date_to DESC, id DESC`.
 
 An unrecognised `completionType` decodes to `null` rather than throwing, so one
 completion type synced from a newer peer cannot take out the whole heatmap.
@@ -210,11 +207,9 @@ stateDiagram-v2
 
 </details>
 
-The range query ranks IDs first, then joins the winning rows by primary key to
-project their five fields. Its local-day partition and write-recency tie-breakers
-are unchanged. This keeps wide serialized payloads out of the ranking sort and
-avoids extracting display fields for superseded rows. The synthetic benchmark
-and its reproduction are in [habit refresh costs](../../docs/perf/2026-09-05-habit-refreshes.md).
+The range query extracts the fields for display and settlement in SQL.
+Dart selects the winner for each habit and recorded day using the comparator
+above. The original synthetic benchmark and its reproduction are in [habit refresh costs](../../docs/perf/2026-09-05-habit-refreshes.md).
 
 # The editor lives on the habits page
 

@@ -153,53 +153,80 @@ class _BriefingRowState extends ConsumerState<_BriefingRow> {
   // Bridge the interval between a successful write and the overview
   // receiving its notification. The overview then owns corrections again.
   final _confirmed = <String>{};
-  var _saving = false;
+  // Each in-flight save tracks whether the overview saw a winning edit
+  // before persistence finished scheduling reminders.
+  final _observedDuringSave = <String, bool>{};
+  ValueNotifier<Set<String>>? _sheetRecorded;
+
+  Set<String> get _currentOutcomes => {...widget.recorded, ..._confirmed};
 
   @override
   void didUpdateWidget(_BriefingRow oldWidget) {
     super.didUpdateWidget(oldWidget);
-    _confirmed.removeAll(widget.recorded);
-  }
-
-  void _confirm(String id) {
-    if (mounted && !widget.recorded.contains(id)) {
-      setState(() => _confirmed.add(id));
+    for (final id in {..._confirmed, ..._observedDuringSave.keys}) {
+      if (widget.recorded.contains(id) ||
+          widget.recordedAt[id] != oldWidget.recordedAt[id]) {
+        _confirmed.remove(id);
+        if (_observedDuringSave.containsKey(id)) _observedDuringSave[id] = true;
+      }
+    }
+    // A modal lives in a separate route. Notify it after this build.
+    if (_sheetRecorded != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _sheetRecorded?.value = _currentOutcomes;
+      });
     }
   }
 
-  Future<void> _record(String id) async {
-    if (_saving ||
+  Future<bool> _record(String id) async {
+    if (!mounted ||
+        _observedDuringSave.containsKey(id) ||
         _confirmed.contains(id) ||
         widget.recorded.contains(id) ||
         !widget.recordable.contains(id) ||
         GoalWindow.dayUtc(clock.now()) != widget.today) {
-      return;
+      return false;
     }
-    setState(() => _saving = true);
+    setState(() => _observedDuringSave[id] = false);
     final saved = await markGoalHabitDoneToday(
       ref,
       agentId: widget.item.agentId,
       habitId: id,
     );
-    if (!mounted) return;
-    if (saved) _confirm(id);
-    setState(() => _saving = false);
+    if (!mounted) return false;
+    setState(() {
+      final observed = _observedDuringSave.remove(id)!;
+      if (saved && !observed) _confirmed.add(id);
+    });
+    _sheetRecorded?.value = _currentOutcomes;
+    return saved;
   }
 
   Future<void> _choose(List<GoalHabitProgressView> habits) async {
     if (GoalWindow.dayUtc(clock.now()) != widget.today) return;
     final agentId = widget.item.agentId;
     final scoped = GoalProgressView(today: widget.today, habits: habits);
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (_) => GoalLogTodaySheet(
-        agentId: agentId,
-        progress: scoped,
-        onRecorded: _confirm,
-      ),
-    );
+    final recorded = ValueNotifier(_currentOutcomes);
+    _sheetRecorded = recorded;
+    try {
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        builder: (_) => ValueListenableBuilder<Set<String>>(
+          valueListenable: recorded,
+          builder: (_, ids, _) => GoalLogTodaySheet(
+            agentId: agentId,
+            progress: scoped,
+            recordedHabitIds: ids,
+            onMarkDone: _record,
+          ),
+        ),
+      );
+    } finally {
+      _sheetRecorded = null;
+      recorded.dispose();
+    }
   }
 
   bool _settled(GoalHabitProgressView habit) =>
@@ -270,6 +297,7 @@ class _BriefingRowState extends ConsumerState<_BriefingRow> {
     final report = ref.watch(agentReportProvider(id)).value;
     final canQuote =
         !stale &&
+        _confirmed.isEmpty &&
         settled.every((habitId) {
           final at = widget.recordedAt[habitId];
           return at != null &&
@@ -398,8 +426,8 @@ class _BriefingRowState extends ConsumerState<_BriefingRow> {
                       variant: variant,
 
                       leadingIcon: direct ? LottiIcons.confirm : null,
-                      isLoading: _saving,
-                      onPressed: _saving
+                      isLoading: _observedDuringSave.isNotEmpty,
+                      onPressed: _observedDuringSave.isNotEmpty
                           ? null
                           : direct
                           ? () => _record(remaining.single.habitId)

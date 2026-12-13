@@ -112,6 +112,7 @@ void main() {
       'completion path and flips the row to done', (tester) async {
     when(
       () => completionService.record(
+        onlyIfOpen: true,
         agentId: 'goal-1',
         habitId: 'measure',
         day: today,
@@ -129,6 +130,7 @@ void main() {
 
     verify(
       () => completionService.record(
+        onlyIfOpen: true,
         agentId: 'goal-1',
         habitId: 'measure',
         day: today,
@@ -150,6 +152,7 @@ void main() {
   ) async {
     when(
       () => completionService.record(
+        onlyIfOpen: true,
         agentId: any(named: 'agentId'),
         habitId: any(named: 'habitId'),
         day: any(named: 'day'),
@@ -175,6 +178,7 @@ void main() {
     final afterMidnight = DateTime.utc(2026, 8, 14, 0, 30);
     when(
       () => completionService.record(
+        onlyIfOpen: true,
         agentId: any(named: 'agentId'),
         habitId: any(named: 'habitId'),
         day: any(named: 'day'),
@@ -192,6 +196,7 @@ void main() {
 
     verify(
       () => completionService.record(
+        onlyIfOpen: true,
         agentId: 'goal-1',
         habitId: 'measure',
         day: DateTime.utc(2026, 8, 14),
@@ -300,6 +305,7 @@ void main() {
     );
     verifyNever(
       () => completionService.record(
+        onlyIfOpen: true,
         agentId: any(named: 'agentId'),
         habitId: any(named: 'habitId'),
         day: any(named: 'day'),

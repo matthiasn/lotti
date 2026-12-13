@@ -4,6 +4,8 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_trigger_tokens.dart';
+import 'package:lotti/classes/goal_window.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/agents/agent_repository.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
@@ -59,6 +61,9 @@ class GoalHabitCompletionService {
 
   /// Writes [outcome] for the selected local calendar [day].
   ///
+  /// Quick actions set [onlyIfOpen] to protect an outcome that synced
+  /// since the action was offered. Explicit corrections can replace it.
+  ///
   /// [HabitCompletionType.open] is the goal-details clear command. It appends
   /// a completion whose nullable outcome is empty, preserving the day's older
   /// completion stack while making this latest write resolve to no entry.
@@ -74,6 +79,7 @@ class GoalHabitCompletionService {
     required String habitId,
     required DateTime day,
     required HabitCompletionType outcome,
+    bool onlyIfOpen = false,
   }) async {
     final identity = await agentRepository.getEntity(agentId);
     if (identity is! AgentIdentityEntity ||
@@ -87,6 +93,24 @@ class GoalHabitCompletionService {
     final now = clock.now();
     if (!isRecordableDay(habitDefinition, day: day, now: now)) {
       return false;
+    }
+    if (onlyIfOpen) {
+      // The database range uses instants. Allow for the writer's time zone
+      // and then match the recorded calendar day, as the overview does.
+      final entries = await journalDb
+          .getHabitCompletionsByHabitIdIncludingPrivate(
+            habitId: habitId,
+            rangeStart: DateTime.utc(day.year, day.month, day.day - 1),
+            rangeEnd: DateTime.utc(day.year, day.month, day.day + 2),
+          );
+      if (entries.whereType<HabitCompletionEntry>().any(
+        (entry) =>
+            GoalWindow.dayUtc(entry.meta.dateFrom) == GoalWindow.dayUtc(day) &&
+            entry.data.completionType != null &&
+            entry.data.completionType != HabitCompletionType.open,
+      )) {
+        return false;
+      }
     }
     final isToday =
         day.year == now.year && day.month == now.month && day.day == now.day;

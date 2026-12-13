@@ -32,6 +32,7 @@ Future<bool> markGoalHabitDoneToday(
           habitId: habitId,
           day: GoalWindow.dayUtc(clock.now()),
           outcome: HabitCompletionType.success,
+          onlyIfOpen: true,
         );
   } on Object {
     saved = false;
@@ -62,13 +63,17 @@ class GoalLogTodaySheet extends ConsumerStatefulWidget {
   const new({
     required this.agentId,
     required this.progress,
-    this.onRecorded,
+    this.recordedHabitIds = const {},
+    this.onMarkDone,
     super.key,
   });
 
   final String agentId;
   final GoalProgressView progress;
-  final ValueChanged<String>? onRecorded;
+  // The overview owns both live outcomes and pending saves when it
+  // presents the sheet. Detail uses the local confirmation below.
+  final Set<String> recordedHabitIds;
+  final Future<bool> Function(String)? onMarkDone;
 
   @override
   ConsumerState<GoalLogTodaySheet> createState() => _GoalLogTodaySheetState();
@@ -108,19 +113,24 @@ class _GoalLogTodaySheetState extends ConsumerState<GoalLogTodaySheet> {
   }
 
   Future<void> _markDone(GoalHabitProgressView habit) async {
-    if (_saving.contains(habit.habitId) || _doneToday(habit)) return;
+    if (_saving.contains(habit.habitId) ||
+        widget.recordedHabitIds.contains(habit.habitId) ||
+        _doneToday(habit)) {
+      return;
+    }
     setState(() => _saving.add(habit.habitId));
-    final onRecorded = widget.onRecorded;
-    final saved = await markGoalHabitDoneToday(
-      ref,
-      agentId: widget.agentId,
-      habitId: habit.habitId,
-    );
-    if (saved) onRecorded?.call(habit.habitId);
+    final onMarkDone = widget.onMarkDone;
+    final saved = await (onMarkDone != null
+        ? onMarkDone(habit.habitId)
+        : markGoalHabitDoneToday(
+            ref,
+            agentId: widget.agentId,
+            habitId: habit.habitId,
+          ));
     if (!mounted) return;
     setState(() {
       _saving.remove(habit.habitId);
-      if (saved) _recorded.add(habit.habitId);
+      if (saved && onMarkDone == null) _recorded.add(habit.habitId);
     });
   }
 
@@ -164,7 +174,20 @@ class _GoalLogTodaySheetState extends ConsumerState<GoalLogTodaySheet> {
                     ),
                   ),
                   SizedBox(width: tokens.spacing.step3),
-                  if (_doneToday(habit))
+                  if (widget.recordedHabitIds.contains(habit.habitId))
+                    Flexible(
+                      child: Semantics(
+                        liveRegion: true,
+                        child: Text(
+                          context.messages.goalTodayRecorded,
+                          style: tokens.typography.styles.body.bodySmall
+                              .copyWith(
+                                color: tokens.colors.text.mediumEmphasis,
+                              ),
+                        ),
+                      ),
+                    )
+                  else if (_doneToday(habit))
                     Semantics(
                       label: context.messages.completeHabitSuccessButton,
                       child: Icon(

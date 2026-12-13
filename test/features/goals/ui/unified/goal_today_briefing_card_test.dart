@@ -12,6 +12,7 @@ import 'package:lotti/classes/goal_health_data_types.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
+import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/evaluation/goal_signal_window.dart';
@@ -106,6 +107,7 @@ void main() {
       bool met = false,
       HabitCompletionType? outcome,
       bool automatic = false,
+      ValueNotifier<Set<String>>? outcomes,
     }) async {
       final criteria = [
         for (final id in ids)
@@ -169,14 +171,19 @@ void main() {
                   ),
               ],
             );
+      final recordedListenable = outcomes ?? ValueNotifier(recorded);
+      if (outcomes == null) addTearDown(recordedListenable.dispose);
       await withClock(fixedClock, () async {
         await tester.pumpWidget(
           makeTestableWidgetWithScaffold(
-            GoalTodayBriefingCard(
-              identities: [identity('g')],
-              recordableHabitIds: allowed,
-              recordedHabitIds: recorded,
-              recordedAt: {'walk': ?recordedAt},
+            ValueListenableBuilder<Set<String>>(
+              valueListenable: recordedListenable,
+              builder: (_, recordedIds, _) => GoalTodayBriefingCard(
+                identities: [identity('g')],
+                recordableHabitIds: allowed,
+                recordedHabitIds: recordedIds,
+                recordedAt: {'walk': ?recordedAt},
+              ),
             ),
             overrides: [
               goalAgentHealthProvider('g').overrideWith(
@@ -224,6 +231,7 @@ void main() {
     }
 
     Future<bool> record() => service.record(
+      onlyIfOpen: true,
       agentId: 'g',
       habitId: 'walk',
       day: today,
@@ -250,6 +258,60 @@ void main() {
         expect(find.text('No walk yet.'), findsNothing);
       },
     );
+
+    testWidgets('a late acknowledgement cannot revive a cleared outcome', (
+      tester,
+    ) async {
+      final outcomes = ValueNotifier<Set<String>>({});
+      addTearDown(outcomes.dispose);
+      final gate = Completer<bool>();
+      when(record).thenAnswer((_) => gate.future);
+      await show(tester, outcomes: outcomes);
+      await withClock(fixedClock, () async {
+        await tester.tap(find.text('Mark done'));
+        outcomes.value = {'walk'};
+        await tester.pump();
+        expect(find.text('Recorded today'), findsOneWidget);
+        outcomes.value = {};
+        await tester.pump();
+        gate.complete(true);
+        await tester.pumpAndSettle();
+      });
+      verify(record).called(1);
+      expect(find.text('Recorded today'), findsNothing);
+      expect(find.text('Mark done'), findsOneWidget);
+    });
+
+    testWidgets('an open chooser respects a skip that synced after opening', (
+      tester,
+    ) async {
+      final outcomes = ValueNotifier<Set<String>>({});
+      addTearDown(outcomes.dispose);
+      await show(tester, ids: ['walk', 'read'], outcomes: outcomes);
+      await withClock(fixedClock, () async {
+        await tester.tap(find.text('Log today'));
+        await tester.pumpAndSettle();
+        final walk = find.byKey(const ValueKey('goal-log-today-mark-walk'));
+        final previousTap = tester.widget<DesignSystemButton>(walk).onPressed!;
+        outcomes.value = {'walk'};
+        await tester.pumpAndSettle();
+        previousTap();
+        await tester.pumpAndSettle();
+        verifyNever(record);
+        expect(walk, findsNothing);
+        expect(
+          find.byKey(const ValueKey('goal-log-today-mark-read')),
+          findsOneWidget,
+        );
+        expect(
+          find.descendant(
+            of: find.byType(GoalLogTodaySheet),
+            matching: find.text('Recorded today'),
+          ),
+          findsOneWidget,
+        );
+      });
+    });
 
     testWidgets('a failed submission keeps the action available', (
       tester,

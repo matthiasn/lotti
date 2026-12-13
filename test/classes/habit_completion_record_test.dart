@@ -14,12 +14,14 @@ void main() {
   HabitCompletionRecord record({
     String habitId = 'habit-1',
     DateTime? dateFrom,
+    DateTime? writtenAt,
     HabitCompletionType? completionType = HabitCompletionType.success,
     HabitCompletionSource source = HabitCompletionSource.manual,
     String? autoCompleteReason,
   }) {
     return HabitCompletionRecord(
       habitId: habitId,
+      writtenAt: writtenAt,
       dateFrom: dateFrom ?? DateTime(2026, 3, 15),
       completionType: completionType,
       source: source,
@@ -34,6 +36,7 @@ void main() {
 
   test('each field participates in equality', () {
     expect(record(habitId: 'other'), isNot(record()));
+    expect(record(writtenAt: DateTime.utc(2026, 3, 15, 10)), isNot(record()));
     expect(record(dateFrom: DateTime(2026, 3, 16)), isNot(record()));
     expect(record(completionType: HabitCompletionType.fail), isNot(record()));
     expect(record(completionType: null), isNot(record()));

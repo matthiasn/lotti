@@ -2551,11 +2551,14 @@ flowchart TD
   write, the overview's outcomes or today's projection can establish that
   a habit is recorded, including skips and misses. The row acknowledges
   the outcome immediately and withholds the report until its creation
-  time is known to follow every relevant outcome. The overview's next
-  recorded set takes over from the local acknowledgement so later
-  corrections can reopen the habit. Only successes, skips and misses count
-  here. A clear leaves a null row in the [habits](habits.md) heatmap's
-  `allByDay` map and reopens the action on Today.
+  time follows the winning edit's `writtenAt` for every relevant outcome.
+  The overview also updates the open sheet. If it sees a newer edit while
+  a save is pending, that edit takes precedence when the save returns.
+  Quick actions recheck the day's winning outcome before writing, including
+  hidden private entries. Explicit corrections in goal details can still
+  replace an outcome. Only successes, skips and misses count here. A clear
+  leaves a null row in the [habits](habits.md) heatmap's `allByDay` map
+  and reopens the action on Today.
 
 ## The briefing language
 

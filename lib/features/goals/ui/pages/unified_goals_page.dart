@@ -363,11 +363,11 @@ class _UnifiedGoalsPageState extends ConsumerState<UnifiedGoalsPage>
                                 recordableHabitIds: recordableIds,
                                 recordedAt: {
                                   for (final record in state.habitCompletions)
-                                    if (recordedToday.contains(
+                                    if (recordableIds.contains(
                                           record.habitId,
                                         ) &&
                                         record.dateFrom.ymd == todayYmd)
-                                      record.habitId: record.dateFrom,
+                                      record.habitId: ?record.writtenAt,
                                 },
                                 recordedHabitIds: recordedToday,
                               ),
