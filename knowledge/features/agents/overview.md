@@ -5,13 +5,13 @@ description: The persisted agent runtime — agent kinds, their startup wiring, 
 resource: ../../../lib/features/agents
 tags: [agents, runtime, wake, ai]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-10-13T12:00:00Z }
-stale_after: 2027-01-05
+generated: { by: claude-code/opus-5.5, at: 2026-12-13T00:24:14Z }
+stale_after: 2027-03-13
 sources:
   - id: agents-src
     resource: ../../../lib/features/agents
     title: Agents feature source
-    last_modified: 2026-10-11
+    last_modified: 2026-12-12
   - id: constants
     resource: ../../../lib/classes/agents/agent_constants.dart
     title: AgentKinds and AgentLinkTypes
@@ -147,8 +147,8 @@ every kind at once:
   a broken soul chain.
 - [`persistWakeTokenUsage`](../../../lib/features/agents/workflow/wake_token_usage.dart)
   skips empty usage and writes one row per reported pass, attributed to
-  the template when present. Forced continuations and retries count toward
-  the main pass. The task report editor retains its own model and usage,
+  the template when present. Dispatched continuations and retries count
+  toward the main pass. The task report editor retains its own model and usage,
   including repair attempts. A failed write never fails or repeats the wake.
   [`AgentTokenUsageSummary`](../../../lib/features/agents/model/agent_token_usage.dart)
   combines all reported token totals. The cache hit rate divides reported

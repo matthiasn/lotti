@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/ai/model/gemini_tool_call.dart';
 import 'package:lotti/features/ai/repository/gemini_inference_repository.dart';
@@ -791,101 +792,131 @@ void main() {
       });
     });
 
-    Future<void> checkFallbackUsage({
+    void checkFallbackUsage({
       int? streamPrompt,
       int? streamCached,
       int? fallbackCached,
       int? expectedCached,
-    }) async {
-      // Streaming yields empty parts to trigger fallback
-      final streamLine = jsonEncode({
-        if (streamPrompt != null)
-          'usageMetadata': {
-            'promptTokenCount': streamPrompt,
-            'candidatesTokenCount': 3,
-            'cachedContentTokenCount': ?streamCached,
-          },
-        'candidates': [
-          {
-            'content': {'parts': <Object?>[]},
-          },
-        ],
-      });
-
-      // Fallback response includes usageMetadata
-      final fallback = jsonEncode({
-        'candidates': [
-          {
-            'content': {
-              'parts': [
-                {'text': 'Fallback response'},
-              ],
+      bool cancel = false,
+    }) {
+      fakeAsync((async) {
+        // Streaming yields empty parts to trigger fallback
+        final streamLine = jsonEncode({
+          if (streamPrompt != null)
+            'usageMetadata': {
+              'promptTokenCount': streamPrompt,
+              'candidatesTokenCount': 3,
+              'cachedContentTokenCount': ?streamCached,
             },
+          'candidates': [
+            {
+              'content': {'parts': <Object?>[]},
+            },
+          ],
+        });
+
+        // Fallback response includes usageMetadata
+        final fallback = jsonEncode({
+          'candidates': [
+            {
+              'content': {
+                'parts': [
+                  {'text': 'Fallback response'},
+                ],
+              },
+            },
+          ],
+          'usageMetadata': {
+            'promptTokenCount': 50,
+            'cachedContentTokenCount': ?fallbackCached,
+            'candidatesTokenCount': 20,
+            'thoughtsTokenCount': 10,
           },
-        ],
-        'usageMetadata': {
-          'promptTokenCount': 50,
-          'cachedContentTokenCount': ?fallbackCached,
-          'candidatesTokenCount': 20,
-          'thoughtsTokenCount': 10,
-        },
+        });
+
+        final pending = Completer<http.Response>();
+        final requests = <String>[];
+        final client = MockClient((request) async {
+          requests.add(request.url.path.split(':').last);
+          if (request.url.path.endsWith(':streamGenerateContent')) {
+            return http.Response('$streamLine\n', 200);
+          }
+          return pending.future;
+        });
+        final repo = GeminiInferenceRepository(
+          domainLogger: MockDomainLogger(),
+          httpClient: client,
+        );
+        final provider = AiConfigInferenceProvider(
+          id: 'prov',
+          baseUrl: 'https://generativelanguage.googleapis.com',
+          apiKey: 'k',
+          name: 'Gemini',
+          createdAt: DateTime(2024),
+          inferenceProviderType: InferenceProviderType.gemini,
+        );
+
+        final events = <ChatStreamEvent>[];
+        final subscription = repo
+            .generateText(
+              prompt: 'p',
+              model: 'gemini-2.5-flash',
+              temperature: 0.5,
+              thinkingConfig: const GeminiThinkingConfig(thinkingBudget: 0),
+              provider: provider,
+            )
+            .listen(events.add);
+        async.flushMicrotasks();
+        expect(requests, ['streamGenerateContent', 'generateContent']);
+        if (streamPrompt != null) {
+          final snapshot = events.single;
+          expect(snapshot.choices, isEmpty);
+          expect(snapshot.usage?.promptTokens, streamPrompt);
+          expect(
+            snapshot.usage?.promptTokensDetails?.cachedTokens,
+            streamCached,
+          );
+        } else {
+          expect(events, isEmpty);
+        }
+        var cancelled = false;
+        if (cancel) {
+          unawaited(subscription.cancel().then((_) => cancelled = true));
+          async.flushMicrotasks();
+        }
+        pending.complete(http.Response(fallback, 200));
+        async.flushMicrotasks();
+        expect(async.nonPeriodicTimerCount, 0);
+        if (cancel) {
+          expect(cancelled, isTrue);
+          expect(events.single.usage?.promptTokens, streamPrompt);
+          return;
+        }
+        expect(events, hasLength(streamPrompt == null ? 2 : 3));
+        expect(events.map((e) => e.textDelta).nonNulls, ['Fallback response']);
+        final usage = events.last.usage!;
+        expect(usage.promptTokens, 50 + (streamPrompt ?? 0));
+        expect(usage.completionTokens, streamPrompt == null ? 20 : 23);
+        expect(usage.promptTokensDetails?.cachedTokens, expectedCached);
+        expect(usage.completionTokensDetails?.reasoningTokens, 10);
       });
-
-      final client = RoutingCountingClient(
-        streamLines: [streamLine],
-        fallbackBody: fallback,
-      );
-      final repo = GeminiInferenceRepository(
-        domainLogger: MockDomainLogger(),
-        httpClient: client,
-      );
-      final provider = AiConfigInferenceProvider(
-        id: 'prov',
-        baseUrl: 'https://generativelanguage.googleapis.com',
-        apiKey: 'k',
-        name: 'Gemini',
-        createdAt: DateTime(2024),
-        inferenceProviderType: InferenceProviderType.gemini,
-      );
-
-      final events = await repo
-          .generateText(
-            prompt: 'p',
-            model: 'gemini-2.5-flash',
-            temperature: 0.5,
-            thinkingConfig: const GeminiThinkingConfig(thinkingBudget: 0),
-            provider: provider,
-          )
-          .toList();
-
-      // Should have: text event + usage event
-      expect(events.length, 2);
-      expect(events[0].choices!.first.delta.content, 'Fallback response');
-
-      final usageEvent = events[1];
-      expect(usageEvent.usage, isNotNull);
-      expect(usageEvent.usage!.promptTokens, 50 + (streamPrompt ?? 0));
-      expect(
-        usageEvent.usage!.completionTokens,
-        streamPrompt == null ? 20 : 23,
-      );
-      expect(
-        usageEvent.usage!.promptTokensDetails?.cachedTokens,
-        expectedCached,
-      );
-      expect(usageEvent.usage!.completionTokensDetails?.reasoningTokens, 10);
-      expect(client.streamCalls, 1);
-      expect(client.fallbackCalls, 1);
     }
 
-    test('fallback emits usage from non-streaming response', () async {
-      await checkFallbackUsage(fallbackCached: 8, expectedCached: 8);
+    test(
+      'cancellation during fallback keeps the billed stream measurement',
+      () {
+        checkFallbackUsage(streamPrompt: 40, streamCached: 6, cancel: true);
+      },
+    );
+
+    test('fallback emits usage from non-streaming response', () {
+      checkFallbackUsage(fallbackCached: 8, expectedCached: 8);
     });
 
     test(
       'an empty but billed stream and its fallback contribute once',
-      () async {
-        await checkFallbackUsage(
+      () {
+        checkFallbackUsage(
           streamPrompt: 40,
           streamCached: 6,
           fallbackCached: 8,
@@ -894,9 +925,9 @@ void main() {
       },
     );
 
-    test('partial cache measurements stay unknown across fallback', () async {
-      await checkFallbackUsage(streamPrompt: 40, streamCached: 6);
-      await checkFallbackUsage(streamPrompt: 40, fallbackCached: 8);
+    test('partial cache measurements stay unknown across fallback', () {
+      checkFallbackUsage(streamPrompt: 40, streamCached: 6);
+      checkFallbackUsage(streamPrompt: 40, fallbackCached: 8);
     });
 
     test('a candidate stopped at the output-token limit ends the stream '

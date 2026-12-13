@@ -228,7 +228,8 @@ class ConversationRepository extends Notifier<void> {
   /// dropping the constraint.
   ///
   /// Returns the accumulated [InferenceUsage] across all turns, or `null`
-  /// if no usage data was reported by the inference provider. A combined
+  /// if dispatched requests supplied no usage. Returns [InferenceUsage.skipped]
+  /// when no provider request started, including a rejected retry. A combined
   /// cache count is available only if every attempted turn supplied one.
   ///
   /// Set [rethrowInferenceErrors] for orchestration that owns retry/failure
@@ -280,7 +281,7 @@ class ConversationRepository extends Notifier<void> {
     // Check if we can continue
     if (!canContinue()) {
       manager.lastError = 'Maximum conversation turns reached';
-      return null;
+      return const InferenceUsage.skipped();
     }
 
     final capture = getIt.isRegistered<AiInteractionCapture>()
@@ -400,36 +401,44 @@ class ConversationRepository extends Notifier<void> {
           // Make the provider call with full conversation history. The
           // rethrow contract is intentionally scoped to this stream only;
           // post-inference telemetry and tool handling degrade gracefully.
-          Stream<ChatStreamEvent> invoke() => inferenceRepo
-              .generateTextWithMessages(
-                messages: messages,
-                model: model,
-                provider: provider,
-                tools: turnTools,
-                toolChoice: toolChoice,
-                temperature: effectiveTemperature,
-                thoughtSignatures: manager.thoughtSignatures,
-                signatureCollector: signatureCollector,
-                turnIndex: turnIndex,
-                impactCollector: impactCollector,
-              )
-              .map((chunk) {
-                // Capture and wake accounting see the same cumulative
-                // snapshot, even when a final chunk omits token details.
-                if (chunk.usage case final u?) {
-                  turnUsage = InferenceUsage(
-                    inputTokens: u.promptTokens,
-                    outputTokens: u.completionTokens ?? turnUsage?.outputTokens,
-                    thoughtsTokens:
-                        u.completionTokensDetails?.reasoningTokens ??
-                        turnUsage?.thoughtsTokens,
-                    cachedInputTokens:
-                        u.promptTokensDetails?.cachedTokens ??
-                        turnUsage?.cachedInputTokens,
-                  );
-                }
-                return chunk;
-              });
+          Stream<ChatStreamEvent> invoke() {
+            // Reserve a slot only at dispatch. A stream that terminates
+            // without usage leaves this attempt unmeasured.
+            calls.add(null);
+            return inferenceRepo
+                .generateTextWithMessages(
+                  messages: messages,
+                  model: model,
+                  provider: provider,
+                  tools: turnTools,
+                  toolChoice: toolChoice,
+                  temperature: effectiveTemperature,
+                  thoughtSignatures: manager.thoughtSignatures,
+                  signatureCollector: signatureCollector,
+                  turnIndex: turnIndex,
+                  impactCollector: impactCollector,
+                )
+                .map((chunk) {
+                  // Capture and wake accounting see the same cumulative
+                  // snapshot, even when a final chunk omits token details.
+                  if (chunk.usage case final u?) {
+                    turnUsage = InferenceUsage(
+                      inputTokens: u.promptTokens,
+                      outputTokens:
+                          u.completionTokens ?? turnUsage?.outputTokens,
+                      thoughtsTokens:
+                          u.completionTokensDetails?.reasoningTokens ??
+                          turnUsage?.thoughtsTokens,
+                      cachedInputTokens:
+                          u.promptTokensDetails?.cachedTokens ??
+                          turnUsage?.cachedInputTokens,
+                    );
+                    calls.last = turnUsage;
+                  }
+                  return chunk;
+                });
+          }
+
           final stream = capture == null
               ? invoke()
               : capture.captureStream(
@@ -513,8 +522,6 @@ class ConversationRepository extends Notifier<void> {
           }
           shouldContinue = false;
           continue;
-        } finally {
-          calls.add(turnUsage);
         }
 
         if (estimatedInput != null) {
@@ -637,7 +644,9 @@ class ConversationRepository extends Notifier<void> {
       );
     }
 
-    return InferenceUsage.sumCalls(calls);
+    return calls.isEmpty
+        ? const InferenceUsage.skipped()
+        : InferenceUsage.sumCalls(calls);
   });
 
   /// Runs [send] once every earlier [sendMessage] on [conversationId] has

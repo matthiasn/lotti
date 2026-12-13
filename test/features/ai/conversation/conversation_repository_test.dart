@@ -1096,6 +1096,58 @@ void main() {
         verifyNever(() => mockStrategy.getContinuationPrompt(any()));
       });
 
+      for (final reason in ['turn limit', 'aborted wake', 'unmeasured call']) {
+        test('retry accounting after $reason', () async {
+          final id = repository.createConversation(maxTurns: 2);
+          var requests = 0;
+          _stubGenerateText(mockOllamaRepo).thenAnswer((_) {
+            requests++;
+            return Stream.value(
+              ChatStreamEvent(
+                id: 'response-$requests',
+                created: 1,
+                choices: const [
+                  ChatStreamChoice(index: 0, delta: ChatDelta(content: 'Done')),
+                ],
+                usage: requests == 1
+                    ? const Usage(
+                        promptTokens: 100,
+                        completionTokens: 5,
+                        totalTokens: 105,
+                        promptTokensDetails: PromptTokensDetails(
+                          cachedTokens: 10,
+                        ),
+                      )
+                    : null,
+              ),
+            );
+          });
+          Future<InferenceUsage?> send({int? turnBudget}) =>
+              repository.sendMessage(
+                conversationId: id,
+                message: 'Report',
+                model: 'test-model',
+                provider: provider,
+                inferenceRepo: mockOllamaRepo,
+                turnBudget: turnBudget,
+              );
+
+          final first = await send();
+          final retry = await runZoned(
+            () => send(turnBudget: reason == 'turn limit' ? null : 1),
+            zoneValues: {
+              agentWakeAbortedZoneKey: () => reason == 'aborted wake',
+            },
+          );
+          final total = InferenceUsage.sumCalls([first, retry]);
+          final dispatched = reason == 'unmeasured call';
+          expect(requests, dispatched ? 2 : 1);
+          expect(total?.inputTokens, 100);
+          expect(total?.outputTokens, 5);
+          expect(total?.cachedInputTokens, dispatched ? null : 10);
+        });
+      }
+
       test('handles maximum turns limit', () async {
         // Create conversation with low turn limit
         conversationId = repository.createConversation(maxTurns: 2);

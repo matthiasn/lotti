@@ -68,9 +68,15 @@ void main() {
       requestText: 'synthetic request',
       invoke: invoke,
       responseText: (chunk) => chunk,
-      usageForChunk: (chunk) => chunk == 'two'
-          ? const AiCapturedUsage(inputTokens: 12, outputTokens: 2)
-          : null,
+      usageForChunk: (chunk) => switch (chunk) {
+        'one' => const AiCapturedUsage(inputTokens: 8, cachedInputTokens: 3),
+        'two' => const AiCapturedUsage(
+          inputTokens: 12,
+          outputTokens: 2,
+          cachedInputTokens: 4,
+        ),
+        _ => null,
+      },
       impact: impact,
     );
 
@@ -95,6 +101,8 @@ void main() {
         expect(event.interactionStatus, AiInteractionStatus.cancelled);
         expect(event.errorCode, 'cancelled');
         // Work the provider already did before the cancel is still billed.
+        expect(event.inputTokens, 8);
+        expect(event.cachedInputTokens, 3);
         expect(event.credits, 0.25);
         expect(event.energyKwh, 0.1);
       },
@@ -159,6 +167,8 @@ void main() {
         );
         final event = bench.recordedInteractions.single;
         expect(event.interactionStatus, AiInteractionStatus.succeeded);
+        // The second snapshot replaces the first in the same record.
+        expect(event.cachedInputTokens, 4);
         expect(event.inputTokens, 12);
         expect(event.outputTokens, 2);
         expect(event.responseDigest, isNot('onetwo'));

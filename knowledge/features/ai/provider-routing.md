@@ -5,8 +5,8 @@ description: The routing table behind CloudInferenceRepository, per-provider cat
 resource: ../../../lib/features/ai/repository/cloud_inference_repository.dart
 tags: [ai, providers, routing, audio, gemini, reasoning, thinking]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-11-04T12:00:00Z }
-stale_after: 2026-12-19
+generated: { by: claude-code/opus-5.5, at: 2026-12-13T00:24:14Z }
+stale_after: 2027-03-13
 sources:
   - id: ollama-client
     resource: ../../../lib/features/ai/repository/ollama_api_client.dart
@@ -145,10 +145,12 @@ Within one response it retains the latest integer for each field in
 [`usageMetadata`](https://ai.google.dev/api/generate-content).
 `cachedContentTokenCount` maps to `prompt_tokens_details.cached_tokens`.
 An explicit zero survives. Omitted cache metadata leaves the detail absent.
-If an empty single-turn stream reports usage before a buffered fallback,
-the adapter combines both requests in one final event. A missing cache
-count on either measured request leaves that combined count unknown.
-When the stream has no usage, the fallback supplies the only measurement.
+When a single-turn stream has usage but no content, Gemini publishes
+that measurement before starting the buffered fallback. Cancellation
+retains the stream's counts. On completion the cumulative snapshot replaces
+the first one in the same consumption record. A missing cache count on
+either measured request leaves the combined count unknown. If the stream
+reports no usage, the fallback supplies the only measurement.
 
 [`createBaseRequest`](../../../lib/features/ai/repository/cloud_inference_request_helpers.dart)
 sets [`stream_options.include_usage`](https://developers.openai.com/api/reference/resources/chat)

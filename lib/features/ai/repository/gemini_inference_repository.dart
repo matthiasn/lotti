@@ -42,7 +42,7 @@ export 'package:lotti/features/ai/repository/gemini_inference_payloads.dart'
 /// - Parses `usageMetadata` from responses and emits usage statistics
 ///   (prompt, cached, completion and thought tokens) in the final chunk.
 /// - Provides a non-streaming fallback (`:generateContent`) that runs only
-///   if the streaming path produced no events; the fallback compacts all
+///   if the streaming path produced no content. The fallback compacts all
 ///   thinking, visible text, and tool calls into at most three deltas
 ///   (thinking, text, tools) to avoid empty responses.
 ///
@@ -105,10 +105,10 @@ class GeminiInferenceRepository {
   /// 1) a single `<think>` block (when `includeThoughts=true`),
   /// 2) visible text chunks,
   /// 3) tool-call chunks with unique IDs/indices for accumulation, and
-  /// 4) a final chunk with usage statistics (tokens consumed).
+  /// 4) cumulative usage snapshots. The last replaces earlier snapshots.
   ///
-  /// If the streaming call completes without emitting anything, a
-  /// non-streaming fallback is invoked to avoid an empty response bubble.
+  /// A stream without content can still report usage. Publish that snapshot
+  /// before awaiting the buffered fallback so cancellation retains it.
   Stream<ChatStreamEvent> generateText({
     required String prompt,
     required String model,
@@ -345,6 +345,14 @@ class GeminiInferenceRepository {
     Usage? fallbackUsage;
     try {
       if (!emittedAny) {
+        if (usage.value case final snapshot?) {
+          yield createUsageChunk(
+            id: idPrefix,
+            created: created,
+            model: model,
+            usage: snapshot,
+          );
+        }
         final nonStreamingUri = GeminiUtils.buildGenerateContentUri(
           baseUrl: provider.baseUrl,
           model: model,
@@ -428,7 +436,7 @@ class GeminiInferenceRepository {
         }
       }
     } finally {
-      // Emit once even if the buffered request fails after a billed stream.
+      // The final cumulative snapshot replaces any pre-fallback usage.
       final counts = emittedAny
           ? usage.value
           : usage.withFallback(fallbackUsage);

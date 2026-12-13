@@ -11,7 +11,18 @@ class InferenceUsage {
     this.outputTokens,
     this.thoughtsTokens,
     this.cachedInputTokens,
-  });
+  }) : _skipped = false;
+
+  /// A send rejected before provider dispatch. There was no request whose
+  /// usage could be missing, so this is neutral when combining attempts.
+  const new skipped()
+    : _skipped = true,
+      inputTokens = null,
+      outputTokens = null,
+      thoughtsTokens = null,
+      cachedInputTokens = null;
+
+  final bool _skipped;
 
   /// Empty usage when no data is available
   static const empty = InferenceUsage();
@@ -46,6 +57,8 @@ class InferenceUsage {
   /// would understate reuse when divided by the combined prompt total.
   /// Individual measurements remain on their respective consumption events.
   InferenceUsage merge(InferenceUsage other) {
+    if (_skipped) return other;
+    if (other._skipped) return this;
     return InferenceUsage(
       inputTokens: _addNullable(inputTokens, other.inputTokens),
       outputTokens: _addNullable(outputTokens, other.outputTokens),
@@ -57,16 +70,17 @@ class InferenceUsage {
     );
   }
 
-  /// Each entry is one attempted call, including calls with no usage event.
-  /// An absent call (such as a retry that was never needed) contributes no
-  /// entry. Never use this for cumulative updates within a single stream.
+  /// Combines separate sends. Null means a dispatched request supplied no
+  /// usage. [InferenceUsage.skipped] means no dispatch. Keep that distinction
+  /// across successive retries, including a group of entirely skipped sends.
+  /// Never use this for cumulative updates within a single stream.
   static InferenceUsage? sumCalls(Iterable<InferenceUsage?> calls) {
     InferenceUsage? total;
     for (final usage in calls) {
       final current = usage ?? empty;
       total = total?.merge(current) ?? current;
     }
-    return (total?.hasData ?? false) ? total : null;
+    return total != null && (total.hasData || total._skipped) ? total : null;
   }
 
   static int? _addNullable(int? a, int? b) {
@@ -78,6 +92,7 @@ class InferenceUsage {
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is InferenceUsage &&
+          _skipped == other._skipped &&
           inputTokens == other.inputTokens &&
           outputTokens == other.outputTokens &&
           thoughtsTokens == other.thoughtsTokens &&
@@ -85,6 +100,7 @@ class InferenceUsage {
 
   @override
   int get hashCode => Object.hash(
+    _skipped,
     inputTokens,
     outputTokens,
     thoughtsTokens,
@@ -93,6 +109,7 @@ class InferenceUsage {
 
   @override
   String toString() {
+    if (_skipped) return 'InferenceUsage.skipped()';
     final parts = <String>[];
     if (inputTokens != null) parts.add('input: $inputTokens');
     if (outputTokens != null) parts.add('output: $outputTokens');

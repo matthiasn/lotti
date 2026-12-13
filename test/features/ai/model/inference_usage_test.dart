@@ -224,6 +224,25 @@ void main() {
         },
       );
 
+      test('skipped sends are neutral even across multiple retries', () {
+        const skipped = InferenceUsage.skipped();
+        const measured = InferenceUsage(
+          inputTokens: 100,
+          cachedInputTokens: 10,
+        );
+        final retries = InferenceUsage.sumCalls([skipped, skipped]);
+        expect(retries, skipped);
+        expect(skipped, isNot(InferenceUsage.empty));
+        expect(skipped.hasData, isFalse);
+        expect(skipped.toString(), 'InferenceUsage.skipped()');
+        expect(InferenceUsage.sumCalls([retries, measured]), measured);
+        expect(InferenceUsage.sumCalls([measured, retries]), measured);
+        expect(
+          InferenceUsage.sumCalls([measured, null, skipped])?.cachedInputTokens,
+          isNull,
+        );
+      });
+
       test('an unreported attempt makes only the cache aggregate unknown', () {
         const reported = InferenceUsage(inputTokens: 100, cachedInputTokens: 0);
         expect(InferenceUsage.sumCalls([]), isNull);
