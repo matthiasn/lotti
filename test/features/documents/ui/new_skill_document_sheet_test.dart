@@ -14,6 +14,7 @@ import 'package:lotti/features/ai/skills/built_in_skills.dart';
 import 'package:lotti/features/ai/skills/document_skills.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
+import 'package:lotti/features/ai/ui/inference_profile_slot_field.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/documents/ui/new_skill_document_sheet.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -385,6 +386,8 @@ void main() {
       await fill(tester);
       await tester.tap(find.byKey(NewSkillDocumentSheetKeys.generate));
       await tester.pump();
+      // While it writes, the model can no longer change.
+      expect(find.byType(ModelSlotField), findsNothing);
 
       final navigator = tester.state<NavigatorState>(find.byType(Navigator))
         ..pop();

@@ -964,7 +964,8 @@ void main() {
 
     test(
       'a claimed proposal is interrupted while its draft or attempt record '
-      'is here and no document is, and not once the document is written',
+      'is here and no document is; not while its call runs, nor once '
+      'written; and dismissed once the user dismissed it',
       () async {
         final settingsDb = SettingsDb(inMemoryDatabase: true);
         addTearDown(settingsDb.close);
@@ -981,26 +982,38 @@ void main() {
         );
         addTearDown(container.dispose);
         const key = 'query-chat:q:actions:0';
-        Future<bool> interrupted() {
-          container.invalidate(proposedDocumentInterruptedProvider(key));
-          return container.read(
-            proposedDocumentInterruptedProvider(key).future,
-          );
+        Future<ProposedDocumentRecovery> recovery() {
+          container.invalidate(proposedDocumentRecoveryProvider(key));
+          return container.read(proposedDocumentRecoveryProvider(key).future);
         }
 
+        final drafts = container.read(proposedDocumentDraftsProvider);
         // Nothing on record: a proposal decided anywhere else.
-        expect(await interrupted(), isFalse);
+        expect(await recovery(), ProposedDocumentRecovery.none);
 
-        await container
-            .read(proposedDocumentDraftsProvider)
-            .markOutcomeUnknown(key);
-        expect(await interrupted(), isTrue);
+        await drafts.markOutcomeUnknown(key);
+        expect(await recovery(), ProposedDocumentRecovery.interrupted);
+
+        // Its call runs in this app now: not a second one.
+        final writing = container.read(
+          proposedDocumentsWritingProvider.notifier,
+        );
+        expect(writing.begin(key), isTrue);
+        expect(writing.begin(key), isFalse);
+        expect(await recovery(), ProposedDocumentRecovery.none);
+        writing.end(key);
+        expect(await recovery(), ProposedDocumentRecovery.interrupted);
 
         final documentId = const ChangeEffect(
           key: key,
         ).entityId(taskDocumentEffectRole);
         written = {documentId: testTask};
-        expect(await interrupted(), isFalse);
+        expect(await recovery(), ProposedDocumentRecovery.none);
+
+        written = {};
+        await drafts.dismiss(key);
+        expect(await drafts.outcomeUnknown(key), isFalse);
+        expect(await recovery(), ProposedDocumentRecovery.dismissed);
       },
     );
   });

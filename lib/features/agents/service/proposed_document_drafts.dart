@@ -82,6 +82,9 @@ class ProposedDocumentDrafts {
   /// The settings key prefix of an interrupted writing call.
   static const unknownPrefix = 'proposedDocumentUnknown:';
 
+  /// The settings key prefix of an interrupted proposal the user dismissed.
+  static const dismissedPrefix = 'proposedDocumentDismissed:';
+
   /// The draft saved for [effectKey], if any.
   Future<ProposedDocumentDraft?> read(String effectKey) async {
     final raw = await _settingsDb.itemByKey('$draftPrefix$effectKey');
@@ -115,4 +118,16 @@ class ProposedDocumentDrafts {
   /// Whether the writing call for [effectKey] was interrupted that way.
   Future<bool> outcomeUnknown(String effectKey) async =>
       await _settingsDb.itemByKey('$unknownPrefix$effectKey') != null;
+
+  /// Records that the user dismissed the interrupted proposal of
+  /// [effectKey], whose item stays claimed, and forgets its draft and call:
+  /// nothing is left to finish, and its review says it was dismissed.
+  Future<void> dismiss(String effectKey) async {
+    await clear(effectKey);
+    await _settingsDb.saveSettingsItem('$dismissedPrefix$effectKey', '');
+  }
+
+  /// Whether the user dismissed the interrupted proposal of [effectKey].
+  Future<bool> dismissed(String effectKey) async =>
+      await _settingsDb.itemByKey('$dismissedPrefix$effectKey') != null;
 }

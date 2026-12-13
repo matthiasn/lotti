@@ -9,6 +9,7 @@ import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/checklist_item_data.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/settings_db.dart';
+import 'package:lotti/features/agents/model/task_document_generator.dart';
 import 'package:lotti/features/agents/model/task_document_source.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
 import 'package:lotti/features/agents/query/query_chat_store.dart';
@@ -1033,8 +1034,10 @@ void main() {
         draftSaved: true,
         more: [
           proposedDocumentDraftsProvider.overrideWithValue(drafts),
-          proposedDocumentInterruptedProvider.overrideWith(
-            (ref, key) async => key == effectKey,
+          proposedDocumentRecoveryProvider.overrideWith(
+            (ref, key) async => key == effectKey
+                ? ProposedDocumentRecovery.interrupted
+                : ProposedDocumentRecovery.none,
           ),
           taskDocumentSourceProvider.overrideWithValue(documents),
           taskDocumentGeneratorProvider.overrideWithValue(generator),
@@ -1098,8 +1101,8 @@ void main() {
         savedStream: sets.stream,
         more: [
           proposedDocumentDraftsProvider.overrideWithValue(drafts),
-          proposedDocumentInterruptedProvider.overrideWith(
-            (ref, key) async => false,
+          proposedDocumentRecoveryProvider.overrideWith(
+            (ref, key) async => ProposedDocumentRecovery.none,
           ),
         ],
       );
@@ -1149,4 +1152,123 @@ void main() {
       expect(await drafts.outcomeUnknown(effectKey), isFalse);
     },
   );
+
+  group('an interrupted proposal, read from the device', () {
+    late SettingsDb settingsDb;
+    late ProposedDocumentDrafts drafts;
+    late MockTaskDocumentGenerator generator;
+    late FakeTaskDocumentSource documents;
+    final effectKey = proposed.effectKeyIn(
+      QueryChatStore.actionSetId('question'),
+      0,
+    );
+
+    Future<void> pumpInterrupted(WidgetTester tester) async {
+      settingsDb = SettingsDb(inMemoryDatabase: true);
+      addTearDown(settingsDb.close);
+      drafts = ProposedDocumentDrafts(settingsDb: settingsDb);
+      // The app died in the call, before its text was saved.
+      await drafts.markOutcomeUnknown(effectKey);
+      generator = MockTaskDocumentGenerator();
+      when(
+        () => generator.generate(
+          taskId: any(named: 'taskId'),
+          skillId: any(named: 'skillId'),
+          modelId: any(named: 'modelId'),
+          profileId: any(named: 'profileId'),
+          request: any(named: 'request'),
+          versionId: any(named: 'versionId'),
+          sources: any(named: 'sources'),
+        ),
+      ).thenAnswer(
+        (_) async => const TaskDocumentGenerationRefused('the model is down'),
+      );
+      documents = FakeTaskDocumentSource();
+      final journalDb = MockJournalDb();
+      when(
+        () => journalDb.journalEntityMapForIdsIncludingDeleted(any()),
+      ).thenAnswer((_) async => {});
+      saved = setOf([proposed.copyWith(status: ChangeItemStatus.confirmed)]);
+      await pumpProposal(
+        tester,
+        more: [
+          proposedDocumentDraftsProvider.overrideWithValue(drafts),
+          taskDocumentSourceProvider.overrideWithValue(documents),
+          taskDocumentGeneratorProvider.overrideWithValue(generator),
+          journalDbProvider.overrideWithValue(journalDb),
+        ],
+      );
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> pickModelAndGenerate(WidgetTester tester) async {
+      await tester.tap(find.text('Choose a model'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Writer Pro').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a recovered Generate that fails keeps its card and its '
+        'record, to try again', (tester) async {
+      await pumpInterrupted(tester);
+      expect(find.byType(DocumentProposalCard), findsOneWidget);
+
+      await pickModelAndGenerate(tester);
+
+      verify(
+        () => generator.generate(
+          taskId: 'task',
+          skillId: any(named: 'skillId'),
+          modelId: 'm-writer',
+          profileId: any(named: 'profileId'),
+          request: any(named: 'request'),
+          versionId: any(named: 'versionId'),
+          sources: any(named: 'sources'),
+        ),
+      ).called(1);
+      expect(documents.applied, isEmpty);
+      expect(await drafts.outcomeUnknown(effectKey), isTrue);
+      expect(find.byType(DocumentProposalCard), findsOneWidget);
+      expect(find.text('Change applied'), findsNothing);
+    });
+
+    testWidgets('a writing call already running for it starts no second '
+        'one', (tester) async {
+      await pumpInterrupted(tester);
+      // Started from this answer before the user left it and came back.
+      ProviderScope.containerOf(tester.element(find.byType(QueryActionReview)))
+          .read(proposedDocumentsWritingProvider.notifier)
+          .begin(effectKey);
+      await tester.pumpAndSettle();
+
+      // Its card is gone while that call runs: nothing to press twice.
+      expect(find.byType(DocumentProposalCard), findsNothing);
+      verifyNever(
+        () => generator.generate(
+          taskId: any(named: 'taskId'),
+          skillId: any(named: 'skillId'),
+          modelId: any(named: 'modelId'),
+          profileId: any(named: 'profileId'),
+          request: any(named: 'request'),
+          versionId: any(named: 'versionId'),
+          sources: any(named: 'sources'),
+        ),
+      );
+    });
+
+    testWidgets('its Dismiss is recorded, and the row says rejected, not '
+        'applied', (tester) async {
+      await pumpInterrupted(tester);
+
+      await tester.tap(find.byKey(DocumentProposalCardKeys.dismiss));
+      await tester.pumpAndSettle();
+
+      expect(await drafts.dismissed(effectKey), isTrue);
+      expect(find.byType(DocumentProposalCard), findsNothing);
+      expect(find.text('Change rejected'), findsOneWidget);
+      expect(find.text('Change applied'), findsNothing);
+    });
+  });
 }

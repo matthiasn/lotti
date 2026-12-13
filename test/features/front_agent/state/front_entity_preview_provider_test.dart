@@ -760,7 +760,7 @@ void main() {
         await promptOf(
           const [],
           versions: [
-            version('prompt', markdown: 'Count each penguin once.\nThen…'),
+            version('prompt', markdown: '\nCount each penguin once.\nThen…'),
           ],
         ),
         'Count each penguin once.',

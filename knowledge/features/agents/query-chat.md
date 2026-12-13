@@ -536,8 +536,13 @@ the call leaves the item claimed with that mark, or with its saved draft, and
 no document (`proposedDocumentInterruptedProvider`); the review then shows
 the card again. Its Generate finishes the write itself through
 `applyProposedDocument` — storing a saved draft with no new call, or, with
-none, after the card's warning that a call may already have run — and its
-Dismiss drops the record. Nothing starts a call by itself.
+none, after the card's warning that a call may already have run — and keeps
+its record through a failure, until it is written; its Dismiss records the
+dismissal on the device, so the row reads rejected rather than applied
+(`ProposedDocumentRecovery`). At most one writing call runs per proposal in
+the app (`proposedDocumentsWritingProvider`), so an answer left and opened
+again during a Generate shows no card to start a second. Nothing starts a
+call by itself.
 
 **A document version is written, not reviewed.** Once the answer is saved,
 `QueryChatController.send` calls `QueryChatActionService.writeDocuments`,

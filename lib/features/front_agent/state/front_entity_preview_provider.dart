@@ -148,7 +148,7 @@ final FutureProviderFamily<String?, String> frontTaskCodingPromptProvider =
           final line =
               (version!.data.oneLiner ??
                       version.data.summary ??
-                      generatedPromptSummary(version.data.markdown))
+                      generatedPromptSummary(version.data.markdown.trim()))
                   .trim();
           if (line.isNotEmpty) return line;
         }

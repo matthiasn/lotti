@@ -149,31 +149,34 @@ class _TaskWithGenerated extends ConsumerWidget {
       onTap: onTap,
       drawingCover: cover == InferenceStatus.running,
     );
-    if (lines.isEmpty) return content;
+    // One root whether or not a line shows, so a line appearing keeps the
+    // task's content as it is rather than rebuilding it.
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         content,
-        const DesignSystemDivider(),
-        // Part of the card: a tap on it opens the task, as the row does.
-        Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: tokens.spacing.step4,
-                vertical: tokens.spacing.step3,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: tokens.spacing.step2,
-                children: lines,
+        if (lines.isNotEmpty) ...[
+          const DesignSystemDivider(),
+          // Part of the card: a tap on it opens the task, as the row does.
+          Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: onTap,
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: tokens.spacing.step4,
+                  vertical: tokens.spacing.step3,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: tokens.spacing.step2,
+                  children: lines,
+                ),
               ),
             ),
           ),
-        ),
+        ],
       ],
     );
   }

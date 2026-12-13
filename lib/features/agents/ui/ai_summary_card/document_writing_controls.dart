@@ -143,7 +143,9 @@ class DocumentWritingControls extends ConsumerWidget {
           onItemPressed: (item) => onSkillChanged(item.id),
         ),
         SizedBox(height: tokens.spacing.step3),
-        if (locked)
+        // Fixed while a call runs too: the model picker has no disabled
+        // state of its own.
+        if (!editable)
           DesignSystemDropdown(
             label: messages.documentSkillModelLabel,
             inputLabel: model?.name ?? messages.documentProposalChooseModel,

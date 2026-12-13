@@ -6,7 +6,7 @@ resource: ../../lib/features/front_agent
 tags: [agents, front-agent, routing, dispatch, doors, filing, inbox, companion, chat]
 status: draft
 generated: { by: claude-code/opus-5.5, at: 2026-12-13T18:00:00Z }
-stale_after: 2027-05-14
+stale_after: 2027-06-13
 sources:
   - id: front-coding-prompt
     resource: ../../lib/features/front_agent/state/front_coding_prompt.dart

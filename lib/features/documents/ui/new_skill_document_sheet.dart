@@ -175,6 +175,7 @@ class _NewSkillDocumentSheetState extends ConsumerState<NewSkillDocumentSheet> {
     final navigator = Navigator.of(context);
     final documents = ref.read(taskDocumentSourceProvider);
     final focus = ref.read(taskFocusControllerProvider(widget.taskId).notifier);
+    final logger = ref.read(domainLoggerProvider);
     final sources = _sources;
     setState(() {
       _busy = true;
@@ -202,15 +203,13 @@ class _NewSkillDocumentSheetState extends ConsumerState<NewSkillDocumentSheet> {
       );
       if (result.success) documentId = result.mutatedEntityId;
     } catch (error, stackTrace) {
-      ref
-          .read(domainLoggerProvider)
-          .error(
-            LogDomain.agentWorkflow,
-            error,
-            stackTrace: stackTrace,
-            subDomain: 'NewSkillDocumentSheet',
-            message: 'Writing a new document with a skill failed',
-          );
+      logger.error(
+        LogDomain.agentWorkflow,
+        error,
+        stackTrace: stackTrace,
+        subDomain: 'NewSkillDocumentSheet',
+        message: 'Writing a new document with a skill failed',
+      );
     }
     // Closed meanwhile: the document is written, and nothing here is left
     // to show it or to close.

@@ -109,11 +109,14 @@ class _QueryActionReviewState extends ConsumerState<QueryActionReview> {
   /// The review card of the proposed document at [index], decided as its
   /// own item through the chat's confirmation, with what the user chose.
   ///
-  /// Before Generate the attempt is recorded on this device; it is cleared
-  /// once the call settles without a saved draft. An app dying in the call
-  /// leaves it, and the item claimed: the card then comes back
-  /// ([interrupted]) to store the saved draft without a new call, or to
-  /// warn that a call may already have run — it never starts one itself.
+  /// One writing call runs per proposal at a time, in this app
+  /// ([proposedDocumentsWritingProvider]). Before Generate the attempt is
+  /// recorded on this device; a first Generate clears it once its call
+  /// settles without a saved draft. An app dying in the call leaves it, and
+  /// the item claimed: the card then comes back ([interrupted]) to store the
+  /// saved draft without a new call, or to warn that a call may already have
+  /// run — it never starts one itself — and stays until it is written or
+  /// dismissed.
   Widget _proposalCard(
     ChangeItem item,
     int index, {
@@ -121,6 +124,7 @@ class _QueryActionReviewState extends ConsumerState<QueryActionReview> {
   }) {
     final service = ref.read(queryChatActionServiceProvider);
     final drafts = ref.read(proposedDocumentDraftsProvider);
+    final writing = ref.read(proposedDocumentsWritingProvider.notifier);
     final taskId = widget.chatKey.scope.id;
     final effectKey = item.effectKeyIn(
       QueryChatStore.actionSetId(widget.answer.questionId),
@@ -135,11 +139,14 @@ class _QueryActionReviewState extends ConsumerState<QueryActionReview> {
             questionId: widget.answer.questionId,
           )),
         )
-        ..invalidate(proposedDocumentInterruptedProvider(effectKey));
+        ..invalidate(proposedDocumentRecoveryProvider(effectKey));
     }
 
     Future<ToolExecutionResult> generate(Map<String, dynamic>? choices) =>
         _proposal(index, () async {
+          if (!writing.begin(effectKey)) {
+            return const ToolExecutionResult(success: false, output: 'busy');
+          }
           if (await drafts.read(effectKey) == null) {
             await drafts.markOutcomeUnknown(effectKey);
           }
@@ -173,10 +180,13 @@ class _QueryActionReviewState extends ConsumerState<QueryActionReview> {
                 ) ??
                 const ToolExecutionResult(success: false, output: 'busy');
           } finally {
-            // Settled: with no draft saved, nothing is left to finish.
-            if (await drafts.read(effectKey) == null) {
+            // A first Generate that settled with no draft saved has nothing
+            // left to finish: a failure restored its item to pending. A
+            // recovered one keeps its record until it is written.
+            if (!interrupted && await drafts.read(effectKey) == null) {
               await drafts.clear(effectKey);
             }
+            writing.end(effectKey);
             refresh();
           }
         });
@@ -193,7 +203,8 @@ class _QueryActionReviewState extends ConsumerState<QueryActionReview> {
         if (_proposingElsewhere(index)) return false;
         return _proposal(index, () async {
           if (interrupted) {
-            await drafts.clear(effectKey);
+            // Its item stays claimed; the device records the dismissal.
+            await drafts.dismiss(effectKey);
           } else {
             await service.resolveItem(
               agentId: widget.chatKey.agentId,
@@ -210,20 +221,22 @@ class _QueryActionReviewState extends ConsumerState<QueryActionReview> {
     );
   }
 
-  /// Whether the claimed proposal at [index] was left unwritten here.
-  bool _interrupted(ChangeItem item, int index) =>
-      item.status == ChangeItemStatus.confirmed &&
-      (ref
-              .watch(
-                proposedDocumentInterruptedProvider(
-                  item.effectKeyIn(
-                    QueryChatStore.actionSetId(widget.answer.questionId),
-                    index,
+  /// What the claimed proposed document at [index] still needs here.
+  ProposedDocumentRecovery _recovery(ChangeItem item, int index) =>
+      item.toolName == TaskAgentToolNames.proposeDocument &&
+          item.status == ChangeItemStatus.confirmed
+      ? ref
+                .watch(
+                  proposedDocumentRecoveryProvider(
+                    item.effectKeyIn(
+                      QueryChatStore.actionSetId(widget.answer.questionId),
+                      index,
+                    ),
                   ),
-                ),
-              )
-              .value ??
-          false);
+                )
+                .value ??
+            ProposedDocumentRecovery.none
+      : ProposedDocumentRecovery.none;
 
   /// Proposals whose Generate or Dismiss is running. Each keeps its card
   /// until it settles, though its item is claimed at once, and the rest of
@@ -419,7 +432,8 @@ class _QueryActionReviewState extends ConsumerState<QueryActionReview> {
                 widget.canApply &&
                 (item.status == ChangeItemStatus.pending ||
                     _proposing.contains(index) ||
-                    _interrupted(item, index)))
+                    _recovery(item, index) ==
+                        ProposedDocumentRecovery.interrupted))
               Padding(
                 padding: EdgeInsets.only(top: tokens.spacing.step3),
                 child: _proposalCard(
@@ -445,7 +459,9 @@ class _QueryActionReviewState extends ConsumerState<QueryActionReview> {
                           ),
                           if (!_busy && item.status != ChangeItemStatus.pending)
                             Text(
-                              item.status == ChangeItemStatus.confirmed
+                              item.status == ChangeItemStatus.confirmed &&
+                                      _recovery(item, index) !=
+                                          ProposedDocumentRecovery.dismissed
                                   ? messages.changeSetItemConfirmed
                                   : messages.changeSetItemRejected,
                               style: tokens.typography.styles.others.caption,

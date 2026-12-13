@@ -755,9 +755,25 @@ void main() {
 
       testWidgets('a task with no agent, whose prompt is written at once, '
           'says it is being written, then that it failed', (tester) async {
-        final container = await pumpMade(
-          tester,
-          running: {AiResponseType.promptGeneration},
+        final container = await pumpMade(tester);
+        final title = tester.element(
+          find.text('Check the ice-pad weather window'),
+        );
+        container
+            .read(
+              inferenceStatusControllerProvider((
+                id: 'ice-pad',
+                aiResponseType: AiResponseType.promptGeneration,
+              )).notifier,
+            )
+            .setStatus(InferenceStatus.running);
+        await tester.pump();
+        // The line appears under the task; the task's content stays put.
+        expect(
+          tester.element(
+            find.text('Check the ice-pad weather window'),
+          ),
+          same(title),
         );
         expect(
           textIn(
