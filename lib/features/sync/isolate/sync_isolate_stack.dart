@@ -96,11 +96,8 @@ class SyncIsolateStack {
         (state) => _verification(SyncIsolateVerificationStream.request, state),
       ),
       service.stats.listen((stats) => _emit(SyncIsolateStatsChanged(stats))),
-      attachmentIndex.pathRecorded.listen((path) {
-        final descriptor = attachmentIndex.find(path);
-        if (descriptor != null) {
-          _emit(SyncIsolateAttachmentRecorded(descriptor));
-        }
+      attachmentIndex.descriptorRecorded.listen((descriptor) {
+        _emit(SyncIsolateAttachmentRecorded(descriptor));
       }),
       // Admission and the bridge write the queue on this connection; the UI
       // isolate's depth streams see those writes only through the relay.

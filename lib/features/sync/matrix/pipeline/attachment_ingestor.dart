@@ -103,7 +103,6 @@ class AttachmentIngestor {
   /// Tracks paths with an in-flight immediate (non-queued) save to prevent
   /// concurrent `_saveAttachment()` calls for the same file from `process()`.
   final Set<String> _inFlightSavePaths = <String>{};
-  int _inFlightCount = 0;
   bool _disposed = false;
   Completer<void>? _idleCompleter;
 
@@ -206,9 +205,12 @@ class AttachmentIngestor {
     return fileWritten;
   }
 
-  /// Waits for any queued downloads to finish (best-effort for tests).
+  bool get _isIdle => _downloadQueue.isEmpty && _inFlightKeys.isEmpty;
+
+  /// Waits for the download queue to drain or for [dispose] to release it.
+  /// An SDK request already in progress can still finish after disposal.
   Future<void> whenIdle() {
-    if (_downloadQueue.isEmpty && _inFlightCount == 0) {
+    if (_isIdle) {
       return Future.value();
     }
     _idleCompleter ??= Completer<void>();
@@ -226,7 +228,6 @@ class AttachmentIngestor {
     _idleCompleter?.complete();
     _idleCompleter = null;
     _inFlightKeys.clear();
-    _inFlightCount = 0;
   }
 
   void _scheduleDownload({
@@ -255,7 +256,7 @@ class AttachmentIngestor {
 
   void _drainQueue() {
     if (_disposed) return;
-    while (_inFlightCount < _maxConcurrentDownloads &&
+    while (_inFlightKeys.length < _maxConcurrentDownloads &&
         _downloadQueue.isNotEmpty) {
       final key = _downloadQueue.removeFirst();
       _queuedKeys.remove(key);
@@ -263,7 +264,6 @@ class AttachmentIngestor {
       if (request == null) {
         continue;
       }
-      _inFlightCount++;
       _inFlightKeys.add(key);
       unawaited(_runDownload(key, request));
     }
@@ -278,7 +278,6 @@ class AttachmentIngestor {
         logging: request.logging,
       );
     } finally {
-      _inFlightCount--;
       _inFlightKeys.remove(key);
       final latest = _pendingDownloads[key];
       if (latest == null || latest.event.eventId == request.event.eventId) {
@@ -292,7 +291,7 @@ class AttachmentIngestor {
   }
 
   void _maybeCompleteIdle() {
-    if (_downloadQueue.isEmpty && _inFlightCount == 0) {
+    if (_isIdle) {
       _idleCompleter?.complete();
       _idleCompleter = null;
     }

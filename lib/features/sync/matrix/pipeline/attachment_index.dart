@@ -41,34 +41,38 @@ class AttachmentIndex {
   // otherwise thrash the _byPath slot back and forth between them.
   final Set<String> _seenEventIds = <String>{};
 
-  // Broadcast path signal. Emits the canonical path (with leading slash)
-  // once per actual index mutation — duplicate observations of the same
-  // event are filtered out before we touch the controller, so
-  // resurrection work is not triggered redundantly by replays of the
-  // same attachment event.
-  final StreamController<String> _pathCtl =
-      StreamController<String>.broadcast();
+  final _recorded = StreamController<AttachmentDescriptor>.broadcast();
+
+  /// Each new event in observation order. A newer event can reuse the path
+  /// before an async listener runs, so deliver the original descriptor.
+  Stream<AttachmentDescriptor> get descriptorRecorded => _recorded.stream;
+
+  static String _canonicalPath(String path) =>
+      path.startsWith('/') ? path : '/$path';
 
   /// Fires with the canonical path (always prefixed with `/`) each
   /// time an attachment event is recorded for the first time.
   /// Subscribers use this to wake queue rows that were abandoned
   /// waiting for this particular attachment's JSON to land.
-  Stream<String> get pathRecorded => _pathCtl.stream;
+  Stream<String> get pathRecorded =>
+      descriptorRecorded.map((d) => _canonicalPath(d.relativePath));
 
   /// [pathRecorded] with the size each recorded attachment declares
   /// ([AttachmentDescriptor.declaredSize]): what a media answer held back for
   /// another holder compares against its own copy.
-  Stream<ObservedAttachment> get attachmentsObserved =>
-      pathRecorded.map((path) {
-        return (relativePath: path, declaredSize: find(path)?.declaredSize);
-      });
+  Stream<ObservedAttachment> get attachmentsObserved => descriptorRecorded.map(
+    (d) => (
+      relativePath: _canonicalPath(d.relativePath),
+      declaredSize: d.declaredSize,
+    ),
+  );
 
   /// Releases the underlying broadcast controller. Call from the owner
   /// (`MatrixService.dispose`) so test teardown or app shutdown does
   /// not leave the stream open.
   Future<void> dispose() async {
-    if (!_pathCtl.isClosed) {
-      await _pathCtl.close();
+    if (!_recorded.isClosed) {
+      await _recorded.close();
     }
   }
 
@@ -103,7 +107,7 @@ class AttachmentIndex {
       if (eventId != null && !_seenEventIds.add(eventId)) {
         return false;
       }
-      final key = rp.startsWith('/') ? rp : '/$rp';
+      final key = _canonicalPath(rp);
       final noSlash = rp.startsWith('/') ? rp.substring(1) : rp;
       _byPath[key] = descriptor;
       // For robustness, also record a variant without the leading slash in
@@ -120,8 +124,8 @@ class AttachmentIndex {
           subDomain: 'attachmentIndex.record',
         );
       }
-      if (!_pathCtl.isClosed) {
-        _pathCtl.add(key);
+      if (!_recorded.isClosed) {
+        _recorded.add(descriptor);
       }
       return true;
     } catch (err) {

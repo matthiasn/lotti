@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' as glados;
 import 'package:lotti/classes/vector_clock.dart';
@@ -777,28 +778,33 @@ void main() {
 
     test('localVcDominates throwing is logged and does not block the rest '
         'of the flow', () async {
+      final failure = StateError('dominance failed');
       final ingestor = AttachmentIngestor(
         documentsDirectory: tempDir,
-        localVcDominates: (_, _) => throw StateError('dominance failed'),
+        localVcDominates: (_, _) => throw failure,
       );
-      final e = _makeEvent(
-        eventId: 'ev1',
-        relativePath: '/agent_entities/foo.json',
+      const path = '/agent_entities/foo.json';
+      final bytes = utf8.encode('{"version":2}');
+      final event = _makeEvent(
+        eventId: 'ev-dominance',
+        relativePath: path,
         mime: 'application/json',
+        downloadBytes: bytes,
       );
 
       final wrote = await ingestor.process(
-        event: e,
+        event: event,
         logging: logging,
         attachmentIndex: index,
       );
 
-      expect(wrote, isFalse);
+      expect(wrote, isTrue);
+      expect(File('${tempDir.path}$path').readAsBytesSync(), bytes);
       verify(
         () => logging.error(
-          any<LogDomain>(),
-          any<Object>(),
-          stackTrace: any<StackTrace?>(named: 'stackTrace'),
+          LogDomain.sync,
+          failure,
+          stackTrace: any(named: 'stackTrace', that: isNotNull),
           subDomain: 'attachment.download.skip',
         ),
       ).called(1);
@@ -920,34 +926,54 @@ void main() {
     );
   });
 
-  group('AttachmentIngestor.scheduleDownload', () {
+  Future<bool> schedule(AttachmentIngestor ingestor, Event event) =>
+      ingestor.process(
+        event: event,
+        logging: logging,
+        attachmentIndex: index,
+        scheduleDownload: true,
+      );
+
+  for (final limit in [0, -1]) {
     test(
-      'queued with maxConcurrentDownloads=0 is a no-op (idle immediately)',
-      () async {
-        final ingestor = AttachmentIngestor(
-          documentsDirectory: tempDir,
-          maxConcurrentDownloads: 0,
-        );
-        final e = _makeEvent(
-          eventId: 'ev1',
-          relativePath: 'images/a.jpg',
-          mime: 'image/jpeg',
-        );
+      'a download limit of $limit still indexes the attachment without fetching it',
+      () {
+        fakeAsync((async) {
+          final ingestor = AttachmentIngestor(
+            documentsDirectory: tempDir,
+            maxConcurrentDownloads: limit,
+          );
+          const path = '/agent_entities/off.json';
+          final event = _makeEvent(
+            eventId: 'disabled',
+            relativePath: path,
+            mime: 'application/json',
+            downloadBytes: [],
+          );
 
-        await ingestor.process(
-          event: e,
-          logging: logging,
-          attachmentIndex: index,
-          scheduleDownload: true,
-        );
+          bool? wrote;
+          var idle = false;
+          unawaited(
+            schedule(ingestor, event).then((value) {
+              wrote = value;
+            }),
+          );
+          unawaited(
+            ingestor.whenIdle().then((_) {
+              idle = true;
+            }),
+          );
+          async.flushMicrotasks();
 
-        // Nothing should be queued or in flight when the cap is zero, so
-        // whenIdle resolves synchronously — fail fast instead of hanging
-        // behind a wall-clock timeout if it ever stops doing so.
-        await expectLater(ingestor.whenIdle(), completes);
+          expect(wrote, isFalse);
+          expect(idle, isTrue);
+          expect(index.find(path)?.eventId, 'disabled');
+          verifyNever(event.downloadAndDecryptAttachment);
+          expect(File('${tempDir.path}$path').existsSync(), isFalse);
+        });
       },
     );
-  });
+  }
 
   group('AttachmentIngestor._saveAttachment — download result branches', () {
     // These tests exercise the catch block in _saveAttachment (lines 487-522)
@@ -1015,15 +1041,43 @@ void main() {
             subDomain: 'attachment.save.cacheEvicted',
           ),
         ).called(1);
-        // General error log must NOT be emitted for a cacheEvicted error.
+        // Replaying the evicted event must not retry the same SDK failure.
+        expect(
+          await ingestor.process(
+            event: e,
+            logging: logging,
+            attachmentIndex: index,
+          ),
+          isFalse,
+        );
+        verify(e.downloadAndDecryptAttachment).called(1);
         verifyNever(
           () => logging.error(
-            any<LogDomain>(),
+            LogDomain.sync,
             any<Object>(),
-            stackTrace: any<StackTrace?>(named: 'stackTrace'),
+            stackTrace: any(named: 'stackTrace'),
             subDomain: 'attachment.save',
           ),
         );
+
+        // A new event for the same path can still repair the missing file.
+        const path = 'attachments/evicted.json';
+        final replacement = _makeEvent(
+          eventId: 'ev-replacement',
+          relativePath: path,
+          mime: 'application/json',
+          downloadBytes: utf8.encode('{}'),
+        );
+        expect(
+          await ingestor.process(
+            event: replacement,
+            logging: logging,
+            attachmentIndex: index,
+          ),
+          isTrue,
+        );
+        expect(index.find(path)?.eventId, 'ev-replacement');
+        expect(File('${tempDir.path}/$path').readAsStringSync(), '{}');
       },
     );
 
@@ -1064,12 +1118,11 @@ void main() {
             level: InsightLevel.warn,
           ),
         ).called(1);
-        // General error log (line 515)
         verify(
           () => logging.error(
             LogDomain.sync,
-            any<FileSystemException>(),
-            stackTrace: any<StackTrace?>(named: 'stackTrace'),
+            fse,
+            stackTrace: any(named: 'stackTrace', that: isNotNull),
             subDomain: 'attachment.save',
           ),
         ).called(1);
@@ -1078,47 +1131,98 @@ void main() {
   });
 
   group('AttachmentIngestor lifecycle', () {
-    test('whenIdle resolves immediately on a fresh ingestor', () async {
-      final ingestor = AttachmentIngestor(documentsDirectory: tempDir);
-      await expectLater(ingestor.whenIdle(), completes);
-    });
+    test('dispose releases existing waiters, drops queued work and stays idle after a late completion', () {
+      fakeAsync((async) {
+        final ingestor = AttachmentIngestor(
+          documentsDirectory: tempDir,
+          maxConcurrentDownloads: 1,
+        );
+        final pending = Completer<MatrixFile>();
+        final active = _makeEvent(
+          eventId: 'active',
+          relativePath: '/agent_entities/active.json',
+          mime: 'application/json',
+        );
+        when(active.downloadAndDecryptAttachment)
+            .thenAnswer((_) => pending.future);
+        final queued = _makeEvent(
+          eventId: 'queued',
+          relativePath: '/agent_entities/queued.json',
+          mime: 'application/json',
+          downloadBytes: [],
+        );
 
-    test('dispose completes any pending whenIdle waiter', () async {
-      final ingestor = AttachmentIngestor(documentsDirectory: tempDir)
-        ..dispose();
-      await expectLater(ingestor.whenIdle(), completes);
-    });
+        void submit(Event event) {
+          unawaited(schedule(ingestor, event));
+          async.flushMicrotasks();
+        }
 
-    test('dispose is safe to call multiple times', () {
-      final ingestor = AttachmentIngestor(documentsDirectory: tempDir);
-      expect(ingestor.dispose, returnsNormally);
-      expect(ingestor.dispose, returnsNormally);
+        var completions = 0;
+        void waitForIdle() {
+          unawaited(
+            ingestor.whenIdle().then((_) {
+              completions++;
+            }),
+          );
+          async.flushMicrotasks();
+        }
+
+        waitForIdle();
+        expect(completions, 1, reason: 'the fresh queue is idle');
+        submit(active);
+        verify(active.downloadAndDecryptAttachment).called(1);
+        waitForIdle();
+        expect(completions, 1, reason: 'the first request is still in flight');
+        submit(queued);
+        verifyNever(queued.downloadAndDecryptAttachment);
+        waitForIdle();
+        expect(completions, 1);
+        ingestor.dispose();
+        async.flushMicrotasks();
+        expect(completions, 3);
+
+        // A late SDK result must not start another download or leave the
+        // disposed ingestor permanently busy.
+        pending.complete(MatrixFile(bytes: Uint8List(0), name: 'empty'));
+        async.flushMicrotasks();
+        verifyNever(queued.downloadAndDecryptAttachment);
+        waitForIdle();
+        expect(completions, 4);
+      });
     });
 
     test(
-      'process after dispose still records descriptor (no exceptions)',
-      () async {
-        final ingestor = AttachmentIngestor(documentsDirectory: tempDir)
-          ..dispose();
-        final e = _makeEvent(eventId: 'ev1', relativePath: 'images/a.jpg');
-        final wrote = await ingestor.process(
-          event: e,
-          logging: logging,
-          attachmentIndex: index,
-        );
-        expect(wrote, isFalse);
-        expect(index.find('images/a.jpg')?.eventId, 'ev1');
+      'scheduling after repeated disposal still indexes without downloading',
+      () {
+        fakeAsync((async) {
+          final ingestor = AttachmentIngestor(documentsDirectory: tempDir)
+            ..dispose()
+            ..dispose();
+          final late = _makeEvent(
+            eventId: 'late',
+            relativePath: '/agent_entities/late.json',
+            mime: 'application/json',
+            downloadBytes: [],
+          );
+          unawaited(schedule(ingestor, late));
+          var idle = false;
+          unawaited(
+            ingestor.whenIdle().then((_) {
+              idle = true;
+            }),
+          );
+          async.flushMicrotasks();
+          expect(index.find('agent_entities/late.json')?.eventId, 'late');
+          verifyNever(late.downloadAndDecryptAttachment);
+          expect(idle, isTrue);
+        });
       },
     );
   });
 
   group('AttachmentIngestor.scheduleDownload — queued download paths', () {
-    // These tests exercise _scheduleDownload, _drainQueue, _runDownload,
-    // _maybeCompleteIdle (lines 237-292) and the _DownloadRequest constructor
-    // (line 563).
-
     test(
-      'scheduled download writes file and resolves whenIdle (lines 237-292)',
+      'scheduled download writes the file before reporting idle',
       () async {
         const relativePath = 'attachments/sched.json';
         final fileBytes = utf8.encode('{"hello":"world"}');
@@ -1134,17 +1238,8 @@ void main() {
           verboseLogging: false,
         );
 
-        await ingestor.process(
-          event: e,
-          logging: logging,
-          attachmentIndex: index,
-          scheduleDownload: true,
-        );
-
-        // whenIdle must resolve after the queued download finishes.
-        // Lines 209-210: the Completer is created and its future returned
-        // because the queue is non-empty when whenIdle() is called.
-        await ingestor.whenIdle().timeout(const Duration(seconds: 2));
+        expect(await schedule(ingestor, e), isFalse);
+        await ingestor.whenIdle();
 
         final writtenFile = File('${tempDir.path}/$relativePath');
         expect(writtenFile.existsSync(), isTrue);
@@ -1153,106 +1248,86 @@ void main() {
     );
 
     test(
-      'scheduling the same path twice deduplicates via _queuedKeys (line 243)',
+      'an intact file skips a second queued download for the same path',
       () async {
-        var downloadCount = 0;
-        final fileBytes = utf8.encode('{"v":1}');
-
-        // Use maxConcurrentDownloads=1 so the first download can potentially
-        // be in-flight when the second schedule call arrives.
         final ingestor = AttachmentIngestor(
           documentsDirectory: tempDir,
           maxConcurrentDownloads: 1,
-          verboseLogging: false,
         );
-
-        final e1 = _makeEvent(
-          eventId: 'ev-dedup-1',
-          relativePath: 'attachments/dedup.json',
-          mime: 'application/json',
-          downloadBytes: fileBytes,
-          onDownload: () => downloadCount++,
-        );
-        final e2 = _makeEvent(
-          eventId: 'ev-dedup-2',
-          relativePath: 'attachments/dedup.json',
-          mime: 'application/json',
-          downloadBytes: fileBytes,
-          onDownload: () => downloadCount++,
-        );
-
-        await ingestor.process(
-          event: e1,
-          logging: logging,
-          attachmentIndex: index,
-          scheduleDownload: true,
-        );
-        // Schedule a second event for the same path before the first finishes.
-        // The path is now queued so the second call hits the dedup guard.
-        await ingestor.process(
-          event: e2,
-          logging: logging,
-          attachmentIndex: index,
-          scheduleDownload: true,
-        );
-
-        await ingestor.whenIdle().timeout(const Duration(seconds: 2));
-
-        // Only one actual download should have occurred because the second
-        // schedule for the same key was deduped.
-        expect(downloadCount, 1);
-      },
-    );
-
-    test(
-      'whenIdle returns a future (not synchronous) while a download is in '
-      'flight (lines 209-210 — Completer path)',
-      () async {
-        // Use a completer to control when the download finishes.
-        final downloadCompleter = Completer<void>();
-        final fileBytes = utf8.encode('data');
-        final e = _makeEvent(
-          eventId: 'ev-inflight',
-          relativePath: 'attachments/inflight.json',
-          mime: 'application/json',
-        );
-        when(e.downloadAndDecryptAttachment).thenAnswer((_) async {
-          await downloadCompleter.future;
-          return MatrixFile(
-            bytes: Uint8List.fromList(fileBytes),
-            name: 'inflight.json',
+        const path = 'attachments/dedup.json';
+        final downloaded = <String>[];
+        for (final id in ['first', 'second']) {
+          final event = _makeEvent(
+            eventId: id,
+            relativePath: path,
+            mime: 'application/json',
+            downloadBytes: utf8.encode(id),
+            onDownload: () => downloaded.add(id),
           );
-        });
+          await schedule(ingestor, event);
+        }
+        await ingestor.whenIdle();
 
-        final ingestor = AttachmentIngestor(
-          documentsDirectory: tempDir,
-          maxConcurrentDownloads: 1,
-          verboseLogging: false,
-        );
-
-        await ingestor.process(
-          event: e,
-          logging: logging,
-          attachmentIndex: index,
-          scheduleDownload: true,
-        );
-
-        // whenIdle must NOT be resolved yet — the download is in flight.
-        var idleResolved = false;
-        // ignore: unawaited_futures
-        ingestor.whenIdle().then((_) => idleResolved = true);
-
-        // Pump the event loop briefly so the download coroutine can start
-        // but not complete (the completer hasn't fired yet).
-        await pumpEventQueue(times: 5);
-        expect(idleResolved, isFalse);
-
-        // Now let the download complete.
-        downloadCompleter.complete();
-        await ingestor.whenIdle().timeout(const Duration(seconds: 2));
-        expect(idleResolved, isTrue);
+        expect(downloaded, ['first']);
+        expect(index.find(path)?.eventId, 'second');
+        expect(File('${tempDir.path}/$path').readAsStringSync(), 'first');
       },
     );
+
+    test('only the newest queued version starts when a slot opens, and idle waits for both slots', () {
+      fakeAsync((async) {
+        final ingestor = AttachmentIngestor(documentsDirectory: tempDir);
+        final started = <String>[];
+        final downloads = <String, Completer<MatrixFile>>{};
+
+        // An empty result ends the download before any asynchronous file I/O.
+        void enqueue(String id, String path) {
+          final event = _makeEvent(
+            eventId: id,
+            relativePath: path,
+            mime: 'application/json',
+          );
+          when(event.downloadAndDecryptAttachment).thenAnswer((_) {
+            started.add(id);
+            final download = Completer<MatrixFile>();
+            downloads[id] = download;
+            return download.future;
+          });
+          unawaited(schedule(ingestor, event));
+          async.flushMicrotasks();
+        }
+
+        void finish(String id) {
+          downloads[id]!.complete(MatrixFile(bytes: Uint8List(0), name: id));
+          async.flushMicrotasks();
+        }
+
+        enqueue('first', '/agent_entities/one.json');
+        enqueue('second', '/agent_entities/two.json');
+        enqueue('superseded', '/agent_entities/three.json');
+        enqueue('latest', '/agent_entities/three.json');
+        var idle = false;
+        unawaited(
+          ingestor.whenIdle().then((_) {
+            idle = true;
+          }),
+        );
+        async.flushMicrotasks();
+
+        expect(started, ['first', 'second']);
+        expect(index.find('agent_entities/three.json')?.eventId, 'latest');
+        expect(idle, isFalse);
+
+        finish('second');
+        expect(started, ['first', 'second', 'latest']);
+        expect(idle, isFalse);
+        finish('latest');
+        expect(idle, isFalse);
+        finish('first');
+        expect(idle, isTrue);
+        expect(started, ['first', 'second', 'latest']);
+      });
+    });
 
     test(
       'a superseding download replaces the first payload exactly once',
@@ -1327,7 +1402,7 @@ void main() {
         downloadCompleter.complete();
 
         // Wait for both downloads to finish.
-        await ingestor.whenIdle().timeout(const Duration(seconds: 2));
+        await ingestor.whenIdle();
 
         // The file should exist and reflect the second download's bytes.
         final writtenFile = File(
