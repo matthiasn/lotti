@@ -12239,14 +12239,12 @@
     }
   },
   "unifiedGoalsEmptyInvitation": "Create a goal to bring habits, signals, and your agent's guidance together here.",
+  "unifiedGoalStatusAchieved": "Goal reached",
   "unifiedGoalStatusAtRisk": "At risk",
   "@unifiedGoalStatusAtRisk": {
     "description": "Unified goal status pill: the goal is at risk of falling behind."
   },
-  "unifiedGoalStatusNoData": "No data",
-  "@unifiedGoalStatusNoData": {
-    "description": "Unified goal status pill: no data recorded yet, health cannot be judged."
-  },
+  "unifiedGoalStatusRecovering": "Getting back on pace",
   "unifiedGoalSummaryAllOnTrack": "{count, plural, one{Your habit is on track — nothing needed today.} other{All {count} habits on track — nothing needed today.}}",
   "@unifiedGoalSummaryAllOnTrack": {
     "description": "Templated goal-card summary when every habit dimension is on track. Deterministic, computed locally — never generated prose.",

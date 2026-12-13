@@ -18917,10 +18917,13 @@ class AppLocalizationsRo extends AppLocalizations {
       'Creați un obiectiv pentru a reuni aici obiceiurile, semnalele și îndrumarea agentului dvs.';
 
   @override
+  String get unifiedGoalStatusAchieved => 'Obiectiv atins';
+
+  @override
   String get unifiedGoalStatusAtRisk => 'În pericol';
 
   @override
-  String get unifiedGoalStatusNoData => 'Fără date';
+  String get unifiedGoalStatusRecovering => 'Reveniți la ritm';
 
   @override
   String unifiedGoalSummaryAllOnTrack(int count) {

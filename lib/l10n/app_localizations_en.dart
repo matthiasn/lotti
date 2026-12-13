@@ -18455,10 +18455,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Create a goal to bring habits, signals, and your agent\'s guidance together here.';
 
   @override
+  String get unifiedGoalStatusAchieved => 'Goal reached';
+
+  @override
   String get unifiedGoalStatusAtRisk => 'At risk';
 
   @override
-  String get unifiedGoalStatusNoData => 'No data';
+  String get unifiedGoalStatusRecovering => 'Getting back on pace';
 
   @override
   String unifiedGoalSummaryAllOnTrack(int count) {

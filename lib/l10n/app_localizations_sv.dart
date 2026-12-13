@@ -18587,10 +18587,13 @@ class AppLocalizationsSv extends AppLocalizations {
       'Skapa ett mål för att samla vanor, signaler och vägledning från din agent här.';
 
   @override
+  String get unifiedGoalStatusAchieved => 'Målet nått';
+
+  @override
   String get unifiedGoalStatusAtRisk => 'I riskzonen';
 
   @override
-  String get unifiedGoalStatusNoData => 'Inga data';
+  String get unifiedGoalStatusRecovering => 'På väg tillbaka';
 
   @override
   String unifiedGoalSummaryAllOnTrack(int count) {

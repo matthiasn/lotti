@@ -431,7 +431,7 @@ void main() {
       ),
     );
 
-    expect(find.text('No data'), findsNothing);
+    expect(find.text('Not enough data'), findsNothing);
     expect(find.text('Waiting on the first samples.'), findsOneWidget);
   });
 

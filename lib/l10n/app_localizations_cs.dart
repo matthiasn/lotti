@@ -18800,10 +18800,13 @@ class AppLocalizationsCs extends AppLocalizations {
       'Vytvoř si cíl a měj tady pohromadě návyky, signály a vedení svého agenta.';
 
   @override
+  String get unifiedGoalStatusAchieved => 'Cíl splněn';
+
+  @override
   String get unifiedGoalStatusAtRisk => 'V ohrožení';
 
   @override
-  String get unifiedGoalStatusNoData => 'Žádná data';
+  String get unifiedGoalStatusRecovering => 'Návrat do tempa';
 
   @override
   String unifiedGoalSummaryAllOnTrack(int count) {

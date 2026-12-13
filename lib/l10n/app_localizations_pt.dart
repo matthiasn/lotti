@@ -18739,10 +18739,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Cria uma meta para reunir aqui hábitos, sinais e a orientação do teu agente de meta.';
 
   @override
+  String get unifiedGoalStatusAchieved => 'Objetivo alcançado';
+
+  @override
   String get unifiedGoalStatusAtRisk => 'Em risco';
 
   @override
-  String get unifiedGoalStatusNoData => 'Sem dados';
+  String get unifiedGoalStatusRecovering => 'A recuperar o ritmo';
 
   @override
   String unifiedGoalSummaryAllOnTrack(int count) {

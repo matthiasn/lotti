@@ -18691,10 +18691,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Erstelle ein Ziel, um hier Gewohnheiten, Signale und die Hinweise deines Agenten zusammenzuführen.';
 
   @override
+  String get unifiedGoalStatusAchieved => 'Ziel erreicht';
+
+  @override
   String get unifiedGoalStatusAtRisk => 'Gefährdet';
 
   @override
-  String get unifiedGoalStatusNoData => 'Keine Daten';
+  String get unifiedGoalStatusRecovering => 'Wieder im Takt';
 
   @override
   String unifiedGoalSummaryAllOnTrack(int count) {
