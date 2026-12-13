@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' as drift;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/journal_page_state.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/database/conversions.dart';
@@ -337,6 +338,148 @@ void main() {
           expect(results, isEmpty);
         },
       );
+    });
+
+    group('getTasksDueOnAnyStatus -', () {
+      test(
+        "returns the day's due tasks of every status and category but "
+        'rejected, honouring the private gate',
+        () async {
+          final day = DateTime(2024, 8, 15);
+          final base = DateTime(2024, 8, 10);
+          var n = 0;
+          JournalEntity task(
+            String id,
+            DateTime? due,
+            TaskStatus Function(String id, DateTime at, int utcOffset) status, {
+            String? categoryId,
+            bool privateFlag = false,
+          }) => buildTaskEntry(
+            id: id,
+            timestamp: base,
+            status: status('status-${n++}', base, 0),
+            due: due,
+            categoryId: categoryId,
+            privateFlag: privateFlag,
+          );
+          TaskStatus open(String id, DateTime at, int off) =>
+              TaskStatus.open(id: id, createdAt: at, utcOffset: off);
+          TaskStatus done(String id, DateTime at, int off) =>
+              TaskStatus.done(id: id, createdAt: at, utcOffset: off);
+          TaskStatus rejected(String id, DateTime at, int off) =>
+              TaskStatus.rejected(id: id, createdAt: at, utcOffset: off);
+          final entries = [
+            task('open-midnight', day, open, categoryId: 'cat-a'),
+            task(
+              'done-late',
+              DateTime(2024, 8, 15, 23, 59),
+              done,
+              categoryId: 'cat-b',
+            ),
+            task('rejected', DateTime(2024, 8, 15, 12), rejected),
+            task('day-before', DateTime(2024, 8, 14, 23, 59), open),
+            task('next-midnight', DateTime(2024, 8, 16), open),
+            task('no-due', null, open),
+            task(
+              'private',
+              DateTime(2024, 8, 15, 9),
+              open,
+              privateFlag: true,
+            ),
+          ];
+          for (final entry in entries) {
+            await db!.upsertJournalDbEntity(toDbEntity(entry));
+          }
+
+          expect(
+            (await db!.getTasksDueOnAnyStatus(day)).map((t) => t.meta.id),
+            unorderedEquals(['open-midnight', 'done-late', 'private']),
+          );
+
+          await db!.upsertConfigFlag(
+            const ConfigFlag(
+              name: 'private',
+              description: 'Show private entries?',
+              status: false,
+            ),
+          );
+          expect(
+            (await db!.getTasksDueOnAnyStatus(
+              DateTime(2024, 8, 15, 18),
+            )).map((t) => t.meta.id),
+            unorderedEquals(['open-midnight', 'done-late']),
+          );
+        },
+      );
+    });
+
+    test(
+      'getTasksDueOnAnyStatus still answers unpinned when its index is gone',
+      () async {
+        final day = DateTime(2024, 8, 15);
+        await db!.upsertJournalDbEntity(
+          toDbEntity(
+            buildTaskEntry(
+              id: 'due',
+              timestamp: day,
+              status: TaskStatus.open(id: 's', createdAt: day, utcOffset: 0),
+              due: day,
+            ),
+          ),
+        );
+        await db!.customStatement('DROP INDEX idx_journal_tasks_due');
+        // The database is shared by the whole file: put the index back.
+        addTearDown(
+          () => db!.customStatement(
+            'CREATE INDEX idx_journal_tasks_due ON journal(due_at ASC) '
+            "WHERE type = 'Task' AND task = 1 AND deleted = FALSE "
+            'AND due_at IS NOT NULL',
+          ),
+        );
+
+        final tasks = await db!.getTasksDueOnAnyStatus(day);
+
+        expect(tasks.map((t) => t.meta.id), ['due']);
+      },
+    );
+
+    group('getTasksDueOnAnyStatus plan -', () {
+      // The shape `getTasksDueOnAnyStatus` emits, with and without the
+      // private gate: SQLite must prove the pin to the all-status due index
+      // (an unprovable pin is an error), so the read never scans every
+      // task.
+      for (final gated in [false, true]) {
+        test(
+          'reads idx_journal_tasks_due (private gate: $gated)',
+          () async {
+            final plan = await db!
+                .customSelect(
+                  '''
+          EXPLAIN QUERY PLAN
+          SELECT * FROM journal INDEXED BY idx_journal_tasks_due
+          WHERE type = 'Task'
+          AND task = 1
+          AND deleted = FALSE
+          AND task_status != 'REJECTED'
+          AND due_at IS NOT NULL
+          AND due_at >= ?1
+          AND due_at < ?2
+          ${gated ? 'AND private IN (?3) ' : ''}''',
+                  variables: [
+                    drift.Variable<DateTime>(DateTime(2024, 10, 5)),
+                    drift.Variable<DateTime>(DateTime(2024, 10, 6)),
+                    if (gated) const drift.Variable<bool>(false),
+                  ],
+                )
+                .get();
+
+            expect(
+              plan.map((row) => row.read<String>('detail')).join(' '),
+              contains('idx_journal_tasks_due '),
+            );
+          },
+        );
+      }
     });
 
     group('getTasksDueOn -', () {

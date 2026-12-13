@@ -4998,6 +4998,12 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String get dailyOsNextAgendaDueDone => 'Forfalder, færdig';
+
+  @override
+  String get dailyOsNextAgendaDueNotDone => 'Forfalder, ikke færdig';
+
+  @override
   String get dailyOsNextAgendaHideDone => 'Skjul færdige punkter';
 
   @override
@@ -5025,6 +5031,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get dailyOsNextAgendaStateOverdue => 'Forsinket';
+
+  @override
+  String get dailyOsNextAgendaTaskTotals => 'Tid pr. opgave';
 
   @override
   String get dailyOsNextBlockCreateTask => 'Opret en opgave';

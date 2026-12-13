@@ -2356,6 +2356,8 @@
       }
     }
   },
+  "dailyOsNextAgendaDueDone": "Prazo, feito",
+  "dailyOsNextAgendaDueNotDone": "Prazo, por fazer",
   "dailyOsNextAgendaHideDone": "Ocultar itens concluídos",
   "dailyOsNextAgendaLeft": "{count, plural, =0{Faltam {count} · {duration}} one{Falta {count} · {duration}} other{Faltam {count} · {duration}}}",
   "@dailyOsNextAgendaLeft": {
@@ -2381,6 +2383,7 @@
   "dailyOsNextAgendaStateInProgress": "Em andamento",
   "dailyOsNextAgendaStateOpen": "Abrir",
   "dailyOsNextAgendaStateOverdue": "Atrasado",
+  "dailyOsNextAgendaTaskTotals": "Tempo por tarefa",
   "dailyOsNextBlockCreateTask": "Criar uma tarefa",
   "dailyOsNextBlockEditCategoryLabel": "Categoria",
   "dailyOsNextBlockEditFailed": "Não foi possível atualizar o bloco. Tente novamente.",

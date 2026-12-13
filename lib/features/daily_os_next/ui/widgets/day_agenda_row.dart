@@ -1,5 +1,4 @@
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
-import 'package:lotti/features/daily_os_next/ui/category_color.dart';
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/editable_title.dart';
@@ -191,19 +190,10 @@ class DayAgendaRow extends StatelessWidget {
               size: tokens.typography.size.caption,
               color: tokens.colors.text.mediumEmphasis,
             )
-          // The dot names its category, to a pointer and to a screen reader.
-          : Tooltip(
-              message: item.category.name,
-              child: SizedBox.square(
-                key: const Key('daily_os_agenda_row_dot'),
-                dimension: tokens.spacing.step2,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: categoryColorFromHex(item.category.colorHex),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
+          : DayCategoryDot(
+              key: const Key('daily_os_agenda_row_dot'),
+              colorHex: item.category.colorHex,
+              name: item.category.name,
             ),
       trailing: estimate == null && !_isTaskLinked
           ? null

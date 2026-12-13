@@ -2119,6 +2119,8 @@
       }
     }
   },
+  "dailyOsNextAgendaDueDone": "Scadente, finalizate",
+  "dailyOsNextAgendaDueNotDone": "Scadente, nefinalizate",
   "dailyOsNextAgendaHideDone": "Ascundeți elementele finalizate",
   "dailyOsNextAgendaLeft": "{count, plural, one{Rămâne {count} · {duration}} few{Rămân {count} · {duration}} other{Rămân {count} · {duration}}}",
   "@dailyOsNextAgendaLeft": {
@@ -2144,6 +2146,7 @@
   "dailyOsNextAgendaStateInProgress": "În progres",
   "dailyOsNextAgendaStateOpen": "Deschis",
   "dailyOsNextAgendaStateOverdue": "Întârziat",
+  "dailyOsNextAgendaTaskTotals": "Timp pe sarcină",
   "dailyOsNextBlockCreateTask": "Creați o sarcină",
   "dailyOsNextBlockEditCategoryLabel": "Categorie",
   "dailyOsNextBlockEditFailed": "Blocul nu a putut fi actualizat — încercați din nou.",

@@ -2126,6 +2126,8 @@
       }
     }
   },
+  "dailyOsNextAgendaDueDone": "K termínu, hotové",
+  "dailyOsNextAgendaDueNotDone": "K termínu, nehotové",
   "dailyOsNextAgendaHideDone": "Skrýt hotové položky",
   "dailyOsNextAgendaLeft": "{count, plural, one{Zbývá {count} · {duration}} few{Zbývají {count} · {duration}} other{Zbývá {count} · {duration}}}",
   "@dailyOsNextAgendaLeft": {
@@ -2151,6 +2153,7 @@
   "dailyOsNextAgendaStateInProgress": "Probíhá",
   "dailyOsNextAgendaStateOpen": "Otevřené",
   "dailyOsNextAgendaStateOverdue": "Po termínu",
+  "dailyOsNextAgendaTaskTotals": "Čas podle úkolů",
   "dailyOsNextBlockCreateTask": "Vytvořit úkol",
   "dailyOsNextBlockEditCategoryLabel": "Kategorie",
   "dailyOsNextBlockEditFailed": "Blok se nepodařilo upravit — zkus to znovu.",

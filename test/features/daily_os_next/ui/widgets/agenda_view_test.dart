@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
+import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/agenda_view.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
@@ -723,7 +724,7 @@ void main() {
 
     testWidgets(
       'a day without a plan keeps the Plan header over its row and the '
-      "day's tracked time under it",
+      "day's time per task under it, never the session list",
       (tester) async {
         final start = DateTime(2026, 5, 26, 9);
         await tester.pumpWidget(
@@ -740,6 +741,7 @@ void main() {
                   type: TimeBlockType.manual,
                   state: TimeBlockState.completed,
                   category: _category,
+                  taskId: 't-walk',
                 ),
               ],
             ),
@@ -750,16 +752,18 @@ void main() {
 
         final header = find.text(messages.dailyOsNextTimelinePlanned);
         final row = find.text(messages.dailyOsNextAgendaNoPlanTitle);
-        final tracked = find.byType(TimeSpentCard);
+        final tracked = find.byKey(const Key('daily_os_task_totals_card'));
         expect(header, findsOneWidget);
         expect(tracked, findsOneWidget);
+        // The session-by-session list is the Activity tab's.
+        expect(find.byType(TimeSpentCard), findsNothing);
         expect(top(header), lessThan(top(row)));
         expect(top(row), lessThan(top(tracked)));
         expect(find.text('Walk'), findsOneWidget);
       },
     );
 
-    testWidgets('a day without a plan or tracked time has no Today so far', (
+    testWidgets('a day without a plan or tracked time has no time per task', (
       tester,
     ) async {
       await tester.pumpWidget(
@@ -771,7 +775,39 @@ void main() {
         ),
       );
 
-      expect(find.byType(TimeSpentCard), findsNothing);
+      expect(find.byKey(const Key('daily_os_task_totals_card')), findsNothing);
+    });
+
+    testWidgets('the tasks due on the shown day follow the plan', (
+      tester,
+    ) async {
+      DateTime? asked;
+      await tester.pumpWidget(
+        _wrap(
+          AgendaView(draft: _draft()),
+          overrides: [
+            dayDueTasksProvider.overrideWith((ref, date) async {
+              asked = date;
+              return (
+                notDone: [
+                  TestTaskFactory.create(id: 'due-1', title: 'File taxes'),
+                ],
+                done: const <Task>[],
+              );
+            }),
+          ],
+        ),
+      );
+      await tester.pump();
+      final messages = tester.element(find.byType(AgendaView)).messages;
+      double top(Finder f) => tester.getTopLeft(f).dy;
+
+      expect(asked, DateTime(2026, 5, 26));
+      final planned = find.text('Complete client animation');
+      final due = find.text(messages.dailyOsNextAgendaDueNotDone);
+      expect(due, findsOneWidget);
+      expect(find.text('File taxes'), findsOneWidget);
+      expect(top(planned), lessThan(top(due)));
     });
 
     testWidgets('without a way to check in, the row is not a button', (
@@ -818,8 +854,11 @@ void main() {
         // the row only says there is no plan.
         expect(find.byType(DayRowScaffold), findsOneWidget);
         expect(find.byType(DayAgendaRow), findsNothing);
-        // No tracked time -> no TimeSpentCard either.
-        expect(find.byType(TimeSpentCard), findsNothing);
+        // No tracked time -> no time per task either.
+        expect(
+          find.byKey(const Key('daily_os_task_totals_card')),
+          findsNothing,
+        );
 
         // With a real (if empty) plan the no-plan copy would be a lie.
         await tester.pumpWidget(_wrap(AgendaView(draft: draft)));

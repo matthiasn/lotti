@@ -110,6 +110,14 @@ WHERE type = 'Task'
   AND task = 1
   AND deleted = FALSE
   AND task_status NOT IN ('DONE', 'REJECTED');
+-- Every task with a due date, whatever its status: the Daily OS agenda reads
+-- one day's due tasks, done ones included (`getTasksDueOnAnyStatus`), which
+-- the open-only partial above cannot serve.
+CREATE INDEX idx_journal_tasks_due ON journal(due_at ASC)
+WHERE type = 'Task'
+  AND task = 1
+  AND deleted = FALSE
+  AND due_at IS NOT NULL;
 -- Covers `countInProgressTasks` and any other global task-status counts.
 -- task_status leads because queries filter it; private trails because it is
 -- small-cardinality. Both task signals (`type = 'Task'` and `task = 1`) are

@@ -278,8 +278,8 @@ WHERE type = 'Task'
         addTearDown(db.close);
         await db.customSelect('PRAGMA user_version').get();
 
-        // v47, v51 and v52 each declare one new index; nothing that already
-        // existed is touched.
+        // v47, v51, v52 and v54 each declare one new index; nothing that
+        // already existed is touched.
         expect(
           DevLogger.capturedLogs.where(
             (line) =>
@@ -296,6 +296,7 @@ WHERE type = 'Task'
           unorderedEquals([
             'idx_journal_checklist_item_home',
             'idx_journal_quant_latest',
+            'idx_journal_tasks_due',
             'idx_speech_dictionary_entries_deleted_term',
           ]),
         );

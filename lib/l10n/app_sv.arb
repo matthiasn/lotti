@@ -2357,6 +2357,8 @@
       }
     }
   },
+  "dailyOsNextAgendaDueDone": "Förfaller, klart",
+  "dailyOsNextAgendaDueNotDone": "Förfaller, inte klart",
   "dailyOsNextAgendaHideDone": "Dölj klara punkter",
   "dailyOsNextAgendaLeft": "{count} kvar · {duration}",
   "@dailyOsNextAgendaLeft": {
@@ -2382,6 +2384,7 @@
   "dailyOsNextAgendaStateInProgress": "Pågående",
   "dailyOsNextAgendaStateOpen": "Öppet",
   "dailyOsNextAgendaStateOverdue": "Försenad",
+  "dailyOsNextAgendaTaskTotals": "Tid per uppgift",
   "dailyOsNextBlockCreateTask": "Skapa en uppgift",
   "dailyOsNextBlockEditCategoryLabel": "Kategori",
   "dailyOsNextBlockEditFailed": "Kunde inte uppdatera blocket — försök igen.",

@@ -37,6 +37,12 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   and a strip of the week's seven days under it picks another day; a swipe
   pages a week. Under them, on every tab, one sentence says what the day holds
   and what is next, over a thin line showing how full it is by category.
+- **Shows what each day had due.** The Agenda lists every task due on the
+  shown day, from every category — not done first, then done, each by
+  priority. On a day gone by the ones still open say they are overdue; a day
+  ahead shows what falls due on it. Under them, the day's recorded time adds
+  up per task, each row opening its task; Activity keeps the session-by-session
+  list.
 - **Briefs the day aloud.** With the companion on, she sits in the Day header;
   tap her and she says how many blocks are planned, what is next, the longest
   block and the time still free — from the plan alone, with the on-device

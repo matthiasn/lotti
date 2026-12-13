@@ -4980,6 +4980,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get dailyOsNextAgendaDueDone => 'Due, done';
+
+  @override
+  String get dailyOsNextAgendaDueNotDone => 'Due, not done';
+
+  @override
   String get dailyOsNextAgendaHideDone => 'Hide finished items';
 
   @override
@@ -5007,6 +5013,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dailyOsNextAgendaStateOverdue => 'Overdue';
+
+  @override
+  String get dailyOsNextAgendaTaskTotals => 'Time per task';
 
   @override
   String get dailyOsNextBlockCreateTask => 'Create a task';

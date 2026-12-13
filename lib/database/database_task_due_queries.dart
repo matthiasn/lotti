@@ -33,6 +33,46 @@ mixin _JournalDbTaskDueQueries on _$JournalDb, _JournalDbConfigFlags {
     );
   }
 
+  /// Returns every task due on [date]'s local day, whatever its status, from
+  /// every category — done ones included, rejected ones left out. Unlike
+  /// [getTasksDueOn] this is not limited to open tasks: the Daily OS agenda
+  /// shows what a day had due and which of it got done.
+  Future<List<Task>> getTasksDueOnAnyStatus(DateTime date) async {
+    final privateStatuses = await _visiblePrivateStatuses();
+    final rows = await _pinnedToIndex('idx_journal_tasks_due', (indexedBy) {
+      final variables = <Variable<Object>>[
+        Variable<DateTime>(DateTime(date.year, date.month, date.day)),
+        Variable<DateTime>(DateTime(date.year, date.month, date.day + 1)),
+      ];
+      final buffer = StringBuffer()
+        ..write('SELECT * FROM journal ')
+        ..write(indexedBy != null ? 'INDEXED BY $indexedBy ' : '')
+        ..write("WHERE type = 'Task' ")
+        ..write('AND task = 1 ')
+        ..write('AND deleted = FALSE ')
+        ..write("AND task_status != 'REJECTED' ")
+        // The partial index's own predicate, so the pin can be proven.
+        ..write('AND due_at IS NOT NULL ')
+        ..write('AND due_at >= ?1 ')
+        ..write('AND due_at < ?2 ');
+      if (!_matchesAllPrivateStates(privateStatuses)) {
+        buffer.write('AND private IN (');
+        for (var i = 0; i < privateStatuses.length; i++) {
+          if (i > 0) buffer.write(', ');
+          variables.add(Variable<bool>(privateStatuses[i]));
+          buffer.write('?${variables.length}');
+        }
+        buffer.write(') ');
+      }
+      return customSelect(
+        buffer.toString(),
+        variables: variables,
+        readsFrom: {journal},
+      ).asyncMap(journal.mapFromRow).get();
+    });
+    return rows.map(fromDbEntity).whereType<Task>().toList(growable: false);
+  }
+
   /// Ids of the open tasks [filter] admits on [now]'s local day: due today
   /// for [TaskDueFilter.dueToday], due on an earlier day for
   /// [TaskDueFilter.overdue].
@@ -303,15 +343,23 @@ mixin _JournalDbTaskDueQueries on _$JournalDb, _JournalDbConfigFlags {
       ).asyncMap(journal.mapFromRow).get();
     }
 
+    return _pinnedToIndex('idx_journal_tasks_due_open', runQuery);
+  }
+
+  /// Runs [query] pinned to [index] with `INDEXED BY`, since without
+  /// statistics the planner prefers the broad `idx_journal_browse`. When
+  /// SQLite rejects the pin — "no query solution" (it cannot be proven) or
+  /// "no such index" (it is missing) — logs it and runs [query] unpinned.
+  /// Drift may wrap `SqliteException` when running in a background isolate,
+  /// so the printed message is matched as well as the type. The index
+  /// reconcile that ends every upgrade recreates a missing index.
+  Future<T> _pinnedToIndex<T>(
+    String index,
+    Future<T> Function(String? indexedBy) query,
+  ) async {
     try {
-      return await runQuery('idx_journal_tasks_due_open');
+      return await query(index);
     } catch (e, stack) {
-      // Fall back on any SQLITE_ERROR from the pinned query. Covers both
-      // "no query solution" (pin can't be proven) and "no such index"
-      // (partial missing). Drift may wrap `SqliteException` when running
-      // in a background isolate, so match on the printed message as well
-      // as the type. `beforeOpen` self-heals the partial index on next
-      // launch.
       final isSqliteError =
           (e is SqliteException && e.resultCode == 1) ||
           e.toString().contains('SqliteException(1)');
@@ -319,14 +367,13 @@ mixin _JournalDbTaskDueQueries on _$JournalDb, _JournalDbConfigFlags {
       DevLogger.error(
         name: 'JournalDb',
         message:
-            '_selectTasksDue INDEXED BY rejected by SQLite — falling back '
-            'to unpinned query. The v41 column-keyed index should always '
-            'resolve, so this likely means the migration did not complete '
-            'on this device.',
+            'INDEXED BY $index rejected by SQLite — falling back to an '
+            'unpinned query. The index should always resolve, so this '
+            'likely means a migration did not complete on this device.',
         error: e,
         stackTrace: stack,
       );
-      return runQuery(null);
+      return query(null);
     }
   }
 

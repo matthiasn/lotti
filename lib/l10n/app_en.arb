@@ -3435,6 +3435,14 @@
       }
     }
   },
+  "dailyOsNextAgendaDueDone": "Due, done",
+  "@dailyOsNextAgendaDueDone": {
+    "description": "Daily OS agenda: heading over the tasks due on the shown day that are done."
+  },
+  "dailyOsNextAgendaDueNotDone": "Due, not done",
+  "@dailyOsNextAgendaDueNotDone": {
+    "description": "Daily OS agenda: heading over the tasks due on the shown day that are not done yet."
+  },
   "dailyOsNextAgendaHideDone": "Hide finished items",
   "dailyOsNextAgendaLeft": "{count} left · {duration}",
   "@dailyOsNextAgendaLeft": {
@@ -3460,6 +3468,10 @@
   "dailyOsNextAgendaStateInProgress": "In progress",
   "dailyOsNextAgendaStateOpen": "Open",
   "dailyOsNextAgendaStateOverdue": "Overdue",
+  "dailyOsNextAgendaTaskTotals": "Time per task",
+  "@dailyOsNextAgendaTaskTotals": {
+    "description": "Daily OS agenda: heading over the day's recorded time summed per task."
+  },
   "dailyOsNextBlockCreateTask": "Create a task",
   "dailyOsNextBlockEditCategoryLabel": "Category",
   "dailyOsNextBlockEditFailed": "Couldn't update the block — try again.",

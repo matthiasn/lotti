@@ -28,6 +28,7 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/task.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/knowledge/agent_knowledge_providers.dart';
@@ -55,7 +56,6 @@ import 'package:lotti/features/daily_os_next/ui/widgets/day_planner_chat_pane.da
 import 'package:lotti/features/daily_os_next/ui/widgets/day_timeline.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_week_strip.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/sidebar_calendar.dart';
-import 'package:lotti/features/daily_os_next/ui/widgets/time_spent_card.dart';
 import 'package:lotti/features/design_system/components/navigation/desktop_navigation_sidebar.dart';
 import 'package:lotti/features/design_system/components/time_pickers/design_system_picker_wheels.dart';
 import 'package:lotti/features/design_system/theme/design_system_theme.dart';
@@ -1283,6 +1283,35 @@ void main() {
         _ => entity,
       };
     });
+    // What the day had due, from three categories: two tasks still open,
+    // one done.
+    when(() => mocks.journalDb.getTasksDueOnAnyStatus(any())).thenAnswer(
+      (_) async => [
+        for (final (id, priority, done) in [
+          (manualPenguinPassengerTaskId, TaskPriority.p0Urgent, false),
+          (manualSardineCargoTaskId, TaskPriority.p1High, false),
+          (manualLaunchReviewTaskId, TaskPriority.p2Medium, true),
+        ])
+          if (_manualWorld.entityById(id) case final Task task)
+            task.copyWith(
+              data: task.data.copyWith(
+                priority: priority,
+                due: _day,
+                status: done
+                    ? TaskStatus.done(
+                        id: 'due-$id',
+                        createdAt: _at(11),
+                        utcOffset: 0,
+                      )
+                    : TaskStatus.open(
+                        id: 'due-$id',
+                        createdAt: _at(8),
+                        utcOffset: 0,
+                      ),
+              ),
+            ),
+      ],
+    );
     final humanMaintenance = _manualWorld.category.copyWith(
       id: _health.id,
       name: _health.name,
@@ -1677,13 +1706,16 @@ void main() {
               _expectAgendaRows(tester);
             case _RedesignSurface.agendaNoPlan:
               await _switchToAgendaView(tester);
-              // The Agenda's one row starts the check-in, and the day's
-              // tracked time follows it.
+              // The Agenda's one row starts the check-in; the day's due
+              // tasks and its time per task follow it.
               expect(
                 find.byKey(const Key('daily_os_agenda_start_check_in')),
                 findsOneWidget,
               );
-              expect(find.byType(TimeSpentCard), findsOneWidget);
+              expect(
+                find.byKey(const Key('daily_os_task_totals_card')),
+                findsOneWidget,
+              );
             case _RedesignSurface.day:
               await _switchToDayView(tester);
               expect(find.byType(DayTimeline), findsOneWidget);

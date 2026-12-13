@@ -2119,6 +2119,8 @@
       }
     }
   },
+  "dailyOsNextAgendaDueDone": "À échéance, fait",
+  "dailyOsNextAgendaDueNotDone": "À échéance, pas fait",
   "dailyOsNextAgendaHideDone": "Masquer les éléments terminés",
   "dailyOsNextAgendaLeft": "{count, plural, one{{count} restant · {duration}} other{{count} restants · {duration}}}",
   "@dailyOsNextAgendaLeft": {
@@ -2144,6 +2146,7 @@
   "dailyOsNextAgendaStateInProgress": "En cours",
   "dailyOsNextAgendaStateOpen": "Ouvert",
   "dailyOsNextAgendaStateOverdue": "En retard",
+  "dailyOsNextAgendaTaskTotals": "Temps par tâche",
   "dailyOsNextBlockCreateTask": "Créer une tâche",
   "dailyOsNextBlockEditCategoryLabel": "Catégorie",
   "dailyOsNextBlockEditFailed": "Impossible de mettre à jour le bloc — réessaie.",

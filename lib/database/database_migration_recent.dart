@@ -359,6 +359,9 @@ CREATE TABLE config_flags_v48 (
       // older copy of a retyped link cannot come back at its old triple.
       await m.createTable(entryLinkLosses);
     }
+    // v54 declares idx_journal_tasks_due, the all-status due-date index the
+    // Daily OS agenda reads; the index reconcile that ends every upgrade
+    // creates it, so no step is needed.
   }
 
   /// v50: one conflict row per concurrent version of an entry (ADR 0092).

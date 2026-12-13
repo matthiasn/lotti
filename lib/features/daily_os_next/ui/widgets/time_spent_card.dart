@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
-import 'package:lotti/features/daily_os_next/ui/category_color.dart';
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_section_header.dart';
@@ -198,18 +197,9 @@ class _TimeSpentRow extends ConsumerWidget {
               size: tokens.typography.size.caption,
               color: tokens.colors.text.mediumEmphasis,
             )
-          // The dot names its category, to a pointer and to a screen reader.
-          : Tooltip(
-              message: category.name,
-              child: SizedBox.square(
-                dimension: tokens.spacing.step2,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: categoryColorFromHex(category.colorHex),
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
+          : DayCategoryDot(
+              colorHex: category.colorHex,
+              name: category.name,
             ),
       trailing: DayRowTrailing(
         figure: formatMinutesCompact(block.duration.inMinutes),

@@ -2119,6 +2119,8 @@
       }
     }
   },
+  "dailyOsNextAgendaDueDone": "Vence, hecho",
+  "dailyOsNextAgendaDueNotDone": "Vence, sin hacer",
   "dailyOsNextAgendaHideDone": "Ocultar elementos hechos",
   "dailyOsNextAgendaLeft": "{count, plural, one{Queda {count} · {duration}} other{Quedan {count} · {duration}}}",
   "@dailyOsNextAgendaLeft": {
@@ -2144,6 +2146,7 @@
   "dailyOsNextAgendaStateInProgress": "En curso",
   "dailyOsNextAgendaStateOpen": "Abierto",
   "dailyOsNextAgendaStateOverdue": "Atrasado",
+  "dailyOsNextAgendaTaskTotals": "Tiempo por tarea",
   "dailyOsNextBlockCreateTask": "Crear una tarea",
   "dailyOsNextBlockEditCategoryLabel": "Categoría",
   "dailyOsNextBlockEditFailed": "No se pudo actualizar el bloque — inténtalo de nuevo.",

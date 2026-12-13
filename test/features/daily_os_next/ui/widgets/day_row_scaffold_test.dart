@@ -340,4 +340,46 @@ void main() {
       expect(find.byType(Text), findsNothing);
     });
   });
+
+  group('DayCategoryDot', () {
+    testWidgets('a step2 circle in the category colour, named by a tooltip', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(
+          const Center(
+            child: DayCategoryDot(colorHex: '#E879F9', name: 'Home'),
+          ),
+        ),
+      );
+      final tokens = tester.element(find.byType(DayCategoryDot)).designTokens;
+
+      expect(
+        tester.getSize(find.byType(DayCategoryDot)),
+        Size.square(tokens.spacing.step2),
+      );
+      final decoration =
+          tester.widget<DecoratedBox>(find.byType(DecoratedBox)).decoration
+              as BoxDecoration;
+      expect(decoration.shape, BoxShape.circle);
+      expect(decoration.color, const Color(0xFFE879F9));
+      expect(tester.widget<Tooltip>(find.byType(Tooltip)).message, 'Home');
+    });
+
+    testWidgets('without a name it has no tooltip; a bad colour is grey', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(
+          const Center(child: DayCategoryDot(colorHex: '')),
+        ),
+      );
+
+      expect(find.byType(Tooltip), findsNothing);
+      final decoration =
+          tester.widget<DecoratedBox>(find.byType(DecoratedBox)).decoration
+              as BoxDecoration;
+      expect(decoration.color, Colors.grey);
+    });
+  });
 }
