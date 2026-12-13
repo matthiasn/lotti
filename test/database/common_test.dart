@@ -103,38 +103,32 @@ void main() {
       await cleanupTestDirectoryWithGetIt(testDir);
     });
 
-    test('returns correct file path', () async {
-      const dbFileName = 'test_db.sqlite';
-      final file = await getDatabaseFile(dbFileName);
+    for (final name in [
+      'test_db.sqlite',
+      'my database.db',
+      'test.db',
+      'my_custom_db.sqlite3',
+      p.join('archive', 'test.db'),
+    ]) {
+      test('resolves $name under the profile without creating it', () async {
+        final file = await getDatabaseFile(name);
 
-      expect(file.path, equals(p.join(testDir.path, dbFileName)));
-    });
+        expect(file.path, p.join(testDir.path, name));
+        expect(p.isAbsolute(file.path), isTrue);
+        expect(file.existsSync(), isFalse);
+        expect(await testDir.list().toList(), isEmpty);
+      });
+    }
 
-    test('file name is properly joined to path', () async {
-      const dbFileName = 'my_database.db';
-      final file = await getDatabaseFile(dbFileName);
+    test('resolving an existing file leaves its contents intact', () async {
+      final existing = File(p.join(testDir.path, 'test.db'));
+      const bytes = [0, 42, 255];
+      await existing.writeAsBytes(bytes);
 
-      expect(file.path, contains(testDir.path));
-      expect(file.path, contains(dbFileName));
-      expect(p.basename(file.path), equals(dbFileName));
-    });
-
-    test('works with different file names', () async {
-      final fileNames = [
-        'test1.sqlite',
-        'test2.db',
-        'my_custom_db.sqlite3',
-      ];
-
-      for (final fileName in fileNames) {
-        final file = await getDatabaseFile(fileName);
-        expect(p.basename(file.path), equals(fileName));
-      }
-    });
-
-    test('returns File object', () async {
       final file = await getDatabaseFile('test.db');
-      expect(file, isA<File>());
+
+      expect(file.path, existing.path);
+      expect(await file.readAsBytes(), bytes);
     });
   });
 
@@ -694,43 +688,6 @@ void main() {
         }
       },
     );
-  });
-
-  group('File Path Construction Tests', () {
-    late Directory testDir;
-
-    setUp(() {
-      testDir = setupTestDirectory();
-      setupTestDirectoryWithGetIt(testDir);
-    });
-
-    tearDown(() async {
-      await cleanupTestDirectoryWithGetIt(testDir);
-    });
-
-    test('handles paths with spaces', () async {
-      // This tests that path joining works correctly
-      const fileName = 'my database.sqlite';
-      final file = await getDatabaseFile(fileName);
-
-      expect(p.basename(file.path), equals(fileName));
-    });
-
-    test('handles relative path components correctly', () async {
-      const fileName = 'test.db';
-      final file = await getDatabaseFile(fileName);
-
-      // Should be an absolute path
-      expect(p.isAbsolute(file.path), isTrue);
-    });
-
-    test('uses correct path separator for platform', () async {
-      const fileName = 'test.db';
-      final file = await getDatabaseFile(fileName);
-
-      // The path should use the platform's separator
-      expect(file.path, contains(Platform.pathSeparator));
-    });
   });
 
   group('DevLogger error handling', () {

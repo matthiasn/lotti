@@ -10,21 +10,22 @@ import 'package:mocktail/mocktail.dart';
 import '../helpers/package_info.dart';
 import '../mocks/mocks.dart';
 
-/// The plugin's in-memory keystore writes with `data[key] = value`; this map
-/// refuses writes the way a keychain answering -34018 does: every write while
-/// [refusingAll] is set, and otherwise any write of a value in [refused].
+/// The plugin writes with `data[key] = value`. Each rejected value carries
+/// its own error so a failed restoration is distinguishable from the write.
 class _RefusingKeystore extends MapBase<String, String> {
   final _values = <String, String>{};
-  final refused = <String>{};
-  bool refusingAll = false;
+  final refusals = <String, Exception>{};
+  bool rejectOverwrites = false;
 
   @override
   String? operator [](Object? key) => _values[key];
 
   @override
   void operator []=(String key, String value) {
-    if (refusingAll || refused.contains(value)) {
-      throw Exception('-34018: A required entitlement is not present');
+    final failure = refusals[value];
+    if (failure != null) throw failure;
+    if (rejectOverwrites && _values.containsKey(key)) {
+      throw StateError('Delete the existing entry before replacing it');
     }
     _values[key] = value;
   }
@@ -195,15 +196,19 @@ void main() {
     SecureStorage storage({bool singleBundle = false}) =>
         SecureStorage(singleBundle: singleBundle, logging: logging);
 
-    Future<void> refusedWrite(SecureStorage s, String value) => expectLater(
-      s.write(key: 'github', value: value),
-      throwsException,
-    );
+    Future<void> refusedWrite(SecureStorage s, String value) {
+      final writeError = Exception(
+        '-34018: A required entitlement is not present',
+      );
+      keystore.refusals[value] = writeError;
+      return expectLater(
+        s.write(key: 'github', value: value),
+        throwsA(same(writeError)),
+      );
+    }
 
     test('a new key: throws, and nothing is read back or stored', () async {
       final s = storage();
-      keystore.refused.add('ghp_refused');
-
       await refusedWrite(s, 'ghp_refused');
 
       expect(await s.read(key: 'github'), isNull);
@@ -216,8 +221,6 @@ void main() {
         keystore['github'] = 'ghp_old';
         final s = storage();
         expect(await s.read(key: 'github'), 'ghp_old');
-        keystore.refused.add('ghp_refused');
-
         await refusedWrite(s, 'ghp_refused');
 
         expect(await s.read(key: 'github'), 'ghp_old');
@@ -228,8 +231,6 @@ void main() {
     test('over a value never read here: the stored one is put back', () async {
       keystore['github'] = 'ghp_old';
       final s = storage();
-      keystore.refused.add('ghp_refused');
-
       await refusedWrite(s, 'ghp_refused');
 
       expect(keystore['github'], 'ghp_old');
@@ -241,17 +242,18 @@ void main() {
       keystore['github'] = 'ghp_old';
       final s = storage();
       expect(await s.read(key: 'github'), 'ghp_old');
-      keystore.refusingAll = true;
+      final restoreError = Exception('restore denied');
+      keystore.refusals['ghp_old'] = restoreError;
 
       await refusedWrite(s, 'ghp_refused');
 
-      keystore.refusingAll = false;
+      expect(keystore, isEmpty);
       expect(await s.read(key: 'github'), isNull);
       verify(
         () => logging.error(
           LogDomain.persistence,
-          any(),
-          stackTrace: any(named: 'stackTrace'),
+          restoreError,
+          stackTrace: any(named: 'stackTrace', that: isNotNull),
           subDomain: 'secureStorage.restore',
           message: any(named: 'message'),
         ),
@@ -274,8 +276,6 @@ void main() {
         'value back', () async {
       final s = storage(singleBundle: true);
       await s.write(key: 'matrix', value: 'config');
-      keystore.refused.add('ghp_refused');
-
       await refusedWrite(s, 'ghp_refused');
 
       await s.write(key: 'other', value: 'value');
@@ -315,25 +315,42 @@ void main() {
       },
     );
 
-    test('deleting a non-existent key does not throw', () async {
-      final storage = SecureStorage();
+    for (final exists in [true, false]) {
+      test(
+        'deleting a ${exists ? 'stored' : 'missing'} key preserves other entries',
+        () async {
+          final backend = {
+            'keep': 'untouched',
+            if (exists) 'remove': 'old',
+          };
+          FlutterSecureStorage.setMockInitialValues(backend);
+          final storage = SecureStorage(singleBundle: false);
+          expect(await storage.read(key: 'keep'), 'untouched');
 
-      await expectLater(
-        () => storage.delete(key: 'ghost_key'),
-        returnsNormally,
+          await storage.delete(key: 'remove');
+
+          expect(backend, {'keep': 'untouched'});
+          expect(await storage.read(key: 'remove'), isNull);
+          expect(await storage.read(key: 'keep'), 'untouched');
+        },
       );
-    });
+    }
 
-    test('write internally calls delete before writing', () async {
-      // The implementation calls delete(key) before writing the new value to
-      // ensure the old entry is removed.  Verify the round-trip is consistent.
-      FlutterSecureStorage.setMockInitialValues({'seq_key': 'old'});
-      final storage = SecureStorage();
+    test(
+      'replaces an unread key on a backend that rejects overwrites',
+      () async {
+        final backend = _RefusingKeystore()
+          ..['seq_key'] = 'old'
+          ..rejectOverwrites = true;
+        FlutterSecureStorage.setMockInitialValues(backend);
+        final storage = SecureStorage(singleBundle: false);
 
-      await storage.write(key: 'seq_key', value: 'new');
+        await storage.write(key: 'seq_key', value: 'new');
 
-      expect(await storage.read(key: 'seq_key'), 'new');
-    });
+        expect(backend['seq_key'], 'new');
+        expect(await storage.read(key: 'seq_key'), 'new');
+      },
+    );
   });
 
   group('SecureStorage on a single-bundle keystore (#4789)', () {
@@ -391,6 +408,25 @@ void main() {
       final fresh = bundled();
       expect(await fresh.read(key: 'github_account:active'), matrixConfig);
       expect(await fresh.read(key: 'github_account:guest'), '{"token":null}');
+    });
+
+    test('retries an interrupted migration on the next access', () async {
+      final failure = Exception('keyring locked');
+      final encoded = base64Url.encode(utf8.encode(matrixConfig));
+      final backend = _RefusingKeystore()
+        ..['matrix'] = matrixConfig
+        ..['plain'] = 'value'
+        ..refusals['${SecureStorage.encodedPrefix}$encoded'] = failure;
+      FlutterSecureStorage.setMockInitialValues(backend);
+      final storage = bundled();
+
+      await expectLater(storage.read(key: 'plain'), throwsA(same(failure)));
+      expect(backend['matrix'], matrixConfig);
+      backend.refusals.clear();
+
+      expect(await storage.read(key: 'plain'), 'value');
+      expect(backend['matrix'], startsWith(SecureStorage.encodedPrefix));
+      expect(await bundled().read(key: 'matrix'), matrixConfig);
     });
 
     test('encodes a value that itself starts with the prefix, so it reads '

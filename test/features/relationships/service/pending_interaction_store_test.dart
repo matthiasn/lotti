@@ -18,6 +18,12 @@ void main() {
   /// with the wall clock.
   final now = DateTime.utc(2026, 8, 17, 12);
 
+  final call = (
+    relationshipId: 'anna',
+    interactionType: CheckInInteractionType.call,
+    startedAt: now,
+  );
+
   setUp(() {
     settingsDb = SettingsDb(inMemoryDatabase: true);
     store = PendingInteractionStore(settingsDb: settingsDb);
@@ -109,33 +115,17 @@ void main() {
   });
 
   group('read — expiry', () {
-    test('offers a marker from just inside the window', () async {
-      await withClock(Clock.fixed(now), () async {
-        await store.remember(
-          relationshipId: 'anna',
-          interactionType: CheckInInteractionType.call,
-        );
-      });
+    test('a read just before six hours does not extend the expiry', () async {
+      await store.put(call);
+      final expiry = now.add(const Duration(hours: 6));
+      final justInside = expiry.subtract(const Duration(microseconds: 1));
 
-      final justInside = now.add(
-        pendingInteractionTtl - const Duration(minutes: 1),
+      expect(await withClock(Clock.fixed(justInside), store.read), call);
+      expect(await withClock(Clock.fixed(expiry), store.read), isNull);
+      expect(
+        await settingsDb.loadSettingsItems([pendingInteractionKey]),
+        isEmpty,
       );
-      final pending = await withClock(Clock.fixed(justInside), store.read);
-
-      expect(pending, isNotNull);
-    });
-
-    test('drops a marker exactly at the window edge', () async {
-      await withClock(Clock.fixed(now), () async {
-        await store.remember(
-          relationshipId: 'anna',
-          interactionType: CheckInInteractionType.call,
-        );
-      });
-
-      final atEdge = now.add(pendingInteractionTtl);
-
-      expect(await withClock(Clock.fixed(atEdge), store.read), isNull);
     });
 
     test('drops a call from yesterday rather than greeting the user with a '
@@ -261,20 +251,29 @@ void main() {
       },
     );
 
-    test('is safe to call when there is nothing to clear', () async {
-      await expectLater(store.clear(), completes);
-    });
+    test(
+      'clearing an absent marker leaves unrelated settings intact',
+      () async {
+        const other = 'RELATIONSHIP_PENDING_INTERACTION_HINT';
+        await settingsDb.saveSettingsItem(other, 'keep');
+
+        await store.clear();
+
+        expect(await settingsDb.itemsWithKeyPrefix(''), {other: 'keep'});
+      },
+    );
   });
 
   group('production wiring', () {
     setUp(() {
-      if (getIt.isRegistered<SettingsDb>()) getIt.unregister<SettingsDb>();
-      getIt.registerSingleton<SettingsDb>(settingsDb);
+      getIt.pushNewScope(
+        init: (scope) => scope.registerSingleton<SettingsDb>(settingsDb),
+      );
     });
 
-    tearDown(() => getIt.unregister<SettingsDb>());
+    tearDown(getIt.popScope);
 
-    test('resolves its database from getIt when none is injected', () async {
+    test('the default store writes the persisted marker format', () async {
       await withClock(Clock.fixed(now), () async {
         await PendingInteractionStore().remember(
           relationshipId: 'anna',
@@ -282,13 +281,15 @@ void main() {
         );
       });
 
-      expect(
-        await settingsDb.itemByKey(pendingInteractionKey),
-        isNotNull,
-        reason:
-            'the default constructor must reach the same settings db the '
-            'rest of the app writes to',
-      );
+      // The next app version must be able to find a marker left by this one.
+      final row = (await settingsDb.loadSettingsItems([
+        'RELATIONSHIP_PENDING_INTERACTION',
+      ])).single;
+      expect(jsonDecode(row.value), {
+        'relationshipId': 'anna',
+        'interactionType': 'call',
+        'startedAt': now.toIso8601String(),
+      });
     });
 
     group('claiming the marker through another door', () {
@@ -339,20 +340,24 @@ void main() {
       test('claims are exclusive: two landing together get one marker '
           'between them, so one call opens one composer', () async {
         final (:container, :store) = build();
-        await store.remember(
-          relationshipId: 'anna',
-          interactionType: CheckInInteractionType.call,
-        );
+        await store.put(call);
         final claims = container.read(
           pendingInteractionClaimsProvider.notifier,
         );
 
-        final results = await Future.wait([
-          claims.claimFor('anna'),
-          claims.claimFor('anna'),
-        ]);
+        final results = await withClock(
+          Clock.fixed(now),
+          () => Future.wait([
+            claims.claimFor('anna'),
+            claims.claimFor('anna'),
+          ]),
+        );
 
-        expect(results.nonNulls, hasLength(1));
+        expect(results, [call, null]);
+        expect(
+          await settingsDb.loadSettingsItems([pendingInteractionKey]),
+          isEmpty,
+        );
         expect(container.read(pendingInteractionClaimsProvider), 1);
       });
 
@@ -384,6 +389,55 @@ void main() {
         expect(container.read(pendingInteractionClaimsProvider), 2);
       });
 
+      test(
+        'a failed clear leaves the marker available for a later claim',
+        () async {
+          final (:container, :store) = build();
+          final claims = container.read(
+            pendingInteractionClaimsProvider.notifier,
+          );
+          await store.put(call);
+          await settingsDb.customStatement(
+            'CREATE TRIGGER reject_clear BEFORE DELETE ON settings '
+            "BEGIN SELECT RAISE(ABORT, 'marker delete failed'); END",
+          );
+
+          await withClock(Clock.fixed(now), () async {
+            await expectLater(
+              claims.claimFor('anna'),
+              throwsA(
+                isA<Exception>().having(
+                  (error) => error.toString(),
+                  'cause',
+                  contains('marker delete failed'),
+                ),
+              ),
+            );
+            expect(container.read(pendingInteractionClaimsProvider), 0);
+            expect(await store.read(), call);
+
+            await settingsDb.customStatement('DROP TRIGGER reject_clear');
+            expect(await claims.claimFor('anna'), call);
+            expect(container.read(pendingInteractionClaimsProvider), 1);
+            expect(await store.read(), isNull);
+          });
+        },
+      );
+
+      test('the composer opening guard is independent for each person', () {
+        final (:container, store: _) = build();
+        final claims = container.read(
+          pendingInteractionClaimsProvider.notifier,
+        );
+
+        expect(claims.beginOpening('anna'), isTrue);
+        expect(claims.beginOpening('anna'), isFalse);
+        expect(claims.beginOpening('bo'), isTrue);
+        claims.endOpening('anna');
+        expect(claims.beginOpening('bo'), isFalse);
+        expect(claims.beginOpening('anna'), isTrue);
+      });
+
       test('claims nothing when there is no marker', () async {
         final (:container, store: _) = build();
 
@@ -397,14 +451,22 @@ void main() {
       });
     });
 
-    test('is provided ready to use', () async {
-      final container = ProviderContainer();
-      addTearDown(container.dispose);
+    test(
+      'the provider reads and clears the marker from the registered database',
+      () async {
+        final container = ProviderContainer();
+        addTearDown(container.dispose);
+        await store.put(call);
 
-      final provided = container.read(pendingInteractionStoreProvider);
+        final provided = container.read(pendingInteractionStoreProvider);
 
-      expect(provided, isA<PendingInteractionStore>());
-      await expectLater(provided.read(), completes);
-    });
+        expect(await withClock(Clock.fixed(now), provided.read), call);
+        await provided.clear();
+        expect(
+          await settingsDb.loadSettingsItems([pendingInteractionKey]),
+          isEmpty,
+        );
+      },
+    );
   });
 }
