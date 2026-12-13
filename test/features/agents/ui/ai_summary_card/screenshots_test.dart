@@ -280,13 +280,19 @@ class _ClipPlayback extends TtsPlaybackController {
   @override
   TtsPlaybackState build() => const TtsPlaybackState();
 
-  /// Speaks [text] for [sourceId], the playhead [at] the clip's own time.
-  void say(String sourceId, String text, {required Duration at}) {
+  /// Speaks [text] for [sourceId], the playhead [at] the clip's own time of
+  /// a take [length] long, so the play button's ring fills as the clip runs.
+  void say(
+    String sourceId,
+    String text, {
+    required Duration at,
+    required Duration length,
+  }) {
     state = TtsPlaybackState(
       status: TtsPlaybackStatus.playing,
       sourceId: sourceId,
       position: at,
-      duration: at,
+      duration: length,
       clip: (path: 'clip.wav', text: text),
     );
   }
@@ -449,7 +455,12 @@ Future<void> _capture(
         if (from == null) {
           playback.rest();
         } else {
-          playback.say(page.sourceId, page.spokenText, at: now);
+          playback.say(
+            page.sourceId,
+            page.spokenText,
+            at: now,
+            length: speech.length,
+          );
         }
         await tester.pump(step);
         await captureScreenshot(

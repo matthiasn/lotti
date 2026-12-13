@@ -134,7 +134,8 @@ are behind the `enable_task_documents` flag in the app.
 On a `playback` beat the app's own figure reads the line, so that screen is
 not a still: the app draws it once for every frame of the clip. A beat names
 the folder in `frames`, and the beats after it that name the same folder run
-on from it (she listens, then she is seen reacting). It takes two passes,
+on from it (she listens, then she is seen reacting); a folder is one run, so
+beats apart from it name another. It takes two passes,
 because the pictures follow the voice:
 
 1. Render. The voice and its mouth shapes are made, the tool writes
@@ -145,8 +146,9 @@ because the pictures follow the voice:
    Rhubarb's shapes, and writes `ui/<frames>/0001.png` onwards.
 3. Render again.
 
-A new take changes the count, and the render stops until the pictures are
-drawn again. Nothing on a moving screen is ringed.
+A new take, or a changed `playback`, changes `ui/<frames>.json`: the render
+then removes that folder's pictures and stops until they are drawn again.
+Nothing on a moving screen is ringed.
 
 A beat then names the capture, e.g. `"ui": "task_agent_suggestions_mobile_dark.png"`.
 A story changes words only: the task keeps the demo task's shape (its chips,

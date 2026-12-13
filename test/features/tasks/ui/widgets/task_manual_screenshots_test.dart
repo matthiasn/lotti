@@ -87,6 +87,7 @@ import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/services/time_service.dart';
 import 'package:lotti/themes/legacy_material_bridge.dart';
 import 'package:lotti/utils/consts.dart';
+import 'package:lotti/utils/relative_age_label.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -843,30 +844,82 @@ void main() {
                 ),
               ],
             );
-            final section = find.byType(TaskPullRequestsSection);
-            final scrollable = find.byType(Scrollable).first;
-            await tester.scrollUntilVisible(
-              section,
-              420,
-              scrollable: scrollable,
-            );
-            await settleFrames(tester, 6);
-            // The card at one height in every state, so the clip's picture
-            // holds still while the pull request's status changes.
-            final position = tester.state<ScrollableState>(scrollable).position;
-            position.jumpTo(
-              (position.pixels + tester.getTopLeft(section).dy - 440).clamp(
-                position.minScrollExtent,
-                position.maxScrollExtent,
-              ),
-            );
-            await settleFrames(tester, 6);
-            expect(find.byType(PullRequestRow), findsOneWidget);
-            await captureScreenshot(
-              tester,
-              'task_pull_request_${state}_${viewport}_$theme',
-              subdir: 'manual',
-            );
+            // The row ages its states by `clock`, and scrolling it into view
+            // refreshes and rebuilds it: the capture time holds until the
+            // picture is taken.
+            await withClock(Clock.fixed(manualDemoNow), () async {
+              final section = find.byType(TaskPullRequestsSection);
+              final scrollable = find.byType(Scrollable).first;
+              await tester.scrollUntilVisible(
+                section,
+                420,
+                scrollable: scrollable,
+              );
+              await settleFrames(tester, 6);
+              // The card at one height in every state, so the clip's picture
+              // holds still while the pull request's status changes.
+              final position = tester
+                  .state<ScrollableState>(scrollable)
+                  .position;
+              position.jumpTo(
+                (position.pixels + tester.getTopLeft(section).dy - 440).clamp(
+                  position.minScrollExtent,
+                  position.maxScrollExtent,
+                ),
+              );
+              await settleFrames(tester, 6);
+              // Each state's own words, at the age the capture time gives it:
+              // three pictures of one state would pass a bare row check.
+              final messages = AppLocalizations.of(
+                tester.element(find.byType(PullRequestRow)),
+              )!;
+              final shown = switch (state) {
+                'running' => [
+                  messages.githubStatusOpen,
+                  messages.githubChecksProgress(7, 12),
+                ],
+                'passed' => [
+                  messages.githubStatusOpen,
+                  messages.githubChecksPassing,
+                ],
+                _ => [messages.githubStatusMerged],
+              };
+              for (final words in {
+                messages.githubStatusOpen,
+                messages.githubStatusMerged,
+                messages.githubChecksProgress(7, 12),
+                messages.githubChecksPassing,
+              }) {
+                expect(
+                  find.descendant(
+                    of: find.byType(PullRequestRow),
+                    matching: find.textContaining(words, findRichText: true),
+                  ),
+                  shown.contains(words) ? findsOneWidget : findsNothing,
+                  reason: '$state: $words',
+                );
+              }
+              expect(
+                find.descendant(
+                  of: find.byType(PullRequestRow),
+                  matching: find.textContaining(
+                    relativeAgeOrDateLabel(
+                      messages,
+                      at: pullRequestStateTime(snapshot)!,
+                      now: manualDemoNow,
+                      withWeekday: true,
+                    ),
+                    findRichText: true,
+                  ),
+                ),
+                findsOneWidget,
+              );
+              await captureScreenshot(
+                tester,
+                'task_pull_request_${state}_${viewport}_$theme',
+                subdir: 'manual',
+              );
+            });
           });
         }
       }

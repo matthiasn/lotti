@@ -99,7 +99,7 @@ def problems(brief: dict, moods: tuple, gestures: tuple) -> list[str]:
     end = brief.get("end")
     if end is not None and not (isinstance(end, dict) and isinstance(end.get("title"), str) and end["title"].strip()):
         out.append("end: a card with at least a title")
-    seen = set()
+    seen, runs = set(), set()
     for n, beat in enumerate(beats):
         at = f"beat {n + 1} ({beat.get('id', '?')})"
         if not beat.get("id") or beat["id"] in seen:
@@ -134,6 +134,11 @@ def problems(brief: dict, moods: tuple, gestures: tuple) -> list[str]:
         if "frames" in beat and not (isinstance(beat["frames"], str) and re.fullmatch(r"[a-z0-9_]+", beat["frames"])
                                      and beat.get("layout") == "corner"):
             out.append(f"{at}: frames is a folder name in small letters, on a corner beat")
+        elif "frames" in beat and beat["frames"] in runs and beats[n - 1].get("frames") != beat["frames"]:
+            # Two runs in one folder would each need its own count of pictures there.
+            out.append(f"{at}: frames `{beat['frames']}` is already a run of earlier beats; name a folder of its own")
+        if "frames" in beat:
+            runs.add(beat["frames"])
         if "card" in beat and (beat["card"] is not True or n + 1 < len(beats) or end is None):
             out.append(f"{at}: card is true, on the last beat of a brief with an end card")
     return out
@@ -280,7 +285,17 @@ def moving(config: dict, lips: dict) -> list[dict]:
 
 
 def pictures_of(run: dict, ui: Path, story: str) -> list[str]:
-    """The file URIs of a moving screen's pictures, in order; a stop when the app has not drawn them all."""
+    """The file URIs of a moving screen's pictures, in order; a stop when the app has not drawn them all.
+
+    `ui/<frames>.json` is what the pictures are drawn for. A run that differs from it (other speech,
+    another length) makes the pictures there stale: they are removed, and the new run written for the
+    app to draw.
+    """
+    asked, wanted = ui / f"{run['frames']}.json", json.dumps(run)
+    if not asked.is_file() or asked.read_text() != wanted:
+        shutil.rmtree(ui / run["frames"], ignore_errors=True)
+        ui.mkdir(parents=True, exist_ok=True)
+        asked.write_text(wanted)
     found = sorted((ui / run["frames"]).glob("*.png"))
     if len(found) != run["count"]:
         sys.exit(f"`{run['frames']}` needs {run['count']} pictures in {ui / run['frames']} and has {len(found)}. "
@@ -425,8 +440,6 @@ def main() -> int:
                 sys.exit(f"beat {beat['id']}: the take does not hold its words as the brief has them")
             dictated[beat["id"]] = words
     def drawn(run: dict) -> list[str]:
-        (folder / "ui").mkdir(parents=True, exist_ok=True)
-        (folder / "ui" / f"{run['frames']}.json").write_text(json.dumps(run))
         return pictures_of(run, folder / "ui", STORIES / f"{brief.get('story', brief['id'])}.json")
 
     # Tones are not her take: their timings fit no pictures drawn for it, so a placeholder's screens stay still.

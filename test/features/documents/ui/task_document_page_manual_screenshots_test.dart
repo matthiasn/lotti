@@ -61,20 +61,31 @@ final TaskDocumentVersionEntry _second = taskDocumentVersionEntry(
   documentId: _key.documentId,
   author: TaskDocumentAuthor.agent,
   baseVersionId: 'version-1',
-  changeSummary: clipStoryText(
-    'Corrected the head count and added the swim check.',
-  ),
+  changeSummary: _changeSummary,
   writtenSecond: 90 * 60,
-  markdown: clipStoryText(
-    '# Habitat roll-call\n\n'
-    'All 37 penguins answered the morning roll-call in the orbital '
-    'habitat, Pip included.\n\n'
-    '## Next steps\n\n'
-    '- Recalibrate the ice-floe heaters before the night cycle\n'
-    '- Share the fish-delivery schedule with Mission Control\n\n'
-    'Book the Thursday swim check for the whole colony.',
-  ),
+  markdown: _secondMarkdown,
 );
+
+/// What the agent says it changed, in a clip's own words when a clip tells
+/// its story.
+final String _changeSummary = clipStoryText(
+  'Corrected the head count and added the swim check.',
+);
+
+/// The agent's text, in a clip's own words when a clip tells its story.
+final String _secondMarkdown = clipStoryText(
+  '# Habitat roll-call\n\n'
+  'All 37 penguins answered the morning roll-call in the orbital '
+  'habitat, Pip included.\n\n'
+  '## Next steps\n\n'
+  '- Recalibrate the ice-floe heaters before the night cycle\n'
+  '- Share the fish-delivery schedule with Mission Control\n\n'
+  'Book the Thursday swim check for the whole colony.',
+);
+
+/// The paragraph under the agent's heading, which the page shows: the demo's
+/// or the clip's, whichever story is told.
+final String _agentParagraph = _secondMarkdown.split('\n\n')[1];
 
 void main() {
   if (!screenshotCaptureEnabled) {
@@ -121,7 +132,7 @@ void main() {
         // actions — and no Ask of the page's own.
         expect(find.text(_title), findsOneWidget);
         expect(
-          find.textContaining('All 37 penguins answered'),
+          find.textContaining(_agentParagraph, findRichText: true),
           findsOneWidget,
         );
         for (final action in [
@@ -211,7 +222,16 @@ void main() {
         await tester.tap(find.byKey(TaskDocumentPageKeys.review));
         await settleFrames(tester, 30);
 
-        expect(find.textContaining('Pip included'), findsOneWidget);
+        expect(find.text(_changeSummary), findsOneWidget);
+        // The demo's v2 rewrites v1's paragraph, so the two read as one row.
+        // A story replaces v2 alone: every block of v1 is removed and the
+        // story's added below them, off the screen.
+        if (!clipStoryActive) {
+          expect(
+            find.textContaining(_agentParagraph, findRichText: true),
+            findsOneWidget,
+          );
+        }
         expect(find.text('Restore v1'), findsOneWidget);
         expect(find.byKey(TaskDocumentPageKeys.closeReview), findsOneWidget);
         await capture(tester, 'review');

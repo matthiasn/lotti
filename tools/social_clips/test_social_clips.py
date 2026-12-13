@@ -230,9 +230,25 @@ class StageConfigTest(unittest.TestCase):
                 clips.pictures_of(runs[0], ui, "stories/clip.json")
             self.assertIn("needs 120 pictures", str(stop.exception))
             self.assertIn("pro clip companion speaking dark", str(stop.exception))
-            for n in range(2, 121):
+            # The one picture there was drawn for nothing this run asked for.
+            self.assertFalse((ui / "stage").exists())
+            self.assertEqual(json.loads((ui / "stage.json").read_text()), runs[0])
+            (ui / "stage").mkdir()
+            for n in range(1, 121):
                 (ui / "stage" / f"{n:04d}.png").write_bytes(b"")
             self.assertEqual(len(clips.pictures_of(runs[0], ui, "stories/clip.json")), 120)
+            # Pictures drawn for other speech, even as many, are stale: drawn again, none kept.
+            with self.assertRaises(SystemExit):
+                clips.pictures_of({**runs[0], "speaking": []}, ui, "stories/clip.json")
+            self.assertEqual(list((ui / "stage").glob("*.png")), [])
+
+    def test_a_frames_folder_is_one_run_of_adjacent_beats(self):
+        corner = {**BEAT, "layout": "corner", "ui": "tasks/detail", "frames": "stage"}
+        beats = [{**corner, "id": "a"}, {**BEAT, "id": "b"}, {**corner, "id": "c"}]
+        found = clips.problems({"id": "clip", "beats": beats}, MOODS, GESTURES)
+        self.assertEqual(len(found), 1)
+        self.assertIn("beat 3 (c): frames `stage` is already a run", found[0])
+        self.assertEqual(clips.problems({"id": "clip", "beats": [beats[0], beats[2]]}, MOODS, GESTURES), [])
 
     def test_without_rhubarb_a_render_stops_and_never_guesses_the_mouth(self):
         for missing in (None, "", "/no/such/rhubarb"):
