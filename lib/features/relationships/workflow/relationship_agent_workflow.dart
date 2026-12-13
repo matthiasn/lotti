@@ -20,6 +20,7 @@ import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/agents/util/agent_error_logging.dart';
 import 'package:lotti/features/agents/util/text_utils.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
+import 'package:lotti/features/agents/workflow/agent_prompt_cache_key.dart';
 import 'package:lotti/features/agents/workflow/agent_system_prompt.dart';
 import 'package:lotti/features/agents/workflow/agent_wake_recovery.dart';
 import 'package:lotti/features/agents/workflow/carrierless_attribution.dart';
@@ -387,10 +388,7 @@ class RelationshipAgentWorkflow with AgentErrorLogging {
       ))
         tool.toChatCompletionTool(),
     ];
-    final inferenceRepo = CloudInferenceWrapper(
-      cloudRepository: _cloudInferenceRepository,
-      geminiThinkingMode: resolved.geminiThinkingMode,
-    );
+    final inferenceRepo = await _inferenceFor(resolved, agentId);
     final recordConsumption = canRecordAgentConsumption;
     var outputsCommitted = false;
     // Created immediately before the guarded region so `finally` can always

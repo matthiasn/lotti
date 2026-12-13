@@ -15,6 +15,7 @@ import 'package:lotti/features/agents/tools/event_tool_definitions.dart';
 import 'package:lotti/features/agents/util/agent_error_logging.dart';
 import 'package:lotti/features/agents/util/text_utils.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
+import 'package:lotti/features/agents/workflow/agent_prompt_cache_key.dart';
 import 'package:lotti/features/agents/workflow/agent_report_embedding.dart';
 import 'package:lotti/features/agents/workflow/agent_template_context.dart';
 import 'package:lotti/features/agents/workflow/carrierless_attribution.dart';
@@ -270,6 +271,12 @@ class EventAgentWorkflow with AgentErrorLogging {
       final inferenceRepo = CloudInferenceWrapper(
         cloudRepository: cloudInferenceRepository,
         geminiThinkingMode: resolvedProfile.thinkingModel?.geminiThinkingMode,
+        promptCacheKey: await agentPromptCacheKey(
+          localHost: syncService.localHost,
+          provider: provider,
+          profileId: resolvedProfile.profileId,
+          agentId: agentId,
+        ),
       );
 
       // Record template + soul provenance on the wake run log.

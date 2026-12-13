@@ -270,6 +270,12 @@ extension ProjectAgentExecute on ProjectAgentWorkflow {
       final inferenceRepo = CloudInferenceWrapper(
         cloudRepository: this.cloudInferenceRepository,
         geminiThinkingMode: resolvedProfile.thinkingModel?.geminiThinkingMode,
+        promptCacheKey: await agentPromptCacheKey(
+          localHost: syncService.localHost,
+          provider: provider,
+          profileId: resolvedProfile.profileId,
+          agentId: agentId,
+        ),
       );
 
       // Record template + soul provenance on the wake run log.

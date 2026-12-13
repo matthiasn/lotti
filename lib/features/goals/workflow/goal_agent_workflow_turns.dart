@@ -40,12 +40,7 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
   Future<InferenceUsage?> _forceAd({
     required GoalWakeFacts facts,
     required String conversationId,
-    required ({
-      String modelId,
-      AiConfigInferenceProvider provider,
-      GeminiThinkingMode? geminiThinkingMode,
-    })
-    resolved,
+    required ResolvedProfile resolved,
     required CloudInferenceWrapper inferenceRepo,
     required List<Tool> tools,
     required GoalAgentStrategy strategy,
@@ -66,8 +61,8 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
                   'and no cooldown — an ad is REQUIRED (policy). Call '
                   'create_goal_ad now (or rerun_goal_ad if the FACTS offered '
                   'a reusable one).',
-        model: resolved.modelId,
-        provider: resolved.provider,
+        model: resolved.thinkingModelId,
+        provider: resolved.thinkingProvider,
         inferenceRepo: inferenceRepo,
         tools: [
           for (final tool in tools)
@@ -78,7 +73,7 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
         ],
         toolChoice: userRequestedAd
             ? forcedToolChoiceFor(
-                modelId: resolved.modelId,
+                modelId: resolved.thinkingModelId,
                 toolName: GoalAgentToolNames.createGoalAd,
               )
             : null,
@@ -275,12 +270,7 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
   Future<GoalObservationMemory> _observationMemory({
     required String agentId,
     required String goalStatement,
-    required ({
-      String modelId,
-      AiConfigInferenceProvider provider,
-      GeminiThinkingMode? geminiThinkingMode,
-    })
-    resolved,
+    required ResolvedProfile resolved,
     required bool allowInference,
     required GoalCheckInWeight weight,
     required List<GoalCheckInSource> checkIns,
@@ -297,8 +287,8 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
               shownVerbatim: shownVerbatim,
               subject: goalObservationDigestSubject(goalStatement),
               systemMessage: goalObservationDigestSystemMessage(weight),
-              model: resolved.modelId,
-              provider: resolved.provider,
+              model: resolved.thinkingModelId,
+              provider: resolved.thinkingProvider,
               allowInference: allowInference,
               checkIns: checkIns.map(goalObservationEvidence).toList(),
             ),
@@ -388,12 +378,7 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
 
   Future<InferenceUsage?> _forceReport({
     required String conversationId,
-    required ({
-      String modelId,
-      AiConfigInferenceProvider provider,
-      GeminiThinkingMode? geminiThinkingMode,
-    })
-    resolved,
+    required ResolvedProfile resolved,
     required CloudInferenceWrapper inferenceRepo,
     required List<Tool> tools,
     required GoalAgentStrategy strategy,
@@ -406,15 +391,15 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
       return await _conversationRepository.sendMessage(
         conversationId: conversationId,
         message: instruction,
-        model: resolved.modelId,
-        provider: resolved.provider,
+        model: resolved.thinkingModelId,
+        provider: resolved.thinkingProvider,
         inferenceRepo: inferenceRepo,
         tools: [
           for (final tool in tools)
             if (tool.function.name == GoalAgentToolNames.updateGoalReport) tool,
         ],
         toolChoice: forcedToolChoiceFor(
-          modelId: resolved.modelId,
+          modelId: resolved.thinkingModelId,
           toolName: GoalAgentToolNames.updateGoalReport,
         ),
         temperature: 0,
@@ -437,12 +422,7 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
 
   Future<InferenceUsage?> _forceReply({
     required String conversationId,
-    required ({
-      String modelId,
-      AiConfigInferenceProvider provider,
-      GeminiThinkingMode? geminiThinkingMode,
-    })
-    resolved,
+    required ResolvedProfile resolved,
     required CloudInferenceWrapper inferenceRepo,
     required List<Tool> tools,
     required GoalAgentStrategy strategy,
@@ -459,8 +439,8 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
                   'a brief goal-focused confirmation. Do not mention cooldown.'
             : 'The user is waiting for an answer. Call reply_to_user now with '
                   'a brief response focused only on this goal and its FACTS.',
-        model: resolved.modelId,
-        provider: resolved.provider,
+        model: resolved.thinkingModelId,
+        provider: resolved.thinkingProvider,
         inferenceRepo: inferenceRepo,
         tools: [
           for (final tool in tools)

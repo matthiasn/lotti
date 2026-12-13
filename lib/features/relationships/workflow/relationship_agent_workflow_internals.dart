@@ -2,6 +2,20 @@ part of 'relationship_agent_workflow.dart';
 
 /// Private helpers of [RelationshipAgentWorkflow] that hold no state of their own; kept beside the class as an extension so the library stays readable.
 extension _RelationshipAgentWorkflowInternals on RelationshipAgentWorkflow {
+  Future<CloudInferenceWrapper> _inferenceFor(
+    RelationshipModelResolution resolved,
+    String agentId,
+  ) async => CloudInferenceWrapper(
+    cloudRepository: _cloudInferenceRepository,
+    geminiThinkingMode: resolved.geminiThinkingMode,
+    promptCacheKey: await agentPromptCacheKey(
+      localHost: _syncService.localHost,
+      provider: resolved.provider,
+      profileId: resolved.profileId,
+      agentId: agentId,
+    ),
+  );
+
   /// Near-duplicate dedupe key over the copy (the goal `briefDigest`).
   String _briefDigest(NudgeBrief brief) => const Uuid().v5(
     Namespace.url.value,

@@ -20,6 +20,7 @@ import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/agents/util/agent_error_logging.dart';
 import 'package:lotti/features/agents/util/text_utils.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
+import 'package:lotti/features/agents/workflow/agent_prompt_cache_key.dart';
 import 'package:lotti/features/agents/workflow/agent_system_prompt.dart';
 import 'package:lotti/features/agents/workflow/agent_wake_recovery.dart';
 import 'package:lotti/features/agents/workflow/carrierless_attribution.dart';
@@ -30,6 +31,7 @@ import 'package:lotti/features/ai/conversation/conversation_manager.dart';
 import 'package:lotti/features/ai/conversation/conversation_repository.dart';
 import 'package:lotti/features/ai/helpers/profile_automation_resolver.dart';
 import 'package:lotti/features/ai/model/inference_usage.dart';
+import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_repository.dart';
 import 'package:lotti/features/ai/repository/cloud_inference_wrapper.dart';
@@ -371,8 +373,8 @@ class GoalAgentWorkflow with AgentErrorLogging {
     final reconciled = await _reconcileCheckIns(
       agentId: agentId,
       goalStatement: version.statement,
-      model: resolved.modelId,
-      provider: resolved.provider,
+      model: resolved.thinkingModelId,
+      provider: resolved.thinkingProvider,
       compactMissing: pendingUserMessage == null,
       weight: checkInWeight,
     );
@@ -406,8 +408,8 @@ class GoalAgentWorkflow with AgentErrorLogging {
         agentId: agentId,
         summaries: checkInSummaries,
         goalStatement: version.statement,
-        model: resolved.modelId,
-        provider: resolved.provider,
+        model: resolved.thinkingModelId,
+        provider: resolved.thinkingProvider,
         allowInference: pendingUserMessage == null,
         reference: reference,
         weight: checkInWeight,
@@ -505,7 +507,13 @@ class GoalAgentWorkflow with AgentErrorLogging {
     );
     final inferenceRepo = CloudInferenceWrapper(
       cloudRepository: _cloudInferenceRepository,
-      geminiThinkingMode: resolved.geminiThinkingMode,
+      geminiThinkingMode: resolved.thinkingModel?.geminiThinkingMode,
+      promptCacheKey: await agentPromptCacheKey(
+        localHost: _syncService.localHost,
+        provider: resolved.thinkingProvider,
+        profileId: resolved.profileId,
+        agentId: agentId,
+      ),
     );
     final recordConsumption = canRecordAgentConsumption;
     var outputsCommitted = false;
@@ -537,8 +545,8 @@ class GoalAgentWorkflow with AgentErrorLogging {
       var usage = await _conversationRepository.sendMessage(
         conversationId: conversationId,
         message: factsBlock,
-        model: resolved.modelId,
-        provider: resolved.provider,
+        model: resolved.thinkingModelId,
+        provider: resolved.thinkingProvider,
         inferenceRepo: inferenceRepo,
         tools: tools,
         // The temperature the eval matrix validated the contract at.
@@ -741,7 +749,7 @@ class GoalAgentWorkflow with AgentErrorLogging {
         agentId: agentId,
         runKey: runKey,
         threadId: threadId,
-        modelId: resolved.modelId,
+        modelId: resolved.thinkingModelId,
         now: now,
         logError: logError,
       );
@@ -923,14 +931,9 @@ class GoalAgentWorkflow with AgentErrorLogging {
       periodKey.compareTo(const GoalWindow.day().periodKey(now)) < 0;
 
   /// Uses the shared standalone setup/profile/default resolution chain.
-  Future<
-    ({
-      String modelId,
-      AiConfigInferenceProvider provider,
-      GeminiThinkingMode? geminiThinkingMode,
-    })?
-  >
-  _resolveModel(AgentIdentityEntity agentIdentity) async {
+  Future<ResolvedProfile?> _resolveModel(
+    AgentIdentityEntity agentIdentity,
+  ) async {
     final details =
         await ProfileResolver(
           aiConfigRepository: _aiConfigRepository,
@@ -940,13 +943,7 @@ class GoalAgentWorkflow with AgentErrorLogging {
           agentConfig: agentIdentity.config,
           legacyModelId: meliousGlm52ModelId,
         );
-    final profile = details.profile;
-    if (profile == null) return null;
-    return (
-      modelId: profile.thinkingModelId,
-      provider: profile.thinkingProvider,
-      geminiThinkingMode: profile.thinkingModel?.geminiThinkingMode,
-    );
+    return details.profile;
   }
 
   /// Visible for tests: the transactional output write is exercised

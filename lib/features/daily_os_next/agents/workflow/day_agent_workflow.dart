@@ -22,6 +22,7 @@ import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/agents/util/agent_error_logging.dart';
 import 'package:lotti/features/agents/util/text_utils.dart';
 import 'package:lotti/features/agents/workflow/agent_observations.dart';
+import 'package:lotti/features/agents/workflow/agent_prompt_cache_key.dart';
 import 'package:lotti/features/agents/workflow/agent_template_context.dart';
 import 'package:lotti/features/agents/workflow/agent_wake_memory.dart';
 import 'package:lotti/features/agents/workflow/prompt_record.dart';
@@ -571,9 +572,8 @@ class DayAgentWorkflow with AgentErrorLogging {
       maxTurns: agentIdentity.config.maxTurnsPerWake,
     );
 
-    // Reuse the same logical entities if a slow pre-inference write forces the
-    // prompt to be rebuilt. The synced log then retains only the final prompt
-    // snapshot instead of recording a stale prompt followed by its replacement.
+    // Reuse both IDs on a time-sensitive rebuild so the synced log retains
+    // only the final prompt after a slow pre-inference write.
     final userMessagePayloadId = workflowUuid.v4();
     final userMessageId = workflowUuid.v4();
     await _persistUserMessage(
@@ -592,6 +592,12 @@ class DayAgentWorkflow with AgentErrorLogging {
       final cloudInferenceRepo = CloudInferenceWrapper(
         cloudRepository: cloudInferenceRepository,
         geminiThinkingMode: resolvedProfile.thinkingModel?.geminiThinkingMode,
+        promptCacheKey: await agentPromptCacheKey(
+          localHost: syncService.localHost,
+          provider: provider,
+          profileId: resolvedProfile.profileId,
+          agentId: agentId,
+        ),
       );
       final outputBudgetRepo = DayAgentOutputBudgetInferenceRepository(
         delegate: cloudInferenceRepo,

@@ -91,6 +91,9 @@ class MockConversationRepository extends ConversationRepository {
   String? lastConsumptionWakeRunKey;
   String? lastConsumptionThreadId;
 
+  /// The inference route used for each send, including forced retries.
+  final inferenceRepos = <InferenceRepositoryInterface>[];
+
   /// The turn budget of every [sendMessage] call, in order.
   final List<int?> turnBudgets = [];
 
@@ -134,6 +137,7 @@ class MockConversationRepository extends ConversationRepository {
     bool rethrowInferenceErrors = false,
     int? turnBudget,
   }) async {
+    inferenceRepos.add(inferenceRepo);
     turnBudgets.add(turnBudget);
     lastConsumptionAgentId = consumptionAgentId;
     lastConsumptionTaskId = consumptionTaskId;

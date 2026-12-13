@@ -25,6 +25,7 @@ import 'package:lotti/features/agents/model/agent_report_provenance.dart';
 import 'package:lotti/features/agents/sync/agent_concurrent_resolver.dart';
 import 'package:lotti/features/agents/workflow/wake_result.dart';
 import 'package:lotti/features/ai/model/inference_usage.dart';
+import 'package:lotti/features/ai/repository/cloud_inference_wrapper.dart';
 import 'package:lotti/features/ai_consumption/service/ai_attribution_service.dart';
 import 'package:lotti/features/ai_consumption/service/ai_interaction_capture.dart';
 import 'package:lotti/features/relationships/model/relationship_calendar.dart';
@@ -336,6 +337,25 @@ void main() {
             return null;
           };
   }
+
+  test(
+    'routes relationship inference through a stable opaque Mistral cache key',
+    () async {
+      stubGlmResolution();
+      when(() => aiConfigRepository.getConfigById(meliousProvider.id))
+          .thenAnswer(
+            (_) async => meliousProvider.copyWith(
+              inferenceProviderType: InferenceProviderType.mistral,
+            ),
+          );
+      await run();
+      final keys = conversationRepository.inferenceRepos
+          .cast<CloudInferenceWrapper>()
+          .map((repo) => repo.promptCacheKey)
+          .toSet();
+      expect(keys.single, matches(r'^[a-f0-9]{64}$'));
+    },
+  );
 
   // Codex review on #4347: a later change arms its own refresh, so the one
   // armed for the change it overtook must stand down — even while the

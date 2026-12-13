@@ -23,11 +23,13 @@ import 'package:lotti/features/agents/sync/agent_concurrent_resolver.dart';
 import 'package:lotti/features/agents/sync/agent_input_capture_service.dart';
 import 'package:lotti/features/agents/tools/project_tool_definitions.dart';
 import 'package:lotti/features/agents/wake/project_update_slots.dart';
+import 'package:lotti/features/agents/workflow/agent_prompt_cache_key.dart';
 import 'package:lotti/features/agents/workflow/project_agent_context_builder.dart';
 import 'package:lotti/features/agents/workflow/project_agent_workflow.dart';
 import 'package:lotti/features/agents/workflow/wake_result.dart';
 import 'package:lotti/features/ai/conversation/conversation_repository.dart';
 import 'package:lotti/features/ai/model/inference_usage.dart';
+import 'package:lotti/features/ai/repository/cloud_inference_wrapper.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -528,6 +530,39 @@ void main() {
           ),
         ).thenAnswer((_) async => []);
       });
+
+      test(
+        'keeps the Mistral key across project wakes and trigger changes',
+        () async {
+          mockConversationRepository.maxDelegateCalls = 2;
+          respondWithReport();
+          final mistral = geminiProvider.copyWith(
+            inferenceProviderType: InferenceProviderType.mistral,
+          );
+          when(() => mockAiConfigRepository.getConfigById(mistral.id))
+              .thenAnswer((_) async => mistral);
+          for (final suffix in ['first', 'second']) {
+            final result = await workflow.execute(
+              agentIdentity: testAgentIdentity,
+              runKey: '$runKey-$suffix',
+              triggerTokens: {'entity-$suffix'},
+              threadId: '$threadId-$suffix',
+            );
+            expect(result.success, isTrue, reason: result.error);
+          }
+          final keys = mockConversationRepository.inferenceRepos
+              .cast<CloudInferenceWrapper>()
+              .map((repo) => repo.promptCacheKey);
+          final expected = await agentPromptCacheKey(
+            localHost: mockSyncService.localHost,
+            provider: mistral,
+            profileId: testProfile.id,
+            agentId: agentId,
+          );
+          expect(expected, isNotNull);
+          expect(keys, [expected, expected]);
+        },
+      );
 
       test(
         'passes consumption owner ids to sendMessage when an '
