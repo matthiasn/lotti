@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/widgets.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/database/conversions.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/events/state/event_view_mapping.dart';
 import 'package:lotti/get_it.dart';
@@ -127,7 +128,7 @@ Future<List<ResolvedEvent>> _resolveEventCovers(
     );
   }
 
-  // 2) Fall back to [defaultEventCover] — the first photo added — when
+  // 2) Fall back to [defaultEventCover] — the photo linked first — when
   //    there's no resolvable cover-art id, as the detail page does, so the
   //    card and the detail never disagree about an event's cover.
   final fallbackEventIds = events
@@ -139,6 +140,8 @@ Future<List<ResolvedEvent>> _resolveEventCovers(
       .toList();
   final fallbackCoverByEventId = <String, JournalImage>{};
   final pendingLinkedIdsByEventId = <String, Set<String>>{};
+  final imagesByEventId = <String, List<JournalImage>>{};
+  final linkTimesByEventId = <String, List<(String, DateTime)>>{};
   if (fallbackEventIds.isNotEmpty) {
     final links = await db.linksFromIds(fallbackEventIds).get();
     final linkedImagesById = <String, JournalImage>{};
@@ -160,10 +163,20 @@ Future<List<ResolvedEvent>> _resolveEventCovers(
       }
       final image = linkedImagesById[link.toId];
       if (image == null) continue;
-      final current = fallbackCoverByEventId[link.fromId];
-      fallbackCoverByEventId[link.fromId] = current == null
-          ? image
-          : defaultEventCover([current, image])!;
+      imagesByEventId.putIfAbsent(link.fromId, () => []).add(image);
+      if (_linkedAt(link) case final linkedAt?) {
+        linkTimesByEventId.putIfAbsent(link.fromId, () => []).add((
+          image.meta.id,
+          linkedAt,
+        ));
+      }
+    }
+    for (final MapEntry(key: eventId, value: images)
+        in imagesByEventId.entries) {
+      fallbackCoverByEventId[eventId] = defaultEventCover(
+        images,
+        linkedAt: earliestLinkTimes(linkTimesByEventId[eventId] ?? const []),
+      )!;
     }
   }
 
@@ -196,4 +209,17 @@ Future<List<ResolvedEvent>> _resolveEventCovers(
       pendingCoverIds: pendingCoverIds,
     );
   }).toList();
+}
+
+/// When [link] was made, to the fraction of a second: the serialized
+/// `EntryLink` the detail page reads too, so the two order a cover alike —
+/// the `created_at` column keeps whole seconds only. A row whose payload
+/// does not parse falls back to that column; null without either, so the
+/// photo's own `createdAt` stands in ([defaultEventCover]).
+DateTime? _linkedAt(LinkedDbEntry link) {
+  try {
+    return entryLinkFromLinkedDbEntry(link).createdAt;
+  } on Object {
+    return link.createdAt;
+  }
 }

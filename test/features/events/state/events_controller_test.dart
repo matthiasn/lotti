@@ -1,8 +1,10 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entity_definitions.dart';
+import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
@@ -61,16 +63,33 @@ JournalImage _image(String id, {DateTime? dateFrom, DateTime? createdAt}) {
   );
 }
 
-LinkedDbEntry _link(String id, {required String from, required String to}) {
+LinkedDbEntry _link(
+  String id, {
+  required String from,
+  required String to,
+  DateTime? createdAt,
+  DateTime? serializedAt,
+}) {
   final now = DateTime(2026, 5, 12);
   return LinkedDbEntry(
     id: id,
     fromId: from,
     toId: to,
     type: 'BasicLink',
-    serialized: '{}',
+    serialized: serializedAt == null
+        ? '{}'
+        : jsonEncode(
+            EntryLink.basic(
+              id: id,
+              fromId: from,
+              toId: to,
+              createdAt: serializedAt,
+              updatedAt: serializedAt,
+              vectorClock: null,
+            ).toJson(),
+          ),
     hidden: false,
-    createdAt: now,
+    createdAt: createdAt ?? now,
     updatedAt: now,
   );
 }
@@ -286,8 +305,18 @@ void main() {
       stubEvents([_event(id: 'e1')]);
       when(() => db.linksFromIds(any())).thenReturn(
         MockSelectable<LinkedDbEntry>([
-          _link('l2', from: 'e1', to: 'img-later'),
-          _link('l1', from: 'e1', to: 'img-first'),
+          _link(
+            'l2',
+            from: 'e1',
+            to: 'img-later',
+            createdAt: DateTime(2026, 5, 20),
+          ),
+          _link(
+            'l1',
+            from: 'e1',
+            to: 'img-first',
+            createdAt: DateTime(2026, 5, 10),
+          ),
         ]),
       );
       when(
@@ -302,6 +331,77 @@ void main() {
       );
     });
   }
+
+  test('fallback orders by the link, not the photo: a photo imported long '
+      'ago and linked later keeps the cover where it is', () async {
+    final cover = _image('img-cover', createdAt: DateTime(2026, 5, 10));
+    // Imported into Lotti years ago, reused when picked for this event now.
+    final reused = _image('img-reused', createdAt: DateTime(2020));
+    stubEvents([_event(id: 'e1')]);
+    when(() => db.linksFromIds(any())).thenReturn(
+      MockSelectable<LinkedDbEntry>([
+        _link(
+          'l1',
+          from: 'e1',
+          to: 'img-cover',
+          createdAt: DateTime(2026, 5, 10),
+        ),
+        _link(
+          'l2',
+          from: 'e1',
+          to: 'img-reused',
+          createdAt: DateTime(2026, 5, 20),
+        ),
+      ]),
+    );
+    when(
+      () => db.getJournalEntitiesForIds(any()),
+    ).thenAnswer((_) async => [reused, cover]);
+
+    final resolved = await _loadAllResolvedEvents();
+
+    expect(
+      (resolved.single.coverImage! as FileImage).file.path,
+      getFullImagePath(cover, documentsDirectory: docDir.path),
+    );
+  });
+
+  test('fallback reads the serialized link time: two photos linked within '
+      'one second keep their real order', () async {
+    // Ids sort against the link order, and the column holds whole seconds.
+    final first = _image('img-z', createdAt: DateTime(2026, 5, 10));
+    final second = _image('img-a', createdAt: DateTime(2026, 5, 10));
+    final second12 = DateTime(2026, 5, 12, 12);
+    stubEvents([_event(id: 'e1')]);
+    when(() => db.linksFromIds(any())).thenReturn(
+      MockSelectable<LinkedDbEntry>([
+        _link(
+          'l2',
+          from: 'e1',
+          to: 'img-a',
+          createdAt: second12,
+          serializedAt: second12.add(const Duration(milliseconds: 900)),
+        ),
+        _link(
+          'l1',
+          from: 'e1',
+          to: 'img-z',
+          createdAt: second12,
+          serializedAt: second12.add(const Duration(milliseconds: 100)),
+        ),
+      ]),
+    );
+    when(
+      () => db.getJournalEntitiesForIds(any()),
+    ).thenAnswer((_) async => [second, first]);
+
+    final resolved = await _loadAllResolvedEvents();
+
+    expect(
+      (resolved.single.coverImage! as FileImage).file.path,
+      getFullImagePath(first, documentsDirectory: docDir.path),
+    );
+  });
 
   test(
     'passes private filter through when private entries are hidden',
