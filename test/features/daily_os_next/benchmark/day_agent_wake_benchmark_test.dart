@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../helpers/fallbacks.dart';
+import '../../ai/benchmark/request_prefix.dart';
 import '../integration/day_agent_pipeline_harness.dart';
 import 'day_agent_wake_benchmark.dart';
 import 'day_planner_corpus.dart';
@@ -41,7 +42,27 @@ void main() {
   setUpAll(registerAllFallbackValues);
 
   test('the full-workflow harness produces every wake metric', () async {
-    final report = await DayAgentWakeBenchmark(days: 2).run();
+    final benchmark = DayAgentWakeBenchmark(days: 2);
+    final report = await benchmark.run();
+    final samples = benchmark.comparisons;
+    final capture = samples['parse']!.single;
+    expect(capture.sharedBytes, isNull);
+    expect(samples['digest']!.first.sharedBytes, isNull);
+    final draft = samples['draft']!.single;
+    expect(draft.previousBytes, capture.bytes);
+    for (final section in [RequestSection.system, RequestSection.tools]) {
+      final part = draft.sections[section]!;
+      expect(part.sharedBytes, lessThan(part.bytes));
+    }
+    expect(samples['refine']!.first.previousBytes, draft.bytes);
+    for (final wake in ['digest', 'refine']) {
+      final pair = samples[wake]!;
+      expect(pair.last.phase, RequestPhase.continuation);
+      expect(pair.last.previousBytes, pair.first.bytes);
+      expect(pair.last.firstChanged, RequestSection.messages);
+      final tools = pair.last.sections[RequestSection.tools]!;
+      expect(tools.sharedBytes, tools.bytes);
+    }
 
     expect(
       report.keys,
@@ -140,6 +161,7 @@ void main() {
       for (final corpus in dayPlannerBenchmarkCorpora.entries) {
         reports[corpus.key] = await DayAgentWakeBenchmark(
           days: corpus.value,
+          emitSamples: true,
         ).run();
       }
 

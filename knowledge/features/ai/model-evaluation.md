@@ -5,9 +5,13 @@ description: One-call model assessment over Lotti's live harnesses, with explici
 resource: ../../../tool/lotti_gym.py
 tags: [ai, evaluation, benchmarking, model-selection, lotti-gym]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-10-20T12:00:00Z }
-stale_after: 2026-12-26
+generated: { by: codex/gpt-6, at: 2026-12-13T17:11:00Z }
+stale_after: 2027-03-13
 sources:
+  - id: day-requests
+    resource: ../../../test/features/daily_os_next/eval/framework/eval_report.dart
+    title: Daily OS request comparisons and recorded cache accounting
+    last_modified: 2026-12-13
   - id: gym
     resource: ../../../tool/lotti_gym.py
     title: CLI, worker scheduling, provenance and resume
@@ -287,6 +291,17 @@ ran; a display string such as `All tests passed` is not an assessment. Task
 inference uses `failureCategory`; goal inference uses its explicit `passed`
 field. Wake/workflow artifacts are written before assertions, so their worker
 outcome is also required to establish quality.
+
+The Daily OS eval JSON keeps three measures separate. `promptStability`
+compares system prompts across scenarios. `submittedRequests` compares the
+logical messages, tools and settings at each workflow submission, before
+the conversation loop can trim history, change tools or generate additional
+turns. `cacheAccounting` covers recorded consumption events in standings
+order. Its cached fraction weights only events with comparable input and
+cache counts. Missing usage can hide entire attempts. The
+[offline benchmark](../../../docs/research/2026-12-13_agent_request_prefix_benchmark.md)
+also captures scripted tool continuations and replays synthetic requests
+through provider serializers.
 
 Live drivers clear Flutter's mock HTTP override before constructing clients;
 otherwise the binding returns HTTP 400 without contacting the provider. The

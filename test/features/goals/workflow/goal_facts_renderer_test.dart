@@ -16,6 +16,10 @@ import 'package:lotti/features/goals/logic/goal_briefing_language.dart';
 import 'package:lotti/features/goals/logic/goal_charter.dart';
 import 'package:lotti/features/goals/runtime/goal_wake_facts.dart';
 import 'package:lotti/features/goals/workflow/goal_facts_renderer.dart';
+import 'package:openai_dart/openai_dart.dart' show ChatMessage;
+
+import '../../ai/benchmark/offline_request.dart';
+import '../../ai/benchmark/request_prefix.dart';
 
 void main() {
   const renderer = GoalFactsRenderer();
@@ -225,6 +229,34 @@ void main() {
     expect(second, startsWith(prefix));
     expect(second, contains(later.toUtc().toIso8601String()));
     expect(second, contains(later.toIso8601String()));
+    // Counterfactual with identical facts, whitespace and adapter settings.
+    String clockFirst(String text) {
+      final start = text.indexOf('{');
+      final end = text.lastIndexOf('}') + 1;
+      final data =
+          jsonDecode(text.substring(start, end)) as Map<String, dynamic>;
+      final reordered = {
+        'generatedAt': data.remove('generatedAt'),
+        'localTime': data.remove('localTime'),
+        ...data,
+      };
+      return text.replaceRange(
+        start,
+        end,
+        const JsonEncoder.withIndent('  ').convert(reordered),
+      );
+    }
+
+    RequestSnapshot capture(String text) =>
+        OfflineRequest(messages: [ChatMessage.user(text)]).openAI();
+    final actual = capture(second)
+        .compare(capture(first), RequestPhase.opening);
+    final early = capture(clockFirst(second))
+        .compare(capture(clockFirst(first)), RequestPhase.opening);
+    reportPrefix(PrefixScenario.goalClock, actual);
+    reportPrefix(PrefixScenario.goalClockFirst, early);
+    expect(actual.bytes, early.bytes);
+    expect(actual.sharedBytes, greaterThan(early.sharedBytes!));
     expect(first, isNot(second));
   });
 
