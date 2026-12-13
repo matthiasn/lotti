@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai_response_type.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/database/agents/agent_database.dart';
 import 'package:lotti/database/agents/agent_repository.dart';
@@ -20,6 +21,7 @@ import 'package:lotti/features/ai/state/inference_status_controller.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/front_agent/service/front_filing_service.dart';
 import 'package:lotti/features/front_agent/state/front_coding_prompt.dart';
+import 'package:lotti/logic/services/metadata_service.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
@@ -205,16 +207,27 @@ void main() {
       InferenceStatus.idle,
     );
 
-    // The first write is on record: the retry finds it, not a new call.
+    // The retry must find the version written under the first call's ID.
+    final write = documents.applied.single;
+    final documentId = MetadataService.deterministicId(
+      write.documentUuidV5Input,
+    );
+    final document = TaskDocumentEntry(
+      meta: task.meta.copyWith(id: documentId),
+      data: TaskDocumentData(
+        title: task.data.title,
+        current: TaskDocumentVersionRef(
+          id: 'v-1',
+          number: 1,
+          createdAt: DateTime(2026, 12, 13),
+        ),
+      ),
+    );
     when(
       () => journalDb.journalEntityMapForIdsIncludingDeleted(any()),
-    ).thenAnswer(
-      (invocation) async => {
-        for (final id in invocation.positionalArguments.first as Iterable)
-          id as String: task,
-      },
-    );
+    ).thenAnswer((_) async => {documentId: document});
     await start(container);
+    expect(documents.applied, hasLength(1));
     verifyNever(
       () => generator.generate(
         taskId: any(named: 'taskId'),
