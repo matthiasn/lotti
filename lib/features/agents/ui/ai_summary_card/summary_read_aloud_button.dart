@@ -46,6 +46,8 @@ class SummaryReadAloudButton extends StatelessWidget {
   /// The voice task [taskId]'s read-aloud speaks with: the read-aloud model
   /// of agent [agentId]'s profile, in the task's language, or `null` — the
   /// on-device voice — when the profile names none or there is no agent.
+  /// An event's id speaks in the event's language the same way; any other
+  /// subject, or one without a language, in the app's.
   static TtsCloudRoute? taskVoice(
     WidgetRef ref,
     BuildContext context, {
@@ -58,7 +60,11 @@ class SummaryReadAloudButton extends StatelessWidget {
           ? null
           : ref.watch(agentResolvedSetupProvider(agentId)).value?.profile,
       languageCode:
-          (task is Task ? task.data.languageCode : null) ??
+          switch (task) {
+            Task(:final data) => data.languageCode,
+            JournalEvent(:final data) => data.languageCode,
+            _ => null,
+          } ??
           Localizations.localeOf(context).languageCode,
     );
   }

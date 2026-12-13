@@ -41,13 +41,13 @@ JournalEvent _event({
   );
 }
 
-JournalImage _image(String id, {DateTime? dateFrom}) {
+JournalImage _image(String id, {DateTime? dateFrom, DateTime? createdAt}) {
   final now = DateTime(2026, 5, 12);
   final from = dateFrom ?? now;
   return JournalImage(
     meta: Metadata(
       id: id,
-      createdAt: now,
+      createdAt: createdAt ?? now,
       updatedAt: now,
       dateFrom: from,
       dateTo: from,
@@ -266,27 +266,42 @@ void main() {
     expect(resolved.last.coverImage, isA<FileImage>());
   });
 
-  test('fallback picks the newest linked photo', () async {
-    final older = _image('img-old', dateFrom: DateTime(2026, 5, 10));
-    final newer = _image('img-new', dateFrom: DateTime(2026, 5, 20));
-    stubEvents([_event(id: 'e1')]);
-    when(() => db.linksFromIds(any())).thenReturn(
-      MockSelectable<LinkedDbEntry>([
-        _link('l1', from: 'e1', to: 'img-old'),
-        _link('l2', from: 'e1', to: 'img-new'),
-      ]),
-    );
-    when(
-      () => db.getJournalEntitiesForIds(any()),
-    ).thenAnswer((_) async => [older, newer]);
+  // A photo pasted or picked from the camera roll later — newer or older
+  // capture — never takes the cover from the one the event shows.
+  for (final (label, laterCapture) in [
+    ('pasted (a newer capture)', DateTime(2026, 6)),
+    ('from the camera roll (an older capture)', DateTime(2020)),
+  ]) {
+    test('fallback keeps the first photo added against one $label', () async {
+      final first = _image(
+        'img-first',
+        dateFrom: DateTime(2026, 5, 10),
+        createdAt: DateTime(2026, 5, 10),
+      );
+      final later = _image(
+        'img-later',
+        dateFrom: laterCapture,
+        createdAt: DateTime(2026, 5, 20),
+      );
+      stubEvents([_event(id: 'e1')]);
+      when(() => db.linksFromIds(any())).thenReturn(
+        MockSelectable<LinkedDbEntry>([
+          _link('l2', from: 'e1', to: 'img-later'),
+          _link('l1', from: 'e1', to: 'img-first'),
+        ]),
+      );
+      when(
+        () => db.getJournalEntitiesForIds(any()),
+      ).thenAnswer((_) async => [later, first]);
 
-    final resolved = await _loadAllResolvedEvents();
+      final resolved = await _loadAllResolvedEvents();
 
-    expect(
-      (resolved.single.coverImage! as FileImage).file.path,
-      getFullImagePath(newer, documentsDirectory: docDir.path),
-    );
-  });
+      expect(
+        (resolved.single.coverImage! as FileImage).file.path,
+        getFullImagePath(first, documentsDirectory: docDir.path),
+      );
+    });
+  }
 
   test(
     'passes private filter through when private entries are hidden',

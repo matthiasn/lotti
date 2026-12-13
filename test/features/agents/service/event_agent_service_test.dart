@@ -348,6 +348,119 @@ void main() {
     });
   });
 
+  group('restoreSubscriptions', () {
+    void stubAgents(List<AgentIdentityEntity> agents) => when(
+      () => mockAgentService.listAgents(lifecycle: AgentLifecycle.active),
+    ).thenAnswer((_) async => agents);
+
+    test('re-subscribes each active event agent to its event, mirrors its '
+        'content gate and deadline, and names the events', () async {
+      final dueAt = DateTime(2026, 12, 13, 10);
+      stubAgents([
+        makeIdentity(),
+        makeIdentity(agentId: 'agent-2'),
+        // A task agent is not this service's to restore.
+        makeIdentity(agentId: 'task-agent', kind: AgentKinds.taskAgent),
+      ]);
+      when(
+        () => mockRepository.getAgentStatesByAgentIds(['agent-1', 'agent-2']),
+      ).thenAnswer(
+        (_) async => {
+          'agent-1': makeState(awaitingContent: true, nextWakeAt: dueAt),
+          'agent-2': makeState(agentId: 'agent-2'),
+        },
+      );
+      when(
+        () => mockRepository.getLinksFromMultiple(
+          ['agent-1', 'agent-2'],
+          type: AgentLinkTypes.agentEvent,
+        ),
+      ).thenAnswer(
+        (_) async => {
+          'agent-1': [makeTestAgentEventLink(fromId: 'agent-1', toId: eventId)],
+          'agent-2': [
+            makeTestAgentEventLink(fromId: 'agent-2', toId: 'event-2'),
+          ],
+        },
+      );
+
+      expect(await service.restoreSubscriptions(), {eventId, 'event-2'});
+
+      final subscriptions = verify(
+        () => mockOrchestrator.addSubscription(captureAny()),
+      ).captured.cast<AgentSubscription>();
+      expect(
+        {for (final s in subscriptions) s.agentId: s.matchEntityIds},
+        {
+          'agent-1': {eventId},
+          'agent-2': {'event-2'},
+        },
+      );
+      verify(
+        () => mockOrchestrator.restorePendingWake(
+          agentId: 'agent-1',
+          dueAt: dueAt,
+        ),
+      ).called(1);
+      verifyNever(
+        () => mockOrchestrator.restorePendingWake(
+          agentId: 'agent-2',
+          dueAt: any(named: 'dueAt'),
+        ),
+      );
+      verify(
+        () => mockOrchestrator.setAwaitingContent('agent-1', awaiting: true),
+      ).called(1);
+      verify(
+        () => mockOrchestrator.setAwaitingContent('agent-2', awaiting: false),
+      ).called(1);
+    });
+
+    test(
+      'with no event agents it reads nothing more and names no events',
+      () async {
+        stubAgents([makeIdentity(agentId: 'task', kind: AgentKinds.taskAgent)]);
+
+        expect(await service.restoreSubscriptions(), isEmpty);
+        verifyNever(() => mockRepository.getAgentStatesByAgentIds(any()));
+        verifyNever(() => mockOrchestrator.addSubscription(any()));
+      },
+    );
+
+    test(
+      'one agent that fails to restore does not hold back the others',
+      () async {
+        stubAgents([makeIdentity(), makeIdentity(agentId: 'agent-2')]);
+        when(
+          () => mockRepository.getLinksFromMultiple(
+            any(),
+            type: AgentLinkTypes.agentEvent,
+          ),
+        ).thenAnswer(
+          (_) async => {
+            'agent-1': [
+              makeTestAgentEventLink(fromId: 'agent-1', toId: eventId),
+            ],
+            'agent-2': [
+              makeTestAgentEventLink(fromId: 'agent-2', toId: 'event-2'),
+            ],
+          },
+        );
+        when(
+          () => mockOrchestrator.setAwaitingContent(
+            'agent-1',
+            awaiting: any(named: 'awaiting'),
+          ),
+        ).thenThrow(StateError('orchestrator down'));
+
+        expect(await service.restoreSubscriptions(), {eventId, 'event-2'});
+        verify(
+          () => mockOrchestrator.setAwaitingContent('agent-2', awaiting: false),
+        ).called(1);
+      },
+    );
+  });
+
   group('manual controls', () {
     test('triggerReanalysis enqueues a reanalysis wake', () {
       service.triggerReanalysis('agent-1');

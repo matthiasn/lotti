@@ -121,13 +121,35 @@ EventPerson eventPersonFor(RelationshipEntry person) => EventPerson(
   avatarCrop: person.data.avatarCrop,
 );
 
+/// The cover an event shows while the user has not chosen one: the first
+/// photo added to it (earliest `createdAt`, the id breaking a tie), or null
+/// without photos.
+///
+/// Never the newest: a photo pasted or picked from the camera roll later
+/// must not replace the cover the event already shows. Not the earliest
+/// capture either, since a camera-roll photo can carry an older capture date
+/// than the cover already showing. Only the user's pick (`coverArtId`)
+/// changes it.
+JournalImage? defaultEventCover(Iterable<JournalImage> images) {
+  JournalImage? first;
+  for (final image in images) {
+    if (first == null || _addedBefore(image, first)) first = image;
+  }
+  return first;
+}
+
+bool _addedBefore(JournalImage a, JournalImage b) {
+  final byTime = a.meta.createdAt.compareTo(b.meta.createdAt);
+  return byTime < 0 || (byTime == 0 && a.meta.id.compareTo(b.meta.id) < 0);
+}
+
 /// Builds the full [EventDetailData] for the detail page from a resolved event
 /// and its outgoing linked entries. Pure: the documents-directory-dependent
 /// image resolution is injected via [imageProviderFor].
 ///
 /// - **Cover**: the linked image whose id matches the event's `coverArtId`
-///   (the chosen cover — that photo's [EventPhoto.isCover]), else the newest linked photo as an unmarked
-///   default, else none.
+///   (the chosen cover — that photo's [EventPhoto.isCover]), else
+///   [defaultEventCover] as an unmarked default, else none.
 /// - **Timeline**: linked photos/notes/audio, oldest first; a photo captioned
 ///   by [imageSummaryFor] when it answers, else by its note.
 /// - **Tasks**: linked tasks.
@@ -158,14 +180,9 @@ EventDetailData eventDetailDataFromEntities({
   // The chosen cover is the one the user picked and that still resolves; a
   // `coverArtId` pointing at an unlinked or deleted photo is no choice.
   final chosenCoverId = cover?.meta.id;
-  // Match the overview card (`loadResolvedEventsPage`): the newest linked
-  // photo, picked explicitly rather than relying on the caller's link ordering,
-  // so the card and the detail never disagree about an event's cover.
-  cover ??= images.isEmpty
-      ? null
-      : images.reduce(
-          (a, b) => a.meta.dateFrom.isAfter(b.meta.dateFrom) ? a : b,
-        );
+  // The same default as the overview card (`loadResolvedEventsPage`), so the
+  // card and the detail never disagree about an event's cover.
+  cover ??= defaultEventCover(images);
 
   final card = eventCardDataFromEvent(
     event,

@@ -10,6 +10,7 @@ import 'package:flutter_quill/flutter_quill.dart' show QuillController;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/checklist_item_data.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/entry_text.dart';
@@ -23,7 +24,9 @@ import 'package:lotti/database/editor_db.dart';
 import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/database/sync_db.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
+import 'package:lotti/features/agents/state/event_agent_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
+import 'package:lotti/features/ai/backfill/inference_backfill_queue.dart';
 import 'package:lotti/features/journal/model/entry_state.dart';
 import 'package:lotti/features/journal/repository/app_clipboard_service.dart';
 import 'package:lotti/features/journal/repository/clipboard_repository.dart';
@@ -61,6 +64,7 @@ import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
 import '../../../test_utils/clipboard_test_context.dart';
 import '../../agents/test_data/entity_factories.dart';
+import '../../agents/ui/ai_summary_card/test_bench.dart';
 import '../../categories/test_utils.dart';
 
 class Listener<T> extends Mock {
@@ -1495,6 +1499,166 @@ void main() {
             verifyNoAgentCreated();
           },
         );
+      });
+    });
+
+    group('an event given a category', () {
+      final eventId = testRehearsalEvent.meta.id;
+      late MockEntryCategoryMove categoryMove;
+      late MockEventAgentService agents;
+      late RecordingBackfillQueue backfill;
+      AgentIdentityEntity? existingAgent;
+
+      setUp(() {
+        existingAgent = null;
+        categoryMove = MockEntryCategoryMove();
+        // The move writes the category: the event is read back with it.
+        when(() => categoryMove.move(eventId, any())).thenAnswer((call) async {
+          final moved = testRehearsalEvent.copyWith(
+            meta: testRehearsalEvent.meta.copyWith(
+              categoryId: call.positionalArguments[1] as String?,
+            ),
+          );
+          when(
+            () => mockJournalDb.journalEntityById(eventId),
+          ).thenAnswer((_) async => moved);
+          return true;
+        });
+        agents = MockEventAgentService();
+        when(
+          () => agents.getEventAgentForEvent(eventId),
+        ).thenAnswer((_) async => existingAgent);
+        when(
+          () => agents.createEventAgent(
+            eventId: any(named: 'eventId'),
+            templateId: any(named: 'templateId'),
+            profileId: any(named: 'profileId'),
+            allowedCategoryIds: any(named: 'allowedCategoryIds'),
+          ),
+        ).thenAnswer((_) async {
+          existingAgent = makeTestIdentity(kind: 'event_agent');
+          return existingAgent!;
+        });
+        backfill = RecordingBackfillQueue();
+        final cache = MockEntitiesCacheService();
+        when(() => cache.getCategoryById(any())).thenAnswer((call) {
+          final id = call.positionalArguments.single as String?;
+          return CategoryTestUtils.createTestCategory(id: id).copyWith(
+            // Only this category names a default event agent.
+            defaultEventTemplateId: id == 'cat_agent' ? 'event-template' : null,
+          );
+        });
+        getIt.registerSingleton<EntitiesCacheService>(cache);
+      });
+      tearDown(getIt.unregister<EntitiesCacheService>);
+
+      Future<EntryController> controllerFor(JournalEntity event) async {
+        when(
+          () => mockJournalDb.journalEntityById(eventId),
+        ).thenAnswer((_) async => event);
+        final container = makeProviderContainer(
+          overrides: [
+            entryCategoryMoveProvider.overrideWithValue(categoryMove),
+            eventAgentServiceProvider.overrideWithValue(agents),
+            inferenceBackfillQueueProvider.overrideWith(() => backfill),
+          ],
+        );
+        await container.read(entryControllerProvider(eventId).future);
+        return container.read(entryControllerProvider(eventId).notifier);
+      }
+
+      void verifyNoAgentCreated() => verifyNever(
+        () => agents.createEventAgent(
+          eventId: any(named: 'eventId'),
+          templateId: any(named: 'templateId'),
+          profileId: any(named: 'profileId'),
+          allowedCategoryIds: any(named: 'allowedCategoryIds'),
+        ),
+      );
+
+      test("starts the category's default event agent and catches up the "
+          "event's media", () async {
+        final notifier = await controllerFor(testRehearsalEvent);
+
+        expect(await notifier.updateCategoryId('cat_agent'), isTrue);
+        verify(
+          () => agents.createEventAgent(
+            eventId: eventId,
+            templateId: 'event-template',
+            profileId: any(named: 'profileId'),
+            allowedCategoryIds: {'cat_agent'},
+          ),
+        ).called(1);
+        expect(backfill.caughtUp, [eventId]);
+      });
+
+      test('an event moved between categories gets one too', () async {
+        final notifier = await controllerFor(
+          testRehearsalEvent.copyWith(
+            meta: testRehearsalEvent.meta.copyWith(categoryId: 'cat_before'),
+          ),
+        );
+
+        expect(await notifier.updateCategoryId('cat_agent'), isTrue);
+        expect(existingAgent, isNotNull);
+        expect(backfill.caughtUp, [eventId]);
+      });
+
+      test('an event with an agent keeps it, and its media catch up under '
+          'the new category', () async {
+        existingAgent = makeTestIdentity(kind: 'event_agent');
+        final notifier = await controllerFor(testRehearsalEvent);
+
+        expect(await notifier.updateCategoryId('cat_plain'), isTrue);
+        verifyNoAgentCreated();
+        expect(backfill.caughtUp, [eventId]);
+      });
+
+      test('a category without a default event agent starts nothing and '
+          'queues nothing', () async {
+        final notifier = await controllerFor(testRehearsalEvent);
+
+        expect(await notifier.updateCategoryId('cat_plain'), isTrue);
+        verifyNoAgentCreated();
+        expect(backfill.caughtUp, isEmpty);
+      });
+
+      test('clearing the category starts nothing', () async {
+        final notifier = await controllerFor(testRehearsalEvent);
+
+        expect(await notifier.updateCategoryId(null), isTrue);
+        verifyNever(() => agents.getEventAgentForEvent(any()));
+        expect(backfill.caughtUp, isEmpty);
+      });
+
+      test(
+        'starts nothing when a later move took the event elsewhere',
+        () async {
+          when(() => categoryMove.move(eventId, any())).thenAnswer((_) async {
+            when(() => mockJournalDb.journalEntityById(eventId)).thenAnswer(
+              (_) async => testRehearsalEvent.copyWith(
+                meta: testRehearsalEvent.meta.copyWith(categoryId: 'cat_other'),
+              ),
+            );
+            return true;
+          });
+          final notifier = await controllerFor(testRehearsalEvent);
+
+          expect(await notifier.updateCategoryId('cat_agent'), isTrue);
+          verifyNoAgentCreated();
+          expect(backfill.caughtUp, isEmpty);
+        },
+      );
+
+      test('a failing lookup is logged and the move still reported', () async {
+        when(
+          () => agents.getEventAgentForEvent(eventId),
+        ).thenAnswer((_) async => throw StateError('agents down'));
+        final notifier = await controllerFor(testRehearsalEvent);
+
+        expect(await notifier.updateCategoryId('cat_agent'), isTrue);
+        verifyNoAgentCreated();
+        expect(backfill.caughtUp, isEmpty);
       });
     });
 

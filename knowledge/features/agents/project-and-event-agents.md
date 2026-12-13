@@ -773,7 +773,16 @@ it through the event subscription.
 ## Auto-attach
 
 `autoAssignCategoryEventAgent` creates a content-awaiting event agent when an
-event is created in a category whose `Category.defaultEventTemplateId` is set.
+event is created in a category whose `Category.defaultEventTemplateId` is set,
+and `EntryController.updateCategoryId` does the same when an event without an
+agent is given such a category — then catches up the media the event already
+holds ([inference backfill](../ai/inference-backfill.md)).
+
+Event agents' subscriptions live in the orchestrator's memory only, so
+`EventAgentService.restoreSubscriptions` re-registers each active agent's
+event subscription at start (with its content gate and pending deadline),
+after the task, contributed and project passes in `agentInitialization`;
+without it an event agent slept through every photo added after a restart.
 This is independent of the task agents' `defaultTemplateId`, so enabling task
 agents does not implicitly spawn event agents.
 

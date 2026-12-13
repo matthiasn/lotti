@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
-import 'package:flutter/gestures.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/state/event_agent_providers.dart';
@@ -14,20 +14,32 @@ import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
 import 'package:lotti/features/agents/ui/agent_automation_row.dart';
 import 'package:lotti/features/agents/ui/agent_internals_panel.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/assign_agent_cta_part.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/companion_stage_page.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/tldr_section_part.dart';
 import 'package:lotti/features/agents/ui/widgets/ai_card_chrome.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
+import 'package:lotti/features/companion/animation/mouth_track.dart';
+import 'package:lotti/features/companion/state/spoken_track.dart';
+import 'package:lotti/features/companion/ui/companion_speaker.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/events/ui/widgets/event_ai_summary_card.dart';
 import 'package:lotti/features/events/ui/widgets/event_passive_summary_card.dart';
 import 'package:lotti/features/events/ui/widgets/event_suggestions_band.dart';
+import 'package:lotti/features/tts/state/tts_audio_player.dart';
+import 'package:lotti/features/tts/state/tts_engine_provider.dart';
+import 'package:lotti/features/tts/state/tts_model_repository.dart';
+import 'package:lotti/features/tts/state/tts_playback_controller.dart';
+import 'package:lotti/features/tts/ui/widgets/tts_play_button.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../agents/test_utils.dart';
+import '../../../tts/test_utils.dart';
 
 void main() {
   const eventId = 'event-1';
@@ -110,14 +122,6 @@ void main() {
     await tester.pump();
   }
 
-  /// Taps the page's quiet label, which opens the full recap in a sheet.
-  Future<void> openRecap(WidgetTester tester) async {
-    await tester.tap(find.byType(EventAiSummaryLabel));
-    for (var i = 0; i < 5; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-  }
-
   group('no event agent', () {
     testWidgets('the passive summary sits on the plain section card, not the '
         'AI surface', (tester) async {
@@ -196,134 +200,29 @@ void main() {
   });
 
   group('with an event agent', () {
-    testWidgets('the page carries only a small "AI summary" link, not the '
-        'card', (tester) async {
-      await pumpCard(
-        tester,
-        overrides: agentOverrides(
-          agent: agentIdentity,
-          report: () => makeTestReport(agentId: agentId, tldr: 'A recap.'),
-        ),
-      );
-
-      expect(find.byType(EventAiSummaryLabel), findsOneWidget);
-      expect(find.byType(AgentSummaryCardSurface), findsNothing);
-      expect(find.byType(TldrHeader), findsNothing);
-      expect(find.text('A recap.'), findsNothing);
-
-      final context = tester.element(find.byType(EventAiSummaryLabel));
-      final tokens = context.designTokens;
-      final label = find.descendant(
-        of: find.byType(EventAiSummaryLabel),
-        matching: find.text('AI summary'),
-      );
-      expect(
-        tester.widget<Text>(label).style?.fontSize,
-        tokens.typography.styles.body.bodySmall.fontSize,
-      );
-      final icon = tester.widget<Icon>(
-        find.descendant(
-          of: find.byType(EventAiSummaryLabel),
-          matching: find.byType(Icon),
-        ),
-      );
-      expect(icon.icon, LottiIcons.aiSpark);
-      expect(icon.size, IconSizes.xs);
-      // One named button for assistive tech, at least a full tap target tall.
-      expect(
-        tester.getSemantics(find.byType(EventAiSummaryLabel)),
-        matchesSemantics(
-          label: 'AI summary',
-          isButton: true,
-          hasTapAction: true,
-          isFocusable: true,
-          hasFocusAction: true,
-        ),
-      );
-      expect(
-        tester.getSize(find.byType(EventAiSummaryLabel)).height,
-        greaterThanOrEqualTo(TapTargets.minimum),
-      );
-    });
-
-    testWidgets('hovering the link turns its words to the AI accent', (
+    testWidgets('the page shows the summary card itself, not a link to it', (
       tester,
     ) async {
       await pumpCard(
         tester,
         overrides: agentOverrides(
           agent: agentIdentity,
-          report: () => makeTestReport(agentId: agentId, tldr: 'A recap.'),
-        ),
-      );
-      final words = find.descendant(
-        of: find.byType(EventAiSummaryLabel),
-        matching: find.text('AI summary'),
-      );
-      final tokens = tester.element(words).designTokens;
-      expect(
-        tester.widget<Text>(words).style?.color,
-        tokens.colors.text.mediumEmphasis,
-      );
-
-      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
-      addTearDown(mouse.removePointer);
-      await mouse.addPointer(location: Offset.zero);
-      await mouse.moveTo(tester.getCenter(words));
-      await tester.pump();
-
-      expect(
-        tester.widget<Text>(words).style?.color,
-        tokens.colors.aiCard.accent,
-      );
-    });
-
-    testWidgets('tapping the sparkle alone opens the full recap', (
-      tester,
-    ) async {
-      await pumpCard(
-        tester,
-        overrides: agentOverrides(
-          agent: agentIdentity,
-          report: () => makeTestReport(agentId: agentId, tldr: 'A recap.'),
+          report: () => makeTestReport(
+            agentId: agentId,
+            tldr: 'A recap.',
+            content: '# The night\nThe long recap.',
+          ),
         ),
       );
 
-      await tester.tap(
-        find.descendant(
-          of: find.byType(EventAiSummaryLabel),
-          matching: find.byType(Icon),
-        ),
-      );
-      for (var i = 0; i < 5; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-
+      // The recap reads on the page, folded to its TLDR, under the report
+      // header — the task card's collapsed state, not a single link.
       expect(find.byType(AgentSummaryCardSurface), findsOneWidget);
+      expect(find.byType(TldrHeader), findsOneWidget);
       expect(find.text('A recap.'), findsOneWidget);
-    });
-
-    testWidgets('the proposals stay on the page under the link, without '
-        'their history', (tester) async {
-      await pumpCard(
-        tester,
-        overrides: agentOverrides(
-          agent: agentIdentity,
-          report: () => makeTestReport(agentId: agentId, tldr: 'A recap.'),
-        ),
-      );
-
-      final band = tester.widget<EventSuggestionsBand>(
-        find.byType(EventSuggestionsBand),
-      );
-      expect(band.eventId, eventId);
-      expect(band.showHistory, isFalse);
-      expect(
-        tester.getTopLeft(find.byType(EventSuggestionsBand)).dy,
-        greaterThanOrEqualTo(
-          tester.getBottomLeft(find.byType(EventAiSummaryLabel)).dy,
-        ),
-      );
+      expect(tester.widget<TldrBody>(find.byType(TldrBody)).expanded, isFalse);
+      // Nothing opens a sheet: the card is already where the reader is.
+      expect(find.byType(BottomSheet), findsNothing);
     });
 
     testWidgets("wears the task agent's card: shared surface, report header, "
@@ -339,7 +238,6 @@ void main() {
           ),
         ),
       );
-      await openRecap(tester);
 
       expect(find.byType(AgentSummaryCardSurface), findsOneWidget);
       // The shared surface casts no shadow — the slab under the old card is
@@ -358,19 +256,19 @@ void main() {
       expect(header.plain, isFalse);
       expect(header.agentName, 'Event Agent');
 
-      // The sheet is the full recap, so it opens already expanded.
+      // Folded to the TLDR at first, as a task's card is.
       final body = tester.widget<TldrBody>(find.byType(TldrBody));
       expect(body.tldr, 'A warm rooftop birthday.');
-      expect(body.expanded, isTrue);
+      expect(body.expanded, isFalse);
       expect(body.additionalReport, contains('The long recap'));
       expect(find.byType(AgentAutomationRow), findsOneWidget);
 
-      // The disclosure still folds it back to the TLDR.
+      // The disclosure opens the full recap.
       await tester.tap(
         find.byKey(const ValueKey('eventAgentReportDisclosure')),
       );
       await tester.pump();
-      expect(tester.widget<TldrBody>(find.byType(TldrBody)).expanded, isFalse);
+      expect(tester.widget<TldrBody>(find.byType(TldrBody)).expanded, isTrue);
     });
 
     testWidgets("the agent's proposals sit inside its card, their history "
@@ -386,7 +284,6 @@ void main() {
           ),
         ),
       );
-      await openRecap(tester);
 
       final band = find.descendant(
         of: find.byType(AgentSummaryCardSurface),
@@ -394,14 +291,14 @@ void main() {
       );
       expect(band, findsOneWidget);
       expect(tester.widget<EventSuggestionsBand>(band).eventId, eventId);
-      expect(tester.widget<EventSuggestionsBand>(band).showHistory, isTrue);
+      expect(tester.widget<EventSuggestionsBand>(band).showHistory, isFalse);
 
       await tester.tap(
         find.byKey(const ValueKey('eventAgentReportDisclosure')),
       );
       await tester.pump();
 
-      expect(tester.widget<EventSuggestionsBand>(band).showHistory, isFalse);
+      expect(tester.widget<EventSuggestionsBand>(band).showHistory, isTrue);
     });
 
     testWidgets('a report without a TLDR reads its body as the summary', (
@@ -415,7 +312,6 @@ void main() {
               makeTestReport(agentId: agentId, content: 'Just a body recap.'),
         ),
       );
-      await openRecap(tester);
 
       final body = tester.widget<TldrBody>(find.byType(TldrBody));
       expect(body.tldr, 'Just a body recap.');
@@ -426,7 +322,6 @@ void main() {
       tester,
     ) async {
       await pumpCard(tester, overrides: agentOverrides(agent: agentIdentity));
-      await openRecap(tester);
 
       expect(find.text(awaitingHint), findsOneWidget);
       expect(find.byType(TldrBody), findsNothing);
@@ -446,8 +341,6 @@ void main() {
         ),
       );
 
-      await openRecap(tester);
-
       expect(find.byType(TldrHeader), findsOneWidget);
       expect(find.text(awaitingHint), findsNothing);
       expect(find.text("Couldn't load the recap."), findsNothing);
@@ -463,7 +356,6 @@ void main() {
           report: () => throw StateError('db down'),
         ),
       );
-      await openRecap(tester);
 
       expect(find.text("Couldn't load the recap."), findsOneWidget);
       expect(find.text(awaitingHint), findsNothing);
@@ -482,8 +374,6 @@ void main() {
         ),
       );
 
-      await openRecap(tester);
-
       await tester.tap(find.text('Update now'));
       await tester.pump();
 
@@ -501,7 +391,6 @@ void main() {
           inferenceDisabled: true,
         ),
       );
-      await openRecap(tester);
 
       final strip = tester.widget<AgentAutomationRow>(
         find.byType(AgentAutomationRow),
@@ -524,7 +413,6 @@ void main() {
           ),
         ),
       );
-      await openRecap(tester);
       expect(
         tester.widget<TldrHeader>(find.byType(TldrHeader)).agentName,
         'Trip chronicler',
@@ -543,7 +431,6 @@ void main() {
           ),
         ),
       );
-      await openRecap(tester);
       expect(
         tester.widget<TldrHeader>(find.byType(TldrHeader)).agentName,
         'Event Agent',
@@ -565,7 +452,6 @@ void main() {
           state: state,
         ),
       );
-      await openRecap(tester);
 
       expect(
         tester
@@ -593,7 +479,6 @@ void main() {
             state: queued,
           ),
         );
-        await openRecap(tester);
 
         final strip = tester.widget<AgentAutomationRow>(
           find.byType(AgentAutomationRow),
@@ -616,7 +501,6 @@ void main() {
           report: () => makeTestReport(agentId: agentId, tldr: 'recap'),
         ),
       );
-      await openRecap(tester);
 
       tester.widget<TldrHeader>(find.byType(TldrHeader)).onAgentTap!();
       for (var i = 0; i < 5; i++) {
@@ -630,6 +514,111 @@ void main() {
       expect(panel.agentName, 'Event Agent');
       // No maintenance scope: the event agent's schedule is not the task's.
       expect(panel.maintenance, isNull);
+    });
+  });
+
+  group('the companion and read-aloud', () {
+    /// Read-aloud switched on with an on-device voice, and the companion's
+    /// flag as [companion] says.
+    List<Override> voiceOverrides({required bool companion, bool tts = true}) =>
+        [
+          configFlagProvider.overrideWith(
+            (ref, flagName) => Stream.value(switch (flagName) {
+              enableAiSummaryTtsFlag => tts,
+              enableCompanionFlag => companion,
+              _ => false,
+            }),
+          ),
+          ttsEngineProvider.overrideWithValue(FakeTtsEngine()),
+          ttsPlaybackControllerProvider.overrideWith(
+            () => TtsPlaybackController(logger: MockDomainLogger()),
+          ),
+          ttsAudioPlayerProvider.overrideWithValue(FakeTtsAudioPlayer()),
+          ttsModelRepositoryProvider.overrideWithValue(
+            FakeTtsModelRepository(),
+          ),
+          // Her mouth track never loads, so her ticker settles on rest.
+          spokenTrackLoaderProvider.overrideWithValue(
+            (clip, text) => Completer<MouthTrack>().future,
+          ),
+        ];
+
+    /// Her ticker runs while she is on screen, so pump frames, not settle.
+    Future<void> pumpVoiceCard(
+      WidgetTester tester, {
+      required bool companion,
+      bool tts = true,
+      String tldr = 'A warm rooftop birthday.',
+    }) async {
+      await pumpCard(
+        tester,
+        overrides: [
+          ...agentOverrides(
+            agent: agentIdentity,
+            report: () => makeTestReport(agentId: agentId, tldr: tldr),
+          ),
+          ...voiceOverrides(companion: companion, tts: tts),
+        ],
+      );
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+    }
+
+    testWidgets('the header carries the playback control for the recap', (
+      tester,
+    ) async {
+      await pumpVoiceCard(tester, companion: false);
+
+      final header = find.byType(TldrHeader);
+      expect(
+        find.descendant(of: header, matching: find.byType(TtsPlayButton)),
+        findsOneWidget,
+      );
+      final control = tester.widget<SummaryReadAloudButton>(
+        find.byType(SummaryReadAloudButton),
+      );
+      expect(control.sourceId, eventId);
+      expect(control.text, 'A warm rooftop birthday.');
+      // Without her flag she is not drawn: the sparkle badge stays.
+      expect(find.byType(CompanionSpeaker), findsNothing);
+      expect(find.byIcon(LottiIcons.aiSpark), findsOneWidget);
+    });
+
+    testWidgets('read-aloud switched off takes the control and her away', (
+      tester,
+    ) async {
+      await pumpVoiceCard(tester, companion: true, tts: false);
+
+      expect(find.byType(TtsPlayButton), findsNothing);
+      expect(find.byType(CompanionSpeaker), findsNothing);
+    });
+
+    testWidgets('she wears the card, speaking this event, and a tap stands '
+        'her up on her stage', (tester) async {
+      await pumpVoiceCard(tester, companion: true);
+
+      final speaker = find.byKey(const ValueKey('eventAgentCompanion'));
+      expect(speaker, findsOneWidget);
+      expect(tester.widget<CompanionSpeaker>(speaker).sourceId, eventId);
+      expect(
+        find.descendant(
+          of: find.byType(AgentSummaryCardSurface),
+          matching: speaker,
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(speaker);
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+
+      final stage = tester.widget<CompanionStagePage>(
+        find.byType(CompanionStagePage),
+      );
+      expect(stage.sourceId, eventId);
+      expect(stage.spokenText, 'A warm rooftop birthday.');
     });
   });
 }

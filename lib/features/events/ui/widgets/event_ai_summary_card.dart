@@ -1,6 +1,7 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/model/agent_report_provenance.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/event_agent_providers.dart';
@@ -8,35 +9,40 @@ import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
 import 'package:lotti/features/agents/ui/agent_automation_row.dart';
 import 'package:lotti/features/agents/ui/agent_internals_panel.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/assign_agent_cta_part.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/companion_report_layout.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/companion_stage_page.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/summary_read_aloud_button.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/tldr_section_part.dart';
 import 'package:lotti/features/agents/ui/task_agent_model_identity.dart';
 import 'package:lotti/features/agents/ui/widgets/ai_card_chrome.dart';
-import 'package:lotti/features/design_system/components/ds_quiet_ink.dart';
+import 'package:lotti/features/companion/ui/companion_speaker.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/events/ui/widgets/event_passive_summary_card.dart';
 import 'package:lotti/features/events/ui/widgets/event_suggestions_band.dart';
+import 'package:lotti/features/tts/ui/playback_failure_toast.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
-import 'package:lotti/widgets/modal/modal_utils.dart';
+import 'package:lotti/utils/consts.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The event agent's living recap.
+/// The event agent's living recap, on the page as the same summary card the
+/// task, project and goal agents use.
 ///
-/// On the page it is only [EventAiSummaryLabel] — a small sparkle and
-/// "AI summary", one target that opens the full recap in a sheet — with the
-/// agent's proposals ([EventSuggestionsBand]) below it; the recap's one-liner
-/// already reads under the event's title. Each piece watches its own provider,
-/// so a recap the agent finishes in the background lands without a rebuild of
-/// the page.
+/// [AgentSummaryCardSurface] gives it the shared AI surface — the faint fill,
+/// violet outline and radius, and no shadow — and the reading order is the
+/// task card's: the identity header (the agent's name opens its internals,
+/// the read-aloud disc on its trailing edge), the recap's TLDR (its
+/// disclosure opens the full recap), then the freshness strip with *Update
+/// now*, which re-wakes the agent, then the agent's proposals in the task
+/// card's rows ([EventSuggestionsBand]). Before the first recap the body is
+/// the awaiting hint; a report that fails to load says so instead.
 ///
-/// The sheet holds the full recap on the same card the task and project
-/// agents use. [AgentSummaryCardSurface] gives it the shared AI surface — the
-/// faint fill, violet outline and radius, and no shadow — and the reading order
-/// is the task card's: the identity header (the agent's name opens its
-/// internals), the recap opened in full (its disclosure folds it back to the
-/// TLDR), then the freshness strip
-/// with *Update now*, which re-wakes the agent, then the agent's proposals in
-/// the task card's rows ([EventSuggestionsBand]). Before the first recap the
-/// body is the awaiting hint; a report that fails to load says so instead.
+/// While the companion is switched on and there is a recap to read aloud,
+/// she wears the card as on a task ([CompanionReportScaffold]): her bust in
+/// the header's badge on a narrow card, her full figure beside the recap on
+/// a wide one, and a tap on her stands her up large, reading the recap.
+///
+/// Each piece watches its own provider, so a recap the agent finishes in the
+/// background lands in place without a rebuild of the page.
 ///
 /// With no event agent attached it shows [fallbackSummary] on the plain
 /// [EventPassiveSummaryCard], when there is one, above the same *Assign Agent*
@@ -62,25 +68,7 @@ class EventAiSummaryCard extends ConsumerWidget {
     final agentAsync = ref.watch(eventAgentProvider(eventId));
     final agent = agentAsync.value?.mapOrNull(agent: (a) => a);
     if (agent != null) {
-      // The recap's one-liner already reads under the title, so the page
-      // keeps only a quiet way into the whole recap — and, below it, what
-      // the agent proposes, which is decided here rather than in a sheet.
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          EventAiSummaryLabel(
-            onTap: () => ModalUtils.showSinglePageModal<void>(
-              context: context,
-              builder: (_) => _EventAgentRecapCard(
-                identity: agent,
-                eventId: eventId,
-                initiallyExpanded: true,
-              ),
-            ),
-          ),
-          EventSuggestionsBand(eventId: eventId),
-        ],
-      );
+      return _EventAgentRecapCard(identity: agent, eventId: eventId);
     }
 
     final fallback = fallbackSummary?.trim();
@@ -106,63 +94,16 @@ class EventAiSummaryCard extends ConsumerWidget {
   }
 }
 
-/// The event agent's recap folded to one quiet link on the event page: a small
-/// sparkle and "AI summary" in `bodySmall`, the whole row — glyph included —
-/// a single target that opens the full recap.
-class EventAiSummaryLabel extends StatelessWidget {
-  const new({required this.onTap, super.key});
-
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.designTokens;
-    final label = context.messages.aiCardTitle;
-    // The ink's own node carries the tap and focus; the text names it.
-    return Semantics(
-      button: true,
-      child: DsQuietInk(
-        onTap: onTap,
-        focusRing: true,
-        borderRadius: BorderRadius.circular(tokens.radii.s),
-        builder: (context, highlighted) => ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: TapTargets.minimum),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                LottiIcons.aiSpark,
-                size: IconSizes.xs,
-                color: tokens.colors.aiCard.accent,
-              ),
-              SizedBox(width: tokens.spacing.step2),
-              Text(
-                label,
-                style: tokens.typography.styles.body.bodySmall.copyWith(
-                  color: highlighted
-                      ? tokens.colors.aiCard.accent
-                      : tokens.colors.text.mediumEmphasis,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// The full recap card, as [EventAiSummaryLabel] opens it in a sheet.
+/// The recap card [EventAiSummaryCard] shows while an event agent is
+/// attached.
 class _EventAgentRecapCard extends ConsumerStatefulWidget {
   const new({
     required this.identity,
     required this.eventId,
-    this.initiallyExpanded = false,
   });
 
   final AgentIdentityEntity identity;
   final String eventId;
-  final bool initiallyExpanded;
 
   @override
   ConsumerState<_EventAgentRecapCard> createState() =>
@@ -170,7 +111,7 @@ class _EventAgentRecapCard extends ConsumerStatefulWidget {
 }
 
 class _EventAgentRecapCardState extends ConsumerState<_EventAgentRecapCard> {
-  late bool _expanded = widget.initiallyExpanded;
+  bool _expanded = false;
 
   @override
   Widget build(BuildContext context) {
@@ -207,7 +148,36 @@ class _EventAgentRecapCardState extends ConsumerState<_EventAgentRecapCard> {
         : templateName;
 
     final tldr = resolveReportTldr(report);
+    final additionalReport = resolveReportAdditional(report);
     final hasReportContent = tldr.isNotEmpty;
+
+    // The agent's profile picks the voice: its read-aloud model, in the
+    // event's language. Read aloud exactly what the body shows: the TLDR
+    // when collapsed, the TLDR followed by the full recap once expanded.
+    final cloudRoute = SummaryReadAloudButton.taskVoice(
+      ref,
+      context,
+      agentId: agentId,
+      taskId: widget.eventId,
+    );
+    final spokenText = _expanded && additionalReport != null
+        ? '$tldr\n\n$additionalReport'
+        : tldr;
+    final playbackControl =
+        hasReportContent && SummaryReadAloudButton.canSpeak(ref, cloudRoute)
+        ? SummaryReadAloudButton(
+            sourceId: widget.eventId,
+            text: spokenText,
+            cloudRoute: cloudRoute,
+          )
+        : null;
+    // The companion is the face of the read-aloud control, so she comes and
+    // goes with it, and speaks the same utterance: this event's.
+    final showCompanion =
+        playbackControl != null &&
+        (ref.watch(configFlagProvider(enableCompanionFlag)).value ?? false);
+    // Surface a toast when playback fails for this card's recap.
+    listenForPlaybackFailure(ref, context, widget.eventId);
 
     void openInternals() => AgentInternalsPanel.show(
       context: context,
@@ -221,7 +191,7 @@ class _EventAgentRecapCardState extends ConsumerState<_EventAgentRecapCard> {
         disclosureKey: const ValueKey('eventAgentReportDisclosure'),
         tldr: tldr,
         expanded: _expanded,
-        additionalReport: resolveReportAdditional(report),
+        additionalReport: additionalReport,
         onToggle: () => setState(() => _expanded = !_expanded),
         onOpenInternals: openInternals,
       );
@@ -249,36 +219,64 @@ class _EventAgentRecapCardState extends ConsumerState<_EventAgentRecapCard> {
 
     return AgentSummaryCardSurface(
       children: [
-        TldrHeader(agentName: agentName, onAgentTap: openInternals),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: tokens.spacing.cardPadding),
-          child: body,
-        ),
-        // The freshness word and the manual trigger, on the summary's leading
-        // edge; the card pays the bottom inset, as the task card does.
-        Padding(
-          padding: EdgeInsets.only(
-            left: tokens.spacing.cardPadding,
-            right: tokens.spacing.cardPadding,
-            bottom: tokens.spacing.step4,
+        CompanionReportScaffold(
+          companion: showCompanion
+              ? (framing) => CompanionSpeaker(
+                  key: const ValueKey('eventAgentCompanion'),
+                  sourceId: widget.eventId,
+                  framing: framing,
+                )
+              : null,
+          // Her bust, or her card-sized figure, is too small to watch her
+          // mouth: a tap stands her up large, still speaking this recap.
+          onFigureTap: () => openCompanionStage(
+            context,
+            sourceId: widget.eventId,
+            spokenText: spokenText,
+            cloudRoute: cloudRoute,
           ),
-          child: AgentAutomationRow.compact(
-            inferenceAvailable: inferenceAvailable,
-            isRunning: isRunning,
-            hasReportContent: hasReportContent,
-            // A photo or note added since the recap queues a wake behind
-            // the coalescing window: that deadline is the only trace of
-            // the change until it fires, and the recap is just as behind
-            // meanwhile — so it counts, and its countdown rides Update now,
-            // as on a task's card.
-            isStale: state?.isReportBehindAt(clock.now()) ?? false,
-            nextWakeAt: state?.nextWakeAt,
-            reportUpdatedAt: report?.createdAt,
-            onRunNow: inferenceAvailable
-                ? () => ref
-                      .read(eventAgentServiceProvider)
-                      .triggerReanalysis(agentId)
-                : null,
+          header: (slot) => TldrHeader(
+            agentName: agentName,
+            onAgentTap: openInternals,
+            figure: slot.figure,
+            onFigureTap: slot.onFigureTap,
+            figureLabel: context.messages.aiCardCompanionOpenFullScreen,
+            badge: slot.badge,
+            trailing: playbackControl,
+          ),
+          body: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: tokens.spacing.cardPadding,
+            ),
+            child: body,
+          ),
+          // The freshness word and the manual trigger, on the summary's
+          // leading edge; the card pays the bottom inset, as the task card
+          // does.
+          footer: Padding(
+            padding: EdgeInsets.only(
+              left: tokens.spacing.cardPadding,
+              right: tokens.spacing.cardPadding,
+              bottom: tokens.spacing.step4,
+            ),
+            child: AgentAutomationRow.compact(
+              inferenceAvailable: inferenceAvailable,
+              isRunning: isRunning,
+              hasReportContent: hasReportContent,
+              // A photo or note added since the recap queues a wake behind
+              // the coalescing window: that deadline is the only trace of
+              // the change until it fires, and the recap is just as behind
+              // meanwhile — so it counts, and its countdown rides Update now,
+              // as on a task's card.
+              isStale: state?.isReportBehindAt(clock.now()) ?? false,
+              nextWakeAt: state?.nextWakeAt,
+              reportUpdatedAt: report?.createdAt,
+              onRunNow: inferenceAvailable
+                  ? () => ref
+                        .read(eventAgentServiceProvider)
+                        .triggerReanalysis(agentId)
+                  : null,
+            ),
           ),
         ),
         // What the agent proposes — a person the event names, a follow-up —

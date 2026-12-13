@@ -245,8 +245,8 @@ class EventDetailPage extends ConsumerWidget {
     }
 
     // Opens the shared create-entry menu scoped to this event, so a new photo
-    // is linked back to it and — the first linked photo — becomes the cover
-    // automatically. Only the cover affordances use it: everything else the
+    // is linked back to it and — the first one added — stands in as the cover
+    // until the user picks one; a later photo never replaces it. Only the cover affordances use it: everything else the
     // event collects is added from the action bar along the bottom edge.
     // Through the same service as that bar's plus, so the two cannot drift.
     void addLinkedEntry() => ref
@@ -349,8 +349,8 @@ class EventDetailPage extends ConsumerWidget {
       onOpenPerson: (personId) => beamToNamed('/people/$personId'),
       onEditPeople: editPeople,
       recapOneLiner: recapOneLiner,
-      // The agent's recap as a small link to its full card, with its
-      // proposals below.
+      // The agent's recap on the summary card tasks, projects and goals
+      // share, with its proposals below.
       aiSummaryCard: EventAiSummaryCard(
         eventId: eventId,
         fallbackSummary: data.summary,

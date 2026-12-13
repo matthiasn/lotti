@@ -26,6 +26,7 @@ import 'package:lotti/features/agents/state/agent_runtime_registry.dart';
 import 'package:lotti/features/agents/state/agent_wiring.dart';
 import 'package:lotti/features/agents/state/agent_workflow_providers.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
+import 'package:lotti/features/agents/state/event_agent_providers.dart';
 import 'package:lotti/features/agents/state/project_agent_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
@@ -40,6 +41,7 @@ import 'package:lotti/features/agents/wake/wake_orchestrator.dart';
 import 'package:lotti/features/agents/wake/wake_queue.dart';
 import 'package:lotti/features/agents/wake/wake_runner.dart';
 import 'package:lotti/features/agents/workflow/task_wake_inputs.dart';
+import 'package:lotti/features/ai/backfill/inference_backfill_queue.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/state/ai_runtime_settings_controller.dart';
 import 'package:lotti/features/ai/util/profile_seeding_service.dart';
@@ -566,7 +568,8 @@ ImproverAgentService improverAgentService(Ref ref) {
 ///    never leaves sync unable to store another device's agents.
 /// 2. Starts the [WakeOrchestrator] listening to
 ///    `UpdateNotifications.updateStream`.
-/// 3. Restores task agent subscriptions from persisted state.
+/// 3. Restores task, project, event and contributed agent subscriptions from
+///    persisted state, then catches up the media of events with an agent.
 ///
 /// Must be watched (e.g. from a top-level widget or app initialization) to
 /// take effect.
@@ -705,16 +708,22 @@ Future<void> agentInitialization(Ref ref) async {
     taskAgentService: taskAgentService,
     domainLogger: ref.read(domainLoggerProvider),
   );
+  var restoredEventIds = const <String>{};
   try {
     // Contributors sit where day restoration used to, between task and project.
     // `Future.wait` builds its futures in list order and all three passes call
     // `restorePendingWake` on the one shared orchestrator, so the position is
-    // observable — and this refactor has no reason to move it.
+    // observable — and this refactor has no reason to move it. Event agents
+    // come last, after every pass that was there before them.
     await Future.wait<void>([
       taskAgentService.restoreSubscriptions(),
       for (final maintenance in ref.read(agentRuntimeMaintenanceProvider))
         maintenance.restoreSubscriptions(),
       ref.read(projectAgentServiceProvider).restoreSubscriptions(),
+      ref
+          .read(eventAgentServiceProvider)
+          .restoreSubscriptions()
+          .then((ids) => restoredEventIds = ids),
     ]);
     // Wakes a previous process owed but never finished — lost jobs and
     // interrupted runs. After the passes above, so their restored jobs only
@@ -757,6 +766,19 @@ Future<void> agentInitialization(Ref ref) async {
           );
     }
   }
+
+  // 5.5. Photos and recordings an event with an agent still misses its image
+  //      analysis or transcript for — the app closed before they ran, or
+  //      they synced in while it was closed — catch up, through the same
+  //      backfill queue and automation gate as assigning the agent does.
+  //      Not awaited, and one event at a time: the queue runs the jobs one
+  //      by one anyway, and a scan per event must not crowd the start.
+  final backfill = ref.read(inferenceBackfillQueueProvider.notifier);
+  unawaited(() async {
+    for (final eventId in restoredEventIds) {
+      await backfill.enqueueAllMissing(eventId);
+    }
+  }());
 
   // 6. Forget the derived rows past the retention policy. Last, and
   //    deliberately NOT awaited: housekeeping must never sit between the user
