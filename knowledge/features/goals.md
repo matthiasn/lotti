@@ -2324,6 +2324,16 @@ goal row that could not be read says *This goal's page didn't load.* with
 wait, so no picker opens over the save; a failed save keeps the sheet open
 with the text intact.
 
+Closing or backgrounding the composer checkpoints the words, original
+start, counted time, pause or manual correction and clock visibility under
+`goal.checkIn.draft.<agentId>` in the profile's local `SettingsDb`. This is
+part of a profile backup. It has no preference sync group and creates no
+journal link, agent evidence or progress. Reopening restores the draft
+without counting time away. A hidden clock still counts active time.
+A pending save blocks a second submission across sheet dismissals. Explicit
+discard, clearing the words on exit or a successful journal save clears the
+checkpoint. A failed save keeps the draft for another attempt.
+
 ## The check-in rail, and where a goal is filed
 
 The page's check-ins
@@ -2421,8 +2431,8 @@ a day" is an ordinary criterion over ordinary evidence.
 - **Written:** the composer counts a writing session from the moment the user
   switches to writing — a running clock they can pause and resume, or replace
   by hand with a picked length — and `saveCheckInText` stores
-  `dateFrom` = session start, `dateTo` = start + time counted. Switching back
-  to the recorder stops the writing clock: the recording is its own session.
+  `dateFrom` = session start, `dateTo` = start + time counted. Closing the sheet stops
+  the writing clock. A recording is its own session.
 - **Corrected later:** every check-in beat on the timeline carries a time
   chip (`GoalCheckInTimeChip`). Picking a length rewrites the entry's
   `dateTo` through `JournalRepository.updateJournalEntityDate`, keeping its

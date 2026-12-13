@@ -2474,6 +2474,8 @@ void main() {
   testWidgets('the app-bar chat action opens the conversation, the banner '
       'CTA opens the one-tap logging sheet, and the app-bar title only '
       'appears once the header scrolls away', (tester) async {
+    await setUpTestGetIt();
+    addTearDown(tearDownTestGetIt);
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -2685,6 +2687,8 @@ void main() {
 
   testWidgets('a habit-less goal falls back to the anchor scroll and the '
       'reflect row opens the day assessment sheet', (tester) async {
+    await setUpTestGetIt();
+    addTearDown(tearDownTestGetIt);
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);

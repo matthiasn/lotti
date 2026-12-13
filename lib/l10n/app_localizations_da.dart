@@ -8186,6 +8186,19 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String get goalCheckInDiscardDraft => 'Kassér kladde';
+
+  @override
+  String get goalCheckInDraftLocal =>
+      'Når du lukker, gemmes kladden på denne enhed.';
+
+  @override
+  String get goalCheckInDraftRestored => 'Kladde gendannet';
+
+  @override
+  String get goalCheckInHideTimer => 'Skjul timer';
+
+  @override
   String get goalCheckInKindNote => 'Note';
 
   @override
@@ -8232,6 +8245,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String goalCheckInSessionRunning(String elapsed) {
     return 'Reflekterer · $elapsed';
   }
+
+  @override
+  String get goalCheckInShowTimer => 'Vis timer';
 
   @override
   String get goalCheckInsLoadFailed => 'Dine check-ins blev ikke indlæst.';

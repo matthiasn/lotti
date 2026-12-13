@@ -8282,6 +8282,19 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get goalCheckInDiscardDraft => 'Descartar rascunho';
+
+  @override
+  String get goalCheckInDraftLocal =>
+      'Ao fechar, o rascunho fica neste dispositivo.';
+
+  @override
+  String get goalCheckInDraftRestored => 'Rascunho recuperado';
+
+  @override
+  String get goalCheckInHideTimer => 'Ocultar cronómetro';
+
+  @override
   String get goalCheckInKindNote => 'Nota';
 
   @override
@@ -8328,6 +8341,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String goalCheckInSessionRunning(String elapsed) {
     return 'Refletindo · $elapsed';
   }
+
+  @override
+  String get goalCheckInShowTimer => 'Mostrar cronómetro';
 
   @override
   String get goalCheckInsLoadFailed => 'Os teus registos não foram carregados.';

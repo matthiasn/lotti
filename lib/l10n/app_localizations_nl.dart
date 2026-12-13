@@ -8219,6 +8219,19 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get goalCheckInDiscardDraft => 'Concept verwijderen';
+
+  @override
+  String get goalCheckInDraftLocal =>
+      'Bij sluiten blijft je concept op dit apparaat staan.';
+
+  @override
+  String get goalCheckInDraftRestored => 'Concept hersteld';
+
+  @override
+  String get goalCheckInHideTimer => 'Timer verbergen';
+
+  @override
   String get goalCheckInKindNote => 'Notitie';
 
   @override
@@ -8265,6 +8278,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String goalCheckInSessionRunning(String elapsed) {
     return 'Aan het reflecteren · $elapsed';
   }
+
+  @override
+  String get goalCheckInShowTimer => 'Timer tonen';
 
   @override
   String get goalCheckInsLoadFailed => 'Je check-ins zijn niet geladen.';

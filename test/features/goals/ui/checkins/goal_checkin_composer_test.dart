@@ -7,11 +7,9 @@ import 'package:lotti/features/design_system/components/spinners/design_system_s
 import 'package:lotti/features/design_system/components/textareas/design_system_textarea.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_composer.dart';
-import 'package:lotti/get_it.dart';
-import 'package:lotti/services/domain_logging.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 
-import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 
 void main() {
@@ -25,11 +23,30 @@ void main() {
   /// The category every written save was filed under.
   late List<String?> filedUnder;
   var saveSucceeds = true;
+  var failStorage = false;
+  var throwOnSave = false;
 
   /// When set, a save waits for it before it answers.
   Completer<void>? saveGate;
 
-  setUp(() {
+  final drafts = <String, String>{};
+  tearDown(tearDownTestGetIt);
+  setUp(() async {
+    final db = (await setUpTestGetIt()).settingsDb;
+    drafts.clear();
+    failStorage = false;
+    throwOnSave = false;
+    when(() => db.itemByKey(any()))
+        .thenAnswer((call) async => drafts[call.positionalArguments.first]);
+    when(() => db.saveSettingsItem(any(), any())).thenAnswer((call) async {
+      if (failStorage) throw Exception('disk unavailable');
+      drafts[call.positionalArguments.first as String] =
+          call.positionalArguments.last as String;
+      return 1;
+    });
+    when(() => db.removeSettingsItem(any())).thenAnswer((call) async {
+      drafts.remove(call.positionalArguments.first);
+    });
     saved = [];
     filedUnder = [];
     saveSucceeds = true;
@@ -38,6 +55,7 @@ void main() {
 
   Future<void> pump(
     WidgetTester tester, {
+    String agentId = 'agent-1',
     String? captureTarget = 'goal-1',
     Clock? clockOverride,
     Duration? pickedDuration,
@@ -50,7 +68,7 @@ void main() {
     () => tester.pumpWidget(
       makeTestableWidgetWithScaffold(
         GoalCheckInComposer(
-          agentId: 'agent-1',
+          agentId: agentId,
           goalTitle: 'Fitness',
           categoryId: hostCategory,
           saveText:
@@ -68,6 +86,7 @@ void main() {
                   started: started,
                   timeSpent: timeSpent,
                 ));
+                if (throwOnSave) throw Exception('journal unavailable');
                 await saveGate?.future;
                 return saveSucceeds;
               },
@@ -75,13 +94,13 @@ void main() {
               pickedDuration,
         ),
         overrides: [
-          goalCaptureTargetProvider('agent-1').overrideWith(
+          goalCaptureTargetProvider(agentId).overrideWith(
             (ref) => captureTargetRead != null
                 ? captureTargetRead()
                 : Future.syncValue(captureTarget),
           ),
           goalCategoryIdProvider(
-            'agent-1',
+            agentId,
           ).overrideWith(
             (ref) => goalRowCategoryRead != null
                 ? goalRowCategoryRead()
@@ -142,13 +161,10 @@ void main() {
   }
 
   group('the real adapters behind the seams', () {
-    tearDown(getIt.reset);
-
     test('saveCheckInText reports failure rather than throwing', () async {
       // No journal stack registered: the static path logs and returns null,
       // and the adapter must translate that into "not saved" rather than
       // letting the composer think it succeeded.
-      getIt.registerSingleton<DomainLogger>(MockDomainLogger());
 
       expect(
         await saveCheckInText(
@@ -327,6 +343,50 @@ void main() {
     expect(find.text('Walked.'), findsOneWidget);
   });
 
+  testWidgets('a damaged draft can be replaced by a new note', (tester) async {
+    drafts['goal.checkIn.draft.agent-1'] = '{';
+    await pumpOnRoute(tester);
+    await tester.enterText(find.byType(DesignSystemTextarea), 'New note');
+    await tester.tap(find.text('Close'));
+    await settle(tester);
+    expect(drafts.values.single, contains('New note'));
+    expect(saved, isEmpty);
+  });
+
+  testWidgets('a failed disk checkpoint still recovers words in this session', (
+    tester,
+  ) async {
+    failStorage = true;
+    await pumpOnRoute(tester);
+    await tester.enterText(find.byType(DesignSystemTextarea), 'Walked.');
+    await tester.tap(find.text('Close'));
+    await settle(tester);
+    expect(drafts, isEmpty);
+    await tester.tap(find.text('open'));
+    await settle(tester);
+    expect(find.text('Walked.'), findsOneWidget);
+    expect(find.text('Draft restored'), findsOneWidget);
+  });
+
+  testWidgets('a thrown save leaves the words editable for a retry', (
+    tester,
+  ) async {
+    throwOnSave = true;
+    await pump(tester);
+    await settle(tester);
+    await tester.enterText(find.byType(DesignSystemTextarea), 'Walked.');
+    await tester.tap(find.text('Save check-in'));
+    await settle(tester);
+    expect(find.textContaining('try again'), findsOneWidget);
+    expect(drafts.values.single, contains('Walked.'));
+    throwOnSave = false;
+    await tester.enterText(find.byType(DesignSystemTextarea), 'Walked again.');
+    await tester.tap(find.text('Save check-in'));
+    await settle(tester);
+    expect(saved.last.text, 'Walked again.');
+    expect(drafts, isEmpty);
+  });
+
   testWidgets('Close is a plain way out, never a save', (tester) async {
     final closed = await pumpOnRoute(tester);
 
@@ -404,6 +464,114 @@ void main() {
       await tester.tap(find.text('Save check-in'));
       await tester.pump();
     }
+
+    Future<void> leave(WidgetTester tester) async {
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+    }
+
+    testWidgets(
+      'only this goal resumes the draft, excluding time away, and saves once',
+      (tester) async {
+        await withClock(movable, () async {
+          await pump(tester, clockOverride: movable);
+          await settle(tester);
+          await tester.enterText(find.byType(DesignSystemTextarea), 'Walked.');
+          await elapse(tester, const Duration(minutes: 2));
+          await leave(tester);
+          expect(saved, isEmpty);
+          await pump(tester, agentId: 'other', clockOverride: movable);
+          await settle(tester);
+          expect(find.text('Walked.'), findsNothing);
+          await leave(tester);
+          current = current.add(const Duration(hours: 4));
+          await pump(tester, clockOverride: movable);
+          await settle(tester);
+          expect(find.text('Walked.'), findsOneWidget);
+          expect(sessionLabel(tester), 'Reflecting · 2:00');
+          await elapse(tester, const Duration(minutes: 1));
+          saveGate = Completer<void>();
+          await tester.tap(find.text('Save check-in'));
+          await tester.tap(find.text('Save check-in'));
+          await tester.pump();
+          expect(drafts, isNotEmpty);
+          expect(
+            tester
+                .widget<DesignSystemTextarea>(find.byType(DesignSystemTextarea))
+                .enabled,
+            isFalse,
+          );
+          saveGate!.complete();
+          await settle(tester);
+          await leave(tester);
+          expect(saved.single.timeSpent, const Duration(minutes: 3));
+          expect(saved.single.started, now);
+          expect(drafts, isEmpty);
+        });
+      },
+    );
+
+    testWidgets('Close keeps words, discard removes them on the next open', (
+      tester,
+    ) async {
+      await pumpOnRoute(tester);
+      await tester.enterText(find.byType(DesignSystemTextarea), 'Walked.');
+      await tester.tap(find.text('Close'));
+      await settle(tester);
+      await tester.tap(find.text('open'));
+      await settle(tester);
+      expect(find.text('Walked.'), findsOneWidget);
+      await tester.tap(find.text('Discard draft'));
+      await settle(tester);
+      expect(find.text('Walked.'), findsNothing);
+      await leave(tester);
+      expect(drafts, isEmpty);
+      expect(saved, isEmpty);
+    });
+
+    testWidgets(
+      'hidden clock keeps counting foreground time and can be reviewed',
+      (tester) async {
+        await withClock(movable, () async {
+          await pump(tester, clockOverride: movable);
+          await settle(tester);
+          await tester.tap(find.text('Hide timer'));
+          await elapse(tester, const Duration(minutes: 2));
+          expect(key('goal-checkin-session-label'), findsNothing);
+          final transition = tester.binding.handleAppLifecycleStateChanged;
+          transition(AppLifecycleState.inactive);
+          transition(AppLifecycleState.hidden);
+          transition(AppLifecycleState.paused);
+          await elapse(tester, const Duration(hours: 1));
+          transition(AppLifecycleState.hidden);
+          transition(AppLifecycleState.inactive);
+          transition(AppLifecycleState.resumed);
+          await elapse(tester, const Duration(minutes: 1));
+          await tester.tap(find.text('Show timer'));
+          await tester.pump();
+          expect(sessionLabel(tester), 'Reflecting · 3:00');
+        });
+      },
+    );
+
+    testWidgets(
+      'failed save preserves the corrected duration across reopening',
+      (tester) async {
+        saveSucceeds = false;
+        await pump(tester, pickedDuration: const Duration(minutes: 9));
+        await settle(tester);
+        await tester.tap(key('goal-checkin-session-edit'));
+        await tester.pump();
+        await saveText(tester, 'Walked.');
+        await settle(tester);
+        expect(find.textContaining('try again'), findsOneWidget);
+        await leave(tester);
+        await pump(tester);
+        await settle(tester);
+        expect(find.text('Walked.'), findsOneWidget);
+        expect(sessionLabel(tester), contains('9 min'));
+      },
+    );
 
     testWidgets('stores the time spent writing, from when the sheet opened', (
       tester,

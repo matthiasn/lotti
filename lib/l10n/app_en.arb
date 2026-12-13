@@ -5597,6 +5597,10 @@
       }
     }
   },
+  "goalCheckInDiscardDraft": "Discard draft",
+  "goalCheckInDraftLocal": "Close keeps a draft on this device.",
+  "goalCheckInDraftRestored": "Draft restored",
+  "goalCheckInHideTimer": "Hide timer",
   "goalCheckInKindNote": "Note",
   "goalCheckInKindReflection": "Daily reflection",
   "goalCheckInKindVoice": "Voice check-in",
@@ -5646,6 +5650,7 @@
       }
     }
   },
+  "goalCheckInShowTimer": "Show timer",
   "goalCheckInsLoadFailed": "Your check-ins didn't load.",
   "@goalCheckInsLoadFailed": {
     "description": "A goal's check-in history could not be read."

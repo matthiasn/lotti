@@ -8290,6 +8290,19 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get goalCheckInDiscardDraft => 'Descartar borrador';
+
+  @override
+  String get goalCheckInDraftLocal =>
+      'Al cerrar, se guarda un borrador en este dispositivo.';
+
+  @override
+  String get goalCheckInDraftRestored => 'Borrador recuperado';
+
+  @override
+  String get goalCheckInHideTimer => 'Ocultar cronómetro';
+
+  @override
   String get goalCheckInKindNote => 'Nota';
 
   @override
@@ -8336,6 +8349,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String goalCheckInSessionRunning(String elapsed) {
     return 'Reflexionando · $elapsed';
   }
+
+  @override
+  String get goalCheckInShowTimer => 'Mostrar cronómetro';
 
   @override
   String get goalCheckInsLoadFailed => 'Tus registros no se cargaron.';

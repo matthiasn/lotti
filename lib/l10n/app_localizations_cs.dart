@@ -8293,6 +8293,19 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get goalCheckInDiscardDraft => 'Zahodit koncept';
+
+  @override
+  String get goalCheckInDraftLocal =>
+      'Po zavření zůstane koncept na tomto zařízení.';
+
+  @override
+  String get goalCheckInDraftRestored => 'Koncept obnoven';
+
+  @override
+  String get goalCheckInHideTimer => 'Skrýt časomíru';
+
+  @override
   String get goalCheckInKindNote => 'Poznámka';
 
   @override
@@ -8339,6 +8352,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String goalCheckInSessionRunning(String elapsed) {
     return 'Přemýšlíš · $elapsed';
   }
+
+  @override
+  String get goalCheckInShowTimer => 'Zobrazit časomíru';
 
   @override
   String get goalCheckInsLoadFailed => 'Tvoje hlášení se nenačetla.';

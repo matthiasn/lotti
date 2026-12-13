@@ -1,8 +1,11 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/entry_text.dart';
+import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/features/design_system/components/action_modal/ds_action_modal.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/callouts/design_system_inline_callout.dart';
@@ -12,6 +15,7 @@ import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_duration.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Saves a written check-in spanning `started` plus `timeSpent`. Returns
@@ -23,6 +27,95 @@ typedef GoalCheckInTextSaver = Future<bool> Function({
   required Duration timeSpent,
   String? categoryId,
 });
+
+/// A local checkpoint, never a journal entry, synced preference or agent input.
+typedef _Draft = ({
+  String text,
+  DateTime started,
+  Duration spent,
+  bool paused,
+  bool edited,
+  bool hidden,
+});
+
+/// Keep one slot per goal across modal routes. Reopening while a write or
+/// a journal save is pending must see its outcome before offering the draft.
+final ProviderFamily<_DraftSlot, String> _drafts =
+    Provider.family<_DraftSlot, String>(
+      (ref, id) =>
+          _DraftSlot(ref.watch(settingsDbProvider), 'goal.checkIn.draft.$id'),
+    );
+
+class _DraftSlot {
+  new(this.db, this.key);
+
+  final SettingsDb db;
+  final String key;
+  Future<void>? saving;
+  Future<void>? _pendingWrite;
+
+  void checkpoint(_Draft? draft) {
+    _pendingWrite = put(draft);
+  }
+
+  _Draft? _draft;
+  bool _loaded = false;
+
+  Future<_Draft?> read() async {
+    if (saving case final pending?) await pending;
+    if (_pendingWrite case final write?) await write;
+    if (_loaded) return _draft;
+    final value = await db.itemByKey(key);
+    final Object? data = value == null ? null : jsonDecode(value);
+    if (data case {
+      'text': final String text,
+      'started': final String started,
+      'micros': final int micros,
+      'edited': final bool edited,
+      'paused': final bool paused,
+      'hidden': final bool hidden,
+    }) {
+      _draft = (
+        text: text,
+        started: DateTime.parse(started),
+        spent: Duration(microseconds: micros),
+        edited: edited,
+        paused: paused,
+        hidden: hidden,
+      );
+    }
+    _loaded = true;
+    return _draft;
+  }
+
+  /// Update memory synchronously. SettingsDb serializes disk writes in
+  /// submission order, including a removal after a background checkpoint.
+  Future<void> put(_Draft? draft) async {
+    if (_loaded && draft == _draft) return;
+    _loaded = true;
+    _draft = draft;
+    try {
+      if (draft == null) {
+        await db.removeSettingsItem(key);
+      } else {
+        await db.saveSettingsItem(
+          key,
+          jsonEncode({
+            'text': draft.text,
+            'started': draft.started.toIso8601String(),
+            'micros': draft.spent.inMicroseconds,
+            'edited': draft.edited,
+            'paused': draft.paused,
+            'hidden': draft.hidden,
+          }),
+        );
+      }
+    } on Exception {
+      // Retain the in-memory copy if disk is unavailable. A failed
+      // checkpoint must never turn a completed journal save into a retry.
+    }
+  }
+}
 
 /// The written check-in, in one sheet: the text field and the time the
 /// check-in counts for, running from the moment the sheet opens.
@@ -83,7 +176,15 @@ class GoalCheckInComposer extends ConsumerStatefulWidget {
       _GoalCheckInComposerState();
 }
 
-class _GoalCheckInComposerState extends ConsumerState<GoalCheckInComposer> {
+class _GoalCheckInComposerState extends ConsumerState<GoalCheckInComposer>
+    with WidgetsBindingObserver {
+  late final _DraftSlot _slot;
+  var _ready = false;
+  var _restored = false;
+  var _hidden = false;
+  var _failed = false;
+  var _finished = false;
+  var _resumeOnReturn = false;
   final _text = TextEditingController();
   var _saving = false;
 
@@ -105,7 +206,82 @@ class _GoalCheckInComposerState extends ConsumerState<GoalCheckInComposer> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _slot = ref.read(_drafts(widget.agentId));
     _startWriting();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (mounted) await _restore();
+    });
+  }
+
+  Future<void> _restore() async {
+    _Draft? draft;
+    try {
+      draft = await _slot.read();
+    } on Exception {
+      // An unreadable checkpoint must not lock the user out of writing.
+    }
+    if (!mounted) return;
+    setState(() {
+      _ready = true;
+      if (draft case final d?) {
+        _pause();
+        _restored = true;
+        _text.text = d.text;
+        _sessionStart = d.started;
+        _counted = d.spent;
+        _override = d.edited ? d.spent : null;
+        _hidden = d.hidden;
+        if (!d.paused && !d.edited) _resume();
+      }
+    });
+  }
+
+  _Draft? get _checkpoint => _text.text.trim().isEmpty
+      ? null
+      : (
+          text: _text.text,
+          started: _sessionStart!,
+          spent: _timeSpent,
+          paused: !_running && !_resumeOnReturn,
+          edited: _override != null,
+          hidden: _hidden,
+        );
+
+  void _keepDraft() {
+    if (_ready && !_finished && !_saving) _slot.checkpoint(_checkpoint);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      if (_resumeOnReturn) {
+        _resumeOnReturn = false;
+        setState(_resume);
+      }
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
+      if (_running) {
+        _resumeOnReturn = true;
+        _pause();
+      }
+      _keepDraft();
+    }
+  }
+
+  void _discard() {
+    _slot.checkpoint(null);
+    setState(() {
+      _text.clear();
+      _restored = false;
+      _failed = false;
+      _pause();
+      _sessionStart = null;
+      _override = null;
+      _counted = Duration.zero;
+      _startWriting();
+    });
   }
 
   Duration get _timeSpent {
@@ -152,6 +328,8 @@ class _GoalCheckInComposerState extends ConsumerState<GoalCheckInComposer> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _keepDraft();
     _ticker?.cancel();
     _text.dispose();
     super.dispose();
@@ -159,21 +337,50 @@ class _GoalCheckInComposerState extends ConsumerState<GoalCheckInComposer> {
 
   Future<void> _saveText(String goalEntryId, String? categoryId) async {
     final text = _text.text.trim();
-    if (text.isEmpty || _saving) return;
-    setState(() => _saving = true);
+    if (text.isEmpty ||
+        _saving ||
+        _finished ||
+        !_ready ||
+        _slot.saving != null) {
+      return;
+    }
+    final pending = Completer<void>();
+    _slot.saving = pending.future;
+    setState(() {
+      _saving = true;
+      _failed = false;
+    });
+    final save = widget.saveText;
+    final draft = _checkpoint!;
     try {
-      final created = await widget.saveText(
+      await _slot.put(draft);
+      final created = await save(
         text: text,
         goalEntryId: goalEntryId,
-        started: _sessionStart ?? clock.now(),
-        timeSpent: _timeSpent,
+        started: draft.started,
+        timeSpent: draft.spent,
         categoryId: categoryId,
       );
-      if (created && mounted) Navigator.of(context).pop();
+      _finished = created;
+      if (created) {
+        await _slot.put(null);
+        if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+          Navigator.of(context).pop();
+        }
+      }
+    } on Exception {
+      // The same recovery as a rejected write. Leave the words available.
     } finally {
       // Reset whatever happened: a throw used to leave the button spinning
       // forever with nothing telling the user the save had failed.
-      if (mounted) setState(() => _saving = false);
+      _slot.saving = null;
+      pending.complete();
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _failed = !_finished;
+        });
+      }
     }
   }
 
@@ -223,19 +430,49 @@ class _GoalCheckInComposerState extends ConsumerState<GoalCheckInComposer> {
           ),
           SizedBox(height: tokens.spacing.step5),
         ],
-        _SessionRow(
-          timeSpent: _timeSpent,
-          running: _running,
-          edited: _override != null,
-          // A picker opened over a pending save would be what the save's pop
-          // closes, leaving the saved text to be sent twice.
-          enabled: !_saving,
-          onPause: () => setState(_pause),
-          onResume: () => setState(_resume),
-          onEdit: _editTime,
+        if (!_hidden)
+          _SessionRow(
+            timeSpent: _timeSpent,
+            running: _running,
+            edited: _override != null,
+            // A picker opened over a pending save would be what the save's pop
+            // closes, leaving the saved text to be sent twice.
+            enabled: _ready && !_saving,
+            onPause: () => setState(_pause),
+            onResume: () => setState(_resume),
+            onEdit: _editTime,
+          ),
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            DesignSystemButton(
+              label: _hidden
+                  ? messages.goalCheckInShowTimer
+                  : messages.goalCheckInHideTimer,
+              size: DesignSystemButtonSize.dense,
+              variant: DesignSystemButtonVariant.tertiary,
+              onPressed: _saving
+                  ? null
+                  : () => setState(() => _hidden = !_hidden),
+            ),
+            if (_text.text.trim().isNotEmpty)
+              DesignSystemButton(
+                label: messages.goalCheckInDiscardDraft,
+                size: DesignSystemButtonSize.dense,
+                variant: DesignSystemButtonVariant.tertiary,
+                onPressed: _saving ? null : _discard,
+              ),
+          ],
         ),
         SizedBox(height: tokens.spacing.step3),
         DesignSystemTextarea(
+          enabled: _ready && !_saving && !_finished,
+          onChanged: (_) => setState(() => _failed = false),
+          errorText: _failed ? messages.saveFailedRetry : null,
+          helperText: _restored
+              ? messages.goalCheckInDraftRestored
+              : messages.goalCheckInDraftLocal,
           controller: _text,
           label: messages.goalCheckInWritePlaceholder,
           growWithContent: true,
@@ -247,7 +484,7 @@ class _GoalCheckInComposerState extends ConsumerState<GoalCheckInComposer> {
               child: DesignSystemButton(
                 label: messages.goalCheckInClose,
                 variant: DesignSystemButtonVariant.tertiary,
-                onPressed: () => Navigator.of(context).pop(),
+                onPressed: _saving ? null : () => Navigator.of(context).pop(),
               ),
             ),
             SizedBox(width: tokens.spacing.step3),
@@ -260,7 +497,7 @@ class _GoalCheckInComposerState extends ConsumerState<GoalCheckInComposer> {
                 // popping discarded what the user had just typed without a
                 // word. Nor before the category has read: the note would be
                 // filed uncategorized for good.
-                onPressed: goalEntryId == null || !categoryReady
+                onPressed: !_ready || goalEntryId == null || !categoryReady
                     ? null
                     : () => _saveText(goalEntryId, categoryId),
               ),
