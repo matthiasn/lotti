@@ -5,8 +5,8 @@ description: A first-class destination for meaningful moments — its own entity
 resource: ../../lib/features/events
 tags: [events, memories, view-models, localization]
 status: stable
-generated: { by: claude-code/fable-5.2, at: 2026-12-07T12:00:00Z }
-stale_after: 2027-04-05
+generated: { by: claude-code/opus-5.5, at: 2026-12-13T18:00:00Z }
+stale_after: 2027-04-13
 sources:
   - id: src
     resource: ../../lib/features/events
@@ -242,13 +242,19 @@ or after it fails.
 
 **Cover art becomes automatic then explicit**: while there is no linked photo,
 an "add cover photo" action opens the create-entry menu; the **first photo
-added** (`defaultEventCover`: earliest `createdAt`, the id breaking a tie) then
-stands in as the cover — a default a later photo, pasted or picked from the
+added** (`defaultEventCover`: the earliest *link* to this event — the page
+and `LinkedEventCard` read their links' `createdAt` from
+`linkedEntriesControllerProvider`, the overview the same serialized
+`EntryLink` time from its `LinkedDbEntry` rows (the `created_at` column keeps
+whole seconds only) — the photo's own `createdAt` only for
+a link without one, the id breaking a tie) then stands in as the cover — a default a later photo, pasted or picked from the
 camera roll, never moves, on the overview card and the detail hero alike
 (`_resolveEventCovers` and `eventDetailDataFromEntities` both call it, so the
 two never disagree). It is not the earliest capture (`dateFrom`): a
 camera-roll photo can carry an older capture date than the cover already
-showing. A cover becomes *chosen* only through `coverArtId`, and the view
+showing. Nor the photo's own `createdAt`: a camera-roll photo Lotti imported
+once before reuses that entry, older than the cover it would otherwise
+displace. A cover becomes *chosen* only through `coverArtId`, and the view
 model says which is which on the gallery's photos: `EventPhoto.isCover` (chosen only, never the default — so a `coverArtId`
 pointing at an unlinked or deleted photo counts as no choice). Three surfaces
 set it, all through `EntryController.updateEventCover`: the overflow menu's

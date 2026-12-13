@@ -59,16 +59,17 @@ JournalImage _image(String id, DateTime capturedAt) => JournalImage(
   ),
 );
 
-LinkedDbEntry _link(String eventId, String imageId) => LinkedDbEntry(
-  id: 'link-$imageId',
-  fromId: eventId,
-  toId: imageId,
-  type: 'BasicLink',
-  serialized: '{}',
-  hidden: false,
-  createdAt: DateTime(2026, 5, 12),
-  updatedAt: DateTime(2026, 5, 12),
-);
+LinkedDbEntry _link(String eventId, String imageId, {DateTime? linkedAt}) =>
+    LinkedDbEntry(
+      id: 'link-$imageId',
+      fromId: eventId,
+      toId: imageId,
+      type: 'BasicLink',
+      serialized: '{}',
+      hidden: false,
+      createdAt: linkedAt ?? DateTime(2026, 5, 12),
+      updatedAt: DateTime(2026, 5, 12),
+    );
 
 void main() {
   late MockJournalDb db;
@@ -528,7 +529,7 @@ void main() {
     () async {
       final event = _event('e1');
       final firstPhoto = _image('photo-1', DateTime(2026, 5, 13));
-      // Added on another device before photo-1, and synced in after it.
+      // Linked on another device before photo-1, and synced in after it.
       final syncedPhoto = _image('photo-2', DateTime(2026, 5, 12));
       final laterPhoto = _image('photo-3', DateTime(2026, 5, 14));
       final images = {
@@ -554,7 +555,13 @@ void main() {
       expect(state.events.single.coverImage, isNull);
 
       // Local photo creation writes a link row rather than updating the event.
-      links.add(_link(event.meta.id, firstPhoto.meta.id));
+      links.add(
+        _link(
+          event.meta.id,
+          firstPhoto.meta.id,
+          linkedAt: DateTime(2026, 5, 13),
+        ),
+      );
       updates.add({event.meta.id, firstPhoto.meta.id, linkNotification});
       await pumpEventQueue();
       state = container.read(eventsOverviewControllerProvider).value!;
@@ -563,10 +570,16 @@ void main() {
         endsWith('photo-1.jpg'),
       );
 
-      // Sync uses the same merged UI stream: the photo added first, on
+      // Sync uses the same merged UI stream: the photo linked first, on
       // another device, takes the default cover without an EVENT token or
       // app restart.
-      links.add(_link(event.meta.id, syncedPhoto.meta.id));
+      links.add(
+        _link(
+          event.meta.id,
+          syncedPhoto.meta.id,
+          linkedAt: DateTime(2026, 5, 12),
+        ),
+      );
       updates.add({event.meta.id, syncedPhoto.meta.id, linkNotification});
       await pumpEventQueue();
       state = container.read(eventsOverviewControllerProvider).value!;
@@ -576,7 +589,13 @@ void main() {
       );
 
       // A photo added after it never replaces the cover the event shows.
-      links.add(_link(event.meta.id, laterPhoto.meta.id));
+      links.add(
+        _link(
+          event.meta.id,
+          laterPhoto.meta.id,
+          linkedAt: DateTime(2026, 5, 14),
+        ),
+      );
       updates.add({event.meta.id, laterPhoto.meta.id, linkNotification});
       await pumpEventQueue();
       state = container.read(eventsOverviewControllerProvider).value!;

@@ -4,6 +4,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entity_definitions.dart';
+import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
 import 'package:lotti/classes/journal_entities.dart';
@@ -16,6 +17,7 @@ import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/fake_linked_entries_controller.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 
@@ -38,12 +40,12 @@ JournalEvent _event(String id, {String? categoryId}) {
   );
 }
 
-JournalImage _image(String id) {
+JournalImage _image(String id, {DateTime? createdAt}) {
   final now = DateTime(2026, 5, 12);
   return JournalImage(
     meta: Metadata(
       id: id,
-      createdAt: now,
+      createdAt: createdAt ?? now,
       updatedAt: now,
       dateFrom: now,
       dateTo: now,
@@ -192,5 +194,47 @@ void main() {
     // The resolved category name renders in the card's meta line
     // ("Friends · <date>"), confirming the category lookup ran.
     expect(find.textContaining('Friends'), findsOneWidget);
+  });
+
+  testWidgets('the default cover follows the links: a photo imported long '
+      'ago and linked later does not take it', (tester) async {
+    EntryLink link(String toId, DateTime at) => EntryLink.basic(
+      id: 'link-$toId',
+      fromId: 'evt-3',
+      toId: toId,
+      createdAt: at,
+      updatedAt: at,
+      vectorClock: null,
+    );
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          resolvedOutgoingLinkedEntriesProvider('evt-3').overrideWithValue([
+            _image('img-reused', createdAt: DateTime(2020)),
+            _image('img-cover'),
+          ]),
+          linkedEntriesControllerProvider('evt-3').overrideWith(
+            () => FakeLinkedEntriesController(
+              id: 'evt-3',
+              links: [
+                link('img-cover', DateTime(2026, 5, 12)),
+                link('img-reused', DateTime(2026, 5, 20)),
+              ],
+            ),
+          ),
+        ],
+        child: makeTestableWidget2(
+          Scaffold(body: LinkedEventCard(event: _event('evt-3'))),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final card = tester.widget<EventSummaryCard>(find.byType(EventSummaryCard));
+    expect(
+      (card.data.coverImage! as FileImage).file.path,
+      endsWith('img-cover.jpg'),
+    );
   });
 }

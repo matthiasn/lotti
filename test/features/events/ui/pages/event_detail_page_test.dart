@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/entity_definitions.dart';
+import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/event_data.dart';
 import 'package:lotti/classes/event_status.dart';
@@ -45,6 +46,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../helpers/entity_factories.dart';
 import '../../../../helpers/fake_entry_controller.dart';
+import '../../../../helpers/fake_linked_entries_controller.dart';
 import '../../../../helpers/service_overrides.dart';
 import '../../../../helpers/stub_audio_recorder_controller.dart';
 import '../../../../mocks/mocks.dart';
@@ -339,6 +341,61 @@ void main() {
       // Linked photo + note render as timeline entries; the task as a task.
       expect(find.text('Timeline'), findsOneWidget);
       expect(find.text('Tasks'), findsOneWidget);
+    });
+
+    testWidgets('the default cover follows the links: an older photo linked '
+        'later, or a second link to the cover, does not move it', (
+      tester,
+    ) async {
+      // Imported into Lotti long ago, picked for this event after the cover.
+      final reused = testImageEntry.copyWith(
+        meta: testImageEntry.meta.copyWith(
+          id: 'img-reused',
+          createdAt: DateTime(2020),
+        ),
+        data: testImageEntry.data.copyWith(imageFile: 'reused.jpg'),
+      );
+      final cover = testImageEntry.copyWith(
+        data: testImageEntry.data.copyWith(imageFile: 'cover.jpg'),
+      );
+      EntryLink link(String id, String toId, DateTime at) => EntryLink.basic(
+        id: id,
+        fromId: _eventId,
+        toId: toId,
+        createdAt: at,
+        updatedAt: at,
+        vectorClock: null,
+      );
+      await pumpResolved(
+        tester,
+        linked: [reused, cover],
+        extraOverrides: [
+          linkedEntriesControllerProvider(_eventId).overrideWith(
+            () => FakeLinkedEntriesController(
+              id: _eventId,
+              links: [
+                // Linked again later; the first link is the one that counts.
+                link('l3', testImageEntry.meta.id, DateTime(2026, 5, 25)),
+                link('l1', testImageEntry.meta.id, DateTime(2026, 5, 10)),
+                link('l2', 'img-reused', DateTime(2026, 5, 20)),
+              ],
+            ),
+          ),
+        ],
+      );
+
+      final hero = tester.widget<EventCoverImage>(
+        find
+            .descendant(
+              of: find.byType(EventDetailView),
+              matching: find.byType(EventCoverImage),
+            )
+            .first,
+      );
+      expect(
+        (hero.image! as FileImage).file.path,
+        endsWith('cover.jpg'),
+      );
     });
 
     testWidgets('dates the event against the injected clock', (tester) async {
