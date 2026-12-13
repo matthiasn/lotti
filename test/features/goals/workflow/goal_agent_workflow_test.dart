@@ -593,6 +593,44 @@ void main() {
     expect(upserts, isEmpty);
   });
 
+  for (final deleted in [true, false]) {
+    test('a goal ${deleted ? 'deleted' : 'revised'} just as FACTS are saved '
+        'leaves no message or payload and skips inference', () async {
+      stubSpec();
+      stubGlmResolution();
+      var entered = false;
+      // The wake has already derived its facts. Race a peer's change
+      // immediately before the transaction that will write the prompt.
+      when(
+        () => aiConfigRepository.getConfigById('melious-provider'),
+      ).thenAnswer((_) async {
+        syncService.transactionDelegate = <T>(action) async {
+          entered = true;
+          when(() => repository.getEntity(goalSpecHeadId(agentId))).thenAnswer(
+            (_) async => deleted
+                ? null
+                : AgentDomainEntity.goalSpecHead(
+                    id: goalSpecHeadId(agentId),
+                    agentId: agentId,
+                    versionId: '$agentId:spec-v2',
+                    updatedAt: now,
+                    vectorClock: null,
+                  ),
+          );
+          return action();
+        };
+        return meliousProvider;
+      });
+
+      final result = await run();
+      expect(upserts.whereType<AgentMessagePayloadEntity>(), isEmpty);
+      expect(upserts.whereType<AgentMessageEntity>(), isEmpty);
+      expect(conversationRepository.sendMessageDelegateCallCount, 0);
+      expect(entered, isTrue);
+      expect(result.success, isTrue, reason: result.error);
+    });
+  }
+
   test('an interactive turn without a spec head fails for retry', () async {
     final result = await withClock(
       fixedClock,

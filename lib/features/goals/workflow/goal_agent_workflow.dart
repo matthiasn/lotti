@@ -112,13 +112,10 @@ typedef _GoalCheckInCompactionState = ({
 
 /// Phase B of the goal-agent wake (ADR 0054): the lease-elected LLM tier.
 ///
-/// Runs only when an escalation wake fires (the router keys on the
-/// `goal-escalation:<periodKey>` trigger token). One execution: re-derive
-/// the deterministic facts via the SAME derivation Phase A used to arm
-/// the escalation → render the FACTS block → one bounded conversation
-/// against the graduated contract → persist every accumulated output in
-/// one transaction. A wake that produces no tool calls writes nothing but
-/// its thought — the €0-no-op discipline carried into the paid tier.
+/// Escalations, report refreshes and goal chat share Phase A's derivation.
+/// A non-chat wake checks the spec and saves its FACTS in one transaction
+/// before starting the conversation. Chat already has a durable user turn.
+/// The output transaction checks the spec again after inference.
 class GoalAgentWorkflow with AgentErrorLogging {
   new({
     required this._repository,
@@ -475,13 +472,15 @@ class GoalAgentWorkflow with AgentErrorLogging {
     );
 
     if (pendingUserMessage == null) {
-      await _persistUserMessage(
+      final saved = await _persistFacts(
+        version: version,
         agentId: agentId,
         threadId: threadId,
         runKey: runKey,
         text: factsBlock,
         now: now,
       );
+      if (!saved) return const WakeResult(success: true);
     }
 
     final strategy = _goalStrategy(

@@ -5,8 +5,8 @@ description: How a local change becomes an agent wake — subscription matching,
 resource: ../../../lib/features/agents/wake
 tags: [agents, wake, scheduling, concurrency]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-11-15T12:00:00Z }
-stale_after: 2027-01-02
+generated: { by: codex/gpt-6, at: 2026-12-13T01:04:00Z }
+stale_after: 2027-03-13
 sources:
   - id: wake
     resource: ../../../lib/features/agents/wake
@@ -56,6 +56,10 @@ sources:
     resource: ../../../lib/features/ai/model/ai_runtime_settings.dart
     title: Concurrency bounds
     last_modified: 2026-07-15
+  - id: agent-service
+    resource: ../../../lib/features/agents/service/agent_service.dart
+    title: AgentService — lifecycle changes and runtime notifications
+    last_modified: 2026-12-13
   - id: agent-sync
     resource: ../../../lib/features/agents/sync/agent_sync_service.dart
     title: Transactional agent-state updates
@@ -559,6 +563,13 @@ flowchart TD
   each; devices partitioned all day each spend their own.
 
 # Pause halts
+
+`AgentService._updateLifecycle` notifies listeners once the local decision
+commits. If the transaction throws after writing the identity, the service
+reads it back and checks the lifecycle, its decision timestamp and the user
+stop and resume fields. An exact match lets the caller finish the local
+transition and logs the sync failure. A rollback, missing identity or
+different decision propagates the error without acting on stale state.
 
 `WakeOrchestrator.haltAgent` is the kill-switch: it removes the agent's
 subscriptions and throttle, cancels its queued work in every workspace and

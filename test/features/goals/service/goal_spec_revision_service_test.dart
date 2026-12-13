@@ -658,14 +658,21 @@ void main() {
     },
   );
 
-  test("a minted revision supersedes the old spec's live nudges — the "
-      'revised goal never runs beside advice for the superseded one', () async {
+  test('a revision preserves banners that arrive before their spec', () async {
     stubSpec();
-    GoalNudgeEntity nudgeRow(String id, NudgeStatus status) =>
+    final current = await repository.getEntity(
+      '$agentId:spec-v1',
+    ) as GoalSpecVersionEntity?;
+    final twin = current!.copyWith(id: '$agentId:spec-v1-twin');
+    when(
+      () => repository.getEntitiesByAgentId(agentId, type: 'goalSpecVersion'),
+    ).thenAnswer((_) async => [twin]);
+    GoalNudgeEntity nudgeRow(String id, NudgeStatus status, [String? origin]) =>
         AgentDomainEntity.goalNudge(
           id: id,
           agentId: agentId,
           status: status,
+          provenance: {'specVersionId': ?origin},
           brief: const NudgeBrief(
             headline: 'h',
             tone: NudgeTone.nudge,
@@ -680,7 +687,10 @@ void main() {
       () => repository.getEntitiesByAgentId(agentId, type: 'goalNudge'),
     ).thenAnswer(
       (_) async => [
-        nudgeRow('ad-active', NudgeStatus.active),
+        nudgeRow('ad-active', NudgeStatus.active, current.id),
+        nudgeRow('ad-twin', NudgeStatus.active, twin.id),
+        nudgeRow('ad-incoming', NudgeStatus.active, '$agentId:spec-v2-peer'),
+        nudgeRow('ad-incoming-retired', NudgeStatus.retired, 'unseen'),
         nudgeRow('ad-ready', NudgeStatus.ready),
         nudgeRow('ad-dismissed', NudgeStatus.dismissed),
         nudgeRow('ad-retired', NudgeStatus.retired),
@@ -703,14 +713,15 @@ void main() {
       {for (final n in nudgeWrites) n.id: n.status},
       {
         'ad-active': NudgeStatus.superseded,
+        'ad-twin': NudgeStatus.superseded,
         'ad-ready': NudgeStatus.superseded,
         // Retired rows are the reuse library — a top-rated old-goal ad
         // must not be re-activated beside the revised statement.
         'ad-retired': NudgeStatus.superseded,
       },
       reason:
-          'live and reusable nudges move with the spec; the user '
-          'verdict (dismissed) stays history',
+          'only superseded versions and legacy rows move. A dismissal '
+          'and banners from an unseen version must survive.',
     );
   });
 

@@ -347,13 +347,17 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
     );
   }
 
-  Future<void> _persistUserMessage({
+  /// Store the automatic wake's FACTS and message together. If the goal
+  /// changed while composing them, stop before starting the conversation.
+  Future<bool> _persistFacts({
+    required GoalSpecVersionEntity version,
     required String agentId,
     required String threadId,
     required String runKey,
     required String text,
     required DateTime now,
-  }) async {
+  }) => _syncService.runInTransaction(() async {
+    if (!await _canWriteForSpec(agentId, version)) return false;
     // Full-blob persistence (the event-agent argument): a FACTS block is
     // entirely non-derivable context, so a v2 prompt record would point
     // at an empty derivation.
@@ -379,7 +383,8 @@ extension _GoalAgentWorkflowTurns on GoalAgentWorkflow {
         metadata: AgentMessageMetadata(runKey: runKey),
       ),
     );
-  }
+    return true;
+  });
 
   Future<InferenceUsage?> _forceReport({
     required String conversationId,
