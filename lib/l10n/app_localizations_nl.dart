@@ -2714,7 +2714,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Verwijder dit model van je provider';
 
   @override
-  String get aiSettingsSearchHint => 'Zoekproviders, modellen, profielen...';
+  String get aiSettingsSearchHint => 'Zoek in AI-instellingen';
 
   @override
   String get aiSettingsSearchHintShort => 'Zoeken';
@@ -6688,6 +6688,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get documentSkillEditTitle => 'Schrijfvaardigheid bewerken';
+
+  @override
+  String get documentSkillGroupBuiltIn => 'Ingebouwd';
+
+  @override
+  String get documentSkillGroupOwn => 'Jouw vaardigheden';
 
   @override
   String get documentSkillInstructionsHelper =>

@@ -217,7 +217,8 @@ class _DesignSystemTextareaState extends State<DesignSystemTextarea> {
                       child: Text(
                         hasError ? widget.errorText! : widget.helperText!,
                         style: hasError ? spec.errorStyle : spec.helperStyle,
-                        maxLines: 1,
+                        // Wraps rather than cutting off the advice it gives.
+                        maxLines: 3,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),

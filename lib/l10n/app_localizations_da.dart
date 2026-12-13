@@ -2699,7 +2699,7 @@ class AppLocalizationsDa extends AppLocalizations {
       'Fjern denne model fra din udbyder';
 
   @override
-  String get aiSettingsSearchHint => 'Søgeudbydere, modeller, profiler...';
+  String get aiSettingsSearchHint => 'Søg i AI-indstillinger';
 
   @override
   String get aiSettingsSearchHintShort => 'Søgning';
@@ -6662,6 +6662,12 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get documentSkillEditTitle => 'Rediger skrivefærdighed';
+
+  @override
+  String get documentSkillGroupBuiltIn => 'Indbyggede';
+
+  @override
+  String get documentSkillGroupOwn => 'Dine færdigheder';
 
   @override
   String get documentSkillInstructionsHelper =>

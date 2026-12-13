@@ -2212,8 +2212,19 @@ void main() {
         expect(find.text('Meeting summary'), findsOneWidget);
         expect(find.text('Release notes'), findsOneWidget);
         expect(find.text('Writer Pro'), findsOneWidget);
-        expect(find.text("Profile's high-end model"), findsNWidgets(2));
+        expect(find.text("Profile's high-end model"), findsNothing);
         expect(find.text('Customized'), findsOneWidget);
+        // The user's own skill heads the list, apart from the built-in ones.
+        final ownTop = tester.getTopLeft(find.text('Your skills')).dy;
+        final builtInTop = tester.getTopLeft(find.text('Built in')).dy;
+        expect(
+          tester.getTopLeft(find.text('Release notes')).dy,
+          inExclusiveRange(ownTop, builtInTop),
+        );
+        expect(
+          tester.getTopLeft(find.text('Meeting summary')).dy,
+          greaterThan(builtInTop),
+        );
         expect(
           tester
               .widget<AiSettingsTabBar>(find.byType(AiSettingsTabBar))
@@ -2301,6 +2312,9 @@ void main() {
 
       expect(find.byType(DocumentSkillCard), findsOneWidget);
       expect(find.text('Release notes'), findsOneWidget);
+      // One kind of skill left: nothing to tell apart, so no headings.
+      expect(find.text('Your skills'), findsNothing);
+      expect(find.text('Built in'), findsNothing);
     });
 
     testWidgets('a search nothing matches says so', (tester) async {

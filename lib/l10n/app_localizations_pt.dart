@@ -2730,8 +2730,7 @@ class AppLocalizationsPt extends AppLocalizations {
       'Remove este modelo do teu provedor';
 
   @override
-  String get aiSettingsSearchHint =>
-      'Pesquise fornecedores, modelos, perfis...';
+  String get aiSettingsSearchHint => 'Pesquisar nas definições de IA';
 
   @override
   String get aiSettingsSearchHintShort => 'Pesquisar';
@@ -6753,6 +6752,12 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get documentSkillEditTitle => 'Editar habilidade de escrita';
+
+  @override
+  String get documentSkillGroupBuiltIn => 'Incluídas';
+
+  @override
+  String get documentSkillGroupOwn => 'As tuas competências';
 
   @override
   String get documentSkillInstructionsHelper =>

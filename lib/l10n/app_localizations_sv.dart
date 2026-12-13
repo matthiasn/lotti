@@ -2707,7 +2707,7 @@ class AppLocalizationsSv extends AppLocalizations {
       'Ta bort denna modell från din leverantör';
 
   @override
-  String get aiSettingsSearchHint => 'Sökleverantörer, modeller, profiler...';
+  String get aiSettingsSearchHint => 'Sök i AI-inställningar';
 
   @override
   String get aiSettingsSearchHintShort => 'Sökning';
@@ -6677,6 +6677,12 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get documentSkillEditTitle => 'Redigera skrivfärdighet';
+
+  @override
+  String get documentSkillGroupBuiltIn => 'Inbyggda';
+
+  @override
+  String get documentSkillGroupOwn => 'Dina färdigheter';
 
   @override
   String get documentSkillInstructionsHelper =>

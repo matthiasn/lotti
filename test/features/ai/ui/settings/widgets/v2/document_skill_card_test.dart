@@ -3,6 +3,7 @@ import 'package:lotti/features/ai/skills/document_skills.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/ai/ui/settings/widgets/v2/ai_card_action_menu.dart';
 import 'package:lotti/features/ai/ui/settings/widgets/v2/document_skill_card.dart';
+import 'package:lotti/features/design_system/components/badges/design_system_badge.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,8 +30,8 @@ void main() {
   );
 
   testWidgets(
-    'a default as shipped shows its localized name, when to use it, and the '
-    "profile's model; no Customized badge",
+    'a default as shipped shows its localized name and when to use it, and '
+    'no badge: the profile model it writes with is the usual case',
     (tester) async {
       var taps = 0;
       await pumpCard(
@@ -47,8 +48,8 @@ void main() {
         ),
         findsOneWidget,
       );
-      expect(find.text("Profile's high-end model"), findsOneWidget);
-      expect(find.text('Customized'), findsNothing);
+      expect(find.text("Profile's high-end model"), findsNothing);
+      expect(find.byType(DesignSystemBadge), findsNothing);
       // No actions, no menu trigger.
       expect(find.byIcon(LottiIcons.more), findsNothing);
 
@@ -85,6 +86,13 @@ void main() {
     expect(find.text('Writer Pro'), findsOneWidget);
     expect(find.text("Profile's high-end model"), findsNothing);
     expect(find.text('Customized'), findsOneWidget);
+    // Both are facts, so neither takes a colour.
+    expect(
+      tester
+          .widgetList<DesignSystemBadge>(find.byType(DesignSystemBadge))
+          .map((badge) => badge.tone),
+      everyElement(DesignSystemBadgeTone.neutral),
+    );
     // An empty when-to-use leaves no blank line behind.
     expect(find.byType(Text), findsNWidgets(3));
 
@@ -111,6 +119,17 @@ void main() {
       );
 
       expect(find.text('Model unavailable'), findsOneWidget);
+      expect(
+        tester
+            .widget<DesignSystemBadge>(
+              find.ancestor(
+                of: find.text('Model unavailable'),
+                matching: find.byType(DesignSystemBadge),
+              ),
+            )
+            .tone,
+        DesignSystemBadgeTone.warning,
+      );
       expect(find.text("Profile's high-end model"), findsNothing);
     },
   );

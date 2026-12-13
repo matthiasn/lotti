@@ -2721,8 +2721,7 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dieses Modell von deinem Anbieter entfernen';
 
   @override
-  String get aiSettingsSearchHint =>
-      'Anbieter, Modelle, Profile durchsuchen...';
+  String get aiSettingsSearchHint => 'KI-Einstellungen durchsuchen';
 
   @override
   String get aiSettingsSearchHintShort => 'Suchen';
@@ -6705,6 +6704,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get documentSkillEditTitle => 'Schreib-Skill bearbeiten';
+
+  @override
+  String get documentSkillGroupBuiltIn => 'Mitgeliefert';
+
+  @override
+  String get documentSkillGroupOwn => 'Deine Skills';
 
   @override
   String get documentSkillInstructionsHelper =>

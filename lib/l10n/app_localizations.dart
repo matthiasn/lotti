@@ -4581,7 +4581,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiSettingsSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search providers, models, profiles...'**
+  /// **'Search AI settings'**
   String get aiSettingsSearchHint;
 
   /// No description provided for @aiSettingsSearchHintShort.
@@ -11302,6 +11302,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Edit writing skill'**
   String get documentSkillEditTitle;
+
+  /// Heading above the built-in writing skills (changed or not), on the Writing skills tab
+  ///
+  /// In en, this message translates to:
+  /// **'Built in'**
+  String get documentSkillGroupBuiltIn;
+
+  /// Heading above the skills the user made, on the Writing skills tab
+  ///
+  /// In en, this message translates to:
+  /// **'Your skills'**
+  String get documentSkillGroupOwn;
 
   /// Helper text under the writing instructions field.
   ///

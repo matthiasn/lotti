@@ -2737,7 +2737,7 @@ class AppLocalizationsRo extends AppLocalizations {
       'Eliminați acest model de la furnizorul dvs.';
 
   @override
-  String get aiSettingsSearchHint => 'Căutați furnizori, modele, profiluri...';
+  String get aiSettingsSearchHint => 'Căutați în setările AI';
 
   @override
   String get aiSettingsSearchHintShort => 'Căutați';
@@ -6790,6 +6790,12 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get documentSkillEditTitle => 'Editați abilitatea de scriere';
+
+  @override
+  String get documentSkillGroupBuiltIn => 'Încorporate';
+
+  @override
+  String get documentSkillGroupOwn => 'Abilitățile dumneavoastră';
 
   @override
   String get documentSkillInstructionsHelper =>

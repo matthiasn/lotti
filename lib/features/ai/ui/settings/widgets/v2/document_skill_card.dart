@@ -7,8 +7,9 @@ import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One writing skill on the Writing skills tab: its name, when the agent
-/// uses it, and the model it writes with — the skill's own, else the task
-/// profile's high-end model. A default the user changed says so.
+/// uses it, and — only when it says something — its model: the skill's own
+/// model, or a warning when that model is gone. A skill on the profile's
+/// model shows none, as most do. A default the user changed says so.
 class DocumentSkillCard extends StatelessWidget {
   const new({
     required this.skill,
@@ -34,6 +35,25 @@ class DocumentSkillCard extends StatelessWidget {
     final messages = context.messages;
     final labels = documentSkillLabels(messages, skill);
     final radius = BorderRadius.circular(tokens.radii.l);
+    // Facts stay hueless; only a model that is gone takes a colour.
+    final badges = [
+      if (skill.skill.preferredModelId != null)
+        if (modelName case final name?)
+          DesignSystemBadge.filled(
+            label: name,
+            tone: DesignSystemBadgeTone.neutral,
+          )
+        else
+          DesignSystemBadge.filled(
+            label: messages.documentSkillModelUnavailableBadge,
+            tone: DesignSystemBadgeTone.warning,
+          ),
+      if (skill.isCustomized)
+        DesignSystemBadge.filled(
+          label: messages.documentSkillCustomizedBadge,
+          tone: DesignSystemBadgeTone.neutral,
+        ),
+    ];
 
     return Material(
       color: tokens.colors.background.level02,
@@ -70,32 +90,14 @@ class DocumentSkillCard extends StatelessWidget {
                         ),
                       ),
                     ],
-                    SizedBox(height: tokens.spacing.step2),
-                    Wrap(
-                      spacing: tokens.spacing.step2,
-                      runSpacing: tokens.spacing.step2,
-                      children: [
-                        if (skill.skill.preferredModelId == null)
-                          DesignSystemBadge.filled(
-                            label: messages.documentSkillProfileModelBadge,
-                            tone: DesignSystemBadgeTone.secondary,
-                          )
-                        else if (modelName case final name?)
-                          DesignSystemBadge.filled(
-                            label: name,
-                            tone: DesignSystemBadgeTone.secondary,
-                          )
-                        else
-                          DesignSystemBadge.filled(
-                            label: messages.documentSkillModelUnavailableBadge,
-                            tone: DesignSystemBadgeTone.warning,
-                          ),
-                        if (skill.isCustomized)
-                          DesignSystemBadge.filled(
-                            label: messages.documentSkillCustomizedBadge,
-                          ),
-                      ],
-                    ),
+                    if (badges.isNotEmpty) ...[
+                      SizedBox(height: tokens.spacing.step2),
+                      Wrap(
+                        spacing: tokens.spacing.step2,
+                        runSpacing: tokens.spacing.step2,
+                        children: badges,
+                      ),
+                    ],
                   ],
                 ),
               ),

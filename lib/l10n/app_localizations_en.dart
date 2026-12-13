@@ -2688,7 +2688,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Remove this model from your provider';
 
   @override
-  String get aiSettingsSearchHint => 'Search providers, models, profiles...';
+  String get aiSettingsSearchHint => 'Search AI settings';
 
   @override
   String get aiSettingsSearchHintShort => 'Search';
@@ -6636,6 +6636,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get documentSkillEditTitle => 'Edit writing skill';
+
+  @override
+  String get documentSkillGroupBuiltIn => 'Built in';
+
+  @override
+  String get documentSkillGroupOwn => 'Your skills';
 
   @override
   String get documentSkillInstructionsHelper =>

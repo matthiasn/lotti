@@ -2726,7 +2726,7 @@ class AppLocalizationsCs extends AppLocalizations {
       'Odebrat tento model od svého poskytovatele';
 
   @override
-  String get aiSettingsSearchHint => 'Hledat poskytovatele, modely, profily...';
+  String get aiSettingsSearchHint => 'Hledat v nastavení AI';
 
   @override
   String get aiSettingsSearchHintShort => 'Hledat';
@@ -6762,6 +6762,12 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get documentSkillEditTitle => 'Upravit dovednost psaní';
+
+  @override
+  String get documentSkillGroupBuiltIn => 'Vestavěné';
+
+  @override
+  String get documentSkillGroupOwn => 'Tvoje dovednosti';
 
   @override
   String get documentSkillInstructionsHelper =>

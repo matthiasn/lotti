@@ -1927,7 +1927,7 @@
   "aiSettingsPageTitle": "AI Settings",
   "aiSettingsReasoningLabel": "Reasoning",
   "aiSettingsRemoveModelTooltip": "Remove this model from your provider",
-  "aiSettingsSearchHint": "Search providers, models, profiles...",
+  "aiSettingsSearchHint": "Search AI settings",
   "aiSettingsSearchHintShort": "Search",
   "aiSettingsTabModels": "Models",
   "aiSettingsTabProfiles": "Profiles",
@@ -4408,6 +4408,14 @@
   "documentSkillEditTitle": "Edit writing skill",
   "@documentSkillEditTitle": {
     "description": "Title of the page that edits a writing skill."
+  },
+  "documentSkillGroupBuiltIn": "Built in",
+  "@documentSkillGroupBuiltIn": {
+    "description": "Heading above the built-in writing skills (changed or not), on the Writing skills tab"
+  },
+  "documentSkillGroupOwn": "Your skills",
+  "@documentSkillGroupOwn": {
+    "description": "Heading above the skills the user made, on the Writing skills tab"
   },
   "documentSkillInstructionsHelper": "How the document is written. Its summary and layout are added for you.",
   "@documentSkillInstructionsHelper": {

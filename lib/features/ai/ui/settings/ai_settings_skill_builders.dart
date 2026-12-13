@@ -34,9 +34,10 @@ extension _AiSettingsSkillBuilders on _AiSettingsPageState {
       return _emptyTabSliver(messages.multiSelectNoItemsFound);
     }
     final modelNames = {for (final model in models) model.id: model.name};
-    return _buildCardList<DocumentSkill>(
-      tokens: context.designTokens,
-      items: filtered,
+    final tokens = context.designTokens;
+    Widget cards(List<DocumentSkill> items) => _buildCardList<DocumentSkill>(
+      tokens: tokens,
+      items: items,
       idOf: (skill) => skill.id,
       buildCard: (skill) => DocumentSkillCard(
         key: ValueKey(skill.id),
@@ -45,6 +46,34 @@ extension _AiSettingsSkillBuilders on _AiSettingsPageState {
         onTap: () => _navigationService.navigateToDocumentSkill(skill.id),
         menuActions: _buildSkillMenu(skill),
       ),
+    );
+    // The user's own skills apart from the built-in ones (changed or not),
+    // headed only when both are there to tell apart.
+    final own = filtered.where((skill) => skill.isDeletable).toList();
+    final builtIn = filtered.where((skill) => !skill.isDeletable).toList();
+    if (own.isEmpty || builtIn.isEmpty) return cards(filtered);
+    Widget heading(String title) => SliverPadding(
+      padding: EdgeInsets.only(
+        left: tokens.spacing.step5,
+        right: tokens.spacing.step5,
+        top: tokens.spacing.step5,
+      ),
+      sliver: SliverToBoxAdapter(
+        child: Text(
+          title,
+          style: tokens.typography.styles.subtitle.subtitle2.copyWith(
+            color: tokens.colors.text.mediumEmphasis,
+          ),
+        ),
+      ),
+    );
+    return SliverMainAxisGroup(
+      slivers: [
+        heading(messages.documentSkillGroupOwn),
+        cards(own),
+        heading(messages.documentSkillGroupBuiltIn),
+        cards(builtIn),
+      ],
     );
   }
 
