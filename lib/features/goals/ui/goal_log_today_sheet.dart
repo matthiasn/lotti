@@ -14,6 +14,43 @@ import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Shared submission path for Today and the goal's logging sheet.
+/// Derive the date on tap and leave the current content on screen until
+/// the updated progress arrives.
+Future<bool> markGoalHabitDoneToday(
+  WidgetRef ref, {
+  required String agentId,
+  required String habitId,
+}) async {
+  final context = ref.context;
+  var saved = false;
+  try {
+    saved = await ref
+        .read(goalHabitCompletionServiceProvider)
+        .record(
+          agentId: agentId,
+          habitId: habitId,
+          day: GoalWindow.dayUtc(clock.now()),
+          outcome: HabitCompletionType.success,
+        );
+  } on Object {
+    saved = false;
+  }
+  if (!context.mounted) return saved;
+  if (saved) {
+    ref
+      ..invalidate(goalAgentProgressViewProvider(agentId))
+      ..invalidate(goalAgentProgressViewForSpanProvider);
+  } else {
+    ScaffoldMessenger.maybeOf(context)?.showDesignSystemToast(
+      tone: DesignSystemToastTone.error,
+      title: context.messages.saveFailedRetry,
+      replaceCurrent: true,
+    );
+  }
+  return saved;
+}
+
 /// The banner CTA's capture surface: one row per loggable dimension of the
 /// goal, so "Log today" performs the verb it names instead of navigating.
 ///
@@ -25,11 +62,13 @@ class GoalLogTodaySheet extends ConsumerStatefulWidget {
   const new({
     required this.agentId,
     required this.progress,
+    this.onRecorded,
     super.key,
   });
 
   final String agentId;
   final GoalProgressView progress;
+  final ValueChanged<String>? onRecorded;
 
   @override
   ConsumerState<GoalLogTodaySheet> createState() => _GoalLogTodaySheetState();
@@ -69,37 +108,20 @@ class _GoalLogTodaySheetState extends ConsumerState<GoalLogTodaySheet> {
   }
 
   Future<void> _markDone(GoalHabitProgressView habit) async {
+    if (_saving.contains(habit.habitId) || _doneToday(habit)) return;
     setState(() => _saving.add(habit.habitId));
-    var saved = false;
-    try {
-      // The day is derived at SUBMISSION time: a sheet opened before local
-      // midnight must not silently write yesterday's date after it.
-      saved = await ref
-          .read(goalHabitCompletionServiceProvider)
-          .record(
-            agentId: widget.agentId,
-            habitId: habit.habitId,
-            day: GoalWindow.dayUtc(clock.now()),
-            outcome: HabitCompletionType.success,
-          );
-    } on Object {
-      saved = false;
-    } finally {
-      if (mounted) setState(() => _saving.remove(habit.habitId));
-    }
+    final onRecorded = widget.onRecorded;
+    final saved = await markGoalHabitDoneToday(
+      ref,
+      agentId: widget.agentId,
+      habitId: habit.habitId,
+    );
+    if (saved) onRecorded?.call(habit.habitId);
     if (!mounted) return;
-    if (saved) {
-      setState(() => _recorded.add(habit.habitId));
-      ref
-        ..invalidate(goalAgentProgressViewProvider(widget.agentId))
-        ..invalidate(goalAgentProgressViewForSpanProvider);
-    } else {
-      ScaffoldMessenger.maybeOf(context)?.showDesignSystemToast(
-        tone: DesignSystemToastTone.error,
-        title: context.messages.saveFailedRetry,
-        replaceCurrent: true,
-      );
-    }
+    setState(() {
+      _saving.remove(habit.habitId);
+      if (saved) _recorded.add(habit.habitId);
+    });
   }
 
   @override

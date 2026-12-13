@@ -354,7 +354,24 @@ class _UnifiedGoalsPageState extends ConsumerState<UnifiedGoalsPage>
                             children: _paintedApart([
                               // The day's briefing across goals, above the habits
                               // to tick off: what each goal's agent says to do next.
-                              GoalTodayBriefingCard(identities: identities),
+                              GoalTodayBriefingCard(
+                                identities: identities,
+                                recordableHabitIds: recordableIds,
+                                recordedAt: {
+                                  for (final record in state.habitCompletions)
+                                    if (recordableIds.contains(
+                                          record.habitId,
+                                        ) &&
+                                        record.dateFrom.ymd == todayYmd)
+                                      record.habitId: record.dateFrom,
+                                },
+                                recordedHabitIds: {
+                                  ...visibleToday(state.allByDay),
+                                  ...successToday,
+                                  ...visibleToday(state.skippedByDay),
+                                  ...visibleToday(state.failedByDay),
+                                },
+                              ),
                               HabitsSummaryCard(
                                 visibleHabitIds: recordableIds,
                                 doneHabitIds: successToday,

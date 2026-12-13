@@ -9121,6 +9121,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get goalTodayBriefingTitle => 'Today';
 
   @override
+  String get goalTodayRecorded => 'Recorded today';
+
+  @override
   String get goalTryAgain => 'Try again';
 
   @override

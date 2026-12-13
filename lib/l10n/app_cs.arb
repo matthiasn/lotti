@@ -3612,6 +3612,7 @@
   "goalTimelineRowLabel": "{kind}, {time}. {text}",
   "goalTodayBriefingNext": "Dál: {step}",
   "goalTodayBriefingTitle": "Dnes",
+  "goalTodayRecorded": "Dnes zaznamenáno",
   "goalTryAgain": "Zkusit znovu",
   "goalUnitHours": "h",
   "goalUnitMinutes": "min",

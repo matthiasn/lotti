@@ -15330,6 +15330,12 @@ abstract class AppLocalizations {
   /// **'Today'**
   String get goalTodayBriefingTitle;
 
+  /// No description provided for @goalTodayRecorded.
+  ///
+  /// In en, this message translates to:
+  /// **'Recorded today'**
+  String get goalTodayRecorded;
+
   /// Button that repeats a failed read on the Goals surfaces.
   ///
   /// In en, this message translates to:

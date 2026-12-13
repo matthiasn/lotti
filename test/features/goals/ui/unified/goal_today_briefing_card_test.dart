@@ -1,19 +1,35 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
+import 'package:lotti/classes/entity_definitions.dart';
+import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
+import 'package:lotti/classes/goal_window.dart';
+import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
+import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
+import 'package:lotti/features/goals/state/goal_progress_view.dart';
+import 'package:lotti/features/goals/ui/checkins/goal_checkin_composer.dart';
+import 'package:lotti/features/goals/ui/goal_log_today_sheet.dart';
 import 'package:lotti/features/goals/ui/unified/goal_today_briefing_card.dart';
 import 'package:lotti/features/goals/ui/unified/unified_goal_status.dart';
 import 'package:lotti/features/goals/workflow/goal_agent_contract.dart';
+import 'package:lotti/features/journal/ui/create/entry_creation_service.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:mocktail/mocktail.dart';
+
+import '../../../../helpers/fallbacks.dart';
+import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../agents/test_data/entity_factories.dart';
 
@@ -28,12 +44,15 @@ void main() {
     displayName: 'Agent $id',
   );
 
-  GoalAgentHealth health(GoalTrackStatus status) => (
+  GoalAgentHealth health(
+    GoalTrackStatus status, {
+    GoalSpecVersionEntity? spec,
+  }) => (
     trackStatus: status,
     attainment: 0.5,
     reportOneLiner: null,
     pendingProposals: 0,
-    spec: null,
+    spec: spec,
     direction: null,
     deficit: null,
     buffer: null,
@@ -61,6 +80,274 @@ void main() {
     for (final entry in reports.entries)
       agentReportProvider(entry.key).overrideWith((ref) async => entry.value),
   ];
+
+  group('live actions', () {
+    final today = DateTime.utc(2026, 8, 15);
+    late MockGoalHabitCompletionService service;
+    late MockEntryCreationService creation;
+    setUpAll(registerAllFallbackValues);
+    setUp(() async {
+      await setUpTestGetIt();
+      service = MockGoalHabitCompletionService();
+      creation = MockEntryCreationService();
+    });
+    tearDown(tearDownTestGetIt);
+
+    Future<void> show(
+      WidgetTester tester, {
+      List<String> ids = const ['walk'],
+      Set<String> allowed = const {'walk', 'read'},
+      Set<String> recorded = const {},
+      bool stale = false,
+      DateTime? recordedAt,
+      bool question = false,
+      bool met = false,
+      HabitCompletionType? outcome,
+      bool automatic = false,
+    }) async {
+      final criteria = [
+        for (final id in ids)
+          GoalCriterion.habit(
+            criterionId: id,
+            habitId: id,
+            window: const GoalWindow.rollingDays(count: 7),
+            targetCount: 3,
+          ),
+      ];
+      final spec = makeTestGoalSpecVersion(
+        agentId: 'g',
+        title: 'Evenings',
+        createdAt: DateTime(2020),
+        criteria: criteria.length == 1
+            ? criteria.single
+            : GoalCriterion.allOf(criterionId: 'all', criteria: criteria),
+      );
+      final progress = GoalProgressView(
+        today: today,
+        habits: [
+          for (final id in ids)
+            GoalHabitProgressView(
+              habitId: id,
+              name: 'Habit $id',
+              targetCount: 3,
+              successfulWeeks: 0,
+              evaluatedSuccesses: met ? 3 : 0,
+              days: [
+                GoalProgressDay(
+                  day: today,
+                  value: 0,
+                  habitCompletionType: outcome,
+                ),
+              ],
+            ),
+        ],
+        metrics: [
+          if (automatic)
+            const GoalMetricProgressView(name: 'Steps', target: 100, days: []),
+        ],
+      );
+      await withClock(fixedClock, () async {
+        await tester.pumpWidget(
+          makeTestableWidgetWithScaffold(
+            GoalTodayBriefingCard(
+              identities: [identity('g')],
+              recordableHabitIds: allowed,
+              recordedHabitIds: recorded,
+              recordedAt: {'walk': ?recordedAt},
+            ),
+            overrides: [
+              goalAgentHealthProvider('g').overrideWith(
+                (_) async => health(GoalTrackStatus.offTrack, spec: spec),
+              ),
+              agentReportProvider('g').overrideWith(
+                (_) async => report(
+                  recordedAt == null ? 'No walk yet.' : 'You took a walk.',
+                  [
+                    if (recordedAt == null) 'Take a walk.',
+                  ],
+                ).copyWith(createdAt: today.add(const Duration(hours: 9))),
+              ),
+              agentStateProvider('g').overrideWith(
+                (_) async => makeTestState().copyWith(
+                  reportStaleAt: stale ? today : null,
+                ),
+              ),
+              goalOpenQuestionProvider('g').overrideWithValue(
+                question
+                    ? AgentChatMessage(
+                        id: 'q',
+                        role: AgentChatRole.agent,
+                        text: 'What helped?',
+                        createdAt: today,
+                      )
+                    : null,
+              ),
+              goalAgentProgressViewProvider('g')
+                  .overrideWith((_) async => progress),
+              goalHabitCompletionServiceProvider.overrideWithValue(service),
+              goalCaptureTargetProvider('g').overrideWith((_) async => 'row'),
+              goalCategoryIdProvider('g').overrideWith((_) async => 'ice'),
+              entryCreationServiceProvider.overrideWithValue(creation),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+      });
+    }
+
+    Future<bool> record() => service.record(
+      agentId: 'g',
+      habitId: 'walk',
+      day: today,
+      outcome: HabitCompletionType.success,
+    );
+
+    testWidgets(
+      'a single named habit records once and retires the old advice immediately',
+      (tester) async {
+        final gate = Completer<bool>();
+        when(record).thenAnswer((_) => gate.future);
+        await show(tester);
+        expect(find.text('Habit walk'), findsOneWidget);
+        await withClock(fixedClock, () async {
+          await tester.tap(find.text('Mark done'));
+          await tester.tap(find.text('Mark done'));
+          gate.complete(true);
+          await tester.pumpAndSettle();
+        });
+        verify(record).called(1);
+        expect(find.text('Recorded today'), findsOneWidget);
+        expect(find.text('Mark done'), findsNothing);
+        expect(find.text('Next: Take a walk.'), findsNothing);
+        expect(find.text('No walk yet.'), findsNothing);
+      },
+    );
+
+    testWidgets('a failed submission keeps the action available', (
+      tester,
+    ) async {
+      when(record).thenAnswer((_) async => false);
+      await show(tester);
+      await withClock(fixedClock, () async {
+        await tester.tap(find.text('Mark done'));
+        await tester.pumpAndSettle();
+      });
+      verify(record).called(1);
+      expect(find.textContaining('try again'), findsOneWidget);
+      expect(find.text('Mark done'), findsOneWidget);
+    });
+
+    testWidgets(
+      'multiple habits open a chooser restricted to available dimensions',
+      (tester) async {
+        await show(tester, ids: ['walk', 'read', 'private']);
+        await withClock(fixedClock, () async {
+          await tester.tap(find.text('Log today'));
+          await tester.pumpAndSettle();
+        });
+        expect(find.byType(GoalLogTodaySheet), findsOneWidget);
+        expect(find.text('Habit walk'), findsOneWidget);
+        expect(find.text('Habit read'), findsOneWidget);
+        expect(find.text('Habit private'), findsNothing);
+        verifyNever(record);
+        when(record).thenAnswer((_) async => true);
+        await withClock(fixedClock, () async {
+          await tester.tap(
+            find.byKey(const ValueKey('goal-log-today-mark-walk')),
+          );
+          await tester.pumpAndSettle();
+          Navigator.of(tester.element(find.byType(GoalLogTodaySheet))).pop();
+          await tester.pumpAndSettle();
+        });
+        verify(record).called(1);
+        expect(find.text('Recorded today'), findsOneWidget);
+        expect(find.text('Next: Take a walk.'), findsNothing);
+        // The second visible habit can still be recorded.
+        expect(find.text('Log today'), findsOneWidget);
+      },
+    );
+
+    testWidgets('a live question routes speech and writing to this goal', (
+      tester,
+    ) async {
+      when(() => creation.startRecording(linkedId: 'row', categoryId: 'ice'))
+          .thenAnswer((_) async => 'audio');
+      await show(tester, question: true);
+      expect(find.text('What helped?'), findsOneWidget);
+      expect(find.text('Mark done'), findsNothing);
+      await tester.tap(find.text('Voice check-in'));
+      await tester.pump();
+      verify(() => creation.startRecording(linkedId: 'row', categoryId: 'ice'))
+          .called(1);
+      await tester.tap(find.text('Write a check-in'));
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<GoalCheckInComposer>(find.byType(GoalCheckInComposer))
+            .agentId,
+        'g',
+      );
+    });
+
+    testWidgets('a stale report cannot repeat old instructions', (
+      tester,
+    ) async {
+      await show(tester, stale: true);
+      expect(find.text('Out of date'), findsOneWidget);
+      expect(find.text('Next: Take a walk.'), findsNothing);
+    });
+
+    testWidgets(
+      'a newer briefing can speak again without reopening the habit',
+      (tester) async {
+        await show(
+          tester,
+          recorded: {'walk'},
+          recordedAt: today.add(const Duration(hours: 8)),
+        );
+        expect(find.text('Recorded today'), findsOneWidget);
+        expect(find.text('You took a walk.'), findsOneWidget);
+        expect(find.text('Mark done'), findsNothing);
+      },
+    );
+
+    for (final source in ['overview', 'skip', 'miss']) {
+      testWidgets(
+        'an outcome from $source replaces instructions and prevents another write',
+        (tester) async {
+          await show(
+            tester,
+            recorded: source == 'overview' ? {'walk'} : {},
+            outcome: switch (source) {
+              'skip' => HabitCompletionType.skip,
+              'miss' => HabitCompletionType.fail,
+              _ => null,
+            },
+          );
+          expect(find.text('Recorded today'), findsOneWidget);
+          expect(find.text('Next: Take a walk.'), findsNothing);
+          expect(find.text('Mark done'), findsNothing);
+        },
+      );
+    }
+    for (final source in ['hidden', 'met', 'automatic']) {
+      testWidgets('$source never turns prose into a habit write', (
+        tester,
+      ) async {
+        await show(
+          tester,
+          ids: source == 'automatic' ? [] : ['walk'],
+          allowed: source == 'hidden' ? {} : {'walk'},
+          met: source == 'met',
+          automatic: source == 'automatic',
+        );
+        expect(find.text('Evenings'), findsOneWidget);
+        expect(find.text('Mark done'), findsNothing);
+        expect(find.text('Log today'), findsNothing);
+        expect(find.text('Habit walk'), findsNothing);
+      });
+    }
+  });
 
   testWidgets("lists each goal's read and first next step, the goal behind "
       'first, and opens a goal on tap', (tester) async {

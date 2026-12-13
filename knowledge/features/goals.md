@@ -2538,6 +2538,20 @@ flowchart TD
   (`DesignSystemSectionCard.accentColor`) and the step itself in the heavier
   weight of its *Next:* line. A report for a superseded spec is left out, and
   with no briefings yet the block takes no room.
+- **Acting on Today.** A live question offers the linked voice and written
+  check-ins. Otherwise a single habit criterion with a current, visible,
+  recordable and unfinished habit names the habit beside *Mark done*. A
+  composite opens `GoalLogTodaySheet` filtered to those eligible habits.
+  Report prose never selects a write target. Linked data and ambiguous
+  suggestions retain navigation to the goal. The leading card carries
+  the primary action.
+- **Freshness.** A stale agent state suppresses the quote. A confirmed
+  write, the overview's outcomes or today's projection can establish that
+  a habit is recorded, including skips and misses. The row acknowledges
+  the outcome immediately and withholds the report until its creation
+  time is known to follow every relevant outcome. The overview's next
+  recorded set takes over from the local acknowledgement so later
+  corrections can reopen the habit.
 
 ## The briefing language
 

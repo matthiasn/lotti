@@ -13,6 +13,49 @@ import 'package:lotti/features/speech/ui/widgets/recording/glass_record_button.d
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Resolves the journal row and filing category for voice capture from
+/// the goal bar or a question on Today. The shared recording strip owns
+/// transport controls when capture starts outside the goal page.
+Future<void> startGoalVoiceCheckIn(
+  WidgetRef ref, {
+  required String agentId,
+  String? categoryId,
+}) async {
+  final context = ref.context;
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final failed = context.messages.goalPageLoadFailed;
+  String? target;
+  try {
+    target = await ref.read(goalCaptureTargetProvider(agentId).future);
+  } on Object {
+    target = null;
+  }
+  // The page may have gone while the goal row was read.
+  if (!context.mounted) return;
+  if (target == null) {
+    messenger?.showDesignSystemToast(
+      tone: DesignSystemToastTone.error,
+      title: failed,
+    );
+    return;
+  }
+
+  var resolvedCategory = categoryId;
+  if (resolvedCategory == null) {
+    try {
+      resolvedCategory = await ref.read(
+        goalCategoryIdProvider(agentId).future,
+      );
+    } on Object {
+      // Filed uncategorized rather than refusing the user's recording.
+    }
+    if (!context.mounted) return;
+  }
+  await ref
+      .read(entryCreationServiceProvider)
+      .startRecording(linkedId: target, categoryId: resolvedCategory);
+}
+
 /// Sticky action bar pinned to the bottom of a goal's page and of its
 /// check-in history.
 ///
@@ -89,40 +132,6 @@ class _GoalActionBarState extends ConsumerState<GoalActionBar> {
   /// The id of the question the user put away; a new one shows again, even
   /// in the same words.
   String? _dismissed;
-
-  Future<void> _record() async {
-    final messenger = ScaffoldMessenger.maybeOf(context);
-    final failed = context.messages.goalPageLoadFailed;
-    String? target;
-    try {
-      target = await ref.read(goalCaptureTargetProvider(widget.agentId).future);
-    } on Object {
-      target = null;
-    }
-    // The page may have gone while the goal row was read.
-    if (!mounted) return;
-    if (target == null) {
-      messenger?.showDesignSystemToast(
-        tone: DesignSystemToastTone.error,
-        title: failed,
-      );
-      return;
-    }
-    var categoryId = widget.categoryId;
-    if (categoryId == null) {
-      try {
-        categoryId = await ref.read(
-          goalCategoryIdProvider(widget.agentId).future,
-        );
-      } on Object {
-        // Filed uncategorized rather than refusing the user's recording.
-      }
-      if (!mounted) return;
-    }
-    await ref
-        .read(entryCreationServiceProvider)
-        .startRecording(linkedId: target, categoryId: categoryId);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -201,7 +210,11 @@ class _GoalActionBarState extends ConsumerState<GoalActionBar> {
                     mic: GlassRecordButton(
                       key: GoalActionBar.micKey,
                       linkedId: goalEntryId,
-                      onPressed: _record,
+                      onPressed: () => startGoalVoiceCheckIn(
+                        ref,
+                        agentId: widget.agentId,
+                        categoryId: widget.categoryId,
+                      ),
                     ),
                     actions: actions,
                   ),

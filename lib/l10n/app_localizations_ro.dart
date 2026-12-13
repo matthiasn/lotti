@@ -9328,6 +9328,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get goalTodayBriefingTitle => 'Astăzi';
 
   @override
+  String get goalTodayRecorded => 'Înregistrat astăzi';
+
+  @override
   String get goalTryAgain => 'Încercați din nou';
 
   @override

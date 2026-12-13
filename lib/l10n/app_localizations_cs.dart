@@ -9272,6 +9272,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get goalTodayBriefingTitle => 'Dnes';
 
   @override
+  String get goalTodayRecorded => 'Dnes zaznamenáno';
+
+  @override
   String get goalTryAgain => 'Zkusit znovu';
 
   @override

@@ -9181,6 +9181,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get goalTodayBriefingTitle => 'Vandaag';
 
   @override
+  String get goalTodayRecorded => 'Vandaag geregistreerd';
+
+  @override
   String get goalTryAgain => 'Opnieuw proberen';
 
   @override

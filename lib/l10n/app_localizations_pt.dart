@@ -9260,6 +9260,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get goalTodayBriefingTitle => 'Hoje';
 
   @override
+  String get goalTodayRecorded => 'Registado hoje';
+
+  @override
   String get goalTryAgain => 'Tentar novamente';
 
   @override
