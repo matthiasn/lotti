@@ -150,7 +150,6 @@ abstract final class TaskAgentToolNames {
   // Document tools (ADR 0167).
   static const readDocument = 'read_document';
   static const writeDocumentVersion = 'write_document_version';
-  static const writeDocumentWithSkill = 'write_document_with_skill';
 
   /// Proposes a document for the user to review before a writing skill
   /// writes it: when the request names no clear skill, or no model resolves

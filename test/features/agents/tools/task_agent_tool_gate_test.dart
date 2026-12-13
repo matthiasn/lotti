@@ -190,15 +190,14 @@ void main() {
         {
           TaskAgentToolNames.readDocument,
           TaskAgentToolNames.writeDocumentVersion,
-          TaskAgentToolNames.writeDocumentWithSkill,
           TaskAgentToolNames.proposeDocument,
         },
       );
     });
 
     test(
-      'hides only the read on a task with no document: the first can still '
-      'be proposed',
+      'hides the read and the revision on a task with no document: the '
+      'first can only be proposed',
       () {
         expect(
           visibleTaskAgentToolNames(TaskAgentWakeFacts.permissive).difference(
@@ -206,7 +205,10 @@ void main() {
               const TaskAgentWakeFacts(hasDocuments: false),
             ),
           ),
-          {TaskAgentToolNames.readDocument},
+          {
+            TaskAgentToolNames.readDocument,
+            TaskAgentToolNames.writeDocumentVersion,
+          },
         );
       },
     );

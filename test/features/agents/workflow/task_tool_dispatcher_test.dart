@@ -861,30 +861,6 @@ void main() {
     );
 
     test(
-      "routes a coding prompt to the document write as a skill's draft, with "
-      'its summary and skill',
-      () async {
-        final result = await documentDispatcher.dispatch(
-          TaskAgentToolNames.writeDocumentWithSkill,
-          const {
-            'newTitle': 'Sync fix prompt',
-            'markdown': 'You are fixing it.',
-            'summary': 'Fix it.',
-            'skillId': 'skill-prompt-gen-001',
-            'effectKey': 'document-write:own',
-          },
-          taskId,
-        );
-
-        expect(result.success, isTrue);
-        final call = documents.applied.single;
-        expect(call.newTitle, 'Sync fix prompt');
-        expect(call.summary, 'Fix it.');
-        expect(call.skillId, 'skill-prompt-gen-001');
-      },
-    );
-
-    test(
       'a confirmed proposed document reaches its writer, and without one '
       'wired refuses rather than writing anything',
       () async {

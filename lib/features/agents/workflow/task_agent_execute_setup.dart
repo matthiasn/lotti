@@ -370,7 +370,6 @@ extension _TaskAgentExecuteSetup on TaskAgentWorkflow {
       },
       // The task's documents as listed, and the reader for `read_document`.
       taskDocuments: documents,
-      skillRunner: skillRunner,
       documentSkills: documentSkills,
       profile: profile,
       readTaskDocument: switch (taskDocuments) {

@@ -316,15 +316,6 @@ class TaskToolDispatcher {
           effect: effect,
         );
 
-      case TaskAgentToolNames.writeDocumentWithSkill:
-        return applyDocumentVersion(
-          source: taskDocuments,
-          taskId: taskId,
-          args: normalizedArgs,
-          effect: effect,
-          generated: true,
-        );
-
       case TaskAgentToolNames.proposeDocument:
         return applyProposedDocument(
           source: taskDocuments,

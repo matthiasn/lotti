@@ -439,8 +439,8 @@ void main() {
         );
 
         test(
-          'offer only the write on a task with no document, both once it '
-          'holds one (narrowToolSurface: $narrowToolSurface)',
+          'offer only the proposal on a task with no document, every one '
+          'once it holds one (narrowToolSurface: $narrowToolSurface)',
           () async {
             final documents = FakeTaskDocumentSource();
             final empty = await exposedToolNamesPerTurn(
@@ -451,11 +451,16 @@ void main() {
             );
             expect(
               empty.first.handedOver,
-              contains(TaskAgentToolNames.writeDocumentVersion),
+              contains(TaskAgentToolNames.proposeDocument),
             );
             expect(
               empty.first.handedOver,
-              isNot(contains(TaskAgentToolNames.readDocument)),
+              isNot(
+                anyOf(
+                  contains(TaskAgentToolNames.readDocument),
+                  contains(TaskAgentToolNames.writeDocumentVersion),
+                ),
+              ),
             );
 
             documents.documents = const [
@@ -486,11 +491,16 @@ void main() {
 
         expect(
           perTurn.first.handedOver,
-          contains(TaskAgentToolNames.writeDocumentVersion),
+          contains(TaskAgentToolNames.proposeDocument),
         );
         expect(
           perTurn.first.handedOver,
-          isNot(contains(TaskAgentToolNames.readDocument)),
+          isNot(
+            anyOf(
+              contains(TaskAgentToolNames.readDocument),
+              contains(TaskAgentToolNames.writeDocumentVersion),
+            ),
+          ),
         );
       });
 

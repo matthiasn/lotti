@@ -61,45 +61,7 @@ void main() {
   );
 
   test(
-    "a skill's draft is created with its summary and skill, its ids derived "
-    'from the key the call was attributed under, with no chat provenance',
-    () async {
-      final result = await applyDocumentVersion(
-        source: source,
-        taskId: taskId,
-        args: {
-          'newTitle': 'Sync fix prompt',
-          'markdown': 'You are fixing the sync stall.',
-          'summary': 'Fix the sync stall.',
-          'oneLiner': 'A prompt for the sync fix.',
-          'skillId': 'skill-prompt-gen-001',
-          'skillRevision': 'rev-1',
-          'sources': ['linkedTasks', 7],
-          'effectKey': 'document-write:own',
-        },
-        effect: null,
-        generated: true,
-      );
-
-      expect(result.success, isTrue);
-      final call = source.applied.single;
-      expect(call.summary, 'Fix the sync stall.');
-      expect(call.skillId, 'skill-prompt-gen-001');
-      expect(call.oneLiner, 'A prompt for the sync fix.');
-      expect(call.skillRevision, 'rev-1');
-      expect(call.sources, ['linkedTasks']);
-      expect(call.changeEffectKey, isNull);
-      const own = ChangeEffect(key: 'document-write:own');
-      expect(call.documentUuidV5Input, own.entityInput(taskDocumentEffectRole));
-      expect(
-        call.versionUuidV5Input,
-        own.entityInput(taskDocumentVersionEffectRole),
-      );
-    },
-  );
-
-  test(
-    "an ordinary write never takes a skill's metadata or key from its args",
+    "a write never takes a skill's metadata or key from its args",
     () async {
       await apply({
         'newTitle': 'Notes',

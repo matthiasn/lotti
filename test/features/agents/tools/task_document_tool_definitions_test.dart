@@ -27,16 +27,24 @@ void main() {
     final tool = toolNamed(TaskAgentToolNames.writeDocumentVersion);
 
     test(
-      'requires the whole text and its summary; the document or a new title '
-      'is the handler’s check, never a schema guess',
+      'revises a listed document with its whole text and a summary, and '
+      'never creates one: a new document is proposed (ADR 0189)',
       () {
-        expect(tool.parameters['required'], ['markdown', 'changeSummary']);
-        expect((tool.parameters['properties'] as Map).keys, [
+        expect(tool.parameters['required'], [
           'documentId',
-          'newTitle',
           'markdown',
           'changeSummary',
         ]);
+        expect((tool.parameters['properties'] as Map).keys, [
+          'documentId',
+          'markdown',
+          'changeSummary',
+        ]);
+        expect(tool.description, contains('never creates a document'));
+        expect(
+          tool.description,
+          contains(TaskAgentToolNames.proposeDocument),
+        );
         expect(tool.parameters['additionalProperties'], isFalse);
       },
     );
@@ -57,41 +65,13 @@ void main() {
     );
   });
 
-  group('write_document_with_skill', () {
-    final tool = toolNamed(TaskAgentToolNames.writeDocumentWithSkill);
-
-    test(
-      "takes the skill, a title and the request; the text is not the agent's",
-      () {
-        expect(tool.parameters['required'], ['skillId', 'newTitle', 'request']);
-        expect((tool.parameters['properties'] as Map).keys, [
-          'skillId',
-          'newTitle',
-          'request',
-        ]);
-        expect(tool.parameters['additionalProperties'], isFalse);
-        expect(
-          tool.description,
-          contains('Do not write the document yourself'),
-        );
-        expect(
-          tool.description,
-          contains(TaskAgentToolNames.writeDocumentVersion),
-        );
-        expect(
-          AgentToolRegistry.deferredTools,
-          isNot(contains(TaskAgentToolNames.writeDocumentWithSkill)),
-        );
-      },
-    );
-  });
-
   group('propose_document', () {
     final tool = toolNamed(TaskAgentToolNames.proposeDocument);
 
     test(
-      'takes a title and the request; the skill is only a guess the user '
-      'can change, and nothing is written until the user starts it',
+      'is how every new document is created: a title, the request and '
+      'the skill that fits, which the user can change; nothing is written '
+      'until the user starts it',
       () {
         expect(tool.parameters['required'], ['newTitle', 'request']);
         expect((tool.parameters['properties'] as Map).keys, [
@@ -104,9 +84,10 @@ void main() {
           tool.description,
           contains('nothing is written or charged until then'),
         );
+        expect(tool.description, contains('Every new document'));
         expect(
-          tool.description,
-          contains(TaskAgentToolNames.writeDocumentWithSkill),
+          (tool.parameters['properties'] as Map)['skillId'].toString(),
+          contains('general writing skill'),
         );
       },
     );

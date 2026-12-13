@@ -103,13 +103,13 @@ class TaskAgentWakeFacts {
   /// task they may read, and offering them would invite a guessed id.
   final bool hasLinkedTasks;
 
-  /// The documents feature is wired (`TaskDocumentSource`). Gates both
-  /// document tools: without it no document can be read or written.
+  /// The documents feature is wired (`TaskDocumentSource`). Gates every
+  /// document tool: without it no document can be read, written or proposed.
   final bool hasDocumentSource;
 
-  /// The task holds at least one document. Gates `read_document`, which has
-  /// no id to read otherwise; `write_document_version` can still create
-  /// the first one.
+  /// The task holds at least one document. Gates `read_document` and
+  /// `write_document_version`, which have no id to name otherwise; a first
+  /// document can only be proposed.
   final bool hasDocuments;
 
   /// A summary checkpoint has folded part of the agent's log, so there is
@@ -161,10 +161,13 @@ Set<String> visibleTaskAgentToolNames(TaskAgentWakeFacts facts) {
     if (!facts.hasDocumentSource) ...{
       TaskAgentToolNames.readDocument,
       TaskAgentToolNames.writeDocumentVersion,
-      TaskAgentToolNames.writeDocumentWithSkill,
       TaskAgentToolNames.proposeDocument,
     },
-    if (!facts.hasDocuments) TaskAgentToolNames.readDocument,
+    // Nothing to read or revise; a first document is proposed (ADR 0189).
+    if (!facts.hasDocuments) ...{
+      TaskAgentToolNames.readDocument,
+      TaskAgentToolNames.writeDocumentVersion,
+    },
     if (!facts.hasRelatedTaskSearch) TaskAgentToolNames.findRelatedTasks,
     if (!facts.hasFoldedHistory) TaskAgentToolNames.searchMemory,
     if (!facts.hasRelatedTaskSearch && !facts.hasLinkedTasks) ...{

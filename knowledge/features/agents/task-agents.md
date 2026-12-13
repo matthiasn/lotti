@@ -5,7 +5,7 @@ description: The primary agent workflow — inference setup resolution, the auto
 resource: ../../../lib/features/agents/workflow/task_agent_workflow.dart
 tags: [agents, task-agent, tools, proposals, inference]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-12-13T18:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-13T23:30:00Z }
 stale_after: 2027-02-01
 sources:
   - id: task-agent-service
@@ -976,8 +976,8 @@ of the payload.
 | `resolve_attention_request` | this agent holds no active attention claim on the task |
 | `get_category_projects`, `set_task_project` | the task's category has no projects, or the workflow has no `ProjectRepository` |
 | `get_unlinked_pull_requests`, `link_pull_request` | the task's category names no GitHub repository, this device holds no token, or the workflow has no `PullRequestLinkSource` (`canListFor`, local reads only) |
-| `read_document`, `write_document_version`, `write_document_with_skill`, `propose_document` | the workflow has no `TaskDocumentSource` — the documents feature is not wired (`hasDocumentSource`) |
-| `read_document` | the task holds no document (`hasDocuments`); the write stays offered, since it can create the first |
+| `read_document`, `write_document_version`, `propose_document` | the workflow has no `TaskDocumentSource` — the documents feature is not wired (`hasDocumentSource`) |
+| `read_document`, `write_document_version` | the task holds no document (`hasDocuments`): there is nothing to read or revise, and a first one is proposed with `propose_document` |
 | `refresh_pull_requests` | the task links no pull request, or the workflow has no `PullRequestContextSource`. A merged one keeps it offered: the wake's own refresh may have timed out and shown it as not refreshed, then stored it as merged in the background before the facts were read |
 | `find_related_tasks` | search by meaning cannot run on this device (`hasRelatedTaskSearch`) |
 | `search_memory` | no summary checkpoint has folded any of the agent's log (`hasFoldedHistory`): the whole log is in the prompt, so a recall could only return what the agent is reading |
@@ -1048,13 +1048,8 @@ oldest part of the log with a summary and those entries are not read again
 ([memory and compaction](memory-and-compaction.md)); this is how the agent
 reads one when the summary states it too briefly to act on.
 
-Four run immediately but route through `AgentToolExecutor` → `TaskToolDispatcher`:
+Three run immediately but route through `AgentToolExecutor` → `TaskToolDispatcher`:
 
-- `write_document_with_skill` — has the writing skill the agent chose from
-  the Documents section write a new document from the user's request, as one
-  call on the skill's own model or the profile's high-end model, then writes
-  it like `write_document_version` ([Task documents](#task-documents),
-  ADR 0185, ADR 0186).
 - `write_document_version` — writes a version of one of the task's documents,
   after the strategy's own checks ([Task documents](#task-documents)). It is
   the one immediate tool that changes what the user reads, which is why it is
@@ -1406,42 +1401,31 @@ themselves (ADR 0167).
   markdown fenced as the user's data, or a sentence for an unknown id or a
   failed read. A paged read authorizes a revision only after the final
   page of the same version. The write still checks the current version.
-- **`write_document_version {documentId | newTitle, markdown,
-  changeSummary}`** is **not deferred**: it writes during the wake, and the
-  version is the document's text at once (ADR 0167, decision 3). The
-  strategy validates it fail-closed first (`_handleWriteDocumentVersion`):
-  the text must be there, and exactly one of `documentId` (a document the
-  section listed) or `newTitle`. What stands in for a confirmation is
+- **`write_document_version {documentId, markdown, changeSummary}`** is
+  **not deferred**: it writes during the wake, and the version is the
+  document's text at once (ADR 0167, decision 3). It only revises: the
+  agent never creates a document (ADR 0189). The strategy validates it
+  fail-closed first (`_handleWriteDocumentVersion`): the text must be
+  there, and `documentId` must name a document the section listed — a call
+  without one is refused with a pointer to `propose_document`. What stands in for a confirmation is
   checked there too: a document that has text must have been read with
   `read_document` in this wake, the version is written over the version
   that read returned — never an id the model names — and a wake writes one
-  version per document and one new document per title. The call then runs
+  version per document. The call then runs
   through the tool executor (category policy, the action and result
   messages) and the wake's `TaskToolDispatcher`, which is given the port for
   it. A write the document refuses because it moved on meanwhile tells the
   agent to read again, and the read is required again before another try.
   A successful write is recorded among the wake's mutations without its
   text.
-- **`write_document_with_skill {skillId, newTitle, request}`** never carries
-  text: the strategy (`_handleWriteDocumentWithSkill`) refuses it without all
-  three arguments, for a title already created in this wake, without a skill
-  runner, skill library or profile, for a `skillId` the library does not
-  hold, or when the skill's model does not resolve (`DocumentModelUnavailable`:
-  its assigned model is gone, or it has none and the profile names no
-  high-end thinking model) — before anything is paid for. The skills it may
-  name are listed in the wake's Documents section, only when runner and
-  library are both wired. Otherwise it derives the version's id from a key of its own,
-  attributes the skill call to it (`SkillInferenceRunner.generateTaskDocument`),
-  and runs the write with the skill's id and summary through the executor
-  and dispatcher, which applies it with `applyDocumentVersion(generated:
-  true)`. A failed call is logged and refused for the rest of the wake. A
-  later revision is an ordinary `write_document_version`; `read_document`
-  of a skill-written version returns the skill's instructions after the
-  text.
-- **`propose_document {newTitle, request, skillId?}`** is the deferred
-  alternative (ADR 0187): the agent calls it when it is unclear which skill fits, or
-  when `write_document_with_skill` refuses for want of a model — the refusal
-  tells it to. `_queueProposeDocumentProposal` refuses it without a title
+- **`propose_document {newTitle, request, skillId?}`** is how every new
+  document is created (ADR 0187, ADR 0189): the agent names the skill the
+  Documents section lists that fits — the general writing skill when none
+  other does — and leaves it out only when it cannot tell. The writing
+  skills are listed whenever the library is wired. A later revision is an
+  ordinary `write_document_version`; `read_document` of a skill-written
+  version returns the skill's instructions after the text.
+  `_queueProposeDocumentProposal` refuses it without a title
   and a request, without a skill library, or for a `skillId` the library
   does not hold, and queues the canonical arguments with the wake's
   `profileId`. Nothing is written or charged until the user presses

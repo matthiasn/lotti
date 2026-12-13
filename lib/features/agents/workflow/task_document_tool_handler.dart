@@ -19,11 +19,6 @@ const taskDocumentVersionEffectRole = 'task-document-version';
 /// Without one — a task agent wake, which writes as it runs — the ids are
 /// derived from a key that is unique to this call.
 ///
-/// [generated] marks a `write_document_with_skill`, whose text a writing skill
-/// drafted: its args also carry the text's `summary`, the `skillId`, and the
-/// `effectKey` the version's id was derived from before the call, so the
-/// call's cost names the version it paid for.
-///
 /// A refusal that applying again could only repeat — the document moved on,
 /// or is gone — is [ToolExecutionResult.nonRetryable], so a chat's change
 /// item is withdrawn instead of left to fail again.
@@ -32,7 +27,6 @@ Future<ToolExecutionResult> applyDocumentVersion({
   required String taskId,
   required Map<String, dynamic> args,
   required ChangeEffect? effect,
-  bool generated = false,
 }) async {
   const tool = TaskAgentToolNames.writeDocumentVersion;
   if (source == null) {
@@ -59,15 +53,8 @@ Future<ToolExecutionResult> applyDocumentVersion({
   }
   final baseVersionId = args['baseVersionId'];
   final changeSummary = args['changeSummary'];
-  String? fromSkill(String key) =>
-      generated && args[key] is String ? args[key] as String : null;
-  final sources = generated ? args['sources'] : null;
-  final ownKey = generated ? args['effectKey'] : null;
   final effectOrOwn =
-      effect ??
-      ChangeEffect(
-        key: ownKey is String ? ownKey : 'document-write:${const Uuid().v4()}',
-      );
+      effect ?? ChangeEffect(key: 'document-write:${const Uuid().v4()}');
 
   final outcome = await source.apply(
     taskId: taskId,
@@ -77,11 +64,6 @@ Future<ToolExecutionResult> applyDocumentVersion({
     baseVersionId: baseVersionId is String ? baseVersionId : null,
     changeSummary: changeSummary is String ? changeSummary : null,
     changeEffectKey: effect?.key,
-    summary: fromSkill('summary'),
-    skillId: fromSkill('skillId'),
-    oneLiner: fromSkill('oneLiner'),
-    skillRevision: fromSkill('skillRevision'),
-    sources: sources is List ? sources.whereType<String>().toList() : null,
     documentUuidV5Input: effectOrOwn.entityInput(taskDocumentEffectRole),
     versionUuidV5Input: effectOrOwn.entityInput(taskDocumentVersionEffectRole),
   );

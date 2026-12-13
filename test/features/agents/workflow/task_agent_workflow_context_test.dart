@@ -77,7 +77,6 @@ void main() {
     final bench = createTaskAgentWorkflowTestBench(
       projectRepository: mockProjectRepository,
       taskDocuments: taskDocuments,
-      skillRunner: MockSkillInferenceRunner(),
       documentSkills: documentSkills,
     );
     mockAgentRepository = bench.mockAgentRepository;
@@ -494,8 +493,7 @@ void main() {
             expect(
               message,
               contains(
-                '## Documents\nWriting skills for '
-                '`write_document_with_skill`',
+                '## Documents\nWriting skills for `propose_document`',
               ),
             );
             expect(
