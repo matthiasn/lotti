@@ -1,6 +1,6 @@
 # Measuring agent context reuse and inference cost
 
-**Accounting and offline benchmark implemented · 13 December 2026** · [Research review](../research/2026-12-12_agent_context_and_prompt_caching.md) · Recommendations 1 and 3
+**Accounting, offline benchmark and first live task comparison complete · 13 December 2026** · [Research review](../research/2026-12-12_agent_context_and_prompt_caching.md) · Recommendations 1 and 3
 
 ## Goal and sequencing
 
@@ -10,9 +10,13 @@ The [November study](../research/2026-11-08_task_agent_prompt_cache.md)
 shows why a single percentage for the whole wake cannot answer these questions.
 
 The [offline baseline](../research/2026-12-13_agent_request_prefix_benchmark.md)
-covers the request comparison matrix. Provider reuse, inference timing and
-cost per successful wake still need an opt-in live run. Use the baseline to evaluate [context changes](./2026-12-12_agent_context_construction.md)
-and [provider experiments](./2026-12-12_agent_cache_providers.md). Each section is scoped to a separate PR.
+covers the request comparison matrix. The first
+[live comparison](../research/2026-12-13_mistral_large_live_benchmark.md)
+measured reuse, latency and outcomes for one synthetic task on two models
+served by Mistral. Use both baselines to evaluate
+[context changes](./2026-12-12_agent_context_construction.md) and
+[provider experiments](./2026-12-12_agent_cache_providers.md).
+Other workflows and providers still need their own live measurements.
 
 ## 1. Preserve cache counts through the adapters
 

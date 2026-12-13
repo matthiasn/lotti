@@ -12,8 +12,11 @@ as input size.
 
 These numbers describe serialized requests. The provider controls the order
 in which it renders messages, system instructions and tools into tokens.
-No request reached a server. Cache hits, billed tokens, time to first token,
-model quality and cost per success remain unmeasured.
+No request in this offline run reached a server. The subsequent
+[live task-agent comparison](./2026-12-13_mistral_large_live_benchmark.md)
+measures provider-reported cache reuse, latency and task outcomes on
+DeepSeek V4.1 Flash and Mistral Large 4. It estimates costs from those
+usage records.
 
 ## Reproduce
 
