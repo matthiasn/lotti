@@ -55,8 +55,8 @@ void main() {
   });
 
   group('AgentToolRegistry.taskAgentTools', () {
-    test('contains exactly 33 tool definitions', () {
-      expect(AgentToolRegistry.taskAgentTools, hasLength(33));
+    test('contains exactly 34 tool definitions', () {
+      expect(AgentToolRegistry.taskAgentTools, hasLength(34));
     });
 
     test(
@@ -82,6 +82,25 @@ void main() {
             isNot(contains(name)),
           );
         }
+      },
+    );
+
+    test(
+      'a proposed document is deferred and confirmed only on its own: its '
+      'Generate starts a writing call that can cost money',
+      () {
+        expect(
+          AgentToolRegistry.deferredTools,
+          contains(TaskAgentToolNames.proposeDocument),
+        );
+        expect(
+          AgentToolRegistry.individualConfirmTools,
+          contains(TaskAgentToolNames.proposeDocument),
+        );
+        expect(
+          AgentToolRegistry.repeatableDeferredTools,
+          isNot(contains(TaskAgentToolNames.proposeDocument)),
+        );
       },
     );
 
@@ -195,8 +214,8 @@ void main() {
   });
 
   group('AgentToolRegistry.deferredTools', () {
-    test('contains exactly 17 deferred tool names', () {
-      expect(AgentToolRegistry.deferredTools, hasLength(17));
+    test('contains exactly 18 deferred tool names', () {
+      expect(AgentToolRegistry.deferredTools, hasLength(18));
     });
 
     test('includes all expected deferred tool names', () {
@@ -220,6 +239,7 @@ void main() {
           TaskAgentToolNames.migrateChecklistItems,
           TaskAgentToolNames.createTimeEntry,
           TaskAgentToolNames.updateTimeEntry,
+          TaskAgentToolNames.proposeDocument,
         ]),
       );
     });
@@ -345,6 +365,51 @@ void main() {
       expect(
         AgentToolRegistry.soulEvolutionAgentTools.length,
         lessThan(AgentToolRegistry.evolutionAgentTools.length),
+      );
+    });
+  });
+
+  group('withChoices (ADR 0187)', () {
+    const args = <String, dynamic>{'newTitle': 'Notes', 'skillId': 'a'};
+
+    test('applies an allowed choice and drops one chosen as null', () {
+      expect(
+        AgentToolRegistry.withChoices(
+          TaskAgentToolNames.proposeDocument,
+          args,
+          {'skillId': null, 'modelId': 'm-writer'},
+        ),
+        {'newTitle': 'Notes', 'modelId': 'm-writer'},
+      );
+    });
+
+    test('leaves the arguments as they are without choices', () {
+      expect(
+        AgentToolRegistry.withChoices(
+          TaskAgentToolNames.proposeDocument,
+          args,
+          null,
+        ),
+        same(args),
+      );
+    });
+
+    test('throws for an argument the tool does not let the user choose', () {
+      expect(
+        () => AgentToolRegistry.withChoices(
+          TaskAgentToolNames.proposeDocument,
+          args,
+          {'newTitle': 'Other'},
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => AgentToolRegistry.withChoices(
+          TaskAgentToolNames.setTaskStatus,
+          const {'status': 'DONE'},
+          {'status': 'OPEN'},
+        ),
+        throwsArgumentError,
       );
     });
   });

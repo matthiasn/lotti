@@ -105,8 +105,8 @@ String renderDocumentSkillDirectory(List<DocumentSkill> skills) {
 }
 
 const _skillDirectoryIntro =
-    'Writing skills for `write_document_with_skill` — choose the one that '
-    'fits the request best:';
+    'Writing skills for `write_document_with_skill` and `propose_document` — '
+    'choose the one that fits the request best:';
 
 String _skillLine(DocumentSkill skill) {
   final when = (skill.skill.description ?? '').trim();

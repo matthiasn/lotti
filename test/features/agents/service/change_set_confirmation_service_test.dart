@@ -3330,6 +3330,92 @@ void main() {
         String taskId,
       ) async => const ToolExecutionResult(success: true, output: 'Applied');
 
+      group('choices made on a review card (ADR 0187)', () {
+        const proposal = ChangeItem(
+          toolName: 'propose_document',
+          args: {
+            'newTitle': 'Roll-call prompt',
+            'request': 'Write it.',
+            'skillId': 'skill-general',
+            'modelId': 'model-old',
+          },
+          humanSummary: 'Write document "Roll-call prompt"',
+        );
+
+        test(
+          'replace only the arguments the tool allows, are claimed with the '
+          'item, and a resume dispatches what the user approved',
+          () async {
+            final changeSet = makeChangeSetWith(items: const [proposal]);
+            final stored = persistUpsertedChangeSets(changeSet);
+            final interrupted = Completer<Map<String, dynamic>>();
+            final dying = recording((toolName, args, taskId) {
+              interrupted.complete(args);
+              return Completer<ToolExecutionResult>().future;
+            });
+
+            unawaited(
+              withClock(
+                testClock,
+                () => dying.confirmItem(
+                  changeSet,
+                  0,
+                  choices: {'skillId': 'skill-prompt-gen', 'modelId': null},
+                ),
+              ),
+            );
+            final dispatched = await interrupted.future;
+
+            const chosen = {
+              'newTitle': 'Roll-call prompt',
+              'request': 'Write it.',
+              'skillId': 'skill-prompt-gen',
+            };
+            expect(ChangeEffect.takeFrom(dispatched).args, chosen);
+            expect(stored().items[0].args, chosen);
+
+            final resumed = <Map<String, dynamic>>[];
+            await withClock(
+              testClock,
+              recording((toolName, args, taskId) async {
+                resumed.add(args);
+                return applied(toolName, args, taskId);
+              }).resumeInterrupted,
+            );
+            expect(ChangeEffect.takeFrom(resumed.single).args, chosen);
+          },
+        );
+
+        test(
+          'refuse any other argument before the item is claimed or run',
+          () async {
+            final changeSet = makeChangeSetWith(items: const [proposal]);
+            final stored = persistUpsertedChangeSets(changeSet);
+            var dispatches = 0;
+            final service = recording((toolName, args, taskId) async {
+              dispatches++;
+              return applied(toolName, args, taskId);
+            });
+
+            await expectLater(
+              withClock(
+                testClock,
+                () => service.confirmItem(
+                  changeSet,
+                  0,
+                  choices: {'request': 'Something else entirely.'},
+                ),
+              ),
+              throwsArgumentError,
+            );
+
+            expect(dispatches, 0);
+            expect(stored().items[0].status, ChangeItemStatus.pending);
+            expect(await intents.pending(), isEmpty);
+          },
+        );
+      });
+
       test('a dispatch is recorded while its tool runs and cleared once '
           'applied', () async {
         final changeSet = makeChangeSetWith();
@@ -3463,7 +3549,14 @@ void main() {
           (toolName, taskId),
           (changeSet.items[0].toolName, changeSet.taskId),
         );
-        expect(args, interruptedArgs);
+        // The same arguments, marked as resumed rather than begun by a
+        // gesture: a tool whose effect costs money starts nothing new.
+        expect(
+          {...args}..remove(ChangeEffect.resumedArg),
+          interruptedArgs,
+        );
+        expect(args[ChangeEffect.resumedArg], isTrue);
+        expect(interruptedArgs, isNot(contains(ChangeEffect.resumedArg)));
         expect(
           resumed.single.$2[ChangeEffect.keyArg],
           changeSet.items[0].effectKeyIn(changeSet.id, 0),

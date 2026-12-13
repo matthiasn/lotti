@@ -11093,6 +11093,90 @@ abstract class AppLocalizations {
   /// **'Remove {deviceName} from your sync account? It will be signed out and will need to be paired again before it can sync.'**
   String deviceDeleteQuestion(String deviceName);
 
+  /// Caption over a document the task agent proposes for the user to review before a writing skill writes it
+  ///
+  /// In en, this message translates to:
+  /// **'Proposed document'**
+  String get documentProposalCaption;
+
+  /// Shown when no model resolves for a proposed document
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a model'**
+  String get documentProposalChooseModel;
+
+  /// Shown when a proposed document has no writing skill chosen yet
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a skill'**
+  String get documentProposalChooseSkill;
+
+  /// Note under the Generate button of a proposed document
+  ///
+  /// In en, this message translates to:
+  /// **'Generate runs one writing call with this model, which may cost money.'**
+  String get documentProposalCostNote;
+
+  /// The model a proposed document writes with when the user picks none; {model} is its name
+  ///
+  /// In en, this message translates to:
+  /// **'{model} · default'**
+  String documentProposalDefaultModel(String model);
+
+  /// Button that rejects a proposed document
+  ///
+  /// In en, this message translates to:
+  /// **'Dismiss'**
+  String get documentProposalDismiss;
+
+  /// Shown on a proposed document whose text was written and saved but not yet stored; Generate then stores it without paying again
+  ///
+  /// In en, this message translates to:
+  /// **'The text is already written. Generate saves it to the task, with no new writing call.'**
+  String get documentProposalDraftSaved;
+
+  /// Error toast when generating a proposed document failed
+  ///
+  /// In en, this message translates to:
+  /// **'The document could not be written. Check the skill and the model, then try again.'**
+  String get documentProposalFailed;
+
+  /// Button that starts the writing call of a proposed document
+  ///
+  /// In en, this message translates to:
+  /// **'Generate'**
+  String get documentProposalGenerate;
+
+  /// Warning on a proposed document whose earlier writing call was interrupted before its text was saved
+  ///
+  /// In en, this message translates to:
+  /// **'The last attempt stopped before its text was saved. Generating again may cost money again.'**
+  String get documentProposalOutcomeUnknown;
+
+  /// Label of the writing skill choice on a proposed document
+  ///
+  /// In en, this message translates to:
+  /// **'Writing skill'**
+  String get documentProposalSkillLabel;
+
+  /// What a proposed document is written from
+  ///
+  /// In en, this message translates to:
+  /// **'This task with its log, its linked tasks and the category\'s knowledge'**
+  String get documentProposalSources;
+
+  /// Label over what a proposed document is written from
+  ///
+  /// In en, this message translates to:
+  /// **'Sources'**
+  String get documentProposalSourcesLabel;
+
+  /// What a proposed coding prompt is written from, pull requests included
+  ///
+  /// In en, this message translates to:
+  /// **'This task with its log, its linked tasks, the category\'s knowledge and its pull requests'**
+  String get documentProposalSourcesWithPullRequests;
+
   /// Screen-reader label of a review row whose paragraph is new in the version under review.
   ///
   /// In en, this message translates to:

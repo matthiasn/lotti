@@ -13,4 +13,15 @@ void main() {
       expect(container.read(taskDocumentSourceProvider), isNull);
     },
   );
+
+  test(
+    'has no document generator by default, so a proposed document cannot '
+    'be written until the documents feature is wired',
+    () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      expect(container.read(taskDocumentGeneratorProvider), isNull);
+    },
+  );
 }

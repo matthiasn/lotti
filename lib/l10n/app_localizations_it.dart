@@ -6634,6 +6634,56 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get documentProposalCaption => 'Documento proposto';
+
+  @override
+  String get documentProposalChooseModel => 'Scegli un modello';
+
+  @override
+  String get documentProposalChooseSkill => 'Scegli un\'abilità';
+
+  @override
+  String get documentProposalCostNote =>
+      'Genera avvia una chiamata di scrittura con questo modello, che può costare denaro.';
+
+  @override
+  String documentProposalDefaultModel(String model) {
+    return '$model · predefinito';
+  }
+
+  @override
+  String get documentProposalDismiss => 'Ignora';
+
+  @override
+  String get documentProposalDraftSaved =>
+      'Il testo è già scritto. Genera lo salva nell\'attività, senza una nuova chiamata di scrittura.';
+
+  @override
+  String get documentProposalFailed =>
+      'Non è stato possibile scrivere il documento. Controlla l\'abilità e il modello, poi riprova.';
+
+  @override
+  String get documentProposalGenerate => 'Genera';
+
+  @override
+  String get documentProposalOutcomeUnknown =>
+      'L\'ultimo tentativo si è interrotto prima di salvare il testo. Generare di nuovo può costare di nuovo denaro.';
+
+  @override
+  String get documentProposalSkillLabel => 'Abilità di scrittura';
+
+  @override
+  String get documentProposalSources =>
+      'Questa attività con il suo registro, le attività collegate e le conoscenze della categoria';
+
+  @override
+  String get documentProposalSourcesLabel => 'Fonti';
+
+  @override
+  String get documentProposalSourcesWithPullRequests =>
+      'Questa attività con il suo registro, le attività collegate, le conoscenze della categoria e le sue pull request';
+
+  @override
   String get documentReviewAdded => 'Aggiunto in questa versione';
 
   @override

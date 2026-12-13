@@ -5,7 +5,7 @@ description: Markdown documents a task holds, written and revised by its agent w
 resource: ../../lib/features/documents
 tags: [documents, tasks, agents, markdown, versions, review]
 status: draft
-generated: { by: claude-code/opus-5.5, at: 2026-12-13T12:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-13T18:00:00Z }
 stale_after: 2027-04-03
 sources:
   - id: tool-definitions
@@ -28,6 +28,14 @@ sources:
     resource: ../../lib/features/agents/model/task_document_source.dart
     title: TaskDocumentSource — the port the documents feature implements
     last_modified: 2026-12-01
+  - id: skill-generator
+    resource: ../../lib/features/documents/service/task_document_skill_generator.dart
+    title: TaskDocumentSkillGenerator — a proposed document's writing call
+    last_modified: 2026-12-13
+  - id: proposed-document-spec
+    resource: ../../specs/tla/ProposedDocumentRecovery.tla
+    title: ProposedDocumentRecovery — a paid draft across a crash and a second device
+    last_modified: 2026-12-13
   - id: agent-source
     resource: ../../lib/features/documents/service/task_document_agent_source.dart
     title: TaskDocumentAgentSource
@@ -357,6 +365,16 @@ flowchart TD
   so in its report. A revision is an ordinary `write_document_version`, and
   `read_document` returns the skill's instructions, the user's own if they
   changed them, after the text.
+- **A document the agent proposes is generated on its card** (ADR 0187).
+  When it is unclear which skill fits, or no model resolves, the agent calls
+  `propose_document` instead; the user picks the skill and model on the
+  task's review card and presses Generate. The paid text is saved on the
+  device before it is stored, a restart stores a saved draft and never pays
+  again on its own, and a first draft written while another device's first
+  draft of the same document is already there joins its history
+  ([`keepFirstDraftInHistory`](../../lib/features/documents/repository/task_document_repository.dart))
+  without changing what the document shows. The generation runs in
+  [`TaskDocumentSkillGenerator`](../../lib/features/documents/service/task_document_skill_generator.dart).
 - **The writing-skill library**
   ([`DocumentSkillLibrary`](../../lib/features/ai/state/document_skill_library.dart))
   is the defaults in code

@@ -67,6 +67,67 @@ void main() {
     versionUuidV5Input: 'change-effect:$effectKey:task-document-version',
   );
 
+  group("a proposed document's first draft (ADR 0187)", () {
+    const effectKey = 'change-set-1:0';
+    Future<TaskDocumentApplyOutcome> firstDraft(String draftId, String text) =>
+        source.apply(
+          taskId: taskId,
+          markdown: text,
+          newTitle: 'Roll-call prompt',
+          changeEffectKey: effectKey,
+          summary: 'Summary of $draftId.',
+          skillId: 'skill-prompt-gen',
+          documentUuidV5Input: 'change-effect:$effectKey:task-document',
+          versionUuidV5Input:
+              'change-effect:$effectKey:task-document-version:$draftId',
+          firstDraft: true,
+        );
+
+    test(
+      'arriving after another device stored its own, joins the history '
+      'beside it and leaves that one shown; storing it again adds nothing',
+      () async {
+        final peer = await firstDraft('draft-peer', 'Peer text.');
+        final local = await firstDraft('draft-local', 'Local text.');
+        final again = await firstDraft('draft-local', 'Local text.');
+
+        expect(peer, isA<TaskDocumentApplied>());
+        expect(local, isA<TaskDocumentApplied>());
+        peer as TaskDocumentApplied;
+        local as TaskDocumentApplied;
+        expect(local.documentId, peer.documentId);
+        expect((again as TaskDocumentApplied).versionId, local.versionId);
+        final document = await repository.document(peer.documentId);
+        expect(document!.data.current!.id, peer.versionId);
+        final history = await repository.versions(peer.documentId);
+        expect(history, hasLength(2));
+        expect(history.map((v) => v.data.number), everyElement(1));
+        final kept = history.firstWhere((v) => v.id == local.versionId);
+        expect(kept.data.markdown, 'Local text.');
+        expect(kept.data.summary, 'Summary of draft-local.');
+        expect(kept.data.skillId, 'skill-prompt-gen');
+        expect(kept.data.baseVersionId, isNull);
+      },
+    );
+
+    test('of a document deleted since, is refused for good', () async {
+      final first = await firstDraft('draft-1', 'Text.');
+      await repository.delete((first as TaskDocumentApplied).documentId);
+
+      final retried = await firstDraft('draft-2', 'Other text.');
+
+      expect(
+        retried,
+        isA<TaskDocumentApplyRefused>().having(
+          (r) => r.permanent,
+          'permanent',
+          isTrue,
+        ),
+      );
+      expect(await repository.document(first.documentId), isNull);
+    });
+  });
+
   test(
     "lists the task's documents with the version each shows, and reads one "
     'only of this task',

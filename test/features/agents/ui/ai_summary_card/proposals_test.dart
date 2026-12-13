@@ -2,19 +2,24 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
+import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
 import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
+import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/document_proposal_card.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/proposal_row_part.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/proposals_section_part.dart';
 import 'package:lotti/features/ai/backfill/inference_backfill.dart';
+import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/motion/size_fade_collapse.dart';
 import 'package:lotti/features/design_system/components/motion/size_fade_entrance.dart';
@@ -300,6 +305,7 @@ void main() {
         WidgetTester tester,
         List<ChangeSetEntity> bulk, {
         ChangeSetEntity? status,
+        List<Override> extraOverrides = const [],
       }) async {
         final service = MockChangeSetConfirmationService();
         when(() => service.confirmAll(any())).thenAnswer(
@@ -311,6 +317,7 @@ void main() {
         final bench = AgentTestBench(
           confirmationService: service,
           updateNotifications: MockUpdateNotifications(),
+          extraOverrides: extraOverrides,
           suggestions: UnifiedSuggestionList(
             // The status change arrives first; it must still sit apart.
             open: [
@@ -431,6 +438,103 @@ void main() {
         verify(() => service.confirmAll(csB)).called(1);
         verifyNever(() => service.confirmAll(inProgress));
         expect(row, findsOneWidget);
+      });
+
+      testWidgets('a proposed document is reviewed on a card of its own, '
+          'neither in the status band nor reached by Confirm all', (
+        tester,
+      ) async {
+        final document = makeTestChangeSet(
+          id: 'cs-document',
+          items: const [
+            ChangeItem(
+              toolName: TaskAgentToolNames.proposeDocument,
+              args: {
+                'newTitle': 'Colony roll-call notes',
+                'request': 'Sum up the roll-call.',
+              },
+              humanSummary: 'Write document "Colony roll-call notes"',
+            ),
+          ],
+        );
+        final csA = bulkSet('cs-a');
+        final csB = bulkSet('cs-b');
+        final service = await pumpCard(
+          tester,
+          [csA, csB],
+          status: document,
+          extraOverrides: [
+            documentSkillsProvider.overrideWith(
+              (ref) => Stream.value(const <DocumentSkill>[]),
+            ),
+            proposedDocumentOutcomeUnknownProvider.overrideWith(
+              (ref, key) async => false,
+            ),
+            proposedDocumentDraftSavedProvider.overrideWith(
+              (ref, key) async => false,
+            ),
+          ],
+        );
+
+        final card = find.byType(DocumentProposalCard);
+        expect(card, findsOneWidget);
+        expect(
+          find.descendant(
+            of: card,
+            matching: find.text('Colony roll-call notes'),
+          ),
+          findsOneWidget,
+        );
+        expect(find.descendant(of: band, matching: card), findsNothing);
+        // No status change waits: the band stays collapsed.
+        expect(tester.widget<SizeFadeCollapse>(band).collapsed, isTrue);
+        expect(
+          tester.getTopLeft(card).dy,
+          greaterThanOrEqualTo(tester.getBottomLeft(rail).dy),
+        );
+
+        await tester.tap(find.text('Confirm all'));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 2));
+
+        verify(() => service.confirmAll(csA)).called(1);
+        verify(() => service.confirmAll(csB)).called(1);
+        verifyNever(() => service.confirmAll(document));
+        expect(card, findsOneWidget);
+      });
+
+      testWidgets('a proposed document alone sits under the header with no '
+          'rail and no bulk rows', (tester) async {
+        final document = makeTestChangeSet(
+          id: 'cs-document',
+          items: const [
+            ChangeItem(
+              toolName: TaskAgentToolNames.proposeDocument,
+              args: {'newTitle': 'Roll-call notes', 'request': 'Sum it up.'},
+              humanSummary: 'Write document "Roll-call notes"',
+            ),
+          ],
+        );
+        await pumpCard(
+          tester,
+          const [],
+          status: document,
+          extraOverrides: [
+            documentSkillsProvider.overrideWith(
+              (ref) => Stream.value(const <DocumentSkill>[]),
+            ),
+            proposedDocumentOutcomeUnknownProvider.overrideWith(
+              (ref, key) async => false,
+            ),
+            proposedDocumentDraftSavedProvider.overrideWith(
+              (ref, key) async => false,
+            ),
+          ],
+        );
+
+        expect(find.byType(DocumentProposalCard), findsOneWidget);
+        expect(tester.widget<SizeFadeCollapse>(rail).collapsed, isTrue);
+        expect(find.byType(ProposalRow), findsNothing);
       });
 
       testWidgets('the band sits one even step below what precedes it and '

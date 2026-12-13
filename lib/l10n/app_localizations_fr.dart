@@ -6652,6 +6652,56 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get documentProposalCaption => 'Document proposé';
+
+  @override
+  String get documentProposalChooseModel => 'Choisis un modèle';
+
+  @override
+  String get documentProposalChooseSkill => 'Choisis une compétence';
+
+  @override
+  String get documentProposalCostNote =>
+      'Générer lance un appel d\'écriture avec ce modèle, qui peut coûter de l\'argent.';
+
+  @override
+  String documentProposalDefaultModel(String model) {
+    return '$model · par défaut';
+  }
+
+  @override
+  String get documentProposalDismiss => 'Ignorer';
+
+  @override
+  String get documentProposalDraftSaved =>
+      'Le texte est déjà écrit. Générer l\'enregistre dans la tâche, sans nouvel appel d\'écriture.';
+
+  @override
+  String get documentProposalFailed =>
+      'Le document n\'a pas pu être écrit. Vérifie la compétence et le modèle, puis réessaie.';
+
+  @override
+  String get documentProposalGenerate => 'Générer';
+
+  @override
+  String get documentProposalOutcomeUnknown =>
+      'La dernière tentative s\'est arrêtée avant que son texte soit enregistré. Générer à nouveau peut de nouveau coûter de l\'argent.';
+
+  @override
+  String get documentProposalSkillLabel => 'Compétence d\'écriture';
+
+  @override
+  String get documentProposalSources =>
+      'Cette tâche avec son journal, ses tâches liées et les connaissances de la catégorie';
+
+  @override
+  String get documentProposalSourcesLabel => 'Sources';
+
+  @override
+  String get documentProposalSourcesWithPullRequests =>
+      'Cette tâche avec son journal, ses tâches liées, les connaissances de la catégorie et ses pull requests';
+
+  @override
   String get documentReviewAdded => 'Ajouté dans cette version';
 
   @override

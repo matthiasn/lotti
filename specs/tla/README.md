@@ -443,6 +443,57 @@ What the model leaves out:
   relationship task's confirmation mints an undo receipt and records
   nothing, so a crash between its task and its link is not repaired.
 
+## `ProposedDocumentRecovery` — a paid draft, across a crash and a second device
+
+A document the task agent proposes is written only when the user presses
+Generate on its review card. That dispatch is not one write: a paid call to
+the writing model, the text saved on this device, then the text stored as the
+document's first version. The app can die between any two, and another device
+can generate the same proposal while the two are apart. The spec follows one
+proposal through Generate presses, the call, the save, the store, crashes, the
+next start and the other device's first draft arriving. The decision is
+[ADR 0187](../../docs/adr/0187-a-proposed-document-is-generated-on-its-card.md).
+
+| Property | Kind | Says |
+|----------|------|------|
+| `NoUnaskedPayment` | invariant | every paid writing call answers a Generate the user pressed: a restart never pays on its own |
+| `PaidDraftKept` | invariant | a text that was paid for and saved is in the document's history or still saved to be stored |
+| `GeneratedMeansWritten` | invariant | once nothing is in flight, a proposal shown generated has a document |
+| `HeadStable` | action property | what the document shows never changes under it: a first draft arriving second joins the history |
+
+| Configuration | Generate presses | Crashes | Other device's drafts | Distinct states |
+|---------------|-----------------:|--------:|----------------------:|----------------:|
+| `ProposedDocumentRecovery` | 2 | 2 | 1 | 231 |
+
+| Switch | Other behaviour | Counterexample |
+|--------|-----------------|----------------|
+| `ResumeAsksFirst` | a resumed dispatch with nothing saved calls the model again | `NoUnaskedPayment`, eight states: Generate, the app dies before the call, the restart calls and the app dies before the save, the next restart calls again — two paid calls for one press |
+| `FirstDraftAside` | a first draft arriving second is written as the next version over the other device's | `HeadStable`, six states: Generate, the call, the other device's draft arrives and is shown, the local draft is saved and stored over it |
+
+These switches are design alternatives the code never shipped, not bugs it
+had: the model was written with the code. With both on,
+`applyProposedDocument` reads the saved draft first and stores it; with none,
+it finds a document already there and finishes; a dispatch that
+`resumeInterrupted` marks resumed and that finds neither does not call the
+model but marks the outcome unknown and fails retryably, so the item reads
+pending again and the review card warns that generating again may cost again.
+`TaskDocumentAgentSource.apply(firstDraft: true)` stores a first draft over
+nothing; when the other device's is there, `keepFirstDraftInHistory` adds it
+under its derived version id without moving the document's head.
+
+The tests drive the real code: `proposed_document_handler_test.dart` runs the
+handler over a real in-memory `SettingsDb` for each branch, and
+`task_document_agent_source_test.dart` stores two first drafts of one
+document in a real `JournalDb` and checks the history and the head.
+
+What the model leaves out:
+
+- **The draft's content.** Two drafts are two ids; what the model wrote is
+  not modelled.
+- **Deletion.** A document deleted since is refused for good by the adapter
+  and not brought back; the model has no deletion.
+- **Dismiss.** Rejecting the proposal ends it before any call.
+
 ## `ChangeSetLifecycle` — a whole change set, across devices
 
 `ChangeSetConfirm` checks one item on one device. This model checks what

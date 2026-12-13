@@ -5,7 +5,7 @@ description: The primary agent workflow — inference setup resolution, the auto
 resource: ../../../lib/features/agents/workflow/task_agent_workflow.dart
 tags: [agents, task-agent, tools, proposals, inference]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-12-13T12:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-13T18:00:00Z }
 stale_after: 2027-02-01
 sources:
   - id: task-agent-service
@@ -976,7 +976,7 @@ of the payload.
 | `resolve_attention_request` | this agent holds no active attention claim on the task |
 | `get_category_projects`, `set_task_project` | the task's category has no projects, or the workflow has no `ProjectRepository` |
 | `get_unlinked_pull_requests`, `link_pull_request` | the task's category names no GitHub repository, this device holds no token, or the workflow has no `PullRequestLinkSource` (`canListFor`, local reads only) |
-| `read_document`, `write_document_version`, `write_document_with_skill` | the workflow has no `TaskDocumentSource` — the documents feature is not wired (`hasDocumentSource`) |
+| `read_document`, `write_document_version`, `write_document_with_skill`, `propose_document` | the workflow has no `TaskDocumentSource` — the documents feature is not wired (`hasDocumentSource`) |
 | `read_document` | the task holds no document (`hasDocuments`); the write stays offered, since it can create the first |
 | `refresh_pull_requests` | the task links no pull request, or the workflow has no `PullRequestContextSource`. A merged one keeps it offered: the wake's own refresh may have timed out and shown it as not refreshed, then stored it as merged in the background before the facts were read |
 | `find_related_tasks` | search by meaning cannot run on this device (`hasRelatedTaskSearch`) |
@@ -1070,7 +1070,8 @@ Four run immediately but route through `AgentToolExecutor` → `TaskToolDispatch
 `set_task_status`, `set_task_language`, `add_multiple_checklist_items`,
 `update_checklist_items`, `assign_task_labels`, `create_follow_up_task`,
 `link_task`, `set_task_project`, `create_task_project`, `link_pull_request`,
-`migrate_checklist_items`, `create_time_entry`, `update_time_entry`.
+`migrate_checklist_items`, `create_time_entry`, `update_time_entry`,
+`propose_document`.
 
 `set_task_status` may propose DONE — the user saying the task is done or closed
 is their decision, so the agent proposes it instead of flagging an unmet
@@ -1437,6 +1438,29 @@ themselves (ADR 0167).
   later revision is an ordinary `write_document_version`; `read_document`
   of a skill-written version returns the skill's instructions after the
   text.
+- **`propose_document {newTitle, request, skillId?}`** is the deferred
+  alternative (ADR 0187): the agent calls it when it is unclear which skill fits, or
+  when `write_document_with_skill` refuses for want of a model — the refusal
+  tells it to. `_queueProposeDocumentProposal` refuses it without a title
+  and a request, without a skill library, or for a `skillId` the library
+  does not hold, and queues the canonical arguments with the wake's
+  `profileId`. Nothing is written or charged until the user presses
+  Generate on the proposal's review card. It is in `individualConfirmTools`
+  and its `skillId` and `modelId` are `confirmTimeChoices`: `confirmItem`
+  writes the user's choices into the item's arguments in the claim itself,
+  and refuses any other argument. The dispatch
+  ([`applyProposedDocument`](../../../lib/features/agents/workflow/proposed_document_handler.dart))
+  stores a saved draft if there is one; else finishes if the derived
+  document already exists; else, when resumed, marks the outcome unknown
+  and fails retryably — never calling the model on its own — and otherwise
+  makes the paid call through the
+  [`TaskDocumentGenerator`](../../../lib/features/agents/model/task_document_generator.dart)
+  port, saves the text in
+  [`ProposedDocumentDrafts`](../../../lib/features/agents/service/proposed_document_drafts.dart)
+  (device-local settings rows), and stores it with `apply(firstDraft: true)`
+  under a version id derived from the effect and the draft.
+  `specs/tla/ProposedDocumentRecovery.tla` checks that every paid call
+  answers a Generate press.
 - **Only when asked.** The system prompt's `## Documents` rules and the tool
   description say so: a request in a note, voice note or chat message, never
   new material on its own — and that the write is not a proposal. Writing
@@ -1886,7 +1910,9 @@ project and event agents' confirmation services: a recorded item still
 the post-confirm hook is not run again — and any other record is dropped. A
 resume that throws keeps its record for the next start and never holds
 initialization back. A chat set's dispatch carries the user's approval and
-is not recorded. `specs/tla/ChangeDispatchRecovery.tla` checks that an item
+is not recorded. A resumed dispatch carries `ChangeEffect.resumed`, so a
+tool whose effect costs money can tell a restart from the user's press
+(`propose_document` does). `specs/tla/ChangeDispatchRecovery.tla` checks that an item
 shown confirmed, with nothing in flight, has its whole effect
 (`ConfirmedMeansComplete`); the decision is ADR 0121.
 

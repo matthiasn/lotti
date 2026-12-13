@@ -166,6 +166,7 @@ SECONDS = {
     "ProjectWakeGovernorBudget": 132,
     "ProjectWakeGovernorPause": 26,
     "ProjectWakeGovernorThree": 65,
+    "ProposedDocumentRecovery": 2,
     "PullRequestAssignment": 3,
     "PullRequestAssignmentSync": 9,
     "PullRequestSnapshot": 9,

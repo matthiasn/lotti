@@ -11,8 +11,11 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/database/conversions.dart';
 import 'package:lotti/database/database.dart';
+import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/features/agents/model/pull_request_link_source.dart';
+import 'package:lotti/features/agents/model/task_document_generator.dart';
 import 'package:lotti/features/agents/model/task_document_source.dart';
+import 'package:lotti/features/agents/service/proposed_document_drafts.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/agents/tools/change_effect.dart';
 import 'package:lotti/features/agents/workflow/task_tool_dispatcher.dart';
@@ -878,6 +881,69 @@ void main() {
         expect(call.newTitle, 'Sync fix prompt');
         expect(call.summary, 'Fix it.');
         expect(call.skillId, 'skill-prompt-gen-001');
+      },
+    );
+
+    test(
+      'a confirmed proposed document reaches its writer, and without one '
+      'wired refuses rather than writing anything',
+      () async {
+        final generator = MockTaskDocumentGenerator();
+        when(
+          () => generator.generate(
+            taskId: any(named: 'taskId'),
+            skillId: any(named: 'skillId'),
+            modelId: any(named: 'modelId'),
+            profileId: any(named: 'profileId'),
+            request: any(named: 'request'),
+            versionId: any(named: 'versionId'),
+          ),
+        ).thenAnswer(
+          (_) async => const TaskDocumentGenerated(
+            markdown: 'Recount.',
+            skillId: 'skill-prompt-gen',
+          ),
+        );
+        when(
+          () => mockJournalDb.journalEntityMapForIdsIncludingDeleted(any()),
+        ).thenAnswer((_) async => {});
+        final settingsDb = SettingsDb(inMemoryDatabase: true);
+        addTearDown(settingsDb.close);
+        TaskToolDispatcher withGenerator(TaskDocumentGenerator? writer) =>
+            TaskToolDispatcher(
+              domainLogger: MockDomainLogger(),
+              journalDb: mockJournalDb,
+              journalRepository: mockJournalRepository,
+              checklistRepository: mockChecklistRepository,
+              labelsRepository: mockLabelsRepository,
+              persistenceLogic: mockPersistenceLogic,
+              timeService: mockTimeService,
+              taskDocuments: documents,
+              documentGenerator: writer,
+              proposedDocumentDrafts: ProposedDocumentDrafts(
+                settingsDb: settingsDb,
+              ),
+            );
+        final args = const ChangeEffect(
+          key: 'change-set-1:0',
+        ).addTo(const {'newTitle': 'Roll-call prompt', 'request': 'Write it.'});
+
+        final unwired = await withGenerator(null).dispatch(
+          TaskAgentToolNames.proposeDocument,
+          args,
+          taskId,
+        );
+        expect(unwired.success, isFalse);
+        expect(documents.applied, isEmpty);
+
+        final result = await withGenerator(generator).dispatch(
+          TaskAgentToolNames.proposeDocument,
+          args,
+          taskId,
+        );
+        expect(result.success, isTrue);
+        expect(documents.applied.single.newTitle, 'Roll-call prompt');
+        expect(documents.applied.single.markdown, 'Recount.');
       },
     );
 

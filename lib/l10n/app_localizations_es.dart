@@ -6640,6 +6640,56 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get documentProposalCaption => 'Documento propuesto';
+
+  @override
+  String get documentProposalChooseModel => 'Elige un modelo';
+
+  @override
+  String get documentProposalChooseSkill => 'Elige una habilidad';
+
+  @override
+  String get documentProposalCostNote =>
+      'Generar hace una llamada de escritura con este modelo, que puede costar dinero.';
+
+  @override
+  String documentProposalDefaultModel(String model) {
+    return '$model · predeterminado';
+  }
+
+  @override
+  String get documentProposalDismiss => 'Descartar';
+
+  @override
+  String get documentProposalDraftSaved =>
+      'El texto ya está escrito. Generar lo guarda en la tarea, sin una nueva llamada de escritura.';
+
+  @override
+  String get documentProposalFailed =>
+      'No se pudo escribir el documento. Revisa la habilidad y el modelo y vuelve a intentarlo.';
+
+  @override
+  String get documentProposalGenerate => 'Generar';
+
+  @override
+  String get documentProposalOutcomeUnknown =>
+      'El último intento se detuvo antes de guardar su texto. Generar de nuevo puede volver a costar dinero.';
+
+  @override
+  String get documentProposalSkillLabel => 'Habilidad de escritura';
+
+  @override
+  String get documentProposalSources =>
+      'Esta tarea con su registro, sus tareas vinculadas y el conocimiento de la categoría';
+
+  @override
+  String get documentProposalSourcesLabel => 'Fuentes';
+
+  @override
+  String get documentProposalSourcesWithPullRequests =>
+      'Esta tarea con su registro, sus tareas vinculadas, el conocimiento de la categoría y sus pull requests';
+
+  @override
   String get documentReviewAdded => 'Añadido en esta versión';
 
   @override

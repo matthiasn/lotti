@@ -39,6 +39,27 @@ void main() {
       },
     );
 
+    test(
+      'marks a resumed dispatch, and a forged mark never survives a '
+      'confirmation',
+      () {
+        final resumed = const ChangeEffect(
+          key: 'set-1:0',
+          resumed: true,
+        ).addTo({'title': 'New'});
+        expect(resumed[ChangeEffect.resumedArg], isTrue);
+        expect(ChangeEffect.takeFrom(resumed).effect!.resumed, isTrue);
+
+        final confirmed = const ChangeEffect(
+          key: 'set-1:0',
+        ).addTo({'title': 'New', ChangeEffect.resumedArg: true});
+        expect(confirmed, {'title': 'New', ChangeEffect.keyArg: 'set-1:0'});
+        final (:effect, :args) = ChangeEffect.takeFrom(confirmed);
+        expect(effect!.resumed, isFalse);
+        expect(args, {'title': 'New'});
+      },
+    );
+
     test('carries the target base, and a forged one never survives', () {
       const sent = ChangeEffect(
         key: 'set-1:3',

@@ -37,6 +37,7 @@ import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/database/sync_db.dart';
 import 'package:lotti/features/agents/knowledge/agent_knowledge_service.dart';
 import 'package:lotti/features/agents/memory/observation_digest_service.dart';
+import 'package:lotti/features/agents/model/task_document_generator.dart';
 import 'package:lotti/features/agents/query/query_answer_builder.dart';
 import 'package:lotti/features/agents/query/query_chat_action_service.dart';
 import 'package:lotti/features/agents/query/query_chat_store.dart';
@@ -1825,6 +1826,8 @@ class MockProfileAutomationService extends Mock
 class MockSkillInferenceRunner extends Mock implements SkillInferenceRunner;
 
 class MockDocumentSkillLibrary extends Mock implements DocumentSkillLibrary;
+
+class MockTaskDocumentGenerator extends Mock implements TaskDocumentGenerator;
 
 class MockInferenceBackfillDetector extends Mock
     implements InferenceBackfillDetector;

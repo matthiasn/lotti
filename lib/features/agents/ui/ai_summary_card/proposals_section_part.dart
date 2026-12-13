@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:lotti/classes/agents/proposal_ledger.dart';
 import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
+import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/document_proposal_card.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/proposal_row_part.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/tldr_section_part.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
@@ -17,7 +19,8 @@ import 'package:material_ui/material_ui.dart';
 /// footer: section title + pending count badge, the vertical list of
 /// [ProposalRow]s, an optional "Confirm all" rail, and under it the status
 /// changes ([PendingSuggestion.confirmsIndividually]) in a warning band of
-/// their own — rows Confirm all never touches.
+/// their own — rows Confirm all never touches. A proposed document is
+/// reviewed on a [DocumentProposalCard] of its own, above the status band.
 ///
 /// The card renders this only while [open] is non-empty. A header over an
 /// empty band said nothing the absence of rows did not already say, and cost
@@ -87,9 +90,17 @@ class ProposalsSection extends StatelessWidget {
       for (final s in open)
         if (!s.confirmsIndividually) s,
     ];
+    // A proposed document is reviewed on a card of its own; the rest of
+    // the individual rows are status changes.
+    final documents = [
+      for (final s in open)
+        if (s.item.toolName == TaskAgentToolNames.proposeDocument) s,
+    ];
     final individual = [
       for (final s in open)
-        if (s.confirmsIndividually) s,
+        if (s.confirmsIndividually &&
+            s.item.toolName != TaskAgentToolNames.proposeDocument)
+          s,
     ];
 
     // A newly arrived proposal eases its own height open; the initial batch
@@ -202,6 +213,36 @@ class ProposalsSection extends StatelessWidget {
                   ),
                 ),
               ),
+              // Proposed documents, each decided on its own card: only its
+              // Generate runs the writing call, which can cost money.
+              if (documents.isNotEmpty)
+                Padding(
+                  // As the status band: a group break past the rail, which
+                  // ends flush; a row already ends with its own step4 gap.
+                  padding: EdgeInsets.only(
+                    top: onConfirmAll != null
+                        ? tokens.spacing.step5
+                        : tokens.spacing.step2,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final s in documents)
+                        SizeFadeEntrance(
+                          key: ValueKey(
+                            'enter-${s.changeSet.id}-${s.itemIndex}',
+                          ),
+                          animate: newlyArrived.contains(s.fingerprint),
+                          child: DocumentProposalCard(
+                            key: ValueKey(
+                              'document-${s.changeSet.id}-${s.itemIndex}',
+                            ),
+                            suggestion: s,
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
               // Status changes sit apart, below the rail Confirm all serves:
               // a DONE takes the task off every open list, so each one is
               // decided on its own row. Same collapse as the rail when the
@@ -214,7 +255,11 @@ class ProposalsSection extends StatelessWidget {
                   afterRail: onConfirmAll != null,
                   rows: [
                     for (var i = 0; i < individual.length; i++)
-                      row(individual[i], bulk.length + i, inBulk: false),
+                      row(
+                        individual[i],
+                        bulk.length + documents.length + i,
+                        inBulk: false,
+                      ),
                   ],
                 ),
               ),

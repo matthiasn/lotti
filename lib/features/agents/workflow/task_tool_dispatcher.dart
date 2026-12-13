@@ -4,13 +4,16 @@ import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/agents/agent_repository.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/agents/model/pull_request_link_source.dart';
+import 'package:lotti/features/agents/model/task_document_generator.dart';
 import 'package:lotti/features/agents/model/task_document_source.dart';
+import 'package:lotti/features/agents/service/proposed_document_drafts.dart';
 import 'package:lotti/features/agents/service/task_agent_service.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/agents/tools/change_effect.dart';
 import 'package:lotti/features/agents/workflow/change_proposal_filter.dart';
+import 'package:lotti/features/agents/workflow/proposed_document_handler.dart';
 import 'package:lotti/features/agents/workflow/task_agent_workflow.dart'
     show TaskAgentWorkflow;
 import 'package:lotti/features/agents/workflow/task_document_tool_handler.dart';
@@ -44,6 +47,8 @@ class TaskToolDispatcher {
     this.requestingAgentId,
     this.pullRequestLinks,
     this.taskDocuments,
+    this.documentGenerator,
+    this.proposedDocumentDrafts,
   });
 
   final JournalDb journalDb;
@@ -65,6 +70,14 @@ class TaskToolDispatcher {
   /// Writes a `write_document_version`; null where the documents
   /// feature is not wired.
   final TaskDocumentSource? taskDocuments;
+
+  /// Writes a confirmed `propose_document`; null where the documents
+  /// feature is not wired.
+  final TaskDocumentGenerator? documentGenerator;
+
+  /// Keeps a proposed document's text between its writing call and its
+  /// storage; null where the documents feature is not wired.
+  final ProposedDocumentDrafts? proposedDocumentDrafts;
 
   /// Human confirmation supplies this receipt separately from untrusted args.
   Future<ToolExecutionResult> dispatchApproved(
@@ -310,6 +323,17 @@ class TaskToolDispatcher {
           args: normalizedArgs,
           effect: effect,
           generated: true,
+        );
+
+      case TaskAgentToolNames.proposeDocument:
+        return applyProposedDocument(
+          source: taskDocuments,
+          generator: documentGenerator,
+          drafts: proposedDocumentDrafts,
+          journalDb: journalDb,
+          taskId: taskId,
+          args: normalizedArgs,
+          effect: effect,
         );
 
       case TaskAgentToolNames.createTimeEntry:

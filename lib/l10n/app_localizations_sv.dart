@@ -6554,6 +6554,56 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get documentProposalCaption => 'Föreslaget dokument';
+
+  @override
+  String get documentProposalChooseModel => 'Välj en modell';
+
+  @override
+  String get documentProposalChooseSkill => 'Välj en färdighet';
+
+  @override
+  String get documentProposalCostNote =>
+      'Generera gör ett skrivanrop med den här modellen, vilket kan kosta pengar.';
+
+  @override
+  String documentProposalDefaultModel(String model) {
+    return '$model · standard';
+  }
+
+  @override
+  String get documentProposalDismiss => 'Avfärda';
+
+  @override
+  String get documentProposalDraftSaved =>
+      'Texten är redan skriven. Generera sparar den på uppgiften utan ett nytt skrivanrop.';
+
+  @override
+  String get documentProposalFailed =>
+      'Dokumentet kunde inte skrivas. Kontrollera färdigheten och modellen och försök igen.';
+
+  @override
+  String get documentProposalGenerate => 'Generera';
+
+  @override
+  String get documentProposalOutcomeUnknown =>
+      'Det senaste försöket stannade innan texten sparades. Att generera igen kan kosta pengar igen.';
+
+  @override
+  String get documentProposalSkillLabel => 'Skrivfärdighet';
+
+  @override
+  String get documentProposalSources =>
+      'Den här uppgiften med dess logg, de länkade uppgifterna och kategorins kunskap';
+
+  @override
+  String get documentProposalSourcesLabel => 'Källor';
+
+  @override
+  String get documentProposalSourcesWithPullRequests =>
+      'Den här uppgiften med dess logg, de länkade uppgifterna, kategorins kunskap och dess pull requests';
+
+  @override
   String get documentReviewAdded => 'Tillagt i den här versionen';
 
   @override

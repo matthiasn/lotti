@@ -518,6 +518,13 @@ List<Override> appFeatureWiringOverrides() => [
         ? ref.watch(taskDocumentAgentSourceProvider)
         : null,
   ),
+  // A confirmed proposed document is written by the documents feature's
+  // skill call (ADR 0187), under the same switch.
+  taskDocumentGeneratorProvider.overrideWith(
+    (ref) => ref.watch(taskDocumentsEnabledProvider)
+        ? ref.watch(taskDocumentSkillGeneratorProvider)
+        : null,
+  ),
   // An active lockdown scopes every category list; categories ranks below
   // lockdown.
   categoryScopeProvider.overrideWith((ref) {

@@ -4233,6 +4233,67 @@
       }
     }
   },
+  "documentProposalCaption": "Proposed document",
+  "@documentProposalCaption": {
+    "description": "Caption over a document the task agent proposes for the user to review before a writing skill writes it"
+  },
+  "documentProposalChooseModel": "Choose a model",
+  "@documentProposalChooseModel": {
+    "description": "Shown when no model resolves for a proposed document"
+  },
+  "documentProposalChooseSkill": "Choose a skill",
+  "@documentProposalChooseSkill": {
+    "description": "Shown when a proposed document has no writing skill chosen yet"
+  },
+  "documentProposalCostNote": "Generate runs one writing call with this model, which may cost money.",
+  "@documentProposalCostNote": {
+    "description": "Note under the Generate button of a proposed document"
+  },
+  "documentProposalDefaultModel": "{model} · default",
+  "@documentProposalDefaultModel": {
+    "description": "The model a proposed document writes with when the user picks none; {model} is its name",
+    "placeholders": {
+      "model": {
+        "type": "String"
+      }
+    }
+  },
+  "documentProposalDismiss": "Dismiss",
+  "@documentProposalDismiss": {
+    "description": "Button that rejects a proposed document"
+  },
+  "documentProposalDraftSaved": "The text is already written. Generate saves it to the task, with no new writing call.",
+  "@documentProposalDraftSaved": {
+    "description": "Shown on a proposed document whose text was written and saved but not yet stored; Generate then stores it without paying again"
+  },
+  "documentProposalFailed": "The document could not be written. Check the skill and the model, then try again.",
+  "@documentProposalFailed": {
+    "description": "Error toast when generating a proposed document failed"
+  },
+  "documentProposalGenerate": "Generate",
+  "@documentProposalGenerate": {
+    "description": "Button that starts the writing call of a proposed document"
+  },
+  "documentProposalOutcomeUnknown": "The last attempt stopped before its text was saved. Generating again may cost money again.",
+  "@documentProposalOutcomeUnknown": {
+    "description": "Warning on a proposed document whose earlier writing call was interrupted before its text was saved"
+  },
+  "documentProposalSkillLabel": "Writing skill",
+  "@documentProposalSkillLabel": {
+    "description": "Label of the writing skill choice on a proposed document"
+  },
+  "documentProposalSources": "This task with its log, its linked tasks and the category's knowledge",
+  "@documentProposalSources": {
+    "description": "What a proposed document is written from"
+  },
+  "documentProposalSourcesLabel": "Sources",
+  "@documentProposalSourcesLabel": {
+    "description": "Label over what a proposed document is written from"
+  },
+  "documentProposalSourcesWithPullRequests": "This task with its log, its linked tasks, the category's knowledge and its pull requests",
+  "@documentProposalSourcesWithPullRequests": {
+    "description": "What a proposed coding prompt is written from, pull requests included"
+  },
   "documentReviewAdded": "Added in this version",
   "@documentReviewAdded": {
     "description": "Screen-reader label of a review row whose paragraph is new in the version under review."

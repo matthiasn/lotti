@@ -635,6 +635,7 @@ A report already exists. Before publishing, identify a new or corrected task fac
           TaskAgentToolNames.readDocument,
           TaskAgentToolNames.writeDocumentVersion,
           TaskAgentToolNames.writeDocumentWithSkill,
+          TaskAgentToolNames.proposeDocument,
         }.contains(name),
       );
 }

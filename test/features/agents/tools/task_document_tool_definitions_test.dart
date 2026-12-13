@@ -85,4 +85,30 @@ void main() {
       },
     );
   });
+
+  group('propose_document', () {
+    final tool = toolNamed(TaskAgentToolNames.proposeDocument);
+
+    test(
+      'takes a title and the request; the skill is only a guess the user '
+      'can change, and nothing is written until the user starts it',
+      () {
+        expect(tool.parameters['required'], ['newTitle', 'request']);
+        expect((tool.parameters['properties'] as Map).keys, [
+          'skillId',
+          'newTitle',
+          'request',
+        ]);
+        expect(tool.parameters['additionalProperties'], isFalse);
+        expect(
+          tool.description,
+          contains('nothing is written or charged until then'),
+        );
+        expect(
+          tool.description,
+          contains(TaskAgentToolNames.writeDocumentWithSkill),
+        );
+      },
+    );
+  });
 }

@@ -154,6 +154,19 @@ silently switch a local request to a remote provider.
 
 ## 3. Review card PR — when the choice is not clear
 
+**Status (2026-12-13, ADR 0187).** Shipped: the deferred, individually
+confirmed `propose_document`; the review card on the task's AI summary with
+the skill and model editable, sources shown, Generate and Dismiss; the
+choices written in the claim (`confirmTimeChoices`); generation in Documents
+behind the `TaskDocumentGenerator` port; the draft saved before it is stored,
+a restart that never pays on its own and an outcome-unknown warning; the
+history-only insert for a first draft arriving second; and a dedicated spec,
+`ProposedDocumentRecovery.tla`, instead of extending `ChangeDispatchRecovery`,
+whose checks stay as they were. Moved to PR 4: `oneLiner`, the skill revision
+and source references on the version; editable sources; provider and
+locality on the card; deduplicating repeated wakes; and **Copy** on the
+card — the written document appears in the task's Documents card.
+
 ### From a request to one approved call
 
 - [ ] On a task wake, offer a deferred `propose_document` when a document
@@ -281,6 +294,12 @@ It cannot reliably describe the whole document.
   a concurrent manual edit and deletion to verify the guards.
 
 ## 4. Integration and cutover PR
+
+- [ ] Carried from PR 3: add `oneLiner`, the skill revision and source
+  references to `TaskDocumentVersionData` (see Version metadata), make the
+  card's sources editable, show provider and locality beside the model,
+  deduplicate repeated proposals across wakes, and offer **Copy** once the
+  document is written.
 
 - [ ] Offer the same proposal in task chat. Give it a dedicated review row
   and exclude it from [automatic chat writes](../../lib/features/agents/query/query_chat_action_service.dart)

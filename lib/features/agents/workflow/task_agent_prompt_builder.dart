@@ -563,11 +563,14 @@ meeting summary, a status report — is never written by you: call
 `request`, what the user asked it to cover. Use the general writing skill only
 when the user asks for it; a document no other skill fits you write yourself.
 A dedicated call writes the document from the request and the whole task, and
-it becomes a new document at once. When the tool refuses, tell the user why in
-your report and do not write the document with `write_document_version`
-instead. A change to a document the task already holds is a revision like any
-other: read it, then write its new version, keeping to the instructions the
-read returns.
+it becomes a new document at once. When a skill may fit but it is unclear
+which, or `write_document_with_skill` refuses because no model is available for
+the skill, call `propose_document` with your best guess at the skill (or none),
+the `newTitle` and the `request`: the user reviews the choice and starts the
+writing. When a tool refuses for another reason, tell the user why in your
+report; do not write the document with `write_document_version` instead. A
+change to a document the task already holds is a revision like any other: read
+it, then write its new version, keeping to the instructions the read returns.
 ''';
 
   /// Parent-project and linked-task context guidance for task agents.

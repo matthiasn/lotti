@@ -152,6 +152,11 @@ abstract final class TaskAgentToolNames {
   static const writeDocumentVersion = 'write_document_version';
   static const writeDocumentWithSkill = 'write_document_with_skill';
 
+  /// Proposes a document for the user to review before a writing skill
+  /// writes it: when the request names no clear skill, or no model resolves
+  /// for the one it names. Only the user's Generate starts the call.
+  static const proposeDocument = 'propose_document';
+
   // Time tracking tools.
   static const createTimeEntry = 'create_time_entry';
   static const updateTimeEntry = 'update_time_entry';
@@ -204,14 +209,44 @@ abstract final class AgentToolRegistry {
     TaskAgentToolNames.migrateChecklistItems,
     TaskAgentToolNames.createTimeEntry,
     TaskAgentToolNames.updateTimeEntry,
+    TaskAgentToolNames.proposeDocument,
   };
 
   /// Deferred tools the user confirms one at a time, never through a
   /// "Confirm all" gesture: a status change moves the task between lists, and
-  /// DONE takes it off every open-task view.
+  /// DONE takes it off every open-task view; a proposed document starts a
+  /// writing call that can cost money, so only its own Generate runs it.
   static const individualConfirmTools = <String>{
     TaskAgentToolNames.setTaskStatus,
+    TaskAgentToolNames.proposeDocument,
   };
+
+  /// The arguments of a deferred tool the user may change on its review card
+  /// before confirming it, by tool; no other argument of any tool can be
+  /// changed at confirmation (ADR 0187).
+  static const confirmTimeChoices = <String, Set<String>>{
+    TaskAgentToolNames.proposeDocument: {'skillId', 'modelId'},
+  };
+
+  /// [args] of a [toolName] item with the user's [choices] applied; a null
+  /// choice drops the argument. Throws an [ArgumentError] for a choice
+  /// [confirmTimeChoices] does not allow for the tool — before any claim.
+  static Map<String, dynamic> withChoices(
+    String toolName,
+    Map<String, dynamic> args,
+    Map<String, Object?>? choices,
+  ) {
+    if (choices == null || choices.isEmpty) return args;
+    final allowed = confirmTimeChoices[toolName] ?? const {};
+    if (!choices.keys.every(allowed.contains)) {
+      throw ArgumentError.value(
+        choices,
+        'choices',
+        '$toolName takes no such choice',
+      );
+    }
+    return {...args, ...choices}..removeWhere((key, value) => value == null);
+  }
 
   /// Batch tools that should be exploded into individual change item entries.
   ///
