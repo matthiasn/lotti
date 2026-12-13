@@ -1,3 +1,4 @@
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/agents/model/task_document_generator.dart';
 import 'package:lotti/features/agents/model/task_document_source.dart';
@@ -14,14 +15,13 @@ import 'package:uuid/uuid.dart';
 /// (ADR 0187): the user's Generate is the only thing that starts its
 /// writing call.
 ///
-/// The call's text is saved in [drafts] before anything is stored, and the
-/// saved text is what every later attempt stores — so a crash, or a failed
-/// write, never pays for the call again:
+/// The warning is recorded before the call. Once its text is saved in
+/// [drafts], retries store that text without another writing call.
 ///
 /// - A saved draft is stored, under the version id derived from the
 ///   proposal's effect key and the draft's own id.
-/// - With none, a document the effect already created — here, or on a device
-///   that approved the same proposal — means the proposal is done.
+/// - With none, a written version or a tombstone completes the effect.
+///   A synced document shell can still be waiting for its first version.
 /// - A dispatch [ChangeEffect.resumed] at start with nothing saved cannot
 ///   know whether the call ran: it is recorded as such and the proposal goes
 ///   back to the user, whose Generate may run (and pay for) it again.
@@ -67,7 +67,11 @@ Future<ToolExecutionResult> applyProposedDocument({
   final documentId = effect.entityId(taskDocumentEffectRole);
   var draft = await drafts.read(key);
   if (draft == null) {
-    if (await effect.created(journalDb, taskDocumentEffectRole)) {
+    final existing = (await journalDb.journalEntityMapForIdsIncludingDeleted(
+      [documentId],
+    ))[documentId];
+    if (existing is TaskDocumentEntry &&
+        (existing.isDeleted || existing.data.current != null)) {
       await drafts.clear(key);
       return ToolExecutionResult(
         success: true,
@@ -84,6 +88,20 @@ Future<ToolExecutionResult> applyProposedDocument({
             'saved. Generating again may cost money again.',
         errorMessage: 'Proposed document outcome unknown',
       );
+    }
+    // Reserve the warning before spending money. If the draft write fails
+    // (for example on a full disk), even saving a warning could fail then.
+    final alreadyUnknown = await drafts.outcomeUnknown(key);
+    if (!alreadyUnknown) {
+      try {
+        await drafts.markOutcomeUnknown(key);
+      } on Object catch (error) {
+        return ToolExecutionResult(
+          success: false,
+          output: 'Error: the writing call could not be started safely.',
+          errorMessage: 'Proposed document marker failed: ${error.runtimeType}',
+        );
+      }
     }
     final draftId = const Uuid().v4();
     final TaskDocumentGeneration generation;
@@ -111,6 +129,8 @@ Future<ToolExecutionResult> applyProposedDocument({
     }
     switch (generation) {
       case TaskDocumentGenerationRefused(:final reason):
+        // No model ran. Keep a warning from any earlier attempt.
+        if (!alreadyUnknown) await drafts.clearOutcomeUnknown(key);
         return ToolExecutionResult(
           success: false,
           output: 'Error: $reason.',
@@ -124,6 +144,13 @@ Future<ToolExecutionResult> applyProposedDocument({
         :final skillRevision,
         :final sources,
       ):
+        if (markdown.trim().isEmpty) {
+          return const ToolExecutionResult(
+            success: false,
+            output: 'Error: the writing call returned no document text.',
+            errorMessage: 'Empty proposed document',
+          );
+        }
         draft = ProposedDocumentDraft(
           draftId: draftId,
           markdown: markdown,
@@ -133,7 +160,15 @@ Future<ToolExecutionResult> applyProposedDocument({
           skillRevision: skillRevision,
           sources: sources,
         );
-        await drafts.save(key, draft);
+        try {
+          await drafts.save(key, draft);
+        } on Object catch (error) {
+          return ToolExecutionResult(
+            success: false,
+            output: 'Error: the generated draft could not be saved.',
+            errorMessage: 'Proposed document save failed: ${error.runtimeType}',
+          );
+        }
     }
   }
 

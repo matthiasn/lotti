@@ -5,9 +5,13 @@ description: The primary agent workflow — inference setup resolution, the auto
 resource: ../../../lib/features/agents/workflow/task_agent_workflow.dart
 tags: [agents, task-agent, tools, proposals, inference]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-12-13T23:30:00Z }
-stale_after: 2027-02-01
+generated: { by: codex/gpt-6, at: 2026-12-13T02:15:00Z }
+stale_after: 2027-03-13
 sources:
+  - id: document-proposal
+    resource: ../../../lib/features/agents/workflow/proposed_document_handler.dart
+    title: Proposed document dispatch and recovery
+    last_modified: 2026-12-13
   - id: task-agent-service
     resource: ../../../lib/features/agents/service/task_agent_service.dart
     title: Task agent assignment and runtime recovery
@@ -1435,15 +1439,35 @@ themselves (ADR 0167).
   writes the user's choices into the item's arguments in the claim itself,
   and refuses any other argument. The dispatch
   ([`applyProposedDocument`](../../../lib/features/agents/workflow/proposed_document_handler.dart))
-  stores a saved draft if there is one; else finishes if the derived
-  document already exists; else, when resumed, marks the outcome unknown
-  and fails retryably — never calling the model on its own — and otherwise
-  makes the paid call through the
+  stores a saved draft first. Otherwise a tombstone or a current version
+  completes the effect. A synced document without its first version still
+  needs text. With no draft or completed effect, recovery records an
+  uncertain outcome and waits for another Generate press.
+  Before a paid call, dispatch persists the repeat-cost warning. If that
+  write fails, no call starts. A refusal before inference removes only a
+  newly reserved warning. A failed draft save leaves the warning in place.
+  The handler makes the call through the
   [`TaskDocumentGenerator`](../../../lib/features/agents/model/task_document_generator.dart)
   port, saves the text in
   [`ProposedDocumentDrafts`](../../../lib/features/agents/service/proposed_document_drafts.dart)
-  (device-local settings rows), and stores it with `apply(firstDraft: true)`
-  under a version id derived from the effect and the draft.
+  (device-local settings rows), then clears the warning and stores the
+  version with `apply(firstDraft: true)` under an id derived from the effect
+  and the draft. The shared runner finalizes attribution before rejecting an
+  empty document body, including a trailing body heading without text.
+
+  ```mermaid
+  flowchart TD
+    Dispatch --> Draft{Local draft?}
+    Draft -->|yes| Store[Store the saved text]
+    Draft -->|no| Done{Deleted or has a current version?}
+    Done -->|yes| Finish[Complete without a call]
+    Done -->|no| Resumed{Resumed at startup?}
+    Resumed -->|yes| Warn[Warn and wait for Generate]
+    Resumed -->|no| Reserve[Persist the repeat-cost warning]
+    Reserve -->|saved| Call[Generate text]
+    Call -->|draft saved| Store
+    Call -->|no saved text after a paid call| Warn
+  ```
   `specs/tla/ProposedDocumentRecovery.tla` checks that every paid call
   answers a Generate press.
 - **Only when asked.** The system prompt's `## Documents` rules and the tool

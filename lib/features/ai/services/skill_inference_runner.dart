@@ -189,16 +189,6 @@ class SkillInferenceRunner {
         domainLogger: _loggingService,
       );
 
-  /// Whether [skill] gets the task's pull requests: only the coding prompt.
-  ///
-  /// The design and research prompts share its skill type, but they are not
-  /// about code, and the pull request block's guidance — treat that work as
-  /// done, list checklist mismatches — would distort them. The user's own
-  /// version of the coding prompt is still the coding prompt: it is stored
-  /// under an id derived from the default's (ADR 0186).
-  static bool _carriesPullRequests(AiConfigSkill skill) =>
-      (documentSkillDefaultIdOf(skill.id) ?? skill.id) == skillPromptGenId;
-
   /// What a text run is counted as in AI usage: the built-in prompt skills
   /// (the user's versions of them included) write prompts; every other
   /// writing skill — a meeting summary, a status report, the user's own —

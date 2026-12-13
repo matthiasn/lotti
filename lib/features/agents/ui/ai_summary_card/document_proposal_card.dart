@@ -111,7 +111,7 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
   String? _skillId;
 
   /// The model the user chose here, for this document only; null writes
-  /// with the default.
+  /// with the default displayed when Generate is pressed.
   String? _modelId;
 
   /// The sources the user left on; null keeps every one.
@@ -136,9 +136,11 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
 
     // A saved draft was written already: what it was written with is fixed,
     // and Generate only stores it.
-    final draftSaved =
-        ref.watch(proposedDocumentDraftSavedProvider(_effectKey)).value ??
-        false;
+    final saved = ref.watch(proposedDocumentDraftSavedProvider(_effectKey));
+    final outcome = ref.watch(
+      proposedDocumentOutcomeUnknownProvider(_effectKey),
+    );
+    final draftSaved = saved.value ?? false;
     final skillId = draftSaved ? _arg('skillId') : _skillId ?? _arg('skillId');
     // A chat's proposal names no profile: the task's own is the default.
     final profileId =
@@ -158,14 +160,16 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
             _ => DocumentSource.values.toSet(),
           }
         : _sources ?? DocumentSource.values.toSet();
+    // Keep the card visible during a refresh, but never start a paid
+    // retry on stale, missing or failed recovery reads.
+    final reading = saved.isLoading || outcome.isLoading;
+    final readFailed = saved.hasError || outcome.hasError;
+    final resolvedModelId = modelId ?? writing.model?.id;
     final canGenerate =
-        draftSaved ||
-        (writing.skill != null &&
-            (_modelId != null || writing.defaultModelName != null));
-
-    final outcomeUnknown =
-        ref.watch(proposedDocumentOutcomeUnknownProvider(_effectKey)).value ??
-        false;
+        !reading &&
+        !readFailed &&
+        (draftSaved || (writing.skill != null && resolvedModelId != null));
+    final outcomeUnknown = outcome.value ?? false;
     final request = _arg('request');
 
     return Container(
@@ -250,12 +254,29 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
                 variant: DesignSystemButtonVariant.quiet,
                 onPressed: _busy ? null : _dismiss,
               ),
+              if (readFailed && !reading)
+                DesignSystemButton(
+                  label: messages.aiSummaryRetry,
+                  variant: DesignSystemButtonVariant.quiet,
+                  onPressed: _busy ? null : _refreshRecovery,
+                ),
               DesignSystemButton(
                 key: DocumentProposalCardKeys.generate,
                 label: messages.documentProposalGenerate,
                 isLoading: _busy,
                 onPressed: canGenerate && !_busy
-                    ? () => _generate(draftSaved: draftSaved)
+                    ? () => _generate(
+                        choices: draftSaved
+                            ? null
+                            : {
+                                'skillId': skillId,
+                                'modelId': resolvedModelId,
+                                'profileId': profileId,
+                                'sources': _sources
+                                    ?.map((source) => source.name)
+                                    .toList(),
+                              },
+                      )
                     : null,
               ),
             ],
@@ -265,33 +286,23 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
     );
   }
 
+  /// Retry only the local reads. A writing call still needs Generate.
+  void _refreshRecovery() {
+    ref
+      ..invalidate(proposedDocumentOutcomeUnknownProvider(_effectKey))
+      ..invalidate(proposedDocumentDraftSavedProvider(_effectKey));
+  }
+
   /// The user's Generate: confirms the proposal with what they chose, which
   /// runs the writing call — or, with a draft saved already, stores it with
   /// what it was written with. A failure leaves the proposal here to try
   /// again. Everything used after the call is read before it: the user may
   /// leave the task while the writing runs.
-  Future<void> _generate({required bool draftSaved}) async {
+  Future<void> _generate({required Map<String, Object?>? choices}) async {
     final messages = context.messages;
     final messenger = ScaffoldMessenger.of(context);
     final logger = ref.read(domainLoggerProvider);
     final documents = ref.read(taskDocumentSourceProvider);
-    final sources = _sources;
-    final choices = draftSaved
-        ? null
-        : {
-            'skillId': _skillId ?? _arg('skillId'),
-            'modelId': _modelId,
-            // The profile the card showed the default model of: a chat's
-            // proposal stores none, and the call would otherwise fall back
-            // to the device's default profile.
-            'profileId':
-                _arg('profileId') ??
-                ref.read(subjectProfileIdProvider(widget.taskId)).value,
-            // Left out while every source is on: the call reads them all.
-            'sources': sources == null
-                ? null
-                : [for (final source in sources) source.name],
-          };
     setState(() => _busy = true);
     var written = false;
     String? documentId;
@@ -308,11 +319,7 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
         message: 'Generating a proposed document failed',
       );
     }
-    if (mounted) {
-      ref
-        ..invalidate(proposedDocumentOutcomeUnknownProvider(_effectKey))
-        ..invalidate(proposedDocumentDraftSavedProvider(_effectKey));
-    }
+    if (mounted) _refreshRecovery();
     if (!written) {
       messenger.showDesignSystemToast(
         tone: DesignSystemToastTone.error,

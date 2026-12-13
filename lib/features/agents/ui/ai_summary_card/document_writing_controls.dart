@@ -4,7 +4,6 @@ import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/agents/model/task_document_source.dart';
 import 'package:lotti/features/ai/constants/provider_config.dart';
 import 'package:lotti/features/ai/model/skill_document_draft.dart';
-import 'package:lotti/features/ai/skills/built_in_skills.dart';
 import 'package:lotti/features/ai/skills/document_skills.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/ai/state/settings/ai_config_by_type_controller.dart';
@@ -119,7 +118,8 @@ class DocumentWritingControls extends ConsumerWidget {
     final offered = [
       DocumentSource.linkedTasks,
       DocumentSource.categoryKnowledge,
-      if (skillId == skillPromptGenId) DocumentSource.pullRequests,
+      if (documentSkillUsesPullRequests(skill?.skill.id ?? skillId))
+        DocumentSource.pullRequests,
     ];
     final editable = enabled && !locked;
 

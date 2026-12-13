@@ -216,17 +216,18 @@ extension _SkillTextRuns on SkillInferenceRunner {
       sources: sources,
     );
     final response = generated.response;
-    if (response.isEmpty) {
+    // The call was paid for even if there is no usable document body.
+    await _finalizeAttribution(generated.attributionEnvelope);
+    final markdown = generatedPromptBody(response);
+    if (markdown.trim().isEmpty) {
       throw StateError('Empty document generation response for $taskId');
     }
-    // Finalized before the caller writes: the call was paid for either way.
-    await _finalizeAttribution(generated.attributionEnvelope);
     final summary = generatedPromptSummarySection
         .firstMatch(response)
         ?.group(1)
         ?.trim();
     return SkillDocumentDraft(
-      markdown: generatedPromptBody(response),
+      markdown: markdown,
       summary: summary == null || summary.isEmpty ? null : summary,
       oneLiner: generatedDocumentOneLiner(response),
       sources: generated.sources,
@@ -316,7 +317,7 @@ extension _SkillTextRuns on SkillInferenceRunner {
             allowed(DocumentSource.categoryKnowledge)
                 ? _aiInputRepository.buildCategoryKnowledge(taskId)
                 : Future<String?>.value(),
-            SkillInferenceRunner._carriesPullRequests(skill) &&
+            documentSkillUsesPullRequests(skill.id) &&
                     allowed(DocumentSource.pullRequests)
                 ? _pullRequestContext(taskId)
                 : Future<String?>.value(),

@@ -34,8 +34,10 @@ String? generatedDocumentOneLiner(String response) {
 }
 
 /// The `## Prompt` (or `## Document`) section of a generated text, to its end.
+/// A trailing body heading still introduces a section after the model
+/// response has been trimmed. Its empty body must stay empty.
 final RegExp _generatedPromptBodySection = RegExp(
-  r'(?<!#)##\s*(?:Prompt|Document)\s*\n+([\s\S]*)',
+  r'(?<!#)##\s*(?:Prompt|Document)[^\S\r\n]*(?:\r?\n|$)([\s\S]*)',
   caseSensitive: false,
 );
 

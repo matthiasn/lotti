@@ -37,6 +37,11 @@ String? documentSkillDefaultIdOf(String customizationId) {
       : null;
 }
 
+/// Only coding prompts get pull-request context. Both the review card and
+/// the inference runner must agree, including for a customized default.
+bool documentSkillUsesPullRequests(String? id) =>
+    id != null && (documentSkillDefaultIdOf(id) ?? id) == skillPromptGenId;
+
 /// The writing skills that ship with the app, in the order the library lists
 /// them. The four prompt skills are the entry menu's own built-ins, so a
 /// document they wrote names the same skill; the rest exist only here, which

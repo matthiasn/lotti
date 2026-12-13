@@ -53,6 +53,11 @@ void main() {
   });
 
   group('generatedPromptBody', () {
+    test('a trailing body heading without a newline contains no text', () {
+      expect(generatedPromptBody('## Summary\nShort.\n\n## Document'), isEmpty);
+      expect(generatedPromptBody('## Prompt'), isEmpty);
+      expect(generatedPromptBody('## Documentation'), '## Documentation');
+    });
     test('is the Prompt section, trimmed, to the end', () {
       expect(
         generatedPromptBody('## Summary\nShort.\n\n## Prompt\n\nDo it.\n'),

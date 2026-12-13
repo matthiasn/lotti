@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
@@ -145,10 +146,13 @@ void main() {
     );
   }
 
-  Future<void> pump(
+  Future<ProviderContainer> pump(
     WidgetTester tester,
     PendingSuggestion suggestion, {
     bool outcomeUnknown = false,
+    Future<bool> Function()? readOutcome,
+    Future<bool> Function()? readDraft,
+    List<DocumentSkill>? library,
     bool draftSaved = false,
     MockUpdateNotifications? notifications,
     TaskDocumentSource? documents,
@@ -156,35 +160,39 @@ void main() {
   }) async {
     await tester.binding.setSurfaceSize(const Size(600, 1200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
-    await tester.pumpWidget(
-      makeTestableWidgetNoScroll(
-        Scaffold(
-          body: SingleChildScrollView(
-            child: DocumentProposalCard(suggestion: suggestion),
-          ),
+    final harness = makeTestableWidgetWithContainer(
+      Scaffold(
+        body: SingleChildScrollView(
+          child: DocumentProposalCard(suggestion: suggestion),
         ),
-        overrides: [
-          documentSkillsProvider.overrideWith((ref) => Stream.value(skills)),
-          aiConfigRepositoryProvider.overrideWithValue(repository),
-          changeSetConfirmationServiceProvider.overrideWithValue(service),
-          updateNotificationsProvider.overrideWithValue(
-            notifications ?? MockUpdateNotifications(),
-          ),
-          domainLoggerProvider.overrideWithValue(MockDomainLogger()),
-          proposedDocumentOutcomeUnknownProvider.overrideWith(
-            (ref, key) async => outcomeUnknown,
-          ),
-          proposedDocumentDraftSavedProvider.overrideWith(
-            (ref, key) async => draftSaved,
-          ),
-          taskDocumentSourceProvider.overrideWithValue(documents),
-          subjectProfileIdProvider.overrideWith(
-            (ref, taskId) async => taskProfileId,
-          ),
-        ],
       ),
+      retry: (_, _) => null,
+      overrides: [
+        documentSkillsProvider.overrideWith(
+          (ref) => Stream.value(library ?? skills),
+        ),
+        aiConfigRepositoryProvider.overrideWithValue(repository),
+        changeSetConfirmationServiceProvider.overrideWithValue(service),
+        updateNotificationsProvider.overrideWithValue(
+          notifications ?? MockUpdateNotifications(),
+        ),
+        domainLoggerProvider.overrideWithValue(MockDomainLogger()),
+        taskDocumentSourceProvider.overrideWithValue(documents),
+        subjectProfileIdProvider.overrideWith(
+          (ref, taskId) async => taskProfileId,
+        ),
+        proposedDocumentOutcomeUnknownProvider.overrideWith(
+          (ref, key) => readOutcome?.call() ?? Future.syncValue(outcomeUnknown),
+        ),
+        proposedDocumentDraftSavedProvider.overrideWith(
+          (ref, key) => readDraft?.call() ?? Future.syncValue(draftSaved),
+        ),
+      ],
     );
+    addTearDown(harness.container.dispose);
+    await tester.pumpWidget(harness.widget);
     await tester.pumpAndSettle();
+    return harness.container;
   }
 
   DesignSystemCheckbox checkbox(WidgetTester tester, DocumentSource source) =>
@@ -221,6 +229,7 @@ void main() {
               ).captured.single
               as Map<String, Object?>;
       expect(choices['profileId'], 'profile-1');
+      expect(choices['modelId'], 'm-writer');
     },
   );
 
@@ -265,7 +274,7 @@ void main() {
               as Map<String, Object?>;
       expect(choices, {
         'skillId': documentSkillMeetingSummaryId,
-        'modelId': null,
+        'modelId': 'm-writer',
         'profileId': 'profile-1',
         'sources': null,
       });
@@ -314,6 +323,91 @@ void main() {
       verifyNever(
         () => service.confirmItem(any(), any(), choices: any(named: 'choices')),
       );
+    },
+  );
+
+  for (final outcome in [true, false]) {
+    final marker = outcome ? 'repeat cost' : 'saved draft';
+    testWidgets('Generate waits for the $marker read', (tester) async {
+      final result = Completer<bool>();
+      await pump(
+        tester,
+        proposal(),
+        readOutcome: outcome ? () => result.future : null,
+        readDraft: outcome ? null : () => result.future,
+      );
+      expect(generate(tester).onPressed, isNull);
+      result.complete(outcome);
+      await tester.pumpAndSettle();
+      expect(generate(tester).onPressed, isNotNull);
+      if (outcome) {
+        expect(find.textContaining('may cost money again'), findsOneWidget);
+      }
+    });
+
+    testWidgets('a failed $marker read cannot authorize a paid call', (
+      tester,
+    ) async {
+      var fail = true;
+      Future<bool> failed() async {
+        if (fail) throw StateError('marker read failed');
+        return outcome;
+      }
+
+      final suggestion = proposal();
+      final container = await pump(
+        tester,
+        suggestion,
+        readOutcome: outcome ? failed : null,
+        readDraft: outcome ? null : failed,
+      );
+      final key = suggestion.item.effectKeyIn(suggestion.changeSet.id, 0);
+      final state = container.read(
+        outcome
+            ? proposedDocumentOutcomeUnknownProvider(key)
+            : proposedDocumentDraftSavedProvider(key),
+      );
+      expect(state.hasError, isTrue);
+      expect(state.isLoading, isFalse);
+      expect(generate(tester).onPressed, isNull);
+      fail = false;
+      await tester.tap(find.text('Try again'));
+      await tester.pumpAndSettle();
+      expect(generate(tester).onPressed, isNotNull);
+      expect(find.text('Try again'), findsNothing);
+      verifyNever(
+        () => service.confirmItem(any(), any(), choices: any(named: 'choices')),
+      );
+    });
+  }
+
+  testWidgets(
+    'a customized coding skill discloses pull requests and confirms its public id',
+    (tester) async {
+      final custom = prompt.copyWith(
+        id: documentSkillCustomizationId(skillPromptGenId),
+      );
+      await pump(
+        tester,
+        proposal(skillId: skillPromptGenId),
+        library: mergeDocumentSkills([custom]),
+      );
+      expect(checkbox(tester, DocumentSource.pullRequests).value, isTrue);
+      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
+      await tester.pumpAndSettle();
+      final choices = verify(
+        () => service.confirmItem(
+          any(),
+          0,
+          choices: captureAny(named: 'choices'),
+        ),
+      ).captured.single;
+      expect(choices, {
+        'skillId': skillPromptGenId,
+        'modelId': 'm-writer',
+        'profileId': 'profile-1',
+        'sources': null,
+      });
     },
   );
 

@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/features/agents/model/task_document_generator.dart';
 import 'package:lotti/features/agents/model/task_document_source.dart';
@@ -35,7 +37,11 @@ void main() {
     'profileId': 'profile-penguin',
   };
 
-  void documentExists({required bool exists}) =>
+  void documentExists({
+    required bool exists,
+    bool written = true,
+    bool deleted = false,
+  }) =>
       when(
         () => journalDb.journalEntityMapForIdsIncludingDeleted(any()),
       ).thenAnswer(
@@ -43,7 +49,22 @@ void main() {
           if (exists)
             for (final id
                 in invocation.positionalArguments.first as List<String>)
-              id: testTextEntry,
+              id: TaskDocumentEntry(
+                meta: testTextEntry.meta.copyWith(
+                  id: id,
+                  deletedAt: deleted ? DateTime(2026, 12, 13) : null,
+                ),
+                data: TaskDocumentData(
+                  title: 'Roll-call prompt',
+                  current: written
+                      ? TaskDocumentVersionRef(
+                          id: 'v-1',
+                          number: 1,
+                          createdAt: DateTime(2026, 12, 12),
+                        )
+                      : null,
+                ),
+              ),
         },
       );
 
@@ -191,6 +212,7 @@ void main() {
       expect(failed.success, isFalse);
       expect(failed.nonRetryable, isFalse);
       expect(await drafts.read(effect.key), isNotNull);
+      expect(await drafts.outcomeUnknown(effect.key), isFalse);
 
       source.applyOutcome = const TaskDocumentApplied(
         documentId: 'doc-roll-call',
@@ -257,6 +279,85 @@ void main() {
   );
 
   test(
+    'an empty synced document still needs a version and explicit consent',
+    () async {
+      documentExists(exists: true, written: false);
+      final resumed = await apply(
+        withEffect: ChangeEffect(key: effect.key, resumed: true),
+      );
+      expect(resumed.success, isFalse);
+      expect(await drafts.outcomeUnknown(effect.key), isTrue);
+      expect(calls(), 0);
+      expect((await apply()).success, isTrue);
+      expect(calls(), 1);
+      expect(source.applied.single.markdown, 'Count every penguin once.');
+    },
+  );
+
+  test(
+    'a deleted document stays deleted even without a first version',
+    () async {
+      documentExists(exists: true, written: false, deleted: true);
+      expect((await apply()).success, isTrue);
+      expect(calls(), 0);
+      expect(source.applied, isEmpty);
+    },
+  );
+
+  test('no call can start if the warning cannot be recorded', () async {
+    final db = MockSettingsDb();
+    when(() => db.itemByKey(any())).thenAnswer((_) async => null);
+    when(() => db.saveSettingsItem(any(), any()))
+        .thenAnswer((_) async => throw StateError('disk full'));
+    drafts = ProposedDocumentDrafts(settingsDb: db);
+    expect((await apply()).success, isFalse);
+    expect(calls(), 0);
+    expect(source.applied, isEmpty);
+  });
+
+  test('a refused retry preserves the earlier repeat-cost warning', () async {
+    await drafts.markOutcomeUnknown(effect.key);
+    generates(const TaskDocumentGenerationRefused('no model'));
+    expect((await apply()).success, isFalse);
+    expect(await drafts.outcomeUnknown(effect.key), isTrue);
+  });
+
+  test('a failed draft save leaves the repeat-cost warning on disk', () async {
+    final db = MockSettingsDb();
+    final warning = '${ProposedDocumentDrafts.unknownPrefix}${effect.key}';
+    final draft = '${ProposedDocumentDrafts.draftPrefix}${effect.key}';
+    when(() => db.itemByKey(any())).thenAnswer(
+      (invocation) =>
+          settingsDb.itemByKey(invocation.positionalArguments.single as String),
+    );
+    when(() => db.saveSettingsItem(warning, ''))
+        .thenAnswer((_) => settingsDb.saveSettingsItem(warning, ''));
+    when(() => db.saveSettingsItem(draft, any()))
+        .thenAnswer((_) async => throw StateError('disk full'));
+    drafts = ProposedDocumentDrafts(settingsDb: db);
+    final result = await apply();
+    expect(result.success, isFalse);
+    expect(result.nonRetryable, isFalse);
+    expect(calls(), 1);
+    expect(source.applied, isEmpty);
+    expect(await drafts.outcomeUnknown(effect.key), isTrue);
+  });
+
+  test('a blank generation cannot become a draft or a version', () async {
+    generates(
+      const TaskDocumentGenerated(
+        markdown: '  ',
+        skillId: 'skill-prompt-gen',
+        skillRevision: 'rev-1',
+      ),
+    );
+    expect((await apply()).success, isFalse);
+    expect(await drafts.read(effect.key), isNull);
+    expect(await drafts.outcomeUnknown(effect.key), isTrue);
+    expect(source.applied, isEmpty);
+  });
+
+  test(
     'a document the effect already created — here or on another device — '
     'finishes the proposal without a call, resumed or not',
     () async {
@@ -287,6 +388,7 @@ void main() {
       expect(result.success, isFalse);
       expect(result.nonRetryable, isFalse);
       expect(result.output, contains('no model; choose one'));
+      expect(await drafts.outcomeUnknown(effect.key), isFalse);
       expect(source.applied, isEmpty);
       expect(await drafts.read(effect.key), isNull);
     },
