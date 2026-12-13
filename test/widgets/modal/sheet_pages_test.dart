@@ -4,6 +4,7 @@ import 'package:lotti/widgets/modal/sheet_pages.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:wolt_modal_sheet/wolt_modal_sheet.dart';
 
+import '../../test_utils/material_ui_finders.dart';
 import '../../widget_test_utils.dart';
 
 final Finder _sheets = find.byWidgetPredicate((w) => w is WoltModalSheet);
@@ -114,7 +115,7 @@ void main() {
       final answers = <String?>[];
       await openSheet(tester, answers);
 
-      await tester.tap(find.byTooltip('Back'));
+      await tester.tap(findMaterialTooltip('Back'));
       await tester.pumpAndSettle();
       expect(answers, [null]);
       expect(find.text('field'), findsOneWidget);
@@ -145,7 +146,7 @@ void main() {
       expect(find.text('Model'), findsOneWidget);
 
       // Back from the third page shows the second, with nothing answered.
-      await tester.tap(find.byTooltip('Back'));
+      await tester.tap(findMaterialTooltip('Back'));
       await tester.pumpAndSettle();
       expect(find.text('Mistral'), findsOneWidget);
       expect(answers, isEmpty);
@@ -184,7 +185,7 @@ void main() {
         onClosed: () => closed++,
       );
 
-      await tester.tap(find.byTooltip('Close'));
+      await tester.tap(findMaterialTooltip('Close'));
       await tester.pumpAndSettle();
       await sheet;
       expect(_sheets, findsNothing);

@@ -33,6 +33,7 @@ import 'package:wolt_modal_sheet/wolt_modal_sheet.dart';
 import '../../../classes/task_document_fixtures.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
+import '../../../test_utils/material_ui_finders.dart';
 import '../../../widget_test_utils.dart';
 import '../../agents/fake_task_document_source.dart';
 import '../../ai/test_utils.dart';
@@ -243,7 +244,7 @@ void main() {
       expect(find.byKey(NewDocumentSheetKeys.titleField), findsNothing);
 
       // Back keeps the choice and the text.
-      await tester.tap(find.byTooltip('Back'));
+      await tester.tap(findMaterialTooltip('Back'));
       await tester.pumpAndSettle();
       expect(find.text('Roll-call fix prompt'), findsOneWidget);
       expect(find.text('Fix the double count at the roll-call.'), findsOne);
