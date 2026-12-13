@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1032 896" width="1032" height="896" role="img" aria-labelledby="health-import-1-title health-import-1-desc" data-source-hash="d257cfaeef6d5658">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1056 896" width="1056" height="896" role="img" aria-labelledby="health-import-1-title health-import-1-desc" data-source-hash="d257cfaeef6d5658">
 <title id="health-import-1-title">Who asks, and how urgently</title>
-<desc id="health-import-1-desc">Flowchart covering HealthObservationsController, queue: Queue, Habits / Goals pages, WorkoutChartDataController, workout delta, Daily OS actual lane and more.</desc>
+<desc id="health-import-1-desc">Flowchart covering HealthObservationsController, queue: Queue&lt;String&gt;, Habits / Goals pages, WorkoutChartDataController, workout delta, Daily OS actual lane and more.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,13 +83,13 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="1032" height="896" rx="10"/>
-<path class="edge" d="M253,80 L253,204" marker-end="url(#ah)"/>
-<path class="edge" d="M505,80 L505,92 Q505,100 497,100 L303,100 Q295,100 295,108 L295,204" marker-end="url(#ah)"/>
-<path class="edge" d="M490,244 L490,259.5 Q490,264 494.5,264 L494.5,264 Q499,264 499,268.5 L499,372" marker-end="url(#ah)"/>
-<path class="edge" d="M732,244 L732,260 Q732,264 728,264 L728,264 Q724,264 724,268 L724,340 Q724,348 716,348 L585,348 Q577,348 577,356 L577,372" marker-end="url(#ah)"/>
-<path class="edge" d="M538,428 L538,440 Q538,448 530,448 L314,448 Q306,448 306,456 L306,482" marker-end="url(#ah)"/>
-<path class="edge" d="M837,328 L837,454 Q837,462 829,462 L346,462 Q338,462 338,470 L338,482" marker-end="url(#ah)"/>
+<rect class="bg" x="0" y="0" width="1056" height="896" rx="10"/>
+<path class="edge" d="M242,80 L242,204" marker-end="url(#ah)"/>
+<path class="edge" d="M494,80 L494,92 Q494,100 486,100 L314,100 Q306,100 306,108 L306,204" marker-end="url(#ah)"/>
+<path class="edge" d="M522,244 L522,372" marker-end="url(#ah)"/>
+<path class="edge" d="M764,244 L764,256 Q764,264 756,264 L755,264 Q747,264 747,272 L747,340 Q747,348 739,348 L608,348 Q600,348 600,356 L600,372" marker-end="url(#ah)"/>
+<path class="edge" d="M561,428 L561,440 Q561,448 553,448 L314,448 Q306,448 306,456 L306,482" marker-end="url(#ah)"/>
+<path class="edge" d="M860,328 L860,454 Q860,462 852,462 L346,462 Q338,462 338,470 L338,482" marker-end="url(#ah)"/>
 <path class="edge" d="M274,244 L274,380" marker-end="url(#ah)"/>
 <path class="edge" d="M274,420 L274,482" marker-end="url(#ah)"/>
 <path class="edge" d="M306,538 L306,582" marker-end="url(#ah)"/>
@@ -97,20 +97,20 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <path class="edge" d="M118,754 L118,814" marker-end="url(#ah)"/>
 <path class="edge" d="M306,654 L306,698" marker-end="url(#ah)"/>
 <path class="edge" d="M355,654 L355,666 Q355,674 363,674 L508,674 Q516,674 516,682 L516,698" marker-end="url(#ah)"/>
-<rect class="mask" x="87" y="132" width="160" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="167" y="145.2" text-anchor="middle">fetchHealthDataDelta</text>
-<rect class="mask" x="302" y="124" width="204" height="36" rx="3"/><text class="label mono" style="font-size:11px" x="404" y="137.2" text-anchor="middle">HealthSignalRefreshService</text><text class="label mono" style="font-size:11px" x="404" y="153.2" text-anchor="middle">refreshRequests</text>
-<rect class="mask" x="289" y="298" width="204" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="391" y="311.2" text-anchor="middle">getWorkoutsHealthDataDelta</text>
-<rect class="mask" x="514" y="290" width="204" height="36" rx="3"/><text class="label mono" style="font-size:11px" x="616" y="303.2" text-anchor="middle">HealthSignalRefreshService</text><text class="label mono" style="font-size:11px" x="616" y="319.2" text-anchor="middle">refreshWorkouts</text>
-<rect class="mask" x="844" y="374" width="164" height="52" rx="3"/><text class="label mono" style="font-size:11px" x="926" y="387.2" text-anchor="middle">getActivityHealthData</text><text class="label mono" style="font-size:11px" x="926" y="403.2" text-anchor="middle">fetchHealthData</text><text class="label mono" style="font-size:11px" x="926" y="419.2" text-anchor="middle">getWorkoutsHealthData</text>
+<rect class="mask" x="76" y="132" width="160" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="156" y="145.2" text-anchor="middle">fetchHealthDataDelta</text>
+<rect class="mask" x="313" y="124" width="204" height="36" rx="3"/><text class="label mono" style="font-size:11px" x="415" y="137.2" text-anchor="middle">HealthSignalRefreshService</text><text class="label mono" style="font-size:11px" x="415" y="153.2" text-anchor="middle">refreshRequests</text>
+<rect class="mask" x="312" y="298" width="204" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="414" y="311.2" text-anchor="middle">getWorkoutsHealthDataDelta</text>
+<rect class="mask" x="537" y="290" width="204" height="36" rx="3"/><text class="label mono" style="font-size:11px" x="639" y="303.2" text-anchor="middle">HealthSignalRefreshService</text><text class="label mono" style="font-size:11px" x="639" y="319.2" text-anchor="middle">refreshWorkouts</text>
+<rect class="mask" x="867" y="374" width="164" height="52" rx="3"/><text class="label mono" style="font-size:11px" x="949" y="387.2" text-anchor="middle">getActivityHealthData</text><text class="label mono" style="font-size:11px" x="949" y="403.2" text-anchor="middle">fetchHealthData</text><text class="label mono" style="font-size:11px" x="949" y="419.2" text-anchor="middle">getWorkoutsHealthData</text>
 <rect class="mask" x="128" y="290" width="140" height="36" rx="3"/><text class="label" x="198" y="303.2" text-anchor="middle">_start drains, one at a</text><text class="label" x="198" y="319.2" text-anchor="middle">time</text>
-<rect class="node" x="117" y="24" width="272" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="253" y="47.8" text-anchor="middle">HealthObservationsController</text><text class="sub" x="253" y="64.7" text-anchor="middle">(one per chart)</text>
-<rect class="node" x="210" y="204" width="128" height="40" rx="6"/><text class="name" x="274" y="227.8" text-anchor="middle">queue: Queue</text>
-<rect class="node" x="413" y="40" width="184" height="40" rx="6"/><text class="name" x="505" y="63.8" text-anchor="middle">Habits / Goals pages</text>
-<rect class="node" x="362" y="204" width="256" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="490" y="227.8" text-anchor="middle">WorkoutChartDataController</text>
-<rect class="node" x="422" y="372" width="232" height="56" rx="6"/><text class="name" x="538" y="395.8" text-anchor="middle">workout delta</text><text class="sub" x="538" y="412.7" text-anchor="middle">(one at a time, 10-minute throttle)</text>
-<rect class="node" x="642" y="204" width="180" height="40" rx="6"/><text class="name" x="732" y="227.8" text-anchor="middle">Daily OS actual lane</text>
+<rect class="node" x="106" y="24" width="272" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="242" y="47.8" text-anchor="middle">HealthObservationsController</text><text class="sub" x="242" y="64.7" text-anchor="middle">(one per chart)</text>
+<rect class="node" x="178" y="204" width="192" height="40" rx="6"/><text class="name" x="274" y="227.8" text-anchor="middle">queue: Queue&lt;String&gt;</text>
+<rect class="node" x="402" y="40" width="184" height="40" rx="6"/><text class="name" x="494" y="63.8" text-anchor="middle">Habits / Goals pages</text>
+<rect class="node" x="394" y="204" width="256" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="522" y="227.8" text-anchor="middle">WorkoutChartDataController</text>
+<rect class="node" x="445" y="372" width="232" height="56" rx="6"/><text class="name" x="561" y="395.8" text-anchor="middle">workout delta</text><text class="sub" x="561" y="412.7" text-anchor="middle">(one at a time, 10-minute throttle)</text>
+<rect class="node" x="674" y="204" width="180" height="40" rx="6"/><text class="name" x="764" y="227.8" text-anchor="middle">Daily OS actual lane</text>
 <rect class="node focal" x="242" y="482" width="128" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="306" y="505.8" text-anchor="middle">_serialized</text><text class="sub" x="306" y="522.7" text-anchor="middle">(one at a time)</text>
-<rect class="node" x="749" y="288" width="176" height="40" rx="6"/><text class="name" x="837" y="311.8" text-anchor="middle">Health Import page</text>
+<rect class="node" x="772" y="288" width="176" height="40" rx="6"/><text class="name" x="860" y="311.8" text-anchor="middle">Health Import page</text>
 <rect class="node" x="168" y="380" width="212" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="274" y="403.8" text-anchor="middle">_fetchHealthDataDelta</text>
 <rect class="node" x="208" y="582" width="196" height="72" rx="6"/><text class="name" x="306" y="605.8" text-anchor="middle">_fetchHealthData /</text><text class="sub" x="306" y="622.7" text-anchor="middle">_getActivityHealthData /</text><text class="sub mono" style="font-size:11px" x="306" y="638.7" text-anchor="middle">_getWorkoutsHealthData</text>
 <rect class="node" x="46" y="714" width="144" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="118" y="737.8" text-anchor="middle">HealthService</text>

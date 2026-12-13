@@ -1,11 +1,15 @@
 // Tests for the diagram drawing tool. Run with `node --test tool/okf/`.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync, copyFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
   decode,
+  drawSvg,
   processFiles,
   drawingPath,
   sourceHash,
@@ -167,4 +171,108 @@ test('decode unescapes once, and labelLines strips nested tags', () => {
   assert.equal(decode('#quot;x#quot; #35;#35; &lt;y&gt; &#39;z&#39;'), '"x" ## <y> \'z\'');
   assert.equal(decode('#lt; &amp;35;'), '#lt; &35;');
   assert.deepEqual(labelLines('<<b>i>bold</i>'), ['bold']);
+});
+
+test('labels keep angle-bracket text that is not an inline tag', () => {
+  assert.deepEqual(labelLines('List&lt;HabitResult&gt;<br/><handoff-dir>'), ['List<HabitResult>', '<handoff-dir>']);
+  assert.deepEqual(labelLines('&lt;b&gt; stays text'), ['<b> stays text']);
+  assert.deepEqual(labelLines('<span class="x">kept</span> <i>words</i>'), ['kept words']);
+});
+
+test('a sequence note shows #35; as #', async () => {
+  assert.equal(decode('ﬂ°°35¶ßﬂ°°35¶ß Project'), '## Project');
+  const svg = await drawSvg('sequenceDiagram\n  A->>B: x\n  Note over B: "#35;#35; Project" lists', { slug: 's', title: 't' });
+  assert.match(svg, /## Project/);
+  assert.doesNotMatch(svg, /ﬂ°/);
+});
+
+test('an activation with + draws one bar, closed by -', async () => {
+  const svg = await drawSvg('sequenceDiagram\n  A->>+B: hi\n  B-->>-A: ok\n  A->>B: later\n  A->>B: later2', { slug: 's', title: 't' });
+  const bars = [...svg.matchAll(/class="act"[^>]*height="([\d.]+)"/g)].map((m) => Number(m[1]));
+  assert.equal(bars.length, 1);
+  assert.ok(bars[0] < 80, `bar runs to ${bars[0]}`);
+});
+
+test('a heading inside a code fence does not title the diagram', async () => {
+  await withConcept(`# Lifecycle\n\n\`\`\`text\n# not a heading\n\`\`\`\n\n${STATE}\n`, async (file) => {
+    await processFiles([file], { write: true });
+    assert.match(readFileSync(file, 'utf8'), /!\[Lifecycle\]\(diagrams\/concept-1\.svg\)/);
+  });
+});
+
+for (const dir of ['TD', 'LR']) {
+  test(`a subgraph is as wide as its heading, and no taller than needed (${dir})`, async () => {
+    const title = 'A long subgraph heading that outgrows its small nodes';
+    const svg = await drawSvg(`flowchart ${dir}\n  subgraph G["${title}"]\n    A --> B\n  end`, { slug: 's', title: 't' });
+    const zone = /<rect class="zone[^"]*" x="([\d.]+)" y="[\d.]+" width="([\d.]+)" height="([\d.]+)"/.exec(svg);
+    const text = new RegExp(`<text class="zone-label" x="([\\d.]+)"[^>]*>${title}<`).exec(svg);
+    assert.ok(zone && text, svg);
+    const room = Number(zone[1]) + Number(zone[2]) - Number(text[1]);
+    assert.ok(room >= 340, `heading has ${room}px`);
+    assert.ok(Number(zone[3]) < 200, `zone is ${zone[3]}px tall`);
+  });
+}
+
+test('an unclosed fence is reported by the drawer', async () => {
+  await withConcept('# Lifecycle\n\n```mermaid\nflowchart TD\n  A --> B\n', async (file) => {
+    const problems = await processFiles([file], { write: true });
+    assert.equal(problems.length, 1);
+    assert.match(problems[0], /never closed/);
+  });
+});
+
+test('a truncated drawing fails the check and is redrawn', async () => {
+  await withConcept(`# Lifecycle\n\n${STATE}\n`, async (file) => {
+    await processFiles([file], { write: true });
+    const svgPath = drawingPath(file, 1);
+    const whole = readFileSync(svgPath, 'utf8');
+    writeFileSync(svgPath, whole.slice(0, whole.indexOf('<defs>')));
+    const problems = await processFiles([file]);
+    assert.equal(problems.length, 1);
+    assert.match(problems[0], /not a whole SVG document/);
+    assert.deepEqual(await processFiles([file], { write: true }), []);
+    assert.equal(readFileSync(svgPath, 'utf8'), whole);
+  });
+});
+
+test('a lost </details> fails the check and is restored once', async () => {
+  await withConcept(`# Lifecycle\n\n${STATE}\n\nAfter.\n`, async (file) => {
+    await processFiles([file], { write: true });
+    const drawn = readFileSync(file, 'utf8');
+    writeFileSync(file, drawn.replace('\n\n</details>', ''));
+    const problems = await processFiles([file]);
+    assert.equal(problems.length, 1);
+    assert.match(problems[0], /<details> around this block is not closed/);
+    await processFiles([file], { write: true });
+    assert.equal(readFileSync(file, 'utf8'), drawn);
+  });
+});
+
+test('a title with brackets is escaped in the image alt text', async () => {
+  const block = STATE.replace('stateDiagram-v2', 'stateDiagram-v2\n  %% draw: {"title": "Queue ] health"}');
+  await withConcept(`# Lifecycle\n\n${block}\n`, async (file) => {
+    await processFiles([file], { write: true });
+    assert.match(readFileSync(file, 'utf8'), /!\[Queue \\\] health\]\(diagrams\/concept-1\.svg\)/);
+    assert.match(readFileSync(drawingPath(file, 1), 'utf8'), /<title id="concept-1-title">Queue \] health<\/title>/);
+    assert.deepEqual(await processFiles([file]), []);
+  });
+});
+
+test('the command runs from a path with a space in it', () => {
+  const here = dirname(fileURLToPath(import.meta.url));
+  const dir = mkdtempSync(join(here, 'cli space-'));
+  try {
+    for (const f of ['draw_diagrams.mjs', 'mermaid_blocks.mjs']) copyFileSync(join(here, f), join(dir, f));
+    writeFileSync(join(dir, 'concept.md'), `# Lifecycle\n\n${STATE}\n`);
+    let output;
+    try {
+      execFileSync('node', [join(dir, 'draw_diagrams.mjs'), '--check', join(dir, 'concept.md')], { encoding: 'utf8', stdio: 'pipe' });
+      output = 'passed';
+    } catch (error) {
+      output = `${error.stdout}${error.stderr}`;
+    }
+    assert.match(output, /no drawing at/);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

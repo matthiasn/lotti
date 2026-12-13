@@ -321,7 +321,7 @@ diagram rather than reporting one:
   spaces inside a list item reads as an indented code block, so keep diagrams at the
   top level of a document.
 
-**The gate covers `knowledge/` and `docs/`** — 759 blocks. `check_mermaid.mjs`
+**The gate covers `knowledge/` and `docs/`** — 761 blocks. `check_mermaid.mjs`
 takes any number of roots, and a path may be a file or a directory, so a single
 document can be checked while fixing it.
 
@@ -366,7 +366,8 @@ moves under the drawing, folded:
 **The Mermaid block stays the source of truth.** It is what agents read, what
 the parse gate checks, and what the drawing is generated from — the drawing
 records the hash of its block, and `make knowledge_check` (CI's `mermaid` job)
-fails while any drawing is older than its block or a block is not wrapped. After
+fails while any drawing is older than its block, is not a whole SVG document, or
+a block's fold is missing or broken. After
 changing a diagram, run **`make diagrams`**: it redraws what changed and wraps any
 new block. Never edit a drawing by hand; the next redraw discards it. ADRs and
 implementation plans keep plain Mermaid — they are records of a moment, not maps
@@ -390,7 +391,7 @@ Editorial choices ride inside the block, as a Mermaid comment Mermaid ignores:
 | Hint | Does |
 |------|------|
 | `focal` | Draws these ids in the accent — **at most two**, the states or steps the reader should notice. An edge between two focal nodes is accented too. In a sequence diagram, name an actor, or a message as `From->To`. |
-| `title` | Names the figure: its alt text and SVG title. The default is the nearest heading above. |
+| `title` | Names the figure: its alt text and SVG title. The default is the nearest heading above, skipping `#` lines inside code fences. |
 | `dir` | `TB` or `LR`, overriding the automatic choice. Add `"wrap": true` to fold the chosen direction into rows. |
 | `store` | Ids drawn as stores, beside the cylinders that already are. |
 

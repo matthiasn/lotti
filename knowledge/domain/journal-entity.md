@@ -42,7 +42,7 @@ its own detail widget.
 classDiagram
   %% draw: {"focal":["JournalEntity"]}
   class JournalEntity {
-    <<Freezed union — 20 variants>>
+    <<Freezed union — 22 variants>>
     Metadata meta
   }
   class Metadata {

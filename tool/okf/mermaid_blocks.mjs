@@ -106,8 +106,36 @@ export function mermaidBlocks(file) {
   let openedAt = 0;
   let isMermaid = false;
   let depth = 0;
-  lines.forEach((line, index) => {
+  const record = (end) => {
+    if (isMermaid) {
+      blocks.push({
+        file,
+        line: openedAt + 1,
+        end: end + 1,
+        depth,
+        // Unwrap the container on the body too, or mermaid is handed `> > A --> B`
+        // and reports "no diagram type detected" for a diagram that renders fine.
+        code: lines
+          .slice(openedAt + 1, end)
+          .map((l) => stripDepth(l, depth))
+          .join('\n'),
+      });
+    }
+    opener = null;
+    isMermaid = false;
+    depth = 0;
+  };
+  for (let index = 0; index < lines.length; index++) {
+    const line = lines[index];
     const trimmedEnd = line.replace(/\s+$/, '');
+    // A fence opened inside a blockquote ends where the blockquote does: a
+    // line without the opener's markers is outside both, so read it again
+    // as the first line after the fence.
+    if (opener !== null && depth > 0 && containerDepth(trimmedEnd) < depth) {
+      record(index);
+      index -= 1;
+      continue;
+    }
     if (opener === null) {
       // Outside a fence, a blockquote marker is a container: strip it, and
       // remember it so the body and the close are read in the same context.
@@ -121,28 +149,11 @@ export function mermaidBlocks(file) {
         // inside a ````markdown block is documentation, not a diagram to parse.
         isMermaid = match[3].toLowerCase() === 'mermaid';
       }
-      return;
+      continue;
     }
     // Inside a fence, only the opener's own container is removed.
-    if (!closesFence(stripDepth(trimmedEnd, depth), opener)) return;
-    if (isMermaid) {
-      blocks.push({
-        file,
-        line: openedAt + 1,
-        end: index + 1,
-        depth,
-        // Unwrap the container on the body too, or mermaid is handed `> > A --> B`
-        // and reports "no diagram type detected" for a diagram that renders fine.
-        code: lines
-          .slice(openedAt + 1, index)
-          .map((l) => stripDepth(l, depth))
-          .join('\n'),
-      });
-    }
-    opener = null;
-    isMermaid = false;
-    depth = 0;
-  });
+    if (closesFence(stripDepth(trimmedEnd, depth), opener)) record(index);
+  }
   if (opener !== null) {
     // **Every** unclosed fence is reported, not only a mermaid one. An
     // unclosed ordinary fence swallows the rest of the file as literal code,

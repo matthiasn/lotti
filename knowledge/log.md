@@ -2,7 +2,7 @@
 
 ## 2026-12-13
 * **Update**: Every Mermaid diagram in the bundle and in `docs/architecture/` —
-  430 of them across 112 documents — is now drawn as an SVG in the
+  432 of them across 111 documents — is now drawn as an SVG in the
   [diagram-design](https://github.com/cathrynlavery/diagram-design) style, with
   the Mermaid folded underneath as the source of truth. `make diagrams` draws;
   the `mermaid` CI job fails on a drawing older than its block. The rules are in

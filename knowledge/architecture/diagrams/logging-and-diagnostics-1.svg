@@ -89,26 +89,26 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <path class="edge" d="M230,192 L230,373" marker-end="url(#ah)"/>
 <path class="edge" d="M230,437 L230,474 Q230,482 238,482 L342,482 Q350,482 350,490 L350,580" marker-end="url(#ah)"/>
 <path class="edge" d="M185,437 L185,580" marker-end="url(#ah)"/>
-<path class="edge" d="M275,437 L275,460 Q275,468 283,468 L536,468 Q544,468 544,476 L544,580" marker-end="url(#ah)"/>
+<path class="edge" d="M275,437 L275,460 Q275,468 283,468 L549,468 Q557,468 557,476 L557,580" marker-end="url(#ah)"/>
 <path class="edge" d="M642,296 L642,308 Q642,316 634,316 L452,316 Q444,316 444,324 L444,340" marker-end="url(#ah)"/>
 <path class="edge" d="M678,296 L678,340" marker-end="url(#ah)"/>
 <path class="edge" d="M714,296 L714,308 Q714,316 722,316 L894,316 Q902,316 902,324 L902,369.3" marker-end="url(#ah)"/>
 <path class="edge" d="M872,433.3 L872,474 Q872,482 864,482 L416,482 Q408,482 408,490 L408,580" marker-end="url(#ah)"/>
-<path class="edge" d="M932,433.3 L932,488 Q932,496 924,496 L606,496 Q598,496 598,504 L598,580" marker-end="url(#ah)"/>
+<path class="edge" d="M932,433.3 L932,488 Q932,496 924,496 L633,496 Q625,496 625,504 L625,580" marker-end="url(#ah)"/>
 <rect class="mask" x="40" y="256" width="24" height="20" rx="3"/><text class="label" x="52" y="269.2" text-anchor="middle">no</text>
 <rect class="mask" x="237" y="256" width="32" height="20" rx="3"/><text class="label" x="253" y="269.2" text-anchor="middle">yes</text>
 <rect class="mask" x="312" y="516" width="32" height="20" rx="3"/><text class="label" x="328" y="529.2" text-anchor="middle">yes</text>
 <rect class="mask" x="155" y="516" width="24" height="20" rx="3"/><text class="label" x="167" y="529.2" text-anchor="middle">no</text>
-<rect class="mask" x="514" y="516" width="24" height="20" rx="3"/><text class="label" x="526" y="529.2" text-anchor="middle">no</text>
+<rect class="mask" x="527" y="516" width="24" height="20" rx="3"/><text class="label" x="539" y="529.2" text-anchor="middle">no</text>
 <rect class="mask" x="370" y="516" width="32" height="20" rx="3"/><text class="label" x="386" y="529.2" text-anchor="middle">yes</text>
-<rect class="mask" x="568" y="516" width="24" height="20" rx="3"/><text class="label" x="580" y="529.2" text-anchor="middle">no</text>
+<rect class="mask" x="595" y="516" width="24" height="20" rx="3"/><text class="label" x="607" y="529.2" text-anchor="middle">no</text>
 <rect class="node" x="93" y="24" width="228" height="60" rx="6"/><text class="name" x="207" y="48.3" text-anchor="middle">DomainLogger.log(domain,</text><text class="name" x="207" y="67.3" text-anchor="middle">...)</text>
 <path class="node focal" d="M157,128 L257,128 L277,160 L257,192 L157,192 L137,160 z"/><text class="name" x="207" y="154.3" text-anchor="middle">domain flag</text><text class="name" x="207" y="173.3" text-anchor="middle">enabled?</text>
 <rect class="node" x="24" y="340" width="92" height="40" rx="6"/><text class="name" x="70" y="363.8" text-anchor="middle">dropped</text>
 <path class="node" d="M160,373 L300,373 L320,405 L300,437 L160,437 L140,405 z"/><text class="name" x="230" y="399.3" text-anchor="middle">domain routes to</text><text class="name" x="230" y="418.3" text-anchor="middle">the sync file?</text>
 <rect class="node" x="293" y="580" width="172" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="379" y="604.3" text-anchor="middle">sync-YYYY-MM-DD.</text><text class="name mono" style="font-size:13px" x="379" y="623.3" text-anchor="middle">log</text>
 <rect class="node" x="101" y="580" width="168" height="60" rx="6"/><text class="name" x="185" y="604.3" text-anchor="middle">general app log for</text><text class="name" x="185" y="623.3" text-anchor="middle">the day</text>
-<rect class="node" x="489" y="580" width="164" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="571" y="603.8" text-anchor="middle">-YYYY-MM-DD.log</text>
+<rect class="node" x="489" y="580" width="204" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="591" y="604.3" text-anchor="middle">&lt;domain&gt;-YYYY-MM-DD.</text><text class="name mono" style="font-size:13px" x="591" y="623.3" text-anchor="middle">log</text>
 <rect class="node" x="606" y="236" width="144" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="678" y="260.3" text-anchor="middle">DomainLogger.</text><text class="name mono" style="font-size:13px" x="678" y="279.3" text-anchor="middle">error(...)</text>
 <rect class="node" x="344" y="340" width="200" height="108" rx="6"/><text class="name" x="444" y="364.3" text-anchor="middle">general app log +</text><text class="name" x="444" y="383.3" text-anchor="middle">error-YYYY-MM-DD.log</text><text class="sub" x="444" y="400.2" text-anchor="middle">full text, force-flushed</text><text class="sub" x="444" y="416.2" text-anchor="middle">identical repeats: no</text><text class="sub" x="444" y="432.2" text-anchor="middle">stack trace</text>
 <rect class="node" x="568" y="340" width="220" height="108" rx="6"/><text class="name mono" style="font-size:13px" x="678" y="364.3" text-anchor="middle">error-safe-YYYY-MM-DD.</text><text class="name mono" style="font-size:13px" x="678" y="383.3" text-anchor="middle">log</text><text class="sub" x="678" y="400.2" text-anchor="middle">no raw error, no stack</text><text class="sub" x="678" y="416.2" text-anchor="middle">trace</text><text class="sub" x="678" y="432.2" text-anchor="middle">message kept verbatim</text>

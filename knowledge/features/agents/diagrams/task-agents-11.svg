@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1348 1040" width="1348" height="1040" role="img" aria-labelledby="task-agents-11-title task-agents-11-desc" data-source-hash="1cb7813077b1572e">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1336 1020" width="1336" height="1020" role="img" aria-labelledby="task-agents-11-title task-agents-11-desc" data-source-hash="1cb7813077b1572e">
 <title id="task-agents-11-title">Project assignment tools</title>
 <desc id="task-agents-11-desc">Sequence diagram covering Model, TaskAgentStrategy, ChangeSetBuilder, User, TaskToolDispatcher, ProjectRepository.</desc>
 <defs><style>
@@ -83,33 +83,33 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="1348" height="1040" rx="10"/>
-<line class="life" x1="176" y1="64" x2="176" y2="1016"/>
-<line class="life" x1="404" y1="64" x2="404" y2="1016"/>
-<line class="life" x1="676" y1="64" x2="676" y2="1016"/>
-<line class="life" x1="836" y1="64" x2="836" y2="1016"/>
-<line class="life" x1="1004" y1="64" x2="1004" y2="1016"/>
-<line class="life" x1="1236" y1="64" x2="1236" y2="1016"/>
-<rect class="node" x="132" y="24" width="88" height="40" rx="6"/><text class="name" x="176" y="47.3" text-anchor="middle">Model</text>
-<rect class="node" x="316" y="24" width="176" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="404" y="47.3" text-anchor="middle">TaskAgentStrategy</text>
-<rect class="node" x="592" y="24" width="168" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="676" y="47.3" text-anchor="middle">ChangeSetBuilder</text>
-<rect class="node" x="792" y="24" width="88" height="40" rx="6"/><text class="name" x="836" y="47.3" text-anchor="middle">User</text>
-<rect class="node" x="912" y="24" width="184" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="1004" y="47.3" text-anchor="middle">TaskToolDispatcher</text>
-<rect class="node" x="1148" y="24" width="176" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="1236" y="47.3" text-anchor="middle">ProjectRepository</text>
-<rect class="node note" x="46" y="92" width="260" height="72" rx="4"/><text class="note-text serif" x="176" y="112.6" text-anchor="middle">for a task in none,</text><text class="note-text serif" x="176" y="130.6" text-anchor="middle">&quot;ﬂ°°35¶ßﬂ°°35¶ß Project&quot; already</text><text class="note-text serif" x="176" y="148.6" text-anchor="middle">lists these projects</text>
-<rect class="mask" x="209.1" y="184" width="161.7" height="18" rx="3"/><text class="label mono" style="font-size:11px" x="290" y="195.2" text-anchor="middle">get_category_projects</text><line class="edge" x1="181" y1="208" x2="398" y2="208" marker-end="url(#ah)"/>
-<rect class="mask" x="725.2" y="232" width="189.7" height="18" rx="3"/><text class="label" x="820" y="243.2" text-anchor="middle">projects of the task's category</text><line class="edge" x1="409" y1="256" x2="1230" y2="256" marker-end="url(#ah)"/>
-<rect class="mask" x="191.3" y="280" width="197.4" height="34" rx="3"/><text class="label" x="290" y="291.2" text-anchor="middle">JSON: id, title, status, oneLiner,</text><text class="label" x="290" y="307.2" text-anchor="middle">tldr, isCurrentProject</text><line class="edge dash" x1="399" y1="320" x2="182" y2="320" marker-end="url(#ah)"/>
-<rect class="mask" x="199.8" y="344" width="180.3" height="18" rx="3"/><text class="label" x="290" y="355.2" text-anchor="middle">set_task_project {projectId}</text><line class="edge" x1="181" y1="368" x2="398" y2="368" marker-end="url(#ah)"/>
-<path class="edge" d="M408,396 L438,396 Q444,396 444,402 L444,434 Q444,440 438,440 L410,440" marker-end="url(#ah)"/><text class="label" x="454" y="413.2" text-anchor="start">match id or title, skip the current</text><text class="label" x="454" y="429.2" text-anchor="start">project</text>
-<rect class="mask" x="438" y="464" width="204.1" height="18" rx="3"/><text class="label" x="540" y="475.2" text-anchor="middle">addItem(projectId, projectTitle)</text><line class="edge" x1="409" y1="488" x2="670" y2="488" marker-end="url(#ah)"/>
-<rect class="mask" x="893.4" y="512" width="53.1" height="18" rx="3"/><text class="label" x="920" y="523.2" text-anchor="middle">confirm</text><line class="edge" x1="841" y1="536" x2="998" y2="536" marker-end="url(#ah)"/>
-<rect class="mask" x="1053.8" y="560" width="132.4" height="18" rx="3"/><text class="label mono" style="font-size:11px" x="1120" y="571.2" text-anchor="middle">linkTaskToProject</text><line class="edge" x1="1009" y1="584" x2="1230" y2="584" marker-end="url(#ah)"/>
-<rect class="node note" x="58" y="608" width="236" height="52" rx="4"/><text class="note-text serif" x="176" y="628.6" text-anchor="middle">the user names a project the list</text><text class="note-text serif" x="176" y="646.6" text-anchor="middle">does not hold</text>
-<rect class="mask" x="207.4" y="680" width="165.2" height="18" rx="3"/><text class="label" x="290" y="691.2" text-anchor="middle">create_task_project {title}</text><line class="edge" x1="181" y1="704" x2="398" y2="704" marker-end="url(#ah)"/>
-<path class="edge" d="M408,732 L438,732 Q444,732 444,738 L444,770 Q444,776 438,776 L410,776" marker-end="url(#ah)"/><text class="label" x="454" y="749.2" text-anchor="start">normalize, refuse no category or</text><text class="label" x="454" y="765.2" text-anchor="start">an existing title</text>
-<rect class="mask" x="484.8" y="800" width="110.5" height="18" rx="3"/><text class="label mono" style="font-size:11px" x="540" y="811.2" text-anchor="middle">addItem(title)</text><line class="edge" x1="409" y1="824" x2="670" y2="824" marker-end="url(#ah)"/>
-<rect class="mask" x="893.4" y="848" width="53.1" height="18" rx="3"/><text class="label" x="920" y="859.2" text-anchor="middle">confirm</text><line class="edge" x1="841" y1="872" x2="998" y2="872" marker-end="url(#ah)"/>
-<rect class="mask" x="1018.4" y="896" width="203.1" height="34" rx="3"/><text class="label" x="1120" y="907.2" text-anchor="middle">same title in the category? else</text><text class="label" x="1120" y="923.2" text-anchor="middle">createProject (active, derived id)</text><line class="edge" x1="1009" y1="936" x2="1230" y2="936" marker-end="url(#ah)"/>
-<rect class="mask" x="1053.8" y="960" width="132.4" height="18" rx="3"/><text class="label mono" style="font-size:11px" x="1120" y="971.2" text-anchor="middle">linkTaskToProject</text><line class="edge" x1="1009" y1="984" x2="1230" y2="984" marker-end="url(#ah)"/>
+<rect class="bg" x="0" y="0" width="1336" height="1020" rx="10"/>
+<line class="life" x1="164" y1="64" x2="164" y2="996"/>
+<line class="life" x1="392" y1="64" x2="392" y2="996"/>
+<line class="life" x1="664" y1="64" x2="664" y2="996"/>
+<line class="life" x1="824" y1="64" x2="824" y2="996"/>
+<line class="life" x1="992" y1="64" x2="992" y2="996"/>
+<line class="life" x1="1224" y1="64" x2="1224" y2="996"/>
+<rect class="node" x="120" y="24" width="88" height="40" rx="6"/><text class="name" x="164" y="47.3" text-anchor="middle">Model</text>
+<rect class="node" x="304" y="24" width="176" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="392" y="47.3" text-anchor="middle">TaskAgentStrategy</text>
+<rect class="node" x="580" y="24" width="168" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="664" y="47.3" text-anchor="middle">ChangeSetBuilder</text>
+<rect class="node" x="780" y="24" width="88" height="40" rx="6"/><text class="name" x="824" y="47.3" text-anchor="middle">User</text>
+<rect class="node" x="900" y="24" width="184" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="992" y="47.3" text-anchor="middle">TaskToolDispatcher</text>
+<rect class="node" x="1136" y="24" width="176" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="1224" y="47.3" text-anchor="middle">ProjectRepository</text>
+<rect class="node note" x="48" y="92" width="232" height="52" rx="4"/><text class="note-text serif" x="164" y="112.6" text-anchor="middle">for a task in none, &quot;## Project&quot;</text><text class="note-text serif" x="164" y="130.6" text-anchor="middle">already lists these projects</text>
+<rect class="mask" x="197.1" y="164" width="161.7" height="18" rx="3"/><text class="label mono" style="font-size:11px" x="278" y="175.2" text-anchor="middle">get_category_projects</text><line class="edge" x1="169" y1="188" x2="386" y2="188" marker-end="url(#ah)"/>
+<rect class="mask" x="713.2" y="212" width="189.7" height="18" rx="3"/><text class="label" x="808" y="223.2" text-anchor="middle">projects of the task's category</text><line class="edge" x1="397" y1="236" x2="1218" y2="236" marker-end="url(#ah)"/>
+<rect class="mask" x="179.3" y="260" width="197.4" height="34" rx="3"/><text class="label" x="278" y="271.2" text-anchor="middle">JSON: id, title, status, oneLiner,</text><text class="label" x="278" y="287.2" text-anchor="middle">tldr, isCurrentProject</text><line class="edge dash" x1="387" y1="300" x2="170" y2="300" marker-end="url(#ah)"/>
+<rect class="mask" x="187.8" y="324" width="180.3" height="18" rx="3"/><text class="label" x="278" y="335.2" text-anchor="middle">set_task_project {projectId}</text><line class="edge" x1="169" y1="348" x2="386" y2="348" marker-end="url(#ah)"/>
+<path class="edge" d="M396,376 L426,376 Q432,376 432,382 L432,414 Q432,420 426,420 L398,420" marker-end="url(#ah)"/><text class="label" x="442" y="393.2" text-anchor="start">match id or title, skip the current</text><text class="label" x="442" y="409.2" text-anchor="start">project</text>
+<rect class="mask" x="426" y="444" width="204.1" height="18" rx="3"/><text class="label" x="528" y="455.2" text-anchor="middle">addItem(projectId, projectTitle)</text><line class="edge" x1="397" y1="468" x2="658" y2="468" marker-end="url(#ah)"/>
+<rect class="mask" x="881.4" y="492" width="53.1" height="18" rx="3"/><text class="label" x="908" y="503.2" text-anchor="middle">confirm</text><line class="edge" x1="829" y1="516" x2="986" y2="516" marker-end="url(#ah)"/>
+<rect class="mask" x="1041.8" y="540" width="132.4" height="18" rx="3"/><text class="label mono" style="font-size:11px" x="1108" y="551.2" text-anchor="middle">linkTaskToProject</text><line class="edge" x1="997" y1="564" x2="1218" y2="564" marker-end="url(#ah)"/>
+<rect class="node note" x="46" y="588" width="236" height="52" rx="4"/><text class="note-text serif" x="164" y="608.6" text-anchor="middle">the user names a project the list</text><text class="note-text serif" x="164" y="626.6" text-anchor="middle">does not hold</text>
+<rect class="mask" x="195.4" y="660" width="165.2" height="18" rx="3"/><text class="label" x="278" y="671.2" text-anchor="middle">create_task_project {title}</text><line class="edge" x1="169" y1="684" x2="386" y2="684" marker-end="url(#ah)"/>
+<path class="edge" d="M396,712 L426,712 Q432,712 432,718 L432,750 Q432,756 426,756 L398,756" marker-end="url(#ah)"/><text class="label" x="442" y="729.2" text-anchor="start">normalize, refuse no category or</text><text class="label" x="442" y="745.2" text-anchor="start">an existing title</text>
+<rect class="mask" x="472.8" y="780" width="110.5" height="18" rx="3"/><text class="label mono" style="font-size:11px" x="528" y="791.2" text-anchor="middle">addItem(title)</text><line class="edge" x1="397" y1="804" x2="658" y2="804" marker-end="url(#ah)"/>
+<rect class="mask" x="881.4" y="828" width="53.1" height="18" rx="3"/><text class="label" x="908" y="839.2" text-anchor="middle">confirm</text><line class="edge" x1="829" y1="852" x2="986" y2="852" marker-end="url(#ah)"/>
+<rect class="mask" x="1006.4" y="876" width="203.1" height="34" rx="3"/><text class="label" x="1108" y="887.2" text-anchor="middle">same title in the category? else</text><text class="label" x="1108" y="903.2" text-anchor="middle">createProject (active, derived id)</text><line class="edge" x1="997" y1="916" x2="1218" y2="916" marker-end="url(#ah)"/>
+<rect class="mask" x="1041.8" y="940" width="132.4" height="18" rx="3"/><text class="label mono" style="font-size:11px" x="1108" y="951.2" text-anchor="middle">linkTaskToProject</text><line class="edge" x1="997" y1="964" x2="1218" y2="964" marker-end="url(#ah)"/>
 </svg>

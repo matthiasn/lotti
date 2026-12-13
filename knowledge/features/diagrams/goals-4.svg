@@ -85,7 +85,7 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
 <rect class="bg" x="0" y="0" width="468" height="952" rx="10"/>
 <rect class="zone l1" x="88" y="590" width="336" height="248" rx="8"/><text class="zone-label" x="102" y="614">agent database — optional, disposable</text>
-<rect class="zone l1" x="153" y="24" width="232" height="220" rx="8"/><text class="zone-label" x="167" y="48">journal database — required, durable</text>
+<rect class="zone l1" x="153" y="24" width="277" height="220" rx="8"/><text class="zone-label" x="167" y="48">journal database — required, durable</text>
 <path class="edge" d="M295,104 L295,164" marker-end="url(#ah)"/>
 <path class="edge dash" d="M295,224 L295,389" marker-end="url(#ah)"/>
 <path class="edge dash" d="M295,445 L294.7,577 Q294.7,585 294.7,593 L294.7,630" marker-end="url(#ah)"/>

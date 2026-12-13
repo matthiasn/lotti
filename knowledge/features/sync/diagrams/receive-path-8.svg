@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 784 476" width="784" height="476" role="img" aria-labelledby="receive-path-8-title receive-path-8-desc" data-source-hash="84f01fcbd44ef6ec">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 720" width="1000" height="720" role="img" aria-labelledby="receive-path-8-title receive-path-8-desc" data-source-hash="1ae69560046737c8">
 <title id="receive-path-8-title">Observability and manual recovery</title>
-<desc id="receive-path-8-desc">State machine covering Idle, Loading, Disposed.</desc>
+<desc id="receive-path-8-desc">State machine covering Counting, Idle, Paused, Disposed.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -83,24 +83,40 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
 <marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
 <marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
-<rect class="bg" x="0" y="0" width="784" height="476" rx="10"/>
-<path class="edge" d="M581,156 L581,168 Q581,176 573,176 L407,176 Q399,176 399,184 L399,200" marker-end="url(#ah)"/>
-<path class="edge" d="M367,200 L367,70" marker-end="url(#ah)"/>
-<path class="edge" d="M344,46 L330,46 Q326,46 326,50 L326,50 Q326,54 330,54 L344,54" marker-end="url(#ah)"/>
-<path class="edge" d="M344,38 L178,38 Q170,38 170,46 L170,54 Q170,62 178,62 L344,62" marker-end="url(#ah)"/>
-<path class="edge" d="M390,70 L390,92 Q390,96 386,96 L386,96 Q382,96 382,100 L382,175.5 Q382,176 382.5,176 L382.5,176 Q383,176 383,176.5 L383,200" marker-end="url(#ah)"/>
-<path class="edge" d="M383,240 L383,316 Q383,324 391,324 L567,324 Q575,324 575,332 L575,348" marker-end="url(#ah)"/>
-<path class="edge" d="M413,70 L413,88 Q413,96 421,96 L601,96 Q609,96 609,104 L609,348" marker-end="url(#ah)"/>
-<path class="edge" d="M592,388 L592,432" marker-end="url(#ah)"/>
-<rect class="mask" x="217" y="120" width="144" height="36" rx="3"/><text class="label" x="289" y="133.2" text-anchor="middle">initial load, foreground</text><text class="label" x="289" y="149.2" text-anchor="middle">tick, or manual refresh</text>
-<rect class="mask" x="184" y="24" width="136" height="52" rx="3"/><text class="label" x="252" y="37.2" text-anchor="middle">periodic tick skips,</text><text class="label" x="252" y="53.2" text-anchor="middle">manual action marks</text><text class="label" x="252" y="69.2" text-anchor="middle">rerun</text>
-<rect class="mask" x="24" y="32" width="140" height="36" rx="3"/><text class="label" x="94" y="45.2" text-anchor="middle">completed probe with</text><text class="label" x="94" y="61.2" text-anchor="middle">pending manual rerun</text>
-<rect class="mask" x="389" y="120" width="160" height="36" rx="3"/><text class="label" x="469" y="133.2" text-anchor="middle">completed probe without</text><text class="label" x="469" y="149.2" text-anchor="middle">rerun, or failure</text>
-<rect class="mask" x="321" y="284" width="56" height="20" rx="3"/><text class="label" x="349" y="297.2" text-anchor="middle">dispose</text>
-<rect class="mask" x="616" y="202" width="144" height="36" rx="3"/><text class="label" x="688" y="215.2" text-anchor="middle">dispose, discard result</text><text class="label" x="688" y="231.2" text-anchor="middle">and pending rerun</text>
-<circle class="dot" cx="581" cy="148" r="7"/>
-<rect class="node" x="351" y="200" width="64" height="40" rx="6"/><text class="name" x="383" y="223.8" text-anchor="middle">Idle</text>
-<rect class="node" x="344" y="30" width="92" height="40" rx="6"/><text class="name" x="390" y="53.8" text-anchor="middle">Loading</text>
-<rect class="node" x="542" y="348" width="100" height="40" rx="6"/><text class="name" x="592" y="371.8" text-anchor="middle">Disposed</text>
-<circle class="ring" cx="592" cy="442" r="9"/><circle class="dot" cx="592" cy="442" r="5"/>
+<rect class="bg" x="0" y="0" width="1000" height="720" rx="10"/>
+<path class="edge" d="M190,64 L190,224 Q190,232 198,232 L613,232 Q621,232 621,240 L621,252" marker-end="url(#ah)"/>
+<path class="edge" d="M650,64 L650,76 Q650,84 642,84 L375,84 Q367,84 367,92 L367,210 Q367,218 375,218 L629,218 Q637,218 637,226 L637,252" marker-end="url(#ah)"/>
+<path class="edge" d="M663,64 L663,90 Q663,98 655,98 L524,98 Q516,98 516,106 L516,196 Q516,204 524,204 L645,204 Q653,204 653,212 L653,252" marker-end="url(#ah)"/>
+<path class="edge" d="M636,37.3 L624.7,37.3 Q618,37.3 618,44 L618,44 Q618,50.7 624.7,50.7 L636,50.7" marker-end="url(#ah)"/>
+<path class="edge" d="M605,265.3 L593.7,265.3 Q587,265.3 587,272 L587,272 Q587,278.7 593.7,278.7 L605,278.7" marker-end="url(#ah)"/>
+<path class="edge" d="M669,252 L669,208 Q669,204 673,204 L673,204 Q677,204 677,200 L677,64" marker-end="url(#ah)"/>
+<path class="edge" d="M685,252 L685,212 Q685,204 693,204 L846,204 Q854,204 854,196 L854,120 Q854,112 846,112 L699,112 Q691,112 691,104 L691,64" marker-end="url(#ah)"/>
+<path class="edge" d="M705,64 L705,90 Q705,98 713,98 L867,98 Q875,98 875,106 L875,400 Q875,408 867,408 L720,408 Q712,408 712,416 L712,442" marker-end="url(#ah)"/>
+<path class="edge" d="M629,292 L629,414 Q629,422 637,422 L660,422 Q668,422 668,430 L668,442" marker-end="url(#ah)"/>
+<path class="edge focal" d="M646,455.3 L634.7,455.3 Q628,455.3 628,462 L628,462 Q628,468.7 634.7,468.7 L646,468.7" marker-end="url(#ahf)"/>
+<path class="edge" d="M690,442 L690,416 Q690,408 682,408 L661,408 Q653,408 653,400 L653,292" marker-end="url(#ah)"/>
+<path class="edge" d="M718,64 L718,76 Q718,84 726,84 L966,84 Q974,84 974,92 L974,558 Q974,566 966,566 L869,566 Q861,566 861,574 L861,590" marker-end="url(#ah)"/>
+<path class="edge" d="M677,292 L677,304 Q677,312 685,312 L828,312 Q836,312 836,320 L836,590" marker-end="url(#ah)"/>
+<path class="edge" d="M690,482 L690,558 Q690,566 698,566 L803,566 Q811,566 811,574 L811,590" marker-end="url(#ah)"/>
+<path class="edge" d="M836,630 L836,674" marker-end="url(#ah)"/>
+<rect class="mask" x="24" y="148" width="160" height="20" rx="3"/><text class="label" x="104" y="161.2" text-anchor="middle">created, count every type</text>
+<rect class="mask" x="205" y="132" width="156" height="52" rx="3"/><text class="label" x="283" y="145.2" text-anchor="middle">tick, full recount due (30</text><text class="label" x="283" y="161.2" text-anchor="middle">s passed or last full</text><text class="label" x="283" y="177.2" text-anchor="middle">count failed)</text>
+<rect class="mask" x="382" y="132" width="128" height="52" rx="3"/><text class="label" x="446" y="145.2" text-anchor="middle">tick, some types</text><text class="label" x="446" y="161.2" text-anchor="middle">changed, count only</text><text class="label" x="446" y="177.2" text-anchor="middle">those</text>
+<rect class="mask" x="476" y="34" width="136" height="20" rx="3"/><text class="label" x="544" y="47.2" text-anchor="middle">tick, nothing changed</text>
+<rect class="mask" x="441" y="254" width="140" height="36" rx="3"/><text class="label" x="511" y="267.2" text-anchor="middle">tick skipped, changes</text><text class="label" x="511" y="283.2" text-anchor="middle">recorded as pending</text>
+<rect class="mask" x="531" y="140" width="140" height="36" rx="3"/><text class="label" x="601" y="153.2" text-anchor="middle">counts published over</text><text class="label" x="601" y="169.2" text-anchor="middle">the last ones</text>
+<rect class="mask" x="692" y="132" width="156" height="52" rx="3"/><text class="label" x="770" y="145.2" text-anchor="middle">count failed, error</text><text class="label" x="770" y="161.2" text-anchor="middle">published, its types stay</text><text class="label" x="770" y="177.2" text-anchor="middle">pending</text>
+<rect class="mask" x="725" y="254" width="144" height="36" rx="3"/><text class="label" x="797" y="267.2" text-anchor="middle">page off screen or app</text><text class="label" x="797" y="283.2" text-anchor="middle">hidden, timer stopped</text>
+<rect class="mask" x="479" y="336" width="144" height="52" rx="3"/><text class="label" x="551" y="349.2" text-anchor="middle">page off screen or app</text><text class="label" x="551" y="365.2" text-anchor="middle">hidden, in-flight count</text><text class="label" x="551" y="381.2" text-anchor="middle">still publishes</text>
+<rect class="mask" x="502" y="444" width="120" height="36" rx="3"/><text class="label" x="562" y="457.2" text-anchor="middle">changes recorded,</text><text class="label" x="562" y="473.2" text-anchor="middle">nothing counted</text>
+<rect class="mask" x="660" y="344" width="156" height="36" rx="3"/><text class="label" x="738" y="357.2" text-anchor="middle">page on screen and app</text><text class="label" x="738" y="373.2" text-anchor="middle">visible, count every type</text>
+<rect class="mask" x="896" y="352" width="72" height="20" rx="3"/><text class="label" x="932" y="365.2" text-anchor="middle">page gone</text>
+<rect class="mask" x="758" y="452" width="72" height="20" rx="3"/><text class="label" x="794" y="465.2" text-anchor="middle">page gone</text>
+<rect class="mask" x="612" y="526" width="72" height="20" rx="3"/><text class="label" x="648" y="539.2" text-anchor="middle">page gone</text>
+<circle class="dot" cx="190" cy="56" r="7"/>
+<rect class="node" x="605" y="252" width="96" height="40" rx="6"/><text class="name" x="653" y="275.8" text-anchor="middle">Counting</text>
+<rect class="node" x="636" y="24" width="96" height="40" rx="6"/><text class="name" x="684" y="47.8" text-anchor="middle">Idle</text>
+<rect class="node focal" x="646" y="442" width="88" height="40" rx="6"/><text class="name" x="690" y="465.8" text-anchor="middle">Paused</text>
+<rect class="node" x="786" y="590" width="100" height="40" rx="6"/><text class="name" x="836" y="613.8" text-anchor="middle">Disposed</text>
+<circle class="ring" cx="836" cy="684" r="9"/><circle class="dot" cx="836" cy="684" r="5"/>
 </svg>

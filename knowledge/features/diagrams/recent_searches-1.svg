@@ -103,7 +103,7 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <rect class="mask" x="465" y="562" width="68" height="20" rx="3"/><text class="label" x="499" y="575.2" text-anchor="middle">set query</text>
 <rect class="mask" x="543" y="324" width="48" height="20" rx="3"/><text class="label" x="567" y="337.2" text-anchor="middle">record</text>
 <rect class="node" x="146" y="24" width="132" height="56" rx="6"/><text class="name" x="212" y="47.8" text-anchor="middle">Tasks header</text><text class="sub" x="212" y="64.7" text-anchor="middle">search field</text>
-<rect class="node focal" x="280" y="198" width="240" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="400" y="221.8" text-anchor="middle">RecentSearchesController</text><text class="sub" x="400" y="238.7" text-anchor="middle">List</text>
+<rect class="node focal" x="280" y="198" width="240" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="400" y="221.8" text-anchor="middle">RecentSearchesController</text><text class="sub mono" style="font-size:11px" x="400" y="238.7" text-anchor="middle">List&lt;RecentSearch&gt;</text>
 <rect class="node" x="302" y="24" width="148" height="56" rx="6"/><text class="name" x="376" y="47.8" text-anchor="middle">Logbook header</text><text class="sub" x="376" y="64.7" text-anchor="middle">search field</text>
 <rect class="node" x="474" y="24" width="148" height="56" rx="6"/><text class="name" x="548" y="47.8" text-anchor="middle">Projects header</text><text class="sub" x="548" y="64.7" text-anchor="middle">search field</text>
 <rect class="node" x="646" y="40" width="188" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="740" y="63.8" text-anchor="middle">HabitsSearchWidget</text>

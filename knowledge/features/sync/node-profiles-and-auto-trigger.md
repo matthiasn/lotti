@@ -98,12 +98,10 @@ here so it never fires on local edits or UI-only refreshes.
 sequenceDiagram
   participant Mobile as Mobile (recording)
   participant Matrix as Matrix room
-  participant Apply as SyncEventProcessor._persistJournalEntity
-  participant Notif as UpdateNotifications.syncUpdateStream
-  participant Listener as SyncedAudioInferenceListener
-  participant Disp as SyncedAudioInferenceDispatcher
-  participant Runner as SkillInferenceRunner.runTranscription
-  participant Wake as WakeOrchestrator.requestContentWake
+  participant Apply as SyncEventProcessor.<br/>_persistJournalEntity
+  participant Notif as UpdateNotifications.<br/>syncUpdateStream
+  participant Listener as SyncedAudioInference<br/>Listener
+  participant Disp as SyncedAudioInference<br/>Dispatcher
 
   Mobile->>Matrix: JournalAudio (no transcript)
   Matrix-->>Apply: SyncJournalEntity event
@@ -111,6 +109,23 @@ sequenceDiagram
   Apply->>Notif: notify({audioId}, fromSync: true)
   Notif-->>Listener: batched set after 1 s
   Listener->>Disp: maybeDispatch(audioId)
+```
+
+</details>
+
+From there the dispatcher decides, transcribes and asks for the wake:
+
+![Receive flow](diagrams/node-profiles-and-auto-trigger-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+sequenceDiagram
+  participant Disp as SyncedAudioInferenceDispatcher
+  participant Runner as SkillInferenceRunner.runTranscription
+  participant Wake as WakeOrchestrator.requestContentWake
+
   Disp->>Disp: eligibility (see below)
   Disp->>Runner: runTranscription(audioEntryId, automationResult, linkedTaskId)
   Runner-->>Disp: transcript appended to entity (or runner returns silently)

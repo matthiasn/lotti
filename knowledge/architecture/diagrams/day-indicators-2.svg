@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 740 596" width="740" height="596" role="img" aria-labelledby="day-indicators-2-title day-indicators-2-desc" data-source-hash="03aef2654f9300f3">
 <title id="day-indicators-2-title">The component set</title>
-<desc id="day-indicators-2-desc">Flowchart covering GoalProgressView.compactWindow, goalDayMarks(), List, habitCompletionDayMarkState(), HabitsState.*ByDay, habitHistoryMarks() and more.</desc>
+<desc id="day-indicators-2-desc">Flowchart covering GoalProgressView.compactWindow, goalDayMarks(), List&lt;HabitResult&gt;, habitCompletionDayMarkState(), HabitsState.*ByDay, habitHistoryMarks() and more.</desc>
 <defs><style>
 text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
 .mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
@@ -87,22 +87,22 @@ text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Hel
 <path class="edge" d="M114,100 L114,154" marker-end="url(#ah)"/>
 <path class="edge" d="M346,100 L346,144" marker-end="url(#ah)"/>
 <path class="edge" d="M600,100 L600,154" marker-end="url(#ah)"/>
-<path class="edge" d="M114,194 L114,216 Q114,224 122,224 L322,224 Q330,224 330,232 L330,248" marker-end="url(#ah)"/>
+<path class="edge" d="M114,194 L114,216 Q114,224 122,224 L302,224 Q310,224 310,232 L310,248" marker-end="url(#ah)"/>
 <path class="edge" d="M346,204 L346,248" marker-end="url(#ah)"/>
-<path class="edge" d="M600,194 L600,216 Q600,224 592,224 L370,224 Q362,224 362,232 L362,248" marker-end="url(#ah)"/>
-<path class="edge" d="M474,288 L474,300 Q474,308 466,308 L400,308 Q392,308 392,316 L392,332" marker-end="url(#ah)"/>
+<path class="edge" d="M600,194 L600,216 Q600,224 592,224 L390,224 Q382,224 382,232 L382,248" marker-end="url(#ah)"/>
+<path class="edge" d="M514,288 L514,300 Q514,308 506,308 L400,308 Q392,308 392,316 L392,332" marker-end="url(#ah)"/>
 <path class="edge" d="M346,288 L346,332" marker-end="url(#ah)"/>
 <path class="edge" d="M369,372 L369,432" marker-end="url(#ah)"/>
 <path class="edge" d="M369,472 L369,532" marker-end="url(#ah)"/>
 <path class="edge" d="M573,488 L573,500 Q573,508 565,508 L431,508 Q423,508 423,516 L423,532" marker-end="url(#ah)"/>
 <rect class="node" x="24" y="24" width="180" height="76" rx="6"/><text class="name mono" style="font-size:13px" x="114" y="48.3" text-anchor="middle">GoalProgressView.</text><text class="name mono" style="font-size:13px" x="114" y="67.3" text-anchor="middle">compactWindow</text><text class="sub" x="114" y="84.2" text-anchor="middle">+ latestRatingsByDay</text>
 <rect class="node" x="38" y="154" width="152" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="114" y="177.8" text-anchor="middle">goalDayMarks()</text>
-<rect class="node" x="276" y="44" width="140" height="56" rx="6"/><text class="name" x="346" y="67.8" text-anchor="middle">List</text><text class="sub" x="346" y="84.7" text-anchor="middle">(dashboard range)</text>
+<rect class="node" x="256" y="44" width="180" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="346" y="67.8" text-anchor="middle">List&lt;HabitResult&gt;</text><text class="sub" x="346" y="84.7" text-anchor="middle">(dashboard range)</text>
 <rect class="node" x="214" y="144" width="264" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="346" y="168.3" text-anchor="middle">habitCompletionDayMarkState</text><text class="name mono" style="font-size:13px" x="346" y="187.3" text-anchor="middle">()</text>
 <rect class="node" x="484" y="44" width="232" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="600" y="67.8" text-anchor="middle">HabitsState.*ByDay</text><text class="sub" x="600" y="84.7" text-anchor="middle">(habits page, last 7 or 14 of days)</text>
 <rect class="node" x="502" y="154" width="196" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="600" y="177.8" text-anchor="middle">habitHistoryMarks()</text>
-<rect class="node focal" x="314" y="248" width="64" height="40" rx="6"/><text class="name" x="346" y="271.8" text-anchor="middle">List</text>
-<rect class="node" x="402" y="248" width="144" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="474" y="271.8" text-anchor="middle">currentStreak</text>
+<rect class="node focal" x="274" y="248" width="144" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="346" y="271.8" text-anchor="middle">List&lt;DayMark&gt;</text>
+<rect class="node" x="442" y="248" width="144" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="514" y="271.8" text-anchor="middle">currentStreak</text>
 <rect class="node" x="301" y="332" width="136" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="369" y="355.8" text-anchor="middle">DayMarkStrip</text>
 <rect class="node" x="295" y="432" width="148" height="40" rx="6"/><text class="name" x="369" y="455.8" text-anchor="middle">DayMarkCell ×N</text>
 <rect class="node" x="314" y="532" width="164" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="396" y="555.8" text-anchor="middle">day_mark_styles</text>

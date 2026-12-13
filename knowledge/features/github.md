@@ -901,7 +901,7 @@ Summaries stay out of the journal feed. Every feed query
 Search, the calendar and the task's linked entries never listed them: they
 have no text to index, and hang off the pull request entry, not the task.
 
-![owner/repo#123 — Its title](diagrams/github-5.svg)
+![Pull request summaries](diagrams/github-5.svg)
 
 <details>
 <summary>Mermaid source</summary>

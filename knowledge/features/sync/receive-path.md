@@ -544,7 +544,7 @@ entries on top of that just delayed the first commit.
 
 ```mermaid
 flowchart TD
-  %% draw: {"focal":["Apply"]}
+  %% draw: {"focal":["Apply"],"dir":"TB"}
     Tick["Worker tick"] --> Gate["activityGate.waitUntilIdle"]
     Gate --> Peek["queue.peekBatchReady(maxBatch = 1)"]
     Peek --> Empty{"batch empty?"}
@@ -553,7 +553,28 @@ flowchart TD
     Empty -->|no| Window["runWithDeferredMissingEntries →"]
     Window --> PrepareAll["adapter.prepareBatch (Future.wait)"]
     PrepareAll --> Apply["SyncEventProcessor.apply per entry<br/>(cached prepared payload)"]
-    Apply --> Outcome{"outcome"}
+    Apply --> Outcome["act on its outcome<br/>(next diagram)"]
+    Outcome --> NextEntry["next entry in batch"]
+    NextEntry --> WindowClose{"batch drained?"}
+    WindowClose -->|no| Apply
+    WindowClose -->|yes| Emit["window closes → at most one<br/>onMissingEntriesDetected emission"]
+    Emit --> Tick
+```
+
+</details>
+
+Each entry's outcome decides what becomes of its queue row before the worker
+moves on:
+
+![Draining](diagrams/receive-path-6.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+flowchart LR
+  %% draw: {"focal":["Outcome"]}
+    Outcome{"outcome"}
     Outcome -->|applied| Commit["queue.commitApplied<br/>(status→applied, ledger row retained;<br/>marker advance if monotonic)"]
     Outcome -->|retriable/missingBase| Retry["scheduleRetry with backoff"]
     Outcome -->|decryptionPending| DecryptRetry["scheduleRetry (short backoff)"]
@@ -563,17 +584,13 @@ flowchart TD
     DescriptorRetry -->|no| PeriodicRetry
     DescriptorRetry -->|yes| Skip
     Outcome -->|permanentSkip| Skip["markSkipped"]
-  Outcome -->|undecodable| SkipU["markSkipped(undecodable)<br/>resurrected at queue start"]
+    Outcome -->|undecodable| SkipU["markSkipped(undecodable)<br/>resurrected at queue start"]
     Commit --> NextEntry["next entry in batch"]
     Retry --> NextEntry
     DecryptRetry --> NextEntry
     AttachmentRetry --> NextEntry
     PeriodicRetry --> NextEntry
     Skip --> NextEntry
-    NextEntry --> WindowClose{"batch drained?"}
-    WindowClose -->|no| Apply
-    WindowClose -->|yes| Emit["window closes → at most one<br/>onMissingEntriesDetected emission"]
-    Emit --> Tick
 ```
 
 </details>
@@ -661,7 +678,7 @@ queue. Loss is prevented by the claims above; the model checks this
 
 # Lifecycle
 
-![Lifecycle](diagrams/receive-path-6.svg)
+![Lifecycle](diagrams/receive-path-7.svg)
 
 <details>
 <summary>Mermaid source</summary>
@@ -716,7 +733,7 @@ the page:
   either: a paused subscription silences the listener, not the provider's
   own timer.
 
-  ![Observability and manual recovery](diagrams/receive-path-7.svg)
+  ![Observability and manual recovery](diagrams/receive-path-8.svg)
 
   <details>
   <summary>Mermaid source</summary>
@@ -782,7 +799,7 @@ refresh providers after disposal. The underlying queue depth emitter separately 
 mutation-driven depth snapshots; its bounded aggregate excludes applied history,
 while an explicit full statistics read also counts the applied ledger.
 
-![Observability and manual recovery](diagrams/receive-path-8.svg)
+![Observability and manual recovery](diagrams/receive-path-9.svg)
 
 <details>
 <summary>Mermaid source</summary>

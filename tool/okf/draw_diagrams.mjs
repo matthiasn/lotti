@@ -23,6 +23,7 @@
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { basename, dirname, join, relative } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { JSDOM } from 'jsdom';
 import ELK from 'elkjs/lib/elk.bundled.js';
 import { markdownFiles, mermaidBlocks } from './mermaid_blocks.mjs';
@@ -154,31 +155,45 @@ export function isCode(line) {
 
 const ENTITIES = { quot: '"', amp: '&', lt: '<', gt: '>', '#39': "'" };
 
-/// Mermaid's `#name;` / `#123;` escapes and the HTML entities a label may
-/// carry, decoded in one pass so `&amp;lt;` stays the text `&lt;`.
+/// Mermaid's escapes and the HTML entities a label may carry, decoded in one
+/// pass so `&amp;lt;` stays the text `&lt;`. Mermaid writes `#35;` in the
+/// source; its sequence parser hands it on as the placeholder `ﬂ°°35¶ß`.
 export function decode(text) {
-  return String(text ?? '').replace(/[#&](quot|amp|lt|gt|#39|\d+);/g, (m, name) => {
+  return String(text ?? '').replace(/ﬂ°°(\d+)¶ß|ﬂ°(\w+)¶ß|[#&](quot|amp|lt|gt|#39|\d+);/g, (m, code, named, name) => {
+    if (code) return String.fromCodePoint(Number(code));
+    if (named) return ENTITIES[named] ?? m;
     if (/^\d+$/.test(name)) return m[0] === '#' ? String.fromCodePoint(Number(name)) : m;
     if (m[0] === '#' && name !== 'quot') return m;
     return ENTITIES[name];
   });
 }
 
-/// [text] without html tags, stripped until none is left, so removing one
-/// cannot join the pieces of another.
+// The inline HTML Mermaid labels use. Anything else in angle brackets — a
+// placeholder such as `<entity>` — is text and is kept.
+const INLINE_TAGS = /<\/?(?:a|b|big|code|del|em|font|i|ins|mark|s|small|span|strong|sub|sup|u)(?:\s[^<>]*)?>/gi;
+
+/// [text] without inline html tags, stripped until none is left, so removing
+/// one cannot join the pieces of another.
 function stripTags(text) {
   let prev;
   do {
     prev = text;
-    text = text.replace(/<\/?[a-z][^>]*>/gi, '');
+    text = text.replace(INLINE_TAGS, '');
   } while (text !== prev);
   return text;
+}
+
+/// The width a zone needs for its one-line [title] heading, set from x+14.
+function headingRoom(title, kind) {
+  // The glyph table runs ~10% narrow for bold 12px text; a heading must not overrun.
+  return Math.ceil(textWidth(title, kind === 'state' ? 14 : 12, { bold: true, mono: isCode(title) }) * 1.12) + 28;
 }
 
 /// [raw] label as plain lines: html breaks and markdown newlines split it,
 /// markdown emphasis and backticks are dropped.
 export function labelLines(raw) {
-  return stripTags(decode(raw).replace(/<br\s*\/?>/gi, '\n').replace(/\\n/g, '\n'))
+  // Tags go before entities are decoded, so `&lt;b&gt;` stays text.
+  return decode(stripTags(String(raw ?? '').replace(/<br\s*\/?>/gi, '\n').replace(/\\n/g, '\n')))
     .replace(/\*\*|__|`/g, '')
     .split('\n')
     .map((l) => l.trim())
@@ -526,6 +541,10 @@ async function drawGraphIn(data, hints, kind, lr, wrapRows, compact = false) {
         children: kids,
         layoutOptions: {
           'elk.padding': `[top=${title ? 40 : 20},left=20,bottom=20,right=20]`,
+          // The heading is one line from x+14, so the zone is at least that wide.
+          // ELK reads a compound node's minimum transposed in a vertical layout.
+          'elk.nodeSize.constraints': 'MINIMUM_SIZE',
+          'elk.nodeSize.minimum': lr ? `(${headingRoom(title, kind)},20)` : `(20,${headingRoom(title, kind)})`,
           'elk.nodeLabels.placement': 'INSIDE V_TOP H_LEFT',
         },
       };
@@ -907,10 +926,7 @@ function drawSequence(db, hints) {
         `<line class="${cls}" x1="${fmt(x1)}" y1="${fmt(ay)}" x2="${fmt(x2)}" y2="${fmt(ay)}"${hd ? ` marker-end="url(#${hd})"` : ''}${both ? ' marker-start="url(#ah)"' : ''}/>` + numSvg);
       y = ay + 24;
     }
-    if (m.activate) {
-      if (!acts.has(m.to)) acts.set(m.to, []);
-      acts.get(m.to).push({ y: y - 24 });
-    }
+    // `->>+` also arrives as its own ACTIVE_START record, which opens the bar.
   }
   const bottom = y + 8;
   for (const [a, list] of acts) {
@@ -1022,12 +1038,43 @@ export async function drawSvg(code, { slug, title }) {
 }
 
 /// The nearest markdown heading above line [line] of [lines], or the file name.
+/// A `#` line inside a code fence is not a heading.
 function headingAbove(lines, line, file) {
-  for (let i = line - 1; i >= 0; i--) {
+  let heading = null;
+  let fence = null;
+  for (let i = 0; i < line; i++) {
+    const f = /^\s*(`{3,}|~{3,})/.exec(lines[i]);
+    if (fence) {
+      if (f && f[1][0] === fence[0] && f[1].length >= fence.length && /^\s*[`~]+\s*$/.test(lines[i])) fence = null;
+      continue;
+    }
+    if (f) {
+      fence = f[1];
+      continue;
+    }
     const h = /^#{1,6}\s+(.*?)\s*#*\s*$/.exec(lines[i]);
-    if (h) return h[1].replace(/[`*_]/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1');
+    if (h) heading = h[1];
   }
-  return basename(file, '.md').replace(/[-_]/g, ' ');
+  if (heading === null) return basename(file, '.md').replace(/[-_]/g, ' ');
+  return heading.replace(/[`*_]/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1');
+}
+
+/// [title] as markdown image alt text.
+function altText(title) {
+  return title.replace(/[\\[\]]/g, '\\$&');
+}
+
+/// The hash recorded by the drawing at [svgPath], or null when there is none
+/// or it is not a whole SVG document — a truncated file is redrawn.
+function recordedHash(svgPath) {
+  if (!existsSync(svgPath)) return null;
+  const text = readFileSync(svgPath, 'utf8');
+  try {
+    const root = new JSDOM(text, { contentType: 'image/svg+xml' }).window.document.documentElement;
+    return root.localName === 'svg' ? root.getAttribute('data-source-hash') : 'invalid';
+  } catch {
+    return 'invalid'; // not well-formed XML
+  }
 }
 
 /// Where the drawing of block [n] (1-based) of [file] lives.
@@ -1053,7 +1100,10 @@ function wrapperAbove(lines, fenceIndex) {
 export async function processFiles(files, { write = false, force = false, log = () => {} } = {}) {
   const problems = [];
   for (const file of files) {
-    const { blocks } = mermaidBlocks(file);
+    const { blocks, unclosed } = mermaidBlocks(file);
+    for (const u of unclosed) {
+      problems.push(`${file}:${u.line}: this fence is never closed, so no diagram below it can be drawn`);
+    }
     if (blocks.length === 0) continue;
     let lines = readFileSync(file, 'utf8').split('\n');
     let offset = 0;
@@ -1065,7 +1115,7 @@ export async function processFiles(files, { write = false, force = false, log = 
       const hash = sourceHash(b.code);
       const fence = b.line - 1 + offset;
       const wrapper = wrapperAbove(lines, fence);
-      const recorded = existsSync(svgPath) ? /data-source-hash="([0-9a-f]+)"/.exec(readFileSync(svgPath, 'utf8'))?.[1] : null;
+      const recorded = recordedHash(svgPath);
       const where = `${file}:${b.line}`;
       if (b.depth > 0) {
         problems.push(`${where}: a diagram inside a blockquote cannot be drawn — move it to the top level`);
@@ -1073,11 +1123,16 @@ export async function processFiles(files, { write = false, force = false, log = 
       }
       const title = drawHints(b.code).title ?? headingAbove(lines, fence, file);
       const stale = recorded !== hash;
-      const unwrapped = wrapper === null || wrapper.src !== src || wrapper.alt !== title;
+      const alt = altText(title);
+      const closeAt = b.end - 1 + offset; // closing fence, 0-based
+      const unwrapped = wrapper === null || wrapper.src !== src || wrapper.alt !== alt;
+      const unclosedDetails = wrapper !== null && (lines[closeAt + 1] !== '' || (lines[closeAt + 2] ?? '').trim() !== '</details>');
       if (!write) {
         if (recorded === null) problems.push(`${where}: no drawing at ${svgPath}`);
+        else if (recorded === 'invalid') problems.push(`${where}: ${svgPath} is not a whole SVG document`);
         else if (stale) problems.push(`${where}: ${svgPath} was drawn from an older version of this block`);
-        if (unwrapped) problems.push(`${where}: the block is not wrapped as ![${title}](${src}) + <details>`);
+        if (unwrapped) problems.push(`${where}: the block is not wrapped as ![${alt}](${src}) + <details>`);
+        else if (unclosedDetails) problems.push(`${where}: the <details> around this block is not closed after its fence`);
         continue;
       }
       if (stale || force) {
@@ -1092,10 +1147,14 @@ export async function processFiles(files, { write = false, force = false, log = 
           continue;
         }
       }
+      const indent = /^ */.exec(lines[fence])[0];
+      if (wrapper && unclosedDetails) {
+        lines.splice(closeAt + 1, 0, '', `${indent}</details>`);
+        offset += 2;
+        changed = true;
+      }
       if (unwrapped) {
-        const indent = /^ */.exec(lines[fence])[0];
-        const wrapperLines = [`![${title}](${src})`, '', '<details>', SUMMARY, ''].map((l) => (l ? indent + l : l));
-        const closeAt = b.end - 1 + offset; // closing fence, 0-based
+        const wrapperLines = [`![${alt}](${src})`, '', '<details>', SUMMARY, ''].map((l) => (l ? indent + l : l));
         if (wrapper) {
           lines.splice(wrapper.start, 1, wrapperLines[0]);
         } else {
@@ -1121,12 +1180,12 @@ export function filesUnder(roots) {
   return roots.flatMap((r) => markdownFiles(r));
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = process.argv.slice(2);
   const write = !args.includes('--check');
   const force = args.includes('--force');
   const roots = args.filter((a) => !a.startsWith('--'));
-  const repo = join(dirname(new URL(import.meta.url).pathname), '..', '..');
+  const repo = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
   const targets = roots.length ? roots : DRAWN_ROOTS.map((r) => join(repo, r));
   const problems = await processFiles(filesUnder(targets), { write, force, log: (s) => console.log(s) });
   for (const p of problems) console.error(p);
