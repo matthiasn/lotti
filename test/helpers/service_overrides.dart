@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/database/database.dart';
+import 'package:lotti/database/fts5_db.dart';
 import 'package:lotti/database/maintenance.dart';
 import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/database/sync_db.dart';
@@ -29,6 +30,9 @@ final _generated = Expando<bool>('getItServiceOverride');
 /// and an unregistered service fails the same way a getIt lookup did.
 List<Override> getItServiceOverrides() => [
   for (final override in <Override>[
+    fts5DbProvider.overrideWith(
+      (ref) => getIt.isRegistered<Fts5Db>() ? getIt<Fts5Db>() : null,
+    ),
     journalDbProvider.overrideWith((ref) => _fromGetIt<JournalDb>()),
     onDeviceEmbeddingRepositoryProvider.overrideWith(
       (ref) => getIt.isRegistered<OnDeviceEmbeddingRepository>()

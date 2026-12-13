@@ -99,12 +99,13 @@ class PersonTaskActions {
 
     Task? created;
     try {
-      created = await createTask(
-        domainLogger: logger,
-        title: title,
-        categoryId: categoryId,
-        inheritContextFrom: relationshipId,
-      );
+      created = await ref
+          .read(taskCreatorProvider)
+          .createTask(
+            title: title,
+            categoryId: categoryId,
+            inheritContextFrom: relationshipId,
+          );
     } catch (error, stackTrace) {
       logger.error(
         LogDomain.general,

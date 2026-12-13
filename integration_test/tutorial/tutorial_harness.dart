@@ -752,6 +752,8 @@ class TutorialAppHarness {
     // agent runtime (templates, wake orchestrator, subscriptions) must run
     // so the task agent proposes a title + checklist after transcription.
     aiConfigRepositoryProvider.overrideWithValue(aiConfigRepository),
+    entitiesCacheServiceProvider.overrideWithValue(entitiesCacheService),
+    fts5DbProvider.overrideWithValue(getIt<Fts5Db>()),
     journalDbProvider.overrideWithValue(journalDb),
     loggingServiceProvider.overrideWithValue(getIt<LoggingService>()),
     loginStateStreamProvider.overrideWith(

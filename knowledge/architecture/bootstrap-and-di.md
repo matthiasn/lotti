@@ -5,9 +5,13 @@ description: How the app starts, which singletons GetIt owns, and why registrati
 resource: ../../lib/get_it.dart
 tags: [architecture, startup, dependency-injection, get-it, riverpod]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-10-04T12:00:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-12T23:01:00Z }
 stale_after: 2027-01-11
 sources:
+  - id: task-creator
+    resource: ../../lib/features/journal/create/create_entry.dart
+    title: Profile-scoped task creation
+    last_modified: 2026-12-13
   - id: app-bootstrap
     resource: ../../lib/app_bootstrap.dart
     title: Per-generation service registration
@@ -100,6 +104,20 @@ ProviderScope(
 );
 ```
 
+## Task creation across a profile switch
+
+`taskCreatorProvider` builds a `TaskCreator` for the current scope. It watches
+the journal database, persistence, category cache, project repository, optional
+full-text index and logger. The menu, journal, project, relationship and task
+actions obtain the creator before writing. A pending creation therefore keeps
+the same collaborators through project linking, cleanup and title indexing.
+The profile owns their disposal. A guest without an index skips indexing.
+
+The journal's `EntryCreationService` checks that its scope is still mounted
+after persistence, before assigning the category agent or opening the task.
+The next profile gets its own creator and cannot receive the previous task's
+title in its search index.
+
 # Where getIt may be read
 
 GetIt is the composition root's tool: `lib/get_it.dart` with its parts
@@ -110,9 +128,8 @@ dependency that does not show in the constructor and that no `ProviderScope`
 override can reach. Widgets and controllers watch a provider; plain services take
 what they need as constructor arguments.
 
-The codebase does not meet that yet. Roughly nine hundred lookups and 170
-`getIt.isRegistered` checks sit outside the composition root, most of the latter
-being test seams ("use the logger if one is wired"). `tool/di/validate.dart`
+The remaining lookups and `getIt.isRegistered` checks outside the composition
+root are listed in the baseline. `tool/di/validate.dart`
 ratchets both counts per file against `tool/di/baseline.json`. It counts on the
 Dart token stream, so a lookup mentioned in a comment or a string literal never
 counts. CI runs it in the

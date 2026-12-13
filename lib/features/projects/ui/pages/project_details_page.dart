@@ -42,9 +42,8 @@ typedef ProjectByIdResolver = Future<ProjectEntry?> Function(String projectId);
 /// Injectable task-creation seam used by the project detail action.
 final projectTaskCreatorProvider = Provider<ProjectTaskCreator>(
   (ref) {
-    final domainLogger = ref.watch(domainLoggerProvider);
-    return (projectId) =>
-        createTask(domainLogger: domainLogger, projectId: projectId);
+    final creator = ref.watch(taskCreatorProvider);
+    return (projectId) => creator.createTask(projectId: projectId);
   },
   name: 'projectTaskCreatorProvider',
 );

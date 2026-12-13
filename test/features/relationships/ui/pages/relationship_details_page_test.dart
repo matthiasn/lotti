@@ -45,7 +45,6 @@ import 'package:lotti/features/relationships/ui/widgets/relationship_chat_pane.d
 import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/speech/state/recording_session.dart';
 import 'package:lotti/get_it.dart';
-import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/project_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/db_notification.dart';
@@ -2317,9 +2316,6 @@ void main() {
         mockPersistence = MockPersistenceLogic();
         mockProjects = MockProjectRepository();
         mockTaskAgents = MockTaskAgentService();
-        getIt
-          ..registerSingleton<PersistenceLogic>(mockPersistence)
-          ..registerSingleton<ProjectRepository>(mockProjects);
 
         // This person lives in a category; a task created here inherits it.
         when(
@@ -2347,10 +2343,11 @@ void main() {
         ).thenAnswer((_) async => true);
       });
 
-      tearDown(() async {
-        await getIt.unregister<PersistenceLogic>();
-        await getIt.unregister<ProjectRepository>();
-      });
+      List<Override> creationOverrides() => [
+        persistenceLogicProvider.overrideWithValue(mockPersistence),
+        projectRepositoryProvider.overrideWithValue(mockProjects),
+        taskAgentServiceProvider.overrideWithValue(mockTaskAgents),
+      ];
 
       /// Answers the task write with [result], ignoring what it was asked.
       void stubWrite(Task? result) {
@@ -2394,11 +2391,7 @@ void main() {
         String query = 'Buy flowers',
       }) async {
         await tester.pumpWidget(
-          buildPage(
-            overrides: [
-              taskAgentServiceProvider.overrideWithValue(mockTaskAgents),
-            ],
-          ),
+          buildPage(overrides: creationOverrides()),
         );
         await tester.pumpAndSettle();
         await addFromMenu(tester, 'task');
@@ -2618,11 +2611,7 @@ void main() {
         ).thenAnswer((_) => write.future);
 
         await tester.pumpWidget(
-          buildPage(
-            overrides: [
-              taskAgentServiceProvider.overrideWithValue(mockTaskAgents),
-            ],
-          ),
+          buildPage(overrides: creationOverrides()),
         );
         await tester.pumpAndSettle();
         await addFromMenu(tester, 'task');
@@ -2669,11 +2658,7 @@ void main() {
         ).thenThrow(Exception('database unavailable'));
 
         await tester.pumpWidget(
-          buildPage(
-            overrides: [
-              taskAgentServiceProvider.overrideWithValue(mockTaskAgents),
-            ],
-          ),
+          buildPage(overrides: creationOverrides()),
         );
         await tester.pumpAndSettle();
         await addFromMenu(tester, 'task');

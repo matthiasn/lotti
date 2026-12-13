@@ -270,15 +270,16 @@ Future<void> _defaultCreateTaskPressed(
   final context = ref.context;
   Task? task;
   try {
-    task = await createTask(
-      domainLogger: logger,
-      categoryId: filterContext.categoryId,
-      projectId: filterContext.projectId,
-      labelIds: filterContext.labelIds.isEmpty
-          ? null
-          : filterContext.labelIds.toList(growable: false),
-      status: filterContext.status,
-    );
+    task = await ref
+        .read(taskCreatorProvider)
+        .createTask(
+          categoryId: filterContext.categoryId,
+          projectId: filterContext.projectId,
+          labelIds: filterContext.labelIds.isEmpty
+              ? null
+              : filterContext.labelIds.toList(growable: false),
+          status: filterContext.status,
+        );
   } catch (error, stackTrace) {
     logger.error(
       LogDomain.tasks,

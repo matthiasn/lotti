@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/entity_definitions.dart';
@@ -14,6 +15,7 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/services/geolocation_service.dart';
 import 'package:lotti/logic/services/metadata_service.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/services/entities_cache_service.dart';
@@ -27,6 +29,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../../helpers/fallbacks.dart';
 import '../../../helpers/path_provider.dart';
+import '../../../helpers/service_overrides.dart';
 import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
 import '../../../widget_test_utils.dart';
@@ -56,6 +59,20 @@ void main() {
     late SettingsDb settingsDb;
     late JournalDb journalDb;
     late MockDomainLogger logger;
+    late TaskCreator creator;
+
+    TaskCreator buildCreator() {
+      final scope = ProviderContainer(
+        overrides: withServiceOverrides([
+          domainLoggerProvider.overrideWithValue(logger),
+          entitiesCacheServiceProvider.overrideWithValue(
+            getIt<EntitiesCacheService>(),
+          ),
+        ]),
+      );
+      addTearDown(scope.dispose);
+      return scope.read(taskCreatorProvider);
+    }
 
     // Per-test fresh databases + GetIt registrations: no state accumulates
     // across tests, so no test can depend on entries created by another.
@@ -113,6 +130,7 @@ void main() {
             ..registerSingleton<PersistenceLogic>(buildPersistenceLogic());
         },
       );
+      creator = buildCreator();
     });
 
     tearDown(() async {
@@ -203,8 +221,7 @@ void main() {
       );
       when(() => mockCache.getCategoryById(categoryId)).thenReturn(category);
 
-      final task = await createTask(
-        domainLogger: logger,
+      final task = await creator.createTask(
         categoryId: categoryId,
       );
 
@@ -230,8 +247,7 @@ void main() {
         );
         when(() => mockCache.getCategoryById(categoryId)).thenReturn(category);
 
-        final task = await createTask(
-          domainLogger: logger,
+        final task = await creator.createTask(
           categoryId: categoryId,
         );
 
@@ -241,7 +257,7 @@ void main() {
     );
 
     test('createTask has null profileId when no categoryId', () async {
-      final task = await createTask(domainLogger: logger);
+      final task = await creator.createTask();
       expect(task, isNotNull);
       expect(task!.data.profileId, isNull);
     });
@@ -268,8 +284,7 @@ void main() {
         );
         when(() => mockCache.getCategoryById(categoryId)).thenReturn(category);
 
-        final task = await createTask(
-          domainLogger: logger,
+        final task = await creator.createTask(
           categoryId: categoryId,
         );
         expect(task, isNotNull);
@@ -312,7 +327,7 @@ void main() {
     test(
       'autoAssignCategoryAgentWith does nothing when no categoryId',
       () async {
-        final task = await createTask(domainLogger: logger);
+        final task = await creator.createTask();
         expect(task, isNotNull);
 
         final mockService = MockTaskAgentService();
@@ -350,8 +365,7 @@ void main() {
         );
         when(() => mockCache.getCategoryById(categoryId)).thenReturn(category);
 
-        final task = await createTask(
-          domainLogger: logger,
+        final task = await creator.createTask(
           categoryId: categoryId,
         );
         expect(task, isNotNull);
@@ -393,8 +407,7 @@ void main() {
         );
         when(() => mockCache.getCategoryById(categoryId)).thenReturn(category);
 
-        final task = await createTask(
-          domainLogger: logger,
+        final task = await creator.createTask(
           categoryId: categoryId,
         );
         expect(task, isNotNull);
@@ -451,8 +464,7 @@ void main() {
         );
         when(() => mockCache.getCategoryById(categoryId)).thenReturn(category);
 
-        final task = await createTask(
-          domainLogger: logger,
+        final task = await creator.createTask(
           categoryId: categoryId,
         );
         expect(task, isNotNull);

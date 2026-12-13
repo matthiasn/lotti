@@ -18,6 +18,7 @@ import 'package:lotti/features/tasks/ui/utils.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
+import 'package:lotti/logic/repositories/project_repository.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/editor_state_service.dart';
 import 'package:lotti/services/entities_cache_service.dart';
@@ -1668,6 +1669,9 @@ void main() {
           WidgetTestBench(
             overrides: [
               createEntryControllerOverride(current),
+              projectRepositoryProvider.overrideWithValue(
+                MockProjectRepository(),
+              ),
               // The create path fires the same category-agent assignment the
               // card's create flow does; stubbed so the fire-and-forget call
               // cannot reach a real AgentDatabase.

@@ -22,6 +22,7 @@ import 'package:lotti/features/relationships/state/person_capture_providers.dart
 import 'package:lotti/features/relationships/state/relationship_agent_providers.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
+import 'package:lotti/logic/repositories/project_repository.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/entities_cache_service.dart';
@@ -164,6 +165,9 @@ void main() {
         ),
         domainLoggerProvider.overrideWithValue(MockDomainLogger()),
         persistenceLogicProvider.overrideWithValue(persistence),
+        projectRepositoryProvider.overrideWithValue(MockProjectRepository()),
+        fts5DbProvider.overrideWithValue(null),
+        entitiesCacheServiceProvider.overrideWithValue(cache),
         relationshipRepositoryProvider.overrideWithValue(relationships),
         personTimelineRepositoryProvider.overrideWithValue(timeline),
         taskAgentServiceProvider.overrideWithValue(MockTaskAgentService()),

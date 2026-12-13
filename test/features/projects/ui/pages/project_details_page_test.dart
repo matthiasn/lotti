@@ -39,6 +39,7 @@ import 'package:lotti/features/projects/ui/widgets/project_recommendations_panel
 import 'package:lotti/features/projects/ui/widgets/project_tasks_panel.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/repositories/project_repository.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/widgets/ui/error_state_widget.dart';
@@ -383,11 +384,15 @@ void main() {
       'default task creator uses the project-scoped creation path',
       () async {
         final mockRepository = MockProjectRepository();
-        getIt.registerSingleton<ProjectRepository>(mockRepository);
         when(
           () => mockRepository.getProjectById(_projectId),
         ).thenAnswer((_) async => null);
-        final container = ProviderContainer(overrides: getItServiceOverrides());
+        final container = ProviderContainer(
+          overrides: withServiceOverrides([
+            projectRepositoryProvider.overrideWithValue(mockRepository),
+            persistenceLogicProvider.overrideWithValue(MockPersistenceLogic()),
+          ]),
+        );
         addTearDown(container.dispose);
 
         final created = await container.read(projectTaskCreatorProvider)(

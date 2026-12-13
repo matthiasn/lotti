@@ -6,13 +6,22 @@ import 'package:lotti/beamer/desktop_menu.dart';
 import 'package:lotti/features/keyboard/domain/app_command.dart';
 import 'package:lotti/features/keyboard/domain/app_command_handler.dart';
 import 'package:lotti/features/keyboard/ui/app_command_host.dart';
+import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations.dart';
+import 'package:lotti/logic/repositories/project_repository.dart';
+import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/themes/legacy_material_bridge.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 
+import '../helpers/fallbacks.dart';
+import '../mocks/mocks.dart';
 import '../widget_test_utils.dart';
 
 void main() {
+  setUpAll(registerAllFallbackValues);
+
   group('DesktopMenuWrapper', () {
     // The zoom callbacks the wrapper holds are the closures that get wired
     // into the macOS View-menu `onSelected` handlers. PlatformMenuBar items
@@ -118,6 +127,64 @@ void main() {
               isNotNull,
               reason: 'The desktop menu must not shadow app-level delegates',
             );
+          } finally {
+            debugDefaultTargetPlatformOverride = null;
+          }
+        },
+      );
+
+      testWidgets(
+        'File menu creates a linked task in the current scope without a command host',
+        (tester) async {
+          const id = '123e4567-e89b-12d3-a456-426614174000';
+          final nav = MockNavService();
+          when(() => nav.beamerDelegates).thenReturn([]);
+          when(() => nav.index).thenReturn(0);
+          when(nav.getSavedRoute).thenAnswer((_) async => '/journal/$id');
+          await setUpTestGetIt(
+            additionalSetup: () => getIt.registerSingleton<NavService>(nav),
+          );
+          addTearDown(tearDownTestGetIt);
+          final persistence = MockPersistenceLogic();
+          when(
+            () => persistence.createTaskEntry(
+              data: any(named: 'data'),
+              entryText: any(named: 'entryText'),
+              linkedId: id,
+            ),
+          ).thenAnswer((_) async => null);
+          debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+          try {
+            await tester.pumpWidget(
+              makeTestableWidget(
+                const DesktopMenuWrapper(child: SizedBox.shrink()),
+                overrides: [
+                  persistenceLogicProvider.overrideWithValue(persistence),
+                  projectRepositoryProvider.overrideWithValue(
+                    MockProjectRepository(),
+                  ),
+                ],
+              ),
+            );
+            await tester.pump();
+            final bar = tester.widget<PlatformMenuBar>(
+              find.byType(PlatformMenuBar),
+            );
+            final file = bar.menus.whereType<PlatformMenu>().singleWhere(
+              (menu) => menu.label == 'File',
+            );
+            final create = file.menus.whereType<PlatformMenu>().single;
+            create.menus
+                .singleWhere((item) => item.label == 'Task')
+                .onSelected!();
+            await tester.pump();
+            verify(
+              () => persistence.createTaskEntry(
+                data: any(named: 'data'),
+                entryText: any(named: 'entryText'),
+                linkedId: id,
+              ),
+            ).called(1);
           } finally {
             debugDefaultTargetPlatformOverride = null;
           }

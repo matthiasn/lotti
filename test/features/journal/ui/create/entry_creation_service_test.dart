@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -41,6 +42,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:record/record.dart' show Amplitude;
 
+import '../../../../helpers/entity_factories.dart';
 import '../../../../helpers/fallbacks.dart';
 import '../../../../helpers/path_provider.dart';
 import '../../../../helpers/service_overrides.dart';
@@ -310,9 +312,35 @@ void main() {
         );
       });
 
+      test('a disposed profile cannot navigate after a task write', () async {
+        final pending = Completer<Task?>();
+        final persistence = MockPersistenceLogic();
+        when(
+          () => persistence.createTaskEntry(
+            data: any(named: 'data'),
+            entryText: any(named: 'entryText'),
+          ),
+        ).thenAnswer((_) => pending.future);
+        final scope = ProviderContainer(
+          overrides: withServiceOverrides([
+            persistenceLogicProvider.overrideWithValue(persistence),
+            taskAgentServiceProvider.overrideWithValue(mockTaskAgentService),
+          ]),
+        );
+        final write = scope
+            .read(entryCreationServiceProvider)
+            .createTaskAndOpen();
+        scope.dispose();
+        final saved = TestTaskFactory.create(id: 'old-task');
+        pending.complete(saved);
+        expect(await write, same(saved));
+        verifyNever(() => mockNavService.beamToNamed(any()));
+        verifyZeroInteractions(mockTaskAgentService);
+      });
+
       test('a failed creation opens nothing and assigns no agent', () async {
-        // Swap the real persistence for one that refuses the task; the
-        // service reads it through GetIt at call time.
+        // The global generation still has working persistence. Only this
+        // profile refuses the task.
         final failing = MockPersistenceLogic();
         when(
           () => failing.createTaskEntry(
@@ -322,16 +350,16 @@ void main() {
             categoryId: any(named: 'categoryId'),
           ),
         ).thenAnswer((_) async => null);
-        final real = getIt<PersistenceLogic>();
-        await getIt.unregister<PersistenceLogic>();
-        getIt.registerSingleton<PersistenceLogic>(failing);
-        addTearDown(() {
-          getIt
-            ..unregister<PersistenceLogic>()
-            ..registerSingleton<PersistenceLogic>(real);
-        });
-
-        final task = await service.createTaskAndOpen();
+        final scope = ProviderContainer(
+          overrides: withServiceOverrides([
+            persistenceLogicProvider.overrideWithValue(failing),
+            taskAgentServiceProvider.overrideWithValue(mockTaskAgentService),
+          ]),
+        );
+        addTearDown(scope.dispose);
+        final task = await scope
+            .read(entryCreationServiceProvider)
+            .createTaskAndOpen();
 
         expect(task, isNull);
         verifyNever(() => mockNavService.beamToNamed(any()));
