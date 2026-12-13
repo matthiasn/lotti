@@ -48,8 +48,14 @@ The sealed `DashboardItem` has **five** variants, and `DashboardWidget` switches
 each to exactly one chart widget. Adding a chart type means extending that
 matrix, not the page.
 
+![Item rendering is a matrix](diagrams/dashboards-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Sw"]}
   Def["DashboardDefinition<br/>an EntityDefinition variant"] --> Items["ordered List of DashboardItem"]
   Items --> Sw{"DashboardWidget<br/>switch on the sealed variant"}
 
@@ -65,6 +71,8 @@ flowchart LR
   W --> Read
   B --> Read
 ```
+
+</details>
 
 Each chart is keyed by **item identity, not range**. The charts keep their last
 data across a range change, so the `State` has to follow the item; without
@@ -144,6 +152,11 @@ after — and, until the user next goes to bed, today's bar holds only the
 post-midnight portion, so "last night" reads short by exactly the time they were
 asleep before midnight. Every day, all day.
 
+![Which day a health sample belongs to](diagrams/dashboards-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
   subgraph Night["one night: 23:12 → 06:42"]
@@ -155,6 +168,8 @@ flowchart LR
   H -->|end day| D16b["Mar 16: 450 min"]
   T -->|end day| D16b
 ```
+
+</details>
 
 Attributing to the end day matches Apple Health and the question a sleep chart
 is read to answer. A daytime nap is unaffected — it starts and ends the same

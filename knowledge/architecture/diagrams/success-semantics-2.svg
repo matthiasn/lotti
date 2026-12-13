@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1216 1184" width="1216" height="1184" role="img" aria-labelledby="success-semantics-2-title success-semantics-2-desc" data-source-hash="4cabf565a69cb698">
+<title id="success-semantics-2-title">Status</title>
+<desc id="success-semantics-2-desc">Flowchart covering coverage below minimum?, insufficientData, target date passed?, satisfied?, achieved, offTrack and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="1216" height="1184" rx="10"/>
+<path class="edge" d="M110,68 L110,176" marker-end="url(#ah)"/>
+<path class="edge" d="M194,68 L194,144 Q194,152 202,152 L312,152 Q320,152 320,160 L320,176" marker-end="url(#ah)"/>
+<path class="edge" d="M287,220 L287,338.7" marker-end="url(#ah)"/>
+<path class="edge" d="M265,382.7 L265,400 Q265,408 257,408 L197,408 Q189,408 189,416 L189,496" marker-end="url(#ah)"/>
+<path class="edge" d="M309,382.7 L309,469 Q309,472 312,472 L312,472 Q315,472 315,475 L315,496" marker-end="url(#ah)"/>
+<path class="edge" d="M353,220 L353,296 Q353,304 361,304 L459,304 Q467,304 467,312 L467,328" marker-end="url(#ah)"/>
+<path class="edge" d="M437,388 L437,496" marker-end="url(#ah)"/>
+<path class="edge" d="M497,388 L497,464 Q497,472 505,472 L587,472 Q595,472 595,480 L595,496" marker-end="url(#ah)"/>
+<path class="edge" d="M566,540 L566,648" marker-end="url(#ah)"/>
+<path class="edge" d="M624,540 L624,616 Q624,624 632,624 L726,624 Q734,624 734,632 L734,648" marker-end="url(#ah)"/>
+<path class="edge" d="M703,692 L703,800" marker-end="url(#ah)"/>
+<path class="edge" d="M765,692 L765,768 Q765,776 773,776 L865,776 Q873,776 873,784 L873,800" marker-end="url(#ah)"/>
+<path class="edge" d="M842,844 L842,952" marker-end="url(#ah)"/>
+<path class="edge" d="M904,844 L904,920 Q904,928 912,928 L1002,928 Q1010,928 1010,936 L1010,952" marker-end="url(#ah)"/>
+<path class="edge" d="M976,1012 L976,1120" marker-end="url(#ah)"/>
+<path class="edge" d="M1044,1012 L1044,1088 Q1044,1096 1052,1096 L1114,1096 Q1122,1096 1122,1104 L1122,1120" marker-end="url(#ah)"/>
+<rect class="mask" x="72" y="112" width="32" height="20" rx="3"/><text class="label" x="88" y="125.2" text-anchor="middle">yes</text>
+<rect class="mask" x="201" y="112" width="24" height="20" rx="3"/><text class="label" x="213" y="125.2" text-anchor="middle">no</text>
+<rect class="mask" x="249" y="264" width="32" height="20" rx="3"/><text class="label" x="265" y="277.2" text-anchor="middle">yes</text>
+<rect class="mask" x="151" y="432" width="32" height="20" rx="3"/><text class="label" x="167" y="445.2" text-anchor="middle">yes</text>
+<rect class="mask" x="279" y="432" width="24" height="20" rx="3"/><text class="label" x="291" y="445.2" text-anchor="middle">no</text>
+<rect class="mask" x="360" y="264" width="24" height="20" rx="3"/><text class="label" x="372" y="277.2" text-anchor="middle">no</text>
+<rect class="mask" x="399" y="432" width="32" height="20" rx="3"/><text class="label" x="415" y="445.2" text-anchor="middle">yes</text>
+<rect class="mask" x="467" y="432" width="24" height="20" rx="3"/><text class="label" x="479" y="445.2" text-anchor="middle">no</text>
+<rect class="mask" x="528" y="584" width="32" height="20" rx="3"/><text class="label" x="544" y="597.2" text-anchor="middle">yes</text>
+<rect class="mask" x="631" y="584" width="24" height="20" rx="3"/><text class="label" x="643" y="597.2" text-anchor="middle">no</text>
+<rect class="mask" x="665" y="736" width="32" height="20" rx="3"/><text class="label" x="681" y="749.2" text-anchor="middle">yes</text>
+<rect class="mask" x="772" y="736" width="24" height="20" rx="3"/><text class="label" x="784" y="749.2" text-anchor="middle">no</text>
+<rect class="mask" x="804" y="888" width="32" height="20" rx="3"/><text class="label" x="820" y="901.2" text-anchor="middle">yes</text>
+<rect class="mask" x="911" y="888" width="24" height="20" rx="3"/><text class="label" x="923" y="901.2" text-anchor="middle">no</text>
+<rect class="mask" x="938" y="1056" width="32" height="20" rx="3"/><text class="label" x="954" y="1069.2" text-anchor="middle">yes</text>
+<rect class="mask" x="1051" y="1056" width="24" height="20" rx="3"/><text class="label" x="1063" y="1069.2" text-anchor="middle">no</text>
+<path class="node" d="M46,24 L258,24 L278,46 L258,68 L46,68 L26,46 z"/><text class="name" x="152" y="49.8" text-anchor="middle">coverage below minimum?</text>
+<rect class="node" x="24" y="176" width="172" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="110" y="199.8" text-anchor="middle">insufficientData</text>
+<path class="node" d="M240,176 L400,176 L420,198 L400,220 L240,220 L220,198 z"/><text class="name" x="320" y="201.8" text-anchor="middle">target date passed?</text>
+<path class="node" d="M241,338.7 L333,338.7 L353,360.7 L333,382.7 L241,382.7 L221,360.7 z"/><text class="name" x="287" y="364.5" text-anchor="middle">satisfied?</text>
+<rect class="node" x="139" y="496" width="100" height="40" rx="6"/><text class="name" x="189" y="519.8" text-anchor="middle">achieved</text>
+<rect class="node" x="263" y="496" width="104" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="315" y="519.8" text-anchor="middle">offTrack</text>
+<path class="node" d="M397,328 L537,328 L557,358 L537,388 L397,388 L377,358 z"/><text class="name" x="467" y="353.8" text-anchor="middle">satisfied, ratio 1,</text><text class="sub" x="467" y="370.7" text-anchor="middle">or on track by trend?</text>
+<rect class="node" x="391" y="496" width="92" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="437" y="519.8" text-anchor="middle">onTrack</text>
+<path class="node" d="M527,496 L663,496 L683,518 L663,540 L527,540 L507,518 z"/><text class="name" x="595" y="521.8" text-anchor="middle">pace infeasible?</text>
+<rect class="node" x="514" y="648" width="104" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="566" y="671.8" text-anchor="middle">offTrack</text>
+<path class="node" d="M662,648 L806,648 L826,670 L806,692 L662,692 L642,670 z"/><text class="name" x="734" y="673.8" text-anchor="middle">short-term s ≥ 1?</text>
+<rect class="node" x="649" y="800" width="108" height="40" rx="6"/><text class="name" x="703" y="823.8" text-anchor="middle">recovering</text>
+<path class="node" d="M801,800 L945,800 L965,822 L945,844 L801,844 L781,822 z"/><text class="name" x="873" y="825.8" text-anchor="middle">ratio ≥ threshold?</text>
+<rect class="node" x="800" y="952" width="84" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="842" y="975.8" text-anchor="middle">atRisk</text>
+<path class="node" d="M928,952 L1092,952 L1112,982 L1092,1012 L928,1012 L908,982 z"/><text class="name" x="1010" y="977.8" text-anchor="middle">leading bad streak ≥</text><text class="sub" x="1010" y="994.7" text-anchor="middle">grace periods?</text>
+<rect class="node" x="924" y="1120" width="104" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="976" y="1143.8" text-anchor="middle">offTrack</text>
+<rect class="node" x="1052" y="1120" width="140" height="40" rx="6"/><text class="name" x="1122" y="1143.8" text-anchor="middle">atRisk — grace</text>
+</svg>

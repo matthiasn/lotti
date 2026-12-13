@@ -116,6 +116,11 @@ of it until it is versioned and sent — by Add Device, and by
 
 # Sending
 
+![Sending](diagrams/embedding-vector-sync-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant P as EmbeddingProcessor
@@ -133,6 +138,8 @@ sequenceDiagram
   M->>M: upload gzipped file, then the text event
   M->>M: delete the file
 ```
+
+</details>
 
 - **Nothing is shared** before the pipeline attaches, without a host — and then the version is stored without a clock, to
   be shared later — or when the vectors came from sync: storing a received
@@ -159,8 +166,14 @@ attached, on a device that will run it, is retried too. Once the sink returns,
 the receipt is recorded, with those of the versions the message covers,
 whatever the outcome; a sink failure records none.
 
+![Receiving](diagrams/embedding-vector-sync-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Held"]}
   [*] --> Merged: a version arrives (or a held one is re-checked)
   Merged --> Dropped: equal to or dominated by the stored or held one
   Merged --> KeptStored: concurrent, the stored one wins, takes the merged clock
@@ -174,6 +187,8 @@ stateDiagram-v2
   Candidate --> Held: text not here yet
   Held --> Merged: entry, report or label applied, the queue drained, or the pipeline attached
 ```
+
+</details>
 
 - **The text both sides hash is built the same way on every device.** A
   task's text names its labels — private ones too, whatever the device's
@@ -276,8 +291,14 @@ that finds embeddings on and the model downloaded:
   vector store still describes, and retiring those would remove the vectors
   from every device.
 
+![Reconciling at start](diagrams/embedding-vector-sync-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["R"]}
   R[live register of this model] --> T{report?}
   T -- no --> E{entry row here?}
   E -- no --> L[left alone]
@@ -289,6 +310,8 @@ flowchart TD
   K -- yes --> X[retireAgentReport: tombstone]
   K -- no --> L
 ```
+
+</details>
 
 # Sharing what was stored unshared
 

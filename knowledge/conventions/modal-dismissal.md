@@ -117,8 +117,14 @@ stands aside and the key carries on as before. A binding nearer the focus
 still wins. For example, the filter modals map Escape on a sub-page to "back
 one page".
 
+![How Escape reaches a modal](diagrams/modal-dismissal-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["S"]}
     K[Escape pressed] --> N{An Escape binding<br/>nearer the focus?}
     N -->|yes, e.g. a sub-page back| B[that binding handles it]
     N -->|no| S{ModalEscapeScope<br/>in this route?}
@@ -133,6 +139,8 @@ flowchart TD
     F -->|route's own| P
     F -->|a Scaffold's, disabled| X[nothing happens]
 ```
+
+</details>
 
 An overlay drawn inside the page has no route, so nothing in it holds focus.
 `OverlayEscapeScope` takes focus when the overlay becomes active, answers

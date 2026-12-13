@@ -105,6 +105,11 @@ read. A version landing in between, by sync or another writer, is built on
 again rather than replaced
 ([ADR 0103](../../../docs/adr/0103-task-fields-are-changed-on-the-stored-row.md)).
 
+![Writing a task's fields](diagrams/data-model-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant W as "Screen / tool / triage"
@@ -120,6 +125,8 @@ sequenceDiagram
   end
   DB-->>W: the task as stored (null when missing or failed)
 ```
+
+</details>
 
 - **The screen** sets one field per write — status, priority, language,
   cover art — and `EntryController.save` only the title, estimate and due
@@ -180,8 +187,14 @@ on wide — with the same surface colour inside the subtle frame in light and da
 
 # Progress is computed from linked work
 
+![Progress is computed from linked work](diagrams/data-model-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Union"]}
   TaskId["Task ID"] --> Batch["TaskProgressRepository batch queue"]
   Batch --> DB["JournalDb.getTaskEstimatesByIds + getBulkLinkedTimeSpans"]
   DB --> Ranges["Build time ranges"]
@@ -189,6 +202,8 @@ flowchart TD
   Union --> State["TaskProgressState(progress, estimate)"]
   State --> UI["Compact progress / detail widgets"]
 ```
+
+</details>
 
 `TaskProgressRepository` batches progress requests across tasks and computes the
 estimate, the time ranges of linked work, and the **union** duration of

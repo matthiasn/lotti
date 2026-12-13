@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 936 744" width="936" height="744" role="img" aria-labelledby="habits-3-title habits-3-desc" data-source-hash="37795d6f2def73c4">
+<title id="habits-3-title">Completion refresh lifecycle</title>
+<desc id="habits-3-desc">State machine covering Idle, Debouncing, Reading, ReadingAgain, Disposed.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="936" height="744" rx="10"/>
+<path class="edge" d="M384,40 L384,84" marker-end="url(#ah)"/>
+<path class="edge" d="M365,124 L365,136 Q365,144 357,144 L198,144 Q190,144 190,152 L190,254" marker-end="url(#ah)"/>
+<path class="edge" d="M132,267.3 L120.7,267.3 Q114,267.3 114,274 L114,274 Q114,280.7 120.7,280.7 L132,280.7" marker-end="url(#ah)"/>
+<path class="edge" d="M209,294 L209,312 Q209,320 217,320 L349,320 Q357,320 357,328 L357,430 Q357,438 365,438 L488,438 Q496,438 496,446 L496,458" marker-end="url(#ah)"/>
+<path class="edge" d="M378,124 L378,416 Q378,424 386,424 L501,424 Q509,424 509,432 L509,458" marker-end="url(#ah)"/>
+<path class="edge" d="M536,458 L536,328 Q536,320 544,320 L683,320 Q691,320 691,312 L691,294" marker-end="url(#ah)"/>
+<path class="edge" d="M664,267.3 L652.7,267.3 Q646,267.3 646,274 L646,274 Q646,280.7 652.7,280.7 L664,280.7" marker-end="url(#ah)"/>
+<path class="edge" d="M718,294 L718,326 Q718,334 710,334 L681,334 Q673,334 673,342 L673,402 Q673,410 665,410 L557,410 Q549,410 549,418 L549,458" marker-end="url(#ah)"/>
+<path class="edge" d="M522,458 L522,418 Q522,410 514,410 L401,410 Q393,410 393,402 L393,145.5 Q393,144 391.5,144 L391.5,144 Q390,144 390,142.5 L390,124" marker-end="url(#ah)"/>
+<path class="edge" d="M746,294 L746,326 Q746,334 754,334 L798,334 Q806,334 806,342 L806,416 Q806,424 798,424 L570,424 Q562,424 562,432 L562,458" marker-end="url(#ah)"/>
+<path class="edge" d="M403,124 L403,136 Q403,144 411,144 L902,144 Q910,144 910,152 L910,574 Q910,582 902,582 L855,582 Q847,582 847,590 L847,616" marker-end="url(#ah)"/>
+<path class="edge" d="M171,294 L171,326 Q171,334 179,334 L206,334 Q214,334 214,342 L214,588 Q214,596 222,596 L779,596 Q787,596 787,604 L787,616" marker-end="url(#ah)"/>
+<path class="edge" d="M529,498 L529,574 Q529,582 537,582 L799,582 Q807,582 807,590 L807,616" marker-end="url(#ah)"/>
+<path class="edge" d="M773,294 L773,312 Q773,320 781,320 L819,320 Q827,320 827,328 L827,616" marker-end="url(#ah)"/>
+<path class="edge" d="M817,656 L817,700" marker-end="url(#ah)"/>
+<rect class="mask" x="104" y="168" width="80" height="36" rx="3"/><text class="label" x="144" y="181.2" text-anchor="middle">completion</text><text class="label" x="144" y="197.2" text-anchor="middle">notification</text>
+<rect class="mask" x="24" y="248" width="84" height="52" rx="3"/><text class="label" x="66" y="261.2" text-anchor="middle">another</text><text class="label" x="66" y="277.2" text-anchor="middle">notification</text><text class="label" x="66" y="293.2" text-anchor="middle">resets timer</text>
+<rect class="mask" x="235" y="354" width="116" height="36" rx="3"/><text class="label" x="293" y="367.2" text-anchor="middle">200 ms elapsed</text><text class="label" x="293" y="383.2" text-anchor="middle">or explicit refresh</text>
+<rect class="mask" x="272" y="256" width="100" height="36" rx="3"/><text class="label" x="322" y="269.2" text-anchor="middle">initial load or</text><text class="label" x="322" y="285.2" text-anchor="middle">explicit refresh</text>
+<rect class="mask" x="414" y="362" width="116" height="20" rx="3"/><text class="label" x="472" y="375.2" text-anchor="middle">refresh requested</text>
+<rect class="mask" x="532" y="256" width="108" height="36" rx="3"/><text class="label" x="586" y="269.2" text-anchor="middle">further requests</text><text class="label" x="586" y="285.2" text-anchor="middle">coalesce</text>
+<rect class="mask" x="551" y="354" width="116" height="36" rx="3"/><text class="label" x="609" y="367.2" text-anchor="middle">read finishes,</text><text class="label" x="609" y="383.2" text-anchor="middle">fetch latest range</text>
+<rect class="mask" x="400" y="256" width="108" height="36" rx="3"/><text class="label" x="454" y="269.2" text-anchor="middle">publish result or</text><text class="label" x="454" y="285.2" text-anchor="middle">propagate error</text>
+<rect class="mask" x="688" y="354" width="112" height="36" rx="3"/><text class="label" x="744" y="367.2" text-anchor="middle">failed read, fetch</text><text class="label" x="744" y="383.2" text-anchor="middle">queued request</text>
+<rect class="mask" x="848" y="362" width="56" height="20" rx="3"/><text class="label" x="876" y="375.2" text-anchor="middle">dispose</text>
+<rect class="mask" x="124" y="468" width="84" height="20" rx="3"/><text class="label" x="166" y="481.2" text-anchor="middle">cancel timer</text>
+<rect class="mask" x="403" y="542" width="120" height="20" rx="3"/><text class="label" x="463" y="555.2" text-anchor="middle">discard late result</text>
+<rect class="mask" x="701" y="468" width="120" height="20" rx="3"/><text class="label" x="761" y="481.2" text-anchor="middle">discard late result</text>
+<circle class="dot" cx="384" cy="32" r="7"/>
+<rect class="node" x="352" y="84" width="64" height="40" rx="6"/><text class="name" x="384" y="107.8" text-anchor="middle">Idle</text>
+<rect class="node" x="132" y="254" width="116" height="40" rx="6"/><text class="name" x="190" y="277.8" text-anchor="middle">Debouncing</text>
+<rect class="node focal" x="483" y="458" width="92" height="40" rx="6"/><text class="name" x="529" y="481.8" text-anchor="middle">Reading</text>
+<rect class="node" x="664" y="254" width="136" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="732" y="277.8" text-anchor="middle">ReadingAgain</text>
+<rect class="node" x="767" y="616" width="100" height="40" rx="6"/><text class="name" x="817" y="639.8" text-anchor="middle">Disposed</text>
+<circle class="ring" cx="817" cy="710" r="9"/><circle class="dot" cx="817" cy="710" r="5"/>
+</svg>

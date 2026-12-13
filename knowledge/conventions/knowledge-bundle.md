@@ -20,6 +20,14 @@ sources:
     resource: ../../tool/okf/check_mermaid.mjs
     title: Mermaid parse gate
     last_modified: 2026-07-29
+  - id: draw-diagrams
+    resource: ../../tool/okf/draw_diagrams.mjs
+    title: Diagram drawing tool
+    last_modified: 2026-12-13
+  - id: diagram-design
+    resource: https://github.com/cathrynlavery/diagram-design
+    title: diagram-design — the house style the drawings follow
+    last_modified: 2026-12-13
   - id: agents-md
     resource: ../../AGENTS.md
     title: Repository guidelines
@@ -313,7 +321,7 @@ diagram rather than reporting one:
   spaces inside a list item reads as an indented code block, so keep diagrams at the
   top level of a document.
 
-**The gate covers `knowledge/` and `docs/`** — 447 blocks. `check_mermaid.mjs`
+**The gate covers `knowledge/` and `docs/`** — 761 blocks. `check_mermaid.mjs`
 takes any number of roots, and a path may be a file or a directory, so a single
 document can be checked while fixing it.
 
@@ -333,6 +341,63 @@ meant the second one got skipped. `make okf_check` and `make mermaid_check`
 remain for running half of it deliberately. The Mermaid half lives in
 [`tool/okf/check_mermaid.mjs`](../../tool/okf/check_mermaid.mjs) with its own
 pinned `package.json`, so it needs Node but nothing from the Flutter toolchain.
+
+## Drawn diagrams
+
+Mermaid's own renderer draws thin, crowded diagrams. So every Mermaid block in
+`knowledge/` and `docs/architecture/` is also **drawn** — an SVG in the
+[diagram-design](https://github.com/cathrynlavery/diagram-design) house style:
+warm paper, one teal accent, orthogonal connectors with rounded elbows, masked
+labels, code in mono and names in sans, and a dark variant through
+`prefers-color-scheme`, so one file reads in both of GitHub's themes. The block
+moves under the drawing, folded:
+
+```markdown
+![Outbox lifecycle](diagrams/send-path-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+(the mermaid block, unchanged)
+
+</details>
+```
+
+**The Mermaid block stays the source of truth.** It is what agents read, what
+the parse gate checks, and what the drawing is generated from — the drawing
+records the hash of its block, and `make knowledge_check` (CI's `mermaid` job)
+fails while any drawing is older than its block, is not a whole SVG document, or
+a block's fold is missing or broken. After
+changing a diagram, run **`make diagrams`**: it redraws what changed and wraps any
+new block. Never edit a drawing by hand; the next redraw discards it. ADRs and
+implementation plans keep plain Mermaid — they are records of a moment, not maps
+kept current.
+
+[`tool/okf/draw_diagrams.mjs`](../../tool/okf/draw_diagrams.mjs) asks Mermaid for
+the parsed diagram — the same model GitHub renders, so the two cannot disagree on
+what a block says — lays graphs out with ELK's layered algorithm and orthogonal
+routing, and lays sequence diagrams out itself. It tries both directions, and
+wraps a long chain into rows, keeping whichever leaves the type largest in
+GitHub's 960 px column. A drawing wider than that is scaled down by the browser,
+type and all, which is the main way a drawing goes wrong: **an overgrown diagram
+is better split** than squeezed — diagram-design's budget is nine nodes.
+
+Editorial choices ride inside the block, as a Mermaid comment Mermaid ignores:
+
+```text
+%% draw: {"focal": ["Inbox"], "title": "Front door routing", "dir": "LR"}
+```
+
+| Hint | Does |
+|------|------|
+| `focal` | Draws these ids in the accent — **at most two**, the states or steps the reader should notice. An edge between two focal nodes is accented too. In a sequence diagram, name an actor, or a message as `From->To`. |
+| `title` | Names the figure: its alt text and SVG title. The default is the nearest heading above, skipping `#` lines inside code fences. |
+| `dir` | `TB` or `LR`, overriding the automatic choice. Add `"wrap": true` to fold the chosen direction into rows. |
+| `store` | Ids drawn as stores, beside the cylinders that already are. |
+
+Drawings live in a `diagrams/` folder beside their document, named
+`<document>-<n>.svg` by block order. Inserting a block renumbers those after it;
+`make diagrams` follows, so do not link a drawing from anywhere else.
 
 # Structure
 

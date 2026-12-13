@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 684" width="880" height="684" role="img" aria-labelledby="wake-orchestration-5-title wake-orchestration-5-desc" data-source-hash="41020dfa429106d0">
+<title id="wake-orchestration-5-title">Wake intents survive a process death</title>
+<desc id="wake-orchestration-5-desc">State machine covering queued, dispatched, settled, restored.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="880" height="684" rx="10"/>
+<path class="edge" d="M232,64 L232,166 Q232,174 240,174 L286,174 Q294,174 294,182 L294,208" marker-end="url(#ah)"/>
+<path class="edge" d="M273,221.3 L261.7,221.3 Q255,221.3 255,228 L255,228 Q255,234.7 261.7,234.7 L273,234.7" marker-end="url(#ah)"/>
+<path class="edge" d="M315,208 L315,182 Q315,174 323,174 L345,174 Q353,174 353,166 L353,92 Q353,84 361,84 L502,84 Q510,84 510,76 L510,64" marker-end="url(#ah)"/>
+<path class="edge" d="M528,64 L528,90 Q528,98 520,98 L376,98 Q368,98 368,106 L368,180 Q368,188 360,188 L344,188 Q336,188 336,196 L336,208" marker-end="url(#ah)"/>
+<path class="edge" d="M566,64 L566,90 Q566,98 574,98 L674,98 Q682,98 682,106 L682,519.5 Q682,522 679.5,522 L679.5,522 Q677,522 677,524.5 L677,556" marker-end="url(#ah)"/>
+<path class="edge" d="M584,64 L584,76 Q584,84 592,84 L689,84 Q697,84 697,92 L697,520.5 Q697,522 695.5,522 L695.5,522 Q694,522 694,523.5 L694,556" marker-end="url(#ah)"/>
+<path class="edge" d="M294,248 L294,260 Q294,268 286,268 L194,268 Q186,268 186,276 L186,528 Q186,536 194,536 L636,536 Q644,536 644,544 L644,556" marker-end="url(#ah)"/>
+<path class="edge" d="M315,248 L315,274 Q315,282 323,282 L365,282 Q373,282 373,290 L373,382" marker-end="url(#ah)"/>
+<path class="edge" d="M547,64 L547,350 Q547,358 539,358 L429,358 Q421,358 421,366 L421,382" marker-end="url(#ah)"/>
+<path class="edge" d="M397,382 L397,362.5 Q397,358 392.5,358 L392.5,358 Q388,358 388,353.5 L388,276 Q388,268 380,268 L344,268 Q336,268 336,260 L336,248" marker-end="url(#ah)"/>
+<path class="edge" d="M397,422 L397,514 Q397,522 405,522 L653,522 Q661,522 661,530 L661,556" marker-end="url(#ah)"/>
+<path class="edge" d="M669,596 L669,640" marker-end="url(#ah)"/>
+<rect class="mask" x="86" y="118" width="140" height="36" rx="3"/><text class="label" x="156" y="131.2" text-anchor="middle">enqueue (onEnqueued</text><text class="label" x="156" y="147.2" text-anchor="middle">records)</text>
+<rect class="mask" x="149" y="210" width="100" height="36" rx="3"/><text class="label" x="199" y="223.2" text-anchor="middle">tokens merged</text><text class="label" x="199" y="239.2" text-anchor="middle">(onMerged)</text>
+<rect class="mask" x="247" y="126" width="100" height="20" rx="3"/><text class="label" x="297" y="139.2" text-anchor="middle">drain dequeues</text>
+<rect class="mask" x="375" y="118" width="152" height="36" rx="3"/><text class="label" x="451" y="131.2" text-anchor="middle">superseded drain hands</text><text class="label" x="451" y="147.2" text-anchor="middle">the job back</text>
+<rect class="mask" x="568" y="310" width="108" height="20" rx="3"/><text class="label" x="622" y="323.2" text-anchor="middle">executor settles</text>
+<rect class="mask" x="704" y="302" width="152" height="36" rx="3"/><text class="label" x="780" y="315.2" text-anchor="middle">gated, dropped or</text><text class="label" x="780" y="331.2" text-anchor="middle">cancelled before it runs</text>
+<rect class="mask" x="24" y="392" width="156" height="20" rx="3"/><text class="label" x="102" y="405.2" text-anchor="middle">cancelled or superseded</text>
+<rect class="mask" x="207" y="310" width="160" height="20" rx="3"/><text class="label" x="287" y="323.2" text-anchor="middle">process death, next start</text>
+<rect class="mask" x="381" y="218" width="160" height="20" rx="3"/><text class="label" x="461" y="231.2" text-anchor="middle">process death, next start</text>
+<rect class="mask" x="395" y="302" width="132" height="36" rx="3"/><text class="label" x="461" y="315.2" text-anchor="middle">restoreWakeIntents</text><text class="label" x="461" y="331.2" text-anchor="middle">(restores + 1)</text>
+<rect class="mask" x="243" y="466" width="148" height="36" rx="3"/><text class="label" x="317" y="479.2" text-anchor="middle">restored twice already,</text><text class="label" x="317" y="495.2" text-anchor="middle">dropped</text>
+<circle class="dot" cx="232" cy="56" r="7"/>
+<rect class="node" x="273" y="208" width="84" height="40" rx="6"/><text class="name" x="315" y="231.8" text-anchor="middle">queued</text>
+<rect class="node" x="491" y="24" width="112" height="40" rx="6"/><text class="name" x="547" y="47.8" text-anchor="middle">dispatched</text>
+<rect class="node" x="627" y="556" width="84" height="40" rx="6"/><text class="name" x="669" y="579.8" text-anchor="middle">settled</text>
+<rect class="node focal" x="349" y="382" width="96" height="40" rx="6"/><text class="name" x="397" y="405.8" text-anchor="middle">restored</text>
+<circle class="ring" cx="669" cy="650" r="9"/><circle class="dot" cx="669" cy="650" r="5"/>
+</svg>

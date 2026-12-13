@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1444 560" width="1444" height="560" role="img" aria-labelledby="execution-paths-1-title execution-paths-1-desc" data-source-hash="93e4d259460e914a">
+<title id="execution-paths-1-title">Legacy prompt path</title>
+<desc id="execution-paths-1-desc">Sequence diagram covering UI, UnifiedAiController, UnifiedAiInferenceRepository, PromptBuilderHelper, CloudInferenceRepository, Journal or AiResponseEntry.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="1444" height="560" rx="10"/>
+<line class="life" x1="68" y1="84" x2="68" y2="536"/>
+<line class="life" x1="340" y1="84" x2="340" y2="536"/>
+<line class="life" x1="604" y1="84" x2="604" y2="536"/>
+<line class="life" x1="868" y1="84" x2="868" y2="536"/>
+<line class="life" x1="1116" y1="84" x2="1116" y2="536"/>
+<line class="life" x1="1344" y1="84" x2="1344" y2="536"/>
+<rect class="node" x="24" y="44" width="88" height="40" rx="6"/><text class="name" x="68" y="67.3" text-anchor="middle">UI</text>
+<rect class="node" x="244" y="44" width="192" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="340" y="67.3" text-anchor="middle">UnifiedAiController</text>
+<rect class="node" x="470" y="44" width="268" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="604" y="67.3" text-anchor="middle">UnifiedAiInferenceRepository</text>
+<rect class="node" x="772" y="44" width="192" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="868" y="67.3" text-anchor="middle">PromptBuilderHelper</text>
+<rect class="node" x="998" y="44" width="236" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="1116" y="67.3" text-anchor="middle">CloudInferenceRepository</text>
+<rect class="node" x="1268" y="24" width="152" height="60" rx="6"/><text class="name" x="1344" y="47.3" text-anchor="middle">Journal or</text><text class="name" x="1344" y="66.3" text-anchor="middle">AiResponseEntry</text>
+<rect class="mask" x="83.8" y="112" width="240.3" height="50" rx="3"/><text class="label" x="204" y="123.2" text-anchor="middle">triggerNewInferenceProvider(entityId,</text><text class="label" x="204" y="139.2" text-anchor="middle">promptId) →</text><text class="label" x="204" y="155.2" text-anchor="middle">runInference(linkedEntityId)</text><line class="edge" x1="73" y1="168" x2="334" y2="168" marker-end="url(#ah)"/>
+<rect class="mask" x="385" y="192" width="174.1" height="34" rx="3"/><text class="label" x="472" y="203.2" text-anchor="middle">runInference(promptConfig,</text><text class="label" x="472" y="219.2" text-anchor="middle">entityId)</text><line class="edge" x1="345" y1="232" x2="598" y2="232" marker-end="url(#ah)"/>
+<rect class="mask" x="675.5" y="256" width="121" height="18" rx="3"/><text class="label" x="736" y="267.2" text-anchor="middle">build prompt inputs</text><line class="edge" x1="609" y1="280" x2="862" y2="280" marker-end="url(#ah)"/>
+<rect class="mask" x="638" y="304" width="195.9" height="18" rx="3"/><text class="label" x="736" y="315.2" text-anchor="middle">system and user message parts</text><line class="edge dash" x1="863" y1="328" x2="610" y2="328" marker-end="url(#ah)"/>
+<rect class="mask" x="764.8" y="352" width="190.4" height="34" rx="3"/><text class="label" x="860" y="363.2" text-anchor="middle">generate / generateWithAudio /</text><text class="label" x="860" y="379.2" text-anchor="middle">generateWithImages</text><line class="edge" x1="609" y1="392" x2="1110" y2="392" marker-end="url(#ah)"/>
+<rect class="mask" x="805.6" y="416" width="108.8" height="18" rx="3"/><text class="label" x="860" y="427.2" text-anchor="middle">streamed chunks</text><line class="edge dash" x1="1111" y1="440" x2="610" y2="440" marker-end="url(#ah)"/>
+<rect class="mask" x="903.2" y="464" width="141.7" height="34" rx="3"/><text class="label" x="974" y="475.2" text-anchor="middle">update entity or create</text><text class="label" x="974" y="491.2" text-anchor="middle">AiResponseEntry</text><line class="edge" x1="609" y1="504" x2="1338" y2="504" marker-end="url(#ah)"/>
+</svg>

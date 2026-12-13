@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1156 1252" width="1156" height="1252" role="img" aria-labelledby="vector-clocks-and-conflicts-1-title vector-clocks-and-conflicts-1-desc" data-source-hash="034325117f7e28c5">
+<title id="vector-clocks-and-conflicts-1-title">The journal write decision</title>
+<desc id="vector-clocks-and-conflicts-1-desc">State machine covering Detected (status = unresolved), Superseded, Resolved, Alerted, Reviewing, Edited and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="1156" height="1252" rx="10"/>
+<path class="edge" d="M495,40 L495,180" marker-end="url(#ah)"/>
+<path class="edge" d="M445,240 L445,252 Q445,260 437,260 L256,260 Q248,260 248,268 L248,374 Q248,382 240,382 L158,382 Q150,382 150,390 L150,406" marker-end="url(#ah)"/>
+<path class="edge" d="M150,446 L150,1206" marker-end="url(#ah)"/>
+<path class="edge" d="M478,240 L478,266 Q478,274 470,274 L277,274 Q269,274 269,282 L269,1094 Q269,1102 277,1102 L620,1102 Q628,1102 628,1110 L628,1122" marker-end="url(#ah)"/>
+<path class="edge" d="M512,240 L512,406" marker-end="url(#ah)"/>
+<path class="edge" d="M512,446 L512,538 Q512,546 520,546 L536,546 Q544,546 544,554 L544,570" marker-end="url(#ah)"/>
+<path class="edge" d="M545,240 L545,252 Q545,260 553,260 L572,260 Q580,260 580,268 L580,570" marker-end="url(#ah)"/>
+<path class="edge" d="M544,610 L544,750" marker-end="url(#ah)"/>
+<path class="edge" d="M580,610 L580,622 Q580,630 588,630 L709,630 Q717,630 717,638 L717,802 Q717,810 725,810 L873,810 Q881,810 881,818 L881,834" marker-end="url(#ah)"/>
+<path class="edge" d="M524,790 L524,802 Q524,810 516,810 L412,810 Q404,810 404,818 L404,918" marker-end="url(#ah)"/>
+<path class="edge" d="M544,790 L544,918" marker-end="url(#ah)"/>
+<path class="edge" d="M564,790 L564,802 Q564,810 572,810 L668,810 Q676,810 676,818 L676,918" marker-end="url(#ah)"/>
+<path class="edge" d="M858,874 L858,1008" marker-end="url(#ah)"/>
+<path class="edge" d="M904,874 L904,886 Q904,894 912,894 L1006,894 Q1014,894 1014,902 L1014,1008" marker-end="url(#ah)"/>
+<path class="edge" d="M404,958 L404,1080 Q404,1088 412,1088 L636,1088 Q644,1088 644,1096 L644,1122" marker-end="url(#ah)"/>
+<path class="edge" d="M544,958 L544,1066 Q544,1074 552,1074 L652,1074 Q660,1074 660,1082 L660,1122" marker-end="url(#ah)"/>
+<path class="edge" d="M676,958 L676,1122" marker-end="url(#ah)"/>
+<path class="edge" d="M858,1048 L858,1066 Q858,1074 850,1074 L700,1074 Q692,1074 692,1082 L692,1122" marker-end="url(#ah)"/>
+<path class="edge" d="M1014,1048 L1014,1080 Q1014,1088 1006,1088 L716,1088 Q708,1088 708,1096 L708,1122" marker-end="url(#ah)"/>
+<path class="edge" d="M668,1162 L668,1174 Q668,1182 660,1182 L164,1182 Q156,1182 156,1190 L156,1206" marker-end="url(#ah)"/>
+<rect class="mask" x="385" y="84" width="104" height="52" rx="3"/><text class="label" x="437" y="97.2" text-anchor="middle">incoming clock</text><text class="label" x="437" y="113.2" text-anchor="middle">concurrent with</text><text class="label" x="437" y="129.2" text-anchor="middle">local</text>
+<rect class="mask" x="158" y="294" width="84" height="68" rx="3"/><text class="label" x="200" y="307.2" text-anchor="middle">a concurrent</text><text class="label" x="200" y="323.2" text-anchor="middle">version that</text><text class="label" x="200" y="339.2" text-anchor="middle">follows it is</text><text class="label" x="200" y="355.2" text-anchor="middle">received</text>
+<rect class="mask" x="24" y="752" width="120" height="36" rx="3"/><text class="label" x="84" y="765.2" text-anchor="middle">row replaced by</text><text class="label" x="84" y="781.2" text-anchor="middle">that version's row</text>
+<rect class="mask" x="171" y="654" width="92" height="52" rx="3"/><text class="label" x="217" y="667.2" text-anchor="middle">a version that</text><text class="label" x="217" y="683.2" text-anchor="middle">includes it is</text><text class="label" x="217" y="699.2" text-anchor="middle">written</text>
+<rect class="mask" x="326" y="302" width="180" height="52" rx="3"/><text class="label" x="416" y="315.2" text-anchor="middle">ConflictNotificationObserver</text><text class="label" x="416" y="331.2" text-anchor="middle">inbox row → OS</text><text class="label" x="416" y="347.2" text-anchor="middle">banner</text>
+<rect class="mask" x="418" y="490" width="88" height="36" rx="3"/><text class="label" x="462" y="503.2" text-anchor="middle">open conflict</text><text class="label" x="462" y="519.2" text-anchor="middle">detail</text>
+<rect class="mask" x="587" y="408" width="84" height="36" rx="3"/><text class="label" x="629" y="421.2" text-anchor="middle">open from</text><text class="label" x="629" y="437.2" text-anchor="middle">settings list</text>
+<rect class="mask" x="442" y="670" width="96" height="20" rx="3"/><text class="label" x="490" y="683.2" text-anchor="middle">shape = edited</text>
+<rect class="mask" x="559" y="662" width="152" height="36" rx="3"/><text class="label" x="635" y="675.2" text-anchor="middle">shape =</text><text class="label" x="635" y="691.2" text-anchor="middle">deletedOnLocal/Remote</text>
+<rect class="mask" x="290" y="844" width="108" height="20" rx="3"/><text class="label" x="344" y="857.2" text-anchor="middle">Keep this device</text>
+<rect class="mask" x="434" y="844" width="104" height="20" rx="3"/><text class="label" x="486" y="857.2" text-anchor="middle">Keep from sync</text>
+<rect class="mask" x="570" y="844" width="100" height="20" rx="3"/><text class="label" x="620" y="857.2" text-anchor="middle">per-field merge</text>
+<rect class="mask" x="748" y="920" width="104" height="36" rx="3"/><text class="label" x="800" y="933.2" text-anchor="middle">keep the edit</text><text class="label" x="800" y="949.2" text-anchor="middle">(recommended)</text>
+<rect class="mask" x="1021" y="928" width="108" height="20" rx="3"/><text class="label" x="1075" y="941.2" text-anchor="middle">confirm deletion</text>
+<rect class="mask" x="298" y="1010" width="100" height="36" rx="3"/><text class="label" x="348" y="1023.2" text-anchor="middle">write winner</text><text class="label" x="348" y="1039.2" text-anchor="middle">(merged clock)</text>
+<rect class="mask" x="438" y="1010" width="100" height="36" rx="3"/><text class="label" x="488" y="1023.2" text-anchor="middle">write winner</text><text class="label" x="488" y="1039.2" text-anchor="middle">(merged clock)</text>
+<rect class="mask" x="570" y="1002" width="100" height="52" rx="3"/><text class="label" x="620" y="1015.2" text-anchor="middle">write merged</text><text class="label" x="620" y="1031.2" text-anchor="middle">entity (merged</text><text class="label" x="620" y="1047.2" text-anchor="middle">clock)</text>
+<circle class="dot" cx="495" cy="32" r="7"/>
+<rect class="node focal" x="411" y="180" width="168" height="60" rx="6"/><text class="name" x="495" y="204.3" text-anchor="middle">Detected (status =</text><text class="name" x="495" y="223.3" text-anchor="middle">unresolved)</text>
+<rect class="node" x="90" y="406" width="120" height="40" rx="6"/><text class="name" x="150" y="429.8" text-anchor="middle">Superseded</text>
+<circle class="ring" cx="153" cy="1216" r="9"/><circle class="dot" cx="153" cy="1216" r="5"/>
+<rect class="node" x="612" y="1122" width="112" height="40" rx="6"/><text class="name" x="668" y="1145.8" text-anchor="middle">Resolved</text>
+<rect class="node" x="468" y="406" width="88" height="40" rx="6"/><text class="name" x="512" y="429.8" text-anchor="middle">Alerted</text>
+<rect class="node" x="508" y="570" width="108" height="40" rx="6"/><text class="name" x="562" y="593.8" text-anchor="middle">Reviewing</text>
+<rect class="node" x="504" y="750" width="80" height="40" rx="6"/><text class="name" x="544" y="773.8" text-anchor="middle">Edited</text>
+<rect class="node" x="813" y="834" width="136" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="881" y="857.8" text-anchor="middle">DeleteVsEdit</text>
+<rect class="node" x="348" y="918" width="112" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="404" y="941.8" text-anchor="middle">KeepLocal</text>
+<rect class="node" x="484" y="918" width="120" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="544" y="941.8" text-anchor="middle">KeepRemote</text>
+<rect class="node" x="628" y="918" width="96" height="40" rx="6"/><text class="name" x="676" y="941.8" text-anchor="middle">Combine</text>
+<rect class="node" x="798" y="1008" width="120" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="858" y="1031.8" text-anchor="middle">KeepEdited</text>
+<rect class="node" x="942" y="1008" width="144" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="1014" y="1031.8" text-anchor="middle">ConfirmDelete</text>
+</svg>

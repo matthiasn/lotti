@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2172 1488" width="2172" height="1488" role="img" aria-labelledby="task-agents-16-title task-agents-16-desc" data-source-hash="562e77bc7e2cb25d">
+<title id="task-agents-16-title">Chat checklist approval provenance</title>
+<desc id="task-agents-16-desc">Sequence diagram covering TaskAgentStrategy, ChangeSetBuilder, agent.sqlite, User, AiSummaryCard, ChangeSetConfirmationService and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="2172" height="1488" rx="10"/>
+<rect class="node frag l1" x="16" y="92" width="934" height="220" rx="6"/><path class="tab" d="M16,112 L16,98 Q16,92 22,92 L64,92 L64,106 L58,112 z"/><text class="guard mono" style="font-size:11px;font-weight:600" x="24" y="106">loop</text><text class="guard" x="74" y="107">each turn that queued a proposal</text>
+<rect class="node frag l1" x="442" y="664" width="1410" height="156" rx="6"/><path class="tab" d="M442,684 L442,670 Q442,664 448,664 L482,664 L482,678 L476,684 z"/><text class="guard mono" style="font-size:11px;font-weight:600" x="450" y="678">alt</text><text class="guard" x="492" y="679">item no longer pending</text>
+<rect class="node frag l1" x="442" y="980" width="808" height="332" rx="6"/><path class="tab" d="M442,1000 L442,986 Q442,980 448,980 L482,980 L482,994 L476,1000 z"/><text class="guard mono" style="font-size:11px;font-weight:600" x="450" y="994">alt</text><text class="guard" x="492" y="995">success</text><line class="life" x1="442" y1="1096" x2="1250" y2="1096"/><text class="guard" x="452" y="1114">deterministic non-retryable failure</text><line class="life" x1="442" y1="1228" x2="1250" y2="1228"/><text class="guard" x="452" y="1246">retryable failure</text>
+<line class="life" x1="112" y1="64" x2="112" y2="1464"/>
+<line class="life" x1="324" y1="64" x2="324" y2="1464"/>
+<line class="life" x1="516" y1="64" x2="516" y2="1464"/>
+<line class="life" x1="660" y1="64" x2="660" y2="1464"/>
+<line class="life" x1="872" y1="64" x2="872" y2="1464"/>
+<line class="life" x1="1108" y1="64" x2="1108" y2="1464"/>
+<line class="life" x1="1368" y1="64" x2="1368" y2="1464"/>
+<line class="life" x1="1548" y1="64" x2="1548" y2="1464"/>
+<line class="life" x1="1740" y1="64" x2="1740" y2="1464"/>
+<line class="life" x1="2012" y1="64" x2="2012" y2="1464"/>
+<rect class="node" x="24" y="24" width="176" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="112" y="47.3" text-anchor="middle">TaskAgentStrategy</text>
+<rect class="node" x="240" y="24" width="168" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="324" y="47.3" text-anchor="middle">ChangeSetBuilder</text>
+<rect class="node" x="450" y="24" width="132" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="516" y="47.3" text-anchor="middle">agent.sqlite</text>
+<rect class="node" x="616" y="24" width="88" height="40" rx="6"/><text class="name" x="660" y="47.3" text-anchor="middle">User</text>
+<rect class="node" x="802" y="24" width="140" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="872" y="47.3" text-anchor="middle">AiSummaryCard</text>
+<rect class="node" x="974" y="24" width="268" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="1108" y="47.3" text-anchor="middle">ChangeSetConfirmationService</text>
+<rect class="node" x="1276" y="24" width="184" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="1368" y="47.3" text-anchor="middle">TaskToolDispatcher</text>
+<rect class="node" x="1494" y="24" width="108" height="40" rx="6"/><text class="name" x="1548" y="47.3" text-anchor="middle">Journal DB</text>
+<rect class="node" x="1636" y="24" width="208" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="1740" y="47.3" text-anchor="middle">ChangeDispatchIntents</text>
+<rect class="node" x="1878" y="24" width="268" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="2012" y="47.3" text-anchor="middle">ChangeSetNotificationService</text>
+<rect class="mask l1" x="126.9" y="132" width="182.2" height="18" rx="3"/><text class="label" x="218" y="143.2" text-anchor="middle">queue deferred tool proposals</text><line class="edge" x1="117" y1="156" x2="318" y2="156" marker-end="url(#ah)"/>
+<rect class="mask l1" x="339.1" y="180" width="161.8" height="34" rx="3"/><text class="label" x="420" y="191.2" text-anchor="middle">flush new items into</text><text class="label" x="420" y="207.2" text-anchor="middle">ChangeSetEntity(pending)</text><line class="edge" x1="329" y1="220" x2="510" y2="220" marker-end="url(#ah)"/>
+<rect class="mask l1" x="603.8" y="244" width="180.3" height="34" rx="3"/><text class="label" x="694" y="255.2" text-anchor="middle">suggestions appear while the</text><text class="label" x="694" y="271.2" text-anchor="middle">wake runs</text><line class="edge dash" x1="521" y1="284" x2="866" y2="284" marker-end="url(#ah)"/>
+<rect class="mask" x="139.2" y="328" width="157.5" height="18" rx="3"/><text class="label" x="218" y="339.2" text-anchor="middle">final flush at end of wake</text><line class="edge" x1="117" y1="352" x2="318" y2="352" marker-end="url(#ah)"/>
+<rect class="mask" x="674.8" y="376" width="182.5" height="18" rx="3"/><text class="label" x="766" y="387.2" text-anchor="middle">confirm, reject, or Confirm all</text><line class="edge" x1="665" y1="400" x2="866" y2="400" marker-end="url(#ah)"/>
+<rect class="mask" x="888.6" y="424" width="202.9" height="18" rx="3"/><text class="label" x="990" y="435.2" text-anchor="middle">confirm or reject pending item(s)</text><line class="edge" x1="877" y1="448" x2="1102" y2="448" marker-end="url(#ah)"/>
+<rect class="mask" x="726.8" y="472" width="170.5" height="18" rx="3"/><text class="label" x="812" y="483.2" text-anchor="middle">reload persisted change set</text><line class="edge" x1="1103" y1="496" x2="522" y2="496" marker-end="url(#ah)"/>
+<rect class="mask" x="1324" y="520" width="200" height="18" rx="3"/><text class="label" x="1424" y="531.2" text-anchor="middle">record the dispatch, device-local</text><line class="edge" x1="1113" y1="544" x2="1734" y2="544" marker-end="url(#ah)"/>
+<rect class="mask" x="709.8" y="568" width="204.3" height="66" rx="3"/><text class="label" x="812" y="579.2" text-anchor="middle">claim item, pending to confirmed,</text><text class="label" x="812" y="595.2" text-anchor="middle">and persist</text><text class="label" x="812" y="611.2" text-anchor="middle">ChangeDecisionEntity, in one</text><text class="label" x="812" y="627.2" text-anchor="middle">transaction</text><line class="edge" x1="1103" y1="640" x2="522" y2="640" marker-end="url(#ah)"/>
+<rect class="mask l1" x="722.8" y="704" width="178.4" height="34" rx="3"/><text class="label" x="812" y="715.2" text-anchor="middle">claim lost, nothing written or</text><text class="label" x="812" y="731.2" text-anchor="middle">dispatched</text><line class="edge dash" x1="521" y1="744" x2="1102" y2="744" marker-end="url(#ah)"/>
+<rect class="mask l1" x="1373.7" y="768" width="100.6" height="18" rx="3"/><text class="label" x="1424" y="779.2" text-anchor="middle">clear the record</text><line class="edge" x1="1113" y1="792" x2="1734" y2="792" marker-end="url(#ah)"/>
+<rect class="mask" x="1164.6" y="836" width="146.7" height="18" rx="3"/><text class="label" x="1238" y="847.2" text-anchor="middle">dispatch confirmed tool</text><line class="edge" x1="1113" y1="860" x2="1362" y2="860" marker-end="url(#ah)"/>
+<rect class="mask" x="1410.4" y="884" width="95.1" height="18" rx="3"/><text class="label" x="1458" y="895.2" text-anchor="middle">apply mutation</text><line class="edge" x1="1373" y1="908" x2="1542" y2="908" marker-end="url(#ah)"/>
+<rect class="mask" x="1254.5" y="932" width="147.1" height="18" rx="3"/><text class="label mono" style="font-size:11px" x="1328" y="943.2" text-anchor="middle">ToolExecutionResult</text><line class="edge dash" x1="1543" y1="956" x2="1114" y2="956" marker-end="url(#ah)"/>
+<path class="edge" d="M1112,1024 L1142,1024 Q1148,1024 1148,1030 L1148,1062 Q1148,1068 1142,1068 L1114,1068" marker-end="url(#ah)"/><text class="label" x="1158" y="1041.2" text-anchor="start">post-confirm hook, a throw is</text><text class="label" x="1158" y="1057.2" text-anchor="start">only logged</text>
+<rect class="mask l1" x="715.4" y="1128" width="193.3" height="18" rx="3"/><text class="label" x="812" y="1139.2" text-anchor="middle">persist auto-retraction decision</text><line class="edge" x1="1103" y1="1152" x2="522" y2="1152" marker-end="url(#ah)"/>
+<rect class="mask l1" x="749.3" y="1176" width="125.4" height="18" rx="3"/><text class="label" x="812" y="1187.2" text-anchor="middle">mark item retracted</text><line class="edge" x1="1103" y1="1200" x2="522" y2="1200" marker-end="url(#ah)"/>
+<rect class="mask l1" x="743.2" y="1260" width="137.6" height="18" rx="3"/><text class="label" x="812" y="1271.2" text-anchor="middle">revert item to pending</text><line class="edge" x1="1103" y1="1284" x2="522" y2="1284" marker-end="url(#ah)"/>
+<rect class="mask" x="1333.6" y="1328" width="180.8" height="34" rx="3"/><text class="label" x="1424" y="1339.2" text-anchor="middle">clear the record, the outcome</text><text class="label" x="1424" y="1355.2" text-anchor="middle">written</text><line class="edge" x1="1113" y1="1368" x2="1734" y2="1368" marker-end="url(#ah)"/>
+<rect class="mask" x="1470.3" y="1392" width="179.4" height="34" rx="3"/><text class="label" x="1560" y="1403.2" text-anchor="middle">sync seeded task-suggestion</text><text class="label" x="1560" y="1419.2" text-anchor="middle">notification</text><line class="edge" x1="1113" y1="1432" x2="2006" y2="1432" marker-end="url(#ah)"/>
+</svg>

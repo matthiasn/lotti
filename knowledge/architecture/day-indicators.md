@@ -39,8 +39,14 @@ feature adapts its own state into the shared model.
 
 # The model
 
+![The model](diagrams/day-indicators-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 classDiagram
+  %% draw: {"focal":["DayMark"]}
   class DayMark {
     DateTime? day
     DayMarkState state
@@ -73,6 +79,8 @@ classDiagram
   DayMark --> DayVerdictProvenance
 ```
 
+</details>
+
 - **`DayMarkState` is what the app measured.** `full` means the requirement
   held as of that day; `partial` means the routine was kept while a window
   target was still building (a wash of the kept fill); `skipped` and
@@ -103,8 +111,14 @@ classDiagram
 | `daySquareSize`, `dayMarkSquareContent`, `DayMarkCell`, `PlaceholderDayCell` | `day_mark_cell.dart` | One square per window size, saying one thing inside itself: the outcome's glyph, or the two-letter weekday while there is none. Read-only by default; with `onTap` it becomes a labelled button whose hit slot clears the touch floor while the square keeps its size. |
 | `DayMarkStrip` | `day_mark_strip.dart` | A row of squares on the shared track with one semantic summary, and — with `streak` — the handover's flame and count after the last square. |
 
+![The component set](diagrams/day-indicators-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["M"]}
   GV["GoalProgressView.compactWindow<br/>+ latestRatingsByDay"] --> GA["goalDayMarks()"]
   HR["List&lt;HabitResult&gt;<br/>(dashboard range)"] --> HA["habitCompletionDayMarkState()"]
   HS["HabitsState.*ByDay<br/>(habits page, last 7 or 14 of days)"] --> HM["habitHistoryMarks()"]
@@ -117,6 +131,8 @@ flowchart LR
   C --> ST["day_mark_styles"]
   P["_ProgressDayCell<br/>(goal detail, tappable outcome menu)"] --> ST
 ```
+
+</details>
 
 # Invariants
 
@@ -196,6 +212,11 @@ root fills with `goalHabitReflections`:
   per-dimension sibling of `latestRatingsByDay`, and what the goal detail
   page feeds its own habit cells.
 
+![Verdicts reach the habit side](diagrams/day-indicators-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
   A["GoalAssessmentRecord.dimensionRatings[criterionId]"] --> D["latestDimensionRatingsByDay"]
@@ -204,6 +225,8 @@ flowchart LR
   G --> S["HabitCompletionSheet<br/>Reflect on this day in ‹goal›"]
   S --> R["showGoalDayAssessmentSheet(day: the sheet's day)"]
 ```
+
+</details>
 
 The habit sheet is the reflect doorway on the habit side because it already
 knows the day: reflecting on a backfilled day judges that day, not today. The

@@ -506,8 +506,14 @@ to be taught what a *legitimate* calendar block looks like.
 
 # The matrix runner
 
+![The matrix runner](diagrams/evaluation-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["harness"]}
   cell["cell:<br/>scenario x model<br/>x variant x sample"] --> layer["EvalModelTarget.open()<br/>(scripted or live)"]
   layer --> rec["EvalPromptRecorder<br/>wraps the repository"]
   rec --> harness["DayAgentPipelineHarness<br/>(real pipeline)"]
@@ -520,6 +526,8 @@ flowchart LR
   score --> result["EvalRunResult"]
   prompts --> result
 ```
+
+</details>
 
 It drives scenario × model × variant × sample through the **real** pipeline —
 outbox, runtime, executor, orchestrator, workflow and plan writer are all

@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 864" width="840" height="864" role="img" aria-labelledby="sequence-and-backfill-3-title sequence-and-backfill-3-desc" data-source-hash="e980fdd2f5382427">
+<title id="sequence-and-backfill-3-title">Initial-onboarding suppression</title>
+<desc id="sequence-and-backfill-3-desc">State machine covering AwaitingAcceptance, Active, Ending, Completed, Aborted, Sender-side lifecycle.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="840" height="864" rx="10"/>
+<path class="edge" d="M489,40 L489,148" marker-end="url(#ah)"/>
+<path class="edge" d="M536,188 L536,200 Q536,208 544,208 L587,208 Q595,208 595,216 L595,312" marker-end="url(#ah)"/>
+<path class="edge" d="M442,188 L442,200 Q442,208 434,208 L394,208 Q386,208 386,216 L386,476" marker-end="url(#ah)"/>
+<path class="edge" d="M582,352 L582,444 Q582,452 574,452 L422,452 Q414,452 414,460 L414,476" marker-end="url(#ah)"/>
+<path class="edge" d="M379,516 L379,528 Q379,536 371,536 L186,536 Q178,536 178,544 L178,724" marker-end="url(#ah)"/>
+<path class="edge" d="M400,516 L400,640" marker-end="url(#ah)"/>
+<path class="edge" d="M608,352 L608,364 Q608,372 616,372 L807,372 Q815,372 815,380 L815,790 Q815,798 807,798 L416,798 Q408,798 408,806 L408,818" marker-end="url(#ah)"/>
+<path class="edge" d="M421,516 L421,528 Q421,536 429,536 L624,536 Q632,536 632,544 L632,776 Q632,784 624,784 L412,784 Q404,784 404,792 L404,818" marker-end="url(#ah)"/>
+<path class="edge" d="M178,764 L178,776 Q178,784 186,784 L388,784 Q396,784 396,792 L396,818" marker-end="url(#ah)"/>
+<path class="edge" d="M400,680 L400,818" marker-end="url(#ah)"/>
+<path class="edge link" d="M489,188 L489,232"/>
+<rect class="mask" x="343" y="84" width="140" height="20" rx="3"/><text class="label" x="413" y="97.2" text-anchor="middle">sender persists begin</text>
+<rect class="mask" x="602" y="232" width="132" height="36" rx="3"/><text class="label" x="668" y="245.2" text-anchor="middle">target persists lease</text><text class="label" x="668" y="261.2" text-anchor="middle">and accepts</text>
+<rect class="mask" x="236" y="314" width="144" height="36" rx="3"/><text class="label" x="308" y="327.2" text-anchor="middle">acceptance times out,</text><text class="label" x="308" y="343.2" text-anchor="middle">abort queued</text>
+<rect class="mask" x="456" y="396" width="120" height="36" rx="3"/><text class="label" x="516" y="409.2" text-anchor="middle">sender queues end</text><text class="label" x="516" y="425.2" text-anchor="middle">barrier</text>
+<rect class="mask" x="24" y="560" width="148" height="36" rx="3"/><text class="label" x="98" y="573.2" text-anchor="middle">Matrix sends complete</text><text class="label" x="98" y="589.2" text-anchor="middle">end</text>
+<rect class="mask" x="246" y="560" width="148" height="36" rx="3"/><text class="label" x="320" y="573.2" text-anchor="middle">Matrix sends aborted</text><text class="label" x="320" y="589.2" text-anchor="middle">end, cooldown remains</text>
+<rect class="mask" x="653" y="568" width="156" height="20" rx="3"/><text class="label" x="731" y="581.2" text-anchor="middle">lease timestamp expires</text>
+<rect class="mask" x="470" y="650" width="156" height="20" rx="3"/><text class="label" x="548" y="663.2" text-anchor="middle">lease timestamp expires</text>
+<rect class="mask" x="258" y="734" width="136" height="20" rx="3"/><text class="label" x="326" y="747.2" text-anchor="middle">original lease expires</text>
+<circle class="dot" cx="489" cy="32" r="7"/>
+<rect class="node" x="395" y="148" width="188" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="489" y="171.8" text-anchor="middle">AwaitingAcceptance</text>
+<rect class="node focal" x="555" y="312" width="80" height="40" rx="6"/><text class="name" x="595" y="335.8" text-anchor="middle">Active</text>
+<rect class="node" x="358" y="476" width="84" height="40" rx="6"/><text class="name" x="400" y="499.8" text-anchor="middle">Ending</text>
+<rect class="node" x="122" y="724" width="112" height="40" rx="6"/><text class="name" x="178" y="747.8" text-anchor="middle">Completed</text>
+<rect class="node" x="354" y="640" width="92" height="40" rx="6"/><text class="name" x="400" y="663.8" text-anchor="middle">Aborted</text>
+<circle class="ring" cx="402" cy="828" r="9"/><circle class="dot" cx="402" cy="828" r="5"/>
+<rect class="node note" x="407" y="232" width="164" height="36" rx="4"/><text class="note-text serif" x="489" y="253.6" text-anchor="middle">Sender-side lifecycle</text>
+</svg>

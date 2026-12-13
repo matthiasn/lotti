@@ -80,8 +80,14 @@ stored when a version arrives — from sync, a seed or a local write. Only the
 stored document's `updatedAt` and `vectorClock` are decoded, since a legacy
 dashboard may not parse.
 
+![The gate](diagrams/definition-clocks-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["F"]}
     A[incoming version] --> B{row stored?}
     B -- no --> W[write incoming]
     B -- yes --> C{incoming has a clock?}
@@ -102,6 +108,8 @@ flowchart TD
     L3 -- yes --> WJ[write incoming<br/>under the join]
     L3 -- no --> KJ[keep stored,<br/>rewrite its clock to the join]
 ```
+
+</details>
 
 *Later* is last-writer-wins: the later `updatedAt`, and on an exact tie the
 greater canonical JSON of the document **without its clock** — devices that
@@ -124,8 +132,14 @@ Definitions written by builds before this carry no clock. A clockless copy
 never displaces a clocked row; a clockless row meets any copy by *later*
 alone.
 
+![Rows from before clocks](diagrams/definition-clocks-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Clocked"]}
     [*] --> Clockless: written by an older build
     Clockless --> Clocked: local edit (own counter)
     Clockless --> Clocked: migration stamps it (once at startup, or by hand)
@@ -133,6 +147,8 @@ stateDiagram-v2
     Clockless --> Clocked: kept against a clocked copy, stamped over it
     Clocked --> Clocked: edit, or a dominating or concurrent copy (join)
 ```
+
+</details>
 
 **The migration.** Every device runs it once at startup, with the entry-link stamp, and records that in the settings key `maintenance_clocklessRepairV1` only once both succeed; storing a clockless definition or link from an older peer writes a fresh token under the key, and the repair records completion only if the token it read before sweeping is unchanged, so the next start sweeps again even when the row arrived mid-sweep ([ADR 0130](../../../docs/adr/0130-legacy-sync-rows-are-repaired-without-asking.md)). *Settings → Sync → Sync health → Advanced recovery → Repair vector clocks* still runs `SyncStep.backfillDefinitionClocks` by hand, beside the agent and entry-link clock steps. `SyncMaintenanceRepository.backfillDefinitionClocks`
 lists every clockless definition, deleted and private ones included

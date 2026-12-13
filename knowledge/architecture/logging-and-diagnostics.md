@@ -69,8 +69,14 @@ there is no separate registry to keep in step.
 
 # The gate, and what bypasses it
 
+![The gate, and what bypasses it](diagrams/logging-and-diagnostics-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Enabled"]}
   Log["DomainLogger.log(domain, ...)"] --> Enabled{"domain flag enabled?"}
   Enabled -->|no| Drop["dropped"]
   Enabled -->|yes| RoutineRoute{"domain routes to the sync file?"}
@@ -83,6 +89,8 @@ flowchart TD
   PerDomain -->|yes| SyncLog
   PerDomain -->|no| DomainLog
 ```
+
+</details>
 
 **A production `DomainLogger.error` call targets four files**: the general log,
 the full `error-<date>.log` mirror, the PII-safe `error-safe-<date>.log`, and then

@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 972 900" width="972" height="900" role="img" aria-labelledby="device-location-1-title device-location-1-desc" data-source-hash="57b2a5164a3a173a">
+<title id="device-location-1-title">Routing</title>
+<desc id="device-location-1-desc">Flowchart covering DeviceLocation.getCurrentGeoLocation, record_location flag on?, null: nothing recorded, platform, LinuxLocationBackend, AndroidLocationSource and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="972" height="900" rx="10"/>
+<path class="edge" d="M140,84 L140,128" marker-end="url(#ah)"/>
+<path class="edge" d="M101,172 L101,772 Q101,780 109,780 L137,780 Q145,780 145,788 L145,814" marker-end="url(#ah)"/>
+<path class="edge" d="M179,172 L179,248 Q179,256 187,256 L327,256 Q335,256 335,264 L335,280" marker-end="url(#ah)"/>
+<path class="edge" d="M295,324 L295,336 Q295,344 287,344 L200,344 Q192,344 192,352 L192,814" marker-end="url(#ah)"/>
+<path class="edge" d="M315,324 L315,456" marker-end="url(#ah)"/>
+<path class="edge" d="M355,324 L355,350 Q355,358 363,358 L614,358 Q622,358 622,366 L622,466.7" marker-end="url(#ah)"/>
+<path class="edge" d="M375,324 L375,336 Q375,344 383,344 L842,344 Q850,344 850,352 L850,456" marker-end="url(#ah)"/>
+<path class="edge" d="M335,324 L335,364 Q335,372 343,372 L483,372 Q491,372 491,380 L491,656" marker-end="url(#ah)"/>
+<path class="edge" d="M281,528 L281,786 Q281,794 289,794 L536,794 Q544,794 544,802 L544,814" marker-end="url(#ah)"/>
+<path class="edge" d="M657,522.7 L657,540 Q657,548 649,548 L641,548 Q633,548 633,556 L633,814" marker-end="url(#ah)"/>
+<path class="edge" d="M883,528 L883,554 Q883,562 875,562 L769,562 Q761,562 761,570 L761,772 Q761,780 753,780 L686,780 Q678,780 678,788 L678,814" marker-end="url(#ah)"/>
+<path class="edge" d="M349,528 L349,540 Q349,548 357,548 L455,548 Q463,548 463,556 L463,656" marker-end="url(#ah)"/>
+<path class="edge" d="M587,522.7 L587,542.5 Q587,548 592.5,548 L592.5,548 Q598,548 598,553.5 L598,614 Q598,622 590,622 L527,622 Q519,622 519,630 L519,656" marker-end="url(#ah)"/>
+<path class="edge" d="M817,528 L817,540 Q817,548 809,548 L748,548 Q740,548 740,556 L740,628 Q740,636 732,636 L555,636 Q547,636 547,644 L547,656" marker-end="url(#ah)"/>
+<path class="edge" d="M528,696 L528,708 Q528,716 536,716 L581,716 Q589,716 589,724 L589,814" marker-end="url(#ah)"/>
+<path class="edge" d="M482,696 L482,772 Q482,780 474,780 L247,780 Q239,780 239,788 L239,814" marker-end="url(#ah)"/>
+<rect class="mask" x="71" y="482" width="24" height="20" rx="3"/><text class="label" x="83" y="495.2" text-anchor="middle">no</text>
+<rect class="mask" x="186" y="216" width="32" height="20" rx="3"/><text class="label" x="202" y="229.2" text-anchor="middle">yes</text>
+<rect class="mask" x="122" y="582" width="64" height="20" rx="3"/><text class="label" x="154" y="595.2" text-anchor="middle">Windows</text>
+<rect class="mask" x="265" y="392" width="44" height="20" rx="3"/><text class="label" x="287" y="405.2" text-anchor="middle">Linux</text>
+<rect class="mask" x="560" y="392" width="56" height="20" rx="3"/><text class="label" x="588" y="405.2" text-anchor="middle">Android</text>
+<rect class="mask" x="756" y="392" width="88" height="20" rx="3"/><text class="label" x="800" y="405.2" text-anchor="middle">iOS / macOS</text>
+<rect class="mask" x="441" y="482" width="44" height="20" rx="3"/><text class="label" x="463" y="495.2" text-anchor="middle">other</text>
+<rect class="mask" x="247" y="666" width="28" height="20" rx="3"/><text class="label" x="261" y="679.2" text-anchor="middle">fix</text>
+<rect class="mask" x="599" y="666" width="28" height="20" rx="3"/><text class="label" x="613" y="679.2" text-anchor="middle">fix</text>
+<rect class="mask" x="768" y="666" width="28" height="20" rx="3"/><text class="label" x="782" y="679.2" text-anchor="middle">fix</text>
+<rect class="mask" x="361" y="582" width="96" height="20" rx="3"/><text class="label" x="409" y="595.2" text-anchor="middle">error / timeout</text>
+<rect class="mask" x="512" y="582" width="80" height="20" rx="3"/><text class="label" x="552" y="595.2" text-anchor="middle">null or error</text>
+<rect class="mask" x="654" y="582" width="80" height="20" rx="3"/><text class="label" x="694" y="595.2" text-anchor="middle">null or error</text>
+<rect class="mask" x="539" y="740" width="44" height="20" rx="3"/><text class="label" x="561" y="753.2" text-anchor="middle">found</text>
+<rect class="mask" x="360" y="740" width="116" height="20" rx="3"/><text class="label" x="418" y="753.2" text-anchor="middle">both services fail</text>
+<rect class="node" x="34" y="24" width="212" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="140" y="48.3" text-anchor="middle">DeviceLocation.</text><text class="name mono" style="font-size:13px" x="140" y="67.3" text-anchor="middle">getCurrentGeoLocation</text>
+<path class="node" d="M44,128 L236,128 L256,150 L236,172 L44,172 L24,150 z"/><text class="name" x="140" y="153.8" text-anchor="middle">record_location flag on?</text>
+<rect class="node" x="98" y="814" width="188" height="40" rx="6"/><text class="name" x="192" y="837.8" text-anchor="middle">null: nothing recorded</text>
+<path class="node" d="M295,280 L375,280 L395,302 L375,324 L295,324 L275,302 z"/><text class="name" x="335" y="305.8" text-anchor="middle">platform</text>
+<rect class="node" x="213" y="456" width="204" height="72" rx="6"/><text class="name mono" style="font-size:13px" x="315" y="479.8" text-anchor="middle">LinuxLocationBackend</text><text class="sub" x="315" y="496.7" text-anchor="middle">xdg portal in Flatpak,</text><text class="sub" x="315" y="512.7" text-anchor="middle">GeoClue otherwise</text>
+<rect class="node" x="516" y="466.7" width="212" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="622" y="490.5" text-anchor="middle">AndroidLocationSource</text><text class="sub" x="622" y="507.4" text-anchor="middle">→ LottiLocationPlugin</text>
+<rect class="node" x="752" y="456" width="196" height="72" rx="6"/><text class="name mono" style="font-size:13px" x="850" y="479.8" text-anchor="middle">AppleLocationSource</text><text class="sub" x="850" y="496.7" text-anchor="middle">→ geolocator_apple</text><text class="sub" x="850" y="512.7" text-anchor="middle">(CoreLocation)</text>
+<rect class="node" x="435" y="656" width="140" height="40" rx="6"/><text class="name" x="505" y="679.8" text-anchor="middle">IP geolocation</text>
+<rect class="node focal" x="499" y="814" width="224" height="60" rx="6"/><text class="name" x="611" y="838.3" text-anchor="middle">Geolocation with geohash,</text><text class="name" x="611" y="857.3" text-anchor="middle">timezone, UTC offset</text>
+</svg>

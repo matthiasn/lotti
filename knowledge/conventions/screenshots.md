@@ -82,6 +82,11 @@ That split keeps a Flutter checkout from carrying megabytes of PNGs that change
 every time a surface is redesigned, and it is why `README.md` embeds remote
 images rather than local ones.
 
+The one exception is drawn diagrams: the SVGs beside the concepts and
+`docs/architecture/` are generated from the Mermaid source they sit over, a few
+kilobytes of text each, and live next to it — see
+[drawn diagrams](knowledge-bundle.md#drawn-diagrams).
+
 The enforcement is thin, so know it: `.gitignore` ignores any directory named
 `screenshots`, which is exactly the harness's default output directory. Capture
 lands somewhere ignored by default — but an image saved anywhere else **will**
@@ -241,6 +246,11 @@ the screen, and a drawn pointer is one.
 `tool/store_screenshots/ios_preview.sh` (`make store_preview_ios`) narrates,
 records and cuts:
 
+![The App Preview is the same world, walked by touch](diagrams/screenshots-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
     participant S as ios_preview.sh (host)
@@ -269,6 +279,8 @@ sequenceDiagram
     T-->>S: narration.wav on the recording's clock, cut start + length
     S->>S: app_preview.sh raw.mov preview.mp4 886x1920 start length
 ```
+
+</details>
 
 What shapes it:
 

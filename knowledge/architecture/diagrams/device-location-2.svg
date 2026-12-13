@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 952 1052" width="952" height="1052" role="img" aria-labelledby="device-location-2-title device-location-2-desc" data-source-hash="56c2f5896289ffbc">
+<title id="device-location-2-title">Android: LottiLocationPlugin</title>
+<desc id="device-location-2-desc">State machine covering CheckPermission, Requesting, AwaitingDialog, AnsweredNull, Racing, AnsweredFix and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="952" height="1052" rx="10"/>
+<path class="edge" d="M731,40 L731,84" marker-end="url(#ah)"/>
+<path class="edge" d="M690,124 L690,136 Q690,144 682,144 L571,144 Q563,144 563,152 L563,364 Q563,372 555,372 L547,372 Q539,372 539,380 L539,396" marker-end="url(#ah)"/>
+<path class="edge" d="M731,124 L731,248" marker-end="url(#ah)"/>
+<path class="edge" d="M772,124 L772,136 Q772,144 780,144 L919,144 Q927,144 927,152 L927,894 Q927,902 919,902 L640,902 Q632,902 632,910 L632,922" marker-end="url(#ah)"/>
+<path class="edge" d="M706,288 L706,364 Q706,372 698,372 L585,372 Q577,372 577,380 L577,396" marker-end="url(#ah)"/>
+<path class="edge" d="M756,288 L756,880 Q756,888 748,888 L613,888 Q605,888 605,896 L605,922" marker-end="url(#ah)"/>
+<path class="edge" d="M577,436 L577,922" marker-end="url(#ah)"/>
+<path class="edge" d="M539,436 L539,448 Q539,456 531,456 L361,456 Q353,456 353,464 L353,560" marker-end="url(#ah)"/>
+<path class="edge" d="M345,600 L345,626 Q345,634 337,634 L196,634 Q188,634 188,642 L188,922" marker-end="url(#ah)"/>
+<path class="edge" d="M361,600 L361,619 Q361,620 362,620 L362,620 Q363,620 363,621 L363,716 Q363,724 371,724 L392,724 Q400,724 400,732 L400,744" marker-end="url(#ah)"/>
+<path class="edge" d="M378,600 L378,702 Q378,710 386,710 L430,710 Q438,710 438,718 L438,744" marker-end="url(#ah)"/>
+<path class="edge" d="M328,600 L328,612 Q328,620 320,620 L175,620 Q167,620 167,628 L167,796 Q167,804 159,804 L104,804 Q96,804 96,812 L96,828" marker-end="url(#ah)"/>
+<path class="edge" d="M400,784 L400,880 Q400,888 392,888 L238,888 Q230,888 230,896 L230,922" marker-end="url(#ah)"/>
+<path class="edge" d="M438,784 L438,796 Q438,804 446,804 L542,804 Q550,804 550,812 L550,922" marker-end="url(#ah)"/>
+<path class="edge" d="M209,962 L209,1006" marker-end="url(#ah)"/>
+<path class="edge" d="M591,962 L591,974 Q591,982 583,982 L222,982 Q214,982 214,990 L214,1006" marker-end="url(#ah)"/>
+<path class="edge" d="M96,868 L96,880 Q96,888 104,888 L116,888 Q124,888 124,896 L124,974 Q124,982 132,982 L196,982 Q204,982 204,990 L204,1006" marker-end="url(#ah)"/>
+<rect class="mask" x="417" y="250" width="140" height="36" rx="3"/><text class="label" x="487" y="263.2" text-anchor="middle">fine or coarse already</text><text class="label" x="487" y="279.2" text-anchor="middle">granted</text>
+<rect class="mask" x="601" y="168" width="124" height="36" rx="3"/><text class="label" x="663" y="181.2" text-anchor="middle">undecided, activity</text><text class="label" x="663" y="197.2" text-anchor="middle">attached</text>
+<rect class="mask" x="777" y="488" width="144" height="20" rx="3"/><text class="label" x="849" y="501.2" text-anchor="middle">no activity to ask from</text>
+<rect class="mask" x="584" y="332" width="116" height="20" rx="3"/><text class="label" x="642" y="345.2" text-anchor="middle">user grants either</text>
+<rect class="mask" x="598" y="562" width="152" height="36" rx="3"/><text class="label" x="674" y="575.2" text-anchor="middle">user refuses, or activity</text><text class="label" x="674" y="591.2" text-anchor="middle">detached</text>
+<rect class="mask" x="455" y="654" width="116" height="36" rx="3"/><text class="label" x="513" y="667.2" text-anchor="middle">location off, or no</text><text class="label" x="513" y="683.2" text-anchor="middle">eligible provider</text>
+<rect class="mask" x="199" y="480" width="148" height="36" rx="3"/><text class="label" x="273" y="493.2" text-anchor="middle">one request per eligible</text><text class="label" x="273" y="509.2" text-anchor="middle">provider</text>
+<rect class="mask" x="195" y="746" width="144" height="36" rx="3"/><text class="label" x="267" y="759.2" text-anchor="middle">first provider returns a</text><text class="label" x="267" y="775.2" text-anchor="middle">fix</text>
+<rect class="mask" x="209" y="654" width="148" height="36" rx="3"/><text class="label" x="283" y="667.2" text-anchor="middle">every provider returned</text><text class="label" x="283" y="683.2" text-anchor="middle">nothing</text>
+<rect class="mask" x="385" y="662" width="56" height="20" rx="3"/><text class="label" x="413" y="675.2" text-anchor="middle">timeout</text>
+<rect class="mask" x="33" y="654" width="128" height="36" rx="3"/><text class="label" x="97" y="667.2" text-anchor="middle">permission revoked</text><text class="label" x="97" y="683.2" text-anchor="middle">mid-request</text>
+<rect class="mask" x="242" y="838" width="152" height="20" rx="3"/><text class="label" x="318" y="851.2" text-anchor="middle">a fix at most 15 min old</text>
+<rect class="mask" x="436" y="838" width="108" height="20" rx="3"/><text class="label" x="490" y="851.2" text-anchor="middle">none that recent</text>
+<circle class="dot" cx="731" cy="32" r="7"/>
+<rect class="node" x="649" y="84" width="164" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="731" y="107.8" text-anchor="middle">CheckPermission</text>
+<rect class="node" x="500" y="396" width="116" height="40" rx="6"/><text class="name" x="558" y="419.8" text-anchor="middle">Requesting</text>
+<rect class="node" x="655" y="248" width="152" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="731" y="271.8" text-anchor="middle">AwaitingDialog</text>
+<rect class="node" x="523" y="922" width="136" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="591" y="945.8" text-anchor="middle">AnsweredNull</text>
+<rect class="node" x="311" y="560" width="84" height="40" rx="6"/><text class="name" x="353" y="583.8" text-anchor="middle">Racing</text>
+<rect class="node focal" x="145" y="922" width="128" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="209" y="945.8" text-anchor="middle">AnsweredFix</text>
+<rect class="node" x="363" y="744" width="112" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="419" y="767.8" text-anchor="middle">LastKnown</text>
+<rect class="node" x="24" y="828" width="144" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="96" y="851.8" text-anchor="middle">AnsweredError</text>
+<circle class="ring" cx="209" cy="1016" r="9"/><circle class="dot" cx="209" cy="1016" r="5"/>
+</svg>

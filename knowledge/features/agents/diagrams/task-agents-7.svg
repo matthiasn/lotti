@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 796 1312" width="796" height="1312" role="img" aria-labelledby="task-agents-7-title task-agents-7-desc" data-source-hash="963c7d8268d07c37">
+<title id="task-agents-7-title">Evidence-first inference</title>
+<desc id="task-agents-7-desc">Flowchart covering agentWorkflowProvider, TaskAgentWorkflow, Inference profile: Qwen or Mistral, Active directive + evidence protocol, Evidence-aware update_report description, Exact evaluated Qwen or Mistral? and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="796" height="1312" rx="10"/>
+<path class="edge" d="M358,84 L358,128" marker-end="url(#ah)"/>
+<path class="edge" d="M602,84 L602,96 Q602,104 594,104 L426,104 Q418,104 418,112 L418,128" marker-end="url(#ah)"/>
+<path class="edge" d="M433,168 L433,180 Q433,188 441,188 L528,188 Q536,188 536,196 L536,352 Q536,360 544,360 L573,360 Q581,360 581,368 L581,384" marker-end="url(#ah)"/>
+<path class="edge" d="M343,168 L343,180 Q343,188 335,188 L142,188 Q134,188 134,196 L134,214" marker-end="url(#ah)"/>
+<path class="edge" d="M388,168 L388,212" marker-end="url(#ah)"/>
+<path class="edge" d="M348,276 L348,288 Q348,296 340,296 L260,296 Q252,296 252,304 L252,394" marker-end="url(#ah)"/>
+<path class="edge" d="M428,276 L428,394" marker-end="url(#ah)"/>
+<path class="edge" d="M635,276 L635,384" marker-end="url(#ah)"/>
+<path class="edge" d="M608,444 L608,456 Q608,464 600,464 L473,464 Q465,464 465,472 L465,498" marker-end="url(#ah)"/>
+<path class="edge" d="M134,274 L134,288 Q134,296 142,296 L147,296 Q155,296 155,304 L155,470 Q155,478 163,478 L345,478 Q353,478 353,486 L353,498" marker-end="url(#ah)"/>
+<path class="edge" d="M252,434 L252,456 Q252,464 260,464 L382,464 Q390,464 390,472 L390,498" marker-end="url(#ah)"/>
+<path class="edge" d="M428,434 L428,498" marker-end="url(#ah)"/>
+<path class="edge" d="M409,538 L409,550 Q409,558 417,558 L473,558 Q481,558 481,566 L481,582" marker-end="url(#ah)"/>
+<path class="edge" d="M440,626 L440,638 Q440,646 432,646 L344,646 Q336,646 336,654 L336,1214 Q336,1222 344,1222 L382,1222 Q390,1222 390,1230 L390,1246" marker-end="url(#ah)"/>
+<path class="edge" d="M522,626 L522,638 Q522,646 530,646 L679,646 Q687,646 687,654 L687,854 Q687,862 679,862 L623,862 Q615,862 615,870 L615,886" marker-end="url(#ah)"/>
+<path class="edge" d="M481,626 L481,734" marker-end="url(#ah)"/>
+<path class="edge" d="M440,778 L440,1246" marker-end="url(#ah)"/>
+<path class="edge" d="M522,778 L522,854 Q522,862 530,862 L533,862 Q541,862 541,870 L541,886" marker-end="url(#ah)"/>
+<path class="edge" d="M703,276 L703,293.5 Q703,296 705.5,296 L705.5,296 Q708,296 708,298.5 L708,958 Q708,966 700,966 L669,966 Q661,966 661,974 L661,990" marker-end="url(#ah)"/>
+<path class="edge" d="M578,946 L578,958 Q578,966 586,966 L587,966 Q595,966 595,974 L595,990" marker-end="url(#ah)"/>
+<path class="edge" d="M628,1050 L628,1094" marker-end="url(#ah)"/>
+<path class="edge" d="M669,1138 L669,1246" marker-end="url(#ah)"/>
+<path class="edge" d="M587,1138 L587,1214 Q587,1222 579,1222 L498,1222 Q490,1222 490,1230 L490,1246" marker-end="url(#ah)"/>
+<rect class="mask" x="214" y="320" width="32" height="20" rx="3"/><text class="label" x="230" y="333.2" text-anchor="middle">yes</text>
+<rect class="mask" x="398" y="320" width="24" height="20" rx="3"/><text class="label" x="410" y="333.2" text-anchor="middle">no</text>
+<rect class="mask" x="557" y="320" width="72" height="20" rx="3"/><text class="label" x="593" y="333.2" text-anchor="middle">preserved</text>
+<rect class="mask" x="250" y="906" width="80" height="20" rx="3"/><text class="label" x="290" y="919.2" text-anchor="middle">other model</text>
+<rect class="mask" x="629" y="746" width="52" height="20" rx="3"/><text class="label" x="655" y="759.2" text-anchor="middle">Mistral</text>
+<rect class="mask" x="391" y="670" width="84" height="20" rx="3"/><text class="label" x="433" y="683.2" text-anchor="middle">Qwen direct</text>
+<rect class="mask" x="447" y="1010" width="24" height="20" rx="3"/><text class="label" x="459" y="1023.2" text-anchor="middle">no</text>
+<rect class="mask" x="484" y="822" width="32" height="20" rx="3"/><text class="label" x="500" y="835.2" text-anchor="middle">yes</text>
+<rect class="mask" x="639" y="1182" width="24" height="20" rx="3"/><text class="label" x="651" y="1195.2" text-anchor="middle">no</text>
+<rect class="mask" x="461" y="1182" width="120" height="20" rx="3"/><text class="label" x="521" y="1195.2" text-anchor="middle">yes, max 2 repairs</text>
+<rect class="node" x="252" y="44" width="212" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="358" y="67.8" text-anchor="middle">agentWorkflowProvider</text>
+<rect class="node focal" x="298" y="128" width="180" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="388" y="151.8" text-anchor="middle">TaskAgentWorkflow</text>
+<rect class="node" x="488" y="24" width="228" height="60" rx="6"/><text class="name" x="602" y="48.3" text-anchor="middle">Inference profile: Qwen or</text><text class="name" x="602" y="67.3" text-anchor="middle">Mistral</text>
+<rect class="node" x="528" y="384" width="160" height="60" rx="6"/><text class="name" x="608" y="408.3" text-anchor="middle">Active directive +</text><text class="name" x="608" y="427.3" text-anchor="middle">evidence protocol</text>
+<rect class="node" x="24" y="214" width="220" height="60" rx="6"/><text class="name" x="134" y="238.3" text-anchor="middle">Evidence-aware</text><text class="name" x="134" y="257.3" text-anchor="middle">update_report description</text>
+<path class="node" d="M288,212 L488,212 L508,244 L488,276 L288,276 L268,244 z"/><text class="name" x="388" y="238.3" text-anchor="middle">Exact evaluated Qwen or</text><text class="name" x="388" y="257.3" text-anchor="middle">Mistral?</text>
+<rect class="node" x="176" y="394" width="152" height="40" rx="6"/><text class="name" x="252" y="417.8" text-anchor="middle">Temperature 0.0</text>
+<rect class="node" x="352" y="394" width="152" height="40" rx="6"/><text class="name" x="428" y="417.8" text-anchor="middle">Temperature 0.3</text>
+<rect class="node" x="567" y="236" width="204" height="40" rx="6"/><text class="name" x="669" y="259.8" text-anchor="middle">Custom report directive</text>
+<rect class="node" x="315" y="498" width="188" height="40" rx="6"/><text class="name" x="409" y="521.8" text-anchor="middle">Primary conversation</text>
+<path class="node" d="M419,582 L543,582 L563,604 L543,626 L419,626 L399,604 z"/><text class="name" x="481" y="607.8" text-anchor="middle">Executor route</text>
+<rect class="node" x="340" y="1246" width="200" height="40" rx="6"/><text class="name" x="440" y="1269.8" text-anchor="middle">Persist executor report</text>
+<rect class="node" x="468" y="886" width="220" height="60" rx="6"/><text class="name" x="578" y="910.3" text-anchor="middle">ID-free current anchors +</text><text class="name" x="578" y="929.3" text-anchor="middle">successful mutations</text>
+<path class="node" d="M377,734 L585,734 L605,756 L585,778 L377,778 L357,756 z"/><text class="name" x="481" y="759.8" text-anchor="middle">Known regressions found?</text>
+<rect class="node" x="528" y="990" width="200" height="60" rx="6"/><text class="name" x="628" y="1014.3" text-anchor="middle">Directive-aware forced</text><text class="name" x="628" y="1033.3" text-anchor="middle">Qwen update_report</text>
+<path class="node" d="M524,1094 L732,1094 L752,1116 L732,1138 L524,1138 L504,1116 z"/><text class="name" x="628" y="1119.8" text-anchor="middle">Known regressions found?</text>
+<rect class="node" x="577" y="1246" width="184" height="40" rx="6"/><text class="name" x="669" y="1269.8" text-anchor="middle">Persist edited report</text>
+</svg>

@@ -237,8 +237,14 @@ paths no longer bind before enqueueing. A crash between the payload commit and
 the enqueue therefore leaves the row `reserved`, where startup finds it —
 before, the early bind hid such a write for good.
 
+![Own-host reservations](diagrams/sequence-and-backfill-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Missing"]}
   [*] --> Reserved: reserve VC counter, naming the payload
   Reserved --> Received: outbox enqueue binds it
   Reserved --> BurnPending: reservation released
@@ -260,6 +266,8 @@ stateDiagram-v2
   Deleted --> [*]
   Backfilled --> [*]
 ```
+
+</details>
 
 ## Settling an own counter
 
@@ -473,6 +481,11 @@ automatic requests. Promised snapshot ranges do not advance the scan cursor:
 an aborted transfer must leave the missing range discoverable. A serialized
 onboarding check at enqueue prevents a newly adopted range from racing dispatch.
 
+![Discovering a lost final update](diagrams/sequence-and-backfill-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant Origin as Origin recovery
@@ -490,6 +503,8 @@ sequenceDiagram
   Repair->>DB: guarded requested update
   Note over Tracker,DB: Announcements never create receipts
 ```
+
+</details>
 
 The source must eventually run and reannounce, automatic backfill must be
 enabled, and the receiver must get processing opportunities while heads are
@@ -577,8 +592,14 @@ staged before End they would delay it. A register that cannot be enqueued is a
 never queues End again, because the round is already complete
 ([embedding vectors sync](../ai/embedding-vector-sync.md)).
 
+![Initial-onboarding suppression](diagrams/sequence-and-backfill-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Active"]}
   [*] --> AwaitingAcceptance: sender persists begin
   AwaitingAcceptance --> Active: target persists lease and accepts
   AwaitingAcceptance --> Ending: acceptance times out, abort queued
@@ -592,8 +613,16 @@ stateDiagram-v2
   note right of AwaitingAcceptance: Sender-side lifecycle
 ```
 
+</details>
+
+![Initial-onboarding suppression](diagrams/sequence-and-backfill-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Adopted"]}
   [*] --> AwaitingBegin: handover persists gate before login
   AwaitingBegin --> Adopted: targeted Begin atomically installs range lease
   AwaitingBegin --> Adopted: empty Begin releases declined or partial transfer
@@ -603,6 +632,8 @@ stateDiagram-v2
   Cancelled --> [*]
   note right of AwaitingBegin: Receiver-side preflight lifecycle
 ```
+
+</details>
 
 The persisted state strings also include receiver preflight states
 `awaitingBegin`, `adopted`, and `cancelled`, alongside round states
@@ -769,6 +800,11 @@ lookahead reads the next page's first id), and a store without rows sends one
 empty batch covering everything. Only then can a peer tell "the advertiser
 has no row for this" from "this record is in another batch".
 
+![Deep backfill](diagrams/sequence-and-backfill-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant A as Advertiser
@@ -780,6 +816,8 @@ sequenceDiagram
   A-->>B: current row and open conflicts of each requested id (answer)
   Note over A,B: every payload goes through the type's own write decision
 ```
+
+</details>
 
 Each peer diffs a batch in `DeepBackfillService.handleInventory`: one range
 query per table (`DeepBackfillStore.range`, a primary-key scan) and, for
@@ -902,8 +940,14 @@ the file's size, as model-checked in
 
 A peer on 1.1.33 or older lists no sizes and ignores the `media` flag: files are compared only between devices that both carry them. Nothing a current device sends heals such a peer's truncated file, since an old receiver keeps a file it already holds (ADR 0131).
 
+![Files behind image and audio entries](diagrams/sequence-and-backfill-6.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Cmp"]}
   Inv["inventory: id, clock, mediaSize"] --> Cmp{"local size vs advertised"}
   Cmp -- smaller --> Req["request, media: true<br/>row records the size asked"]
   Cmp -- larger --> Push["push with includeAttachments"]
@@ -915,19 +959,29 @@ flowchart LR
   Save -- no --> Keep["keep local copy"]
 ```
 
+</details>
+
 # Two statistics paths, on purpose
 
 The backfill settings page reads its numbers two different ways, and the split
 is a performance decision:
 
+![Two statistics paths, on purpose](diagrams/sequence-and-backfill-7.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Commit"]}
   Commit["Sequence-log write commits"] --> Drift["Drift invalidates missing-count query"]
   Drift --> Provider["backfillMissingCountProvider"]
   Provider --> Status["Status row: Missing"]
   Provider --> Ledger["Sync statistics: Missing"]
   Timer["30-second foreground timer"] --> Aggregate["Full per-host diagnostics aggregate"]
 ```
+
+</details>
 
 - The **two visible Missing values** watch the focused
   `watchBackfillMissingCount()` query while the page is mounted. Drift re-runs

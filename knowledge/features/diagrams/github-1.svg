@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1152 924" width="1152" height="924" role="img" aria-labelledby="github-1-title github-1-desc" data-source-hash="b3f4e48f8fc14efb">
+<title id="github-1-title">The refresh</title>
+<desc id="github-1-desc">Sequence diagram covering Caller (context build or Refresh), PullRequestService, GitHubClient, PullRequestRepository, JournalDb.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="1152" height="924" rx="10"/>
+<rect class="node frag l1" x="272" y="416" width="858" height="308" rx="6"/><path class="tab" d="M272,436 L272,422 Q272,416 278,416 L312,416 L312,430 L306,436 z"/><text class="guard mono" style="font-size:11px;font-weight:600" x="280" y="430">alt</text><text class="guard" x="322" y="431">deleted, or stored observation is newer or equal</text><line class="life" x1="272" y1="508" x2="1130" y2="508"/><text class="guard" x="282" y="526">unchanged and stored stamp younger than the restamp interval</text><line class="life" x1="272" y1="592" x2="1130" y2="592"/><text class="guard" x="282" y="610">changed, or stale stamp</text>
+<line class="life" x1="124" y1="84" x2="124" y2="900"/>
+<line class="life" x1="372" y1="84" x2="372" y2="900"/>
+<line class="life" x1="636" y1="84" x2="636" y2="900"/>
+<line class="life" x1="840" y1="84" x2="840" y2="900"/>
+<line class="life" x1="1068" y1="84" x2="1068" y2="900"/>
+<rect class="node" x="26" y="24" width="196" height="60" rx="6"/><text class="name" x="124" y="47.3" text-anchor="middle">Caller (context build or</text><text class="name" x="124" y="66.3" text-anchor="middle">Refresh)</text>
+<rect class="node" x="280" y="44" width="184" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="372" y="67.3" text-anchor="middle">PullRequestService</text>
+<rect class="node" x="570" y="44" width="132" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="636" y="67.3" text-anchor="middle">GitHubClient</text>
+<rect class="node" x="736" y="44" width="208" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="840" y="67.3" text-anchor="middle">PullRequestRepository</text>
+<rect class="node" x="1014" y="44" width="108" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="1068" y="67.3" text-anchor="middle">JournalDb</text>
+<rect class="mask" x="192.8" y="112" width="110.5" height="18" rx="3"/><text class="label mono" style="font-size:11px" x="248" y="123.2" text-anchor="middle">refresh(entry)</text><line class="edge" x1="129" y1="136" x2="366" y2="136" marker-end="url(#ah)"/>
+<rect class="mask" x="402.6" y="160" width="202.9" height="34" rx="3"/><text class="label" x="504" y="171.2" text-anchor="middle">GET pulls/n, then check-runs and</text><text class="label" x="504" y="187.2" text-anchor="middle">reviews by head SHA</text><line class="edge" x1="377" y1="200" x2="630" y2="200" marker-end="url(#ah)"/>
+<rect class="mask" x="407.6" y="224" width="192.8" height="34" rx="3"/><text class="label" x="504" y="235.2" text-anchor="middle">snapshot stamped with the pull</text><text class="label" x="504" y="251.2" text-anchor="middle">response's Date</text><line class="edge dash" x1="631" y1="264" x2="378" y2="264" marker-end="url(#ah)"/>
+<rect class="mask" x="519.2" y="288" width="173.6" height="34" rx="3"/><text class="label" x="606" y="299.2" text-anchor="middle">persistObservation(entryId,</text><text class="label" x="606" y="315.2" text-anchor="middle">observation)</text><line class="edge" x1="377" y1="328" x2="834" y2="328" marker-end="url(#ah)"/>
+<rect class="mask" x="879.7" y="352" width="148.6" height="34" rx="3"/><text class="label" x="954" y="363.2" text-anchor="middle">one transaction: re-read</text><text class="label" x="954" y="379.2" text-anchor="middle">including deleted</text><line class="edge" x1="845" y1="392" x2="1062" y2="392" marker-end="url(#ah)"/>
+<rect class="mask l1" x="587.4" y="456" width="37.3" height="18" rx="3"/><text class="label" x="606" y="467.2" text-anchor="middle">false</text><line class="edge dash" x1="835" y1="480" x2="378" y2="480" marker-end="url(#ah)"/>
+<rect class="mask l1" x="587.4" y="540" width="37.3" height="18" rx="3"/><text class="label" x="606" y="551.2" text-anchor="middle">false</text><line class="edge dash" x1="835" y1="564" x2="378" y2="564" marker-end="url(#ah)"/>
+<rect class="mask l1" x="854.8" y="624" width="198.3" height="18" rx="3"/><text class="label" x="954" y="635.2" text-anchor="middle">write a new version (new clock)</text><line class="edge" x1="845" y1="648" x2="1062" y2="648" marker-end="url(#ah)"/>
+<rect class="mask l1" x="590.2" y="672" width="31.5" height="18" rx="3"/><text class="label" x="606" y="683.2" text-anchor="middle">true</text><line class="edge dash" x1="835" y1="696" x2="378" y2="696" marker-end="url(#ah)"/>
+<path class="edge" d="M376,744 L406,744 Q412,744 412,750 L412,782 Q412,788 406,788 L378,788" marker-end="url(#aho)"/><text class="label" x="422" y="761.2" text-anchor="start">ask the summarizer, not waited</text><text class="label" x="422" y="777.2" text-anchor="start">for</text>
+<rect class="mask" x="139.6" y="812" width="216.8" height="50" rx="3"/><text class="label" x="248" y="823.2" text-anchor="middle">PullRequestRefreshed(observation)</text><text class="label" x="248" y="839.2" text-anchor="middle">or</text><text class="label" x="248" y="855.2" text-anchor="middle">PullRequestRefreshFailed(kind)</text><line class="edge dash" x1="367" y1="868" x2="130" y2="868" marker-end="url(#ah)"/>
+</svg>

@@ -83,6 +83,11 @@ for on every wake. The seeded constant is kept byte-for-byte stable as the
 compatibility sentinel that recognises templates seeded on earlier versions, the
 same arrangement as `taskAgentReportDirective`.
 
+![Two axes: skills and personality](diagrams/templates-souls-evolution-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 erDiagram
     SoulDocument ||--o{ SoulDocumentVersion : "has versions"
@@ -90,6 +95,8 @@ erDiagram
     AgentTemplate }o--|| SoulDocument : "SoulAssignmentLink"
     AgentTemplate ||--o{ AgentTemplateVersion : "has versions (skills only)"
 ```
+
+</details>
 
 **Key invariant: one active soul per template.** Multiple templates can share a
 soul. Instances inherit their soul through their template assignment. On one
@@ -150,8 +157,14 @@ but it never undoes what the user did with a default:
 - Each check and its write run in one transaction, so a peer's deletion
   received meanwhile is never overwritten.
 
+![Seeded defaults](diagrams/templates-souls-evolution-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Edited"]}
   [*] --> Absent
   Absent --> Seeded: start, no row stored (stamped at the epoch)
   Seeded --> Edited: the user edits it
@@ -165,6 +178,8 @@ stateDiagram-v2
     deletion reached it loses to it too.
   end note
 ```
+
+</details>
 
 The checked model is the seeded kind of `specs/tla/AgentReplication.tla`.
 
@@ -196,8 +211,14 @@ template evolution (skill changes) and soul evolution (personality changes):
    `publish_ritual_recap` tool payload plus the approved-change rationale,
    ratings and transcript snapshot.
 
+![The evolution session](diagrams/templates-souls-evolution-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Completed"]}
   [*] --> Active: startSession()
   Active --> Completed: approveProposal() / completeSoulSession()
   Active --> Abandoned: abandonSession() / a stale-session sweep
@@ -208,6 +229,8 @@ stateDiagram-v2
     never left: a concurrent sweep loses to it on every device
   end note
 ```
+
+</details>
 
 **Only one active evolution session per template** at a time, and only on the
 device that started it: the conversation lives in that device's memory, so
@@ -327,8 +350,14 @@ completed ritual, and 30-day wake activity buckets.
 An improver is a scheduled agent whose job is to open evolution sessions with
 richer context.
 
+![Improver agents](diagrams/templates-souls-evolution-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Approval"]}
   Wake["Scheduled improver wake"] --> Feedback["FeedbackExtractionService.extract()"]
   Feedback --> Threshold{"At least 3 feedback items?"}
   Threshold -->|No| Reschedule["Update watermark and schedule next ritual"]
@@ -341,6 +370,8 @@ flowchart TD
   Approval -->|No, abandoned| Reschedule
   Recap --> Reschedule
 ```
+
+</details>
 
 `ImproverAgentWorkflow` loads `activeTemplateId`, extracts classified feedback
 since the last watermark, **skips the ritual when fewer than 3 feedback items
@@ -360,8 +391,14 @@ Soul personality evolves two ways:
 2. **A standalone soul session** — a dedicated 1-on-1 focused exclusively on
    personality.
 
+![Standalone soul evolution](diagrams/templates-souls-evolution-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Approve"]}
   SoulDetail["Soul detail page"] --> Review["SoulEvolutionReviewPage"]
   Review --> Chat["SoulEvolutionChatPage"]
   Chat --> Start["startSoulSession(soulId)"]
@@ -376,6 +413,8 @@ flowchart TD
   Approve -->|Yes| Version["Create SoulDocumentVersionEntity"]
   Approve -->|No| Continue["Continue conversation or abandon"]
 ```
+
+</details>
 
 `startSoulSession(soulId)` aggregates feedback from **all templates sharing the
 soul**, `SoulEvolutionContextBuilder` builds personality-focused context with

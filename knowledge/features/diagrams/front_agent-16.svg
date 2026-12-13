@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 792 596" width="792" height="596" role="img" aria-labelledby="front-agent-16-title front-agent-16-desc" data-source-hash="95f1243732dd59cc">
+<title id="front-agent-16-title">Conversations</title>
+<desc id="front-agent-16-desc">State machine covering Closed, Opening, Open, Closing, the thread stays mounted under it.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="792" height="596" rx="10"/>
+<path class="edge" d="M382,324 L382,336 Q382,344 374,344 L251,344 Q243,344 243,352 L243,368" marker-end="url(#ah)"/>
+<path class="edge" d="M229,408 L229,420 Q229,428 221,428 L204,428 Q196,428 196,436 L196,532" marker-end="url(#ah)"/>
+<path class="edge" d="M166,532 L166,92 Q166,84 174,84 L328,84 Q336,84 336,76 L336,64" marker-end="url(#ah)"/>
+<path class="edge" d="M349,64 L349,172.5 Q349,180 341.5,180 L341.5,180 Q334,180 334,187.5 L334,204" marker-end="url(#ah)"/>
+<path class="edge" d="M363,64 L363,83.5 Q363,84 363.5,84 L363.5,84 Q364,84 364,84.5 L364,204" marker-end="url(#ah)"/>
+<path class="edge" d="M349,244 L349,256 Q349,264 341,264 L223,264 Q215,264 215,272 L215,368" marker-end="url(#ah)"/>
+<path class="edge link" d="M376,64 L376,76 Q376,84 384,84 L637,84 Q645,84 645,92 L645,108"/>
+<rect class="mask" x="203" y="452" width="152" height="36" rx="3"/><text class="label" x="279" y="465.2" text-anchor="middle">drawer toggle, its inbox</text><text class="label" x="279" y="481.2" text-anchor="middle">dot too</text>
+<rect class="mask" x="24" y="288" width="136" height="36" rx="3"/><text class="label" x="92" y="301.2" text-anchor="middle">slid in (at once under</text><text class="label" x="92" y="317.2" text-anchor="middle">reduced motion)</text>
+<rect class="mask" x="187" y="116" width="156" height="36" rx="3"/><text class="label" x="265" y="129.2" text-anchor="middle">scrim, its glyph, Back or</text><text class="label" x="265" y="145.2" text-anchor="middle">Escape</text>
+<rect class="mask" x="371" y="108" width="128" height="52" rx="3"/><text class="label" x="435" y="121.2" text-anchor="middle">a conversation, the</text><text class="label" x="435" y="137.2" text-anchor="middle">inbox or a new chat</text><text class="label" x="435" y="153.2" text-anchor="middle">picked</text>
+<rect class="mask" x="222" y="296" width="128" height="20" rx="3"/><text class="label" x="286" y="309.2" text-anchor="middle">slid out, unmounted</text>
+<circle class="dot" cx="382" cy="316" r="7"/>
+<rect class="node" x="187" y="368" width="84" height="40" rx="6"/><text class="name" x="229" y="391.8" text-anchor="middle">Closed</text>
+<rect class="node" x="135" y="532" width="92" height="40" rx="6"/><text class="name" x="181" y="555.8" text-anchor="middle">Opening</text>
+<rect class="node focal" x="322" y="24" width="68" height="40" rx="6"/><text class="name" x="356" y="47.8" text-anchor="middle">Open</text>
+<rect class="node" x="305" y="204" width="88" height="40" rx="6"/><text class="name" x="349" y="227.8" text-anchor="middle">Closing</text>
+<rect class="node note" x="523" y="108" width="244" height="36" rx="4"/><text class="note-text serif" x="645" y="129.6" text-anchor="middle">the thread stays mounted under it</text>
+</svg>

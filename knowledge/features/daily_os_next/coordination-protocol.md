@@ -102,13 +102,21 @@ Without this the active set grew by one per day of use and
 spend on days that are over, and the pressure behind much of the bounding work
 in `lotti3-hkb`.
 
+![A per-day agent is retired when its day is done](diagrams/coordination-protocol-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Dormant"]}
   [*] --> Active: day agent created for its day
   Active --> Active: its own day, plus one handover day
   Active --> Dormant: retirePastDayAgents — lifecycle flip + scheduledWakeAt cleared
   Dormant --> [*]: stays readable, never wakes on its own
 ```
+
+</details>
 
 **Retired is not deleted, and not revived.** The day's artifacts stay where
 they are and the day stays readable. `getOrCreateDayAgentForDate` returns a
@@ -130,6 +138,11 @@ vector clock (ADR 0069). A local write is resolved against the persisted row
 scheduled-wake resolver then keeps the later deadline, so a pre-warm moved
 earlier was resolved straight back to the old time, here and on every peer.
 
+![A per-day agent is retired when its day is done](diagrams/coordination-protocol-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant SWM as ScheduledWakeManager
@@ -148,6 +161,8 @@ sequenceDiagram
   Day->>Status: raise_day_status(attentionNeeded | dayClosed) when warranted
   Status-->>Coord: getDayStatusEventsSince(watermark) at the next digest
 ```
+
+</details>
 
 # Downward: `DayDirectiveEntity`
 
@@ -222,8 +237,14 @@ recovery of an unanswered goal chat message (see
 [goal agents](../goals.md)). The predicate is wired in `agent_providers.dart`.
 The cycle is claim → settle → confirm:
 
+![One device per window, elected by the register itself](diagrams/coordination-protocol-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Claimed"]}
   [*] --> Unclaimed: record due
   Unclaimed --> Claimed: write leaseHostId = me, leaseUntil = now + 30m
   Unclaimed --> [*]: its wake is already owed here — consumed, not fired
@@ -233,6 +254,8 @@ stateDiagram-v2
   Claimed --> Unclaimed: leaseUntil passed — claimant went away
   Fires --> [*]: status flips to consumed, every device stops
 ```
+
+</details>
 
 **No coordinator is needed because the record is already a last-write-wins
 register** (ADR 0048). Concurrent claims converge to exactly one surviving host
@@ -350,8 +373,14 @@ the single-path design in `specs/tla/DigestRecovery.tla` — at least one
 digest a day across crashes, at most one, and no inference once the day's
 briefing exists (ADR 0070).
 
+![One device per window, elected by the register itself](diagrams/coordination-protocol-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Consumed"]}
   [*] --> Pending: bootstrap or re-arm
   Pending --> Pending: lease claim, settle, takeover
   Pending --> Consumed: this device fires it
@@ -365,6 +394,8 @@ stateDiagram-v2
     finished digest; the watermark reveals it.
   end note
 ```
+
+</details>
 
 The retry is the consumed record carried forward by `copyWith`, not a fresh
 row. It keeps the same `scheduledAt`, and consumption is **terminal** for a
@@ -564,6 +595,11 @@ Bucketing discards whatever falls outside.
 means recent to the user. Two devices straddling a Monday boundary may therefore
 compute different *sets*, but never different *values*, so nothing flaps.
 
+![Bucketing is canonical, or LWW does not converge](diagrams/coordination-protocol-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
   state "v1 week_rollup:<Monday>" as V1
@@ -574,6 +610,8 @@ stateDiagram-v2
   V1 --> V2: tombstone only, carried onto the new generation
   V2 --> V2: recompute (write skipped when unchanged and stamped)
 ```
+
+</details>
 
 The generations are **separate rows**, not one row migrated in place: nothing
 rewrites a v1 register. A week gets a fresh v2 register computed from source,
@@ -616,8 +654,14 @@ They predate this protocol and still carry their own traffic:
 The Day page header shows a `DayAgentStatusChip` when the day's agent has
 something to say.
 
+![Visibility: the status chip](diagrams/coordination-protocol-6.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["attention"]}
   [*] --> idle
   idle --> working: wake for this day starts
   working --> idle: wake ends, no newer status event
@@ -634,6 +678,8 @@ stateDiagram-v2
     none means idle).
   end note
 ```
+
+</details>
 
 Idle renders nothing. The tooltip adds per-day token spend **for per-day
 identities only** — coordinator-owned days show none, because the coordinator's

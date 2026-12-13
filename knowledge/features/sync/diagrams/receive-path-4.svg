@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 760" width="780" height="760" role="img" aria-labelledby="receive-path-4-title receive-path-4-desc" data-source-hash="ce31ab9679f3812b">
+<title id="receive-path-4-title">Catch-up: the anchored forward walk</title>
+<desc id="receive-path-4-desc">State machine covering NoFloor, FloorRecorded, FloorLowered, WalkIncomplete, WalkComplete.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="780" height="760" rx="10"/>
+<path class="edge" d="M723,308 L723,352" marker-end="url(#ah)"/>
+<path class="edge" d="M708,392 L708,404 Q708,412 700,412 L544,412 Q536,412 536,420 L536,532" marker-end="url(#ah)"/>
+<path class="edge" d="M450,532 L450,516 Q450,508 442,508 L357,508 Q349,508 349,500 L349,64" marker-end="url(#ah)"/>
+<path class="edge" d="M281,37.3 L269.7,37.3 Q263,37.3 263,44 L263,44 Q263,50.7 269.7,50.7 L281,50.7" marker-end="url(#ah)"/>
+<path class="edge" d="M421,545.3 L409.7,545.3 Q403,545.3 403,552 L403,552 Q403,558.7 409.7,558.7 L421,558.7" marker-end="url(#ah)"/>
+<path class="edge" d="M469,572 L469,696" marker-end="url(#ah)"/>
+<path class="edge" d="M315,64 L315,76 Q315,84 307,84 L178,84 Q170,84 170,92 L170,664 Q170,672 178,672 L423,672 Q431,672 431,680 L431,696" marker-end="url(#ah)"/>
+<path class="edge" d="M507,696 L507,597 Q507,592 512,592 L512,592 Q517,592 517,587 L517,572" marker-end="url(#ah)"/>
+<path class="edge" d="M479,532 L479,514.5 Q479,508 485.5,508 L485.5,508 Q492,508 492,501.5 L492,212" marker-end="url(#ah)"/>
+<path class="edge" d="M383,64 L383,140 Q383,148 391,148 L518,148 Q526,148 526,156 L526,172" marker-end="url(#ah)"/>
+<path class="edge" d="M526,212 L526,224 Q526,232 518,232 L515,232 Q507,232 507,240 L507,532" marker-end="url(#ah)"/>
+<path class="edge" d="M560,212 L560,224 Q560,232 568,232 L682,232 Q690,232 690,240 L690,326.5 Q690,328 691.5,328 L691.5,328 Q693,328 693,329.5 L693,352" marker-end="url(#ah)"/>
+<rect class="mask" x="543" y="436" width="148" height="52" rx="3"/><text class="label" x="617" y="449.2" text-anchor="middle">encrypted event</text><text class="label" x="617" y="465.2" text-anchor="middle">skipped, live insert</text><text class="label" x="617" y="481.2" text-anchor="middle">failed, or range claimed</text>
+<rect class="mask" x="191" y="256" width="152" height="52" rx="3"/><text class="label" x="267" y="269.2" text-anchor="middle">older unresolved event</text><text class="label" x="267" y="285.2" text-anchor="middle">observed or older range</text><text class="label" x="267" y="301.2" text-anchor="middle">claimed</text>
+<rect class="mask" x="105" y="26" width="152" height="36" rx="3"/><text class="label" x="181" y="39.2" text-anchor="middle">newer unresolved event</text><text class="label" x="181" y="55.2" text-anchor="middle">observed</text>
+<rect class="mask" x="253" y="534" width="144" height="36" rx="3"/><text class="label" x="325" y="547.2" text-anchor="middle">forward walk</text><text class="label" x="325" y="563.2" text-anchor="middle">checkpoints its cursor</text>
+<rect class="mask" x="323" y="616" width="140" height="36" rx="3"/><text class="label" x="393" y="629.2" text-anchor="middle">catch-up stops before</text><text class="label" x="393" y="645.2" text-anchor="middle">coverage</text>
+<rect class="mask" x="24" y="354" width="140" height="36" rx="3"/><text class="label" x="94" y="367.2" text-anchor="middle">catch-up stops before</text><text class="label" x="94" y="383.2" text-anchor="middle">coverage</text>
+<rect class="mask" x="514" y="616" width="156" height="36" rx="3"/><text class="label" x="592" y="629.2" text-anchor="middle">retry starts from durable</text><text class="label" x="592" y="645.2" text-anchor="middle">floor</text>
+<rect class="mask" x="370" y="362" width="116" height="20" rx="3"/><text class="label" x="428" y="375.2" text-anchor="middle">walk covers floor</text>
+<rect class="mask" x="390" y="108" width="116" height="20" rx="3"/><text class="label" x="448" y="121.2" text-anchor="middle">walk covers floor</text>
+<rect class="mask" x="514" y="354" width="124" height="36" rx="3"/><text class="label" x="576" y="367.2" text-anchor="middle">walk still observes</text><text class="label" x="576" y="383.2" text-anchor="middle">ciphertext</text>
+<rect class="mask" x="544" y="264" width="140" height="36" rx="3"/><text class="label" x="614" y="277.2" text-anchor="middle">walk observes no</text><text class="label" x="614" y="293.2" text-anchor="middle">unresolved ciphertext</text>
+<circle class="dot" cx="723" cy="300" r="7"/>
+<rect class="node" x="662" y="352" width="92" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="708" y="375.8" text-anchor="middle">NoFloor</text>
+<rect class="node" x="421" y="532" width="144" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="493" y="555.8" text-anchor="middle">FloorRecorded</text>
+<rect class="node" x="281" y="24" width="136" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="349" y="47.8" text-anchor="middle">FloorLowered</text>
+<rect class="node" x="393" y="696" width="152" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="469" y="719.8" text-anchor="middle">WalkIncomplete</text>
+<rect class="node focal" x="458" y="172" width="136" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="526" y="195.8" text-anchor="middle">WalkComplete</text>
+</svg>

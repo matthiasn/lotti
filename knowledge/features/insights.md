@@ -27,8 +27,14 @@ questions — where did my time go this week, how much per category per day, and
 cumulative versus non-cumulative — over 10k+ time entries with **sub-200 ms
 (measured ~5 ms) range switching**.
 
+![insights](diagrams/insights-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["BUCKETS"]}
     DB[(journal table)] -->|"insightsTimeRows()<br/>slim 3-column query,<br/>no serialized blob"| REPO[InsightsRepository]
     NOTIF[UpdateNotifications] --> BUCKETS
     REPO --> BUCKETS["insightsBucketsProvider<br/>StreamProvider.autoDispose.family(InsightsWindow)<br/>notificationDrivenItemStream + cacheFor"]
@@ -39,6 +45,8 @@ flowchart LR
     CATS[categoriesStreamProvider] --> PAGE
     PAGE -->|"pure functions:<br/>buildChartData · buildTableRows · buildKpis"| WIDGETS[KPI row · chart card · table]
 ```
+
+</details>
 
 **The speed comes from the shape, not from caching alone**: a slim three-column
 query that never deserializes the entity blob, bucketed once per **year window**,

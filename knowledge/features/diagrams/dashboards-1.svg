@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1308 620" width="1308" height="620" role="img" aria-labelledby="dashboards-1-title dashboards-1-desc" data-source-hash="7f3f23b0c3735643">
+<title id="dashboards-1-title">Item rendering is a matrix</title>
+<desc id="dashboards-1-desc">Flowchart covering DashboardDefinition, ordered List of DashboardItem, DashboardWidget, MeasurablesBarChart, DashboardSurveyChart, DashboardHealthChart and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="1308" height="620" rx="10"/>
+<path class="edge" d="M700,80 L700,124" marker-end="url(#ah)"/>
+<path class="edge" d="M700,184 L700,228" marker-end="url(#ah)"/>
+<path class="edge" d="M625,288 L625,300 Q625,308 617,308 L226,308 Q218,308 218,316 L218,406" marker-end="url(#ah)"/>
+<path class="edge" d="M663,288 L663,314 Q663,322 655,322 L474,322 Q466,322 466,330 L466,422" marker-end="url(#ah)"/>
+<path class="edge" d="M700,288 L700,430" marker-end="url(#ah)"/>
+<path class="edge" d="M737,288 L737,314 Q737,322 745,322 L932,322 Q940,322 940,330 L940,422" marker-end="url(#ah)"/>
+<path class="edge" d="M775,288 L775,300 Q775,308 783,308 L1172,308 Q1180,308 1180,316 L1180,430" marker-end="url(#ah)"/>
+<path class="edge" d="M218,510 L218,522 Q218,530 226,530 L394,530 Q402,530 402,538 L402,554" marker-end="url(#ah)"/>
+<path class="edge" d="M466,494 L466,554" marker-end="url(#ah)"/>
+<path class="edge" d="M700,486 L700,522 Q700,530 708,530 L903,530 Q911,530 911,538 L911,554" marker-end="url(#ah)"/>
+<path class="edge" d="M940,494 L940,554" marker-end="url(#ah)"/>
+<path class="edge" d="M1180,486 L1180,522 Q1180,530 1172,530 L977,530 Q969,530 969,538 L969,554" marker-end="url(#ah)"/>
+<rect class="mask" x="24" y="342" width="188" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="118" y="355.2" text-anchor="middle">DashboardMeasurementItem</text>
+<rect class="mask" x="308" y="342" width="152" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="384" y="355.2" text-anchor="middle">DashboardSurveyItem</text>
+<rect class="mask" x="542" y="342" width="152" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="618" y="355.2" text-anchor="middle">DashboardHealthItem</text>
+<rect class="mask" x="774" y="342" width="160" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="854" y="355.2" text-anchor="middle">DashboardWorkoutItem</text>
+<rect class="mask" x="1030" y="342" width="144" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="1102" y="355.2" text-anchor="middle">DashboardHabitItem</text>
+<rect class="node" x="602" y="24" width="196" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="700" y="47.8" text-anchor="middle">DashboardDefinition</text><text class="sub" x="700" y="64.7" text-anchor="middle">an EntityDefinition variant</text>
+<rect class="node" x="626" y="124" width="148" height="60" rx="6"/><text class="name" x="700" y="148.3" text-anchor="middle">ordered List of</text><text class="name" x="700" y="167.3" text-anchor="middle">DashboardItem</text>
+<path class="node focal" d="M608,228 L792,228 L812,258 L792,288 L608,288 L588,258 z"/><text class="name mono" style="font-size:13px" x="700" y="253.8" text-anchor="middle">DashboardWidget</text><text class="sub" x="700" y="270.7" text-anchor="middle">switch on the sealed variant</text>
+<rect class="node" x="102" y="406" width="232" height="104" rx="6"/><text class="name mono" style="font-size:13px" x="218" y="429.8" text-anchor="middle">MeasurablesBarChart</text><text class="sub" x="218" y="446.7" text-anchor="middle">key:</text><text class="sub" x="218" y="462.7" text-anchor="middle">measurement:id:aggregationType</text><text class="sub" x="218" y="478.7" text-anchor="middle">enableCreate — opens capture</text><text class="sub" x="218" y="494.7" text-anchor="middle">choice kind → day strip + legend</text>
+<rect class="node" x="358" y="422" width="216" height="72" rx="6"/><text class="name mono" style="font-size:13px" x="466" y="445.8" text-anchor="middle">DashboardSurveyChart</text><text class="sub" x="466" y="462.7" text-anchor="middle">key: survey:surveyType</text><text class="sub" x="466" y="478.7" text-anchor="middle">runs CFQ-11 / PANAS / GHQ-12</text>
+<rect class="node" x="598" y="430" width="204" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="700" y="453.8" text-anchor="middle">DashboardHealthChart</text><text class="sub" x="700" y="470.7" text-anchor="middle">key: health:healthType</text>
+<rect class="node" x="826" y="422" width="228" height="72" rx="6"/><text class="name mono" style="font-size:13px" x="940" y="445.8" text-anchor="middle">DashboardWorkoutChart</text><text class="sub" x="940" y="462.7" text-anchor="middle">key:</text><text class="sub" x="940" y="478.7" text-anchor="middle">workout:workoutType:valueType</text>
+<rect class="node" x="1078" y="430" width="204" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="1180" y="453.8" text-anchor="middle">DashboardHabitsChart</text><text class="sub" x="1180" y="470.7" text-anchor="middle">key: habit:habitId</text>
+<rect class="node" x="338" y="554" width="192" height="40" rx="6"/><text class="name" x="434" y="577.8" text-anchor="middle">writes journal entries</text>
+<rect class="node" x="882" y="554" width="116" height="40" rx="6"/><text class="name" x="940" y="577.8" text-anchor="middle">render only</text>
+</svg>

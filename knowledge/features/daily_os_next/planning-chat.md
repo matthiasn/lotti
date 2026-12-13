@@ -84,6 +84,11 @@ has a new task proposed for the user to create rather than made.
 
 # A turn
 
+![A turn](diagrams/planning-chat-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
     participant U as Pane / controller
@@ -102,6 +107,8 @@ sequenceDiagram
     W-->>S: runCompletions(runKey)
     S-->>U: done, or DayChatTurnException
 ```
+
+</details>
 
 - **The turn is durable before the answer.** `send` stores the payload and
   the `user` message, notifies the UI, then waits for the wake's
@@ -216,8 +223,14 @@ A chat wake is never skipped as a stale planning day: the user asked.
 
 # The pane
 
+![The pane](diagrams/planning-chat-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Docked"]}
     [*] --> Docked: wide window, no choice yet
     [*] --> Closed: narrow window, or no inference route
     Closed --> Docked: Plan, wide window
@@ -225,6 +238,8 @@ stateDiagram-v2
     Docked --> Closed: close
     Page --> Closed: back
 ```
+
+</details>
 
 `DayPlannerChatPane` is the shared `AgentChatView` over the day agent's turns
 (`voiceFirst`, so the composer is the recorder; its takes go through
@@ -286,8 +301,14 @@ Ways in:
 
 # A proposed task
 
+![A proposed task](diagrams/planning-chat-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Created"]}
     [*] --> Pending: propose_task
     Pending --> Pending: category changed
     Pending --> Created: Create task
@@ -295,6 +316,8 @@ stateDiagram-v2
     Created --> [*]
     Skipped --> [*]
 ```
+
+</details>
 
 `propose_task` (`DayAgentTaskProposals.propose`) writes one change set keyed
 to the day, not the plan: id `day_task:<uuid>`, `taskId` the day id
@@ -338,12 +361,19 @@ device. It is not the planning goal's banner: that goal's own sweep would
 retire it the moment its day is done, and a goal banner opens the goal rather
 than the chat.
 
+![A proposed task](diagrams/planning-chat-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
     [*] --> Raised: raiseStart — reminder time, or a followed goal done
     Raised --> [*]: the plan day has a day plan (onDayPlanned)
     Raised --> [*]: stale at plan-day midnight (04:00 when raised after midnight)
 ```
+
+</details>
 
 - **One prompt per evening.** `raiseStart` does nothing when the plan day
   already has a day plan or the banner exists.
@@ -356,6 +386,11 @@ stateDiagram-v2
 [banner nudges](../nudges.md).
 
 # What raises the prompt
+
+![What raises the prompt](diagrams/planning-chat-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
 
 ```mermaid
 sequenceDiagram
@@ -370,6 +405,8 @@ sequenceDiagram
     P->>E: onFollowedGoalDone, only while its own day is open
     E->>E: prompt enabled? raiseStart(now)
 ```
+
+</details>
 
 Two triggers, both ending in `EveningPlanPrompts.raiseStart`:
 

@@ -188,6 +188,11 @@ hold: nothing relies on it to find the newer state.
 
 # The refresh
 
+![The refresh](diagrams/github-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
     participant C as Caller (context build or Refresh)
@@ -211,6 +216,8 @@ sequenceDiagram
     S-)S: ask the summarizer, not waited for
     S-->>C: PullRequestRefreshed(observation) or PullRequestRefreshFailed(kind)
 ```
+
+</details>
 
 Whether the observation was written is not passed on: a caller may call the
 observation current either way. A refresh that fails returns its reason and
@@ -412,8 +419,14 @@ request this task holds is refused either way ("already linked").
 link at a time on the device — and the confirmed link re-checks too, since
 this task may have got the pull request while the question was open.
 
+![Pull requests serving more than one task](diagrams/github-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Ask"]}
   Pick["Picked or pasted"] --> Held{"held by a task?"}
   Held -->|"this task"| Already["already linked"]
   Held -->|"another task"| Ask["asked: link here too?"]
@@ -425,6 +438,8 @@ flowchart LR
   Link -->|"held meanwhile"| Held
   Link --> Linked["linked"]
 ```
+
+</details>
 
 Each link is an entry of its own, so unlinking a pull request from one task
 deletes that task's entry only; another task's link stays.
@@ -457,8 +472,14 @@ work, not a duplicate.
 There is no config flag. `gitHubTokenStatusProvider` says what the device
 knows about its token, without asking GitHub for it:
 
+![Whether pull requests can be tracked](diagrams/github-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["valid"]}
     [*] --> none: no token held
     [*] --> valid: token held, accepted by the account
     [*] --> rejected: token received, the account's check failed
@@ -471,6 +492,8 @@ stateDiagram-v2
     valid --> none: disconnect, here or on another device
     rejected --> none: disconnect, here or on another device
 ```
+
+</details>
 
 The token syncs between the user's devices. A held token is `valid` once
 the account (`gitHubAccountControllerProvider`) has accepted it: one entered
@@ -680,8 +703,14 @@ a toast. A refresh that GitHub answers but that need not be written
 still updates what the row shows. The task's linked-entries history leaves
 pull request entries out: they have their own card.
 
+![In the task](diagrams/github-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Linked"]}
     [*] --> Linked: URL pasted or picked
     Linked --> Fetching: refresh starts
     Fetching --> Observed: read succeeds and the observation is the newest
@@ -699,6 +728,8 @@ stateDiagram-v2
         Open --> Merged
     }
 ```
+
+</details>
 
 `Observed` is shown as fresh while its stamp is recent and as stale, with its
 age, after that. Fresh and stale are a reading of the stamp, not states the
@@ -870,8 +901,14 @@ Summaries stay out of the journal feed. Every feed query
 Search, the calendar and the task's linked entries never listed them: they
 have no text to index, and hang off the pull request entry, not the task.
 
+![Pull request summaries](diagrams/github-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Summarised"]}
     [*] --> Unsummarised: snapshot stored
     Unsummarised --> Asking: a refresh or link the category allows, or the user asks
     Asking --> Summarised: both tiers stored, the content still the same
@@ -882,6 +919,8 @@ stateDiagram-v2
     Asking --> CoolingDown: an automatic request failed
     CoolingDown --> Asking: an hour later, new content, or the user asks
 ```
+
+</details>
 
 **When it is asked for.** `PullRequestService` hands every link and every
 refresh GitHub answered to `PullRequestSummarizer.summarize`, without waiting

@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1260 692" width="1260" height="692" role="img" aria-labelledby="planning-chat-1-title planning-chat-1-desc" data-source-hash="28a444809c1b5622">
+<title id="planning-chat-1-title">A turn</title>
+<desc id="planning-chat-1-desc">Sequence diagram covering Pane / controller, DayPlannerChatService, agent repository (sync), WakeOrchestrator, DayAgentWorkflow.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="1260" height="692" rx="10"/>
+<line class="life" x1="100" y1="64" x2="100" y2="668"/>
+<line class="life" x1="328" y1="64" x2="328" y2="668"/>
+<line class="life" x1="564" y1="64" x2="564" y2="668"/>
+<line class="life" x1="780" y1="64" x2="780" y2="668"/>
+<line class="life" x1="980" y1="64" x2="980" y2="668"/>
+<rect class="node" x="26" y="24" width="148" height="40" rx="6"/><text class="name" x="100" y="47.3" text-anchor="middle">Pane / controller</text>
+<rect class="node" x="224" y="24" width="208" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="328" y="47.3" text-anchor="middle">DayPlannerChatService</text>
+<rect class="node" x="466" y="24" width="196" height="40" rx="6"/><text class="name" x="564" y="47.3" text-anchor="middle">agent repository (sync)</text>
+<rect class="node" x="696" y="24" width="168" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="780" y="47.3" text-anchor="middle">WakeOrchestrator</text>
+<rect class="node" x="896" y="24" width="168" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="980" y="47.3" text-anchor="middle">DayAgentWorkflow</text>
+<rect class="mask" x="165.5" y="92" width="97" height="18" rx="3"/><text class="label" x="214" y="103.2" text-anchor="middle">send(day, text)</text><line class="edge" x1="105" y1="116" x2="322" y2="116" marker-end="url(#ah)"/>
+<rect class="mask" x="367.6" y="140" width="156.8" height="34" rx="3"/><text class="label" x="446" y="151.2" text-anchor="middle">agentMessagePayload +</text><text class="label" x="446" y="167.2" text-anchor="middle">agentMessage(kind user)</text><line class="edge" x1="333" y1="180" x2="558" y2="180" marker-end="url(#ah)"/>
+<rect class="mask" x="114.8" y="204" width="198.3" height="34" rx="3"/><text class="label" x="214" y="215.2" text-anchor="middle">notifyUiOnly — the turn shows at</text><text class="label" x="214" y="231.2" text-anchor="middle">once</text><line class="edge" x1="323" y1="244" x2="106" y2="244" marker-end="url(#ah)"/>
+<rect class="mask" x="412.6" y="268" width="282.8" height="34" rx="3"/><text class="label" x="554" y="279.2" text-anchor="middle">enqueueManualWake(day_chat_message:&lt;id&gt;,</text><text class="label" x="554" y="295.2" text-anchor="middle">planning_day:&lt;dayId&gt;)</text><line class="edge" x1="333" y1="308" x2="774" y2="308" marker-end="url(#ah)"/>
+<rect class="mask" x="845.4" y="332" width="69.2" height="18" rx="3"/><text class="label" x="880" y="343.2" text-anchor="middle">chat wake</text><line class="edge" x1="785" y1="356" x2="974" y2="356" marker-end="url(#ah)"/>
+<path class="edge" d="M984,384 L1014,384 Q1020,384 1020,390 L1020,406 Q1020,412 1014,412 L986,412" marker-end="url(#ah)"/><text class="label" x="1030" y="401.2" text-anchor="start">DayChatContext → &lt;day_chat&gt;</text>
+<rect class="mask" x="715" y="436" width="114.1" height="34" rx="3"/><text class="label" x="772" y="447.2" text-anchor="middle">draft_day_plan or</text><text class="label" x="772" y="463.2" text-anchor="middle">propose_plan_diff</text><line class="edge" x1="975" y1="476" x2="570" y2="476" marker-end="url(#ah)"/>
+<rect class="mask" x="674.6" y="500" width="194.7" height="34" rx="3"/><text class="label" x="772" y="511.2" text-anchor="middle">reply_to_user row (operationId</text><text class="label" x="772" y="527.2" text-anchor="middle">= the turn)</text><line class="edge" x1="975" y1="540" x2="570" y2="540" marker-end="url(#ah)"/>
+<rect class="mask" x="469.5" y="564" width="169" height="18" rx="3"/><text class="label mono" style="font-size:11px" x="554" y="575.2" text-anchor="middle">runCompletions(runKey)</text><line class="edge dash" x1="775" y1="588" x2="334" y2="588" marker-end="url(#ah)"/>
+<rect class="mask" x="117.2" y="612" width="193.5" height="18" rx="3"/><text class="label" x="214" y="623.2" text-anchor="middle">done, or DayChatTurnException</text><line class="edge dash" x1="323" y1="636" x2="106" y2="636" marker-end="url(#ah)"/>
+</svg>

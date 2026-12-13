@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 968 660" width="968" height="660" role="img" aria-labelledby="categories-1-title categories-1-desc" data-source-hash="075d2a21f3442080">
+<title id="categories-1-title">categories</title>
+<desc id="categories-1-desc">Flowchart covering Settings pages and picker widgets, CategoryRepository, PersistenceLogic, JournalDb, EntitiesCacheService.getCategoryById(), UpdateNotifications and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="968" height="660" rx="10"/>
+<path class="edge" d="M308,108 L391,108" marker-end="url(#ah)"/>
+<path class="edge" d="M579,94 L604,94 Q612,94 612,86 L612,52 Q612,44 620,44 L646,44" marker-end="url(#ah)"/>
+<path class="edge" d="M579,108 L706,108" marker-end="url(#ah)"/>
+<path class="edge" d="M579,122 L604,122 Q612,122 612,130 L612,174 Q612,182 620,182 L646,182" marker-end="url(#ah)"/>
+<path class="edge" d="M300,307 L352,307" marker-end="url(#ah)"/>
+<path class="edge" d="M300,321 L320,321 Q328,321 328,329 L328,454 Q328,462 336,462 L380.8,462" marker-end="url(#ah)"/>
+<path class="edge" d="M818,108 L934,108 Q942,108 942,116 L942,236 Q942,244 934,244 L32,244 Q24,244 24,252 L24,306 Q24,314 32,314 L104,314" marker-end="url(#ah)"/>
+<path class="edge" d="M592,307 L646,307" marker-end="url(#ah)"/>
+<path class="edge" d="M584.8,440 L604,440 Q612,440 612,432 L612,389 Q612,381 620,381 L646,381" marker-end="url(#ah)"/>
+<path class="edge" d="M584.8,455 L646,455" marker-end="url(#ah)"/>
+<path class="edge" d="M584.8,469 L618,469 Q626,469 626,477 L626,531 Q626,539 634,539 L646,539" marker-end="url(#ah)"/>
+<path class="edge" d="M584.8,484 L604,484 Q612,484 612,492 L612,605 Q612,613 620,613 L646,613" marker-end="url(#ah)"/>
+<rect class="node" x="88" y="78" width="220" height="60" rx="6"/><text class="name" x="198" y="102.3" text-anchor="middle">Settings pages and picker</text><text class="name" x="198" y="121.3" text-anchor="middle">widgets</text>
+<rect class="node" x="391" y="80" width="188" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="485" y="111.8" text-anchor="middle">CategoryRepository</text>
+<rect class="node" x="646" y="24" width="172" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="732" y="47.8" text-anchor="middle">PersistenceLogic</text>
+<rect class="node" x="706" y="88" width="112" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="762" y="111.8" text-anchor="middle">JournalDb</text>
+<rect class="node" x="646" y="152" width="212" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="752" y="176.3" text-anchor="middle">EntitiesCacheService.</text><text class="name mono" style="font-size:13px" x="752" y="195.3" text-anchor="middle">getCategoryById()</text>
+<rect class="node" x="104" y="292" width="196" height="44" rx="6"/><text class="name mono" style="font-size:13px" x="202" y="317.8" text-anchor="middle">UpdateNotifications</text>
+<rect class="node" x="352" y="277" width="240" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="472" y="301.3" text-anchor="middle">notificationDrivenStream</text><text class="name mono" style="font-size:13px" x="472" y="320.3" text-anchor="middle">()</text>
+<rect class="node focal" x="380.8" y="426" width="204" height="72" rx="6"/><text class="name mono" style="font-size:13px" x="482.8" y="465.8" text-anchor="middle">EntitiesCacheService</text>
+<rect class="node" x="646" y="277" width="220" height="60" rx="6"/><text class="name" x="756" y="301.3" text-anchor="middle">CategoriesListPage /</text><text class="name" x="756" y="320.3" text-anchor="middle">CategoryDetailsController</text>
+<rect class="node" x="646" y="361" width="196" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="744" y="384.8" text-anchor="middle">CategoryPickerSheet</text>
+<rect class="node" x="646" y="425" width="232" height="60" rx="6"/><text class="name" x="762" y="449.3" text-anchor="middle">createTask() /</text><text class="name" x="762" y="468.3" text-anchor="middle">autoAssignCategoryAgent()</text>
+<rect class="node" x="646" y="509" width="208" height="60" rx="6"/><text class="name" x="750" y="533.3" text-anchor="middle">ProjectToolDispatcher /</text><text class="name" x="750" y="552.3" text-anchor="middle">FollowUpTaskHandler</text>
+<rect class="node" x="646" y="593" width="196" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="744" y="616.8" text-anchor="middle">PromptBuilderHelper</text>
+</svg>

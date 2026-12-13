@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 876 548" width="876" height="548" role="img" aria-labelledby="data-model-1-title data-model-1-desc" data-source-hash="ec252fb59a2fc8cf">
+<title id="data-model-1-title">Writing a task's fields</title>
+<desc id="data-model-1-desc">Sequence diagram covering Screen / tool / triage, PersistenceLogic.updateTask, writeOnStored, JournalDb.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="876" height="548" rx="10"/>
+<rect class="node frag l1" x="442" y="208" width="412" height="228" rx="6"/><path class="tab" d="M442,228 L442,214 Q442,208 448,208 L490,208 L490,222 L484,228 z"/><text class="guard mono" style="font-size:11px;font-weight:600" x="450" y="222">loop</text><text class="guard" x="500" y="223">until the row stays put</text>
+<line class="life" x1="116" y1="84" x2="116" y2="524"/>
+<line class="life" x1="328" y1="84" x2="328" y2="524"/>
+<line class="life" x1="520" y1="84" x2="520" y2="524"/>
+<line class="life" x1="792" y1="84" x2="792" y2="524"/>
+<rect class="node" x="26" y="44" width="180" height="40" rx="6"/><text class="name" x="116" y="67.3" text-anchor="middle">Screen / tool / triage</text>
+<rect class="node" x="240" y="24" width="176" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="328" y="47.3" text-anchor="middle">PersistenceLogic.</text><text class="name mono" style="font-size:13px" x="328" y="66.3" text-anchor="middle">updateTask</text>
+<rect class="node" x="450" y="44" width="140" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="520" y="67.3" text-anchor="middle">writeOnStored</text>
+<rect class="node" x="738" y="44" width="108" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="792" y="67.3" text-anchor="middle">JournalDb</text>
+<rect class="mask" x="135.9" y="112" width="172.2" height="18" rx="3"/><text class="label" x="222" y="123.2" text-anchor="middle">change (sets its fields only)</text><line class="edge" x1="121" y1="136" x2="322" y2="136" marker-end="url(#ah)"/>
+<rect class="mask" x="350.9" y="160" width="146.2" height="18" rx="3"/><text class="label" x="424" y="171.2" text-anchor="middle">build on the stored task</text><line class="edge" x1="333" y1="184" x2="514" y2="184" marker-end="url(#ah)"/>
+<rect class="mask l1" x="592.8" y="248" width="126.3" height="18" rx="3"/><text class="label" x="656" y="259.2" text-anchor="middle">read the stored task</text><line class="edge" x1="525" y1="272" x2="786" y2="272" marker-end="url(#ah)"/>
+<path class="edge" d="M524,300 L554,300 Q560,300 560,306 L560,338 Q560,344 554,344 L526,344" marker-end="url(#ah)"/><text class="label" x="570" y="317.2" text-anchor="start">change(stored.data), keeping</text><text class="label" x="570" y="333.2" text-anchor="start">checklistIds and applied effects</text>
+<rect class="mask l1" x="560.1" y="368" width="191.8" height="34" rx="3"/><text class="label" x="656" y="379.2" text-anchor="middle">write, only while the row is the</text><text class="label" x="656" y="395.2" text-anchor="middle">version read</text><line class="edge" x1="525" y1="408" x2="786" y2="408" marker-end="url(#ah)"/>
+<rect class="mask" x="364.2" y="452" width="179.6" height="34" rx="3"/><text class="label" x="454" y="463.2" text-anchor="middle">the task as stored (null when</text><text class="label" x="454" y="479.2" text-anchor="middle">missing or failed)</text><line class="edge dash" x1="787" y1="492" x2="122" y2="492" marker-end="url(#ah)"/>
+</svg>

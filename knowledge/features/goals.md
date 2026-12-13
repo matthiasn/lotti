@@ -289,8 +289,14 @@ visible behind the `enable_unified_goals` rollout flag.
 
 ## Runtime flow
 
+![Runtime flow](diagrams/goals-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["PA","PB"]}
     subgraph triggers [Triggers — every device]
         SIG[localUpdateStream signals\nleaf dataTypes, habitIds,\nmeasurable ids] --> ORCH[WakeOrchestrator\nsubscription match]
         LOCALTIME[local tracked-time mutation] --> STALE[advance report-stale watermark\nno wake]
@@ -356,6 +362,8 @@ flowchart TD
     FRESH -- yes --> REPORTDONE[clear report-stale watermark]
     FRESH -- no --> STAY[keep report stale]
 ```
+
+</details>
 
 For non-chat wakes, `_persistFacts` reads the head inside the transaction
 that saves the prompt. The output transaction repeats the same check after
@@ -1787,8 +1795,14 @@ handler would retract it; that wiring is a follow-up.
   (a `ConsumerWidget`) so the 10 Hz amplitude stream rebuilds only the
   composer subtree, not the full message list.
 
+  ![The visible layer (PR 5)](diagrams/goals-2.svg)
+
+  <details>
+  <summary>Mermaid source</summary>
+
   ```mermaid
   stateDiagram-v2
+    %% draw: {"focal":["recording"]}
       [*] --> idle
       idle --> recording: tap mic (no text)
       recording --> processing: stop
@@ -1796,6 +1810,8 @@ handler would retract it; that wiring is a follow-up.
       processing --> idle: transcript ready (auto-fills draft)
       processing --> idle: error (localized toast)
   ```
+
+  </details>
 
 - **Standing reports remain visible.** The detail page always
   renders the report referenced by the authoritative current-scope report head;
@@ -1920,14 +1936,22 @@ goals' criteria trees (`goalCriterionMetricDataTypes` →
 `GoalHealthDataTypes.isPlatformHealthImported`) and queues one delta import
 each.
 
+![Health signals are only as fresh as the last import](diagrams/goals-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Queue"]}
   Enter["Goals list / goal detail<br/>first build"] --> Types["importRequestsFor(criteria)"]
   Types -->|"platform-owned only"| Queue["HealthImport.fetchHealthDataDelta"]
   Types -->|"habit · measurable · tracked time"| Skip(["skipped — written in Lotti,<br/>current by construction"])
   Queue --> Journal["QuantitativeEntry rows"]
   Journal --> Notify["UpdateNotifications"] --> Cards["signal cards repaint"]
 ```
+
+</details>
 
 Four properties are contract:
 
@@ -1961,8 +1985,14 @@ A **check-in** is free-form, anytime, and audio-first — the counterpart to the
 daily reflection, which can only answer honestly in the evening. The two stores
 that hold them are deliberately different, and the split is the point.
 
+![Check-ins: the user's own voice](diagrams/goals-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["S"]}
   subgraph Journal["journal database — required, durable"]
     G["GoalEntry"]
     A["JournalAudio / JournalEntry"]
@@ -1980,6 +2010,8 @@ flowchart LR
   A --> TL
   A -. "never" .-> F
 ```
+
+</details>
 
 **The recording is the user's; the summary is the agent's.** Raw transcripts
 never enter agent context — a daily check-in is ~150 words, so verbatim they
@@ -2088,8 +2120,14 @@ check-ins are. Four mechanisms follow the weight:
   three samples per fixture ([compaction evaluation](../../docs/evaluations/goal_agent_models/compaction.md),
   fifth run). `goalUserVoiceTokenBudget` stays one value for every weight.
 
+![Check-ins as the goal's substance (ADRs 0143, 0151)](diagrams/goals-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["PB"]}
   W["check-in recorded,<br/>transcribed or edited"] --> PA["Phase A: goal row in<br/>the trigger tokens"]
   PA -- "substance goal" --> R["coalesced report refresh"]
   R --> PB["Phase B: compact for substance<br/>(newest first, ≤8 redone a wake)"]
@@ -2100,6 +2138,8 @@ flowchart LR
   N --> REP
 ```
 
+</details>
+
 **A wake names its own reason.** `GoalReportRefreshCause.of` reads the refresh
 token against the escalation period: none means the user asked from the goal
 page, one means Phase A armed the wake. The appended text and
@@ -2109,8 +2149,14 @@ out-of-date report — never a habit-day edit nobody made.
 
 ### Compaction layers and their evaluation
 
+![Compaction layers and their evaluation](diagrams/goals-6.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["S"]}
   T["transcript"] -- "Layer 1: GoalCheckInCompactor<br/>≤500 tokens, per check-in" --> S["GoalCheckInSummary"]
   S -- "verbatim tail<br/>1,200 tokens (today)" --> V["userVoice: recent"]
   S -. "Layer 2: monthly digest<br/>inside 6 months, ≤120 words" .-> M["userVoice: month"]
@@ -2118,6 +2164,8 @@ flowchart LR
   S -. "Layer 4: yearly digest<br/>18–36 months, ≤80 words" .-> Y["userVoice: year"]
   S -. "Layer 5: one earlier span<br/>beyond 36 months, ≤80 words" .-> E["userVoice: earlier"]
 ```
+
+</details>
 
 Before the digest layers, the selection was truncation: the 1,200-token
 slice holds roughly the last three months, and a two-year goal's
@@ -2399,13 +2447,21 @@ span, never negative.
 **`GoalCriterion.checkInTime`** (`targetMinutes`, window, aggregation,
 `atLeast` by default) is a leaf like the tracked-time ones, in minutes:
 
+![Timed check-ins and check-in time](diagrams/goals-7.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["EV"]}
   CI["check-ins linked to the goal row<br/>(goalCheckInFrom)"] --> RD["GoalSignalReader.read(goalEntryId)<br/>minutes per local day,<br/>started in range, not after reference"]
   RD --> W["GoalSignalWindow.checkInDailyMinutes<br/>(one series per goal)"]
   W --> EV["GoalProgressEvaluator<br/>zero-filled like tracked time"]
   EV --> REGI["register · FACTS checkInTime leaf ·<br/>progress card in min"]
 ```
+
+</details>
 
 - The reader needs the goal's journal row, so `read` takes `goalEntryId`;
   Phase A and the progress view pass `GoalRepository.goalIdForAgent`. Without
@@ -2432,8 +2488,14 @@ The briefing is not a new artifact: it is the **day's first standing report**,
 written whether or not anything transitioned, with its weight on what comes
 next.
 
+![The daily briefing](diagrams/goals-8.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["PB"]}
   TICK["cadence tick (goal-cadence token)"] --> COV{a report already covers\nthe period under this spec?\nGoalWakeFacts.periodReported}
   COV -- yes --> NOOP["no briefing — at most one a day"]
   COV -- no --> AU{automatic updates on?}
@@ -2448,6 +2510,8 @@ flowchart TD
   OUTB --> PAGE["goal page: summary, then\n'What's next' and its steps"]
   OUTB --> TODAY["Goals page Today card:\none-liner + first next step per goal,\ngoals behind first — no inference"]
 ```
+
+</details>
 
 - **Only the cadence tick asks.** A tick without a report for the day arms
   the briefing; signal wakes never do, so a Phase B that fails is retried by
@@ -2482,8 +2546,14 @@ banner, a question, a chat reply — is in **one language the wake names**
 (ADR 0158). The system prompt says *FACTS language in prose*; FACTS always
 carry `language`.
 
+![The briefing language](diagrams/goals-9.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["FACTS"]}
   CFG["AgentConfig.languageCode\n(the goal's agent identity)"] --> PICK{a supported\nlanguage picked?}
   PICK -- yes --> CHOSEN["chosen: e.g. fr (French)"]
   PICK -- "no / unknown code" --> READ["GoalRepository.journalLanguage:\ngoal row → its category →\ndefaultLanguageCode"]
@@ -2494,6 +2564,8 @@ flowchart TD
   JOURNAL --> FACTS
   UNSET --> FACTS
 ```
+
+</details>
 
 - **Where it lives.** `AgentConfig.languageCode`, on the identity, synced with
   it. It is the agent's setting, not part of the goal: a spec revision would
@@ -2534,8 +2606,14 @@ user writes under *About this goal* on the goal page. The criteria say what is
 measured; the charter says what the goal is about and how to coach, which is
 the only definition a journaling or purpose goal really has.
 
+![The charter](diagrams/goals-10.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["SEL"]}
   subgraph Journal["journal database"]
     G["GoalEntry (goal row)"]
     C["JournalEntry / JournalAudio — charter entry"]
@@ -2551,6 +2629,8 @@ flowchart LR
   SEL --> F["FACTS charter section\n+ interpretationPolicy"]
   SEL --> WARN["page: over-budget notice"]
 ```
+
+</details>
 
 - **The direction is the invariant.** A check-in is linked *from* the goal
   (`createDbEntity(linkedId:)`); a charter entry links *to* it
@@ -2659,14 +2739,22 @@ running month is digested the same way on every automatic wake that brings a
 note or a check-in it has not seen, once it holds notes the wake does not
 show verbatim; a finished month is written whether shown or not.
 
+![Recall](diagrams/goals-11.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Digested"]}
     [*] --> Undigested: first note of the month
     Undigested --> Digested: automatic wake, month finished\nor notes beyond the verbatim ones
     Digested --> Outdated: a note it has not seen\nor a check-in it was not checked against
     Outdated --> Digested: automatic wake rewrites it\nfrom notes, earlier text and the month's words
     Digested --> Digested: notes pruned after 180 days\n(text and ids stay)
 ```
+
+</details>
 
 `goalObservationMemory`
 (`goals/workflow/goal_observation_recall.dart`) reads the window once (1,000
@@ -2682,6 +2770,11 @@ sweep has pruned, is reachable only because recall reads its digest
 day of its month. FACTS names the months left out in
 `observationDigestsNotShown` — how many, and the first and last — so the
 agent knows there is something older to recall and which period to ask for.
+
+![Recall](diagrams/goals-12.svg)
+
+<details>
+<summary>Mermaid source</summary>
 
 ```mermaid
 sequenceDiagram
@@ -2699,6 +2792,8 @@ sequenceDiagram
     S-->>M: tool result, then one continuation turn
     M->>S: the calls the wake still needs
 ```
+
+</details>
 
 - **A date goes in the period, never in the words.** Keywords match an
   entry's text, so "March ice shelf" finds nothing written in March unless
@@ -2749,8 +2844,14 @@ said in through `remember_goal_fact` (ADR 0057 decision 1, ADR 0141). The
 facts are the shared knowledge store's entries (`PlannerKnowledgeEntity`,
 `lib/features/agents/knowledge/`) under the goal agent's id.
 
+![Durable facts](diagrams/goals-13.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["confirmed"]}
     [*] --> proposed: remember_goal_fact,\nany other wake or inferred
     [*] --> confirmed: remember_goal_fact, userStated on the\nuser's own chat turn, grounded in their words
     proposed --> confirmed: Confirm on the goal page
@@ -2759,6 +2860,8 @@ stateDiagram-v2
     confirmed --> retracted: Forget
     retracted --> [*]
 ```
+
+</details>
 
 - **The caller vouches, never the model.** `goalFactIsUserConfirmed` keeps a
   fact only when its `source` is `userStated`, the wake answers the user's
@@ -2816,8 +2919,14 @@ brief holds the localised generic headline and call to action from
 never roast. It is a `goalNudge` whose tap route is the goal chat, and its
 lifecycle is its own:
 
+![Questions](diagrams/goals-14.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["active"]}
     [*] --> active: wake persists the question\n(dismissal cooldown off)
     active --> retired: the user's next chat turn\n("answered in chat")
     active --> dismissed: the user dismisses it
@@ -2826,6 +2935,8 @@ stateDiagram-v2
     dismissed --> [*]
     expired --> [*]
 ```
+
+</details>
 
 The status sweep that retires ad banners a status no longer permits, the
 sweep that retires them once today's part is done, and the
@@ -2884,6 +2995,11 @@ for the follower's agent, which then decides what that means for it.
   [planning chat](daily_os_next/planning-chat.md)'s evening prompt, which
   offers to plan tomorrow.
 
+![Goals that follow goals](diagrams/goals-15.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
     participant A as followed goal — Phase A
@@ -2897,6 +3013,8 @@ sequenceDiagram
     O->>B: wake with goal-followed-done token
     B->>H: own day still open: handler(agentId, followedAgentId)
 ```
+
+</details>
 
 Both hooks sit at the end of the tick, after its persist step, so the provider
 wraps each in a guard that logs a failure under `goalFollow` and lets the wake

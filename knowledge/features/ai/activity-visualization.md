@@ -47,8 +47,14 @@ level line is the one picture of a voice (see
 
 # Two adapters
 
+![Two adapters](diagrams/activity-visualization-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Status"]}
   Status["InferenceStatus per entity + response type"] --> Running["inferenceRunningControllerProvider"]
   Error["inferenceErrorControllerProvider"] --> Decoder["AiRunningDecoderBars"]
   Running --> Decoder
@@ -57,6 +63,8 @@ flowchart LR
   Presence --> Shader["AiThinkingLineShader<br/>decoderBars route"]
   Decoder -->|"interactive tap + active prompt"| Progress["UnifiedAiProgressContent modal"]
 ```
+
+</details>
 
 **The status counts runs.** A skill run reports through the status of its
 entry *and* of its linked task, so two recordings of one task transcribing at
@@ -108,8 +116,14 @@ complete its exit envelope as the error or completion icon appears.
 
 # The presence envelope is a lifecycle, not a toggle
 
+![The presence envelope is a lifecycle, not a toggle](diagrams/activity-visualization-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Visible"]}
   [*] --> Hidden: isRunning false at mount
   [*] --> Visible: isRunning already true at mount
   Hidden --> Entering: isRunning true, no hold
@@ -120,6 +134,8 @@ stateDiagram-v2
   Exiting --> Hidden: reverse animation completes
   Hidden --> [*]
 ```
+
+</details>
 
 `AiThinkingShaderPresence` animates the reserved vertical height and the shader
 amplitude, pulse and opacity over 340 ms (`easeInOutCubic`) when activity starts

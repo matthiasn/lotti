@@ -99,13 +99,21 @@ blocker is neither tombstoned nor closed (`DONE`/`REJECTED`).
 Closing or deleting a blocker therefore **releases every dependent implicitly, on
 every device, with no unlock write and no sync race.**
 
+![Blockedness is derived, not stored](diagrams/relationships-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Blocked"]}
   [*] --> Ready: no live blocks-link
   Ready --> Blocked: blocks edge created to an open blocker
   Blocked --> Ready: blocker closes (DONE/REJECTED) or link tombstoned
   Blocked --> Blocked: blocker link unresolved (conservative, ADR 0042 §4)
 ```
+
+</details>
 
 An **unresolvable** blocker — the link row exists but its `fromId` task cannot be
 loaded, typically a sync gap — keeps the dependent blocked conservatively. That is
@@ -134,8 +142,14 @@ that still block (open, or not synced yet), and marks each blocker the task
 reaches back. It reads only the stored links and statuses, so every device
 holding the same rows reports the same cycles.
 
+![Cycles: guarded on one device, reported across devices](diagrams/relationships-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["R"]}
   A["device A: t1 blocks t2"] --> S[["sync"]]
   B["device B: t2 blocks t1"] --> S
   S --> C["both links live everywhere"]
@@ -145,6 +159,8 @@ flowchart LR
   C --> X["close either task"]
   X --> F["the other is released, on every device"]
 ```
+
+</details>
 
 Nothing is written to break a cycle; the user closes a task or removes a link.
 `specs/tla/TaskLinkGraph.tla` checks `NoLocalCycle`, `CycleSurfaced` and

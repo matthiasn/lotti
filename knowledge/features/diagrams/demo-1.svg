@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 512" width="1000" height="512" role="img" aria-labelledby="demo-1-title demo-1-desc" data-source-hash="fe99e5af3fa7e416">
+<title id="demo-1-title">The seed manifest is the boundary</title>
+<desc id="demo-1-desc">State machine covering Absent, Seeding, DemoActive, Resumable.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="1000" height="512" rx="10"/>
+<path class="edge" d="M556,377 L778,377 Q786,377 786,369 L786,339 Q786,331 794,331 L838,331" marker-end="url(#ah)"/>
+<path class="edge" d="M838,308 L788,308 Q786,308 786,306 L786,306 Q786,304 784,304 L598,304 Q590,304 590,296 L590,275 Q590,267 582,267 L534.7,267" marker-end="url(#ah)"/>
+<path class="edge" d="M534.7,238 L568,238 Q576,238 576,230 L576,196 Q576,188 584,188 L778,188 Q786,188 786,180 L786,144 Q786,136 794,136 L838,136" marker-end="url(#ah)"/>
+<path class="edge" d="M534.7,282 L568,282 Q576,282 576,290 L576,311 Q576,319 584,319 L838,319" marker-end="url(#ah)"/>
+<path class="edge" d="M838,100 L808,100 Q800,100 800,92 L800,32 Q800,24 792,24 L164,24 Q156,24 156,32 L156,92 Q156,100 148,100 L136,100" marker-end="url(#ah)"/>
+<path class="edge" d="M136,112 L162,112 Q170,112 170,104 L170,74 Q170,66 178,66 L778,66 Q786,66 786,74 L786,104 Q786,112 794,112 L838,112" marker-end="url(#ah)"/>
+<path class="edge" d="M136,124 L838,124" marker-end="url(#ah)"/>
+<path class="edge" d="M136,136 L176,136 Q184,136 184,144 L184,240 Q184,248 192,248 L442.7,248" marker-end="url(#ah)"/>
+<path class="edge" d="M136,148 L162,148 Q170,148 170,156 L170,264 Q170,272 178,272 L442.7,272" marker-end="url(#ah)"/>
+<path class="edge" d="M838,148 L808,148 Q800,148 800,156 L800,195 Q800,203 792,203 L598,203 Q590,203 590,211 L590,245 Q590,253 582,253 L534.7,253" marker-end="url(#ah)"/>
+<path class="edge" d="M136,160 L148,160 Q156,160 156,168 L156,433 Q156,441 164,441 L792,441 Q800,441 800,433 L800,350 Q800,342 808,342 L838,342" marker-end="url(#ah)"/>
+<path class="edge focal" d="M878,88 L878,78 Q878,70 886,70 L910,70 Q918,70 918,78 L918,88" marker-end="url(#ahf)"/>
+<rect class="mask" x="618" y="384" width="140" height="36" rx="3"/><text class="label" x="688" y="397.2" text-anchor="middle">no demo profile in the</text><text class="label" x="688" y="413.2" text-anchor="middle">registry</text>
+<rect class="mask" x="616" y="261" width="144" height="36" rx="3"/><text class="label" x="688" y="274.2" text-anchor="middle">enterDemo (create dir,</text><text class="label" x="688" y="290.2" text-anchor="middle">WorldHandle seed run)</text>
+<rect class="mask" x="620" y="145" width="136" height="36" rx="3"/><text class="label" x="688" y="158.2" text-anchor="middle">manifest written, hot</text><text class="label" x="688" y="174.2" text-anchor="middle">switch</text>
+<rect class="mask" x="620" y="326" width="136" height="36" rx="3"/><text class="label" x="688" y="339.2" text-anchor="middle">seed failed, guest dir</text><text class="label" x="688" y="355.2" text-anchor="middle">removed</text>
+<rect class="mask" x="400" y="31" width="156" height="20" rx="3"/><text class="label" x="478" y="44.2" text-anchor="middle">exitDemo (profile KEPT)</text>
+<rect class="mask" x="410" y="73" width="136" height="36" rx="3"/><text class="label" x="478" y="86.2" text-anchor="middle">enterDemo, manifest</text><text class="label" x="478" y="102.2" text-anchor="middle">seedVersion current</text>
+<rect class="mask" x="402" y="131" width="152" height="68" rx="3"/><text class="label" x="478" y="144.2" text-anchor="middle">enterDemo, stale</text><text class="label" x="478" y="160.2" text-anchor="middle">manifest but</text><text class="label" x="478" y="176.2" text-anchor="middle">demo-created work</text><text class="label" x="478" y="192.2" text-anchor="middle">(resume, never destroy)</text>
+<rect class="mask" x="204" y="189" width="152" height="52" rx="3"/><text class="label" x="280" y="202.2" text-anchor="middle">enterDemo, manifest</text><text class="label" x="280" y="218.2" text-anchor="middle">missing or stale AND no</text><text class="label" x="280" y="234.2" text-anchor="middle">user work (wipe first)</text>
+<rect class="mask" x="216" y="279" width="128" height="36" rx="3"/><text class="label" x="280" y="292.2" text-anchor="middle">resetDemo (explicit</text><text class="label" x="280" y="308.2" text-anchor="middle">wipe + reseed)</text>
+<rect class="mask" x="610" y="210" width="156" height="36" rx="3"/><text class="label" x="688" y="223.2" text-anchor="middle">resetDemo (exits to real</text><text class="label" x="688" y="239.2" text-anchor="middle">first, then wipes)</text>
+<rect class="mask" x="404" y="448" width="148" height="36" rx="3"/><text class="label" x="478" y="461.2" text-anchor="middle">deleteDemo (only legal</text><text class="label" x="478" y="477.2" text-anchor="middle">from the real world)</text>
+<rect class="mask" x="820" y="28" width="156" height="36" rx="3"/><text class="label" x="898" y="41.2" text-anchor="middle">app restart (boot marker</text><text class="label" x="898" y="57.2" text-anchor="middle">reopens the demo)</text>
+<circle class="dot" cx="548" cy="377" r="7"/>
+<rect class="node" x="838" y="297" width="84" height="56" rx="6"/><text class="name" x="880" y="328.8" text-anchor="middle">Absent</text>
+<rect class="node" x="442.7" y="224" width="92" height="72" rx="6"/><text class="name" x="488.7" y="263.8" text-anchor="middle">Seeding</text>
+<rect class="node focal" x="838" y="88" width="120" height="72" rx="6"/><text class="name mono" style="font-size:13px" x="898" y="127.8" text-anchor="middle">DemoActive</text>
+<rect class="node" x="24" y="88" width="112" height="84" rx="6"/><text class="name" x="80" y="133.8" text-anchor="middle">Resumable</text>
+</svg>

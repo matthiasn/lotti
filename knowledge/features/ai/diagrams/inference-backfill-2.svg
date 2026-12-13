@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 784" width="880" height="784" role="img" aria-labelledby="inference-backfill-2-title inference-backfill-2-desc" data-source-hash="bcc9d8bb24728ffc">
+<title id="inference-backfill-2-title">The suggestion lifecycle</title>
+<desc id="inference-backfill-2-desc">State machine covering Settling, Offered, Hidden, Dismissed, Queued, Skipped and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="880" height="784" rx="10"/>
+<path class="edge" d="M434,64 L434,76 Q434,84 426,84 L216,84 Q208,84 208,92 L208,188" marker-end="url(#ah)"/>
+<path class="edge" d="M440,64 L440,372" marker-end="url(#ah)"/>
+<path class="edge" d="M223,228 L223,240 Q223,248 231,248 L353,248 Q361,248 361,256 L361,330 Q361,338 369,338 L416,338 Q424,338 424,346 L424,372" marker-end="url(#ah)"/>
+<path class="edge" d="M193,228 L193,240.5 Q193,248 185.5,248 L185.5,248 Q178,248 178,255.5 L178,710 Q178,718 186,718 L653,718 Q661,718 661,726 L661,738" marker-end="url(#ah)"/>
+<path class="edge" d="M427,412 L427,424 Q427,432 419,432 L331,432 Q323,432 323,440 L323,546" marker-end="url(#ah)"/>
+<path class="edge" d="M351,546 L351,528.5 Q351,522 344.5,522 L344.5,522 Q338,522 338,515.5 L338,454 Q338,446 346,446 L438,446 Q446,446 446,438 L446,412" marker-end="url(#ah)"/>
+<path class="edge" d="M337,586 L337,696 Q337,704 345,704 L656,704 Q664,704 664,712 L664,738" marker-end="url(#ah)"/>
+<path class="edge" d="M466,412 L466,438 Q466,446 474,446 L545,446 Q553,446 553,454 L553,514 Q553,522 545,522 L494,522 Q486,522 486,530 L486,630" marker-end="url(#ah)"/>
+<path class="edge" d="M456,372 L456,92 Q456,84 464,84 L639,84 Q647,84 647,76 L647,64" marker-end="url(#ah)"/>
+<path class="edge" d="M485,412 L485,424 Q485,432 493,432 L566,432 Q574,432 574,440 L574,514 Q574,522 582,522 L661,522 Q669,522 669,530 L669,738" marker-end="url(#ah)"/>
+<path class="edge" d="M669,64 L669,188" marker-end="url(#ah)"/>
+<path class="edge" d="M691,64 L691,76 Q691,84 699,84 L790,84 Q798,84 798,92 L798,188" marker-end="url(#ah)"/>
+<path class="edge" d="M654,228 L654,240 Q654,248 646,248 L623,248 Q615,248 615,256 L615,330 Q615,338 607,338 L480,338 Q472,338 472,346 L472,372" marker-end="url(#ah)"/>
+<path class="edge" d="M684,228 L684,254 Q684,262 692,262 L709,262 Q717,262 717,270 L717,682 Q717,690 709,690 L680,690 Q672,690 672,698 L672,738" marker-end="url(#ah)"/>
+<path class="edge" d="M817,228 L817,240 Q817,248 825,248 L830,248 Q838,248 838,256 L838,696 Q838,704 830,704 L683,704 Q675,704 675,712 L675,738" marker-end="url(#ah)"/>
+<path class="edge" d="M779,228 L779,240 Q779,248 771,248 L704,248 Q696,248 696,256 L696,344 Q696,352 688,352 L496,352 Q488,352 488,360 L488,372" marker-end="url(#ah)"/>
+<path class="edge" d="M486,670 L486,682 Q486,690 494,690 L659,690 Q667,690 667,698 L667,738" marker-end="url(#ah)"/>
+<rect class="mask" x="66" y="108" width="136" height="36" rx="3"/><text class="label" x="134" y="121.2" text-anchor="middle">scan finds it, gate</text><text class="label" x="134" y="137.2" text-anchor="middle">allows, entry is fresh</text>
+<rect class="mask" x="278" y="190" width="156" height="36" rx="3"/><text class="label" x="356" y="203.2" text-anchor="middle">scan finds it, gate</text><text class="label" x="356" y="219.2" text-anchor="middle">allows, entry has settled</text>
+<rect class="mask" x="199" y="282" width="156" height="36" rx="3"/><text class="label" x="277" y="295.2" text-anchor="middle">its window closes, or its</text><text class="label" x="277" y="311.2" text-anchor="middle">run failed here</text>
+<rect class="mask" x="24" y="474" width="148" height="20" rx="3"/><text class="label" x="98" y="487.2" text-anchor="middle">its own inference lands</text>
+<rect class="mask" x="193" y="466" width="124" height="36" rx="3"/><text class="label" x="255" y="479.2" text-anchor="middle">its inference starts</text><text class="label" x="255" y="495.2" text-anchor="middle">running</text>
+<rect class="mask" x="345" y="474" width="140" height="20" rx="3"/><text class="label" x="415" y="487.2" text-anchor="middle">run ends, still missing</text>
+<rect class="mask" x="344" y="640" width="64" height="20" rx="3"/><text class="label" x="376" y="653.2" text-anchor="middle">run lands</text>
+<rect class="mask" x="499" y="474" width="48" height="20" rx="3"/><text class="label" x="523" y="487.2" text-anchor="middle">reject</text>
+<rect class="mask" x="463" y="198" width="136" height="20" rx="3"/><text class="label" x="531" y="211.2" text-anchor="middle">accept or Confirm all</text>
+<rect class="mask" x="507" y="548" width="156" height="36" rx="3"/><text class="label" x="585" y="561.2" text-anchor="middle">rescan finds it landed, or</text><text class="label" x="585" y="577.2" text-anchor="middle">the gate now declines</text>
+<rect class="mask" x="515" y="108" width="148" height="36" rx="3"/><text class="label" x="589" y="121.2" text-anchor="middle">running, landed, or gate</text><text class="label" x="589" y="137.2" text-anchor="middle">declines</text>
+<rect class="mask" x="684" y="116" width="108" height="20" rx="3"/><text class="label" x="738" y="129.2" text-anchor="middle">re-check passes</text>
+<rect class="mask" x="477" y="282" width="132" height="36" rx="3"/><text class="label" x="543" y="295.2" text-anchor="middle">still missing and not</text><text class="label" x="543" y="311.2" text-anchor="middle">running</text>
+<rect class="mask" x="595" y="474" width="116" height="20" rx="3"/><text class="label" x="653" y="487.2" text-anchor="middle">no longer missing</text>
+<rect class="mask" x="732" y="474" width="100" height="20" rx="3"/><text class="label" x="782" y="487.2" text-anchor="middle">inference lands</text>
+<rect class="mask" x="630" y="290" width="60" height="20" rx="3"/><text class="label" x="660" y="303.2" text-anchor="middle">run fails</text>
+<circle class="dot" cx="437" cy="56" r="7"/>
+<rect class="node" x="162" y="188" width="92" height="40" rx="6"/><text class="name" x="208" y="211.8" text-anchor="middle">Settling</text>
+<rect class="node focal" x="408" y="372" width="96" height="40" rx="6"/><text class="name" x="456" y="395.8" text-anchor="middle">Offered</text>
+<circle class="ring" cx="668" cy="748" r="9"/><circle class="dot" cx="668" cy="748" r="5"/>
+<rect class="node" x="295" y="546" width="84" height="40" rx="6"/><text class="name" x="337" y="569.8" text-anchor="middle">Hidden</text>
+<rect class="node" x="432" y="630" width="108" height="40" rx="6"/><text class="name" x="486" y="653.8" text-anchor="middle">Dismissed</text>
+<rect class="node" x="625" y="24" width="88" height="40" rx="6"/><text class="name" x="669" y="47.8" text-anchor="middle">Queued</text>
+<rect class="node" x="623" y="188" width="92" height="40" rx="6"/><text class="name" x="669" y="211.8" text-anchor="middle">Skipped</text>
+<rect class="node" x="740" y="188" width="116" height="40" rx="6"/><text class="name" x="798" y="211.8" text-anchor="middle">Dispatched</text>
+</svg>

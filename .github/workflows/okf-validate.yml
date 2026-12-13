@@ -64,3 +64,9 @@ jobs:
       - name: Parse every mermaid block
         run: npm run check
         working-directory: tool/okf
+      # Drawn diagrams carry the hash of the block they were drawn from, so a
+      # block edited without `make diagrams` fails here instead of shipping a
+      # picture that no longer matches its source.
+      - name: Check every drawing matches its block
+        run: npm run draw:check
+        working-directory: tool/okf

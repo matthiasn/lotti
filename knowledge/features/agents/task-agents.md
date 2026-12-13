@@ -249,8 +249,14 @@ task, it calls the same `_finishAssignment` as a successful return without
 another await. The original error still reaches the caller. A retry hits the
 duplicate check before staging any link, so it cannot enqueue another wake.
 
+![Creation](diagrams/task-agents-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["C"]}
     A[Write assignment] -->|Commit and flush succeed| B[Finish local setup]
     A -->|Error after staging links| C{Live link, identity and task state agree?}
     C -->|Yes| B
@@ -262,6 +268,8 @@ flowchart TD
     F -->|No| H[Return identity or propagate original error]
     G --> H
 ```
+
+</details>
 
 ## The category seeds automatic updates
 
@@ -346,14 +354,22 @@ assignments. `TaskAgentRetirement` resolves the pair once the agents meet
   clears what older builds left; and in `wireWakeExecutor`'s gate before a
   task agent's wake, which retires a loser instead of running it.
 
+![One agent per task, across devices](diagrams/task-agents-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Live"]}
     [*] --> Live: createTaskAgent
     Live --> Live: a pass ranks it first
     Live --> Destroyed: a pass ranks another link first (retired)
     Live --> Destroyed: the user destroys it
     Destroyed --> [*]: deleteAgent (local hard delete)
 ```
+
+</details>
 
 Gotchas:
 
@@ -374,8 +390,14 @@ trace drives two real devices through `TaskAgentService`.
 
 A task agent owns a nullable typed `AgentInferenceSetup`.
 
+![Inference setup](diagrams/task-agents-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Snapshot"]}
   Config["AgentConfig.inferenceSetup"] --> Legacy{"null?"}
   Legacy -->|yes| LegacyChain["agent profile → version profile → template profile → legacy model"]
   Legacy -->|no| Mode{"mode"}
@@ -388,6 +410,8 @@ flowchart TD
   Snapshot --> Wake["TaskAgentWorkflow"]
   Snapshot --> Provenance["ReportInferenceProvenance v1"]
 ```
+
+</details>
 
 - `null` means a **legacy instance** and preserves the historic resolution chain.
 - Once a setup is written it is **authoritative**: `disabled` never falls
@@ -426,8 +450,14 @@ successful wake records **its start time** as `reportFreshAt`, so a task edit
 that arrives during inference remains visibly stale and is not erased by the
 older wake finishing later.
 
+![Freshness watermarks](diagrams/task-agents-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Stale"]}
   [*] --> Fresh
   Fresh --> Stale: matching change while automation is off
   Stale --> Refreshing: user chooses Update now
@@ -437,6 +467,8 @@ stateDiagram-v2
   Scheduled --> Refreshing: countdown expires or user wakes now
 ```
 
+</details>
+
 # The automation switch
 
 `TaskAgentService.updateAutomaticUpdates()` owns every transition. Two guards run
@@ -444,8 +476,14 @@ inside the write transaction: the agent must exist, and **enabling is rejected
 outright when `config.inferenceSetup.mode` is `disabled`** — there is nothing to
 run inference with. Runtime effects apply only to an `active` agent.
 
+![The automation switch](diagrams/task-agents-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["OnWaking"]}
     [*] --> Off
     Off --> Off: enable rejected<br/>(inference setup disabled)
     Off --> OnCaughtUp: enable + report fresh<br/>(no wake enqueued)
@@ -455,6 +493,8 @@ stateDiagram-v2
     OnCaughtUp --> Off: disable
     OnWaking --> Off: disable<br/>(mark report stale, clear countdown)
 ```
+
+</details>
 
 Enabling schedules **one catch-up wake** rather than replaying accumulated
 changes, and skips even that when the report is already current — so flipping the
@@ -498,8 +538,14 @@ value also resolves to `false`.
 Blocks are ordered **stable-first** so the header stays byte-identical across
 wakes and a prompt prefix cache can restore it:
 
+![Prompt composition](diagrams/task-agents-6.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Wake"]}
   Brief["Category knowledge brief (user-written)"] --> Wake["TaskAgentWorkflow wake"]
   Task["Current task"] --> Wake
   Project["Parent project (oneLiner + tldr)"] --> Wake
@@ -513,6 +559,8 @@ flowchart LR
   Tldr -.->|still not enough| Report["get_task_report"]
   Report -.-> Full["The full latest report"]
 ```
+
+</details>
 
 The wake prompt is assembled from current task JSON, report existence,
 prior observations, linked-task context, pending change sets, active
@@ -650,8 +698,14 @@ Evidence-first is the **permanent execution contract** for every task-agent wake
 — no config lookup, no second legacy prompt path. The resolved inference profile
 still selects the executor model.
 
+![Evidence-first inference](diagrams/task-agents-7.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Workflow"]}
   Provider["agentWorkflowProvider"] --> Workflow["TaskAgentWorkflow"]
   Profile["Inference profile: Qwen or Mistral"] --> Workflow
   Workflow --> Prompt["Active directive + evidence protocol"]
@@ -676,6 +730,8 @@ flowchart TD
   Validate -->|no| PersistEdited["Persist edited report"]
   Validate -->|yes, max 2 repairs| Persist
 ```
+
+</details>
 
 Common changes across the path:
 
@@ -821,8 +877,14 @@ repeat; the wake's own commit arms the next boundary, or none. An open task
 with a due date costs at most three such wakes, and an overdue, closed or
 undated task none.
 
+![Wrong facts override restraint](diagrams/task-agents-8.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Overdue"]}
   [*] --> Later: due in 2+ days
   [*] --> Tomorrow
   [*] --> Today
@@ -832,6 +894,8 @@ stateDiagram-v2
   Today --> Overdue: midnight after the due day
   Overdue --> [*]: no boundary left to arm
 ```
+
+</details>
 
 Every arrow is a scheduled wake and a forced report. A new due date re-enters
 the diagram on the next wake's commit; closing the task leaves it.
@@ -889,8 +953,14 @@ followed by the checklist (median 452 and 479). A missing section `kind` is
 read from the section's shape, and the forced-report retry asks for
 `sections` too.
 
+![The report is written as sections](diagrams/task-agents-9.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Draft"]}
   Tool["update_report(sections)"] --> Parse["parseAgentReportSections"]
   Raw["update_report(content) — schema ignored"] --> Draft
   Parse --> Draft["TaskAgentReportDraft: sections + Markdown content"]
@@ -900,6 +970,8 @@ flowchart LR
   Clean --> Writer["WakeOutputWriter: sanitize, content = rendered sections"]
   Writer --> Entity["AgentReportEntity(content, sections)"]
 ```
+
+</details>
 
 - `TaskAgentStrategy` keeps the parsed sections; `content` becomes their
   Markdown (`renderAgentReportSectionsMarkdown`). A call carrying only a
@@ -1150,14 +1222,22 @@ here, or on a device whose clock runs ahead — must not hide the flag that wake
 raises. *Clear* is likewise stamped past the flag it acknowledges. A wake that fails
 after the call commits nothing, so it raises nothing.
 
+![Saying a request was not met](diagrams/task-agents-10.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Standing"]}
   [*] --> NeverFlagged
   NeverFlagged --> Standing: wake commits flag_unmet_request
   Standing --> Standing: a later wake flags again (newer stamp and reason)
   Standing --> Cleared: user taps Clear (unmetRequestClearedAt)
   Cleared --> Standing: a later wake flags again
 ```
+
+</details>
 
 A completed wake never moves `Standing` to `Cleared` — completed wakes are what
 hid the problem. Once the agent has ever flagged, the wake payload carries a
@@ -1292,6 +1372,11 @@ applied, so a second device confirming late cannot undo a move made since. The q
 offers neither `set_task_project` nor `create_task_project`: its task context
 carries no project ids, so it could not tell a new project from an existing one.
 
+![Project assignment tools](diagrams/task-agents-11.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant M as Model
@@ -1300,7 +1385,7 @@ sequenceDiagram
   participant U as User
   participant D as TaskToolDispatcher
   participant P as ProjectRepository
-  Note over M: for a task in none, "## Project" already lists these projects
+  Note over M: for a task in none, "#35;#35; Project" already lists these projects
   M->>S: get_category_projects
   S->>P: projects of the task's category
   S-->>M: JSON: id, title, status, oneLiner, tldr, isCurrentProject
@@ -1317,6 +1402,8 @@ sequenceDiagram
   D->>P: same title in the category? else createProject (active, derived id)
   D->>P: linkTaskToProject
 ```
+
+</details>
 
 ## Pull request tools
 
@@ -1364,6 +1451,11 @@ wires the github implementations: `PullRequestLinkSource`
   seconds), so the agent decides checklist changes from what the pull request
   did, under the section's own rules.
 
+![Pull request tools](diagrams/task-agents-12.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant M as Model
@@ -1385,6 +1477,8 @@ sequenceDiagram
   D->>L: link
   L->>G: read the pull request, check holders again
 ```
+
+</details>
 
 ## Task documents
 
@@ -1455,6 +1549,11 @@ themselves (ADR 0167).
   and the draft. The shared runner finalizes attribution before rejecting an
   empty document body, including a trailing body heading without text.
 
+  ![Task documents](diagrams/task-agents-13.svg)
+
+  <details>
+  <summary>Mermaid source</summary>
+
   ```mermaid
   flowchart TD
     Dispatch --> Draft{Local draft?}
@@ -1468,6 +1567,8 @@ themselves (ADR 0167).
     Call -->|draft saved| Store
     Call -->|no saved text after a paid call| Warn
   ```
+
+  </details>
   `specs/tla/ProposedDocumentRecovery.tla` checks that every paid call
   answers a Generate press.
 - **Only when asked.** The system prompt's `## Documents` rules and the tool
@@ -1554,6 +1655,11 @@ for it with a note (`RelatedTaskLookup.privateNote`) instead of its TL;DR or
 report, without reading the report at all: like a search, which never returns
 a private task, the drill-down sends nothing more of one to the provider.
 
+![Linked and related tasks are read on demand](diagrams/task-agents-14.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant W as TaskAgentExecute
@@ -1583,6 +1689,8 @@ sequenceDiagram
     L-->>M: the full latest report
   end
 ```
+
+</details>
 
 A result lives only in the wake that fetched it: the persisted tool message
 records the tool name and any error, not the answer, and the next wake builds
@@ -1699,8 +1807,14 @@ wired with `journalChecklistItemResolver` rejecting both reversals, a stale
 reversal refused at execution, and a direct edit ending the approval. Unprotected legacy/agent edits remain eligible for
 proposals and retain the existing user-sovereignty reason checks at execution.
 
+![Chat checklist approval provenance](diagrams/task-agents-15.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Approval"]}
     Question[User question] --> Proposal[Saved chat proposal]
     Proposal --> Approval[Human confirms item or set]
     Approval --> Decision[Persist human decision]
@@ -1711,6 +1825,8 @@ flowchart TD
     Protected -->|yes| Reject[Reject opposing proposal]
     Protected -->|no| Review[Existing anomaly review rules]
 ```
+
+</details>
 
 
 `ChangeSetBuilder` owns the deferred path. It explodes batch tools into
@@ -1828,6 +1944,11 @@ Retractions keep their end-of-wake placement for the opposite reason they used
 to: proposals now land *first*, so the suggestion list can never read empty
 between a retraction and its replacement.
 
+![Chat checklist approval provenance](diagrams/task-agents-16.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant Agent as TaskAgentStrategy
@@ -1870,6 +1991,8 @@ sequenceDiagram
   Confirm->>Intents: clear the record, the outcome written
   Confirm->>Inbox: sync seeded task-suggestion notification
 ```
+
+</details>
 
 `ChangeSetConfirmationService` applies one item at a time: re-read the persisted
 change set (avoiding stale UI snapshots), **claim the item** —
@@ -1984,8 +2107,14 @@ ADR 0097), so the second dispatch changes nothing:
 - `set_task_project`, when the proposal recorded its `targetBase` — the
   task's project link is the field it compares.
 
+![Applying an item on two devices](diagrams/task-agents-17.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Derived"]}
   Confirm[claim on this device] --> Key["effect key: item.effectKey, else changeSetId:index"]
   Key --> Dispatch[dispatch with ChangeEffect: key, base and targetBase]
   Dispatch --> Kind{tool}
@@ -2008,6 +2137,8 @@ flowchart TD
   Supp -->|no| Add[add]
   Supp -->|yes| Skip
 ```
+
+</details>
 
 - **The key is the item, not the decision.** Each device mints its own
   decision; what both share is the synced row. `ChangeItemEffect.effectKeyIn`
@@ -2156,8 +2287,14 @@ desktop after a restart, or after the timer stopped. `TimeEntryUpdateHandler`
 therefore checks only what the arguments name (the entry exists, is a journal
 entry, is linked from the task) and what a running timer rules out:
 
+![Time-entry text proposals follow the entry, not the timer](diagrams/task-agents-18.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Here"]}
   Confirm[User confirms update_time_entry] --> Args{Arguments valid?}
   Args -->|no| Dead[Fail, nonRetryable: retracted]
   Args -->|yes| Entry{Entry here and linked?}
@@ -2171,6 +2308,8 @@ flowchart TD
   Check -->|yes| Write[Write the edit]
   Range -->|no| Write
 ```
+
+</details>
 
 - **A text edit is never range-checked.** A timer ticking on another device
   syncs here with its start as its end, so a range check on a text-only edit
@@ -2256,8 +2395,14 @@ The agent is separately instructed to retract **only when that proposal itself i
 stale** — never to withdraw the rest of a batch because the user acted on one
 sibling.
 
+![The churn guard](diagrams/task-agents-19.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["confirmed"]}
   [*] --> pending: ChangeSetBuilder.build()
   pending --> confirmed: user swipe-confirm
   pending --> rejected: user swipe-reject
@@ -2280,6 +2425,8 @@ stateDiagram-v2
     the task context materially changes.
   end note
 ```
+
+</details>
 
 `ChangeSetBuilder` excludes both `confirmed` and `retracted` items from its dedup
 basis while keeping `pending`, `rejected` and `deferred` sticky. The agent can

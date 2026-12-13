@@ -151,8 +151,14 @@ follow-up after `_nudgeFuture` clears. This avoids both a lost capture and the
 redundant drain chain that would result from treating every processor status
 write as a new enqueue.
 
+![Why one plan is multiple wakes](diagrams/capture-and-planning-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Draining"]}
     [*] --> Idle
     Idle --> Draining: nudge sets _nudgeFuture
     Draining --> Draining: owned outbox writes while unsubscribed
@@ -164,6 +170,8 @@ stateDiagram-v2
     Idle --> Draining: due-work timer or external change
     Idle --> [*]: dispose
 ```
+
+</details>
 
 # What the write path enforces
 

@@ -148,8 +148,14 @@ only presence was state.**
 Deleting a model or profile therefore **soft-deletes** it: `deleteConfig`
 stamps `deletedAt` on the row and re-saves it.
 
+![Deleted seeds stay deleted](diagrams/seeding-and-lifecycle-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Tombstoned"]}
     [*] --> Absent: never seen here
     Absent --> Active: seedDefaults() or backfillNewModels()
     Active --> Active: upgradeExisting() heals slots, never overwrites choices
@@ -175,6 +181,8 @@ stateDiagram-v2
       content.
     end note
 ```
+
+</details>
 
 Because `SyncMessage.aiConfig` already carries the whole config, the deletion
 replicates on the existing sync path and converges across devices with no separate
@@ -290,6 +298,11 @@ the clock joins are checked in `specs/tla/AiConfigClocks.tla`.
   or the provider kind does not inherit the key, and a provider's deletion
   removes it.
 
+![Replication across devices](diagrams/seeding-and-lifecycle-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
     participant A as Device A
@@ -305,7 +318,14 @@ sequenceDiagram
     Note over A,B: both hold P and M as the same deletions
 ```
 
+</details>
+
 The undo, delivered out of order, survives the same rule:
+
+![Replication across devices](diagrams/seeding-and-lifecycle-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
 
 ```mermaid
 sequenceDiagram
@@ -319,6 +339,8 @@ sequenceDiagram
     A-->>B: P restore
     Note over A,B: both hold P and M live
 ```
+
+</details>
 
 # Upgrades never overwrite a choice
 
@@ -422,8 +444,14 @@ Three consequences, each enforced in code:
 Legacy provider-native values (the old Flux 2 dev id) are matched as plain
 strings and need no row, so they are deliberately absent from the source lists.
 
+![A missing row is not a user's choice](diagrams/seeding-and-lifecycle-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Gen2"]}
     [*] --> Gen0: seeded before the generation stamp existed
     Gen0 --> Gen1: untouched — Qwen / GLM 5.2 / Mistral / Voxtral / Flux
     Gen0 --> Gen2: user-edited — stamped forward, no slot moved
@@ -437,6 +465,8 @@ stateDiagram-v2
       migration never reconsiders them.
     end note
 ```
+
+</details>
 
 User-edited names, resolvable model slots outside recognized seed generations,
 and skill assignments are all preserved.

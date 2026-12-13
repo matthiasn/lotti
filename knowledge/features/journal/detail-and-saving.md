@@ -59,8 +59,14 @@ whether the editor is on the entry page, in a journal card, or inside a task for
 Every live entry controller enables Lotti's Markdown-aware plain-text callback.
 Flutter Quill still owns clipboard dispatch and keeps richer formats first:
 
+![Rich-text clipboard precedence](diagrams/detail-and-saving-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Detect"]}
   Paste[Clipboard paste] --> HTML{HTML or explicit Markdown available?}
   HTML -->|yes| Quill[Flutter Quill converts rich flavor to Delta]
   HTML -->|no| Plain[Read text/plain]
@@ -71,6 +77,8 @@ flowchart TD
   Code --> Fragment[Drop synthetic newline from inline fragments]
   Fragment --> Insert[Replace selection with rich Delta]
 ```
+
+</details>
 
 The syntax gate recognizes supported block constructs (ATX headings,
 blockquotes, rules, fenced code and lists) and inline constructs (emphasis,
@@ -91,8 +99,14 @@ but preserves repeated spaces and tabs inside the code payload.
 
 # The state machine has two real states
 
+![The state machine has two real states](diagrams/detail-and-saving-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Dirty"]}
   [*] --> Saved: entry loaded
   Saved --> Dirty: editor draft or local mutation
   Dirty --> Saved: save succeeds
@@ -101,10 +115,17 @@ stateDiagram-v2
   Dirty --> Dirty: external update while unsaved
 ```
 
+</details>
+
 **Deletion does not produce a third state.** The controller clears its async state
 to `null`, which is an *exit* from the machine rather than another node inside it.
 
 # The save path writes twice for a task
+
+![The save path writes twice for a task](diagrams/detail-and-saving-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
 
 ```mermaid
 sequenceDiagram
@@ -130,6 +151,8 @@ sequenceDiagram
   Ctl->>Draft: entryWasSaved(...)
   Ctl-->>UI: saved state + haptic feedback
 ```
+
+</details>
 
 The branching uses **two independent `if` blocks, not one exclusive switch**:
 
@@ -212,8 +235,14 @@ running entry stops it without writing; deleting the task it runs for
 (`TimeService.linkedFrom`) stops it and writes the end, since the entry stays
 (`JournalRepository.deleteJournalEntity`).
 
+![Every stop writes the end](diagrams/detail-and-saving-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Running"]}
   [*] --> Idle
   Idle --> Running: start / startIfIdle
   Running --> Running: autosave (every 5 min), end written
@@ -222,6 +251,8 @@ stateDiagram-v2
   Running --> Idle: stop(persistEnd: false), end written by the caller or entry deleted
   Running --> [*]: crash, end of last autosave kept
 ```
+
+</details>
 
 # A running timer autosaves
 
@@ -237,6 +268,11 @@ to the injected `autosave` callback. The app's instance comes from
 `buildPersistingTimeService()`, whose callback — for autosave and for a
 replaced timer alike — is `persistRunningTimerEnd`. It writes the end time,
 and the unsaved editor draft as the entry's text:
+
+![A running timer autosaves](diagrams/detail-and-saving-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
 
 ```mermaid
 sequenceDiagram
@@ -264,6 +300,8 @@ sequenceDiagram
     Ctl->>Draft: rebaseDraft(base, new updatedAt), a no-op when already moved
   end
 ```
+
+</details>
 
 - **The draft typed so far is written with the end time.** What the calendar
   shows on every device is the session with its notes to date, not a note
@@ -306,8 +344,14 @@ sequenceDiagram
 `EntryController.updateFromTo`. Its Wolt modal has two reusable pages **rather
 than stacking a date dialog over the editor**:
 
+![The start/end date-time editor](diagrams/detail-and-saving-6.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Persisted"]}
     [*] --> Overview
     Overview --> StartCalendar: activate start date
     Overview --> EndCalendar: activate end date
@@ -318,6 +362,8 @@ stateDiagram-v2
     StartCalendar --> Dismissed: Close
     EndCalendar --> Dismissed: Close
 ```
+
+</details>
 
 1. The **overview** shows a full-weekday date control, an optional separate end
    date, paired Start/End time wheels, endpoint-specific **Now** actions, and the
@@ -348,6 +394,11 @@ changed **and** is valid.
 
 ## Which mode an existing entry opens in
 
+![Which mode an existing entry opens in](diagrams/detail-and-saving-7.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
     [*] --> SharedDate: ordered bounds AND end day == start day
@@ -370,3 +421,5 @@ stateDiagram-v2
       Save is gated on dateTo >= dateFrom.
     end note
 ```
+
+</details>

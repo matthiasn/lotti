@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 784 2528" width="784" height="2528" role="img" aria-labelledby="execution-paths-5-title execution-paths-5-desc" data-source-hash="1335672ddefc6e2b">
+<title id="execution-paths-5-title">Per-invocation model overrides</title>
+<desc id="execution-paths-5-desc">State machine covering SkillTap, ResolveProfile, LoadModels, ComputeDefault, Empty, Single and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="784" height="2528" rx="10"/>
+<path class="edge" d="M317,40 L317,180" marker-end="url(#ah)"/>
+<path class="edge" d="M317,220 L317,360" marker-end="url(#ah)"/>
+<path class="edge" d="M317,400 L317,524" marker-end="url(#ah)"/>
+<path class="edge" d="M317,564 L317,720" marker-end="url(#ah)"/>
+<path class="edge" d="M279,760 L279,836 Q279,844 271,844 L82,844 Q74,844 74,852 L74,868" marker-end="url(#ah)"/>
+<path class="edge" d="M317,760 L317,772 Q317,780 309,780 L308,780 Q300,780 300,788 L300,1032" marker-end="url(#ah)"/>
+<path class="edge" d="M355,760 L355,772 Q355,780 363,780 L467,780 Q475,780 475,788 L475,868" marker-end="url(#ah)"/>
+<path class="edge" d="M74,908 L74,2452 Q74,2460 82,2460 L399,2460 Q407,2460 407,2468 L407,2484" marker-end="url(#ah)"/>
+<path class="edge" d="M287,1072 L287,1084 Q287,1092 279,1092 L261,1092 Q253,1092 253,1100 L253,1188 Q253,1196 261,1196 L366,1196 Q374,1196 374,1204 L374,1220" marker-end="url(#ah)"/>
+<path class="edge" d="M313,1072 L313,1112 Q313,1120 321,1120 L591,1120 Q599,1120 599,1128 L599,1220" marker-end="url(#ah)"/>
+<path class="edge" d="M475,908 L475,1032" marker-end="url(#ah)"/>
+<path class="edge" d="M495,1072 L495,1084 Q495,1092 503,1092 L749,1092 Q757,1092 757,1100 L757,1516 Q757,1524 749,1524 L611,1524 Q603,1524 603,1532 L603,1548" marker-end="url(#ah)"/>
+<path class="edge" d="M455,1072 L455,1084 Q455,1092 447,1092 L430,1092 Q422,1092 422,1100 L422,1220" marker-end="url(#ah)"/>
+<path class="edge" d="M475,1072 L475,1098 Q475,1106 483,1106 L728,1106 Q736,1106 736,1114 L736,1188 Q736,1196 728,1196 L649,1196 Q641,1196 641,1204 L641,1220" marker-end="url(#ah)"/>
+<path class="edge" d="M585,1588 L585,1600 Q585,1608 577,1608 L510,1608 Q502,1608 502,1616 L502,2452 Q502,2460 494,2460 L425,2460 Q417,2460 417,2468 L417,2484" marker-end="url(#ah)"/>
+<path class="edge" d="M398,1260 L398,1356 Q398,1360 402,1360 L402,1360 Q406,1360 406,1364 L406,1384" marker-end="url(#ah)"/>
+<path class="edge" d="M620,1260 L620,1272 Q620,1280 612,1280 L584,1280 Q576,1280 576,1288 L576,1352 Q576,1360 568,1360 L460,1360 Q452,1360 452,1368 L452,1384" marker-end="url(#ah)"/>
+<path class="edge" d="M452,1424 L452,1436 Q452,1444 460,1444 L559,1444 Q567,1444 567,1452 L567,1548" marker-end="url(#ah)"/>
+<path class="edge" d="M406,1424 L406,1548" marker-end="url(#ah)"/>
+<path class="edge" d="M406,1588 L406,1712" marker-end="url(#ah)"/>
+<path class="edge" d="M406,1752 L406,1876" marker-end="url(#ah)"/>
+<path class="edge" d="M406,1916 L406,2040" marker-end="url(#ah)"/>
+<path class="edge" d="M382,2080 L382,2092 Q382,2100 374,2100 L269,2100 Q261,2100 261,2108 L261,2220" marker-end="url(#ah)"/>
+<path class="edge" d="M430,2080 L430,2220" marker-end="url(#ah)"/>
+<path class="edge" d="M261,2260 L261,2368 Q261,2376 269,2376 L386,2376 Q394,2376 394,2384 L394,2400" marker-end="url(#ah)"/>
+<path class="edge" d="M430,2260 L430,2400" marker-end="url(#ah)"/>
+<path class="edge" d="M412,2440 L412,2484" marker-end="url(#ah)"/>
+<rect class="mask" x="167" y="84" width="144" height="52" rx="3"/><text class="label" x="239" y="97.2" text-anchor="middle">tap transcription /</text><text class="label" x="239" y="113.2" text-anchor="middle">image-analysis skill in</text><text class="label" x="239" y="129.2" text-anchor="middle">popup</text>
+<rect class="mask" x="123" y="264" width="188" height="52" rx="3"/><text class="label" x="217" y="277.2" text-anchor="middle">resolveForSubject(task)</text><text class="label" x="217" y="293.2" text-anchor="middle">or</text><text class="label" x="217" y="309.2" text-anchor="middle">resolveForCategory(category)</text>
+<rect class="mask" x="163" y="444" width="148" height="36" rx="3"/><text class="label" x="237" y="457.2" text-anchor="middle">read AiConfigModel list</text><text class="label" x="237" y="473.2" text-anchor="middle">via repository</text>
+<rect class="mask" x="131" y="608" width="180" height="68" rx="3"/><text class="label" x="221" y="621.2" text-anchor="middle">filter by slot modality</text><text class="label" x="221" y="637.2" text-anchor="middle">and device availability,</text><text class="label" x="221" y="653.2" text-anchor="middle">variant.slotAccessor(profile)</text><text class="label" x="221" y="669.2" text-anchor="middle">→ AiConfigModel.id</text>
+<rect class="mask" x="125" y="804" width="148" height="20" rx="3"/><text class="label" x="199" y="817.2" text-anchor="middle">slot-capable list empty</text>
+<rect class="mask" x="138" y="870" width="156" height="36" rx="3"/><text class="label" x="216" y="883.2" text-anchor="middle">exactly one slot-capable</text><text class="label" x="216" y="899.2" text-anchor="middle">model</text>
+<rect class="mask" x="321" y="804" width="148" height="20" rx="3"/><text class="label" x="395" y="817.2" text-anchor="middle">2+ slot-capable models</text>
+<rect class="mask" x="24" y="1640" width="44" height="20" rx="3"/><text class="label" x="46" y="1653.2" text-anchor="middle">no-op</text>
+<rect class="mask" x="95" y="1140" width="152" height="36" rx="3"/><text class="label" x="171" y="1153.2" text-anchor="middle">lone id is the default, no</text><text class="label" x="171" y="1169.2" text-anchor="middle">modal</text>
+<rect class="mask" x="437" y="1140" width="156" height="36" rx="3"/><text class="label" x="515" y="1153.2" text-anchor="middle">lone id is not the default,</text><text class="label" x="515" y="1169.2" text-anchor="middle">no modal</text>
+<rect class="mask" x="482" y="952" width="264" height="36" rx="3"/><text class="label" x="614" y="965.2" text-anchor="middle">InferenceProviderModelPickerModal.show</text><text class="label" x="614" y="981.2" text-anchor="middle">(pick provider → model)</text>
+<rect class="mask" x="591" y="1312" width="160" height="20" rx="3"/><text class="label" x="671" y="1325.2" text-anchor="middle">user cancels / dismisses</text>
+<rect class="mask" x="268" y="1148" width="148" height="20" rx="3"/><text class="label" x="342" y="1161.2" text-anchor="middle">tap default-badged row</text>
+<rect class="mask" x="614" y="1148" width="116" height="20" rx="3"/><text class="label" x="672" y="1161.2" text-anchor="middle">tap any other row</text>
+<rect class="mask" x="244" y="1312" width="148" height="20" rx="3"/><text class="label" x="318" y="1325.2" text-anchor="middle">overrideModelId = null</text>
+<rect class="mask" x="450" y="1304" width="120" height="36" rx="3"/><text class="label" x="510" y="1317.2" text-anchor="middle">overrideModelId =</text><text class="label" x="510" y="1333.2" text-anchor="middle">picked id</text>
+<rect class="mask" x="421" y="1468" width="140" height="36" rx="3"/><text class="label" x="491" y="1481.2" text-anchor="middle">Gemini 3 model, mode</text><text class="label" x="491" y="1497.2" text-anchor="middle">sheet dismissed</text>
+<rect class="mask" x="260" y="1468" width="140" height="36" rx="3"/><text class="label" x="330" y="1481.2" text-anchor="middle">mode chosen, or not a</text><text class="label" x="330" y="1497.2" text-anchor="middle">Gemini 3 model</text>
+<rect class="mask" x="248" y="1632" width="152" height="36" rx="3"/><text class="label" x="324" y="1645.2" text-anchor="middle">triggerSkillProvider</text><text class="label" x="324" y="1661.2" text-anchor="middle">routes by skill.skillType</text>
+<rect class="mask" x="172" y="1796" width="228" height="36" rx="3"/><text class="label" x="286" y="1809.2" text-anchor="middle">runTranscription /</text><text class="label" x="286" y="1825.2" text-anchor="middle">runImageAnalysis(overrideModelId)</text>
+<rect class="mask" x="228" y="1960" width="172" height="36" rx="3"/><text class="label mono" style="font-size:11px" x="314" y="1973.2" text-anchor="middle">_resolveOverrideTarget</text><text class="label mono" style="font-size:11px" x="314" y="1989.2" text-anchor="middle">(override)</text>
+<rect class="mask" x="95" y="2132" width="160" height="36" rx="3"/><text class="label" x="175" y="2145.2" text-anchor="middle">override resolves to</text><text class="label" x="175" y="2161.2" text-anchor="middle">AiConfigModel + provider</text>
+<rect class="mask" x="276" y="2124" width="148" height="52" rx="3"/><text class="label" x="350" y="2137.2" text-anchor="middle">override null / stale</text><text class="label" x="350" y="2153.2" text-anchor="middle">model / missing parent</text><text class="label" x="350" y="2169.2" text-anchor="middle">provider</text>
+<rect class="mask" x="111" y="2304" width="144" height="52" rx="3"/><text class="label" x="183" y="2317.2" text-anchor="middle">generateWithAudio /</text><text class="label" x="183" y="2333.2" text-anchor="middle">generateWithImages /</text><text class="label" x="183" y="2349.2" text-anchor="middle">generate (override)</text>
+<rect class="mask" x="280" y="2304" width="144" height="52" rx="3"/><text class="label" x="352" y="2317.2" text-anchor="middle">generateWithAudio /</text><text class="label" x="352" y="2333.2" text-anchor="middle">generateWithImages /</text><text class="label" x="352" y="2349.2" text-anchor="middle">generate (profile slot)</text>
+<circle class="dot" cx="317" cy="32" r="7"/>
+<rect class="node" x="265" y="180" width="104" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="317" y="203.8" text-anchor="middle">SkillTap</text>
+<rect class="node" x="241" y="360" width="152" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="317" y="383.8" text-anchor="middle">ResolveProfile</text>
+<rect class="node" x="257" y="524" width="120" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="317" y="547.8" text-anchor="middle">LoadModels</text>
+<rect class="node" x="241" y="720" width="152" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="317" y="743.8" text-anchor="middle">ComputeDefault</text>
+<rect class="node" x="34" y="868" width="80" height="40" rx="6"/><text class="name" x="74" y="891.8" text-anchor="middle">Empty</text>
+<rect class="node" x="260" y="1032" width="80" height="40" rx="6"/><text class="name" x="300" y="1055.8" text-anchor="middle">Single</text>
+<rect class="node" x="439" y="868" width="72" height="40" rx="6"/><text class="name" x="475" y="891.8" text-anchor="middle">Many</text>
+<circle class="ring" cx="412" cy="2494" r="9"/><circle class="dot" cx="412" cy="2494" r="5"/>
+<rect class="node" x="326" y="1220" width="144" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="398" y="1243.8" text-anchor="middle">PickedDefault</text>
+<rect class="node" x="556" y="1220" width="128" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="620" y="1243.8" text-anchor="middle">PickedOther</text>
+<rect class="node" x="435" y="1032" width="80" height="40" rx="6"/><text class="name" x="475" y="1055.8" text-anchor="middle">Picker</text>
+<rect class="node" x="531" y="1548" width="108" height="40" rx="6"/><text class="name" x="585" y="1571.8" text-anchor="middle">Dismissed</text>
+<rect class="node" x="361" y="1384" width="136" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="429" y="1407.8" text-anchor="middle">ThinkingMode</text>
+<rect class="node" x="342" y="1548" width="128" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="406" y="1571.8" text-anchor="middle">FireTrigger</text>
+<rect class="node" x="358" y="1712" width="96" height="40" rx="6"/><text class="name" x="406" y="1735.8" text-anchor="middle">Dispatch</text>
+<rect class="node" x="364" y="1876" width="84" height="40" rx="6"/><text class="name" x="406" y="1899.8" text-anchor="middle">Runner</text>
+<rect class="node" x="334" y="2040" width="144" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="406" y="2063.8" text-anchor="middle">ResolveTarget</text>
+<rect class="node" x="201" y="2220" width="120" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="261" y="2243.8" text-anchor="middle">OverrideOk</text>
+<rect class="node" x="378" y="2220" width="104" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="430" y="2243.8" text-anchor="middle">FallBack</text>
+<rect class="node focal" x="358" y="2400" width="108" height="40" rx="6"/><text class="name" x="412" y="2423.8" text-anchor="middle">Inference</text>
+</svg>

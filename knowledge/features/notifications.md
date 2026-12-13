@@ -71,14 +71,22 @@ database**. They carry AI and task suggestions across devices, then use
 **monotonic state timestamps** to converge when a user dismisses, acts on, or
 retracts an alert on any device.
 
+![notifications](diagrams/notifications-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Repo"]}
   Repo["NotificationRepository"] --> DB["NotificationsDb<br/>notifications.sqlite"]
   Repo --> Outbox["OutboxService"]
   Outbox --> Matrix["Matrix sync"]
   Matrix --> Processor["SyncEventProcessor"]
   Processor --> DB
 ```
+
+</details>
 
 Task-suggestion rows are unique per task. A fresh wake supplies a new seed and
 retires older open rows; decision callbacks use `reuseOpenRow` to refresh the
@@ -162,8 +170,14 @@ upgrade. A peer too old to know a variant throws in `fromJson`, which
 the row is dropped with a log rather than retried forever. There is no
 `unknown` fallback variant, unlike the nudge substrate.
 
+![Why monotonic state, not last-write-wins on the row](diagrams/notifications-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["ActedOn"]}
   [*] --> Pending: created — all three timestamps null
 
   Pending --> Seen: markSeen sets seenAt
@@ -194,6 +208,8 @@ stateDiagram-v2
     seenAt arriving from another device.
   end note
 ```
+
+</details>
 
 Read the states as *which marks are set*, not as a single-valued status column:
 there is no status field, and `Seen --> ActedOn` and `ActedOn --> Seen` are the
@@ -250,8 +266,14 @@ actually schedules — see [bootstrap](../architecture/bootstrap-and-di.md).
 system, and every one of its entry points passes through a single gate before
 anything crosses the platform channel:
 
+![Nothing reaches the OS before the config flag says so](diagrams/notifications-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Flag"]}
   Entry["scheduleNotification · scheduleNotificationAt<br/>showNotificationNow"]
   Badge["updateBadge"]
   Badge --> IconBadge{"has an icon badge?<br/>(iOS, macOS)"}
@@ -264,6 +286,8 @@ flowchart TD
   Flag -- yes --> Ask["_requestPermissions() — once per process<br/>Darwin alert+badge · Android POST_NOTIFICATIONS"]
   Ask --> Post["cancel + show / zonedSchedule"]
 ```
+
+</details>
 
 **The order is the invariant, not an optimisation.** Requesting permission is
 what raises the OS "…would like to send you notifications" dialog, so anything
@@ -330,8 +354,14 @@ inherited a badge from the previous one must still take it down. The guard
 bounds the cost at one pair of platform calls per process rather than one pair
 per entry write.
 
+![Nothing reaches the OS before the config flag says so](diagrams/notifications-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Showing"]}
   [*] --> Unknown: process start — the icon may carry a previous run's count
 
   Unknown --> Zeroed: notifications off — cancel + post badgeNumber 0
@@ -341,6 +371,8 @@ stateDiagram-v2
   Zeroed --> Zeroed: further writes — guarded, no platform call
   Showing --> Showing: count changed — cancel + post the new count
 ```
+
+</details>
 
 `updateBadge` is the only thing that reconciles the icon with the flag, and
 outside entry creation nothing else called it — so toggling the flag left the
@@ -388,8 +420,14 @@ its flag with an exhaustive switch, so a new variant does not compile until it
 names its switch. The scheduler consults it on every arm, **before** the
 service's master gate:
 
+![Which kinds reach the OS is the user's to choose](diagrams/notifications-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Kind"]}
   Write["repository write · reconcile"] --> Sched["NotificationScheduler.schedule"]
   Sched --> Dealt{"seen, acted on<br/>or deleted?"}
   Dealt -- yes --> Cancel["cancelNotification"]
@@ -397,6 +435,8 @@ flowchart TD
   Kind -- no --> Cancel
   Kind -- yes --> Service["NotificationService<br/>(master gate, then the OS)"]
 ```
+
+</details>
 
 **The row is untouched either way.** A kind switched off still lands in the
 inbox and the bell; the flag decides whether the OS is told, not whether Lotti
@@ -561,8 +601,14 @@ decodable rather than turning it into a dead tap on upgrade.
 Two paths bring a tap into Dart, and they are disjoint by the plugin's design
 rather than by care:
 
+![A tap on the OS alert opens the same place](diagrams/notifications-6.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Router"]}
   Tap["user taps the OS alert"] --> Init{"Dart plugin<br/>already initialised?"}
   Init -- "yes — app running,<br/>foreground or background" --> CB["onDidReceiveNotificationResponse<br/>Android onNewIntent · Darwin delegate"]
   Init -- "no — cold start, or a Darwin<br/>process that never initialised" --> Park["parked natively; answered only by<br/>getNotificationAppLaunchDetails"]
@@ -575,6 +621,8 @@ flowchart TD
   Flags -- yes --> Now["beamToNamed — the bell's own route"]
   Flags -- "not yet" --> Pending["parked; beamed on the first flag<br/>emission, after the restored tab"]
 ```
+
+</details>
 
 Three consequences shape the wiring:
 
@@ -621,8 +669,14 @@ and answering them per kind is how the repository grew one create, one retract
 and one id helper per variant. ADR 0072 collapses that into one contract with
 three layers:
 
+![Producers share one episode contract](diagrams/notifications-7.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["SINK"]}
   subgraph runtime["agent runtime — imports lib/classes only"]
     PA["deterministic tier<br/>RelationshipAgentPhaseA"]
     SINK["NotificationEpisodeSink&lt;S, D&gt;<br/>lib/classes/notification_producer.dart<br/>arm(subject, derivation) · clearFor(subjectId)"]
@@ -637,6 +691,8 @@ flowchart LR
   end
   SINK -. "implemented by a subclass:<br/>RelationshipReminderService,<br/>GoalOffTrackAlertService" .-> BASE
 ```
+
+</details>
 
 - **The sink is the runtime's only dependency, and it lives in `lib/classes`**
   so the runtime never imports this module. A kind names its own alias beside
@@ -724,6 +780,11 @@ the tagline (or else the call to action) the body, fitted to one line each
 within lock-screen room. Nothing is minted and nothing is decided: *whether*
 and *when* an alert exists stays the deterministic tier's.
 
+![The agent may re-word an armed alert](diagrams/notifications-8.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant PA as Phase A (deterministic)
@@ -741,6 +802,8 @@ sequenceDiagram
   R->>OS: schedule(id, "Check in with Anna — it's been 2 weeks.")
   R-->>R: enqueue whole row → peers converge by updatedAt
 ```
+
+</details>
 
 The seam is `NotificationEpisodeRestater` in
 `lib/classes/notification_producer.dart` — the narrow interface the workflows

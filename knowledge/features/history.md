@@ -32,8 +32,14 @@ saying what it was (`kind`, `entity_id`), where it was shown (`route`) and when
 outright by the user — the file is never synced, so there is nothing to
 tombstone for.
 
+![history](diagrams/history-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Rec"]}
   Nav["NavService<br/>tab delegates · desktop selections · tab index"] --> Rec["HistoryRecorder"]
   Rec -->|record target| Svc["HistoryService"]
   Svc <--> Db[("HistoryDb<br/>history.sqlite")]
@@ -43,6 +49,8 @@ flowchart LR
   Titles --> Journal[("JournalDb<br/>entities · dashboards · habits")]
   Page -->|tap row: pop, then beamToNamed| Nav
 ```
+
+</details>
 
 # What counts as a visit
 
@@ -136,8 +144,14 @@ shows only when nothing has loaded yet. The list keys each row by its visit and
 gives `ListView.builder` a `findChildIndexCallback`, so a delete or a narrower
 search moves rows instead of rebuilding them.
 
+![The page's load states](diagrams/history-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Idle"]}
   [*] --> Loading: build
   Loading --> Idle: page read
   Loading --> Failed: read throws (rows already shown kept)
@@ -149,6 +163,8 @@ stateDiagram-v2
   LoadingMore --> Loading: filter changes (answer dropped)
   Idle --> Idle: delete
 ```
+
+</details>
 
 The list asks for the next page from its item builder once a row within five of
 the end is built, after the frame; the controller ignores the request while a

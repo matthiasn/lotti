@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1152 1504" width="1152" height="1504" role="img" aria-labelledby="front-agent-12-title front-agent-12-desc" data-source-hash="15ff4551ca2011a8">
+<title id="front-agent-12-title">A task from her words</title>
+<desc id="front-agent-12-desc">Flowchart covering spoken turn, routing: segment new / task, draft on the segment,, inbox item, waiting, FrontTaskSetup on the card:, makeFrontTask under frontDoorTaskId and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="1152" height="1504" rx="10"/>
+<path class="edge" d="M755,80 L755,124" marker-end="url(#ah)"/>
+<path class="edge" d="M729,200 L729,324" marker-end="url(#ah)"/>
+<path class="edge" d="M729,400 L729,444" marker-end="url(#ah)"/>
+<path class="edge" d="M700,484 L700,592" marker-end="url(#ah)"/>
+<path class="edge" d="M700,700 L700,824" marker-end="url(#ah)"/>
+<path class="edge" d="M758,484 L758,496 Q758,504 766,504 L804,504 Q812,504 812,512 L812,792 Q812,800 804,800 L760,800 Q752,800 752,808 L752,824" marker-end="url(#ah)"/>
+<path class="edge" d="M670,904 L670,916 Q670,924 662,924 L213,924 Q205,924 205,932 L205,1150.7" marker-end="url(#ah)"/>
+<path class="edge" d="M158,1190.7 L158,1368" marker-end="url(#ah)"/>
+<path class="edge" d="M252,1190.7 L252,1336 Q252,1344 260,1344 L334,1344 Q342,1344 342,1352 L342,1368" marker-end="url(#ah)"/>
+<path class="edge" d="M693,904 L693,930 Q693,938 685,938 L326,938 Q318,938 318,946 L318,972" marker-end="url(#ah)"/>
+<path class="edge" d="M715,904 L715,944 Q715,952 707,952 L526,952 Q518,952 518,960 L518,972" marker-end="url(#ah)"/>
+<path class="edge" d="M737,904 L737,920.5 Q737,924 740.5,924 L740.5,924 Q744,924 744,927.5 L744,1076 Q744,1084 736,1084 L575,1084 Q567,1084 567,1092 L567,1108" marker-end="url(#ah)"/>
+<path class="edge" d="M759,904 L759,1108" marker-end="url(#ah)"/>
+<path class="edge" d="M782,904 L782,916 Q782,924 790,924 L990,924 Q998,924 998,932 L998,972" marker-end="url(#ah)"/>
+<path class="edge" d="M998,1064 L998,1256" marker-end="url(#ah)"/>
+<path class="edge" d="M781,200 L781,292 Q781,300 789,300 L917,300 Q925,300 925,308 L925,324" marker-end="url(#ah)"/>
+<rect class="mask" x="603" y="244" width="120" height="36" rx="3"/><text class="label mono" style="font-size:11px" x="663" y="257.2" text-anchor="middle">FrontTaskDraft.</text><text class="label mono" style="font-size:11px" x="663" y="273.2" text-anchor="middle">fromModel</text>
+<rect class="mask" x="598" y="528" width="96" height="20" rx="3"/><text class="label" x="646" y="541.2" text-anchor="middle">Make it a task</text>
+<rect class="mask" x="574" y="744" width="120" height="36" rx="3"/><text class="label" x="634" y="757.2" text-anchor="middle">Create task,</text><text class="label" x="634" y="773.2" text-anchor="middle">FrontTaskChoices</text>
+<rect class="mask" x="819" y="612" width="116" height="68" rx="3"/><text class="label" x="877" y="625.2" text-anchor="middle">Task with a</text><text class="label" x="877" y="641.2" text-anchor="middle">coding prompt:</text><text class="label" x="877" y="657.2" text-anchor="middle">the draft's</text><text class="label" x="877" y="673.2" text-anchor="middle">choices, no setup</text>
+<rect class="mask" x="119" y="1000" width="80" height="36" rx="3"/><text class="label" x="159" y="1013.2" text-anchor="middle">record says</text><text class="label" x="159" y="1029.2" text-anchor="middle">made, then</text>
+<rect class="mask" x="24" y="1256" width="128" height="68" rx="3"/><text class="label" x="88" y="1269.2" text-anchor="middle">cover art chosen:</text><text class="label" x="88" y="1285.2" text-anchor="middle">triggerSkillProvider</text><text class="label" x="88" y="1301.2" text-anchor="middle">on the words</text><text class="label" x="88" y="1317.2" text-anchor="middle">entry</text>
+<rect class="mask" x="259" y="1264" width="156" height="52" rx="3"/><text class="label" x="337" y="1277.2" text-anchor="middle">coding prompt</text><text class="label" x="337" y="1293.2" text-anchor="middle">asked for:</text><text class="label" x="337" y="1309.2" text-anchor="middle">startFrontCodingPrompt</text>
+<rect class="mask" x="630" y="1008" width="108" height="20" rx="3"/><text class="label" x="684" y="1021.2" text-anchor="middle">draft has a start</text>
+<rect class="mask" x="766" y="1000" width="100" height="36" rx="3"/><text class="label" x="816" y="1013.2" text-anchor="middle">draft follows a</text><text class="label" x="816" y="1029.2" text-anchor="middle">task</text>
+<rect class="mask" x="1005" y="1142" width="120" height="36" rx="3"/><text class="label" x="1065" y="1155.2" text-anchor="middle">creation wake:</text><text class="label" x="1065" y="1171.2" text-anchor="middle">the title is content</text>
+<rect class="mask" x="788" y="252" width="120" height="20" rx="3"/><text class="label" x="848" y="265.2" text-anchor="middle">the dispatch's say</text>
+<rect class="node" x="667" y="24" width="176" height="56" rx="6"/><text class="name" x="755" y="47.8" text-anchor="middle">spoken turn</text><text class="sub" x="755" y="64.7" text-anchor="middle">transcribed, clip deleted</text>
+<rect class="node" x="677" y="124" width="156" height="76" rx="6"/><text class="name" x="755" y="148.3" text-anchor="middle">routing: segment</text><text class="name" x="755" y="167.3" text-anchor="middle">new / task</text><text class="sub" x="755" y="184.2" text-anchor="middle">+ task object</text>
+<rect class="node" x="645" y="324" width="168" height="76" rx="6"/><text class="name" x="729" y="348.3" text-anchor="middle">draft on the</text><text class="name" x="729" y="367.3" text-anchor="middle">segment,</text><text class="sub" x="729" y="384.2" text-anchor="middle">then on the door record</text>
+<rect class="node" x="643" y="444" width="172" height="40" rx="6"/><text class="name" x="729" y="467.8" text-anchor="middle">inbox item, waiting</text>
+<rect class="node" x="612" y="592" width="176" height="108" rx="6"/><text class="name" x="700" y="616.3" text-anchor="middle">FrontTaskSetup on</text><text class="name" x="700" y="635.3" text-anchor="middle">the card:</text><text class="sub" x="700" y="652.2" text-anchor="middle">status · priority · due ·</text><text class="sub" x="700" y="668.2" text-anchor="middle">cover art, seeded from</text><text class="sub" x="700" y="684.2" text-anchor="middle">the draft</text>
+<rect class="node focal" x="648" y="824" width="156" height="80" rx="6"/><text class="name" x="726" y="848.8" text-anchor="middle">makeFrontTask</text><text class="name" x="726" y="867.8" text-anchor="middle">under</text><text class="name" x="726" y="886.8" text-anchor="middle">frontDoorTaskId</text>
+<rect class="node" x="65" y="1150.7" width="280" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="205" y="1174.5" text-anchor="middle">frontTaskExtraStarterProvider</text>
+<rect class="node store" x="70" y="1368" width="176" height="60" rx="6"/><line class="edge" x1="70" y1="1374" x2="246" y2="1374" style="stroke-width:1"/><text class="name" x="158" y="1392.3" text-anchor="middle">cover image, set as</text><text class="name" x="158" y="1411.3" text-anchor="middle">the task's cover</text>
+<rect class="node store" x="270" y="1368" width="144" height="112" rx="6"/><line class="edge" x1="270" y1="1374" x2="414" y2="1374" style="stroke-width:1"/><text class="name" x="342" y="1392.8" text-anchor="middle">Coding Prompt</text><text class="name" x="342" y="1411.8" text-anchor="middle">proposal on the</text><text class="name" x="342" y="1430.8" text-anchor="middle">task's card,</text><text class="sub" x="342" y="1447.7" text-anchor="middle">or the document,</text><text class="sub" x="342" y="1463.7" text-anchor="middle">without an agent</text>
+<rect class="node store" x="230" y="972" width="176" height="40" rx="6"/><line class="edge" x1="230" y1="978" x2="406" y2="978" style="stroke-width:1"/><text class="name" x="318" y="995.8" text-anchor="middle">task, in its category</text>
+<rect class="node store" x="430" y="972" width="176" height="60" rx="6"/><line class="edge" x1="430" y1="978" x2="606" y2="978" style="stroke-width:1"/><text class="name" x="518" y="996.3" text-anchor="middle">the words, a text</text><text class="name" x="518" y="1015.3" text-anchor="middle">entry linked under it</text>
+<rect class="node store" x="487" y="1108" width="160" height="76" rx="6"/><line class="edge" x1="487" y1="1114" x2="647" y2="1114" style="stroke-width:1"/><text class="name" x="567" y="1132.3" text-anchor="middle">timer entry from</text><text class="name" x="567" y="1151.3" text-anchor="middle">that instant,</text><text class="sub mono" style="font-size:11px" x="567" y="1168.2" text-anchor="middle">TimeService.start</text>
+<rect class="node store" x="671" y="1108" width="176" height="104" rx="6"/><line class="edge" x1="671" y1="1114" x2="847" y2="1114" style="stroke-width:1"/><text class="name" x="759" y="1131.8" text-anchor="middle">followsUp link to it;</text><text class="sub" x="759" y="1148.7" text-anchor="middle">its category when none</text><text class="sub" x="759" y="1164.7" text-anchor="middle">was read;</text><text class="sub" x="759" y="1180.7" text-anchor="middle">its project, when it has</text><text class="sub" x="759" y="1196.7" text-anchor="middle">one</text>
+<rect class="node" x="890" y="972" width="216" height="92" rx="6"/><text class="name" x="998" y="996.3" text-anchor="middle">category default</text><text class="name" x="998" y="1015.3" text-anchor="middle">agent</text><text class="sub" x="998" y="1032.2" text-anchor="middle">autoAssignCategoryAgentWith,</text><text class="sub" x="998" y="1048.2" text-anchor="middle">last</text>
+<rect class="node" x="910" y="1256" width="176" height="40" rx="6"/><text class="name" x="998" y="1279.8" text-anchor="middle">the agent's first run</text>
+<rect class="node" x="837" y="324" width="176" height="60" rx="6"/><text class="name" x="925" y="348.3" text-anchor="middle">spoken on a spoken</text><text class="name" x="925" y="367.3" text-anchor="middle">turn</text>
+</svg>

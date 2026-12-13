@@ -65,6 +65,11 @@ version** — never merged — and nudges a `ClientRunner`-driven
 `OutboxProcessor`, which collapses an entity's rows when it sends
 ([ADR 0086](../../../docs/adr/0086-append-only-outbox.md)).
 
+![Staging](diagrams/send-path-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant Local as "Local change"
@@ -88,6 +93,8 @@ sequenceDiagram
     Proc->>Repo: markRetry(), error once retries reach the cap
   end
 ```
+
+</details>
 
 Sends are nudged by connectivity regain, Matrix login completion, outbox
 row-count changes, and a watchdog for pending-but-idle queues. The runner waits
@@ -158,6 +165,11 @@ every load and dropped.
 
 `lib/features/sync/media/` closes that loop.
 
+![Self-healing: repairing a blob that never arrived](diagrams/send-path-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant Loader as "SmartJournalEntityLoader"
@@ -179,6 +191,8 @@ sequenceDiagram
   Room->>Ingest: m.file (the blob)
   Ingest->>Ingest: write to disk unless the local copy is as large
 ```
+
+</details>
 
 Three properties are load-bearing:
 
@@ -235,12 +249,20 @@ pending enqueue failure cannot restore cleared state or arm another retry.
 Failures while the service remains active still restore the batch and its
 attempt budget for the normal debounced retry.
 
+![Self-healing: repairing a blob that never arrived](diagrams/send-path-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Active"]}
   [*] --> Active
   Active --> Disposed: dispose cancels debounce and clears state
   Disposed --> [*]
 ```
+
+</details>
 
 # Collapse at send time
 
@@ -322,6 +344,11 @@ of the SDK's cryptography, and does not repair an already-published unusable
 descriptor. The model's successful-upload boundary relies on these runtime
 checks; eventual delivery still assumes a usable upload within the retry policy.
 
+![File payload identity follows the claimed generation](diagrams/send-path-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant Sender as "MatrixPayloadSender"
@@ -337,6 +364,8 @@ sequenceDiagram
     Sender-->>Sender: fail send and leave outbox unacknowledged
   end
 ```
+
+</details>
 
 Agent outbox rows make the send-side half explicit. A pending
 `SyncAgentEntity` retains the serialized entity inline even though the sender
@@ -365,8 +394,14 @@ difference.
 
 # Item lifecycle
 
+![Item lifecycle](diagrams/send-path-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["sent"]}
     [*] --> pending: appended, one row per version
     pending --> sending: claimed, or collapsed into a newer send
     sending --> sent: delivered (markSent)
@@ -384,6 +419,8 @@ stateDiagram-v2
     sent --> [*]: pruned after 7 days
     error --> [*]: Remove (won't sync)
 ```
+
+</details>
 
 `DatabaseOutboxRepository.maxRetries` defaults to **10**. Retry delay is 5 s,
 error delay 15 s, send timeout 20 s, claim lease 1 minute
@@ -463,6 +500,11 @@ Claim order is priority, then `createdAt`, then `id` — so user-visible journal
 entities and entry links drain ahead of older normal-priority agent or backfill
 rows, while order within a priority stays stable.
 
+![Dequeue-time bundling](diagrams/send-path-6.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant Proc as "OutboxProcessor"
@@ -483,6 +525,8 @@ sequenceDiagram
   Sender-->>Proc: success
   Proc->>Repo: markSentBatch(items)
 ```
+
+</details>
 
 `MatrixPayloadSender.sendOutboxBundlePayload` builds the wire form:
 
@@ -551,6 +595,11 @@ Agent wake execution installs **no** wake-scoped sync interceptor. Each
 clock at write time, and enqueues its own `SyncAgentEntity` or `SyncAgentLink`
 row. The generic bundler coalesces them at dequeue time like anything else.
 
+![Agent wake writes](diagrams/send-path-7.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant Wake as "Wake executor"
@@ -563,6 +612,8 @@ sequenceDiagram
   Sync->>Outbox: enqueueMessage(SyncAgentEntity / SyncAgentLink)
   Outbox->>Outbox: row stored, drains via OutboxProcessor
 ```
+
+</details>
 
 An earlier design coalesced wake writes into a `SyncAgentBundle` envelope
 flushed at the terminal edge of the wake scope. The wire variant remains

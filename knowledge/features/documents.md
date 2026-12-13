@@ -222,14 +222,22 @@ payloads in [`task_document_data.dart`](../../lib/classes/task_document_data.dar
 modelled on the soul document's version and head in
 [`agent_domain_entity.dart`](../../lib/classes/agents/agent_domain_entity.dart).
 
+![Entities](diagrams/documents-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["D"]}
   T[Task] -- EntryLink --> D["TaskDocument<br/>title, currentVersionId"]
   D -. current .-> V3["TaskDocumentVersion v3"]
   V1["TaskDocumentVersion v1"] --> D
   V2["TaskDocumentVersion v2"] --> D
   V3 --> D
 ```
+
+</details>
 
 - **`TaskDocumentEntry`** is the only mutable row: its `title` and
   `current`, a `TaskDocumentVersionRef` naming the version it shows (null
@@ -296,8 +304,14 @@ recorded as such.
   [`getTaskDocumentVersions`](../../lib/database/database_task_document_queries.dart),
   newest first in the merge's own order.
 
+![The repository](diagrams/documents-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["B"]}
   W[writeVersion with baseVersionId] --> B{Document shows the base?}
   B -->|no| S1[stale, nothing stored]
   B -->|yes| R[Store version row]
@@ -309,10 +323,18 @@ flowchart TD
   D --> M[missing]
 ```
 
+</details>
+
 ## How a version is made
+
+![How a version is made](diagrams/documents-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
 
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["WRITE"]}
   VN[Voice note or note asks for a document] --> W[Task agent wake]
   CH[Change request in task chat] --> P[QueryTaskActionPlanner]
   W --> RD["read_document, for a document that has text"]
@@ -330,6 +352,8 @@ flowchart TD
   PORT --> WRITE[Store the version, then point the document at it]
   HAND[Hand edit or restore by the user] --> WRITE
 ```
+
+</details>
 
 - **The agent writes only when asked.** A voice note, text entry or chat
   message has to ask for a document or name one. In chat, the router's
@@ -719,8 +743,14 @@ follows the rule `openLinkedTaskDetail` follows for a linked task:
   no id reviews nothing. Nothing in the app follows the route yet; it is
   what a notification will open.
 
+![How the page opens](diagrams/documents-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Document"]}
   [*] --> Task
   Task --> Document: openTaskDocument, or the document route
   Document --> Task: back arrow (onClose)
@@ -728,6 +758,8 @@ stateDiagram-v2
   Document --> OtherTask: another task selected, the document closes
   OtherTask --> Task: the task selected again
 ```
+
+</details>
 
 ### Side-by-side review
 
@@ -761,8 +793,14 @@ document. `documentReviewProvider` adds the one thing that can move around
 the rows, live: `isCurrent`, whether the document still shows the version
 under review.
 
+![Side-by-side review](diagrams/documents-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Open"]}
   [*] --> Loading
   Loading --> Open: the version and its base read, their blocks aligned
   Loading --> Closed: the key names no version of the document
@@ -770,6 +808,8 @@ stateDiagram-v2
   Open --> Closed: Close review, Escape, back, or a restore from here lands
   Closed --> [*]
 ```
+
+</details>
 
 [`ReviewBlockRow`](../../lib/features/documents/ui/widgets/review_block_row.dart)
 lays a pair out earlier on the left, later on the right, with a gutter
@@ -889,8 +929,14 @@ by "Review changes" on a version in the history, and by the review route.
   docks chat as a column, so opening chat from review usually drops it to
   one column.
 
+![Side-by-side review](diagrams/documents-6.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Reviewing"]}
   [*] --> Reading
   Reading --> Reviewing: Review changes, on the page or on a version in History
   Reading --> Reviewing: the review route
@@ -898,6 +944,8 @@ stateDiagram-v2
   Reviewing --> Reading: Restore of the version before lands
   Reviewing --> Reading: Show list while the review holds the list's width
 ```
+
+</details>
 
 Still to build: a notification that the agent wrote a version, landing in
 the review through the same route.

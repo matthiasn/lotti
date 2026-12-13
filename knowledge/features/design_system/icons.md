@@ -59,8 +59,14 @@ dependency is gone.
 
 # The layers
 
+![The layers](diagrams/icons-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Tokens"]}
   Call["Feature code<br/>Icon(LottiIcons.confirm)"] --> Tokens
   Tokens["icon_tokens.dart<br/>LottiIcons"] --> Lucide["lucide_icons_flutter<br/>outlined family"]
   Domain["Domain glyph maps<br/>category_icon_data.dart"] --> Lucide
@@ -70,6 +76,8 @@ flowchart TD
   Bypass["Icons.* / MdiIcons.*<br/>LucideIcons.* in feature code"]:::bad
   classDef bad stroke-dasharray: 4 4
 ```
+
+</details>
 
 Feature code names an intent. The token layer resolves it to a glyph. Only the
 token file and the allow-listed domain maps ever mention Lucide.

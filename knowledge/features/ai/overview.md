@@ -36,8 +36,14 @@ like** — that boundary sits in [`features/agents`](../agents/).
 
 # Startup
 
+![Startup](diagrams/overview-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Registry"]}
   Start["App start"] --> AIInit["aiConfigInitialization"]
   AIInit --> BackfillModels["ModelPrepopulationService.backfillNewModels()"]
   AIInit --> SeedProfiles["ProfileSeedingService.seedDefaults()<br/>(gated on usable providers)"]
@@ -51,6 +57,8 @@ flowchart TD
 
   Skills["skills/built_in_skills.dart<br/>(code, not DB)"] -.read.-> Registry["skillRegistryProvider"]
 ```
+
+</details>
 
 Both paths always run; neither is flag-gated.
 
@@ -106,14 +114,22 @@ callback at dispatch time, so a Settings change affects new wake cycles without
 rebuilding the provider graph. A missing or malformed value uses the default of
 3; out-of-range values are clamped.
 
+![The split that matters](diagrams/overview-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Orchestrator"]}
   UI["AI Settings concurrency dropdown"] --> Controller["AiRuntimeSettingsController"]
   Controller --> SettingsDb["SettingsDb<br/>device-local value"]
   Controller --> Orchestrator["WakeOrchestrator capacity callback"]
   Orchestrator --> Pool["1-8 concurrent agent wakes<br/>default 3"]
   Pool --> Runner["WakeRunner<br/>single-flight per agent"]
 ```
+
+</details>
 
 # Built-in skills
 
@@ -148,8 +164,14 @@ feature-specific modal rows:
   and default/selected markers are identical in standalone pickers and embedded
   setup flows.
 
+![Configuration selection UI](diagrams/overview-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["ProfilePicker"]}
   Profiles["Category / template / agent creation / task agent / Daily OS"] --> ProfilePicker["InferenceProfilePickerModal or list"]
   Slots["Profile slots / agent override / one-run override"] --> ModelPicker["InferenceProviderModelPickerModal"]
   ModelPicker --> Providers{"provider count"}
@@ -157,6 +179,8 @@ flowchart LR
   Providers -->|many| ProviderRows["provider rows"]
   ProviderRows --> Models
 ```
+
+</details>
 
 `InferenceProfilePickerModal` (and its embeddable list) renders named profiles
 for category defaults, template settings, agent creation, task-agent setup and

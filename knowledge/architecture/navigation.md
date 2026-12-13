@@ -118,8 +118,14 @@ The delegates live in `lib/beamer/beamer_delegates.dart` and are all configured
 independent: switching tabs does not rewrite the other tabs' histories, so
 returning to a tab restores exactly where the user left it.
 
+![One stack per tab](diagrams/navigation-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Stack"]}
   Root["MyBeamerApp — root BeamerDelegate"] --> Screen["AppScreen"]
   Screen --> Stack["IndexedStack (one child per enabled destination)"]
   Stack --> T["Beamer(tasksDelegate)"]
@@ -138,6 +144,8 @@ flowchart TD
   Chrome -->|mobile| Launcher["MobileNavigationLauncher: menu button bottom-leading (+ page action bottom-trailing)"]
   Launcher --> Drawer["MobileNavigationDrawerHost: DesktopSidebar in a slide-over, plus Recents"]
 ```
+
+</details>
 
 An `IndexedStack` keeps every tab **mounted**. Tabs preserve scroll position and
 in-flight state across switches, at the cost of every enabled tab holding its
@@ -195,6 +203,11 @@ persisted collapsed preference taking effect when a new selection appears moves
 focus into the detail just as reliably as pressing Hide list; every transition
 back to visible returns focus to the list.
 
+![Desktop list focus is not Back navigation](diagrams/navigation-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
   [*] --> Browse
@@ -206,6 +219,8 @@ stateDiagram-v2
     Keyboard focus moves into detail.
   end note
 ```
+
+</details>
 
 **Back continues to mean history.** A Projects detail embedded in the desktop
 split never shows Back; its sibling list or Show list control owns lateral
@@ -282,8 +297,14 @@ first frame is already correct rather than flashing Tasks. Restore has to
 straddle the config flags, which arrive asynchronously and decide which tabs
 exist at all:
 
+![Navigation state is persisted, per tab](diagrams/navigation-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["PendingTab"]}
   [*] --> Reset
   Reset --> RoutesRestored: restoreNavigationState reads NAV_STATE
   Reset --> Tasks: nothing saved, or a corrupt row
@@ -298,6 +319,8 @@ stateDiagram-v2
     pull the user back to it.
   end note
 ```
+
+</details>
 
 A corrupt or unknown-version row degrades to "nothing saved" — the Tasks
 landing — rather than throwing during bootstrap.
@@ -518,6 +541,11 @@ and `occupiedHeight` adds the bar's own height only when it is docked. The flag
 defaults to true when no scope exists, so a page rendered outside the shell
 (previews, widget tests) reserves room exactly as before.
 
+![Chrome rules are pure functions of router state](diagrams/navigation-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
     [*] --> BarVisible
@@ -536,6 +564,8 @@ stateDiagram-v2
       create and edit pages
     end note
 ```
+
+</details>
 
 For settings the rule is not a separate table: each settings route declares
 `keepsBottomNav`, and the predicate reads it off the page on top of the URL's
@@ -607,6 +637,11 @@ in a right-to-left locale the two corners mirror.
 The action takes whatever width the row has left, at least `chipGap`
 (`spacing.step4`) from the button, and hugs its trailing end.
 
+![The menu button](diagrams/navigation-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
   [*] --> MenuAlone
@@ -620,6 +655,8 @@ stateDiagram-v2
   MenuAndWorded: menu button leading, accent labelled pill trailing
   MenuAndGlyph: menu button leading, accent round button trailing
 ```
+
+</details>
 
 The menu button's position is the same in all three states.
 
@@ -653,8 +690,14 @@ widget as on desktop, and the activity summary sits above it through the same
 The logo menu is not passed either, so
 [lockdown](../features/lockdown.md) stays the desktop-only feature it is.
 
+![The drawer](diagrams/navigation-6.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Open"]}
   [*] --> Closed
   Closed --> Opening: menu button — controller.open()
   Opening --> Open: slide completes
@@ -672,6 +715,8 @@ stateDiagram-v2
     Its leading corners are rounded.
   end note
 ```
+
+</details>
 
 These contracts hold it together:
 
@@ -814,6 +859,11 @@ way the launcher's chips do (`capsuleHeight`: the scaled subtitle2 line inside
 (`MobileActivityIsland.width`) against the launcher's `centerBand`
 (`MobileNavigationLauncher.centerFits`):
 
+![Where it goes](diagrams/navigation-7.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
   Timer{"A timer runs?"}
@@ -822,6 +872,8 @@ flowchart TD
   Fits -->|yes| InRow["In the row, level with the chips"]
   Fits -->|no| Float["Floats floatGap above the bar,<br/>launcher reserves nothing"]
 ```
+
+</details>
 
 The layout is always resolved for the docked row, even while the bar slides
 away, so neither the launcher nor the island reflows mid-slide.

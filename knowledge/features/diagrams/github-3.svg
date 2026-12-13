@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 824 676" width="824" height="676" role="img" aria-labelledby="github-3-title github-3-desc" data-source-hash="a662a0483ee1383b">
+<title id="github-3-title">Whether pull requests can be tracked</title>
+<desc id="github-3-desc">State machine covering none, valid, rejected.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="824" height="676" rx="10"/>
+<path class="edge" d="M279,40 L279,338 Q279,346 287,346 L424,346 Q432,346 432,354 L432,384" marker-end="url(#ah)"/>
+<path class="edge" d="M275,40 L275,52 Q275,60 267,60 L142,60 Q134,60 134,68 L134,584 Q134,592 142,592 L355,592 Q363,592 363,600 L363,612" marker-end="url(#ah)"/>
+<path class="edge" d="M283,40 L283,52 Q283,60 291,60 L442,60 Q450,60 450,68 L450,180" marker-end="url(#ah)"/>
+<path class="edge" d="M432,424 L432,450 Q432,458 424,458 L407,458 Q399,458 399,466 L399,612" marker-end="url(#ah)"/>
+<path class="edge" d="M449,424 L449,464 Q449,472 457,472 L520,472 Q528,472 528,480 L528,556 Q528,564 520,564 L419,564 Q411,564 411,572 L411,612" marker-end="url(#ah)"/>
+<path class="edge" d="M449,384 L449,346.5 Q449,346 449.5,346 L449.5,346 Q450,346 450,345.5 L450,220" marker-end="url(#ah)"/>
+<path class="edge" d="M375,612 L375,586 Q375,578 367,578 L257,578 Q249,578 249,570 L249,248 Q249,240 257,240 L410,240 Q418,240 418,232 L418,220" marker-end="url(#ah)"/>
+<path class="edge" d="M434,220 L434,246 Q434,254 426,254 L272,254 Q264,254 264,262 L264,556 Q264,564 272,564 L379,564 Q387,564 387,572 L387,612" marker-end="url(#ah)"/>
+<path class="edge" d="M482,220 L482,232 Q482,240 490,240 L670,240 Q678,240 678,248 L678,584 Q678,592 670,592 L443,592 Q435,592 435,600 L435,612" marker-end="url(#ah)"/>
+<path class="edge" d="M423,612 L423,586 Q423,578 431,578 L649,578 Q657,578 657,570 L657,466 Q657,458 649,458 L474,458 Q466,458 466,450 L466,424" marker-end="url(#ah)"/>
+<path class="edge" d="M466,220 L466,384" marker-end="url(#ah)"/>
+<rect class="mask" x="286" y="190" width="92" height="20" rx="3"/><text class="label" x="332" y="203.2" text-anchor="middle">no token held</text>
+<rect class="mask" x="24" y="274" width="104" height="52" rx="3"/><text class="label" x="76" y="287.2" text-anchor="middle">token held,</text><text class="label" x="76" y="303.2" text-anchor="middle">accepted by the</text><text class="label" x="76" y="319.2" text-anchor="middle">account</text>
+<rect class="mask" x="457" y="84" width="100" height="52" rx="3"/><text class="label" x="507" y="97.2" text-anchor="middle">token received,</text><text class="label" x="507" y="113.2" text-anchor="middle">the account's</text><text class="label" x="507" y="129.2" text-anchor="middle">check failed</text>
+<rect class="mask" x="285" y="500" width="108" height="36" rx="3"/><text class="label" x="339" y="513.2" text-anchor="middle">connect (GET</text><text class="label" x="339" y="529.2" text-anchor="middle">/user accepts it)</text>
+<rect class="mask" x="414" y="492" width="108" height="52" rx="3"/><text class="label" x="468" y="505.2" text-anchor="middle">received, the</text><text class="label" x="468" y="521.2" text-anchor="middle">account's check</text><text class="label" x="468" y="537.2" text-anchor="middle">accepts it</text>
+<rect class="mask" x="336" y="274" width="108" height="52" rx="3"/><text class="label" x="390" y="287.2" text-anchor="middle">received, the</text><text class="label" x="390" y="303.2" text-anchor="middle">account's check</text><text class="label" x="390" y="319.2" text-anchor="middle">fails</text>
+<rect class="mask" x="155" y="386" width="88" height="36" rx="3"/><text class="label" x="199" y="399.2" text-anchor="middle">a call with it</text><text class="label" x="199" y="415.2" text-anchor="middle">answers 401</text>
+<rect class="mask" x="271" y="386" width="76" height="36" rx="3"/><text class="label" x="309" y="399.2" text-anchor="middle">a later call</text><text class="label" x="309" y="415.2" text-anchor="middle">succeeds</text>
+<rect class="mask" x="685" y="370" width="112" height="68" rx="3"/><text class="label" x="741" y="383.2" text-anchor="middle">connect again, or</text><text class="label" x="741" y="399.2" text-anchor="middle">a newer token</text><text class="label" x="741" y="415.2" text-anchor="middle">received and</text><text class="label" x="741" y="431.2" text-anchor="middle">accepted</text>
+<rect class="mask" x="543" y="492" width="108" height="52" rx="3"/><text class="label" x="597" y="505.2" text-anchor="middle">disconnect, here</text><text class="label" x="597" y="521.2" text-anchor="middle">or on another</text><text class="label" x="597" y="537.2" text-anchor="middle">device</text>
+<rect class="mask" x="473" y="274" width="108" height="52" rx="3"/><text class="label" x="527" y="287.2" text-anchor="middle">disconnect, here</text><text class="label" x="527" y="303.2" text-anchor="middle">or on another</text><text class="label" x="527" y="319.2" text-anchor="middle">device</text>
+<circle class="dot" cx="279" cy="32" r="7"/>
+<rect class="node" x="415" y="384" width="68" height="40" rx="6"/><text class="name" x="449" y="407.8" text-anchor="middle">none</text>
+<rect class="node focal" x="351" y="612" width="96" height="40" rx="6"/><text class="name" x="399" y="635.8" text-anchor="middle">valid</text>
+<rect class="node" x="402" y="180" width="96" height="40" rx="6"/><text class="name" x="450" y="203.8" text-anchor="middle">rejected</text>
+</svg>

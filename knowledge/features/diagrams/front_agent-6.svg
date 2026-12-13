@@ -1,0 +1,107 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1020 724" width="1020" height="724" role="img" aria-labelledby="front-agent-6-title front-agent-6-desc" data-source-hash="e7a77f3d5a0bd8aa">
+<title id="front-agent-6-title">Her own answers: what is due, logged time, what was closed, and naming things</title>
+<desc id="front-agent-6-desc">Sequence diagram covering Her turn, FrontPullRequestLookups, pullRequestFinder, filter conversation, readFrontReply.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="1020" height="724" rx="10"/>
+<rect class="node frag l1" x="170" y="268" width="652" height="232" rx="6"/><path class="tab" d="M170,288 L170,274 Q170,268 176,268 L210,268 L210,282 L204,288 z"/><text class="guard mono" style="font-size:11px;font-weight:600" x="178" y="282">alt</text><text class="guard" x="220" y="283">a topic</text><line class="life" x1="170" y1="408" x2="822" y2="408"/><text class="guard" x="180" y="426">largest alone</text>
+<line class="life" x1="68" y1="64" x2="68" y2="700"/>
+<line class="life" x1="292" y1="64" x2="292" y2="700"/>
+<line class="life" x1="528" y1="64" x2="528" y2="700"/>
+<line class="life" x1="732" y1="64" x2="732" y2="700"/>
+<line class="life" x1="920" y1="64" x2="920" y2="700"/>
+<rect class="node" x="24" y="24" width="88" height="40" rx="6"/><text class="name" x="68" y="47.3" text-anchor="middle">Her turn</text>
+<rect class="node" x="178" y="24" width="228" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="292" y="47.3" text-anchor="middle">FrontPullRequestLookups</text>
+<rect class="node" x="440" y="24" width="176" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="528" y="47.3" text-anchor="middle">pullRequestFinder</text>
+<rect class="node" x="650" y="24" width="164" height="40" rx="6"/><text class="name" x="732" y="47.3" text-anchor="middle">filter conversation</text>
+<rect class="node" x="846" y="24" width="148" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="920" y="47.3" text-anchor="middle">readFrontReply</text>
+<rect class="mask" x="83.6" y="92" width="192.8" height="34" rx="3"/><text class="label" x="180" y="103.2" text-anchor="middle">find_pull_requests(topic and/or</text><text class="label" x="180" y="119.2" text-anchor="middle">largest, window)</text><line class="edge" x1="73" y1="132" x2="286" y2="132" marker-end="url(#ah)"/>
+<rect class="mask" x="328.6" y="156" width="162.8" height="18" rx="3"/><text class="label" x="410" y="167.2" text-anchor="middle">the window, largest or not</text><line class="edge" x1="297" y1="180" x2="522" y2="180" marker-end="url(#ah)"/>
+<rect class="mask" x="314.9" y="204" width="190.2" height="34" rx="3"/><text class="label" x="410" y="215.2" text-anchor="middle">candidates with task, one-liner</text><text class="label" x="410" y="231.2" text-anchor="middle">and size</text><line class="edge dash" x1="523" y1="244" x2="298" y2="244" marker-end="url(#ah)"/>
+<rect class="mask l1" x="432.6" y="308" width="158.7" height="18" rx="3"/><text class="label" x="512" y="319.2" text-anchor="middle">topic and every candidate</text><line class="edge" x1="297" y1="332" x2="726" y2="332" marker-end="url(#ah)"/>
+<rect class="mask l1" x="455" y="356" width="114.1" height="18" rx="3"/><text class="label" x="512" y="367.2" text-anchor="middle">keys, at most five</text><line class="edge dash" x1="727" y1="380" x2="298" y2="380" marker-end="url(#ah)"/>
+<rect class="node note" x="196" y="440" width="192" height="36" rx="4"/><text class="note-text serif" x="292" y="460.6" text-anchor="middle">the first five, no filter call</text>
+<rect class="mask" x="90.1" y="516" width="179.8" height="34" rx="3"/><text class="label" x="180" y="527.2" text-anchor="middle">only the kept ones, with their</text><text class="label" x="180" y="543.2" text-anchor="middle">tasks</text><line class="edge dash" x1="287" y1="556" x2="74" y2="556" marker-end="url(#ah)"/>
+<rect class="mask" x="393.8" y="580" width="200.5" height="18" rx="3"/><text class="label" x="494" y="591.2" text-anchor="middle">prose and PullRequestCards(ids)</text><line class="edge" x1="73" y1="604" x2="914" y2="604" marker-end="url(#ah)"/>
+<rect class="mask" x="393.4" y="628" width="201.2" height="34" rx="3"/><text class="label" x="494" y="639.2" text-anchor="middle">cards of known keys, found ones</text><text class="label" x="494" y="655.2" text-anchor="middle">appended</text><line class="edge dash" x1="915" y1="668" x2="74" y2="668" marker-end="url(#ah)"/>
+</svg>

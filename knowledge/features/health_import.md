@@ -87,8 +87,14 @@ the gate exist to absorb.
 Both paths converge on the same fetchers; only the range and whether anyone waits
 differ.
 
+![Who asks, and how urgently](diagrams/health_import-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Gate"]}
   Chart["HealthObservationsController<br/>(one per chart)"] -->|fetchHealthDataDelta| Queue[["queue: Queue&lt;String&gt;"]]
   Signals["Habits / Goals pages"] -->|HealthSignalRefreshService<br/>refreshRequests| Queue
   WChart["WorkoutChartDataController"] -->|getWorkoutsHealthDataDelta| WDelta["workout delta<br/>(one at a time, 10-minute throttle)"]
@@ -103,6 +109,8 @@ flowchart TD
   Fetch --> Persist["PersistenceLogic<br/>createQuantitativeEntry / createWorkoutEntry"]
   Fetch --> Result(["HealthImportResult"])
 ```
+
+</details>
 
 # One request at a time
 
@@ -163,8 +171,14 @@ Apple's refusal is deliberate: knowing an app had been denied would itself leak
 health information. `HealthAuthorization.undisclosed` is that answer, and it means
 "read anyway and let the result speak".
 
+![Asking for permission](diagrams/health_import-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Granted"]}
   [*] --> Check: ensure(types, userInitiated)
   Check --> Granted: hasPermissions == true<br/>(no sheet at all)
   Check --> Quiet: already asked this session<br/>&& !userInitiated
@@ -176,6 +190,8 @@ stateDiagram-v2
   Recheck --> Granted
   Recheck --> Denied
 ```
+
+</details>
 
 Two rules, each fixing a visible defect:
 
@@ -203,14 +219,22 @@ without ceremony.
 health store to paint. It queues the type, and a single drain loop works through
 the queue.
 
+![The delta queue](diagrams/health_import-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Draining"]}
   [*] --> Idle
   Idle --> Draining: fetchHealthDataDelta enqueues<br/>(running := true, _start unawaited)
   Draining --> Draining: another type enqueued<br/>(no second drain — running is true)
   Draining --> Draining: a type throws<br/>(logged, skipped, loop continues)
   Draining --> Idle: queue empty<br/>(finally: running := false)
 ```
+
+</details>
 
 **`running` is cleared in a `finally`, and each type is guarded individually.**
 Without both, the first type that threw escaped the loop and left `running`
@@ -396,8 +420,14 @@ be fetched, or from a manual import in Settings, which requests the whole family
 at once. Left alone, the chart froze at the last manual import and drifted
 further behind every night.
 
+![Sleep is stored twice on purpose](diagrams/health_import-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Dup"]}
   Card["Asleep card opens"] --> Delta["fetchHealthDataDelta<br/>HealthDataType.SLEEP_ASLEEP"]
   Delta --> Expand{"compositeStorageTypes"}
   Expand -->|"before: [SLEEP_ASLEEP]"| Filter["iOS reader: value == 1<br/>(asleepUnspecified)"]
@@ -406,6 +436,8 @@ flowchart TD
   Stages --> Dup["copied under SLEEP_ASLEEP<br/>(sleepStagesDuplicatedAsAsleep)"]
   Dup --> Series["Asleep series current"]
 ```
+
+</details>
 
 The fix is the `SLEEP_ASLEEP` entry in `compositeStorageTypes` rather than a
 change at the call site, and it costs no extra authorization sheet:

@@ -163,8 +163,14 @@ and again after every in-app profile switch. Each generation has its own
 logging pair; destination binding is described in
 [logging and diagnostics](logging-and-diagnostics.md).
 
+![Startup sequence](diagrams/bootstrap-and-di-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Singletons"]}
   FD["ensureFileDescriptorSoftLimit()"] --> Zone["runZonedGuarded"]
   Zone --> Log["registerProcessLogging(): LoggingService + DomainLogger first"]
   Log --> Platform["initPlatformOnce(): binding, orientation lock,<br/>MediaKit (non-fatal), windowManager show+focus,<br/>timezones, vodozemac init"]
@@ -176,6 +182,8 @@ flowchart TD
   Lifecycle --> ErrorHook["FlutterError.onError = handleFlutterFrameworkError"]
   ErrorHook --> Run["runApp(LottiAppRoot) → generation-keyed ProviderScope"]
 ```
+
+</details>
 
 The registered `Directory` is the **active profile root**, not the raw OS
 documents directory — every database open and file write resolves through it
@@ -212,6 +220,11 @@ real profiles build the full sync stack (`_registerMatrixSyncStack` in
 timers, no startup broadcast (see
 [profiles and demo mode](profiles-and-demo-mode.md)).
 
+![Registration order inside registerSingletons()](diagrams/bootstrap-and-di-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
   subgraph Phase1["1. Databases and primitives"]
@@ -235,6 +248,8 @@ flowchart TD
   Phase1 --> Phase2 --> Phase3 --> Phase4 --> Phase5 --> Phase6
   Phase6 --> Late["_registerLateAndOptionalServices(profile)"]
 ```
+
+</details>
 
 **Config flags gate construction.** `initConfigFlags(getIt<JournalDb>())` runs
 before any service that reads a flag is built. `MatrixService`, for example,
@@ -319,6 +334,11 @@ until the running `closeWindow()` has finished — including after the
 `AppLifecycleListener` was disposed by the pre-flush callback, which would
 otherwise let the framework answer "exit" at once.
 
+![Shutdown](diagrams/bootstrap-and-di-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant U as User
@@ -338,6 +358,8 @@ sequenceDiagram
   W->>W: player, framework summaries, log flush
   W->>F: exit(0) on macOS / destroy() elsewhere
 ```
+
+</details>
 
 # Where to look
 

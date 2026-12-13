@@ -27,6 +27,11 @@ multi-turn loop used by every agent-style tool-calling workflow: task, project,
 event, day, goal and relationship wakes, and the template and soul evolution
 chats.
 
+![conversations and tools](diagrams/conversations-and-tools-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant Caller as Agent workflow
@@ -49,6 +54,8 @@ sequenceDiagram
   end
   Repo->>Manager: answerPendingToolCalls()
 ```
+
+</details>
 
 When AI domain logging is enabled, each turn estimates the serialized
 messages, selected tools, tool choice and Gemini signatures. Diagnostics
@@ -81,8 +88,14 @@ same loop without the loop knowing which is which.
 
 # One send, as a state machine
 
+![One send, as a state machine](diagrams/conversations-and-tools-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["RunningTools"]}
   [*] --> Queued: sendMessage
   Queued --> [*]: turn added, canContinue() false (lastError set)
   Queued --> Done: wake aborted before dispatch
@@ -98,6 +111,8 @@ stateDiagram-v2
   RunningTools --> Requesting: continuation turn added
   Done --> [*]: open tool calls answered, send returns
 ```
+
+</details>
 
 `Queued` waits until every earlier `sendMessage` on the same conversation has
 returned; sends run one at a time, in the order they were made. Without that, a

@@ -245,8 +245,14 @@ isolate mutable build files, but do not bound RAM. Record worker and batch
 settings when comparing latency and increase concurrency only with local
 memory headroom.
 
+![Worker lifecycle and recovery](diagrams/model-evaluation-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["review_required"]}
   [*] --> pending
   pending --> running: dependencies ready
   pending --> blocked: prerequisite failed
@@ -259,6 +265,8 @@ stateDiagram-v2
   blocked --> pending: resume
   running --> pending: interrupted before checkpoint
 ```
+
+</details>
 
 Resume rebuilds the job inventory from the manifest and reads completed attempt
 records, rather than trusting a potentially stale scheduler checkpoint. It
@@ -404,8 +412,14 @@ after the request is sent is never retried, because the provider may already
 have charged for it: before response headers are forwarded it surfaces as a 502,
 and after that the forwarded response ends early.
 
+![Complete run billing and history](diagrams/model-evaluation-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Billing"]}
   Worker[Candidate or judge] --> Relay[Per-attempt loopback relay]
   Relay --> Provider[Manifest provider endpoint]
   Provider --> Relay
@@ -416,6 +430,8 @@ flowchart LR
   Sessions[Active invocation durations] --> History
   Outcomes[Latest exercise outcomes] --> History
 ```
+
+</details>
 
 Run history includes source revision, exact selection, sample/worker counts,
 planned/completed exercises, failures, infrastructure errors, review-required

@@ -21,8 +21,14 @@ processing.
 It is what lets other parts of the app ask two questions: *is the user actively
 doing things right now*, and *wait until they have been idle for a bit*.
 
+![user activity](diagrams/user_activity-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Busy"]}
     [*] --> Deciding: UserActivityGate constructed
     Deciding --> Idle: now - lastActivity >= idleThreshold
     Deciding --> Busy: otherwise, timer set for the remainder
@@ -41,6 +47,8 @@ stateDiagram-v2
       waitUntilIdle() awaits the next true
     end note
 ```
+
+</details>
 
 Two details of that machine matter to a caller:
 

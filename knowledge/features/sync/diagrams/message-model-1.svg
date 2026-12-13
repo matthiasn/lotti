@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 468 1040" width="468" height="1040" role="img" aria-labelledby="message-model-1-title message-model-1-desc" data-source-hash="1896914f5c941b2c">
+<title id="message-model-1-title">Saved task filters: per-item, not sequence-tracked</title>
+<desc id="message-model-1-desc">Flowchart covering Local create / rename / update / delete, ledger: id owed, write blob (+ tombstone on delete), flush: enqueueMessageOrThrow, ledger: id cleared, stays owed; retry timer, next write, next start and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="468" height="1040" rx="10"/>
+<path class="edge" d="M138,84 L138,138" marker-end="url(#ah)"/>
+<path class="edge" d="M138,178 L138,232" marker-end="url(#ah)"/>
+<path class="edge" d="M138,292 L138,346" marker-end="url(#ah)"/>
+<path class="edge" d="M193,406 L193,514" marker-end="url(#ah)"/>
+<path class="edge" d="M193,346 L193,320 Q193,312 201,312 L326,312 Q334,312 334,304 L334,216 Q334,208 326,208 L311,208 Q303,208 303,200 L303,188" marker-end="url(#ah)"/>
+<path class="edge" d="M373,188 L373,318 Q373,326 365,326 L256,326 Q248,326 248,334 L248,346" marker-end="url(#ah)"/>
+<path class="edge" d="M193,554 L193,598" marker-end="url(#ah)"/>
+<path class="edge" d="M193,638 L193,682" marker-end="url(#ah)"/>
+<path class="edge" d="M193,722 L193,766" marker-end="url(#ah)"/>
+<path class="edge" d="M157,846 L157,954" marker-end="url(#ah)"/>
+<path class="edge" d="M229,846 L229,922 Q229,930 237,930 L305,930 Q313,930 313,938 L313,954" marker-end="url(#ah)"/>
+<rect class="mask" x="123" y="450" width="64" height="20" rx="3"/><text class="label" x="155" y="463.2" text-anchor="middle">accepted</text>
+<rect class="mask" x="276" y="252" width="52" height="20" rx="3"/><text class="label" x="302" y="265.2" text-anchor="middle">throws</text>
+<rect class="mask" x="127" y="890" width="24" height="20" rx="3"/><text class="label" x="139" y="903.2" text-anchor="middle">no</text>
+<rect class="mask" x="236" y="890" width="32" height="20" rx="3"/><text class="label" x="252" y="903.2" text-anchor="middle">yes</text>
+<rect class="node" x="36" y="24" width="204" height="60" rx="6"/><text class="name" x="138" y="48.3" text-anchor="middle">Local create / rename /</text><text class="name" x="138" y="67.3" text-anchor="middle">update / delete</text>
+<rect class="node focal" x="66" y="138" width="144" height="40" rx="6"/><text class="name" x="138" y="161.8" text-anchor="middle">ledger: id owed</text>
+<rect class="node" x="24" y="232" width="228" height="60" rx="6"/><text class="name" x="138" y="256.3" text-anchor="middle">write blob (+ tombstone on</text><text class="name" x="138" y="275.3" text-anchor="middle">delete)</text>
+<rect class="node" x="83" y="346" width="220" height="60" rx="6"/><text class="name" x="193" y="370.3" text-anchor="middle">flush:</text><text class="name" x="193" y="389.3" text-anchor="middle">enqueueMessageOrThrow</text>
+<rect class="node" x="115" y="514" width="156" height="40" rx="6"/><text class="name" x="193" y="537.8" text-anchor="middle">ledger: id cleared</text>
+<rect class="node" x="234" y="128" width="208" height="60" rx="6"/><text class="name" x="338" y="152.3" text-anchor="middle">stays owed; retry timer,</text><text class="name" x="338" y="171.3" text-anchor="middle">next write, next start</text>
+<rect class="node" x="153" y="598" width="80" height="40" rx="6"/><text class="name" x="193" y="621.8" text-anchor="middle">Matrix</text>
+<rect class="node" x="81" y="682" width="224" height="40" rx="6"/><text class="name" x="193" y="705.8" text-anchor="middle">apply path, fromSync: true</text>
+<path class="node" d="M105,766 L281,766 L301,806 L281,846 L105,846 L85,806 z"/><text class="name" x="193" y="792.3" text-anchor="middle">newer than the stored</text><text class="name" x="193" y="811.3" text-anchor="middle">revision</text><text class="sub" x="193" y="828.2" text-anchor="middle">and than its tombstone?</text>
+<rect class="node" x="125" y="954" width="64" height="40" rx="6"/><text class="name" x="157" y="977.8" text-anchor="middle">drop</text>
+<rect class="node" x="213" y="954" width="200" height="60" rx="6"/><text class="name" x="313" y="978.3" text-anchor="middle">store; notify; controller</text><text class="name" x="313" y="997.3" text-anchor="middle">reloads</text>
+</svg>
