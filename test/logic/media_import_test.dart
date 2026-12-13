@@ -5,20 +5,19 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:glados/glados.dart' as glados;
 import 'package:lotti/classes/journal_entities.dart';
-import 'package:lotti/database/database.dart';
 import 'package:lotti/get_it.dart';
-import 'package:lotti/logic/audio_import.dart';
-import 'package:lotti/logic/image_import.dart';
 import 'package:lotti/logic/media_import.dart';
-import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/speech_repository.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as path;
 
 import '../helpers/fake_image_compress_platform.dart';
+import '../helpers/fallbacks.dart';
+import '../helpers/real_journal_persistence.dart';
 import '../helpers/target_platform.dart';
 import '../mocks/mocks.dart';
+import '../test_data/test_data.dart';
 
 enum _GeneratedMediaKind {
   jpg,
@@ -89,10 +88,6 @@ class _GeneratedMediaDropScenario {
 
   final List<_GeneratedMediaFile> files;
 
-  int get expectedImageCount => files.where((file) => file.isImage).length;
-
-  int get expectedAudioCount => files.where((file) => file.isAudio).length;
-
   @override
   String toString() {
     return '_GeneratedMediaDropScenario(files: $files)';
@@ -128,410 +123,231 @@ extension _AnyGeneratedMediaDropScenario on glados.Any {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  late MockDomainLogger mockLoggingService;
-  late MockPersistenceLogic mockPersistenceLogic;
-  late MockJournalDb mockJournalDb;
-  late Directory tempDir;
+  setUpAll(registerAllFallbackValues);
 
-  setUpAll(() {
-    registerFallbackValue(StackTrace.current);
-    registerFallbackValue(FakeJournalImage());
-    registerFallbackValue(FakeJournalAudio());
-    registerFallbackValue(FakeMetadata());
-    registerFallbackValue(DateTime(2024, 3, 15));
-  });
+  final journal = RealJournalPersistence();
+  late Directory tempDir;
+  late SpeechRepository speech;
+  late MockAutomaticImageAnalysisTrigger trigger;
+  const duration = Duration(seconds: 23, milliseconds: 456);
+  final modified = DateTime(2025, 6, 12, 14, 30);
 
   setUp(() async {
-    mockLoggingService = MockDomainLogger();
-    mockPersistenceLogic = MockPersistenceLogic();
-    mockJournalDb = MockJournalDb();
-
+    await journal.setUp();
     tempDir = await Directory.systemTemp.createTemp('media_import_test_');
-
-    if (getIt.isRegistered<DomainLogger>()) {
-      await getIt.unregister<DomainLogger>();
-    }
-    if (getIt.isRegistered<PersistenceLogic>()) {
-      await getIt.unregister<PersistenceLogic>();
-    }
-    if (getIt.isRegistered<JournalDb>()) {
-      await getIt.unregister<JournalDb>();
-    }
-    if (getIt.isRegistered<Directory>()) {
-      await getIt.unregister<Directory>();
-    }
-    getIt
-      ..registerSingleton<DomainLogger>(mockLoggingService)
-      ..registerSingleton<PersistenceLogic>(mockPersistenceLogic)
-      ..registerSingleton<JournalDb>(mockJournalDb)
-      ..registerSingleton<Directory>(tempDir);
-
+    getIt.pushNewScope(
+      init: (scope) => scope.registerSingleton<Directory>(tempDir),
+    );
+    speech = SpeechRepository(
+      persistenceLogic: journal.persistenceLogic,
+      journalDb: journal.journalDb,
+      domainLogger: getIt<DomainLogger>(),
+    );
+    trigger = MockAutomaticImageAnalysisTrigger();
     when(
-      () => mockLoggingService.error(
-        any<LogDomain>(),
-        any<Object>(),
-        stackTrace: any<StackTrace>(named: 'stackTrace'),
-        subDomain: any<String>(named: 'subDomain'),
+      () => trigger.triggerAutomaticImageAnalysis(
+        imageEntryId: any(named: 'imageEntryId'),
+        linkedTaskId: any(named: 'linkedTaskId'),
       ),
     ).thenAnswer((_) async {});
-
-    when(
-      () => mockPersistenceLogic.createMetadata(
-        dateFrom: any(named: 'dateFrom'),
-        dateTo: any(named: 'dateTo'),
-        uuidV5Input: any(named: 'uuidV5Input'),
-        flag: any(named: 'flag'),
-        categoryId: any(named: 'categoryId'),
-      ),
-    ).thenAnswer(
-      (_) async => Metadata(
-        id: 'test-id',
-        createdAt: DateTime(2024, 3, 15, 10, 30),
-        updatedAt: DateTime(2024, 3, 15, 10, 30),
-        dateFrom: DateTime(2024, 3, 15, 10, 30),
-        dateTo: DateTime(2024, 3, 15, 10, 30),
-      ),
-    );
-
-    when(
-      () => mockPersistenceLogic.createDbEntity(
-        any(that: isA<JournalImage>()),
-        linkedId: any(named: 'linkedId'),
-        shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-        enqueueSync: any(named: 'enqueueSync'),
-      ),
-    ).thenAnswer((_) async => true);
-
-    when(
-      () => mockPersistenceLogic.createDbEntity(
-        any(that: isA<JournalAudio>()),
-        linkedId: any(named: 'linkedId'),
-        shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-        enqueueSync: any(named: 'enqueueSync'),
-      ),
-    ).thenAnswer((_) async => true);
   });
 
   tearDown(() async {
-    try {
-      await tempDir.delete(recursive: true);
-    } catch (_) {}
-
-    if (getIt.isRegistered<DomainLogger>()) {
-      await getIt.unregister<DomainLogger>();
-    }
-    if (getIt.isRegistered<PersistenceLogic>()) {
-      await getIt.unregister<PersistenceLogic>();
-    }
-    if (getIt.isRegistered<JournalDb>()) {
-      await getIt.unregister<JournalDb>();
-    }
-    if (getIt.isRegistered<Directory>()) {
-      await getIt.unregister<Directory>();
-    }
+    await getIt.popScope();
+    await journal.tearDown();
+    await tempDir.delete(recursive: true);
   });
 
-  /// Routes [files] like a media drop, writing audio through the mocks.
-  Future<void> dropMedia(
-    List<XFile> files, {
-    required String linkedId,
-    String? categoryId,
-  }) => handleDroppedMediaFiles(
-    files,
-    linkedId: linkedId,
-    categoryId: categoryId,
-    speechRepository: SpeechRepository(
-      persistenceLogic: mockPersistenceLogic,
-      journalDb: mockJournalDb,
-      domainLogger: mockLoggingService,
-    ),
-    domainLogger: mockLoggingService,
-    audioMetadataReader: (_) async => Duration.zero,
-  );
-
-  Future<File> createTestFile(String filename, int sizeBytes) async {
-    final file = File(path.join(tempDir.path, filename));
-    await file.create(recursive: true);
-    await file.writeAsBytes(List<int>.filled(sizeBytes, 0));
-    return file;
+  Future<XFile> source(
+    String name,
+    String content, {
+    DateTime? timestamp,
+  }) async {
+    final file = File(path.join(tempDir.path, name));
+    await file.writeAsString(content);
+    await file.setLastModified(timestamp ?? modified);
+    return XFile(file.path);
   }
 
-  List<XFile> createDropDetails(List<XFile> xfiles) => xfiles;
+  // A fresh parent isolates each generated drop. Using a different parent
+  // category makes a missing explicit category observable despite inheritance.
+  var nextTask = 0;
+  Future<List<JournalEntity>> drop(
+    List<XFile> files, {
+    String? categoryId,
+  }) async {
+    final taskId = 'drop-${nextTask++}';
+    final task = testTask.copyWith(
+      meta: testTask.meta.copyWith(id: taskId, categoryId: 'parent-category'),
+    );
+    expect(await journal.persistenceLogic.createDbEntity(task), isTrue);
+    final before = await journal.journalDb.getJournalCount();
 
-  group('handleDroppedMedia', () {
-    test('dispatches image files to importDroppedImages', () async {
-      final imageFile = await createTestFile('test.jpg', 1024);
-      final dropDetails = createDropDetails([XFile(imageFile.path)]);
+    await handleDroppedMediaFiles(
+      files,
+      linkedId: taskId,
+      categoryId: categoryId,
+      speechRepository: speech,
+      domainLogger: getIt<DomainLogger>(),
+      audioMetadataReader: (_) async => duration,
+      analysisTrigger: trigger,
+    );
 
-      await dropMedia(
-        dropDetails,
-        linkedId: 'linked-123',
-      );
+    final linked = await journal.journalDb.getLinkedEntities(taskId);
+    expect(
+      await journal.journalDb.getJournalCount(),
+      before + linked.length,
+      reason: 'Every imported entry must be linked to the receiving task',
+    );
+    for (final entry in linked) {
+      expect(entry.meta.categoryId, categoryId ?? 'parent-category');
+      expect(entry.meta.flag, EntryFlag.import);
+    }
 
+    // Consume every expected analysis and reject extra calls for audio,
+    // ignored files, or another task.
+    for (final image in linked.whereType<JournalImage>()) {
       verify(
-        () => mockPersistenceLogic.createDbEntity(
-          any(that: isA<JournalImage>()),
-          linkedId: any(named: 'linkedId'),
-          shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-          enqueueSync: any(named: 'enqueueSync'),
+        () => trigger.triggerAutomaticImageAnalysis(
+          imageEntryId: image.id,
+          linkedTaskId: taskId,
         ),
       ).called(1);
+    }
+    verifyNoMoreInteractions(trigger);
+    return linked;
+  }
+
+  group('handleDroppedMediaFiles', () {
+    test('a mixed drop preserves both files, their dates and the explicit category', () async {
+      final linked = await drop([
+        await source('voice.M4A', 'audio content'),
+        await source('notes.txt', 'ignore me'),
+        await source('photo.PNG', 'image content'),
+      ], categoryId: 'drop-category');
+
+      expect(linked, hasLength(2));
+      final image = linked.whereType<JournalImage>().single;
+      final audio = linked.whereType<JournalAudio>().single;
+      expect(image.data.capturedAt, modified);
+      expect(image.data.imageFile, endsWith('.png'));
+      expect(audio.data.duration, duration);
+      expect(audio.meta.dateFrom, modified);
+      expect(audio.meta.dateTo, modified.add(duration));
+      final imageFile = File(
+        '${tempDir.path}${image.data.imageDirectory}${image.data.imageFile}',
+      );
+      final audioFile = File(
+        '${tempDir.path}${audio.data.audioDirectory}${audio.data.audioFile}',
+      );
+      expect(await imageFile.readAsString(), 'image content');
+      expect(await audioFile.readAsString(), 'audio content');
     });
 
-    test('dispatches HEIF files to the image importer', () async {
-      final imageFile = await createTestFile('screenshot.HEIF', 1024);
-      final dropDetails = createDropDetails([XFile(imageFile.path)]);
-
-      await withTargetPlatform(
-        TargetPlatform.macOS,
-        () => withFakeImageCompressPlatform(
-          () => dropMedia(
-            dropDetails,
-            linkedId: 'linked-123',
-          ),
-        ),
+    for (final extension in ['jpg', 'jpeg', 'png']) {
+      test(
+        'a lone .$extension inherits the task category and triggers analysis',
+        () async {
+          final linked = await drop([
+            await source('photo.$extension', 'image'),
+          ]);
+          final image = linked.single as JournalImage;
+          expect(image.data.imageFile, endsWith('.$extension'));
+        },
       );
+    }
 
-      final capturedImage =
-          verify(
-                () => mockPersistenceLogic.createDbEntity(
-                  captureAny(that: isA<JournalImage>()),
-                  linkedId: any(named: 'linkedId'),
-                  shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-                  enqueueSync: any(named: 'enqueueSync'),
-                ),
-              ).captured.single
-              as JournalImage;
-
-      expect(capturedImage.data.imageFile, endsWith('.jpg'));
+    test('a lone recording keeps its measured duration without triggering image analysis', () async {
+      final linked = await drop([await source('voice.m4a', 'recording')]);
+      expect((linked.single as JournalAudio).data.duration, duration);
     });
 
-    test('does not route HEIF files as images on Linux', () async {
-      final imageFile = await createTestFile('screenshot.HEIF', 1024);
-      final dropDetails = createDropDetails([XFile(imageFile.path)]);
-
-      await withTargetPlatform(
-        TargetPlatform.linux,
-        () => withFakeImageCompressPlatform(
-          () => dropMedia(
-            dropDetails,
-            linkedId: 'linked-123',
-          ),
-        ),
-      );
-
-      verifyNever(
-        () => mockPersistenceLogic.createDbEntity(
-          any(that: isA<JournalImage>()),
-          linkedId: any(named: 'linkedId'),
-          shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-          enqueueSync: any(named: 'enqueueSync'),
-        ),
-      );
-    });
-
-    test('dispatches audio files to importDroppedAudio', () async {
-      final audioFile = await createTestFile('test.m4a', 1024);
-      final dropDetails = createDropDetails([XFile(audioFile.path)]);
-
-      await dropMedia(
-        dropDetails,
-        linkedId: 'linked-123',
-      );
-
-      verify(
-        () => mockPersistenceLogic.createDbEntity(
-          any(that: isA<JournalAudio>()),
-          linkedId: any(named: 'linkedId'),
-          shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-          enqueueSync: any(named: 'enqueueSync'),
-        ),
-      ).called(1);
-    });
-
-    test('handles mixed image and audio files', () async {
-      final imageFile = await createTestFile('photo.png', 1024);
-      final audioFile = await createTestFile('audio.m4a', 1024);
-      final dropDetails = createDropDetails([
-        XFile(imageFile.path),
-        XFile(audioFile.path),
-      ]);
-
-      await dropMedia(
-        dropDetails,
-        linkedId: 'linked-123',
-      );
-
-      verify(
-        () => mockPersistenceLogic.createDbEntity(
-          any(that: isA<JournalImage>()),
-          linkedId: any(named: 'linkedId'),
-          shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-          enqueueSync: any(named: 'enqueueSync'),
-        ),
-      ).called(1);
-      verify(
-        () => mockPersistenceLogic.createDbEntity(
-          any(that: isA<JournalAudio>()),
-          linkedId: any(named: 'linkedId'),
-          shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-          enqueueSync: any(named: 'enqueueSync'),
-        ),
-      ).called(1);
-    });
-
-    test('ignores unsupported file types', () async {
-      final textFile = await createTestFile('readme.txt', 100);
-      final dropDetails = createDropDetails([XFile(textFile.path)]);
-
-      await dropMedia(
-        dropDetails,
-        linkedId: 'linked-123',
-      );
-
-      verifyNever(
-        () => mockPersistenceLogic.createDbEntity(
-          any(),
-          linkedId: any(named: 'linkedId'),
-          shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-          enqueueSync: any(named: 'enqueueSync'),
-        ),
-      );
-    });
-
-    test('passes categoryId to both image and audio imports', () async {
-      final imageFile = await createTestFile('photo.jpg', 1024);
-      final audioFile = await createTestFile('audio.m4a', 1024);
-      final dropDetails = createDropDetails([
-        XFile(imageFile.path),
-        XFile(audioFile.path),
-      ]);
-
-      await dropMedia(
-        dropDetails,
-        linkedId: 'linked-123',
-        categoryId: 'cat-456',
-      );
-
-      verify(
-        () => mockPersistenceLogic.createDbEntity(
-          any(that: isA<JournalImage>()),
-          linkedId: any(named: 'linkedId'),
-          shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-          enqueueSync: any(named: 'enqueueSync'),
-        ),
-      ).called(1);
-      verify(
-        () => mockPersistenceLogic.createDbEntity(
-          any(that: isA<JournalAudio>()),
-          linkedId: any(named: 'linkedId'),
-          shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-          enqueueSync: any(named: 'enqueueSync'),
-        ),
-      ).called(1);
-    });
-
-    test('recognizes all supported image extensions', () {
-      expect(
-        ImageImportConstants.supportedExtensionsForPlatform(
+    for (final extension in ['HEIC', 'HEIF']) {
+      test('macOS converts a .$extension drop to JPEG', () async {
+        final file = await source('photo.$extension', 'image');
+        final linked = await withTargetPlatform(
           TargetPlatform.macOS,
-        ),
-        containsAll(['jpg', 'jpeg', 'png', 'heic', 'heif']),
-      );
-      expect(
-        ImageImportConstants.supportedExtensionsForPlatform(
-          TargetPlatform.linux,
-        ),
-        containsAll(['jpg', 'jpeg', 'png']),
-      );
-      expect(
-        ImageImportConstants.supportedExtensionsForPlatform(
-          TargetPlatform.linux,
-        ),
-        isNot(contains('heic')),
-      );
-      expect(
-        ImageImportConstants.supportedExtensionsForPlatform(
-          TargetPlatform.linux,
-        ),
-        isNot(contains('heif')),
-      );
-    });
+          () => withFakeImageCompressPlatform(() => drop([file])),
+        );
+        expect(
+          (linked.single as JournalImage).data.imageFile,
+          endsWith('.jpg'),
+        );
+      });
 
-    test('recognizes all supported audio extensions', () {
-      expect(
-        AudioImportConstants.supportedExtensions,
-        contains('m4a'),
-      );
+      test('Linux skips .$extension but still imports a recording', () async {
+        final files = [
+          await source('photo.$extension', 'unsupported'),
+          await source('voice.m4a', 'recording'),
+        ];
+        final linked = await withTargetPlatform(
+          TargetPlatform.linux,
+          () => drop(files),
+        );
+        expect(linked.single, isA<JournalAudio>());
+      });
+    }
+
+    test('unsupported files create no entries or analyses', () async {
+      expect(await drop([await source('notes.txt', 'text')]), isEmpty);
     });
 
     glados.Glados(
       glados.any.mediaDropScenario,
       glados.ExploreConfig(),
-    ).test('routes generated dropped media by supported extensions', (
+    ).test('a generated drop links every supported file exactly once', (
       scenario,
     ) async {
-      clearInteractions(mockPersistenceLogic);
-
-      final xFiles = <XFile>[];
-      for (final (index, generatedFile) in scenario.files.indexed) {
-        final file = await createTestFile(
-          '$index-${generatedFile.filename}',
-          128,
+      final files = <XFile>[];
+      final expectedImages = <(DateTime, String)>[];
+      for (final (index, file) in scenario.files.indexed) {
+        // Distinguish inputs even when several share the same extension.
+        final timestamp = modified.add(Duration(seconds: index));
+        files.add(
+          await source(
+            '$index-${file.filename}',
+            'content-$index',
+            timestamp: timestamp,
+          ),
         );
-        xFiles.add(XFile(file.path));
+        if (file.isImage) {
+          final extension = switch (file.kind) {
+            _GeneratedMediaKind.heic || _GeneratedMediaKind.heif => '.jpg',
+            _ => '.${file.kind.name}',
+          };
+          expectedImages.add((timestamp, extension));
+        }
       }
 
-      await withTargetPlatform(
+      final linked = await withTargetPlatform(
         TargetPlatform.macOS,
         () => withFakeImageCompressPlatform(
-          () => dropMedia(
-            createDropDetails(xFiles),
-            linkedId: 'linked-generated',
-            categoryId: 'category-generated',
-          ),
+          () => drop(files, categoryId: 'generated'),
         ),
       );
-
-      if (scenario.expectedImageCount == 0) {
-        verifyNever(
-          () => mockPersistenceLogic.createDbEntity(
-            any(that: isA<JournalImage>()),
-            linkedId: any(named: 'linkedId'),
-            shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-            enqueueSync: any(named: 'enqueueSync'),
+      expect(
+        linked.whereType<JournalImage>().map(
+          (image) =>
+              (image.data.capturedAt, path.extension(image.data.imageFile)),
+        ),
+        unorderedEquals(expectedImages),
+        reason: '$scenario',
+      );
+      final recordings = linked.whereType<JournalAudio>();
+      expect(
+        await Future.wait(
+          recordings.map(
+            (audio) => File(
+              '${tempDir.path}${audio.data.audioDirectory}${audio.data.audioFile}',
+            ).readAsString(),
           ),
-        );
-      } else {
-        verify(
-          () => mockPersistenceLogic.createDbEntity(
-            any(that: isA<JournalImage>()),
-            linkedId: any(named: 'linkedId'),
-            shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-            enqueueSync: any(named: 'enqueueSync'),
-          ),
-        ).called(scenario.expectedImageCount);
-      }
-
-      if (scenario.expectedAudioCount == 0) {
-        verifyNever(
-          () => mockPersistenceLogic.createDbEntity(
-            any(that: isA<JournalAudio>()),
-            linkedId: any(named: 'linkedId'),
-            shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-            enqueueSync: any(named: 'enqueueSync'),
-          ),
-        );
-      } else {
-        verify(
-          () => mockPersistenceLogic.createDbEntity(
-            any(that: isA<JournalAudio>()),
-            linkedId: any(named: 'linkedId'),
-            shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-            enqueueSync: any(named: 'enqueueSync'),
-          ),
-        ).called(scenario.expectedAudioCount);
-      }
+        ),
+        unorderedEquals([
+          for (final (index, file) in scenario.files.indexed)
+            if (file.isAudio) 'content-$index',
+        ]),
+        reason: '$scenario',
+      );
     }, tags: 'glados');
   });
 }

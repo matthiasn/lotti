@@ -5,6 +5,7 @@ import 'package:clock/clock.dart';
 import 'package:file_selector_platform_interface/file_selector_platform_interface.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/database/fts5_db.dart';
@@ -23,8 +24,10 @@ import 'package:path/path.dart' as path;
 import 'package:path_provider/path_provider.dart';
 
 import '../helpers/fake_image_compress_platform.dart';
+import '../helpers/fallbacks.dart';
 import '../helpers/path_provider.dart';
 import '../helpers/target_platform.dart';
+import '../helpers/test_get_it.dart';
 import '../mocks/mocks.dart';
 
 // ---------------------------------------------------------------------------
@@ -203,50 +206,24 @@ void main() {
   group('canonical', () {
     late MockDomainLogger mockDomainLogger;
     late MockPersistenceLogic mockPersistenceLogic;
-    late MockJournalDb mockJournalDb;
     late Directory tempDir;
 
-    setUpAll(() {
-      registerFallbackValue(StackTrace.current);
-      registerFallbackValue(FakeJournalImage());
-      registerFallbackValue(FakeMetadata());
-      registerFallbackValue(DateTime(2024, 3, 15));
-    });
+    setUpAll(registerAllFallbackValues);
 
     setUp(() async {
       mockDomainLogger = MockDomainLogger();
       mockPersistenceLogic = MockPersistenceLogic();
-      mockJournalDb = MockJournalDb();
-
       tempDir = await Directory.systemTemp.createTemp('image_import_test_');
 
-      if (getIt.isRegistered<DomainLogger>()) {
-        await getIt.unregister<DomainLogger>();
-      }
-      if (getIt.isRegistered<PersistenceLogic>()) {
-        await getIt.unregister<PersistenceLogic>();
-      }
-      if (getIt.isRegistered<JournalDb>()) {
-        await getIt.unregister<JournalDb>();
-      }
-      if (getIt.isRegistered<Directory>()) {
-        await getIt.unregister<Directory>();
-      }
-
-      getIt
-        ..registerSingleton<DomainLogger>(mockDomainLogger)
-        ..registerSingleton<PersistenceLogic>(mockPersistenceLogic)
-        ..registerSingleton<JournalDb>(mockJournalDb)
-        ..registerSingleton<Directory>(tempDir);
-
-      when(
-        () => mockDomainLogger.error(
-          any<LogDomain>(),
-          any<Object>(),
-          stackTrace: any<StackTrace>(named: 'stackTrace'),
-          subDomain: any<String>(named: 'subDomain'),
-        ),
-      ).thenAnswer((_) async {});
+      await setUpTestGetIt();
+      getIt.pushNewScope(
+        init: (scope) {
+          scope
+            ..registerSingleton<DomainLogger>(mockDomainLogger)
+            ..registerSingleton<PersistenceLogic>(mockPersistenceLogic)
+            ..registerSingleton<Directory>(tempDir);
+        },
+      );
 
       when(
         () => mockPersistenceLogic.createMetadata(
@@ -278,32 +255,52 @@ void main() {
     });
 
     tearDown(() async {
-      try {
-        await tempDir.delete(recursive: true);
-      } catch (_) {}
-
-      if (getIt.isRegistered<DomainLogger>()) {
-        await getIt.unregister<DomainLogger>();
-      }
-      if (getIt.isRegistered<PersistenceLogic>()) {
-        await getIt.unregister<PersistenceLogic>();
-      }
-      if (getIt.isRegistered<JournalDb>()) {
-        await getIt.unregister<JournalDb>();
-      }
-      if (getIt.isRegistered<Directory>()) {
-        await getIt.unregister<Directory>();
-      }
+      await getIt.popScope();
+      await tearDownTestGetIt();
+      await tempDir.delete(recursive: true);
     });
+
+    File storedImage(JournalImage image) => File(
+      path.join(
+        tempDir.path,
+        image.data.imageDirectory.replaceFirst('/', ''),
+        image.data.imageFile,
+      ),
+    );
+
+    JournalImage writtenImage({String? linkedId, bool collapsed = false}) =>
+        verify(
+              () => mockPersistenceLogic.createDbEntity(
+                captureAny(that: isA<JournalImage>()),
+                linkedId: linkedId,
+                shouldAddGeolocation: false,
+                linkCollapsed: collapsed,
+              ),
+            ).captured.single
+            as JournalImage;
+
+    void expectImportMetadata(JournalImage image, {String? categoryId}) {
+      verify(
+        () => mockPersistenceLogic.createMetadata(
+          dateFrom: image.data.capturedAt,
+          dateTo: image.data.capturedAt,
+          uuidV5Input: any(named: 'uuidV5Input'),
+          flag: EntryFlag.import,
+          categoryId: categoryId,
+        ),
+      ).called(1);
+    }
 
     Future<File> createTestImageFile(String filename, int sizeBytes) async {
       final file = File(path.join(tempDir.path, filename));
-      await file.create(recursive: true);
-      await file.writeAsBytes(List<int>.filled(sizeBytes, 0));
+      final handle = await file.open(mode: FileMode.write);
+      try {
+        await handle.truncate(sizeBytes);
+      } finally {
+        await handle.close();
+      }
       return file;
     }
-
-    List<XFile> createDropDetails(List<XFile> xfiles) => xfiles;
 
     group('ImageImportConstants', () {
       test('defines supported extensions', () {
@@ -382,13 +379,16 @@ void main() {
           ImageImportConstants.maxFileSizeBytes + 1,
         );
 
-        await importPastedImages(
+        final result = await importPastedImages(
           data: oversizedData,
           fileExtension: 'png',
           linkedId: 'test-id',
           categoryId: 'category-id',
         );
 
+        expect(result, isNull);
+        verifyZeroInteractions(mockPersistenceLogic);
+        expect(tempDir.listSync(), isEmpty);
         verify(
           () => mockDomainLogger.error(
             LogDomain.ai,
@@ -398,48 +398,52 @@ void main() {
         ).called(1);
       });
 
-      test('accepts images within size limit', () async {
-        final validData = Uint8List(1000);
+      for (final inserted in [true, false]) {
+        test(
+          'paste reports created=$inserted and only analyzes a new image',
+          () async {
+            final trigger = MockAutomaticImageAnalysisTrigger();
+            when(
+              () => trigger.triggerAutomaticImageAnalysis(
+                imageEntryId: any(named: 'imageEntryId'),
+                linkedTaskId: any(named: 'linkedTaskId'),
+              ),
+            ).thenAnswer((_) async {});
+            when(
+              () => mockPersistenceLogic.createDbEntity(
+                any(that: isA<JournalImage>()),
+                linkedId: 'linked-123',
+                shouldAddGeolocation: false,
+              ),
+            ).thenAnswer((_) async => inserted);
 
-        try {
-          await importPastedImages(
-            data: validData,
-            fileExtension: 'png',
-            linkedId: 'test-id',
-            categoryId: 'category-id',
-          );
-        } catch (e) {
-          // Expected to fail due to missing file system setup
-        }
-
-        verifyNever(
-          () => mockDomainLogger.error(
-            LogDomain.ai,
-            any<Object>(that: contains('too large')),
-            subDomain: 'importPastedImages',
-          ),
+            final bytes = Uint8List.fromList([0x89, 0x50, 0x4e, 0x47, 42]);
+            final result = await importPastedImages(
+              data: bytes,
+              fileExtension: 'png',
+              linkedId: 'linked-123',
+              categoryId: 'cat-456',
+              analysisTrigger: trigger,
+            );
+            final image = writtenImage(linkedId: 'linked-123');
+            expect(result, (id: image.id, created: inserted));
+            expectImportMetadata(image, categoryId: 'cat-456');
+            expect(
+              await storedImage(image).readAsBytes(),
+              orderedEquals(bytes),
+            );
+            if (inserted) {
+              verify(
+                () => trigger.triggerAutomaticImageAnalysis(
+                  imageEntryId: image.id,
+                  linkedTaskId: 'linked-123',
+                ),
+              ).called(1);
+            }
+            verifyNoMoreInteractions(trigger);
+          },
         );
-      });
-
-      test('successfully creates image entry for valid pasted image', () async {
-        final validData = Uint8List.fromList(List<int>.filled(500, 0xFF));
-
-        await importPastedImages(
-          data: validData,
-          fileExtension: 'png',
-          linkedId: 'linked-123',
-          categoryId: 'cat-456',
-        );
-
-        verify(
-          () => mockPersistenceLogic.createDbEntity(
-            any(that: isA<JournalImage>()),
-            linkedId: 'linked-123',
-            shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-            enqueueSync: any(named: 'enqueueSync'),
-          ),
-        ).called(1);
-      });
+      }
 
       test(
         'returns the entry it created, linked collapsed when asked',
@@ -463,29 +467,14 @@ void main() {
         },
       );
 
-      test('returns null for an image refused as too large', () async {
-        expect(
-          await importPastedImages(
-            data: Uint8List(ImageImportConstants.maxFileSizeBytes + 1),
-            fileExtension: 'png',
-          ),
-          isNull,
+      test('a standalone paste has no parent or category', () async {
+        final result = await importPastedImages(
+          data: Uint8List.fromList([0xFF, 0xD8, 0xFF, 0xD9]),
+          fileExtension: 'jpg',
         );
-      });
-
-      test('creates image entry without linkedId or categoryId', () async {
-        final validData = Uint8List.fromList(List<int>.filled(200, 0xAA));
-
-        await importPastedImages(data: validData, fileExtension: 'jpg');
-
-        verify(
-          () => mockPersistenceLogic.createDbEntity(
-            any(that: isA<JournalImage>()),
-            linkedId: any(named: 'linkedId'),
-            shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-            enqueueSync: any(named: 'enqueueSync'),
-          ),
-        ).called(1);
+        final image = writtenImage();
+        expect(result, (id: image.id, created: true));
+        expectImportMetadata(image);
       });
 
       test('normalizes pasted image extension before storage', () async {
@@ -710,37 +699,36 @@ void main() {
     });
 
     group('importDroppedImages', () {
-      test('successfully imports valid JPG file', () async {
-        final testFile = await createTestImageFile('test.jpg', 1024);
-        final dropDetails = createDropDetails([XFile(testFile.path)]);
+      for (final extension in ['JPG', 'PNG']) {
+        test(
+          'a dropped $extension keeps its bytes, category and task link',
+          () async {
+            final source = File(path.join(tempDir.path, 'photo.$extension'));
+            final bytes = Uint8List.fromList(
+              List.generate(256, (index) => index),
+            );
+            await source.writeAsBytes(bytes);
+            final created = await importImageXFiles(
+              [XFile(source.path)],
+              linkedId: 'parent-123',
+              categoryId: 'cat-456',
+            );
 
-        await importImageXFiles(dropDetails);
-
-        verify(
-          () => mockPersistenceLogic.createDbEntity(
-            any(that: isA<JournalImage>()),
-            linkedId: any(named: 'linkedId'),
-            shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-            enqueueSync: any(named: 'enqueueSync'),
-          ),
-        ).called(1);
-      });
-
-      test('successfully imports valid PNG file', () async {
-        final testFile = await createTestImageFile('test.png', 1024);
-        final dropDetails = createDropDetails([XFile(testFile.path)]);
-
-        await importImageXFiles(dropDetails);
-
-        verify(
-          () => mockPersistenceLogic.createDbEntity(
-            any(that: isA<JournalImage>()),
-            linkedId: any(named: 'linkedId'),
-            shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-            enqueueSync: any(named: 'enqueueSync'),
-          ),
-        ).called(1);
-      });
+            final image = writtenImage(linkedId: 'parent-123');
+            expect(created, [image.id]);
+            expectImportMetadata(image, categoryId: 'cat-456');
+            expect(
+              image.data.imageFile,
+              endsWith('.${extension.toLowerCase()}'),
+            );
+            expect(
+              await storedImage(image).readAsBytes(),
+              orderedEquals(bytes),
+            );
+            expect(await source.readAsBytes(), orderedEquals(bytes));
+          },
+        );
+      }
 
       test('copies dropped PNG bytes without converting them', () async {
         final pngData = Uint8List.fromList([
@@ -856,26 +844,18 @@ void main() {
 
       test('skips non-image file silently', () async {
         final testFile = await createTestImageFile('test.txt', 1024);
-        final dropDetails = createDropDetails([XFile(testFile.path)]);
-
-        await importImageXFiles(dropDetails);
-
-        verifyNever(
-          () => mockPersistenceLogic.createDbEntity(
-            any(that: isA<JournalImage>()),
-            linkedId: any(named: 'linkedId'),
-            shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-            enqueueSync: any(named: 'enqueueSync'),
-          ),
-        );
+        expect(await importImageXFiles([XFile(testFile.path)]), isEmpty);
+        verifyZeroInteractions(mockDomainLogger);
+        verifyZeroInteractions(mockPersistenceLogic);
+        expect(tempDir.listSync().single.path, testFile.path);
       });
 
       test('logs error for file exceeding size limit', () async {
         const largeSize = ImageImportConstants.maxFileSizeBytes + 1;
         final testFile = await createTestImageFile('large.jpg', largeSize);
-        final dropDetails = createDropDetails([XFile(testFile.path)]);
-
-        await importImageXFiles(dropDetails);
+        expect(await importImageXFiles([XFile(testFile.path)]), isEmpty);
+        verifyZeroInteractions(mockPersistenceLogic);
+        expect(tempDir.listSync().single.path, testFile.path);
 
         verify(
           () => mockDomainLogger.error(
@@ -884,46 +864,6 @@ void main() {
             subDomain: 'importDroppedImages',
           ),
         ).called(1);
-      });
-
-      test('passes linkedId and categoryId', () async {
-        final testFile = await createTestImageFile('test.jpg', 1024);
-        final dropDetails = createDropDetails([XFile(testFile.path)]);
-
-        await importImageXFiles(
-          dropDetails,
-          linkedId: 'parent-123',
-          categoryId: 'cat-456',
-        );
-
-        verify(
-          () => mockPersistenceLogic.createDbEntity(
-            any(that: isA<JournalImage>()),
-            linkedId: 'parent-123',
-            shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-            enqueueSync: any(named: 'enqueueSync'),
-          ),
-        ).called(1);
-      });
-
-      test('imports multiple files', () async {
-        final file1 = await createTestImageFile('photo1.jpg', 1024);
-        final file2 = await createTestImageFile('photo2.png', 2048);
-        final dropDetails = createDropDetails([
-          XFile(file1.path),
-          XFile(file2.path),
-        ]);
-
-        await importImageXFiles(dropDetails);
-
-        verify(
-          () => mockPersistenceLogic.createDbEntity(
-            any(that: isA<JournalImage>()),
-            linkedId: any(named: 'linkedId'),
-            shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-            enqueueSync: any(named: 'enqueueSync'),
-          ),
-        ).called(2);
       });
 
       test(
@@ -983,35 +923,30 @@ void main() {
         },
       );
 
-      test('handles exception during import and continues', () async {
-        // Use a non-existent file path to trigger an exception
-        final validFile = await createTestImageFile('good.jpg', 1024);
-        final dropDetails = createDropDetails([
-          XFile('/nonexistent/path/bad.jpg'),
-          XFile(validFile.path),
-        ]);
-
-        await importImageXFiles(dropDetails);
-
-        // The bad file causes an error, but the good file still gets imported
-        verify(
-          () => mockDomainLogger.error(
-            LogDomain.ai,
-            any<Object>(),
-            stackTrace: any<StackTrace>(named: 'stackTrace'),
-            subDomain: 'importDroppedImages',
-          ),
-        ).called(1);
-
-        verify(
-          () => mockPersistenceLogic.createDbEntity(
-            any(that: isA<JournalImage>()),
-            linkedId: any(named: 'linkedId'),
-            shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-            enqueueSync: any(named: 'enqueueSync'),
-          ),
-        ).called(1);
-      });
+      test(
+        'a missing image is logged and only the following image is returned',
+        () async {
+          final good = await createTestImageFile('good.jpg', 1024);
+          final created = await importImageXFiles([
+            XFile(path.join(tempDir.path, 'missing.jpg')),
+            XFile(good.path),
+          ]);
+          final image = writtenImage();
+          expect(created, [image.id]);
+          expect(
+            await storedImage(image).readAsBytes(),
+            orderedEquals(await good.readAsBytes()),
+          );
+          verify(
+            () => mockDomainLogger.error(
+              LogDomain.ai,
+              any(that: isA<FileSystemException>()),
+              stackTrace: any(named: 'stackTrace', that: isNotNull),
+              subDomain: 'importDroppedImages',
+            ),
+          ).called(1);
+        },
+      );
     });
 
     group('importImagePickerFiles', () {
@@ -1108,6 +1043,8 @@ void main() {
         );
 
         expect(result, isNull);
+        verifyZeroInteractions(mockPersistenceLogic);
+        expect(tempDir.listSync(), isEmpty);
         verify(
           () => mockDomainLogger.error(
             LogDomain.ai,
@@ -1117,55 +1054,69 @@ void main() {
         ).called(1);
       });
 
-      test('successfully creates entry and returns its ID', () async {
-        final validData = Uint8List.fromList(List<int>.filled(500, 0xBB));
+      test(
+        'generated artwork keeps its identity, attribution and collapsed link',
+        () async {
+          final bytes = Uint8List.fromList([0x89, 0x50, 0x4e, 0x47, 0xAB]);
+          final attribution = fallbackAiWorkAttribution.copyWith(
+            workType: AiWorkType.imageGeneration,
+          );
 
-        final result = await importGeneratedImageBytes(
-          data: validData,
-          fileExtension: 'png',
-          linkedId: 'linked-task-id',
-          categoryId: 'cat-id',
-        );
-
-        // createDbEntity returns true, so createImageEntry returns the entity
-        expect(result, equals('test-id'));
-
-        // linkCollapsed: true — an AI-generated image (cover art) already
-        // renders as the task's app-bar banner and list thumbnail; the
-        // linked-entries timeline row defaults to collapsed instead of
-        // duplicating it expanded.
-        verify(
-          () => mockPersistenceLogic.createDbEntity(
-            any(that: isA<JournalImage>()),
+          final result = await importGeneratedImageBytes(
+            data: bytes,
+            fileExtension: 'png',
             linkedId: 'linked-task-id',
-            shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-            enqueueSync: any(named: 'enqueueSync'),
-            linkCollapsed: true,
-          ),
-        ).called(1);
-      });
+            categoryId: 'cat-id',
+            imageId: 'cover-art',
+            aiAttribution: attribution,
+          );
 
-      test('returns null when entry creation fails', () async {
-        when(
-          () => mockPersistenceLogic.createDbEntity(
-            any(that: isA<JournalImage>()),
-            linkedId: any(named: 'linkedId'),
-            shouldAddGeolocation: any(named: 'shouldAddGeolocation'),
-            enqueueSync: any(named: 'enqueueSync'),
-            linkCollapsed: any(named: 'linkCollapsed'),
-          ),
-        ).thenThrow(Exception('DB error'));
+          final image = writtenImage(
+            linkedId: 'linked-task-id',
+            collapsed: true,
+          );
+          expect(result, image.id);
+          expect(image.data.imageId, 'cover-art');
+          expect(image.data.imageFile, 'cover-art.png');
+          expect(image.data.aiAttribution, attribution);
+          expectImportMetadata(image, categoryId: 'cat-id');
+          expect(await storedImage(image).readAsBytes(), orderedEquals(bytes));
+        },
+      );
 
-        final validData = Uint8List.fromList(List<int>.filled(200, 0xCC));
+      test(
+        'a rejected write logs the failure and returns no entry ID',
+        () async {
+          final failure = Exception('DB error');
+          when(
+            () => mockPersistenceLogic.createDbEntity(
+              any(that: isA<JournalImage>()),
+              linkedId: 'linked-id',
+              shouldAddGeolocation: false,
+              linkCollapsed: true,
+            ),
+          ).thenAnswer((_) async => throw failure);
 
-        final result = await importGeneratedImageBytes(
-          data: validData,
-          fileExtension: 'png',
-          linkedId: 'linked-id',
-        );
+          final result = await importGeneratedImageBytes(
+            data: Uint8List.fromList([0xCC]),
+            fileExtension: 'png',
+            linkedId: 'linked-id',
+          );
 
-        expect(result, isNull);
-      });
+          expect(result, isNull);
+          final image = writtenImage(linkedId: 'linked-id', collapsed: true);
+          expect(image.data.imageId, isNotEmpty);
+          expect(image.data.imageFile, '${image.data.imageId}.png');
+          verify(
+            () => mockDomainLogger.error(
+              LogDomain.persistence,
+              failure,
+              stackTrace: any(named: 'stackTrace', that: isNotNull),
+              subDomain: 'createImageEntry',
+            ),
+          ).called(1);
+        },
+      );
     });
 
     group('extractGpsCoordinates', () {
