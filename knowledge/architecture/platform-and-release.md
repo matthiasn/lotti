@@ -174,6 +174,11 @@ half-uploaded snapshot is never publishable.
 **Every release tag publishes the manual of its version.** A `x.y.z+build`
 tag push triggers `manual.yml`, whose `metadata` job decides how:
 
+![Continuous integration](diagrams/platform-and-release-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
   tag["tag x.y.z+build pushed"] --> exists{"manual-site/x.y.z/<br/>already published?"}
@@ -186,6 +191,8 @@ flowchart TD
   full --> deploy["dispatch a Pages deploy on main,<br/>wait until /manual/x.y.z/ is served"]
   alias --> deploy
 ```
+
+</details>
 
 The tag's run does not deploy Pages itself. The push of the release commit to
 `main` has already deployed that commit, and a second deployment of the same
@@ -252,8 +259,14 @@ version**. Eight GitHub workflows listen on `push: tags: ['**']`, minus the
 below; Windows lives on a different provider and, since September 2026, is
 started by hand:
 
+![Release](diagrams/platform-and-release-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Tag"]}
   Assemble["Release PR: changelog.d fragments into CHANGELOG.md + flatpak metainfo, version bumped"] --> Merge["Merge to main"]
   Merge --> Tag["git tag version && git push origin version"]
   Tag --> A["flutter-macos-testflight.yml"]
@@ -266,6 +279,8 @@ flowchart TD
   Tag --> G["python-services-release.yml"]
   Tag -. "manual start, Codemagic UI/API" .-> H["codemagic.yaml — Windows MSIX"]
 ```
+
+</details>
 
 **Windows is the one target not built on GitHub Actions.** It runs on
 [Codemagic](../../codemagic.yaml), on a `windows_x2` instance, and reports back
@@ -304,13 +319,21 @@ moves once per release: by the time a build graduates it is already on
 internal, so a store-track release **promotes that build rather than
 rebuilding it** — the bytes internal testers had, sent to Google for review.
 
+![Google Play tracks](diagrams/platform-and-release-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Production"]}
   Release["release tag 1.0.25+4366"] --> Internal["internal testing (no review)"]
   Internal -- "make android_closed_testing → play/alpha/1.0.25+4366" --> Alpha["closed testing (reviewed)"]
   Internal -- "make android_release → play/production/1.0.25+4366" --> Production["production (reviewed)"]
   Alpha -. "same version code" .-> Production
 ```
+
+</details>
 
 `play-promote.yml` listens on `push: tags: ['play/**']` and runs
 [`tool/play_promote.py`](../../tool/play_promote.py), which reads the track

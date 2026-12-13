@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 692 1204" width="692" height="1204" role="img" aria-labelledby="modal-dismissal-1-title modal-dismissal-1-desc" data-source-hash="715efbeef0de7a11">
+<title id="modal-dismissal-1-title">How Escape reaches a modal</title>
+<desc id="modal-dismissal-1-desc">Flowchart covering Escape pressed, An Escape binding, that binding handles it, ModalEscapeScope, route current and, Navigator.maybePop and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="692" height="1204" rx="10"/>
+<path class="edge" d="M222,64 L222,108" marker-end="url(#ah)"/>
+<path class="edge" d="M190,168 L190,276" marker-end="url(#ah)"/>
+<path class="edge" d="M254,168 L254,244 Q254,252 262,252 L400,252 Q408,252 408,260 L408,276" marker-end="url(#ah)"/>
+<path class="edge" d="M375,336 L375,348 Q375,356 367,356 L335,356 Q327,356 327,364 L327,444" marker-end="url(#ah)"/>
+<path class="edge" d="M297,504 L297,852 Q297,860 305,860 L332,860 Q340,860 340,868 L340,884" marker-end="url(#ah)"/>
+<path class="edge" d="M371,924 L371,968" marker-end="url(#ah)"/>
+<path class="edge" d="M339,1012 L339,1120" marker-end="url(#ah)"/>
+<path class="edge" d="M403,1012 L403,1088 Q403,1096 411,1096 L559,1096 Q567,1096 567,1104 L567,1120" marker-end="url(#ah)"/>
+<path class="edge" d="M357,504 L357,580 Q357,588 365,588 L387,588 Q395,588 395,596 L395,612" marker-end="url(#ah)"/>
+<path class="edge" d="M441,336 L441,612" marker-end="url(#ah)"/>
+<path class="edge" d="M418,672 L418,684 Q418,692 426,692 L439,692 Q447,692 447,700 L447,716" marker-end="url(#ah)"/>
+<path class="edge" d="M404,776 L404,859 Q404,860 403,860 L403,860 Q402,860 402,861 L402,884" marker-end="url(#ah)"/>
+<path class="edge" d="M490,776 L490,788 Q490,796 498,796 L557,796 Q565,796 565,804 L565,884" marker-end="url(#ah)"/>
+<rect class="mask" x="24" y="212" width="160" height="20" rx="3"/><text class="label" x="104" y="225.2" text-anchor="middle">yes, e.g. a sub-page back</text>
+<rect class="mask" x="261" y="212" width="24" height="20" rx="3"/><text class="label" x="273" y="225.2" text-anchor="middle">no</text>
+<rect class="mask" x="289" y="380" width="32" height="20" rx="3"/><text class="label" x="305" y="393.2" text-anchor="middle">yes</text>
+<rect class="mask" x="259" y="632" width="32" height="20" rx="3"/><text class="label" x="275" y="645.2" text-anchor="middle">yes</text>
+<rect class="mask" x="301" y="1056" width="32" height="20" rx="3"/><text class="label" x="317" y="1069.2" text-anchor="middle">yes</text>
+<rect class="mask" x="410" y="1056" width="24" height="20" rx="3"/><text class="label" x="422" y="1069.2" text-anchor="middle">no</text>
+<rect class="mask" x="327" y="548" width="24" height="20" rx="3"/><text class="label" x="339" y="561.2" text-anchor="middle">no</text>
+<rect class="mask" x="448" y="464" width="24" height="20" rx="3"/><text class="label" x="460" y="477.2" text-anchor="middle">no</text>
+<rect class="mask" x="318" y="820" width="80" height="20" rx="3"/><text class="label" x="358" y="833.2" text-anchor="middle">route's own</text>
+<rect class="mask" x="419" y="820" width="140" height="20" rx="3"/><text class="label" x="489" y="833.2" text-anchor="middle">a Scaffold's, disabled</text>
+<rect class="node" x="148" y="24" width="148" height="40" rx="6"/><text class="name" x="222" y="47.8" text-anchor="middle">Escape pressed</text>
+<path class="node" d="M146,108 L298,108 L318,138 L298,168 L146,168 L126,138 z"/><text class="name" x="222" y="133.8" text-anchor="middle">An Escape binding</text><text class="sub" x="222" y="150.7" text-anchor="middle">nearer the focus?</text>
+<rect class="node" x="94" y="276" width="192" height="40" rx="6"/><text class="name" x="190" y="299.8" text-anchor="middle">that binding handles it</text>
+<path class="node focal" d="M330,276 L486,276 L506,306 L486,336 L330,336 L310,306 z"/><text class="name mono" style="font-size:13px" x="408" y="301.8" text-anchor="middle">ModalEscapeScope</text><text class="sub" x="408" y="318.7" text-anchor="middle">in this route?</text>
+<path class="node" d="M257,444 L397,444 L417,474 L397,504 L257,504 L237,474 z"/><text class="name" x="327" y="469.8" text-anchor="middle">route current and</text><text class="sub" x="327" y="486.7" text-anchor="middle">barrier-dismissible?</text>
+<rect class="node" x="277" y="884" width="188" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="371" y="907.8" text-anchor="middle">Navigator.maybePop</text>
+<path class="node" d="M295,968 L447,968 L467,990 L447,1012 L295,1012 L275,990 z"/><text class="name" x="371" y="993.8" text-anchor="middle">PopScope allows?</text>
+<rect class="node" x="235" y="1120" width="208" height="40" rx="6"/><text class="name" x="339" y="1143.8" text-anchor="middle">modal closes, result null</text>
+<rect class="node" x="467" y="1120" width="200" height="60" rx="6"/><text class="name" x="567" y="1144.3" text-anchor="middle">modal stays, the guard</text><text class="name" x="567" y="1163.3" text-anchor="middle">asks</text>
+<rect class="node" x="348" y="612" width="140" height="60" rx="6"/><text class="name" x="418" y="636.3" text-anchor="middle">root shortcut:</text><text class="name" x="418" y="655.3" text-anchor="middle">DismissIntent</text>
+<path class="node" d="M339,716 L555,716 L575,746 L555,776 L339,776 L319,746 z"/><text class="name" x="447" y="741.8" text-anchor="middle">first DismissIntent handler</text><text class="sub" x="447" y="758.7" text-anchor="middle">from the focus is enabled?</text>
+<rect class="node" x="489" y="884" width="152" height="40" rx="6"/><text class="name" x="565" y="907.8" text-anchor="middle">nothing happens</text>
+</svg>

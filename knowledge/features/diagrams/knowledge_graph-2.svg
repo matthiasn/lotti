@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 632 508" width="632" height="508" role="img" aria-labelledby="knowledge-graph-2-title knowledge-graph-2-desc" data-source-hash="912eaf85f6e698f2">
+<title id="knowledge-graph-2-title">knowledge graph</title>
+<desc id="knowledge-graph-2-desc">State machine covering GraphFocused, ConnectionsFocused.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="632" height="508" rx="10"/>
+<path class="edge" d="M212,271 L428,271 Q436,271 436,279 L436,392 Q436,400 444,400 L466,400" marker-end="url(#ah)"/>
+<path class="edge" d="M527.8,372 L527.8,360.2 Q527.8,354 534,354 L534,354 Q540.2,354 540.2,360.2 L540.2,372" marker-end="url(#ah)"/>
+<path class="edge" d="M515.5,372 L515.5,290 Q515.5,282 523.5,282 L544.5,282 Q552.5,282 552.5,290 L552.5,372" marker-end="url(#ah)"/>
+<path class="edge" d="M503.1,372 L503.1,218 Q503.1,210 511.1,210 L556.9,210 Q564.9,210 564.9,218 L564.9,372" marker-end="url(#ah)"/>
+<path class="edge" d="M490.7,372 L490.7,146 Q490.7,138 498.7,138 L569.3,138 Q577.3,138 577.3,146 L577.3,372" marker-end="url(#ah)"/>
+<path class="edge" d="M478.4,372 L478.4,74 Q478.4,66 486.4,66 L581.6,66 Q589.6,66 589.6,74 L589.6,372" marker-end="url(#ah)"/>
+<path class="edge" d="M466,428 L237,428 Q232,428 232,433 L232,433 Q232,438 227,438 L212,438" marker-end="url(#ah)"/>
+<path class="edge" d="M212,456 L466,456" marker-end="url(#ah)"/>
+<path class="edge" d="M99.2,419 L99.2,409 Q99.2,401 107.2,401 L128.8,401 Q136.8,401 136.8,409 L136.8,419" marker-end="url(#ah)"/>
+<path class="edge" d="M61.6,419 L61.6,353 Q61.6,345 69.6,345 L166.4,345 Q174.4,345 174.4,353 L174.4,419" marker-end="url(#ah)"/>
+<rect class="mask" x="278" y="278" width="116" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="336" y="291.2" text-anchor="middle">initialFocusId</text>
+<rect class="mask" x="464" y="296" width="140" height="52" rx="3"/><text class="label mono" style="font-size:11px" x="534" y="309.2" text-anchor="middle">walkTo</text><text class="label" x="534" y="325.2" text-anchor="middle">append back, clear</text><text class="label" x="534" y="341.2" text-anchor="middle">forward + aggregates</text>
+<rect class="mask" x="480" y="224" width="108" height="52" rx="3"/><text class="label mono" style="font-size:11px" x="534" y="237.2" text-anchor="middle">jumpTo</text><text class="label" x="534" y="253.2" text-anchor="middle">clear histories +</text><text class="label" x="534" y="269.2" text-anchor="middle">aggregates</text>
+<rect class="mask" x="468" y="152" width="132" height="52" rx="3"/><text class="label" x="534" y="165.2" text-anchor="middle">goBack / goForward</text><text class="label" x="534" y="181.2" text-anchor="middle">move history, clear</text><text class="label" x="534" y="197.2" text-anchor="middle">aggregates</text>
+<rect class="mask" x="460" y="80" width="148" height="52" rx="3"/><text class="label mono" style="font-size:11px" x="534" y="93.2" text-anchor="middle">setFilters</text><text class="label" x="534" y="109.2" text-anchor="middle">selection → focus, clear</text><text class="label" x="534" y="125.2" text-anchor="middle">aggregates</text>
+<rect class="mask" x="480" y="24" width="108" height="36" rx="3"/><text class="label" x="534" y="37.2" text-anchor="middle">setDensity /</text><text class="label" x="534" y="53.2" text-anchor="middle">toggleAggregate</text>
+<rect class="mask" x="256" y="401" width="160" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="336" y="414.2" text-anchor="middle">setMode(connections)</text>
+<rect class="mask" x="278" y="463" width="116" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="336" y="476.2" text-anchor="middle">setMode(graph)</text>
+<rect class="mask" x="58" y="359" width="120" height="36" rx="3"/><text class="label" x="118" y="372.2" text-anchor="middle">walkTo / jumpTo /</text><text class="label" x="118" y="388.2" text-anchor="middle">history</text>
+<rect class="mask" x="42" y="303" width="152" height="36" rx="3"/><text class="label" x="118" y="316.2" text-anchor="middle">setFilters / setDensity /</text><text class="label" x="118" y="332.2" text-anchor="middle">toggleAggregate</text>
+<circle class="dot" cx="204" cy="271" r="7"/>
+<rect class="node" x="466" y="372" width="136" height="112" rx="6"/><text class="name mono" style="font-size:13px" x="534" y="431.8" text-anchor="middle">GraphFocused</text>
+<rect class="node" x="24" y="419" width="188" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="118" y="450.8" text-anchor="middle">ConnectionsFocused</text>
+</svg>

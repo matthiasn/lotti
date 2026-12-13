@@ -403,8 +403,14 @@ silently replaced such a save.
 
 Each row has this lifecycle; an entry holds any number of them at once.
 
+![The journal write decision](diagrams/vector-clocks-and-conflicts-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Detected"]}
     [*] --> Detected: incoming clock concurrent with local
     Detected: Detected (status = unresolved)
     Detected --> Superseded: a concurrent version that follows it is received
@@ -427,6 +433,8 @@ stateDiagram-v2
     ConfirmDelete --> Resolved
     Resolved --> [*]
 ```
+
+</details>
 
 ## Field-level diff
 
@@ -529,8 +537,14 @@ links. `JournalDb.upsertEntryLink` orders them by one key in its
 transaction, for sync and local writers alike, and refuses a version older
 than the stored one:
 
+![Entry links: one version on every device](diagrams/vector-clocks-and-conflicts-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Clock"]}
     In[incoming version of a stored link] --> Same{serialized the same?}
     Same -->|yes| Skip[no write]
     Same -->|no| Ts{same updatedAt?}
@@ -539,6 +553,8 @@ flowchart TD
     Clock -->|yes| Larger[the larger counter at the first differing host wins; absent ranks below 0]
     Clock -->|no| Content[the larger serialized version wins]
 ```
+
+</details>
 
 A single lexicographic key is transitive for any mix of versions, clockless
 legacy copies included. A dominance check with a timestamp fallback, the order
@@ -635,8 +651,14 @@ clock. Three things make that order hold on every replica (ADR 0081,
   tombstone included, in the write's transaction, stamps a clock that covers
   both, and never stamps an `updatedAt` older than the stored one.
 
+![Agent links: a tombstone is a version](diagrams/vector-clocks-and-conflicts-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["D"]}
   W["upsertLink(link)"] --> R["read the stored version, tombstone included"]
   R --> P{stored version?}
   P -- no --> S["stamp with link's clock + own counter"]
@@ -649,6 +671,8 @@ flowchart TD
   D -- "stored dominates or equal, or wins the concurrent pair" --> K[keep the stored version]
   D -- otherwise --> A[write the incoming version]
 ```
+
+</details>
 
 Soul assignments and improver targets add one rule on top: a template's soul
 or improver is a slot that can hold several live links under different ids,
@@ -691,8 +715,14 @@ addendum; `specs/tla/AgentReplication.tla`, the removal kind):
   stored, and stamped at the epoch, so a removal concurrent with a seed wins
   over it (ADR 0100).
 
+![Agent entities: a removal is a version too](diagrams/vector-clocks-and-conflicts-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["D"]}
   M[received agent entity] --> T[open the receive transaction]
   T --> R["read the stored version, tombstone included"]
   R --> P{stored version?}
@@ -705,6 +735,8 @@ flowchart TD
   W --> C
 ```
 
+</details>
+
 ## A local write succeeds the row it replaces
 
 Convergence is not only about the receive path: a pure pairwise rule still
@@ -715,8 +747,14 @@ reads the persisted row in the write's transaction and stamps the write with a
 clock that covers both — every peer takes it as that row's successor — and
 `resolveLocalAgentWrite` fixes its fields:
 
+![A local write succeeds the row it replaces](diagrams/vector-clocks-and-conflicts-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["M"]}
   W[local write of a mutable register, or a removal] --> R["read the persisted row, tombstone included, in the transaction"]
   R --> P{persisted row?}
   P -- no --> S[stamp with the write's own clock]
@@ -732,6 +770,8 @@ flowchart TD
   V --> O[persist and send]
   S --> O
 ```
+
+</details>
 
 A write built on a stale snapshot therefore loses locally exactly where it
 loses on every peer — an edit older than a retraction cannot revive it — and

@@ -93,8 +93,14 @@ the only embedding provider
 ([ADR 0148](../../../docs/adr/0148-embeddings-run-only-on-the-device.md));
 nothing leaves the device to embed text.
 
+![embeddings and search](diagrams/embeddings-and-search-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Store"]}
   Change["localUpdateStream"] --> Service["EmbeddingService"]
   Backfill["EmbeddingBackfillController"] --> Extract
   Report["Task or event agent report"] --> Extract
@@ -107,6 +113,8 @@ flowchart LR
   Store --> Search
   Search --> Resolve["Resolve tasks or entries"]
 ```
+
+</details>
 
 | Component | Role |
 |-----------|------|
@@ -222,8 +230,14 @@ only when the user asks, from the "generate embeddings" flow in Maintenance,
 which shows its name, size and the Gemma Terms of Use it is distributed under.
 The backfill there stays disabled until the model is on this device.
 
+![Model availability](diagrams/embeddings-and-search-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Installed"]}
   [*] --> Checking: the flow opens
   Checking --> Missing: files absent or not matching
   Checking --> Installed: every file verified
@@ -232,6 +246,8 @@ stateDiagram-v2
   Downloading --> Failed: request, size or checksum failed
   Failed --> Downloading: Try again
 ```
+
+</details>
 
 - **Files are published only when verified.** `PinnedModelFiles` streams each
   file to a `.part`, refuses one past its pinned size, checks the SHA-256 and
@@ -317,8 +333,14 @@ protocol is model-checked in
   (`createdAt`; a move re-stamps it), rather than the shard whose name sorts
   last.
 
+![Keeping up with the journal](diagrams/embeddings-and-search-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Settled"]}
   [*] --> Pending: local change notification, or the start-time reconcile
   Pending --> Processing: _processNext takes the id
   Processing --> Settled: stored, moved, unchanged or deleted
@@ -329,6 +351,8 @@ stateDiagram-v2
   Retrying --> [*]: stop() or restart
   Settled --> Pending: next local change
 ```
+
+</details>
 
 Open questions the model leaves as residuals:
 

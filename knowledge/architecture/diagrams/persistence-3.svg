@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 776 880" width="776" height="880" role="img" aria-labelledby="persistence-3-title persistence-3-desc" data-source-hash="57e9142e7aa19d6a">
+<title id="persistence-3-title">Opening a connection</title>
+<desc id="persistence-3-desc">Flowchart covering openDbConnection(fileName, background, readPool, slowQueryThreshold), LazyDatabase — nothing opens until first use, inMemoryDatabase?, NativeDatabase.memory(), Resolve documents dir, create parents,, background? and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="776" height="880" rx="10"/>
+<path class="edge" d="M320,104 L320,148" marker-end="url(#ah)"/>
+<path class="edge" d="M320,208 L320,252" marker-end="url(#ah)"/>
+<path class="edge" d="M286,296 L286,308 Q286,316 278,316 L237,316 Q229,316 229,324 L229,508 Q229,516 221,516 L148,516 Q140,516 140,524 L140,542" marker-end="url(#ah)"/>
+<path class="edge" d="M354,296 L354,404" marker-end="url(#ah)"/>
+<path class="edge" d="M354,496 L354,540" marker-end="url(#ah)"/>
+<path class="edge" d="M329,584 L329,692" marker-end="url(#ah)"/>
+<path class="edge" d="M379,584 L379,596 Q379,604 387,604 L637,604 Q645,604 645,612 L645,692" marker-end="url(#ah)"/>
+<path class="edge" d="M140,582 L140,596 Q140,604 132,604 L128,604 Q120,604 120,612 L120,764 Q120,772 128,772 L266,772 Q274,772 274,780 L274,796" marker-end="url(#ah)"/>
+<path class="edge" d="M329,752 L329,796" marker-end="url(#ah)"/>
+<path class="edge" d="M645,752 L645,764 Q645,772 637,772 L392,772 Q384,772 384,780 L384,796" marker-end="url(#ah)"/>
+<rect class="mask" x="151" y="340" width="72" height="20" rx="3"/><text class="label" x="187" y="353.2" text-anchor="middle">yes, tests</text>
+<rect class="mask" x="361" y="340" width="24" height="20" rx="3"/><text class="label" x="373" y="353.2" text-anchor="middle">no</text>
+<rect class="mask" x="291" y="628" width="32" height="20" rx="3"/><text class="label" x="307" y="641.2" text-anchor="middle">yes</text>
+<rect class="mask" x="615" y="628" width="24" height="20" rx="3"/><text class="label" x="627" y="641.2" text-anchor="middle">no</text>
+<rect class="node" x="200" y="24" width="240" height="80" rx="6"/><text class="name" x="320" y="48.8" text-anchor="middle">openDbConnection(fileName,</text><text class="name" x="320" y="67.8" text-anchor="middle">background, readPool,</text><text class="name" x="320" y="86.8" text-anchor="middle">slowQueryThreshold)</text>
+<rect class="node focal" x="216" y="148" width="208" height="60" rx="6"/><text class="name" x="320" y="172.3" text-anchor="middle">LazyDatabase — nothing</text><text class="name" x="320" y="191.3" text-anchor="middle">opens until first use</text>
+<path class="node" d="M238,252 L402,252 L422,274 L402,296 L238,296 L218,274 z"/><text class="name mono" style="font-size:13px" x="320" y="277.8" text-anchor="middle">inMemoryDatabase?</text>
+<rect class="node" x="24" y="542" width="232" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="140" y="565.8" text-anchor="middle">NativeDatabase.memory()</text>
+<rect class="node" x="250" y="404" width="208" height="92" rx="6"/><text class="name" x="354" y="428.3" text-anchor="middle">Resolve documents dir,</text><text class="name" x="354" y="447.3" text-anchor="middle">create parents,</text><text class="sub" x="354" y="464.2" text-anchor="middle">point sqlite3.tempDirectory at</text><text class="sub" x="354" y="480.2" text-anchor="middle">the temp dir</text>
+<path class="node" d="M300,540 L408,540 L428,562 L408,584 L300,584 L280,562 z"/><text class="name" x="354" y="565.8" text-anchor="middle">background?</text>
+<rect class="node" x="141" y="692" width="376" height="60" rx="6"/><text class="name" x="329" y="716.3" text-anchor="middle">NativeDatabase.createInBackground(readPool:</text><text class="name" x="329" y="735.3" text-anchor="middle">n)</text>
+<rect class="node" x="541" y="692" width="208" height="60" rx="6"/><text class="name" x="645" y="716.3" text-anchor="middle">NativeDatabase() on the</text><text class="name" x="645" y="735.3" text-anchor="middle">calling isolate</text>
+<rect class="node" x="219" y="796" width="220" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="329" y="820.3" text-anchor="middle">interceptWith</text><text class="name mono" style="font-size:13px" x="329" y="839.3" text-anchor="middle">(SlowQueryInterceptor)</text>
+</svg>

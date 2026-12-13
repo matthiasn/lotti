@@ -83,8 +83,14 @@ first, in the order it already had, then what meaning found that the words did
 not**, nearest first, under a **Related by meaning** heading. The evaluation
 behind that order is in ADR 0149.
 
+![One search: the words, then the meaning](diagrams/browse-and-linking-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Run"]}
   Q["query"] --> W["fts5Search<br/>(the words)"]
   Q --> M["meaningSearch<br/>(when the flag is on)"]
   W --> J["word matches"]
@@ -93,6 +99,8 @@ flowchart LR
   R --> Run
   Run --> List["matches, then<br/>Related by meaning"]
 ```
+
+</details>
 
 The full-text side asks the search index (`JournalQueryRunner.fts5Search`) for
 the best matches **the page can list**: the tasks tab asks for tasks and what
@@ -165,8 +173,14 @@ default selection hides done tasks. One task or several, every live holder is
 listed; when none is, the empty state says "No linked tasks found for this
 pull request." instead of the no-results message.
 
+![A pasted pull request link is a lookup](diagrams/browse-and-linking-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Link"]}
   Q["query"] --> Tab{"tasks tab?"}
   Tab -->|"no"| Text["search: words, then meaning"]
   Tab -->|"yes"| Link{"whole pull request link?"}
@@ -177,6 +191,8 @@ flowchart LR
   Some -->|"yes"| List["linked tasks, one page"]
   Some -->|"no"| Empty["No linked tasks found"]
 ```
+
+</details>
 
 # Post-filter pagination
 
@@ -209,8 +225,14 @@ in-memory due-date comparator to drift from the live query path.
 The journal feature owns the **generic** linked-entry machinery used in detail
 pages.
 
+![Linked entries, focus and highlighting](diagrams/browse-and-linking-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Intent"]}
   Intent["JournalFocusController"] --> Mixin["HighlightScrollMixin"]
   Mixin --> Scroll["Scrollable.ensureVisible with retry"]
   Scroll --> Target["EntryDetailsWidget key"]
@@ -220,6 +242,8 @@ flowchart LR
   Reverse["LinkedFromEntriesController"] --> Incoming["LinkedFromEntriesWidget"]
   Timer["TimeService active entry ID"] --> Outgoing
 ```
+
+</details>
 
 Runtime details that matter:
 
@@ -259,8 +283,14 @@ Runtime details that matter:
 
 ## The Filter & Sort draft
 
+![The Filter & Sort draft](diagrams/browse-and-linking-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Drafting"]}
   [*] --> Closed
   Closed --> Drafting: open Filter & Sort<br/>snapshot controller values
   Drafting --> Drafting: change sort / hidden / flagged
@@ -268,6 +298,8 @@ stateDiagram-v2
   Drafting --> Closed: barrier or back<br/>discard draft
   Applied --> Closed: route exit completes
 ```
+
+</details>
 
 The modal snapshots sort, hidden and flagged state into **one route-local draft**.
 Done commits all three together; barrier or back dismissal discards it. **The

@@ -160,8 +160,14 @@ convergence on a total order of revisions. `specs/tla/SavedTaskFilterSync.tla`
 model-checks both: every filter reaches every device, and devices that have
 applied the same rows agree.
 
+![Saved task filters: per-item, not sequence-tracked](diagrams/message-model-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Owe"]}
   Edit["Local create / rename / update / delete"] --> Owe["ledger: id owed"]
   Owe --> Write["write blob (+ tombstone on delete)"]
   Write --> Flush["flush: enqueueMessageOrThrow"]
@@ -174,6 +180,8 @@ flowchart TD
   Order -->|no| Drop["drop"]
   Order -->|yes| Upsert["store; notify; controller reloads"]
 ```
+
+</details>
 
 What each piece guarantees:
 

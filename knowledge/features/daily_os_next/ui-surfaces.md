@@ -135,14 +135,22 @@ in `alert.warning` ink with the action that fixes it. The header's
 its label only while it asks something of the user (working, attention); a
 closed day is the glyph alone, its words in the tooltip.
 
+![Day navigation and view memory](diagrams/ui-surfaces-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["ExplicitPick"]}
   [*] --> NoExplicitPick: app start
   NoExplicitPick --> DefaultDay: render, with or without a plan
   DefaultDay --> ExplicitPick: user taps the toggle
   ExplicitPick --> ExplicitPick: date changes (week strip / masthead / picker / sidebar)
   ExplicitPick --> [*]: app restart clears the in-memory provider
 ```
+
+</details>
 
 - **The projection survives the day change.** The root re-keys `DayPage` on
   every date change, so the selected `PlanView` lives in
@@ -620,6 +628,11 @@ pane the summary stays pinned above the timeline.
 When the timeline itself receives less height than its toolbar requires, the
 toolbar yields and the scrollable timeline takes the available space.
 
+![Editing](diagrams/ui-surfaces-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant UI as Day block / edit modal
@@ -639,6 +652,8 @@ sequenceDiagram
     Page-->>UI: rollback preview + error toast
   end
 ```
+
+</details>
 
 Both the modal and the drag path persist through the **same atomic `editBlock`
 contract**. A failed or cancelled gesture rolls back; a successful edit refreshes

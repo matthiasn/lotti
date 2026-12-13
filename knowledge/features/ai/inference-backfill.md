@@ -111,8 +111,14 @@ The gate is asked once per kind present, not once per entry.
 
 # Detection and refresh
 
+![Detection and refresh](diagrams/inference-backfill-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Rule"]}
   Scan["InferenceBackfillDetector.scan(taskId)"] --> Links["getLinkedEntities(task)<br/>images + audio"]
   Links --> Bulk["getBulkLinkedEntities(media ids)<br/>AI responses"]
   Bulk --> Rule["findMissingInference"]
@@ -126,6 +132,8 @@ flowchart LR
   List --> Unified["unifiedSuggestionListProvider"]
   Unified --> Card["AiSummaryCard"]
 ```
+
+</details>
 
 `inferenceBackfillScanProvider` rescans when an update notification names the
 task, one of its media entries, or `categoriesNotification` (the switch lives on
@@ -169,8 +177,14 @@ proposals. A task without an agent shows neither.
 
 # The suggestion lifecycle
 
+![The suggestion lifecycle](diagrams/inference-backfill-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Offered"]}
   [*] --> Settling: scan finds it, gate allows, entry is fresh
   [*] --> Offered: scan finds it, gate allows, entry has settled
   Settling --> Offered: its window closes, or its run failed here
@@ -189,6 +203,8 @@ stateDiagram-v2
   Dispatched --> Offered: run fails
   Dismissed --> [*]
 ```
+
+</details>
 
 # Acceptance and the queue
 
@@ -254,8 +270,14 @@ apply, so a category with automatic inference off catches up on nothing, and
 the queue stays sequential. Text needs no backfill: the agent's creation wake
 reads the event's notes itself.
 
+![Events catch up when an agent is assigned, and at every start](diagrams/inference-backfill-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Queue"]}
   Assign["Assign Agent on an event"] --> Create["EventAgentService.createEventAgent"]
   Category["category given to an event"] --> Create
   Category -->|agent already attached| All
@@ -266,6 +288,8 @@ flowchart LR
   Queue --> Runs["image analysis framed by the event<br/>transcription, summary"]
   Runs --> Wake["event agent reads the results"]
 ```
+
+</details>
 
 Media added *after* the agent exists normally never needs this: a photo runs
 `AutomaticImageAnalysisTrigger` and a voice memo `AutomaticPromptTrigger`, both

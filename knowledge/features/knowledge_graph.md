@@ -26,8 +26,14 @@ The same `GraphViewportController` state drives a non-spatial Connections list.
 It groups direct neighbours by typed relationship and direction, preserving
 the user's focus, history, filters, and next walk.
 
+![knowledge graph](diagrams/knowledge_graph-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Projection"]}
   DB[(JournalDb)] --> Provider[taskGraphProvider]
   Reports[Agent reports] --> Provider
   Provider --> Raw[Raw task graph]
@@ -43,6 +49,13 @@ flowchart LR
   Connections --> Inspector
 ```
 
+</details>
+
+![knowledge graph](diagrams/knowledge_graph-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
   [*] --> GraphFocused: initialFocusId
@@ -56,6 +69,8 @@ stateDiagram-v2
   ConnectionsFocused --> ConnectionsFocused: walkTo / jumpTo / history
   ConnectionsFocused --> ConnectionsFocused: setFilters / setDensity / toggleAggregate
 ```
+
+</details>
 
 # Why walking rather than a force-directed layout
 

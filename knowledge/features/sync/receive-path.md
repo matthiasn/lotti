@@ -92,8 +92,14 @@ processor, attaches the `sync.limited` diagnostic via
 **Ingestion itself belongs entirely to the queue pipeline** — there is no second
 legacy path to compare against.
 
+![The queue pipeline is the only receive path](diagrams/receive-path-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Apply"]}
   Event["Matrix event"] --> Decode["Decode SyncMessage"]
   Decode --> Resolve["Resolve inline or file-backed payload"]
   Resolve --> Apply["SyncEventProcessor applies to local stores"]
@@ -104,6 +110,8 @@ flowchart TD
   Request --> Room["Encrypted Matrix room"]
   Room --> Response["BackfillResponseHandler"]
 ```
+
+</details>
 
 # Components
 
@@ -201,8 +209,14 @@ outbound key sharing: an event is trusted only when a device this one would
 encrypt to (`DeviceKeys.encryptToDevice` under `shareKeysWith`) created the
 session that decrypted it.
 
+![Inbound trust](diagrams/receive-path-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Trusted"]}
     Event["Decrypted event"] --> Src{"originalSource is ciphertext,<br/>Megolm, and decrypted?"}
     Src -->|no| NotEnc["notEncrypted"]
     Src -->|yes| Session{"KeyManager has a valid session<br/>for this room?"}
@@ -220,6 +234,8 @@ flowchart TD
     Ledger -->|yes| Trusted
     Ledger -->|no| UnknownDevice["unknownDevice"]
 ```
+
+</details>
 
 - **The sender is the session's key, never the event's claim.** The device is
   found by the Curve25519 key the Megolm session was received under
@@ -286,8 +302,14 @@ serializes response processing, and claims a limited response's missing range
 before enqueuing its payloads. A later payload therefore cannot advance the
 marker past an unclaimed gap.
 
+![Live ingestion](diagrams/receive-path-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Queue"]}
     Timeline[SDK timeline event] --> Kind{Event kind}
     Kind -->|Descriptor| Index[Record descriptor and schedule download]
     Kind -->|Ciphertext| Floor[Retain resume floor]
@@ -301,6 +323,8 @@ flowchart TD
     Decode --> Queue[Enqueue payloads]
     Decode -->|Failure| Repair[Retain entire response range and request bridge]
 ```
+
+</details>
 
 Response admission does not use SDK `processing` signals or release events from
 another response. Synthetic SDK sync passes (including late Megolm key updates)
@@ -405,8 +429,14 @@ without an unbounded all-history seen-set. Equal-timestamp continuation uses
 the same round-trip cap as stale-cache continuation; reaching the cap reports an incomplete walk and keeps the floor for a later retry. `BridgeCoordinator` retries an incomplete walk until one completes: three quick retries ten seconds apart, then each wait twice the last, up to five minutes. Once the quick retries are spent, the backfill completion hook runs after each pass ([ADR 0129](../../../docs/adr/0129-sync-repairs-instead-of-giving-up.md)). Bridge and
 gap-recovery backward walks also have a wall-clock budget.
 
+![Catch-up: the anchored forward walk](diagrams/receive-path-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["WalkComplete"]}
   [*] --> NoFloor
   NoFloor --> FloorRecorded: encrypted event skipped, live insert failed, or range claimed
   FloorRecorded --> FloorLowered: older unresolved event observed or older range claimed
@@ -420,6 +450,8 @@ stateDiagram-v2
   WalkComplete --> FloorRecorded: walk still observes ciphertext
   WalkComplete --> NoFloor: walk observes no unresolved ciphertext
 ```
+
+</details>
 
 ## Claiming the range above the marker
 
@@ -505,8 +537,14 @@ to 1 in PR #3038, because dequeue-time outbox bundling already packs up to
 `outboxBundleMaxSize` children into a single queue entry — batching queue
 entries on top of that just delayed the first commit.
 
+![Draining](diagrams/receive-path-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Apply"],"dir":"TB"}
     Tick["Worker tick"] --> Gate["activityGate.waitUntilIdle"]
     Gate --> Peek["queue.peekBatchReady(maxBatch = 1)"]
     Peek --> Empty{"batch empty?"}
@@ -515,7 +553,28 @@ flowchart TD
     Empty -->|no| Window["runWithDeferredMissingEntries →"]
     Window --> PrepareAll["adapter.prepareBatch (Future.wait)"]
     PrepareAll --> Apply["SyncEventProcessor.apply per entry<br/>(cached prepared payload)"]
-    Apply --> Outcome{"outcome"}
+    Apply --> Outcome["act on its outcome<br/>(next diagram)"]
+    Outcome --> NextEntry["next entry in batch"]
+    NextEntry --> WindowClose{"batch drained?"}
+    WindowClose -->|no| Apply
+    WindowClose -->|yes| Emit["window closes → at most one<br/>onMissingEntriesDetected emission"]
+    Emit --> Tick
+```
+
+</details>
+
+Each entry's outcome decides what becomes of its queue row before the worker
+moves on:
+
+![Draining](diagrams/receive-path-6.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
+```mermaid
+flowchart LR
+  %% draw: {"focal":["Outcome"]}
+    Outcome{"outcome"}
     Outcome -->|applied| Commit["queue.commitApplied<br/>(status→applied, ledger row retained;<br/>marker advance if monotonic)"]
     Outcome -->|retriable/missingBase| Retry["scheduleRetry with backoff"]
     Outcome -->|decryptionPending| DecryptRetry["scheduleRetry (short backoff)"]
@@ -525,18 +584,16 @@ flowchart TD
     DescriptorRetry -->|no| PeriodicRetry
     DescriptorRetry -->|yes| Skip
     Outcome -->|permanentSkip| Skip["markSkipped"]
-  Outcome -->|undecodable| SkipU["markSkipped(undecodable)<br/>resurrected at queue start"]
+    Outcome -->|undecodable| SkipU["markSkipped(undecodable)<br/>resurrected at queue start"]
     Commit --> NextEntry["next entry in batch"]
     Retry --> NextEntry
     DecryptRetry --> NextEntry
     AttachmentRetry --> NextEntry
     PeriodicRetry --> NextEntry
     Skip --> NextEntry
-    NextEntry --> WindowClose{"batch drained?"}
-    WindowClose -->|no| Apply
-    WindowClose -->|yes| Emit["window closes → at most one<br/>onMissingEntriesDetected emission"]
-    Emit --> Tick
 ```
+
+</details>
 
 Each batch is wrapped in `SyncSequenceLogService.runWithDeferredMissingEntries`,
 so per-slice gap detections coalesce into **one** `onMissingEntriesDetected`
@@ -621,8 +678,14 @@ queue. Loss is prevented by the claims above; the model checks this
 
 # Lifecycle
 
+![Lifecycle](diagrams/receive-path-7.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Running"]}
     [*] --> Stopped
     Stopped --> Starting: coordinator.start()
     Starting --> Running: marker seeded · stranded rows pruned · range above marker claimed · live subscriptions + bridge started · onStarted opens leases
@@ -630,6 +693,8 @@ stateDiagram-v2
     Running --> Running: plaintext → enqueueLive<br/>ciphertext → lower durable floor + skip
     Running --> Stopped: coordinator.stop()
 ```
+
+</details>
 
 A room change marks active rows from the old Matrix room as abandoned via
 `InboundQueue.pruneStrandedEntries`. That maintenance query uses **literal**
@@ -668,8 +733,14 @@ the page:
   either: a paused subscription silences the listener, not the provider's
   own timer.
 
+  ![Observability and manual recovery](diagrams/receive-path-8.svg)
+
+  <details>
+  <summary>Mermaid source</summary>
+
   ```mermaid
   stateDiagram-v2
+    %% draw: {"focal":["Paused"]}
       [*] --> Counting: created, count every type
       Idle --> Counting: tick, full recount due (30 s passed or last full count failed)
       Idle --> Counting: tick, some types changed, count only those
@@ -686,6 +757,8 @@ the page:
       Paused --> Disposed: page gone
       Disposed --> [*]
   ```
+
+  </details>
 - `heldEmbeddingVersionsCountProvider` adds, under the embeddings count, the
   embedding versions this device received but holds until its own text
   hashes the same (`HeldEmbeddingVersions.watchCount`, through
@@ -726,6 +799,11 @@ refresh providers after disposal. The underlying queue depth emitter separately 
 mutation-driven depth snapshots; its bounded aggregate excludes applied history,
 while an explicit full statistics read also counts the applied ledger.
 
+![Observability and manual recovery](diagrams/receive-path-9.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
     [*] --> Idle
@@ -737,6 +815,8 @@ stateDiagram-v2
     Loading --> Disposed: dispose, discard result and pending rerun
     Disposed --> [*]
 ```
+
+</details>
 
 `QueuePipelineCoordinator.collectHistory` exists but is wired into no production
 UI; it is exercised only by tests.

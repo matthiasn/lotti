@@ -82,8 +82,14 @@ Three properties of it are contract rather than detail:
 
 # One channel, one source per kind
 
+![One channel, one source per kind](diagrams/nudges-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["MERGE"]}
   subgraph producers["producing features (never imported here)"]
     G["goals:<br/>activeGoalNudgesProvider"]
     R["relationships:<br/>activeRelationshipNudgesProvider"]
@@ -98,6 +104,8 @@ flowchart LR
   VIS --> DOCK["NudgeBannerDock<br/>(one instance, shell-mounted)"]
   VIS --> LANE["_NudgeBannerTopLane<br/>top-of-shell inset handling"]
 ```
+
+</details>
 
 Each source is a `FutureProvider<List<NudgeBannerEntry>>` producing that kind's
 **active** banners, newest first. `app_bootstrap.dart` overrides the registry
@@ -163,8 +171,14 @@ One dock instance is mounted by the shell and **survives tab switches**; the
 shell swaps its `surface` property rather than remounting it. Its rotation is
 therefore state that outlives any single page.
 
+![The dock's rotation](diagrams/nudges-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["rotating"]}
     [*] --> collapsed
     collapsed --> single: first tenant adopted
     collapsed --> rotating: two or more tenants
@@ -179,6 +193,8 @@ stateDiagram-v2
     single --> collapsed: last tenant leaves
     rotating --> collapsed: last tenant leaves
 ```
+
+</details>
 
 The reconcile pass (`_reconcile`) is what keeps that machine honest:
 

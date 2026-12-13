@@ -69,8 +69,14 @@ narrow screens. Installation shows a named progress bar and percentage; removal
 has its own busy action. Downloaded status describes device files, while inference
 profiles select the model to use.
 
+![Installation and configuration](diagrams/embedded-speech-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Installing"]}
   [*] --> Idle
   Idle --> Installing: download
   Installing --> Idle: success or error
@@ -79,6 +85,8 @@ stateDiagram-v2
   Idle --> Configuring: retry configuration
   Configuring --> Idle: success or error
 ```
+
+</details>
 
 While an operation runs, that model's other actions are disabled. A failed
 removal preserves any outstanding configuration error and its retry action.
@@ -103,8 +111,14 @@ repeated gigabyte-scale reads during settings, discovery and transcription; it
 is not protection against modifications that preserve all cached metadata. Availability probes treat unknown synced
 ids as unavailable; explicit installation rejects them.
 
+![Installation and configuration](diagrams/embedded-speech-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Installed"]}
   [*] --> Missing
   Missing --> Downloading: explicit download
   Downloading --> Installed: every artifact verified
@@ -112,6 +126,8 @@ stateDiagram-v2
   Installed --> Missing: remove device files
   Installed --> Downloading: corrupted artifact is repaired
 ```
+
+</details>
 
 Downloads stream into `.part` files, verify size and digest, then rename into
 place. Concurrent requests for the same model share one download, and a caller
@@ -146,8 +162,14 @@ Removing a model during its download is rejected.
 
 # Runtime flow
 
+![Runtime flow](diagrams/embedded-speech-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Worker"]}
   Request[Selected sherpa model] --> Installed{Verified files on this device?}
   Installed -->|No| Error[Fail without downloading or changing provider]
   Installed -->|Yes| Format{WAV input?}
@@ -163,6 +185,8 @@ flowchart TD
   More -->|Complete or cancelled| Free[Free stream and recognizer, exit isolate]
   Free --> Cleanup[Delete temporary WAV]
 ```
+
+</details>
 
 The archived source remains unchanged. Each request owns its worker and native
 recognizer. Long recordings are covered by contiguous windows with no omitted

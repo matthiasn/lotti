@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 688 1048" width="688" height="1048" role="img" aria-labelledby="vector-clocks-and-conflicts-3-title vector-clocks-and-conflicts-3-desc" data-source-hash="06a5e1f77e2b4691">
+<title id="vector-clocks-and-conflicts-3-title">Agent links: a tombstone is a version</title>
+<desc id="vector-clocks-and-conflicts-3-desc">Flowchart covering upsertLink(link), read the stored version, tombstone included, stored version?, stamp with link's clock + own counter, updatedAt = max(link, stored), stamp with join(link clock, stored clock) + own counter and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="688" height="1048" rx="10"/>
+<path class="edge" d="M349,64 L349,108" marker-end="url(#ah)"/>
+<path class="edge" d="M349,168 L349,212" marker-end="url(#ah)"/>
+<path class="edge" d="M320,256 L320,268 Q320,276 312,276 L269,276 Q261,276 261,284 L261,436 Q261,444 253,444 L140,444 Q132,444 132,452 L132,478" marker-end="url(#ah)"/>
+<path class="edge" d="M378,256 L378,364" marker-end="url(#ah)"/>
+<path class="edge" d="M378,424 L378,468" marker-end="url(#ah)"/>
+<path class="edge" d="M132,538 L132,560 Q132,568 140,568 L320,568 Q328,568 328,576 L328,592" marker-end="url(#ah)"/>
+<path class="edge" d="M378,548 L378,592" marker-end="url(#ah)"/>
+<path class="edge" d="M353,632 L353,676" marker-end="url(#ah)"/>
+<path class="edge" d="M353,756 L353,800" marker-end="url(#ah)"/>
+<path class="edge" d="M309,844 L309,984" marker-end="url(#ah)"/>
+<path class="edge" d="M397,844 L397,952 Q397,960 405,960 L541,960 Q549,960 549,968 L549,984" marker-end="url(#ah)"/>
+<rect class="mask" x="231" y="300" width="24" height="20" rx="3"/><text class="label" x="243" y="313.2" text-anchor="middle">no</text>
+<rect class="mask" x="385" y="300" width="32" height="20" rx="3"/><text class="label" x="401" y="313.2" text-anchor="middle">yes</text>
+<rect class="mask" x="175" y="888" width="128" height="52" rx="3"/><text class="label" x="239" y="901.2" text-anchor="middle">stored dominates or</text><text class="label" x="239" y="917.2" text-anchor="middle">equal, or wins the</text><text class="label" x="239" y="933.2" text-anchor="middle">concurrent pair</text>
+<rect class="mask" x="404" y="904" width="72" height="20" rx="3"/><text class="label" x="440" y="917.2" text-anchor="middle">otherwise</text>
+<rect class="node" x="263" y="24" width="172" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="349" y="47.8" text-anchor="middle">upsertLink(link)</text>
+<rect class="node" x="247" y="108" width="204" height="60" rx="6"/><text class="name" x="349" y="132.3" text-anchor="middle">read the stored version,</text><text class="name" x="349" y="151.3" text-anchor="middle">tombstone included</text>
+<path class="node" d="M283,212 L415,212 L435,234 L415,256 L283,256 L263,234 z"/><text class="name" x="349" y="237.8" text-anchor="middle">stored version?</text>
+<rect class="node" x="24" y="478" width="216" height="60" rx="6"/><text class="name" x="132" y="502.3" text-anchor="middle">stamp with link's clock +</text><text class="name" x="132" y="521.3" text-anchor="middle">own counter</text>
+<rect class="node" x="282" y="364" width="192" height="60" rx="6"/><text class="name" x="378" y="388.3" text-anchor="middle">updatedAt = max(link,</text><text class="name" x="378" y="407.3" text-anchor="middle">stored)</text>
+<rect class="node" x="264" y="468" width="228" height="80" rx="6"/><text class="name" x="378" y="492.8" text-anchor="middle">stamp with join(link clock,</text><text class="name" x="378" y="511.8" text-anchor="middle">stored clock) + own</text><text class="name" x="378" y="530.8" text-anchor="middle">counter</text>
+<rect class="node" x="277" y="592" width="152" height="40" rx="6"/><text class="name" x="353" y="615.8" text-anchor="middle">persist and send</text>
+<rect class="node" x="239" y="676" width="228" height="80" rx="6"/><text class="name" x="353" y="700.8" text-anchor="middle">peer: read stored version,</text><text class="name" x="353" y="719.8" text-anchor="middle">tombstone included, in one</text><text class="name" x="353" y="738.8" text-anchor="middle">transaction</text>
+<path class="node focal" d="M241,800 L465,800 L485,822 L465,844 L241,844 L221,822 z"/><text class="name mono" style="font-size:13px" x="353" y="825.8" text-anchor="middle">resolveAgentLinkVersions</text>
+<rect class="node" x="207" y="984" width="204" height="40" rx="6"/><text class="name" x="309" y="1007.8" text-anchor="middle">keep the stored version</text>
+<rect class="node" x="435" y="984" width="228" height="40" rx="6"/><text class="name" x="549" y="1007.8" text-anchor="middle">write the incoming version</text>
+</svg>

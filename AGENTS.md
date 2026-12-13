@@ -131,8 +131,8 @@ Read the [design system](knowledge/features/design_system/) and
   lists a `findChildIndexCallback`. Test [stay while reload](knowledge/conventions/stay-while-reload.md).
 - Capture matching `after/` images for every surface and relevant variant.
   Inspect each pair, publish to R2 with `make pr_screenshots_publish` after
-  committing the code and link the public URLs in the PR. Never commit images
-  to any repository.
+  committing the code and link the public URLs in the PR. Never commit
+  screenshots to any repository.
 
 ## Localization
 
@@ -156,8 +156,11 @@ code and correct outdated guidance.
   Never set `verified` on your own concept. Check that referenced paths exist.
   Use Mermaid for flows and include a diagram for every implemented lifecycle
   or state machine. Prefer `stateDiagram-v2` and include only real states.
-- Run `make knowledge_check` after any change under `knowledge/`. It validates
-  both the concepts and their Mermaid diagrams.
+- For [drawn diagrams](knowledge/conventions/knowledge-bundle.md#drawn-diagrams)
+  in `knowledge/` and `docs/architecture/`, edit the folded Mermaid source and
+  run `make diagrams` to regenerate the SVG. Never edit a drawing by hand.
+- Run `make knowledge_check` after any change under `knowledge/` or to these
+  diagrams. It validates concepts, Mermaid syntax and generated drawings.
 - [ADRs](docs/adr/) record decisions at a point in time. Cite them from
   concepts and leave existing decisions intact.
 

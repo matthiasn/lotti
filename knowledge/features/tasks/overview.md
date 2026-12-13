@@ -25,8 +25,14 @@ UI, and the priority/due-date/label/project/cover-art presentation.
 **It does not own raw task persistence.** Task entities live in the
 journal/persistence layer, and many writes flow through shared controllers there.
 
+![overview](diagrams/overview-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Detail"]}
   Task["Task entity (JournalEntity variant)"] --> Detail["TaskDetailsPage"]
   Detail --> EntryCtl["EntryController (journal feature)"]
   Detail --> AppBarCtl["TaskAppBarController"]
@@ -44,6 +50,8 @@ flowchart LR
   Filters["Task filter UI"] --> PageCtl["JournalPageController(showTasks=true)"]
   PageCtl --> DB["JournalDb / FTS / vector search"]
 ```
+
+</details>
 
 The boundary: the tasks feature owns task **behaviour and presentation** while
 deliberately reusing shared journal controllers and persistence paths.
@@ -81,8 +89,14 @@ state lifetime instead of reusing the previous task's stateful internals.
 The right-hand pane is backed by a per-pane stack on
 `NavService.desktopTaskDetailStack`:
 
+![The desktop detail stack](diagrams/overview-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Linked"]}
   [*] --> Empty
   Empty --> Base: URL → resetDesktopTaskDetail(taskId)
   Base --> Linked: tap linked-task row → pushDesktopTaskDetail(otherId)
@@ -90,6 +104,8 @@ stateDiagram-v2
   Linked --> Base: back arrow → popDesktopTaskDetail()
   Linked --> Base: tap a list row → openTask(rowId)
 ```
+
+</details>
 
 - `TasksLocation` calls `resetDesktopTaskDetail(taskId)` on URL change, seeding
   the stack with the **base** task.
@@ -173,6 +189,11 @@ trigger. See [detail composition](detail-composition.md).
 This does not change the detail stack: Show list only changes layout, while Back
 still appears only when `desktopTaskDetailStack` is deeper than the base task.
 
+![The desktop detail stack](diagrams/overview-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
   [*] --> Visible
@@ -180,6 +201,8 @@ stateDiagram-v2
   Hidden --> Visible: Show list
   Hidden --> Visible: selection disappears
 ```
+
+</details>
 
 # Sidebar activity
 
@@ -190,6 +213,11 @@ activity; selecting it expands `SidebarTimerSection` in place. The summary has
 no fill or frame of its own. Expanded, the heading sits just above its detail
 cards and the compact metric line steps aside, because each card already shows
 its own elapsed time — no value is ever shown twice.
+
+![Sidebar activity](diagrams/overview-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
 
 ```mermaid
 stateDiagram-v2
@@ -202,6 +230,8 @@ stateDiagram-v2
       selected tab do not affect visibility.
     end note
 ```
+
+</details>
 
 **Neither `desktopSelectedTaskId`, the active route, nor the selected tab affects
 timer visibility** — the metric survives navigation. The stream is seeded with

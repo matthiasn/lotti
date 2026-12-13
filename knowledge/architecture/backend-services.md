@@ -47,8 +47,14 @@ features rather than part of what people install.
 `services/qwen/` is not a service: it is a README recipe for running a Qwen
 model locally with `mlx_vlm`.
 
+![What is here, and what is not](diagrams/backend-services-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["App"]}
   subgraph Device["User's device"]
     App["Lotti app"]
     Whisper["whisper_server<br/>localhost:8084"]
@@ -71,6 +77,8 @@ flowchart LR
   App -->|Matrix sync| OwnSynapse
   App -->|Matrix sync| Synapse
 ```
+
+</details>
 
 # Local inference servers
 

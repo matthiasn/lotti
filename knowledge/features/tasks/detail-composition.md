@@ -233,8 +233,14 @@ part of the row's accessibility label, instead of consuming inline text space.
 
 ## Title states
 
+![Title states](diagrams/detail-composition-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Editing"]}
   [*] --> ReadOnly: title set
   [*] --> Editing: title blank (connector passes initialEditing)
   ReadOnly --> Editing: tap title / keyboard activate
@@ -245,6 +251,8 @@ stateDiagram-v2
   Editing --> ReadOnly: close button / Esc → revert
   Editing --> ReadOnly: title arrives from outside while the field is blank → adopt, unfocus
 ```
+
+</details>
 
 **A blank title opens straight into the editor.** The connector passes
 `initialEditing: data.title.trim().isEmpty`, keyed by task id so the decision is
@@ -450,8 +458,14 @@ completion sheet gives a measurable — `DsPillVariant.outline` at the canonical
 wheel — because the problem is the same one: a user reaches for the same
 handful of values over and over, and a wheel charges a scroll for each of them.
 
+![The estimate picker answers in one tap](diagrams/detail-composition-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Committed"]}
     [*] --> Open: tap the Estimate read-out
     Open --> Committed: tap a chip (writes, pops)
     Open --> Open: tap the chip already holding the estimate (pops, no write)
@@ -462,6 +476,8 @@ stateDiagram-v2
     Committed --> [*]
     Cleared --> [*]
 ```
+
+</details>
 
 A chip **commits and closes** — pop first, then await the write, the order
 `Clear` already used — so the common case costs one tap rather than a scroll
@@ -699,14 +715,22 @@ follows the finger and nothing else.
 The page arms exactly one post-frame `ScrollAnchor` per resolve, chosen by
 whether the AI card band has scrolled fully above the viewport:
 
+![Which edge holds](diagrams/detail-composition-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["visible"]}
   resolve["proposal resolves\n(tap, swipe or Confirm all)"] --> q{"card band bottom\nabove viewport top?"}
   q -- no --> visible["_cardBottomAnchor\npins the card band's bottom edge"]
   q -- yes --> off["_belowCardAnchor\npins the linked-entries seam"]
   visible --> h["header + card report\ndeltas pre-paint"]
   off --> h2["header + card + checklist +\nlinked tasks report pre-paint"]
 ```
+
+</details>
 
 **Card visible — the card's bottom edge.** Every resolved row collapses *inside*
 the card, and on a Confirm-all the rows collapse one after another from the top.

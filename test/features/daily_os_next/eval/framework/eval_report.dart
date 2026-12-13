@@ -4,6 +4,8 @@ import 'dart:io';
 import 'package:lotti/classes/day_plan.dart';
 import 'package:meta/meta.dart';
 
+import '../../../ai/benchmark/request_prefix.dart';
+
 import 'eval_constraints.dart';
 import 'eval_runner.dart';
 import 'eval_variant.dart';
@@ -380,6 +382,11 @@ class EvalReport {
               },
           },
         },
+    ],
+    // The recorder never sees subscription wakes suppressed upstream.
+    'submittedRequests': _submissions().toJson()..remove('skippedWakes'),
+    'cacheAccounting': [
+      for (final standing in standings) _accounting(standing.modelId),
     ],
     'promptStability': [
       for (final standing in standings)
@@ -760,7 +767,16 @@ class EvalReport {
       );
     }
 
+    final summary = _submissions().toJson();
     buffer
+      ..writeln()
+      ..writeln('## Submitted requests')
+      ..writeln()
+      ..writeln(
+        '${summary['matched']} of ${summary['requests']} submissions have a comparable predecessor. '
+        'The JSON records logical UTF-8 byte overlap before provider formatting and internal tool turns. '
+        'Cache accounting follows the model order above and covers recorded consumption events only.',
+      )
       ..writeln()
       ..writeln('## Failures')
       ..writeln();
@@ -800,6 +816,61 @@ class EvalReport {
         (sum, prompt) => sum + utf8.encode(prompt).length,
       );
 
+  RequestSeries _submissions() {
+    final series = RequestSeries();
+    for (final (index, result) in results.indexed) {
+      final cell = result.request;
+      for (final (wakeIndex, wake) in result.wakes.indexed) {
+        for (final (sendIndex, send) in wake.submissions.indexed) {
+          // Scoping values never leave this method. A missing agent cannot
+          // safely be matched to another conversation.
+          final conversation = '$index/$wakeIndex';
+          series.record(
+            send.snapshot,
+            model: jsonEncode([cell.modelId, send.provider, send.model]),
+            fixture: jsonEncode([
+              cell.scenario.id,
+              cell.variant.id,
+              cell.planDate.toIso8601String(),
+            ]),
+            agent: send.agent ?? 'unknown/$conversation',
+            conversation: conversation,
+            phase: sendIndex == 0 ? RequestPhase.opening : RequestPhase.retry,
+          );
+        }
+      }
+    }
+    return series;
+  }
+
+  /// Consumption records can omit an entire failed dispatch. Only claim
+  /// coverage of recorded events with comparable, inclusive input counts.
+  Map<String, Object?> _accounting(String model) {
+    var count = 0;
+    var eligible = 0;
+    var input = 0;
+    var cached = 0;
+    for (final run in results.where((r) => r.request.modelId == model)) {
+      for (final event in run.consumption) {
+        count++;
+        final tokens = event.inputTokens;
+        final reads = event.cachedInputTokens;
+        if (tokens == null || reads == null || reads < 0 || tokens < reads) {
+          continue;
+        }
+        eligible++;
+        input += tokens;
+        cached += reads;
+      }
+    }
+    return {
+      'events': count,
+      'eligible': eligible,
+      'coverage': count == 0 ? null : eligible / count,
+      'cachedInputFraction': input == 0 ? null : cached / input,
+    };
+  }
+
   /// Bytes shared by every system prompt in [results] — the portion a
   /// provider could cache across wakes.
   ///
@@ -831,16 +902,14 @@ class EvalReport {
   static int _stablePrefixBytes(Iterable<String> prompts) {
     final list = prompts.toList();
     if (list.isEmpty) return 0;
-    var prefix = list.first;
+    final first = utf8.encode(list.first);
+    var shared = first.length;
     for (final prompt in list.skip(1)) {
-      var i = 0;
-      while (i < prefix.length && i < prompt.length && prefix[i] == prompt[i]) {
-        i++;
-      }
-      prefix = prefix.substring(0, i);
-      if (prefix.isEmpty) break;
+      final count = commonPrefixBytes(first, utf8.encode(prompt));
+      if (count < shared) shared = count;
+      if (shared == 0) break;
     }
-    return utf8.encode(prefix).length;
+    return shared;
   }
 
   static Map<(String, String, String), List<EvalRunResult>> _groupIntoCells(

@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 896" width="720" height="896" role="img" aria-labelledby="isolate-2-title isolate-2-desc" data-source-hash="d9321e16409295ac">
+<title id="isolate-2-title">What runs where</title>
+<desc id="isolate-2-desc">Flowchart covering Matrix client + SDK db, session, room manager,, admission, bridge walks,, MatrixMessageSender, sync.sqlite, IsolateSyncService and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="720" height="896" rx="10"/>
+<rect class="zone l1" x="231" y="481" width="252" height="388" rx="8"/><text class="zone-label" x="245" y="505">sync isolate</text>
+<rect class="zone l1" x="24" y="24" width="672" height="328" rx="8"/><text class="zone-label" x="38" y="48">UI isolate</text>
+<path class="edge" d="M342,206 L342,276" marker-end="url(#ah)"/>
+<path class="edge" d="M342,120 L342,150" marker-end="url(#ah)"/>
+<path class="edge" d="M136,216 L136,258 Q136,266 144,266 L296,266 Q301,266 301,271 L301,276" marker-end="url(#ah)"/>
+<path class="edge" d="M558,216 L558,258 Q558,266 550,266 L388,266 Q383,266 383,271 L383,276" marker-end="url(#ah)"/>
+<path class="edge" d="M314.7,332 L314.9,349 Q315,357 315,365 L315,481" marker-end="url(#ah)" marker-start="url(#ah)"/>
+<path class="edge" d="M369.3,332 L369.1,349 Q369,357 369,365 L369,449 Q369,457 377,457 L391,457 Q399,457 399,465 L399,481" marker-end="url(#ah)"/>
+<path class="edge" d="M357,621 L357,641" marker-end="url(#ah)"/>
+<path class="edge" d="M357,697 L357,717" marker-end="url(#ah)"/>
+<path class="edge" d="M357,773 L357,793" marker-end="url(#ah)"/>
+<path class="edge" d="M357,561 L357,581" marker-end="url(#ah)"/>
+<rect class="mask l1" x="264" y="236" width="76" height="20" rx="3"/><text class="label" x="302" y="249.2" text-anchor="middle">commands</text>
+<rect class="mask l1" x="46" y="236" width="88" height="20" rx="3"/><text class="label" x="90" y="249.2" text-anchor="middle">lease / settle</text>
+<rect class="mask l1" x="480" y="236" width="76" height="20" rx="3"/><text class="label" x="518" y="249.2" text-anchor="middle">fetch by id</text>
+<rect class="mask" x="165" y="401" width="144" height="36" rx="3"/><text class="label" x="237" y="414.2" text-anchor="middle">events: states, tables,</text><text class="label" x="237" y="430.2" text-anchor="middle">descriptors, logs</text>
+<rect class="mask" x="376" y="401" width="156" height="36" rx="3"/><text class="label" x="454" y="414.2" text-anchor="middle">journal / settings / agent</text><text class="label" x="454" y="430.2" text-anchor="middle">reads</text>
+<rect class="node" x="259" y="581" width="196" height="40" rx="6"/><text class="name" x="357" y="604.8" text-anchor="middle">Matrix client + SDK db</text>
+<rect class="node" x="253" y="641" width="208" height="56" rx="6"/><text class="name" x="357" y="664.8" text-anchor="middle">session, room manager,</text><text class="sub" x="357" y="681.7" text-anchor="middle">lifecycle, verification runners</text>
+<rect class="node" x="251" y="717" width="212" height="56" rx="6"/><text class="name" x="357" y="740.8" text-anchor="middle">admission, bridge walks,</text><text class="sub" x="357" y="757.7" text-anchor="middle">attachment ingestion</text>
+<rect class="node" x="259" y="521" width="196" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="357" y="544.8" text-anchor="middle">MatrixMessageSender</text>
+<rect class="node store" x="293" y="793" width="128" height="56" rx="6"/><line class="edge" x1="293" y1="799" x2="421" y2="799" style="stroke-width:1"/><text class="name mono" style="font-size:13px" x="357" y="816.8" text-anchor="middle">sync.sqlite</text><text class="sub" x="357" y="833.7" text-anchor="middle">own connection</text>
+<rect class="node" x="248" y="150" width="188" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="342" y="173.8" text-anchor="middle">IsolateSyncService</text><text class="sub" x="342" y="190.7" text-anchor="middle">SyncService proxy</text>
+<rect class="node" x="44" y="140" width="184" height="76" rx="6"/><text class="name" x="136" y="164.3" text-anchor="middle">InboundWorker →</text><text class="name" x="136" y="183.3" text-anchor="middle">SyncEventProcessor</text><text class="sub" x="136" y="200.2" text-anchor="middle">apply, activity-gated</text>
+<rect class="node" x="464" y="72" width="212" height="40" rx="6"/><text class="name" x="570" y="95.8" text-anchor="middle">AttachmentIndex mirror</text>
+<rect class="node" x="456" y="160" width="204" height="56" rx="6"/><text class="name" x="558" y="183.8" text-anchor="middle">descriptor / attachment</text><text class="sub" x="558" y="200.7" text-anchor="middle">fetcher proxies</text>
+<rect class="node" x="240" y="64" width="204" height="56" rx="6"/><text class="name" x="342" y="87.8" text-anchor="middle">OutboxService, backfill,</text><text class="sub" x="342" y="104.7" text-anchor="middle">onboarding, media repair</text>
+<rect class="node focal" x="260" y="276" width="164" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="342" y="299.8" text-anchor="middle">SyncIsolateHost</text><text class="sub" x="342" y="316.7" text-anchor="middle">+ host services</text>
+</svg>

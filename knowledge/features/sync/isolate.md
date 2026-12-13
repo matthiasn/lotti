@@ -167,6 +167,11 @@ The decision is [ADR 0142](../../../docs/adr/0142-sync-moves-into-an-isolate-tha
 this is the shape it takes in code. The worker, receiving from Matrix,
 inserts the rows itself.
 
+![How the hand-off works](diagrams/isolate-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant W as Sync worker
@@ -191,6 +196,8 @@ sequenceDiagram
   W-->>H: applied count
   H->>U: notifyUpdates
 ```
+
+</details>
 
 Three things to read off it. The worker writes `sync.sqlite` on its own
 Drift connection, and records only queue state — the sequence-log receipts
@@ -306,8 +313,14 @@ and the port.
 
 ## What runs where
 
+![What runs where](diagrams/isolate-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["H"]}
   subgraph UI["UI isolate"]
     P[IsolateSyncService<br/>SyncService proxy]
     A[InboundWorker → SyncEventProcessor<br/>apply, activity-gated]
@@ -332,6 +345,8 @@ flowchart LR
   C --> S --> Q --> D
   X --> C
 ```
+
+</details>
 
 - **Worker.** The client (`createMatrixClient` — sqflite FFI and the SDK
   database need no plugin; vodozemac is initialised per isolate, so the
@@ -560,8 +575,14 @@ finds the caller. Callers that need the worker watch `states` for `running`. Req
 typed `SyncIsolateFailure`: `timeout`, `isolateExited`, `notRunning`, or the
 worker's own `failed`.
 
+![The host](diagrams/isolate-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["running"]}
   [*] --> stopped
   stopped --> starting: start()
   starting --> running: handshake received
@@ -575,6 +596,8 @@ stateDiagram-v2
   restarting --> disposed: dispose()
   disposed --> [*]
 ```
+
+</details>
 
 **Supervision** is the part the removed actor never had
 ([ADR 0046](../../../docs/adr/0046-sync-actor-isolate-removed-and-how-to-rebuild.md)).

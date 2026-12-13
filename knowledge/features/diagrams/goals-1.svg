@@ -1,0 +1,229 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3048 3624" width="3048" height="3624" role="img" aria-labelledby="goals-1-title goals-1-desc" data-source-hash="738426fe0adc5d3f">
+<title id="goals-1-title">Runtime flow</title>
+<desc id="goals-1-desc">Flowchart covering localUpdateStream signals, WakeOrchestrator, local tracked-time mutation, advance report-stale watermark, syncUpdateStream, GoalSignalSyncDispatcher and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="3048" height="3624" rx="10"/>
+<rect class="zone l1" x="287" y="567" width="2114.7" height="810" rx="8"/><text class="zone-label" x="301" y="591">Triggers — every device</text>
+<path class="edge" d="M1208.7,1281 L1208.7,1286 Q1208.7,1291 1213.7,1291 L1298.3,1291 Q1303.3,1291 1303.3,1296 L1303.3,1301" marker-end="url(#ah)"/>
+<path class="edge" d="M673.7,663 L673.7,683" marker-end="url(#ah)"/>
+<path class="edge" d="M895.7,663 L895.7,701" marker-end="url(#ah)"/>
+<path class="edge" d="M2175.7,897 L2175.7,917" marker-end="url(#ah)"/>
+<path class="edge" d="M1892.7,663 L1892.7,695" marker-end="url(#ah)"/>
+<path class="edge" d="M1892.7,755 L1892.7,771 Q1892.7,779 1884.7,779 L1699.7,779 Q1691.7,779 1691.7,787 L1691.7,815" marker-end="url(#ah)"/>
+<path class="edge" d="M1943.7,755 L1943.7,797" marker-end="url(#ah)"/>
+<path class="edge" d="M1943.7,889 L1943.7,899 Q1943.7,907 1951.7,907 L2102.7,907 Q2107.7,907 2107.7,912 L2107.7,917" marker-end="url(#ah)"/>
+<path class="edge" d="M1841.7,755 L1841.7,762 Q1841.7,769 1834.7,769 L1471.7,769 Q1463.7,769 1463.7,777 L1463.7,813" marker-end="url(#ah)"/>
+<path class="edge" d="M1463.7,873 L1463.7,977" marker-end="url(#ah)"/>
+<path class="edge" d="M1433.7,1033 L1433.7,1038 Q1433.7,1043 1428.7,1043 L1254.7,1043 Q1246.7,1043 1246.7,1051 L1246.7,1129" marker-end="url(#ah)"/>
+<path class="edge" d="M1493.7,1033 L1493.7,1053" marker-end="url(#ah)"/>
+<path class="edge" d="M419,663 L419,683" marker-end="url(#ah)"/>
+<path class="edge" d="M1014.7,1109 L1014.7,1131" marker-end="url(#ah)"/>
+<path class="edge" d="M1014.7,1187 L1014.7,1193 Q1014.7,1199 1020.7,1199 L1165.7,1199 Q1170.7,1199 1170.7,1204 L1170.7,1209" marker-end="url(#ah)"/>
+<path class="edge" d="M2281.7,663 L2281.7,683" marker-end="url(#ah)"/>
+<path class="edge" d="M1246.7,1189 L1246.7,1209" marker-end="url(#ah)"/>
+<path class="edge" d="M1332,1357 L1332,1777.2" marker-end="url(#ah)"/>
+<path class="edge" d="M895.7,741 L896,1374 Q896,1382 896,1390 L896,1556" marker-end="url(#ah)"/>
+<path class="edge" d="M856,1652 L856,1728 Q856,1736 864,1736 L1277,1736 Q1285,1736 1285,1744 L1285,1777.2" marker-end="url(#ah)"/>
+<path class="edge" d="M816,1556 L816,1540 Q816,1532 808,1532 L176,1532 Q168,1532 168,1524 L168,546 Q168,538 176,538 L539,538 Q547,538 546.9,546 L546.8,554 Q546.7,562 546.7,570 L546.7,665 Q546.7,673 554.7,673 L607.3,673 Q612.3,673 612.3,678 L612.3,683" marker-end="url(#ah)"/>
+<path class="edge" d="M2107.7,957 L2107.7,962 Q2107.7,967 2102.7,967 L1688.7,967 Q1680.7,967 1680.7,975 L1681,1374 Q1681,1382 1681,1390 L1681,1728 Q1681,1736 1673,1736 L1386,1736 Q1378,1736 1378,1744 L1378,1777.2" marker-end="url(#ah)"/>
+<path class="edge" d="M2175.7,957 L2176,1374 Q2176,1382 2176,1390 L2176,1394 Q2176,1402 2168,1402 L2094,1402 Q2086,1402 2086,1410 L2086,1728 Q2086,1736 2094,1736 L2437,1736 Q2445,1736 2445,1744 L2445,1770" marker-end="url(#ah)"/>
+<path class="edge" d="M1355,1817.2 L1355,1924" marker-end="url(#ah)"/>
+<path class="edge" d="M1355,1980 L1355,2114" marker-end="url(#ah)"/>
+<path class="edge" d="M1355,2170 L1355,2270" marker-end="url(#ah)"/>
+<path class="edge" d="M1355,2326 L1355,2370" marker-end="url(#ah)"/>
+<path class="edge" d="M1355,2426 L1355,2470" marker-end="url(#ah)"/>
+<path class="edge" d="M1308,2562 L1308,2574 Q1308,2582 1300,2582 L529,2582 Q521,2582 521,2590 L521,2648.7" marker-end="url(#ah)"/>
+<path class="edge" d="M492,2724.7 L492,2758 Q492,2766 484,2766 L134,2766 Q126,2766 126,2774 L126,2904" marker-end="url(#ah)"/>
+<path class="edge" d="M550,2724.7 L550,2904" marker-end="url(#ah)"/>
+<path class="edge" d="M1402,2562 L1402,2606" marker-end="url(#ah)"/>
+<path class="edge" d="M1445,2746 L1445,2758 Q1445,2766 1453,2766 L2563,2766 Q2571,2766 2571,2774 L2571,2904" marker-end="url(#ah)"/>
+<path class="edge" d="M1359,2746 L1359,2772 Q1359,2780 1351,2780 L383,2780 Q375,2780 375,2788 L375,2904" marker-end="url(#ah)"/>
+<path class="edge" d="M313,2904 L313,2788 Q313,2780 305,2780 L155,2780 Q147,2780 147,2772 L147,112 Q147,104 155,104 L2465,104 Q2473,104 2473,96 L2473,84" marker-end="url(#ah)"/>
+<path class="edge" d="M2579,84 L2579,96 Q2579,104 2587,104 L2662,104 Q2670,104 2670,112 L2670,2876.5 Q2670,2880 2666.5,2880 L2666.5,2880 Q2663,2880 2663,2883.5 L2663,2904" marker-end="url(#ah)"/>
+<path class="edge" d="M2508,84 L2508,110 Q2508,118 2500,118 L2421,118 Q2413,118 2413,126 L2413,530 Q2413,538 2421,538 L2493,538 Q2501,538 2501,546 L2501,802.3" marker-end="url(#ah)"/>
+<path class="edge" d="M2544,84 L2544,202" marker-end="url(#ah)"/>
+<path class="edge" d="M2544,294 L2544,400" marker-end="url(#ah)"/>
+<path class="edge" d="M2544,456 L2544,530 Q2544,538 2552,538 L2567,538 Q2575,538 2575,546 L2575,802.3" marker-end="url(#ah)"/>
+<path class="edge" d="M2538,906.3 L2538,1394 Q2538,1402 2530,1402 L2359,1402 Q2351,1402 2351,1410 L2351,1436" marker-end="url(#ah)"/>
+<path class="edge" d="M2351,1512 L2351,1580" marker-end="url(#ah)"/>
+<path class="edge" d="M2313,1640 L2313,1664 Q2313,1672 2305,1672 L2052,1672 Q2044,1672 2044,1680 L2044,1742 Q2044,1750 2036,1750 L1433,1750 Q1425,1750 1425,1758 L1425,1777.2" marker-end="url(#ah)"/>
+<path class="edge" d="M2389,1640 L2389,1664 Q2389,1672 2397,1672 L2536,1672 Q2544,1672 2544,1680 L2544,1728 Q2544,1736 2536,1736 L2532,1736 Q2524,1736 2524,1744 L2524,1770" marker-end="url(#ah)"/>
+<path class="edge" d="M1691.7,871 L1692,1374 Q1692,1382 1692,1390 L1692,1394 Q1692,1402 1700,1402 L2057,1402 Q2065,1402 2065,1410 L2065,1742 Q2065,1750 2073,1750 L2398,1750 Q2406,1750 2406,1758 L2406,1770" marker-end="url(#ah)"/>
+<path class="edge" d="M2281.7,759 L2282,1374 Q2282,1382 2282,1390 L2282,1408 Q2282,1416 2290,1416 L2477,1416 Q2485,1416 2485,1424 L2485,1770" marker-end="url(#ah)"/>
+<path class="edge" d="M1287,294 L1287,306 Q1287,314 1279,314 L1077,314 Q1069,314 1069,322 L1069,338" marker-end="url(#ah)"/>
+<path class="edge" d="M1361,294 L1360.7,554 Q1360.7,562 1360.7,570 L1360.7,1301" marker-end="url(#ah)"/>
+<path class="edge" d="M2465,1846 L2465,1890" marker-end="url(#ah)"/>
+<path class="edge" d="M2465,2014 L2465,2058" marker-end="url(#ah)"/>
+<path class="edge" d="M2465,2226 L2465,2278" marker-end="url(#ah)"/>
+<path class="edge" d="M2498,2322 L2498,2338 Q2498,2346 2506,2346 L2721,2346 Q2729,2346 2729,2354 L2729,2992 Q2729,3000 2721,3000 L2635,3000 Q2627,3000 2627,3008 L2627,3025.3" marker-end="url(#ah)"/>
+<path class="edge" d="M2432,2322 L2432,2491.3" marker-end="url(#ah)"/>
+<path class="edge" d="M2467,2551.3 L2467,2574 Q2467,2582 2475,2582 L2609,2582 Q2617,2582 2617,2590 L2617,2904" marker-end="url(#ah)"/>
+<path class="edge" d="M2397,2551.3 L2397,2800" marker-end="url(#ah)"/>
+<path class="edge" d="M2360,2860 L2360,3024" marker-end="url(#ah)"/>
+<path class="edge" d="M2434,2860 L2434,2992 Q2434,3000 2442,3000 L2545,3000 Q2553,3000 2553,3008 L2553,3025.3" marker-end="url(#ah)"/>
+<path class="edge" d="M2590,3097.3 L2590,3144" marker-end="url(#ah)"/>
+<path class="edge" d="M2554,3248 L2554,3292" marker-end="url(#ah)"/>
+<path class="edge" d="M2626,3248 L2626,3260 Q2626,3268 2634,3268 L2794,3268 Q2802,3268 2802,3276 L2802,3332" marker-end="url(#ah)"/>
+<path class="edge" d="M2763,3412 L2763,3540" marker-end="url(#ah)"/>
+<path class="edge" d="M2841,3412 L2841,3508 Q2841,3516 2849,3516 L2937,3516 Q2945,3516 2945,3524 L2945,3540" marker-end="url(#ah)"/>
+<rect class="mask l1" x="1429.7" y="927" width="32" height="20" rx="3"/><text class="label" x="1445.7" y="940.2" text-anchor="middle">yes</text>
+<rect class="mask l1" x="1192.7" y="1071" width="52" height="20" rx="3"/><text class="label" x="1218.7" y="1084.2" text-anchor="middle">accept</text>
+<rect class="mask" x="790" y="1696" width="60" height="20" rx="3"/><text class="label" x="820" y="1709.2" text-anchor="middle">bounded</text>
+<rect class="mask" x="175" y="962" width="88" height="20" rx="3"/><text class="label" x="219" y="975.2" text-anchor="middle">tracked time</text>
+<rect class="mask" x="2093" y="1578" width="120" height="52" rx="3"/><text class="label" x="2153" y="1591.2" text-anchor="middle">unanswered chat</text><text class="label" x="2153" y="1607.2" text-anchor="middle">recovery,</text><text class="label" x="2153" y="1623.2" text-anchor="middle">one elected device</text>
+<rect class="mask" x="52" y="2820" width="68" height="20" rx="3"/><text class="label" x="86" y="2833.2" text-anchor="middle">into a slip</text>
+<rect class="mask" x="416" y="2812" width="128" height="36" rx="3"/><text class="label" x="480" y="2825.2" text-anchor="middle">out of one,</text><text class="label" x="480" y="2841.2" text-anchor="middle">or today's part done</text>
+<rect class="mask" x="2541" y="2820" width="24" height="20" rx="3"/><text class="label" x="2553" y="2833.2" text-anchor="middle">no</text>
+<rect class="mask" x="337" y="2820" width="32" height="20" rx="3"/><text class="label" x="353" y="2833.2" text-anchor="middle">yes</text>
+<rect class="mask" x="2677" y="1798" width="24" height="20" rx="3"/><text class="label" x="2689" y="1811.2" text-anchor="middle">no</text>
+<rect class="mask" x="2303" y="230" width="104" height="36" rx="3"/><text class="label" x="2355" y="243.2" text-anchor="middle">status, banner</text><text class="label" x="2355" y="259.2" text-anchor="middle">or daily briefing</text>
+<rect class="mask" x="2446" y="138" width="92" height="20" rx="3"/><text class="label" x="2492" y="151.2" text-anchor="middle">evidence only</text>
+<rect class="mask" x="2014" y="1696" width="24" height="20" rx="3"/><text class="label" x="2026" y="1709.2" text-anchor="middle">no</text>
+<rect class="mask" x="2506" y="1696" width="32" height="20" rx="3"/><text class="label" x="2522" y="1709.2" text-anchor="middle">yes</text>
+<rect class="mask" x="1199" y="338" width="156" height="180" rx="3"/><text class="label" x="1277" y="351.2" text-anchor="middle">goal measures check-in</text><text class="label" x="1277" y="367.2" text-anchor="middle">time or its</text><text class="label" x="1277" y="383.2" text-anchor="middle">check-ins are its</text><text class="label" x="1277" y="399.2" text-anchor="middle">substance:</text><text class="label" x="1277" y="415.2" text-anchor="middle">its goal row is an</text><text class="label" x="1277" y="431.2" text-anchor="middle">immediate token;</text><text class="label" x="1277" y="447.2" text-anchor="middle">a substance goal's</text><text class="label" x="1277" y="463.2" text-anchor="middle">Phase A refreshes</text><text class="label" x="1277" y="479.2" text-anchor="middle">the report even when no</text><text class="label" x="1277" y="495.2" text-anchor="middle">number moved</text><text class="label" x="1277" y="511.2" text-anchor="middle">(ADRs 0143, 0151)</text>
+<rect class="mask" x="2691" y="2666" width="32" height="20" rx="3"/><text class="label" x="2707" y="2679.2" text-anchor="middle">yes</text>
+<rect class="mask" x="2402" y="2388" width="24" height="20" rx="3"/><text class="label" x="2414" y="2401.2" text-anchor="middle">no</text>
+<rect class="mask" x="2587" y="2666" width="24" height="20" rx="3"/><text class="label" x="2599" y="2679.2" text-anchor="middle">no</text>
+<rect class="mask" x="2359" y="2666" width="32" height="20" rx="3"/><text class="label" x="2375" y="2679.2" text-anchor="middle">yes</text>
+<rect class="mask" x="2210" y="2916" width="144" height="52" rx="3"/><text class="label" x="2282" y="2929.2" text-anchor="middle">write or outbox failure</text><text class="label" x="2282" y="2945.2" text-anchor="middle">on a consumed</text><text class="label" x="2282" y="2961.2" text-anchor="middle">escalation</text>
+<rect class="mask" x="2441" y="2932" width="60" height="20" rx="3"/><text class="label" x="2471" y="2945.2" text-anchor="middle">success</text>
+<rect class="mask" x="2725" y="3476" width="32" height="20" rx="3"/><text class="label" x="2741" y="3489.2" text-anchor="middle">yes</text>
+<rect class="mask" x="2848" y="3476" width="24" height="20" rx="3"/><text class="label" x="2860" y="3489.2" text-anchor="middle">no</text>
+<rect class="node" x="1094.7" y="1209" width="228" height="72" rx="6"/><text class="name" x="1208.7" y="1232.8" text-anchor="middle">localUpdateStream signals</text><text class="sub" x="1208.7" y="1249.7" text-anchor="middle">leaf dataTypes, habitIds,</text><text class="sub" x="1208.7" y="1265.7" text-anchor="middle">measurable ids</text>
+<rect class="node" x="1246" y="1301" width="172" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="1332" y="1324.8" text-anchor="middle">WakeOrchestrator</text><text class="sub" x="1332" y="1341.7" text-anchor="middle">subscription match</text>
+<rect class="node" x="557.7" y="623" width="232" height="40" rx="6"/><text class="name" x="673.7" y="646.8" text-anchor="middle">local tracked-time mutation</text>
+<rect class="node" x="551" y="683" width="184" height="76" rx="6"/><text class="name" x="643" y="707.3" text-anchor="middle">advance report-stale</text><text class="name" x="643" y="726.3" text-anchor="middle">watermark</text><text class="sub" x="643" y="743.2" text-anchor="middle">no wake</text>
+<rect class="node" x="809.7" y="623" width="172" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="895.7" y="646.8" text-anchor="middle">syncUpdateStream</text>
+<rect class="node" x="775.7" y="701" width="240" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="895.7" y="724.8" text-anchor="middle">GoalSignalSyncDispatcher</text>
+<rect class="node" x="2079.7" y="789" width="192" height="108" rx="6"/><text class="name" x="2175.7" y="813.3" text-anchor="middle">cadence</text><text class="name" x="2175.7" y="832.3" text-anchor="middle">ScheduledWakeEntity</text><text class="sub" x="2175.7" y="849.2" text-anchor="middle">workspace goal-cadence,</text><text class="sub" x="2175.7" y="865.2" text-anchor="middle">daily at 06:00 local,</text><text class="sub" x="2175.7" y="881.2" text-anchor="middle">trigger token goal-cadence</text>
+<rect class="node" x="2039.7" y="917" width="204" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="2141.7" y="940.8" text-anchor="middle">ScheduledWakeManager</text>
+<rect class="node" x="1804.7" y="623" width="176" height="40" rx="6"/><text class="name" x="1892.7" y="646.8" text-anchor="middle">Goal chat composer</text>
+<rect class="node" x="1790.7" y="695" width="204" height="60" rx="6"/><text class="name" x="1892.7" y="719.3" text-anchor="middle">persist user message +</text><text class="name" x="1892.7" y="738.3" text-anchor="middle">payload</text>
+<rect class="node" x="1575.7" y="815" width="232" height="56" rx="6"/><text class="name" x="1691.7" y="838.8" text-anchor="middle">manual userMessage wake</text><text class="sub" x="1691.7" y="855.7" text-anchor="middle">message id trigger token</text>
+<rect class="node" x="1827.7" y="797" width="232" height="92" rx="6"/><text class="name" x="1943.7" y="821.3" text-anchor="middle">recovery record</text><text class="name" x="1943.7" y="840.3" text-anchor="middle">goal-chat:messageId</text><text class="sub" x="1943.7" y="857.2" text-anchor="middle">due in 30 min, lease-elected,</text><text class="sub" x="1943.7" y="873.2" text-anchor="middle">consumed by the answering wake</text>
+<path class="node" d="M1391.7,813 L1535.7,813 L1555.7,843 L1535.7,873 L1391.7,873 L1371.7,843 z"/><text class="name" x="1463.7" y="838.8" text-anchor="middle">explicit linked</text><text class="sub" x="1463.7" y="855.7" text-anchor="middle">measurable quantity?</text>
+<rect class="node" x="1373.7" y="977" width="180" height="56" rx="6"/><text class="name" x="1463.7" y="1000.8" text-anchor="middle">editable record offer</text><text class="sub" x="1463.7" y="1017.7" text-anchor="middle">accept rows or dismiss</text>
+<rect class="node" x="1142.7" y="1129" width="208" height="60" rx="6"/><text class="name" x="1246.7" y="1153.3" text-anchor="middle">existing</text><text class="name" x="1246.7" y="1172.3" text-anchor="middle">MeasurementEntry path</text>
+<rect class="node" x="1387.7" y="1053" width="212" height="56" rx="6"/><text class="name" x="1493.7" y="1076.8" text-anchor="middle">durable capture decision</text><text class="sub" x="1493.7" y="1093.7" text-anchor="middle">source message + entry ids</text>
+<rect class="node" x="331" y="623" width="176" height="40" rx="6"/><text class="name" x="419" y="646.8" text-anchor="middle">detail day reflection</text>
+<rect class="node" x="307" y="683" width="224" height="72" rx="6"/><text class="name" x="419" y="706.8" text-anchor="middle">append assessment action</text><text class="sub" x="419" y="723.7" text-anchor="middle">spec id + overall/per-dimension</text><text class="sub" x="419" y="739.7" text-anchor="middle">rating</text>
+<rect class="node" x="928.7" y="1053" width="172" height="56" rx="6"/><text class="name" x="1014.7" y="1076.8" text-anchor="middle">Goal detail day cell</text><text class="sub" x="1014.7" y="1093.7" text-anchor="middle">success or missed</text>
+<rect class="node" x="906.7" y="1131" width="216" height="56" rx="6"/><text class="name" x="1014.7" y="1154.8" text-anchor="middle">existing habit completion</text><text class="sub" x="1014.7" y="1171.7" text-anchor="middle">persistence path</text>
+<rect class="node" x="2209.7" y="607" width="144" height="56" rx="6"/><text class="name" x="2281.7" y="630.8" text-anchor="middle">Update now</text><text class="sub" x="2281.7" y="647.7" text-anchor="middle">goal-report-refresh</text>
+<rect class="node" x="2181.7" y="683" width="200" height="76" rx="6"/><text class="name" x="2281.7" y="707.3" text-anchor="middle">persist deterministic</text><text class="name" x="2281.7" y="726.3" text-anchor="middle">register</text><text class="sub" x="2281.7" y="743.2" text-anchor="middle">without duplicate escalation</text>
+<rect class="node focal" x="1239" y="1777.2" width="232" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="1355" y="1801" text-anchor="middle">GoalAgentPhaseA.execute</text>
+<path class="node" d="M756,1556 L956,1556 L976,1604 L956,1652 L756,1652 L736,1604 z"/><text class="name" x="856" y="1582.3" text-anchor="middle">bounded signal — incl. the</text><text class="name" x="856" y="1601.3" text-anchor="middle">goal row</text><text class="sub" x="856" y="1618.2" text-anchor="middle">of a check-in-time goal — or</text><text class="sub" x="856" y="1634.2" text-anchor="middle">tracked-time mutation?</text>
+<rect class="node focal" x="2367" y="1770" width="196" height="76" rx="6"/><text class="name" x="2465" y="1794.3" text-anchor="middle">GoalAgentWorkflow —</text><text class="name" x="2465" y="1813.3" text-anchor="middle">Phase B</text><text class="sub" x="2465" y="1830.2" text-anchor="middle">same derivation as Phase A</text>
+<rect class="node" x="1241" y="1924" width="228" height="56" rx="6"/><text class="name" x="1355" y="1947.8" text-anchor="middle">spec head → active version</text><text class="sub" x="1355" y="1964.7" text-anchor="middle">no head = clean no-op</text>
+<rect class="node" x="1277" y="2114" width="156" height="56" rx="6"/><text class="name" x="1355" y="2137.8" text-anchor="middle">re-arm cadence</text><text class="sub" x="1355" y="2154.7" text-anchor="middle">recurrence by re-arm</text>
+<rect class="node" x="1255" y="2270" width="200" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="1355" y="2293.8" text-anchor="middle">GoalSignalReader</text><text class="sub" x="1355" y="2310.7" text-anchor="middle">journal → GoalSignalWindow</text>
+<rect class="node" x="1249" y="2370" width="212" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="1355" y="2393.8" text-anchor="middle">GoalProgressEvaluator</text><text class="sub" x="1355" y="2410.7" text-anchor="middle">+ GoalTrackPolicy</text>
+<rect class="node" x="1213" y="2470" width="284" height="92" rx="6"/><text class="name" x="1355" y="2494.3" text-anchor="middle">upsert goalProgress</text><text class="name" x="1355" y="2513.3" text-anchor="middle">register</text><text class="sub mono" style="font-size:11px" x="1355" y="2530.2" text-anchor="middle">goal_progress:agent:evaluation-day</text><text class="sub" x="1355" y="2546.2" text-anchor="middle">recompute, never accumulate</text>
+<path class="node" d="M453,2648.7 L589,2648.7 L609,2686.7 L589,2724.7 L453,2724.7 L433,2686.7 z"/><text class="name" x="521" y="2674.5" text-anchor="middle">persisted status</text><text class="sub" x="521" y="2691.4" text-anchor="middle">transition, or</text><text class="sub" x="521" y="2707.4" text-anchor="middle">today's part done?</text>
+<rect class="node" x="24" y="2904" width="204" height="72" rx="6"/><text class="name mono" style="font-size:13px" x="126" y="2927.8" text-anchor="middle">GoalOffTrackSink.arm</text><text class="sub" x="126" y="2944.7" text-anchor="middle">after the transaction — one</text><text class="sub" x="126" y="2960.7" text-anchor="middle">alert per slip, next 09:00</text>
+<rect class="node" x="460" y="2904" width="180" height="76" rx="6"/><text class="name mono" style="font-size:13px" x="550" y="2928.3" text-anchor="middle">GoalOffTrackSink.</text><text class="name mono" style="font-size:13px" x="550" y="2947.3" text-anchor="middle">clearFor</text><text class="sub" x="550" y="2964.2" text-anchor="middle">retracts the open alert</text>
+<path class="node" d="M1294,2606 L1510,2606 L1530,2676 L1510,2746 L1294,2746 L1274,2676 z"/><text class="name" x="1402" y="2631.8" text-anchor="middle">a status the standing report</text><text class="sub" x="1402" y="2648.7" text-anchor="middle">does not state, a register change,</text><text class="sub" x="1402" y="2664.7" text-anchor="middle">eligible banner expiry, a write to</text><text class="sub" x="1402" y="2680.7" text-anchor="middle">the goal row of a check-in-time</text><text class="sub" x="1402" y="2696.7" text-anchor="middle">goal,</text><text class="sub" x="1402" y="2712.7" text-anchor="middle">or the cadence tick with no report</text><text class="sub" x="1402" y="2728.7" text-anchor="middle">for the day — the daily briefing?</text>
+<rect class="node" x="2525" y="2904" width="184" height="40" rx="6"/><text class="name" x="2617" y="2927.8" text-anchor="middle">return — the €0 no-op</text>
+<rect class="node" x="252" y="2904" width="184" height="60" rx="6"/><text class="name" x="344" y="2928.3" text-anchor="middle">advance report-stale</text><text class="name" x="344" y="2947.3" text-anchor="middle">watermark</text>
+<path class="node" d="M2458,24 L2594,24 L2614,54 L2594,84 L2458,84 L2438,54 z"/><text class="name" x="2526" y="49.8" text-anchor="middle">automatic report</text><text class="sub" x="2526" y="66.7" text-anchor="middle">updates enabled?</text>
+<rect class="node" x="2426" y="802.3" width="224" height="104" rx="6"/><text class="name" x="2538" y="826.1" text-anchor="middle">arm escalation wake</text><text class="sub mono" style="font-size:11px" x="2538" y="843" text-anchor="middle">goal-escalation:periodKey,</text><text class="sub" x="2538" y="859" text-anchor="middle">period-derived UTC deadline,</text><text class="sub" x="2538" y="875" text-anchor="middle">lease-elected, same txn</text><text class="sub" x="2538" y="891" text-anchor="middle">as the register</text>
+<rect class="node" x="2438" y="202" width="212" height="92" rx="6"/><text class="name" x="2544" y="226.3" text-anchor="middle">local goal-report-refresh</text><text class="name" x="2544" y="245.3" text-anchor="middle">job</text><text class="sub" x="2544" y="262.2" text-anchor="middle">120-second visible countdown</text><text class="sub" x="2544" y="278.2" text-anchor="middle">first deadline wins</text>
+<rect class="node" x="2458" y="400" width="172" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="2544" y="423.8" text-anchor="middle">GoalAgentPhaseA</text><text class="sub" x="2544" y="440.7" text-anchor="middle">deferred refresh trigger</text>
+<rect class="node" x="2241" y="1436" width="220" height="76" rx="6"/><text class="name" x="2351" y="1460.3" text-anchor="middle">nudge</text><text class="name" x="2351" y="1479.3" text-anchor="middle">ScheduledWakeManager</text><text class="sub" x="2351" y="1496.2" text-anchor="middle">requestCheck on arming device</text>
+<path class="node" d="M2257,1580 L2445,1580 L2465,1610 L2445,1640 L2257,1640 L2237,1610 z"/><text class="name" x="2351" y="1605.8" text-anchor="middle">escalation trigger token</text><text class="sub" x="2351" y="1622.7" text-anchor="middle">on the wake?</text>
+<rect class="node" x="1212" y="238" width="224" height="56" rx="6"/><text class="name" x="1324" y="261.8" text-anchor="middle">check-in linked to the goal</text><text class="sub" x="1324" y="278.7" text-anchor="middle">JournalAudio / JournalEntry</text>
+<rect class="node" x="963" y="338" width="212" height="88" rx="6"/><text class="name" x="1069" y="361.8" text-anchor="middle">mark report stale</text><text class="sub" x="1069" y="378.7" text-anchor="middle">GoalCheckInNotifier — a wake</text><text class="sub" x="1069" y="394.7" text-anchor="middle">only</text><text class="sub" x="1069" y="410.7" text-anchor="middle">for a substance goal, below</text>
+<rect class="node" x="2355" y="1890" width="220" height="124" rx="6"/><text class="name" x="2465" y="1914.3" text-anchor="middle">automatic report wake</text><text class="name" x="2465" y="1933.3" text-anchor="middle">only:</text><text class="sub" x="2465" y="1950.2" text-anchor="middle">compact pending check-ins</text><text class="sub" x="2465" y="1966.2" text-anchor="middle">minimal reasoning, ≤500 output</text><text class="sub" x="2465" y="1982.2" text-anchor="middle">tokens,</text><text class="sub" x="2465" y="1998.2" text-anchor="middle">keyed by agentId+entryId</text>
+<rect class="node" x="2351" y="2058" width="228" height="168" rx="6"/><text class="name mono" style="font-size:13px" x="2465" y="2081.8" text-anchor="middle">GoalFactsRenderer</text><text class="sub" x="2465" y="2098.7" text-anchor="middle">JSON fence: language, goal,</text><text class="sub" x="2465" y="2114.7" text-anchor="middle">charter, evaluation,</text><text class="sub" x="2465" y="2130.7" text-anchor="middle">reporting, ads, personaTone,</text><text class="sub" x="2465" y="2146.7" text-anchor="middle">recent dialogue + userVoice, new</text><text class="sub" x="2465" y="2162.7" text-anchor="middle">check-ins marked</text><text class="sub" x="2465" y="2178.7" text-anchor="middle">sinceLastReport</text><text class="sub" x="2465" y="2194.7" text-anchor="middle">target ≤6k tokens, never</text><text class="sub" x="2465" y="2210.7" text-anchor="middle">transcripts</text>
+<path class="node" d="M2387,2278 L2543,2278 L2563,2300 L2543,2322 L2387,2322 L2367,2300 z"/><text class="name" x="2465" y="2303.8" text-anchor="middle">Existing chat turn?</text>
+<rect class="node" x="2478" y="3025.3" width="224" height="72" rx="6"/><text class="name" x="2590" y="3049.1" text-anchor="middle">one bounded conversation</text><text class="sub" x="2590" y="3066" text-anchor="middle">explicit setup, Settings fallback,</text><text class="sub" x="2590" y="3082" text-anchor="middle">temperature 0, 10-tool contract</text>
+<path class="node" d="M2346,2491.3 L2518,2491.3 L2538,2521.3 L2518,2551.3 L2346,2551.3 L2326,2521.3 z"/><text class="name" x="2432" y="2517.1" text-anchor="middle">Spec still valid inside</text><text class="sub" x="2432" y="2534" text-anchor="middle">the input transaction?</text>
+<rect class="node" x="2287" y="2800" width="220" height="60" rx="6"/><text class="name" x="2397" y="2824.3" text-anchor="middle">Save FACTS payload and</text><text class="name" x="2397" y="2843.3" text-anchor="middle">system message together</text>
+<rect class="node" x="2266" y="3024" width="188" height="76" rx="6"/><text class="name" x="2360" y="3048.3" text-anchor="middle">Try to re-arm the</text><text class="name" x="2360" y="3067.3" text-anchor="middle">escalation</text><text class="sub" x="2360" y="3084.2" text-anchor="middle">Log any scheduling failure</text>
+<rect class="node" x="2482" y="3144" width="216" height="104" rx="6"/><text class="name" x="2590" y="3167.8" text-anchor="middle">one transaction:</text><text class="sub" x="2590" y="3184.7" text-anchor="middle">report+head, goalNudge writes,</text><text class="sub" x="2590" y="3200.7" text-anchor="middle">observations, revision</text><text class="sub" x="2590" y="3216.7" text-anchor="middle">ChangeSet,</text><text class="sub" x="2590" y="3232.7" text-anchor="middle">visible reply_to_user carrier</text>
+<rect class="node" x="2446" y="3292" width="216" height="140" rx="6"/><text class="name" x="2554" y="3316.3" text-anchor="middle">AgentAlertCopy.restate —</text><text class="name" x="2554" y="3335.3" text-anchor="middle">after the txn,</text><text class="sub" x="2554" y="3352.2" text-anchor="middle">only for a banner this wake</text><text class="sub" x="2554" y="3368.2" text-anchor="middle">created:</text><text class="sub" x="2554" y="3384.2" text-anchor="middle">the armed alert in the banner's</text><text class="sub" x="2554" y="3400.2" text-anchor="middle">words,</text><text class="sub" x="2554" y="3416.2" text-anchor="middle">opt-in, ADR 0074</text>
+<path class="node" d="M2706,3332 L2898,3332 L2918,3372 L2898,3412 L2706,3412 L2686,3372 z"/><text class="name" x="2802" y="3358.3" text-anchor="middle">current report head</text><text class="name" x="2802" y="3377.3" text-anchor="middle">advanced</text><text class="sub" x="2802" y="3394.2" text-anchor="middle">and no watched timer active?</text>
+<rect class="node" x="2683" y="3540" width="160" height="60" rx="6"/><text class="name" x="2763" y="3564.3" text-anchor="middle">clear report-stale</text><text class="name" x="2763" y="3583.3" text-anchor="middle">watermark</text>
+<rect class="node" x="2867" y="3540" width="156" height="40" rx="6"/><text class="name" x="2945" y="3563.8" text-anchor="middle">keep report stale</text>
+</svg>

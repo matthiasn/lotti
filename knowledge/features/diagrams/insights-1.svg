@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1064 828" width="1064" height="828" role="img" aria-labelledby="insights-1-title insights-1-desc" data-source-hash="5f86afa96f158bc9">
+<title id="insights-1-title">insights</title>
+<desc id="insights-1-desc">Flowchart covering journal table, InsightsRepository, UpdateNotifications, insightsBucketsProvider, TimeAnalysisPage, InsightsRangeController and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="1064" height="828" rx="10"/>
+<path class="edge" d="M174,64 L174,204" marker-end="url(#ah)"/>
+<path class="edge" d="M390,244 L390,256 Q390,264 382,264 L260,264 Q252,264 252,272 L252,288" marker-end="url(#ah)"/>
+<path class="edge" d="M174,244 L174,288" marker-end="url(#ah)"/>
+<path class="edge" d="M213,392 L213,504 Q213,512 221,512 L311,512 Q319,512 319,520 L319,546" marker-end="url(#ah)"/>
+<path class="edge" d="M354,492 L354,546" marker-end="url(#ah)"/>
+<path class="edge" d="M485,392 L485,404 Q485,412 477,412 L362,412 Q354,412 354,420 L354,436" marker-end="url(#ah)"/>
+<path class="edge" d="M634,492 L634,504 Q634,512 626,512 L396,512 Q388,512 388,520 L388,546" marker-end="url(#ah)"/>
+<path class="edge" d="M918,492 L918,518 Q918,526 910,526 L431,526 Q423,526 423,534 L423,546" marker-end="url(#ah)"/>
+<path class="edge" d="M371,586 L371,742" marker-end="url(#ah)"/>
+<rect class="mask" x="24" y="108" width="144" height="52" rx="3"/><text class="label mono" style="font-size:11px" x="96" y="121.2" text-anchor="middle">insightsTimeRows()</text><text class="label" x="96" y="137.2" text-anchor="middle">slim 3-column query,</text><text class="label" x="96" y="153.2" text-anchor="middle">no serialized blob</text>
+<rect class="mask" x="51" y="446" width="156" height="36" rx="3"/><text class="label" x="129" y="459.2" text-anchor="middle">current + previousPeriod</text><text class="label" x="129" y="475.2" text-anchor="middle">window</text>
+<rect class="mask" x="249" y="630" width="116" height="68" rx="3"/><text class="label" x="307" y="643.2" text-anchor="middle">pure functions:</text><text class="label" x="307" y="659.2" text-anchor="middle">buildChartData ·</text><text class="label" x="307" y="675.2" text-anchor="middle">buildTableRows ·</text><text class="label" x="307" y="691.2" text-anchor="middle">buildKpis</text>
+<rect class="node store" x="112" y="24" width="124" height="40" rx="6"/><line class="edge" x1="112" y1="30" x2="236" y2="30" style="stroke-width:1"/><text class="name" x="174" y="47.8" text-anchor="middle">journal table</text>
+<rect class="node" x="80" y="204" width="188" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="174" y="227.8" text-anchor="middle">InsightsRepository</text>
+<rect class="node" x="292" y="204" width="196" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="390" y="227.8" text-anchor="middle">UpdateNotifications</text>
+<rect class="node focal" x="97" y="288" width="232" height="104" rx="6"/><text class="name mono" style="font-size:13px" x="213" y="311.8" text-anchor="middle">insightsBucketsProvider</text><text class="sub mono" style="font-size:11px" x="213" y="328.7" text-anchor="middle">StreamProvider.autoDispose.</text><text class="sub mono" style="font-size:11px" x="213" y="344.7" text-anchor="middle">family(InsightsWindow)</text><text class="sub" x="213" y="360.7" text-anchor="middle">notificationDrivenItemStream +</text><text class="sub" x="213" y="376.7" text-anchor="middle">cacheFor</text>
+<rect class="node" x="285" y="546" width="172" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="371" y="569.8" text-anchor="middle">TimeAnalysisPage</text>
+<rect class="node" x="238" y="436" width="232" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="354" y="459.8" text-anchor="middle">InsightsRangeController</text><text class="sub" x="354" y="476.7" text-anchor="middle">period stepper, clock-injected</text>
+<rect class="node" x="353" y="352" width="264" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="485" y="375.8" text-anchor="middle">firstDayOfWeekIndexProvider</text>
+<rect class="node" x="494" y="452" width="280" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="634" y="475.8" text-anchor="middle">InsightsPreferencesController</text>
+<rect class="node" x="798" y="452" width="240" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="918" y="475.8" text-anchor="middle">categoriesStreamProvider</text>
+<rect class="node" x="271" y="742" width="200" height="60" rx="6"/><text class="name" x="371" y="766.3" text-anchor="middle">KPI row · chart card ·</text><text class="name" x="371" y="785.3" text-anchor="middle">table</text>
+</svg>

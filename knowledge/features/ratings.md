@@ -22,8 +22,14 @@ Ratings attach a structured judgment to another entry **without baking the
 question set into the UI**. The shipped catalog is session-focused, but the model
 is generic over `(targetId, catalogId)`.
 
+![ratings](diagrams/ratings-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Controller"]}
   Time["DurationWidget / TimeService stream"] --> SessionEnded["SessionEndedController"]
   SessionEnded --> Pulse["PulsatingRateButton"]
   Menu["ModernRateSessionItem"] --> Modal["RatingModal"]
@@ -37,6 +43,8 @@ flowchart TD
   Db --> Summary["RatingSummary"]
   Summary --> Modal
 ```
+
+</details>
 
 Small, but it crosses more boundaries than it looks: the prompt comes from the
 timer flow, the editor is catalog-driven, persistence is journal-backed, and

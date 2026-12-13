@@ -124,8 +124,14 @@ character count, and trigger/retain token budgets, without memory content.
 
 ## Capture
 
+![Capture](diagrams/memory-and-compaction-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Folding"]}
   [*] --> Idle
   Idle --> Capturing: wake reads user content
   Capturing --> Capturing: per source — dedupe payload by contentDigest, append messagePayload link, retract vanished sources
@@ -134,6 +140,8 @@ stateDiagram-v2
   Compacting --> Idle: append summary checkpoint with cutoff = last folded event
   Folding --> Idle: tail within trigger
 ```
+
+</details>
 
 Each wake snapshots the user-content sources it read — one per linked journal
 entry, **rendered text only**. An audio entry contributes its transcript, an
@@ -265,14 +273,22 @@ A checkpoint's text is not one running summary but **sections** (ADR 0174,
 `lib/features/agents/projection/summary_sections.dart`): frozen ones, oldest
 first, and one open section.
 
+![The summary is sections](diagrams/memory-and-compaction-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Frozen"]}
     [*] --> Open: first fold writes it from the folded entries
     Open --> Open: a later fold rewrites it with the next entries
     Open --> Frozen: past 600 words — stamped with the days its entries entered the log
     Frozen --> Frozen: carried to the next checkpoint by code, never rewritten
     Frozen --> [*]: checkpoint invalidated by a late arrival — rebuilt from the log
 ```
+
+</details>
 
 - **Oversized entries** pass through `summaryBatches` in both section
   folding and direct summarization. Ordered parts keep the original ID
@@ -468,8 +484,14 @@ child whose edge is still in flight makes its parent look like a head).
 Re-chaining a synced log would reuse `msgprev-<id>`
 ids with new parents, and with clocks apart close a cycle.
 
+![Fork healing](diagrams/memory-and-compaction-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Forked"]}
   [*] --> SingleHead
   SingleHead --> Forked: two devices append off the same head before either has seen the other's message (or its edge)
   Forked --> Forked: local view still settling (a dangling parent, a message ahead of its own edge, a join missing edges to heads) — defer
@@ -477,6 +499,8 @@ stateDiagram-v2
   Joining --> SingleHead: appendJoin (messagePrev → all heads), recentHeadMessageId becomes joinId, prefix re-warms
   Joining --> SingleHead: peer emitted the same joinId concurrently → set-union merges to one node
 ```
+
+</details>
 
 `ForkHealer.maybeHealFork` folds the agent's full log at wake start, and
 `planJoin` emits a **join-by-continuation** node when there are two or more heads

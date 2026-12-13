@@ -37,8 +37,14 @@ sources:
 ADR 0042 gives tasks typed `blocks` links. This concept covers how the day-agent
 planning surfaces consume that substrate, per ADR 0043.
 
+![dependency aware planning](diagrams/dependency-aware-planning-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["DR"]}
   BL["blocks edges (linked_entries)"] --> DR["TaskDependencyResolver<br/>links + blocker statuses"]
   DR --> Corpus["DayAgentCorpusService<br/>blockedBy annotation<br/>renders inside capture only"]
   DR --> Decided["DecidedTaskRef<br/>status + blockedBy<br/>every drafting wake"]
@@ -47,6 +53,8 @@ flowchart LR
   Decided --> Prompt
   Rules --> Prompt
 ```
+
+</details>
 
 # The resolver
 

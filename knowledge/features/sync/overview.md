@@ -74,8 +74,14 @@ coverage, and asks peers for counters it never received.
 
 # Runtime shape
 
+![Runtime shape](diagrams/overview-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Outbox","Worker"]}
   Local["Local repositories and services"] --> Outbox["OutboxService"]
   Outbox --> Sender["MatrixService.sendMatrixMsg()"]
   Sender --> Room["Encrypted Matrix room"]
@@ -94,6 +100,8 @@ flowchart LR
   BackfillReq --> Outbox
   BackfillResp --> Outbox
 ```
+
+</details>
 
 The default bootstrap in `lib/get_it.dart` wires `MatrixService`,
 `OutboxService`, `SyncEventProcessor`, `SyncSequenceLogService`,
@@ -172,6 +180,11 @@ name, email or payment detail: the keystore record
 entitlement id and secret, a client-generated claim secret, the last checkout
 session id and any rotation proof still owed to the service.
 
+![Paid sync: web checkout and signed bundles](diagrams/overview-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant App as SyncSubscriptionController
@@ -191,8 +204,16 @@ sequenceDiagram
   App->>API: room state com.lotti.sync.provisioning.rotation, then confirm-rotation
 ```
 
+</details>
+
+![Paid sync: web checkout and signed bundles](diagrams/overview-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Done"]}
   [*] --> Idle
   Idle --> Opening: subscribe(plan)
   Opening --> AwaitingPayment: browser opened
@@ -207,6 +228,8 @@ stateDiagram-v2
   CheckoutExpired --> Opening: subscribe(plan)
   Failed --> Opening: subscribe(plan)
 ```
+
+</details>
 
 Rules the code keeps:
 
@@ -300,8 +323,14 @@ handover code. The entry is reachable from a quiet link under *Set up sync* and
 from the first-device card on the pairing-code page; both are absent off
 Linux, and so is the page.
 
+![Pairing a new device](diagrams/overview-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Paired"]}
   direction LR
   state "Existing device" as Existing {
     [*] --> Roster: Settings → Sync
@@ -345,6 +374,8 @@ stateDiagram-v2
   }
   ShowingCode --> Scanning: QR is scanned
 ```
+
+</details>
 
 Five properties are deliberate:
 
@@ -595,6 +626,11 @@ open a ceremony. The launcher, the lock, the `IncomingVerificationWrapper`
 and two devices doing all of this at each other are model-checked in
 [`VerificationLaunch.tla`](../../../specs/tla/VerificationLaunch.tla).
 
+![Pairing a new device](diagrams/overview-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant A as Device A (smaller identity)
@@ -607,6 +643,8 @@ sequenceDiagram
   B->>A: ready for A's request, inside B's open sheet
   A-->>B: emoji on both sheets
 ```
+
+</details>
 
 Six details there are load-bearing, each fixing a way the ceremony could
 reach the wrong device or none at all:
@@ -767,8 +805,14 @@ clean it up:
   clear the warning while the exclusion persists. Display order: excluded
   devices first, then the current device, then recency.
 
+  ![Device management](diagrams/overview-6.svg)
+
+  <details>
+  <summary>Mermaid source</summary>
+
   ```mermaid
   stateDiagram-v2
+    %% draw: {"focal":["Trusted"]}
     [*] --> Excluded: unverified, receives no megolm keys, cannot read new entries
     Excluded --> Verifying: user starts SAS verification (own on-server or legacy foreign device)
     Verifying --> Excluded: cancelled, refused, or times out
@@ -783,6 +827,8 @@ clean it up:
     ConvergesLater --> Trusted: a later sync prunes the cached keys
     Trusted --> [*]
   ```
+
+  </details>
 - **Deletion recovery sequence.** `MatrixServiceOps.deleteDeviceById()` runs,
   in order: cancel any in-flight emoji verification against the device (a
   dead peer can never answer), delete the session on the homeserver

@@ -1149,8 +1149,14 @@ The logic lives once, in `time_pickers/time_wheel_rollover.dart`:
   whole-time report — synchronously (wrap first → the stale minute). The owner
   records minute and hour, then moves the hour column.
 
+![Time drums are one clock](diagrams/component-contracts-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Animating"]}
     [*] --> Idle
     Idle --> Animating: neighbour wrapped (animateToIndex)
     Animating --> Animating: another wrap (chains from the pending target)
@@ -1159,6 +1165,8 @@ stateDiagram-v2
     Animating --> Idle: keyboard or screen-reader step (reports the step)
     Idle --> Idle: reduced motion (jumps, reports at once)
 ```
+
+</details>
 
 While `Animating`, rows the drum passes are shown but not reported; a
 generation counter keeps an interrupted animation's completion from clearing a

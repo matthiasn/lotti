@@ -132,8 +132,14 @@ recorded as failed with the time it really ran — reports each provider turn
 (time to first chunk, duration, prompt/completion/reasoning tokens), and the
 strategy's tool dispatch is wrapped in `traceTool`.
 
+![The wake trace](diagrams/wake-prompt-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["callingModel"]}
   [*] --> preparingContext: day resolved
   preparingContext --> compactingMemory: profile and model resolved
   compactingMemory --> assemblingPrompt: log folded and assembled
@@ -152,6 +158,8 @@ stateDiagram-v2
   completed --> [*]
   failed --> [*]
 ```
+
+</details>
 
 Each change is published to `DayAgentWakeProgressBus`, an in-memory,
 device-local fan-out keyed by day id that the drafting screen reads. Nothing in
@@ -202,6 +210,11 @@ and provider prefix-cache reuse. `DayAgentContextBuilder` appends them in exactl
 this order, and a section with no content is **omitted rather than reordered or
 emitted empty** — so the bands below always nest the same way:
 
+![Ordering is stable → volatile](diagrams/wake-prompt-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
   subgraph Prefix["Byte-stable prefix — reusable across every wake in the day"]
@@ -236,6 +249,8 @@ flowchart TD
   A6 --> B1 --> C1
   C6 --> D1
 ```
+
+</details>
 
 Read top to bottom, each band is more volatile than the one above it, and the
 cost of a cache miss falls as you descend — which is the whole reason for the

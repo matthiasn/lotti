@@ -46,8 +46,14 @@ the transcript's opening line. **Generation** lives on the AI side — see
 the persisted summary and rendering its tiers belongs to the journal UI
 (`audioSummaryOneLiner`, `AiResponseSummary`), not to speech.
 
+![overview](diagrams/overview-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Session"]}
   User["User"] --> RecordingUI["Recording strip and tray / check-in InlineRecorder"]
   User --> PlaybackUI["AudioPlayerWidget"]
   User --> TranscriptUI["SpeechModalContent"]
@@ -75,6 +81,8 @@ flowchart LR
   Persist --> JournalAudio["JournalAudio"]
   Attribution --> JournalAudio
 ```
+
+</details>
 
 # Recording
 
@@ -119,8 +127,14 @@ recorder reports a sample.
 
 ## `record()` is a toggle
 
+![record() is a toggle](diagrams/overview-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Recording"]}
   [*] --> Stopped
   Stopped --> Recording: record() starts a file recording
   Recording --> Paused: pause()
@@ -130,6 +144,8 @@ stateDiagram-v2
   Paused --> Stopped: stop()
   Paused --> Stopped: cancel() discards (no entry)
 ```
+
+</details>
 
 If paused it resumes; if already recording it stops and saves; otherwise it
 starts a new recording.
@@ -253,8 +269,14 @@ player exists and what it has loaded. They are not `AudioPlayerStatus`
 (`initializing`, `playing`, `paused`, `stopped`), which `AudioPlayerState`
 tracks separately and which the UI reads for its play/pause glyph.
 
+![One player, one queue](diagrams/overview-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Playing"]}
   [*] --> NoPlayer: build()
   NoPlayer --> Opening: playAudioNote / setAudioNote — _ensurePlayer + open
   Opening --> Loaded: open completed, generation unchanged
@@ -266,6 +288,8 @@ stateDiagram-v2
   Loaded --> Opening: playAudioNote(other note)
   NoPlayer --> Opening: play() reopens state.audioNote
 ```
+
+</details>
 
 Waveforms are extracted by `AudioWaveformService` and exposed through
 `audioWaveformProvider`, which caches them so scrubbing does not re-analyse the

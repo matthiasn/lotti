@@ -1,0 +1,128 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 836 1452" width="836" height="1452" role="img" aria-labelledby="backup-and-restore-2-title backup-and-restore-2-desc" data-source-hash="75daf886f0c854bc">
+<title id="backup-and-restore-2-title">Verified quiesced staging</title>
+<desc id="backup-and-restore-2-desc">State machine covering BoundaryCheck, Inventory, Copying, SourceRecheck, ManifestWrite, StageVerification and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="836" height="1452" rx="10"/>
+<path class="edge" d="M643,40 L643,84" marker-end="url(#ah)"/>
+<path class="edge" d="M619,124 L619,136 Q619,144 611,144 L601,144 Q593,144 593,152 L593,248" marker-end="url(#ah)"/>
+<path class="edge" d="M575,288 L575,300 Q575,308 567,308 L472,308 Q464,308 464,316 L464,428" marker-end="url(#ah)"/>
+<path class="edge" d="M449,468 L449,480 Q449,488 441,488 L264,488 Q256,488 256,496 L256,592" marker-end="url(#ah)"/>
+<path class="edge" d="M232,632 L232,778" marker-end="url(#ah)"/>
+<path class="edge" d="M232,818 L232,836 Q232,844 224,844 L222,844 Q214,844 214,852 L214,868" marker-end="url(#ah)"/>
+<path class="edge" d="M184,908 L184,1033.5 Q184,1040 190.5,1040 L190.5,1040 Q197,1040 197,1046.5 L197,1064" marker-end="url(#ah)"/>
+<path class="edge" d="M166,1104 L166,1322" marker-end="url(#ah)"/>
+<path class="edge" d="M166,1362 L166,1406" marker-end="url(#ah)"/>
+<path class="edge" d="M667,124 L667,1210 Q667,1218 659,1218 L514,1218 Q506,1218 506,1226 L506,1238" marker-end="url(#ah)"/>
+<path class="edge" d="M611,288 L611,300 Q611,308 619,308 L638,308 Q646,308 646,316 L646,1196 Q646,1204 638,1204 L498,1204 Q490,1204 490,1212 L490,1238" marker-end="url(#ah)"/>
+<path class="edge" d="M479,468 L479,1201.5 Q479,1204 476.5,1204 L476.5,1204 Q474,1204 474,1206.5 L474,1238" marker-end="url(#ah)"/>
+<path class="edge" d="M280,632 L280,644 Q280,652 288,652 L316,652 Q324,652 324,660 L324,836 Q324,844 332,844 L450,844 Q458,844 458,852 L458,1238" marker-end="url(#ah)"/>
+<path class="edge" d="M244,908 L244,920 Q244,928 252,928 L429,928 Q437,928 437,936 L437,1201.5 Q437,1204 439.5,1204 L439.5,1204 Q442,1204 442,1206.5 L442,1238" marker-end="url(#ah)"/>
+<path class="edge" d="M228,1104 L228,1116 Q228,1124 236,1124 L408,1124 Q416,1124 416,1132 L416,1199 Q416,1204 421,1204 L421,1204 Q426,1204 426,1209 L426,1238" marker-end="url(#ah)"/>
+<path class="edge" d="M466,1278 L466,1322" marker-end="url(#ah)"/>
+<path class="edge" d="M466,1362 L466,1374 Q466,1382 458,1382 L180,1382 Q172,1382 172,1390 L172,1406" marker-end="url(#ah)"/>
+<rect class="mask" x="443" y="168" width="144" height="36" rx="3"/><text class="label" x="515" y="181.2" text-anchor="middle">source and staging are</text><text class="label" x="515" y="197.2" text-anchor="middle">disjoint</text>
+<rect class="mask" x="302" y="332" width="156" height="52" rx="3"/><text class="label" x="380" y="345.2" text-anchor="middle">required stores present</text><text class="label" x="380" y="361.2" text-anchor="middle">and known store shapes</text><text class="label" x="380" y="377.2" text-anchor="middle">match</text>
+<rect class="mask" x="118" y="512" width="132" height="36" rx="3"/><text class="label" x="184" y="525.2" text-anchor="middle">every file copied and</text><text class="label" x="184" y="541.2" text-anchor="middle">locally verified</text>
+<rect class="mask" x="90" y="684" width="136" height="36" rx="3"/><text class="label" x="158" y="697.2" text-anchor="middle">inventory and source</text><text class="label" x="158" y="713.2" text-anchor="middle">hashes unchanged</text>
+<rect class="mask" x="30" y="952" width="148" height="68" rx="3"/><text class="label" x="104" y="965.2" text-anchor="middle">manifest, real payload</text><text class="label" x="104" y="981.2" text-anchor="middle">directory,</text><text class="label" x="104" y="997.2" text-anchor="middle">checksums and SQLite</text><text class="label" x="104" y="1013.2" text-anchor="middle">schemas agree</text>
+<rect class="mask" x="24" y="1148" width="136" height="36" rx="3"/><text class="label" x="92" y="1161.2" text-anchor="middle">source inventory still</text><text class="label" x="92" y="1177.2" text-anchor="middle">unchanged</text>
+<rect class="mask" x="674" y="594" width="136" height="36" rx="3"/><text class="label" x="742" y="607.2" text-anchor="middle">invalid or overlapping</text><text class="label" x="742" y="623.2" text-anchor="middle">roots</text>
+<rect class="mask" x="500" y="676" width="140" height="52" rx="3"/><text class="label" x="570" y="689.2" text-anchor="middle">unsafe path, link,</text><text class="label" x="570" y="705.2" text-anchor="middle">companion or missing</text><text class="label" x="570" y="721.2" text-anchor="middle">required store</text>
+<rect class="mask" x="345" y="772" width="128" height="52" rx="3"/><text class="label" x="409" y="785.2" text-anchor="middle">source drift, copy</text><text class="label" x="409" y="801.2" text-anchor="middle">mismatch or invalid</text><text class="label" x="409" y="817.2" text-anchor="middle">SQLite</text>
+<rect class="mask" x="328" y="870" width="124" height="36" rx="3"/><text class="label" x="390" y="883.2" text-anchor="middle">inventory or source</text><text class="label" x="390" y="899.2" text-anchor="middle">digest drift</text>
+<rect class="mask" x="315" y="1066" width="116" height="36" rx="3"/><text class="label" x="373" y="1079.2" text-anchor="middle">staged content or</text><text class="label" x="373" y="1095.2" text-anchor="middle">manifest drift</text>
+<rect class="mask" x="258" y="1148" width="152" height="36" rx="3"/><text class="label" x="334" y="1161.2" text-anchor="middle">source inventory drift</text><text class="label" x="334" y="1177.2" text-anchor="middle">after digest verification</text>
+<circle class="dot" cx="643" cy="32" r="7"/>
+<rect class="node" x="571" y="84" width="144" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="643" y="107.8" text-anchor="middle">BoundaryCheck</text>
+<rect class="node" x="539" y="248" width="108" height="40" rx="6"/><text class="name" x="593" y="271.8" text-anchor="middle">Inventory</text>
+<rect class="node" x="418" y="428" width="92" height="40" rx="6"/><text class="name" x="464" y="451.8" text-anchor="middle">Copying</text>
+<rect class="node" x="184" y="592" width="144" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="256" y="615.8" text-anchor="middle">SourceRecheck</text>
+<rect class="node" x="160" y="778" width="144" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="232" y="801.8" text-anchor="middle">ManifestWrite</text>
+<rect class="node" x="124" y="868" width="180" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="214" y="891.8" text-anchor="middle">StageVerification</text>
+<rect class="node" x="103" y="1064" width="188" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="197" y="1087.8" text-anchor="middle">TerminalSourceScan</text>
+<rect class="node focal" x="114" y="1322" width="104" height="40" rx="6"/><text class="name" x="166" y="1345.8" text-anchor="middle">Published</text>
+<circle class="ring" cx="169" cy="1416" r="9"/><circle class="dot" cx="169" cy="1416" r="5"/>
+<rect class="node" x="410" y="1238" width="112" height="40" rx="6"/><text class="name" x="466" y="1261.8" text-anchor="middle">Failed</text>
+<rect class="node" x="390" y="1322" width="152" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="466" y="1345.8" text-anchor="middle">PartialRemoved</text>
+</svg>

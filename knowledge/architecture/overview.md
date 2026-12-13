@@ -51,6 +51,11 @@ Four properties shape nearly every design decision in the tree:
 
 # Layers
 
+![Layers](diagrams/overview-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
   subgraph UI["UI"]
@@ -77,6 +82,8 @@ flowchart TD
   Features --> Data
 ```
 
+</details>
+
 ## Intended dependency directions
 
 The arrows are the intended direction of imports: the shell and shared widgets
@@ -102,6 +109,11 @@ and common. The arrows forbid upward imports, not shortcuts downward.
 rank and holds every import in `lib/` to it; CI runs it in the analyze job, and
 `make layer_check` runs it locally:
 
+![What is enforced](diagrams/overview-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart BT
   Foundation["Foundation — lib/classes, database, logic, services, utils, providers, map<br/>imports no feature"]
@@ -114,6 +126,8 @@ flowchart BT
   Shell["Shell — lib/beamer, app_root, app_bootstrap, get_it*, main<br/>may import anything"]
   Foundation --> DS --> Low --> Agents --> Sync --> High --> Settings --> Shell
 ```
+
+</details>
 
 Read the arrows as "is imported by". The full order is the `featureOrder` list
 in the guard, bottom to top: a feature may import the features before it,

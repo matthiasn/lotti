@@ -1,0 +1,129 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1544 708" width="1544" height="708" role="img" aria-labelledby="overview-1-title overview-1-desc" data-source-hash="1cb3b773b2fe48a5">
+<title id="overview-1-title">overview</title>
+<desc id="overview-1-desc">Flowchart covering User, Recording strip and tray / check-in InlineRecorder, AudioPlayerWidget, SpeechModalContent, Editor context menu, RecordingSession and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="1544" height="708" rx="10"/>
+<path class="edge" d="M192,64 L192,76 Q192,84 200,84 L1087,84 Q1095,84 1095,92 L1095,132" marker-end="url(#ah)"/>
+<path class="edge" d="M176,64 L176,90 Q176,98 184,98 L629,98 Q637,98 637,106 L637,145.3" marker-end="url(#ah)"/>
+<path class="edge" d="M160,64 L160,104 Q160,112 168,112 L344,112 Q352,112 352,120 L352,145.3" marker-end="url(#ah)"/>
+<path class="edge" d="M144,64 L144,142" marker-end="url(#ah)"/>
+<path class="edge" d="M1059,192 L1059,246" marker-end="url(#ah)"/>
+<path class="edge" d="M1059,286 L1059,353.3" marker-end="url(#ah)"/>
+<path class="edge" d="M1131,192 L1131,204 Q1131,212 1139,212 L1157,212 Q1165,212 1165,220 L1165,308 Q1165,316 1157,316 L1145,316 Q1137,316 1137,324 L1137,353.3" marker-end="url(#ah)"/>
+<path class="edge" d="M1075,393.3 L1075,426 Q1075,434 1067,434 L835,434 Q827,434 827,442 L827,454" marker-end="url(#ah)"/>
+<path class="edge" d="M1028,393.3 L1028,412 Q1028,420 1020,420 L638,420 Q630,420 630,428 L630,454" marker-end="url(#ah)"/>
+<path class="edge" d="M1168,393.3 L1168,412 Q1168,420 1176,420 L1401,420 Q1409,420 1409,428 L1409,454" marker-end="url(#ah)"/>
+<path class="edge" d="M1121,393.3 L1121,454" marker-end="url(#ah)"/>
+<path class="edge" d="M1070,494 L1070,506 Q1070,514 1062,514 L1062,514 Q1054,514 1054,522 L1054,538" marker-end="url(#ah)"/>
+<path class="edge" d="M667,185.3 L667,204 Q667,212 675,212 L835,212 Q843,212 843,220 L843,236" marker-end="url(#ah)"/>
+<path class="edge" d="M607,185.3 L607,246" marker-end="url(#ah)"/>
+<path class="edge" d="M607,286 L607,340" marker-end="url(#ah)"/>
+<path class="edge" d="M383,185.3 L383,208 Q383,212 387,212 L387,212 Q391,212 391,216 L391,236" marker-end="url(#ah)"/>
+<path class="edge" d="M321,185.3 L321,204 Q321,212 313,212 L292,212 Q284,212 284,220 L284,412 Q284,420 292,420 L564,420 Q572,420 572,428 L572,454" marker-end="url(#ah)"/>
+<path class="edge" d="M144,182 L144,246" marker-end="url(#ah)"/>
+<path class="edge" d="M601,494 L601,538" marker-end="url(#ah)"/>
+<path class="edge" d="M144,286 L144,340" marker-end="url(#ah)"/>
+<path class="edge" d="M601,598 L601,610 Q601,618 609,618 L1118,618 Q1126,618 1126,626 L1126,642" marker-end="url(#ah)"/>
+<path class="edge" d="M1172,494 L1172,642" marker-end="url(#ah)"/>
+<rect class="node" x="128" y="24" width="80" height="40" rx="6"/><text class="name" x="168" y="47.8" text-anchor="middle">User</text>
+<rect class="node" x="987" y="132" width="216" height="60" rx="6"/><text class="name" x="1095" y="156.3" text-anchor="middle">Recording strip and tray /</text><text class="name" x="1095" y="175.3" text-anchor="middle">check-in InlineRecorder</text>
+<rect class="node" x="547" y="145.3" width="180" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="637" y="169.1" text-anchor="middle">AudioPlayerWidget</text>
+<rect class="node" x="258" y="145.3" width="188" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="352" y="169.1" text-anchor="middle">SpeechModalContent</text>
+<rect class="node" x="54" y="142" width="180" height="40" rx="6"/><text class="name" x="144" y="165.8" text-anchor="middle">Editor context menu</text>
+<rect class="node focal" x="973" y="246" width="172" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="1059" y="269.8" text-anchor="middle">RecordingSession</text>
+<rect class="node" x="982" y="353.3" width="232" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="1098" y="377.1" text-anchor="middle">AudioRecorderController</text>
+<rect class="node" x="711" y="454" width="232" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="827" y="477.8" text-anchor="middle">AudioRecorderRepository</text>
+<rect class="node" x="515" y="454" width="172" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="601" y="477.8" text-anchor="middle">SpeechRepository</text>
+<rect class="node" x="1299" y="454" width="220" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="1409" y="477.8" text-anchor="middle">AutomaticPromptTrigger</text>
+<rect class="node" x="967" y="454" width="308" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="1121" y="477.8" text-anchor="middle">TranscriptAttributionCoordinator</text>
+<rect class="node" x="956" y="538" width="196" height="40" rx="6"/><text class="name" x="1054" y="561.8" text-anchor="middle">AI consumption event</text>
+<rect class="node" x="737" y="236" width="212" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="843" y="259.8" text-anchor="middle">AudioPlayerController</text>
+<rect class="node" x="501" y="246" width="212" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="607" y="269.8" text-anchor="middle">audioWaveformProvider</text>
+<rect class="node" x="505" y="340" width="204" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="607" y="363.8" text-anchor="middle">AudioWaveformService</text>
+<rect class="node" x="305" y="236" width="172" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="391" y="260.3" text-anchor="middle">EntryController.</text><text class="name mono" style="font-size:13px" x="391" y="279.3" text-anchor="middle">setLanguage()</text>
+<rect class="node" x="28" y="246" width="232" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="144" y="269.8" text-anchor="middle">SpeechDictionaryService</text>
+<rect class="node" x="515" y="538" width="172" height="60" rx="6"/><text class="name" x="601" y="562.3" text-anchor="middle">PersistenceLogic +</text><text class="name" x="601" y="581.3" text-anchor="middle">JournalDb</text>
+<rect class="node" x="24" y="340" width="240" height="60" rx="6"/><text class="name" x="144" y="364.3" text-anchor="middle">SpeechDictionaryRepository</text><text class="name" x="144" y="383.3" text-anchor="middle">+ JournalRepository</text>
+<rect class="node" x="1081" y="642" width="136" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="1149" y="665.8" text-anchor="middle">JournalAudio</text>
+</svg>

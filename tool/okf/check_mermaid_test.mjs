@@ -315,3 +315,11 @@ test('markdown files in subdirectories are scanned', () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('a quoted fence ends with its blockquote', () => {
+  // `> ```text` left open reads to the end of the quote, not on to the next
+  // top-level fence: the broken diagram after it must still be parsed.
+  const r = run('> ```text\n> quoted\n\n```mermaid\nflowchart TD\n  A -->\n```\n');
+  assert.ok(!r.ok, r.output);
+  assert.match(r.output, /FAIL/);
+});

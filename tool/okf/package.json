@@ -2,13 +2,16 @@
   "name": "lotti-okf-mermaid-check",
   "private": true,
   "version": "1.0.0",
-  "description": "Parses every mermaid diagram under knowledge/ and docs/ with mermaid itself, which the Dart validator cannot do.",
+  "description": "Parses every mermaid diagram under knowledge/ and docs/ with mermaid itself, which the Dart validator cannot do, and draws the ones under knowledge/ and docs/architecture in the diagram-design style.",
   "type": "module",
   "scripts": {
     "check": "node check_mermaid.mjs ../../knowledge ../../docs",
+    "draw": "node draw_diagrams.mjs",
+    "draw:check": "node draw_diagrams.mjs --check",
     "test": "node --test"
   },
   "dependencies": {
+    "elkjs": "0.12.2",
     "jsdom": "29.1.1",
     "mermaid": "12.2.0"
   }

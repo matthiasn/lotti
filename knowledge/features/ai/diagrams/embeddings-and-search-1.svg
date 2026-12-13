@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 784 736" width="784" height="736" role="img" aria-labelledby="embeddings-and-search-1-title embeddings-and-search-1-desc" data-source-hash="d353bcfc40574107">
+<title id="embeddings-and-search-1-title">embeddings and search</title>
+<desc id="embeddings-and-search-1-desc">Flowchart covering localUpdateStream, EmbeddingService, EmbeddingBackfillController, EmbeddingProcessor, Task or event agent report, TextChunker.chunk() and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="784" height="736" rx="10"/>
+<path class="edge" d="M114,64 L114,108" marker-end="url(#ah)"/>
+<path class="edge" d="M356,148 L356,192" marker-end="url(#ah)"/>
+<path class="edge" d="M624,148 L624,160 Q624,168 616,168 L411,168 Q403,168 403,176 L403,192" marker-end="url(#ah)"/>
+<path class="edge" d="M114,148 L114,160 Q114,168 122,168 L301,168 Q309,168 309,176 L309,192" marker-end="url(#ah)"/>
+<path class="edge" d="M356,232 L356,276" marker-end="url(#ah)"/>
+<path class="edge" d="M356,316 L356,360" marker-end="url(#ah)"/>
+<path class="edge" d="M356,420 L356,464" marker-end="url(#ah)"/>
+<path class="edge" d="M622,420 L622,464" marker-end="url(#ah)"/>
+<path class="edge" d="M622,524 L622,536 Q622,544 614,544 L442,544 Q434,544 434,552 L434,568" marker-end="url(#ah)"/>
+<path class="edge" d="M356,524 L356,568" marker-end="url(#ah)"/>
+<path class="edge" d="M395,628 L395,672" marker-end="url(#ah)"/>
+<rect class="node" x="24" y="24" width="180" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="114" y="47.8" text-anchor="middle">localUpdateStream</text>
+<rect class="node" x="28" y="108" width="172" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="114" y="131.8" text-anchor="middle">EmbeddingService</text>
+<rect class="node" x="224" y="108" width="264" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="356" y="131.8" text-anchor="middle">EmbeddingBackfillController</text>
+<rect class="node" x="262" y="192" width="188" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="356" y="215.8" text-anchor="middle">EmbeddingProcessor</text>
+<rect class="node" x="512" y="108" width="224" height="40" rx="6"/><text class="name" x="624" y="131.8" text-anchor="middle">Task or event agent report</text>
+<rect class="node" x="258" y="276" width="196" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="356" y="299.8" text-anchor="middle">TextChunker.chunk()</text>
+<rect class="node" x="220" y="360" width="272" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="356" y="384.3" text-anchor="middle">OnDeviceEmbeddingRepository.</text><text class="name mono" style="font-size:13px" x="356" y="403.3" text-anchor="middle">embedDocument()</text>
+<rect class="node focal" x="250" y="464" width="212" height="60" rx="6"/><text class="name" x="356" y="488.3" text-anchor="middle">EmbeddingStore /</text><text class="name" x="356" y="507.3" text-anchor="middle">ShardedEmbeddingStore</text>
+<rect class="node" x="558" y="380" width="128" height="40" rx="6"/><text class="name" x="622" y="403.8" text-anchor="middle">Search query</text>
+<rect class="node" x="486" y="464" width="272" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="622" y="488.3" text-anchor="middle">OnDeviceEmbeddingRepository.</text><text class="name mono" style="font-size:13px" x="622" y="507.3" text-anchor="middle">embedQuery()</text>
+<rect class="node" x="279" y="568" width="232" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="395" y="592.3" text-anchor="middle">VectorSearchRepository.</text><text class="name mono" style="font-size:13px" x="395" y="611.3" text-anchor="middle">search*()</text>
+<rect class="node" x="291" y="672" width="208" height="40" rx="6"/><text class="name" x="395" y="695.8" text-anchor="middle">Resolve tasks or entries</text>
+</svg>

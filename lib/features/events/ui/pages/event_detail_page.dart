@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
+import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/agents/state/event_agent_providers.dart';
@@ -88,6 +89,14 @@ class EventDetailPage extends ConsumerWidget {
     }
 
     final linked = ref.watch(resolvedOutgoingLinkedEntriesProvider(eventId));
+    // When each entry was linked to the event — what orders the default
+    // cover, since a photo's own entry can be older than its link here.
+    final linkedAt = earliestLinkTimes([
+      for (final link
+          in ref.watch(linkedEntriesControllerProvider(eventId)).value ??
+              const <EntryLink>[])
+        (link.toId, link.createdAt),
+    ]);
 
     // Each photo's one-line summary, from its newest image analysis. Watched
     // per photo so an analysis landing after the photo re-captions it in
@@ -120,6 +129,7 @@ class EventDetailPage extends ConsumerWidget {
           ref,
           entry: entry,
           linked: linked,
+          linkedAt: linkedAt,
           imageSummaries: imageSummaries,
           imageAnalyses: imageAnalyses,
           recapOneLiner: _recapOneLiner(ref),
@@ -152,6 +162,7 @@ class EventDetailPage extends ConsumerWidget {
     WidgetRef ref, {
     required JournalEvent entry,
     required List<JournalEntity> linked,
+    required Map<String, DateTime> linkedAt,
     required Map<String, String?> imageSummaries,
     required Map<String, AiResponseEntry?> imageAnalyses,
     required String? recapOneLiner,
@@ -166,6 +177,7 @@ class EventDetailPage extends ConsumerWidget {
     final data = eventDetailDataFromEntities(
       event: entry,
       linked: linked,
+      linkedAt: linkedAt,
       now: clock.now(),
       locale: Localizations.localeOf(context).toString(),
       categoryColor: colorFromCssHex(category?.color),
@@ -245,7 +257,7 @@ class EventDetailPage extends ConsumerWidget {
     }
 
     // Opens the shared create-entry menu scoped to this event, so a new photo
-    // is linked back to it and — the first one added — stands in as the cover
+    // is linked back to it and — the first one linked — stands in as the cover
     // until the user picks one; a later photo never replaces it. Only the cover affordances use it: everything else the
     // event collects is added from the action bar along the bottom edge.
     // Through the same service as that bar's plus, so the two cannot drift.

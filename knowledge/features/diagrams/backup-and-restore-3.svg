@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 972 1280" width="972" height="1280" role="img" aria-labelledby="backup-and-restore-3-title backup-and-restore-3-desc" data-source-hash="c18114b471ff4e57">
+<title id="backup-and-restore-3-title">Strict quiescence of a running profile</title>
+<desc id="backup-and-restore-3-desc">State machine covering Guarded, Busy, Cancelled, Closing, Restarting, Stuck and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="972" height="1280" rx="10"/>
+<path class="edge" d="M265,40 L265,84" marker-end="url(#ah)"/>
+<path class="edge" d="M242,124 L242,136 Q242,144 234,144 L138,144 Q130,144 130,152 L130,428" marker-end="url(#ah)"/>
+<path class="edge" d="M265,124 L265,312 Q265,320 257,320 L211,320 Q203,320 203,328 L203,344" marker-end="url(#ah)"/>
+<path class="edge" d="M288,124 L288,136 Q288,144 296,144 L446,144 Q454,144 454,152 L454,257" marker-end="url(#ah)"/>
+<path class="edge" d="M454,297 L454,840 Q454,848 462,848 L563,848 Q571,848 571,856 L571,896" marker-end="url(#ah)"/>
+<path class="edge" d="M432,297 L432,312 Q432,320 424,320 L335,320 Q327,320 327,328 L327,1044" marker-end="url(#ah)"/>
+<path class="edge" d="M476,297 L476,396 Q476,404 484,404 L595,404 Q603,404 603,412 L603,428" marker-end="url(#ah)"/>
+<path class="edge" d="M589,468 L589,896" marker-end="url(#ah)"/>
+<path class="edge" d="M617,468 L617,480 Q617,488 625,488 L723,488 Q731,488 731,496 L731,520" marker-end="url(#ah)"/>
+<path class="edge" d="M716,560 L716,840 Q716,848 708,848 L615,848 Q607,848 607,856 L607,896" marker-end="url(#ah)"/>
+<path class="edge" d="M746,560 L746,576 Q746,584 754,584 L869,584 Q877,584 877,592 L877,608" marker-end="url(#ah)"/>
+<path class="edge" d="M860,648 L860,660 Q860,668 852,668 L781,668 Q773,668 773,676 L773,854 Q773,862 765,862 L633,862 Q625,862 625,870 L625,896" marker-end="url(#ah)"/>
+<path class="edge" d="M894,648 L894,788" marker-end="url(#ah)"/>
+<path class="edge" d="M894,828 L894,868 Q894,876 886,876 L651,876 Q643,876 643,884 L643,896" marker-end="url(#ah)"/>
+<path class="edge" d="M625,936 L625,1192 Q625,1200 617,1200 L352,1200 Q344,1200 344,1208 L344,1234" marker-end="url(#ah)"/>
+<path class="edge" d="M589,936 L589,1012 Q589,1020 581,1020 L361,1020 Q353,1020 353,1028 L353,1044" marker-end="url(#ah)"/>
+<path class="edge" d="M130,468 L130,480 Q130,488 138,488 L161,488 Q169,488 169,496 L169,1206 Q169,1214 177,1214 L324,1214 Q332,1214 332,1222 L332,1234" marker-end="url(#ah)"/>
+<path class="edge" d="M203,384 L203,396 Q203,404 195,404 L192,404 Q184,404 184,412 L184,1192 Q184,1200 192,1200 L328,1200 Q336,1200 336,1208 L336,1234" marker-end="url(#ah)"/>
+<path class="edge" d="M340,1084 L340,1234" marker-end="url(#ah)"/>
+<rect class="mask" x="24" y="248" width="100" height="52" rx="3"/><text class="label" x="74" y="261.2" text-anchor="middle">a backup or</text><text class="label" x="74" y="277.2" text-anchor="middle">profile switch</text><text class="label" x="74" y="293.2" text-anchor="middle">already running</text>
+<rect class="mask" x="151" y="168" width="108" height="36" rx="3"/><text class="label" x="205" y="181.2" text-anchor="middle">cancelled before</text><text class="label" x="205" y="197.2" text-anchor="middle">closing</text>
+<rect class="mask" x="352" y="168" width="96" height="36" rx="3"/><text class="label" x="400" y="181.2" text-anchor="middle">splash up, one</text><text class="label" x="400" y="197.2" text-anchor="middle">frame settled</text>
+<rect class="mask" x="348" y="512" width="100" height="52" rx="3"/><text class="label" x="398" y="525.2" text-anchor="middle">a step threw or</text><text class="label" x="398" y="541.2" text-anchor="middle">missed its</text><text class="label" x="398" y="557.2" text-anchor="middle">deadline</text>
+<rect class="mask" x="205" y="610" width="116" height="36" rx="3"/><text class="label" x="263" y="623.2" text-anchor="middle">service container</text><text class="label" x="263" y="639.2" text-anchor="middle">could not be reset</text>
+<rect class="mask" x="483" y="346" width="116" height="36" rx="3"/><text class="label" x="541" y="359.2" text-anchor="middle">every service and</text><text class="label" x="541" y="375.2" text-anchor="middle">database closed</text>
+<rect class="mask" x="475" y="610" width="108" height="36" rx="3"/><text class="label" x="529" y="623.2" text-anchor="middle">cancelled before</text><text class="label" x="529" y="639.2" text-anchor="middle">copying</text>
+<rect class="mask" x="610" y="692" width="100" height="52" rx="3"/><text class="label" x="660" y="705.2" text-anchor="middle">companion file,</text><text class="label" x="660" y="721.2" text-anchor="middle">drift or invalid</text><text class="label" x="660" y="737.2" text-anchor="middle">SQLite</text>
+<rect class="mask" x="731" y="708" width="36" height="20" rx="3"/><text class="label" x="749" y="721.2" text-anchor="middle">kept</text>
+<rect class="mask" x="788" y="700" width="100" height="36" rx="3"/><text class="label" x="838" y="713.2" text-anchor="middle">cancelled after</text><text class="label" x="838" y="729.2" text-anchor="middle">publishing</text>
+<rect class="mask" x="632" y="1046" width="108" height="36" rx="3"/><text class="label" x="686" y="1059.2" text-anchor="middle">same profile,</text><text class="label" x="686" y="1075.2" text-anchor="middle">fresh generation</text>
+<rect class="mask" x="479" y="980" width="104" height="20" rx="3"/><text class="label" x="531" y="993.2" text-anchor="middle">bootstrap failed</text>
+<rect class="mask" x="226" y="1128" width="108" height="52" rx="3"/><text class="label" x="280" y="1141.2" text-anchor="middle">app waits on</text><text class="label" x="280" y="1157.2" text-anchor="middle">splash, relaunch</text><text class="label" x="280" y="1173.2" text-anchor="middle">recovers</text>
+<circle class="dot" cx="265" cy="32" r="7"/>
+<rect class="node" x="219" y="84" width="92" height="40" rx="6"/><text class="name" x="265" y="107.8" text-anchor="middle">Guarded</text>
+<rect class="node" x="96" y="428" width="68" height="40" rx="6"/><text class="name" x="130" y="451.8" text-anchor="middle">Busy</text>
+<rect class="node" x="151" y="344" width="104" height="40" rx="6"/><text class="name" x="203" y="367.8" text-anchor="middle">Cancelled</text>
+<rect class="node" x="410" y="257" width="88" height="40" rx="6"/><text class="name" x="454" y="280.8" text-anchor="middle">Closing</text>
+<rect class="node" x="553" y="896" width="108" height="40" rx="6"/><text class="name" x="607" y="919.8" text-anchor="middle">Restarting</text>
+<rect class="node" x="302" y="1044" width="76" height="40" rx="6"/><text class="name" x="340" y="1067.8" text-anchor="middle">Stuck</text>
+<rect class="node" x="561" y="428" width="84" height="40" rx="6"/><text class="name" x="603" y="451.8" text-anchor="middle">Closed</text>
+<rect class="node focal" x="687" y="520" width="88" height="40" rx="6"/><text class="name" x="731" y="543.8" text-anchor="middle">Staging</text>
+<rect class="node" x="825" y="608" width="104" height="40" rx="6"/><text class="name" x="877" y="631.8" text-anchor="middle">Published</text>
+<rect class="node" x="842" y="788" width="104" height="40" rx="6"/><text class="name" x="894" y="811.8" text-anchor="middle">Discarded</text>
+<circle class="ring" cx="338" cy="1244" r="9"/><circle class="dot" cx="338" cy="1244" r="5"/>
+</svg>

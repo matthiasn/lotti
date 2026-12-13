@@ -71,6 +71,11 @@ are live.
 
 ## Legacy prompt path
 
+![Legacy prompt path](diagrams/execution-paths-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant UI as UI
@@ -88,6 +93,8 @@ sequenceDiagram
   Route-->>Repo: streamed chunks
   Repo->>Store: update entity or create AiResponseEntry
 ```
+
+</details>
 
 `AiResponseType.taskSummary` and `AiResponseType.checklistUpdates` are
 **deprecated**, kept only for persistence compatibility. A prompt is a task
@@ -134,8 +141,14 @@ Settings → Advanced → Maintenance → **Repair screenshot storage**. The rep
 copies and verifies the bytes, updates the entry, and removes the legacy source
 only after persistence succeeds; see [persistence](../../architecture/persistence.md#journal-image-paths-and-screenshot-repair).
 
+![Skill/profile path](diagrams/execution-paths-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Runner"]}
   Trigger["Subject-linked entity or skill trigger"] --> Mode{"How was it started?"}
 
   Mode -->|automatic| Gate{"Category automatic<br/>inference switched on?"}
@@ -173,6 +186,8 @@ flowchart TD
   Prompt --> Route["CloudInferenceRepository"]
   Route --> Persist["Journal entity or AiResponseEntry persistence"]
 ```
+
+</details>
 
 # The category consent gate
 
@@ -385,8 +400,14 @@ pinned by a switch in the `TranscriptionRun` TLA+ model
   when no `onError` fired. The synced-audio dispatcher already nudged only when
   the transcript count grew; the check-in service reads the words back.
 
+![Saving a transcript](diagrams/execution-paths-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Saved"]}
   [*] --> Joined: a run of this audio is in flight
   [*] --> Inferring: first read, status running
   Joined --> [*]: the run's outcome, onError on failure
@@ -403,6 +424,8 @@ stateDiagram-v2
   FillText --> [*]: corrected text written, or skipped when edited since or attempts used up, caller nudges its agent
   Failed --> [*]: status error, onError, no summary, no nudge
 ```
+
+</details>
 
 ## Audio summaries
 
@@ -705,13 +728,21 @@ since linking a task to a prompt changes no response and so never reaches it
 through the response list; shown on its own it lists everything. Transcripts, analyses and summaries describe
 the entry itself and show in every task.
 
+![Tiered image analysis](diagrams/execution-paths-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Nested"]}
   Prompt["Stored coding prompt<br/>(older build, opened in Task B)"]
   Prompt -->|"primary link"| TaskB[Task B]
   Prompt -->|"back-link"| Rec[Recording<br/>in Task A and B]
   Rec --> Nested["Nested view in Task B<br/>drops prompts Task A links to"]
 ```
+
+</details>
 
 # Context injection
 
@@ -817,8 +848,14 @@ candidate pays that first-per-process cost. Merely having a sherpa provider
 configured used to trigger the probe on every slot, which stalled the
 picker for seconds after each app start.
 
+![Per-invocation model overrides](diagrams/execution-paths-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Inference"]}
   [*] --> SkillTap: tap transcription / image-analysis skill in popup
   SkillTap --> ResolveProfile: resolveForSubject(task) or resolveForCategory(category)
   ResolveProfile --> LoadModels: read AiConfigModel list via repository
@@ -847,6 +884,8 @@ stateDiagram-v2
   FallBack --> Inference: generateWithAudio / generateWithImages / generate (profile slot)
   Inference --> [*]
 ```
+
+</details>
 
 The picker filters **provider first, then model**, with a one-tap "Current
 default" shortcut pinned on top. It is adaptive: no modal for a single capable

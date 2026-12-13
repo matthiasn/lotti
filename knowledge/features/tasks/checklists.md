@@ -78,8 +78,14 @@ removing its id from the parent task, then the checklist and its items. Its
 state is the checklist as the screen shows it: `linkedChecklistItems` replaced
 by the items it shows (see below), never the base of a write.
 
+![The runtime model](diagrams/checklists-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Ctl"]}
   Checklist["ChecklistCardWrapper"] --> Ctl["ChecklistController"]
   Ctl --> DB["JournalDb"]
   Ctl --> Repo["ChecklistRepository"]
@@ -90,6 +96,8 @@ flowchart TD
   Ctl --> Move["Move item across checklists"]
   Ctl --> Create["Create new checklist item from drop payload"]
 ```
+
+</details>
 
 # Membership is changed on the stored row
 
@@ -105,6 +113,11 @@ on; the item lists only order.
 (`inVisibleOrder`, which keeps ids the screen never saw) — the pure helpers in
 `lib/classes/membership_list.dart`. The intent is applied to the
 list *as stored*, through `writeOnStored` (`lib/logic/write_on_stored.dart`):
+
+![Membership is changed on the stored row](diagrams/checklists-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
 
 ```mermaid
 sequenceDiagram
@@ -126,6 +139,8 @@ sequenceDiagram
   end
   R-->>W: the checklist as stored (the controller's new state)
 ```
+
+</details>
 
 **`ChecklistRepository.updateTaskChecklistIds` is the one writer of a task's
 checklist list.** Every other task write keeps the stored list:
@@ -161,8 +176,14 @@ whose delete did not land — `JournalRepository.deleteJournalEntity` reports a
 tombstone write that failed or was refused — keeps its intent too, and the
 next start finishes it.
 
+![Membership is changed on the stored row](diagrams/checklists-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Applying"]}
   [*] --> Recorded: record(intent) before the first write
   Recorded --> Applying: operation writes its rows
   Applying --> [*]: clear(key) after the last write
@@ -173,6 +194,8 @@ stateDiagram-v2
   Replayed --> [*]: clear(key)
   Replayed --> Pending: replay throws or dies (kept)
 ```
+
+</details>
 
 A swipe-deleted item's intent spans the undo window: `beginItemDeletion`
 records it, unlists the item, clears its back-link — a checklist shows the
@@ -223,14 +246,22 @@ agree (`specs/tla/ChecklistReplication.tla`,
   receiving device, either the deletion or the item arriving
   (`settleReceived`, run by the sync processor after it applies a row).
 
+![Which checklist shows an item](diagrams/checklists-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Res"]}
   Del["deleteChecklist"] --> Unlist["unlist from task"] --> Kill["delete checklist"] --> Sweep
   Res["resolution keeps a deletion"] --> Sweep
   Late["item listed on a checklist deleted meanwhile"] --> Sweep
   Rx["sync applies a checklist deletion, or an item naming a deleted checklist"] --> Settle["settleReceived"] --> Sweep
   Sweep["delete live items naming it (checklistItemsNaming)"]
 ```
+
+</details>
 
 A replayed move or deletion does not repeat a write of its own that landed:
 the intent records this device's counter on the row that decides it (`mark`),
@@ -260,12 +291,20 @@ the same provider update through the app-wide messenger.
 
 # The sorting state machine
 
+![The sorting state machine](diagrams/checklists-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Sorting"]}
   [*] --> Normal
   Normal --> Sorting: enterSortingMode(preExpansionStates)
   Sorting --> Normal: exitSortingMode()
 ```
+
+</details>
 
 In sorting mode checklist cards collapse, large drag handles appear, pre-sort
 expansion states are stored, and widgets restore their previous expansion when
@@ -355,8 +394,14 @@ checklist*. A tap writes through `addTodoToTaskChecklist`: the plain title
 task's first checklist, or a new checklist holding it when the task has none.
 The user's tap is the consent, so nothing is proposed or confirmed.
 
+![A report to-do joins the checklist on a tap](diagrams/checklists-6.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Add"]}
   Todo["Open report to-do"] --> Keys["taskChecklistTitleKeysProvider"]
   Keys -->|holds its key| Mark["On the checklist"]
   Keys -->|does not| Button["Add to checklist"]
@@ -366,6 +411,8 @@ flowchart LR
   Item --> Keys
   New --> Keys
 ```
+
+</details>
 
 # Stale-while-revalidate rendering
 

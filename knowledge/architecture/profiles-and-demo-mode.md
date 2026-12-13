@@ -94,8 +94,14 @@ world is written.
 
 # Switching worlds
 
+![Switching worlds](diagrams/profiles-and-demo-mode-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["GuestActive"]}
   [*] --> RealActive: cold boot (marker = real)
   RealActive --> Seeding: DemoWorldCreator.createAndActivate
   Seeding --> Switching: world populated via WorldHandle,\nmarker → guest
@@ -105,6 +111,8 @@ stateDiagram-v2
   Switching2 --> RealActive
   GuestActive --> GuestActive: app restart (marker read at boot)
 ```
+
+</details>
 
 `ProfileSwitcher.switchTo` (owned by `LottiAppRoot`, outside getIt) runs:
 

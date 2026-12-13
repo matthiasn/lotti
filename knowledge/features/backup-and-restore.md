@@ -155,8 +155,14 @@ its directory yet.
 
 # Path classification is a safety gate
 
+![Path classification is a safety gate](diagrams/backup-and-restore-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["O"]}
   P["Profile-relative path"] --> V{"Canonical POSIX path?<br/>no root, drive, backslash, empty or traversal segment"}
   V -->|no| Invalid["Reject malformed input"]
   V -->|yes| O{"Inside a known excluded<br/>or rebuildable directory?"}
@@ -167,6 +173,8 @@ flowchart TD
   T -->|yes| Include["Include with stable store identity"]
   T -->|no| Opaque["Include as profile-content"]
 ```
+
+</details>
 
 Bundle paths always use `/` regardless of host platform. Absolute paths,
 Windows drive prefixes, backslashes, repeated separators, `.` and `..` are
@@ -205,8 +213,14 @@ filesystem service pretend it can quiesce Drift read pools, Matrix, ObjectBox,
 and background workers would turn a lifecycle failure into a plausible-looking
 backup.
 
+![Verified quiesced staging](diagrams/backup-and-restore-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Published"]}
   [*] --> BoundaryCheck
   BoundaryCheck --> Inventory: source and staging are disjoint
   Inventory --> Copying: required stores present<br/>and known store shapes match
@@ -225,6 +239,8 @@ stateDiagram-v2
   Failed --> PartialRemoved
   PartialRemoved --> [*]
 ```
+
+</details>
 
 The service creates a uniquely named partial directory with the platform's
 temporary-directory primitive, then publishes with one directory rename. It
@@ -250,8 +266,14 @@ app is running. It borrows the profile switch's machinery through
 **closing is strict.** A profile switch logs a service that fails to stop and
 boots the next world anyway; a backup refuses to copy anything.
 
+![Strict quiescence of a running profile](diagrams/backup-and-restore-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Staging"]}
   [*] --> Guarded
   Guarded --> Busy: a backup or profile switch already running
   Guarded --> Cancelled: cancelled before closing
@@ -272,6 +294,8 @@ stateDiagram-v2
   Cancelled --> [*]
   Stuck --> [*]: app waits on splash, relaunch recovers
 ```
+
+</details>
 
 - **Closing** runs the switch's quiesce steps (`StartupTasks.settle`,
   `TimeService.stop`, the audio player, the app-exit listener, the window
@@ -345,8 +369,14 @@ describes the profile.
   real last chunk carries the flag, so a dropped, appended, reordered or
   foreign chunk fails authentication.
 
+![The portable bundle](diagrams/backup-and-restore-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Verified"]}
   [*] --> Checked: passphrase long enough
   [*] --> StageRemoved: passphrase too short
   Checked --> Written: sealed under a hidden .partial name, flushed
@@ -358,6 +388,8 @@ stateDiagram-v2
   Published --> StageRemoved
   StageRemoved --> [*]
 ```
+
+</details>
 
 The staged snapshot is plaintext, so it is deleted whatever the outcome. An
 existing bundle is never touched, because each run publishes under a new name.
@@ -420,8 +452,14 @@ the staged copy; the live profile was never involved. The catalog excludes
 
 ## Swap, start, verify, commit
 
+![Swap, start, verify, commit](diagrams/backup-and-restore-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["committed"]}
   [*] --> movingOut: profile closed strictly
   movingOut --> movingIn: profile entries moved to previous-id
   movingIn --> restored: backup entries moved into the root
@@ -432,6 +470,8 @@ stateDiagram-v2
   restored --> rollingBack: restart, check or marker failed, or crash before commit
   rollingBack --> [*]: backup entries parked in failed-id, originals moved back
 ```
+
+</details>
 
 `ProfileRootSwap` records the phase in `.restore/restore-journal.json` —
 written to a temporary file and renamed — **before** each step. Every move is

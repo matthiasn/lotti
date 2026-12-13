@@ -27,8 +27,14 @@ newest-first `List<RecentSearch>`, where a `RecentSearch` is a
 `RecentSearchSurface` plus the query as typed. Four search fields feed it, one
 widget reads it, and one function turns a row back into a search.
 
+![recent searches](diagrams/recent_searches-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Ctrl"]}
   Tasks["Tasks header<br/>search field"] -->|noteQuery / record| Ctrl
   Logbook["Logbook header<br/>search field"] -->|noteQuery / record| Ctrl
   Projects["Projects header<br/>search field"] -->|noteQuery / record| Ctrl
@@ -40,6 +46,8 @@ flowchart LR
   Open -->|set query| Owners["JournalPageController /<br/>ProjectsFilterController /<br/>HabitsController"]
   Open -->|record| Ctrl
 ```
+
+</details>
 
 The module is a leaf of the [mobile sidebar drawer](../architecture/navigation.md#the-drawer):
 the shell decides which surfaces are offered and hosts the section; nothing
@@ -109,8 +117,14 @@ What was recorded stays in the settings row until *Clear* removes it.
 
 # A query's lifecycle
 
+![A query's lifecycle](diagrams/recent_searches-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Recorded"]}
   [*] --> Settling: noteQuery, recordable text
   Settling --> Settling: noteQuery again — timer restarted
   Settling --> [*]: noteQuery with '' or one character — abandoned
@@ -119,6 +133,8 @@ stateDiagram-v2
   [*] --> Recorded: record() — submit, or a reused search
   Recorded --> [*]: written to SettingsDb
 ```
+
+</details>
 
 Surfaces time independently — one timer per `RecentSearchSurface` — so typing
 in the Logbook does not reset a Tasks query that was about to settle.

@@ -1,0 +1,155 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1288 1908" width="1288" height="1908" role="img" aria-labelledby="execution-paths-2-title execution-paths-2-desc" data-source-hash="a512ef06d09e7008">
+<title id="execution-paths-2-title">Skill/profile path</title>
+<desc id="execution-paths-2-desc">Flowchart covering Subject-linked entity or skill trigger, How was it started?, Category automatic, triggerSkillProvider, Not handled — no inference, ProfileAutomationService and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="1288" height="1908" rx="10"/>
+<path class="edge" d="M459,84 L459,128" marker-end="url(#ah)"/>
+<path class="edge" d="M425,172 L425,184 Q425,192 417,192 L305,192 Q297,192 297,200 L297,280" marker-end="url(#ah)"/>
+<path class="edge" d="M493,172 L493,824 Q493,832 501,832 L593,832 Q601,832 601,840 L601,882" marker-end="url(#ah)"/>
+<path class="edge" d="M264,340 L264,352 Q264,360 256,360 L88,360 Q80,360 80,368 L80,1634" marker-end="url(#ah)"/>
+<path class="edge" d="M330,340 L330,448" marker-end="url(#ah)"/>
+<path class="edge" d="M330,488 L330,532" marker-end="url(#ah)"/>
+<path class="edge" d="M330,592 L330,636" marker-end="url(#ah)"/>
+<path class="edge" d="M381,748 L381,760 Q381,768 389,768 L470,768 Q478,768 478,776 L478,1550" marker-end="url(#ah)"/>
+<path class="edge" d="M330,748 L330,856" marker-end="url(#ah)"/>
+<path class="edge" d="M330,948 L330,1005.3" marker-end="url(#ah)"/>
+<path class="edge" d="M368,1045.3 L368,1064 Q368,1072 376,1072 L444,1072 Q452,1072 452,1080 L452,1550" marker-end="url(#ah)"/>
+<path class="edge" d="M279,748 L279,760 Q279,768 271,768 L103,768 Q95,768 95,776 L95,1128 Q95,1136 103,1136 L148,1136 Q156,1136 156,1144 L156,1176" marker-end="url(#ah)"/>
+<path class="edge" d="M292,1045.3 L292,1128 Q292,1136 284,1136 L218,1136 Q210,1136 210,1144 L210,1176" marker-end="url(#ah)"/>
+<path class="edge" d="M156,1220 L156,1248 Q156,1256 148,1256 L144,1256 Q136,1256 136,1264 L136,1634" marker-end="url(#ah)"/>
+<path class="edge" d="M210,1220 L210,1338 Q210,1346 218,1346 L304,1346 Q312,1346 312,1354 L312,1370" marker-end="url(#ah)"/>
+<path class="edge" d="M349,1482 L349,1494 Q349,1502 357,1502 L419,1502 Q427,1502 427,1510 L427,1550" marker-end="url(#ah)"/>
+<path class="edge" d="M275,1482 L275,1602 Q275,1610 267,1610 L200,1610 Q192,1610 192,1618 L192,1634" marker-end="url(#ah)"/>
+<path class="edge" d="M601,922 L601,960 Q601,968 609,968 L913,968 Q921,968 921,976 L921,992" marker-end="url(#ah)"/>
+<path class="edge" d="M864,1052 L864,1064 Q864,1072 856,1072 L635,1072 Q627,1072 627,1080 L627,1172" marker-end="url(#ah)"/>
+<path class="edge" d="M978,1052 L978,1064 Q978,1072 986,1072 L1127,1072 Q1135,1072 1135,1080 L1135,1160" marker-end="url(#ah)"/>
+<path class="edge" d="M921,1052 L921,1248 Q921,1256 913,1256 L788,1256 Q780,1256 780,1264 L780,1376.7" marker-end="url(#ah)"/>
+<path class="edge" d="M563,1232 L563,1248 Q563,1256 555,1256 L511,1256 Q503,1256 503,1264 L503,1550" marker-end="url(#ah)"/>
+<path class="edge" d="M1178,1236 L1178,1522 Q1178,1530 1170,1530 L588,1530 Q580,1530 580,1538 L580,1550" marker-end="url(#ah)"/>
+<path class="edge" d="M627,1232 L627,1248 Q627,1256 635,1256 L670,1256 Q678,1256 678,1264 L678,1376.7" marker-end="url(#ah)"/>
+<path class="edge" d="M691,1232 L691,1262 Q691,1270 699,1270 L976,1270 Q984,1270 984,1278 L984,1394" marker-end="url(#ah)"/>
+<path class="edge" d="M1092,1236 L1092,1248 Q1092,1256 1100,1256 L1149,1256 Q1157,1256 1157,1264 L1157,1338 Q1157,1346 1149,1346 L1070,1346 Q1062,1346 1062,1354 L1062,1394" marker-end="url(#ah)"/>
+<path class="edge" d="M729,1468.7 L729,1494 Q729,1502 721,1502 L537,1502 Q529,1502 529,1510 L529,1550" marker-end="url(#ah)"/>
+<path class="edge" d="M1023,1434 L1023,1508 Q1023,1516 1015,1516 L562,1516 Q554,1516 554,1524 L554,1550" marker-end="url(#ah)"/>
+<path class="edge" d="M503,1590 L503,1634" marker-end="url(#ah)"/>
+<path class="edge" d="M503,1674 L503,1718" marker-end="url(#ah)"/>
+<path class="edge" d="M503,1758 L503,1802" marker-end="url(#ah)"/>
+<rect class="mask" x="219" y="216" width="72" height="20" rx="3"/><text class="label" x="255" y="229.2" text-anchor="middle">automatic</text>
+<rect class="mask" x="500" y="458" width="76" height="20" rx="3"/><text class="label" x="538" y="471.2" text-anchor="middle">direct skill</text>
+<rect class="mask" x="50" y="892" width="24" height="20" rx="3"/><text class="label" x="62" y="905.2" text-anchor="middle">no</text>
+<rect class="mask" x="292" y="384" width="32" height="20" rx="3"/><text class="label" x="308" y="397.2" text-anchor="middle">yes</text>
+<rect class="mask" x="256" y="792" width="68" height="20" rx="3"/><text class="label" x="290" y="805.2" text-anchor="middle">no match</text>
+<rect class="mask" x="102" y="892" width="76" height="20" rx="3"/><text class="label" x="140" y="905.2" text-anchor="middle">ambiguous</text>
+<rect class="mask" x="138" y="1096" width="148" height="20" rx="3"/><text class="label" x="212" y="1109.2" text-anchor="middle">no match or ambiguous</text>
+<rect class="mask" x="143" y="1416" width="24" height="20" rx="3"/><text class="label" x="155" y="1429.2" text-anchor="middle">no</text>
+<rect class="mask" x="172" y="1298" width="32" height="20" rx="3"/><text class="label" x="188" y="1311.2" text-anchor="middle">yes</text>
+<rect class="mask" x="157" y="1560" width="112" height="20" rx="3"/><text class="label" x="213" y="1573.2" text-anchor="middle">none owns a slot</text>
+<rect class="mask" x="585" y="1096" width="36" height="20" rx="3"/><text class="label" x="603" y="1109.2" text-anchor="middle">task</text>
+<rect class="mask" x="969" y="1096" width="160" height="20" rx="3"/><text class="label" x="1049" y="1109.2" text-anchor="middle">no task, not transcription</text>
+<rect class="mask" x="779" y="1188" width="136" height="20" rx="3"/><text class="label" x="847" y="1201.2" text-anchor="middle">no task, transcription</text>
+<rect class="mask" x="524" y="1290" width="148" height="36" rx="3"/><text class="label" x="598" y="1303.2" text-anchor="middle">transcription without a</text><text class="label" x="598" y="1319.2" text-anchor="middle">transcription slot</text>
+<rect class="mask" x="826" y="1290" width="152" height="36" rx="3"/><text class="label" x="902" y="1303.2" text-anchor="middle">audio summary without</text><text class="label" x="902" y="1319.2" text-anchor="middle">a profile</text>
+<rect class="mask" x="999" y="1290" width="152" height="36" rx="3"/><text class="label" x="1075" y="1303.2" text-anchor="middle">audio summary without</text><text class="label" x="1075" y="1319.2" text-anchor="middle">a profile</text>
+<rect class="node" x="357" y="24" width="204" height="60" rx="6"/><text class="name" x="459" y="48.3" text-anchor="middle">Subject-linked entity or</text><text class="name" x="459" y="67.3" text-anchor="middle">skill trigger</text>
+<path class="node" d="M377,128 L541,128 L561,150 L541,172 L377,172 L357,150 z"/><text class="name" x="459" y="153.8" text-anchor="middle">How was it started?</text>
+<path class="node" d="M217,280 L377,280 L397,310 L377,340 L217,340 L197,310 z"/><text class="name" x="297" y="305.8" text-anchor="middle">Category automatic</text><text class="sub" x="297" y="322.7" text-anchor="middle">inference switched on?</text>
+<rect class="node" x="499" y="882" width="204" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="601" y="905.8" text-anchor="middle">triggerSkillProvider</text>
+<rect class="node" x="24" y="1634" width="224" height="40" rx="6"/><text class="name" x="136" y="1657.8" text-anchor="middle">Not handled — no inference</text>
+<rect class="node" x="210" y="448" width="240" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="330" y="471.8" text-anchor="middle">ProfileAutomationService</text>
+<rect class="node" x="202" y="532" width="256" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="330" y="556.3" text-anchor="middle">ProfileAutomationResolver.</text><text class="name mono" style="font-size:13px" x="330" y="575.3" text-anchor="middle">resolveForSubject()</text>
+<rect class="node" x="228" y="636" width="204" height="112" rx="6"/><text class="name" x="330" y="660.8" text-anchor="middle">Find exactly one</text><text class="name" x="330" y="679.8" text-anchor="middle">automate=true skill</text><text class="name" x="330" y="698.8" text-anchor="middle">assignment</text><text class="sub" x="330" y="715.7" text-anchor="middle">with the matching model slot</text><text class="sub" x="330" y="731.7" text-anchor="middle">populated</text>
+<rect class="node focal" x="401" y="1550" width="204" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="503" y="1573.8" text-anchor="middle">SkillInferenceRunner</text>
+<rect class="node" x="202" y="856" width="256" height="92" rx="6"/><text class="name mono" style="font-size:13px" x="330" y="880.3" text-anchor="middle">resolveAutomationFallbacks</text><text class="name mono" style="font-size:13px" x="330" y="899.3" text-anchor="middle">():</text><text class="sub" x="330" y="916.2" text-anchor="middle">subject's profileId, then</text><text class="sub" x="330" y="932.2" text-anchor="middle">category.defaultProfileId</text>
+<rect class="node" x="216" y="1005.3" width="228" height="40" rx="6"/><text class="name" x="330" y="1029.1" text-anchor="middle">Same per-capability match</text>
+<path class="node" d="M121,1176 L245,1176 L265,1198 L245,1220 L121,1220 L101,1198 z"/><text class="name" x="183" y="1201.8" text-anchor="middle">Transcription?</text>
+<rect class="node" x="202" y="1370" width="220" height="112" rx="6"/><text class="name" x="312" y="1393.3" text-anchor="middle">Transcription profile for</text><text class="name" x="312" y="1412.3" text-anchor="middle">the subject: agent's, own,</text><text class="name" x="312" y="1431.3" text-anchor="middle">category's, else Settings</text><text class="name" x="312" y="1450.3" text-anchor="middle">default</text><text class="sub" x="312" y="1467.2" text-anchor="middle">(also behind the gate)</text>
+<rect class="node" x="807" y="992" width="228" height="60" rx="6"/><text class="name" x="921" y="1016.3" text-anchor="middle">Resolve task id from caller</text><text class="name" x="921" y="1035.3" text-anchor="middle">or link graph</text>
+<rect class="node" x="499" y="1172" width="256" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="627" y="1196.3" text-anchor="middle">ProfileAutomationResolver.</text><text class="name mono" style="font-size:13px" x="627" y="1215.3" text-anchor="middle">resolveForSubject(task)</text>
+<rect class="node" x="1007" y="1160" width="256" height="76" rx="6"/><text class="name mono" style="font-size:13px" x="1135" y="1184.3" text-anchor="middle">ProfileAutomationResolver.</text><text class="name mono" style="font-size:13px" x="1135" y="1203.3" text-anchor="middle">resolveForCategory()</text><text class="sub" x="1135" y="1220.2" text-anchor="middle">when the entry has a category</text>
+<rect class="node" x="575" y="1376.7" width="308" height="92" rx="6"/><text class="name" x="729" y="1401" text-anchor="middle">resolveTranscriptionFallback(subject,</text><text class="name" x="729" y="1420" text-anchor="middle">category)</text><text class="sub" x="729" y="1436.9" text-anchor="middle">the transcription profile, or</text><text class="sub" x="729" y="1452.9" text-anchor="middle">nothing (no gate)</text>
+<rect class="node" x="907" y="1394" width="232" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="1023" y="1417.8" text-anchor="middle">resolveDefaultProfile()</text>
+<rect class="node" x="409" y="1634" width="188" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="503" y="1657.8" text-anchor="middle">SkillPromptBuilder</text>
+<rect class="node" x="383" y="1718" width="240" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="503" y="1741.8" text-anchor="middle">CloudInferenceRepository</text>
+<rect class="node" x="425" y="1802" width="156" height="80" rx="6"/><text class="name" x="503" y="1826.8" text-anchor="middle">Journal entity or</text><text class="name" x="503" y="1845.8" text-anchor="middle">AiResponseEntry</text><text class="name" x="503" y="1864.8" text-anchor="middle">persistence</text>
+</svg>

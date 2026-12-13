@@ -96,8 +96,14 @@ The single AI surface on the task detail page, replacing the earlier
 the task's checklists and linked tasks, right under the task header (and any
 legacy body).
 
+![AiSummaryCard — the task-details AI surface](diagrams/ui-surfaces-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Card"]}
   Form["TaskForm"] --> Card["AiSummaryCard"]
   Card -->|TLDR / report| Report["AgentReportEntity"]
   Card -->|proposals + history| Ledger["unifiedSuggestionListProvider → ProposalLedger"]
@@ -107,6 +113,8 @@ flowchart LR
   Panel --> Body["AgentInternalsBody (Stats / Reports / Conversations / Observations / Activity)"]
   DetailPage["AgentDetailPage"] --> Body
 ```
+
+</details>
 
 Contents:
 
@@ -535,6 +543,11 @@ the live `MediaQuery.textScalerOf` rather than branching on a pixel breakpoint �
 no constant can know whether "Automatische Aktualisierungen" fits beside a
 trigger at 1.3× text scale.
 
+![Prose degrades before payloads do](diagrams/ui-surfaces-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
   M["measure at the live locale + textScaler:<br/>state group · schedule · switch"] --> T0{"state + schedule<br/>'Next update in 1:30'<br/>+ switch fit one line?"}
@@ -549,6 +562,8 @@ flowchart TD
   S --> S3{"countdown + 'Skip once'<br/>fit one line?"}
   S3 -->|no| S4["Skip once below the countdown"]
 ```
+
+</details>
 
 The schedule wording steps down `Next update in 1:30` → `in 1:30` → `1:30`; when
 no rung fits the row stacks onto the shared leading edge, and at the narrowest
@@ -634,8 +649,14 @@ easing). They are **not** in the generated `ThemeExtension` pipeline because
 
 Each `ProposalRow` runs a two-beat exit on two controllers:
 
+![Proposal accept/reject motion](diagrams/ui-surfaces-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["resolving"]}
   [*] --> pending
   pending --> resolving: tap ✓/✕ or swipe (commit)
   note right of resolving
@@ -648,6 +669,8 @@ stateDiagram-v2
   resolving --> pending: write failed → resolve rewinds, row stays
   collapsing --> [*]: height→0 (opacity leads), neighbours reflow on the same tween, then pruned
 ```
+
+</details>
 
 Invariants:
 
@@ -773,6 +796,11 @@ projects alone made it write a disabled setup for a person's or a goal's
 agent. The internals panel passes a goal's row as the entity
 (`AgentInternalsPanel.subjectEntityId`) when the goal page opens it.
 
+![AgentModelSheet — one adaptive Wolt route](diagrams/ui-surfaces-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant User
@@ -793,6 +821,8 @@ sequenceDiagram
     Sheet->>TaskUI: remain open, show error toast
   end
 ```
+
+</details>
 
 Profile and model rows are **terminal choices**: the flow controller
 (`_AgentSetupFlowController`, persisting through `TaskAgentService` —
@@ -978,8 +1008,14 @@ the live thread stopped.
 The control has no state the runner does not have, apart from the moment
 between the press and the release:
 
+![Stopping a running wake](diagrams/ui-surfaces-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Stopping"]}
   [*] --> Hidden
   Hidden --> Stop: agent starts running
   Stop --> Stopping: press, abort signalled
@@ -987,6 +1023,8 @@ stateDiagram-v2
   Stopping --> Hidden: runner releases the agent
   Stop --> Hidden: wake ends on its own
 ```
+
+</details>
 
 While stopping, the glyph turns to the pending one (as read-aloud does while it
 prepares), the label reads *Stopping…*, and further taps do nothing. Under
@@ -998,6 +1036,11 @@ agent's next wake.
 
 *Settings → Agents* is the operator entry point, with four tabs (`Templates` is
 the default landing):
+
+![Settings surfaces](diagrams/ui-surfaces-6.svg)
+
+<details>
+<summary>Mermaid source</summary>
 
 ```mermaid
 flowchart LR
@@ -1015,6 +1058,8 @@ flowchart LR
   Schedule --> ClearScheduled["AgentService.clearScheduledWake()"]
   Record --> DismissRecord["AgentService.dismissScheduledWakeRecord()"]
 ```
+
+</details>
 
 The **pending-wakes dashboard is intentionally narrower than the full message
 log** — it shows only wake records that can still fire: `nextWakeAt` (the
@@ -1074,8 +1119,14 @@ topic — and the latter has real blast radius, since the same providers back
 `SoulEvolutionReviewPage` and `TemplateTokenUsageSection`, whose `when` calls
 still take the defaults.
 
+![History sections and reload behaviour](diagrams/ui-surfaces-7.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Keep"]}
   Write[soul write / sync] --> Notify["notify({agentId, agentNotification})"]
   Notify --> Scoped["agentUpdateStreamProvider(soulId)"]
   Scoped --> Reload[history provider reloads]
@@ -1083,6 +1134,8 @@ flowchart LR
   Keep --> Paint[previous list stays on screen]
   Reload -. first load only .-> Shell[spinner / error]
 ```
+
+</details>
 
 The four soul and template history sections each pass
 `skipLoadingOnReload: true` **and** `skipError: true` to `when`; the Instances
@@ -1104,8 +1157,14 @@ rail and in the mobile drawer. It watches `ongoingWakeRecordsProvider` and
 lookahead**, and contributes one compact sparkle (`LottiIcons.aiSpark`) + total
 metric beside recording and timer activity.
 
+![Sidebar wake queue](diagrams/ui-surfaces-8.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Provider"]}
   Provider[pendingWakeRecordsProvider]
   Provider --> Summary[SidebarActivitySummary<br/>one persistent metric]
   Summary -->|expand in place| WakeBlock[SidebarWakeQueue<br/>inline detail]
@@ -1114,6 +1173,8 @@ flowchart LR
   WakeBlock -->|tap unlinked row| InstanceRoute[/settings/agents/instances/agentId/]
   WakeBlock -->|tap header| WakesPage
 ```
+
+</details>
 
 Selecting the summary expands `SidebarWakeQueue` **in place**, surfacing a quiet
 sentence-case `Agents` sublabel with a summary such as `1 active · 2 queued`, the

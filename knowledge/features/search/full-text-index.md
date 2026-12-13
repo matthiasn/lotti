@@ -84,8 +84,14 @@ snapshot (its goal is found instead) have no row.
 
 # How every write reaches it
 
+![How every write reaches it](diagrams/full-text-index-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Service"]}
   Local["Local edit / create"] --> Journal[("JournalDb")]
   Sync["Sync apply"] --> Journal
   Agent["Agent write"] --> Journal
@@ -94,6 +100,8 @@ flowchart LR
   Service -->|"indexByIds"| Index[("Fts5Db")]
   Index -->|"reads the entities, inside its queue"| Journal
 ```
+
+</details>
 
 Every journal write announces its ids on `UpdateNotifications.updateStream` —
 local, synced and agent writes alike — and `SearchIndexService` hands each
@@ -118,13 +126,21 @@ live edit cannot be written after the edit and overwrite it with what it read.
 
 # Rebuild
 
+![Rebuild](diagrams/full-text-index-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Owed"]}
   [*] --> Owed: created, upgraded from v1 or v2, or reset
   Owed --> Owed: catchUp writes a batch and its last rowid
   Owed --> CaughtUp: catchUp reads a short batch
   CaughtUp --> Owed: recreateFts5 (file deleted, new index)
 ```
+
+</details>
 
 A new index — first launch, the version 1 upgrade (whose single `journal_fts`
 table cannot be converted, so it is dropped), the version 2 upgrade (which

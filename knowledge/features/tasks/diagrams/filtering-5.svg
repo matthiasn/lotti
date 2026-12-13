@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 808 708" width="808" height="708" role="img" aria-labelledby="filtering-5-title filtering-5-desc" data-source-hash="a8301b94df324550">
+<title id="filtering-5-title">Surfaces</title>
+<desc id="filtering-5-desc">Flowchart covering SavedTaskFiltersController, SavedTaskFiltersPinnedOnlyController, shownSavedTaskFiltersProvider, Live count providers, SidebarSavedTaskFilters, SavedTaskFilterRail and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="808" height="708" rx="10"/>
+<path class="edge" d="M509,574 L509,586 Q509,594 501,594 L294,594 Q286,594 286,602 L286,628" marker-end="url(#ah)"/>
+<path class="edge" d="M230,574 L230,628" marker-end="url(#ah)"/>
+<path class="edge" d="M118,628 L118,616 Q118,608 110,608 L32,608 Q24,608 24,600 L24,208 Q24,200 32,200 L181,200 Q189,200 189,192 L189,180" marker-end="url(#ah)"/>
+<path class="edge" d="M174,628 L174,602 Q174,594 166,594 L47,594 Q39,594 39,586 L39,388 Q39,380 47,380 L186,380 Q194,380 194,372 L194,360" marker-end="url(#ah)"/>
+<path class="edge" d="M661,64 L661,76 Q661,84 653,84 L236,84 Q228,84 228,92 L228,108" marker-end="url(#ah)"/>
+<path class="edge" d="M595,574 L595,586 Q595,594 603,594 L615,594 Q623,594 623,602 L623,628" marker-end="url(#ah)"/>
+<path class="edge" d="M721,64 L721,628" marker-end="url(#ah)"/>
+<path class="edge" d="M267,180 L267,288" marker-end="url(#ah)"/>
+<path class="edge" d="M672,628 L672,602 Q672,594 680,594 L692,594 Q700,594 700,586 L700,388 Q700,380 692,380 L348,380 Q340,380 340,372 L340,360" marker-end="url(#ah)"/>
+<path class="edge" d="M267,360 L267,400 Q267,408 275,408 L391,408 Q399,408 399,416 L399,490 Q399,498 407,498 L501,498 Q509,498 509,506 L509,518" marker-end="url(#ah)"/>
+<path class="edge" d="M304,360 L304,386 Q304,394 312,394 L406,394 Q414,394 414,402 L414,476 Q414,484 422,484 L587,484 Q595,484 595,492 L595,518" marker-end="url(#ah)"/>
+<path class="edge" d="M230,360 L230,518" marker-end="url(#ah)"/>
+<rect class="mask" x="205" y="224" width="56" height="20" rx="3"/><text class="label" x="233" y="237.2" text-anchor="middle">Manage</text>
+<rect class="mask" x="610" y="436" width="84" height="20" rx="3"/><text class="label" x="652" y="449.2" text-anchor="middle">open Filters</text>
+<rect class="mask" x="245" y="428" width="148" height="36" rx="3"/><text class="label" x="319" y="441.2" text-anchor="middle">reorder defines sidebar</text><text class="label" x="319" y="457.2" text-anchor="middle">order</text>
+<rect class="mask" x="421" y="436" width="68" height="20" rx="3"/><text class="label" x="455" y="449.2" text-anchor="middle">pin toggle</text>
+<rect class="mask" x="100" y="436" width="124" height="20" rx="3"/><text class="label" x="162" y="449.2" text-anchor="middle">Pinned only switch</text>
+<rect class="node focal" x="424" y="518" width="256" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="552" y="541.8" text-anchor="middle">SavedTaskFiltersController</text><text class="sub" x="552" y="558.7" text-anchor="middle">ordered saved filters</text>
+<rect class="node" x="60" y="518" width="340" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="230" y="541.8" text-anchor="middle">SavedTaskFiltersPinnedOnlyController</text><text class="sub" x="230" y="558.7" text-anchor="middle">per-device switch</text>
+<rect class="node" x="62" y="628" width="280" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="202" y="651.8" text-anchor="middle">shownSavedTaskFiltersProvider</text><text class="sub" x="202" y="668.7" text-anchor="middle">all, or pinned only</text>
+<rect class="node" x="601" y="24" width="180" height="40" rx="6"/><text class="name" x="691" y="47.8" text-anchor="middle">Live count providers</text>
+<rect class="node" x="112" y="108" width="232" height="72" rx="6"/><text class="name mono" style="font-size:13px" x="228" y="131.8" text-anchor="middle">SidebarSavedTaskFilters</text><text class="sub" x="228" y="148.7" text-anchor="middle">first five + expandable remainder,</text><text class="sub" x="228" y="164.7" text-anchor="middle">or every pinned filter</text>
+<rect class="node" x="574" y="628" width="196" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="672" y="651.8" text-anchor="middle">SavedTaskFilterRail</text><text class="sub" x="672" y="668.7" text-anchor="middle">compact MRU quick jumps</text>
+<rect class="node" x="157" y="288" width="220" height="72" rx="6"/><text class="name mono" style="font-size:13px" x="267" y="311.8" text-anchor="middle">SavedTaskFiltersSheet</text><text class="sub" x="267" y="328.7" text-anchor="middle">switch + pin + rename + reorder</text><text class="sub" x="267" y="344.7" text-anchor="middle">+ delete</text>
+</svg>

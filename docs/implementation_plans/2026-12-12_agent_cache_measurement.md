@@ -1,6 +1,6 @@
 # Measuring agent context reuse and inference cost
 
-**Accounting implemented, benchmarks proposed · 12 December 2026** · [Research review](../research/2026-12-12_agent_context_and_prompt_caching.md) · Recommendations 1 and 3
+**Accounting and offline benchmark implemented · 13 December 2026** · [Research review](../research/2026-12-12_agent_context_and_prompt_caching.md) · Recommendations 1 and 3
 
 ## Goal and sequencing
 
@@ -9,8 +9,9 @@ wake, how much the provider actually reuses, and how much the whole wake costs.
 The [November study](../research/2026-11-08_task_agent_prompt_cache.md)
 shows why a single percentage for the whole wake cannot answer these questions.
 
-Ship the accounting repair first. The offline comparison harness can proceed
-in parallel. Use the resulting baseline to evaluate [context changes](./2026-12-12_agent_context_construction.md)
+The [offline baseline](../research/2026-12-13_agent_request_prefix_benchmark.md)
+covers the request comparison matrix. Provider reuse, inference timing and
+cost per successful wake still need an opt-in live run. Use the baseline to evaluate [context changes](./2026-12-12_agent_context_construction.md)
 and [provider experiments](./2026-12-12_agent_cache_providers.md). Each section is scoped to a separate PR.
 
 ## 1. Preserve cache counts through the adapters
@@ -87,7 +88,7 @@ named so historical results remain interpretable.
 | One append vs one earlier edit of equal final length | Prefix ends at the actual first divergence |
 | Timer tick, checklist approval or neighbor report change | Stable task history and a changed tail |
 | First document or first fold | Changed tools or summary recorded separately |
-| Goal clock advances by one minute | Current early difference and the gain after reordering |
+| Goal clock advances by one minute | Clock-last rendering vs a clock-first counterfactual |
 | Daily OS capture then draft | System and tool differences even if the day log matches |
 | Incomplete capture, late sync or rejected fold | Distinct fallback and recovery reasons |
 | Forced report retry | Narrow tool surface, no second mutation |

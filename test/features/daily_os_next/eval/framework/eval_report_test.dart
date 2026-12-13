@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai_consumption/ai_consumption_event.dart';
 import 'package:lotti/classes/day_plan.dart';
 
+import '../../../ai/benchmark/request_prefix.dart';
 import '../../../ai_consumption/test_utils.dart';
 import 'eval_constraints.dart';
 import 'eval_models.dart';
@@ -820,7 +821,77 @@ void main() {
       final stability =
           (report.toJson()['promptStability']! as List).single
               as Map<String, Object?>;
+      final accounting = (report.toJson()['cacheAccounting']! as List).single;
+      expect(accounting, containsPair('coverage', null));
+      expect(accounting, containsPair('cachedInputFraction', null));
       expect(stability['stableFraction'], isNull);
+    });
+
+    test(
+      'pairs submissions within a fixture and weights only known cache counts',
+      () {
+        EvalSubmission send(String value) => (
+          agent: 'private-agent',
+          model: 'private-model',
+          provider: 'private-route',
+          snapshot: RequestSnapshot.fromBody(RequestRoute.logical, {
+            'messages': [
+              {'role': 'user', 'content': value},
+            ],
+          }),
+        );
+        final report = EvalReport.fromResults([
+          result(
+            constraints: [pass(EvalConstraintIds.withinCapacity)],
+            wakes: [
+              for (final id in ['private-first', 'private-next'])
+                EvalWakeTranscript(
+                  conversationId: id,
+                  systemPrompt: null,
+                  userMessages: const ['u'],
+                  submissions: [
+                    send('private-data'),
+                    if (id == 'private-first') send('private-retry'),
+                  ],
+                ),
+            ],
+            consumption: [
+              makeConsumptionEvent(inputTokens: 100, cachedInputTokens: 50),
+              makeConsumptionEvent(inputTokens: 400, cachedInputTokens: 0),
+              makeConsumptionEvent(inputTokens: 900),
+              makeConsumptionEvent(inputTokens: 2, cachedInputTokens: 3),
+            ],
+          ),
+        ], generatedAt: generatedAt);
+        final json = report.toJson();
+        final summary = json['submittedRequests']! as Map<String, Object?>;
+        expect(summary['matched'], 2);
+        expect(summary.toString(), isNot(contains('private')));
+        final samples = summary['samples']! as List;
+        expect(samples[1], containsPair('phase', 'retry'));
+        expect(samples[2], containsPair('firstChanged', null));
+        expect((json['cacheAccounting']! as List).single, {
+          'events': 4,
+          'eligible': 2,
+          'coverage': 0.5,
+          'cachedInputFraction': 0.1,
+        });
+        expect(report.toMarkdown(), contains('2 of 3 submissions'));
+      },
+    );
+
+    test('system prefix counts shared bytes within a UTF-8 character', () {
+      final report = EvalReport.fromResults([
+        for (final text in ['🐧é', '🐧è'])
+          result(
+            systemPrompt: text,
+            constraints: [pass(EvalConstraintIds.withinCapacity)],
+          ),
+      ], generatedAt: generatedAt);
+      final stability =
+          (report.toJson()['promptStability']! as List).single
+              as Map<String, Object?>;
+      expect(stability['stablePrefixBytes'], 5);
     });
 
     test('counts every retry wake, not just the last', () {

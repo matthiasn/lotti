@@ -5,8 +5,8 @@ description: A first-class destination for meaningful moments — its own entity
 resource: ../../lib/features/events
 tags: [events, memories, view-models, localization]
 status: stable
-generated: { by: claude-code/fable-5.2, at: 2026-12-07T12:00:00Z }
-stale_after: 2027-04-05
+generated: { by: claude-code/opus-5.5, at: 2026-12-13T18:00:00Z }
+stale_after: 2027-04-13
 sources:
   - id: src
     resource: ../../lib/features/events
@@ -52,8 +52,14 @@ acquiring statuses, checklists, estimates or a task agent's contract.
 
 # The view layer is pure
 
+![The view layer is pure](diagrams/events-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["DV"]}
     DB[(JournalDb + EntitiesCacheService)]
 
     subgraph Overview
@@ -76,6 +82,8 @@ flowchart TD
     DP -->|timeline open → /events/:eventId/entries/:id| LEGACY[EntryDetailsPage over the event<br/>linkedFromId = event · confirmed unlink]
 ```
 
+</details>
+
 Presentational widgets render plain view models; **pages own the glue** — they
 watch providers, apply the locale-dependent labelling and grouping the view models
 cannot, and feed the result to the widgets. The pure mapping and grouping logic is
@@ -95,8 +103,14 @@ chip leading the lane beneath it — and the page, header and card grid share on
 the same edge. There is no events-only chip row: the category filter works the
 way the Tasks filter does.
 
+![Finding an event](diagrams/events-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["AF"]}
     Field[Search field] -->|every edit| SQ[setQuery]
     Funnel[Filter funnel] --> Modal[showEventsFilterModal<br/>shared filter modal,<br/>category page only]
     Modal -->|Apply| SC[setCategoryIds]
@@ -108,6 +122,8 @@ flowchart LR
     AF --> Load[loadResolvedEventsPage<br/>first page]
     Load -->|generation still current| State[EventsOverviewState]
 ```
+
+</details>
 
 **Search is a substring match over the title and the note text, run in Dart.**
 The full-text index does not carry event titles (`Fts5Db.insertText` indexes a
@@ -242,13 +258,19 @@ or after it fails.
 
 **Cover art becomes automatic then explicit**: while there is no linked photo,
 an "add cover photo" action opens the create-entry menu; the **first photo
-added** (`defaultEventCover`: earliest `createdAt`, the id breaking a tie) then
-stands in as the cover — a default a later photo, pasted or picked from the
+added** (`defaultEventCover`: the earliest *link* to this event — the page
+and `LinkedEventCard` read their links' `createdAt` from
+`linkedEntriesControllerProvider`, the overview the same serialized
+`EntryLink` time from its `LinkedDbEntry` rows (the `created_at` column keeps
+whole seconds only) — the photo's own `createdAt` only for
+a link without one, the id breaking a tie) then stands in as the cover — a default a later photo, pasted or picked from the
 camera roll, never moves, on the overview card and the detail hero alike
 (`_resolveEventCovers` and `eventDetailDataFromEntities` both call it, so the
 two never disagree). It is not the earliest capture (`dateFrom`): a
 camera-roll photo can carry an older capture date than the cover already
-showing. A cover becomes *chosen* only through `coverArtId`, and the view
+showing. Nor the photo's own `createdAt`: a camera-roll photo Lotti imported
+once before reuses that entry, older than the cover it would otherwise
+displace. A cover becomes *chosen* only through `coverArtId`, and the view
 model says which is which on the gallery's photos: `EventPhoto.isCover` (chosen only, never the default — so a `coverArtId`
 pointing at an unlinked or deleted photo counts as no choice). Three surfaces
 set it, all through `EntryController.updateEventCover`: the overflow menu's
@@ -342,8 +364,14 @@ publish tool and the tier rules are worded for an image
 what it shows, never a remark about relevance. The analysis then wakes the
 events that hold the photo, deliberately, as it wakes their tasks.
 
+![What a photo shows](diagrams/events-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["F"]}
     P[Photo added to the event] --> T[Automatic image analysis<br/>subject = event]
     T --> F{frameImageAnalysis}
     F -->|subject is a task| TS[Task-context skill<br/>+ task JSON]
@@ -355,6 +383,8 @@ flowchart LR
     CAP -->|tap the photo| SHEET[What the photo shows<br/>the whole analysis]
     SHEET -->|Open photo| ENTRY[/events/:eventId/entries/:id/]
 ```
+
+</details>
 
 **A tap on a timeline photo opens what it was seen as.** The band and its
 caption are a target of their own (`EventTimeline.onOpenPhoto`, announced as
@@ -424,14 +454,22 @@ putting the event on their timeline, so "what did I do with this person"
 (read from the person) and "who was at this event" (read from the event) are
 one fact.
 
+![Who it was with](diagrams/events-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["E"]}
     P1[RelationshipEntry Pip] -- RelationshipLink --> E[JournalEvent]
     P2[RelationshipEntry Rocko] -- RelationshipLink --> E
     E -->|personTimelineLinkSources| ROW[EventPeopleRow on the event page]
     P1 -->|personTimelineLinkTargets| TL[Pip's timeline]
     E -->|getTypedLinksForTaskIds| CTX[Event agent: ### People]
 ```
+
+</details>
 
 - **Read.** `peopleOnEntryProvider(eventId)` reads
   `PersonTimelineRepository.getPeopleOn` — the link sources, resolved with

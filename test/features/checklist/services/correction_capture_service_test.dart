@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -10,6 +12,7 @@ import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../helpers/fallbacks.dart';
 import '../../../helpers/service_overrides.dart';
 import '../../../mocks/mocks.dart';
 
@@ -30,15 +33,8 @@ void main() {
     correctionExamples: [],
   );
 
-  final categoryWithExamples = CategoryDefinition(
+  final categoryWithExamples = testCategory.copyWith(
     id: 'category-2',
-    name: 'Category With Examples',
-    createdAt: DateTime(2025),
-    updatedAt: DateTime(2025),
-    vectorClock: null,
-    private: false,
-    active: true,
-    color: '#00FF00',
     correctionExamples: [
       ChecklistCorrectionExample(
         before: 'existing before',
@@ -48,9 +44,7 @@ void main() {
     ],
   );
 
-  setUpAll(() {
-    registerFallbackValue(testCategory);
-  });
+  setUpAll(registerAllFallbackValues);
 
   setUp(() {
     mockCategoryRepository = MockCategoryRepository();
@@ -61,8 +55,7 @@ void main() {
     );
   });
 
-  /// A container with the category repository override — the shared shape
-  /// of every capture-flow test. Disposal is registered automatically.
+  // Keep the auto-disposed notifier alive as the undo listener does.
   ProviderContainer makeRepoContainer() {
     final container = ProviderContainer(
       overrides: withServiceOverrides([
@@ -71,8 +64,17 @@ void main() {
       ]),
     );
     addTearDown(container.dispose);
+    container.listen(correctionCaptureProvider, (_, _) {});
     return container;
   }
+
+  PendingCorrection pendingCorrection() => PendingCorrection(
+    before: 'test flight',
+    after: 'TestFlight',
+    createdAt: DateTime(2025, 1, 15, 10),
+  );
+
+  const tick = Duration(milliseconds: 1);
 
   group('CorrectionCaptureService', () {
     group('captureCorrection', () {
@@ -129,76 +131,61 @@ void main() {
         expect(result, equals(CorrectionCaptureResult.categoryNotFound));
       });
 
-      test('returns duplicate when same correction already exists', () async {
-        when(
-          () => mockCategoryRepository.getCategoryById('category-2'),
-        ).thenAnswer((_) async => categoryWithExamples);
-
-        final result = await service.captureCorrection(
-          categoryId: 'category-2',
-          beforeText: 'existing before',
-          afterText: 'existing after',
-        );
-
-        expect(result, equals(CorrectionCaptureResult.duplicate));
-        verifyNever(() => mockCategoryRepository.updateCategory(any()));
-      });
-
-      test(
-        'returns pending for valid new correction (no immediate save)',
-        () async {
+      test('a normalized duplicate leaves the current edit and its deadline intact', () {
+        fakeAsync((async) {
           when(
-            () => mockCategoryRepository.getCategoryById('category-1'),
-          ).thenAnswer((_) async => testCategory);
+            () =>
+                mockCategoryRepository.getCategoryById(categoryWithExamples.id),
+          ).thenAnswer((_) async => categoryWithExamples);
+          when(
+            () => mockCategoryRepository.updateCategory(any()),
+          ).thenAnswer((_) async => categoryWithExamples);
 
-          final result = await service.captureCorrection(
-            categoryId: 'category-1',
-            beforeText: 'test flight release',
-            afterText: 'TestFlight release',
+          final container = makeRepoContainer();
+          final capture = container.read(correctionCaptureServiceProvider);
+          final events = <PendingCorrection?>[];
+          container.listen(
+            correctionCaptureProvider,
+            (_, next) => events.add(next),
           );
+          final results = <CorrectionCaptureResult>[];
 
-          expect(result, equals(CorrectionCaptureResult.pending));
+          capture
+              .captureCorrection(
+                categoryId: categoryWithExamples.id,
+                beforeText: '  test   flight ',
+                afterText: ' TestFlight ',
+              )
+              .then(results.add);
+          async.elapse(kCorrectionSaveDelay - tick);
+          expect(events.single!.before, 'test flight');
+          expect(events.single!.after, 'TestFlight');
 
-          // Verify no immediate save
+          capture
+              .captureCorrection(
+                categoryId: categoryWithExamples.id,
+                beforeText: ' existing   before ',
+                afterText: ' existing   after ',
+              )
+              .then(results.add);
+          async.flushMicrotasks();
+          expect(results, [
+            CorrectionCaptureResult.pending,
+            CorrectionCaptureResult.duplicate,
+          ]);
+          expect(events, hasLength(1));
           verifyNever(() => mockCategoryRepository.updateCategory(any()));
-        },
-      );
 
-      test('sets pending correction on notifier', () async {
-        when(
-          () => mockCategoryRepository.getCategoryById('category-1'),
-        ).thenAnswer((_) async => testCategory);
-
-        final container = makeRepoContainer();
-
-        // Listen for pending correction events
-        PendingCorrection? capturedPending;
-        container.listen<PendingCorrection?>(correctionCaptureProvider, (
-          previous,
-          next,
-        ) {
-          if (next != null) {
-            capturedPending = next;
-          }
-        }, fireImmediately: true);
-
-        // Use service from container (has notifier injected)
-        final serviceWithNotifier = container.read(
-          correctionCaptureServiceProvider,
-        );
-
-        final result = await serviceWithNotifier.captureCorrection(
-          categoryId: 'category-1',
-          beforeText: 'test flight',
-          afterText: 'TestFlight',
-        );
-
-        expect(result, equals(CorrectionCaptureResult.pending));
-
-        // Verify pending correction was set with correct data
-        expect(capturedPending, isNotNull);
-        expect(capturedPending?.before, equals('test flight'));
-        expect(capturedPending?.after, equals('TestFlight'));
+          async.elapse(tick);
+          expect(events, [isA<PendingCorrection>(), isNull]);
+          final saved =
+              verify(
+                    () => mockCategoryRepository.updateCategory(captureAny()),
+                  ).captured.single
+                  as CategoryDefinition;
+          expect(saved.id, categoryWithExamples.id);
+          expect(saved.correctionExamples!.last.after, 'TestFlight');
+        });
       });
 
       test('does not set pending when no notifier provided', () {
@@ -232,104 +219,34 @@ void main() {
         });
       });
 
-      test('sets pending and does not immediately save', () async {
-        when(
-          () => mockCategoryRepository.getCategoryById('category-1'),
-        ).thenAnswer((_) async => testCategory);
+      for (final (before, after) in [('ios', 'iOS'), ('AB', 'AC')]) {
+        test('keeps a meaningful short edit from $before to $after', () async {
+          when(
+            () => mockCategoryRepository.getCategoryById(testCategory.id),
+          ).thenAnswer((_) async => testCategory);
 
-        final container = makeRepoContainer();
+          final result = await service.captureCorrection(
+            categoryId: testCategory.id,
+            beforeText: before,
+            afterText: after,
+          );
 
-        final serviceWithNotifier = container.read(
-          correctionCaptureServiceProvider,
-        );
-
-        // Call captureCorrection
-        await serviceWithNotifier.captureCorrection(
-          categoryId: 'category-1',
-          beforeText: 'test flight',
-          afterText: 'TestFlight',
-        );
-
-        // Verify getCategoryById was called for validation
-        verify(
-          () => mockCategoryRepository.getCategoryById('category-1'),
-        ).called(1);
-
-        // Verify NO immediate save
-        verifyNever(() => mockCategoryRepository.updateCategory(any()));
-
-        // Verify pending state was set
-        final pending = container.read(correctionCaptureProvider);
-        expect(pending, isNotNull);
-        expect(pending!.before, equals('test flight'));
-        expect(pending.after, equals('TestFlight'));
-      });
-
-      test('normalizes whitespace when setting pending', () async {
-        when(
-          () => mockCategoryRepository.getCategoryById('category-1'),
-        ).thenAnswer((_) async => testCategory);
-
-        final container = makeRepoContainer();
-
-        // Listen for pending correction events
-        PendingCorrection? capturedPending;
-        container.listen<PendingCorrection?>(correctionCaptureProvider, (
-          previous,
-          next,
-        ) {
-          if (next != null) {
-            capturedPending = next;
-          }
-        }, fireImmediately: true);
-
-        final serviceWithNotifier = container.read(
-          correctionCaptureServiceProvider,
-        );
-
-        await serviceWithNotifier.captureCorrection(
-          categoryId: 'category-1',
-          beforeText: '  test   flight  ',
-          afterText: '  TestFlight  ',
-        );
-
-        expect(capturedPending?.before, equals('test flight'));
-        expect(capturedPending?.after, equals('TestFlight'));
-      });
-
-      test('captures meaningful case changes for longer texts', () async {
-        when(
-          () => mockCategoryRepository.getCategoryById('category-1'),
-        ).thenAnswer((_) async => testCategory);
-
-        final result = await service.captureCorrection(
-          categoryId: 'category-1',
-          beforeText: 'macos',
-          afterText: 'macOS',
-        );
-
-        expect(result, equals(CorrectionCaptureResult.pending));
-      });
+          expect(result, CorrectionCaptureResult.pending);
+        });
+      }
     });
   });
 
-  // Note: the six CorrectionCaptureResult values are each asserted by a
-  // behavioral test in the `captureCorrection` group above (noCategory,
-  // noChange, trivialChange, categoryNotFound, duplicate, pending), so a
-  // standalone enum-existence test would add no behavioral coverage.
-
   group('PendingCorrection', () {
-    test('creates with required properties', () {
-      final createdAt = DateTime(2025, 1, 15, 10);
-      final pending = PendingCorrection(
-        before: 'test flight',
-        after: 'TestFlight',
-        createdAt: createdAt,
-      );
+    test('identical edits remain distinct when tracked together', () {
+      final first = pendingCorrection();
+      final second = pendingCorrection();
+      final edits = {first, second};
 
-      expect(pending.before, equals('test flight'));
-      expect(pending.after, equals('TestFlight'));
-      expect(pending.createdAt, equals(createdAt));
+      expect(first.id, isNot(second.id));
+      expect(edits, hasLength(2));
+      expect(edits.remove(first), isTrue);
+      expect(edits.single, same(second));
     });
 
     test('remainingTime returns the exact remaining duration', () {
@@ -368,222 +285,83 @@ void main() {
   });
 
   group('CorrectionCaptureNotifier', () {
-    test('build returns null initially', () {
-      final container = ProviderContainer(overrides: getItServiceOverrides());
-      addTearDown(container.dispose);
-
-      expect(container.read(correctionCaptureProvider), isNull);
-    });
-
-    test('setPending sets state correctly', () {
-      final container = ProviderContainer(overrides: getItServiceOverrides());
-      addTearDown(container.dispose);
-
-      final pending = PendingCorrection(
-        before: 'before',
-        after: 'after',
-        createdAt: DateTime(2024, 3, 15, 10, 30),
-      );
-
-      // Set pending with save callback
-      container
-          .read(correctionCaptureProvider.notifier)
-          .setPending(pending: pending, onSave: () async {});
-
-      // State should be set
-      expect(container.read(correctionCaptureProvider), equals(pending));
-    });
-
-    test('cancel clears state immediately', () {
-      final container = ProviderContainer(overrides: getItServiceOverrides());
-      addTearDown(container.dispose);
-
-      final pending = PendingCorrection(
-        before: 'before',
-        after: 'after',
-        createdAt: DateTime(2024, 3, 15, 10, 31),
-      );
-
-      // Set pending with save callback
-      container
-          .read(correctionCaptureProvider.notifier)
-          .setPending(pending: pending, onSave: () async {});
-
-      // State should be set
-      expect(container.read(correctionCaptureProvider), equals(pending));
-
-      // Cancel the pending correction immediately
-      final wasCancelled = container
-          .read(correctionCaptureProvider.notifier)
-          .cancel();
-
-      expect(wasCancelled, isTrue);
-
-      // State should be cleared immediately
-      expect(container.read(correctionCaptureProvider), isNull);
-    });
-
-    test('cancel returns false when no pending correction', () {
-      final container = ProviderContainer(overrides: getItServiceOverrides());
-      addTearDown(container.dispose);
-
-      final wasCancelled = container
-          .read(correctionCaptureProvider.notifier)
-          .cancel();
-
-      expect(wasCancelled, isFalse);
-    });
-
-    test('new setPending replaces previous pending', () {
-      final container = ProviderContainer(overrides: getItServiceOverrides());
-      addTearDown(container.dispose);
-
-      final pending1 = PendingCorrection(
-        before: 'first',
-        after: 'event',
-        createdAt: DateTime(2024, 3, 15, 10, 32),
-      );
-
-      // Set first pending
-      container
-          .read(correctionCaptureProvider.notifier)
-          .setPending(pending: pending1, onSave: () async {});
-
-      expect(container.read(correctionCaptureProvider), equals(pending1));
-
-      final pending2 = PendingCorrection(
-        before: 'second',
-        after: 'event',
-        createdAt: DateTime(2024, 3, 15, 10, 33),
-      );
-
-      // Set second pending (should replace first)
-      container
-          .read(correctionCaptureProvider.notifier)
-          .setPending(pending: pending2, onSave: () async {});
-
-      // State should now be pending2
-      expect(container.read(correctionCaptureProvider), equals(pending2));
-
-      // Verify pending1 is no longer the state
-      expect(
-        container.read(correctionCaptureProvider),
-        isNot(equals(pending1)),
-      );
-    });
-
-    test('disposal before timer fires does not throw', () {
+    test('undo just before the deadline cancels the save exactly once', () {
       fakeAsync((async) {
-        final container = ProviderContainer(overrides: getItServiceOverrides());
+        final container = makeRepoContainer();
+        final notifier = container.read(correctionCaptureProvider.notifier);
+        final pending = pendingCorrection();
+        var saves = 0;
 
-        final pending = PendingCorrection(
-          before: 'before',
-          after: 'after',
-          createdAt: DateTime(2024, 3, 15),
-        );
-
-        // Set pending (starts the save timer)
-        container
-            .read(correctionCaptureProvider.notifier)
-            .setPending(pending: pending, onSave: () async {});
-
-        // Immediately dispose before the timer fires
-        container.dispose();
-
-        // Elapse past the save delay — if the timer wasn't cancelled,
-        // the callback would fire on a disposed container and throw.
-        async.elapse(kCorrectionSaveDelay + const Duration(milliseconds: 100));
-
-        // If we get here without throwing, the test passes
-        // The timer was properly cancelled on disposal
-      });
-    });
-
-    test('setPending starts timer and cancel prevents onSave', () {
-      fakeAsync((async) {
-        final container = ProviderContainer(overrides: getItServiceOverrides());
-        addTearDown(container.dispose);
-
-        var saveCalled = false;
-
-        final pending = PendingCorrection(
-          before: 'before',
-          after: 'after',
-          createdAt: DateTime(2024, 3, 15, 10, 35),
-        );
-
-        container
-            .read(correctionCaptureProvider.notifier)
-            .setPending(
-              pending: pending,
-              onSave: () async {
-                saveCalled = true;
-              },
-            );
-
-        // State should be set
-        expect(container.read(correctionCaptureProvider), equals(pending));
-
-        // Cancel immediately
-        container.read(correctionCaptureProvider.notifier).cancel();
-
-        // State should be null
         expect(container.read(correctionCaptureProvider), isNull);
+        expect(notifier.cancel(), isFalse);
+        notifier.setPending(
+          pending: pending,
+          onSave: () async {
+            saves++;
+          },
+        );
+        async.elapse(kCorrectionSaveDelay - tick);
+        expect(container.read(correctionCaptureProvider), same(pending));
+        expect(notifier.cancel(), isTrue);
+        expect(container.read(correctionCaptureProvider), isNull);
+        expect(notifier.cancel(), isFalse);
 
-        // Elapse PAST the save delay: the cancelled timer must never fire,
-        // proving cancel suppresses the save rather than the test simply
-        // outrunning the wall clock.
-        async
-          ..elapse(kCorrectionSaveDelay + const Duration(milliseconds: 100))
-          ..flushMicrotasks();
-        expect(saveCalled, isFalse);
+        async.elapse(kCorrectionSaveDelay);
+        expect(saves, 0);
       });
     });
 
-    test('multiple setPending calls cancel previous timer', () {
-      final container = ProviderContainer(overrides: getItServiceOverrides());
-      addTearDown(container.dispose);
+    test('disposal releases the active timer and prevents saving', () {
+      fakeAsync((async) {
+        final container = ProviderContainer(overrides: getItServiceOverrides());
+        var saves = 0;
+        try {
+          container.listen(correctionCaptureProvider, (_, _) {});
+          container
+              .read(correctionCaptureProvider.notifier)
+              .setPending(
+                pending: pendingCorrection(),
+                onSave: () async {
+                  saves++;
+                },
+              );
+          async.elapse(kCorrectionSaveDelay - tick);
+          expect(async.nonPeriodicTimerCount, 1);
+        } finally {
+          container.dispose();
+        }
+        expect(async.nonPeriodicTimerCount, 0);
+        async.elapse(kCorrectionSaveDelay);
+        expect(saves, 0);
+      });
+    });
 
-      var firstSaveCalled = false;
-      var secondSaveCalled = false;
+    test('rescheduling the same edit gives it a fresh undo window', () {
+      fakeAsync((async) {
+        final container = makeRepoContainer();
+        final notifier = container.read(correctionCaptureProvider.notifier);
+        final pending = pendingCorrection();
+        final saves = <String>[];
 
-      final pending1 = PendingCorrection(
-        before: 'first',
-        after: 'after1',
-        createdAt: DateTime(2024, 3, 15, 10, 36),
-      );
+        // Reusing the edit means the state equality check alone cannot
+        // suppress a stale timer. Only the replacement callback may run.
+        notifier.setPending(
+          pending: pending,
+          onSave: () async => saves.add('original'),
+        );
+        async.elapse(kCorrectionSaveDelay - tick);
+        notifier.setPending(
+          pending: pending,
+          onSave: () async => saves.add('replacement'),
+        );
+        async.elapse(kCorrectionSaveDelay - tick);
+        expect(saves, isEmpty);
+        expect(container.read(correctionCaptureProvider), same(pending));
 
-      container
-          .read(correctionCaptureProvider.notifier)
-          .setPending(
-            pending: pending1,
-            onSave: () async {
-              firstSaveCalled = true;
-            },
-          );
-
-      final pending2 = PendingCorrection(
-        before: 'second',
-        after: 'after2',
-        createdAt: DateTime(2024, 3, 15, 10, 37),
-      );
-
-      // Setting a new pending should replace the first one
-      container
-          .read(correctionCaptureProvider.notifier)
-          .setPending(
-            pending: pending2,
-            onSave: () async {
-              secondSaveCalled = true;
-            },
-          );
-
-      // State should be the second pending
-      expect(container.read(correctionCaptureProvider), equals(pending2));
-
-      // Neither save should be called yet (both are pending)
-      expect(firstSaveCalled, isFalse);
-      expect(secondSaveCalled, isFalse);
+        async.elapse(tick);
+        expect(saves, ['replacement']);
+        expect(container.read(correctionCaptureProvider), isNull);
+      });
     });
   });
 
@@ -614,594 +392,306 @@ void main() {
   });
 
   group('CorrectionCaptureNotifier – timer fires and clears state', () {
-    test('timer fires after delay: onSave is called and state is cleared', () {
+    test('keeps the edit pending until the save finishes', () {
       fakeAsync((async) {
-        final container = ProviderContainer(overrides: getItServiceOverrides());
-        addTearDown(container.dispose);
-
-        // Subscribe so the provider stays active; without a live listener,
-        // Riverpod may not execute the timer callback reliably.
-        container.listen<PendingCorrection?>(
-          correctionCaptureProvider,
-          (_, _) {},
-          fireImmediately: true,
-        );
-
-        var saveCalled = false;
-
-        final pending = PendingCorrection(
-          before: 'before',
-          after: 'after',
-          createdAt: DateTime(2024, 3, 15),
-        );
-
+        final container = makeRepoContainer();
+        final pending = pendingCorrection();
+        final save = Completer<void>();
+        var attempts = 0;
         container
             .read(correctionCaptureProvider.notifier)
             .setPending(
               pending: pending,
-              onSave: () async {
-                saveCalled = true;
+              onSave: () {
+                attempts++;
+                return save.future;
               },
             );
 
-        expect(container.read(correctionCaptureProvider), equals(pending));
+        async.elapse(kCorrectionSaveDelay - tick);
+        expect(attempts, 0);
+        async.elapse(tick);
+        expect(attempts, 1);
+        expect(container.read(correctionCaptureProvider), same(pending));
 
-        // Advance time past the save delay, then flush microtasks to
-        // complete the async continuation after onSave().
-        async
-          ..elapse(kCorrectionSaveDelay + const Duration(milliseconds: 100))
-          ..flushMicrotasks();
-
-        expect(saveCalled, isTrue);
-        expect(container.read(correctionCaptureProvider), isNull);
-      });
-    });
-
-    test(
-      'timer callback handles onSave exception without crashing; state is cleared',
-      () {
-        fakeAsync((async) {
-          final container = ProviderContainer(
-            overrides: withServiceOverrides([
-              domainLoggerProvider.overrideWithValue(mockLogger),
-            ]),
-          );
-          addTearDown(container.dispose);
-
-          container.listen<PendingCorrection?>(
-            correctionCaptureProvider,
-            (_, _) {},
-            fireImmediately: true,
-          );
-
-          final pending = PendingCorrection(
-            before: 'before',
-            after: 'after',
-            createdAt: DateTime(2024, 3, 15),
-          );
-
-          container
-              .read(correctionCaptureProvider.notifier)
-              .setPending(
-                pending: pending,
-                onSave: () async {
-                  throw Exception('save failed');
-                },
-              );
-
-          expect(container.read(correctionCaptureProvider), equals(pending));
-
-          // Should not throw even though onSave throws.
-          expect(
-            () => async
-              ..elapse(kCorrectionSaveDelay + const Duration(milliseconds: 100))
-              ..flushMicrotasks(),
-            returnsNormally,
-          );
-
-          // State is cleared even when onSave throws
-          expect(container.read(correctionCaptureProvider), isNull);
-          verify(
-            () => mockLogger.error(
-              LogDomain.tasks,
-              any<Object>(),
-              stackTrace: any(named: 'stackTrace', that: isNotNull),
-              subDomain: 'CorrectionCaptureService',
-              message: 'Correction capture: timer callback failed',
-            ),
-          ).called(1);
-        });
-      },
-    );
-
-    test(
-      'timer does not call onSave when state was changed before it fires',
-      () {
-        fakeAsync((async) {
-          final container = ProviderContainer(
-            overrides: getItServiceOverrides(),
-          );
-          addTearDown(container.dispose);
-
-          // Subscribe so the provider stays active.
-          container.listen<PendingCorrection?>(
-            correctionCaptureProvider,
-            (_, _) {},
-            fireImmediately: true,
-          );
-
-          var firstSaveCalled = false;
-          var secondSaveCalled = false;
-
-          final pending1 = PendingCorrection(
-            before: 'first',
-            after: 'after1',
-            createdAt: DateTime(2024, 3, 15, 10),
-          );
-
-          container
-              .read(correctionCaptureProvider.notifier)
-              .setPending(
-                pending: pending1,
-                onSave: () async {
-                  firstSaveCalled = true;
-                },
-              );
-
-          final pending2 = PendingCorrection(
-            before: 'second',
-            after: 'after2',
-            createdAt: DateTime(2024, 3, 15, 11),
-          );
-
-          // Replace with a second pending before timer fires.
-          // The first timer is cancelled; only the second timer fires.
-          container
-              .read(correctionCaptureProvider.notifier)
-              .setPending(
-                pending: pending2,
-                onSave: () async {
-                  secondSaveCalled = true;
-                },
-              );
-
-          async
-            ..elapse(kCorrectionSaveDelay + const Duration(milliseconds: 100))
-            ..flushMicrotasks();
-
-          expect(firstSaveCalled, isFalse);
-          expect(secondSaveCalled, isTrue);
-          expect(container.read(correctionCaptureProvider), isNull);
-        });
-      },
-    );
-  });
-
-  group('PendingCorrection – equality and hashCode', () {
-    test('two distinct PendingCorrection instances are not equal', () {
-      final a = PendingCorrection(
-        before: 'before',
-        after: 'after',
-        createdAt: DateTime(2024, 3, 15),
-      );
-      final b = PendingCorrection(
-        before: 'before',
-        after: 'after',
-        createdAt: DateTime(2024, 3, 15),
-      );
-
-      // Each constructor call gets a new auto-incremented id, so they differ
-      expect(a, isNot(equals(b)));
-      expect(a.hashCode, isNot(equals(b.hashCode)));
-    });
-
-    test('same instance is equal to itself', () {
-      final a = PendingCorrection(
-        before: 'before',
-        after: 'after',
-        createdAt: DateTime(2024, 3, 15),
-      );
-
-      expect(a == a, isTrue);
-      expect(a.hashCode, equals(a.hashCode));
-    });
-
-    test('equality returns false for non-PendingCorrection object', () {
-      final a = PendingCorrection(
-        before: 'before',
-        after: 'after',
-        createdAt: DateTime(2024, 3, 15),
-      );
-
-      // ignore: unrelated_type_equality_checks
-      expect(a == 'not a PendingCorrection', isFalse);
-    });
-  });
-
-  group('_saveCorrection – full persistence path via timer', () {
-    test('saves correction to repository after timer fires', () {
-      fakeAsync((async) {
-        when(
-          () => mockCategoryRepository.getCategoryById('category-1'),
-        ).thenAnswer((_) async => testCategory);
-        when(
-          () => mockCategoryRepository.updateCategory(any()),
-        ).thenAnswer((_) async => testCategory);
-
-        // Keep the correctionCaptureProvider active so the timer fires.
-        final container = makeRepoContainer()
-          ..listen<PendingCorrection?>(
-            correctionCaptureProvider,
-            (_, _) {},
-            fireImmediately: true,
-          );
-
-        // Kick off async captureCorrection inside fakeAsync. Flush once to
-        // drain the initial getCategoryById + setPending calls, then advance
-        // past save delay. Multiple additional flushes drain the async chain
-        // inside _saveCorrection (getCategoryById → updateCategory).
-        container
-            .read(correctionCaptureServiceProvider)
-            .captureCorrection(
-              categoryId: 'category-1',
-              beforeText: 'test flight',
-              afterText: 'TestFlight',
-            );
-        async
-          ..flushMicrotasks()
-          ..elapse(kCorrectionSaveDelay + const Duration(milliseconds: 100))
-          ..flushMicrotasks()
-          ..flushMicrotasks()
-          ..flushMicrotasks();
-
-        // updateCategory must have been called once with the new example
-        final captured = verify(
-          () => mockCategoryRepository.updateCategory(captureAny()),
-        ).captured;
-        expect(captured, hasLength(1));
-        final saved = captured.first as CategoryDefinition;
-        expect(saved.correctionExamples, hasLength(1));
-        expect(saved.correctionExamples!.first.before, equals('test flight'));
-        expect(saved.correctionExamples!.first.after, equals('TestFlight'));
-      });
-    });
-
-    test(
-      'aborts save when category disappears between pending and timer firing',
-      () {
-        fakeAsync((async) {
-          // First call (during captureCorrection) returns the category
-          // Second call (during _saveCorrection after delay) returns null
-          var callCount = 0;
-          when(
-            () => mockCategoryRepository.getCategoryById('category-1'),
-          ).thenAnswer((_) async {
-            callCount++;
-            return callCount == 1 ? testCategory : null;
-          });
-
-          final container = makeRepoContainer()
-            ..listen<PendingCorrection?>(
-              correctionCaptureProvider,
-              (_, _) {},
-              fireImmediately: true,
-            );
-
-          container
-              .read(correctionCaptureServiceProvider)
-              .captureCorrection(
-                categoryId: 'category-1',
-                beforeText: 'test flight',
-                afterText: 'TestFlight',
-              );
-          async
-            ..flushMicrotasks()
-            ..elapse(kCorrectionSaveDelay + const Duration(milliseconds: 100))
-            ..flushMicrotasks()
-            ..flushMicrotasks()
-            ..flushMicrotasks();
-
-          // Category was gone at save time — updateCategory must NOT be called
-          verifyNever(() => mockCategoryRepository.updateCategory(any()));
-        });
-      },
-    );
-
-    test(
-      'aborts save when duplicate appears between pending and timer firing',
-      () {
-        fakeAsync((async) {
-          // First call: no existing examples (passes duplicate check in captureCorrection)
-          // Second call: example already added by something else
-          var callCount = 0;
-          when(
-            () => mockCategoryRepository.getCategoryById('category-1'),
-          ).thenAnswer((_) async {
-            callCount++;
-            if (callCount == 1) return testCategory;
-            // On second call (inside _saveCorrection), duplicate is present
-            return testCategory.copyWith(
-              correctionExamples: [
-                ChecklistCorrectionExample(
-                  before: 'test flight',
-                  after: 'TestFlight',
-                  capturedAt: DateTime(2024, 3, 15),
-                ),
-              ],
-            );
-          });
-
-          final container = makeRepoContainer()
-            ..listen<PendingCorrection?>(
-              correctionCaptureProvider,
-              (_, _) {},
-              fireImmediately: true,
-            );
-
-          container
-              .read(correctionCaptureServiceProvider)
-              .captureCorrection(
-                categoryId: 'category-1',
-                beforeText: 'test flight',
-                afterText: 'TestFlight',
-              );
-          async
-            ..flushMicrotasks()
-            ..elapse(kCorrectionSaveDelay + const Duration(milliseconds: 100))
-            ..flushMicrotasks()
-            ..flushMicrotasks()
-            ..flushMicrotasks();
-
-          // Duplicate found at save time — updateCategory must NOT be called
-          verifyNever(() => mockCategoryRepository.updateCategory(any()));
-        });
-      },
-    );
-
-    test('logs error and does not rethrow when updateCategory throws', () {
-      fakeAsync((async) {
-        when(
-          () => mockCategoryRepository.getCategoryById('category-1'),
-        ).thenAnswer((_) async => testCategory);
-        when(
-          () => mockCategoryRepository.updateCategory(any()),
-        ).thenThrow(Exception('DB write failed'));
-
-        final container = makeRepoContainer()
-          ..listen<PendingCorrection?>(
-            correctionCaptureProvider,
-            (_, _) {},
-            fireImmediately: true,
-          );
-
-        container
-            .read(correctionCaptureServiceProvider)
-            .captureCorrection(
-              categoryId: 'category-1',
-              beforeText: 'test flight',
-              afterText: 'TestFlight',
-            );
+        save.complete();
         async.flushMicrotasks();
+        expect(container.read(correctionCaptureProvider), isNull);
+        async.elapse(kCorrectionSaveDelay);
+        expect(attempts, 1);
+      });
+    });
 
-        // Should not throw even though updateCategory throws.
-        expect(
-          () => async
-            ..elapse(kCorrectionSaveDelay + const Duration(milliseconds: 100))
-            ..flushMicrotasks()
-            ..flushMicrotasks()
-            ..flushMicrotasks(),
-          returnsNormally,
-        );
+    test('logs the callback failure and clears the pending edit', () {
+      fakeAsync((async) {
+        final container = makeRepoContainer();
+        final failure = Exception('save failed');
+        final pending = pendingCorrection();
+        container
+            .read(correctionCaptureProvider.notifier)
+            .setPending(
+              pending: pending,
+              onSave: () async => throw failure,
+            );
+        expect(container.read(correctionCaptureProvider), same(pending));
 
-        // updateCategory was attempted
-        verify(() => mockCategoryRepository.updateCategory(any())).called(1);
+        async.elapse(kCorrectionSaveDelay);
+        expect(container.read(correctionCaptureProvider), isNull);
         verify(
           () => mockLogger.error(
             LogDomain.tasks,
-            any<Object>(),
+            failure,
+            stackTrace: any(named: 'stackTrace', that: isNotNull),
+            subDomain: 'CorrectionCaptureService',
+            message: 'Correction capture: timer callback failed',
+          ),
+        ).called(1);
+      });
+    });
+  });
+
+  group('delayed persistence', () {
+    final start = DateTime(2026, 2, 3, 14, 30);
+    late CategoryDefinition? currentCategory;
+
+    setUp(() {
+      currentCategory = testCategory;
+      when(
+        () => mockCategoryRepository.getCategoryById(testCategory.id),
+      ).thenAnswer((_) async => currentCategory);
+      when(
+        () => mockCategoryRepository.updateCategory(any()),
+      ).thenAnswer(
+        (call) async => call.positionalArguments.single as CategoryDefinition,
+      );
+    });
+
+    ProviderContainer startCapture(FakeAsync async) {
+      final container = makeRepoContainer();
+      container
+          .read(correctionCaptureServiceProvider)
+          .captureCorrection(
+            categoryId: testCategory.id,
+            beforeText: '  test   flight ',
+            afterText: ' TestFlight  ',
+          );
+      async.flushMicrotasks();
+      final pending = container.read(correctionCaptureProvider)!;
+      expect(pending.before, 'test flight');
+      expect(pending.after, 'TestFlight');
+      expect(pending.createdAt, start);
+      verify(() => mockCategoryRepository.getCategoryById(testCategory.id))
+          .called(1);
+      verifyNever(() => mockCategoryRepository.updateCategory(any()));
+      return container;
+    }
+
+    CategoryDefinition savedCategory() =>
+        verify(
+              () => mockCategoryRepository.updateCategory(captureAny()),
+            ).captured.single
+            as CategoryDefinition;
+
+    test('saves the normalized pair once at the deadline', () {
+      fakeAsync((async) {
+        final container = startCapture(async);
+        async.elapse(kCorrectionSaveDelay - tick);
+        expect(container.read(correctionCaptureProvider)!.remainingTime, tick);
+        verifyNever(() => mockCategoryRepository.updateCategory(any()));
+
+        async.elapse(tick);
+        expect(container.read(correctionCaptureProvider), isNull);
+        expect(
+          savedCategory(),
+          testCategory.copyWith(
+            correctionExamples: [
+              ChecklistCorrectionExample(
+                before: 'test flight',
+                after: 'TestFlight',
+                capturedAt: start.add(kCorrectionSaveDelay),
+              ),
+            ],
+          ),
+        );
+        async.elapse(kCorrectionSaveDelay);
+        verifyNever(() => mockCategoryRepository.updateCategory(any()));
+      }, initialTime: start);
+    });
+
+    for (final (reason, latest) in [
+      ('category not found', null),
+      (
+        'duplicate',
+        testCategory.copyWith(
+          correctionExamples: [
+            ChecklistCorrectionExample(
+              before: 'test flight',
+              after: 'TestFlight',
+              capturedAt: start,
+            ),
+          ],
+        ),
+      ),
+    ]) {
+      test('rechecks the category and aborts the save on $reason', () {
+        fakeAsync((async) {
+          final container = startCapture(async);
+          currentCategory = latest;
+          async.elapse(kCorrectionSaveDelay);
+
+          verify(() => mockCategoryRepository.getCategoryById(testCategory.id))
+              .called(1);
+          verify(
+            () => mockLogger.log(
+              LogDomain.tasks,
+              'Correction capture: save aborted ($reason)',
+              subDomain: 'CorrectionCaptureService',
+            ),
+          ).called(1);
+          verifyNever(() => mockCategoryRepository.updateCategory(any()));
+          expect(container.read(correctionCaptureProvider), isNull);
+        }, initialTime: start);
+      });
+    }
+
+    test('reports a rejected write without reporting a successful save', () {
+      fakeAsync((async) {
+        final write = Completer<CategoryDefinition>();
+        final failure = Exception('DB write failed');
+        when(
+          () => mockCategoryRepository.updateCategory(any()),
+        ).thenAnswer((_) => write.future);
+
+        final container = startCapture(async);
+        async.elapse(kCorrectionSaveDelay);
+        verify(() => mockCategoryRepository.updateCategory(any())).called(1);
+        expect(container.read(correctionCaptureProvider), isNotNull);
+
+        write.completeError(failure);
+        async.flushMicrotasks();
+        expect(container.read(correctionCaptureProvider), isNull);
+        verify(
+          () => mockLogger.error(
+            LogDomain.tasks,
+            failure,
             stackTrace: any(named: 'stackTrace', that: isNotNull),
             subDomain: 'CorrectionCaptureService',
             message: 'Correction capture: save failed',
           ),
         ).called(1);
-      });
+        verifyNever(
+          () => mockLogger.log(
+            LogDomain.tasks,
+            'Correction capture: saved to category ${testCategory.id}',
+            subDomain: 'CorrectionCaptureService',
+          ),
+        );
+      }, initialTime: start);
     });
 
-    test('appends new correction to existing examples list', () {
+    test('preserves a concurrent rename and partially matching examples', () {
       fakeAsync((async) {
-        when(
-          () => mockCategoryRepository.getCategoryById('category-2'),
-        ).thenAnswer((_) async => categoryWithExamples);
-        when(
-          () => mockCategoryRepository.updateCategory(any()),
-        ).thenAnswer((_) async => categoryWithExamples);
+        startCapture(async);
+        final latest = testCategory.copyWith(
+          name: 'Renamed during undo',
+          correctionExamples: const [
+            ChecklistCorrectionExample(
+              before: 'test flight',
+              after: 'Test flight',
+            ),
+            ChecklistCorrectionExample(
+              before: 'testflight',
+              after: 'TestFlight',
+            ),
+          ],
+        );
+        currentCategory = latest;
+        async.elapse(kCorrectionSaveDelay);
 
-        final container = makeRepoContainer()
-          ..listen<PendingCorrection?>(
-            correctionCaptureProvider,
-            (_, _) {},
-            fireImmediately: true,
-          );
+        expect(
+          savedCategory(),
+          latest.copyWith(
+            correctionExamples: [
+              ...latest.correctionExamples!,
+              ChecklistCorrectionExample(
+                before: 'test flight',
+                after: 'TestFlight',
+                capturedAt: start.add(kCorrectionSaveDelay),
+              ),
+            ],
+          ),
+        );
+      }, initialTime: start);
+    });
 
+    test('a later edit replaces the first and gets its own deadline', () {
+      fakeAsync((async) {
+        final container = startCapture(async);
+        async.elapse(kCorrectionSaveDelay - tick);
         container
             .read(correctionCaptureServiceProvider)
             .captureCorrection(
-              categoryId: 'category-2',
-              beforeText: 'new before',
-              afterText: 'new after',
+              categoryId: testCategory.id,
+              beforeText: 'second before',
+              afterText: 'second after',
             );
-        async
-          ..flushMicrotasks()
-          ..elapse(kCorrectionSaveDelay + const Duration(milliseconds: 100))
-          ..flushMicrotasks()
-          ..flushMicrotasks()
-          ..flushMicrotasks();
-
-        final captured = verify(
-          () => mockCategoryRepository.updateCategory(captureAny()),
-        ).captured;
-        final saved = captured.first as CategoryDefinition;
-        // Original example plus the new one
-        expect(saved.correctionExamples, hasLength(2));
-        expect(saved.correctionExamples!.last.before, equals('new before'));
-        expect(saved.correctionExamples!.last.after, equals('new after'));
-      });
-    });
-  });
-
-  group('duplicate detection round-trip property', () {
-    // `_isDuplicate` is private, but it is the gate that turns an
-    // already-stored before/after pair into `CorrectionCaptureResult.duplicate`
-    // on the public capture path. This round-trip property pins the invariant
-    // through that public API: if a category already carries an example, then
-    // capturing the exact same (normalized) pair must always be rejected as a
-    // duplicate — never saved again — for arbitrary content.
-    glados.Glados<String>(
-      glados.any.letterOrDigits,
-      glados.ExploreConfig(numRuns: 120),
-    ).test('capturing an already-stored pair is always a duplicate', (seed) {
-      // Construct a guaranteed-valid, distinct, meaningful pair:
-      // - both have length >= 3 (so the meaningfulness gate passes),
-      // - they always differ (different prefixes; avoids `noChange`),
-      // - no internal whitespace, so normalization is a no-op and the
-      //   stored value matches the captured value exactly.
-      final before = 'abc$seed';
-      final after = 'xyz$seed';
-
-      final category = testCategory.copyWith(
-        correctionExamples: [
-          ChecklistCorrectionExample(
-            before: before,
-            after: after,
-            capturedAt: DateTime(2025),
-          ),
-        ],
-      );
-      when(
-        () => mockCategoryRepository.getCategoryById('category-1'),
-      ).thenAnswer((_) async => category);
-
-      late CorrectionCaptureResult result;
-      fakeAsync((async) {
-        service
-            .captureCorrection(
-              categoryId: 'category-1',
-              beforeText: before,
-              afterText: after,
-            )
-            .then((r) => result = r);
-        async
-          ..flushMicrotasks()
-          ..elapse(kCorrectionSaveDelay + const Duration(milliseconds: 100))
-          ..flushMicrotasks();
-      });
-
-      expect(
-        result,
-        CorrectionCaptureResult.duplicate,
-        reason: 'before="$before" after="$after"',
-      );
-      // The duplicate must never be persisted again.
-      verifyNever(() => mockCategoryRepository.updateCategory(any()));
-    }, tags: 'glados');
-  });
-
-  group('clock-driven timestamps', () {
-    test('the saved example carries the pinned capture time', () {
-      final pinned = DateTime(2026, 2, 3, 14, 30);
-      withClock(Clock.fixed(pinned), () {
-        fakeAsync((async) {
-          when(
-            () => mockCategoryRepository.getCategoryById('category-1'),
-          ).thenAnswer((_) async => testCategory);
-          when(
-            () => mockCategoryRepository.updateCategory(any()),
-          ).thenAnswer((_) async => testCategory);
-
-          final container = makeRepoContainer()
-            ..listen<PendingCorrection?>(
-              correctionCaptureProvider,
-              (_, _) {},
-              fireImmediately: true,
-            );
-
-          container
-              .read(correctionCaptureServiceProvider)
-              .captureCorrection(
-                categoryId: 'category-1',
-                beforeText: 'test flight',
-                afterText: 'TestFlight',
-              );
-          async
-            ..flushMicrotasks()
-            ..elapse(kCorrectionSaveDelay + const Duration(milliseconds: 100))
-            ..flushMicrotasks()
-            ..flushMicrotasks()
-            ..flushMicrotasks();
-
-          final saved =
-              verify(
-                    () => mockCategoryRepository.updateCategory(captureAny()),
-                  ).captured.single
-                  as CategoryDefinition;
-          // The impl reads clock.now(), which fakeAsync advances from the
-          // pinned base: the example is stamped exactly when the save timer
-          // fires — deterministic, no real-clock coupling.
-          expect(
-            saved.correctionExamples!.single.capturedAt,
-            pinned.add(kCorrectionSaveDelay),
-          );
-        });
-      });
-    });
-  });
-
-  group('rapid successive captures', () {
-    test('a second capture replaces the first; only the second saves', () {
-      fakeAsync((async) {
-        when(
-          () => mockCategoryRepository.getCategoryById('category-1'),
-        ).thenAnswer((_) async => testCategory);
-        when(
-          () => mockCategoryRepository.updateCategory(any()),
-        ).thenAnswer((_) async => testCategory);
-
-        final container = makeRepoContainer()
-          ..listen<PendingCorrection?>(
-            correctionCaptureProvider,
-            (_, _) {},
-            fireImmediately: true,
-          );
-        final service = container.read(correctionCaptureServiceProvider)
-          ..captureCorrection(
-            categoryId: 'category-1',
-            beforeText: 'first before',
-            afterText: 'first after',
-          );
         async.flushMicrotasks();
-        // Second capture lands inside the first capture's save window.
-        service.captureCorrection(
-          categoryId: 'category-1',
-          beforeText: 'second before',
-          afterText: 'second after',
-        );
-        async
-          ..flushMicrotasks()
-          ..elapse(kCorrectionSaveDelay + const Duration(milliseconds: 100))
-          ..flushMicrotasks()
-          ..flushMicrotasks()
-          ..flushMicrotasks();
+        final second = container.read(correctionCaptureProvider)!;
+        expect(second.before, 'second before');
+        expect(second.after, 'second after');
 
-        // setPending cancels the previous timer: only the second correction
-        // reaches the repository.
-        final saved =
-            verify(
-                  () => mockCategoryRepository.updateCategory(captureAny()),
-                ).captured.single
-                as CategoryDefinition;
+        async.elapse(kCorrectionSaveDelay - tick);
+        expect(container.read(correctionCaptureProvider), same(second));
+        verifyNever(() => mockCategoryRepository.updateCategory(any()));
+
+        async.elapse(tick);
+        expect(container.read(correctionCaptureProvider), isNull);
+        final saved = savedCategory();
         expect(saved.correctionExamples!.single.before, 'second before');
         expect(saved.correctionExamples!.single.after, 'second after');
-      });
+      }, initialTime: start);
     });
   });
+
+  glados.Glados<String>(
+    glados.any.letterOrDigits,
+    glados.ExploreConfig(numRuns: 120),
+  ).test('only a complete, ordered pair is a duplicate', (seed) {
+    final before = 'abc$seed';
+    final after = 'xyz$seed';
+    final category = testCategory.copyWith(
+      correctionExamples: [
+        ChecklistCorrectionExample(before: before, after: after),
+      ],
+    );
+    when(
+      () => mockCategoryRepository.getCategoryById(category.id),
+    ).thenAnswer((_) async => category);
+
+    // Keep the property synchronous so Glados can replay a failing input.
+    fakeAsync((async) {
+      for (final (from, to, expected) in [
+        (before, after, CorrectionCaptureResult.duplicate),
+        (after, before, CorrectionCaptureResult.pending),
+        (before, 'other$seed', CorrectionCaptureResult.pending),
+        ('other$seed', after, CorrectionCaptureResult.pending),
+      ]) {
+        CorrectionCaptureResult? actual;
+        service
+            .captureCorrection(
+              categoryId: category.id,
+              beforeText: from,
+              afterText: to,
+            )
+            .then((result) => actual = result);
+        async.flushMicrotasks();
+        expect(
+          actual,
+          expected,
+          reason: 'stored "$before" → "$after", edited "$from" → "$to"',
+        );
+      }
+      verifyNever(() => mockCategoryRepository.updateCategory(any()));
+    });
+  }, tags: 'glados');
 }

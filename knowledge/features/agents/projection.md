@@ -47,8 +47,14 @@ The thesis it proves:
 design is real** — which is why this exists as its own testable kernel rather than
 as logic scattered through the wake path.
 
+![projection](diagrams/projection-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Kahn"]}
   subgraph Inputs["The same event set, two arrival orders"]
     A["Device A received: e3, e1, e2"]
     B["Device B received: e1, e2, e3"]
@@ -70,6 +76,8 @@ flowchart TD
 
   Result --> Equal(["Both devices compute an equal AgentProjection"])
 ```
+
+</details>
 
 Three properties of that pipeline carry the whole design:
 

@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 832 436" width="832" height="436" role="img" aria-labelledby="project-and-event-agents-4-title project-and-event-agents-4-desc" data-source-hash="5e2359c6f2583618">
+<title id="project-and-event-agents-4-title">Proposals do not accumulate</title>
+<desc id="project-and-event-agents-4-desc">State machine covering active, resolved, dismissed, superseded.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="832" height="436" rx="10"/>
+<path class="edge" d="M174,64 L174,180 Q174,188 182,188 L381,188 Q389,188 389,196 L389,208" marker-end="url(#ah)"/>
+<path class="edge" d="M405,208 L405,182 Q405,174 397,174 L359,174 Q351,174 351,166 L351,92 Q351,84 359,84 L481,84 Q489,84 489,76 L489,64" marker-end="url(#ah)"/>
+<path class="edge" d="M393,248 L393,372" marker-end="url(#ah)"/>
+<path class="edge" d="M433,248 L433,260 Q433,268 441,268 L624,268 Q632,268 632,276 L632,372" marker-end="url(#ah)"/>
+<path class="edge" d="M508,64 L508,166 Q508,174 500,174 L429,174 Q421,174 421,182 L421,208" marker-end="url(#ah)"/>
+<path class="edge" d="M528,64 L528,90 Q528,98 536,98 L641,98 Q649,98 649,106 L649,180 Q649,188 641,188 L445,188 Q437,188 437,196 L437,208" marker-end="url(#ah)"/>
+<path class="edge" d="M429,372 L429,356 Q429,348 421,348 L421,348 Q413,348 413,340 L413,248" marker-end="url(#ah)"/>
+<path class="edge" d="M547,64 L547,76 Q547,84 555,84 L662,84 Q670,84 670,92 L670,372" marker-end="url(#ah)"/>
+<rect class="mask" x="24" y="126" width="144" height="20" rx="3"/><text class="label" x="96" y="139.2" text-anchor="middle">successful analyst run</text>
+<rect class="mask" x="189" y="118" width="156" height="36" rx="3"/><text class="label" x="267" y="131.2" text-anchor="middle">confirm or claim for task</text><text class="label" x="267" y="147.2" text-anchor="middle">creation</text>
+<rect class="mask" x="327" y="300" width="60" height="20" rx="3"/><text class="label" x="357" y="313.2" text-anchor="middle">dismiss</text>
+<rect class="mask" x="474" y="292" width="152" height="36" rx="3"/><text class="label" x="550" y="305.2" text-anchor="middle">next successful analyst</text><text class="label" x="550" y="321.2" text-anchor="middle">run</text>
+<rect class="mask" x="366" y="118" width="136" height="36" rx="3"/><text class="label" x="434" y="131.2" text-anchor="middle">task creation reports</text><text class="label" x="434" y="147.2" text-anchor="middle">retryable failure</text>
+<rect class="mask" x="523" y="118" width="120" height="36" rx="3"/><text class="label" x="583" y="131.2" text-anchor="middle">undo (created task</text><text class="label" x="583" y="147.2" text-anchor="middle">removed first)</text>
+<rect class="mask" x="420" y="300" width="40" height="20" rx="3"/><text class="label" x="440" y="313.2" text-anchor="middle">undo</text>
+<rect class="mask" x="677" y="210" width="128" height="36" rx="3"/><text class="label" x="741" y="223.2" text-anchor="middle">failed creation after</text><text class="label" x="741" y="239.2" text-anchor="middle">newer run or report</text>
+<circle class="dot" cx="174" cy="56" r="7"/>
+<rect class="node focal" x="373" y="208" width="80" height="40" rx="6"/><text class="name" x="413" y="231.8" text-anchor="middle">active</text>
+<rect class="node" x="470" y="24" width="96" height="40" rx="6"/><text class="name" x="518" y="47.8" text-anchor="middle">resolved</text>
+<rect class="node" x="357" y="372" width="108" height="40" rx="6"/><text class="name" x="411" y="395.8" text-anchor="middle">dismissed</text>
+<rect class="node" x="593" y="372" width="116" height="40" rx="6"/><text class="name" x="651" y="395.8" text-anchor="middle">superseded</text>
+</svg>

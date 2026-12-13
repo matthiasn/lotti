@@ -171,8 +171,14 @@ it is still mounted. Navigation away also cancels recording. The scope belongs
 to the owning task page: selecting another task never reuses the old task's chat
 with a new scope.
 
+![Ownership and entry points](diagrams/query-chat-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Docked"]}
   [*] --> Closed
   Closed --> Docked: Ask with room for two reading columns
   Closed --> Sheet: Ask in a smaller host
@@ -184,6 +190,8 @@ stateDiagram-v2
   Sheet --> Closed: Close
   ExpandedSheet --> Closed: Close
 ```
+
+</details>
 
 The header leads with the current scope title and provides a dedicated Close
 control in companion mode. In the conversation view the chat picker always
@@ -287,8 +295,14 @@ chosen categories alone apply) and calling `QueryAnswerBuilder.build` as
   category never reaches the model. The front agent keeps the answer's
   dependencies and rechecks them live before showing it.
 
+![Journal-wide questions](diagrams/query-chat-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["S"]}
   Q["journal question<br/>to the front agent"] --> W["FrontDoorWalker<br/>journalIn(allow-list)"]
   W --> Plan["plan: question, terms,<br/>searches, named categories"]
   Plan --> M["meaning search per planned search<br/>(selected categories)"]
@@ -300,6 +314,8 @@ flowchart LR
   D --> E["exact passages,<br/>task facts per evidence"]
   E --> A["FrontDoorAnswer with<br/>numbered evidence"]
 ```
+
+</details>
 
 **A task found is read with its details.** A search finds a task by what it
 says; what was said and done about it, and when, is in what is linked to it.
@@ -581,8 +597,14 @@ failure uses normal question recovery. Transport errors and cancellation are
 not retried. Only the final valid attempt can become a proposal.
 Proposal owners must remain live, visible and in their saved categories.
 
+![Task actions and inline approval](diagrams/query-chat-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Review"]}
   Request[Explicit chat request] --> Plan[Isolated action planning]
   Plan --> Validate[JSON, schema and live target validation]
   Validate -->|valid| Review[Pending proposal]
@@ -590,6 +612,8 @@ flowchart LR
   Repair --> Validate
   Validate -->|second failure| Recovery[Question failure and Retry]
 ```
+
+</details>
 
 `QueryActionReview` renders the actual structured changes inside the answer,
 including dates, time ranges and follow-up options. A single change gets Accept
@@ -637,8 +661,14 @@ journal entries remain independent task data. Approval does not authorize
 later model proposals. Changing scope or source visibility requires a new
 live authorization, even after the initial click.
 
+![Task actions and inline approval](diagrams/query-chat-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Applied"]}
     [*] --> Proposed: validated planner output saved in chat
     Proposed --> Dismissed: Dismiss
     Proposed --> Applying: Accept and live authorization
@@ -657,6 +687,8 @@ stateDiagram-v2
     Applied --> [*]
     Deleted --> [*]
 ```
+
+</details>
 
 The opt-in `query_actions_eval_live_test.dart` uses the production builder and
 transport with a frozen report bundle and a declared action-only overlay on
@@ -770,8 +802,14 @@ emit error logs. Failure copy does
 not claim the question was saved, because setup or persistence can fail before
 that write.
 
+![Task actions and inline approval](diagrams/query-chat-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["provisional"]}
   [*] --> idle
   state running {
     [*] --> searching
@@ -790,8 +828,16 @@ stateDiagram-v2
   cancelled --> running: Retry or Send
 ```
 
+</details>
+
+![Task actions and inline approval](diagrams/query-chat-6.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Validate"]}
   Question["Question and visible history"] --> TLDR["Read task and project TLDRs"]
   TLDR --> Select["Isolated task selection"]
   Select --> Full["Selected full summaries"]
@@ -808,6 +854,8 @@ flowchart TD
   Publish --> SummaryHistory["Summary answer: history only"]
   Publish --> EvidenceHistory["Evidence answer: history and eligible conclusion"]
 ```
+
+</details>
 
 Long-source inspection uses overlapping 12,000-character windows with a 10,000
 character stride, at most 90 inspection completions and 12 accepted passages.
@@ -1045,8 +1093,14 @@ saved evidence. Public deletion still retains the written quote, but does not
 grant access to deleted audio. A changed recording requires another explicit
 preparation; unambiguous text matching is still required afterward.
 
+![Audio evidence and spoken answers](diagrams/query-chat-7.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["playing"]}
   [*] --> idle
   idle --> preparing: Prepare, Listen or Read aloud
   preparing --> playing: authorized range or local speech ready
@@ -1066,6 +1120,8 @@ stateDiagram-v2
   tooLarge --> preparing: Retry with smaller recording
   failed --> preparing: Retry
 ```
+
+</details>
 
 `QueryAudioController` belongs to the selected visible chat, not to a scrolled
 message. It re-reads the chat and all of its privacy dependencies before upload,

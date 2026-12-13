@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/events/state/event_view_mapping.dart';
 import 'package:lotti/features/events/ui/widgets/event_summary_card.dart';
@@ -39,9 +40,18 @@ class LinkedEventCard extends ConsumerWidget {
     );
     final documentsDirectory = getIt<Directory>().path;
 
+    // The links' own times order the default cover, as on the event page.
+    final linkedAt = earliestLinkTimes([
+      for (final link
+          in ref.watch(linkedEntriesControllerProvider(event.meta.id)).value ??
+              const <EntryLink>[])
+        (link.toId, link.createdAt),
+    ]);
+
     final data = eventDetailDataFromEntities(
       event: event,
       linked: linked,
+      linkedAt: linkedAt,
       now: clock.now(),
       locale: Localizations.localeOf(context).toString(),
       categoryColor: colorFromCssHex(category?.color),

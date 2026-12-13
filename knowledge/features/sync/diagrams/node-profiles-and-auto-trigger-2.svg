@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 956 920" width="956" height="920" role="img" aria-labelledby="node-profiles-and-auto-trigger-2-title node-profiles-and-auto-trigger-2-desc" data-source-hash="e06edb3768f93ecb">
+<title id="node-profiles-and-auto-trigger-2-title">Receive flow</title>
+<desc id="node-profiles-and-auto-trigger-2-desc">Sequence diagram covering SyncedAudioInferenceDispatcher, SkillInferenceRunner.runTranscription, WakeOrchestrator.requestContentWake.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="956" height="920" rx="10"/>
+<rect class="node frag l1" x="16" y="368" width="760" height="504" rx="6"/><path class="tab" d="M16,388 L16,374 Q16,368 22,368 L56,368 L56,382 L50,388 z"/><text class="guard mono" style="font-size:11px;font-weight:600" x="24" y="382">alt</text><text class="guard" x="66" y="383">transcripts grew</text><line class="life" x1="16" y1="780" x2="776" y2="780"/><text class="guard" x="26" y="798">no growth</text>
+<rect class="node frag l2" x="24" y="528" width="744" height="232" rx="6"/><path class="tab" d="M24,548 L24,534 Q24,528 30,528 L64,528 L64,542 L58,548 z"/><text class="guard mono" style="font-size:11px;font-weight:600" x="32" y="542">alt</text><text class="guard" x="74" y="543">enabled</text><line class="life" x1="24" y1="620" x2="768" y2="620"/><text class="guard" x="34" y="638">disabled</text>
+<line class="life" x1="168" y1="84" x2="168" y2="896"/>
+<line class="life" x1="448" y1="84" x2="448" y2="896"/>
+<line class="life" x1="676" y1="84" x2="676" y2="896"/>
+<rect class="node" x="24" y="44" width="288" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="168" y="67.3" text-anchor="middle">SyncedAudioInferenceDispatcher</text>
+<rect class="node" x="344" y="24" width="208" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="448" y="47.3" text-anchor="middle">SkillInferenceRunner.</text><text class="name mono" style="font-size:13px" x="448" y="66.3" text-anchor="middle">runTranscription</text>
+<rect class="node" x="584" y="24" width="184" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="676" y="47.3" text-anchor="middle">WakeOrchestrator.</text><text class="name mono" style="font-size:13px" x="676" y="66.3" text-anchor="middle">requestContentWake</text>
+<path class="edge" d="M172,116 L202,116 Q208,116 208,122 L208,138 Q208,144 202,144 L174,144" marker-end="url(#ah)"/><text class="label" x="218" y="133.2" text-anchor="start">eligibility (see below)</text>
+<rect class="mask" x="206.3" y="168" width="203.4" height="34" rx="3"/><text class="label" x="308" y="179.2" text-anchor="middle">runTranscription(audioEntryId,</text><text class="label" x="308" y="195.2" text-anchor="middle">automationResult, linkedTaskId)</text><line class="edge" x1="173" y1="208" x2="442" y2="208" marker-end="url(#ah)"/>
+<rect class="mask" x="209" y="232" width="198.1" height="34" rx="3"/><text class="label" x="308" y="243.2" text-anchor="middle">transcript appended to entity (or</text><text class="label" x="308" y="259.2" text-anchor="middle">runner returns silently)</text><line class="edge dash" x1="443" y1="272" x2="174" y2="272" marker-end="url(#ah)"/>
+<path class="edge" d="M172,300 L202,300 Q208,300 208,306 L208,338 Q208,344 202,344 L174,344" marker-end="url(#ah)"/><text class="label" x="218" y="317.2" text-anchor="start">reload entity, verify transcripts</text><text class="label" x="218" y="333.2" text-anchor="start">grew</text>
+<rect class="mask l1" x="326.8" y="408" width="190.4" height="34" rx="3"/><text class="label" x="422" y="419.2" text-anchor="middle">requestContentWake(agentId,</text><text class="label" x="422" y="435.2" text-anchor="middle">reason: transcriptionComplete)</text><line class="edge" x1="173" y1="448" x2="670" y2="448" marker-end="url(#ah)"/>
+<path class="edge" d="M680,476 L710,476 Q716,476 716,482 L716,498 Q716,504 710,504 L682,504" marker-end="url(#ah)"/><text class="label" x="726" y="493.2" text-anchor="start">automatic updates enabled?</text>
+<rect class="mask l2" x="354" y="568" width="135.9" height="18" rx="3"/><text class="label" x="422" y="579.2" text-anchor="middle">true (wake enqueued)</text><line class="edge dash" x1="671" y1="592" x2="174" y2="592" marker-end="url(#ah)"/>
+<path class="edge" d="M680,656 L710,656 Q716,656 716,662 L716,678 Q716,684 710,684 L682,684" marker-end="url(#ah)"/><text class="label" x="726" y="673.2" text-anchor="start">mark report stale, return false</text>
+<rect class="mask l2" x="330.2" y="708" width="183.7" height="18" rx="3"/><text class="label" x="422" y="719.2" text-anchor="middle">false (marked stale, no wake)</text><line class="edge dash" x1="671" y1="732" x2="174" y2="732" marker-end="url(#ah)"/>
+<path class="edge" d="M172,816 L202,816 Q208,816 208,822 L208,838 Q208,844 202,844 L174,844" marker-end="url(#ah)"/><text class="label" x="218" y="833.2" text-anchor="start">skip wake (log only)</text>
+</svg>

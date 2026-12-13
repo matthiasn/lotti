@@ -68,8 +68,14 @@ workflow lives here, not in the agents feature.
 
 # Planning a day
 
+![Planning a day](diagrams/overview-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Chat"]}
   [*] --> Loading: route enters date
   Loading --> DayPlan: plan exists
   Loading --> DayEmpty: no plan (timeline still shows tracked time)
@@ -78,6 +84,8 @@ stateDiagram-v2
   Chat --> DayPlan: the planner drafts, or a proposed change is accepted
   DayPlan --> DayEmpty: plan deleted
 ```
+
+</details>
 
 A day is planned in its [planning chat](planning-chat.md): the user tells the
 day's planner what the day needs, and the planner drafts the plan — or, once it
@@ -123,8 +131,14 @@ still has a previous value, that value is rendered rather than a spinner.
 
 Daily OS inference is split across two synced ownership levels:
 
+![Inference settings](diagrams/overview-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Resolver"]}
   Settings["Settings → Daily OS"] -->|choose profile| Template["Shepherd template.profileId"]
   Template -->|template snapshot| Planner["daily_os_planner AgentInferenceSetup"]
   Internals["Planner internals"] -->|optional profile / direct model| Planner
@@ -132,6 +146,8 @@ flowchart LR
   Resolver --> Context["Assembled tasks, captures, plans, and preferences"]
   Context --> Provider["User-selected provider endpoint"]
 ```
+
+</details>
 
 The `Shepherd` template's `profileId` is the general default; the
 `daily_os_planner` identity's typed `AgentInferenceSetup` is the optional

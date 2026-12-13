@@ -142,7 +142,14 @@ okf_check:
 # two in the ADRs, twelve across docs/.
 .PHONY: mermaid_check
 mermaid_check:
-	cd tool/okf && npm ci --silent && npm test --silent && npm run --silent check
+	cd tool/okf && npm ci --silent && npm test --silent && npm run --silent check && npm run --silent draw:check
+
+# Draws every mermaid block under knowledge/ and docs/architecture as an SVG in
+# the diagram-design style, and wraps the block under it. Run it after changing
+# a diagram: the mermaid_check gate fails while a drawing is older than its block.
+.PHONY: diagrams
+diagrams:
+	cd tool/okf && npm ci --silent && npm run --silent draw
 
 # The one target to run after touching knowledge/. Two separate targets meant the
 # mermaid half got skipped, which is how unrenderable diagrams reached main.

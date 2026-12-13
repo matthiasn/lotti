@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 896 664" width="896" height="664" role="img" aria-labelledby="task-agents-19-title task-agents-19-desc" data-source-hash="a5ae1d1390c63d11">
+<title id="task-agents-19-title">The churn guard</title>
+<desc id="task-agents-19-desc">State machine covering pending, confirmed, rejected, deferred, retracted, Actor: agent. Decision persisted with.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="896" height="664" rx="10"/>
+<path class="edge" d="M311,64 L311,180 Q311,188 319,188 L459,188 Q467,188 467,196 L467,208" marker-end="url(#ah)"/>
+<path class="edge" d="M486,208 L486,182 Q486,174 478,174 L468,174 Q460,174 460,166 L460,92 Q460,84 468,84 L774,84 Q782,84 782,76 L782,64" marker-end="url(#ah)"/>
+<path class="edge" d="M464,248 L464,260 Q464,268 456,268 L154,268 Q146,268 146,276 L146,382" marker-end="url(#ah)"/>
+<path class="edge" d="M496,248 L496,382" marker-end="url(#ah)"/>
+<path class="edge" d="M512,248 L512,274 Q512,282 520,282 L641,282 Q649,282 649,290 L649,382" marker-end="url(#ah)"/>
+<path class="edge" d="M528,248 L528,260 Q528,268 536,268 L656,268 Q664,268 664,276 L664,353 Q664,358 669,358 L669,358 Q674,358 674,363 L674,382" marker-end="url(#ah)"/>
+<path class="edge" d="M800,64 L800,90 Q800,98 792,98 L649,98 Q641,98 641,106 L641,166 Q641,174 633,174 L514,174 Q506,174 506,182 L506,208" marker-end="url(#ah)"/>
+<path class="edge" d="M836,64 L836,82.5 Q836,84 837.5,84 L837.5,84 Q839,84 839,85.5 L839,350 Q839,358 831,358 L707,358 Q699,358 699,366 L699,382" marker-end="url(#ah)"/>
+<path class="edge" d="M818,64 L818,180 Q818,188 810,188 L533,188 Q525,188 525,196 L525,208" marker-end="url(#ah)"/>
+<path class="edge" d="M178,382 L178,366 Q178,358 170,358 L169,358 Q161,358 161,350 L161,290 Q161,282 169,282 L472,282 Q480,282 480,274 L480,248" marker-end="url(#ah)"/>
+<path class="edge" d="M854,64 L854,81 Q854,84 857,84 L857,84 Q860,84 860,87 L860,448 Q860,456 852,456 L512,456 Q504,456 504,464 L504,476" marker-end="url(#ah)"/>
+<path class="edge" d="M162,422 L162,434 Q162,442 170,442 L484,442 Q492,442 492,450 L492,476" marker-end="url(#ah)"/>
+<path class="edge" d="M496,422 L496,476" marker-end="url(#ah)"/>
+<path class="edge" d="M657,422 L657,434 Q657,442 649,442 L508,442 Q500,442 500,450 L500,476" marker-end="url(#ah)"/>
+<path class="edge link" d="M691,422 L691,476"/>
+<rect class="mask" x="169" y="118" width="136" height="36" rx="3"/><text class="label mono" style="font-size:11px" x="237" y="131.2" text-anchor="middle">ChangeSetBuilder.</text><text class="label mono" style="font-size:11px" x="237" y="147.2" text-anchor="middle">build()</text>
+<rect class="mask" x="326" y="126" width="128" height="20" rx="3"/><text class="label" x="390" y="139.2" text-anchor="middle">user swipe-confirm</text>
+<rect class="mask" x="24" y="310" width="116" height="20" rx="3"/><text class="label" x="82" y="323.2" text-anchor="middle">user swipe-reject</text>
+<rect class="mask" x="338" y="310" width="152" height="20" rx="3"/><text class="label" x="414" y="323.2" text-anchor="middle">user defers the decision</text>
+<rect class="mask" x="511" y="302" width="132" height="36" rx="3"/><text class="label" x="577" y="315.2" text-anchor="middle">agent</text><text class="label" x="577" y="331.2" text-anchor="middle">retract_suggestions</text>
+<rect class="mask" x="671" y="302" width="148" height="36" rx="3"/><text class="label" x="745" y="315.2" text-anchor="middle">consolidated into the</text><text class="label" x="745" y="331.2" text-anchor="middle">survivor, or superseded</text>
+<rect class="mask" x="475" y="126" width="160" height="20" rx="3"/><text class="label" x="555" y="139.2" text-anchor="middle">dispatch failed, retryable</text>
+<rect class="mask" x="729" y="210" width="104" height="36" rx="3"/><text class="label" x="781" y="223.2" text-anchor="middle">dispatch failed,</text><text class="label" x="781" y="239.2" text-anchor="middle">non-retryable</text>
+<rect class="mask" x="656" y="126" width="156" height="20" rx="3"/><text class="label" x="734" y="139.2" text-anchor="middle">user Undo (reopenItem)</text>
+<rect class="mask" x="168" y="310" width="156" height="20" rx="3"/><text class="label" x="246" y="323.2" text-anchor="middle">user Undo (reopenItem)</text>
+<circle class="dot" cx="311" cy="56" r="7"/>
+<rect class="node" x="448" y="208" width="96" height="40" rx="6"/><text class="name" x="496" y="231.8" text-anchor="middle">pending</text>
+<rect class="node focal" x="764" y="24" width="108" height="40" rx="6"/><text class="name" x="818" y="47.8" text-anchor="middle">confirmed</text>
+<rect class="node" x="114" y="382" width="96" height="40" rx="6"/><text class="name" x="162" y="405.8" text-anchor="middle">rejected</text>
+<rect class="node" x="448" y="382" width="96" height="40" rx="6"/><text class="name" x="496" y="405.8" text-anchor="middle">deferred</text>
+<rect class="node" x="624" y="382" width="100" height="40" rx="6"/><text class="name" x="674" y="405.8" text-anchor="middle">retracted</text>
+<circle class="ring" cx="498" cy="486" r="9"/><circle class="dot" cx="498" cy="486" r="5"/>
+<rect class="node note" x="571" y="476" width="240" height="164" rx="4"/><text class="note-text serif" x="691" y="498.6" text-anchor="middle">Actor: agent. Decision persisted</text><text class="note-text serif" x="691" y="516.6" text-anchor="middle">with</text><text class="note-text serif" x="691" y="534.6" text-anchor="middle">verdict=retracted and a free-text</text><text class="note-text serif" x="691" y="552.6" text-anchor="middle">reason.</text><text class="note-text serif" x="691" y="570.6" text-anchor="middle">Does not block later re-proposal</text><text class="note-text serif" x="691" y="588.6" text-anchor="middle">after</text><text class="note-text serif" x="691" y="606.6" text-anchor="middle">the task context materially</text><text class="note-text serif" x="691" y="624.6" text-anchor="middle">changes.</text>
+</svg>

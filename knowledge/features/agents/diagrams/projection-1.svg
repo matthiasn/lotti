@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 564 1108" width="564" height="1108" role="img" aria-labelledby="projection-1-title projection-1-desc" data-source-hash="d16ab4b0b9af6afd">
+<title id="projection-1-title">projection</title>
+<desc id="projection-1-desc">Flowchart covering Device A received: e3, e1, e2, Device B received: e1, e2, e3, canonicalOrder(events), two distinct events, throw DuplicateEventIdException, Kahn topological sort over causalParents and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="564" height="1108" rx="10"/>
+<rect class="zone l1" x="28" y="24" width="500" height="120" rx="8"/><text class="zone-label" x="42" y="48">The same event set, two arrival orders</text>
+<path class="edge" d="M158,124 L158,161 Q158,169 166,169 L316,169 Q324,169 324,177 L324,193" marker-end="url(#ah)"/>
+<path class="edge" d="M398,124 L398,193" marker-end="url(#ah)"/>
+<path class="edge" d="M361,233 L361,277" marker-end="url(#ah)"/>
+<path class="edge" d="M328,337 L328,349 Q328,357 320,357 L148,357 Q140,357 140,365 L140,445" marker-end="url(#ah)"/>
+<path class="edge" d="M394,337 L394,445" marker-end="url(#ah)"/>
+<path class="edge" d="M394,521 L394,565" marker-end="url(#ah)"/>
+<path class="edge" d="M359,609 L359,621 Q359,629 351,629 L215,629 Q207,629 207,637 L207,717" marker-end="url(#ah)"/>
+<path class="edge" d="M429,609 L429,717" marker-end="url(#ah)"/>
+<path class="edge" d="M429,777 L429,821" marker-end="url(#ah)"/>
+<path class="edge" d="M429,861 L429,905" marker-end="url(#ah)"/>
+<path class="edge" d="M429,977 L429,1021" marker-end="url(#ah)"/>
+<rect class="mask" x="102" y="381" width="32" height="20" rx="3"/><text class="label" x="118" y="394.2" text-anchor="middle">yes</text>
+<rect class="mask" x="401" y="381" width="24" height="20" rx="3"/><text class="label" x="413" y="394.2" text-anchor="middle">no</text>
+<rect class="mask" x="49" y="653" width="152" height="20" rx="3"/><text class="label" x="125" y="666.2" text-anchor="middle">no — edges form a cycle</text>
+<rect class="mask" x="436" y="653" width="32" height="20" rx="3"/><text class="label" x="452" y="666.2" text-anchor="middle">yes</text>
+<rect class="node" x="48" y="64" width="220" height="60" rx="6"/><text class="name" x="158" y="88.3" text-anchor="middle">Device A received: e3, e1,</text><text class="name" x="158" y="107.3" text-anchor="middle">e2</text>
+<rect class="node" x="288" y="64" width="220" height="60" rx="6"/><text class="name" x="398" y="88.3" text-anchor="middle">Device B received: e1, e2,</text><text class="name" x="398" y="107.3" text-anchor="middle">e3</text>
+<rect class="node" x="251" y="193" width="220" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="361" y="216.8" text-anchor="middle">canonicalOrder(events)</text>
+<path class="node" d="M283,277 L439,277 L459,307 L439,337 L283,337 L263,307 z"/><text class="name" x="361" y="302.8" text-anchor="middle">two distinct events</text><text class="sub" x="361" y="319.7" text-anchor="middle">share an id?</text>
+<rect class="node" x="24" y="445" width="232" height="60" rx="6"/><text class="name" x="140" y="469.3" text-anchor="middle">throw</text><text class="name" x="140" y="488.3" text-anchor="middle">DuplicateEventIdException</text>
+<rect class="node focal" x="280" y="445" width="228" height="76" rx="6"/><text class="name" x="394" y="469.3" text-anchor="middle">Kahn topological sort over</text><text class="name" x="394" y="488.3" text-anchor="middle">causalParents</text><text class="sub" x="394" y="505.2" text-anchor="middle">ready set ordered by (hostId, id)</text>
+<path class="node" d="M308,565 L480,565 L500,587 L480,609 L308,609 L288,587 z"/><text class="name" x="394" y="590.8" text-anchor="middle">every event emitted?</text>
+<rect class="node" x="97" y="717" width="220" height="60" rx="6"/><text class="name" x="207" y="741.3" text-anchor="middle">throw</text><text class="name" x="207" y="760.3" text-anchor="middle">ProjectionCycleException</text>
+<rect class="node" x="341" y="717" width="176" height="60" rx="6"/><text class="name" x="429" y="741.3" text-anchor="middle">one canonical linear</text><text class="name" x="429" y="760.3" text-anchor="middle">extension</text>
+<rect class="node" x="343" y="821" width="172" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="429" y="844.8" text-anchor="middle">project(ordered)</text>
+<rect class="node" x="329" y="905" width="200" height="72" rx="6"/><text class="name mono" style="font-size:13px" x="429" y="928.8" text-anchor="middle">AgentProjection</text><text class="sub" x="429" y="945.7" text-anchor="middle">headIds · latestReportId ·</text><text class="sub" x="429" y="961.7" text-anchor="middle">danglingParentIds</text>
+<rect class="node" x="321" y="1021" width="216" height="60" rx="6"/><text class="name" x="429" y="1045.3" text-anchor="middle">Both devices compute an</text><text class="name" x="429" y="1064.3" text-anchor="middle">equal AgentProjection</text>
+</svg>

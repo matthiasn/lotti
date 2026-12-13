@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1404 1256" width="1404" height="1256" role="img" aria-labelledby="wake-orchestration-4-title wake-orchestration-4-desc" data-source-hash="2390b5f57379e6d8">
+<title id="wake-orchestration-4-title">The daily wake budget</title>
+<desc id="wake-orchestration-4-desc">Flowchart covering dequeued wake, identity policy, refuse: agentInactive, refuse: inferenceDisabled, refuse: automaticUpdatesOff, refuse: policyUnreadable and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="1404" height="1256" rx="10"/>
+<path class="edge" d="M476,64 L476,108" marker-end="url(#ah)"/>
+<path class="edge" d="M423,152 L423,164 Q423,172 415,172 L110,172 Q102,172 102,180 L102,286" marker-end="url(#ah)"/>
+<path class="edge" d="M449,152 L449,178 Q449,186 441,186 L284,186 Q276,186 276,194 L276,286" marker-end="url(#ah)"/>
+<path class="edge" d="M476,152 L476,286" marker-end="url(#ah)"/>
+<path class="edge" d="M503,152 L503,178 Q503,186 511,186 L664,186 Q672,186 672,194 L672,286" marker-end="url(#ah)"/>
+<path class="edge" d="M529,152 L529,164 Q529,172 537,172 L848,172 Q856,172 856,180 L856,296.7" marker-end="url(#ah)"/>
+<path class="edge" d="M829,340.7 L829,358 Q829,366 821,366 L757,366 Q749,366 749,374 L749,1086" marker-end="url(#ah)"/>
+<path class="edge" d="M883,340.7 L883,454" marker-end="url(#ah)"/>
+<path class="edge" d="M852,518 L852,626" marker-end="url(#ah)"/>
+<path class="edge" d="M914,518 L914,594 Q914,602 922,602 L1038,602 Q1046,602 1046,610 L1046,626" marker-end="url(#ah)"/>
+<path class="edge" d="M1015,690 L1015,702 Q1015,710 1007,710 L907,710 Q899,710 899,718 L899,798" marker-end="url(#ah)"/>
+<path class="edge" d="M1077,690 L1077,810" marker-end="url(#ah)"/>
+<path class="edge" d="M1043,854 L1043,870 Q1043,878 1035,878 L900,878 Q892,878 892,886 L892,954.5 Q892,958 888.5,958 L888.5,958 Q885,958 885,961.5 L885,982" marker-end="url(#ah)"/>
+<path class="edge" d="M1077,854 L1077,982" marker-end="url(#ah)"/>
+<path class="edge" d="M1111,854 L1111,870 Q1111,878 1119,878 L1259,878 Q1267,878 1267,886 L1267,982" marker-end="url(#ah)"/>
+<path class="edge" d="M1293,1042 L1293,1170" marker-end="url(#ah)"/>
+<path class="edge" d="M1241,1042 L1241,1054 Q1241,1062 1233,1062 L779,1062 Q771,1062 771,1070 L771,1086" marker-end="url(#ah)"/>
+<rect class="mask" x="24" y="206" width="72" height="36" rx="3"/><text class="label" x="60" y="219.2" text-anchor="middle">paused /</text><text class="label" x="60" y="235.2" text-anchor="middle">destroyed</text>
+<rect class="mask" x="150" y="214" width="120" height="20" rx="3"/><text class="label" x="210" y="227.2" text-anchor="middle">inference disabled</text>
+<rect class="mask" x="390" y="206" width="80" height="36" rx="3"/><text class="label" x="430" y="219.2" text-anchor="middle">automatic,</text><text class="label" x="430" y="235.2" text-anchor="middle">updates off</text>
+<rect class="mask" x="586" y="206" width="80" height="36" rx="3"/><text class="label" x="626" y="219.2" text-anchor="middle">unreadable,</text><text class="label" x="626" y="235.2" text-anchor="middle">automatic</text>
+<rect class="mask" x="790" y="214" width="60" height="20" rx="3"/><text class="label" x="820" y="227.2" text-anchor="middle">allowed</text>
+<rect class="mask" x="719" y="648" width="24" height="20" rx="3"/><text class="label" x="731" y="661.2" text-anchor="middle">no</text>
+<rect class="mask" x="890" y="390" width="32" height="20" rx="3"/><text class="label" x="906" y="403.2" text-anchor="middle">yes</text>
+<rect class="mask" x="814" y="562" width="32" height="20" rx="3"/><text class="label" x="830" y="575.2" text-anchor="middle">yes</text>
+<rect class="mask" x="884" y="562" width="24" height="20" rx="3"/><text class="label" x="896" y="575.2" text-anchor="middle">no</text>
+<rect class="mask" x="861" y="734" width="32" height="20" rx="3"/><text class="label" x="877" y="747.2" text-anchor="middle">yes</text>
+<rect class="mask" x="1047" y="734" width="24" height="20" rx="3"/><text class="label" x="1059" y="747.2" text-anchor="middle">no</text>
+<rect class="mask" x="770" y="902" width="116" height="36" rx="3"/><text class="label" x="828" y="915.2" text-anchor="middle">automatic, used ≥</text><text class="label" x="828" y="931.2" text-anchor="middle">limit</text>
+<rect class="mask" x="971" y="902" width="100" height="36" rx="3"/><text class="label" x="1021" y="915.2" text-anchor="middle">any, used ≥ 2 ×</text><text class="label" x="1021" y="931.2" text-anchor="middle">limit</text>
+<rect class="mask" x="1213" y="910" width="48" height="20" rx="3"/><text class="label" x="1237" y="923.2" text-anchor="middle">below</text>
+<rect class="mask" x="1300" y="1096" width="80" height="20" rx="3"/><text class="label" x="1340" y="1109.2" text-anchor="middle">write failed</text>
+<rect class="node" x="404" y="24" width="144" height="40" rx="6"/><text class="name" x="476" y="47.8" text-anchor="middle">dequeued wake</text>
+<path class="node" d="M416,108 L536,108 L556,130 L536,152 L416,152 L396,130 z"/><text class="name" x="476" y="133.8" text-anchor="middle">identity policy</text>
+<rect class="node" x="34" y="286" width="136" height="60" rx="6"/><text class="name" x="102" y="310.3" text-anchor="middle">refuse:</text><text class="name" x="102" y="329.3" text-anchor="middle">agentInactive</text>
+<rect class="node" x="194" y="286" width="164" height="60" rx="6"/><text class="name" x="276" y="310.3" text-anchor="middle">refuse:</text><text class="name" x="276" y="329.3" text-anchor="middle">inferenceDisabled</text>
+<rect class="node" x="382" y="286" width="188" height="60" rx="6"/><text class="name" x="476" y="310.3" text-anchor="middle">refuse:</text><text class="name" x="476" y="329.3" text-anchor="middle">automaticUpdatesOff</text>
+<rect class="node" x="594" y="286" width="156" height="60" rx="6"/><text class="name" x="672" y="310.3" text-anchor="middle">refuse:</text><text class="name" x="672" y="329.3" text-anchor="middle">policyUnreadable</text>
+<path class="node" d="M794,296.7 L918,296.7 L938,318.7 L918,340.7 L794,340.7 L774,318.7 z"/><text class="name" x="856" y="322.5" text-anchor="middle">project agent?</text>
+<rect class="node" x="728" y="1086" width="64" height="40" rx="6"/><text class="name" x="760" y="1109.8" text-anchor="middle">run</text>
+<path class="node" d="M809,454 L957,454 L977,486 L957,518 L809,518 L789,486 z"/><text class="name" x="883" y="480.3" text-anchor="middle">automatic and not</text><text class="name" x="883" y="499.3" text-anchor="middle">an update slot?</text>
+<rect class="node" x="774" y="626" width="156" height="60" rx="6"/><text class="name" x="852" y="650.3" text-anchor="middle">refuse:</text><text class="name" x="852" y="669.3" text-anchor="middle">notAnUpdateSlot</text>
+<path class="node" d="M974,626 L1118,626 L1138,658 L1118,690 L974,690 L954,658 z"/><text class="name" x="1046" y="652.3" text-anchor="middle">automatic, report</text><text class="name" x="1046" y="671.3" text-anchor="middle">already fresh?</text>
+<rect class="node" x="813" y="798" width="172" height="60" rx="6"/><text class="name" x="899" y="822.3" text-anchor="middle">refuse:</text><text class="name" x="899" y="841.3" text-anchor="middle">reportAlreadyFresh</text>
+<path class="node" d="M1029,810 L1125,810 L1145,832 L1125,854 L1029,854 L1009,832 z"/><text class="name" x="1077" y="835.8" text-anchor="middle">used today</text>
+<rect class="node" x="805" y="982" width="160" height="60" rx="6"/><text class="name" x="885" y="1006.3" text-anchor="middle">refuse:</text><text class="name" x="885" y="1025.3" text-anchor="middle">budgetExhausted</text>
+<rect class="node" x="989" y="982" width="176" height="60" rx="6"/><text class="name" x="1077" y="1006.3" text-anchor="middle">refuse:</text><text class="name" x="1077" y="1025.3" text-anchor="middle">hardCeilingReached</text>
+<rect class="node focal" x="1189" y="982" width="156" height="60" rx="6"/><text class="name" x="1267" y="1006.3" text-anchor="middle">claim: increment</text><text class="name" x="1267" y="1025.3" text-anchor="middle">own host, sync</text>
+<rect class="node" x="1209" y="1170" width="168" height="60" rx="6"/><text class="name" x="1293" y="1194.3" text-anchor="middle">refuse:</text><text class="name" x="1293" y="1213.3" text-anchor="middle">budgetClaimFailed</text>
+</svg>

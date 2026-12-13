@@ -16,6 +16,9 @@ import 'package:lotti/features/ai/repository/inference_repository_interface.dart
 import 'package:lotti/features/ai/util/known_models.dart';
 import 'package:openai_dart/openai_dart.dart';
 
+import '../../ai/benchmark/offline_request.dart';
+import '../../ai/benchmark/request_prefix.dart';
+
 void main() {
   final provider = AiConfigInferenceProvider(
     id: 'provider-melious',
@@ -2025,6 +2028,19 @@ turn task metadata or a checklist edit into an accomplishment.
     expect(result.validationIssues, isEmpty);
     expect(result.usage?.inputTokens, 90);
     expect(result.usage?.outputTokens, 18);
+    final editor = inferenceRepository.requests.first.snapshot();
+    final repair = inferenceRepository.requests.last.snapshot().compare(
+      editor,
+      RequestPhase.repair,
+    );
+    reportPrefix(
+      PrefixScenario.editor,
+      editor.compare(null, RequestPhase.editor),
+    );
+    reportPrefix(PrefixScenario.repair, repair);
+    expect(repair.firstChanged, RequestSection.system);
+    final tools = repair.sections[RequestSection.tools]!;
+    expect(tools.sharedBytes, tools.bytes);
     expect(result.usage?.cachedInputTokens, 20);
     final repairMessages = jsonEncode(
       inferenceRepository.requests.last.messages
@@ -2249,13 +2265,25 @@ TaskAgentReportEditor _createEditor({
 class _RecordedRequest {
   const new({
     required this.messages,
-    required this.toolNames,
+    required this.tools,
+    required this.choice,
     required this.model,
     required this.temperature,
   });
 
   final List<ChatMessage> messages;
-  final List<String> toolNames;
+  final List<Tool>? tools;
+  final ToolChoice? choice;
+  List<String> get toolNames => [
+    for (final tool in tools ?? const <Tool>[]) tool.function.name,
+  ];
+
+  RequestSnapshot snapshot() => OfflineRequest(
+    messages: messages,
+    tools: tools,
+    choice: choice,
+    temperature: temperature,
+  ).openAI();
   final String model;
   final double temperature;
 }
@@ -2284,7 +2312,8 @@ class _QueuedInferenceRepository extends InferenceRepositoryInterface {
     requests.add(
       _RecordedRequest(
         messages: messages,
-        toolNames: tools?.map((tool) => tool.function.name).toList() ?? [],
+        tools: tools,
+        choice: toolChoice,
         model: model,
         temperature: temperature,
       ),

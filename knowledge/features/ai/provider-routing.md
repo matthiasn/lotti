@@ -221,8 +221,14 @@ malformed base URL.
 
 ## Melious
 
+![Melious](diagrams/provider-routing-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Map"]}
   Provider["Saved Melious provider"] --> Catalog["GET /models?include_meta=true"]
   Catalog --> Map["Map _meta to KnownModel"]
   Map --> Install["Save AiConfig.model rows"]
@@ -232,6 +238,8 @@ flowchart TD
   Route -->|Voxtral audio input| ChatAudio["buffered /chat/completions"]
   Route -->|image output| Image["/images/generations"]
 ```
+
+</details>
 
 Melious uses a self-contained provider repository because its OpenAI-compatible
 surface also exposes provider-specific model metadata. Settings fetch
@@ -256,8 +264,14 @@ ranges as independently playable 64 kbps MP3 files (about 9.6 MB each). Encoding
 uses bounded sample blocks, but the decoded WAV still occupies memory for the
 whole recording. No archived bytes are modified.
 
+![Melious](diagrams/provider-routing-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Size"]}
   Source[Archived audio bytes] --> Size{Within upload limit?}
   Size -->|Yes| Original[Upload original M4A]
   Size -->|No| Decode[Decode WAV once]
@@ -269,6 +283,8 @@ flowchart TD
   More -->|No| Combine[Combine transcript and usage]
   Upload -->|Failure or cancellation| Cleanup[Delete segment and stop]
 ```
+
+</details>
 
 Each segment is uploaded sequentially and deleted before the next is prepared.
 The caller receives one combined transcript only after every part succeeds;
@@ -449,6 +465,11 @@ limit for longer ones. The provider route therefore decodes a temporary copy to
 PCM WAV, streams normalized samples through LAME in one-second chunks, and sends
 a **64 kbps temporary MP3** through buffered `/chat/completions`.
 
+![The audio transcoding pipeline](diagrams/provider-routing-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant Archive as M4A master
@@ -466,6 +487,8 @@ sequenceDiagram
   ChatProvider-->>Scratch: contextual transcript or provider error
   Scratch->>Scratch: delete .mp3 in finally
 ```
+
+</details>
 
 **The original M4A is never modified.** Decoder scratch files are removed as soon
 as decoding finishes, and the MP3 is deleted after success, provider failure,
@@ -518,8 +541,14 @@ setting. This is a default **for the saved model row, not a global policy**:
 popup-triggered skills can override it for one invocation. The model edit form
 shows the selector only when the row's owning provider is Gemini.
 
+![Gemini thinking mode](diagrams/provider-routing-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Override"]}
   Settings["InferenceModelEditPage"] --> ModelRow["AiConfig.model<br/>geminiThinkingMode"]
   Profile["AiConfig.inferenceProfile<br/>AiConfigModel.id slot"] --> Resolver["ProfileResolver / resolveInferenceProviderForProfileSlot"]
   Resolver --> ModelRow
@@ -538,6 +567,8 @@ flowchart TD
   Gemini3 -->|yes| Level["thinkingConfig.thinkingLevel<br/>Flash: minimal / low / medium / high<br/>Pro: low / high"]
   Gemini3 -->|no| Budget["thinkingConfig.thinkingBudget<br/>mapped fallback"]
 ```
+
+</details>
 
 Runtime routing uses the **resolved `AiConfigModel`**, not a provider-model-name
 lookup table. `minimal` maps to no captured thought summaries

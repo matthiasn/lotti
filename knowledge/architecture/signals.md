@@ -31,8 +31,14 @@ pulling the goal runtime into the free surface.
 
 # What lives here
 
+![What lives here](diagrams/signals-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Reader"]}
   DB[(JournalDb)] --> Reader["SignalReader.read(rule, reference, days)"]
   Reader --> Buckets["signal_day_buckets.dart<br/>pure per-series bucketing"]
   Buckets --> Window["SignalWindow<br/>series → day key → value"]
@@ -42,6 +48,8 @@ flowchart LR
   GoalReader -. delegates loading + bucketing .-> Reader
   GoalReader -. uses .-> Buckets
 ```
+
+</details>
 
 | File | Role |
 |------|------|

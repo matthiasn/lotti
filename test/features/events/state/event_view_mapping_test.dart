@@ -688,6 +688,36 @@ void main() {
       }
     });
 
+    test('the default follows when each photo was linked to the event, not '
+        'how old its entry is', () {
+      // Imported long before the cover, linked to this event after it.
+      final reused = testImageEntry.copyWith(
+        meta: testImageEntry.meta.copyWith(
+          id: 'img-reused',
+          createdAt: DateTime(2020),
+        ),
+      );
+      final data = eventDetailDataFromEntities(
+        event: _event(),
+        linked: [reused, testImageEntry],
+        linkedAt: {
+          testImageEntry.meta.id: DateTime(2026, 5),
+          'img-reused': DateTime(2026, 6),
+        },
+        now: now,
+        locale: 'en',
+        categoryColor: const Color(0xFF112233),
+        fallbackTitle: 'Untitled event',
+        formatTime: fakeClock,
+        imageProviderFor: fakeImage,
+      );
+
+      expect(
+        (data.card.coverImage! as NetworkImage).url,
+        testImageEntry.meta.id,
+      );
+    });
+
     test('defaultEventCover breaks a tie in createdAt by id', () {
       final twin = testImageEntry.copyWith(
         meta: testImageEntry.meta.copyWith(id: '00-first-by-id'),

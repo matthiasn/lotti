@@ -57,8 +57,14 @@ The runtime around it — wakes, registers, escalation — is in
 
 # The pipeline
 
+![The pipeline](diagrams/success-semantics-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["P"]}
     J[journal rows] --> LWW[habit completions settled per habit/day:<br/>a person's entry first, then newest write]
     J --> B[day buckets<br/>local date as midnight UTC]
     LWW --> S[success days<br/>at most one per day]
@@ -71,6 +77,8 @@ flowchart LR
     C --> H
     H --> A[auto-completion<br/>fills empty days only]
 ```
+
+</details>
 
 # Definitions
 
@@ -151,6 +159,11 @@ because a missing completion or a missing timer row is itself a real signal.
 the prior attainments (most recent first) and whether the target date has passed.
 The first matching rule wins:
 
+![Status](diagrams/success-semantics-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
     C{coverage below minimum?} -- yes --> ID[insufficientData]
@@ -170,6 +183,8 @@ flowchart TD
     G -- yes --> OFF3[offTrack]
     G -- no --> RISK2[atRisk — grace]
 ```
+
+</details>
 
 ## Habit rules and auto-completion
 

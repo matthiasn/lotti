@@ -242,8 +242,14 @@ live version therefore never brings a removed entity back, and a device that
 missed the removal gets the tombstone from backfill (ADR 0081, addendum;
 `specs/tla/AgentReplication.tla`, the removal kind).
 
+![Links](diagrams/persistence-and-sync-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Live"]}
   [*] --> Live: create
   Live --> Live: edit
   Live --> Removed: remove (deletedAt set)
@@ -253,6 +259,8 @@ stateDiagram-v2
     Sync reads it with getEntityIncludingDeleted.
   end note
 ```
+
+</details>
 
 A row built afresh over a removed one — no clock, because its writer read no
 row — is a re-creation: it keeps its fields and succeeds the removal on every
@@ -292,14 +300,22 @@ nothing about the ranking is written as a version, replicas that hold the same
 versions show the same assignment in any arrival order (ADR 0099,
 `specs/tla/AgentLinks.tla` with `Slot`).
 
+![Links](diagrams/persistence-and-sync-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Win"]}
   In["upsertLink(soul_assignment or improver_target)"] --> Store["store the version under its id, as it arrived"]
   Store --> Rank["rank the slot's live links: createdAt, then id"]
   Rank --> Win["winner: deleted_at NULL (visible)"]
   Rank --> Lose["other live links: deleted_at set, serialized unchanged (hidden)"]
   Rank --> Tomb["tombstones: deleted_at from the version"]
 ```
+
+</details>
 
 Rows the old handoff tombstoned in place before ADR 0099 stay tombstoned; the
 next assignment of that template converges the slot.
@@ -311,6 +327,11 @@ The agents feature does **not** mirror full task or project state into
 persists here is the agent's own interpretation and review state. Query chats
 also save historical source representations for quotes; their live privacy and
 explicit deletion rules are defined in [query conversations](query-chat.md).
+
+![What is deliberately absent](diagrams/persistence-and-sync-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
 
 ```mermaid
 flowchart LR
@@ -346,6 +367,8 @@ flowchart LR
   Change --> Reco
   Wake --> Usage
 ```
+
+</details>
 
 # Bulk reads respect SQLite's variable cap
 
@@ -831,6 +854,11 @@ Every agent report carrier receives AI-consumption provenance. Task agents
 publish through `WakeOutputWriter`; project and event workflows use the same
 report-carrier pattern.
 
+![AI consumption provenance](diagrams/persistence-and-sync-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant Wake as Agent workflow
@@ -848,6 +876,8 @@ sequenceDiagram
   Writer->>AgentDb: report + provenance[aiAttributionV1]
   Writer->>Attr: finalize terminal projection
 ```
+
+</details>
 
 Attribution is stored under `provenance[aiAttributionV1]`, linking the
 creator/trigger, the calls in the wake, actual provider-reported cost, and the

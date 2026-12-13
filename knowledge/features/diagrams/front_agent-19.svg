@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 1312" width="920" height="1312" role="img" aria-labelledby="front-agent-19-title front-agent-19-desc" data-source-hash="48eccf46957ba723">
+<title id="front-agent-19-title">The category scope</title>
+<desc id="front-agent-19-desc">Flowchart covering lookups this turn, visible: index + lookup rows, data the app writes, her message: Express blocks, then prose, parseFrontReplyStream, readFrontReply and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="920" height="1312" rx="10"/>
+<path class="edge" d="M630,84 L630,212" marker-end="url(#ah)"/>
+<path class="edge" d="M682,84 L682,96 Q682,104 690,104 L742,104 Q750,104 750,112 L750,424" marker-end="url(#ah)"/>
+<path class="edge" d="M426,84 L426,96 Q426,104 418,104 L229,104 Q221,104 221,112 L221,128" marker-end="url(#ah)"/>
+<path class="edge" d="M256,168 L256,180 Q256,188 264,188 L484,188 Q492,188 492,196 L492,298 Q492,306 500,306 L546,306 Q554,306 554,314 L554,326" marker-end="url(#ah)"/>
+<path class="edge" d="M186,168 L186,326" marker-end="url(#ah)"/>
+<path class="edge" d="M630,272 L630,326" marker-end="url(#ah)"/>
+<path class="edge" d="M592,326 L592,300 Q592,292 584,292 L521,292 Q513,292 513,284 L513,112 Q513,104 505,104 L498,104 Q490,104 490,96 L490,84" marker-end="url(#ah)"/>
+<path class="edge" d="M592,366 L592,522" marker-end="url(#ah)"/>
+<path class="edge" d="M750,464 L750,490 Q750,498 742,498 L662,498 Q654,498 654,506 L654,522" marker-end="url(#ah)"/>
+<path class="edge" d="M623,582 L623,626" marker-end="url(#ah)"/>
+<path class="edge" d="M623,686 L623,730" marker-end="url(#ah)"/>
+<path class="edge" d="M623,770 L623,814" marker-end="url(#ah)"/>
+<path class="edge" d="M623,874 L623,918" marker-end="url(#ah)"/>
+<path class="edge" d="M623,998 L623,1042" marker-end="url(#ah)"/>
+<path class="edge" d="M623,1138 L623,1246" marker-end="url(#ah)"/>
+<rect class="mask" x="584" y="138" width="40" height="20" rx="3"/><text class="label" x="604" y="151.2" text-anchor="middle">rows</text>
+<rect class="mask" x="757" y="224" width="136" height="36" rx="3"/><text class="label" x="825" y="237.2" text-anchor="middle">charts, closed cards,</text><text class="label" x="825" y="253.2" text-anchor="middle">due window</text>
+<rect class="mask" x="354" y="232" width="132" height="20" rx="3"/><text class="label" x="420" y="245.2" text-anchor="middle">prose + components</text>
+<rect class="mask" x="24" y="232" width="156" height="20" rx="3"/><text class="label" x="102" y="245.2" text-anchor="middle">unreadable block: logged</text>
+<rect class="mask" x="351" y="130" width="156" height="36" rx="3"/><text class="label" x="429" y="143.2" text-anchor="middle">no prose: not an answer,</text><text class="label" x="429" y="159.2" text-anchor="middle">the turn stays open</text>
+<rect class="mask" x="446" y="410" width="140" height="68" rx="3"/><text class="label" x="516" y="423.2" text-anchor="middle">components</text><text class="label" x="516" y="439.2" text-anchor="middle">(undrawable dropped,</text><text class="label" x="516" y="455.2" text-anchor="middle">lists in prose made</text><text class="label" x="516" y="471.2" text-anchor="middle">cards)</text>
+<rect class="mask" x="497" y="1182" width="120" height="20" rx="3"/><text class="label" x="557" y="1195.2" text-anchor="middle">quick_reply action</text>
+<rect class="node" x="578" y="44" width="156" height="40" rx="6"/><text class="name" x="656" y="67.8" text-anchor="middle">lookups this turn</text>
+<rect class="node" x="534" y="212" width="192" height="60" rx="6"/><text class="name" x="630" y="236.3" text-anchor="middle">visible: index + lookup</text><text class="name" x="630" y="255.3" text-anchor="middle">rows</text>
+<rect class="node" x="664" y="424" width="172" height="40" rx="6"/><text class="name" x="750" y="447.8" text-anchor="middle">data the app writes</text>
+<rect class="node" x="362" y="24" width="192" height="60" rx="6"/><text class="name" x="458" y="48.3" text-anchor="middle">her message: Express</text><text class="name" x="458" y="67.3" text-anchor="middle">blocks, then prose</text>
+<rect class="node" x="115" y="128" width="212" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="221" y="151.8" text-anchor="middle">parseFrontReplyStream</text>
+<rect class="node" x="516" y="326" width="152" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="592" y="349.8" text-anchor="middle">readFrontReply</text>
+<rect class="node" x="74" y="326" width="224" height="40" rx="6"/><text class="name" x="186" y="349.8" text-anchor="middle">front reply format warning</text>
+<rect class="node focal" x="529" y="522" width="188" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="623" y="546.3" text-anchor="middle">FrontReplySurface.</text><text class="name mono" style="font-size:13px" x="623" y="565.3" text-anchor="middle">compose</text>
+<rect class="node store" x="511" y="626" width="224" height="60" rx="6"/><line class="edge" x1="511" y1="632" x2="735" y2="632" style="stroke-width:1"/><text class="name" x="623" y="650.3" text-anchor="middle">payload: text + surface</text><text class="name" x="623" y="669.3" text-anchor="middle">(A2UI v1.0 createSurface)</text>
+<rect class="node" x="513" y="730" width="220" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="623" y="753.8" text-anchor="middle">FrontChatThreadBuilder</text>
+<rect class="node" x="525" y="814" width="196" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="623" y="838.3" text-anchor="middle">FrontChatThread.</text><text class="name mono" style="font-size:13px" x="623" y="857.3" text-anchor="middle">surfacesByMessageId</text>
+<rect class="node" x="515" y="918" width="216" height="80" rx="6"/><text class="name" x="623" y="942.8" text-anchor="middle">AgentReplySurfaces: one</text><text class="name" x="623" y="961.8" text-anchor="middle">MessageProcessor per</text><text class="name" x="623" y="980.8" text-anchor="middle">conversation</text>
+<rect class="node" x="535" y="1042" width="176" height="96" rx="6"/><text class="name" x="623" y="1065.3" text-anchor="middle">A2uiSurface in</text><text class="name" x="623" y="1084.3" text-anchor="middle">AgentReplyScope +</text><text class="name" x="623" y="1103.3" text-anchor="middle">FrontReplyScope</text><text class="name" x="623" y="1122.3" text-anchor="middle">(frontReplyCatalog)</text>
+<rect class="node" x="549" y="1246" width="148" height="40" rx="6"/><text class="name" x="623" y="1269.8" text-anchor="middle">user's next turn</text>
+</svg>

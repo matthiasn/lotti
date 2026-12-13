@@ -10,6 +10,8 @@ import 'package:openai_dart/openai_dart.dart';
 
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
+import '../../ai/benchmark/offline_request.dart';
+import '../../ai/benchmark/request_prefix.dart';
 import '../../ai_consumption/test_utils.dart';
 import '../test_data/ai_config_factories.dart';
 
@@ -17,6 +19,7 @@ void main() {
   setUpAll(registerAllFallbackValues);
 
   late MockCloudInferenceRepository inference;
+  late List<OfflineRequest> requests;
   late List<String> prompts;
   late List<List<String>> scriptedOutputs;
   late bool cutNext;
@@ -63,6 +66,7 @@ void main() {
 
   setUp(() {
     inference = MockCloudInferenceRepository();
+    requests = [];
     prompts = [];
     scriptedOutputs = [];
     cutNext = false;
@@ -79,6 +83,17 @@ void main() {
       ),
     ).thenAnswer((invocation) {
       prompts.add(invocation.positionalArguments.first as String);
+      final args = invocation.namedArguments;
+      requests.add(
+        OfflineRequest(
+          messages: [
+            ChatMessage.system(args[#systemMessage]! as String),
+            ChatMessage.user(prompts.last),
+          ],
+          temperature: args[#temperature]! as double,
+          maxOutput: args[#maxCompletionTokens] as int?,
+        ),
+      );
       final cut = cutNext;
       cutNext = false;
       return streamOf(scriptedOutputs.removeAt(0), cutOff: cut);
@@ -185,6 +200,12 @@ void main() {
     expect(prompts.first, isNot(contains('beta')));
     // The second call folds the first chunk's output as the running summary.
     expect(prompts.last, contains('Running summary so far:\nS1'));
+    final first = requests.first.openAI();
+    final pair = requests.last.openAI().compare(first, RequestPhase.fold);
+    reportPrefix(PrefixScenario.fold, pair);
+    expect(pair.firstChanged, RequestSection.messages);
+    final system = pair.sections[RequestSection.system]!;
+    expect(system.sharedBytes, system.bytes);
     expect(prompts.last, contains('beta'));
   });
 

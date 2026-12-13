@@ -181,8 +181,14 @@ for agents created before the re-home.
 
 # Lifecycle
 
+![Lifecycle](diagrams/overview-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Active"]}
   [*] --> Active: AgentService.createAgent()
   Active --> Dormant: pauseAgent()
   Dormant --> Active: resumeAgent() + runtime restore
@@ -192,6 +198,8 @@ stateDiagram-v2
   Active --> [*]: deleteAgent() — destroys first
   Dormant --> [*]: deleteAgent() — destroys first
 ```
+
+</details>
 
 `pauseAgent()` also halts the agent in the orchestrator: a running wake is
 aborted and queued wakes are dropped.
@@ -213,8 +221,14 @@ service path reaching it.
 
 `agentInitializationProvider` runs unconditionally at app start:
 
+![Startup](diagrams/overview-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Start"]}
   Init["agentInitializationProvider"]
   Init --> Sync["agentSyncAttachmentProvider: attachRepository, then attachRuntime<br/>(only if SyncEventProcessor is registered)"]
   Sync --> Abandon["AgentRepository.abandonOrphanedWakeRuns()<br/>stale `running` rows → `abandoned`"]
@@ -229,6 +243,8 @@ flowchart TD
   Init --> Resume["Resume interrupted change-set confirmations<br/>(task, project, event; failures contained)"]
   Init --> Sweep["AgentRetentionService.sweep() — not awaited"]
 ```
+
+</details>
 
 The diagram keeps to the steps a reader needs; `agent_providers.dart` also
 wires project-slot refusals and the wake coordinator, and runs the seed

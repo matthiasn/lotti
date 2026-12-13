@@ -44,8 +44,14 @@ starts at two characters, keeps the last results listed until the new ones
 arrive and drops an answer to an older query. When no title holds every word,
 the nearest titles to a misspelling are listed under *Similar titles*.
 
+![The palette jumps to things too](diagrams/keyboard-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["List"]}
   Typed["Typed query"] --> Commands["Matching commands"]
   Typed -->|"paused, 2+ characters"| Search["paletteJumpSearch"]
   Search --> Index[("Fts5Db.searchTitles")]
@@ -54,6 +60,8 @@ flowchart LR
   Jumps --> List
   List -->|"Enter on a title"| Open["openPaletteJump"]
 ```
+
+</details>
 
 The keyboard feature ranks below the features it opens, so the app root wires
 the search (`paletteJumpSearch`: the index, private mode, and lockdown's
@@ -96,11 +104,19 @@ into details when hiding the list. Hosts can disable `focusListOnExternalReveal`
 when a layout-driven reveal must preserve a companion's return focus. The
 controller's explicit Show list action still transfers focus into the list.
 
+![List and detail focus](diagrams/keyboard-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Policy"]}
   Hide[Hide list] --> Detail[Focus detail region]
   Show[Explicit Show list] --> List[Focus list region]
   Reveal[Host reveals list] --> Policy{focusListOnExternalReveal}
   Policy -->|true| List
   Policy -->|false| Keep[Preserve focus]
 ```
+
+</details>

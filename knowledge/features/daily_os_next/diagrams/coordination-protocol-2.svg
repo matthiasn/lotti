@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1204 784" width="1204" height="784" role="img" aria-labelledby="coordination-protocol-2-title coordination-protocol-2-desc" data-source-hash="1c478abb3f72bd3d">
+<title id="coordination-protocol-2-title">A per-day agent is retired when its day is done</title>
+<desc id="coordination-protocol-2-desc">Sequence diagram covering ScheduledWakeManager, Coordinator (digest wake), DayDirectiveEntity, Per-day agent, DayStatusEventEntity.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="1204" height="784" rx="10"/>
+<line class="life" x1="124" y1="84" x2="124" y2="760"/>
+<line class="life" x1="340" y1="84" x2="340" y2="760"/>
+<line class="life" x1="612" y1="84" x2="612" y2="760"/>
+<line class="life" x1="840" y1="84" x2="840" y2="760"/>
+<line class="life" x1="1080" y1="84" x2="1080" y2="760"/>
+<rect class="node" x="24" y="44" width="200" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="124" y="67.3" text-anchor="middle">ScheduledWakeManager</text>
+<rect class="node" x="256" y="24" width="168" height="60" rx="6"/><text class="name" x="340" y="47.3" text-anchor="middle">Coordinator (digest</text><text class="name" x="340" y="66.3" text-anchor="middle">wake)</text>
+<rect class="node" x="520" y="44" width="184" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="612" y="67.3" text-anchor="middle">DayDirectiveEntity</text>
+<rect class="node" x="774" y="44" width="132" height="40" rx="6"/><text class="name" x="840" y="67.3" text-anchor="middle">Per-day agent</text>
+<rect class="node" x="980" y="44" width="200" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="1080" y="67.3" text-anchor="middle">DayStatusEventEntity</text>
+<rect class="mask" x="138.2" y="112" width="187.5" height="34" rx="3"/><text class="label" x="232" y="123.2" text-anchor="middle">due digest record fires (06:00,</text><text class="label" x="232" y="139.2" text-anchor="middle">workspace coordinator:digest)</text><line class="edge" x1="129" y1="152" x2="334" y2="152" marker-end="url(#ah)"/>
+<path class="edge" d="M344,180 L374,180 Q380,180 380,186 L380,234 Q380,240 374,240 L346,240" marker-end="url(#ah)"/><text class="label" x="390" y="197.2" text-anchor="start">ensureWeekRollups (last 4</text><text class="label" x="390" y="213.2" text-anchor="start">complete weeks) -&gt;</text><text class="label" x="390" y="229.2" text-anchor="start">&lt;recent_weeks&gt;</text>
+<path class="edge" d="M344,268 L374,268 Q380,268 380,274 L380,322 Q380,328 374,328 L346,328" marker-end="url(#ah)"/><text class="label" x="390" y="285.2" text-anchor="start">&lt;digest&gt; = status events since</text><text class="label" x="390" y="301.2" text-anchor="start">last digest + directives +</text><text class="label" x="390" y="317.2" text-anchor="start">attention window</text>
+<rect class="mask" x="385.7" y="352" width="180.6" height="34" rx="3"/><text class="label" x="476" y="363.2" text-anchor="middle">issue_day_directive (today +</text><text class="label" x="476" y="379.2" text-anchor="middle">tomorrow, revisable register)</text><line class="edge" x1="345" y1="392" x2="606" y2="392" marker-end="url(#ah)"/>
+<path class="edge" d="M344,420 L374,420 Q380,420 380,426 L380,458 Q380,464 374,464 L346,464" marker-end="url(#ah)"/><text class="label" x="390" y="437.2" text-anchor="start">dailyWakeCompleted milestone +</text><text class="label" x="390" y="453.2" text-anchor="start">re-arm tomorrow's digest record</text>
+<rect class="mask" x="627.3" y="488" width="197.4" height="34" rx="3"/><text class="label" x="726" y="499.2" text-anchor="middle">read newest revision at wake</text><text class="label" x="726" y="515.2" text-anchor="middle">start -&gt; &lt;day_directive&gt; section</text><line class="edge" x1="835" y1="528" x2="618" y2="528" marker-end="url(#ah)"/>
+<path class="edge" d="M844,556 L874,556 Q880,556 880,562 L880,594 Q880,600 874,600 L846,600" marker-end="url(#ah)"/><text class="label" x="890" y="573.2" text-anchor="start">draft/refine bound by the</text><text class="label" x="890" y="589.2" text-anchor="start">commitment contract</text>
+<rect class="mask" x="854.4" y="624" width="211.3" height="34" rx="3"/><text class="label" x="960" y="635.2" text-anchor="middle">raise_day_status(attentionNeeded</text><text class="label" x="960" y="651.2" text-anchor="middle">| dayClosed) when warranted</text><line class="edge" x1="845" y1="664" x2="1074" y2="664" marker-end="url(#ah)"/>
+<rect class="mask" x="592.1" y="688" width="235.8" height="34" rx="3"/><text class="label" x="710" y="699.2" text-anchor="middle">getDayStatusEventsSince(watermark)</text><text class="label" x="710" y="715.2" text-anchor="middle">at the next digest</text><line class="edge dash" x1="1075" y1="728" x2="346" y2="728" marker-end="url(#ah)"/>
+</svg>

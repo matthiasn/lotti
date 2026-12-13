@@ -170,8 +170,14 @@ Cache generations advance at commit: a cold read racing a pending or failed
 write can still return the prior persisted value, while a read completing after
 commit resolves to the newly published cache.
 
+![Settings groups](diagrams/persistence-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Compare"]}
   Queue[Serialized write] --> Guard{Write kind?}
   Guard -->|unversioned| Write[Write transaction-local fields]
   Guard -->|received version| Compare[Compare stored stamp and payload in transaction]
@@ -185,6 +191,8 @@ flowchart LR
   Cache --> Release
   Rollback --> Release
 ```
+
+</details>
 
 # Config flag versions
 
@@ -211,8 +219,14 @@ Maintenance callers of `upsertConfigFlag` (rollouts and demo seeding) advance th
 stored version without broadcasting; those deliberate local writes are outside
 the cross-device convergence claim. Removing a retired flag cascades its stamp.
 
+![Config flag versions](diagrams/persistence-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Kind"]}
   Input[Flag update] --> Read[Read flag and stamp in transaction]
   Read --> Kind{Local or received?}
   Kind -->|local change| Advance[Advance persisted stamp]
@@ -224,6 +238,8 @@ flowchart LR
   Commit --> Cache[Publish flag cache]
   Cache --> Return[Return committed snapshot]
 ```
+
+</details>
 
 
 # AI config versions
@@ -260,8 +276,14 @@ the table for the sequence log population after a restore.
 Every database goes through `openDbConnection()`, so they share one set of
 decisions:
 
+![Opening a connection](diagrams/persistence-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Lazy"]}
   Call["openDbConnection(fileName, background, readPool, slowQueryThreshold)"] --> Lazy["LazyDatabase — nothing opens until first use"]
   Lazy --> Mem{"inMemoryDatabase?"}
   Mem -->|yes, tests| Memory["NativeDatabase.memory()"]
@@ -273,6 +295,8 @@ flowchart TD
   Isolate --> Intercept
   Same --> Intercept["interceptWith(SlowQueryInterceptor)"]
 ```
+
+</details>
 
 - **Background isolates by default.** `background: true` moves SQLite work off
   the UI isolate. Callers can opt into same-isolate connections with `false`;
@@ -369,8 +393,14 @@ it is not exact lock-hold time. Do not add these spans to statement duration
 totals. All transaction records use the same reporting thresholds and duplicate
 super-slow records to both files.
 
+![Transaction overlap](diagrams/persistence-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Active"]}
   [*] --> Created: beginTransaction while logging enabled
   Created --> Opening: first ensureOpen
   Opening --> Active: opening acknowledged
@@ -378,6 +408,8 @@ stateDiagram-v2
   Active --> Active: statements or failed commit
   Active --> [*]: successful commit or completed rollback attempt
 ```
+
+</details>
 
 `TRANSACTION` rows attach the owning `id`, optional `parent`, and
 `activeAtStart` IDs to operations. Active means the opening acknowledgement
@@ -433,8 +465,14 @@ or labels. The persistence facade burns the unused clock reservation
 and returns before search indexing, notifications, badges, and sync publication.
 Those publication steps also skip other refused updates.
 
+![Conditional journal writes](diagrams/persistence-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Compare"]}
   Request[Update entity] --> Transaction[Journal transaction]
   Transaction --> Guard{Precondition holds or absent?}
   Guard -->|No| Refuse[Return overwritePrevented]
@@ -446,6 +484,8 @@ flowchart TD
   RefuseWrite --> Burn
   Commit --> Publish[Record sequence, notify, index, enqueue sync]
 ```
+
+</details>
 
 This is a local database condition, not a distributed lease. The relationship
 proposal deletion policy built on it is documented in
@@ -588,8 +628,14 @@ between the check and the write.
 Journal writes announce themselves to the UI through
 `UpdateNotifications`, which fans one write out to three streams:
 
+![From write to UI](diagrams/persistence-6.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Notify"]}
   Write["Repository / PersistenceLogic write"] --> Notify["UpdateNotifications.notify(affectedIds, fromSync:)"]
   Notify --> Batch["Debounce: 100 ms local, 1 s sync"]
   Batch --> All["updateStream — everything"]
@@ -599,6 +645,8 @@ flowchart LR
   Local --> Wake["Agent wake orchestration"]
   Sync --> Audio["Synced-audio auto-trigger dispatcher"]
 ```
+
+</details>
 
 Picking the right stream is a correctness decision, not a preference:
 
@@ -662,13 +710,21 @@ feed back as a reason to wake it again.
 `_queryWithPrivateFilter`, which dispatches a read to an all-private or a
 filtered variant:
 
+![Private visibility is gated three different ways](diagrams/persistence-7.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["F"]}
   Q["a read that gates"] --> G["_queryWithPrivateFilter"]
   G --> F{"config flag 'private' on?"}
   F -->|yes| All["allPrivate() — the unfiltered query"]
   F -->|no| Filt["filtered([false]) — non-private rows only"]
 ```
+
+</details>
 
 **That helper is only one of three mechanisms**, which is why grepping for it
 undercounts the gate badly:
