@@ -578,6 +578,12 @@ The indexes matter: `idx_journal_tasks_due_open` is keyed on the denormalized
 `due_at` column added in v41, which replaced an expression index over
 `json_extract(serialized,'$.data.due')`. The column lets the planner stream
 `ORDER BY due_at ASC` straight from the index instead of parsing JSON per row.
+Its sibling `idx_journal_tasks_due` (v54) covers every task with a due date,
+whatever its status, for the one read that needs done tasks too: the Daily OS
+agenda's tasks due on a day (`getTasksDueOnAnyStatus`). Without statistics the
+planner prefers the broad `idx_journal_browse` for both, so both reads pin
+their index with `INDEXED BY` and fall back to an unpinned query, logged, if
+SQLite rejects the pin.
 
 They also cost: every journal upsert rewrites the row, so each index is paid
 for on every write. v46 dropped nine that duplicated an index SQLite already

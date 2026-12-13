@@ -6603,6 +6603,10 @@ abstract class _$JournalDb extends GeneratedDatabase {
     'idx_journal_tasks_due_open',
     'CREATE INDEX idx_journal_tasks_due_open ON journal (due_at ASC) WHERE type = \'Task\' AND task = 1 AND deleted = FALSE AND task_status NOT IN (\'DONE\', \'REJECTED\')',
   );
+  late final Index idxJournalTasksDue = Index(
+    'idx_journal_tasks_due',
+    'CREATE INDEX idx_journal_tasks_due ON journal (due_at ASC) WHERE type = \'Task\' AND task = 1 AND deleted = FALSE AND due_at IS NOT NULL',
+  );
   late final Index idxJournalTaskStatusPrivate = Index(
     'idx_journal_task_status_private',
     'CREATE INDEX idx_journal_task_status_private ON journal (task_status COLLATE BINARY ASC, private COLLATE BINARY ASC) WHERE type = \'Task\' AND task = 1 AND deleted = FALSE',
@@ -8452,6 +8456,7 @@ abstract class _$JournalDb extends GeneratedDatabase {
     idxJournalTasksDatePriority,
     idxJournalTypeSubtype,
     idxJournalTasksDueOpen,
+    idxJournalTasksDue,
     idxJournalTaskStatusPrivate,
     idxJournalProjectId,
     idxJournalProjectTaskStatus,

@@ -413,6 +413,75 @@ void main() {
       );
     });
 
+    test(
+      'getTasksDueOnAnyStatus still answers unpinned when its index is gone',
+      () async {
+        final day = DateTime(2024, 8, 15);
+        await db!.upsertJournalDbEntity(
+          toDbEntity(
+            buildTaskEntry(
+              id: 'due',
+              timestamp: day,
+              status: TaskStatus.open(id: 's', createdAt: day, utcOffset: 0),
+              due: day,
+            ),
+          ),
+        );
+        await db!.customStatement('DROP INDEX idx_journal_tasks_due');
+        // The database is shared by the whole file: put the index back.
+        addTearDown(
+          () => db!.customStatement(
+            'CREATE INDEX idx_journal_tasks_due ON journal(due_at ASC) '
+            "WHERE type = 'Task' AND task = 1 AND deleted = FALSE "
+            'AND due_at IS NOT NULL',
+          ),
+        );
+
+        final tasks = await db!.getTasksDueOnAnyStatus(day);
+
+        expect(tasks.map((t) => t.meta.id), ['due']);
+      },
+    );
+
+    group('getTasksDueOnAnyStatus plan -', () {
+      // The shape `getTasksDueOnAnyStatus` emits, with and without the
+      // private gate: SQLite must prove the pin to the all-status due index
+      // (an unprovable pin is an error), so the read never scans every
+      // task.
+      for (final gated in [false, true]) {
+        test(
+          'reads idx_journal_tasks_due (private gate: $gated)',
+          () async {
+            final plan = await db!
+                .customSelect(
+                  '''
+          EXPLAIN QUERY PLAN
+          SELECT * FROM journal INDEXED BY idx_journal_tasks_due
+          WHERE type = 'Task'
+          AND task = 1
+          AND deleted = FALSE
+          AND task_status != 'REJECTED'
+          AND due_at IS NOT NULL
+          AND due_at >= ?1
+          AND due_at < ?2
+          ${gated ? 'AND private IN (?3) ' : ''}''',
+                  variables: [
+                    drift.Variable<DateTime>(DateTime(2024, 10, 5)),
+                    drift.Variable<DateTime>(DateTime(2024, 10, 6)),
+                    if (gated) const drift.Variable<bool>(false),
+                  ],
+                )
+                .get();
+
+            expect(
+              plan.map((row) => row.read<String>('detail')).join(' '),
+              contains('idx_journal_tasks_due '),
+            );
+          },
+        );
+      }
+    });
+
     group('getTasksDueOn -', () {
       test(
         'getTasksDueOn returns only tasks due on the specified date',
