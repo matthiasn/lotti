@@ -1,0 +1,41 @@
+{
+  "id": "duck_pond_full_circle",
+  "story": "duck_pond",
+  "outfit": {"cardigan": "#D9573F", "cardiganShade": "#B4402B", "cardiganLight": "#EC7A63", "dress": "#27496D", "dressShade": "#1D3853", "dressLight": "#34608D", "scarf": "#F6E7C3", "scarfDot": "#C2405A"},
+  "language": "en",
+  "voice": {
+    "name": "Eleanor",
+    "id": "2qQJWjw5XdG80GreshqG",
+    "model": "eleven_v4",
+    "settings": {
+      "stability": 0.6,
+      "similarity_boost": 0.75,
+      "style": 0,
+      "speed": 1.0
+    },
+    "filter": "deesser=i=0.5:m=0.6:f=0.5,equalizer=f=3500:t=q:w=1.2:g=-4,highshelf=f=6000:g=-4"
+  },
+  "beats": [
+    {"id": "hello", "say": "I'm building a new feature, dear.", "layout": "full", "scene": "park", "mood": "bright", "gesture": "wave", "headline": "Smart Granny. Ships from the pond."},
+    {"id": "hook", "say": "From the duck pond. With a handful of oats.", "layout": "full", "scene": "park", "mood": "bright", "headline": "Smart Granny. Ships from the pond."},
+    {"id": "dictate", "say": "Right, Lotti. I want documents on a task. You write them, you update them when I ask, and you keep every version.", "layout": "full", "scene": "park", "dictate": true},
+    {"id": "proposal", "say": "And Lotti imagines the whole feature.", "layout": "corner", "scene": "park", "ui": "task_agent_suggestions_mobile_dark.png", "focus": [0.012, 0.09, 0.976, 0.062], "voice": "agent"},
+    {"id": "readback", "say": "Then it reads the plan back to me.", "layout": "corner", "scene": "park", "ui": "task_agent_suggestions_mobile_dark.png", "focus": [0.04, 0.355, 0.92, 0.062], "voice": "agent"},
+    {"id": "aloud", "say": "Documents on a task. Lotti writes them, updates them when asked, and keeps every version.", "layout": "corner", "scene": "park", "ui": "pro_manual_clip-stage_dark.png", "focus": [0.18, 0.13, 0.64, 0.5], "voice": "agent", "playback": true, "frames": "stage_speaking"},
+    {"id": "me", "say": "Oh, look. That's me in the app!", "layout": "corner", "scene": "park", "mood": "delighted", "ui": "pro_manual_clip-stage_dark.png", "focus": [0.18, 0.13, 0.64, 0.5], "voice": "user", "frames": "stage_speaking"},
+    {"id": "handoff", "say": "Then it writes the prompt for my coding agent.", "layout": "corner", "scene": "park", "ui": "ai_skills_mobile_dark.png", "focus": [0.01, 0.73, 0.98, 0.265], "voice": "agent"},
+    {"id": "cutaway", "say": "Paste. Send. More oats, ducks?", "layout": "full", "scene": "park", "mood": "delighted", "gesture": "openBoth", "headline": "Lotti specs it. The agent builds it."},
+    {"id": "pr", "say": "And the pull request comes back to Lotti.", "layout": "corner", "scene": "park", "ui": "task_pull_request_running_mobile_dark.png", "focus": [0.041, 0.513, 0.918, 0.157], "voice": "agent"},
+    {"id": "checks", "say": "It watches the checks for me.", "layout": "corner", "scene": "park", "ui": "task_pull_request_passed_mobile_dark.png", "focus": [0.041, 0.513, 0.918, 0.157], "voice": "agent"},
+    {"id": "merged", "say": "Merged. Before the oats ran out.", "layout": "corner", "scene": "park", "mood": "delighted", "ui": "task_pull_request_merged_mobile_dark.png", "focus": [0.041, 0.513, 0.918, 0.138], "voice": "agent"},
+    {"id": "ticked", "say": "And the moment it's merged, Lotti ticks off what's built.", "layout": "corner", "scene": "park", "ui": "task_agent_expanded_mobile_dark.png", "focus": [0.041, 0.669, 0.918, 0.231], "voice": "agent"},
+    {"id": "doc", "say": "Full circle. Now Lotti writes my letters.", "layout": "corner", "scene": "park", "mood": "proud", "ui": "task_document_clip_page_mobile_dark.png", "focus": [0.02, 0.06, 0.96, 0.225], "voice": "agent"},
+    {"id": "closer", "say": "I fed the ducks. Lotti fed the agent.", "layout": "full", "scene": "park", "mood": "proud", "gesture": "thumbs"},
+    {"id": "card", "say": "Lotti. Free, and open source.", "layout": "full", "scene": "park", "card": true}
+  ],
+  "end": {
+    "title": "Lotti",
+    "link": "github.com/matthiasn/lotti",
+    "line": "Privacy-focused · local-first · your choice of AI\nOpen source · iOS, macOS, Android and Linux"
+  }
+}

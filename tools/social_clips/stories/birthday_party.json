@@ -14,5 +14,7 @@
   "Count all 37 emperor penguins": "Order the dinosaur cake",
   "Route the sardine cargo pods": "Blow up the balloons",
   "Request Mission Control clearance": "Fill eight party bags",
-  "Habitat walk-through": "Party idea"
+  "Habitat walk-through": "Party idea",
+  "New task created from audio dictation about making task agent auto-wake optional to reduce token consumption. Eight checklist items cover the redesign workflow from implementation to PR merge. Active phase: Planning and design.": "The party needs invitations, a dinosaur cake, balloons and party bags. What is still open is the candles.",
+  "Task Laura": "Party helper"
 }

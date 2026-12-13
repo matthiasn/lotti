@@ -86,6 +86,7 @@ class AgentTestBench {
     this._taskAgentService,
     this._ttsEngine,
     this._ttsAudioPlayer,
+    this._playback,
     this._mediaQueryData = desktopMediaQueryData,
     this.theme,
     this.surfaceConstraints,
@@ -137,6 +138,10 @@ class AgentTestBench {
   /// supported [FakeTtsEngine] so the playback control renders regardless of
   /// the host platform.
   final FakeTtsEngine? _ttsEngine;
+
+  /// The read-aloud player, when a test drives it itself; the real
+  /// controller otherwise.
+  final TtsPlaybackController Function()? _playback;
 
   /// Optional audio player so playback tests can drive position and duration.
   final FakeTtsAudioPlayer? _ttsAudioPlayer;
@@ -255,7 +260,7 @@ class AgentTestBench {
           ),
         ttsEngineProvider.overrideWithValue(_ttsEngine ?? FakeTtsEngine()),
         ttsPlaybackControllerProvider.overrideWith(
-          () => TtsPlaybackController(logger: MockDomainLogger()),
+          _playback ?? () => TtsPlaybackController(logger: MockDomainLogger()),
         ),
         ttsAudioPlayerProvider.overrideWithValue(
           _ttsAudioPlayer ?? FakeTtsAudioPlayer(),
