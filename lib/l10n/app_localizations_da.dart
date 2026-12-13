@@ -18008,6 +18008,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get taskMetaLabelsLabel => 'Labels';
 
   @override
+  String get taskMetaPeopleLabel => 'Personer';
+
+  @override
   String get taskMetaPriorityLabel => 'Prioritet';
 
   @override
@@ -18032,6 +18035,24 @@ class AppLocalizationsDa extends AppLocalizations {
     );
     return 'Forfalden med $_temp0';
   }
+
+  @override
+  String taskPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personer',
+      one: '1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get taskPeoplePickerTitle => 'Personer på denne opgave';
+
+  @override
+  String get taskPeopleSaveFailed =>
+      'Kunne ikke opdatere personerne på denne opgave.';
 
   @override
   String get taskPreviewNoSummary => 'Ingen opsummering endnu.';

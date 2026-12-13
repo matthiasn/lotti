@@ -29,7 +29,6 @@ import 'package:lotti/features/journal/state/linked_entries_controller.dart';
 import 'package:lotti/features/journal/ui/widgets/create/create_entry_items.dart';
 import 'package:lotti/features/journal/ui/widgets/entry_action_bar.dart';
 import 'package:lotti/features/relationships/repository/person_timeline_repository.dart';
-import 'package:lotti/features/relationships/repository/relationship_repository.dart';
 import 'package:lotti/features/relationships/state/entry_people_providers.dart';
 import 'package:lotti/features/relationships/state/relationships_providers.dart';
 import 'package:lotti/features/speech/state/recorder_controller.dart';
@@ -136,16 +135,6 @@ class _RecordingEntryController extends FakeEntryController {
     deletes++;
     return deleted;
   }
-}
-
-/// Serves a fixed People list to the person picker.
-class _FixedPeople extends RelationshipsListController {
-  new(this.items);
-
-  final List<RelationshipListItem> items;
-
-  @override
-  Future<List<RelationshipListItem>> build() async => items;
 }
 
 /// Serves a photo's linked AI responses without a database.
@@ -1076,7 +1065,7 @@ void main() {
         peopleOnEntryProvider(_eventId).overrideWith((ref) => [pip]),
         personTimelineRepositoryProvider.overrideWithValue(timeline),
         relationshipsListControllerProvider.overrideWith(
-          () => _FixedPeople([
+          () => FixedPeopleList([
             (relationship: pip, lastCheckIn: null),
             (relationship: rocko, lastCheckIn: null),
           ]),

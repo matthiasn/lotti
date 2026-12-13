@@ -18248,6 +18248,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get taskMetaLabelsLabel => 'Štítky';
 
   @override
+  String get taskMetaPeopleLabel => 'Lidé';
+
+  @override
   String get taskMetaPriorityLabel => 'Priorita';
 
   @override
@@ -18272,6 +18275,25 @@ class AppLocalizationsCs extends AppLocalizations {
     );
     return 'Po splatnosti o $_temp0';
   }
+
+  @override
+  String taskPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count osob',
+      few: '$count osoby',
+      one: '1 osoba',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get taskPeoplePickerTitle => 'Lidé u tohoto úkolu';
+
+  @override
+  String get taskPeopleSaveFailed =>
+      'Lidi u tohoto úkolu se nepodařilo aktualizovat.';
 
   @override
   String get taskPreviewNoSummary => 'Zatím bez shrnutí.';

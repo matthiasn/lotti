@@ -66,6 +66,7 @@ class DesktopTaskHeaderData {
     this.trackedTime = Duration.zero,
     this.oneLiner,
     this.labels = const [],
+    this.people = const [],
   });
 
   final String title;
@@ -84,6 +85,9 @@ class DesktopTaskHeaderData {
   final Duration trackedTime;
   final String? oneLiner;
   final List<LabelDefinition> labels;
+
+  /// The names of the people the task is with, sorted.
+  final List<String> people;
 }
 
 /// Presentational task header.
@@ -94,7 +98,7 @@ class DesktopTaskHeaderData {
 /// 2. **Title** — heading-2; tap toggles the inline editor.
 /// 3. **AI one-liner** — optional accent-colored task-agent context.
 /// 4. **Metadata summary** — [TaskMetaSummaryLine]: quiet informational
-///    read-outs (status, priority, due, labels, AI cost) plus the "Details"
+///    read-outs (status, priority, due, labels, people, AI cost) plus the "Details"
 ///    trigger
 ///    that opens the metadata fly-out where everything is edited. The old
 ///    always-visible pill lanes are gone — metadata is set once and rarely
@@ -315,6 +319,7 @@ class _DesktopTaskHeaderState extends State<DesktopTaskHeader> {
             estimate: widget.data.estimate,
             trackedTime: widget.data.trackedTime,
             labels: widget.data.labels,
+            people: widget.data.people,
             blockedBySlot: widget.blockedBySlot,
             aiCostSlot: widget.aiCostSlot,
             onOpenDetails: widget.onOpenDetails,

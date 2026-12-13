@@ -10,6 +10,7 @@ import 'package:lotti/features/labels/state/labels_list_controller.dart';
 import 'package:lotti/features/tasks/state/task_blockers_controller.dart';
 import 'package:lotti/features/tasks/state/task_due_day_provider.dart';
 import 'package:lotti/features/tasks/state/task_one_liner_provider.dart';
+import 'package:lotti/features/tasks/state/task_people_ports.dart';
 import 'package:lotti/features/tasks/ui/header/desktop_task_header.dart';
 import 'package:lotti/features/tasks/ui/header/task_meta_column.dart';
 import 'package:lotti/features/tasks/ui/header/task_meta_flyout.dart';
@@ -74,10 +75,23 @@ class DesktopTaskHeaderConnector extends ConsumerWidget {
 
     // With the details column mounted beside the task, its metadata is
     // already on screen: the header keeps its read-outs but stops offering a
-    // fly-out over a panel showing the same eight rows.
+    // fly-out over a panel showing the same rows.
     final hasMetaColumn = TaskMetaColumnScope.isVisible(context);
 
-    final data = _buildData(context, task, project, oneLiner, trackedTime);
+    // `.value` keeps the people on screen while a link write or a rename
+    // re-reads them.
+    final people =
+        ref.watch(taskPeopleProvider(taskId)).value ??
+        const <RelationshipEntry>[];
+
+    final data = _buildData(
+      context,
+      task,
+      project,
+      oneLiner,
+      trackedTime,
+      people,
+    );
     final controller = ref.read(entryControllerProvider(taskId).notifier);
     final categoryId = task.meta.categoryId;
 
@@ -134,6 +148,7 @@ class DesktopTaskHeaderConnector extends ConsumerWidget {
     ProjectEntry? project,
     String? oneLiner,
     Duration trackedTime,
+    List<RelationshipEntry> people,
   ) {
     final cache = getIt<EntitiesCacheService>();
     final categoryId = task.meta.categoryId;
@@ -196,6 +211,7 @@ class DesktopTaskHeaderConnector extends ConsumerWidget {
       trackedTime: trackedTime,
       oneLiner: oneLiner,
       labels: labels,
+      people: [for (final person in people) person.data.title],
     );
   }
 

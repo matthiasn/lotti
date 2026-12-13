@@ -59,6 +59,12 @@ project, and relationships to other tasks.
 - **Discusses a task beside its details.** Ask opens a resizable chat companion
   on wide layouts and an expandable sheet on phones. Closing it restores the
   task workspace while keeping the chat draft.
+- **Says who a task is with.** With People on, the header names the people
+  a task is with beside its status and labels, and the details' People row
+  picks them from the People list — the same link that puts the task on each
+  person's timeline, so a task a relationship agent suggested arrives with its
+  person already on it. The task agent reads who they are, with each person's
+  briefing summary.
 - **Shows AI work in context.** The agent's summary, its proposed changes, and
   what the AI has cost for this task all live on the task itself. The cost is a
   compact leaf-and-amount indicator that stays on screen the whole time the task
@@ -67,7 +73,7 @@ project, and relationships to other tasks.
   money went.
 - **Keeps the details in view while you work.** On a wide window, hiding the
   task list does not just widen the task: the task's metadata — status,
-  priority, category, project, due date, estimate, labels, AI spend — moves
+  priority, category, project, due date, estimate, labels, people, AI spend — moves
   into a persistent column on the right, editable in place. Narrower than that,
   the same rows stay one tap away in their fly-out — which steps aside the
   moment you set a status, so the completion animation on a task you just
@@ -78,7 +84,8 @@ project, and relationships to other tasks.
 The task detail surfaces and their header; checklist management; linked-task UI;
 task progress calculation; task-specific filter widgets and saved filters; and
 the detail controls for status, category, priority, project, due date, labels,
-estimate and language.
+estimate and language. Who a task is with is the relationships feature's link,
+which the task shows and changes through `state/task_people_ports.dart`.
 
 It does **not** own raw task persistence — task entities live in the journal and
 persistence layer, and many writes flow through shared controllers there. It also

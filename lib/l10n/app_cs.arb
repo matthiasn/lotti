@@ -6854,6 +6854,7 @@
   "taskMetaDueDateLabel": "Datum splnění",
   "taskMetaEstimateLabel": "Odhad",
   "taskMetaLabelsLabel": "Štítky",
+  "taskMetaPeopleLabel": "Lidé",
   "taskMetaPriorityLabel": "Priorita",
   "taskMetaSheetTitle": "Podrobnosti úkolu",
   "taskMetaValueNotSet": "Nenastaveno",
@@ -6867,6 +6868,9 @@
       }
     }
   },
+  "taskPeopleCount": "{count, plural, =1{1 osoba} few{{count} osoby} other{{count} osob}}",
+  "taskPeoplePickerTitle": "Lidé u tohoto úkolu",
+  "taskPeopleSaveFailed": "Lidi u tohoto úkolu se nepodařilo aktualizovat.",
   "taskPreviewNoSummary": "Zatím bez shrnutí.",
   "taskPreviewOpenTask": "Otevřít úkol",
   "taskPriorityHigh": "Vysoká",

@@ -6847,6 +6847,7 @@
   "taskMetaDueDateLabel": "Data scadenței",
   "taskMetaEstimateLabel": "Estimare",
   "taskMetaLabelsLabel": "Etichete",
+  "taskMetaPeopleLabel": "Persoane",
   "taskMetaPriorityLabel": "Prioritate",
   "taskMetaSheetTitle": "Detaliile sarcinii",
   "taskMetaValueNotSet": "Nesetat",
@@ -6860,6 +6861,9 @@
       }
     }
   },
+  "taskPeopleCount": "{count, plural, =1{1 persoană} few{{count} persoane} other{{count} de persoane}}",
+  "taskPeoplePickerTitle": "Persoanele acestei sarcini",
+  "taskPeopleSaveFailed": "Persoanele acestei sarcini nu au putut fi actualizate.",
   "taskPreviewNoSummary": "Încă nu există un rezumat.",
   "taskPreviewOpenTask": "Deschideți sarcina",
   "taskPriorityHigh": "Ridicată",

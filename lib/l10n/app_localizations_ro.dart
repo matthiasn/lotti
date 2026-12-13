@@ -18360,6 +18360,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get taskMetaLabelsLabel => 'Etichete';
 
   @override
+  String get taskMetaPeopleLabel => 'Persoane';
+
+  @override
   String get taskMetaPriorityLabel => 'Prioritate';
 
   @override
@@ -18384,6 +18387,25 @@ class AppLocalizationsRo extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String taskPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count de persoane',
+      few: '$count persoane',
+      one: '1 persoană',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get taskPeoplePickerTitle => 'Persoanele acestei sarcini';
+
+  @override
+  String get taskPeopleSaveFailed =>
+      'Persoanele acestei sarcini nu au putut fi actualizate.';
 
   @override
   String get taskPreviewNoSummary => 'Încă nu există un rezumat.';

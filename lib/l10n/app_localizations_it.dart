@@ -18236,6 +18236,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get taskMetaLabelsLabel => 'Etichette';
 
   @override
+  String get taskMetaPeopleLabel => 'Persone';
+
+  @override
   String get taskMetaPriorityLabel => 'Priorità';
 
   @override
@@ -18260,6 +18263,24 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return 'In ritardo di $_temp0';
   }
+
+  @override
+  String taskPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count persone',
+      one: '1 persona',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get taskPeoplePickerTitle => 'Persone di questa attività';
+
+  @override
+  String get taskPeopleSaveFailed =>
+      'Impossibile aggiornare le persone di questa attività.';
 
   @override
   String get taskPreviewNoSummary => 'Ancora nessun riepilogo.';

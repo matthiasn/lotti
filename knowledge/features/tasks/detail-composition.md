@@ -5,7 +5,7 @@ description: The band order on the detail page, the header's two lanes and edit 
 resource: ../../../lib/features/tasks/ui/header
 tags: [tasks, detail, header, scroll-stability, design-tokens]
 status: stable
-generated: { by: claude-code/sonnet-5.5, at: 2026-12-10T12:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-13T22:39:31Z }
 stale_after: 2027-03-02
 sources:
   - id: header
@@ -384,7 +384,7 @@ and uses the new row's open action, which beams to the project's page.
 **Metadata is set once and rarely changed, so it no longer wears
 always-visible button-styled chrome.** The summary lane is read-outs only:
 `[status] → [blocked-by?] → [priority] → [due?] → [estimate?] → [labels?] →
-[AI cost?] → [Set category?] → Details`.
+[people?] → [AI cost?] → [Set category?] → Details`.
 
 **A task that no longer exists says so.** While the entry loads, the page
 holds its quiet loading shell; once the load has finished (or failed) without a
@@ -396,7 +396,8 @@ forever. An agent card whose agent failed to load shows one quiet line with
 one wrapped lane.** One lane wrapped into three uneven rows on a phone, with
 Details stranded alone on the last. The decision facts — status, blocked-by,
 priority, due — take the first line; the rest the second, where two or more
-labels read as their count (`2 labels`) so the line fits in English and German.
+labels read as their count (`2 labels`), and two or more people as theirs
+(`2 people`), so the line fits in English and German.
 A due date within a day of today reads as the list's own section words (`Due
 Today`, `Due Tomorrow`, `Due Yesterday`); further out, the device's numeric
 date.
@@ -432,7 +433,7 @@ Every read-out wears `DsPillShape.tag` — the tight `radii.xs` (4) corner —
 so a fact can never be mistaken for the fully-rounded filter/action pills
 elsewhere on the page. The one lever in the lane, the **Details** trigger,
 keeps the fully-rounded interactive pill shape. Tapping any **editable**
-read-out — status, priority, due, estimate, labels — opens the same fly-out, so a tap on
+read-out — status, priority, due, estimate, labels, people — opens the same fly-out, so a tap on
 the fact lands on its editor. The AI cost is the exception: it has no editor, and
 its tap opens the agent's token breakdown rather than the task details, which
 stay on the Details trigger and the editable read-outs.
@@ -441,8 +442,15 @@ stay on the Details trigger and the editable read-outs.
 
 `TaskMetaSection` lists every attribute as a descriptive **label + value**
 row — Status, Priority, Category, Project (once a category exists), Due date,
-**Estimate**, Labels, and an AI spend row for tasks with recorded AI
-calls. Each editable row opens its existing modal picker through the shared
+**Estimate**, Labels, People (while `enable_relationships` is on), and an AI
+spend row for tasks with recorded AI calls. People are the relationships
+feature's `RelationshipLink`s to the task — the rows that put it on each
+person's timeline — read through `taskPeopleProvider` and changed through
+`taskPeopleEditorProvider`, two seams in
+[`task_people_ports.dart`](../../../lib/features/tasks/state/task_people_ports.dart)
+the composition root fills, since tasks rank below relationships. There is no
+people field on `TaskData`: the link is the one record, so the task and the
+person's page cannot disagree. Each editable row opens its existing modal picker through the shared
 `TaskMetaPickers` (also used by the crumb), and the section watches the task
 so a persisted edit updates the open host immediately. The Estimate row keeps
 the `{tracked} of {estimate}` read (`1h 30m of 2h`, never a clock-like
@@ -595,7 +603,8 @@ lanes earned:
   legible boundary against the near-same-tone surface.
 - **Labels compress into one read-out** — two names plus a `+N` suffix, led by
   their colour dots — instead of a lane of per-label pills; the full list
-  lives in the fly-out's Labels row.
+  lives in the fly-out's Labels row. **People** read the same way behind the
+  people glyph, with their own People row.
 - The **blocked-by chip** (link-derived readiness, ADR 0042 §4) stays on the
   page beside the status read-out: it is an alarm, not routine metadata, and
   navigates to the blocker rather than opening the fly-out.

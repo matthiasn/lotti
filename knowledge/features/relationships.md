@@ -5,7 +5,7 @@ description: A personal CRM carried by two journal variants — why check-ins ar
 resource: ../../lib/features/relationships
 tags: [relationships, check-ins, journal-entity, privacy]
 status: stable
-generated: { by: claude-code/fable-5.2, at: 2026-11-30T12:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-13T22:39:31Z }
 stale_after: 2027-03-01
 sources:
   - id: tla-lifecycle
@@ -881,11 +881,22 @@ pinned *About* the person is a starred one, `meta.starred`), `createMeeting`
 (a planned `JournalEvent` over the chosen slot), `setPinned`, `updateNote`,
 `deleteNote` — and resolves the link targets in one query of the
 types a timeline holds (`personTimelineEntryTypes`). Read the other way,
-the same links say who an entry is with: `personTimelineLinkSources` and
-`getPeopleOn` answer the people whose timeline holds an entry, and
+the same links say who an entry is with: `JournalDb.relationshipLinkSources`
+and `getPeopleOn` answer the people whose timeline holds an entry, and
 `setPeopleOn` writes the difference to a chosen set — that is an event's
-*People* row ([events](events.md#who-it-was-with)), picked in
-`showPersonPicker`, the shared multi-select over the People list. The detail controller
+*People* row ([events](events.md#who-it-was-with)) and a task's *People*
+row ([task detail](tasks/detail-composition.md#one-section-two-hosts)), both
+picked through `editPeopleOnEntry` in
+[`person_picker_sheet.dart`](../../lib/features/relationships/ui/widgets/person_picker_sheet.dart):
+`showPersonPicker`, the shared multi-select over the People list, then the
+diff write and a toast when it did not land. Tasks rank below this feature,
+so the task's read and editor are seams
+([`task_people_ports.dart`](../../lib/features/tasks/state/task_people_ports.dart))
+filled at the composition root by
+[`task_people_wiring.dart`](../../lib/beamer/task_people_wiring.dart) —
+empty and absent while `enable_relationships` is off. A task confirmed from a
+relationship suggestion is linked by the dispatcher, so it opens with its
+person already shown. The detail controller
 loads them with the check-ins and the tasks, and watches their ids, so an edit
 to any of them refreshes the page. The pure
 [`buildPersonTimeline`](../../lib/features/relationships/model/person_timeline.dart)

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:clock/clock.dart';
+import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/proposal_ledger.dart';
@@ -225,6 +226,59 @@ class TaskAgentContextBuilder {
         stackTrace: stackTrace,
       );
       return LinkedTaskDirectory.empty;
+    }
+  }
+
+  /// Builds the wake's `## People` section: the people the task is with —
+  /// those whose timeline holds it, the `RelationshipLink`s the task header
+  /// shows — one line each, by name (and the nickname the user calls them,
+  /// where it differs), followed by the summary their relationship agent's
+  /// latest briefing gives (its TL;DR, else its one-liner) when they have one.
+  ///
+  /// Private-filtered like the header, so a person hidden from the user is
+  /// absent here too; contact channels never enter it. Empty for a task with
+  /// nobody, and a failed read degrades to empty rather than failing the
+  /// wake.
+  Future<String> buildPeopleContext(String taskId) async {
+    try {
+      final ids = await journalDb.relationshipLinkSources(taskId);
+      if (ids.isEmpty) return '';
+      final people =
+          (await journalDb.getLiveEntitiesOfTypesByIds(
+            ids,
+            types: const {'Relationship'},
+          )).whereType<RelationshipEntry>().toList()..sort(
+            (a, b) => a.data.title.toLowerCase().compareTo(
+              b.data.title.toLowerCase(),
+            ),
+          );
+      final lines = <String>[];
+      for (final person in people) {
+        final name = person.data.title.trim();
+        final nickname = person.data.nickname?.trim();
+        final names = nickname == null || nickname.isEmpty || nickname == name
+            ? name
+            : '$name ("$nickname")';
+        final report = await agentRepository.getLatestReport(
+          relationshipAgentIdFor(person.meta.id),
+          AgentReportScopes.current,
+        );
+        final summary =
+            [
+                  report?.tldr,
+                  report?.oneLiner,
+                ]
+                .map((text) => text?.trim())
+                .firstWhere(
+                  (text) => text != null && text.isNotEmpty,
+                  orElse: () => null,
+                );
+        lines.add(summary == null ? '- $names' : '- $names: $summary');
+      }
+      return lines.join('\n');
+    } catch (e, s) {
+      logError('failed to build people context', error: e, stackTrace: s);
+      return '';
     }
   }
 
@@ -547,6 +601,7 @@ class TaskAgentContextBuilder {
     String? categoryKnowledge,
     String? pullRequestsContext,
     String? documentsContext,
+    String? peopleContext,
     List<ReportFactDrift> reportFactDrifts = const [],
     List<TaskProjectOption> projectCandidates = const [],
     AgentStateEntity? agentState,
@@ -682,6 +737,15 @@ class TaskAgentContextBuilder {
         ..writeln('```json')
         ..writeln(linkedTasksJson)
         ..writeln('```')
+        ..writeln();
+    }
+
+    // Who the task is with, each with their relationship agent's summary —
+    // another agent's report, so volatile like the linked-task one-liners.
+    if (peopleContext != null && peopleContext.isNotEmpty) {
+      buffer
+        ..writeln('## People')
+        ..writeln(peopleContext)
         ..writeln();
     }
 

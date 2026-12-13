@@ -57,28 +57,6 @@ Future<Set<String>> personTimelineLinkTargets(
   };
 }
 
-/// The people whose timeline holds [entryId]: the sources of the live
-/// [RelationshipLink]s to it — the reverse of [personTimelineLinkTargets].
-///
-/// This is how an event knows who was there. The link is the person's
-/// timeline entry, so the same row answers both "what did I do with this
-/// person" (from the person) and "who was at this event" (from the event),
-/// and there is nothing for the two to disagree about.
-Future<Set<String>> personTimelineLinkSources(
-  JournalDb journalDb,
-  String entryId,
-) async {
-  final links = await journalDb.typedLinksForTaskIds(
-    {entryId},
-    types: {entryLinkTypeDbName(EntryLinkType.relationship)},
-  );
-  return {
-    for (final link in links)
-      if (link.toId == entryId && link.deletedAt == null && link.hidden != true)
-        link.fromId,
-  };
-}
-
 /// When [personId]'s timeline last changed shape — the newest write to a
 /// [RelationshipLink] from the person, a tombstone included — or null when
 /// there is none. Adding an older note, or taking an entry off, changes what
@@ -307,7 +285,7 @@ class PersonTimelineRepository {
   /// the private-entry filter: this is a display read, so a private person
   /// is left out while private entries are hidden.
   Future<List<RelationshipEntry>> getPeopleOn(String entryId) async {
-    final ids = await personTimelineLinkSources(_journalDb, entryId);
+    final ids = await _journalDb.relationshipLinkSources(entryId);
     if (ids.isEmpty) return const [];
     final people =
         (await _journalDb.getLiveEntitiesOfTypesByIds(

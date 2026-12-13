@@ -10,6 +10,7 @@ import 'package:lotti/features/design_system/components/task_filters/design_syst
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
 import 'package:lotti/features/labels/state/labels_list_controller.dart';
+import 'package:lotti/features/tasks/state/task_people_ports.dart';
 import 'package:lotti/features/tasks/ui/header/task_meta_pickers.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_ai_cost_indicator.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_estimate_progress_bar.dart';
@@ -151,9 +152,35 @@ class TaskMetaSection extends ConsumerWidget {
           value: _LabelsValue(task: task),
           onTap: () => TaskMetaPickers.openLabelSelector(context, task),
         ),
+        ..._peopleRow(context, ref),
         ..._aiSpendRow(context, ref),
       ],
     );
+  }
+
+  /// Who the task is with, changed through the person picker. Left out
+  /// where no editor is wired — the People feature is off.
+  List<Widget> _peopleRow(BuildContext context, WidgetRef ref) {
+    final edit = ref.watch(taskPeopleEditorProvider);
+    if (edit == null) return const [];
+    // `.value` keeps the names in the row while a link write re-reads them.
+    final people =
+        ref.watch(taskPeopleProvider(taskId)).value ??
+        const <RelationshipEntry>[];
+    return [
+      TaskMetaFieldRow(
+        density: density,
+        label: context.messages.taskMetaPeopleLabel,
+        value: _NamesValue(
+          names: [for (final person in people) person.data.title],
+        ),
+        onTap: () => edit(
+          context,
+          taskId: taskId,
+          currentIds: {for (final person in people) person.meta.id},
+        ),
+      ),
+    ];
   }
 
   /// The AI-spend read-out — a fact about the task, not a setting, so the row
@@ -493,9 +520,6 @@ class _LabelsValue extends StatelessWidget {
 
   final Task task;
 
-  /// How many label names spell out before the remainder compress to "+N".
-  static const int _maxNamed = 3;
-
   @override
   Widget build(BuildContext context) {
     final cache = getIt<EntitiesCacheService>();
@@ -507,17 +531,33 @@ class _LabelsValue extends StatelessWidget {
       if (!showPrivate && (def.private ?? false)) continue;
       labels.add(def);
     }
-    if (labels.isEmpty) {
+    labels.sort(
+      (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
+    );
+    return _NamesValue(names: [for (final label in labels) label.name]);
+  }
+}
+
+/// A list of names — labels, people — spelled out up to [_maxNamed], the
+/// remainder compressed to "+N", or "Not set" when there are none.
+class _NamesValue extends StatelessWidget {
+  const new({required this.names});
+
+  final List<String> names;
+
+  /// How many names spell out before the remainder compress to "+N".
+  static const int _maxNamed = 3;
+
+  @override
+  Widget build(BuildContext context) {
+    if (names.isEmpty) {
       return Text(
         context.messages.taskMetaValueNotSet,
         style: _unsetStyle(context),
       );
     }
-    labels.sort(
-      (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()),
-    );
-    final named = labels.take(_maxNamed).map((label) => label.name);
-    final overflow = labels.length - _maxNamed;
+    final named = names.take(_maxNamed);
+    final overflow = names.length - _maxNamed;
     final text = overflow > 0
         ? '${named.join(', ')} '
               '${context.messages.taskLabelsMoreCount(overflow)}'

@@ -299,30 +299,15 @@ class EventDetailPage extends ConsumerWidget {
       );
     }
 
-    // Picks who was there and writes only the difference: each person added
-    // gets the event on their timeline, each one dropped has it taken off.
-    Future<void> editPeople() async {
-      final currentIds = {for (final person in people) person.meta.id};
-      final picked = await showPersonPicker(
-        context: context,
-        title: context.messages.eventsPeoplePickerTitle,
-        initialSelectedIds: currentIds,
-      );
-      if (picked == null) return;
-      final saved = await ref
-          .read(personTimelineRepositoryProvider)
-          .setPeopleOn(
-            entryId: eventId,
-            currentIds: currentIds,
-            personIds: picked,
-          );
-      if (!saved && context.mounted) {
-        context.showToast(
-          tone: DesignSystemToastTone.error,
-          title: context.messages.eventsPeopleSaveFailed,
-        );
-      }
-    }
+    // Picks who was there and writes only the difference.
+    Future<void> editPeople() => editPeopleOnEntry(
+      context: context,
+      timeline: ref.read(personTimelineRepositoryProvider),
+      entryId: eventId,
+      currentIds: {for (final person in people) person.meta.id},
+      title: context.messages.eventsPeoplePickerTitle,
+      saveFailedMessage: context.messages.eventsPeopleSaveFailed,
+    );
 
     // Opens the entry inside the Events tab, over this event, so back comes
     // here rather than to the Logbook. The route carries the event, which

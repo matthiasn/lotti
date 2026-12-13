@@ -1,6 +1,5 @@
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lotti/features/relationships/repository/relationship_repository.dart';
 import 'package:lotti/features/relationships/state/relationships_providers.dart';
 import 'package:lotti/features/relationships/ui/shared/persona_avatar.dart';
 import 'package:lotti/features/relationships/ui/widgets/person_picker_sheet.dart';
@@ -8,17 +7,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../test_helper.dart';
 import '../../helpers/test_people.dart';
-
-/// Serves a fixed People list, most recently contacted first — the order
-/// the real list arrives in, which the picker re-sorts by name.
-class _FixedPeople extends RelationshipsListController {
-  new(this.items);
-
-  final List<RelationshipListItem> items;
-
-  @override
-  Future<List<RelationshipListItem>> build() async => items;
-}
 
 void main() {
   final people = [
@@ -28,7 +16,7 @@ void main() {
   ];
   List<Override> overrides() => [
     relationshipsListControllerProvider.overrideWith(
-      () => _FixedPeople([
+      () => FixedPeopleList([
         for (final person in people) (relationship: person, lastCheckIn: null),
       ]),
     ),

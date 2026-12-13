@@ -7465,6 +7465,7 @@
   "taskMetaDueDateLabel": "Vervaldatum",
   "taskMetaEstimateLabel": "Schatting",
   "taskMetaLabelsLabel": "Labels",
+  "taskMetaPeopleLabel": "Mensen",
   "taskMetaPriorityLabel": "Prioriteit",
   "taskMetaSheetTitle": "Taakdetails",
   "taskMetaValueNotSet": "Niet ingesteld",
@@ -7478,6 +7479,9 @@
       }
     }
   },
+  "taskPeopleCount": "{count, plural, =1{1 persoon} other{{count} mensen}}",
+  "taskPeoplePickerTitle": "Mensen bij deze taak",
+  "taskPeopleSaveFailed": "Kon de mensen bij deze taak niet bijwerken.",
   "taskPreviewNoSummary": "Nog geen samenvatting.",
   "taskPreviewOpenTask": "Taak openen",
   "taskPriorityHigh": "Hoog",

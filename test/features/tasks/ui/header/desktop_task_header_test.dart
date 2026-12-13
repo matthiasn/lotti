@@ -110,6 +110,7 @@ DesktopTaskHeaderData _fixture({
   Duration? estimate,
   Duration trackedTime = Duration.zero,
   List<LabelDefinition> labels = const [],
+  List<String> people = const [],
 }) {
   final createdAt = DateTime.utc(2026);
   return DesktopTaskHeaderData(
@@ -125,6 +126,7 @@ DesktopTaskHeaderData _fixture({
     estimate: estimate,
     trackedTime: trackedTime,
     labels: labels,
+    people: people,
   );
 }
 
@@ -1334,6 +1336,69 @@ void main() {
       expect(find.text('Open'), findsOneWidget);
       expect(find.text('High'), findsOneWidget);
       expect(find.text('Details'), findsNothing);
+    });
+  });
+
+  group('DesktopTaskHeader — people read-out', () {
+    testWidgets(
+      'names the people after the labels, as the labels tag does, behind '
+      'the people glyph',
+      (tester) async {
+        var opened = 0;
+        await _pumpDesktop(
+          tester,
+          DesktopTaskHeader(
+            data: _fixture(
+              labels: _labelFixtures,
+              people: const ['Ada', 'Ben', 'Cleo'],
+            ),
+            onTitleSaved: (_) {},
+            onOpenDetails: () => opened++,
+          ),
+        );
+
+        final tag = find.text('Ada, Ben +1');
+        expect(tag, findsOneWidget);
+        expect(
+          find.ancestor(of: tag, matching: find.byType(DsPill)).evaluate(),
+          isNotEmpty,
+        );
+        expect(find.byIcon(LottiIcons.people), findsOneWidget);
+        expect(
+          tester.getTopLeft(tag).dx,
+          greaterThan(
+            tester.getTopLeft(find.text('Bug fix, Release blocker')).dx,
+          ),
+        );
+
+        // A tap on the fact lands on its editor, the details fly-out.
+        await tester.tap(tag);
+        expect(opened, 1);
+      },
+    );
+
+    testWidgets('on a phone more than one person is counted', (tester) async {
+      await _pumpDesktop(
+        tester,
+        DesktopTaskHeader(
+          data: _fixture(people: const ['Ada', 'Ben']),
+          onTitleSaved: (_) {},
+          onOpenDetails: () {},
+        ),
+        size: const Size(390, 844),
+      );
+
+      expect(find.text('2 people'), findsOneWidget);
+      expect(find.text('Ada, Ben'), findsNothing);
+    });
+
+    testWidgets('no people tag when the task is with nobody', (tester) async {
+      await _pumpDesktop(
+        tester,
+        DesktopTaskHeader(data: _fixture(), onTitleSaved: (_) {}),
+      );
+
+      expect(find.byIcon(LottiIcons.people), findsNothing);
     });
   });
 

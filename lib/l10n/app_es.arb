@@ -6847,6 +6847,7 @@
   "taskMetaDueDateLabel": "Fecha de vencimiento",
   "taskMetaEstimateLabel": "Estimación",
   "taskMetaLabelsLabel": "Etiquetas",
+  "taskMetaPeopleLabel": "Personas",
   "taskMetaPriorityLabel": "Prioridad",
   "taskMetaSheetTitle": "Detalles de la tarea",
   "taskMetaValueNotSet": "Sin definir",
@@ -6860,6 +6861,9 @@
       }
     }
   },
+  "taskPeopleCount": "{count, plural, =1{1 persona} other{{count} personas}}",
+  "taskPeoplePickerTitle": "Personas de esta tarea",
+  "taskPeopleSaveFailed": "No se pudieron actualizar las personas de esta tarea.",
   "taskPreviewNoSummary": "Aún no hay resumen.",
   "taskPreviewOpenTask": "Abrir tarea",
   "taskPriorityHigh": "Alta",

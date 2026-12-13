@@ -22,6 +22,7 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/labels/state/labels_list_controller.dart';
 import 'package:lotti/features/tasks/state/task_due_day_provider.dart';
 import 'package:lotti/features/tasks/state/task_one_liner_provider.dart';
+import 'package:lotti/features/tasks/state/task_people_ports.dart';
 import 'package:lotti/features/tasks/ui/header/desktop_task_header.dart';
 import 'package:lotti/features/tasks/ui/header/desktop_task_header_connector.dart';
 import 'package:lotti/features/tasks/ui/header/project_selection_modal_content.dart';
@@ -48,6 +49,7 @@ import '../../../../helpers/service_overrides.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../ai_consumption/test_utils.dart';
+import '../../../relationships/helpers/test_people.dart';
 
 class _FakeTaskProgressController extends TaskProgressController {
   new(this._state);
@@ -259,6 +261,7 @@ void main() {
     Locale locale = const Locale('en'),
     bool metaColumnVisible = false,
     int aiCallCount = 0,
+    List<RelationshipEntry> people = const [],
   }) {
     return ProviderScope(
       overrides: withServiceOverrides([
@@ -275,6 +278,7 @@ void main() {
         taskOneLinerProvider.overrideWith(
           (ref, taskId) async => oneLiner,
         ),
+        taskPeopleProvider(task.id).overrideWith((ref) async => people),
         taskConsumptionTotalsProvider(task.id).overrideWith(
           (ref) => Stream.value(
             makeConsumptionTotals(
@@ -328,6 +332,33 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
 
       expect(find.text(oneLiner), findsOneWidget);
+    });
+
+    testWidgets('passes who the task is with into the header, by name', (
+      tester,
+    ) async {
+      final task = buildTask();
+
+      await tester.pumpWidget(
+        pumpConnector(
+          task: task,
+          people: [
+            makeTestPerson(id: 'p-ada', title: 'Ada'),
+            makeTestPerson(id: 'p-ben', title: 'Ben'),
+          ],
+        ),
+      );
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+
+      expect(
+        tester
+            .widget<DesktopTaskHeader>(find.byType(DesktopTaskHeader))
+            .data
+            .people,
+        ['Ada', 'Ben'],
+      );
+      expect(find.text('Ada, Ben'), findsOneWidget);
     });
 
     testWidgets('formats due dates for the active German locale', (
