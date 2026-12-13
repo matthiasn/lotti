@@ -581,26 +581,68 @@ void main() {
     verifyNever(() => mocks.updateNotifications.notify(any()));
   });
 
-  test('setConfigFlagImpl enqueues only when the status changes', () async {
-    const flag = ConfigFlag(
-      name: 'recording',
-      description: 'd',
-      status: true,
-    );
-    when(
-      () => mocks.journalDb.getConfigFlagByName('recording'),
-    ).thenAnswer(
-      (_) async =>
-          const ConfigFlag(name: 'recording', description: 'd', status: false),
-    );
-    when(
-      () => mocks.journalDb.upsertConfigFlag(any()),
-    ).thenAnswer((_) async => 1);
+  test(
+    'an identical preference is silent but a description edit syncs',
+    () async {
+      const original = ConfigFlag(
+        name: enableNotificationsFlag,
+        description: 'Old name',
+        status: true,
+      );
+      when(() => mocks.journalDb.getConfigFlagByName(original.name))
+          .thenAnswer((_) async => original);
 
+      await ops.setConfigFlagImpl(original);
+      verifyNever(() => outboxService.enqueueMessage(any()));
+
+      final renamed = original.copyWith(description: 'New name');
+      await ops.setConfigFlagImpl(renamed);
+      final message =
+          verify(
+                () => outboxService.enqueueMessage(captureAny()),
+              ).captured.single
+              as SyncConfigFlag;
+      expect(message.name, original.name);
+      expect(message.description, 'New name');
+      expect(message.status, isTrue);
+      verifyNever(notificationService.updateBadge);
+      verifyNever(
+        () => notificationScheduler.reconcile(now: any(named: 'now')),
+      );
+      verifyNever(() => mocks.journalDb.getAllHabitDefinitionsAllPrivate());
+    },
+  );
+
+  // A platform failure must be observable without losing the saved setting
+  // or its version in the outbound sync message.
+  Future<void> expectSavedDespiteFailure(ConfigFlag flag, String step) async {
+    DevLogger.clear();
     await ops.setConfigFlagImpl(flag);
-
-    verify(() => outboxService.enqueueMessage(any())).called(1);
-  });
+    final timestamp =
+        verify(
+              () => mocks.journalDb.saveLocalConfigFlag(
+                flag,
+                timestamp: captureAny(named: 'timestamp'),
+              ),
+            ).captured.single
+            as int;
+    final published = verify(
+      () => outboxService.enqueueMessage(captureAny()),
+    ).captured.single;
+    expect(
+      published,
+      SyncMessage.configFlag(
+        name: flag.name,
+        description: flag.description,
+        status: flag.status,
+        updatedAt: timestamp,
+      ),
+    );
+    expect(
+      DevLogger.capturedLogs,
+      contains(contains('EXCEPTION notifications $step')),
+    );
+  }
 
   group('setConfigFlagImpl refreshes the badge for the notifications flag', () {
     /// Stubs the stored flag so [status] is what the write is changing *from*.
@@ -614,9 +656,6 @@ void main() {
           status: status,
         ),
       );
-      when(
-        () => mocks.journalDb.upsertConfigFlag(any()),
-      ).thenAnswer((_) async => 1);
     }
 
     ConfigFlag notificationsFlag({required bool status}) => ConfigFlag(
@@ -640,12 +679,40 @@ void main() {
       verify(notificationService.updateBadge).called(1);
     });
 
-    test('switching on is where the permission prompt surfaces', () async {
-      withStoredStatus(status: false);
+    test('enabling waits for permission, then rows, then habit reminders', () {
+      fakeAsync((async) {
+        withStoredStatus(status: false);
+        withHabits();
+        final permission = Completer<void>();
+        final rows = Completer<void>();
+        when(notificationService.updateBadge)
+            .thenAnswer((_) => permission.future);
+        when(() => notificationScheduler.reconcile(now: any(named: 'now')))
+            .thenAnswer((_) => rows.future);
+        unawaited(ops.setConfigFlagImpl(notificationsFlag(status: true)));
+        async.flushMicrotasks();
 
-      await ops.setConfigFlagImpl(notificationsFlag(status: true));
+        verify(notificationService.updateBadge).called(1);
+        verifyNever(
+          () => notificationScheduler.reconcile(now: any(named: 'now')),
+        );
+        verifyNever(() => mocks.journalDb.getAllHabitDefinitionsAllPrivate());
 
-      verify(notificationService.updateBadge).called(1);
+        permission.complete();
+        async.flushMicrotasks();
+        verify(() => notificationScheduler.reconcile(now: any(named: 'now')))
+            .called(1);
+        verifyNever(() => mocks.journalDb.getAllHabitDefinitionsAllPrivate());
+
+        rows.complete();
+        async.flushMicrotasks();
+        verify(
+          () => notificationService.scheduleHabitNotification(
+            habitNamed('walk'),
+            daysToAdd: any(named: 'daysToAdd'),
+          ),
+        ).called(1);
+      });
     });
 
     test('re-writing the same status does no badge work', () async {
@@ -663,9 +730,6 @@ void main() {
         (_) async =>
             const ConfigFlag(name: 'private', description: 'd', status: false),
       );
-      when(
-        () => mocks.journalDb.upsertConfigFlag(any()),
-      ).thenAnswer((_) async => 1);
 
       await ops.setConfigFlagImpl(
         const ConfigFlag(name: 'private', description: 'd', status: true),
@@ -676,15 +740,13 @@ void main() {
 
     test('a badge failure does not fail the settings write', () async {
       withStoredStatus(status: true);
-      when(notificationService.updateBadge).thenThrow(StateError('channel'));
-
-      // The user asked to change a setting and that write already succeeded; a
-      // badge refresh that cannot reach the platform is not a reason to report
-      // the setting as unsaved.
-      await expectLater(
-        ops.setConfigFlagImpl(notificationsFlag(status: false)),
-        completes,
+      when(notificationService.updateBadge)
+          .thenAnswer((_) async => throw StateError('channel'));
+      await expectSavedDespiteFailure(
+        notificationsFlag(status: false),
+        'notificationPreference.badge',
       );
+      verify(notificationService.updateBadge).called(1);
     });
 
     test(
@@ -716,30 +778,43 @@ void main() {
       );
     });
 
-    test('the sweep runs before the badge is cleared', () async {
-      withStoredStatus(status: true);
+    test('the badge waits for the alarm sweep to finish', () {
+      fakeAsync((async) {
+        withStoredStatus(status: true);
+        final sweep = Completer<void>();
+        when(notificationService.cancelAllNotifications)
+            .thenAnswer((_) => sweep.future);
+        var saved = false;
+        unawaited(
+          ops
+              .setConfigFlagImpl(notificationsFlag(status: false))
+              .then((_) => saved = true),
+        );
+        async.flushMicrotasks();
 
-      await ops.setConfigFlagImpl(notificationsFlag(status: false));
-
-      // The zero-badge post is itself a notification; sweeping after it
-      // would take it down again and leave the count on the icon.
-      verifyInOrder([
-        notificationService.cancelAllNotifications,
-        notificationService.updateBadge,
-      ]);
+        // The zero-badge post is itself a notification. An unfinished
+        // sweep could still remove it.
+        verify(notificationService.cancelAllNotifications).called(1);
+        verifyNever(notificationService.updateBadge);
+        expect(saved, isFalse);
+        sweep.complete();
+        async.flushMicrotasks();
+        verify(notificationService.updateBadge).called(1);
+        expect(saved, isTrue);
+      });
     });
 
     test('a sweep failure still clears the badge and saves', () async {
       withStoredStatus(status: true);
       when(
         notificationService.cancelAllNotifications,
-      ).thenThrow(StateError('channel'));
+      ).thenAnswer((_) async => throw StateError('channel'));
 
-      await expectLater(
-        ops.setConfigFlagImpl(notificationsFlag(status: false)),
-        completes,
+      await expectSavedDespiteFailure(
+        notificationsFlag(status: false),
+        'notificationPreference.cancelAll',
       );
-
+      verify(notificationService.cancelAllNotifications).called(1);
       verify(notificationService.updateBadge).called(1);
     });
 
@@ -779,14 +854,20 @@ void main() {
       withStoredStatus(status: false);
       when(
         () => notificationScheduler.reconcile(now: any(named: 'now')),
-      ).thenThrow(StateError('db gone'));
-
-      // Same contract as the badge: the setting is saved, re-arming alarms is
-      // best-effort and logged.
-      await expectLater(
-        ops.setConfigFlagImpl(notificationsFlag(status: true)),
-        completes,
+      ).thenAnswer((_) async => throw StateError('db gone'));
+      withHabits();
+      await expectSavedDespiteFailure(
+        notificationsFlag(status: true),
+        'reconcile',
       );
+      verify(() => notificationScheduler.reconcile(now: any(named: 'now')))
+          .called(1);
+      verify(
+        () => notificationService.scheduleHabitNotification(
+          habitNamed('walk'),
+          daysToAdd: any(named: 'daysToAdd'),
+        ),
+      ).called(1);
     });
   });
   group('setConfigFlagImpl applies the per-kind switches', () {
@@ -794,9 +875,6 @@ void main() {
       when(() => mocks.journalDb.getConfigFlagByName(name)).thenAnswer(
         (_) async => ConfigFlag(name: name, description: 'd', status: status),
       );
-      when(
-        () => mocks.journalDb.upsertConfigFlag(any()),
-      ).thenAnswer((_) async => 1);
     }
 
     ConfigFlag flagOf(String name, {required bool status}) =>
@@ -909,12 +987,15 @@ void main() {
       withStored(notifyHabitRemindersFlag, status: true);
       when(
         () => mocks.journalDb.getAllHabitDefinitionsAllPrivate(),
-      ).thenThrow(StateError('db gone'));
+      ).thenAnswer((_) async => throw StateError('db gone'));
 
-      await expectLater(
-        ops.setConfigFlagImpl(flagOf(notifyHabitRemindersFlag, status: false)),
-        completes,
+      await expectSavedDespiteFailure(
+        flagOf(notifyHabitRemindersFlag, status: false),
+        'notificationPreference.habitReminders',
       );
+      verify(() => mocks.journalDb.getAllHabitDefinitionsAllPrivate())
+          .called(1);
+      verifyNever(notificationService.cancelAllNotifications);
     });
 
     test('the wording switch has no immediate consequence', () async {
