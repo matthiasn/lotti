@@ -46,6 +46,7 @@ import 'package:lotti/features/journal/ui/widgets/entry_labels_display.dart';
 import 'package:lotti/features/journal/ui/widgets/list_cards/card_image_widget.dart';
 import 'package:lotti/features/journal/ui/widgets/list_cards/journal_card.dart';
 import 'package:lotti/features/journal/ui/widgets/nested_ai_responses_widget.dart';
+import 'package:lotti/features/journal/ui/widgets/text_viewer_widget.dart';
 import 'package:lotti/features/labels/state/labels_list_controller.dart';
 import 'package:lotti/features/speech/ui/widgets/audio_player.dart';
 import 'package:lotti/features/user_activity/state/user_activity_service.dart';
@@ -302,19 +303,22 @@ AiResponseEntry _aiResponseEntry({
   ),
 ) as AiResponseEntry;
 
-/// The link a collapse toggle wrote, from what one `changeLink` call
-/// [captured] — its id and its change — applied to that link as stored.
-EntryLink _changedLink(List<dynamic> captured) =>
-    (captured[1] as EntryLink Function(EntryLink))(
-      EntryLink.basic(
-        id: captured[0] as String,
-        fromId: 'from',
-        toId: 'to',
-        createdAt: DateTime(2024, 3, 15),
-        updatedAt: DateTime(2024, 3, 15),
-        vectorClock: null,
-      ),
-    );
+/// Another device hid this link after the card rendered. Toggling collapse
+/// must update only that field on the latest stored version.
+void _expectCollapseChange(
+  MockJournalRepository repository,
+  EntryLink rendered, {
+  required bool collapsed,
+}) {
+  final captured = verify(
+    () => repository.changeLink(captureAny(), captureAny()),
+  ).captured;
+  expect(captured, hasLength(2));
+  expect(captured.first, rendered.id);
+  final change = captured.last as EntryLink Function(EntryLink);
+  final stored = rendered.copyWith(hidden: true, collapsed: !collapsed);
+  expect(change(stored), stored.copyWith(collapsed: collapsed));
+}
 
 void main() {
   group('EntryDetailsWidget Highlight Tests', () {
@@ -513,28 +517,33 @@ void main() {
       expect(_byPrivateType('PulsingBorder'), findsNothing);
     });
 
-    testWidgets('showAiEntry and isHighlighted work together', (tester) async {
-      when(
-        () => mockJournalDb.journalEntityById(testTextEntry.meta.id),
-      ).thenAnswer((_) async => testTextEntry);
-
+    testWidgets('highlights a visible AI analysis', (tester) async {
+      final analysis = _aiResponseEntry(
+        id: 'highlighted-analysis',
+        type: AiResponseType.imageAnalysis,
+      );
       await tester.pumpWidget(
         makeTestableWidgetWithScaffold(
-          ProviderScope(
-            overrides: getItServiceOverrides(),
-            child: EntryDetailsWidget(
-              itemId: testTextEntry.meta.id,
-              showAiEntry: true,
-              isHighlighted: true,
-            ),
+          EntryDetailsWidget(
+            itemId: analysis.meta.id,
+            showAiEntry: true,
+            isHighlighted: true,
           ),
+          overrides: [
+            entryControllerProvider(analysis.meta.id).overrideWith(
+              () => _FakeEntryController(analysis),
+            ),
+          ],
         ),
       );
-
       await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
 
-      expect(_byPrivateType('PulsingBorder'), findsOneWidget);
+      final summary = tester.widget<AiResponseSummary>(
+        find.byType(AiResponseSummary),
+      );
+      expect(summary.aiResponse, analysis);
+      expect(find.byType(PulsingBorder), findsOneWidget);
+      expect(find.byType(TimerBorder), findsNothing);
     });
   });
 
@@ -1456,35 +1465,32 @@ void main() {
 
     tearDown(tearDownTestGetIt);
 
-    // Line 158: isHighlighted=true AND category != null → colorFromCssHex path
     testWidgets(
-      'uses category color for pulsing border when category is found',
+      'uses the highlighted entry’s own category color for the pulsing border',
       (tester) async {
-        // Stub getCategoryById to return a real category with a CSS hex color
+        final entry = testTextEntry.copyWith(
+          meta: testTextEntry.meta.copyWith(categoryId: categoryMindfulness.id),
+        );
         when(
-          () => mockEntitiesCacheService.getCategoryById(any()),
+          () =>
+              mockEntitiesCacheService.getCategoryById(categoryMindfulness.id),
         ).thenReturn(categoryMindfulness);
 
         await tester.pumpWidget(
           makeTestableWidgetWithScaffold(
-            ProviderScope(
-              overrides: withServiceOverrides([
-                entryControllerProvider(
-                  testTextEntry.meta.id,
-                ).overrideWith(() => _FakeEntryController(testTextEntry)),
-              ]),
-              child: EntryDetailsWidget(
-                itemId: testTextEntry.meta.id,
-                showAiEntry: false,
-                isHighlighted: true,
-              ),
+            EntryDetailsWidget(
+              itemId: entry.meta.id,
+              showAiEntry: false,
+              isHighlighted: true,
             ),
+            overrides: [
+              entryControllerProvider(entry.meta.id).overrideWith(
+                () => _FakeEntryController(entry),
+              ),
+            ],
           ),
         );
-
         await tester.pump();
-        await tester.pump(const Duration(milliseconds: 100));
-
         expect(
           tester.widget<PulsingBorder>(find.byType(PulsingBorder)).color,
           colorFromCssHex(categoryMindfulness.color),
@@ -1593,12 +1599,14 @@ void main() {
 
   group('EntryDetailsContent coverage – entry type detail sections', () {
     late JournalDb mockJournalDb;
+    late MockEntitiesCacheService cache;
 
     setUpAll(setFakeDocumentsPath);
 
     setUp(() async {
       final mocks = await _registerEntryDetailsMocks();
       mockJournalDb = mocks.journalDb;
+      cache = mocks.entitiesCacheService;
     });
 
     tearDown(tearDownTestGetIt);
@@ -2294,107 +2302,100 @@ void main() {
       },
     );
 
-    // MeasurementSummary rendered for MeasurementEntry (not a task, not an
-    // audio — verifies the generic detailSection branch).
-    testWidgets(
-      'EntryDetailsContent renders MeasurementSummary for MeasurementEntry',
-      (tester) async {
-        await tester.pumpWidget(
-          makeTestableWidgetWithScaffold(
-            ProviderScope(
-              overrides: withServiceOverrides([
-                entryControllerProvider(
-                  testMeasurementChocolateEntry.meta.id,
-                ).overrideWith(
-                  () => _FakeEntryController(testMeasurementChocolateEntry),
-                ),
-              ]),
-              child: EntryDetailsWidget(
-                itemId: testMeasurementChocolateEntry.meta.id,
-                showAiEntry: false,
-              ),
+    Future<void> pumpDetail(WidgetTester tester, JournalEntity entry) async {
+      await tester.pumpWidget(
+        makeTestableWidgetWithScaffold(
+          EntryDetailsWidget(itemId: entry.meta.id, showAiEntry: false),
+          overrides: [
+            entryControllerProvider(entry.meta.id).overrideWith(
+              () => _FakeEntryController(entry),
             ),
-          ),
-        );
+          ],
+        ),
+      );
+      await tester.pump();
+    }
 
-        await tester.pump();
+    testWidgets('measurement shows its definition, recorded value and unit', (
+      tester,
+    ) async {
+      when(
+        () => cache.getDataTypeById(measurableChocolate.id),
+      ).thenReturn(measurableChocolate);
 
-        expect(find.byType(MeasurementSummary), findsOneWidget);
-      },
-    );
+      await pumpDetail(tester, testMeasurementChocolateEntry);
 
-    // HabitSummary rendered for HabitCompletionEntry.
+      expect(
+        find.descendant(
+          of: find.byType(MeasurementSummary),
+          matching: find.text('Chocolate: 100 g'),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets(
-      'EntryDetailsContent renders HabitSummary for HabitCompletionEntry',
-      (tester) async {
+      'habit summary names the habit without repeating the editor note',
+      (
+        tester,
+      ) async {
         when(
-          () => mockJournalDb.getHabitById(any()),
+          () => mockJournalDb.getHabitById(habitFlossing.id),
         ).thenAnswer((_) async => habitFlossing);
 
-        await tester.pumpWidget(
-          makeTestableWidgetWithScaffold(
-            ProviderScope(
-              overrides: withServiceOverrides([
-                entryControllerProvider(
-                  testHabitCompletionEntry.meta.id,
-                ).overrideWith(
-                  () => _FakeEntryController(testHabitCompletionEntry),
-                ),
-              ]),
-              child: EntryDetailsWidget(
-                itemId: testHabitCompletionEntry.meta.id,
-                showAiEntry: false,
-              ),
-            ),
+        await pumpDetail(tester, testHabitCompletionEntry);
+
+        final summary = find.byType(HabitSummary);
+        expect(
+          find.descendant(
+            of: summary,
+            matching: find.text('Habit completed: ${habitFlossing.name}'),
           ),
+          findsOneWidget,
         );
-
-        await tester.pump();
-
-        expect(find.byType(HabitSummary), findsOneWidget);
+        expect(
+          find.descendant(of: summary, matching: find.byType(TextViewerWidget)),
+          findsNothing,
+        );
+        expect(
+          tester.widget<EditorWidget>(find.byType(EditorWidget)).entryId,
+          testHabitCompletionEntry.meta.id,
+        );
       },
     );
 
-    // Deleted entry in EntryDetailsContent (line 447) → SizedBox.shrink
-    testWidgets(
-      'EntryDetailsContent returns SizedBox.shrink when entry is deleted',
-      (tester) async {
-        final deletedEntry = testTextEntry.copyWith(
+    testWidgets('deleting a visible entry removes its header and editor', (
+      tester,
+    ) async {
+      final controller = _ControllableEntryController(testTextEntry);
+      final id = testTextEntry.meta.id;
+      // Mount the body directly so the outer card cannot hide a missing guard.
+      await tester.pumpWidget(
+        makeTestableWidgetWithScaffold(
+          EntryDetailsContent(id),
+          overrides: [
+            entryControllerProvider(id).overrideWith(() => controller),
+          ],
+        ),
+      );
+      await tester.pump();
+      expect(find.byType(EntryDetailHeader), findsOneWidget);
+      expect(find.byType(EditorWidget), findsOneWidget);
+
+      controller.emit(
+        testTextEntry.copyWith(
           meta: testTextEntry.meta.copyWith(deletedAt: DateTime(2024, 3, 15)),
-        );
+        ),
+      );
+      await tester.pump();
 
-        await tester.pumpWidget(
-          makeTestableWidgetWithScaffold(
-            ProviderScope(
-              overrides: withServiceOverrides([
-                // Use the SAME itemId so both EntryDetailsWidget and
-                // EntryDetailsContent watch the same provider.
-                entryControllerProvider(
-                  deletedEntry.meta.id,
-                ).overrideWith(() => _FakeEntryController(deletedEntry)),
-              ]),
-              child: EntryDetailsWidget(
-                // EntryDetailsWidget sees deletedAt → collapses before
-                // EntryDetailsContent is even built (line 70-72 guard).
-                itemId: deletedEntry.meta.id,
-                showAiEntry: false,
-              ),
-            ),
-          ),
-        );
-
-        await tester.pump();
-
-        // Neither the outer nor inner widget should render visible content.
-        expect(find.byType(EntryDetailsContent), findsNothing);
-      },
-    );
+      expect(find.byType(EntryDetailsContent), findsOneWidget);
+      expect(find.byType(EntryDetailHeader), findsNothing);
+      expect(find.byType(EditorWidget), findsNothing);
+    });
   });
 
   group('_CollapsibleBody coverage – didUpdateWidget collapse/expand', () {
-    // _CollapsibleBody is a private widget; we drive it indirectly through
-    // EntryDetailsContent when linkedFrom != null and the item is collapsible.
-
     setUpAll(setFakeDocumentsPath);
 
     setUp(() async {
@@ -2403,124 +2404,62 @@ void main() {
 
     tearDown(tearDownTestGetIt);
 
-    // Lines 667-674: _CollapsibleBodyState.didUpdateWidget called when
-    // isCollapsed changes – expand path (forward) and collapse path (reverse).
-    testWidgets(
-      '_CollapsibleBody animates from expanded to collapsed (didUpdateWidget reverse)',
-      (tester) async {
-        // A text entry with linkedFrom set is collapsible.
-        var isCollapsed = false;
-
-        await tester.pumpWidget(
-          makeTestableWidgetWithScaffold(
-            StatefulBuilder(
-              builder: (context, setState) {
-                return ProviderScope(
-                  overrides: withServiceOverrides([
-                    entryControllerProvider(
-                      testTextEntry.meta.id,
-                    ).overrideWith(() => _FakeEntryController(testTextEntry)),
-                  ]),
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: EntryDetailsContent(
-                          testTextEntry.meta.id,
-                          linkedFrom: testTextEntry, // non-null → isCollapsible=true for JournalEntry
-                          link: EntryLink.basic(
-                            id: 'link-id',
-                            fromId: 'from',
-                            toId: testTextEntry.meta.id,
-                            createdAt: DateTime(2024, 3, 15),
-                            updatedAt: DateTime(2024, 3, 15),
-                            vectorClock: null,
-                            collapsed: isCollapsed,
-                          ),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () => setState(() => isCollapsed = true),
-                        child: const Text('Collapse'),
-                      ),
-                    ],
-                  ),
-                );
-              },
+    for (final collapse in [true, false]) {
+      testWidgets(
+        'a stored link update animates the body ${collapse ? 'closed' : 'open'}',
+        (tester) async {
+          final link = EntryLink.basic(
+            id: 'link-id',
+            fromId: testTask.meta.id,
+            toId: testTextEntry.meta.id,
+            createdAt: DateTime(2024, 3, 15),
+            updatedAt: DateTime(2024, 3, 15),
+            vectorClock: null,
+          );
+          final collapsed = ValueNotifier(!collapse);
+          addTearDown(collapsed.dispose);
+          await tester.pumpWidget(
+            makeTestableWidgetWithScaffold(
+              ValueListenableBuilder<bool>(
+                valueListenable: collapsed,
+                builder: (context, value, _) => EntryDetailsContent(
+                  testTextEntry.meta.id,
+                  linkedFrom: testTask,
+                  link: link.copyWith(collapsed: value),
+                ),
+              ),
+              overrides: [
+                entryControllerProvider(testTextEntry.meta.id).overrideWith(
+                  () => _FakeEntryController(testTextEntry),
+                ),
+              ],
             ),
-          ),
-        );
+          );
+          await tester.pump();
 
-        await tester.pump();
+          void expectBody(Matcher matcher) {
+            final size = tester.widget<SizeTransition>(
+              find.descendant(
+                of: find.byType(EntryDetailsContent),
+                matching: find.byType(SizeTransition),
+              ),
+            );
+            final fade = size.child! as FadeTransition;
+            expect(size.sizeFactor.value, matcher);
+            expect(fade.opacity.value, matcher);
+          }
 
-        // Initially expanded – content visible.
-        expect(find.byType(EntryDetailsContent), findsOneWidget);
-
-        // Trigger collapse → didUpdateWidget with isCollapsed=true (line 671-672).
-        await tester.ensureVisible(find.text('Collapse'));
-        await tester.tap(find.text('Collapse'));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-
-        // Widget tree still present after collapse animation starts.
-        expect(find.byType(EntryDetailsContent), findsOneWidget);
-      },
-    );
-
-    testWidgets(
-      '_CollapsibleBody animates from collapsed to expanded (didUpdateWidget forward)',
-      (tester) async {
-        var isCollapsed = true;
-
-        await tester.pumpWidget(
-          makeTestableWidgetWithScaffold(
-            StatefulBuilder(
-              builder: (context, setState) {
-                return ProviderScope(
-                  overrides: withServiceOverrides([
-                    entryControllerProvider(
-                      testTextEntry.meta.id,
-                    ).overrideWith(() => _FakeEntryController(testTextEntry)),
-                  ]),
-                  child: Column(
-                    children: [
-                      Expanded(
-                        child: EntryDetailsContent(
-                          testTextEntry.meta.id,
-                          linkedFrom: testTextEntry,
-                          link: EntryLink.basic(
-                            id: 'link-id',
-                            fromId: 'from',
-                            toId: testTextEntry.meta.id,
-                            createdAt: DateTime(2024, 3, 15),
-                            updatedAt: DateTime(2024, 3, 15),
-                            vectorClock: null,
-                            collapsed: isCollapsed,
-                          ),
-                        ),
-                      ),
-                      TextButton(
-                        onPressed: () => setState(() => isCollapsed = false),
-                        child: const Text('Expand'),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-          ),
-        );
-
-        await tester.pump();
-
-        // Trigger expand → didUpdateWidget with isCollapsed=false (line 673-674).
-        await tester.ensureVisible(find.text('Expand'));
-        await tester.tap(find.text('Expand'));
-        await tester.pump();
-        await tester.pump(const Duration(milliseconds: 300));
-
-        expect(find.byType(EntryDetailsContent), findsOneWidget);
-      },
-    );
+          expectBody(equals(collapse ? 1 : 0));
+          collapsed.value = collapse;
+          await tester.pump();
+          final half = AppTheme.collapseAnimationDuration ~/ 2;
+          await tester.pump(half);
+          expectBody(inExclusiveRange(0, 1));
+          await tester.pump(AppTheme.collapseAnimationDuration - half);
+          expectBody(equals(collapse ? 0 : 1));
+        },
+      );
+    }
   });
 
   // ---------------------------------------------------------------------------
@@ -2865,11 +2804,11 @@ void main() {
         await tester.pump();
 
         // changeLink sets collapsed to false on the stored link.
-        final captured = verify(
-          () => mockJournalRepository.changeLink(captureAny(), captureAny()),
-        ).captured;
-        expect(captured, hasLength(2));
-        expect(_changedLink(captured).collapsed, isFalse);
+        _expectCollapseChange(
+          mockJournalRepository,
+          collapsedLink,
+          collapsed: false,
+        );
 
         final offsetBeforeDelay = scrollController.position.pixels;
         expect(offsetBeforeDelay, 300);
@@ -3058,11 +2997,11 @@ void main() {
         // Expanded from the local override even though `link` is still collapsed,
         // and the flip was persisted exactly once.
         expect(sizeFactor(tester), 1.0);
-        final captured = verify(
-          () => mockJournalRepository.changeLink(captureAny(), captureAny()),
-        ).captured;
-        expect(captured, hasLength(2));
-        expect(_changedLink(captured).collapsed, isFalse);
+        _expectCollapseChange(
+          mockJournalRepository,
+          collapsedLink,
+          collapsed: false,
+        );
 
         await tester.pumpAndSettle();
       },
@@ -3117,11 +3056,11 @@ void main() {
         // Folded away from the local override even though `link` is still
         // expanded, and the flip was persisted exactly once.
         expect(sizeFactor(tester), 0.0);
-        final captured = verify(
-          () => mockJournalRepository.changeLink(captureAny(), captureAny()),
-        ).captured;
-        expect(captured, hasLength(2));
-        expect(_changedLink(captured).collapsed, isTrue);
+        _expectCollapseChange(
+          mockJournalRepository,
+          expandedLink,
+          collapsed: true,
+        );
 
         await tester.pumpAndSettle();
       },
@@ -3720,12 +3659,7 @@ void main() {
         await tester.tap(find.byIcon(LottiIcons.expand));
         await tester.pump();
 
-        final captured = verify(
-          () => mockJournalRepository.changeLink(captureAny(), captureAny()),
-        ).captured;
-        expect(captured, hasLength(2));
-        final updatedLink = _changedLink(captured);
-        expect(updatedLink.collapsed, isTrue);
+        _expectCollapseChange(mockJournalRepository, textLink, collapsed: true);
 
         await tester.pumpAndSettle();
       });
@@ -4723,13 +4657,11 @@ void main() {
           // past it so no timer outlives the tree.
           await tester.pump(AppTheme.collapseAnimationDuration);
 
-          final persisted = _changedLink(
-            verify(
-              () =>
-                  mockJournalRepository.changeLink(captureAny(), captureAny()),
-            ).captured,
+          _expectCollapseChange(
+            mockJournalRepository,
+            collapsedImageLink,
+            collapsed: false,
           );
-          expect(persisted.collapsed, isFalse);
         },
       );
 
@@ -4963,13 +4895,11 @@ void main() {
         await tester.pump();
 
         // Verify changeLink set collapsed: true
-        final captured = verify(
-          () => mockJournalRepository.changeLink(captureAny(), captureAny()),
-        ).captured;
-        expect(captured, hasLength(2));
-        final updatedLink = _changedLink(captured);
-        expect(updatedLink.collapsed, isTrue);
-        expect(updatedLink.id, 'link-tap-collapse');
+        _expectCollapseChange(
+          mockJournalRepository,
+          testLinkTapCollapse,
+          collapsed: true,
+        );
 
         // Drain the Future.delayed timer from the auto-scroll logic
         await tester.pumpAndSettle();
@@ -5021,12 +4951,11 @@ void main() {
           await tester.pump();
 
           // Verify changeLink set collapsed: false
-          final captured = verify(
-            () => mockJournalRepository.changeLink(captureAny(), captureAny()),
-          ).captured;
-          expect(captured, hasLength(2));
-          final updatedLink = _changedLink(captured);
-          expect(updatedLink.collapsed, isFalse);
+          _expectCollapseChange(
+            mockJournalRepository,
+            testLinkTapExpand,
+            collapsed: false,
+          );
 
           // Drain the Future.delayed timer from the auto-scroll logic
           await tester.pumpAndSettle();

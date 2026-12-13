@@ -15,6 +15,7 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/services/time_service.dart';
+import 'package:lotti/widgets/cards/modern_base_card.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as p;
@@ -373,34 +374,50 @@ void main() {
 
     tearDown(() => selectedEntryId.dispose());
 
-    testWidgets(
-      'highlights the entry that is open in the detail pane and follows '
-      'selection changes live',
-      (tester) async {
-        selectedEntryId.value = 'test-entry-id';
-        await tester.pumpWidget(
-          RiverpodWidgetTestBench(
-            mediaQueryData: desktopMediaQuery,
-            child: CardWrapperWidget(item: testJournalEntry),
+    bool selectedIn(WidgetTester tester, Type cardType) => tester
+        .widget<ModernBaseCard>(
+          find.descendant(
+            of: find.byType(cardType),
+            matching: find.byType(ModernBaseCard),
           ),
-        );
-        await tester.pump();
+        )
+        .selected;
 
-        ModernJournalCard card() =>
-            tester.widget<ModernJournalCard>(find.byType(ModernJournalCard));
-        expect(card().selected, isTrue);
+    testWidgets('selection moves between text and image rows and clears', (
+      tester,
+    ) async {
+      selectedEntryId.value = testJournalEntry.meta.id;
+      await tester.pumpWidget(
+        RiverpodWidgetTestBench(
+          mediaQueryData: desktopMediaQuery,
+          child: Column(
+            children: [
+              CardWrapperWidget(item: testJournalEntry),
+              CardWrapperWidget(item: testImage),
+            ],
+          ),
+        ),
+      );
+      await tester.pump();
 
-        // Selecting another entry un-highlights this row without a repump.
-        selectedEntryId.value = 'some-other-entry';
-        await tester.pump();
-        expect(card().selected, isFalse);
-      },
-    );
+      void expectSelection({required bool text, required bool image}) {
+        expect(selectedIn(tester, ModernJournalCard), text);
+        expect(selectedIn(tester, ModernJournalImageCard), image);
+      }
+
+      expectSelection(text: true, image: false);
+      selectedEntryId.value = testImage.meta.id;
+      await tester.pump();
+      expectSelection(text: false, image: true);
+      selectedEntryId.value = null;
+      await tester.pump();
+      expectSelection(text: false, image: false);
+    });
 
     testWidgets('below the desktop breakpoint no row tracks selection', (
       tester,
     ) async {
-      selectedEntryId.value = 'test-entry-id';
+      selectedEntryId.value = testJournalEntry.meta.id;
       await tester.pumpWidget(
         RiverpodWidgetTestBench(
           // Default bench media query is phone-sized.
@@ -409,48 +426,28 @@ void main() {
       );
       await tester.pump();
 
-      final card = tester.widget<ModernJournalCard>(
-        find.byType(ModernJournalCard),
-      );
-      // Mobile navigates away on tap, so nothing may stay highlighted —
-      // even when the notifier happens to hold this entry's id.
-      expect(card.selected, isFalse);
+      expect(selectedIn(tester, ModernJournalCard), isFalse);
     });
 
-    testWidgets('tasks never track the logbook selection', (tester) async {
-      selectedEntryId.value = 'test-task-id';
-      await tester.pumpWidget(
-        RiverpodWidgetTestBench(
-          mediaQueryData: desktopMediaQuery,
-          child: CardWrapperWidget(item: testTask),
-        ),
-      );
-      await tester.pump(const Duration(milliseconds: 300));
+    for (final isTask in [true, false]) {
+      testWidgets(
+        '${isTask ? 'tasks' : 'events'} open in their own tab and stay unselected',
+        (tester) async {
+          final item = isTask ? testTask : testEvent;
+          selectedEntryId.value = item.meta.id;
+          await tester.pumpWidget(
+            RiverpodWidgetTestBench(
+              mediaQueryData: desktopMediaQuery,
+              child: CardWrapperWidget(item: item),
+            ),
+          );
+          await tester.pump();
 
-      // Tasks open in the tasks tab's own split pane; the logbook selection
-      // must not paint them, even when the notifier holds this task's id.
-      final card = tester.widget<ModernJournalCard>(
-        find.byType(ModernJournalCard),
+          expect(selectedIn(tester, ModernJournalCard), isFalse);
+          expect(find.byType(ValueListenableBuilder<String?>), findsNothing);
+        },
       );
-      expect(card.selected, isFalse);
-      expect(find.byType(ValueListenableBuilder<String?>), findsNothing);
-    });
-
-    testWidgets('image entries participate in selection', (tester) async {
-      selectedEntryId.value = 'test-image-id';
-      await tester.pumpWidget(
-        RiverpodWidgetTestBench(
-          mediaQueryData: desktopMediaQuery,
-          child: CardWrapperWidget(item: testImage),
-        ),
-      );
-      await tester.pump(const Duration(milliseconds: 300));
-
-      final card = tester.widget<ModernJournalImageCard>(
-        find.byType(ModernJournalImageCard),
-      );
-      expect(card.selected, isTrue);
-    });
+    }
   });
 
   group('colorForVectorDistance — properties', () {

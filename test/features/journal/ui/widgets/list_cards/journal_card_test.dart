@@ -32,6 +32,7 @@ import 'package:lotti/features/relationships/state/relationships_providers.dart'
 import 'package:lotti/features/tasks/state/checklist_completion_controller.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/providers/task_progress_controller.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart';
@@ -46,6 +47,7 @@ import 'package:path/path.dart' as p;
 import 'package:research_package/model.dart';
 
 import '../../../../../classes/task_document_fixtures.dart';
+import '../../../../../helpers/task_progress_test_controller.dart';
 import '../../../../../mocks/mocks.dart'
     show
         MockEntitiesCacheService,
@@ -385,7 +387,12 @@ void main() {
       // Status indicators and the opens-elsewhere glyph share the trailing
       // cluster, so a private event must show both, not either-or.
       final event = JournalEvent(
-        meta: testTask.meta.copyWith(id: 'event-private', private: true),
+        meta: testTask.meta.copyWith(
+          id: 'event-private',
+          private: true,
+          starred: true,
+          flag: EntryFlag.import,
+        ),
         data: const EventData(
           title: 'Concert',
           status: EventStatus.planned,
@@ -399,6 +406,9 @@ void main() {
 
       expect(find.byIcon(LottiIcons.shield), findsOneWidget);
       expect(find.byIcon(LottiIcons.openExternal), findsOneWidget);
+      // The event has its own rating. Journal stars and flags are suppressed.
+      expect(find.byIcon(LottiIcons.star), findsNothing);
+      expect(find.byIcon(LottiIcons.flag), findsNothing);
     });
 
     testWidgets(
@@ -719,47 +729,41 @@ void main() {
       expect(find.text('55%'), findsOneWidget);
     });
 
-    testWidgets('shows starred icon when entry is starred', (tester) async {
-      final starredEntry = testTextEntry.copyWith(
-        meta: testTextEntry.meta.copyWith(starred: true),
+    final unmarked = testTextEntry.meta.copyWith(
+      starred: false,
+      private: false,
+      flag: EntryFlag.none,
+    );
+    for (final (label, meta, icon) in [
+      ('starred', unmarked.copyWith(starred: true), LottiIcons.star),
+      ('private', unmarked.copyWith(private: true), LottiIcons.shield),
+      ('imported', unmarked.copyWith(flag: EntryFlag.import), LottiIcons.flag),
+      ('unmarked', unmarked, null),
+      ('follow-up', unmarked.copyWith(flag: EntryFlag.followUpNeeded), null),
+    ]) {
+      testWidgets(
+        'journal indicators and tooltips match the metadata ($label)',
+        (tester) async {
+          final entry = testTextEntry.copyWith(meta: meta);
+          await tester.pumpWidget(
+            makeTestableWidget(ModernJournalCard(item: entry)),
+          );
+
+          final messages = tester
+              .element(find.byType(ModernJournalCard))
+              .messages;
+          for (final (glyph, tooltip) in [
+            (LottiIcons.star, messages.journalFilterStarred),
+            (LottiIcons.shield, messages.journalFilterPrivate),
+            (LottiIcons.flag, messages.journalFilterFlagged),
+          ]) {
+            final expected = glyph == icon ? findsOneWidget : findsNothing;
+            expect(find.byIcon(glyph), expected);
+            expect(find.byTooltip(tooltip), expected);
+          }
+        },
       );
-
-      await tester.pumpWidget(
-        makeTestableWidget(
-          ModernJournalCard(item: starredEntry),
-        ),
-      );
-
-      expect(find.byIcon(LottiIcons.star), findsOneWidget);
-    });
-
-    testWidgets('shows private icon when entry is private', (tester) async {
-      final privateEntry = testTextEntry.copyWith(
-        meta: testTextEntry.meta.copyWith(private: true),
-      );
-
-      await tester.pumpWidget(
-        makeTestableWidget(
-          ModernJournalCard(item: privateEntry),
-        ),
-      );
-
-      expect(find.byIcon(LottiIcons.shield), findsOneWidget);
-    });
-
-    testWidgets('shows flag icon for imported entries', (tester) async {
-      final importedEntry = testTextEntry.copyWith(
-        meta: testTextEntry.meta.copyWith(flag: EntryFlag.import),
-      );
-
-      await tester.pumpWidget(
-        makeTestableWidget(
-          ModernJournalCard(item: importedEntry),
-        ),
-      );
-
-      expect(find.byIcon(LottiIcons.flag), findsOneWidget);
-    });
+    }
 
     testWidgets('limits the text title to a few lines', (tester) async {
       final testEntry = testTextEntry;
@@ -811,7 +815,7 @@ void main() {
 
       expect(
         mockNavService.navigationHistory,
-        contains('/tasks/${taskEntry.meta.id}'),
+        ['/tasks/${taskEntry.meta.id}'],
       );
     });
 
@@ -830,25 +834,45 @@ void main() {
 
       expect(
         mockNavService.navigationHistory,
-        contains('/journal/${testEntry.meta.id}'),
+        ['/journal/${testEntry.meta.id}'],
       );
     });
 
-    testWidgets('shows linked duration when enabled', (tester) async {
-      final taskEntry = testTask;
+    testWidgets(
+      'linked progress uses this task’s logged time and estimate only when enabled',
+      (tester) async {
+        Future<void> pumpCard({required bool enabled}) async {
+          await tester.pumpWidget(
+            makeTestableWidgetWithScaffold(
+              ModernJournalCard(item: testTask, showLinkedDuration: enabled),
+              overrides: [
+                taskProgressControllerProvider(testTask.meta.id).overrideWith(
+                  () => TestTaskProgressController(
+                    progress: const Duration(minutes: 45),
+                    estimate: const Duration(hours: 3),
+                  ),
+                ),
+              ],
+            ),
+          );
+          await tester.pump();
+        }
 
-      await tester.pumpWidget(
-        makeTestableWidgetWithScaffold(
-          ModernJournalCard(
-            item: taskEntry,
-            showLinkedDuration: true,
-          ),
-        ),
-      );
+        await pumpCard(enabled: true);
+        expect(find.text('00:45:00'), findsOneWidget);
+        expect(find.text('03:00:00'), findsOneWidget);
+        final bar = tester.widget<LinearProgressIndicator>(
+          find.byType(LinearProgressIndicator),
+        );
+        expect(bar.value, 0.25);
 
-      // LinkedDuration widget would be shown if there's an estimate
-      expect(find.byType(LinkedDuration), findsOneWidget);
-    });
+        await pumpCard(enabled: false);
+        expect(find.byType(LinkedDuration), findsNothing);
+        expect(find.byType(LinearProgressIndicator), findsNothing);
+        expect(find.text('00:45:00'), findsNothing);
+        expect(find.text('03:00:00'), findsNothing);
+      },
+    );
 
     testWidgets('renders workout entry with sport glyph and metric chips', (
       tester,
@@ -1424,7 +1448,7 @@ void main() {
 
         expect(
           mockNavService.navigationHistory,
-          contains('/journal/${testChecklist.meta.id}'),
+          ['/journal/${testChecklist.meta.id}'],
         );
       });
 
@@ -1442,7 +1466,7 @@ void main() {
         // Events open the dedicated event page, not the generic journal route.
         expect(
           mockNavService.navigationHistory,
-          contains('/events/${testEvent.meta.id}'),
+          ['/events/${testEvent.meta.id}'],
         );
       });
 
@@ -1483,7 +1507,7 @@ void main() {
         // A check-in's page is its person's, on the People tab.
         expect(
           mockNavService.navigationHistory,
-          contains('/people/rel-1/check-ins/check-in-1'),
+          ['/people/rel-1/check-ins/check-in-1'],
         );
       });
 
@@ -1500,7 +1524,7 @@ void main() {
 
         expect(
           mockNavService.navigationHistory,
-          contains('/journal/${testAiResponse.meta.id}'),
+          ['/journal/${testAiResponse.meta.id}'],
         );
       });
 
