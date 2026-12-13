@@ -927,6 +927,22 @@ void main() {
       );
     });
 
+    testWidgets('a one-liner that only repeats the title shows none', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        current: version.copyWith(
+          data: version.data.copyWith(
+            oneLiner: 'Launch brief for Mission Control',
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(find.byKey(TaskDocumentPageKeys.oneLiner), findsNothing);
+    });
+
     testWidgets('a version without a one-liner shows none', (tester) async {
       await pump(tester);
       await tester.pump();

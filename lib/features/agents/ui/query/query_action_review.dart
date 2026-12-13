@@ -156,7 +156,7 @@ class _QueryActionReviewState extends ConsumerState<QueryActionReview> {
             try {
               if (interrupted) {
                 // Claimed already: this finishes the write itself, as the
-                // "Write with a skill" sheet does.
+                // New document sheet does.
                 return await applyProposedDocument(
                   source: ref.read(taskDocumentSourceProvider),
                   generator: ref.read(taskDocumentGeneratorProvider),

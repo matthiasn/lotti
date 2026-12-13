@@ -6514,9 +6514,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get documentProposalCaption => 'Proposed document';
-
-  @override
   String get documentProposalChooseModel => 'Choose a model';
 
   @override
@@ -6546,6 +6543,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentProposalGenerate => 'Generate';
 
   @override
+  String documentProposalImageLabel(int number) {
+    return 'Image $number';
+  }
+
+  @override
+  String documentProposalImagesHint(int count) {
+    return 'Images to show the model, up to $count';
+  }
+
+  @override
   String get documentProposalOutcomeUnknown =>
       'The last attempt stopped before its text was saved. Generating again may cost money again.';
 
@@ -6573,10 +6580,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentProposalSourcePullRequests => 'Its pull requests';
 
   @override
-  String get documentProposalSourcesLabel => 'Sources';
+  String get documentProposalSourcesAlways =>
+      'Always reads this task and its log.';
 
   @override
-  String get documentProposalSourceTask => 'This task with its log';
+  String get documentProposalSourcesLabel => 'Sources';
 
   @override
   String get documentProposalWritten => 'Document written';
@@ -6740,6 +6748,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get documentSkillWhenLabel => 'When to use it';
+
+  @override
+  String get documentSkillWriteYourself => 'Write it yourself';
+
+  @override
+  String get documentSkillWriteYourselfHint =>
+      'No writing call: you type the text';
 
   @override
   String get doneButton => 'Done';
@@ -17596,13 +17611,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get taskDocumentsRestoreStale =>
       'A newer version arrived meanwhile. Look at it, then restore again.';
-
-  @override
-  String get taskDocumentsSkillAction => 'Write with a skill';
-
-  @override
-  String get taskDocumentsSkillActionHint =>
-      'A coding prompt, a meeting summary or a report, from the task';
 
   @override
   String get taskDocumentsStale =>

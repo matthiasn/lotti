@@ -9,12 +9,12 @@ generated: { by: claude-code/opus-5.5, at: 2026-12-13T23:30:00Z }
 stale_after: 2027-04-03
 sources:
   - id: skill-sheet
-    resource: ../../lib/features/documents/ui/new_skill_document_sheet.dart
-    title: The Write with a skill sheet, which writes a document at once
+    resource: ../../lib/features/documents/ui/new_document_sheet.dart
+    title: The New document sheet, written by hand or at once with a skill
     last_modified: 2026-12-13
   - id: writing-controls
     resource: ../../lib/features/agents/ui/ai_summary_card/document_writing_controls.dart
-    title: Skill, model and source controls shared by the card and the sheet
+    title: Skill, model, source and image controls shared by the card and the sheet
     last_modified: 2026-12-13
   - id: chat-action-review
     resource: ../../lib/features/agents/ui/query/query_action_review.dart
@@ -82,8 +82,8 @@ sources:
     last_modified: 2026-11-27
   - id: editor
     resource: ../../lib/features/documents/ui/task_document_editor.dart
-    title: TaskDocumentEditor
-    last_modified: 2026-11-22
+    title: TaskDocumentEditor, which edits an existing document
+    last_modified: 2026-12-13
   - id: add-row
     resource: ../../lib/features/documents/ui/new_document_item.dart
     title: NewDocumentItem and newDocumentAction
@@ -183,8 +183,7 @@ start, while a value some device set — one its version row stamps — is kept
 (`_turnOnTaskDocuments` in [config flags](../../lib/database/journal_db/config_flags.dart),
 [ADR 0190](../../docs/adr/0190-documents-replace-the-prompt-menu.md)).
 `taskDocumentsEnabledProvider` reads it, false while it loads. Off, a task
-shows no Documents section and no "Write a document" or "Write with a skill"
-row, the companion offers no coding prompt, and the composition
+shows no Documents section and no "Write a document" row, the companion offers no coding prompt, and the composition
 root wires no `TaskDocumentSource`, so neither a task agent wake nor the
 task's chat is offered a document tool. Nothing stored is touched: documents
 written while it was on stay in the journal, keep syncing and merging, and
@@ -198,7 +197,7 @@ show again when it is switched back on.
 > agent's side: the task agent lists the task's documents, reads one on
 > request, revises one when asked, from a wake and from task chat, and
 > proposes a new one on a review card, as the chat does; the user writes one
-> with a skill from the task's "Write with a skill" sheet
+> by hand or with a skill from the task's New document sheet
 > ([How a version is made](#how-a-version-is-made),
 > [Writing an agent version](#writing-an-agent-version)). The document page
 > hosts the task's chat, says when the version it shows is the agent's, and
@@ -345,7 +344,7 @@ flowchart TD
   P --> ITEM["write_document_version: a revision, applied when the answer is saved"]
   P --> CPROP["propose_document: its review card in the chat answer"]
   CPROP --> GEN
-  SHEET["Write with a skill sheet, started by the user"] --> GEN
+  SHEET["New document sheet with a skill, started by the user"] --> GEN
   TOOL --> X[TaskToolDispatcher]
   ITEM --> X
   X --> PORT[Interface defined by agents, implemented by documents]
@@ -425,9 +424,17 @@ flowchart TD
   changed them, after the text.
 - **A document the agent proposes is generated on its card** (ADR 0187).
   The card opens with the agent's skill, the skill's own model or else the
-  task profile's high-end thinking model, and every source ticked, so a clear choice is one tap; the user can change
-  any of them and presses Generate; the sources left on there are
-  the only ones the call reads (ADR 0188). The paid text is saved on the
+  task profile's high-end thinking model, and every source on, so a clear
+  choice is one tap; the user can change any of them and presses Generate;
+  the sources left on there are the only ones the call reads (ADR 0188).
+  The task itself is always read, so it is said under Sources, not offered
+  as a chip. For a model that takes images, the task's linked images
+  (`taskDocumentImagesProvider`) follow as thumbnails, none picked, at most
+  `kMaxReferenceImages`; the picked ids go out as the `imageIds` choice
+  and the runner shows them to the model through `generateWithImages`. A
+  text-only model hides them and sends none. The card's type is the
+  design system's small set: Subtitle 2 for its title and field labels,
+  Body Small for the request and chips, Caption for helper and cost lines. The paid text is saved on the
   device before it is stored, a restart stores a saved draft and never pays
   again on its own, and a first draft written while another device's first
   draft of the same document is already there joins its history
@@ -445,6 +452,8 @@ flowchart TD
   ([`DocumentSkillEditPage`](../../lib/features/ai/ui/settings/document_skills/document_skill_edit_page.dart)).
   The runner appends the output format (one-liner, summary, document) to
   every skill ([`documentSkillOutputFormat`](../../lib/features/ai/skills/document_skills.dart)).
+  The one-liner is asked for in one or two sentences on what the document
+  holds, never its title again, since it is read under the title.
 - **Hand edits** are the user's own writes, through the same repository.
 
 ## Writing an agent version
@@ -566,27 +575,34 @@ A device on an older build skips both variants as undeserializable.
   says so — `v3 · Written by the agent · 2 h ago` — which is where the task
   itself shows that the agent wrote without asking, and its row's icon is
   the agent's spark in `aiCard.accent` rather than the page a hand-written
-  version shows. A version a skill wrote shows its one-liner instead, which
-  says what the document is (ADR 0188), in `aiCard.accent` as AI-written
+  version shows. A version a skill wrote shows its one-liner instead, on up
+  to three lines, which says what the document is (ADR 0188), in
+  `aiCard.accent` as AI-written
   one-liners read everywhere; who wrote it is then on the document page and
-  in its History. The section card itself stays neutral: it lists the
+  in its History. A one-liner that only gives the title back
+  (`taskDocumentOneLiner`, ignoring case and punctuation) is shown on
+  neither the row nor the page. The section card itself stays neutral: it lists the
   user's documents beside the agent's. The row reads the
   version's author with `.value`, so the line stays while the next version
   loads. Copy puts the current
   version's markdown on the clipboard and is offered only once there is
   one, as a quiet icon beside the row; a trailing chevron, last on every row,
-  says tapping the row opens the document page. The header's + opens the
-  editor for a new document, and its sparkle opens the skill sheet.
-- **Add sheet.** `NewDocumentItem` and `NewSkillDocumentItem`, wired into
-  `JournalDetailSlots.taskCreateActions` ahead of pull request tracking, are
-  offered on every task while task documents are switched on. The first
-  closes the sheet and opens the editor, the second the skill sheet.
-- **Skill sheet.**
-  [`NewSkillDocumentSheet`](../../lib/features/documents/ui/new_skill_document_sheet.dart)
-  takes a title, what the document should cover, and the proposal card's own
-  writing controls
+  says tapping the row opens the document page. The header's + is the one
+  way in: it opens the New document sheet.
+- **Add sheet.** `NewDocumentItem`, wired into
+  `JournalDetailSlots.taskCreateActions` ahead of pull request tracking, is
+  offered on every task while task documents are switched on; it closes the
+  sheet and opens the New document sheet.
+- **New document sheet.**
+  [`NewDocumentSheet`](../../lib/features/documents/ui/new_document_sheet.dart)
+  takes a title and a writing skill, "Write it yourself" first and chosen.
+  Written by hand, it takes the text and Save creates the document (a
+  version only when there is text), publishes `TaskFocusTarget.documents`
+  so the page scrolls to the band, and a retry after a failed text write
+  never creates it twice. With a skill, it takes what the document should
+  cover and the proposal card's own writing controls
   ([`DocumentWritingControls`](../../lib/features/agents/ui/ai_summary_card/document_writing_controls.dart):
-  skill, model, sources). Generate needs a title, a request, a skill and a
+  skill, model, sources, images). Generate needs a title, a request, a skill and a
   model, and writes at once through `applyProposedDocument`, the card's
   handler, with one effect key per sheet: a failure keeps the sheet open and
   a retry stores the saved draft without paying again — with the request,
@@ -603,10 +619,8 @@ A device on an older build skips both variants as undeserializable.
   open with the typed text and says the document changed meanwhile; the
   form then takes the version that landed as its base, so saving again is
   the user's choice to keep their text, written over that version, which
-  stays in the history. A new
-  document is created on the first save (a version only when there is
-  text), publishes `TaskFocusTarget.documents` so the page scrolls to the
-  band, and a retry after a failed text write never creates it twice.
+  stays in the history. It edits only an existing document: a new one is
+  made on the New document sheet.
 - **Document page.**
   [`TaskDocumentPage`](../../lib/features/documents/ui/task_document_page.dart):
   one bar — the way back on the pane's leading edge, and on the trailing
@@ -630,7 +644,7 @@ A device on an older build skips both variants as undeserializable.
   · 2 h ago", or "Meeting summary by the agent" for the agent's version a
   default writing skill wrote (a skill of the user's own reads as the agent's)
   — the one way a version is named on the page, in History and
-  in the review), the version's one-liner where a skill left one, in
+  in the review), the version's one-liner where a skill left one, in full,
   `aiCard.accent`, then the text rendered by `AgentMarkdownView`, with no
   rule between the header and it.
   Header and text share `kProseMeasureWidth`. A leading `# heading` that only

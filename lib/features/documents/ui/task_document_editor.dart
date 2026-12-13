@@ -8,7 +8,6 @@ import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
-import 'package:lotti/providers/task_focus_controller.dart';
 import 'package:lotti/widgets/modal/modal_utils.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -19,17 +18,15 @@ abstract final class TaskDocumentEditorKeys {
   static const save = Key('task-document-editor-save');
 }
 
-/// Opens the editor for [document] of task [taskId], or for a new document
-/// on it when [document] is null.
+/// Opens the editor for [document] of task [taskId]. A new document is added
+/// through `showNewDocumentSheet`.
 Future<void> showTaskDocumentEditor(
   BuildContext context, {
   required String taskId,
-  TaskDocumentEntry? document,
+  required TaskDocumentEntry document,
 }) => ModalUtils.showSinglePageModal<void>(
   context: context,
-  title: document == null
-      ? context.messages.taskDocumentsNew
-      : context.messages.taskDocumentsEdit,
+  title: context.messages.taskDocumentsEdit,
   // The Save button is part of the form, not a sticky bar: the sheet's
   // default bottom inset would add a second gap below it.
   padding: EdgeInsets.all(context.designTokens.spacing.step5),
@@ -45,16 +42,15 @@ Future<void> showTaskDocumentEditor(
 /// and the form stays open with the user's text, saying so. Saving again is
 /// then the user's choice to keep their text: it is written over the newer
 /// version, which stays in the history, so nothing is lost on either side.
-/// Only what changed is written: a
-/// new title renames, new text writes a version. A new document is created
-/// on the first save; one with no text yet has no version.
+/// Only what changed is written: a new title renames, new text writes a
+/// version.
 class TaskDocumentEditor extends ConsumerStatefulWidget {
-  const new({required this.taskId, this.document, super.key});
+  const new({required this.taskId, required this.document, super.key});
 
   final String taskId;
 
-  /// The document to edit; null for a new one.
-  final TaskDocumentEntry? document;
+  /// The document to edit.
+  final TaskDocumentEntry document;
 
   @override
   ConsumerState<TaskDocumentEditor> createState() => _TaskDocumentEditorState();
@@ -62,14 +58,9 @@ class TaskDocumentEditor extends ConsumerStatefulWidget {
 
 class _TaskDocumentEditorState extends ConsumerState<TaskDocumentEditor> {
   late final TextEditingController _title = TextEditingController(
-    text: widget.document?.data.title ?? '',
+    text: widget.document.data.title,
   );
   final TextEditingController _text = TextEditingController();
-
-  /// The document saved to: [TaskDocumentEditor.document], or the one the
-  /// first save created — so a retry after a failed text write edits it
-  /// instead of creating a second document.
-  late TaskDocumentEntry? _document = widget.document;
 
   /// The version the text was loaded from, which a save is written over.
   String? _baseVersionId;
@@ -89,16 +80,14 @@ class _TaskDocumentEditorState extends ConsumerState<TaskDocumentEditor> {
 
   Future<void> _load() async {
     final document = widget.document;
-    if (document != null) {
-      final repository = ref.read(taskDocumentRepositoryProvider);
-      // Read again rather than trusting the row the list handed over: the
-      // version the form opens on is the one a save must be written over.
-      final stored = await repository.document(document.id) ?? document;
-      final version = await repository.currentVersion(stored);
-      _baseVersionId = version?.id;
-      _loadedText = version?.data.markdown ?? '';
-      _text.text = _loadedText;
-    }
+    final repository = ref.read(taskDocumentRepositoryProvider);
+    // Read again rather than trusting the row the list handed over: the
+    // version the form opens on is the one a save must be written over.
+    final stored = await repository.document(document.id) ?? document;
+    final version = await repository.currentVersion(stored);
+    _baseVersionId = version?.id;
+    _loadedText = version?.data.markdown ?? '';
+    _text.text = _loadedText;
     if (mounted) setState(() => _loaded = true);
   }
 
@@ -122,25 +111,13 @@ class _TaskDocumentEditorState extends ConsumerState<TaskDocumentEditor> {
     });
 
     String? error;
-    var document = _document;
-    if (document == null) {
-      document = await repository.create(taskId: widget.taskId, title: title);
-      if (document == null) {
-        error = messages.saveFailedRetry;
-      } else {
-        _document = document;
-        // The band mounts once the new link is read back; the page waits
-        // for it and scrolls there after the editor closes.
-        ref
-            .read(taskFocusControllerProvider(widget.taskId).notifier)
-            .publishDocumentsFocus();
-      }
-    } else if (title != document.data.title &&
+    final document = widget.document;
+    if (title != document.data.title &&
         !await repository.rename(document.id, title)) {
       error = messages.saveFailedRetry;
     }
 
-    if (error == null && document != null && text != _loadedText) {
+    if (error == null && text != _loadedText) {
       final result = await repository.writeVersion(
         documentId: document.id,
         markdown: text,
@@ -190,7 +167,8 @@ class _TaskDocumentEditorState extends ConsumerState<TaskDocumentEditor> {
           controller: _title,
           label: messages.taskDocumentsTitleLabel,
           enabled: _loaded,
-          autofocus: widget.document == null,
+          // In a sheet, as the text field below it is.
+          filled: false,
           textCapitalization: TextCapitalization.sentences,
         ),
         SizedBox(height: tokens.spacing.step4),

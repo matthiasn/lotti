@@ -11093,12 +11093,6 @@ abstract class AppLocalizations {
   /// **'Remove {deviceName} from your sync account? It will be signed out and will need to be paired again before it can sync.'**
   String deviceDeleteQuestion(String deviceName);
 
-  /// Caption over a document the task agent proposes for the user to review before a writing skill writes it
-  ///
-  /// In en, this message translates to:
-  /// **'Proposed document'**
-  String get documentProposalCaption;
-
   /// Shown when no model resolves for a proposed document
   ///
   /// In en, this message translates to:
@@ -11147,6 +11141,18 @@ abstract class AppLocalizations {
   /// **'Generate'**
   String get documentProposalGenerate;
 
+  /// Screen-reader name of a task image offered to a document's writing call; number counts from 1
+  ///
+  /// In en, this message translates to:
+  /// **'Image {number}'**
+  String documentProposalImageLabel(int number);
+
+  /// Above the task images a document's writing call can be shown; count is how many can be picked
+  ///
+  /// In en, this message translates to:
+  /// **'Images to show the model, up to {count}'**
+  String documentProposalImagesHint(int count);
+
   /// Warning on a proposed document whose earlier writing call was interrupted before its text was saved
   ///
   /// In en, this message translates to:
@@ -11189,17 +11195,17 @@ abstract class AppLocalizations {
   /// **'Its pull requests'**
   String get documentProposalSourcePullRequests;
 
+  /// Under 'Sources' on a document's writing controls: the task itself is always read, so it is no choice
+  ///
+  /// In en, this message translates to:
+  /// **'Always reads this task and its log.'**
+  String get documentProposalSourcesAlways;
+
   /// Label over what a proposed document is written from
   ///
   /// In en, this message translates to:
   /// **'Sources'**
   String get documentProposalSourcesLabel;
-
-  /// A proposed document's review card: the source always read, above the ones the user can switch off
-  ///
-  /// In en, this message translates to:
-  /// **'This task with its log'**
-  String get documentProposalSourceTask;
 
   /// Toast after a proposed document was written; its action copies the text
   ///
@@ -11482,6 +11488,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'When to use it'**
   String get documentSkillWhenLabel;
+
+  /// The first choice of a new document's writing skill: no skill, the user types the text
+  ///
+  /// In en, this message translates to:
+  /// **'Write it yourself'**
+  String get documentSkillWriteYourself;
+
+  /// Under 'Write it yourself' in the writing-skill picker
+  ///
+  /// In en, this message translates to:
+  /// **'No writing call: you type the text'**
+  String get documentSkillWriteYourselfHint;
 
   /// No description provided for @doneButton.
   ///
@@ -29374,18 +29392,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A newer version arrived meanwhile. Look at it, then restore again.'**
   String get taskDocumentsRestoreStale;
-
-  /// Title of the Add-sheet row, Documents action and sheet that write a new task document with a writing skill
-  ///
-  /// In en, this message translates to:
-  /// **'Write with a skill'**
-  String get taskDocumentsSkillAction;
-
-  /// Subtitle of the Add-sheet row that writes a new task document with a writing skill
-  ///
-  /// In en, this message translates to:
-  /// **'A coding prompt, a meeting summary or a report, from the task'**
-  String get taskDocumentsSkillActionHint;
 
   /// Editor error: the document changed on this or another device while it was being edited, so the save was refused. Saving again writes over the newer version, which stays in the history.
   ///

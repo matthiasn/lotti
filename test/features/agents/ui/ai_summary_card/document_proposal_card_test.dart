@@ -1,10 +1,12 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/model/task_document_source.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/state/task_document_source_provider.dart';
@@ -12,16 +14,19 @@ import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
 import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/document_proposal_card.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/document_writing_controls.dart';
 import 'package:lotti/features/ai/model/skill_document_draft.dart';
 import 'package:lotti/features/ai/skills/built_in_skills.dart';
 import 'package:lotti/features/ai/skills/document_skills.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
+import 'package:lotti/features/ai/ui/image_generation/reference_image_selection_widget.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
-import 'package:lotti/features/design_system/components/checkboxes/design_system_checkbox.dart';
-import 'package:lotti/features/design_system/components/dropdowns/design_system_dropdown.dart';
+import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
+import 'package:lotti/get_it.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
+import 'package:lotti/widgets/settings/settings_picker_field.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -53,6 +58,16 @@ void main() {
         isReasoningModel: true,
       );
   final writer = model('m-writer', 'Writer Pro');
+  final vision = AiConfig.model(
+    id: 'm-vision',
+    name: 'Lens Pro',
+    providerModelId: 'm-vision',
+    inferenceProviderId: 'p1',
+    createdAt: DateTime(2026, 12, 13),
+    inputModalities: const [Modality.text, Modality.image],
+    outputModalities: const [Modality.text],
+    isReasoningModel: true,
+  );
   final poet = model('m-poet', 'Poet Max');
   final llama = model('m-local', 'Igloo Llama', provider: 'p-local');
   final remote = model('m-remote', 'Floe Llama', provider: 'p-remote');
@@ -98,6 +113,7 @@ void main() {
       (invocation) async => switch (invocation.positionalArguments.first) {
         'profile-1' => profile,
         'm-writer' => writer,
+        'm-vision' => vision,
         'm-poet' => poet,
         'm-local' => llama,
         'm-remote' => remote,
@@ -109,7 +125,7 @@ void main() {
     );
     when(
       () => repository.watchConfigsByType(AiConfigType.model),
-    ).thenAnswer((_) => Stream.value([writer, poet]));
+    ).thenAnswer((_) => Stream.value([writer, poet, vision]));
     when(
       () => repository.watchConfigsByType(AiConfigType.inferenceProvider),
     ).thenAnswer(
@@ -157,6 +173,7 @@ void main() {
     MockUpdateNotifications? notifications,
     TaskDocumentSource? documents,
     String? taskProfileId,
+    List<JournalImage> images = const [],
   }) async {
     await tester.binding.setSurfaceSize(const Size(600, 1200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -181,6 +198,7 @@ void main() {
         subjectProfileIdProvider.overrideWith(
           (ref, taskId) async => taskProfileId,
         ),
+        taskDocumentImagesProvider.overrideWith((ref, taskId) async => images),
         proposedDocumentOutcomeUnknownProvider.overrideWith(
           (ref, key) => readOutcome?.call() ?? Future.syncValue(outcomeUnknown),
         ),
@@ -195,10 +213,15 @@ void main() {
     return harness.container;
   }
 
-  DesignSystemCheckbox checkbox(WidgetTester tester, DocumentSource source) =>
-      tester.widget<DesignSystemCheckbox>(
+  DesignSystemChip chip(WidgetTester tester, DocumentSource source) =>
+      tester.widget<DesignSystemChip>(
         find.byKey(DocumentProposalCardKeys.source(source)),
       );
+
+  /// The skill and model fields, in that order.
+  List<SettingsPickerField> fields(WidgetTester tester) => tester
+      .widgetList<SettingsPickerField>(find.byType(SettingsPickerField))
+      .toList();
 
   DesignSystemButton generate(WidgetTester tester) =>
       tester.widget<DesignSystemButton>(
@@ -239,7 +262,6 @@ void main() {
     (tester) async {
       await pump(tester, proposal());
 
-      expect(find.text('Proposed document'), findsOneWidget);
       expect(find.text('Colony roll-call notes'), findsOneWidget);
       expect(
         find.text('Sum up the roll-call and who is still missing.'),
@@ -248,9 +270,10 @@ void main() {
       expect(find.text('Meeting summary'), findsOneWidget);
       expect(find.text('Writer Pro · default'), findsOneWidget);
       expect(find.text('Sent to Penguin Cloud to write'), findsOneWidget);
-      expect(find.text('This task with its log'), findsOneWidget);
-      expect(checkbox(tester, DocumentSource.linkedTasks).value, isTrue);
-      expect(checkbox(tester, DocumentSource.categoryKnowledge).value, isTrue);
+      // The task itself is always read: said, not offered as a choice.
+      expect(find.text('Always reads this task and its log.'), findsOneWidget);
+      expect(chip(tester, DocumentSource.linkedTasks).selected, isTrue);
+      expect(chip(tester, DocumentSource.categoryKnowledge).selected, isTrue);
       // Only a coding prompt reads pull requests.
       expect(
         find.byKey(
@@ -277,6 +300,7 @@ void main() {
         'modelId': 'm-writer',
         'profileId': 'profile-1',
         'sources': null,
+        'imageIds': null,
       });
       expect(find.text('The document could not be written.'), findsNothing);
     },
@@ -297,7 +321,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(generate(tester).onPressed, isNotNull);
-      expect(checkbox(tester, DocumentSource.pullRequests).value, isTrue);
+      expect(chip(tester, DocumentSource.pullRequests).selected, isTrue);
       await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
       await tester.pumpAndSettle();
       final choices =
@@ -392,7 +416,7 @@ void main() {
         proposal(skillId: skillPromptGenId),
         library: mergeDocumentSkills([custom]),
       );
-      expect(checkbox(tester, DocumentSource.pullRequests).value, isTrue);
+      expect(chip(tester, DocumentSource.pullRequests).selected, isTrue);
       await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
       await tester.pumpAndSettle();
       final choices = verify(
@@ -407,6 +431,7 @@ void main() {
         'modelId': 'm-writer',
         'profileId': 'profile-1',
         'sources': null,
+        'imageIds': null,
       });
     },
   );
@@ -475,12 +500,10 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('may cost money'), findsNothing);
-      final dropdowns = tester
-          .widgetList<DesignSystemDropdown>(find.byType(DesignSystemDropdown))
-          .toList();
-      expect(dropdowns, hasLength(2));
-      expect(dropdowns.every((d) => !d.enabled), isTrue);
-      expect(dropdowns.last.inputLabel, 'Writer Pro');
+      expect(fields(tester), hasLength(2));
+      expect(fields(tester).every((f) => !f.enabled), isTrue);
+      expect(fields(tester).first.valueText, 'Meeting summary');
+      expect(fields(tester).last.valueText, 'Writer Pro');
 
       await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
       await tester.pumpAndSettle();
@@ -548,10 +571,7 @@ void main() {
     (tester) async {
       await pump(tester, proposal(modelId: 'm-poet'), draftSaved: true);
 
-      final model = tester
-          .widgetList<DesignSystemDropdown>(find.byType(DesignSystemDropdown))
-          .last;
-      expect(model.inputLabel, 'Poet Max');
+      expect(fields(tester).last.valueText, 'Poet Max');
     },
   );
 
@@ -602,7 +622,7 @@ void main() {
         find.byKey(DocumentProposalCardKeys.source(DocumentSource.linkedTasks)),
       );
       await tester.pumpAndSettle();
-      expect(checkbox(tester, DocumentSource.linkedTasks).value, isFalse);
+      expect(chip(tester, DocumentSource.linkedTasks).selected, isFalse);
       // Off and on again: back where it was.
       for (var i = 0; i < 2; i++) {
         await tester.tap(
@@ -612,7 +632,7 @@ void main() {
         );
         await tester.pumpAndSettle();
       }
-      expect(checkbox(tester, DocumentSource.categoryKnowledge).value, isTrue);
+      expect(chip(tester, DocumentSource.categoryKnowledge).selected, isTrue);
 
       await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
       await tester.pumpAndSettle();
@@ -646,9 +666,9 @@ void main() {
         find.text('Runs on this device with Igloo Ollama'),
         findsOneWidget,
       );
-      expect(checkbox(tester, DocumentSource.linkedTasks).value, isFalse);
-      expect(checkbox(tester, DocumentSource.categoryKnowledge).value, isTrue);
-      expect(checkbox(tester, DocumentSource.linkedTasks).onChanged, isNull);
+      expect(chip(tester, DocumentSource.linkedTasks).selected, isFalse);
+      expect(chip(tester, DocumentSource.categoryKnowledge).selected, isTrue);
+      expect(chip(tester, DocumentSource.linkedTasks).onPressed, isNull);
     },
   );
 
@@ -718,4 +738,105 @@ void main() {
       expect(find.textContaining('Runs on this device'), findsNothing);
     },
   );
+
+  group('images', () {
+    late Directory documents;
+    setUp(() async {
+      documents = Directory.systemTemp.createTempSync('proposal_images_');
+      await setUpTestGetIt(
+        additionalSetup: () => getIt.registerSingleton<Directory>(documents),
+      );
+    });
+    tearDown(() async {
+      await tearDownTestGetIt();
+      documents.deleteSync(recursive: true);
+    });
+
+    // No files behind them: the tiles show their placeholder.
+    List<JournalImage> images(int count) => [
+      for (var i = 0; i < count; i++)
+        JournalImage(
+          meta: Metadata(
+            id: 'image-$i',
+            createdAt: DateTime(2026, 12, 13),
+            updatedAt: DateTime(2026, 12, 13),
+            dateFrom: DateTime(2026, 12, 13),
+            dateTo: DateTime(2026, 12, 13),
+          ),
+          data: ImageData(
+            imageId: 'image-$i',
+            imageFile: 'image-$i.png',
+            imageDirectory: '/images/',
+            capturedAt: DateTime(2026, 12, 13),
+          ),
+        ),
+    ];
+
+    Future<Object?> confirmedImageIds(WidgetTester tester) async {
+      await tester.ensureVisible(find.byKey(DocumentProposalCardKeys.generate));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
+      await tester.pumpAndSettle();
+      final choices =
+          verify(
+                () => service.confirmItem(
+                  any(),
+                  0,
+                  choices: captureAny(named: 'choices'),
+                ),
+              ).captured.single
+              as Map<String, Object?>;
+      return choices['imageIds'];
+    }
+
+    testWidgets(
+      "a model that takes images offers the task's images, none picked; the "
+      'ones picked are confirmed, and no more than five can be',
+      (tester) async {
+        await pump(tester, proposal(), images: images(6));
+        expect(find.byType(ReferenceImageTile), findsNothing);
+
+        await tester.tap(find.text('Writer Pro · default'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Lens Pro').last);
+        await tester.pumpAndSettle();
+
+        expect(find.byType(ReferenceImageTile), findsNWidgets(6));
+        expect(
+          find.text('Images to show the model, up to 5'),
+          findsOneWidget,
+        );
+        for (var i = 0; i < 6; i++) {
+          final tile = find.byKey(
+            DocumentWritingControlsKeys.image('image-$i'),
+          );
+          await tester.ensureVisible(tile);
+          await tester.pumpAndSettle();
+          await tester.tap(tile);
+          await tester.pumpAndSettle();
+        }
+        // Picked twice: off again.
+        await tester.tap(
+          find.byKey(DocumentWritingControlsKeys.image('image-0')),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          await confirmedImageIds(tester),
+          unorderedEquals(['image-1', 'image-2', 'image-3', 'image-4']),
+        );
+      },
+    );
+
+    testWidgets(
+      'a model that cannot see images hides them, and none are confirmed',
+      (tester) async {
+        await pump(tester, proposal(), images: images(2));
+
+        expect(find.byType(ReferenceImageTile), findsNothing);
+        expect(find.textContaining('Images to show the model'), findsNothing);
+        expect(await confirmedImageIds(tester), isNull);
+      },
+    );
+  });
 }

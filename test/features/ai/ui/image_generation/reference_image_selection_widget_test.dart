@@ -1044,4 +1044,53 @@ void main() {
       );
     });
   });
+
+  testWidgets(
+    'a tile reads as a button that says which image it is and whether it is '
+    'picked, and as disabled once no more can be picked',
+    (tester) async {
+      final semantics = tester.ensureSemantics();
+      Future<void> pumpTile({
+        required bool selected,
+        required bool canSelect,
+      }) => tester.pumpWidget(
+        makeTestableWidgetWithScaffold(
+          ReferenceImageTile(
+            image: buildTestReferenceImage('image-1'),
+            isSelected: selected,
+            canSelect: canSelect,
+            isFromLinkedTask: false,
+            semanticsLabel: 'Image 1',
+            onTap: () {},
+          ),
+        ),
+      );
+
+      await pumpTile(selected: true, canSelect: true);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Image 1')),
+        isSemantics(
+          label: 'Image 1',
+          isButton: true,
+          isSelected: true,
+          isEnabled: true,
+          hasEnabledState: true,
+          hasSelectedState: true,
+          hasTapAction: true,
+        ),
+      );
+
+      await pumpTile(selected: false, canSelect: false);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Image 1')),
+        isSemantics(
+          label: 'Image 1',
+          isButton: true,
+          isSelected: false,
+          isEnabled: false,
+        ),
+      );
+      semantics.dispose();
+    },
+  );
 }

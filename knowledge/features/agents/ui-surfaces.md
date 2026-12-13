@@ -240,7 +240,7 @@ Contents:
 
   The skill, model and source fields are
   [`DocumentWritingControls`](../../../lib/features/agents/ui/ai_summary_card/document_writing_controls.dart),
-  which the documents' "Write with a skill" sheet uses too. The same card
+  which the documents' New document sheet uses too. The same card
   renders in a task chat answer (`DocumentProposalCard.decidedBy`): there its
   Generate and Dismiss decide the chat's item through
   `QueryChatActionService.resolveItem` instead of `confirmItem` (ADR 0190,

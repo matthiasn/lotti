@@ -14,6 +14,7 @@ import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_copy.dart';
 import 'package:lotti/features/documents/ui/task_document_editor.dart';
 import 'package:lotti/features/documents/ui/task_document_history.dart';
+import 'package:lotti/features/documents/ui/task_document_labels.dart';
 import 'package:lotti/features/documents/ui/widgets/document_review_view.dart';
 import 'package:lotti/features/documents/ui/widgets/task_document_version_line.dart';
 import 'package:lotti/features/journal/ui/pages/entry_details_page.dart';
@@ -510,7 +511,8 @@ class _DocumentBody extends StatelessWidget {
                 ],
                 // What the writing skill said the text is, in the agent's
                 // violet, as every AI-written one-liner reads.
-                if (version?.data.oneLiner case final oneLiner?) ...[
+                if (taskDocumentOneLiner(document, version)
+                    case final oneLiner?) ...[
                   SizedBox(height: tokens.spacing.step3),
                   Text(
                     oneLiner,

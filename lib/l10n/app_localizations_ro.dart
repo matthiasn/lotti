@@ -6667,9 +6667,6 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get documentProposalCaption => 'Document propus';
-
-  @override
   String get documentProposalChooseModel => 'Alegeți un model';
 
   @override
@@ -6697,6 +6694,16 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get documentProposalGenerate => 'Generați';
+
+  @override
+  String documentProposalImageLabel(int number) {
+    return 'Imaginea $number';
+  }
+
+  @override
+  String documentProposalImagesHint(int count) {
+    return 'Imagini pentru model, cel mult $count';
+  }
 
   @override
   String get documentProposalOutcomeUnknown =>
@@ -6727,10 +6734,11 @@ class AppLocalizationsRo extends AppLocalizations {
       'Pull request-urile sarcinii';
 
   @override
-  String get documentProposalSourcesLabel => 'Surse';
+  String get documentProposalSourcesAlways =>
+      'Citește întotdeauna această sarcină și jurnalul ei.';
 
   @override
-  String get documentProposalSourceTask => 'Această sarcină cu jurnalul ei';
+  String get documentProposalSourcesLabel => 'Surse';
 
   @override
   String get documentProposalWritten => 'Documentul a fost scris';
@@ -6895,6 +6903,13 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get documentSkillWhenLabel => 'Când se folosește';
+
+  @override
+  String get documentSkillWriteYourself => 'Îl scrieți dvs.';
+
+  @override
+  String get documentSkillWriteYourselfHint =>
+      'Fără apel de scriere: textul îl scrieți dvs.';
 
   @override
   String get doneButton => 'Gata';
@@ -18045,13 +18060,6 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get taskDocumentsRestoreStale =>
       'Între timp a apărut o versiune mai nouă. Consultați-o, apoi restaurați din nou.';
-
-  @override
-  String get taskDocumentsSkillAction => 'Scrieți cu o abilitate';
-
-  @override
-  String get taskDocumentsSkillActionHint =>
-      'Un prompt de cod, un rezumat de ședință sau un raport din sarcină';
 
   @override
   String get taskDocumentsStale =>

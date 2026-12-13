@@ -4236,10 +4236,6 @@
       }
     }
   },
-  "documentProposalCaption": "Proposed document",
-  "@documentProposalCaption": {
-    "description": "Caption over a document the task agent proposes for the user to review before a writing skill writes it"
-  },
   "documentProposalChooseModel": "Choose a model",
   "@documentProposalChooseModel": {
     "description": "Shown when no model resolves for a proposed document"
@@ -4276,6 +4272,24 @@
   "documentProposalGenerate": "Generate",
   "@documentProposalGenerate": {
     "description": "Button that starts the writing call of a proposed document"
+  },
+  "documentProposalImageLabel": "Image {number}",
+  "@documentProposalImageLabel": {
+    "description": "Screen-reader name of a task image offered to a document's writing call; number counts from 1",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "documentProposalImagesHint": "Images to show the model, up to {count}",
+  "@documentProposalImagesHint": {
+    "description": "Above the task images a document's writing call can be shown; count is how many can be picked",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   },
   "documentProposalOutcomeUnknown": "The last attempt stopped before its text was saved. Generating again may cost money again.",
   "@documentProposalOutcomeUnknown": {
@@ -4315,13 +4329,13 @@
   "@documentProposalSourcePullRequests": {
     "description": "A proposed document's review card: switch for reading the task's pull requests (coding prompts)"
   },
+  "documentProposalSourcesAlways": "Always reads this task and its log.",
+  "@documentProposalSourcesAlways": {
+    "description": "Under 'Sources' on a document's writing controls: the task itself is always read, so it is no choice"
+  },
   "documentProposalSourcesLabel": "Sources",
   "@documentProposalSourcesLabel": {
     "description": "Label over what a proposed document is written from"
-  },
-  "documentProposalSourceTask": "This task with its log",
-  "@documentProposalSourceTask": {
-    "description": "A proposed document's review card: the source always read, above the ones the user can switch off"
   },
   "documentProposalWritten": "Document written",
   "@documentProposalWritten": {
@@ -4551,6 +4565,14 @@
   "documentSkillWhenLabel": "When to use it",
   "@documentSkillWhenLabel": {
     "description": "Label of the field describing when the agent should choose this writing skill."
+  },
+  "documentSkillWriteYourself": "Write it yourself",
+  "@documentSkillWriteYourself": {
+    "description": "The first choice of a new document's writing skill: no skill, the user types the text"
+  },
+  "documentSkillWriteYourselfHint": "No writing call: you type the text",
+  "@documentSkillWriteYourselfHint": {
+    "description": "Under 'Write it yourself' in the writing-skill picker"
   },
   "doneButton": "Done",
   "downloadSizeMegabytes": "{megabytes} MB",
@@ -11671,14 +11693,6 @@
   "taskDocumentsRestoreStale": "A newer version arrived meanwhile. Look at it, then restore again.",
   "@taskDocumentsRestoreStale": {
     "description": "Toast: the restore was refused because a newer version arrived while the user was looking."
-  },
-  "taskDocumentsSkillAction": "Write with a skill",
-  "@taskDocumentsSkillAction": {
-    "description": "Title of the Add-sheet row, Documents action and sheet that write a new task document with a writing skill"
-  },
-  "taskDocumentsSkillActionHint": "A coding prompt, a meeting summary or a report, from the task",
-  "@taskDocumentsSkillActionHint": {
-    "description": "Subtitle of the Add-sheet row that writes a new task document with a writing skill"
   },
   "taskDocumentsStale": "This document changed while you were editing. Save again to keep your text; the other version stays in History.",
   "@taskDocumentsStale": {

@@ -8,9 +8,8 @@ import 'package:lotti/features/design_system/components/dividers/design_system_d
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
-import 'package:lotti/features/documents/ui/new_skill_document_sheet.dart';
+import 'package:lotti/features/documents/ui/new_document_sheet.dart';
 import 'package:lotti/features/documents/ui/task_document_copy.dart';
-import 'package:lotti/features/documents/ui/task_document_editor.dart';
 import 'package:lotti/features/documents/ui/task_document_labels.dart';
 import 'package:lotti/features/documents/ui/task_document_navigation.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -21,7 +20,6 @@ import 'package:material_ui/material_ui.dart';
 abstract final class TaskDocumentsSectionKeys {
   static const title = Key('task-documents-title');
   static const add = Key('task-documents-add');
-  static const addWithSkill = Key('task-documents-add-with-skill');
   static Key row(String documentId) => Key('task-document-row-$documentId');
   static Key copy(String documentId) => Key('task-document-copy-$documentId');
   static Key icon(String documentId) => Key('task-document-icon-$documentId');
@@ -76,20 +74,12 @@ class TaskDocumentsSection extends ConsumerWidget {
                     ),
                   ),
                   DesignSystemIconAction(
-                    key: TaskDocumentsSectionKeys.addWithSkill,
-                    icon: LottiIcons.aiSpark,
-                    tooltip: messages.taskDocumentsSkillAction,
-                    tone: tokens.colors.interactive.enabled,
-                    onPressed: () async =>
-                        showNewSkillDocumentSheet(context, taskId: taskId),
-                  ),
-                  DesignSystemIconAction(
                     key: TaskDocumentsSectionKeys.add,
                     icon: LottiIcons.add,
                     tooltip: messages.taskDocumentsNew,
                     tone: tokens.colors.interactive.enabled,
                     onPressed: () async =>
-                        showTaskDocumentEditor(context, taskId: taskId),
+                        showNewDocumentSheet(context, taskId: taskId),
                   ),
                 ],
               ),
@@ -148,9 +138,9 @@ class TaskDocumentRow extends ConsumerWidget {
     // The version read last stays shown while the next one loads.
     final shown = current == null ? null : version;
     final byAgent = shown?.data.author == TaskDocumentAuthor.agent;
-    // What a skill said its text is, in a sentence: it describes the text
-    // better than when it was written.
-    final oneLiner = shown?.data.oneLiner;
+    // What a skill said its text is: it describes the text better than when
+    // it was written.
+    final oneLiner = taskDocumentOneLiner(document, shown);
 
     Future<void> copy() async {
       final version = await ref
@@ -182,6 +172,8 @@ class TaskDocumentRow extends ConsumerWidget {
                           '${relativeAgeOrDateLabel(messages, at: current.createdAt, now: clock.now())}'),
       // A skill's one-liner reads in the agent's violet, as AI-written
       // one-liners do everywhere else.
+      // Room for a one-liner of a sentence or two, not a cut-off line.
+      subtitleMaxLines: oneLiner != null ? 3 : 1,
       subtitleEmphasis: oneLiner != null
           ? tokens.colors.aiCard.accent
           : tokens.colors.text.mediumEmphasis,

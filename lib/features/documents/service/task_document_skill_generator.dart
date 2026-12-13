@@ -34,6 +34,7 @@ class TaskDocumentSkillGenerator implements TaskDocumentGenerator {
     required String request,
     required String versionId,
     Set<DocumentSource>? sources,
+    List<String>? imageIds,
   }) async {
     if (skillId == null) {
       return const TaskDocumentGenerationRefused('no writing skill is chosen');
@@ -66,6 +67,7 @@ class TaskDocumentSkillGenerator implements TaskDocumentGenerator {
           id: versionId,
         ),
         sources: sources,
+        imageIds: imageIds,
       );
     } on DocumentModelUnavailable {
       return const TaskDocumentGenerationRefused(

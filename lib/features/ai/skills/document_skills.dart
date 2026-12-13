@@ -129,7 +129,7 @@ OUTPUT FORMAT (this takes precedence over any format named above):
 Answer with exactly three sections, in this order:
 
 ## One-liner
-The document in one plain sentence, for a list of documents.
+What the document holds, in one or two plain sentences, for a list of documents. It is shown under the document's title, so do not repeat or rephrase the title: say what is in it.
 
 ## Summary
 One or two sentences on what the document says.

@@ -184,7 +184,7 @@ class _ReferenceImageSelectionWidgetState
                   image.meta.id,
                 );
 
-                return _ImageGridTile(
+                return ReferenceImageTile(
                   image: image,
                   isSelected: isSelected,
                   canSelect: canSelect,
@@ -222,13 +222,18 @@ class _ReferenceImageSelectionWidgetState
   }
 }
 
-class _ImageGridTile extends StatelessWidget {
+/// One task image to pick or leave: a cover-cropped thumbnail, ringed and
+/// checked while [isSelected], dimmed when it cannot be picked
+/// ([canSelect]), and marked when it comes from a linked task.
+class ReferenceImageTile extends StatelessWidget {
   const new({
     required this.image,
     required this.isSelected,
     required this.canSelect,
     required this.isFromLinkedTask,
     required this.onTap,
+    this.semanticsLabel,
+    super.key,
   });
 
   final JournalImage image;
@@ -237,6 +242,9 @@ class _ImageGridTile extends StatelessWidget {
   final bool isFromLinkedTask;
   final VoidCallback onTap;
 
+  /// What assistive tech announces for the tile.
+  final String? semanticsLabel;
+
   @override
   Widget build(BuildContext context) {
     final colorScheme = context.colorScheme;
@@ -244,101 +252,110 @@ class _ImageGridTile extends StatelessWidget {
     final spacing = tokens.spacing;
     final file = File(getFullImagePath(image));
 
-    return GestureDetector(
-      onTap: canSelect ? onTap : null,
-      child: AnimatedContainer(
-        duration: MotionDurations.short4,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(tokens.radii.m),
-          border: Border.all(
-            color: isSelected ? colorScheme.primary : Colors.transparent,
-            width: BorderWidths.emphasis,
+    return Semantics(
+      button: true,
+      selected: isSelected,
+      enabled: canSelect,
+      label: semanticsLabel,
+      child: GestureDetector(
+        onTap: canSelect ? onTap : null,
+        child: AnimatedContainer(
+          duration: MotionDurations.short4,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(tokens.radii.m),
+            border: Border.all(
+              color: isSelected ? colorScheme.primary : Colors.transparent,
+              width: BorderWidths.emphasis,
+            ),
           ),
-        ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(tokens.radii.s),
-          child: ClipRect(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                // Decode only the pixels this tile can display. Full-size
-                // screenshots and photos otherwise allocate oversized iOS
-                // textures for a tiny grid cell, which can surface stale
-                // texture fragments from previously rendered app content.
-                LayoutBuilder(
-                  builder: (context, constraints) {
-                    final devicePixelRatio = MediaQuery.devicePixelRatioOf(
-                      context,
-                    );
-                    final cacheExtent =
-                        (constraints.biggest.longestSide * devicePixelRatio)
-                            .ceil()
-                            .clamp(1, 10000);
-                    return Image(
-                      image: CoverResizeImage(
-                        FileImage(file),
-                        width: cacheExtent,
-                        height: cacheExtent,
-                      ),
-                      fit: BoxFit.cover,
-                      gaplessPlayback: true,
-                      errorBuilder: (context, error, stackTrace) => ColoredBox(
-                        color: colorScheme.surfaceContainerHighest,
-                        child: Icon(
-                          LottiIcons.imageBroken,
-                          color: colorScheme.onSurfaceVariant,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(tokens.radii.s),
+            child: ClipRect(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  // Decode only the pixels this tile can display. Full-size
+                  // screenshots and photos otherwise allocate oversized iOS
+                  // textures for a tiny grid cell, which can surface stale
+                  // texture fragments from previously rendered app content.
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final devicePixelRatio = MediaQuery.devicePixelRatioOf(
+                        context,
+                      );
+                      final cacheExtent =
+                          (constraints.biggest.longestSide * devicePixelRatio)
+                              .ceil()
+                              .clamp(1, 10000);
+                      return Image(
+                        image: CoverResizeImage(
+                          FileImage(file),
+                          width: cacheExtent,
+                          height: cacheExtent,
                         ),
-                      ),
-                    );
-                  },
-                ),
-                // Dimming overlay for non-selectable
-                if (!canSelect)
-                  ColoredBox(
-                    color: colorScheme.scrim.withValues(alpha: 0.54),
+                        fit: BoxFit.cover,
+                        gaplessPlayback: true,
+                        errorBuilder: (context, error, stackTrace) =>
+                            ColoredBox(
+                              color: colorScheme.surfaceContainerHighest,
+                              child: Icon(
+                                LottiIcons.imageBroken,
+                                color: colorScheme.onSurfaceVariant,
+                              ),
+                            ),
+                      );
+                    },
                   ),
-                // Selection indicator
-                if (isSelected)
-                  Positioned(
-                    top: spacing.step1,
-                    right: spacing.step1,
-                    child: Container(
-                      padding: EdgeInsets.all(spacing.step1),
-                      decoration: BoxDecoration(
-                        color: colorScheme.primary,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        LottiIcons.confirm,
-                        size: IconSizes.s,
-                        color: colorScheme.onPrimary,
-                      ),
+                  // Dimming overlay for non-selectable
+                  if (!canSelect)
+                    ColoredBox(
+                      color: colorScheme.scrim.withValues(alpha: 0.54),
                     ),
-                  ),
-                // Linked-task indicator
-                if (isFromLinkedTask)
-                  Positioned(
-                    bottom: spacing.step1,
-                    left: spacing.step1,
-                    child: Tooltip(
-                      message: context.messages.linkedTaskImageBadge,
+                  // Selection indicator
+                  if (isSelected)
+                    Positioned(
+                      top: spacing.step1,
+                      right: spacing.step1,
                       child: Container(
                         padding: EdgeInsets.all(spacing.step1),
                         decoration: BoxDecoration(
-                          color: colorScheme.secondaryContainer.withValues(
-                            alpha: 0.85,
-                          ),
-                          borderRadius: BorderRadius.circular(tokens.radii.xs),
+                          color: colorScheme.primary,
+                          shape: BoxShape.circle,
                         ),
                         child: Icon(
-                          LottiIcons.link,
-                          size: IconSizes.xs,
-                          color: colorScheme.onSecondaryContainer,
+                          LottiIcons.confirm,
+                          size: IconSizes.s,
+                          color: colorScheme.onPrimary,
                         ),
                       ),
                     ),
-                  ),
-              ],
+                  // Linked-task indicator
+                  if (isFromLinkedTask)
+                    Positioned(
+                      bottom: spacing.step1,
+                      left: spacing.step1,
+                      child: Tooltip(
+                        message: context.messages.linkedTaskImageBadge,
+                        child: Container(
+                          padding: EdgeInsets.all(spacing.step1),
+                          decoration: BoxDecoration(
+                            color: colorScheme.secondaryContainer.withValues(
+                              alpha: 0.85,
+                            ),
+                            borderRadius: BorderRadius.circular(
+                              tokens.radii.xs,
+                            ),
+                          ),
+                          child: Icon(
+                            LottiIcons.link,
+                            size: IconSizes.xs,
+                            color: colorScheme.onSecondaryContainer,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

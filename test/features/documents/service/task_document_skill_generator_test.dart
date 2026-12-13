@@ -50,6 +50,7 @@ void main() {
         request: any(named: 'request'),
         output: any(named: 'output'),
         sources: any(named: 'sources'),
+        imageIds: any(named: 'imageIds'),
       ),
     ).thenAnswer(
       (_) async => const SkillDocumentDraft(
@@ -74,6 +75,7 @@ void main() {
     String? skillId = skillPromptGenId,
     String? modelId,
     Set<DocumentSource>? sources,
+    List<String>? imageIds,
   }) => generator().generate(
     taskId: 'task-1',
     skillId: skillId,
@@ -82,6 +84,7 @@ void main() {
     request: 'Describe the bug.',
     versionId: 'version-9',
     sources: sources,
+    imageIds: imageIds,
   );
 
   AiConfigSkill writtenWith() =>
@@ -133,6 +136,23 @@ void main() {
       ),
     ).captured.single;
     expect(sources, {DocumentSource.linkedTasks});
+  });
+
+  test('the images the user picked are the ones the call is shown', () async {
+    await generate(imageIds: ['image-1']);
+
+    final imageIds = verify(
+      () => runner.generateTaskDocument(
+        skill: any(named: 'skill'),
+        profile: any(named: 'profile'),
+        taskId: any(named: 'taskId'),
+        request: any(named: 'request'),
+        output: any(named: 'output'),
+        sources: any(named: 'sources'),
+        imageIds: captureAny(named: 'imageIds'),
+      ),
+    ).captured.single;
+    expect(imageIds, ['image-1']);
   });
 
   test(

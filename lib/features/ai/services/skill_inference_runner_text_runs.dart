@@ -18,6 +18,7 @@ extension _SkillTextRuns on SkillInferenceRunner {
     required String request,
     required AiArtifactReference output,
     Set<DocumentSource>? sources,
+    List<String>? imageIds,
   }) async {
     final target = await _documentTarget(skill, profile);
     final task = await _aiInputRepository.getEntity(taskId);
@@ -44,6 +45,7 @@ extension _SkillTextRuns on SkillInferenceRunner {
       taskId: taskId,
       output: output,
       sources: sources,
+      imageIds: imageIds,
     );
     final response = generated.response;
     // The call was paid for even if there is no usable document body.
@@ -104,7 +106,9 @@ extension _SkillTextRuns on SkillInferenceRunner {
   ///
   /// The category brief rides along so the prompt is framed by the same
   /// knowledge a task-agent wake is, and a coding prompt also gets the task's
-  /// pull requests, refreshed from GitHub for it.
+  /// pull requests, refreshed from GitHub for it. [imageIds] name images the
+  /// model is shown with the text; one that is gone or unreadable is left
+  /// out.
   Future<
     ({
       String response,
@@ -124,6 +128,7 @@ extension _SkillTextRuns on SkillInferenceRunner {
     required String? taskId,
     required AiArtifactReference output,
     Set<DocumentSource>? sources,
+    List<String>? imageIds,
   }) async {
     final provider = target.provider!;
     final modelId = target.modelId!;
@@ -176,18 +181,37 @@ extension _SkillTextRuns on SkillInferenceRunner {
       automationResult: automationResult,
       taskId: taskId,
     );
+    final images = [
+      for (final id in imageIds ?? const <String>[])
+        if (await _aiInputRepository.getEntity(id)
+            case final JournalImage image)
+          ...await _prepareImageData(image),
+    ];
     final impactCollector = InferenceImpactCollector();
-    final responseStream = _cloudRepository.generate(
-      promptResult.userMessage,
-      model: modelId,
-      temperature: null,
-      baseUrl: provider.baseUrl,
-      apiKey: provider.apiKey,
-      provider: provider,
-      systemMessage: promptResult.systemMessage,
-      geminiThinkingMode: thinkingMode,
-      impactCollector: impactCollector,
-    );
+    final responseStream = images.isEmpty
+        ? _cloudRepository.generate(
+            promptResult.userMessage,
+            model: modelId,
+            temperature: null,
+            baseUrl: provider.baseUrl,
+            apiKey: provider.apiKey,
+            provider: provider,
+            systemMessage: promptResult.systemMessage,
+            geminiThinkingMode: thinkingMode,
+            impactCollector: impactCollector,
+          )
+        : _cloudRepository.generateWithImages(
+            promptResult.userMessage,
+            model: modelId,
+            temperature: null,
+            baseUrl: provider.baseUrl,
+            apiKey: provider.apiKey,
+            images: images,
+            provider: provider,
+            systemMessage: promptResult.systemMessage,
+            geminiThinkingMode: thinkingMode,
+            impactCollector: impactCollector,
+          );
 
     // 6. Collect streaming response.
     final collected = await _collectStream(responseStream);

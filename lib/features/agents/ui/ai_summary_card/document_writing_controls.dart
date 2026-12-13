@@ -1,27 +1,38 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/model/task_document_source.dart';
+import 'package:lotti/features/agents/state/task_document_source_provider.dart';
 import 'package:lotti/features/ai/constants/provider_config.dart';
 import 'package:lotti/features/ai/model/skill_document_draft.dart';
 import 'package:lotti/features/ai/skills/document_skills.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/ai/state/settings/ai_config_by_type_controller.dart';
+import 'package:lotti/features/ai/ui/image_generation/reference_image_selection_widget.dart';
 import 'package:lotti/features/ai/ui/inference_profile_slot_field.dart';
 import 'package:lotti/features/ai/ui/settings/document_skills/document_skill_labels.dart';
-import 'package:lotti/features/design_system/components/checkboxes/design_system_checkbox.dart';
-import 'package:lotti/features/design_system/components/dropdowns/design_system_dropdown.dart';
+import 'package:lotti/features/ai/util/image_processing_utils.dart';
+import 'package:lotti/features/design_system/components/chips/design_system_chip.dart';
+import 'package:lotti/features/design_system/components/selection/design_system_selection_row.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/widgets/modal/modal_utils.dart';
+import 'package:lotti/widgets/settings/settings_picker_field.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Keys of the [DocumentWritingControls], for tests.
+/// Keys of the [DocumentSkillField] and the [DocumentWritingControls], for
+/// tests.
 abstract final class DocumentWritingControlsKeys {
+  static const skillField = Key('documentSkillField');
+  static const writeYourself = Key('documentSkillWriteYourself');
+  static Key skill(String id) => Key('documentSkill-$id');
   static Key source(DocumentSource source) =>
       Key('documentProposalSource-${source.name}');
+  static Key image(String id) => Key('documentProposalImage-$id');
 }
 
 /// What a document will be written with, as the writing call resolves it:
@@ -65,152 +76,289 @@ DocumentWriting watchDocumentWriting(
   );
 }
 
-/// The choices a new document is written with — the writing skill, the
-/// model with where it runs, and what besides the task it reads — shared by
-/// a proposal's review card and the new-document sheet (ADR 0187, ADR 0188).
+/// Whether [writing]'s model can be shown the task's images.
+bool documentWritingTakesImages(DocumentWriting writing) =>
+    writing.model?.inputModalities.contains(Modality.image) ?? false;
+
+/// The writing skill a document is written with, as a field that opens the
+/// library's skills to choose from (ADR 0187). With [writeYourself] the first
+/// choice is to write the document by hand, which [skillId] null then shows;
+/// otherwise null shows that no skill is chosen yet.
+class DocumentSkillField extends ConsumerWidget {
+  const new({
+    required this.skillId,
+    required this.onChanged,
+    this.writeYourself = false,
+    this.enabled = true,
+    super.key,
+  });
+
+  final String? skillId;
+
+  /// The chosen skill's id; null for writing it yourself.
+  final ValueChanged<String?> onChanged;
+  final bool writeYourself;
+  final bool enabled;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final messages = context.messages;
+    final skills = ref.watch(documentSkillsProvider).value ?? const [];
+    final skill = skills.where((s) => s.id == skillId).firstOrNull;
+
+    return SettingsPickerField(
+      key: DocumentWritingControlsKeys.skillField,
+      label: messages.documentProposalSkillLabel,
+      valueText: skill != null
+          ? documentSkillLabels(messages, skill).name
+          : writeYourself
+          ? messages.documentSkillWriteYourself
+          : null,
+      hintText: messages.documentProposalChooseSkill,
+      enabled: enabled && skills.isNotEmpty,
+      onTap: () => _choose(context, skills),
+    );
+  }
+
+  Future<void> _choose(
+    BuildContext context,
+    List<DocumentSkill> skills,
+  ) async {
+    final messages = context.messages;
+    // An empty id stands for writing it yourself: null is a dismissal.
+    final chosen = await ModalUtils.showSinglePageModal<String>(
+      context: context,
+      title: messages.documentProposalSkillLabel,
+      padding: EdgeInsets.zero,
+      builder: (modalContext) => SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (writeYourself)
+              DesignSystemSelectionRow(
+                key: DocumentWritingControlsKeys.writeYourself,
+                title: messages.documentSkillWriteYourself,
+                subtitle: messages.documentSkillWriteYourselfHint,
+                type: DesignSystemSelectionRowType.singleSelect,
+                selected: skillId == null,
+                onTap: () => Navigator.of(modalContext).pop(''),
+              ),
+            for (final option in skills)
+              _skillRow(modalContext, messages, option),
+          ],
+        ),
+      ),
+    );
+    if (chosen == null) return;
+    onChanged(chosen.isEmpty ? null : chosen);
+  }
+
+  Widget _skillRow(
+    BuildContext modalContext,
+    AppLocalizations messages,
+    DocumentSkill option,
+  ) {
+    final labels = documentSkillLabels(messages, option);
+    return DesignSystemSelectionRow(
+      key: DocumentWritingControlsKeys.skill(option.id),
+      title: labels.name,
+      subtitle: labels.when.isEmpty ? null : labels.when,
+      type: DesignSystemSelectionRowType.singleSelect,
+      selected: option.id == skillId,
+      onTap: () => Navigator.of(modalContext).pop(option.id),
+    );
+  }
+}
+
+/// What a new document is written with besides its skill — the model with
+/// where it runs, what besides the task it reads, and, for a model that
+/// takes images, which of the task's images it is shown — shared by a
+/// proposal's review card and the new-document sheet (ADR 0187, ADR 0188).
 ///
 /// [locked] shows them as fixed: a saved draft was already written with
-/// them. [sources] is what is on; the callbacks hand back a new choice.
+/// them. [sources] and [imageIds] are what is on; the callbacks hand back a
+/// new choice.
 class DocumentWritingControls extends ConsumerWidget {
   const new({
+    required this.taskId,
     required this.skillId,
     required this.modelId,
     required this.profileId,
     required this.sources,
-    required this.onSkillChanged,
+    required this.imageIds,
     required this.onModelChanged,
     required this.onSourcesChanged,
+    required this.onImagesChanged,
     this.enabled = true,
     this.locked = false,
     super.key,
   });
 
+  final String taskId;
   final String? skillId;
 
   /// The model chosen for this document; null writes with the default.
   final String? modelId;
   final String? profileId;
   final Set<DocumentSource> sources;
-  final ValueChanged<String> onSkillChanged;
+  final Set<String> imageIds;
   final ValueChanged<String?> onModelChanged;
   final ValueChanged<Set<DocumentSource>> onSourcesChanged;
+  final ValueChanged<Set<String>> onImagesChanged;
   final bool enabled;
   final bool locked;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final tokens = context.designTokens;
-    final ai = tokens.colors.aiCard;
     final messages = context.messages;
-    final skills = ref.watch(documentSkillsProvider).value ?? const [];
     final writing = watchDocumentWriting(
       ref,
       skillId: skillId,
       modelId: modelId,
       profileId: profileId,
     );
-    final skill = writing.skill;
     final defaultName = writing.defaultModelName;
     final model = writing.model;
     final provider = model == null
         ? null
         : ref.watch(aiConfigByIdProvider(model.inferenceProviderId)).value;
+    final runsWhere = provider is AiConfigInferenceProvider
+        ? ProviderConfig.runsOnThisDevice(provider)
+              ? messages.documentProposalRunsLocally(provider.name)
+              : messages.documentProposalRunsInCloud(provider.name)
+        : null;
+    final images = documentWritingTakesImages(writing)
+        ? ref.watch(taskDocumentImagesProvider(taskId)).value ??
+              const <JournalImage>[]
+        : const <JournalImage>[];
     final offered = [
       DocumentSource.linkedTasks,
       DocumentSource.categoryKnowledge,
-      if (documentSkillUsesPullRequests(skill?.skill.id ?? skillId))
+      if (documentSkillUsesPullRequests(writing.skill?.skill.id ?? skillId))
         DocumentSource.pullRequests,
     ];
     final editable = enabled && !locked;
+    final caption = tokens.typography.styles.others.caption.copyWith(
+      color: tokens.colors.text.mediumEmphasis,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        DesignSystemDropdown(
-          label: messages.documentProposalSkillLabel,
-          inputLabel: skill == null
-              ? messages.documentProposalChooseSkill
-              : documentSkillLabels(messages, skill).name,
-          items: [
-            for (final option in skills)
-              DesignSystemDropdownItem(
-                id: option.id,
-                label: documentSkillLabels(messages, option).name,
-                selected: option.id == skillId,
-              ),
-          ],
-          enabled: editable,
-          onItemPressed: (item) => onSkillChanged(item.id),
-        ),
-        SizedBox(height: tokens.spacing.step3),
         // Fixed while a call runs too: the model picker has no disabled
         // state of its own.
         if (!editable)
-          DesignSystemDropdown(
+          SettingsPickerField(
             label: messages.documentSkillModelLabel,
-            inputLabel: model?.name ?? messages.documentProposalChooseModel,
-            items: const [],
+            valueText: model?.name,
+            hintText: messages.documentProposalChooseModel,
+            helperText: runsWhere,
             enabled: false,
+            onTap: () {},
           )
         else
           ModelSlotField(
             label: messages.documentSkillModelLabel,
             modelId: modelId,
-            hintText: defaultName == null
-                ? messages.documentProposalChooseModel
+            hintText: messages.documentProposalChooseModel,
+            // The default is what will write it: shown as the value.
+            fallbackValueText: defaultName == null
+                ? null
                 : messages.documentProposalDefaultModel(defaultName),
+            helperText: runsWhere,
             filter: writesDocuments,
             required: defaultName == null,
             onModelSelected: onModelChanged,
           ),
-        if (provider is AiConfigInferenceProvider) ...[
-          SizedBox(height: tokens.spacing.step1),
-          Text(
-            ProviderConfig.runsOnThisDevice(provider)
-                ? messages.documentProposalRunsLocally(provider.name)
-                : messages.documentProposalRunsInCloud(provider.name),
-            style: tokens.typography.styles.others.caption.copyWith(
-              color: ai.metaText,
-            ),
-          ),
-        ],
-        SizedBox(height: tokens.spacing.step3),
+        SizedBox(height: tokens.spacing.step5),
+        // Labelled as the fields above are.
         Text(
           messages.documentProposalSourcesLabel,
-          style: tokens.typography.styles.others.caption.copyWith(
-            color: ai.metaText,
+          style: tokens.typography.styles.subtitle.subtitle2.copyWith(
+            color: tokens.colors.text.highEmphasis,
           ),
         ),
-        SizedBox(height: tokens.spacing.step1),
+        SizedBox(height: tokens.spacing.step2),
+        // A fact, not a choice: said, not offered as a chip.
         Text(
-          messages.documentProposalSourceTask,
-          style: tokens.typography.styles.body.bodySmall.copyWith(
-            color: ai.bodyText,
-          ),
+          messages.documentProposalSourcesAlways,
+          style: caption,
         ),
-        for (final source in offered) ...[
+        SizedBox(height: tokens.spacing.step3),
+        Wrap(
+          spacing: tokens.spacing.step3,
+          runSpacing: tokens.spacing.step3,
+          children: [
+            for (final source in offered)
+              _sourceChip(messages, source, editable: editable),
+          ],
+        ),
+        if (images.isNotEmpty) ...[
+          SizedBox(height: tokens.spacing.step4),
+          Text(
+            messages.documentProposalImagesHint(kMaxReferenceImages),
+            style: caption,
+          ),
           SizedBox(height: tokens.spacing.step2),
-          DesignSystemCheckbox(
-            key: DocumentWritingControlsKeys.source(source),
-            value: sources.contains(source),
-            label: switch (source) {
-              DocumentSource.linkedTasks =>
-                messages.documentProposalSourceLinkedTasks,
-              DocumentSource.categoryKnowledge =>
-                messages.documentProposalSourceCategoryKnowledge,
-              DocumentSource.pullRequests =>
-                messages.documentProposalSourcePullRequests,
-            },
-            onChanged: editable
-                ? (on) => onSourcesChanged(
-                    on ?? false
-                        ? {...sources, source}
-                        : ({...sources}..remove(source)),
-                  )
-                : null,
+          Wrap(
+            spacing: tokens.spacing.step3,
+            runSpacing: tokens.spacing.step3,
+            children: [
+              for (final (index, image) in images.indexed)
+                SizedBox.square(
+                  dimension: ControlSizes.mediaThumbnail,
+                  child: ReferenceImageTile(
+                    key: DocumentWritingControlsKeys.image(image.meta.id),
+                    image: image,
+                    isSelected: imageIds.contains(image.meta.id),
+                    canSelect:
+                        editable &&
+                        (imageIds.contains(image.meta.id) ||
+                            imageIds.length < kMaxReferenceImages),
+                    isFromLinkedTask: false,
+                    semanticsLabel: messages.documentProposalImageLabel(
+                      index + 1,
+                    ),
+                    onTap: () => onImagesChanged(
+                      imageIds.contains(image.meta.id)
+                          ? ({...imageIds}..remove(image.meta.id))
+                          : {...imageIds, image.meta.id},
+                    ),
+                  ),
+                ),
+            ],
           ),
         ],
       ],
+    );
+  }
+
+  Widget _sourceChip(
+    AppLocalizations messages,
+    DocumentSource source, {
+    required bool editable,
+  }) {
+    final on = sources.contains(source);
+    return DesignSystemChip(
+      key: DocumentWritingControlsKeys.source(source),
+      label: switch (source) {
+        DocumentSource.linkedTasks =>
+          messages.documentProposalSourceLinkedTasks,
+        DocumentSource.categoryKnowledge =>
+          messages.documentProposalSourceCategoryKnowledge,
+        DocumentSource.pullRequests =>
+          messages.documentProposalSourcePullRequests,
+      },
+      // Same width either way, so toggling never reflows the row.
+      leadingIcon: on ? LottiIcons.confirm : LottiIcons.add,
+      selected: on,
+      onPressed: editable
+          ? () => onSourcesChanged(
+              on ? ({...sources}..remove(source)) : {...sources, source},
+            )
+          : null,
     );
   }
 }

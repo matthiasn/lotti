@@ -6639,9 +6639,6 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get documentProposalCaption => 'Navržený dokument';
-
-  @override
   String get documentProposalChooseModel => 'Vyber model';
 
   @override
@@ -6671,6 +6668,16 @@ class AppLocalizationsCs extends AppLocalizations {
   String get documentProposalGenerate => 'Vytvořit';
 
   @override
+  String documentProposalImageLabel(int number) {
+    return 'Obrázek $number';
+  }
+
+  @override
+  String documentProposalImagesHint(int count) {
+    return 'Obrázky pro model, nejvýše $count';
+  }
+
+  @override
   String get documentProposalOutcomeUnknown =>
       'Poslední pokus skončil dřív, než se jeho text uložil. Nové vytvoření může znovu stát peníze.';
 
@@ -6697,10 +6704,11 @@ class AppLocalizationsCs extends AppLocalizations {
   String get documentProposalSourcePullRequests => 'Pull requesty úkolu';
 
   @override
-  String get documentProposalSourcesLabel => 'Zdroje';
+  String get documentProposalSourcesAlways =>
+      'Vždy čte tento úkol a jeho záznam.';
 
   @override
-  String get documentProposalSourceTask => 'Tento úkol s jeho záznamem';
+  String get documentProposalSourcesLabel => 'Zdroje';
 
   @override
   String get documentProposalWritten => 'Dokument je napsaný';
@@ -6864,6 +6872,13 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get documentSkillWhenLabel => 'Kdy ji použít';
+
+  @override
+  String get documentSkillWriteYourself => 'Napsat ručně';
+
+  @override
+  String get documentSkillWriteYourselfHint =>
+      'Bez volání psaní: text napíšeš ty';
 
   @override
   String get doneButton => 'Hotovo';
@@ -17932,13 +17947,6 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get taskDocumentsRestoreStale =>
       'Mezitím přibyla novější verze. Podívej se na ni a pak obnov znovu.';
-
-  @override
-  String get taskDocumentsSkillAction => 'Napsat pomocí dovednosti';
-
-  @override
-  String get taskDocumentsSkillActionHint =>
-      'Prompt pro programování, shrnutí schůzky nebo zpráva z úkolu';
 
   @override
   String get taskDocumentsStale =>

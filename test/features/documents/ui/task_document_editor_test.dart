@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/classes/task_document_merge.dart';
-import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/task_document_editor.dart';
@@ -67,11 +66,11 @@ void main() {
     );
   });
 
-  /// Pumps a button that opens the editor for [editing] (null: a new
-  /// document), opens it, and returns the provider container.
+  /// Pumps a button that opens the editor for [editing], opens it, and
+  /// returns the provider container.
   Future<ProviderContainer> open(
     WidgetTester tester, {
-    TaskDocumentEntry? editing,
+    required TaskDocumentEntry editing,
   }) async {
     await tester.pumpWidget(
       makeTestableWidgetWithScaffold(
@@ -114,125 +113,6 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
   }
-
-  bool saveEnabled(WidgetTester tester) =>
-      tester
-          .widget<DesignSystemButton>(find.byKey(TaskDocumentEditorKeys.save))
-          .onPressed !=
-      null;
-
-  group('a new document', () {
-    testWidgets(
-      'cannot be saved without a title; saving creates it with its text as '
-      'the first version, scrolls the task to it and closes',
-      (tester) async {
-        final created = taskDocumentEntry(clock: {'a': 1}, id: 'doc-new');
-        when(
-          () => repository.create(taskId: taskId, title: 'Meeting summary'),
-        ).thenAnswer((_) async => created);
-        final container = await open(tester);
-
-        expect(find.text('New document'), findsWidgets);
-        expect(saveEnabled(tester), isFalse);
-
-        await tester.enterText(
-          field(TaskDocumentEditorKeys.titleField),
-          '  Meeting summary  ',
-        );
-        await tester.enterText(
-          field(TaskDocumentEditorKeys.textField),
-          '# Summary',
-        );
-        await tester.pump();
-        expect(saveEnabled(tester), isTrue);
-
-        await save(tester);
-
-        verify(
-          () => repository.writeVersion(
-            documentId: 'doc-new',
-            markdown: '# Summary',
-            author: TaskDocumentAuthor.user,
-            baseVersionId: null,
-          ),
-        ).called(1);
-        expect(
-          container.read(taskFocusControllerProvider(taskId))?.target,
-          TaskFocusTarget.documents,
-        );
-        expect(find.byType(TaskDocumentEditor), findsNothing);
-      },
-    );
-
-    testWidgets('with no text, is created without a version', (tester) async {
-      when(
-        () => repository.create(taskId: taskId, title: 'Notes'),
-      ).thenAnswer(
-        (_) async => taskDocumentEntry(clock: {'a': 1}, id: 'doc-new'),
-      );
-      await open(tester);
-
-      await tester.enterText(field(TaskDocumentEditorKeys.titleField), 'Notes');
-      await tester.pump();
-      await save(tester);
-
-      verifyNever(
-        () => repository.writeVersion(
-          documentId: any(named: 'documentId'),
-          markdown: any(named: 'markdown'),
-          author: any(named: 'author'),
-          baseVersionId: any(named: 'baseVersionId'),
-        ),
-      );
-      expect(find.byType(TaskDocumentEditor), findsNothing);
-    });
-
-    testWidgets(
-      'whose text failed to save is not created a second time on retry',
-      (tester) async {
-        final created = taskDocumentEntry(clock: {'a': 1}, id: 'doc-new');
-        when(
-          () => repository.create(taskId: taskId, title: 'Notes'),
-        ).thenAnswer((_) async => created);
-        stubWrite(result(TaskDocumentWriteStatus.failed));
-        await open(tester);
-        await tester.enterText(
-          field(TaskDocumentEditorKeys.titleField),
-          'Notes',
-        );
-        await tester.enterText(field(TaskDocumentEditorKeys.textField), 'Hi');
-        await tester.pump();
-
-        await save(tester);
-        expect(find.text("That didn't save — please try again."), findsOne);
-        expect(find.byType(TaskDocumentEditor), findsOneWidget);
-
-        stubWrite(result(TaskDocumentWriteStatus.written));
-        await save(tester);
-
-        verify(
-          () => repository.create(taskId: taskId, title: 'Notes'),
-        ).called(1);
-        expect(find.byType(TaskDocumentEditor), findsNothing);
-      },
-    );
-
-    testWidgets('that could not be created says so and stays open', (
-      tester,
-    ) async {
-      when(
-        () => repository.create(taskId: taskId, title: 'Notes'),
-      ).thenAnswer((_) async => null);
-      await open(tester);
-      await tester.enterText(field(TaskDocumentEditorKeys.titleField), 'Notes');
-      await tester.pump();
-
-      await save(tester);
-
-      expect(find.text("That didn't save — please try again."), findsOne);
-      expect(find.byType(TaskDocumentEditor), findsOneWidget);
-    });
-  });
 
   group('an existing document', () {
     testWidgets('opens on its current text', (tester) async {

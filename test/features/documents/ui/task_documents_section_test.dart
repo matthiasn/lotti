@@ -11,8 +11,7 @@ import 'package:lotti/features/design_system/components/dividers/design_system_d
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
-import 'package:lotti/features/documents/ui/new_skill_document_sheet.dart';
-import 'package:lotti/features/documents/ui/task_document_editor.dart';
+import 'package:lotti/features/documents/ui/new_document_sheet.dart';
 import 'package:lotti/features/documents/ui/task_document_page.dart';
 import 'package:lotti/features/documents/ui/task_documents_section.dart';
 import 'package:material_ui/material_ui.dart';
@@ -207,6 +206,15 @@ void main() {
 
       expect(find.text('Who answered the roll-call.'), findsOneWidget);
       expect(find.textContaining('Written by the agent'), findsNothing);
+      // A sentence or two: room for three lines, not one cut-off line.
+      expect(
+        tester
+            .widget<DesignSystemListItem>(
+              find.byKey(TaskDocumentsSectionKeys.row('doc-brief')),
+            )
+            .subtitleMaxLines,
+        3,
+      );
       // In the agent's violet, as every AI-written one-liner reads.
       final row = tester.element(find.byType(TaskDocumentsSection));
       expect(
@@ -218,6 +226,37 @@ void main() {
         row.designTokens.colors.aiCard.accent,
       );
       expect(iconOf(tester, 'doc-brief'), LottiIcons.aiSpark);
+    },
+  );
+
+  testWidgets(
+    'a one-liner that only repeats the title is not shown: the row says '
+    'when the version was written instead',
+    (tester) async {
+      current = version3.copyWith(
+        data: version3.data.copyWith(
+          author: TaskDocumentAuthor.agent,
+          oneLiner: 'Launch brief.',
+        ),
+      );
+      await withClock(
+        Clock.fixed(taskDocFixtureEpoch.add(const Duration(hours: 2))),
+        () async {
+          await pump(tester);
+          await tester.pump();
+        },
+      );
+
+      expect(find.text('Launch brief.'), findsNothing);
+      expect(find.text('v3 · Written by the agent · 2 h ago'), findsOneWidget);
+      expect(
+        tester
+            .widget<DesignSystemListItem>(
+              find.byKey(TaskDocumentsSectionKeys.row('doc-brief')),
+            )
+            .subtitleMaxLines,
+        1,
+      );
     },
   );
 
@@ -286,9 +325,8 @@ void main() {
     expect(page.documentId, 'doc-brief');
   });
 
-  testWidgets('the add button opens the editor for a new document', (
-    tester,
-  ) async {
+  testWidgets('the plus is the one way in: it opens the new-document sheet '
+      'for the task', (tester) async {
     await pump(tester);
 
     await tester.tap(find.byKey(TaskDocumentsSectionKeys.add));
@@ -296,27 +334,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
 
     expect(find.text('New document'), findsWidgets);
-    final editor = tester.widget<TaskDocumentEditor>(
-      find.byType(TaskDocumentEditor),
-    );
-    expect(editor.document, isNull);
-    expect(editor.taskId, taskId);
-  });
-
-  testWidgets('the skill button opens the writing-skill sheet for the task', (
-    tester,
-  ) async {
-    await pump(tester);
-
-    await tester.tap(find.byKey(TaskDocumentsSectionKeys.addWithSkill));
-    await tester.pump();
-    await tester.pump(const Duration(milliseconds: 500));
-
-    expect(find.text('Write with a skill'), findsWidgets);
     expect(
-      tester
-          .widget<NewSkillDocumentSheet>(find.byType(NewSkillDocumentSheet))
-          .taskId,
+      tester.widget<NewDocumentSheet>(find.byType(NewDocumentSheet)).taskId,
       taskId,
     );
   });

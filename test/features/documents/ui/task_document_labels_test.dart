@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/features/documents/ui/task_document_labels.dart';
 import 'package:lotti/l10n/app_localizations_en.dart';
@@ -114,5 +115,48 @@ void main() {
       ),
       'v4 · Written by you · 5 min ago',
     );
+  });
+
+  group('taskDocumentOneLiner', () {
+    final document = taskDocumentEntry(clock: {'a': 1}, title: 'Launch brief');
+    TaskDocumentVersionEntry withOneLiner(String? oneLiner) {
+      final version = taskDocumentVersionEntry();
+      return version.copyWith(data: version.data.copyWith(oneLiner: oneLiner));
+    }
+
+    test('is what the skill said the text is, trimmed', () {
+      expect(
+        taskDocumentOneLiner(document, withOneLiner('  Who goes first.  ')),
+        'Who goes first.',
+      );
+    });
+
+    test('is null without a version, a one-liner or any words in it', () {
+      expect(taskDocumentOneLiner(document, null), isNull);
+      expect(taskDocumentOneLiner(document, withOneLiner(null)), isNull);
+      expect(taskDocumentOneLiner(document, withOneLiner('  ')), isNull);
+    });
+
+    test('is null when it only gives the title back, whatever its case and '
+        'punctuation', () {
+      for (final repeat in [
+        'Launch brief',
+        'launch brief.',
+        '"Launch-Brief"',
+      ]) {
+        expect(
+          taskDocumentOneLiner(document, withOneLiner(repeat)),
+          isNull,
+          reason: repeat,
+        );
+      }
+      expect(
+        taskDocumentOneLiner(
+          document,
+          withOneLiner('Launch brief for the colony.'),
+        ),
+        'Launch brief for the colony.',
+      );
+    });
   });
 }

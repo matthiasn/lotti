@@ -6554,9 +6554,6 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
-  String get documentProposalCaption => 'Föreslaget dokument';
-
-  @override
   String get documentProposalChooseModel => 'Välj en modell';
 
   @override
@@ -6586,6 +6583,16 @@ class AppLocalizationsSv extends AppLocalizations {
   String get documentProposalGenerate => 'Generera';
 
   @override
+  String documentProposalImageLabel(int number) {
+    return 'Bild $number';
+  }
+
+  @override
+  String documentProposalImagesHint(int count) {
+    return 'Bilder till modellen, upp till $count';
+  }
+
+  @override
   String get documentProposalOutcomeUnknown =>
       'Det senaste försöket stannade innan texten sparades. Att generera igen kan kosta pengar igen.';
 
@@ -6612,10 +6619,11 @@ class AppLocalizationsSv extends AppLocalizations {
   String get documentProposalSourcePullRequests => 'Uppgiftens pull requests';
 
   @override
-  String get documentProposalSourcesLabel => 'Källor';
+  String get documentProposalSourcesAlways =>
+      'Läser alltid den här uppgiften och dess logg.';
 
   @override
-  String get documentProposalSourceTask => 'Den här uppgiften med dess logg';
+  String get documentProposalSourcesLabel => 'Källor';
 
   @override
   String get documentProposalWritten => 'Dokumentet är skrivet';
@@ -6782,6 +6790,13 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get documentSkillWhenLabel => 'När den ska användas';
+
+  @override
+  String get documentSkillWriteYourself => 'Skriv det själv';
+
+  @override
+  String get documentSkillWriteYourselfHint =>
+      'Inget skrivanrop: du skriver texten';
 
   @override
   String get doneButton => 'Klart';
@@ -17722,13 +17737,6 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get taskDocumentsRestoreStale =>
       'En nyare version har kommit under tiden. Titta på den och återställ sedan igen.';
-
-  @override
-  String get taskDocumentsSkillAction => 'Skriv med en färdighet';
-
-  @override
-  String get taskDocumentsSkillActionHint =>
-      'En kodprompt, en mötessammanfattning eller en rapport utifrån uppgiften';
 
   @override
   String get taskDocumentsStale =>

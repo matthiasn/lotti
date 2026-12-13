@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/features/agents/model/task_document_generator.dart';
 import 'package:lotti/features/agents/model/task_document_source.dart';
@@ -16,12 +17,16 @@ import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/ai/ui/inference_profile_slot_field.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
-import 'package:lotti/features/documents/ui/new_skill_document_sheet.dart';
+import 'package:lotti/features/documents/repository/task_document_repository.dart';
+import 'package:lotti/features/documents/state/task_document_providers.dart';
+import 'package:lotti/features/documents/ui/new_document_sheet.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/providers/task_focus_controller.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../classes/task_document_fixtures.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
@@ -62,6 +67,7 @@ void main() {
   late MockAiConfigRepository repository;
   late MockTaskDocumentGenerator generator;
   late MockJournalDb journalDb;
+  late MockTaskDocumentRepository documentRepository;
   late SettingsDb settingsDb;
   late FakeTaskDocumentSource documents;
 
@@ -81,6 +87,17 @@ void main() {
     repository = MockAiConfigRepository();
     generator = MockTaskDocumentGenerator();
     journalDb = MockJournalDb();
+    documentRepository = MockTaskDocumentRepository();
+    when(
+      () => documentRepository.writeVersion(
+        documentId: any(named: 'documentId'),
+        markdown: any(named: 'markdown'),
+        author: any(named: 'author'),
+        baseVersionId: any(named: 'baseVersionId'),
+      ),
+    ).thenAnswer(
+      (_) async => (status: TaskDocumentWriteStatus.written, version: null),
+    );
     settingsDb = SettingsDb(inMemoryDatabase: true);
     documents = FakeTaskDocumentSource()
       ..applyOutcome = const TaskDocumentApplied(
@@ -129,7 +146,7 @@ void main() {
                 MaterialPageRoute<void>(
                   builder: (_) => const Scaffold(
                     body: SingleChildScrollView(
-                      child: NewSkillDocumentSheet(taskId: 'task-1'),
+                      child: NewDocumentSheet(taskId: 'task-1'),
                     ),
                   ),
                 ),
@@ -150,33 +167,249 @@ void main() {
             ProposedDocumentDrafts(settingsDb: settingsDb),
           ),
           journalDbProvider.overrideWithValue(journalDb),
+          taskDocumentRepositoryProvider.overrideWithValue(documentRepository),
           domainLoggerProvider.overrideWithValue(logger ?? MockDomainLogger()),
         ],
       ),
     );
+    // Keep the focus intent alive past the sheet, as the page would.
+    ProviderScope.containerOf(
+      tester.element(find.text('open')),
+    ).listen(taskFocusControllerProvider('task-1'), (_, _) {});
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
   }
 
+  TaskFocusIntent? focusIntent(WidgetTester tester) =>
+      ProviderScope.containerOf(
+        tester.element(find.text('open', skipOffstage: false)),
+      ).read(taskFocusControllerProvider('task-1'));
+
   DesignSystemButton generate(WidgetTester tester) =>
       tester.widget<DesignSystemButton>(
-        find.byKey(NewSkillDocumentSheetKeys.generate),
+        find.byKey(NewDocumentSheetKeys.generate),
       );
+
+  Future<void> chooseSkill(WidgetTester tester, String? id) async {
+    await tester.tap(find.byKey(DocumentWritingControlsKeys.skillField));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(
+        id == null
+            ? DocumentWritingControlsKeys.writeYourself
+            : DocumentWritingControlsKeys.skill(id),
+      ),
+    );
+    await tester.pumpAndSettle();
+  }
 
   Future<void> fill(WidgetTester tester) async {
     await tester.enterText(
-      find.byKey(NewSkillDocumentSheetKeys.titleField),
+      find.byKey(NewDocumentSheetKeys.titleField),
       'Roll-call fix prompt',
     );
+    await chooseSkill(tester, skillPromptGenId);
     await tester.enterText(
-      find.byKey(NewSkillDocumentSheetKeys.requestField),
+      find.byKey(NewDocumentSheetKeys.requestField),
       'Fix the double count at the roll-call.',
     );
-    await tester.tap(find.text('Choose a skill'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Coding prompt').last);
-    await tester.pumpAndSettle();
+    await tester.pump();
   }
+
+  group('written by hand, the default', () {
+    DesignSystemButton save(WidgetTester tester) => tester
+        .widget<DesignSystemButton>(find.byKey(NewDocumentSheetKeys.save));
+
+    Future<void> tapSave(WidgetTester tester) async {
+      await tester.ensureVisible(find.byKey(NewDocumentSheetKeys.save));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(NewDocumentSheetKeys.save));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets(
+      'opens on "Write it yourself" with no writing call offered; Save waits '
+      'for a title, then creates the document with its text as the first '
+      'version, scrolls the task to it and closes',
+      (tester) async {
+        final created = taskDocumentEntry(clock: {'a': 1}, id: 'doc-new');
+        when(
+          () => documentRepository.create(
+            taskId: 'task-1',
+            title: 'Meeting summary',
+          ),
+        ).thenAnswer((_) async => created);
+        await open(tester);
+
+        expect(find.text('Write it yourself'), findsOneWidget);
+        expect(find.byKey(NewDocumentSheetKeys.generate), findsNothing);
+        expect(find.byType(DocumentWritingControls), findsNothing);
+        expect(save(tester).onPressed, isNull);
+
+        await tester.enterText(
+          find.byKey(NewDocumentSheetKeys.titleField),
+          '  Meeting summary  ',
+        );
+        await tester.enterText(
+          find.byKey(NewDocumentSheetKeys.textField),
+          '# Summary',
+        );
+        await tester.pump();
+        expect(save(tester).onPressed, isNotNull);
+
+        await tapSave(tester);
+
+        verify(
+          () => documentRepository.writeVersion(
+            documentId: 'doc-new',
+            markdown: '# Summary',
+            author: TaskDocumentAuthor.user,
+            baseVersionId: null,
+          ),
+        ).called(1);
+        expect(focusIntent(tester)?.target, TaskFocusTarget.documents);
+        expect(find.byType(NewDocumentSheet), findsNothing);
+        verifyNever(
+          () => generator.generate(
+            taskId: any(named: 'taskId'),
+            skillId: any(named: 'skillId'),
+            modelId: any(named: 'modelId'),
+            profileId: any(named: 'profileId'),
+            request: any(named: 'request'),
+            versionId: any(named: 'versionId'),
+            sources: any(named: 'sources'),
+          ),
+        );
+      },
+    );
+
+    testWidgets('with no text, is created without a version', (tester) async {
+      when(
+        () => documentRepository.create(taskId: 'task-1', title: 'Notes'),
+      ).thenAnswer(
+        (_) async => taskDocumentEntry(clock: {'a': 1}, id: 'doc-new'),
+      );
+      await open(tester);
+      await tester.enterText(
+        find.byKey(NewDocumentSheetKeys.titleField),
+        'Notes',
+      );
+      await tester.pump();
+
+      await tapSave(tester);
+
+      verifyNever(
+        () => documentRepository.writeVersion(
+          documentId: any(named: 'documentId'),
+          markdown: any(named: 'markdown'),
+          author: any(named: 'author'),
+          baseVersionId: any(named: 'baseVersionId'),
+        ),
+      );
+      expect(find.byType(NewDocumentSheet), findsNothing);
+    });
+
+    testWidgets(
+      'whose text failed to save is not created a second time on retry, and '
+      'its title is fixed once it is',
+      (tester) async {
+        when(
+          () => documentRepository.create(taskId: 'task-1', title: 'Notes'),
+        ).thenAnswer(
+          (_) async => taskDocumentEntry(clock: {'a': 1}, id: 'doc-new'),
+        );
+        when(
+          () => documentRepository.writeVersion(
+            documentId: any(named: 'documentId'),
+            markdown: any(named: 'markdown'),
+            author: any(named: 'author'),
+            baseVersionId: any(named: 'baseVersionId'),
+          ),
+        ).thenAnswer(
+          (_) async => (status: TaskDocumentWriteStatus.failed, version: null),
+        );
+        await open(tester);
+        await tester.enterText(
+          find.byKey(NewDocumentSheetKeys.titleField),
+          'Notes',
+        );
+        await tester.enterText(
+          find.byKey(NewDocumentSheetKeys.textField),
+          'Hi',
+        );
+        await tester.pump();
+
+        await tapSave(tester);
+        expect(find.text("That didn't save — please try again."), findsOne);
+        expect(find.byType(NewDocumentSheet), findsOneWidget);
+        expect(
+          tester
+              .widget<TextField>(
+                find.descendant(
+                  of: find.byKey(NewDocumentSheetKeys.titleField),
+                  matching: find.byType(TextField),
+                ),
+              )
+              .enabled,
+          isFalse,
+        );
+
+        when(
+          () => documentRepository.writeVersion(
+            documentId: any(named: 'documentId'),
+            markdown: any(named: 'markdown'),
+            author: any(named: 'author'),
+            baseVersionId: any(named: 'baseVersionId'),
+          ),
+        ).thenAnswer(
+          (_) async => (status: TaskDocumentWriteStatus.written, version: null),
+        );
+        await tapSave(tester);
+
+        verify(
+          () => documentRepository.create(taskId: 'task-1', title: 'Notes'),
+        ).called(1);
+        expect(find.byType(NewDocumentSheet), findsNothing);
+      },
+    );
+
+    testWidgets('that could not be created says so and stays open', (
+      tester,
+    ) async {
+      when(
+        () => documentRepository.create(taskId: 'task-1', title: 'Notes'),
+      ).thenAnswer((_) async => null);
+      await open(tester);
+      await tester.enterText(
+        find.byKey(NewDocumentSheetKeys.titleField),
+        'Notes',
+      );
+      await tester.pump();
+
+      await tapSave(tester);
+
+      expect(find.text("That didn't save — please try again."), findsOne);
+      expect(find.byType(NewDocumentSheet), findsOneWidget);
+    });
+
+    testWidgets(
+      'choosing a skill swaps the text for the writing request, and choosing '
+      '"Write it yourself" again swaps it back',
+      (tester) async {
+        await open(tester);
+
+        await chooseSkill(tester, skillPromptGenId);
+        expect(find.byKey(NewDocumentSheetKeys.textField), findsNothing);
+        expect(find.byKey(NewDocumentSheetKeys.requestField), findsOneWidget);
+        expect(find.byKey(NewDocumentSheetKeys.generate), findsOneWidget);
+
+        await chooseSkill(tester, null);
+        expect(find.byKey(NewDocumentSheetKeys.textField), findsOneWidget);
+        expect(find.byKey(NewDocumentSheetKeys.requestField), findsNothing);
+        expect(find.byKey(NewDocumentSheetKeys.save), findsOneWidget);
+      },
+    );
+  });
 
   testWidgets(
     'Generate waits for a title, a request and a skill, then writes the '
@@ -184,13 +417,16 @@ void main() {
     (tester) async {
       await open(tester);
 
+      // Nothing is written by a model until a skill is chosen.
+      expect(find.byKey(NewDocumentSheetKeys.generate), findsNothing);
+      await chooseSkill(tester, skillPromptGenId);
       expect(generate(tester).onPressed, isNull);
       await fill(tester);
       expect(find.text('Writer Pro · default'), findsOneWidget);
       expect(find.text('Sent to Penguin Cloud to write'), findsOneWidget);
       expect(generate(tester).onPressed, isNotNull);
 
-      await tester.tap(find.byKey(NewSkillDocumentSheetKeys.generate));
+      await tester.tap(find.byKey(NewDocumentSheetKeys.generate));
       await tester.pumpAndSettle();
 
       final call = verify(
@@ -209,7 +445,7 @@ void main() {
       expect(documents.applied.single.newTitle, 'Roll-call fix prompt');
       expect(documents.applied.single.markdown, 'Fix the roll-call count.');
       expect(documents.applied.single.firstDraft, isTrue);
-      expect(find.byType(NewSkillDocumentSheet), findsNothing);
+      expect(find.byType(NewDocumentSheet), findsNothing);
       expect(find.text('Document written'), findsOneWidget);
     },
   );
@@ -226,7 +462,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(NewSkillDocumentSheetKeys.generate));
+    await tester.tap(find.byKey(NewDocumentSheetKeys.generate));
     await tester.pumpAndSettle();
 
     final sources =
@@ -259,10 +495,10 @@ void main() {
       await open(tester);
       await fill(tester);
 
-      await tester.tap(find.byKey(NewSkillDocumentSheetKeys.generate));
+      await tester.tap(find.byKey(NewDocumentSheetKeys.generate));
       await tester.pumpAndSettle();
 
-      expect(find.byType(NewSkillDocumentSheet), findsOneWidget);
+      expect(find.byType(NewDocumentSheet), findsOneWidget);
       expect(find.text('Roll-call fix prompt'), findsOneWidget);
       expect(
         find.text(
@@ -283,7 +519,7 @@ void main() {
       expect(
         tester
             .widget<TextField>(
-              find.byKey(NewSkillDocumentSheetKeys.requestField),
+              find.byKey(NewDocumentSheetKeys.requestField),
             )
             .enabled,
         isFalse,
@@ -293,7 +529,7 @@ void main() {
         documentId: 'doc-roll-call',
         versionId: 'v-1',
       );
-      await tester.tap(find.byKey(NewSkillDocumentSheetKeys.generate));
+      await tester.tap(find.byKey(NewDocumentSheetKeys.generate));
       await tester.pumpAndSettle();
 
       verify(
@@ -308,7 +544,7 @@ void main() {
         ),
       ).called(1);
       expect(documents.applied, hasLength(2));
-      expect(find.byType(NewSkillDocumentSheet), findsNothing);
+      expect(find.byType(NewDocumentSheet), findsNothing);
     },
   );
 
@@ -328,7 +564,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Writer Pro').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(NewSkillDocumentSheetKeys.generate));
+      await tester.tap(find.byKey(NewDocumentSheetKeys.generate));
       await tester.pumpAndSettle();
 
       verify(
@@ -353,10 +589,10 @@ void main() {
       await open(tester, logger: logger);
       await fill(tester);
 
-      await tester.tap(find.byKey(NewSkillDocumentSheetKeys.generate));
+      await tester.tap(find.byKey(NewDocumentSheetKeys.generate));
       await tester.pumpAndSettle();
 
-      expect(find.byType(NewSkillDocumentSheet), findsOneWidget);
+      expect(find.byType(NewDocumentSheet), findsOneWidget);
       expect(
         find.text(
           'The document could not be written. Check the skill and the model, '
@@ -369,7 +605,7 @@ void main() {
           LogDomain.agentWorkflow,
           any<Object>(),
           stackTrace: any(named: 'stackTrace', that: isNotNull),
-          subDomain: 'NewSkillDocumentSheet',
+          subDomain: 'NewDocumentSheet',
           message: any(named: 'message'),
         ),
       ).called(1);
@@ -384,7 +620,7 @@ void main() {
       generates(() => writing.future);
       await open(tester);
       await fill(tester);
-      await tester.tap(find.byKey(NewSkillDocumentSheetKeys.generate));
+      await tester.tap(find.byKey(NewDocumentSheetKeys.generate));
       await tester.pump();
       // While it writes, the model can no longer change.
       expect(find.byType(ModelSlotField), findsNothing);

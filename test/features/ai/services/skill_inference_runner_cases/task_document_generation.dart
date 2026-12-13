@@ -44,6 +44,81 @@ extension _TaskDocumentGenerationCases on _SkillInferenceTestSetup {
 
     group('generateTaskDocument', () {
       test(
+        'shows the model the images the user picked, skipping an id that is '
+        'no longer an image, and writes as usual without any',
+        () async {
+          stubTaskContext();
+          stubLoggingEvent();
+          final stored = File('${tempDir.path}/images/test.jpg');
+          await stored.parent.create(recursive: true);
+          await stored.writeAsBytes([0xFF, 0xD8]);
+          when(
+            () => mockAiInputRepo.getEntity('img-1'),
+          ).thenAnswer((_) async => makeImageEntity());
+          when(
+            () => mockAiInputRepo.getEntity('img-gone'),
+          ).thenAnswer((_) async => null);
+          when(
+            () => mockCloudRepo.generateWithImages(
+              any(),
+              baseUrl: any(named: 'baseUrl'),
+              apiKey: any(named: 'apiKey'),
+              model: any(named: 'model'),
+              temperature: any(named: 'temperature'),
+              images: any(named: 'images'),
+              provider: any(named: 'provider'),
+              systemMessage: any(named: 'systemMessage'),
+              impactCollector: any(named: 'impactCollector'),
+            ),
+          ).thenAnswer(
+            (_) => Stream.value(
+              makeStreamChunk('## Summary\nS\n\n## Document\nD'),
+            ),
+          );
+
+          final draft = await runner.generateTaskDocument(
+            skill: testPromptGenSkill,
+            profile: profileWithHighEnd(),
+            taskId: 'task-doc',
+            request: 'Notes.',
+            output: output,
+            sources: const {},
+            imageIds: ['img-1', 'img-gone'],
+          );
+
+          expect(draft.markdown, 'D');
+          final images =
+              verify(
+                    () => mockCloudRepo.generateWithImages(
+                      any(),
+                      baseUrl: any(named: 'baseUrl'),
+                      apiKey: any(named: 'apiKey'),
+                      model: any(named: 'model'),
+                      temperature: any(named: 'temperature'),
+                      images: captureAny(named: 'images'),
+                      provider: any(named: 'provider'),
+                      systemMessage: any(named: 'systemMessage'),
+                      impactCollector: any(named: 'impactCollector'),
+                    ),
+                  ).captured.single
+                  as List<String>;
+          expect(images, hasLength(1));
+          verifyNever(
+            () => mockCloudRepo.generate(
+              any(),
+              model: any(named: 'model'),
+              temperature: any(named: 'temperature'),
+              baseUrl: any(named: 'baseUrl'),
+              apiKey: any(named: 'apiKey'),
+              provider: any(named: 'provider'),
+              systemMessage: any(named: 'systemMessage'),
+              impactCollector: any(named: 'impactCollector'),
+            ),
+          );
+        },
+      );
+
+      test(
         'reads only the sources it is allowed, names the ones that held '
         'something, and returns the one-liner apart from the summary',
         () async {

@@ -6629,9 +6629,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get documentProposalCaption => 'Documento proposto';
-
-  @override
   String get documentProposalChooseModel => 'Escolhe um modelo';
 
   @override
@@ -6661,6 +6658,16 @@ class AppLocalizationsPt extends AppLocalizations {
   String get documentProposalGenerate => 'Gerar';
 
   @override
+  String documentProposalImageLabel(int number) {
+    return 'Imagem $number';
+  }
+
+  @override
+  String documentProposalImagesHint(int count) {
+    return 'Imagens para o modelo, até $count';
+  }
+
+  @override
   String get documentProposalOutcomeUnknown =>
       'A última tentativa parou antes de o texto ser guardado. Gerar de novo pode voltar a custar dinheiro.';
 
@@ -6688,10 +6695,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get documentProposalSourcePullRequests => 'Os pull requests da tarefa';
 
   @override
-  String get documentProposalSourcesLabel => 'Fontes';
+  String get documentProposalSourcesAlways =>
+      'Lê sempre esta tarefa e o seu registo.';
 
   @override
-  String get documentProposalSourceTask => 'Esta tarefa com o seu registo';
+  String get documentProposalSourcesLabel => 'Fontes';
 
   @override
   String get documentProposalWritten => 'Documento escrito';
@@ -6856,6 +6864,13 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get documentSkillWhenLabel => 'Quando usar';
+
+  @override
+  String get documentSkillWriteYourself => 'Escrever à mão';
+
+  @override
+  String get documentSkillWriteYourselfHint =>
+      'Sem chamada de escrita: escreves tu o texto';
 
   @override
   String get doneButton => 'Concluído';
@@ -17875,13 +17890,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get taskDocumentsRestoreStale =>
       'Entretanto chegou uma versão mais recente. Vê-a e volta a restaurar.';
-
-  @override
-  String get taskDocumentsSkillAction => 'Escrever com uma habilidade';
-
-  @override
-  String get taskDocumentsSkillActionHint =>
-      'Um prompt de código, um resumo de reunião ou um relatório da tarefa';
 
   @override
   String get taskDocumentsStale =>
