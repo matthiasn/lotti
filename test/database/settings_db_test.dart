@@ -513,17 +513,34 @@ void main() {
     });
   });
 
-  test('removeSettingsItem removes existing entries', () async {
-    await db.saveSettingsItem('test_key', 'test_value');
-    expect(await db.itemByKey('test_key'), 'test_value');
+  group('removeSettingsItem', () {
+    const key = 'filter_%';
+    const neighbors = {
+      'filter_guide': 'same prefix',
+      'filterX': 'single character',
+      'FILTER_%': 'different case',
+    };
 
-    await db.removeSettingsItem('test_key');
+    for (final exists in [true, false]) {
+      test(
+        'removing a ${exists ? 'stored' : 'missing'} key only matches the literal key',
+        () async {
+          await db.saveSettingsItems({
+            ...neighbors,
+            if (exists) key: 'remove me',
+          });
 
-    expect(await db.itemByKey('test_key'), isNull);
-  });
+          await db.removeSettingsItem(key);
 
-  test('removeSettingsItem handles non-existent key gracefully', () async {
-    await expectLater(db.removeSettingsItem('missing_key'), completes);
+          // A warm cache can hide a DELETE that matched other rows.
+          expect(await db.itemsByKeys([key, ...neighbors.keys]), {
+            key: null,
+            ...neighbors,
+          });
+          expect(await db.itemsWithKeyPrefix(''), neighbors);
+        },
+      );
+    }
   });
 
   test('itemByKey returns null when no value stored', () async {
@@ -531,12 +548,16 @@ void main() {
     expect(value, isNull);
   });
 
-  test('full lifecycle: save, read, remove, verify empty', () async {
+  test('a removed value can be saved again even when unchanged', () async {
     await db.saveSettingsItem('lifecycle', 'initial');
-    expect(await db.itemByKey('lifecycle'), 'initial');
-
     await db.removeSettingsItem('lifecycle');
     expect(await db.itemByKey('lifecycle'), isNull);
+    expect(await db.loadSettingsItems(['lifecycle']), isEmpty);
+
+    await db.saveSettingsItem('lifecycle', 'initial');
+
+    expect(await db.itemByKey('lifecycle'), 'initial');
+    expect((await db.loadSettingsItems(['lifecycle'])).single.value, 'initial');
   });
 
   test('itemByKey reuses cached values for repeated lookups', () async {

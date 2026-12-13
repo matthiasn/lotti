@@ -18,11 +18,14 @@ import 'package:lotti/classes/relationship_data.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/utils/file_utils.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:research_package/model.dart';
 
 import '../helpers/path_provider.dart';
+import '../mocks/mocks.dart' show MockPathProviderPlatform;
 
 void main() {
   final dt = DateTime.fromMillisecondsSinceEpoch(1638265606966);
@@ -391,11 +394,26 @@ void main() {
     );
 
     test(
-      'findDocumentsDirectory returns correct directory based on platform',
+      'findDocumentsDirectory uses app support on Windows and Linux and documents elsewhere',
       () async {
-        // This can't be fully tested without having a way to mock the platform
-        // Just testing that it returns a Directory
-        expect(await findDocumentsDirectory(), isA<Directory>());
+        final original = PathProviderPlatform.instance;
+        final provider = MockPathProviderPlatform();
+        PathProviderPlatform.instance = provider;
+        addTearDown(() => PathProviderPlatform.instance = original);
+
+        final documents = p.join(docDir.path, 'documents');
+        final support = p.join(docDir.path, 'support');
+        when(provider.getApplicationDocumentsPath)
+            .thenAnswer((_) async => documents);
+        when(provider.getApplicationSupportPath)
+            .thenAnswer((_) async => support);
+
+        final resolved = await findDocumentsDirectory();
+
+        expect(
+          resolved.path,
+          Platform.isWindows || Platform.isLinux ? support : documents,
+        );
       },
     );
 
