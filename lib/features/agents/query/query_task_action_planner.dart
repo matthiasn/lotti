@@ -114,6 +114,15 @@ class QueryTaskActionPlanner {
                 // A proposed document has its review card on the task only.
                 tool.name != TaskAgentToolNames.proposeDocument),
       )
+      .map(
+        (tool) => tool.name == TaskAgentToolNames.writeDocumentVersion
+            ? AgentToolDefinition(
+                name: tool.name,
+                description: tool.description,
+                parameters: _chatDocumentWriteParameters,
+              )
+            : tool,
+      )
       .toList(growable: false);
 
   /// What a document write records beyond the tool's schema — the
@@ -121,6 +130,38 @@ class QueryTaskActionPlanner {
   /// drafted against — filled in from the context, never taken from the
   /// model.
   static const _documentRecordKeys = ['title', 'baseVersionId'];
+
+  /// The chat's document write: unlike a wake's, it may still create a
+  /// document with `newTitle`, applied when the user saves the answer, until
+  /// chat proposes documents on a review card too (ADR 0189).
+  static const _chatDocumentWriteParameters = <String, dynamic>{
+    'type': 'object',
+    'properties': {
+      'documentId': {
+        'type': 'string',
+        'description':
+            'The supplied document to revise. Omit it to create a document.',
+      },
+      'newTitle': {
+        'type': 'string',
+        'description':
+            'The title of a new document, in the task language. Only '
+            'without documentId.',
+      },
+      'markdown': {
+        'type': 'string',
+        'description': 'The complete text of the version, in markdown.',
+      },
+      'changeSummary': {
+        'type': 'string',
+        'description':
+            'One sentence on what this version changes, or what the new '
+            'document holds.',
+      },
+    },
+    'required': ['markdown', 'changeSummary'],
+    'additionalProperties': false,
+  };
 
   static const system =
       'Prepare task changes for human review. Never execute anything or claim '
@@ -163,7 +204,8 @@ class QueryTaskActionPlanner {
             {
               'name': tool.name,
               // Wake-only recency/auto-apply instructions do not apply to an
-              // explicit chat request. Schemas stay shared with the handlers.
+              // explicit chat request. Schemas stay shared with the handlers,
+              // the document write's excepted.
               'description': switch (tool.name) {
                 TaskAgentToolNames.createTimeEntry =>
                   'Propose the new work sessions requested in this chat — '

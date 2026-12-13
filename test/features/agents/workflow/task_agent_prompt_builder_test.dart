@@ -48,8 +48,8 @@ void main() {
           prompt,
           contains(
             'A request that asks to add, create, write or make a document '
-            'asks for a NEW\ndocument: create it with `newTitle`, even when '
-            'the task already holds\ndocuments.',
+            'asks for a NEW\ndocument: propose it with `propose_document`, '
+            'even when the task already holds\ndocuments.',
           ),
         );
         expect(
@@ -475,17 +475,16 @@ Use the task language and omit empty sections.
       expect(rules, contains('ONLY when the user asks for it'));
       expect(rules, contains('asks for a NEW\ndocument'));
       expect(rules, contains('a request one of them answered\nis closed'));
-      // A document a listed skill fits goes to that skill's writer, never
-      // the agent's pen; general writing only when asked.
-      expect(rules, contains('`write_document_with_skill` with that skill'));
-      expect(rules, contains('general writing skill only\nwhen the user asks'));
+      // Every new document goes to the user's review card, with the skill
+      // that fits; the agent never creates one (ADR 0189).
+      expect(rules, contains('You never create a document yourself.'));
+      expect(rules, contains('call\n`propose_document`'));
       expect(
         rules,
-        contains('do not write the document with `write_document_version`'),
+        contains('the general writing skill for a document no other'),
       );
-      // An unclear choice, or no model, goes to the user's review card.
-      expect(rules, contains('it is unclear\nwhich'));
-      expect(rules, contains('call `propose_document`'));
+      expect(rules, contains('nothing is written until then'));
+      expect(rules, isNot(contains('write_document_with_skill')));
 
       for (final modelId in ['models/gemini-flash', 'qwen3.5-122b-a10b']) {
         final prompt = TaskAgentPromptBuilder.buildSystemPrompt(

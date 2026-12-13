@@ -93,7 +93,7 @@ String _skillIntro(String skillName) =>
     'the finished text, without the summary their output format asks for, so '
     'write the new version that way too:';
 
-/// The writing skills `write_document_with_skill` may name, one line each:
+/// The writing skills `propose_document` may name, one line each:
 /// the id, the name and when to use it. Their instructions stay out of the
 /// wake; the skill's own call reads them.
 String renderDocumentSkillDirectory(List<DocumentSkill> skills) {
@@ -105,8 +105,8 @@ String renderDocumentSkillDirectory(List<DocumentSkill> skills) {
 }
 
 const _skillDirectoryIntro =
-    'Writing skills for `write_document_with_skill` and `propose_document` — '
-    'choose the one that fits the request best:';
+    'Writing skills for `propose_document` — choose the one that fits the '
+    'request best:';
 
 String _skillLine(DocumentSkill skill) {
   final when = (skill.skill.description ?? '').trim();

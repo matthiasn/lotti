@@ -6,7 +6,6 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/agent_report_section.dart';
 import 'package:lotti/classes/agents/retired_tool_calls.dart';
-import 'package:lotti/classes/ai_attribution.dart';
 import 'package:lotti/classes/directed_relation.dart';
 import 'package:lotti/classes/entry_link.dart';
 import 'package:lotti/classes/vector_clock.dart';
@@ -29,17 +28,12 @@ import 'package:lotti/features/agents/workflow/change_set_builder.dart';
 import 'package:lotti/features/agents/workflow/related_task_lookup.dart';
 import 'package:lotti/features/agents/workflow/task_agent_report_editor.dart';
 import 'package:lotti/features/agents/workflow/task_document_context.dart';
-import 'package:lotti/features/agents/workflow/task_document_tool_handler.dart';
 import 'package:lotti/features/agents/workflow/task_observation_contract.dart';
 import 'package:lotti/features/agents/workflow/task_project_options.dart';
 import 'package:lotti/features/agents/workflow/task_pull_request_candidates.dart';
 import 'package:lotti/features/ai/conversation/conversation_manager.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
-import 'package:lotti/features/ai/model/skill_document_draft.dart';
-import 'package:lotti/features/ai/services/skill_inference_runner.dart';
-import 'package:lotti/features/ai/skills/document_skills.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
-import 'package:lotti/logic/services/metadata_service.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:openai_dart/openai_dart.dart';
 import 'package:uuid/uuid.dart';
@@ -119,7 +113,6 @@ class TaskAgentStrategy extends ConversationStrategy {
     this.refreshLinkedPullRequests,
     this.taskDocuments = const [],
     this.readTaskDocument,
-    this.skillRunner,
     this.documentSkills,
     this.profile,
     this.flushChangeSet,
@@ -264,16 +257,13 @@ class TaskAgentStrategy extends ConversationStrategy {
   /// documents feature is not wired.
   final Future<TaskDocumentText?> Function(String documentId)? readTaskDocument;
 
-  /// Writes the text of `write_document_with_skill`; null where it is not
-  /// wired, which refuses the tool.
-  final SkillInferenceRunner? skillRunner;
-
-  /// The writing skills `write_document_with_skill` names, and whose current
+  /// The writing skills `propose_document` names, and whose current
   /// instructions `read_document` returns with a skill-written version.
   final DocumentSkillLibrary? documentSkills;
 
-  /// The inference profile the wake resolved, whose high-end slot writes a
-  /// document whose skill names no model; null when none resolved.
+  /// The inference profile the wake resolved, stamped on a proposed
+  /// document so its Generate defaults to that profile's high-end model;
+  /// null when none resolved.
   final ResolvedProfile? profile;
 
   String? _reportContent;
@@ -493,10 +483,6 @@ class TaskAgentStrategy extends ConversationStrategy {
       }
       if (toolName == TaskAgentToolNames.writeDocumentVersion) {
         await _handleWriteDocumentVersion(args, call.id, manager);
-        continue;
-      }
-      if (toolName == TaskAgentToolNames.writeDocumentWithSkill) {
-        await _handleWriteDocumentWithSkill(args, call.id, manager);
         continue;
       }
       if (toolName == retractSuggestionsToolName) {

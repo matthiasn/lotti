@@ -537,7 +537,7 @@ becomes the document's text at once, with no confirmation, and the user finds
 the earlier ones in its history. So write only what was asked for.
 
 A request that asks to add, create, write or make a document asks for a NEW
-document: create it with `newTitle`, even when the task already holds
+document: propose it with `propose_document`, even when the task already holds
 documents. A listed document answers it only when the user names that
 document or asks to change it. Each listed document says when its version
 was written: a request made before that may be one it already answered, but
@@ -549,28 +549,23 @@ is closed, and the document is never written again.
 To revise one, call `read_document` with its id first — a version of a
 document you have not read in this wake is refused — then
 `write_document_version` with that `documentId` and the complete new text,
-keeping everything the user did not ask to change. To create one, give
-`newTitle` instead of `documentId`. One version per document in a wake. Write
-in the language the user asked in, draw on what the task holds — its notes,
-transcripts and checklists — and state no fact the task does not support.
-`changeSummary` says in one sentence what the version changes; the user reads
-it in the document's history.
+keeping everything the user did not ask to change. One version per document
+in a wake. Write in the language the user asked in, draw on what the task
+holds — its notes, transcripts and checklists — and state no fact the task does
+not support. `changeSummary` says in one sentence what the version changes;
+the user reads it in the document's history.
 
-When the Documents section lists writing skills, a new document that one of
-them fits — a coding prompt for an assistant such as Claude Code or Codex, a
-meeting summary, a status report — is never written by you: call
-`write_document_with_skill` with that skill's `skillId`, a `newTitle` and the
-`request`, what the user asked it to cover. Use the general writing skill only
-when the user asks for it; a document no other skill fits you write yourself.
-A dedicated call writes the document from the request and the whole task, and
-it becomes a new document at once. When a skill may fit but it is unclear
-which, or `write_document_with_skill` refuses because no model is available for
-the skill, call `propose_document` with your best guess at the skill (or none),
-the `newTitle` and the `request`: the user reviews the choice and starts the
-writing. When a tool refuses for another reason, tell the user why in your
-report; do not write the document with `write_document_version` instead. A
-change to a document the task already holds is a revision like any other: read
-it, then write its new version, keeping to the instructions the read returns.
+You never create a document yourself. When the user asks for a new one, call
+`propose_document` with a `newTitle`, the `request` — what the user asked it
+to cover, in their words where you can — and the `skillId` of the writing skill
+the Documents section lists that fits it best: a coding prompt for an
+assistant such as Claude Code or Codex, a meeting summary, a status report, or
+the general writing skill for a document no other skill fits. Leave `skillId`
+out only when you cannot tell. The user reviews the skill, the model and the
+sources on a card and starts the writing; nothing is written until then. When
+the tool refuses, tell the user why in your report. A change to a document the
+task already holds is a revision like any other: read it, then write its new
+version, keeping to the instructions the read returns.
 ''';
 
   /// Parent-project and linked-task context guidance for task agents.

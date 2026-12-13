@@ -5,7 +5,7 @@ description: Markdown documents a task holds, written and revised by its agent w
 resource: ../../lib/features/documents
 tags: [documents, tasks, agents, markdown, versions, review]
 status: draft
-generated: { by: claude-code/opus-5.5, at: 2026-12-13T23:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-13T23:30:00Z }
 stale_after: 2027-04-03
 sources:
   - id: tool-definitions
@@ -104,6 +104,10 @@ sources:
     resource: ../../lib/database/conversions.dart
     title: Journal row type and subtype for both variants
     last_modified: 2026-11-22
+  - id: adr-0189
+    resource: ../../docs/adr/0189-every-new-document-goes-through-its-review-card.md
+    title: "ADR 0189: Every New Document Goes Through Its Review Card"
+    last_modified: 2026-12-13
   - id: adr-0167
     resource: ../../docs/adr/0167-task-documents-are-journal-entries-the-agent-writes-directly.md
     title: "ADR 0167: Task Documents Are Journal Entries the Agent Writes Directly, With Version History"
@@ -293,9 +297,10 @@ flowchart TD
   VN[Voice note or note asks for a document] --> W[Task agent wake]
   CH[Change request in task chat] --> P[QueryTaskActionPlanner]
   W --> RD["read_document, for a document that has text"]
-  RD --> TOOL["write_document_version"]
-  W --> SKILL["write_document_with_skill: the chosen writing skill writes the text"]
-  SKILL --> X
+  RD --> TOOL["write_document_version: a revision only"]
+  W --> PROP["propose_document: a new document, on its review card"]
+  PROP --> GEN["Generate: the chosen writing skill writes the text"]
+  GEN --> X
   P --> ITEM[ChangeItem of the answer, applied when the answer is saved]
   TOOL --> X[TaskToolDispatcher]
   ITEM --> X
@@ -314,8 +319,8 @@ flowchart TD
   request from other text, and no confirmation stands behind it any more
   (ADR 0167, decision 6). What bounds a misjudged wake is below.
 - **A request to add a document asks for a new one.** "Add", "create",
-  "write" or "make a document" is created with `newTitle` even when the
-  task already holds documents; a listed document answers it only when the
+  "write" or "make a document" is proposed with `propose_document` even
+  when the task already holds documents; a listed document answers it only when the
   user names it or asks to change it. The directory says when each
   document's version was written, so a request made after every listed
   document is read as still open and acted on in that wake, whatever else
@@ -326,7 +331,7 @@ flowchart TD
   `JournalDb.getDeletedTaskDocuments`, through the same visible, live links
   and private filter as the live ones): a request one of them answered is
   closed, and the prompt tells the agent not to write it again. That is
-  guidance, not a check — a new-title write is not refused for matching a
+  guidance, not a check — a proposal is not refused for matching a
   deleted document, and a deleted list that cannot be read is left empty
   for that wake. They carry no id, so the tools cannot reach them. Both
   system-prompt scaffolds, the full one and the compact one, carry these
@@ -338,10 +343,13 @@ flowchart TD
   through the local read tool `read_document(id)`. This is a deliberate
   exception to the task agent omitting its prior report's prose (see
   [Task agents](agents/task-agents.md)), and the ADR gives the reason.
-- **The write** carries `documentId` (or `newTitle` for a first document),
-  the full `markdown` and a `changeSummary`, and is written over
-  `baseVersionId`, which is never taken from the model. It becomes the
-  document's current version at once.
+- **The write** carries `documentId`, the full `markdown` and a
+  `changeSummary`, and is written over `baseVersionId`, which is never taken
+  from the model. It becomes the document's current version at once. In a
+  wake it only revises: a call without a listed `documentId` is refused and
+  pointed at `propose_document` (ADR 0189), and on a task with no document
+  the tool is not offered. Task chat still creates a document with
+  `newTitle`, applied when the user saves the answer.
 - **What stands in for the confirmation**, checked before anything is
   written ([`task_agent_document_handlers.dart`](../../lib/features/agents/workflow/task_agent_document_handlers.dart)):
   - **Read before revising.** In a wake, a document that has text must have
@@ -352,26 +360,22 @@ flowchart TD
     version whose base the document no longer shows — the user edited
     meanwhile. Nothing is written; a wake's agent is told to read again, and
     must, before another try.
-  - **One version per document in a wake**, and one new document per title.
-    A repeat is refused.
+  - **One version per document in a wake.** A repeat is refused.
 - **Where it shows that the agent wrote.** The version is the agent's
   (`author: agent`), and the task's document row, the document page and the
   history say so ([Where it shows](#where-it-shows)).
-- **A document a writing skill fits is written by that skill** (ADR 0185,
-  ADR 0186). The wake's Documents section lists the library's skills — id,
-  name, when to use it — and the agent calls `write_document_with_skill` with
-  the skill it chose, a title and the request, never the text. The strategy
-  runs the skill as one call, with the whole task in context, on the skill's
-  own model or else the profile's high-end thinking model, and writes the
-  result as a new document with the skill's id and summary. A model that does
-  not resolve is refused before the call, never replaced, and the agent says
-  so in its report. A revision is an ordinary `write_document_version`, and
+- **Every new document the agent asks for is proposed** (ADR 0189,
+  superseding the direct writes of ADR 0185 and ADR 0186). The wake's
+  Documents section lists the library's skills — id, name, when to use it —
+  and the agent calls `propose_document` with the skill that fits, the
+  general writing skill when no other does, a title and the request, never
+  the text. A revision is an ordinary `write_document_version`, and
   `read_document` returns the skill's instructions, the user's own if they
   changed them, after the text.
 - **A document the agent proposes is generated on its card** (ADR 0187).
-  When it is unclear which skill fits, or no model resolves, the agent calls
-  `propose_document` instead; the user picks the skill and model on the
-  task's review card and presses Generate; the sources left on there are
+  The card opens with the agent's skill, the skill's own model or else the
+  task profile's high-end thinking model, and every source ticked, so a clear choice is one tap; the user can change
+  any of them and presses Generate; the sources left on there are
   the only ones the call reads (ADR 0188). The paid text is saved on the
   device before it is stored, a restart stores a saved draft and never pays
   again on its own, and a first draft written while another device's first

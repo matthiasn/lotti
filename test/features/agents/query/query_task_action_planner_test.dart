@@ -1162,6 +1162,17 @@ void main() {
       ]);
     });
 
+    test('the chat can still create a document: its write takes a new '
+        "title, unlike a wake's (ADR 0189)", () async {
+      final result = await planWith([]);
+      final write = (result.input['tools'] as List).singleWhere(
+        (tool) => (tool as Map)['name'] == 'write_document_version',
+      ) as Map;
+      final parameters = write['parameters'] as Map;
+      expect((parameters['properties'] as Map).keys, contains('newTitle'));
+      expect(parameters['required'], ['markdown', 'changeSummary']);
+    });
+
     test('stops listing at a document whose entry does not fit, counts the '
         'rest, and still plans the task action asked for', () async {
       Map<String, dynamic>? sent;

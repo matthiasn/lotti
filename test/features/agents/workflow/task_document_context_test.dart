@@ -166,7 +166,7 @@ void main() {
         ]);
 
         expect(rendered.split('\n'), [
-          startsWith('Writing skills for `write_document_with_skill`'),
+          startsWith('Writing skills for `propose_document`'),
           '- id `$skillPromptGenId`, "Penguin coding prompt": For the colony app.',
           '- id `document-skill-own`, "Ice report"',
         ]);

@@ -314,10 +314,13 @@ It cannot reliably describe the whole document.
   Preserve the selected transcript or note. Require a task choice when an
   entry has multiple parents and no explicit task. If the task lacks an
   agent, allow direct skill selection with the same model review.
-- [ ] For new requests, remove the create branch of `write_document_version`
+- [x] For new requests, remove the create branch of `write_document_version`
   from model-facing schemas and reject attempts to bypass review in handlers.
   Retain a compatibility reader for previously saved writes. A sync event
-  or newly available transcript alone never authorizes writing.
+  or newly available transcript alone never authorizes writing. Done for
+  wakes (ADR 0189), which also removed `write_document_with_skill`: every
+  new document the agent asks for is proposed. Task chat's `newTitle`
+  write stays until chat proposals land.
 - [ ] Keep manual writing, editing and restoring direct. Preserve direct agent
   edits to explicitly named documents. Skill-based revisions go through review.
   Require the metadata contract for all new generated versions. Use the
