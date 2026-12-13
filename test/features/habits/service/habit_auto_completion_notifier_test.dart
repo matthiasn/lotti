@@ -273,39 +273,61 @@ void main() {
     expect(rows().expand((row) => row.habitIds).toSet(), {'walk', 'water'});
   });
 
-  test(
-    'shutdown joins a notification write already started by the timer',
-    () async {
-      final write = Completer<void>();
-      final async = FakeAsync();
-      when(
-        () => notifications.createHabitAutoCompletion(
-          linkedHabitIds: any(named: 'linkedHabitIds'),
-          dayKey: any(named: 'dayKey'),
-          title: any(named: 'title'),
-          body: any(named: 'body'),
-        ),
-      ).thenAnswer((_) async {
-        await write.future;
-        return null;
-      });
-      async.run((_) {
-        notifier.start();
-        completions.add(completion(id: 'water', name: 'Drink water'));
+  for (final fails in [false, true]) {
+    test(
+      'shutdown waits for a notification write without retrying (failure=$fails)',
+      () async {
+        final write = Completer<void>();
+        final async = FakeAsync(initialTime: now);
+        when(
+          () => notifications.createHabitAutoCompletion(
+            linkedHabitIds: any(named: 'linkedHabitIds'),
+            dayKey: any(named: 'dayKey'),
+            title: any(named: 'title'),
+            body: any(named: 'body'),
+          ),
+        ).thenAnswer((_) async {
+          await write.future;
+          return null;
+        });
+        async.run((_) {
+          notifier.start();
+          completions.add(completion(id: 'water', name: 'Drink water'));
+          async.elapse(notifier.groupingWindow);
+        });
+        expect(rows().single.habitIds, ['water']);
+        var stopped = false;
+        final stop = notifier.dispose().then((_) => stopped = true);
+        await pumpEventQueue();
+        final stoppedEarly = stopped;
+        final failure = StateError('notification unavailable');
+        if (fails) {
+          write.completeError(failure);
+        } else {
+          write.complete();
+        }
+        await pumpEventQueue();
+        async.flushMicrotasks();
+        await stop;
+        expect(stoppedEarly, isFalse);
+        expect(stopped, isTrue);
+        if (fails) {
+          verify(
+            () => logger.error(
+              any(),
+              failure,
+              stackTrace: any(named: 'stackTrace', that: isNotNull),
+              subDomain: 'autoCompletion.notify',
+            ),
+          ).called(1);
+        }
+        expect(async.pendingTimers, isEmpty);
         async.elapse(notifier.groupingWindow);
-      });
-      expect(rows().single.habitIds, ['water']);
-      var stopped = false;
-      final stop = notifier.dispose().then((_) => stopped = true);
-      await pumpEventQueue();
-      expect(stopped, isFalse);
-      write.complete();
-      await pumpEventQueue();
-      async.flushMicrotasks();
-      await stop;
-      expect(stopped, isTrue);
-    },
-  );
+        // rows() consumed the initial write.
+        verifyNoMoreInteractions(notifications);
+      },
+    );
+  }
 
   test('nothing pending is written after dispose', () async {
     final async = FakeAsync(initialTime: now);

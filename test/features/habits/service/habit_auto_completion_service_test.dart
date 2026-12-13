@@ -423,18 +423,65 @@ void main() {
       () async {
         final read = Completer<List<HabitDefinition>>();
         when(journalDb.getAllHabitDefinitions).thenAnswer((_) => read.future);
-        service.start();
+        final active = service.evaluateAll();
         final queued = service.evaluateAll();
         var stopped = false;
         final stop = service.dispose().then((_) => stopped = true);
         await pumpEventQueue();
         expect(stopped, isFalse);
         read.complete([waterHabit]);
-        await Future.wait([stop, queued]);
+        await Future.wait([stop, active, queued]);
         verify(journalDb.getAllHabitDefinitions).called(1);
         expect(written, isEmpty);
       },
     );
+
+    for (final saved in [true, false]) {
+      test(
+        'shutdown waits for persistence without publishing (saved=$saved)',
+        () async {
+          stubHabits([waterHabit]);
+          stubMeasurements([measurementEntity(DateTime(2026, 8, 8, 9), 750)]);
+          final write = Completer<HabitCompletionEntry?>();
+          when(
+            () => persistenceLogic.createHabitCompletionEntry(
+              data: any(named: 'data'),
+              habitDefinition: waterHabit,
+            ),
+          ).thenAnswer((_) => write.future);
+
+          await withClock(Clock.fixed(now), () async {
+            final pass = service.evaluateAll();
+            await pumpEventQueue();
+            final data =
+                verify(
+                      () => persistenceLogic.createHabitCompletionEntry(
+                        data: captureAny(named: 'data'),
+                        habitDefinition: waterHabit,
+                      ),
+                    ).captured.single
+                    as HabitCompletionData;
+            var stopped = false;
+            final stop = service.dispose().then((_) => stopped = true);
+            await pumpEventQueue();
+            final stoppedEarly = stopped;
+            write.complete(
+              saved
+                  ? JournalEntity.habitCompletion(
+                      meta: signalMeta(now),
+                      data: data,
+                    ) as HabitCompletionEntry
+                  : null,
+            );
+            await Future.wait([pass, stop]);
+            expect(stoppedEarly, isFalse);
+            expect(stopped, isTrue);
+            expect(emitted, isEmpty);
+            expect(service.autoCompletedToday, isEmpty);
+          });
+        },
+      );
+    }
 
     test(
       'a late candidate read cannot rearm the debounce after disposal',

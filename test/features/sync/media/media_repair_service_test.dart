@@ -481,7 +481,7 @@ void main() {
         () => loggingService.error(
           LogDomain.sync,
           failure,
-          stackTrace: any(named: 'stackTrace'),
+          stackTrace: any(named: 'stackTrace', that: isNotNull),
           subDomain: 'mediaRepair.flush',
         ),
       ).called(1);

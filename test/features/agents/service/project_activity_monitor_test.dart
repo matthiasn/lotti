@@ -88,45 +88,50 @@ void main() {
   });
 
   group('ProjectActivityMonitor', () {
-    test('stop waits for local resolution and sync reconciliation', () async {
-      final local = Completer<Set<String>>();
-      final synced = Completer<void>();
-      final scopeUpdates = <String>[];
-      when(() => projectRepository.resolveAffectedProjectIds(any()))
-          .thenAnswer((_) => local.future);
-      when(() => projectRepository.getProjectById('project-live')).thenAnswer(
-        (_) async => projects.makeTestProject(id: 'project-live'),
-      );
-      final listener = ProjectActivityMonitor(
-        notifications: notifications,
-        agentRepository: repository,
-        projectRepository: projectRepository,
-        syncService: syncService,
-        domainLogger: MockDomainLogger(),
-        updateProjectAgentScopes: (id, _) {
-          scopeUpdates.add(id);
-          return synced.future;
-        },
-      )..start();
-      updateController.add({'item'});
-      syncUpdateController.add({'project-live', projectNotification});
-      await pumpEventQueue();
-      expect(scopeUpdates, ['project-live']);
-      verify(() => projectRepository.resolveAffectedProjectIds({'item'}))
-          .called(1);
-      var stopped = false;
-      final stop = listener.stop().then((_) => stopped = true);
-      await pumpEventQueue();
-      final stoppedEarly = stopped;
-      synced.complete();
-      await pumpEventQueue();
-      final stoppedBeforeLocal = stopped;
-      local.complete({});
-      await stop;
-      expect(stoppedEarly, isFalse);
-      expect(stoppedBeforeLocal, isFalse);
-      expect(stopped, isTrue);
-    });
+    for (final localFirst in [true, false]) {
+      final pending = localFirst ? 'sync reconciliation' : 'local resolution';
+      test('stop waits for $pending when it finishes last', () async {
+        final local = Completer<void>();
+        final synced = Completer<void>();
+        final scopeUpdates = <String>[];
+        when(() => projectRepository.resolveAffectedProjectIds(any()))
+            .thenAnswer((_) async {
+              await local.future;
+              return {};
+            });
+        when(() => projectRepository.getProjectById('project-live')).thenAnswer(
+          (_) async => projects.makeTestProject(id: 'project-live'),
+        );
+        monitor = ProjectActivityMonitor(
+          notifications: notifications,
+          agentRepository: repository,
+          projectRepository: projectRepository,
+          syncService: syncService,
+          domainLogger: MockDomainLogger(),
+          clock: Clock.fixed(now),
+          updateProjectAgentScopes: (id, _) {
+            scopeUpdates.add(id);
+            return synced.future;
+          },
+        )..start();
+        updateController.add({'item'});
+        syncUpdateController.add({'project-live', projectNotification});
+        await pumpEventQueue();
+        expect(scopeUpdates, ['project-live']);
+        verify(() => projectRepository.resolveAffectedProjectIds({'item'}))
+            .called(1);
+        var stopped = false;
+        final stop = monitor.stop().then((_) => stopped = true);
+        final (first, last) = localFirst ? (local, synced) : (synced, local);
+        first.complete();
+        await pumpEventQueue();
+        final stoppedEarly = stopped;
+        last.complete();
+        await stop;
+        expect(stoppedEarly, isFalse, reason: '$pending was still pending');
+        expect(stopped, isTrue);
+      });
+    }
 
     test(
       'a failed local lookup is logged and later batches still run',
@@ -142,7 +147,7 @@ void main() {
             any(),
             failure,
             message: any(named: 'message'),
-            stackTrace: any(named: 'stackTrace'),
+            stackTrace: any(named: 'stackTrace', that: isNotNull),
           ),
         ).called(1);
         updateController.add({'another'});

@@ -388,9 +388,11 @@ void main() {
       );
       addTearDown(depths.close);
       when(() => queue.depthChanges).thenAnswer((_) => depths.stream);
-      final service = buildService(queue: queue)..start();
+      final service = buildService(queue: queue);
+      final async = FakeAsync()..run((_) => service.start());
       expect(depths.hasListener, isTrue);
       service.dispose();
+      expect(async.pendingTimers, isEmpty);
 
       var stopped = false;
       final stop = service.stopAndDrain().then((_) => stopped = true);
