@@ -55,6 +55,7 @@ Future<TaskDueViewCounts> taskDueViewCounts(Ref ref) async {
   invalidateOnTaskNotifications(ref);
 
   final searchIds = await _searchRestriction(ref, pageState);
+  if (!ref.mounted) return TaskDueViewCounts.zero;
   final repo = ref.watch(savedTaskFilterCountRepositoryProvider);
   return repo.dueViewCounts(effective, restrictToIds: searchIds);
 }
@@ -75,6 +76,13 @@ Future<Set<String>?> _searchRestriction(
     return ref
         .read(journalDbProvider)
         .taskIdsHoldingPullRequest(pullRequest.key);
+  }
+  // A rebuild is temporary. Do not publish an unrestricted count while
+  // the old database is closed or the new one is only partly populated.
+  final rebuilding = ref.watch(fts5RebuildProvider);
+  if (rebuilding != null) {
+    await rebuilding;
+    if (!ref.mounted) return null;
   }
   final fts = ref.read(fts5DbProvider)();
   if (fts == null) return null;

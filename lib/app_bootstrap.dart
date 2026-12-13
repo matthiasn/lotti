@@ -322,6 +322,13 @@ List<Override> buildProviderOverrides(ProfileContext context) {
     maintenanceProvider.overrideWithValue(maintenance),
     journalDbProvider.overrideWithValue(getIt<JournalDb>()),
     fts5DbProvider.overrideWithValue(maintenance.currentFts5Db),
+    fts5RebuildProvider.overrideWith((ref) {
+      final rebuild = maintenance.searchRebuild;
+      void refresh() => ref.invalidateSelf();
+      rebuild.addListener(refresh);
+      ref.onDispose(() => rebuild.removeListener(refresh));
+      return rebuild.value;
+    }),
     // Absent when the embedding store failed to open.
     onDeviceEmbeddingRepositoryProvider.overrideWithValue(
       getIt.isRegistered<OnDeviceEmbeddingRepository>()

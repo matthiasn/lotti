@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart';
 import 'package:lotti/database/agents/agent_database.dart';
 import 'package:lotti/database/common.dart';
 import 'package:lotti/database/database.dart';
@@ -48,9 +49,15 @@ class Maintenance {
   final AgentDatabase? Function() _agentDatabase;
   final EditorStateService? Function() _editorStateService;
 
-  /// Bound to this profile, including when a rebuild replaces its database.
-  /// A guest or a profile between close and replacement has no index.
-  Fts5Db? currentFts5Db() => _fts5Db;
+  final _rebuild = ValueNotifier<Future<void>?>(null);
+  var _indexReady = true;
+
+  /// A new future signals the start of a rebuild. A search can wait for
+  /// completion without confusing a temporary gap with a guest profile.
+  ValueListenable<Future<void>?> get searchRebuild => _rebuild;
+
+  /// Never expose a closed or partially populated index to a search.
+  Fts5Db? currentFts5Db() => _indexReady ? _fts5Db : null;
 
   /// Backs up `agent.sqlite`, closes the registered [AgentDatabase], and
   /// removes the file together with its WAL, shared-memory and rollback
@@ -232,11 +239,28 @@ class Maintenance {
   }
 
   Future<void> recreateFts5({void Function(double)? onProgress}) async {
+    final previous = _fts5Db;
+    if (previous == null || _rebuild.value != null) {
+      throw StateError('No search index available for rebuild');
+    }
+    final done = Completer<void>();
+    _indexReady = false;
+    _rebuild.value = done.future;
+    try {
+      await _replaceAndPopulate(previous, onProgress);
+      _indexReady = true;
+    } finally {
+      _rebuild.value = null;
+      done.complete();
+    }
+  }
+
+  Future<void> _replaceAndPopulate(
+    Fts5Db previous,
+    void Function(double)? onProgress,
+  ) async {
     // Close before unlinking: a file removed under an open connection keeps
     // being written by that connection until restart.
-    final previous = _fts5Db;
-    if (previous == null) throw StateError('No search index to rebuild');
-    _fts5Db = null;
     await previous.close();
     try {
       await deleteFts5Db();

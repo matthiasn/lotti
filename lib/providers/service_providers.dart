@@ -32,6 +32,12 @@ final journalDbProvider = Provider<JournalDb>(
   name: 'journalDbProvider',
 );
 
+/// An active maintenance rebuild. Hosts without maintenance never wait.
+final fts5RebuildProvider = Provider<Future<void>?>(
+  (ref) => null,
+  name: 'fts5RebuildProvider',
+);
+
 /// Resolves this profile's current index at the point of use. Maintenance
 /// replaces it during a rebuild. A guest profile has no index.
 final fts5DbProvider = Provider<Fts5Db? Function()>(

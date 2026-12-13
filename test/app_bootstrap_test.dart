@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -83,6 +84,7 @@ import 'package:lotti/services/vector_clock_keys.dart';
 import 'package:lotti/services/vector_clock_service.dart';
 import 'package:lotti/services/window_service.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as p;
 
 import 'features/github/in_memory_keychain.dart';
@@ -807,6 +809,20 @@ void main() {
       addTearDown(container.dispose);
       return container;
     }
+
+    test('search consumers observe rebuild start and completion', () {
+      final rebuild = ValueNotifier<Future<void>?>(null);
+      addTearDown(rebuild.dispose);
+      when(() => getIt<Maintenance>().searchRebuild).thenReturn(rebuild);
+      final scope = containerFor(realContext());
+      expect(scope.read(fts5RebuildProvider), isNull);
+      final done = Completer<void>();
+      rebuild.value = done.future;
+      expect(scope.read(fts5RebuildProvider), same(done.future));
+      done.complete();
+      rebuild.value = null;
+      expect(scope.read(fts5RebuildProvider), isNull);
+    });
 
     test('registers the day_agent wake runner', () {
       // Without this the shared wake executor finds no runner for the kind and

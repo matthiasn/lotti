@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_page_state.dart';
@@ -127,6 +129,39 @@ void main() {
     await countsFor(const JournalPageState(), repo);
 
     expect(repo.restrictions, [null]);
+  });
+
+  test('a search waits for the rebuilt index before counting', () async {
+    final repo = _RecordingRepo(overdue: 0, dueToday: 1);
+    final done = Completer<void>();
+    final replacement = MockFts5Db();
+    when(() => anyMatchHits(replacement, 'alpha')).thenAnswer(
+      (_) async => [taskHit('match')],
+    );
+    final container = ProviderContainer(
+      overrides: withServiceOverrides([
+        fts5RebuildProvider.overrideWithValue(done.future),
+        fts5DbProvider.overrideWithValue(
+          () => done.isCompleted ? replacement : null,
+        ),
+        journalPageControllerProvider(true).overrideWith(
+          () =>
+              FakeJournalPageController(const JournalPageState(match: 'alpha')),
+        ),
+        savedTaskFilterCountRepositoryProvider.overrideWithValue(repo),
+      ]),
+    );
+    addTearDown(container.dispose);
+    final sub = container.listen(taskDueViewCountsProvider, (_, _) {});
+    addTearDown(sub.close);
+    final counts = container.read(taskDueViewCountsProvider.future);
+    await container.pump();
+    expect(repo.restrictions, isEmpty);
+    done.complete();
+    await counts;
+    expect(repo.restrictions, [
+      {'match'},
+    ]);
   });
 
   test('a full-text search restricts both counts to its matches', () async {

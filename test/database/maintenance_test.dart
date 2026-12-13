@@ -552,11 +552,19 @@ void main() {
         final progress = <double>[];
         final readIndex = maintenance.currentFts5Db;
         expect(readIndex(), same(initialFts5));
-        final rebuilding = maintenance.recreateFts5(onProgress: progress.add);
+        final rebuilding = maintenance.recreateFts5(
+          onProgress: (value) {
+            expect(readIndex(), isNull, reason: 'catch-up has not completed');
+            progress.add(value);
+          },
+        );
         expect(readIndex(), isNull);
+        final ready = maintenance.searchRebuild.value!;
         await expectLater(maintenance.recreateFts5(), throwsStateError);
-        await rebuilding;
+        await ready;
+        expect(maintenance.searchRebuild.value, isNull);
         expect(readIndex(), same(getIt<Fts5Db>()));
+        await rebuilding;
 
         final newFtsDb = getIt<Fts5Db>();
         expect(newFtsDb, isNot(same(initialFts5)));

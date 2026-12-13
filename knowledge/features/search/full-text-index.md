@@ -5,8 +5,8 @@ description: The FTS5 index of the journal's text — what each entity contribut
 resource: ../../../lib/database/fts5_db.dart
 tags: [search, fts5, full-text, persistence, indexing]
 status: draft
-generated: { by: claude-code/opus-5.5, at: 2026-10-29T18:00:00Z }
-stale_after: 2027-04-29
+generated: { by: codex/gpt-6, at: 2026-12-13T00:54:00Z }
+stale_after: 2027-05-28
 sources:
   - id: maintenance
     resource: ../../../lib/database/maintenance.dart
@@ -139,11 +139,16 @@ batches. Live changes are indexed meanwhile, through the same queue.
 The maintenance sheet's rebuild (`Maintenance.recreateFts5`) deletes the file,
 opens a fresh index and runs the same `catchUp`, reporting its progress.
 The profile binds `fts5DbProvider` to `Maintenance.currentFts5Db`. It returns
-null while the old database closes and the file is replaced, then returns the
-new index before catch-up starts. Task creation resolves it when indexing the
-title, command and due-date searches when querying, and the front agent when
-building a turn's corpus matcher. A reader stays bound to its original profile
-even if another profile becomes active.
+null from the start of the rebuild until catch-up succeeds. A failed rebuild
+leaves matching unavailable and can be retried. Task creation resolves the
+index when indexing the title, command search when querying, and the front
+agent when building a turn's corpus matcher. Each reader stays bound to its
+original profile even if another profile becomes active.
+
+The due counts watch `fts5RebuildProvider` for full-text queries. It signals
+the start and end of maintenance so counts wait for catch-up and recompute
+on completion. This keeps the search restriction in effect during a rebuild
+without making a guest wait for an index it never had.
 
 # From what was typed to a match
 
