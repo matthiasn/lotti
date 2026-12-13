@@ -345,9 +345,10 @@ flowchart TD
     COMPACT --> FACTS[GoalFactsRenderer\nJSON fence: language, goal, charter, evaluation,\nreporting, ads, personaTone,\nrecent dialogue + userVoice, new\ncheck-ins marked sinceLastReport\ntarget ≤6k tokens, never transcripts]
     FACTS --> INPUT{Existing chat turn?}
     INPUT -- yes --> CONV[one bounded conversation\nexplicit setup, Settings fallback,\ntemperature 0, 10-tool contract]
-    INPUT -- no --> HEAD{Spec still valid inside\nthe input transaction?}
-    HEAD -- no --> DONE
-    HEAD -- yes --> SAVE[Save FACTS payload and system message together]
+    INPUT -- no --> INPUT_HEAD{Spec still valid inside\nthe input transaction?}
+    INPUT_HEAD -- no --> DONE
+    INPUT_HEAD -- yes --> SAVE[Save FACTS payload and system message together]
+    SAVE -- "write or outbox failure\non a consumed escalation" --> RETRY[Re-arm the escalation]
     SAVE --> CONV
     CONV --> OUT[one transaction:\nreport+head, goalNudge writes,\nobservations, revision ChangeSet,\nvisible reply_to_user carrier]
     OUT --> REWORD[AgentAlertCopy.restate — after the txn,\nonly for a banner this wake created:\nthe armed alert in the banner's words,\nopt-in, ADR 0074]
@@ -360,7 +361,9 @@ For non-chat wakes, `_persistFacts` reads the head inside the transaction
 that saves the prompt. The output transaction repeats the same check after
 inference. A missing head stops all writes in either transaction. An active
 version must still be the head. A delayed escalation can record history for
-the superseded version that armed it while the goal still exists.
+the superseded version that armed it while the goal still exists. A rejected
+head check ends the wake successfully. A failed FACTS transaction or deferred
+outbox flush re-arms a consumed escalation before any conversation starts.
 
 Goal workflow execution and model summaries share `ProfileResolver.resolveStandalone`:
 typed setup, legacy agent profile, then the device's Settings default. The

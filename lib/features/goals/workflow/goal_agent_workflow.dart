@@ -471,18 +471,6 @@ class GoalAgentWorkflow with AgentErrorLogging {
       userRequestedAd: userRequestedAd,
     );
 
-    if (pendingUserMessage == null) {
-      final saved = await _persistFacts(
-        version: version,
-        agentId: agentId,
-        threadId: threadId,
-        runKey: runKey,
-        text: factsBlock,
-        now: now,
-      );
-      if (!saved) return const WakeResult(success: true);
-    }
-
     final strategy = _goalStrategy(
       agentId: agentId,
       threadId: threadId,
@@ -521,18 +509,31 @@ class GoalAgentWorkflow with AgentErrorLogging {
     );
     final recordConsumption = canRecordAgentConsumption;
     var outputsCommitted = false;
-    // Created immediately before the guarded region so `finally` can always
-    // delete it — the repository's conversation map lives as long as the app.
-    final conversationId = _conversationRepository.createConversation(
-      systemMessage: composeAgentSystemPrompt(
-        scaffold: goalAgentSystemPrompt,
-        version: null,
-        soulVersion: null,
-      ),
-      maxTurns: agentIdentity.config.maxTurnsPerWake,
-    );
-
+    String? conversationId;
     try {
+      // The scheduler already consumed the escalation. A failed FACTS
+      // write or outbox flush must reach the same recovery as inference.
+      if (pendingUserMessage == null) {
+        final saved = await _persistFacts(
+          version: version,
+          agentId: agentId,
+          threadId: threadId,
+          runKey: runKey,
+          text: factsBlock,
+          now: now,
+        );
+        if (!saved) return const WakeResult(success: true);
+      }
+
+      conversationId = _conversationRepository.createConversation(
+        systemMessage: composeAgentSystemPrompt(
+          scaffold: goalAgentSystemPrompt,
+          version: null,
+          soulVersion: null,
+        ),
+        maxTurns: agentIdentity.config.maxTurnsPerWake,
+      );
+
       var usage = await _conversationRepository.sendMessage(
         conversationId: conversationId,
         message: factsBlock,
@@ -791,7 +792,9 @@ class GoalAgentWorkflow with AgentErrorLogging {
       return WakeResult.failed(kind: 'Goal Phase B', error: error);
     } finally {
       // A wake's transcript and FACTS block must not outlive it.
-      _conversationRepository.deleteConversation(conversationId);
+      if (conversationId != null) {
+        _conversationRepository.deleteConversation(conversationId);
+      }
     }
   }
 
