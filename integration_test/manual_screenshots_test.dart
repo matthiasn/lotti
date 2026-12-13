@@ -350,6 +350,10 @@ List<Override> _providerOverrides(_InMemoryFullAppHarness harness) {
         ),
       ),
     ),
+    entitiesCacheServiceProvider.overrideWithValue(
+      harness.entitiesCacheService,
+    ),
+    fts5DbProvider.overrideWithValue(harness.maintenance.currentFts5Db),
     journalDbProvider.overrideWithValue(harness.journalDb),
     loggingServiceProvider.overrideWithValue(harness.loggingService),
     loginStateStreamProvider.overrideWith(

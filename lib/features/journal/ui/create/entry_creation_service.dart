@@ -78,26 +78,28 @@ class EntryCreationService {
   /// the task page opens without waiting on it. Reading the agent service
   /// through this service's own [Ref] rather than a widget's lets a caller
   /// that the navigation unmounts — the entry action bar — await this safely.
+  /// If the whole profile goes away during the write, return its result
+  /// without assigning an agent or opening the task in the new profile.
   Future<Task?> createTaskAndOpen({
     String? linkedId,
     String? categoryId,
   }) async {
-    final task = await create_entry.createTask(
-      domainLogger: _domainLogger,
-      linkedId: linkedId,
-      categoryId: categoryId,
+    final ref = _ref;
+    if (ref == null) return null;
+    final task = await ref
+        .read(create_entry.taskCreatorProvider)
+        .createTask(
+          linkedId: linkedId,
+          categoryId: categoryId,
+        );
+    if (task == null || !ref.mounted) return task;
+    unawaited(
+      create_entry.autoAssignCategoryAgentWith(
+        ref.read(taskAgentServiceProvider),
+        task,
+        domainLogger: _domainLogger,
+      ),
     );
-    if (task == null) return null;
-    final agentService = _ref?.read(taskAgentServiceProvider);
-    if (agentService != null) {
-      unawaited(
-        create_entry.autoAssignCategoryAgentWith(
-          agentService,
-          task,
-          domainLogger: _domainLogger,
-        ),
-      );
-    }
     beamToNamed('/tasks/${task.meta.id}');
     return task;
   }

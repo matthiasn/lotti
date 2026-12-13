@@ -104,6 +104,7 @@ import 'package:lotti/features/whats_new/state/whats_new_controller.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/logic/repositories/project_repository.dart';
 import 'package:lotti/providers/manual_language_controller.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/dev_logger.dart';
@@ -1389,6 +1390,7 @@ void main() {
   });
 
   setUpAll(() {
+    registerAllFallbackValues();
     // The AI provider FTUE path stubs AiConfigRepository.getConfigsByType,
     // whose argument is an AiConfigType — mocktail needs a fallback for `any()`.
     registerFallbackValue(AiConfigType.inferenceProvider);
@@ -7111,6 +7113,17 @@ void main() {
       addTearDown(tearDownTestGetIt);
 
       final resolvedLinkedIds = <String?>[];
+      final persistence = MockPersistenceLogic();
+      when(
+        () => persistence.createTaskEntry(
+          data: any(named: 'data'),
+          entryText: any(named: 'entryText'),
+          linkedId: any(named: 'linkedId'),
+        ),
+      ).thenAnswer((call) async {
+        resolvedLinkedIds.add(call.namedArguments[#linkedId] as String?);
+        return null;
+      });
       var shouldFailScreenshot = false;
       Future<Object?> recordCreation({String? linkedId}) async {
         resolvedLinkedIds.add(linkedId);
@@ -7133,9 +7146,12 @@ void main() {
           userActivityService: userActivityService,
           linkedIdResolver: () async => 'linked-entry',
           createTextEntryAction: recordCreation,
-          createTaskAction: recordCreation,
           captureScreenshotAction: captureScreenshot,
         ),
+        extraOverrides: [
+          persistenceLogicProvider.overrideWithValue(persistence),
+          projectRepositoryProvider.overrideWithValue(MockProjectRepository()),
+        ],
       );
 
       final commandContext = tester.element(find.byType(ZoomWrapper));
@@ -7279,7 +7295,7 @@ void main() {
           navService: mockNavService,
           userActivityService: userActivityService,
         ),
-        extraOverrides: [fts5DbProvider.overrideWithValue(fts)],
+        extraOverrides: [fts5DbProvider.overrideWithValue(() => fts)],
       );
       final commandContext = tester.element(find.byType(ZoomWrapper));
       unawaited(

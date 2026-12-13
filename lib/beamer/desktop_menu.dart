@@ -8,7 +8,6 @@ import 'package:lotti/features/keyboard/domain/app_command_catalog.dart';
 import 'package:lotti/features/keyboard/domain/app_command_text.dart';
 import 'package:lotti/features/keyboard/ui/app_command_controller.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
-import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/nav_service.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -100,12 +99,12 @@ class DesktopMenuWrapper extends StatelessWidget {
             await createTextEntry(linkedId: linkedId);
           },
           AppCommandId.createTask => () async {
-            final domainLogger = ProviderScope.containerOf(
+            final creator = ProviderScope.containerOf(
               context,
               listen: false,
-            ).read(domainLoggerProvider);
+            ).read(taskCreatorProvider);
             final linkedId = await getIdFromSavedRoute();
-            await createTask(domainLogger: domainLogger, linkedId: linkedId);
+            await creator.createTask(linkedId: linkedId);
           },
           AppCommandId.captureScreenshot => () async {
             final linkedId = await getIdFromSavedRoute();

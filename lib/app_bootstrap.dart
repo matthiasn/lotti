@@ -12,7 +12,6 @@ import 'package:lotti/beamer/journal_detail_slots_wiring.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/database/agents/agent_database.dart';
 import 'package:lotti/database/database.dart';
-import 'package:lotti/database/fts5_db.dart';
 import 'package:lotti/database/history_db.dart';
 import 'package:lotti/database/maintenance.dart';
 import 'package:lotti/database/settings_db.dart';
@@ -26,12 +25,15 @@ import 'package:lotti/features/agents/workflow/prompt_log_wrap.dart';
 import 'package:lotti/features/ai/on_device_embedding/on_device_embedding_repository.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/repository/vector_search_repository.dart';
+import 'package:lotti/features/ai/services/skill_inference_runner.dart';
 import 'package:lotti/features/ai/speech/sherpa_installed_models_provider.dart';
 import 'package:lotti/features/ai/state/ai_action_interceptor.dart';
 import 'package:lotti/features/ai/state/paired_sync_nodes_provider.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/ai/state/pull_request_context_source_provider.dart';
 import 'package:lotti/features/ai/state/skill_entity_provider.dart';
+import 'package:lotti/features/ai_consumption/service/ai_attribution_identity_resolver.dart';
+import 'package:lotti/features/ai_consumption/service/ai_attribution_service.dart';
 import 'package:lotti/features/categories/state/category_scope_provider.dart';
 import 'package:lotti/features/daily_os_next/agents/prompt/day_prompt_log_wraps.dart';
 import 'package:lotti/features/daily_os_next/agents/state/daily_os_runtime_maintenance.dart';
@@ -297,8 +299,15 @@ Future<ProfileContext> bootstrapProfileServices(
 /// The feature wiring every profile shares comes from
 /// [appFeatureWiringOverrides].
 List<Override> buildProviderOverrides(ProfileContext context) {
+  final maintenance = getIt<Maintenance>();
   return [
     profileContextProvider.overrideWithValue(context),
+    if (getIt.isRegistered<AiAttributionService>() &&
+        getIt.isRegistered<AiAttributionIdentityResolver>())
+      skillAttributionProvider.overrideWithValue((
+        service: getIt<AiAttributionService>(),
+        identity: getIt<AiAttributionIdentityResolver>(),
+      )),
     if (context.capabilities.syncEnabled) ...[
       matrixServiceProvider.overrideWithValue(getIt<SyncService>()),
       // Sync gates leased project slots; the agent runtime declares the
@@ -310,12 +319,16 @@ List<Override> buildProviderOverrides(ProfileContext context) {
       agentSyncAttachmentProvider.overrideWithValue(
         SyncEventProcessorAgentAttachment(getIt<SyncEventProcessor>()),
       ),
-    maintenanceProvider.overrideWithValue(getIt<Maintenance>()),
+    maintenanceProvider.overrideWithValue(maintenance),
     journalDbProvider.overrideWithValue(getIt<JournalDb>()),
-    // A guest profile registers no full-text index.
-    fts5DbProvider.overrideWithValue(
-      getIt.isRegistered<Fts5Db>() ? getIt<Fts5Db>() : null,
-    ),
+    fts5DbProvider.overrideWithValue(maintenance.currentFts5Db),
+    fts5RebuildProvider.overrideWith((ref) {
+      final rebuild = maintenance.searchRebuild;
+      void refresh() => ref.invalidateSelf();
+      rebuild.addListener(refresh);
+      ref.onDispose(() => rebuild.removeListener(refresh));
+      return rebuild.value;
+    }),
     // Absent when the embedding store failed to open.
     onDeviceEmbeddingRepositoryProvider.overrideWithValue(
       getIt.isRegistered<OnDeviceEmbeddingRepository>()

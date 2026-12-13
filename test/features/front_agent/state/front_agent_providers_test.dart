@@ -484,7 +484,7 @@ void main() {
           aiConfigRepositoryProvider.overrideWithValue(aiConfigRepository),
           domainLoggerProvider.overrideWithValue(MockDomainLogger()),
           journalDbProvider.overrideWithValue(MockJournalDb()),
-          fts5DbProvider.overrideWithValue(null),
+          fts5DbProvider.overrideWithValue(() => null),
           agentSyncServiceProvider.overrideWithValue(MockAgentSyncService()),
           agentServiceProvider.overrideWithValue(MockAgentService()),
           wakeOrchestratorProvider.overrideWithValue(MockWakeOrchestrator()),
@@ -520,7 +520,7 @@ void main() {
       // A host without a full-text index gives the builder no corpus
       // matcher; its weeks start where the device region starts them.
       final builder = wired.read(frontRoutingIndexBuilderProvider);
-      expect(builder.fts5Db, isNull);
+      expect(builder.fts5Db!(), isNull);
       expect(await builder.firstDayOfWeekIndex!(), 0);
       // Pull request counts are the user's own: the login the token was
       // checked against.

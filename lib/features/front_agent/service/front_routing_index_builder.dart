@@ -69,9 +69,9 @@ class FrontRoutingIndexBuilder {
   final JournalDb journalDb;
   final AgentRepository agentRepository;
 
-  /// Null when no full-text index is wired; `match_to_corpus` is then
-  /// unavailable for the turn.
-  final Fts5Db? fts5Db;
+  /// Resolve the profile's latest index for each turn. Without one,
+  /// `match_to_corpus` is unavailable.
+  final Fts5Db? Function()? fts5Db;
 
   /// The device region's first weekday (`0 = Sunday` … `6 = Saturday`) that
   /// `this_week` starts on; Monday when null.
@@ -141,7 +141,7 @@ class FrontRoutingIndexBuilder {
   Future<List<FrontIndexRow>> Function(String phrase)? corpusMatcher(
     FrontRoutingScope scope,
   ) {
-    final fts = fts5Db;
+    final fts = fts5Db?.call();
     if (fts == null) return null;
     return (phrase) async {
       final matches = await matchOpenTasksByPhrase(

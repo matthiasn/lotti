@@ -550,13 +550,13 @@ Future<void> _createNewLinkedTask(
   // Read before any await: the typed link must still land if the user leaves
   // the task while the new one is being created.
   final persistence = ref.read(persistenceLogicProvider);
-  final domainLogger = ref.read(domainLoggerProvider);
 
-  final newTask = await createTask(
-    domainLogger: domainLogger,
-    linkedId: taskId,
-    categoryId: categoryId,
-  );
+  final newTask = await ref
+      .read(taskCreatorProvider)
+      .createTask(
+        linkedId: taskId,
+        categoryId: categoryId,
+      );
 
   if (newTask != null && selection.type != EntryLinkType.basic) {
     // createTask always makes a BasicLink; swap it for the chosen

@@ -178,13 +178,14 @@ final personCaptureFilerProvider = Provider<PersonCaptureFiler>(
         }) async {
           final logger = ref.read(domainLoggerProvider);
           final agentService = ref.read(taskAgentServiceProvider);
-          final task = await createTask(
-            domainLogger: logger,
-            title: title,
-            due: due,
-            categoryId: categoryId,
-            inheritContextFrom: inheritContextFrom,
-          );
+          final task = await ref
+              .read(taskCreatorProvider)
+              .createTask(
+                title: title,
+                due: due,
+                categoryId: categoryId,
+                inheritContextFrom: inheritContextFrom,
+              );
           // The follow-up every other create path performs, so a task filed
           // from a capture is not the one left without its category's agent.
           if (task != null) {

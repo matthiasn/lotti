@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,6 +20,7 @@ import 'package:lotti/logic/repositories/checklist_repository.dart';
 import 'package:lotti/logic/repositories/project_repository.dart';
 import 'package:lotti/logic/services/geolocation_service.dart';
 import 'package:lotti/logic/services/metadata_service.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/services/entities_cache_service.dart';
@@ -32,6 +34,7 @@ import 'package:path_provider/path_provider.dart';
 
 import '../../../helpers/entity_factories.dart';
 import '../../../helpers/fallbacks.dart';
+import '../../../helpers/fts5_stubs.dart';
 import '../../../helpers/path_provider.dart';
 import '../../../helpers/service_overrides.dart';
 import '../../../mocks/mocks.dart';
@@ -69,8 +72,55 @@ class _RejectingTaskCleanupPersistenceLogic extends PersistenceLogic {
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
   setFakeDocumentsPath();
-  registerFallbackValue(fallbackJournalEntity);
-  registerFallbackValue(fallbackSyncMessage);
+  setUpAll(registerAllFallbackValues);
+
+  test(
+    'a pending write keeps the original profile index across replacement',
+    () async {
+      final pending = Completer<Task?>();
+      final first = TestTaskFactory.create(id: 'first');
+      final second = TestTaskFactory.create(id: 'second');
+      final oldIndex = MockFts5Db();
+      final newIndex = MockFts5Db();
+      ProviderContainer profile(MockFts5Db index, Future<Task?> result) {
+        stubFts5Db(index);
+        final persistence = MockPersistenceLogic();
+        when(
+          () => persistence.createTaskEntry(
+            data: any(named: 'data'),
+            entryText: any(named: 'entryText'),
+          ),
+        ).thenAnswer((_) => result);
+        return ProviderContainer(
+          overrides: [
+            journalDbProvider.overrideWithValue(MockJournalDb()),
+            persistenceLogicProvider.overrideWithValue(persistence),
+            projectRepositoryProvider.overrideWithValue(
+              MockProjectRepository(),
+            ),
+            fts5DbProvider.overrideWithValue(() => index),
+            domainLoggerProvider.overrideWithValue(MockDomainLogger()),
+          ],
+        );
+      }
+
+      final old = profile(oldIndex, pending.future);
+      final write = old.read(taskCreatorProvider).createTask(title: 'First');
+      old.dispose();
+      final current = profile(newIndex, Future.syncValue(second));
+      addTearDown(current.dispose);
+      expect(
+        await current.read(taskCreatorProvider).createTask(title: 'Second'),
+        same(second),
+      );
+      pending.complete(first);
+      expect(await write, same(first));
+      verify(() => oldIndex.indexEntities([first])).called(1);
+      verify(() => newIndex.indexEntities([second])).called(1);
+      verifyNoMoreInteractions(oldIndex);
+      verifyNoMoreInteractions(newIndex);
+    },
+  );
 
   final mockNotificationService = MockNotificationService();
   final mockUpdateNotifications = MockUpdateNotifications();
@@ -90,6 +140,27 @@ void main() {
     late SettingsDb settingsDb;
     late JournalDb journalDb;
     late MockDomainLogger logger;
+    late TaskCreator creator;
+
+    TaskCreator buildCreator({
+      ProjectRepository? projects,
+      PersistenceLogic? persistence,
+    }) {
+      final scope = ProviderContainer(
+        overrides: withServiceOverrides([
+          domainLoggerProvider.overrideWithValue(logger),
+          entitiesCacheServiceProvider.overrideWithValue(
+            getIt<EntitiesCacheService>(),
+          ),
+          if (projects != null)
+            projectRepositoryProvider.overrideWithValue(projects),
+          if (persistence != null)
+            persistenceLogicProvider.overrideWithValue(persistence),
+        ]),
+      );
+      addTearDown(scope.dispose);
+      return scope.read(taskCreatorProvider);
+    }
 
     // Per-test fresh databases + GetIt registrations: no state accumulates
     // across tests, so no test can depend on entries created by another.
@@ -147,6 +218,7 @@ void main() {
             ..registerSingleton<PersistenceLogic>(buildPersistenceLogic());
         },
       );
+      creator = buildCreator();
     });
 
     tearDown(() async {
@@ -160,6 +232,22 @@ void main() {
       await journalDb.close();
       await settingsDb.close();
     });
+
+    test(
+      'an existing creator indexes into the rebuilt search database',
+      () async {
+        final replacement = MockFts5Db();
+        stubFts5Db(replacement);
+        await getIt.unregister<Fts5Db>();
+        getIt.registerSingleton<Fts5Db>(replacement);
+
+        final task = await creator.createTask(title: 'After rebuild');
+
+        expect(task, isNotNull);
+        verify(() => replacement.indexEntities([task!])).called(1);
+        verifyNever(() => mockFts5Db.indexEntities(any()));
+      },
+    );
 
     test('createTextEntry creates and stores a text entry', () async {
       // Create text entry without linkedId
@@ -204,7 +292,7 @@ void main() {
     });
 
     test('createTask creates and stores a task', () async {
-      final task = await createTask(domainLogger: logger);
+      final task = await creator.createTask();
 
       expect(task, isNotNull);
       expect(task, isA<Task>());
@@ -227,8 +315,7 @@ void main() {
         // The link picker creates from a search miss, where the query the user
         // typed already is the title. Applying it after the write would leave
         // the task briefly nameless in every list that reads it.
-        final task = await createTask(
-          domainLogger: logger,
+        final task = await creator.createTask(
           title: 'Write the migration guide',
         );
 
@@ -245,8 +332,7 @@ void main() {
       'createTask inherits privacy from a link-free context and indexes the '
       'title',
       () async {
-        final parent = await createTask(
-          domainLogger: logger,
+        final parent = await creator.createTask(
           title: 'Private parent',
         );
         await getIt<PersistenceLogic>().updateJournalEntity(
@@ -254,8 +340,7 @@ void main() {
           parent.meta.copyWith(private: true),
         );
 
-        final child = await createTask(
-          domainLogger: logger,
+        final child = await creator.createTask(
           title: 'Child of a private task',
           inheritContextFrom: parent.meta.id,
         );
@@ -294,8 +379,7 @@ void main() {
       );
       await getIt<PersistenceLogic>().createDbEntity(project);
 
-      final task = await createTask(
-        domainLogger: logger,
+      final task = await creator.createTask(
         projectId: projectId,
         labelIds: labelIds,
         status: 'IN PROGRESS',
@@ -332,8 +416,7 @@ void main() {
         final before = await journalDb.select(journalDb.journal).get();
 
         expect(
-          await createTask(
-            domainLogger: logger,
+          await creator.createTask(
             projectId: 'project',
             linkedId: 'parent',
           ),
@@ -358,8 +441,7 @@ void main() {
           parent.copyWith(meta: parent.meta.copyWith(private: privacy)),
         );
 
-        final task = await createTask(
-          domainLogger: logger,
+        final task = await creator.createTask(
           projectId: 'project',
           linkedId: 'parent',
         );
@@ -383,7 +465,7 @@ void main() {
         project.copyWith(meta: project.meta.copyWith(private: true)),
       );
 
-      final task = await createTask(domainLogger: logger, projectId: projectId);
+      final task = await creator.createTask(projectId: projectId);
 
       expect(task, isNotNull);
       final persisted = await journalDb.journalEntityById(task!.meta.id);
@@ -398,7 +480,7 @@ void main() {
       'createTask rejects unresolved explicit projects before writing',
       () async {
         final projectRepository = MockProjectRepository();
-        getIt.registerSingleton<ProjectRepository>(projectRepository);
+        creator = buildCreator(projects: projectRepository);
         const missingProjectId = 'missing-project';
         const failingProjectId = 'failing-project';
         when(
@@ -410,7 +492,7 @@ void main() {
 
         for (final projectId in [missingProjectId, failingProjectId]) {
           expect(
-            await createTask(domainLogger: logger, projectId: projectId),
+            await creator.createTask(projectId: projectId),
             isNull,
             reason: '$projectId must abort task creation',
           );
@@ -454,7 +536,7 @@ void main() {
           id: projectId,
           categoryId: projectCategoryId,
         );
-        getIt.registerSingleton<ProjectRepository>(projectRepository);
+        creator = buildCreator(projects: projectRepository);
         when(
           () => projectRepository.getProjectById(projectId),
         ).thenAnswer((_) async => project);
@@ -465,8 +547,7 @@ void main() {
           ),
         ).thenAnswer((_) async => true);
 
-        final task = await createTask(
-          domainLogger: logger,
+        final task = await creator.createTask(
           projectId: projectId,
           categoryId: 'conflicting-filter-category',
         );
@@ -486,7 +567,7 @@ void main() {
       'createTask surfaces rejected and throwing explicit project links',
       () async {
         final projectRepository = MockProjectRepository();
-        getIt.registerSingleton<ProjectRepository>(projectRepository);
+        creator = buildCreator(projects: projectRepository);
         final scenarios = <({String projectId, bool throws})>[
           (projectId: 'rejected-project', throws: false),
           (projectId: 'throwing-project', throws: true),
@@ -514,8 +595,7 @@ void main() {
           });
 
           expect(
-            await createTask(
-              domainLogger: logger,
+            await creator.createTask(
               projectId: scenario.projectId,
             ),
             isNull,
@@ -569,10 +649,9 @@ void main() {
           id: projectId,
           categoryId: 'project-category',
         );
-        getIt.registerSingleton<ProjectRepository>(projectRepository);
-        await getIt.unregister<PersistenceLogic>();
-        getIt.registerSingleton<PersistenceLogic>(
-          _RejectingTaskCleanupPersistenceLogic(),
+        creator = buildCreator(
+          projects: projectRepository,
+          persistence: _RejectingTaskCleanupPersistenceLogic(),
         );
         when(
           () => projectRepository.getProjectById(projectId),
@@ -589,7 +668,7 @@ void main() {
         });
 
         await expectLater(
-          createTask(domainLogger: logger, projectId: projectId),
+          creator.createTask(projectId: projectId),
           throwsA(
             isA<StateError>().having(
               (error) => error.message,
@@ -617,10 +696,11 @@ void main() {
           id: projectId,
           categoryId: 'project-category',
         );
-        getIt.registerSingleton<ProjectRepository>(projectRepository);
-        await getIt.unregister<PersistenceLogic>();
-        getIt.registerSingleton<PersistenceLogic>(
-          _RejectingTaskCleanupPersistenceLogic(commitBeforeFailure: true),
+        creator = buildCreator(
+          projects: projectRepository,
+          persistence: _RejectingTaskCleanupPersistenceLogic(
+            commitBeforeFailure: true,
+          ),
         );
         when(
           () => projectRepository.getProjectById(projectId),
@@ -637,7 +717,7 @@ void main() {
         });
 
         expect(
-          await createTask(domainLogger: logger, projectId: projectId),
+          await creator.createTask(projectId: projectId),
           isNull,
         );
 
@@ -655,8 +735,7 @@ void main() {
       final parent = await createTextEntry();
       expect(parent, isNotNull);
 
-      final task = await createTask(
-        domainLogger: logger,
+      final task = await creator.createTask(
         linkedId: parent!.meta.id,
         categoryId: testCategoryId,
       );
@@ -684,8 +763,7 @@ void main() {
               })
             >{
               'createTextEntry': createTextEntry,
-              'createTask': ({linkedId, categoryId}) => createTask(
-                domainLogger: logger,
+              'createTask': ({linkedId, categoryId}) => creator.createTask(
                 linkedId: linkedId,
                 categoryId: categoryId,
               ),
@@ -752,8 +830,7 @@ void main() {
       when(() => mockCache.getCategoryById(testCategoryId)).thenReturn(null);
 
       // Create a parent task.
-      final parentTask = await createTask(
-        domainLogger: logger,
+      final parentTask = await creator.createTask(
         categoryId: testCategoryId,
       );
       expect(parentTask, isNotNull);
@@ -797,8 +874,7 @@ void main() {
       expect(linked, isTrue);
 
       // Create a follow-up task linked to the parent.
-      final followUp = await createTask(
-        domainLogger: logger,
+      final followUp = await creator.createTask(
         linkedId: parentTask.meta.id,
         categoryId: testCategoryId,
       );
@@ -811,7 +887,7 @@ void main() {
     });
 
     test('createTask without linked task does not assign project', () async {
-      final task = await createTask(domainLogger: logger);
+      final task = await creator.createTask();
       expect(task, isNotNull);
 
       final project = await getIt<JournalDb>().getProjectForTask(task!.meta.id);
@@ -858,7 +934,7 @@ void main() {
 
     test('createChecklist creates checklist for valid task', () async {
       // Create a task first
-      final task = await createTask(domainLogger: logger);
+      final task = await creator.createTask();
       expect(task, isNotNull);
 
       // Create ProviderContainer and get a real Ref for testing

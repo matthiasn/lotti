@@ -5,13 +5,17 @@ description: How the app starts, which singletons GetIt owns, and why registrati
 resource: ../../lib/get_it.dart
 tags: [architecture, startup, dependency-injection, get-it, riverpod]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-10-04T12:00:00Z }
-stale_after: 2027-01-11
+generated: { by: codex/gpt-6, at: 2026-12-13T00:54:00Z }
+stale_after: 2027-04-03
 sources:
+  - id: task-creator
+    resource: ../../lib/features/journal/create/create_entry.dart
+    title: Profile-scoped task creation
+    last_modified: 2026-12-13
   - id: app-bootstrap
     resource: ../../lib/app_bootstrap.dart
     title: Per-generation service registration
-    last_modified: 2026-09-05
+    last_modified: 2026-12-13
   - id: main
     resource: ../../lib/main.dart
     title: main() entry point
@@ -23,7 +27,7 @@ sources:
   - id: get-it-helpers
     resource: ../../lib/get_it_helpers.dart
     title: Late and optional service registration
-    last_modified: 2026-06-13
+    last_modified: 2026-12-13
   - id: getit-guard
     resource: ../../tool/di/getit_guard.dart
     title: Ratchet keeping getIt in the composition root
@@ -100,6 +104,26 @@ ProviderScope(
 );
 ```
 
+## Task creation across a profile switch
+
+`taskCreatorProvider` builds a `TaskCreator` for the current scope. It watches
+the journal database, persistence, category cache, project repository,
+[search index resolver](../features/search/full-text-index.md#rebuild) and
+logger. The menu, journal, project, relationship and task actions obtain the
+creator before writing. The profile owns those collaborators and their
+disposal. A guest without an index skips indexing.
+
+`buildPersistenceServices` captures the generation's `ProfileContext` and
+logger. Every lazy service lookup checks the context by identity. If teardown
+or a new boot intervened during an await, the old facade rejects the lookup
+before it can access the new database or outbox. Even reopening the same
+profile creates a different context. The original logger handles the failure.
+
+The journal's `EntryCreationService` checks that its scope is still mounted
+after persistence, before assigning the category agent or opening the task.
+The next profile gets its own creator and cannot receive the previous task's
+title in its search index.
+
 # Where getIt may be read
 
 GetIt is the composition root's tool: `lib/get_it.dart` with its parts
@@ -110,9 +134,8 @@ dependency that does not show in the constructor and that no `ProviderScope`
 override can reach. Widgets and controllers watch a provider; plain services take
 what they need as constructor arguments.
 
-The codebase does not meet that yet. Roughly nine hundred lookups and 170
-`getIt.isRegistered` checks sit outside the composition root, most of the latter
-being test seams ("use the logger if one is wired"). `tool/di/validate.dart`
+The remaining lookups and `getIt.isRegistered` checks outside the composition
+root are listed in the baseline. `tool/di/validate.dart`
 ratchets both counts per file against `tool/di/baseline.json`. It counts on the
 Dart token stream, so a lookup mentioned in a comment or a string literal never
 counts. CI runs it in the

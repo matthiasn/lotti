@@ -32,9 +32,15 @@ final journalDbProvider = Provider<JournalDb>(
   name: 'journalDbProvider',
 );
 
-/// Provides the shared full-text index, or null on a host without one (a
-/// guest profile, a bare test). Must be overridden in [ProviderScope].
-final fts5DbProvider = Provider<Fts5Db?>(
+/// An active maintenance rebuild. Hosts without maintenance never wait.
+final fts5RebuildProvider = Provider<Future<void>?>(
+  (ref) => null,
+  name: 'fts5RebuildProvider',
+);
+
+/// Resolves this profile's current index at the point of use. Maintenance
+/// replaces it during a rebuild. A guest profile has no index.
+final fts5DbProvider = Provider<Fts5Db? Function()>(
   (ref) => throw UnimplementedError(
     'fts5DbProvider must be overridden before use.',
   ),

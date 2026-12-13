@@ -163,12 +163,13 @@ class _LinkTaskModalState extends ConsumerState<LinkTaskModal> {
     final domainLogger = ref.read(domainLoggerProvider);
     final deps = _captureCommitDeps();
 
-    final created = await createTask(
-      domainLogger: domainLogger,
-      title: title,
-      categoryId: entryState.value?.entry?.meta.categoryId,
-      inheritContextFrom: widget.currentTaskId,
-    );
+    final created = await ref
+        .read(taskCreatorProvider)
+        .createTask(
+          title: title,
+          categoryId: entryState.value?.entry?.meta.categoryId,
+          inheritContextFrom: widget.currentTaskId,
+        );
     if (created == null) return null;
 
     // Same follow-up the card's create flow performs, so a task created here

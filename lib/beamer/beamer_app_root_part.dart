@@ -23,7 +23,7 @@ class MyBeamerApp extends ConsumerStatefulWidget {
   final GlobalCommandLinkedIdResolver linkedIdResolver;
   final GlobalCommandCreationAction createTextEntryAction;
 
-  /// Null creates the task with [createTask], reporting to the app's logger.
+  /// Null creates the task with [TaskCreator.createTask], reporting to the app's logger.
   final GlobalCommandCreationAction? createTaskAction;
   final GlobalCommandCreationAction captureScreenshotAction;
 
@@ -220,7 +220,7 @@ class _MyBeamerAppState extends ConsumerState<MyBeamerApp> {
             modalContext,
             invocation.snapshot,
             jumpSearch: paletteJumpSearch(
-              fts5Db: () => ref.read(fts5DbProvider),
+              fts5Db: ref.read(fts5DbProvider),
               journalDb: ref.read(journalDbProvider),
               categoryIds: () {
                 final lockdown = ref.read(lockdownControllerProvider);
@@ -267,13 +267,10 @@ class _MyBeamerAppState extends ConsumerState<MyBeamerApp> {
       ),
       AppCommandId.createTask: AppCommandHandler(
         invoke: (_) async {
-          final linkedId = await widget.linkedIdResolver();
-          final createTaskAction = widget.createTaskAction;
-          if (createTaskAction != null) {
-            await createTaskAction(linkedId: linkedId);
-          } else {
-            await createTask(domainLogger: _logger, linkedId: linkedId);
-          }
+          final create =
+              widget.createTaskAction ??
+              ref.read(taskCreatorProvider).createTask;
+          await create(linkedId: await widget.linkedIdResolver());
         },
       ),
       AppCommandId.captureScreenshot: AppCommandHandler(

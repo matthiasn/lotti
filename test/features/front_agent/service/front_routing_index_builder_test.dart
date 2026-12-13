@@ -179,7 +179,7 @@ void main() {
   }) => FrontRoutingIndexBuilder(
     journalDb: journalDb,
     agentRepository: agentRepository,
-    fts5Db: withFts ? fts5Db : null,
+    fts5Db: withFts ? () => fts5Db : null,
     firstDayOfWeekIndex: firstDayOfWeekIndex,
     githubLogin: githubLogin,
   );
@@ -523,6 +523,9 @@ void main() {
     test(
       'matches open tasks inside the scope and attaches their reports',
       () async {
+        final existing = builder();
+        // Maintenance replaced the database between turns.
+        fts5Db = MockFts5Db();
         when(
           () => anyMatchIds(fts5Db, 'shed'),
         ).thenAnswer((_) async => ['t9', 'out']);
@@ -537,7 +540,7 @@ void main() {
           (_) async => {'t9': makeTestReport(oneLiner: 'Roof next.')},
         );
 
-        final matcher = builder().corpusMatcher(
+        final matcher = existing.corpusMatcher(
           const FrontRoutingScope(allowedCategoryIds: {'work'}),
         )!;
         final rows = await matcher('shed');

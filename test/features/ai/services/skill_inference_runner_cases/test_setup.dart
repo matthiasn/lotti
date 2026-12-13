@@ -14,12 +14,6 @@ void _stubLoggingExceptionFor(MockDomainLogger logger) {
   ).thenReturn(null);
 }
 
-AiInteractionCaptureTestBench _registerInteractionCapture() {
-  final bench = AiInteractionCaptureTestBench.create()..register();
-  addTearDown(bench.unregister);
-  return bench;
-}
-
 List<AiConsumptionEvent> _capturedEvents(
   AiInteractionCaptureTestBench bench,
 ) => verify(
@@ -52,8 +46,32 @@ class _SkillInferenceTestSetup {
   late MockPullRequestContextService mockPullRequestContext;
   late MockSpeechDictionaryRepository mockSpeechDictionaryRepository;
   late SkillInferenceRunner runner;
+  late MockUpdateNotifications notifications;
   late Directory tempDir;
   late ProviderContainer container;
+
+  AiInteractionCaptureTestBench _registerInteractionCapture() {
+    final bench = AiInteractionCaptureTestBench.create();
+    runner = _buildRunner((service: bench.service, identity: bench.identity));
+    return bench;
+  }
+
+  SkillInferenceRunner _buildRunner(SkillAttribution? attribution) =>
+      container.read(
+        Provider(
+          (ref) => SkillInferenceRunner(
+            ref: ref,
+            cloudRepository: mockCloudRepo,
+            aiInputRepository: mockAiInputRepo,
+            journalRepository: mockJournalRepo,
+            loggingService: mockLoggingService,
+            notifications: notifications,
+            attribution: attribution,
+            promptBuilderHelper: mockPromptBuilderHelper,
+            taskSummaryResolver: mockTaskSummaryResolver,
+          ),
+        ),
+      );
 
   final testSkill = AiConfig.skill(
     id: 'skill-transcribe',
@@ -313,6 +331,7 @@ class _SkillInferenceTestSetup {
     setUpAll(registerAllFallbackValues);
 
     setUp(() async {
+      notifications = MockUpdateNotifications();
       mockCloudRepo = MockCloudInferenceRepository();
       mockAiInputRepo = MockAiInputRepository();
       mockJournalRepo = MockJournalRepository();
@@ -345,23 +364,7 @@ class _SkillInferenceTestSetup {
         ]),
       );
 
-      // Capture a live Ref from a simple provider so we can pass it to the
-      // SkillInferenceRunner constructor (needed for status updates).
-      late final Ref capturedRef;
-      final refProvider = Provider<void>((ref) {
-        capturedRef = ref;
-      });
-      container.read(refProvider);
-
-      runner = SkillInferenceRunner(
-        ref: capturedRef,
-        cloudRepository: mockCloudRepo,
-        aiInputRepository: mockAiInputRepo,
-        journalRepository: mockJournalRepo,
-        loggingService: mockLoggingService,
-        promptBuilderHelper: mockPromptBuilderHelper,
-        taskSummaryResolver: mockTaskSummaryResolver,
-      );
+      runner = _buildRunner(null);
       // An entity no case stubbed does not exist; the cases stub theirs
       // after this, and the latest stub wins.
       when(

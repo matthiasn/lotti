@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -24,11 +25,13 @@ import 'package:lotti/features/agents/workflow/prompt_log_wrap.dart';
 import 'package:lotti/features/agents/workflow/prompt_record.dart';
 import 'package:lotti/features/ai/helpers/profile_automation_resolver.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
+import 'package:lotti/features/ai/services/skill_inference_runner.dart';
 import 'package:lotti/features/ai/speech/sherpa_installed_models_provider.dart';
 import 'package:lotti/features/ai/state/ai_action_interceptor.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/ai/state/pull_request_context_source_provider.dart';
 import 'package:lotti/features/ai_consumption/service/ai_attribution_identity_resolver.dart';
+import 'package:lotti/features/ai_consumption/service/ai_attribution_service.dart';
 import 'package:lotti/features/categories/state/category_scope_provider.dart';
 import 'package:lotti/features/daily_os_next/agents/state/daily_os_runtime_maintenance.dart';
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart';
@@ -81,6 +84,7 @@ import 'package:lotti/services/vector_clock_keys.dart';
 import 'package:lotti/services/vector_clock_service.dart';
 import 'package:lotti/services/window_service.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as p;
 
 import 'features/github/in_memory_keychain.dart';
@@ -256,6 +260,12 @@ void main() {
         expect(
           bridged.read(domainLoggerProvider),
           same(getIt<DomainLogger>()),
+        );
+        final attribution = bridged.read(skillAttributionProvider)!;
+        expect(attribution.service, same(getIt<AiAttributionService>()));
+        expect(
+          attribution.identity,
+          same(getIt<AiAttributionIdentityResolver>()),
         );
         // Category moves record themselves in this generation's settings.
         expect(bridged.read(settingsDbProvider), same(getIt<SettingsDb>()));
@@ -799,6 +809,20 @@ void main() {
       addTearDown(container.dispose);
       return container;
     }
+
+    test('search consumers observe rebuild start and completion', () {
+      final rebuild = ValueNotifier<Future<void>?>(null);
+      addTearDown(rebuild.dispose);
+      when(() => getIt<Maintenance>().searchRebuild).thenReturn(rebuild);
+      final scope = containerFor(realContext());
+      expect(scope.read(fts5RebuildProvider), isNull);
+      final done = Completer<void>();
+      rebuild.value = done.future;
+      expect(scope.read(fts5RebuildProvider), same(done.future));
+      done.complete();
+      rebuild.value = null;
+      expect(scope.read(fts5RebuildProvider), isNull);
+    });
 
     test('registers the day_agent wake runner', () {
       // Without this the shared wake executor finds no runner for the kind and

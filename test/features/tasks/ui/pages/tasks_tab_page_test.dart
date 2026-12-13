@@ -48,6 +48,7 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/logic/persistence_logic.dart';
+import 'package:lotti/logic/repositories/project_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart';
@@ -224,6 +225,7 @@ void main() {
 
   List<Override> pageOverrides() => withServiceOverrides([
     ...getItServiceOverrides(),
+    projectRepositoryProvider.overrideWithValue(MockProjectRepository()),
     journalPageScopeProvider.overrideWithValue(true),
     journalPageControllerProvider(true).overrideWith(() => fakeController),
     // The page asks the cache whether any category exists at all.
@@ -291,6 +293,7 @@ void main() {
       ),
       overrides: [
         ...getItServiceOverrides(),
+        projectRepositoryProvider.overrideWithValue(MockProjectRepository()),
         journalPageScopeProvider.overrideWithValue(true),
         journalPageControllerProvider(true).overrideWith(() => fakeController),
         taskAgentServiceProvider.overrideWithValue(MockTaskAgentService()),
@@ -830,6 +833,9 @@ void main() {
           mediaQueryData: desktopLayoutMediaQueryData,
           overrides: [
             ...getItServiceOverrides(),
+            projectRepositoryProvider.overrideWithValue(
+              MockProjectRepository(),
+            ),
             journalPageScopeProvider.overrideWithValue(true),
             journalPageControllerProvider(
               true,
