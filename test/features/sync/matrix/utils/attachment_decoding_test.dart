@@ -446,97 +446,91 @@ void main() {
       },
     );
 
-    test(
-      'no dedup when eventId is unavailable so a legacy/unidentified '
-      'event still downloads on its own',
-      () async {
-        // Historically some events have had empty ids (rare) or mocks
-        // that return null. In those cases we fall back to running each
-        // call independently rather than stacking them on a shared key.
-        var downloadCalls = 0;
-        final event = MockEvent();
-        when(() => event.eventId).thenReturn(const EventId(''));
-        when(() => event.downloadAndDecryptAttachment()).thenAnswer((_) async {
-          downloadCalls++;
-          return MatrixFile(
-            bytes: Uint8List.fromList([downloadCalls]),
-            name: 'f',
-          );
-        });
-
-        final first = downloadAttachmentWithTimeout(event);
-        final second = downloadAttachmentWithTimeout(event);
-        await Future.wait([first, second]);
-
-        expect(
-          downloadCalls,
-          2,
-          reason:
-              'empty eventId must skip the shared-future slot so the '
-              'caller retains independent retry semantics',
-        );
-      },
-    );
-
-    test(
-      'no dedup when eventId access throws so a pathological mock does '
-      'not poison the shared map',
-      () async {
-        var downloadCalls = 0;
-        final event = MockEvent();
-        when(() => event.eventId).thenThrow(StateError('no id'));
-        when(() => event.downloadAndDecryptAttachment()).thenAnswer((_) async {
-          downloadCalls++;
-          return MatrixFile(
-            bytes: Uint8List.fromList([downloadCalls]),
-            name: 'f',
-          );
-        });
-
-        await downloadAttachmentWithTimeout(event);
-        await downloadAttachmentWithTimeout(event);
-        expect(downloadCalls, 2);
-      },
-    );
-
-    test(
-      'maps a timeout into FileSystemException carrying the supplied '
-      'path for diagnostics',
-      () {
-        // Runs under fakeAsync so we advance the virtual clock past the
-        // configured timeout rather than awaiting a real Duration.
-        fakeAsync((async) {
+    for (final throwsOnAccess in [false, true]) {
+      test(
+        'concurrent downloads are independent when the id is ${throwsOnAccess ? 'unreadable' : 'empty'}',
+        () async {
           final event = MockEvent();
-          when(() => event.eventId).thenReturn(const EventId(r'$timeout-test'));
-          when(
-            () => event.downloadAndDecryptAttachment(),
-          ).thenAnswer((_) => Completer<MatrixFile>().future);
+          if (throwsOnAccess) {
+            when(() => event.eventId).thenThrow(StateError('no id'));
+          } else {
+            when(() => event.eventId).thenReturn(const EventId(''));
+          }
+          var calls = 0;
+          when(event.downloadAndDecryptAttachment).thenAnswer((_) async {
+            calls++;
+            return MatrixFile(bytes: Uint8List.fromList([calls]), name: 'file');
+          });
 
-          Object? caught;
-          unawaited(
-            downloadAttachmentWithTimeout(
-              event,
-              pathForError: '/entries/stuck.json',
-              timeout: const Duration(seconds: 30),
-            ).catchError((Object err) {
-              caught = err;
-              // Satisfy Future<MatrixFile> return type; the value is
-              // swallowed because we never await this future directly.
-              return MatrixFile(bytes: Uint8List(0), name: 'err');
-            }),
-          );
+          final results = await Future.wait([
+            downloadAttachmentWithTimeout(event),
+            downloadAttachmentWithTimeout(event),
+          ]);
 
-          // Advance past the timeout so `Future.timeout` fires
-          // deterministically without a real Timer.
-          async.elapse(const Duration(seconds: 31));
+          expect(calls, 2);
+          expect(results.map((file) => file.bytes.single), [1, 2]);
+        },
+      );
+    }
 
-          expect(caught, isA<FileSystemException>());
-          final err = caught! as FileSystemException;
-          expect(err.message, contains('timed out'));
-          expect(err.path, '/entries/stuck.json');
+    test('a timed-out caller leaves the SDK download available to a retry until it settles', () {
+      fakeAsync((async) {
+        final event = MockEvent();
+        when(() => event.eventId).thenReturn(const EventId(r'$timeout-test'));
+        final pending = Completer<MatrixFile>();
+        final original = MatrixFile(
+          bytes: Uint8List.fromList([1]),
+          name: 'old',
+        );
+        final fresh = MatrixFile(bytes: Uint8List.fromList([2]), name: 'fresh');
+        var calls = 0;
+        when(event.downloadAndDecryptAttachment).thenAnswer((_) async {
+          calls++;
+          if (calls == 1) return pending.future;
+          return fresh;
         });
-      },
-    );
+
+        Object? failure;
+        final results = <MatrixFile>[];
+        unawaited(
+          downloadAttachmentWithTimeout(
+            event,
+            pathForError: '/entries/stuck.json',
+            timeout: const Duration(seconds: 30),
+          ).then<void>(
+            results.add,
+            onError: (Object error) {
+              failure = error;
+            },
+          ),
+        );
+
+        async.elapse(const Duration(seconds: 29));
+        expect(failure, isNull);
+        expect(results, isEmpty);
+        async.elapse(const Duration(seconds: 1));
+        expect(
+          failure,
+          isA<FileSystemException>()
+              .having((e) => e.message, 'message', contains('timed out'))
+              .having((e) => e.path, 'path', '/entries/stuck.json'),
+        );
+
+        unawaited(downloadAttachmentWithTimeout(event).then(results.add));
+        async.flushMicrotasks();
+        expect(calls, 1);
+        expect(results, isEmpty);
+
+        pending.complete(original);
+        async.flushMicrotasks();
+        expect(results, [same(original)]);
+
+        unawaited(downloadAttachmentWithTimeout(event).then(results.add));
+        async.flushMicrotasks();
+        expect(calls, 2);
+        expect(results, [same(original), same(fresh)]);
+      });
+    });
   });
 
   group('wire-format constants', () {

@@ -5,7 +5,7 @@ description: The worker isolate sync runs in — what it owns, how the UI isolat
 resource: ../../../lib/features/sync/isolate
 tags: [sync, isolate, performance, jank, supervision]
 status: draft
-generated: { by: claude-code/fable-5.2, at: 2026-11-29T12:00:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-13T20:59:31Z }
 stale_after: 2027-01-29
 sources:
   - id: sync-service
@@ -75,7 +75,7 @@ sources:
   - id: stack
     resource: ../../../lib/features/sync/isolate/sync_isolate_stack.dart
     title: SyncIsolateStack — the Matrix stack composed in the worker
-    last_modified: 2026-11-29
+    last_modified: 2026-12-13
   - id: proxy
     resource: ../../../lib/features/sync/isolate/isolate_sync_service.dart
     title: IsolateSyncService — SyncService over the port
@@ -382,9 +382,11 @@ speaks, plus a few the worker needs from the UI side):
 2. **Events, worker → host**, unprompted — what the UI used to read off the
    client: login-state changes, room-id changes, every
    `SyncVerificationState` snapshot on its three streams, the stats, the
-   tables written, each attachment descriptor as ingestion records it (so
-   the UI isolate's `AttachmentIndex` mirror answers the apply step's
-   synchronous lookups and its `pathRecorded` subscribers), and log lines.
+   tables written, each attachment descriptor and log lines.
+   `SyncIsolateStack` forwards `descriptorRecorded` directly to the UI
+   isolate's `AttachmentIndex` mirror. Looking up a path at delivery time
+   could send the last descriptor twice and leave the mirror missing the
+   earlier event ID.
 3. **Requests, worker → host**, one reply each — the few UI-owned reads the
    stack makes, answered by host services over the same ports: the three
    settings keys (sync room id, the legacy last-read marker, the megolm

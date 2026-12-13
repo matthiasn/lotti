@@ -197,16 +197,30 @@ void main() {
       expect((events[4] as SyncIsolateStatsChanged).stats, snapshot);
     });
 
-    test('a descriptor the index records is reported for the mirror', () async {
-      index.recordDescriptor(descriptor);
-      await pumpEventQueue();
+    test(
+      'the mirror gets each generation at a reused path exactly once',
+      () async {
+        const newer = AttachmentDescriptor(
+          eventId: r'$newer',
+          roomId: '!room:example.org',
+          relativePath: 'images/a.jpg',
+          mimetype: 'image/jpeg',
+          declaredSize: 100,
+        );
 
-      expect(events, hasLength(1));
-      expect(
-        (events.single as SyncIsolateAttachmentRecorded).descriptor,
-        same(descriptor),
-      );
-    });
+        // The worker can index a whole batch before the port listener runs.
+        index
+          ..recordDescriptor(descriptor)
+          ..recordDescriptor(newer)
+          ..recordDescriptor(descriptor);
+        await pumpEventQueue();
+
+        expect(
+          events.cast<SyncIsolateAttachmentRecorded>().map((e) => e.descriptor),
+          [same(descriptor), same(newer)],
+        );
+      },
+    );
 
     test('the bridge reports starting and finishing', () {
       final started =

@@ -452,6 +452,14 @@ void main() {
             'info': {'size': 1234},
           }),
         )
+        // A second version can arrive before the first signal is delivered.
+        ..record(
+          event('ev-new', {
+            'relativePath': '/images/a.jpg',
+            'info': {'size': 25},
+          }),
+        )
+        ..record(event('ev1', {'relativePath': 'images/a.jpg'}))
         // No declared size, and a JSON payload, whose size is the gzip's.
         ..record(event('ev2', {'relativePath': '/images/b.jpg'}))
         ..record(
@@ -462,8 +470,11 @@ void main() {
         );
       await pumpEventQueue();
 
+      expect(index.find('images/a.jpg')?.eventId, 'ev-new');
+      expect(index.findByEventId('ev1')?.declaredSize, 1234);
       expect(seen, [
         (relativePath: '/images/a.jpg', declaredSize: 1234),
+        (relativePath: '/images/a.jpg', declaredSize: 25),
         (relativePath: '/images/b.jpg', declaredSize: null),
         (relativePath: '/text_entries/c.json', declaredSize: null),
       ]);

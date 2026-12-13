@@ -5,7 +5,7 @@ description: The Drift-backed inbound queue, the anchored catch-up bridge, per-r
 resource: ../../../lib/features/sync/queue
 tags: [sync, inbound-queue, catch-up, matrix]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-13T18:45:42Z }
+generated: { by: codex/gpt-6, at: 2026-12-13T20:59:31Z }
 stale_after: 2027-03-13
 sources:
   - id: descriptor-recovery
@@ -51,7 +51,7 @@ sources:
   - id: attachment-index
     resource: ../../../lib/features/sync/matrix/pipeline/attachment_index.dart
     title: Exact and path attachment lookup
-    last_modified: 2026-08-06
+    last_modified: 2026-12-13
   - id: agent-resolution
     resource: ../../../lib/features/sync/matrix/sync_event_processor_agent_handlers.dart
     title: Exact file-backed payload resolution
@@ -154,6 +154,12 @@ The same rule is enforced for journal JSON, agent entity/link JSON,
 notifications, and outbox bundle manifests. Exact descriptors must also declare
 the same normalized `relativePath` as the envelope; a mismatched immutable id is
 malformed rather than a reason to read some other file.
+
+The index broadcasts the descriptor it recorded. Both `pathRecorded` and
+`attachmentsObserved` derive from that event. If two versions land at the
+same path before listeners run, each size still belongs to its own version.
+This matters when deciding whether another device has already sent a large
+enough copy to satisfy a media request.
 
 The index is volatile. If preparation needs an exact descriptor that is absent,
 `SyncEventProcessor` asks its `SyncDescriptorFetcher` for that event by ID in
@@ -275,7 +281,10 @@ flowchart TD
   overlap.
 - **Attachment downloads run in the sync isolate, off the UI isolate.**
   `AttachmentIngestor` starts each queued download as soon as a slot is free:
-  the worker has no user to yield to. A descriptor fetched inline during
+  the worker has no user to yield to. Each active path occupies one slot.
+  Disposal clears queued paths and releases idle waiters. An SDK download
+  can finish later, after its slot has already been cleared.
+  A descriptor fetched inline during
   `prepare` crosses the port behind the apply loop's gate for its entry. The
   Matrix client is built with
   `MatrixNativeImplementations`
