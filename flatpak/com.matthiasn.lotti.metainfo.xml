@@ -40,6 +40,19 @@
   <launchable type="desktop-id">com.matthiasn.lotti.desktop</launchable>
   <icon type="stock">com.matthiasn.lotti</icon>
   <releases>
+    <release version="1.1.131" date="2026-12-13">
+      <description>
+        <p>Changed: write a document with a skill straight from the task. "Write with a skill" in the task's Add menu and in its Documents section lets you name the document, say what it should cover, and pick the skill, the model and the sources; Generate writes it at once.</p>
+        <p>Changed: every new document the AI suggests waits for your review. A document you ask the task agent for, one the task chat suggests, or a coding prompt you ask the companion for arrives as a card first, with the writing skill, the model and the sources already chosen, so you see what leaves the device and start the writing with one tap.</p>
+        <p>Changed: task documents are on by default. If you switched them off yourself, they stay off.</p>
+        <p>Changed: prompts are documents now. The AI menu of an entry no longer offers coding, image, design or research prompts: write a coding prompt with the Coding Prompt skill, or any other with a writing skill of your own. Prompts you already have keep their cards and titles.</p>
+        <p>Changed: AI-written documents stand out in a task's Documents. A document the agent wrote shows the AI sparkle, and its one-liner in the AI violet, on its row and on its page.</p>
+        <p>Changed: an event's AI summary is a full card again. The recap reads on the event page itself, folded to its summary with Show more for the rest, instead of hiding behind a small "AI summary" link. It now has what the task, project and goal cards have: the read-aloud button, and - with the companion switched on - the companion's animated bust in the card, which stands up large when tapped. That large view is also a fifth bigger on desktop and tablet.</p>
+        <p>Fixed: event agents kept working after the app restarted. After a restart an event's agent no longer noticed new photos or notes until something else woke it, and photos or voice memos still waiting for their analysis or transcript stayed that way. Both are now picked up on every start.</p>
+        <p>Fixed: giving an event a category starts its agent. When the category has a default event agent, the event gets it - as if it had been created there - and the photos and recordings it already holds are analysed and transcribed.</p>
+        <p>Fixed: adding photos no longer changes an event's cover. The first photo added stays the cover; pasting a picture or picking one from the camera roll later leaves it alone. Choosing a cover yourself still works as before.</p>
+      </description>
+    </release>
     <release version="1.1.130" date="2026-12-13">
       <description>
         <p>Added: the task agent writes each document with a skill made for it. Ask for a meeting summary, status report, follow-up email, one-pager, or a coding, image, design or research prompt in a note, a voice note or the task's chat. It appears among the task's documents with its summary on the document page, and revisions keep to the same skill.</p>

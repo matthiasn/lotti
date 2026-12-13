@@ -4,6 +4,50 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.131]
+
+### Changed
+
+- **Write a document with a skill straight from the task.** "Write with a
+  skill" in the task's Add menu and in its Documents section lets you name
+  the document, say what it should cover, and pick the skill, the model and
+  the sources; Generate writes it at once.
+- **Every new document the AI suggests waits for your review.** A document
+  you ask the task agent for, one the task chat suggests, or a coding prompt
+  you ask the companion for arrives as a card first, with the writing skill,
+  the model and the sources already chosen, so you see what leaves the
+  device and start the writing with one tap.
+- **Task documents are on by default.** If you switched them off yourself,
+  they stay off.
+- **Prompts are documents now.** The AI menu of an entry no longer offers
+  coding, image, design or research prompts: write a coding prompt with the
+  Coding Prompt skill, or any other with a writing skill of your own.
+  Prompts you already have keep their cards and titles.
+- **AI-written documents stand out in a task's Documents.** A document the
+  agent wrote shows the AI sparkle, and its one-liner in the AI violet,
+  on its row and on its page.
+- **An event's AI summary is a full card again.** The recap reads on the
+  event page itself, folded to its summary with Show more for the rest,
+  instead of hiding behind a small "AI summary" link. It now has what the
+  task, project and goal cards have: the read-aloud button, and — with the
+  companion switched on — the companion's animated bust in the card, which
+  stands up large when tapped. That large view is also a fifth bigger on
+  desktop and tablet.
+
+### Fixed
+
+- **Event agents kept working after the app restarted.** After a restart an
+  event's agent no longer noticed new photos or notes until something else
+  woke it, and photos or voice memos still waiting for their analysis or
+  transcript stayed that way. Both are now picked up on every start.
+- **Giving an event a category starts its agent.** When the category has a
+  default event agent, the event gets it — as if it had been created there —
+  and the photos and recordings it already holds are analysed and
+  transcribed.
+- **Adding photos no longer changes an event's cover.** The first photo added
+  stays the cover; pasting a picture or picking one from the camera roll
+  later leaves it alone. Choosing a cover yourself still works as before.
+
 ## [1.1.130]
 
 ### Added
