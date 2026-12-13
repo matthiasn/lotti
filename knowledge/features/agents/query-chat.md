@@ -5,9 +5,13 @@ description: Task, project and category conversations with isolated source check
 resource: ../../../lib/features/agents/query
 tags: [agents, chat, retrieval, evidence, privacy, sync]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-11-23T12:00:00Z }
-stale_after: 2027-02-23
+generated: { by: claude-code/opus-5.5, at: 2026-12-13T18:00:00Z }
+stale_after: 2027-03-13
 sources:
+  - id: document-proposal-card
+    resource: ../../../lib/features/agents/ui/ai_summary_card/document_proposal_card.dart
+    title: The review card a chat answer renders for a proposed document
+    last_modified: 2026-12-13
   - id: controller
     resource: ../../../lib/features/agents/query/query_chat_controller.dart
     title: Request lifecycle and safe failure diagnostics
@@ -487,7 +491,16 @@ pull request listing, so an id there could only be invented.
 **Documents** ([Task documents](../documents.md), ADR 0167). With the
 documents feature wired (`taskDocumentSourceProvider`), the loader reads the
 task's documents through that port, text included, and the planner offers
-`write_document_version` — the one tool it offers that is not deferred. The
+`write_document_version` — the one tool it offers that is not deferred, and
+which only revises a supplied document (`documentId` required) — and
+`propose_document` for a new one: a title, what it should cover in the
+user's words and the writing skill that fits, recorded trimmed and summed up
+as `Write document "<title>"`, as a wake's proposal is (ADR 0190). Neither
+is offered without the documents wired. Validation sets aside the keys the
+review card adds at confirmation (`modelId`, `profileId`, `sources`), which
+are no model arguments. A `write_document_version` that creates a document,
+stored by an older build's chat, still validates as a creation (documents on,
+a title and text) and applies; the model can no longer write one. The
 planner lists each document by id, title and
 version, with its text while the texts fit what the input budget leaves
 (oldest first, keeping 1 KiB for a repair attempt). A text that does not fit
@@ -502,6 +515,34 @@ wake dispatches, so one dispatcher handler applies both. The chat
 history shows earlier document writes without their text. Transcripts are
 still not loaded: a revision works from the document's text, the conversation
 and the user's message.
+
+**A proposed document is decided on its card.** `QueryActionReview` renders
+a pending `propose_document` as the task's review card
+(`DocumentProposalCard.decidedBy`), never as a row with buttons and never
+counted toward the set-level ones. Its Generate calls
+`QueryChatActionService.resolveItem` for that item with the skill, model and
+sources chosen on the card — and the profile whose default model the card
+showed, the task's (`subjectProfileIdProvider`), since a chat proposal
+stores none — its effect key derived from the chat's set id
+(`QueryChatStore.actionSetId`), and its Dismiss rejects it; the answer's
+change set is read again after either. While one runs, its card stays
+though the item is claimed at once, and the review's other decisions wait.
+
+**An interrupted Generate comes back.** A chat set records no dispatch to
+resume at start: its approval is the user's alone. So before Generate the
+review records the attempt on this device (the drafts' outcome-unknown mark)
+and clears it once the call settles with no draft saved. An app that dies in
+the call leaves the item claimed with that mark, or with its saved draft, and
+no document (`proposedDocumentInterruptedProvider`); the review then shows
+the card again. Its Generate finishes the write itself through
+`applyProposedDocument` — storing a saved draft with no new call, or, with
+none, after the card's warning that a call may already have run — and keeps
+its record through a failure, until it is written; its Dismiss records the
+dismissal on the device, so the row reads rejected rather than applied
+(`ProposedDocumentRecovery`). At most one writing call runs per proposal in
+the app (`proposedDocumentsWritingProvider`), so an answer left and opened
+again during a Generate shows no card to start a second. Nothing starts a
+call by itself.
 
 **A document version is written, not reviewed.** Once the answer is saved,
 `QueryChatController.send` calls `QueryChatActionService.writeDocuments`,
@@ -570,9 +611,10 @@ any per-item decision never creates it and never dispatches anything; a
 dismissal after one hands the opened set back so `QueryChatActionService`
 rejects its pending rest, and closes it to further per-item decisions.
 `QueryChatActionService.resolve` confirms every pending item through
-`confirmAll` — except a status change, which `confirmAll` leaves pending for
-its own row; a set of one item is that item's own decision and goes through
-`confirmItem`. Once only status changes are pending, `QueryActionReview`
+`confirmAll` — except a status change and a proposed document, which
+`confirmAll` leaves pending for their own row or card; a set of one item is
+that item's own decision and goes through `confirmItem`, unless it is a
+proposed document, which only its card's Generate writes. Once only status changes are pending, `QueryActionReview`
 drops the set-level buttons but keeps its "could not be applied" line for a
 row whose own confirm failed. `resolveItem` confirms or rejects one through
 `confirmItem`/`rejectItem`, leaving the rest pending. Either way the service

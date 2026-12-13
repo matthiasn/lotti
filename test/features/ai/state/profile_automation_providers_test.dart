@@ -8,6 +8,7 @@ import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/project_data.dart';
 import 'package:lotti/classes/task.dart';
+import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/providers/service_providers.dart'
     show domainLoggerProvider, journalDbProvider;
@@ -21,6 +22,39 @@ import '../test_utils.dart';
 
 void main() {
   setUpAll(registerAllFallbackValues);
+
+  test(
+    'subjectProfileIdProvider names the profile that drives a subject, and '
+    'none when no profile resolves',
+    () async {
+      final resolver = MockProfileAutomationResolver();
+      when(() => resolver.resolveForSubject('task-1')).thenAnswer(
+        (_) async => ResolvedProfile(
+          profileId: 'profile-penguin',
+          thinkingModelId: 'm-fast',
+          thinkingProvider: AiTestDataFactory.createTestProvider(id: 'p1'),
+        ),
+      );
+      when(
+        () => resolver.resolveForSubject('task-2'),
+      ).thenAnswer((_) async => null);
+      final container = ProviderContainer(
+        overrides: [
+          profileAutomationResolverProvider.overrideWithValue(resolver),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      expect(
+        await container.read(subjectProfileIdProvider('task-1').future),
+        'profile-penguin',
+      );
+      expect(
+        await container.read(subjectProfileIdProvider('task-2').future),
+        isNull,
+      );
+    },
+  );
 
   group('Profile automation providers', () {
     late ProviderContainer container;

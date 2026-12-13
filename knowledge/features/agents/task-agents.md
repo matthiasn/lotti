@@ -1430,7 +1430,8 @@ themselves (ADR 0167).
   does not hold, and queues the canonical arguments with the wake's
   `profileId`. Nothing is written or charged until the user presses
   Generate on the proposal's review card. It is in `individualConfirmTools`
-  and its `skillId` and `modelId` are `confirmTimeChoices`: `confirmItem`
+  and its `skillId`, `modelId`, `profileId` and `sources` are
+  `confirmTimeChoices`: `confirmItem`
   writes the user's choices into the item's arguments in the claim itself,
   and refuses any other argument. The dispatch
   ([`applyProposedDocument`](../../../lib/features/agents/workflow/proposed_document_handler.dart))

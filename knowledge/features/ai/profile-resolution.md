@@ -58,6 +58,7 @@ sources:
 | Entry point | Question it answers |
 |-------------|---------------------|
 | `resolveForSubject(subjectId)` | Subject-linked execution (a task, project or person). Tries the agent path, then the subject's own `profileId` |
+| `subjectProfileIdProvider(subjectId)` | The id of the profile `resolveForSubject` resolves, for a surface that names a profile rather than running one: the review card and the "Write with a skill" sheet seed their default model from it, and the companion's coding prompt for a task with no agent writes on it (ADR 0190) |
 | `resolveForCategory(categoryId)` | Standalone entries with no parent task. Reads `CategoryDefinition.defaultProfileId` and resolves it directly |
 | `resolveAutomationFallbacks(subjectId)` | The ordered, de-duplicated profiles a subject *inherits*: its own `profileId`, then its category's current `defaultProfileId`. Used only by `ProfileAutomationService` — see [execution paths](execution-paths.md) |
 | `resolveDefaultProfile()` | The device's Settings default profile. Used for recording summaries no task or category reaches, and as the second step of the transcription profile |
@@ -87,8 +88,9 @@ subject — the task, else the first live goal, person, project or event entry
 linking to the recording — and its category: that is
 [the transcription profile](#the-transcription-profile) rule, or nothing; a recording
 summary that resolves no profile falls back to `resolveDefaultProfile`. So does
-a **generating skill on a task** — cover art, or a coding, design, research or
-image prompt — whose task resolves no profile that can run it: a task filed in
+a **generating skill on a task** — cover art, or a design or research prompt
+(the coding and image prompts are task documents now, ADR 0190) — whose task
+resolves no profile that can run it: a task filed in
 no category has no agent and no profile of its own (a task made in the
 companion's chat often is one), and cover art needs a profile naming an
 image-generation model. The Settings default is taken only when it can run the

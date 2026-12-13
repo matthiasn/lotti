@@ -303,28 +303,37 @@ It cannot reliably describe the whole document.
   Proposals across wakes were already matched by their visible summary; a
   test now pins it.
 
-- [ ] Offer the same proposal in task chat. Give it a dedicated review row
+- [x] Offer the same proposal in task chat. Give it a dedicated review row
   and exclude it from [automatic chat writes](../../lib/features/agents/query/query_chat_action_service.dart)
   and single-item approval shortcuts. Chat has no startup dispatch intent.
   Surface interrupted approvals from the local attempt record using the same
   saved-result and unknown-outcome rules. Never initiate a call on reopening.
-- [ ] Route task Add, Documents **+**, a linked entry's **Create document**
+  Done in the integration PR (ADR 0190): the chat answer renders the card
+  itself, decided through `resolveItem` with its choices.
+- [x] Route task Add, Documents **+**, a linked entry's **Create document**
   and the [companion's coding request](../../lib/features/front_agent/state/front_agent_providers.dart)
   to this review. A specific request can preselect its skill directly.
   Preserve the selected transcript or note. Require a task choice when an
   entry has multiple parents and no explicit task. If the task lacks an
   agent, allow direct skill selection with the same model review.
+  Done as decided for the integration PR (ADR 0190): the user's own request
+  — "Write with a skill" in the Add menu and the Documents header — opens a
+  sheet with the card's controls that writes at once, with or without an
+  agent; the companion's coding request is a proposal on the task's card,
+  written at once only for a task with no agent. A linked entry's own
+  "Create document" was dropped: the task's sheet covers it.
 - [x] For new requests, remove the create branch of `write_document_version`
   from model-facing schemas and reject attempts to bypass review in handlers.
   Retain a compatibility reader for previously saved writes. A sync event
   or newly available transcript alone never authorizes writing. Done for
   wakes (ADR 0189), which also removed `write_document_with_skill`: every
   new document the agent asks for is proposed. Task chat's `newTitle`
-  write stays until chat proposals land.
+  write is gone too (ADR 0190); only stored change sets still carry one.
 - [ ] Keep manual writing, editing and restoring direct. Preserve direct agent
   edits to explicitly named documents. Skill-based revisions go through review.
   Require the metadata contract for all new generated versions. Use the
-  specific generated version for the companion preview.
+  specific generated version for the companion preview — done: the
+  companion's preview reads the Coding Prompt document's one-liner.
 - [ ] Update [tool definitions](../../lib/features/agents/tools/task_document_tool_definitions.dart),
   [wake validation](../../lib/features/agents/workflow/task_agent_document_handlers.dart),
   [chat planning](../../lib/features/agents/query/query_task_action_planner.dart),
@@ -334,12 +343,14 @@ It cannot reliably describe the whole document.
 
 ### Rollout
 
-- [ ] The [Documents flag](../../lib/database/journal_db/config_flags.dart)
-  defaults off. Land the replacement first. Make Documents available by
+- [x] The [Documents flag](../../lib/database/journal_db/config_flags.dart)
+  defaults off. Done (ADR 0190): on by default; an unstamped seeded `false`
+  is switched on once, a value someone set is kept, and the companion's
+  coding prompt is hidden while it is off. Land the replacement first. Make Documents available by
   default for the cutover, account for existing stored flag values and offer
   an explicit enable action where disabled. Preserve opt-outs and historical
   reading. Do not silently run the old generator when disabled.
-- [ ] Remove `skillPromptGenId` and `skillImagePromptGenId` from menu availability
+- [x] Remove `skillPromptGenId` and `skillImagePromptGenId` from menu availability
   and guard stale triggers and legacy configured prompts. Design and Research
   share Coding's response type. Keep both working, along with cover art.
   Preserve [wire values](../../lib/classes/ai_response_type.dart), links,

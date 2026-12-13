@@ -7634,6 +7634,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le prompt de code n\'a pas pu être rédigé';
 
   @override
+  String get frontPreviewPromptToReview =>
+      'Le prompt de code attend ta vérification dans la tâche';
+
+  @override
   String get frontPreviewPromptWriting => 'Rédaction du prompt de code…';
 
   @override
@@ -17963,6 +17967,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get taskDocumentsNoText => 'Pas encore de texte';
 
   @override
+  String get taskDocumentsRequestHint =>
+      'Son but, à qui il s\'adresse et ce qu\'il doit absolument contenir';
+
+  @override
+  String get taskDocumentsRequestLabel => 'Que doit-il couvrir ?';
+
+  @override
   String get taskDocumentsRestored => 'Version restaurée';
 
   @override
@@ -17971,6 +17982,13 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get taskDocumentsRestoreStale =>
       'Une version plus récente est arrivée entre-temps. Regarde-la, puis restaure à nouveau.';
+
+  @override
+  String get taskDocumentsSkillAction => 'Rédiger avec une compétence';
+
+  @override
+  String get taskDocumentsSkillActionHint =>
+      'Un prompt de code, un résumé de réunion ou un rapport tiré de la tâche';
 
   @override
   String get taskDocumentsStale =>

@@ -25,5 +25,9 @@ final appJournalDetailSlots = JournalDetailSlots(
             index: 0,
           ),
   linkedFromChecklist: LinkedFromChecklistWidget.new,
-  taskCreateActions: const [newDocumentAction, pullRequestTrackingAction],
+  taskCreateActions: const [
+    newDocumentAction,
+    newSkillDocumentAction,
+    pullRequestTrackingAction,
+  ],
 );

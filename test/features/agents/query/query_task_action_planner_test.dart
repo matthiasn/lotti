@@ -1119,6 +1119,32 @@ void main() {
       },
     );
 
+    test('a creation an older build stored still validates; one with no '
+        'text, or without documents, does not', () async {
+      const stored = ChangeItem(
+        toolName: 'write_document_version',
+        args: {
+          'newTitle': 'Feeder one-pager',
+          'markdown': '# Feeder\n\nCalibrated.',
+          'changeSummary': 'First draft.',
+        },
+        humanSummary: 'New document "Feeder one-pager"',
+      );
+      await QueryTaskActionPlanner.validateItem(stored, withDocuments);
+
+      await expectLater(
+        QueryTaskActionPlanner.validateItem(
+          stored.copyWith(args: {...stored.args, 'markdown': ' '}),
+          withDocuments,
+        ),
+        throwsFormatException,
+      );
+      await expectLater(
+        QueryTaskActionPlanner.validateItem(stored, context),
+        throwsA(isA<QueryTaskActionTargetUnavailable>()),
+      );
+    });
+
     Future<({String text, List<ChangeItem> items, Map<String, dynamic> input})>
     planWith(List<Map<String, Object?>> actions) async {
       Map<String, dynamic>? sent;
@@ -1162,15 +1188,22 @@ void main() {
       ]);
     });
 
-    test('the chat can still create a document: its write takes a new '
-        "title, unlike a wake's (ADR 0189)", () async {
+    test('offers a proposal for a new document, and a write that only '
+        'revises a supplied one (ADR 0190)', () async {
       final result = await planWith([]);
-      final write = (result.input['tools'] as List).singleWhere(
-        (tool) => (tool as Map)['name'] == 'write_document_version',
-      ) as Map;
+      final tools = <Object?, Map<dynamic, dynamic>>{
+        for (final tool in result.input['tools'] as List)
+          (tool as Map)['name']: tool,
+      };
+      expect(tools.keys, contains('propose_document'));
+      final write = tools['write_document_version']!;
       final parameters = write['parameters'] as Map;
-      expect((parameters['properties'] as Map).keys, contains('newTitle'));
-      expect(parameters['required'], ['markdown', 'changeSummary']);
+      expect(
+        (parameters['properties'] as Map).keys,
+        isNot(contains('newTitle')),
+      );
+      expect(parameters['required'], contains('documentId'));
+      expect(write['description'], contains('never creates a document'));
     });
 
     test('stops listing at a document whose entry does not fit, counts the '
@@ -1252,23 +1285,70 @@ void main() {
       );
     });
 
-    test('records a new document by its trimmed title', () async {
+    test('proposes a new document by its trimmed title, request and skill, '
+        "summarised as a wake's proposal", () async {
       final result = await planWith([
         {
-          'name': 'write_document_version',
+          'name': 'propose_document',
           'arguments': {
             'newTitle': ' Follow-up email ',
-            'markdown': 'Hi team,',
-            'changeSummary': 'A follow-up email.',
+            'request': ' Thank the team for the roll-call. ',
+            'skillId': ' document-skill-follow-up-email ',
           },
           'summary': 'New email',
         },
       ]);
-      expect(result.items.single.args, {
+      final item = result.items.single;
+      expect(item.toolName, 'propose_document');
+      expect(item.args, {
         'newTitle': 'Follow-up email',
-        'markdown': 'Hi team,',
-        'changeSummary': 'A follow-up email.',
+        'request': 'Thank the team for the roll-call.',
+        'skillId': 'document-skill-follow-up-email',
       });
+      expect(item.humanSummary, 'Write document "Follow-up email"');
+    });
+
+    test('never creates a document with its write: a write with a new '
+        'title is malformed', () async {
+      await expectLater(
+        planWith([
+          {
+            'name': 'write_document_version',
+            'arguments': {
+              'newTitle': 'Follow-up email',
+              'markdown': 'Hi team,',
+              'changeSummary': 'A follow-up email.',
+            },
+            'summary': 'New email',
+          },
+        ]),
+        throwsFormatException,
+      );
+    });
+
+    test('a proposal validates without the choices its card adds, and '
+        'needs a title, a request and the documents', () async {
+      await QueryTaskActionPlanner.validate('propose_document', {
+        'newTitle': 'Brief',
+        'request': 'Sum it up.',
+        'skillId': 'document-skill-general',
+        'modelId': 'm-writer',
+        'sources': ['linkedTasks'],
+      }, withDocuments);
+      await expectLater(
+        QueryTaskActionPlanner.validate('propose_document', {
+          'newTitle': ' ',
+          'request': 'Sum it up.',
+        }, withDocuments),
+        throwsFormatException,
+      );
+      await expectLater(
+        QueryTaskActionPlanner.validate('propose_document', {
+          'newTitle': 'Brief',
+          'request': 'Sum it up.',
+        }, context),
+        throwsA(isA<QueryTaskActionTargetUnavailable>()),
+      );
     });
 
     test('keeps the answer and drops a revision of a document whose text '
@@ -1310,7 +1390,7 @@ void main() {
         },
       ),
       (
-        'neither a document nor a title',
+        'no document',
         {
           'markdown': 'x',
           'changeSummary': '',
@@ -1319,7 +1399,7 @@ void main() {
       (
         'blank text',
         {
-          'newTitle': 'Brief',
+          'documentId': 'brief',
           'markdown': '  ',
           'changeSummary': '',
         },

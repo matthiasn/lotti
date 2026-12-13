@@ -35,11 +35,11 @@ class FrontDoorActions {
     required this.onTakeBack,
     required this.onOpen,
     required this.onMakeTask,
-    required this.onMakePrompt,
     required this.onSaveNote,
     required this.onStartGoal,
     required this.onNewProject,
     required this.onPlanDay,
+    this.onMakePrompt,
     this.onMakeEvent,
     this.onOpenEvidence,
     this.onOpenLink,
@@ -68,8 +68,9 @@ class FrontDoorActions {
   final void Function(String doorId, FrontTaskChoices choices) onMakeTask;
 
   /// Make a task of an inbox item, by its id, with the choices she read
-  /// from the words, and have a coding prompt written for it from them.
-  final void Function(String doorId, FrontTaskChoices choices) onMakePrompt;
+  /// from the words, and have a coding prompt proposed for it from them;
+  /// null where documents are off, and the item offers no such way.
+  final void Function(String doorId, FrontTaskChoices choices)? onMakePrompt;
 
   /// Make an event of an inbox item; null where events are off, and the
   /// item offers no such way.
@@ -534,13 +535,14 @@ class _DoorRow extends StatelessWidget {
               LottiIcons.checkboxChecked,
               () => onSetUp(on: true),
             ),
-            way(
-              'prompt',
-              messages.frontDoorMakePrompt,
-              messages.frontDoorMakePromptHint,
-              LottiIcons.code,
-              () => acting.onMakePrompt(id, FrontTaskChoices.of(record.task)),
-            ),
+            if (acting.onMakePrompt case final makePrompt?)
+              way(
+                'prompt',
+                messages.frontDoorMakePrompt,
+                messages.frontDoorMakePromptHint,
+                LottiIcons.code,
+                () => makePrompt(id, FrontTaskChoices.of(record.task)),
+              ),
             way(
               'goal',
               messages.frontDoorStartGoal,

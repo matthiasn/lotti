@@ -224,7 +224,12 @@ abstract final class AgentToolRegistry {
   /// before confirming it, by tool; no other argument of any tool can be
   /// changed at confirmation (ADR 0187).
   static const confirmTimeChoices = <String, Set<String>>{
-    TaskAgentToolNames.proposeDocument: {'skillId', 'modelId', 'sources'},
+    TaskAgentToolNames.proposeDocument: {
+      'skillId',
+      'modelId',
+      'profileId',
+      'sources',
+    },
   };
 
   /// [args] of a [toolName] item with the user's [choices] applied; a null

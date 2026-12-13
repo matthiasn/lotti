@@ -8,6 +8,7 @@ import 'package:lotti/features/design_system/components/dividers/design_system_d
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
+import 'package:lotti/features/documents/ui/new_skill_document_sheet.dart';
 import 'package:lotti/features/documents/ui/task_document_copy.dart';
 import 'package:lotti/features/documents/ui/task_document_editor.dart';
 import 'package:lotti/features/documents/ui/task_document_labels.dart';
@@ -20,6 +21,7 @@ import 'package:material_ui/material_ui.dart';
 abstract final class TaskDocumentsSectionKeys {
   static const title = Key('task-documents-title');
   static const add = Key('task-documents-add');
+  static const addWithSkill = Key('task-documents-add-with-skill');
   static Key row(String documentId) => Key('task-document-row-$documentId');
   static Key copy(String documentId) => Key('task-document-copy-$documentId');
 }
@@ -71,6 +73,14 @@ class TaskDocumentsSection extends ConsumerWidget {
                       style: tokens.typography.styles.subtitle.subtitle2
                           .copyWith(color: tokens.colors.text.highEmphasis),
                     ),
+                  ),
+                  DesignSystemIconAction(
+                    key: TaskDocumentsSectionKeys.addWithSkill,
+                    icon: LottiIcons.aiSpark,
+                    tooltip: messages.taskDocumentsSkillAction,
+                    tone: tokens.colors.interactive.enabled,
+                    onPressed: () async =>
+                        showNewSkillDocumentSheet(context, taskId: taskId),
                   ),
                   DesignSystemIconAction(
                     key: TaskDocumentsSectionKeys.add,

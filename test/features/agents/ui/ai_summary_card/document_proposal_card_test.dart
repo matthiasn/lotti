@@ -15,6 +15,7 @@ import 'package:lotti/features/ai/model/skill_document_draft.dart';
 import 'package:lotti/features/ai/skills/built_in_skills.dart';
 import 'package:lotti/features/ai/skills/document_skills.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
+import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/checkboxes/design_system_checkbox.dart';
 import 'package:lotti/features/design_system/components/dropdowns/design_system_dropdown.dart';
@@ -151,6 +152,7 @@ void main() {
     bool draftSaved = false,
     MockUpdateNotifications? notifications,
     TaskDocumentSource? documents,
+    String? taskProfileId,
   }) async {
     await tester.binding.setSurfaceSize(const Size(600, 1200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -176,6 +178,9 @@ void main() {
             (ref, key) async => draftSaved,
           ),
           taskDocumentSourceProvider.overrideWithValue(documents),
+          subjectProfileIdProvider.overrideWith(
+            (ref, taskId) async => taskProfileId,
+          ),
         ],
       ),
     );
@@ -191,6 +196,33 @@ void main() {
       tester.widget<DesignSystemButton>(
         find.byKey(DocumentProposalCardKeys.generate),
       );
+
+  testWidgets(
+    "a proposal that stores no profile, as a chat's, is written on the "
+    "task's profile the card shows, not the device's default",
+    (tester) async {
+      await pump(
+        tester,
+        proposal(profileId: null),
+        taskProfileId: 'profile-1',
+      );
+      expect(find.text('Writer Pro · default'), findsOneWidget);
+
+      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
+      await tester.pumpAndSettle();
+
+      final choices =
+          verify(
+                () => service.confirmItem(
+                  any(),
+                  0,
+                  choices: captureAny(named: 'choices'),
+                ),
+              ).captured.single
+              as Map<String, Object?>;
+      expect(choices['profileId'], 'profile-1');
+    },
+  );
 
   testWidgets(
     "shows the proposal with the agent's skill and the profile's high-end "
@@ -234,6 +266,7 @@ void main() {
       expect(choices, {
         'skillId': documentSkillMeetingSummaryId,
         'modelId': null,
+        'profileId': 'profile-1',
         'sources': null,
       });
       expect(find.text('The document could not be written.'), findsNothing);

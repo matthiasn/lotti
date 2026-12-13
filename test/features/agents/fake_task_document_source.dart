@@ -43,6 +43,10 @@ class FakeTaskDocumentSource implements TaskDocumentSource {
     versionId: 'version-2',
   );
 
+  /// When set, [apply] throws it after recording the call, as a failed
+  /// write would.
+  Exception? applyError;
+
   final List<TaskDocumentApplyCall> applied = [];
 
   @override
@@ -98,6 +102,7 @@ class FakeTaskDocumentSource implements TaskDocumentSource {
       sources: sources,
       firstDraft: firstDraft,
     ));
+    if (applyError case final Exception error) throw error;
     return applyOutcome;
   }
 }

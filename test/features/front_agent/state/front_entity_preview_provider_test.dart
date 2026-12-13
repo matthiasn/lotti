@@ -3,16 +3,23 @@ import 'dart:async';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/agents/agent_domain_entity.dart';
+import 'package:lotti/classes/agents/agent_enums.dart';
+import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/ai_response_type.dart';
 import 'package:lotti/classes/check_in_data.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
+import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
+import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/ai/skills/built_in_skills.dart';
+import 'package:lotti/features/ai/skills/document_skills.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_capture_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_plan_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_timeline_models.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
+import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/front_agent/model/front_entity_preview.dart';
 import 'package:lotti/features/front_agent/state/front_entity_preview_provider.dart';
 import 'package:lotti/features/journal/state/linked_ai_responses_controller.dart';
@@ -23,6 +30,7 @@ import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/utils/cache_extension.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../classes/task_document_fixtures.dart';
 import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
 import '../../projects/test_utils.dart';
@@ -604,13 +612,26 @@ void main() {
     );
 
     /// The summary shown for a task whose linked AI responses are [linked],
-    /// newest first as the controller hands them over.
-    Future<String?> promptOf(List<AiResponseEntry> linked) {
+    /// newest first as the controller hands them over, and whose documents,
+    /// oldest first, show [versions].
+    Future<String?> promptOf(
+      List<AiResponseEntry> linked, {
+      List<TaskDocumentVersionEntry> versions = const [],
+    }) {
       final wired = ProviderContainer(
         overrides: [
           linkedAiResponsesControllerProvider('ice-pad').overrideWith(
             () => _FixedResponses('ice-pad', linked),
           ),
+          taskDocumentsProvider('ice-pad').overrideWithValue([
+            for (final version in versions)
+              taskDocumentEntry(id: version.data.documentId, clock: const {}),
+          ]),
+          for (final version in versions)
+            taskDocumentCurrentVersionProvider((
+              taskId: 'ice-pad',
+              documentId: version.data.documentId,
+            )).overrideWith((ref) async => version),
         ],
       );
       addTearDown(wired.dispose);
@@ -676,12 +697,138 @@ void main() {
       );
     });
 
+    TaskDocumentVersionEntry version(
+      String documentId, {
+      String? skillId = skillPromptGenId,
+      String? oneLiner,
+      String? summary,
+      String? markdown,
+    }) {
+      final entry = taskDocumentVersionEntry(documentId: documentId);
+      return entry.copyWith(
+        data: entry.data.copyWith(
+          skillId: skillId,
+          oneLiner: oneLiner,
+          summary: summary,
+          markdown: markdown ?? entry.data.markdown,
+        ),
+      );
+    }
+
+    test('is the one-liner of the newest document a Coding Prompt skill '
+        "wrote, before an older build's prompt (ADR 0190)", () async {
+      expect(
+        await promptOf(
+          [response('p1', text: '## Summary\nOld.\n## Prompt\nA')],
+          versions: [
+            version('older', oneLiner: 'Older prompt.'),
+            version('newer', oneLiner: 'Recount each penguin once.'),
+            version('notes', skillId: null, oneLiner: 'Meeting notes.'),
+          ],
+        ),
+        'Recount each penguin once.',
+      );
+    });
+
+    test('a document without a one-liner is read by its summary; another '
+        "skill's document is not a prompt", () async {
+      expect(
+        await promptOf(
+          const [],
+          versions: [version('prompt', summary: 'Fix the recount.')],
+        ),
+        'Fix the recount.',
+      );
+      expect(
+        await promptOf(
+          const [],
+          versions: [
+            version(
+              'summary',
+              skillId: documentSkillMeetingSummaryId,
+              oneLiner: 'A meeting.',
+            ),
+          ],
+        ),
+        isNull,
+      );
+    });
+
+    test('a prompt the user edited, which keeps its skill but has neither, '
+        'is read by its own text', () async {
+      expect(
+        await promptOf(
+          const [],
+          versions: [
+            version('prompt', markdown: '\nCount each penguin once.\nThen…'),
+          ],
+        ),
+        'Count each penguin once.',
+      );
+    });
+
     test('a task with nothing written for it has none', () async {
       expect(await promptOf(const []), isNull);
     });
 
     test('a prompt that says nothing is none', () async {
       expect(await promptOf([response('p1', text: '  \n  ')]), isNull);
+    });
+  });
+
+  group('frontTaskCodingPromptProposedProvider', () {
+    PendingSuggestion proposal(String? skillId) {
+      final item = ChangeItem(
+        toolName: TaskAgentToolNames.proposeDocument,
+        args: {
+          'newTitle': 'Recount',
+          'request': 'Count once.',
+          'skillId': ?skillId,
+        },
+        humanSummary: 'Write document "Recount"',
+      );
+      return PendingSuggestion(
+        changeSet: AgentDomainEntity.changeSet(
+          id: 'set-1',
+          agentId: 'agent-1',
+          taskId: 'ice-pad',
+          threadId: 'thread',
+          runKey: 'run',
+          status: ChangeSetStatus.pending,
+          items: [item],
+          createdAt: DateTime(2026, 12, 13),
+          vectorClock: null,
+        ) as ChangeSetEntity,
+        itemIndex: 0,
+        item: item,
+        fingerprint: 'fp',
+      );
+    }
+
+    Future<bool> proposedWith(List<PendingSuggestion> open) {
+      final wired = ProviderContainer(
+        overrides: [
+          unifiedSuggestionListProvider('ice-pad').overrideWith(
+            (ref) async =>
+                UnifiedSuggestionList(open: open, activity: const []),
+          ),
+        ],
+      );
+      addTearDown(wired.dispose);
+      return wired.read(
+        frontTaskCodingPromptProposedProvider('ice-pad').future,
+      );
+    }
+
+    test('is a Coding Prompt proposal waiting on the task, never another '
+        "skill's", () async {
+      expect(await proposedWith([proposal(skillPromptGenId)]), isTrue);
+      expect(
+        await proposedWith([proposal(documentSkillMeetingSummaryId)]),
+        isFalse,
+      );
+      expect(await proposedWith([proposal(null)]), isFalse);
+      expect(await proposedWith(const []), isFalse);
     });
   });
 }

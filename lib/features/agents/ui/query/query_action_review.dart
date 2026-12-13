@@ -5,16 +5,24 @@ import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
+import 'package:lotti/features/agents/query/query_chat_store.dart';
 import 'package:lotti/features/agents/query/query_source_access.dart';
+import 'package:lotti/features/agents/state/change_set_providers.dart';
+import 'package:lotti/features/agents/state/task_document_source_provider.dart';
 import 'package:lotti/features/agents/time_entry_datetime.dart';
+import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
+import 'package:lotti/features/agents/tools/change_effect.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/document_proposal_card.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/proposal_row_widgets_part.dart';
 import 'package:lotti/features/agents/ui/localized_change_summary.dart';
+import 'package:lotti/features/agents/workflow/proposed_document_handler.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/labels/state/labels_list_controller.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/utils/device_datetime.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,6 +35,9 @@ import 'package:material_ui/material_ui.dart';
 /// soon as the answer is saved, so its row normally arrives applied. While
 /// that write runs ([applying]) the buttons wait; one that failed stays
 /// pending and is applied from here like any other change.
+///
+/// A proposed document shows its review card instead of a row: only that
+/// card's Generate writes it, never a set-level Accept (ADR 0190).
 class QueryActionReview extends ConsumerStatefulWidget {
   const new({
     required this.chatKey,
@@ -95,10 +106,165 @@ class _QueryActionReviewState extends ConsumerState<QueryActionReview> {
         return result != null && !result.success;
       });
 
+  /// The review card of the proposed document at [index], decided as its
+  /// own item through the chat's confirmation, with what the user chose.
+  ///
+  /// One writing call runs per proposal at a time, in this app
+  /// ([proposedDocumentsWritingProvider]). Before Generate the attempt is
+  /// recorded on this device; a first Generate clears it once its call
+  /// settles without a saved draft. An app dying in the call leaves it, and
+  /// the item claimed: the card then comes back ([interrupted]) to store the
+  /// saved draft without a new call, or to warn that a call may already have
+  /// run — it never starts one itself — and stays until it is written or
+  /// dismissed.
+  Widget _proposalCard(
+    ChangeItem item,
+    int index, {
+    required bool interrupted,
+  }) {
+    final service = ref.read(queryChatActionServiceProvider);
+    final drafts = ref.read(proposedDocumentDraftsProvider);
+    final writing = ref.read(proposedDocumentsWritingProvider.notifier);
+    final taskId = widget.chatKey.scope.id;
+    final effectKey = item.effectKeyIn(
+      QueryChatStore.actionSetId(widget.answer.questionId),
+      index,
+    );
+    void refresh() {
+      if (!mounted) return;
+      ref
+        ..invalidate(
+          queryActionChangeSetProvider((
+            agentId: widget.chatKey.agentId,
+            questionId: widget.answer.questionId,
+          )),
+        )
+        ..invalidate(proposedDocumentRecoveryProvider(effectKey));
+    }
+
+    Future<ToolExecutionResult> generate(Map<String, dynamic>? choices) =>
+        _proposal(index, () async {
+          if (!writing.begin(effectKey)) {
+            return const ToolExecutionResult(success: false, output: 'busy');
+          }
+          // Released however the rest ends, a failing settings store
+          // included, so a later Generate is never refused as busy.
+          try {
+            if (await drafts.read(effectKey) == null) {
+              await drafts.markOutcomeUnknown(effectKey);
+            }
+            try {
+              if (interrupted) {
+                // Claimed already: this finishes the write itself, as the
+                // "Write with a skill" sheet does.
+                return await applyProposedDocument(
+                  source: ref.read(taskDocumentSourceProvider),
+                  generator: ref.read(taskDocumentGeneratorProvider),
+                  drafts: drafts,
+                  journalDb: ref.read(journalDbProvider),
+                  taskId: taskId,
+                  args: choices == null
+                      ? item.args
+                      : AgentToolRegistry.withChoices(
+                          item.toolName,
+                          item.args,
+                          choices,
+                        ),
+                  effect: ChangeEffect(key: effectKey),
+                );
+              }
+              return await service.resolveItem(
+                    agentId: widget.chatKey.agentId,
+                    chatId: widget.chatId,
+                    questionId: widget.answer.questionId,
+                    itemIndex: index,
+                    approved: true,
+                    choices: choices,
+                  ) ??
+                  const ToolExecutionResult(success: false, output: 'busy');
+            } finally {
+              // A first Generate that settled with no draft saved has nothing
+              // left to finish: a failure restored its item to pending. A
+              // recovered one keeps its record until it is written.
+              if (!interrupted && await drafts.read(effectKey) == null) {
+                await drafts.clear(effectKey);
+              }
+            }
+          } finally {
+            writing.end(effectKey);
+            refresh();
+          }
+        });
+
+    return DocumentProposalCard.decidedBy(
+      key: ValueKey('chat-proposal-${widget.answer.questionId}-$index'),
+      item: item,
+      taskId: taskId,
+      effectKey: effectKey,
+      onGenerate: (_, choices) async => _proposingElsewhere(index)
+          ? const ToolExecutionResult(success: false, output: 'busy')
+          : generate(choices),
+      onDismiss: (_) async {
+        if (_proposingElsewhere(index)) return false;
+        return _proposal(index, () async {
+          if (interrupted) {
+            // Its item stays claimed; the device records the dismissal.
+            await drafts.dismiss(effectKey);
+          } else {
+            await service.resolveItem(
+              agentId: widget.chatKey.agentId,
+              chatId: widget.chatId,
+              questionId: widget.answer.questionId,
+              itemIndex: index,
+              approved: false,
+            );
+          }
+          refresh();
+          return true;
+        });
+      },
+    );
+  }
+
+  /// What the claimed proposed document at [index] still needs here.
+  ProposedDocumentRecovery _recovery(ChangeItem item, int index) =>
+      item.toolName == TaskAgentToolNames.proposeDocument &&
+          item.status == ChangeItemStatus.confirmed
+      ? ref
+                .watch(
+                  proposedDocumentRecoveryProvider(
+                    item.effectKeyIn(
+                      QueryChatStore.actionSetId(widget.answer.questionId),
+                      index,
+                    ),
+                  ),
+                )
+                .value ??
+            ProposedDocumentRecovery.none
+      : ProposedDocumentRecovery.none;
+
+  /// Proposals whose Generate or Dismiss is running. Each keeps its card
+  /// until it settles, though its item is claimed at once, and the rest of
+  /// the review waits for it.
+  final Set<int> _proposing = {};
+
+  /// Whether a decision other than the proposal at [index] is running.
+  bool _proposingElsewhere(int index) =>
+      _busy || _proposing.any((other) => other != index);
+
+  Future<T> _proposal<T>(int index, Future<T> Function() work) async {
+    setState(() => _proposing.add(index));
+    try {
+      return await work();
+    } finally {
+      if (mounted) setState(() => _proposing.remove(index));
+    }
+  }
+
   /// Runs one decision, reporting whether anything failed to apply, then
   /// refreshes the persisted set.
   Future<void> _run(Future<bool> Function() decide) async {
-    if (_busy) return;
+    if (_busy || _proposing.isNotEmpty) return;
     setState(() {
       _busy = true;
       _failed = false;
@@ -245,10 +411,13 @@ class _QueryActionReviewState extends ConsumerState<QueryActionReview> {
         items.every((item) => item.status != ChangeItemStatus.pending);
     final loading = decision == true && saved.value == null && !saved.hasError;
     final perItem = items.length > 1 && decision != false && widget.canApply;
+    bool proposal(ChangeItem item) =>
+        item.toolName == TaskAgentToolNames.proposeDocument;
     // Set-level buttons only while they can act: once the only pending
-    // changes are status changes, each row's own buttons decide them.
+    // changes are status changes or proposed documents, each row's own
+    // buttons, or its card, decide them.
     final setLevel =
-        items.length == 1 ||
+        (items.length == 1 && !proposal(items.single)) ||
         items.any(
           (item) =>
               item.status == ChangeItemStatus.pending &&
@@ -256,45 +425,67 @@ class _QueryActionReviewState extends ConsumerState<QueryActionReview> {
                 item.toolName,
               ),
         );
-    final busy = _busy || widget.applying;
+    final busy = _busy || widget.applying || _proposing.isNotEmpty;
     return Padding(
       padding: EdgeInsets.only(top: tokens.spacing.step3),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (final (index, item) in items.indexed)
-            Padding(
-              padding: EdgeInsets.only(top: tokens.spacing.step3),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SelectableText(
-                          _descriptions(context, item).join('\n'),
-                          style: tokens.typography.styles.body.bodySmall,
-                        ),
-                        if (!_busy && item.status != ChangeItemStatus.pending)
-                          Text(
-                            item.status == ChangeItemStatus.confirmed
-                                ? messages.changeSetItemConfirmed
-                                : messages.changeSetItemRejected,
-                            style: tokens.typography.styles.others.caption,
+            if (proposal(item) &&
+                decision != false &&
+                widget.canApply &&
+                (item.status == ChangeItemStatus.pending ||
+                    _proposing.contains(index) ||
+                    _recovery(item, index) ==
+                        ProposedDocumentRecovery.interrupted))
+              Padding(
+                padding: EdgeInsets.only(top: tokens.spacing.step3),
+                child: _proposalCard(
+                  item,
+                  index,
+                  interrupted:
+                      item.status == ChangeItemStatus.confirmed &&
+                      !_proposing.contains(index),
+                ),
+              )
+            else
+              Padding(
+                padding: EdgeInsets.only(top: tokens.spacing.step3),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SelectableText(
+                            _descriptions(context, item).join('\n'),
+                            style: tokens.typography.styles.body.bodySmall,
                           ),
-                      ],
+                          if (!_busy && item.status != ChangeItemStatus.pending)
+                            Text(
+                              item.status == ChangeItemStatus.confirmed &&
+                                      _recovery(item, index) !=
+                                          ProposedDocumentRecovery.dismissed
+                                  ? messages.changeSetItemConfirmed
+                                  : messages.changeSetItemRejected,
+                              style: tokens.typography.styles.others.caption,
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
-                  if (perItem && item.status == ChangeItemStatus.pending)
-                    RowActions(
-                      busy: false,
-                      enabled: !busy,
-                      onReject: () => _resolveItem(index, approved: false),
-                      onConfirm: () => _resolveItem(index, approved: true),
-                    ),
-                ],
+                    if (perItem &&
+                        item.status == ChangeItemStatus.pending &&
+                        !proposal(item))
+                      RowActions(
+                        busy: false,
+                        enabled: !busy,
+                        onReject: () => _resolveItem(index, approved: false),
+                        onConfirm: () => _resolveItem(index, approved: true),
+                      ),
+                  ],
+                ),
               ),
-            ),
           SizedBox(height: tokens.spacing.step3),
           if (decision == false)
             Text(

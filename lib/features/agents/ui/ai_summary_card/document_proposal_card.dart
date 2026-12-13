@@ -1,22 +1,14 @@
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/change_set.dart';
-import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/state/task_document_source_provider.dart';
 import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
-import 'package:lotti/features/ai/constants/provider_config.dart';
+import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/document_writing_controls.dart';
 import 'package:lotti/features/ai/model/skill_document_draft.dart';
-import 'package:lotti/features/ai/skills/built_in_skills.dart';
-import 'package:lotti/features/ai/skills/document_skills.dart';
-import 'package:lotti/features/ai/state/document_skill_library.dart';
-import 'package:lotti/features/ai/state/settings/ai_config_by_type_controller.dart';
-import 'package:lotti/features/ai/ui/inference_profile_slot_field.dart';
-import 'package:lotti/features/ai/ui/settings/document_skills/document_skill_labels.dart';
+import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/callouts/design_system_inline_callout.dart';
-import 'package:lotti/features/design_system/components/checkboxes/design_system_checkbox.dart';
-import 'package:lotti/features/design_system/components/dropdowns/design_system_dropdown.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -31,7 +23,7 @@ abstract final class DocumentProposalCardKeys {
   static const generate = Key('documentProposalGenerate');
   static const dismiss = Key('documentProposalDismiss');
   static Key source(DocumentSource source) =>
-      Key('documentProposalSource-${source.name}');
+      DocumentWritingControlsKeys.source(source);
 }
 
 /// A document the task agent proposes, for the user to review before a
@@ -41,10 +33,73 @@ abstract final class DocumentProposalCardKeys {
 /// the device. Only **Generate** starts the writing call, which can cost
 /// money; there is no swipe, and Confirm all never reaches it. Once the
 /// document is written, its toast offers to copy it.
+///
+/// The same card reviews a proposal in a task chat's answer
+/// ([DocumentProposalCard.decidedBy]), decided through the chat's own
+/// confirmation (ADR 0190).
 class DocumentProposalCard extends ConsumerStatefulWidget {
-  const new({required this.suggestion, super.key});
+  /// A proposal on the task's card, decided through
+  /// `changeSetConfirmationServiceProvider`.
+  new({required PendingSuggestion suggestion, super.key})
+    : item = suggestion.item,
+      taskId = suggestion.changeSet.taskId,
+      effectKey = suggestion.item.effectKeyIn(
+        suggestion.changeSet.id,
+        suggestion.itemIndex,
+      ),
+      onGenerate = ((ref, choices) async {
+        // Read before the call: the user may leave the task meanwhile.
+        final service = ref.read(changeSetConfirmationServiceProvider);
+        final notifications = ref.read(updateNotificationsProvider);
+        try {
+          return await service.confirmItem(
+            suggestion.changeSet,
+            suggestion.itemIndex,
+            choices: choices,
+          );
+        } finally {
+          notifications.notify({suggestion.changeSet.agentId});
+        }
+      }),
+      onDismiss = ((ref) async {
+        final service = ref.read(changeSetConfirmationServiceProvider);
+        final notifications = ref.read(updateNotificationsProvider);
+        try {
+          return await service.rejectItem(
+            suggestion.changeSet,
+            suggestion.itemIndex,
+          );
+        } finally {
+          notifications.notify({suggestion.changeSet.agentId});
+        }
+      });
 
-  final PendingSuggestion suggestion;
+  /// A proposal decided by [onGenerate] and [onDismiss] — a chat answer's.
+  const new decidedBy({
+    required this.item,
+    required this.taskId,
+    required this.effectKey,
+    required this.onGenerate,
+    required this.onDismiss,
+    super.key,
+  });
+
+  final ChangeItem item;
+  final String taskId;
+
+  /// The key of the proposal's effect, under which its draft is saved.
+  final String effectKey;
+
+  /// Confirms the proposal with the user's choices — null for a saved
+  /// draft, which was written with them already.
+  final Future<ToolExecutionResult> Function(
+    WidgetRef ref,
+    Map<String, dynamic>? choices,
+  )
+  onGenerate;
+
+  /// Rejects the proposal; whether it was.
+  final Future<bool> Function(WidgetRef ref) onDismiss;
 
   @override
   ConsumerState<DocumentProposalCard> createState() =>
@@ -64,17 +119,14 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
 
   bool _busy = false;
 
-  ChangeItem get _item => widget.suggestion.item;
+  ChangeItem get _item => widget.item;
 
   String? _arg(String key) {
     final value = _item.args[key];
     return value is String && value.isNotEmpty ? value : null;
   }
 
-  String get _effectKey => _item.effectKeyIn(
-    widget.suggestion.changeSet.id,
-    widget.suggestion.itemIndex,
-  );
+  String get _effectKey => widget.effectKey;
 
   @override
   Widget build(BuildContext context) {
@@ -82,47 +134,23 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
     final ai = tokens.colors.aiCard;
     final messages = context.messages;
 
-    final skills = ref.watch(documentSkillsProvider).value ?? const [];
     // A saved draft was written already: what it was written with is fixed,
     // and Generate only stores it.
     final draftSaved =
         ref.watch(proposedDocumentDraftSavedProvider(_effectKey)).value ??
         false;
     final skillId = draftSaved ? _arg('skillId') : _skillId ?? _arg('skillId');
-    final skill = skills.where((s) => s.id == skillId).firstOrNull;
-
-    // The default: the skill's own model, else the high-end model of the
-    // profile the proposal was made under — as the writing call resolves it.
-    final profileId = _arg('profileId');
-    final profile = profileId == null
-        ? null
-        : ref.watch(aiConfigByIdProvider(profileId)).value;
-    final defaultModelId =
-        skill?.skill.preferredModelId ??
-        (profile is AiConfigInferenceProfile
-            ? profile.thinkingHighEndModelId
-            : null);
-    final defaultModel = defaultModelId == null
-        ? null
-        : ref.watch(aiConfigByIdProvider(defaultModelId)).value;
-    final defaultName = defaultModel is AiConfigModel
-        ? defaultModel.name
-        : null;
-    final chosenModelId = draftSaved ? _arg('modelId') : _modelId;
-    final chosenModel = chosenModelId == null
-        ? null
-        : ref.watch(aiConfigByIdProvider(chosenModelId)).value;
-    final modelName = chosenModel is AiConfigModel
-        ? chosenModel.name
-        : defaultName;
-    final model = chosenModel is AiConfigModel
-        ? chosenModel
-        : defaultModel is AiConfigModel
-        ? defaultModel
-        : null;
-    final provider = model == null
-        ? null
-        : ref.watch(aiConfigByIdProvider(model.inferenceProviderId)).value;
+    // A chat's proposal names no profile: the task's own is the default.
+    final profileId =
+        _arg('profileId') ??
+        ref.watch(subjectProfileIdProvider(widget.taskId)).value;
+    final modelId = draftSaved ? _arg('modelId') : _modelId;
+    final writing = watchDocumentWriting(
+      ref,
+      skillId: skillId,
+      modelId: modelId,
+      profileId: profileId,
+    );
     // A saved draft was read from what its call was allowed.
     final sources = draftSaved
         ? switch (_item.args['sources']) {
@@ -130,14 +158,10 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
             _ => DocumentSource.values.toSet(),
           }
         : _sources ?? DocumentSource.values.toSet();
-    final offered = [
-      DocumentSource.linkedTasks,
-      DocumentSource.categoryKnowledge,
-      if (skillId == skillPromptGenId) DocumentSource.pullRequests,
-    ];
     final canGenerate =
         draftSaved ||
-        (skill != null && (_modelId != null || defaultName != null));
+        (writing.skill != null &&
+            (_modelId != null || writing.defaultModelName != null));
 
     final outcomeUnknown =
         ref.watch(proposedDocumentOutcomeUnknownProvider(_effectKey)).value ??
@@ -179,88 +203,17 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
             ),
           ],
           SizedBox(height: tokens.spacing.step4),
-          DesignSystemDropdown(
-            label: messages.documentProposalSkillLabel,
-            inputLabel: skill == null
-                ? messages.documentProposalChooseSkill
-                : documentSkillLabels(messages, skill).name,
-            items: [
-              for (final option in skills)
-                DesignSystemDropdownItem(
-                  id: option.id,
-                  label: documentSkillLabels(messages, option).name,
-                  selected: option.id == skillId,
-                ),
-            ],
-            enabled: !_busy && !draftSaved,
-            onItemPressed: (item) => setState(() => _skillId = item.id),
+          DocumentWritingControls(
+            skillId: skillId,
+            modelId: modelId,
+            profileId: profileId,
+            sources: sources,
+            enabled: !_busy,
+            locked: draftSaved,
+            onSkillChanged: (id) => setState(() => _skillId = id),
+            onModelChanged: (id) => setState(() => _modelId = id),
+            onSourcesChanged: (next) => setState(() => _sources = next),
           ),
-          SizedBox(height: tokens.spacing.step3),
-          if (draftSaved)
-            DesignSystemDropdown(
-              label: messages.documentSkillModelLabel,
-              inputLabel: modelName ?? messages.documentProposalChooseModel,
-              items: const [],
-              enabled: false,
-            )
-          else
-            ModelSlotField(
-              label: messages.documentSkillModelLabel,
-              modelId: _modelId,
-              hintText: defaultName == null
-                  ? messages.documentProposalChooseModel
-                  : messages.documentProposalDefaultModel(defaultName),
-              filter: writesDocuments,
-              required: defaultName == null,
-              onModelSelected: (id) => setState(() => _modelId = id),
-            ),
-          if (provider is AiConfigInferenceProvider) ...[
-            SizedBox(height: tokens.spacing.step1),
-            Text(
-              ProviderConfig.runsOnThisDevice(provider)
-                  ? messages.documentProposalRunsLocally(provider.name)
-                  : messages.documentProposalRunsInCloud(provider.name),
-              style: tokens.typography.styles.others.caption.copyWith(
-                color: ai.metaText,
-              ),
-            ),
-          ],
-          SizedBox(height: tokens.spacing.step3),
-          Text(
-            messages.documentProposalSourcesLabel,
-            style: tokens.typography.styles.others.caption.copyWith(
-              color: ai.metaText,
-            ),
-          ),
-          SizedBox(height: tokens.spacing.step1),
-          Text(
-            messages.documentProposalSourceTask,
-            style: tokens.typography.styles.body.bodySmall.copyWith(
-              color: ai.bodyText,
-            ),
-          ),
-          for (final source in offered) ...[
-            SizedBox(height: tokens.spacing.step2),
-            DesignSystemCheckbox(
-              key: DocumentProposalCardKeys.source(source),
-              value: sources.contains(source),
-              label: switch (source) {
-                DocumentSource.linkedTasks =>
-                  messages.documentProposalSourceLinkedTasks,
-                DocumentSource.categoryKnowledge =>
-                  messages.documentProposalSourceCategoryKnowledge,
-                DocumentSource.pullRequests =>
-                  messages.documentProposalSourcePullRequests,
-              },
-              onChanged: _busy || draftSaved
-                  ? null
-                  : (on) => setState(
-                      () => _sources = on ?? false
-                          ? {...sources, source}
-                          : ({...sources}..remove(source)),
-                    ),
-            ),
-          ],
           if (draftSaved) ...[
             SizedBox(height: tokens.spacing.step3),
             DesignSystemInlineCallout(
@@ -318,11 +271,8 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
   /// again. Everything used after the call is read before it: the user may
   /// leave the task while the writing runs.
   Future<void> _generate({required bool draftSaved}) async {
-    final suggestion = widget.suggestion;
     final messages = context.messages;
     final messenger = ScaffoldMessenger.of(context);
-    final service = ref.read(changeSetConfirmationServiceProvider);
-    final notifications = ref.read(updateNotificationsProvider);
     final logger = ref.read(domainLoggerProvider);
     final documents = ref.read(taskDocumentSourceProvider);
     final sources = _sources;
@@ -331,6 +281,12 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
         : {
             'skillId': _skillId ?? _arg('skillId'),
             'modelId': _modelId,
+            // The profile the card showed the default model of: a chat's
+            // proposal stores none, and the call would otherwise fall back
+            // to the device's default profile.
+            'profileId':
+                _arg('profileId') ??
+                ref.read(subjectProfileIdProvider(widget.taskId)).value,
             // Left out while every source is on: the call reads them all.
             'sources': sources == null
                 ? null
@@ -340,11 +296,7 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
     var written = false;
     String? documentId;
     try {
-      final result = await service.confirmItem(
-        suggestion.changeSet,
-        suggestion.itemIndex,
-        choices: choices,
-      );
+      final result = await widget.onGenerate(ref, choices);
       written = result.success;
       documentId = result.mutatedEntityId;
     } catch (error, stackTrace) {
@@ -356,7 +308,6 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
         message: 'Generating a proposed document failed',
       );
     }
-    notifications.notify({suggestion.changeSet.agentId});
     if (mounted) {
       ref
         ..invalidate(proposedDocumentOutcomeUnknownProvider(_effectKey))
@@ -369,48 +320,25 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
         clearQueue: true,
       );
     } else if (documents != null && documentId != null) {
-      final taskId = suggestion.changeSet.taskId;
-      final writtenId = documentId;
-      messenger.showDesignSystemToast(
-        tone: DesignSystemToastTone.success,
-        title: messages.documentProposalWritten,
-        clearQueue: true,
-        action: ToastAction(
-          label: messages.taskDocumentsCopy,
-          onPressed: () async {
-            final text = await documents.read(
-              taskId: taskId,
-              documentId: writtenId,
-            );
-            if (text == null) return;
-            await Clipboard.setData(ClipboardData(text: text.markdown));
-            messenger.showDesignSystemToast(
-              tone: DesignSystemToastTone.success,
-              title: messages.taskDocumentsCopied,
-              duration: const Duration(seconds: 2),
-              replaceCurrent: true,
-            );
-          },
-        ),
+      showDocumentWrittenToast(
+        messenger,
+        messages,
+        documents: documents,
+        taskId: widget.taskId,
+        documentId: documentId,
       );
     }
     if (mounted) setState(() => _busy = false);
   }
 
   Future<void> _dismiss() async {
-    final suggestion = widget.suggestion;
     final messages = context.messages;
     final messenger = ScaffoldMessenger.of(context);
-    final service = ref.read(changeSetConfirmationServiceProvider);
-    final notifications = ref.read(updateNotificationsProvider);
     final logger = ref.read(domainLoggerProvider);
     setState(() => _busy = true);
     var dismissed = false;
     try {
-      dismissed = await service.rejectItem(
-        suggestion.changeSet,
-        suggestion.itemIndex,
-      );
+      dismissed = await widget.onDismiss(ref);
     } catch (error, stackTrace) {
       logger.error(
         LogDomain.agentWorkflow,
@@ -420,7 +348,6 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
         message: 'Dismissing a proposed document failed',
       );
     }
-    notifications.notify({suggestion.changeSet.agentId});
     if (!dismissed) {
       messenger.showDesignSystemToast(
         tone: DesignSystemToastTone.error,

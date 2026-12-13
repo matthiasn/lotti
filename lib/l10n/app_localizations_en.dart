@@ -7486,6 +7486,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The coding prompt could not be written';
 
   @override
+  String get frontPreviewPromptToReview =>
+      'Coding prompt ready to review on the task';
+
+  @override
   String get frontPreviewPromptWriting => 'Writing the coding prompt…';
 
   @override
@@ -17578,6 +17582,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get taskDocumentsNoText => 'No text yet';
 
   @override
+  String get taskDocumentsRequestHint =>
+      'Its purpose, who it is for, and anything it must include';
+
+  @override
+  String get taskDocumentsRequestLabel => 'What should it cover?';
+
+  @override
   String get taskDocumentsRestored => 'Version restored';
 
   @override
@@ -17586,6 +17597,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get taskDocumentsRestoreStale =>
       'A newer version arrived meanwhile. Look at it, then restore again.';
+
+  @override
+  String get taskDocumentsSkillAction => 'Write with a skill';
+
+  @override
+  String get taskDocumentsSkillActionHint =>
+      'A coding prompt, a meeting summary or a report, from the task';
 
   @override
   String get taskDocumentsStale =>

@@ -2,7 +2,8 @@ part of 'front_entity_preview_card.dart';
 
 /// A task's card content with what is generated for it: the cover's place
 /// marked while it is drawn, then a line per generation still running or
-/// failed, and the coding prompt's summary once there is one. Nothing is
+/// failed, a line while the coding prompt asked for waits on the task's card
+/// for review (ADR 0190), and its summary once there is one. Nothing is
 /// added for a task nothing was asked for.
 ///
 /// The runs report under the task's id as they do on its page
@@ -39,8 +40,13 @@ class _TaskWithGenerated extends ConsumerWidget {
     // `.value`: a reload keeps the summary shown until the new one lands.
     final prompt = ref.watch(frontTaskCodingPromptProvider(id)).value;
     // Said only of a coding prompt asked for here: the design and research
-    // prompts report under the same type.
-    final writing = prompt == null && codingPromptRequested
+    // prompts report under the same type. A task with an agent has it
+    // proposed; one without has it written at once.
+    final asked = prompt == null && codingPromptRequested;
+    final proposed =
+        asked &&
+        (ref.watch(frontTaskCodingPromptProposedProvider(id)).value ?? false);
+    final writing = asked
         ? statusOf(AiResponseType.promptGeneration)
         : InferenceStatus.idle;
 
@@ -116,6 +122,12 @@ class _TaskWithGenerated extends ConsumerWidget {
             ),
           ],
         )
+      else if (proposed)
+        line(
+          'prompt-proposed',
+          LottiIcons.code,
+          messages.frontPreviewPromptToReview,
+        )
       else if (writing == InferenceStatus.running)
         line(
           'prompt-writing',
@@ -137,31 +149,34 @@ class _TaskWithGenerated extends ConsumerWidget {
       onTap: onTap,
       drawingCover: cover == InferenceStatus.running,
     );
-    if (lines.isEmpty) return content;
+    // One root whether or not a line shows, so a line appearing keeps the
+    // task's content as it is rather than rebuilding it.
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         content,
-        const DesignSystemDivider(),
-        // Part of the card: a tap on it opens the task, as the row does.
-        Material(
-          type: MaterialType.transparency,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: tokens.spacing.step4,
-                vertical: tokens.spacing.step3,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: tokens.spacing.step2,
-                children: lines,
+        if (lines.isNotEmpty) ...[
+          const DesignSystemDivider(),
+          // Part of the card: a tap on it opens the task, as the row does.
+          Material(
+            type: MaterialType.transparency,
+            child: InkWell(
+              onTap: onTap,
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: tokens.spacing.step4,
+                  vertical: tokens.spacing.step3,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: tokens.spacing.step2,
+                  children: lines,
+                ),
               ),
             ),
           ),
-        ),
+        ],
       ],
     );
   }

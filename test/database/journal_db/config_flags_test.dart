@@ -102,6 +102,8 @@ void main() {
         // rollout migration force-enables it when its release lever is
         // intentionally pulled.
         dailyOsOnboardingEnabledFlag: false,
+        // On: every new document goes through its review (ADR 0190).
+        enableTaskDocumentsFlag: true,
       };
 
       for (final entry in defaults.entries) {
@@ -113,6 +115,32 @@ void main() {
           reason: 'flag default mismatch: ${entry.key}',
         );
       }
+    });
+
+    test('task documents seeded off by an older build are turned on once; '
+        'a choice someone made stays (ADR 0190)', () async {
+      // A fresh install of its own: the shared one is already seeded on,
+      // which insertFlagIfNotExists below would leave as it is.
+      final db = JournalDb(
+        inMemoryDatabase: true,
+        background: false,
+        readPool: 0,
+      );
+      addTearDown(db.close);
+      const seededOff = ConfigFlag(
+        name: enableTaskDocumentsFlag,
+        description: 'Enable task documents?',
+        status: false,
+      );
+      // As an older build seeded it: off, and stamped by no version.
+      await db.insertFlagIfNotExists(seededOff);
+      await initConfigFlags(db, inMemoryDatabase: true);
+      expect(await db.getConfigFlag(enableTaskDocumentsFlag), isTrue);
+
+      // The user switches it off: a later start leaves it off.
+      await db.upsertConfigFlag(seededOff);
+      await initConfigFlags(db, inMemoryDatabase: true);
+      expect(await db.getConfigFlag(enableTaskDocumentsFlag), isFalse);
     });
 
     test('reinitializing flags preserves task chat opt-in', () async {

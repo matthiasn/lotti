@@ -149,3 +149,16 @@ ProfileAutomationService profileAutomationService(Ref ref) {
     domainLogger: ref.watch(domainLoggerProvider),
   );
 }
+
+/// The id of the profile that drives `subjectId` — its agent's, else the
+/// one its category gives it; null when none resolves. A document written
+/// for a task defaults to this profile's high-end model (ADR 0190).
+final FutureProviderFamily<String?, String> subjectProfileIdProvider =
+    FutureProvider.autoDispose.family<String?, String>(
+      (ref, subjectId) async =>
+          (await ref
+                  .watch(profileAutomationResolverProvider)
+                  .resolveForSubject(subjectId))
+              ?.profileId,
+      name: 'subjectProfileIdProvider',
+    );

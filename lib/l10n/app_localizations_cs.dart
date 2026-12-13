@@ -7620,6 +7620,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get frontPreviewPromptFailed => 'Kódovací prompt se nepodařilo napsat';
 
   @override
+  String get frontPreviewPromptToReview =>
+      'Kódovací prompt čeká na kontrolu v úkolu';
+
+  @override
   String get frontPreviewPromptWriting => 'Píšu kódovací prompt…';
 
   @override
@@ -17914,6 +17918,13 @@ class AppLocalizationsCs extends AppLocalizations {
   String get taskDocumentsNoText => 'Zatím bez textu';
 
   @override
+  String get taskDocumentsRequestHint =>
+      'Jeho účel, pro koho je a co v něm nesmí chybět';
+
+  @override
+  String get taskDocumentsRequestLabel => 'Co má pokrýt?';
+
+  @override
   String get taskDocumentsRestored => 'Verze obnovena';
 
   @override
@@ -17922,6 +17933,13 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get taskDocumentsRestoreStale =>
       'Mezitím přibyla novější verze. Podívej se na ni a pak obnov znovu.';
+
+  @override
+  String get taskDocumentsSkillAction => 'Napsat pomocí dovednosti';
+
+  @override
+  String get taskDocumentsSkillActionHint =>
+      'Prompt pro programování, shrnutí schůzky nebo zpráva z úkolu';
 
   @override
   String get taskDocumentsStale =>

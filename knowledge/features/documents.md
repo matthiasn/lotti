@@ -8,6 +8,18 @@ status: draft
 generated: { by: claude-code/opus-5.5, at: 2026-12-13T23:30:00Z }
 stale_after: 2027-04-03
 sources:
+  - id: skill-sheet
+    resource: ../../lib/features/documents/ui/new_skill_document_sheet.dart
+    title: The Write with a skill sheet, which writes a document at once
+    last_modified: 2026-12-13
+  - id: writing-controls
+    resource: ../../lib/features/agents/ui/ai_summary_card/document_writing_controls.dart
+    title: Skill, model and source controls shared by the card and the sheet
+    last_modified: 2026-12-13
+  - id: chat-action-review
+    resource: ../../lib/features/agents/ui/query/query_action_review.dart
+    title: A chat answer's proposal card, decided as its own item
+    last_modified: 2026-12-13
   - id: tool-definitions
     resource: ../../lib/features/agents/tools/task_document_tool_definitions.dart
     title: read_document and write_document_version
@@ -165,9 +177,14 @@ sources:
 # Task documents
 
 **Behind a flag.** The `enable_task_documents` configuration flag defaults to
-false; the Advanced Settings flag page exposes it as "Task documents".
+true; the Advanced Settings flag page exposes it as "Task documents". An
+install that seeded it `false` and never changed it is switched on once at
+start, while a value some device set — one its version row stamps — is kept
+(`_turnOnTaskDocuments` in [config flags](../../lib/database/journal_db/config_flags.dart),
+[ADR 0190](../../docs/adr/0190-documents-replace-the-prompt-menu.md)).
 `taskDocumentsEnabledProvider` reads it, false while it loads. Off, a task
-shows no Documents section and no "Write a document" row, and the composition
+shows no Documents section and no "Write a document" or "Write with a skill"
+row, the companion offers no coding prompt, and the composition
 root wires no `TaskDocumentSource`, so neither a task agent wake nor the
 task's chat is offered a document tool. Nothing stored is touched: documents
 written while it was on stay in the journal, keep syncing and merging, and
@@ -179,7 +196,9 @@ show again when it is switched back on.
 > the user's side of the UI — the Documents section, the Add sheet row, the
 > editor, and the document page with history, restore and delete — and the
 > agent's side: the task agent lists the task's documents, reads one on
-> request and writes versions when asked, from a wake and from task chat
+> request, revises one when asked, from a wake and from task chat, and
+> proposes a new one on a review card, as the chat does; the user writes one
+> with a skill from the task's "Write with a skill" sheet
 > ([How a version is made](#how-a-version-is-made),
 > [Writing an agent version](#writing-an-agent-version)). The document page
 > hosts the task's chat, says when the version it shows is the agent's, and
@@ -301,7 +320,10 @@ flowchart TD
   W --> PROP["propose_document: a new document, on its review card"]
   PROP --> GEN["Generate: the chosen writing skill writes the text"]
   GEN --> X
-  P --> ITEM[ChangeItem of the answer, applied when the answer is saved]
+  P --> ITEM["write_document_version: a revision, applied when the answer is saved"]
+  P --> CPROP["propose_document: its review card in the chat answer"]
+  CPROP --> GEN
+  SHEET["Write with a skill sheet, started by the user"] --> GEN
   TOOL --> X[TaskToolDispatcher]
   ITEM --> X
   X --> PORT[Interface defined by agents, implemented by documents]
@@ -348,8 +370,13 @@ flowchart TD
   from the model. It becomes the document's current version at once. In a
   wake it only revises: a call without a listed `documentId` is refused and
   pointed at `propose_document` (ADR 0189), and on a task with no document
-  the tool is not offered. Task chat still creates a document with
-  `newTitle`, applied when the user saves the answer.
+  the tool is not offered. Task chat's write takes a required `documentId`
+  too: a new document there is a `propose_document`, whose card renders in
+  the chat answer and is written only by that card's Generate, through
+  `QueryChatActionService.resolveItem` with the skill, model and sources
+  chosen on it and the task's profile the card showed; a set-level Accept
+  never starts the call, and a Generate the app died in comes back as the
+  card (ADR 0190, [task chat](agents/query-chat.md)).
 - **What stands in for the confirmation**, checked before anything is
   written ([`task_agent_document_handlers.dart`](../../lib/features/agents/workflow/task_agent_document_handlers.dart)):
   - **Read before revising.** In a wake, a document that has text must have
@@ -442,8 +469,9 @@ Both ways in end at `TaskToolDispatcher`, which hands the arguments to
   new document deleted since is not brought back.
 - **Over its base.** The version is written with the repository's
   compare-and-set, as the agent's (`author: agent`), with its
-  `changeSummary` and, from chat, the effect key as `changeEffectKey`. A new
-  document (`newTitle`) is created first and written over what it shows.
+  `changeSummary` and, from chat, the effect key as `changeEffectKey`. A
+  `newTitle` item, which only a change set stored by an older build still
+  carries, creates its document first and is written over what it shows.
 - **Refused for good, or for now.** A stale base, a deleted document or one
   not on the task is `TaskDocumentApplyRefused(permanent: true)`, which the
   dispatcher returns `nonRetryable`: a wake's agent is told why, and a chat
@@ -520,11 +548,24 @@ A device on an older build skips both variants as undeserializable.
   version's markdown on the clipboard and is offered only once there is
   one, as a quiet icon beside the row; a trailing chevron, last on every row,
   says tapping the row opens the document page. The header's + opens the
-  editor for a new document.
-- **Add sheet.** `NewDocumentItem`, wired into
-  `JournalDetailSlots.taskCreateActions` ahead of pull request tracking, is
-  offered on every task while task documents are switched on. It closes the
-  sheet and opens the editor.
+  editor for a new document, and its sparkle opens the skill sheet.
+- **Add sheet.** `NewDocumentItem` and `NewSkillDocumentItem`, wired into
+  `JournalDetailSlots.taskCreateActions` ahead of pull request tracking, are
+  offered on every task while task documents are switched on. The first
+  closes the sheet and opens the editor, the second the skill sheet.
+- **Skill sheet.**
+  [`NewSkillDocumentSheet`](../../lib/features/documents/ui/new_skill_document_sheet.dart)
+  takes a title, what the document should cover, and the proposal card's own
+  writing controls
+  ([`DocumentWritingControls`](../../lib/features/agents/ui/ai_summary_card/document_writing_controls.dart):
+  skill, model, sources). Generate needs a title, a request, a skill and a
+  model, and writes at once through `applyProposedDocument`, the card's
+  handler, with one effect key per sheet: a failure keeps the sheet open and
+  a retry stores the saved draft without paying again — with the request,
+  skill, model and sources then locked, as the card locks them, since that
+  text is what is stored. A sheet closed while it writes lets the write
+  finish but neither closes nor scrolls anything. It needs no task
+  agent: the user asked, so there is nothing to review (ADR 0190).
 - **Editor.**
   [`TaskDocumentEditor`](../../lib/features/documents/ui/task_document_editor.dart),
   a modal with the title and a plain markdown text box. It opens on the

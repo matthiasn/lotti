@@ -5102,6 +5102,10 @@
   "frontPreviewCoverDrawing": "Drawing the cover…",
   "frontPreviewCoverFailed": "The cover could not be drawn",
   "frontPreviewPromptFailed": "The coding prompt could not be written",
+  "frontPreviewPromptToReview": "Coding prompt ready to review on the task",
+  "@frontPreviewPromptToReview": {
+    "description": "Line on a task card in the companion chat while the coding prompt asked for waits on the task's card for the user to review and generate"
+  },
   "frontPreviewPromptWriting": "Writing the coding prompt…",
   "frontPullRequestsLinesAdded": "Lines added",
   "@frontPullRequestsLinesAdded": {
@@ -11653,6 +11657,14 @@
   "@taskDocumentsNoText": {
     "description": "Document row subtitle while the document has no version yet."
   },
+  "taskDocumentsRequestHint": "Its purpose, who it is for, and anything it must include",
+  "@taskDocumentsRequestHint": {
+    "description": "Hint in the field saying what a new skill-written document should cover"
+  },
+  "taskDocumentsRequestLabel": "What should it cover?",
+  "@taskDocumentsRequestLabel": {
+    "description": "Label of the field saying what a new skill-written document should cover"
+  },
   "taskDocumentsRestored": "Version restored",
   "@taskDocumentsRestored": {
     "description": "Toast after an older version was restored."
@@ -11664,6 +11676,14 @@
   "taskDocumentsRestoreStale": "A newer version arrived meanwhile. Look at it, then restore again.",
   "@taskDocumentsRestoreStale": {
     "description": "Toast: the restore was refused because a newer version arrived while the user was looking."
+  },
+  "taskDocumentsSkillAction": "Write with a skill",
+  "@taskDocumentsSkillAction": {
+    "description": "Title of the Add-sheet row, Documents action and sheet that write a new task document with a writing skill"
+  },
+  "taskDocumentsSkillActionHint": "A coding prompt, a meeting summary or a report, from the task",
+  "@taskDocumentsSkillActionHint": {
+    "description": "Subtitle of the Add-sheet row that writes a new task document with a writing skill"
   },
   "taskDocumentsStale": "This document changed while you were editing. Save again to keep your text; the other version stays in History.",
   "@taskDocumentsStale": {

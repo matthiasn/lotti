@@ -64,10 +64,12 @@ category's agent assigned. Cover art chosen there is generated from those
 words once the task exists, and *Task with a coding prompt* — one of the
 ways the card lists as its choices, each a row saying what it does, the
 one she suggests tinted, and only where she finds it fits the words —
-makes the task as she read it and has a coding prompt written from
-them — neither needs a recording. Both arrive on the task's preview card
-in the chat: the cover as its thumbnail, the prompt as a short summary
-under the task, each announced while it is being made. A follow-up ("a follow-up to that one") names
+makes the task as she read it and proposes a coding prompt from them on
+the task's card, for the user to check and generate (written at once when
+the task has no agent; offered only while task documents are on) — neither
+needs a recording. Both show on the task's preview card in the chat: the
+cover as its thumbnail, announced while it is drawn, the prompt as a line
+saying it waits for review on the task, then as its short summary. A follow-up ("a follow-up to that one") names
 the task it follows — any task the conversation named, finished ones too —
 and the tap links the two as *follows up on*. Work only mentioned ("I need
 to check the fences") is not drafted: she asks whether they want it as a
@@ -82,7 +84,7 @@ listed newest first by recency in her **drawer** — slid over the thread
 from the header's toggle on a phone, beside it on a desktop window — with
 its search, a new chat, the categories they are in, and her settings at its
 foot, renamed, archived or deleted there. What nothing owns waits in the **inbox** — every conversation,
-filtered — with chips that make it a task, with a coding prompt if wanted, start a goal or project with
+filtered — with chips that make it a task, with a coding prompt if wanted (while task documents are on), start a goal or project with
 its words, make it an event titled with them (where Events are on), or save
 it as a note, or
 leave it. What a tap made is drawn under her reply as a **preview card**,

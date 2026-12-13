@@ -17,10 +17,12 @@ import 'package:lotti/features/agents/state/pull_request_link_source_provider.da
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/agents/state/task_document_source_provider.dart';
 import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
+import 'package:lotti/features/agents/tools/change_effect.dart';
 import 'package:lotti/features/agents/tools/event_tool_definitions.dart';
 import 'package:lotti/features/agents/tools/project_tool_definitions.dart';
 import 'package:lotti/features/agents/workflow/event_tool_dispatcher.dart';
 import 'package:lotti/features/agents/workflow/project_tool_dispatcher.dart';
+import 'package:lotti/features/agents/workflow/task_document_tool_handler.dart';
 import 'package:lotti/features/agents/workflow/task_tool_dispatcher.dart';
 import 'package:lotti/features/labels/repository/labels_repository.dart';
 import 'package:lotti/features/notifications/repository/notification_repository.dart';
@@ -378,6 +380,71 @@ final FutureProviderFamily<bool, String> proposedDocumentDraftSavedProvider =
           null,
       name: 'proposedDocumentDraftSavedProvider',
     );
+
+/// The effect keys of the proposed documents whose writing runs in this
+/// app now, wherever it was started: at most one call runs per proposal, a
+/// review left and opened again included.
+class ProposedDocumentsWriting extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => const {};
+
+  /// Claims [effectKey] for a writing call; false while one runs for it.
+  bool begin(String effectKey) {
+    if (state.contains(effectKey)) return false;
+    state = {...state, effectKey};
+    return true;
+  }
+
+  /// Releases [effectKey] once its call has settled.
+  void end(String effectKey) => state = {...state}..remove(effectKey);
+}
+
+final NotifierProvider<ProposedDocumentsWriting, Set<String>>
+proposedDocumentsWritingProvider =
+    NotifierProvider<ProposedDocumentsWriting, Set<String>>(
+      ProposedDocumentsWriting.new,
+      name: 'proposedDocumentsWritingProvider',
+    );
+
+/// What a proposed document whose item is already claimed still needs.
+enum ProposedDocumentRecovery {
+  /// Written, decided elsewhere, or writing now: nothing.
+  none,
+
+  /// Left unwritten by an app that died in its writing call on this device:
+  /// its draft or its attempt record is here, and no document is.
+  interrupted,
+
+  /// Interrupted, then dismissed here: its review says so.
+  dismissed,
+}
+
+/// What the claimed proposed document of `effectKey` still needs. A task
+/// chat records no dispatch to resume (its approval is the user's alone), so
+/// its review shows an interrupted proposal's card again to finish, or to
+/// warn, from the device's record — never starting a call by itself
+/// (ADR 0190).
+final FutureProviderFamily<ProposedDocumentRecovery, String>
+proposedDocumentRecoveryProvider = FutureProvider.autoDispose
+    .family<ProposedDocumentRecovery, String>((ref, effectKey) async {
+      if (ref.watch(proposedDocumentsWritingProvider).contains(effectKey)) {
+        return ProposedDocumentRecovery.none;
+      }
+      final drafts = ref.watch(proposedDocumentDraftsProvider);
+      if (await drafts.dismissed(effectKey)) {
+        return ProposedDocumentRecovery.dismissed;
+      }
+      if (await drafts.read(effectKey) == null &&
+          !await drafts.outcomeUnknown(effectKey)) {
+        return ProposedDocumentRecovery.none;
+      }
+      final written = await ChangeEffect(
+        key: effectKey,
+      ).created(ref.watch(journalDbProvider), taskDocumentEffectRole);
+      return written
+          ? ProposedDocumentRecovery.none
+          : ProposedDocumentRecovery.interrupted;
+    }, name: 'proposedDocumentRecoveryProvider');
 
 /// Project-scoped confirmation service for confirmed project-agent proposals.
 final projectChangeSetConfirmationServiceProvider =

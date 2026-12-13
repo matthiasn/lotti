@@ -37,6 +37,11 @@ typedef SkillsAvailabilityParams = ({String entityId, String? linkedFromId});
 
 /// Provider to get available skills for a given entity.
 ///
+/// The skills the entry AI menu no longer offers: a coding or an image
+/// prompt is a task document now, written with its skill from the task's
+/// Documents (ADR 0190). Prompts they stored as AI responses keep their cards.
+const documentOnlySkillIds = {skillPromptGenId, skillImagePromptGenId};
+
 /// Filters skills from the built-in skill registry by:
 /// 1. Matching the entity type to the skill's `requiredInputModalities`:
 ///    - [Modality.audio] → entity must be [JournalAudio]
@@ -47,7 +52,8 @@ typedef SkillsAvailabilityParams = ({String entityId, String? linkedFromId});
 ///      via title/notes, [JournalImage] via its overlay text). Other
 ///      [JournalEntity] variants (measurements, ratings, workouts,
 ///      etc.) carry no free-form text and are filtered out.
-/// 2. Filtering out skills whose `contextPolicy` is
+/// 2. Leaving out [documentOnlySkillIds].
+/// 3. Filtering out skills whose `contextPolicy` is
 ///    [ContextPolicy.fullTask] when the entity has no task context — i.e.
 ///    the entity itself is not a [Task] and `linkedFromId` is `null`.
 ///    Standalone entries cannot satisfy a full-task context, so those
@@ -93,6 +99,7 @@ final availableSkillsForEntityProvider = FutureProvider.autoDispose
 
         return registry.where((skill) {
           if (!supportedTypes.contains(skill.skillType)) return false;
+          if (documentOnlySkillIds.contains(skill.id)) return false;
           if (skill.skillType == SkillType.imageGeneration &&
               (!hasTaskContext ||
                   (entity is! JournalAudio && entity is! JournalEntry))) {

@@ -19,6 +19,10 @@ class QueryChatStore {
   final QuerySourceAccess access;
   static const _uuid = Uuid();
 
+  /// The id of the change set the answer to [questionId] proposes.
+  static String actionSetId(String questionId) =>
+      'query-chat:$questionId:actions';
+
   Future<QueryChatProjection> load(String agentId) async => QueryChatProjection(
     (await sync.repository.getEntitiesByAgentId(
       agentId,
@@ -328,7 +332,7 @@ class QueryChatStore {
 
   Future<ChangeSetEntity?> _existingActions(String questionId) async {
     final existing = await sync.repository.getEntity(
-      'query-chat:$questionId:actions',
+      actionSetId(questionId),
     );
     return existing is ChangeSetEntity ? existing : null;
   }
@@ -339,7 +343,7 @@ class QueryChatStore {
     QueryChatAnswer answer,
   ) async {
     final changeSet = ChangeSetEntity(
-      id: 'query-chat:${answer.questionId}:actions',
+      id: actionSetId(answer.questionId),
       agentId: agentId,
       taskId: chat.scope.id,
       threadId: chat.id,
@@ -372,7 +376,7 @@ class QueryChatStore {
           }
           if (row.data case QueryChatAnswer(:final questionId)) {
             final actions = await sync.repository.getEntity(
-              'query-chat:$questionId:actions',
+              actionSetId(questionId),
             );
             if (actions is ChangeSetEntity) {
               await sync.upsertEntity(actions.copyWith(deletedAt: clock.now()));

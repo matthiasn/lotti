@@ -54,6 +54,7 @@ import 'package:lotti/features/agents/service/project_agent_service.dart';
 import 'package:lotti/features/agents/service/project_proposal_service.dart';
 import 'package:lotti/features/agents/service/project_recommendation_service.dart';
 import 'package:lotti/features/agents/service/project_update_cadence.dart';
+import 'package:lotti/features/agents/service/proposed_document_drafts.dart';
 import 'package:lotti/features/agents/service/soul_document_service.dart';
 import 'package:lotti/features/agents/service/subject_agent_lookup.dart';
 import 'package:lotti/features/agents/service/suggestion_retraction_service.dart';
@@ -1828,6 +1829,8 @@ class MockSkillInferenceRunner extends Mock implements SkillInferenceRunner;
 class MockDocumentSkillLibrary extends Mock implements DocumentSkillLibrary;
 
 class MockTaskDocumentGenerator extends Mock implements TaskDocumentGenerator;
+
+class MockProposedDocumentDrafts extends Mock implements ProposedDocumentDrafts;
 
 class MockInferenceBackfillDetector extends Mock
     implements InferenceBackfillDetector;

@@ -7618,6 +7618,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se pudo escribir el prompt de programación';
 
   @override
+  String get frontPreviewPromptToReview =>
+      'El prompt de programación espera tu revisión en la tarea';
+
+  @override
   String get frontPreviewPromptWriting =>
       'Escribiendo el prompt de programación…';
 
@@ -17906,6 +17910,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get taskDocumentsNoText => 'Aún no hay texto';
 
   @override
+  String get taskDocumentsRequestHint =>
+      'Su propósito, para quién es y lo que debe incluir sí o sí';
+
+  @override
+  String get taskDocumentsRequestLabel => '¿Qué debe cubrir?';
+
+  @override
   String get taskDocumentsRestored => 'Versión restaurada';
 
   @override
@@ -17914,6 +17925,13 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get taskDocumentsRestoreStale =>
       'Mientras tanto llegó una versión más reciente. Revísala y vuelve a restaurar.';
+
+  @override
+  String get taskDocumentsSkillAction => 'Escribir con una habilidad';
+
+  @override
+  String get taskDocumentsSkillActionHint =>
+      'Un prompt de código, un resumen de reunión o un informe de la tarea';
 
   @override
   String get taskDocumentsStale =>

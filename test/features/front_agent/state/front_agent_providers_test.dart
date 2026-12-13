@@ -1315,11 +1315,15 @@ void main() {
           ).toJson(),
         ),
       );
+      // Nothing is filed under the task: a coding prompt has no words.
+      final journalDb = MockJournalDb();
+      when(() => journalDb.journalEntityById(any()))
+          .thenAnswer((_) async => null);
       final wired = ProviderContainer(
         overrides: [
           agentRepositoryProvider.overrideWithValue(repository),
           agentSyncServiceProvider.overrideWithValue(syncService),
-          journalDbProvider.overrideWithValue(MockJournalDb()),
+          journalDbProvider.overrideWithValue(journalDb),
           updateNotificationsProvider.overrideWithValue(notifications),
           domainLoggerProvider.overrideWithValue(MockDomainLogger()),
           profileAutomationResolverProvider.overrideWithValue(resolver),
@@ -1338,37 +1342,40 @@ void main() {
 
     setUp(() => triggered = []);
 
-    test('each extra names the built-in skill that generates it', () {
-      expect(frontTaskExtraSkillId(FrontTaskExtra.coverArt), skillImageGenId);
-      expect(
-        frontTaskExtraSkillId(FrontTaskExtra.codingPrompt),
-        skillPromptGenId,
+    test('cover art runs its skill on the words filed under the task, '
+        'with the task as its context', () async {
+      final wired = wiredWith();
+
+      wired.read(frontTaskExtraStarterProvider)(
+        FrontTaskExtra.coverArt,
+        taskId: 'task-1',
       );
+      await pumpEventQueue();
+
+      expect(triggered, [
+        (
+          entityId: frontTaskWordsId('task-1'),
+          skillId: skillImageGenId,
+          linkedTaskId: 'task-1',
+          referenceImages: null,
+          overrideModelId: null,
+          geminiThinkingMode: null,
+        ),
+      ]);
     });
 
-    for (final (extra, skillId) in [
-      (FrontTaskExtra.coverArt, skillImageGenId),
-      (FrontTaskExtra.codingPrompt, skillPromptGenId),
-    ]) {
-      test('${extra.name} runs its skill on the words filed under the task, '
-          'with the task as its context', () async {
-        final wired = wiredWith();
+    test('a coding prompt runs no skill: it is proposed on the task '
+        '(ADR 0190)', () async {
+      final wired = wiredWith();
 
-        wired.read(frontTaskExtraStarterProvider)(extra, taskId: 'task-1');
-        await pumpEventQueue();
+      wired.read(frontTaskExtraStarterProvider)(
+        FrontTaskExtra.codingPrompt,
+        taskId: 'task-1',
+      );
+      await pumpEventQueue();
 
-        expect(triggered, [
-          (
-            entityId: frontTaskWordsId('task-1'),
-            skillId: skillId,
-            linkedTaskId: 'task-1',
-            referenceImages: null,
-            overrideModelId: null,
-            geminiThinkingMode: null,
-          ),
-        ]);
-      });
-    }
+      expect(triggered, isEmpty);
+    });
 
     test('starting does not wait for the generation to finish', () async {
       final gate = Completer<void>();
@@ -1422,9 +1429,10 @@ void main() {
             );
         await pumpEventQueue();
 
+        // The prompt is proposed on the task's card, not run as a skill.
         expect(
           [for (final run in triggered) (run.skillId, run.linkedTaskId)],
-          [(skillImageGenId, 'task-made'), (skillPromptGenId, 'task-made')],
+          [(skillImageGenId, 'task-made')],
         );
         expect(
           triggered.map((run) => run.entityId).toSet(),
@@ -1434,7 +1442,7 @@ void main() {
     );
 
     test('where no profile can draw, the filing service leaves the cover '
-        'out and starts the prompt alone', () async {
+        'out', () async {
       final wired = wiredWith(
         made: makeWorkflowTestTask('task-made'),
         defaultDraws: false,
@@ -1453,7 +1461,7 @@ void main() {
           );
       await pumpEventQueue();
 
-      expect([for (final run in triggered) run.skillId], [skillPromptGenId]);
+      expect(triggered, isEmpty);
     });
   });
 

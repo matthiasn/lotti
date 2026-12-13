@@ -8,6 +8,7 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/agents/proposal_ledger.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/features/agents/service/change_set_confirmation_service.dart';
 import 'package:lotti/features/agents/service/project_proposal_service.dart';
@@ -18,6 +19,8 @@ import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/state/event_agent_providers.dart';
 import 'package:lotti/features/agents/state/project_agent_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
+import 'package:lotti/features/agents/tools/change_effect.dart';
+import 'package:lotti/features/agents/workflow/task_document_tool_handler.dart';
 import 'package:lotti/features/labels/repository/labels_repository.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
@@ -34,6 +37,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../helpers/service_overrides.dart';
 import '../../../mocks/mocks.dart';
+import '../../../test_data/test_data.dart';
 import '../../../widget_test_utils.dart';
 import '../../projects/test_utils.dart';
 import '../../relationships/helpers/test_people.dart';
@@ -955,6 +959,61 @@ void main() {
           ),
           isTrue,
         );
+      },
+    );
+
+    test(
+      'a claimed proposal is interrupted while its draft or attempt record '
+      'is here and no document is; not while its call runs, nor once '
+      'written; and dismissed once the user dismissed it',
+      () async {
+        final settingsDb = SettingsDb(inMemoryDatabase: true);
+        addTearDown(settingsDb.close);
+        final journalDb = MockJournalDb();
+        var written = <String, JournalEntity>{};
+        when(
+          () => journalDb.journalEntityMapForIdsIncludingDeleted(any()),
+        ).thenAnswer((_) async => written);
+        final container = ProviderContainer(
+          overrides: [
+            settingsDbProvider.overrideWithValue(settingsDb),
+            journalDbProvider.overrideWithValue(journalDb),
+          ],
+        );
+        addTearDown(container.dispose);
+        const key = 'query-chat:q:actions:0';
+        Future<ProposedDocumentRecovery> recovery() {
+          container.invalidate(proposedDocumentRecoveryProvider(key));
+          return container.read(proposedDocumentRecoveryProvider(key).future);
+        }
+
+        final drafts = container.read(proposedDocumentDraftsProvider);
+        // Nothing on record: a proposal decided anywhere else.
+        expect(await recovery(), ProposedDocumentRecovery.none);
+
+        await drafts.markOutcomeUnknown(key);
+        expect(await recovery(), ProposedDocumentRecovery.interrupted);
+
+        // Its call runs in this app now: not a second one.
+        final writing = container.read(
+          proposedDocumentsWritingProvider.notifier,
+        );
+        expect(writing.begin(key), isTrue);
+        expect(writing.begin(key), isFalse);
+        expect(await recovery(), ProposedDocumentRecovery.none);
+        writing.end(key);
+        expect(await recovery(), ProposedDocumentRecovery.interrupted);
+
+        final documentId = const ChangeEffect(
+          key: key,
+        ).entityId(taskDocumentEffectRole);
+        written = {documentId: testTask};
+        expect(await recovery(), ProposedDocumentRecovery.none);
+
+        written = {};
+        await drafts.dismiss(key);
+        expect(await drafts.outcomeUnknown(key), isFalse);
+        expect(await recovery(), ProposedDocumentRecovery.dismissed);
       },
     );
   });

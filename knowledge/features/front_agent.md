@@ -5,9 +5,13 @@ description: The one agent the user talks to in one place — how a durable user
 resource: ../../lib/features/front_agent
 tags: [agents, front-agent, routing, dispatch, doors, filing, inbox, companion, chat]
 status: draft
-generated: { by: claude-code/fable-5.2, at: 2026-11-14T09:00:00Z }
-stale_after: 2027-05-14
+generated: { by: claude-code/opus-5.5, at: 2026-12-13T18:00:00Z }
+stale_after: 2027-06-13
 sources:
+  - id: front-coding-prompt
+    resource: ../../lib/features/front_agent/state/front_coding_prompt.dart
+    title: The coding prompt asked for with a task, proposed on its card
+    last_modified: 2026-12-13
   - id: workflow
     resource: ../../lib/features/front_agent/workflow/front_agent_workflow.dart
     title: FrontAgentWorkflow — one routing turn per wake
@@ -221,8 +225,8 @@ sources:
     last_modified: 2026-11-09
   - id: entity-preview-provider
     resource: ../../lib/features/front_agent/state/front_entity_preview_provider.dart
-    title: frontEntityPreviewProvider — the live preview a card reads, and the coding prompt summary a made task's card shows
-    last_modified: 2026-11-14
+    title: frontEntityPreviewProvider — the live preview a card reads, and the coding prompt a made task's card shows, written or waiting for review
+    last_modified: 2026-12-13
   - id: entity-preview-card
     resource: ../../lib/features/front_agent/ui/front_entity_preview_card.dart
     title: FrontEntityPreviewList and its cards — her lists of tasks and what her turn made, as preview cards, a task card's quick actions, and the label over a due list
@@ -1453,9 +1457,9 @@ flowchart LR
   I -->|Make it a task| U[FrontTaskSetup on the card:<br/>status · priority · due · cover art, seeded from the draft]
   U -->|Create task, FrontTaskChoices| M[makeFrontTask under frontDoorTaskId]
   I -->|Task with a coding prompt:<br/>the draft's choices, no setup| M
-  M -->|record says made, then| X[frontTaskExtraStarterProvider:<br/>triggerSkillProvider on the words entry,<br/>the task as context]
-  X -->|cover art chosen| CA[(cover image, set as the task's cover)]
-  X -->|coding prompt asked for| CP[(prompt, an AI response under the task)]
+  M -->|record says made, then| X[frontTaskExtraStarterProvider]
+  X -->|cover art chosen: triggerSkillProvider on the words entry| CA[(cover image, set as the task's cover)]
+  X -->|coding prompt asked for: startFrontCodingPrompt| CP[(Coding Prompt proposal on the task's card,<br/>or the document, without an agent)]
   M --> T[(task, in its category)]
   M --> E[(the words, a text entry linked under it)]
   M -->|draft has a start| C[(timer entry from that instant,<br/>TimeService.start)]
@@ -1475,7 +1479,7 @@ flowchart LR
 | status | agent, only when said; then the user, on the card | `inProgress`: *in progress*, and nothing more — "make it in progress" is a status, never a start. The setup offers open, groomed and in progress (`FrontTaskStart`); blocked and on hold ask a reason, so they stay on the task page |
 | timer | agent, only when a timer is asked for or a start is said | `startedMinutesAgo` (0–`frontTaskMaxStartedMinutesAgo`): *in progress*, and a timer entry linked under the task from that instant, running |
 | cover art | agent, only when asked for; then the user, on the card | `coverArt`: true only for "with cover art", "a cover", "a picture for it" (live eval scenarios `cover_art_asked` / `cover_art_not_asked`). The setup's fourth chip starts there and the user's choice wins. Generated after the task is made ([what is generated with a task](#what-is-generated-with-a-task)) |
-| coding prompt | user, from the card's other ways | *Task with a coding prompt*: the task as she read it, no setup, and the prompt generated after it is made. The router reads no field for it |
+| coding prompt | user, from the card's other ways | *Task with a coding prompt*: the task as she read it, no setup, and a Coding Prompt proposed on it after it is made, offered only while task documents are on. The router reads no field for it |
 | follows up on | agent, only for a follow-up | `followsUpTaskId`: a task in the index, a lookup this turn or `<conversation_tasks>`; anything else is dropped. Linked `followsUp` from the new task to it, and filed under its project |
 | task agent | category default | the category's `defaultTemplateId`; none without one |
 | provenance | always | the segment's verbatim words, a text entry linked under the task (`frontTaskWordsId`) |
@@ -1550,16 +1554,32 @@ as logged time does on any deleted task.
 
 ## What is generated with a task
 
-Two things can be asked for with a task made from her chat, and both are the
-AI popup's own skills run on text instead of a recording:
+Two things can be asked for with a task made from her chat:
 
 | Asked for | Where | Skill | Lands as |
 |-----------|-------|-------|----------|
 | cover art | the setup's fourth chip (*No cover art* / *Cover art*), on when the words asked for one, offered where a profile can draw | `skillImageGenId` | a generated image linked under the task and set as its `coverArtId` |
-| a coding prompt | *Task with a coding prompt* among the inbox item's other ways | `skillPromptGenId` | an AI response linked under the task, and from the words entry |
+| a coding prompt | *Task with a coding prompt* among the inbox item's other ways, while task documents are on | the Coding Prompt writing skill (`skillPromptGenId`) | a task document, proposed on the task's card |
 
-Neither needs audio. The skills take a `JournalEntry` as readily as a
-`JournalAudio`, and every task made here already has one: the copy of the
+**The coding prompt is a proposed document** (ADR 0190).
+[`startFrontCodingPrompt`](../../lib/features/front_agent/state/front_coding_prompt.dart)
+reads the task and the words filed under it and, when the task has an agent,
+queues a `propose_document` change set on that agent for the task — titled
+as the task, asking for what the words said, the Coding Prompt skill
+chosen — which the task's card shows for the user to check the model and the
+sources and press Generate. A task with no agent has no card, so its prompt
+is written at once through `applyProposedDocument`, with the task's profile
+(`subjectProfileIdProvider`) and an effect key of the task's own: a second
+start finds the document already written, or stores the first's saved draft
+without a new call, though a start that died before its text was saved
+writes it again. That write reports under the task's id
+(`inferenceStatusControllerProvider`, `promptGeneration`), so the card says
+it is being written and, when it fails, that it could not be — the task's
+Documents write it again. Words that are gone start nothing.
+
+The cover is the AI popup's own skill run on text instead of a recording.
+It needs no audio: the skill takes a `JournalEntry` as readily as a
+`JournalAudio`, and every task made here already has one, the copy of the
 user's words filed under it (`frontTaskWordsId`). `frontTaskExtraStarterProvider`
 runs `triggerSkillProvider` with that entry as the source and the task as
 `linkedTaskId`, so the profile is the task's own — its agent's, else the one
@@ -1577,12 +1597,14 @@ sequenceDiagram
   participant R as door record
   participant S as frontTaskExtraStarterProvider
   participant T as triggerSkillProvider
+  participant P as startFrontCodingPrompt
   U->>F: Create task (choices.coverArt) / Task with a coding prompt
   F->>M: draft.withChoices(choices)
   M-->>F: task, words entry filed, agent assigned
   F->>R: FrontDoorTaskCreated(extras)
   F-)S: each extra, not awaited
-  S-)T: words entry, skill, linkedTaskId
+  S-)T: cover art: words entry, skill, linkedTaskId
+  S-)P: coding prompt: proposal on the task's card
   F-->>U: door settled — "Made into a task · … requested"
   T-->>T: generation, a minute or more later
 ```
@@ -1606,19 +1628,21 @@ Three properties are contract:
   true)`, only for what a turn made — a task she merely lists reads nothing
   extra) is where both land. Its cover's place holds a tile in the AI ink
   while the cover is drawn, then the thumbnail; under the task's row, below a
-  rule, a line says *Drawing the cover…* or *Writing the coding prompt…*
-  while a run is going and that it could not be done when it failed — of a
-  prompt only on the card of a task a coding prompt was asked for here
-  (`codingPromptTaskIds`, from the door's `extras`), since a design or
-  research prompt started on the task's page reports under the same type —
-  and the
-  coding prompt's summary (`frontTaskCodingPromptProvider`: the newest coding
-  prompt linked under the task, its `## Summary` read by
-  `generatedPromptSummary`, three lines at most) sits there once written. A
-  tap anywhere opens the task, where the full prompt is. The runs report
-  under the task's id (`inferenceStatusControllerProvider`), in memory only:
-  after a restart what arrived still shows, a run that never finished says
-  nothing.
+  rule, a line says *Drawing the cover…* while the cover is drawn and that it
+  could not be when it failed. On the card of a task a coding prompt was
+  asked for here (`codingPromptTaskIds`, from the door's `extras`), a line
+  says *Coding prompt ready to review on the task* while its proposal waits
+  there (`frontTaskCodingPromptProposedProvider`), *Writing the coding
+  prompt…* while a task with no agent has it written, then that it could not
+  be when that failed, and the prompt's summary
+  sits there once written (`frontTaskCodingPromptProvider`: the newest task
+  document a Coding Prompt skill wrote, its version's one-liner else its
+  summary else — for a version the user edited — its text's, falling back to a coding prompt an older build stored as an AI
+  response, its `## Summary` read by `generatedPromptSummary`; three lines at
+  most). A tap anywhere opens the task, where the full prompt is. The cover's
+  run reports under the task's id (`inferenceStatusControllerProvider`), in
+  memory only: after a restart what arrived still shows, a run that never
+  finished says nothing.
 - **The door card says what was asked for, not what arrived.** `FrontDoorTaskCreated.extras`
   is stored on the outcome (`FrontTaskExtra`, unknown names dropped on read),
   and the status line appends *coding prompt requested* and *cover art
@@ -1713,7 +1737,7 @@ stateDiagram-v2
   [*] --> Inbox: new / journal / unrouted walked
   Inbox --> SavedNote: Save as a note — text entry, owned by nothing
   Inbox --> TaskCreated: Make it a task, then Create task — from its draft as set up, else titled with the words, cover art started when chosen
-  Inbox --> TaskCreated: Task with a coding prompt — from its draft as read, no setup, the prompt started
+  Inbox --> TaskCreated: Task with a coding prompt — from its draft as read, no setup, the prompt proposed
   Inbox --> EventCreated: Make it an event — tentative, titled with the words
   Inbox --> Left: Leave it — nothing written, nothing waits
   Left --> Proposal: Undo — when it came from a proposal
@@ -2024,7 +2048,8 @@ and on an item with nothing guessed, no row is tinted and *Make it a task*
 is a row like the others, first. Every other way is a neutral row
 (`surface.enabled`) with its name over one line saying what choosing it
 does (*Save as a note — Keeps your words as they are*): *Make it a task*,
-*Task with a coding prompt*, *Start a goal…* / *New project…* (the
+*Task with a coding prompt* (only while task documents are on — the prompt
+is a document), *Start a goal…* / *New project…* (the
 ellipsis says a wizard opens), *Make it an event* (only while
 `enable_events` is on — an event made where it is off would have no page
 to be found on) and *Save as a note*, in that order after the guess.

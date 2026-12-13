@@ -7652,6 +7652,10 @@ class AppLocalizationsRo extends AppLocalizations {
       'Promptul de codare nu a putut fi scris';
 
   @override
+  String get frontPreviewPromptToReview =>
+      'Promptul de codare vă așteaptă revizuirea în sarcină';
+
+  @override
   String get frontPreviewPromptWriting => 'Se scrie promptul de codare…';
 
   @override
@@ -18027,6 +18031,13 @@ class AppLocalizationsRo extends AppLocalizations {
   String get taskDocumentsNoText => 'Încă nu există text';
 
   @override
+  String get taskDocumentsRequestHint =>
+      'Scopul, cui i se adresează și ce trebuie să conțină neapărat';
+
+  @override
+  String get taskDocumentsRequestLabel => 'Ce ar trebui să cuprindă?';
+
+  @override
   String get taskDocumentsRestored => 'Versiune restaurată';
 
   @override
@@ -18035,6 +18046,13 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get taskDocumentsRestoreStale =>
       'Între timp a apărut o versiune mai nouă. Consultați-o, apoi restaurați din nou.';
+
+  @override
+  String get taskDocumentsSkillAction => 'Scrieți cu o abilitate';
+
+  @override
+  String get taskDocumentsSkillActionHint =>
+      'Un prompt de cod, un rezumat de ședință sau un raport din sarcină';
 
   @override
   String get taskDocumentsStale =>

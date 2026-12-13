@@ -38,6 +38,7 @@ import 'package:lotti/features/front_agent/service/front_door_walker.dart';
 import 'package:lotti/features/front_agent/service/front_filing_service.dart';
 import 'package:lotti/features/front_agent/service/front_owner_titles.dart';
 import 'package:lotti/features/front_agent/service/front_routing_index_builder.dart';
+import 'package:lotti/features/front_agent/state/front_coding_prompt.dart';
 import 'package:lotti/features/front_agent/workflow/front_agent_model_resolution.dart';
 import 'package:lotti/features/front_agent/workflow/front_agent_workflow.dart';
 import 'package:lotti/features/github/state/github_providers.dart';
@@ -307,16 +308,13 @@ Future<bool> frontCoverArtAvailable(
   return fallback?.imageGenerationProvider != null;
 }
 
-/// The built-in skill that generates [extra].
-String frontTaskExtraSkillId(FrontTaskExtra extra) => switch (extra) {
-  FrontTaskExtra.coverArt => skillImageGenId,
-  FrontTaskExtra.codingPrompt => skillPromptGenId,
-};
-
 /// How cover art or a coding prompt is started for a task made from the
-/// user's words: the skill the AI popup runs, on the copy of the words filed
+/// user's words.
+///
+/// Cover art is the skill the AI popup runs, on the copy of the words filed
 /// under the task (`frontTaskWordsId`) — typed or dictated, it is a text
-/// entry, so no recording is needed — with the task as its context.
+/// entry, so no recording is needed — with the task as its context. A coding
+/// prompt is a proposal on the task's card ([startFrontCodingPrompt]).
 ///
 /// Not awaited: a generation outlives the tap by a minute or more, and the
 /// trigger keeps itself alive, catches its own failures and reports them on
@@ -324,18 +322,23 @@ String frontTaskExtraSkillId(FrontTaskExtra extra) => switch (extra) {
 /// dropped here rather than failing a task that is already made.
 final frontTaskExtraStarterProvider = Provider<FrontTaskExtraStarter>(
   (ref) => (extra, {required taskId}) {
-    ref
-        .read(
-          triggerSkillProvider((
-            entityId: frontTaskWordsId(taskId),
-            skillId: frontTaskExtraSkillId(extra),
-            linkedTaskId: taskId,
-            referenceImages: null,
-            overrideModelId: null,
-            geminiThinkingMode: null,
-          )).future,
-        )
-        .ignore();
+    switch (extra) {
+      case FrontTaskExtra.coverArt:
+        ref
+            .read(
+              triggerSkillProvider((
+                entityId: frontTaskWordsId(taskId),
+                skillId: skillImageGenId,
+                linkedTaskId: taskId,
+                referenceImages: null,
+                overrideModelId: null,
+                geminiThinkingMode: null,
+              )).future,
+            )
+            .ignore();
+      case FrontTaskExtra.codingPrompt:
+        startFrontCodingPrompt(ref, taskId).ignore();
+    }
   },
   name: 'frontTaskExtraStarterProvider',
 );

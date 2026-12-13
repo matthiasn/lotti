@@ -7546,6 +7546,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'De codeerprompt kon niet worden geschreven';
 
   @override
+  String get frontPreviewPromptToReview =>
+      'Codeerprompt wacht op je controle bij de taak';
+
+  @override
   String get frontPreviewPromptWriting => 'Codeerprompt wordt geschreven…';
 
   @override
@@ -17736,6 +17740,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get taskDocumentsNoText => 'Nog geen tekst';
 
   @override
+  String get taskDocumentsRequestHint =>
+      'Het doel, voor wie het is en wat er zeker in moet';
+
+  @override
+  String get taskDocumentsRequestLabel => 'Wat moet het behandelen?';
+
+  @override
   String get taskDocumentsRestored => 'Versie hersteld';
 
   @override
@@ -17744,6 +17755,13 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get taskDocumentsRestoreStale =>
       'Er is intussen een nieuwere versie. Bekijk die en herstel daarna opnieuw.';
+
+  @override
+  String get taskDocumentsSkillAction => 'Schrijven met een vaardigheid';
+
+  @override
+  String get taskDocumentsSkillActionHint =>
+      'Een codeerprompt, een vergadersamenvatting of een rapport vanuit de taak';
 
   @override
   String get taskDocumentsStale =>
