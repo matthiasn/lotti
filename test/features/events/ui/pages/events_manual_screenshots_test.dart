@@ -35,7 +35,6 @@ import 'package:lotti/features/agents/state/event_agent_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_model_providers.dart';
 import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
 import 'package:lotti/features/agents/tools/event_tool_definitions.dart';
-import 'package:lotti/features/agents/ui/widgets/ai_card_chrome.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/demo/seed/demo_ids.dart';
 import 'package:lotti/features/design_system/components/chips/active_filter_chip.dart';
@@ -46,6 +45,7 @@ import 'package:lotti/features/events/state/events_controller.dart';
 import 'package:lotti/features/events/state/events_overview_controller.dart';
 import 'package:lotti/features/events/ui/pages/event_detail_page.dart';
 import 'package:lotti/features/events/ui/pages/events_overview_page.dart';
+import 'package:lotti/features/events/ui/widgets/event_ai_summary_card.dart';
 import 'package:lotti/features/events/ui/widgets/event_detail_view.dart';
 import 'package:lotti/features/events/ui/widgets/event_photo_analysis_sheet.dart';
 import 'package:lotti/features/events/ui/widgets/event_photo_gallery.dart';
@@ -80,6 +80,11 @@ const _subdir = 'events';
 final String _detailEventId = demoUuid('event-project-waddle-launch-gala');
 final String _detailAgentId = demoUuid('event-agent-project-waddle-gala');
 String _t(String en, String de) => manualScreenshotText(en: en, de: de);
+
+final String _recapOneLiner = _t(
+  'The habitat opened on time and the sardines arrived chilled.',
+  'Das Habitat öffnete pünktlich, die Sardinen kamen gekühlt an.',
+);
 
 AppLocalizations _messages(WidgetTester tester) =>
     AppLocalizations.of(tester.element(find.byType(EventDetailView)))!;
@@ -590,9 +595,8 @@ void main() {
     resolvedOutgoingLinkedEntriesProvider(
       _detailEventId,
     ).overrideWithValue(detailLinkedEntries),
-    // The event agent's recap, resolved synchronously so the page renders
-    // it on its first frame: the one-liner the hero carries and the TLDR
-    // the recap card under it reads.
+    // Resolve the event agent synchronously so the hero shows its recap
+    // on the first frame.
     eventAgentProvider(_detailEventId).overrideWith(
       (ref) => makeTestIdentity(
         id: _detailAgentId,
@@ -671,10 +675,7 @@ void main() {
       (ref) => makeTestReport(
         agentId: _detailAgentId,
         createdAt: DateTime(2026, 7, 16, 21, 40),
-        oneLiner: _t(
-          'The habitat opened on time and the sardines arrived chilled.',
-          'Das Habitat öffnete pünktlich, die Sardinen kamen gekühlt an.',
-        ),
+        oneLiner: _recapOneLiner,
         tldr: _t(
           'Mission Control cleared the ice-pad trajectory, the pressure seals '
               'held, and the Europa cargo pods docked in time for the '
@@ -958,9 +959,15 @@ void main() {
           find.text(_t('Penguin Operations', 'Pinguinbetrieb')),
           findsOneWidget,
         );
-        // The recap is the task agent's card, under its title.
-        expect(find.text(_messages(tester).aiCardTitle), findsOneWidget);
-        expect(find.byType(AgentSummaryCardSurface), findsOneWidget);
+        // Capture the event page with its recap, without opening a sheet.
+        expect(find.text(_recapOneLiner), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(EventAiSummaryCard),
+            matching: find.text(_messages(tester).aiCardTitle),
+          ),
+          findsOneWidget,
+        );
         final galleryImages = find.descendant(
           of: find.byType(EventPhotoGrid),
           matching: find.byType(RawImage),
