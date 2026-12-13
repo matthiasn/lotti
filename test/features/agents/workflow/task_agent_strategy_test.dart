@@ -3851,6 +3851,36 @@ void main() {
           },
         );
 
+        test(
+          'a library that cannot be read refuses the call, logged, before '
+          'any charge',
+          () async {
+            final logger = MockDomainLogger();
+            when(
+              () => library.find(any()),
+            ).thenAnswer((_) async => throw StateError('db locked'));
+            final strategy = bench(profile: highEnd, logger: logger);
+
+            await ask(strategy, request);
+
+            expectNoCall();
+            expect(written, isEmpty);
+            expect(
+              responseTo('call-1'),
+              contains('the writing skills could not be read'),
+            );
+            verify(
+              () => logger.error(
+                LogDomain.agentWorkflow,
+                any(),
+                stackTrace: any(named: 'stackTrace', that: isNotNull),
+                subDomain: 'TaskAgentStrategy',
+                message: 'Failed to read the writing skills',
+              ),
+            ).called(1);
+          },
+        );
+
         test('refuses when no runner, library or profile is wired', () async {
           await ask(bench(profile: highEnd, withRunner: false), request);
           await ask(

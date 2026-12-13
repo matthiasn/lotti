@@ -5,8 +5,8 @@ description: "One CustomScrollView with a pinned title strip, scrolling header c
 resource: ../../../lib/features/ai/ui/settings
 tags: [ai, settings, ui, slivers]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-10-20T12:00:00Z }
-stale_after: 2026-12-26
+generated: { by: claude-code/opus-5.5, at: 2026-12-13T12:00:00Z }
+stale_after: 2027-03-04
 sources:
   - id: runtime-settings
     resource: ../../../lib/features/ai/state/ai_runtime_settings_controller.dart

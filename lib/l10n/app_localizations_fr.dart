@@ -6731,7 +6731,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get documentSkillDefaultGeneralWhen =>
-      'Tout document qu\'aucune autre compétence ne couvre : notes, plans, explications et brouillons.';
+      'Quand tu le demandes : notes, plans, explications et brouillons.';
 
   @override
   String get documentSkillDefaultImageName => 'Prompt d\'image';
@@ -6785,6 +6785,9 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get documentSkillModelLabel => 'Modèle d\'écriture';
+
+  @override
+  String get documentSkillModelUnavailableBadge => 'Modèle indisponible';
 
   @override
   String get documentSkillNameLabel => 'Nom';

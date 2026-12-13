@@ -1,7 +1,8 @@
 /// The `## Summary` section of a generated prompt, up to its `## Prompt` (or,
-/// for a document skill, `## Document`) section or the end.
+/// for a document skill, `## Document`) section or the end. Only a
+/// second-level heading counts: `### Document` is part of the text.
 final RegExp generatedPromptSummarySection = RegExp(
-  r'##\s*Summary\s*\n+([\s\S]*?)(?=##\s*(?:Prompt|Document)\s*\n|$)',
+  r'(?<!#)##\s*Summary\s*\n+([\s\S]*?)(?=(?<!#)##\s*(?:Prompt|Document)\s*\n|$)',
   caseSensitive: false,
 );
 
@@ -17,7 +18,7 @@ String generatedPromptSummary(String response) =>
 
 /// The `## Prompt` (or `## Document`) section of a generated text, to its end.
 final RegExp _generatedPromptBodySection = RegExp(
-  r'##\s*(?:Prompt|Document)\s*\n+([\s\S]*)',
+  r'(?<!#)##\s*(?:Prompt|Document)\s*\n+([\s\S]*)',
   caseSensitive: false,
 );
 

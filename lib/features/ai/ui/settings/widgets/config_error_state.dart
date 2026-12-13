@@ -1,5 +1,6 @@
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/themes/theme.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -47,7 +48,7 @@ class ConfigErrorState extends StatelessWidget {
           _buildErrorMessage(context),
           if (onRetry != null) ...[
             const SizedBox(height: 16),
-            _buildRetryButton(),
+            _buildRetryButton(context),
           ],
         ],
       ),
@@ -82,11 +83,11 @@ class ConfigErrorState extends StatelessWidget {
     );
   }
 
-  Widget _buildRetryButton() {
+  Widget _buildRetryButton(BuildContext context) {
     return DesignSystemButton(
       onPressed: onRetry,
       leadingIcon: LottiIcons.refresh,
-      label: 'RETRY',
+      label: context.messages.aiProviderConnectionRetryButton,
       size: DesignSystemButtonSize.large,
     );
   }

@@ -5,7 +5,7 @@ description: The primary agent workflow — inference setup resolution, the auto
 resource: ../../../lib/features/agents/workflow/task_agent_workflow.dart
 tags: [agents, task-agent, tools, proposals, inference]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-12T22:11:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-13T12:00:00Z }
 stale_after: 2027-02-01
 sources:
   - id: task-agent-service

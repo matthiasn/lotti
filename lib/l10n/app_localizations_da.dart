@@ -6618,7 +6618,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get documentSkillDefaultGeneralWhen =>
-      'Ethvert dokument, som ingen anden færdighed passer til: noter, planer, forklaringer og udkast.';
+      'Når du beder om det: noter, planer, forklaringer og udkast.';
 
   @override
   String get documentSkillDefaultImageName => 'Billedprompt';
@@ -6672,6 +6672,10 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get documentSkillModelLabel => 'Skrivemodel';
+
+  @override
+  String get documentSkillModelUnavailableBadge =>
+      'Modellen er ikke tilgængelig';
 
   @override
   String get documentSkillNameLabel => 'Navn';

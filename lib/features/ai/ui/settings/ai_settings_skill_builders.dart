@@ -10,7 +10,16 @@ extension _AiSettingsSkillBuilders on _AiSettingsPageState {
   ) {
     // Only the first load waits; a reload keeps the cards on screen.
     if (skills == null) {
-      return const SliverFillRemaining(child: ConfigLoadingState());
+      final error = ref.watch(documentSkillsProvider).error;
+      return SliverFillRemaining(
+        hasScrollBody: false,
+        child: error == null
+            ? const ConfigLoadingState()
+            : ConfigErrorState(
+                error: error,
+                onRetry: () => ref.invalidate(documentSkillsProvider),
+              ),
+      );
     }
     final messages = context.messages;
     final query = _filterState.searchQuery;
@@ -28,6 +37,7 @@ extension _AiSettingsSkillBuilders on _AiSettingsPageState {
     return _buildCardList<DocumentSkill>(
       tokens: context.designTokens,
       items: filtered,
+      idOf: (skill) => skill.id,
       buildCard: (skill) => DocumentSkillCard(
         key: ValueKey(skill.id),
         skill: skill,

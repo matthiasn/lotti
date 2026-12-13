@@ -5,6 +5,7 @@ import 'package:lotti/features/ai/ui/inference_profile_slot_field.dart';
 import 'package:lotti/features/ai/ui/settings/document_skills/document_skill_labels.dart';
 import 'package:lotti/features/ai/ui/settings/form_bottom_bar.dart';
 import 'package:lotti/features/ai/ui/settings/util/ai_settings_back_nav.dart';
+import 'package:lotti/features/ai/ui/settings/widgets/config_error_state.dart';
 import 'package:lotti/features/design_system/components/inputs/design_system_text_input.dart';
 import 'package:lotti/features/design_system/components/textareas/design_system_textarea.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
@@ -39,9 +40,19 @@ class DocumentSkillEditPage extends ConsumerWidget {
     }
     // Only the first load waits; a save that reloads the library keeps the
     // form, and what was typed in it, on screen.
-    final skills = ref.watch(documentSkillsProvider).value;
+    final library = ref.watch(documentSkillsProvider);
+    final skills = library.value;
     if (skills == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      final error = library.error;
+      return Scaffold(
+        appBar: AppBar(leading: const _BackButton()),
+        body: error == null
+            ? const Center(child: CircularProgressIndicator())
+            : ConfigErrorState(
+                error: error,
+                onRetry: () => ref.invalidate(documentSkillsProvider),
+              ),
+      );
     }
     final skill = skills.where((skill) => skill.id == id).firstOrNull;
     if (skill == null) {

@@ -6661,7 +6661,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get documentSkillDefaultGeneralWhen =>
-      'Jedes Dokument, zu dem kein anderer Skill passt: Notizen, Pläne, Erklärungen und Entwürfe.';
+      'Wenn du danach fragst: Notizen, Pläne, Erklärungen und Entwürfe.';
 
   @override
   String get documentSkillDefaultImageName => 'Bild-Prompt';
@@ -6715,6 +6715,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get documentSkillModelLabel => 'Schreibmodell';
+
+  @override
+  String get documentSkillModelUnavailableBadge => 'Modell nicht verfügbar';
 
   @override
   String get documentSkillNameLabel => 'Name';

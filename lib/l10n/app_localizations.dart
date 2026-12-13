@@ -11228,7 +11228,7 @@ abstract class AppLocalizations {
   /// When to use the general writing skill.
   ///
   /// In en, this message translates to:
-  /// **'Any document no other skill fits: notes, plans, explanations and drafts.'**
+  /// **'When you ask for it: notes, plans, explanations and drafts.'**
   String get documentSkillDefaultGeneralWhen;
 
   /// Name of the default writing skill for prompts to an image generator.
@@ -11320,6 +11320,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Writing model'**
   String get documentSkillModelLabel;
+
+  /// Shown on a writing skill whose own model was removed: the skill cannot write until another model is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Model unavailable'**
+  String get documentSkillModelUnavailableBadge;
 
   /// Label of a writing skill's name field.
   ///

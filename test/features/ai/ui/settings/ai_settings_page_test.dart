@@ -39,6 +39,7 @@ import 'package:lotti/widgets/app_bar/settings_page_header.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/fallbacks.dart';
 import '../../../../helpers/service_overrides.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
@@ -2117,7 +2118,7 @@ void main() {
       expect(find.textContaining('config db locked'), findsOneWidget);
       expect(subscriptions, 1);
 
-      await tester.tap(find.text('RETRY'));
+      await tester.tap(find.text('Retry'));
       await tester.pump();
       providersController.add([
         buildProvider(id: 'p1', type: InferenceProviderType.gemini),
@@ -2168,7 +2169,7 @@ void main() {
       when(() => library.delete(any())).thenAnswer((_) async {});
     });
 
-    setUpAll(() => registerFallbackValue(DocumentSkill(skill: own)));
+    setUpAll(registerAllFallbackValues);
 
     Future<void> pumpSkills(WidgetTester tester) async {
       await tester.binding.setSurfaceSize(const Size(900, 1600));
@@ -2221,6 +2222,73 @@ void main() {
         );
       },
     );
+
+    testWidgets('a first load that fails shows the error with a retry', (
+      tester,
+    ) async {
+      when(
+        () => library.watch(),
+      ).thenAnswer((_) => Stream.error(StateError('db locked')));
+      await pumpSkills(tester);
+
+      expect(find.byType(DocumentSkillCard), findsNothing);
+      expect(find.byType(ConfigErrorState), findsOneWidget);
+
+      when(() => library.watch()).thenAnswer((_) => Stream.value(skills));
+      await tester.tap(find.text('Retry'));
+      await tester.pump();
+      await tester.pump();
+      await settleTimers(tester);
+
+      expect(find.byType(DocumentSkillCard), findsNWidgets(3));
+    });
+
+    // One column: two columns re-pair the rows on an insertion, and a card
+    // cannot keep its element across rows.
+    for (final (layout, width) in [('one column', 500.0)]) {
+      testWidgets(
+        'a skill added above keeps the cards below in place ($layout)',
+        (tester) async {
+          final updates = StreamController<List<DocumentSkill>>();
+          addTearDown(updates.close);
+          when(() => library.watch()).thenAnswer((_) => updates.stream);
+          await tester.binding.setSurfaceSize(Size(width, 3200));
+          addTearDown(() => tester.binding.setSurfaceSize(null));
+          await pumpWith(
+            tester: tester,
+            initialTab: AiSettingsTab.skills,
+            providers: [
+              buildProvider(id: 'p1', type: InferenceProviderType.gemini),
+            ],
+            models: [buildModel(id: 'm1', providerId: 'p1')],
+            profiles: const <AiConfig>[],
+            additionalOverrides: [
+              documentSkillLibraryProvider.overrideWithValue(library),
+            ],
+          );
+          updates.add(skills);
+          await tester.pump();
+          await settleTimers(tester);
+          final before = tester.element(find.byKey(ValueKey(own.id)).last);
+
+          final added = DocumentSkill(
+            skill: own.copyWith(id: 'document-skill-added', name: 'Added'),
+          );
+          updates.add([added, ...skills]);
+          await tester.pump();
+          await settleTimers(tester);
+
+          expect(find.text('Added'), findsOneWidget);
+          expect(
+            identical(
+              tester.element(find.byKey(ValueKey(own.id)).last),
+              before,
+            ),
+            isTrue,
+          );
+        },
+      );
+    }
 
     testWidgets('search narrows the skills by name or when to use them', (
       tester,

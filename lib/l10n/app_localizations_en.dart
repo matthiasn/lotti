@@ -6592,7 +6592,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get documentSkillDefaultGeneralWhen =>
-      'Any document no other skill fits: notes, plans, explanations and drafts.';
+      'When you ask for it: notes, plans, explanations and drafts.';
 
   @override
   String get documentSkillDefaultImageName => 'Image prompt';
@@ -6646,6 +6646,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get documentSkillModelLabel => 'Writing model';
+
+  @override
+  String get documentSkillModelUnavailableBadge => 'Model unavailable';
 
   @override
   String get documentSkillNameLabel => 'Name';
@@ -18631,6 +18634,9 @@ class AppLocalizationsEnGb extends AppLocalizationsEn {
   String dayMarkLegendJudged(String verdict) {
     return 'judged $verdict';
   }
+
+  @override
+  String get documentSkillCustomizedBadge => 'Customised';
 
   @override
   String get doneButton => 'Done';

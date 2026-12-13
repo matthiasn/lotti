@@ -322,9 +322,7 @@ extension _SkillTextRuns on SkillInferenceRunner {
 
     final start = DateTime.now();
     final attribution = await _beginAttribution(
-      workType: skill.skillType == SkillType.promptGeneration
-          ? AiWorkType.codingPrompt
-          : AiWorkType.textGeneration,
+      workType: SkillInferenceRunner._textWorkType(skill),
       source: source,
       output: output,
       skill: skill,

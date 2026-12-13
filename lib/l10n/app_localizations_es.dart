@@ -6718,7 +6718,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get documentSkillDefaultGeneralWhen =>
-      'Cualquier documento que ninguna otra habilidad cubra: notas, planes, explicaciones y borradores.';
+      'Cuando lo pides: notas, planes, explicaciones y borradores.';
 
   @override
   String get documentSkillDefaultImageName => 'Prompt de imagen';
@@ -6772,6 +6772,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get documentSkillModelLabel => 'Modelo de escritura';
+
+  @override
+  String get documentSkillModelUnavailableBadge => 'Modelo no disponible';
 
   @override
   String get documentSkillNameLabel => 'Nombre';

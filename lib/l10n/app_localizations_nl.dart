@@ -6644,7 +6644,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get documentSkillDefaultGeneralWhen =>
-      'Elk document waar geen andere vaardigheid bij past: notities, plannen, uitleg en concepten.';
+      'Als je erom vraagt: notities, plannen, uitleg en concepten.';
 
   @override
   String get documentSkillDefaultImageName => 'Afbeeldingsprompt';
@@ -6698,6 +6698,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get documentSkillModelLabel => 'Schrijfmodel';
+
+  @override
+  String get documentSkillModelUnavailableBadge => 'Model niet beschikbaar';
 
   @override
   String get documentSkillNameLabel => 'Naam';

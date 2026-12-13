@@ -152,7 +152,7 @@ class AiConfigDb extends _$AiConfigDb {
   /// device already holds a newer one. Returns whether it was written.
   ///
   /// A greater stamp wins. On equal stamps a held deletion wins, and two
-  /// configs are ordered by their content ([_orderingKey]) so every device
+  /// configs are ordered by their content ([_compareForTie]) so every device
   /// keeps the same one; an identical copy changes nothing. So a timed-out
   /// send that lands after a newer version, or a replay of an older one, is
   /// dropped instead of overwriting the newer value. Nothing — not even the
@@ -185,7 +185,7 @@ class AiConfigDb extends _$AiConfigDb {
           'apiKey': '',
           ...jsonDecode(existing.serialized) as Map<String, dynamic>,
         });
-        if (_orderingKey(config).compareTo(_orderingKey(heldConfig)) <= 0) {
+        if (_compareForTie(config, heldConfig) <= 0) {
           await _joinClock(config.id, vectorClock);
           return false;
         }
@@ -254,14 +254,29 @@ class AiConfigDb extends _$AiConfigDb {
     return notBefore != null && stamp < notBefore ? notBefore : stamp;
   }
 
-  /// The content order that breaks a tie between two versions with the same
-  /// stamp. It reads only what the payload carries, never the credential or
-  /// this device's keychain name, so every device ranks the pair alike.
-  static String _orderingKey(AiConfig config) => jsonEncode(
-    Map<String, dynamic>.from(config.toJson())
-      ..remove('apiKey')
-      ..remove('apiKeyStorageKey'),
-  );
+  /// Orders two versions with the same stamp by their content, so every
+  /// device keeps the same one. The version carrying more fields ranks first:
+  /// a copy relayed through an older client that dropped a field it does not
+  /// know (a skill's `preferredModelId`, ADR 0186) never beats the copy that
+  /// still has it. Then the encoded payload decides. It reads only what the
+  /// payload carries, never the credential or this device's keychain name,
+  /// so every device ranks the pair alike.
+  static int _compareForTie(AiConfig a, AiConfig b) {
+    final keyA = _orderingFields(a);
+    final keyB = _orderingFields(b);
+    final byFields = _carried(keyA).compareTo(_carried(keyB));
+    return byFields != 0
+        ? byFields
+        : jsonEncode(keyA).compareTo(jsonEncode(keyB));
+  }
+
+  static Map<String, dynamic> _orderingFields(AiConfig config) =>
+      Map<String, dynamic>.from(config.toJson())
+        ..remove('apiKey')
+        ..remove('apiKeyStorageKey');
+
+  static int _carried(Map<String, dynamic> fields) =>
+      fields.values.where((value) => value != null).length;
 
   Future<void> _writeConfig(
     AiConfig config, {

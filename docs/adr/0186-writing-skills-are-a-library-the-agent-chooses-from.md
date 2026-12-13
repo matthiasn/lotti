@@ -35,7 +35,10 @@ an older client must still decode and re-save what a newer one writes.
 4. **A skill may name its own model.** `AiConfigSkill.preferredModelId`
    names the model a skill writes with; null writes with the task profile's
    high-end thinking model. An older client drops the field when it re-saves
-   the row, and the skill then writes with the profile's model.
+   the row, and the skill then writes with the profile's model. A copy an
+   older client merely relays keeps its stamp; when two copies share a stamp,
+   the one carrying more fields wins (`AiConfigDb.applyConfigVersion`), so a
+   relayed copy that lost the field never replaces the one that has it.
 5. **An unusable model refuses, never substitutes.** A skill whose assigned
    model or its provider is gone, or with none assigned and a profile without
    a high-end model, is refused before any call (`DocumentModelUnavailable`).

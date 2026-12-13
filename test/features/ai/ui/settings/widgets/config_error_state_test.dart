@@ -44,10 +44,10 @@ void main() {
         ),
       );
 
-      expect(find.text('RETRY'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
       expect(find.byIcon(LottiIcons.refresh), findsOneWidget);
 
-      await tester.tap(find.text('RETRY'));
+      await tester.tap(find.text('Retry'));
       await tester.pump();
 
       expect(retryPressed, isTrue);
@@ -62,7 +62,7 @@ void main() {
         ),
       );
 
-      expect(find.text('RETRY'), findsNothing);
+      expect(find.text('Retry'), findsNothing);
       expect(find.byType(DesignSystemButton), findsNothing);
     });
 
@@ -157,7 +157,7 @@ void main() {
       expect(find.byIcon(LottiIcons.refresh), findsOneWidget);
 
       // The button should have a retry label
-      expect(find.text('RETRY'), findsOneWidget);
+      expect(find.text('Retry'), findsOneWidget);
     });
   });
 }

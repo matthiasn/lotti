@@ -20,8 +20,9 @@ class DocumentSkillCard extends StatelessWidget {
 
   final DocumentSkill skill;
 
-  /// The name of the skill's own model; null when it names none, or the
-  /// model is gone, which the card shows as the profile's model.
+  /// The name of the skill's own model; null when it names none, or when
+  /// the model it names is gone — then the skill cannot write, and the card
+  /// says so instead of naming the profile's model (ADR 0186).
   final String? modelName;
 
   final VoidCallback onTap;
@@ -74,12 +75,21 @@ class DocumentSkillCard extends StatelessWidget {
                       spacing: tokens.spacing.step2,
                       runSpacing: tokens.spacing.step2,
                       children: [
-                        DesignSystemBadge.filled(
-                          label:
-                              modelName ??
-                              messages.documentSkillProfileModelBadge,
-                          tone: DesignSystemBadgeTone.secondary,
-                        ),
+                        if (skill.skill.preferredModelId == null)
+                          DesignSystemBadge.filled(
+                            label: messages.documentSkillProfileModelBadge,
+                            tone: DesignSystemBadgeTone.secondary,
+                          )
+                        else if (modelName case final name?)
+                          DesignSystemBadge.filled(
+                            label: name,
+                            tone: DesignSystemBadgeTone.secondary,
+                          )
+                        else
+                          DesignSystemBadge.filled(
+                            label: messages.documentSkillModelUnavailableBadge,
+                            tone: DesignSystemBadgeTone.warning,
+                          ),
                         if (skill.isCustomized)
                           DesignSystemBadge.filled(
                             label: messages.documentSkillCustomizedBadge,

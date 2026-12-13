@@ -6718,7 +6718,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get documentSkillDefaultGeneralWhen =>
-      'Jakýkoli dokument, na který se nehodí jiná dovednost: poznámky, plány, vysvětlení a koncepty.';
+      'Když o to požádáš: poznámky, plány, vysvětlení a koncepty.';
 
   @override
   String get documentSkillDefaultImageName => 'Prompt pro obrázek';
@@ -6772,6 +6772,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get documentSkillModelLabel => 'Model pro psaní';
+
+  @override
+  String get documentSkillModelUnavailableBadge => 'Model není k dispozici';
 
   @override
   String get documentSkillNameLabel => 'Název';

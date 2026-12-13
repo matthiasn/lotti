@@ -4352,7 +4352,7 @@
   "@documentSkillDefaultGeneralName": {
     "description": "Name of the default writing skill for any document."
   },
-  "documentSkillDefaultGeneralWhen": "Any document no other skill fits: notes, plans, explanations and drafts.",
+  "documentSkillDefaultGeneralWhen": "When you ask for it: notes, plans, explanations and drafts.",
   "@documentSkillDefaultGeneralWhen": {
     "description": "When to use the general writing skill."
   },
@@ -4420,6 +4420,10 @@
   "documentSkillModelLabel": "Writing model",
   "@documentSkillModelLabel": {
     "description": "Label of the model a writing skill writes with."
+  },
+  "documentSkillModelUnavailableBadge": "Model unavailable",
+  "@documentSkillModelUnavailableBadge": {
+    "description": "Shown on a writing skill whose own model was removed: the skill cannot write until another model is chosen."
   },
   "documentSkillNameLabel": "Name",
   "@documentSkillNameLabel": {

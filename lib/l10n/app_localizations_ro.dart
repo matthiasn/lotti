@@ -6746,7 +6746,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get documentSkillDefaultGeneralWhen =>
-      'Orice document pentru care nu se potrivește altă abilitate: note, planuri, explicații și ciorne.';
+      'Când o cereți: note, planuri, explicații și ciorne.';
 
   @override
   String get documentSkillDefaultImageName => 'Prompt pentru imagine';
@@ -6800,6 +6800,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get documentSkillModelLabel => 'Model de scriere';
+
+  @override
+  String get documentSkillModelUnavailableBadge => 'Model indisponibil';
 
   @override
   String get documentSkillNameLabel => 'Nume';

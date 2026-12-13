@@ -5,8 +5,8 @@ description: How every inference call becomes an auditable, costed record attach
 resource: ../../../lib/features/ai_consumption
 tags: [ai, attribution, consumption, cost, provenance]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-10-28T22:00:00Z }
-stale_after: 2026-12-26
+generated: { by: claude-code/opus-5.5, at: 2026-12-13T12:00:00Z }
+stale_after: 2027-03-04
 sources:
   - id: consumption
     resource: ../../../lib/features/ai_consumption

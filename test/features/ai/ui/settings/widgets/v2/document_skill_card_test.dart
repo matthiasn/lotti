@@ -67,6 +67,7 @@ void main() {
           id: documentSkillCustomizationId(status.id),
           name: 'Weekly update',
           description: '',
+          preferredModelId: 'm-writer',
         ),
         defaultSkill: status,
       ),
@@ -93,4 +94,24 @@ void main() {
     await tester.pumpAndSettle();
     expect(edits, 1);
   });
+
+  testWidgets(
+    'a skill whose own model is gone says so; it does not claim the '
+    "profile's model, which it would not write with",
+    (tester) async {
+      await pumpCard(
+        tester,
+        skill: DocumentSkill(
+          skill: status.copyWith(
+            id: documentSkillCustomizationId(status.id),
+            preferredModelId: 'm-deleted',
+          ),
+          defaultSkill: status,
+        ),
+      );
+
+      expect(find.text('Model unavailable'), findsOneWidget);
+      expect(find.text("Profile's high-end model"), findsNothing);
+    },
+  );
 }

@@ -6713,7 +6713,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get documentSkillDefaultGeneralWhen =>
-      'Qualsiasi documento che nessun\'altra abilità copre: note, piani, spiegazioni e bozze.';
+      'Quando lo chiedi: note, piani, spiegazioni e bozze.';
 
   @override
   String get documentSkillDefaultImageName => 'Prompt per immagini';
@@ -6767,6 +6767,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get documentSkillModelLabel => 'Modello di scrittura';
+
+  @override
+  String get documentSkillModelUnavailableBadge => 'Modello non disponibile';
 
   @override
   String get documentSkillNameLabel => 'Nome';

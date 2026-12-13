@@ -56,7 +56,9 @@ import 'package:lotti/features/ai/embedding_sync/synced_embedding_sink.dart';
 import 'package:lotti/features/ai/model/resolved_profile.dart';
 import 'package:lotti/features/ai/services/profile_automation_service.dart';
 import 'package:lotti/features/ai/skills/built_in_skills.dart';
+import 'package:lotti/features/ai/skills/document_skills.dart';
 import 'package:lotti/features/ai/state/consts.dart';
+import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/ai_consumption/service/ai_attribution_service.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_config.dart';
 import 'package:lotti/features/daily_os_next/services/day_processing_job.dart';
@@ -185,6 +187,12 @@ final AiConfig fallbackAiConfig = AiConfig.inferenceProvider(
   name: 'name',
   createdAt: DateTime.fromMillisecondsSinceEpoch(0),
   inferenceProviderType: InferenceProviderType.openAi,
+);
+
+/// A writing skill from the library, for `any()` on `DocumentSkillLibrary`.
+final DocumentSkill fallbackDocumentSkill = DocumentSkill(
+  skill: findDocumentSkillDefault(documentSkillGeneralId)!,
+  defaultSkill: findDocumentSkillDefault(documentSkillGeneralId),
 );
 
 /// An inference route — a provider and one of its models — for
@@ -394,6 +402,7 @@ void registerAllFallbackValues() {
   registerFallbackValue(MockEvent());
   registerFallbackValue(MockPreparedSyncEvent());
   registerFallbackValue(fallbackAiConfig);
+  registerFallbackValue(fallbackDocumentSkill);
   registerFallbackValue(fallbackInferenceRoute);
   registerFallbackValue(fallbackSavedTaskFilter);
   registerFallbackValue(fallbackNotificationEntity);

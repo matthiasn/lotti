@@ -183,10 +183,22 @@ class SkillInferenceRunner {
   ///
   /// The design and research prompts share its skill type, but they are not
   /// about code, and the pull request block's guidance — treat that work as
-  /// done, list checklist mismatches — would distort them. Every prompt skill
-  /// is built in, so the coding prompt's id identifies it completely.
+  /// done, list checklist mismatches — would distort them. The user's own
+  /// version of the coding prompt is still the coding prompt: it is stored
+  /// under an id derived from the default's (ADR 0186).
   static bool _carriesPullRequests(AiConfigSkill skill) =>
-      skill.id == skillPromptGenId;
+      (documentSkillDefaultIdOf(skill.id) ?? skill.id) == skillPromptGenId;
+
+  /// What a text run is counted as in AI usage: the built-in prompt skills
+  /// (the user's versions of them included) write prompts; every other
+  /// writing skill — a meeting summary, a status report, the user's own —
+  /// writes text, though it shares their skill type (ADR 0186).
+  static AiWorkType _textWorkType(AiConfigSkill skill) =>
+      skill.skillType == SkillType.promptGeneration &&
+          findBuiltInSkill(documentSkillDefaultIdOf(skill.id) ?? skill.id) !=
+              null
+      ? AiWorkType.codingPrompt
+      : AiWorkType.textGeneration;
 
   /// The task's pull requests for a coding prompt, refreshed now, or null
   /// when there are none or nothing supplies them. A failure here never

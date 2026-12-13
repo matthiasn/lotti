@@ -248,7 +248,23 @@ extension TaskAgentDocumentHandlers on TaskAgentStrategy {
     if (runner == null || library == null || resolved == null) {
       return refuse('ERROR: $tool is not configured. Nothing was written.');
     }
-    final skill = await library.find(skillId);
+    final DocumentSkill? skill;
+    try {
+      skill = await library.find(skillId);
+    } catch (error, stackTrace) {
+      _domainLogger.error(
+        LogDomain.agentWorkflow,
+        error,
+        stackTrace: stackTrace,
+        subDomain: 'TaskAgentStrategy',
+        message: 'Failed to read the writing skills',
+      );
+      return refuse(
+        'ERROR: the writing skills could not be read right now. Do not write '
+        'the document yourself and do not try again in this wake; tell the '
+        'user in your report. Nothing was written.',
+      );
+    }
     if (skill == null) {
       return refuse(
         'ERROR: there is no writing skill `$skillId`. Use an id from the '

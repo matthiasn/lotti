@@ -5,11 +5,13 @@ import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/ai/skills/document_skills.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/ai/ui/settings/document_skills/document_skill_edit_page.dart';
+import 'package:lotti/features/ai/ui/settings/widgets/config_error_state.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../../helpers/fallbacks.dart';
 import '../../../../../mocks/mocks.dart';
 import '../../../../../widget_test_utils.dart';
 import '../../../test_utils.dart';
@@ -32,7 +34,7 @@ void main() {
     isReasoningModel: true,
   );
 
-  setUpAll(() => registerFallbackValue(shipped));
+  setUpAll(registerAllFallbackValues);
 
   setUp(() {
     library = MockDocumentSkillLibrary();
@@ -165,6 +167,56 @@ void main() {
 
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(fieldText(tester, DocumentSkillEditKeys.name), 'Half typed');
+    },
+  );
+
+  testWidgets(
+    'a reload in flight keeps the form and its typing until fresh skills '
+    'arrive',
+    (tester) async {
+      await pumpPage(tester, skillId: documentSkillMeetingSummaryId);
+      skills.add([shipped]);
+      await tester.pump();
+      await tester.pump();
+      await type(tester, DocumentSkillEditKeys.name, 'Half typed');
+
+      // The library is reloaded, and the reload has not answered yet.
+      final reload = StreamController<List<DocumentSkill>>();
+      addTearDown(reload.close);
+      when(() => library.watch()).thenAnswer((_) => reload.stream);
+      ProviderScope.containerOf(
+        tester.element(find.byType(DocumentSkillEditPage)),
+      ).invalidate(documentSkillsProvider);
+      await tester.pump();
+
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(fieldText(tester, DocumentSkillEditKeys.name), 'Half typed');
+
+      reload.add([shipped]);
+      await tester.pump();
+      expect(fieldText(tester, DocumentSkillEditKeys.name), 'Half typed');
+    },
+  );
+
+  testWidgets(
+    'a first load that fails says so and retries, instead of spinning',
+    (tester) async {
+      await pumpPage(tester, skillId: documentSkillMeetingSummaryId);
+      skills.addError(StateError('db locked'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(ConfigErrorState), findsOneWidget);
+
+      when(
+        () => library.watch(),
+      ).thenAnswer((_) => Stream.value([shipped]));
+      await tester.tap(find.text('Retry'));
+      await tester.pump();
+      await tester.pump();
+
+      expect(fieldText(tester, DocumentSkillEditKeys.name), 'Meeting summary');
     },
   );
 

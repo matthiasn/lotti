@@ -6633,7 +6633,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get documentSkillDefaultGeneralWhen =>
-      'Alla dokument som ingen annan färdighet passar: anteckningar, planer, förklaringar och utkast.';
+      'När du ber om det: anteckningar, planer, förklaringar och utkast.';
 
   @override
   String get documentSkillDefaultImageName => 'Bildprompt';
@@ -6687,6 +6687,10 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get documentSkillModelLabel => 'Skrivmodell';
+
+  @override
+  String get documentSkillModelUnavailableBadge =>
+      'Modellen är inte tillgänglig';
 
   @override
   String get documentSkillNameLabel => 'Namn';

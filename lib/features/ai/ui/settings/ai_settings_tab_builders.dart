@@ -163,7 +163,20 @@ extension _AiSettingsTabBuilders on _AiSettingsPageState {
     required DsTokens tokens,
     required List<T> items,
     required Widget Function(T) buildCard,
+    Object Function(T)? idOf,
   }) {
+    // With an id per item, a card that moves keeps its state: each item (or
+    // desktop row, by its left item) is keyed, and the list finds it again.
+    int? indexOf(Key key, int Function(int) toItem, int count) {
+      if (idOf == null || key is! ValueKey<Object>) return null;
+      for (var i = 0; i < count; i++) {
+        if (idOf(items[toItem(i)]) == key.value) return i;
+      }
+      return null;
+    }
+
+    Widget keyed(Object? id, Widget child) =>
+        id == null ? child : KeyedSubtree(key: ValueKey(id), child: child);
     return SliverPadding(
       padding: EdgeInsets.all(tokens.spacing.step5),
       sliver: SliverLayoutBuilder(
@@ -177,7 +190,11 @@ extension _AiSettingsTabBuilders on _AiSettingsPageState {
               itemCount: items.length,
               separatorBuilder: (_, _) =>
                   SizedBox(height: tokens.spacing.step4),
-              itemBuilder: (context, index) => buildCard(items[index]),
+              itemBuilder: (context, index) =>
+                  keyed(idOf?.call(items[index]), buildCard(items[index])),
+              findItemIndexCallback: idOf == null
+                  ? null
+                  : (key) => indexOf(key, (i) => i, items.length),
             );
           }
           // Desktop: pair items into rows of two. Odd last items get
@@ -186,21 +203,27 @@ extension _AiSettingsTabBuilders on _AiSettingsPageState {
           return SliverList.separated(
             itemCount: rowCount,
             separatorBuilder: (_, _) => SizedBox(height: tokens.spacing.step4),
+            findItemIndexCallback: idOf == null
+                ? null
+                : (key) => indexOf(key, (row) => row * 2, rowCount),
             itemBuilder: (context, rowIndex) {
               final leftIndex = rowIndex * 2;
               final rightIndex = leftIndex + 1;
-              return IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(child: buildCard(items[leftIndex])),
-                    SizedBox(width: tokens.spacing.step4),
-                    Expanded(
-                      child: rightIndex < items.length
-                          ? buildCard(items[rightIndex])
-                          : const SizedBox.shrink(),
-                    ),
-                  ],
+              return keyed(
+                idOf?.call(items[leftIndex]),
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(child: buildCard(items[leftIndex])),
+                      SizedBox(width: tokens.spacing.step4),
+                      Expanded(
+                        child: rightIndex < items.length
+                            ? buildCard(items[rightIndex])
+                            : const SizedBox.shrink(),
+                      ),
+                    ],
+                  ),
                 ),
               );
             },

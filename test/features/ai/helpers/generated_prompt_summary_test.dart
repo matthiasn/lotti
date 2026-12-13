@@ -79,6 +79,20 @@ void main() {
       },
     );
 
+    test('a third-level Document or Prompt heading is part of the text', () {
+      for (final heading in ['### Document', '### Prompt']) {
+        final response = '# Brief\n\n$heading\nBody';
+        expect(generatedPromptBody(response), response, reason: heading);
+      }
+      // Nor does it end a summary early.
+      expect(
+        generatedPromptSummary(
+          '## Summary\nOutcome.\n### Document\nDetail\n\n## Document\nBody',
+        ),
+        'Outcome.\n### Document\nDetail',
+      );
+    });
+
     test('a response without a Prompt section is copied whole', () {
       expect(generatedPromptBody('No sections here.'), 'No sections here.');
     });

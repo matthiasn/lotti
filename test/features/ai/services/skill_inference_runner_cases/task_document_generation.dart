@@ -120,6 +120,54 @@ extension _TaskDocumentGenerationCases on _SkillInferenceTestSetup {
       );
 
       test(
+        'counts a prompt skill as prompt work, and any other writing skill '
+        'as text',
+        () async {
+          final attribution = _registerInteractionCapture();
+          final meeting = findDocumentSkillDefault(
+            documentSkillMeetingSummaryId,
+          )!;
+          for (final (skill, expected) in [
+            (
+              testPromptGenSkill.copyWith(id: skillPromptGenId),
+              AiWorkType.codingPrompt,
+            ),
+            (
+              testPromptGenSkill.copyWith(
+                id: documentSkillCustomizationId(skillPromptGenId),
+              ),
+              AiWorkType.codingPrompt,
+            ),
+            (meeting, AiWorkType.textGeneration),
+            (
+              meeting.copyWith(id: 'document-skill-own'),
+              AiWorkType.textGeneration,
+            ),
+          ]) {
+            clearInteractions(attribution.service);
+            stubTaskContext();
+            stubResponse('## Summary\nS\n\n## Document\nD');
+            stubLoggingEvent();
+
+            await runner.generateTaskDocument(
+              skill: skill,
+              profile: profileWithHighEnd(),
+              taskId: 'task-doc',
+              request: 'Write it.',
+              output: output,
+            );
+
+            final start =
+                verify(
+                      () => attribution.service.begin(captureAny()),
+                    ).captured.single
+                    as AiAttributionStart;
+            expect(start.workType, expected, reason: skill.id);
+          }
+        },
+      );
+
+      test(
         'keeps a response without sections whole, with no summary',
         () async {
           stubTaskContext();

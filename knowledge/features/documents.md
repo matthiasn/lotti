@@ -5,7 +5,7 @@ description: Markdown documents a task holds, written and revised by its agent w
 resource: ../../lib/features/documents
 tags: [documents, tasks, agents, markdown, versions, review]
 status: draft
-generated: { by: claude-code/fable-5.2, at: 2026-11-27T18:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-13T12:00:00Z }
 stale_after: 2027-04-03
 sources:
   - id: tool-definitions

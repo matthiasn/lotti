@@ -44,8 +44,8 @@ final List<AiConfigSkill> documentSkillDefaults =
         id: documentSkillGeneralId,
         name: 'General Writing',
         description:
-            'Any document no other skill fits: notes, plans, explanations '
-            'and drafts in the shape the request asks for.',
+            'Only when the user asks for general writing: notes, plans, '
+            'explanations and drafts in the shape the request asks for.',
         instructions: '''
 You are a careful writer. Write the document the request asks for, from the task context and the request.
 
