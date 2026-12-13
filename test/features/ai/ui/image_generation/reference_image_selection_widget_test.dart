@@ -1,6 +1,6 @@
 import 'dart:io';
-import 'dart:typed_data';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/ai/state/reference_image_selection_controller.dart';
 import 'package:lotti/features/ai/ui/image_generation/reference_image_selection_widget.dart';
@@ -1050,47 +1050,85 @@ void main() {
     'picked, and as disabled once no more can be picked',
     (tester) async {
       final semantics = tester.ensureSemantics();
-      Future<void> pumpTile({
-        required bool selected,
-        required bool canSelect,
-      }) => tester.pumpWidget(
+      try {
+        Future<void> pumpTile({
+          required bool selected,
+          required bool canSelect,
+        }) => tester.pumpWidget(
+          makeTestableWidgetWithScaffold(
+            ReferenceImageTile(
+              image: buildTestReferenceImage('image-1'),
+              isSelected: selected,
+              canSelect: canSelect,
+              isFromLinkedTask: false,
+              semanticsLabel: 'Image 1',
+              onTap: () {},
+            ),
+          ),
+        );
+
+        await pumpTile(selected: true, canSelect: true);
+        expect(
+          tester.getSemantics(find.bySemanticsLabel('Image 1')),
+          isSemantics(
+            label: 'Image 1',
+            isButton: true,
+            isSelected: true,
+            isEnabled: true,
+            hasEnabledState: true,
+            hasSelectedState: true,
+            hasTapAction: true,
+          ),
+        );
+
+        await pumpTile(selected: false, canSelect: false);
+        expect(
+          tester.getSemantics(find.bySemanticsLabel('Image 1')),
+          isSemantics(
+            label: 'Image 1',
+            isButton: true,
+            isSelected: false,
+            isEnabled: false,
+          ),
+        );
+      } finally {
+        semantics.dispose();
+      }
+    },
+  );
+
+  testWidgets(
+    'a tile is reached with Tab and picked with Enter or Space, and does '
+    'nothing once no more can be picked',
+    (tester) async {
+      var taps = 0;
+      Future<void> pumpTile({required bool canSelect}) => tester.pumpWidget(
         makeTestableWidgetWithScaffold(
           ReferenceImageTile(
             image: buildTestReferenceImage('image-1'),
-            isSelected: selected,
+            isSelected: false,
             canSelect: canSelect,
             isFromLinkedTask: false,
-            semanticsLabel: 'Image 1',
-            onTap: () {},
+            onTap: () => taps++,
           ),
         ),
       );
 
-      await pumpTile(selected: true, canSelect: true);
-      expect(
-        tester.getSemantics(find.bySemanticsLabel('Image 1')),
-        isSemantics(
-          label: 'Image 1',
-          isButton: true,
-          isSelected: true,
-          isEnabled: true,
-          hasEnabledState: true,
-          hasSelectedState: true,
-          hasTapAction: true,
-        ),
-      );
+      await pumpTile(canSelect: true);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pump();
+      expect(taps, 2);
 
-      await pumpTile(selected: false, canSelect: false);
-      expect(
-        tester.getSemantics(find.bySemanticsLabel('Image 1')),
-        isSemantics(
-          label: 'Image 1',
-          isButton: true,
-          isSelected: false,
-          isEnabled: false,
-        ),
-      );
-      semantics.dispose();
+      await pumpTile(canSelect: false);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+      expect(taps, 2);
     },
   );
 }

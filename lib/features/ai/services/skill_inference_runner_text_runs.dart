@@ -181,12 +181,24 @@ extension _SkillTextRuns on SkillInferenceRunner {
       automationResult: automationResult,
       taskId: taskId,
     );
-    final images = [
-      for (final id in imageIds ?? const <String>[])
-        if (await _aiInputRepository.getEntity(id)
-            case final JournalImage image)
-          ...await _prepareImageData(image),
-    ];
+    final images = <String>[];
+    for (final id in imageIds ?? const <String>[]) {
+      if (await _aiInputRepository.getEntity(id)
+          case final JournalImage image) {
+        try {
+          images.addAll(await _prepareImageData(image));
+        } on FileSystemException catch (error, stackTrace) {
+          // An unreadable image is left out; the document is still written.
+          _loggingService.error(
+            LogDomain.ai,
+            error,
+            stackTrace: stackTrace,
+            subDomain: _logTag,
+            message: 'Image $id left out of the document call',
+          );
+        }
+      }
+    }
     final impactCollector = InferenceImpactCollector();
     final responseStream = images.isEmpty
         ? _cloudRepository.generate(

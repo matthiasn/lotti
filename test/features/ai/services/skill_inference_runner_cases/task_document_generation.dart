@@ -44,6 +44,61 @@ extension _TaskDocumentGenerationCases on _SkillInferenceTestSetup {
 
     group('generateTaskDocument', () {
       test(
+        'an image file that cannot be read is logged and left out, and the '
+        'document is still written, from the text alone',
+        () async {
+          stubTaskContext();
+          stubLoggingEvent();
+          stubResponse('## Summary\nS\n\n## Document\nD');
+          final stored = File('${tempDir.path}/images/test.jpg');
+          await stored.parent.create(recursive: true);
+          await stored.writeAsBytes([0xFF, 0xD8]);
+          // Unreadable: it exists, but reading it throws.
+          Process.runSync('chmod', ['000', stored.path]);
+          addTearDown(() => Process.runSync('chmod', ['644', stored.path]));
+          when(
+            () => mockAiInputRepo.getEntity('img-1'),
+          ).thenAnswer((_) async => makeImageEntity());
+
+          final draft = await runner.generateTaskDocument(
+            skill: testPromptGenSkill,
+            profile: profileWithHighEnd(),
+            taskId: 'task-doc',
+            request: 'Notes.',
+            output: output,
+            sources: const {},
+            imageIds: ['img-1'],
+          );
+
+          expect(draft.markdown, 'D');
+          verify(
+            () => mockLoggingService.error(
+              LogDomain.ai,
+              any<Object>(that: isA<FileSystemException>()),
+              stackTrace: any(named: 'stackTrace'),
+              subDomain: any(named: 'subDomain'),
+              message: 'Image img-1 left out of the document call',
+            ),
+          ).called(1);
+          verifyNever(
+            () => mockCloudRepo.generateWithImages(
+              any(),
+              baseUrl: any(named: 'baseUrl'),
+              apiKey: any(named: 'apiKey'),
+              model: any(named: 'model'),
+              temperature: any(named: 'temperature'),
+              images: any(named: 'images'),
+              provider: any(named: 'provider'),
+              systemMessage: any(named: 'systemMessage'),
+              impactCollector: any(named: 'impactCollector'),
+            ),
+          );
+        },
+        // Unreadable files need POSIX permissions.
+        skip: Platform.isWindows,
+      );
+
+      test(
         'shows the model the images the user picked, skipping an id that is '
         'no longer an image, and writes as usual without any',
         () async {

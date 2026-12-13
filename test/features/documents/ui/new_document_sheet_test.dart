@@ -373,6 +373,69 @@ void main() {
       },
     );
 
+    testWidgets(
+      'whose text a version beat to the new document says so, keeps the '
+      'text, and the next Save writes it over that version',
+      (tester) async {
+        final created = taskDocumentEntry(clock: {'a': 1}, id: 'doc-new');
+        when(
+          () => documentRepository.create(taskId: 'task-1', title: 'Notes'),
+        ).thenAnswer((_) async => created);
+        when(() => documentRepository.document('doc-new')).thenAnswer(
+          (_) async => taskDocumentEntry(
+            clock: {'a': 2},
+            id: 'doc-new',
+            current: taskDocumentRef(1, id: 'v-peer'),
+          ),
+        );
+        when(
+          () => documentRepository.writeVersion(
+            documentId: any(named: 'documentId'),
+            markdown: any(named: 'markdown'),
+            author: any(named: 'author'),
+            baseVersionId: null,
+          ),
+        ).thenAnswer(
+          (_) async => (status: TaskDocumentWriteStatus.stale, version: null),
+        );
+        await open(tester);
+        await tester.enterText(
+          find.byKey(NewDocumentSheetKeys.titleField),
+          'Notes',
+        );
+        await tester.enterText(
+          find.byKey(NewDocumentSheetKeys.textField),
+          'Hi',
+        );
+        await tester.pump();
+
+        await tapSave(tester);
+        expect(
+          find.text(
+            'This document changed while you were editing. Save again to '
+            'keep your text; the other version stays in History.',
+          ),
+          findsOne,
+        );
+        expect(find.text('Hi'), findsOneWidget);
+
+        await tapSave(tester);
+
+        verify(
+          () => documentRepository.writeVersion(
+            documentId: 'doc-new',
+            markdown: 'Hi',
+            author: TaskDocumentAuthor.user,
+            baseVersionId: 'v-peer',
+          ),
+        ).called(1);
+        verify(
+          () => documentRepository.create(taskId: 'task-1', title: 'Notes'),
+        ).called(1);
+        expect(find.byType(NewDocumentSheet), findsNothing);
+      },
+    );
+
     testWidgets('that could not be created says so and stays open', (
       tester,
     ) async {

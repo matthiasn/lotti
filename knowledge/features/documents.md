@@ -431,8 +431,11 @@ flowchart TD
   as a chip. For a model that takes images, the task's linked images
   (`taskDocumentImagesProvider`) follow as thumbnails, none picked, at most
   `kMaxReferenceImages`; the picked ids go out as the `imageIds` choice
-  and the runner shows them to the model through `generateWithImages`. A
-  text-only model hides them and sends none. The card's type is the
+  and the runner shows them to the model through `generateWithImages`; an
+  image whose file is missing or unreadable is logged and left out, and with
+  none left the call is text-only. A text-only model hides them and sends
+  none. Each thumbnail is a focusable button: Tab reaches it, Enter or Space
+  picks it. The card's type is the
   design system's small set: Subtitle 2 for its title and field labels,
   Body Small for the request and chips, Caption for helper and cost lines. The paid text is saved on the
   device before it is stored, a restart stores a saved draft and never pays
@@ -599,7 +602,9 @@ A device on an older build skips both variants as undeserializable.
   Written by hand, it takes the text and Save creates the document (a
   version only when there is text), publishes `TaskFocusTarget.documents`
   so the page scrolls to the band, and a retry after a failed text write
-  never creates it twice. With a skill, it takes what the document should
+  never creates it twice. A version that lands on the new document first
+  makes the Save `stale`: the text stays, the sheet says so, and the next
+  Save is written over that version, as the editor does. With a skill, it takes what the document should
   cover and the proposal card's own writing controls
   ([`DocumentWritingControls`](../../lib/features/agents/ui/ai_summary_card/document_writing_controls.dart):
   skill, model, sources, images). Generate needs a title, a request, a skill and a

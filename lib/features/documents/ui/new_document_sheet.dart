@@ -86,6 +86,10 @@ class _NewDocumentSheetState extends ConsumerState<NewDocumentSheet> {
   /// creating a second one.
   TaskDocumentEntry? _created;
 
+  /// The version a by-hand Save writes over: none for a new document, or the
+  /// one that landed meanwhile once a Save was refused as stale.
+  String? _baseVersionId;
+
   @override
   void initState() {
     super.initState();
@@ -290,10 +294,21 @@ class _NewDocumentSheetState extends ConsumerState<NewDocumentSheet> {
           documentId: document.id,
           markdown: _text.text,
           author: TaskDocumentAuthor.user,
-          baseVersionId: null,
+          baseVersionId: _baseVersionId,
         );
-        if (result.status != TaskDocumentWriteStatus.written) {
-          error = messages.saveFailedRetry;
+        switch (result.status) {
+          case TaskDocumentWriteStatus.written:
+            break;
+          case TaskDocumentWriteStatus.stale:
+            // A version landed meanwhile: the text stays, and the next Save
+            // is written over that version, which stays in the history.
+            _baseVersionId = (await repository.document(
+              document.id,
+            ))?.data.current?.id;
+            error = messages.taskDocumentsStale;
+          case TaskDocumentWriteStatus.missing:
+          case TaskDocumentWriteStatus.failed:
+            error = messages.saveFailedRetry;
         }
       }
     }
