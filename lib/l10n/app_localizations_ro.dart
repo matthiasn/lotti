@@ -7648,8 +7648,15 @@ class AppLocalizationsRo extends AppLocalizations {
   String get frontPreviewCoverFailed => 'Coperta nu a putut fi desenată';
 
   @override
+  String get frontPreviewPromptFailed =>
+      'Promptul de codare nu a putut fi scris';
+
+  @override
   String get frontPreviewPromptToReview =>
       'Promptul de codare vă așteaptă revizuirea în sarcină';
+
+  @override
+  String get frontPreviewPromptWriting => 'Se scrie promptul de codare…';
 
   @override
   String get frontPullRequestsLinesAdded => 'Linii adăugate';

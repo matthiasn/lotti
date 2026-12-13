@@ -5,7 +5,7 @@ description: The one agent the user talks to in one place — how a durable user
 resource: ../../lib/features/front_agent
 tags: [agents, front-agent, routing, dispatch, doors, filing, inbox, companion, chat]
 status: draft
-generated: { by: claude-code/fable-5.2, at: 2026-11-14T09:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-13T18:00:00Z }
 stale_after: 2027-05-14
 sources:
   - id: front-coding-prompt
@@ -1569,9 +1569,13 @@ as the task, asking for what the words said, the Coding Prompt skill
 chosen — which the task's card shows for the user to check the model and the
 sources and press Generate. A task with no agent has no card, so its prompt
 is written at once through `applyProposedDocument`, with the task's profile
-(`subjectProfileIdProvider`) and an effect key of the task's own, so a
-second start stores the first's saved draft and never pays twice. Words
-that are gone start nothing.
+(`subjectProfileIdProvider`) and an effect key of the task's own: a second
+start finds the document already written, or stores the first's saved draft
+without a new call, though a start that died before its text was saved
+writes it again. That write reports under the task's id
+(`inferenceStatusControllerProvider`, `promptGeneration`), so the card says
+it is being written and, when it fails, that it could not be — the task's
+Documents write it again. Words that are gone start nothing.
 
 The cover is the AI popup's own skill run on text instead of a recording.
 It needs no audio: the skill takes a `JournalEntry` as readily as a
@@ -1628,10 +1632,12 @@ Three properties are contract:
   could not be when it failed. On the card of a task a coding prompt was
   asked for here (`codingPromptTaskIds`, from the door's `extras`), a line
   says *Coding prompt ready to review on the task* while its proposal waits
-  there (`frontTaskCodingPromptProposedProvider`), and the prompt's summary
+  there (`frontTaskCodingPromptProposedProvider`), *Writing the coding
+  prompt…* while a task with no agent has it written, then that it could not
+  be when that failed, and the prompt's summary
   sits there once written (`frontTaskCodingPromptProvider`: the newest task
   document a Coding Prompt skill wrote, its version's one-liner else its
-  summary, falling back to a coding prompt an older build stored as an AI
+  summary else — for a version the user edited — its text's, falling back to a coding prompt an older build stored as an AI
   response, its `## Summary` read by `generatedPromptSummary`; three lines at
   most). A tap anywhere opens the task, where the full prompt is. The cover's
   run reports under the task's id (`inferenceStatusControllerProvider`), in

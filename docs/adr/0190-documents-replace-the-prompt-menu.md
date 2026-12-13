@@ -29,7 +29,9 @@ writes had nowhere to show for most installs.
    `propose_document` and its `write_document_version` only revises a
    supplied document. A proposal shows the same review card inside the chat
    answer; only that card's Generate decides the item, passing the skill, the
-   model and the sources the user chose. A set-level Accept never starts the
+   model and the sources the user chose, and the profile the card showed.
+   A Generate the app died in is recorded on the device, so the card comes
+   back to finish it, never starting a call by itself. A set-level Accept never starts the
    writing call.
 2. **A user's own request writes at once.** "Write with a skill", in the
    task's Add menu and in its Documents header, opens a sheet with the

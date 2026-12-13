@@ -374,7 +374,9 @@ flowchart TD
   too: a new document there is a `propose_document`, whose card renders in
   the chat answer and is written only by that card's Generate, through
   `QueryChatActionService.resolveItem` with the skill, model and sources
-  chosen on it; a set-level Accept never starts the call (ADR 0190).
+  chosen on it and the task's profile the card showed; a set-level Accept
+  never starts the call, and a Generate the app died in comes back as the
+  card (ADR 0190, [task chat](agents/query-chat.md)).
 - **What stands in for the confirmation**, checked before anything is
   written ([`task_agent_document_handlers.dart`](../../lib/features/agents/workflow/task_agent_document_handlers.dart)):
   - **Read before revising.** In a wake, a document that has text must have
@@ -559,7 +561,10 @@ A device on an older build skips both variants as undeserializable.
   skill, model, sources). Generate needs a title, a request, a skill and a
   model, and writes at once through `applyProposedDocument`, the card's
   handler, with one effect key per sheet: a failure keeps the sheet open and
-  a retry stores the saved draft without paying again. It needs no task
+  a retry stores the saved draft without paying again — with the request,
+  skill, model and sources then locked, as the card locks them, since that
+  text is what is stored. A sheet closed while it writes lets the write
+  finish but neither closes nor scrolls anything. It needs no task
   agent: the user asked, so there is nothing to review (ADR 0190).
 - **Editor.**
   [`TaskDocumentEditor`](../../lib/features/documents/ui/task_document_editor.dart),

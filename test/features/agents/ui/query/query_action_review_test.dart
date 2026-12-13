@@ -8,9 +8,14 @@ import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/checklist_item_data.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/database/settings_db.dart';
+import 'package:lotti/features/agents/model/task_document_source.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
+import 'package:lotti/features/agents/query/query_chat_store.dart';
 import 'package:lotti/features/agents/query/query_source_access.dart';
+import 'package:lotti/features/agents/service/proposed_document_drafts.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
+import 'package:lotti/features/agents/state/task_document_source_provider.dart';
 import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/document_proposal_card.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/proposal_row_widgets_part.dart';
@@ -32,6 +37,7 @@ import '../../../../test_data/test_data.dart';
 import '../../../../test_utils/material_ui_finders.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../ai/test_utils.dart';
+import '../../fake_task_document_source.dart';
 
 void main() {
   setUpAll(registerAllFallbackValues);
@@ -117,17 +123,23 @@ void main() {
     Locale? locale,
     bool privateLabel = false,
     List<Override> extraOverrides = const [],
+    Stream<ChangeSetEntity?>? savedStream,
   }) async {
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
-        QueryActionReview(
-          chatKey: key,
-          chatId: 'chat',
-          answer: response,
-          approved: approved,
-          access: access,
-          canApply: canApply,
-          applying: applying,
+        // A Scaffold, for the toasts of a written document.
+        Scaffold(
+          body: SingleChildScrollView(
+            child: QueryActionReview(
+              chatKey: key,
+              chatId: 'chat',
+              answer: response,
+              approved: approved,
+              access: access,
+              canApply: canApply,
+              applying: applying,
+            ),
+          ),
         ),
         locale: locale,
         overrides: [
@@ -140,7 +152,7 @@ void main() {
           queryActionChangeSetProvider((
             agentId: 'agent',
             questionId: 'question',
-          )).overrideWith((ref) => Stream.value(saved)),
+          )).overrideWith((ref) => savedStream ?? Stream.value(saved)),
           ...extraOverrides,
         ],
       ),
@@ -813,7 +825,23 @@ void main() {
   });
 
   /// A chat answer proposing one document, with a model to pick.
-  Future<void> pumpProposal(WidgetTester tester) async {
+  const proposed = ChangeItem(
+    toolName: 'propose_document',
+    args: {
+      'newTitle': 'Roll-call fix prompt',
+      'request': 'Fix the double count.',
+      'skillId': skillPromptGenId,
+    },
+    humanSummary: 'Write document "Roll-call fix prompt"',
+  );
+
+  Future<void> pumpProposal(
+    WidgetTester tester, {
+    List<ChangeItem> items = const [proposed],
+    bool draftSaved = false,
+    Stream<ChangeSetEntity?>? savedStream,
+    List<Override> more = const [],
+  }) async {
     final prompt = findDocumentSkillDefault(skillPromptGenId)!;
     final writer = AiConfig.model(
       id: 'm-writer',
@@ -858,20 +886,10 @@ void main() {
 
     await pump(
       tester,
-      response: answer.copyWith(
-        proposedActions: const [
-          ChangeItem(
-            toolName: 'propose_document',
-            args: {
-              'newTitle': 'Roll-call fix prompt',
-              'request': 'Fix the double count.',
-              'skillId': skillPromptGenId,
-            },
-            humanSummary: 'Write document "Roll-call fix prompt"',
-          ),
-        ],
-      ),
+      response: answer.copyWith(proposedActions: items),
+      savedStream: savedStream,
       extraOverrides: [
+        ...more,
         documentSkillsProvider.overrideWith(
           (ref) => Stream.value([
             DocumentSkill(skill: prompt, defaultSkill: prompt),
@@ -880,7 +898,7 @@ void main() {
         aiConfigRepositoryProvider.overrideWithValue(repository),
         subjectProfileIdProvider.overrideWith((ref, id) async => null),
         proposedDocumentDraftSavedProvider.overrideWith(
-          (ref, key) async => false,
+          (ref, key) async => draftSaved,
         ),
         proposedDocumentOutcomeUnknownProvider.overrideWith(
           (ref, key) async => false,
@@ -890,6 +908,18 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  ChangeSetEntity setOf(List<ChangeItem> items) => AgentDomainEntity.changeSet(
+    id: 'query-chat:question:actions',
+    agentId: 'agent',
+    taskId: 'task',
+    threadId: 'chat',
+    runKey: 'query-chat:question',
+    status: ChangeSetStatus.partiallyResolved,
+    items: items,
+    createdAt: DateTime(2026, 9, 13),
+    vectorClock: null,
+  ) as ChangeSetEntity;
 
   testWidgets(
     'a proposed document shows its review card, not an Accept, and its '
@@ -963,6 +993,160 @@ void main() {
           choices: any(named: 'choices'),
         ),
       );
+    },
+  );
+
+  testWidgets(
+    'a proposal claimed by a Generate the app died in comes back, and its '
+    'Generate stores the saved text with no new call and no new decision',
+    (tester) async {
+      final settingsDb = SettingsDb(inMemoryDatabase: true);
+      addTearDown(settingsDb.close);
+      final drafts = ProposedDocumentDrafts(settingsDb: settingsDb);
+      final effectKey = proposed.effectKeyIn(
+        QueryChatStore.actionSetId('question'),
+        0,
+      );
+      await drafts.save(
+        effectKey,
+        const ProposedDocumentDraft(
+          draftId: 'draft-1',
+          markdown: 'Count each penguin once at the roll-call.',
+          summary: 'A prompt for the recount.',
+          skillId: skillPromptGenId,
+        ),
+      );
+      final documents = FakeTaskDocumentSource()
+        ..applyOutcome = const TaskDocumentApplied(
+          documentId: 'doc-roll-call',
+          versionId: 'v-1',
+        );
+      final generator = MockTaskDocumentGenerator();
+      final journalDb = MockJournalDb();
+      when(
+        () => journalDb.journalEntityMapForIdsIncludingDeleted(any()),
+      ).thenAnswer((_) async => {});
+      saved = setOf([proposed.copyWith(status: ChangeItemStatus.confirmed)]);
+
+      await pumpProposal(
+        tester,
+        draftSaved: true,
+        more: [
+          proposedDocumentDraftsProvider.overrideWithValue(drafts),
+          proposedDocumentInterruptedProvider.overrideWith(
+            (ref, key) async => key == effectKey,
+          ),
+          taskDocumentSourceProvider.overrideWithValue(documents),
+          taskDocumentGeneratorProvider.overrideWithValue(generator),
+          journalDbProvider.overrideWithValue(journalDb),
+        ],
+      );
+      expect(find.byType(DocumentProposalCard), findsOneWidget);
+
+      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
+      await tester.pumpAndSettle();
+
+      expect(documents.applied.single.newTitle, 'Roll-call fix prompt');
+      expect(
+        documents.applied.single.markdown,
+        'Count each penguin once at the roll-call.',
+      );
+      expect(await drafts.read(effectKey), isNull);
+      verifyNever(
+        () => generator.generate(
+          taskId: any(named: 'taskId'),
+          skillId: any(named: 'skillId'),
+          modelId: any(named: 'modelId'),
+          profileId: any(named: 'profileId'),
+          request: any(named: 'request'),
+          versionId: any(named: 'versionId'),
+          sources: any(named: 'sources'),
+        ),
+      );
+      verifyNever(
+        () => service.resolveItem(
+          agentId: any(named: 'agentId'),
+          chatId: any(named: 'chatId'),
+          questionId: any(named: 'questionId'),
+          itemIndex: any(named: 'itemIndex'),
+          approved: any(named: 'approved'),
+          choices: any(named: 'choices'),
+        ),
+      );
+    },
+  );
+
+  testWidgets(
+    'while Generate runs its card stays, though the item is claimed, and the '
+    "set's Dismiss waits; the attempt record is cleared once it settles",
+    (tester) async {
+      final settingsDb = SettingsDb(inMemoryDatabase: true);
+      addTearDown(settingsDb.close);
+      final drafts = ProposedDocumentDrafts(settingsDb: settingsDb);
+      final effectKey = proposed.effectKeyIn(
+        QueryChatStore.actionSetId('question'),
+        0,
+      );
+      final items = [proposed, answer.proposedActions.first];
+      final sets = StreamController<ChangeSetEntity?>.broadcast();
+      addTearDown(sets.close);
+      final writing = Completer<ToolExecutionResult>();
+
+      await pumpProposal(
+        tester,
+        items: items,
+        savedStream: sets.stream,
+        more: [
+          proposedDocumentDraftsProvider.overrideWithValue(drafts),
+          proposedDocumentInterruptedProvider.overrideWith(
+            (ref, key) async => false,
+          ),
+        ],
+      );
+      sets.add(setOf(items));
+      await tester.pumpAndSettle();
+      when(
+        () => service.resolveItem(
+          agentId: 'agent',
+          chatId: 'chat',
+          questionId: 'question',
+          itemIndex: 0,
+          approved: true,
+          choices: any(named: 'choices'),
+        ),
+      ).thenAnswer((_) => writing.future);
+      await tester.tap(find.text('Choose a model'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Writer Pro').last);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
+      await tester.pump();
+      // The call is on record before it runs: an app dying now finds it.
+      expect(await drafts.outcomeUnknown(effectKey), isTrue);
+      sets.add(
+        setOf([
+          proposed.copyWith(status: ChangeItemStatus.confirmed),
+          answer.proposedActions.first,
+        ]),
+      );
+      await tester.pump();
+
+      expect(find.byType(DocumentProposalCard), findsOneWidget);
+      expect(
+        tester
+            .widget<DesignSystemButton>(
+              find.widgetWithText(DesignSystemButton, 'Dismiss all'),
+            )
+            .onPressed,
+        isNull,
+      );
+
+      writing.complete(
+        const ToolExecutionResult(success: false, output: 'refused'),
+      );
+      await tester.pumpAndSettle();
+      expect(await drafts.outcomeUnknown(effectKey), isFalse);
     },
   );
 }

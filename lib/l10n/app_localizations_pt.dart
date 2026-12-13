@@ -7607,8 +7607,15 @@ class AppLocalizationsPt extends AppLocalizations {
   String get frontPreviewCoverFailed => 'Não foi possível desenhar a capa';
 
   @override
+  String get frontPreviewPromptFailed =>
+      'Não foi possível escrever o prompt de código';
+
+  @override
   String get frontPreviewPromptToReview =>
       'O prompt de código espera a tua revisão na tarefa';
+
+  @override
+  String get frontPreviewPromptWriting => 'A escrever o prompt de código…';
 
   @override
   String get frontPullRequestsLinesAdded => 'Linhas adicionadas';

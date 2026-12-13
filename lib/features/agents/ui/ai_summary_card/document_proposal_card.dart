@@ -281,6 +281,12 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
         : {
             'skillId': _skillId ?? _arg('skillId'),
             'modelId': _modelId,
+            // The profile the card showed the default model of: a chat's
+            // proposal stores none, and the call would otherwise fall back
+            // to the device's default profile.
+            'profileId':
+                _arg('profileId') ??
+                ref.read(subjectProfileIdProvider(widget.taskId)).value,
             // Left out while every source is on: the call reads them all.
             'sources': sources == null
                 ? null

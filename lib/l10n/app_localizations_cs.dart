@@ -7617,8 +7617,14 @@ class AppLocalizationsCs extends AppLocalizations {
   String get frontPreviewCoverFailed => 'Obálku se nepodařilo nakreslit';
 
   @override
+  String get frontPreviewPromptFailed => 'Kódovací prompt se nepodařilo napsat';
+
+  @override
   String get frontPreviewPromptToReview =>
       'Kódovací prompt čeká na kontrolu v úkolu';
+
+  @override
+  String get frontPreviewPromptWriting => 'Píšu kódovací prompt…';
 
   @override
   String get frontPullRequestsLinesAdded => 'Přidané řádky';

@@ -7514,8 +7514,14 @@ class AppLocalizationsDa extends AppLocalizations {
   String get frontPreviewCoverFailed => 'Omslaget kunne ikke tegnes';
 
   @override
+  String get frontPreviewPromptFailed => 'Kodningsprompten kunne ikke skrives';
+
+  @override
   String get frontPreviewPromptToReview =>
       'Kodningsprompten venter på din gennemgang i opgaven';
+
+  @override
+  String get frontPreviewPromptWriting => 'Skriver kodningsprompten…';
 
   @override
   String get frontPullRequestsLinesAdded => 'Tilføjede linjer';

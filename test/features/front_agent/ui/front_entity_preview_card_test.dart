@@ -753,6 +753,53 @@ void main() {
         );
       });
 
+      testWidgets('a task with no agent, whose prompt is written at once, '
+          'says it is being written, then that it failed', (tester) async {
+        final container = await pumpMade(
+          tester,
+          running: {AiResponseType.promptGeneration},
+        );
+        expect(
+          textIn(
+            tester,
+            line('prompt-writing'),
+            'Writing the coding prompt…',
+          ).style!.color,
+          tokensOf(tester).colors.aiCard.accent,
+        );
+
+        container
+            .read(
+              inferenceStatusControllerProvider((
+                id: 'ice-pad',
+                aiResponseType: AiResponseType.promptGeneration,
+              )).notifier,
+            )
+            .setStatus(InferenceStatus.error);
+        await tester.pump();
+
+        expect(line('prompt-writing'), findsNothing);
+        expect(
+          textIn(
+            tester,
+            line('prompt-failed'),
+            'The coding prompt could not be written',
+          ).style!.color,
+          tokensOf(tester).colors.alert.error.ink,
+        );
+      });
+
+      testWidgets('a design or research prompt running for a task no coding '
+          'prompt was asked for here is not said to be one', (tester) async {
+        await pumpMade(
+          tester,
+          promptRequested: false,
+          failed: {AiResponseType.promptGeneration},
+        );
+
+        expect(line('prompt-failed'), findsNothing);
+      });
+
       testWidgets('a task no coding prompt was asked for here says '
           'nothing of a proposal', (tester) async {
         await pumpMade(tester, proposed: true, promptRequested: false);

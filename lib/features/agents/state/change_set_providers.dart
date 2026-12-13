@@ -17,10 +17,12 @@ import 'package:lotti/features/agents/state/pull_request_link_source_provider.da
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/agents/state/task_document_source_provider.dart';
 import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
+import 'package:lotti/features/agents/tools/change_effect.dart';
 import 'package:lotti/features/agents/tools/event_tool_definitions.dart';
 import 'package:lotti/features/agents/tools/project_tool_definitions.dart';
 import 'package:lotti/features/agents/workflow/event_tool_dispatcher.dart';
 import 'package:lotti/features/agents/workflow/project_tool_dispatcher.dart';
+import 'package:lotti/features/agents/workflow/task_document_tool_handler.dart';
 import 'package:lotti/features/agents/workflow/task_tool_dispatcher.dart';
 import 'package:lotti/features/labels/repository/labels_repository.dart';
 import 'package:lotti/features/notifications/repository/notification_repository.dart';
@@ -378,6 +380,24 @@ final FutureProviderFamily<bool, String> proposedDocumentDraftSavedProvider =
           null,
       name: 'proposedDocumentDraftSavedProvider',
     );
+
+/// Whether a proposed document whose item is already claimed was left
+/// unwritten by an app that died in its writing call on this device: its
+/// draft or its attempt record is still here, and no document is. A task
+/// chat records no dispatch to resume (its approval is the user's alone), so
+/// its review shows the card again to finish, or to warn, from that record —
+/// never starting a call by itself (ADR 0190).
+final FutureProviderFamily<bool, String> proposedDocumentInterruptedProvider =
+    FutureProvider.autoDispose.family<bool, String>((ref, effectKey) async {
+      final drafts = ref.watch(proposedDocumentDraftsProvider);
+      if (await drafts.read(effectKey) == null &&
+          !await drafts.outcomeUnknown(effectKey)) {
+        return false;
+      }
+      return !await ChangeEffect(
+        key: effectKey,
+      ).created(ref.watch(journalDbProvider), taskDocumentEffectRole);
+    }, name: 'proposedDocumentInterruptedProvider');
 
 /// Project-scoped confirmation service for confirmed project-agent proposals.
 final projectChangeSetConfirmationServiceProvider =

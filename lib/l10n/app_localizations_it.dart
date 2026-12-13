@@ -7609,8 +7609,15 @@ class AppLocalizationsIt extends AppLocalizations {
   String get frontPreviewCoverFailed => 'Impossibile creare la copertina';
 
   @override
+  String get frontPreviewPromptFailed =>
+      'Impossibile scrivere il prompt di codice';
+
+  @override
   String get frontPreviewPromptToReview =>
       'Il prompt di codice aspetta la tua revisione nell\'attività';
+
+  @override
+  String get frontPreviewPromptWriting => 'Scrittura del prompt di codice…';
 
   @override
   String get frontPullRequestsLinesAdded => 'Righe aggiunte';

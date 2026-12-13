@@ -702,6 +702,7 @@ void main() {
       String? skillId = skillPromptGenId,
       String? oneLiner,
       String? summary,
+      String? markdown,
     }) {
       final entry = taskDocumentVersionEntry(documentId: documentId);
       return entry.copyWith(
@@ -709,6 +710,7 @@ void main() {
           skillId: skillId,
           oneLiner: oneLiner,
           summary: summary,
+          markdown: markdown ?? entry.data.markdown,
         ),
       );
     }
@@ -749,6 +751,19 @@ void main() {
           ],
         ),
         isNull,
+      );
+    });
+
+    test('a prompt the user edited, which keeps its skill but has neither, '
+        'is read by its own text', () async {
+      expect(
+        await promptOf(
+          const [],
+          versions: [
+            version('prompt', markdown: 'Count each penguin once.\nThen…'),
+          ],
+        ),
+        'Count each penguin once.',
       );
     });
 

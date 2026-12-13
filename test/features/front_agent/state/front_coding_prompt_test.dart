@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/ai_response_type.dart';
 import 'package:lotti/classes/entry_text.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/vector_clock.dart';
@@ -15,6 +16,7 @@ import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/agents/state/task_document_source_provider.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/ai/skills/built_in_skills.dart';
+import 'package:lotti/features/ai/state/inference_status_controller.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/front_agent/service/front_filing_service.dart';
 import 'package:lotti/features/front_agent/state/front_coding_prompt.dart';
@@ -193,6 +195,15 @@ void main() {
       ),
     ).called(1);
     expect(documents.applied.single.newTitle, 'Fix the penguin roll-call');
+    expect(
+      container.read(
+        inferenceStatusControllerProvider((
+          id: 'task-1',
+          aiResponseType: AiResponseType.promptGeneration,
+        )),
+      ),
+      InferenceStatus.idle,
+    );
 
     // The first write is on record: the retry finds it, not a new call.
     when(
@@ -227,7 +238,19 @@ void main() {
     );
     final logger = MockDomainLogger();
 
-    await start(wired(logger: logger));
+    final container = wired(logger: logger);
+    await start(container);
+
+    // The task's card says so, with the task's Documents to write it again.
+    expect(
+      container.read(
+        inferenceStatusControllerProvider((
+          id: 'task-1',
+          aiResponseType: AiResponseType.promptGeneration,
+        )),
+      ),
+      InferenceStatus.error,
+    );
 
     final message =
         verify(

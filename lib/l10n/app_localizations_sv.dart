@@ -7529,8 +7529,14 @@ class AppLocalizationsSv extends AppLocalizations {
   String get frontPreviewCoverFailed => 'Omslaget kunde inte ritas';
 
   @override
+  String get frontPreviewPromptFailed => 'Kodningsprompten kunde inte skrivas';
+
+  @override
   String get frontPreviewPromptToReview =>
       'Kodningsprompten väntar på din granskning i uppgiften';
+
+  @override
+  String get frontPreviewPromptWriting => 'Skriver kodningsprompten…';
 
   @override
   String get frontPullRequestsLinesAdded => 'Tillagda rader';

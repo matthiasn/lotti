@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/database/settings_db.dart';
@@ -268,6 +270,23 @@ void main() {
         ),
         findsOneWidget,
       );
+      // The text is written: what it was asked for can no longer change,
+      // since the next Generate only stores it.
+      expect(
+        find.text(
+          'The text is already written. Generate saves it to the task, with '
+          'no new writing call.',
+        ),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<TextField>(
+              find.byKey(NewSkillDocumentSheetKeys.requestField),
+            )
+            .enabled,
+        isFalse,
+      );
 
       documents.applyOutcome = const TaskDocumentApplied(
         documentId: 'doc-roll-call',
@@ -348,11 +367,48 @@ void main() {
         () => logger.error(
           LogDomain.agentWorkflow,
           any<Object>(),
-          stackTrace: any(named: 'stackTrace'),
+          stackTrace: any(named: 'stackTrace', that: isNotNull),
           subDomain: 'NewSkillDocumentSheet',
           message: any(named: 'message'),
         ),
       ).called(1);
+    },
+  );
+
+  testWidgets(
+    'a sheet closed while its document is written leaves the page the user '
+    'went on to alone when the write lands',
+    (tester) async {
+      final writing = Completer<TaskDocumentGeneration>();
+      generates(() => writing.future);
+      await open(tester);
+      await fill(tester);
+      await tester.tap(find.byKey(NewSkillDocumentSheetKeys.generate));
+      await tester.pump();
+
+      final navigator = tester.state<NavigatorState>(find.byType(Navigator))
+        ..pop();
+      await tester.pumpAndSettle();
+      navigator.push(
+        MaterialPageRoute<void>(
+          builder: (_) => const Scaffold(body: Text('elsewhere')),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      writing.complete(
+        const TaskDocumentGenerated(
+          markdown: 'Fix the roll-call count.',
+          summary: 'A prompt for the recount.',
+          skillId: skillPromptGenId,
+          skillRevision: 'rev-1',
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      // Written all the same, and the page the user is on stays.
+      expect(documents.applied, hasLength(1));
+      expect(find.text('elsewhere'), findsOneWidget);
     },
   );
 }

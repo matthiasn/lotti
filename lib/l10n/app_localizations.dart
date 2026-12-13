@@ -12785,11 +12785,23 @@ abstract class AppLocalizations {
   /// **'The cover could not be drawn'**
   String get frontPreviewCoverFailed;
 
+  /// No description provided for @frontPreviewPromptFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The coding prompt could not be written'**
+  String get frontPreviewPromptFailed;
+
   /// Line on a task card in the companion chat while the coding prompt asked for waits on the task's card for the user to review and generate
   ///
   /// In en, this message translates to:
   /// **'Coding prompt ready to review on the task'**
   String get frontPreviewPromptToReview;
+
+  /// No description provided for @frontPreviewPromptWriting.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing the coding prompt…'**
+  String get frontPreviewPromptWriting;
 
   /// Chart toggle and series name under the companion's answer about pull requests: lines the pull requests opened that day added.
   ///

@@ -1119,6 +1119,32 @@ void main() {
       },
     );
 
+    test('a creation an older build stored still validates; one with no '
+        'text, or without documents, does not', () async {
+      const stored = ChangeItem(
+        toolName: 'write_document_version',
+        args: {
+          'newTitle': 'Feeder one-pager',
+          'markdown': '# Feeder\n\nCalibrated.',
+          'changeSummary': 'First draft.',
+        },
+        humanSummary: 'New document "Feeder one-pager"',
+      );
+      await QueryTaskActionPlanner.validateItem(stored, withDocuments);
+
+      await expectLater(
+        QueryTaskActionPlanner.validateItem(
+          stored.copyWith(args: {...stored.args, 'markdown': ' '}),
+          withDocuments,
+        ),
+        throwsFormatException,
+      );
+      await expectLater(
+        QueryTaskActionPlanner.validateItem(stored, context),
+        throwsA(isA<QueryTaskActionTargetUnavailable>()),
+      );
+    });
+
     Future<({String text, List<ChangeItem> items, Map<String, dynamic> input})>
     planWith(List<Map<String, Object?>> actions) async {
       Map<String, dynamic>? sent;

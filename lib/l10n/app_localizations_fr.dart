@@ -7630,8 +7630,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get frontPreviewCoverFailed => 'La couverture n\'a pas pu être créée';
 
   @override
+  String get frontPreviewPromptFailed =>
+      'Le prompt de code n\'a pas pu être rédigé';
+
+  @override
   String get frontPreviewPromptToReview =>
       'Le prompt de code attend ta vérification dans la tâche';
+
+  @override
+  String get frontPreviewPromptWriting => 'Rédaction du prompt de code…';
 
   @override
   String get frontPullRequestsLinesAdded => 'Lignes ajoutées';

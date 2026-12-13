@@ -39,11 +39,16 @@ class _TaskWithGenerated extends ConsumerWidget {
         : InferenceStatus.idle;
     // `.value`: a reload keeps the summary shown until the new one lands.
     final prompt = ref.watch(frontTaskCodingPromptProvider(id)).value;
-    // Said only of a coding prompt asked for here.
+    // Said only of a coding prompt asked for here: the design and research
+    // prompts report under the same type. A task with an agent has it
+    // proposed; one without has it written at once.
+    final asked = prompt == null && codingPromptRequested;
     final proposed =
-        prompt == null &&
-        codingPromptRequested &&
+        asked &&
         (ref.watch(frontTaskCodingPromptProposedProvider(id)).value ?? false);
+    final writing = asked
+        ? statusOf(AiResponseType.promptGeneration)
+        : InferenceStatus.idle;
 
     final caption = tokens.typography.styles.others.caption;
     Widget line(
@@ -122,6 +127,19 @@ class _TaskWithGenerated extends ConsumerWidget {
           'prompt-proposed',
           LottiIcons.code,
           messages.frontPreviewPromptToReview,
+        )
+      else if (writing == InferenceStatus.running)
+        line(
+          'prompt-writing',
+          LottiIcons.code,
+          messages.frontPreviewPromptWriting,
+        )
+      else if (writing == InferenceStatus.error)
+        line(
+          'prompt-failed',
+          LottiIcons.code,
+          messages.frontPreviewPromptFailed,
+          failed: true,
         ),
     ];
 

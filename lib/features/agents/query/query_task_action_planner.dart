@@ -578,6 +578,24 @@ class QueryTaskActionPlanner {
     }
   }
 
+  /// A stored document creation needs the documents feature, a title and
+  /// text.
+  static void _validateStoredCreation(
+    Map<String, dynamic> args,
+    QueryTaskActionContext context,
+  ) {
+    if (context.documents == null) {
+      throw const QueryTaskActionTargetUnavailable();
+    }
+    bool blank(String key) => switch (args[key]) {
+      final String value => value.trim().isEmpty,
+      _ => true,
+    };
+    if (blank('newTitle') || blank('markdown')) {
+      throw const FormatException('Invalid document write');
+    }
+  }
+
   /// A proposal needs the documents feature, a title and a request.
   static void _validateProposal(
     Map<String, dynamic> args,
@@ -683,6 +701,11 @@ class QueryTaskActionPlanner {
         },
         context,
       ),
+      // An older build's chat could create a document with this tool; such
+      // a stored item still applies. A model can no longer write one.
+      TaskAgentToolNames.writeDocumentVersion
+          when args['documentId'] == null && args['newTitle'] != null =>
+        Future.sync(() => _validateStoredCreation(args, context)),
       TaskAgentToolNames.writeDocumentVersion => validate(
         call.toolName,
         {...args}..removeWhere((key, _) => _documentRecordKeys.contains(key)),

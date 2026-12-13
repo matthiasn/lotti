@@ -7542,8 +7542,15 @@ class AppLocalizationsNl extends AppLocalizations {
   String get frontPreviewCoverFailed => 'De omslag kon niet worden getekend';
 
   @override
+  String get frontPreviewPromptFailed =>
+      'De codeerprompt kon niet worden geschreven';
+
+  @override
   String get frontPreviewPromptToReview =>
       'Codeerprompt wacht op je controle bij de taak';
+
+  @override
+  String get frontPreviewPromptWriting => 'Codeerprompt wordt geschreven…';
 
   @override
   String get frontPullRequestsLinesAdded => 'Toegevoegde regels';

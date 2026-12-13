@@ -7482,8 +7482,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get frontPreviewCoverFailed => 'The cover could not be drawn';
 
   @override
+  String get frontPreviewPromptFailed =>
+      'The coding prompt could not be written';
+
+  @override
   String get frontPreviewPromptToReview =>
       'Coding prompt ready to review on the task';
+
+  @override
+  String get frontPreviewPromptWriting => 'Writing the coding prompt…';
 
   @override
   String get frontPullRequestsLinesAdded => 'Lines added';

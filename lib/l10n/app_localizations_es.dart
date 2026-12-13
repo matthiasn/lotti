@@ -7614,8 +7614,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get frontPreviewCoverFailed => 'No se pudo dibujar la portada';
 
   @override
+  String get frontPreviewPromptFailed =>
+      'No se pudo escribir el prompt de programación';
+
+  @override
   String get frontPreviewPromptToReview =>
       'El prompt de programación espera tu revisión en la tarea';
+
+  @override
+  String get frontPreviewPromptWriting =>
+      'Escribiendo el prompt de programación…';
 
   @override
   String get frontPullRequestsLinesAdded => 'Líneas añadidas';

@@ -7561,8 +7561,15 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Titelbild konnte nicht gezeichnet werden';
 
   @override
+  String get frontPreviewPromptFailed =>
+      'Der Coding-Prompt konnte nicht geschrieben werden';
+
+  @override
   String get frontPreviewPromptToReview =>
       'Coding-Prompt wartet in der Aufgabe auf deine Prüfung';
+
+  @override
+  String get frontPreviewPromptWriting => 'Coding-Prompt wird geschrieben…';
 
   @override
   String get frontPullRequestsLinesAdded => 'Hinzugefügte Zeilen';

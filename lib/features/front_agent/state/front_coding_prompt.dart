@@ -1,14 +1,17 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:lotti/classes/ai_response_type.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/agents/state/task_document_source_provider.dart';
+import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/agents/tools/change_effect.dart';
 import 'package:lotti/features/agents/workflow/change_set_builder.dart';
 import 'package:lotti/features/agents/workflow/proposed_document_handler.dart';
 import 'package:lotti/features/ai/skills/built_in_skills.dart';
+import 'package:lotti/features/ai/state/inference_status_controller.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/front_agent/service/front_filing_service.dart';
 import 'package:lotti/providers/service_providers.dart';
@@ -64,16 +67,29 @@ Future<void> startFrontCodingPrompt(Ref ref, String taskId) async {
     return;
   }
 
-  final profileId = await ref.read(subjectProfileIdProvider(taskId).future);
-  final result = await applyProposedDocument(
-    source: ref.read(taskDocumentSourceProvider),
-    generator: ref.read(taskDocumentGeneratorProvider),
-    drafts: ref.read(proposedDocumentDraftsProvider),
-    journalDb: journalDb,
-    taskId: taskId,
-    args: {...args, 'profileId': ?profileId},
-    effect: ChangeEffect(key: 'front-coding-prompt:$taskId'),
-  );
+  // The task's card says the prompt is being written, then that it failed:
+  // the task's Documents can write it again.
+  final status = ref.read(
+    inferenceStatusControllerProvider((
+      id: taskId,
+      aiResponseType: AiResponseType.promptGeneration,
+    )).notifier,
+  )..begin();
+  var result = const ToolExecutionResult(success: false, output: '');
+  try {
+    final profileId = await ref.read(subjectProfileIdProvider(taskId).future);
+    result = await applyProposedDocument(
+      source: ref.read(taskDocumentSourceProvider),
+      generator: ref.read(taskDocumentGeneratorProvider),
+      drafts: ref.read(proposedDocumentDraftsProvider),
+      journalDb: journalDb,
+      taskId: taskId,
+      args: {...args, 'profileId': ?profileId},
+      effect: ChangeEffect(key: 'front-coding-prompt:$taskId'),
+    );
+  } finally {
+    status.end(result.success ? InferenceStatus.idle : InferenceStatus.error);
+  }
   if (!result.success) {
     ref
         .read(domainLoggerProvider)

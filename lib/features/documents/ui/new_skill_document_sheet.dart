@@ -7,6 +7,7 @@ import 'package:lotti/features/agents/workflow/proposed_document_handler.dart';
 import 'package:lotti/features/ai/model/skill_document_draft.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
+import 'package:lotti/features/design_system/components/callouts/design_system_inline_callout.dart';
 import 'package:lotti/features/design_system/components/inputs/design_system_text_input.dart';
 import 'package:lotti/features/design_system/components/textareas/design_system_textarea.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -87,6 +88,11 @@ class _NewSkillDocumentSheetState extends ConsumerState<NewSkillDocumentSheet> {
     final tokens = context.designTokens;
     final messages = context.messages;
     final profileId = ref.watch(subjectProfileIdProvider(widget.taskId)).value;
+    // A failed Generate whose text was saved: the next one stores that text,
+    // so what it was written from and with can no longer change.
+    final draftSaved =
+        ref.watch(proposedDocumentDraftSavedProvider(_effect.key)).value ??
+        false;
     final writing = watchDocumentWriting(
       ref,
       skillId: _skillId,
@@ -118,7 +124,7 @@ class _NewSkillDocumentSheetState extends ConsumerState<NewSkillDocumentSheet> {
           label: messages.taskDocumentsRequestLabel,
           hintText: messages.taskDocumentsRequestHint,
           errorText: _failed ? messages.documentProposalFailed : null,
-          enabled: !_busy,
+          enabled: !_busy && !draftSaved,
         ),
         SizedBox(height: tokens.spacing.step4),
         DocumentWritingControls(
@@ -127,10 +133,19 @@ class _NewSkillDocumentSheetState extends ConsumerState<NewSkillDocumentSheet> {
           profileId: profileId,
           sources: _sources ?? DocumentSource.values.toSet(),
           enabled: !_busy,
+          locked: draftSaved,
           onSkillChanged: (id) => setState(() => _skillId = id),
           onModelChanged: (id) => setState(() => _modelId = id),
           onSourcesChanged: (next) => setState(() => _sources = next),
         ),
+        if (draftSaved) ...[
+          SizedBox(height: tokens.spacing.step3),
+          DesignSystemInlineCallout(
+            icon: LottiIcons.info,
+            tone: tokens.colors.aiCard.accent,
+            text: messages.documentProposalDraftSaved,
+          ),
+        ],
         SizedBox(height: tokens.spacing.step4),
         Text(
           messages.documentProposalCostNote,
@@ -197,13 +212,15 @@ class _NewSkillDocumentSheetState extends ConsumerState<NewSkillDocumentSheet> {
             message: 'Writing a new document with a skill failed',
           );
     }
+    // Closed meanwhile: the document is written, and nothing here is left
+    // to show it or to close.
+    if (!mounted) return;
     if (documentId == null || documents == null) {
-      if (mounted) {
-        setState(() {
-          _busy = false;
-          _failed = true;
-        });
-      }
+      ref.invalidate(proposedDocumentDraftSavedProvider(_effect.key));
+      setState(() {
+        _busy = false;
+        _failed = true;
+      });
       return;
     }
     // The band mounts once the new link is read back; the page scrolls

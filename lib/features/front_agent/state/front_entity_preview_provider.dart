@@ -125,7 +125,8 @@ Future<FrontEntityPreview?> frontEntityPreview(
 /// task is opened: the prompt's own summary, or null when the task has none.
 ///
 /// The newest of the task's documents a Coding Prompt skill wrote, read
-/// through its current version's one-liner, else its summary (ADR 0190):
+/// through its current version's one-liner, else its summary, else — for a
+/// version the user edited — its text's summary or first line (ADR 0190):
 /// it appears as the version lands. A task with none falls back to the
 /// newest coding prompt an older build wrote as a linked AI response, read
 /// as the task page's own prompt card reads it: its `## Summary` section,
@@ -143,8 +144,12 @@ final FutureProviderFamily<String?, String> frontTaskCodingPromptProvider =
             )).future,
           );
           if (version?.data.skillId != skillPromptGenId) continue;
-          final line = (version!.data.oneLiner ?? version.data.summary ?? '')
-              .trim();
+          // A version the user edited has neither: its own text stands in.
+          final line =
+              (version!.data.oneLiner ??
+                      version.data.summary ??
+                      generatedPromptSummary(version.data.markdown))
+                  .trim();
           if (line.isNotEmpty) return line;
         }
         final responses = await ref.watch(
