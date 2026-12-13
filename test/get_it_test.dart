@@ -51,6 +51,38 @@ void main() {
     await getIt.popScope();
   });
 
+  test(
+    'persistence cannot resolve a replacement profile after an await',
+    () async {
+      void registerProfile() {
+        getIt
+          ..registerSingleton<ProfileContext>(
+            ProfileContext.forProfile(
+              profile: Profile.realDefault(),
+              root: Directory.systemTemp,
+            ),
+          )
+          ..registerSingleton<JournalDb>(MockJournalDb())
+          ..registerSingleton<OutboxService>(MockOutboxService())
+          ..registerSingleton<DomainLogger>(MockDomainLogger());
+      }
+
+      registerProfile();
+      final pending = buildPersistenceServices();
+      final originalLogger = pending.domainLogger();
+      expect(pending.journalDb(), same(getIt<JournalDb>()));
+      expect(pending.outboxService(), same(getIt<OutboxService>()));
+
+      await getIt.resetScope();
+      registerProfile();
+      // Even reopening the same profile creates a different service generation.
+      expect(pending.journalDb, throwsStateError);
+      expect(pending.outboxService, throwsStateError);
+      expect(pending.domainLogger(), same(originalLogger));
+      expect(buildPersistenceServices().journalDb(), same(getIt<JournalDb>()));
+    },
+  );
+
   group('resendBurnedOwnCountersOnce', () {
     late MockDomainLogger logger;
     late MockSettingsDb settingsDb;

@@ -165,20 +165,33 @@ Maintenance buildMaintenance() {
   );
 }
 
-/// The services the persistence collaborators reach, resolved from the
-/// locator on each use.
-PersistenceServices buildPersistenceServices() => PersistenceServices(
-  journalDb: getIt.get<JournalDb>,
-  metadataService: getIt.get<MetadataService>,
-  vectorClockService: getIt.get<VectorClockService>,
-  geolocationService: getIt.get<GeolocationService>,
-  domainLogger: getIt.get<DomainLogger>,
-  updateNotifications: getIt.get<UpdateNotifications>,
-  outboxService: getIt.get<OutboxService>,
-  fts5Db: getIt.get<Fts5Db>,
-  notificationService: getIt.get<NotificationService>,
-  configFlagEffects: getIt.get<ConfigFlagEffects>,
-);
+/// Some persistence services register late. Resolve them on demand, but
+/// only within the service generation that built the facade. A new boot
+/// creates a fresh ProfileContext even when reopening the same profile.
+PersistenceServices buildPersistenceServices() {
+  final generation = getIt.maybeGet<ProfileContext>();
+  final logger = getIt.maybeGet<DomainLogger>();
+
+  T resolve<T extends Object>() {
+    if (!identical(generation, getIt.maybeGet<ProfileContext>())) {
+      throw StateError('Persistence belongs to a previous profile generation');
+    }
+    return getIt<T>();
+  }
+
+  return PersistenceServices(
+    journalDb: resolve<JournalDb>,
+    metadataService: resolve<MetadataService>,
+    vectorClockService: resolve<VectorClockService>,
+    geolocationService: resolve<GeolocationService>,
+    domainLogger: () => logger ?? resolve<DomainLogger>(),
+    updateNotifications: resolve<UpdateNotifications>,
+    outboxService: resolve<OutboxService>,
+    fts5Db: resolve<Fts5Db>,
+    notificationService: resolve<NotificationService>,
+    configFlagEffects: resolve<ConfigFlagEffects>,
+  );
+}
 
 /// The services [JournalRepository] reaches, resolved from the locator on
 /// each use.

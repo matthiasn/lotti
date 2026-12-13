@@ -5,8 +5,8 @@ description: How the app starts, which singletons GetIt owns, and why registrati
 resource: ../../lib/get_it.dart
 tags: [architecture, startup, dependency-injection, get-it, riverpod]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-12T23:01:00Z }
-stale_after: 2027-01-11
+generated: { by: codex/gpt-6, at: 2026-12-13T00:54:00Z }
+stale_after: 2027-04-03
 sources:
   - id: task-creator
     resource: ../../lib/features/journal/create/create_entry.dart
@@ -108,10 +108,16 @@ ProviderScope(
 
 `taskCreatorProvider` builds a `TaskCreator` for the current scope. It watches
 the journal database, persistence, category cache, project repository,
-[search index resolver](../features/search/full-text-index.md#rebuild) and logger. The menu, journal, project, relationship and task
-actions obtain the creator before writing. A pending creation therefore keeps
-the same collaborators through project linking, cleanup and title indexing.
-The profile owns their disposal. A guest without an index skips indexing.
+[search index resolver](../features/search/full-text-index.md#rebuild) and
+logger. The menu, journal, project, relationship and task actions obtain the
+creator before writing. The profile owns those collaborators and their
+disposal. A guest without an index skips indexing.
+
+`buildPersistenceServices` captures the generation's `ProfileContext` and
+logger. Every lazy service lookup checks the context by identity. If teardown
+or a new boot intervened during an await, the old facade rejects the lookup
+before it can access the new database or outbox. Even reopening the same
+profile creates a different context. The original logger handles the failure.
 
 The journal's `EntryCreationService` checks that its scope is still mounted
 after persistence, before assigning the category agent or opening the task.
