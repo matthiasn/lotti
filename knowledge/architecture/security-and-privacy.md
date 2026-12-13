@@ -160,8 +160,14 @@ Sync is end-to-end encrypted by Matrix itself, using **vodozemac** (the Rust
 reimplementation of libolm) via `flutter_vodozemac`. `vod.init()` runs during
 `registerSingletons()` before the Matrix client is created.
 
+![Sync encryption](diagrams/security-and-privacy-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Enc"]}
   Local["Local write"] --> Outbox["OutboxService (sync.sqlite)"]
   Outbox --> Sender["MatrixMessageSender"]
   Sender --> Enc["Olm/Megolm encryption (vodozemac)"]
@@ -171,6 +177,8 @@ flowchart LR
   Trust --> Queue["InboundEventQueue"]
   Queue --> Apply["SyncEventProcessor → local databases"]
 ```
+
+</details>
 
 The homeserver relays ciphertext it cannot read. Device trust is established
 through Matrix key verification (`key_verification_runner.dart`) and enforced

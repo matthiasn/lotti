@@ -320,13 +320,21 @@ saved with before it held entries stays in its `entryText` and is shown, and
 given to the agent, as its first entry: the migration happens at read time,
 nothing is rewritten.
 
+![What a check-in holds](diagrams/relationships-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["C"]}
   P[RelationshipEntry] -->|RelationshipLink| C[CheckInEntry<br/>entryText = legacy narrative]
   C -->|BasicLink| T[JournalEntry<br/>comment]
   C -->|BasicLink| A[JournalAudio<br/>transcript in entryText]
   C -->|BasicLink| I[JournalImage]
 ```
+
+</details>
 
 | Read | Filter | Used by |
 |---|---|---|
@@ -459,14 +467,22 @@ The row in the log says what the check-in holds on its meta line
 (`checkInHoldsLabelOf`: *1 recording · 1 comment*), fed by `RelationshipDetail.checkInEntries`, the
 display-filtered `getEntriesForCheckIns`.
 
+![Opening a check-in](diagrams/relationships-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["DetailPane"]}
     [*] --> Person: /people/<id>
     Person --> DetailPage: /people/<id>/check-ins/<checkInId> on a phone — CheckInDetailPage stacks
     Person --> DetailPane: the same path on desktop — the pane's third face
     DetailPage --> Person: back beams to the person
     DetailPane --> Person: back beams to the person
 ```
+
+</details>
 
 `RelationshipsLocation` writes `NavService.desktopRelationshipCheckInId`
 from the `/check-ins/<id>` segment, exactly as it writes the chat flag, so
@@ -803,8 +819,14 @@ does — neither spins forever. On a desktop the
 person stays selected in the split behind the editor; `/people/new` selects
 no one, since nobody is called "new".
 
+![The People list and the desktop split](diagrams/relationships-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Split"]}
   URL["/people/&lt;id&gt;"] --> Loc[RelationshipsLocation]
   Loc -->|phone| Push[push RelationshipDetailsPage]
   Loc -->|desktop| Sel[desktopSelectedRelationshipId = id]
@@ -819,6 +841,8 @@ flowchart LR
   Editor -->|left, adding| List["/people"]
 ```
 
+</details>
+
 # The person page
 
 `RelationshipDetailsPage` is the person's timeline with what to know before
@@ -829,8 +853,14 @@ notes, voice notes, photos, tasks and meetings are ordinary journal entries
 linked from the person, so nothing new is stored and every one of them still
 lives in the Logbook, the task list and the calendar where it always did.
 
+![The person page](diagrams/relationships-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["M"]}
   P[RelationshipEntry] -- RelationshipLink --> N[JournalEntry note]
   P -- RelationshipLink --> A[JournalAudio voice note]
   P -- RelationshipLink --> I[JournalImage photo]
@@ -842,6 +872,8 @@ flowchart LR
   D --> M[buildPersonTimeline]
   M --> V[PersonTimelineSliver]
 ```
+
+</details>
 
 [`PersonTimelineRepository`](../../lib/features/relationships/repository/person_timeline_repository.dart)
 owns the writes — `addToTimeline`, `removeFromTimeline`, `createNote` (a note
@@ -877,6 +909,11 @@ project (see the journal's
 a retry never leaves a second copy, nor the first where the person's page
 cannot reach it.
 
+![The person page](diagrams/relationships-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant S as Meeting sheet
@@ -892,6 +929,8 @@ sequenceDiagram
     R-->>S: the event (the sheet closes)
   end
 ```
+
+</details>
 
 ## Layout
 
@@ -1015,8 +1054,14 @@ replaced instance appended to `statusHistory`. The form mints a new instance
 **only when the kind actually changed**, so re-saving a person without touching
 the status picker does not grow the history.
 
+![Status lifecycle](diagrams/relationships-6.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Active"]}
   [*] --> Active: relationship created
   Active --> Dormant: kept, not currently nurtured
   Dormant --> Active
@@ -1035,6 +1080,8 @@ stateDiagram-v2
   end note
 ```
 
+</details>
+
 The picker offers all three kinds in every direction, so every transition above
 is reachable; there is no ordering constraint in the model. `important` is a
 **separate** switch — the single consent gate for proactive behaviour — and
@@ -1045,6 +1092,11 @@ is reachable; there is no ordering constraint in the model. `important` is a
 Deletion is a soft delete, like everywhere else in the journal, and it
 **cascades to the person's check-ins** so no orphaned record of a third party
 survives (ADR 0037 §5).
+
+![Deleting a person](diagrams/relationships-7.svg)
+
+<details>
+<summary>Mermaid source</summary>
 
 ```mermaid
 sequenceDiagram
@@ -1073,6 +1125,8 @@ sequenceDiagram
     end
   end
 ```
+
+</details>
 
 **The relationship is tombstoned first, deliberately.** An interruption
 mid-cascade then reads as "gone" rather than "live with a partially deleted
@@ -1211,8 +1265,14 @@ compared by wall clock: a mark made after the stop arrived lands past it,
 but two made on different devices within their clock skew, before either
 received the other, can be ordered the wrong way round.
 
+![The agent follows the user's latest word](diagrams/relationships-8.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["active"]}
   [*] --> active: mark (ensure) or maintenance create
   active --> dormant: user pause, or reconcile to a pause
   dormant --> active: user resume, or a mark newer than the pause
@@ -1224,11 +1284,19 @@ stateDiagram-v2
   deleted --> active: a mark newer than the delete (ensure or maintenance create), or Brief me
 ```
 
+</details>
+
 An agent destroyed by a build from before ADR 0111 carries no stop, so a
 person still marked important gets it back on the first scan.
 
+![The agent follows the user's latest word](diagrams/relationships-9.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["A"]}
   T["daily cadence wake (07:00 local) / check-in saved / manual wake"] --> A[RelationshipAgentPhaseA]
   A --> L{agent link?}
   L -->|none| OK1[no-op]
@@ -1246,6 +1314,8 @@ flowchart TD
   ST -->|no| OK3[€0 no-write no-op]
   ST -->|yes| REF["arm relationship-escalation:refresh-&lt;evidenceKey&gt;<br/>deadline = evidence + 2 min settle,<br/>or a pending transcript's timeout"]
 ```
+
+</details>
 
 Four decisions keep multi-device runs convergent (ADR 0059 Decision 2):
 
@@ -1787,8 +1857,14 @@ held by its sticky action bar, not the card's. No face has a menu or a
 more* open the agent's activity, as on the task card, and the model row opens
 the model setup.
 
+![The relationship agent card](diagrams/relationships-10.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Current"]}
   [*] --> NotEnrolled
   NotEnrolled --> NoBriefing: Remind me about {name} (agent created)
   NoBriefing --> Running: Update now / wake
@@ -1802,6 +1878,8 @@ stateDiagram-v2
   Current --> NotEnrolled: important off, dormant, archived
   OutOfDate --> NotEnrolled: important off, dormant, archived
 ```
+
+</details>
 
 **The out-of-date face is unreachable today.** It is derived from
 `AgentStateEntity.isReportStale`, a watermark pair on the state row, and
@@ -1908,8 +1986,14 @@ stores the relationship ID: the ledger already supports arbitrary subjects,
 so no schema migration is involved. Paraphrase suppression remains an LLM
 policy; deterministic dedup cannot recognize every equivalent commitment.
 
+![Deferred task suggestions](diagrams/relationships-11.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["confirmed"]}
   [*] --> pending: validated proposal persisted
   pending --> confirmed: user confirms
   pending --> rejected: user rejects
@@ -1918,6 +2002,8 @@ stateDiagram-v2
   rejected --> pending: undo rejection
   confirmed --> pending: undo tombstones untouched task and cleans up link
 ```
+
+</details>
 
 [`relationship_tool_dispatcher.dart`](../../lib/features/relationships/workflow/relationship_tool_dispatcher.dart)
 is the only apply path. It rechecks, through the agent's unfiltered reads and
@@ -2259,6 +2345,11 @@ recording was started on, so the sheet can hand a running take to the
 recording strip once it has closed — and only then, and only if a recording was ever
 started.
 
+![The check-in composer](diagrams/relationships-12.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant F as CheckInCaptureForm
@@ -2271,6 +2362,8 @@ sequenceDiagram
   B->>H: save() / delete() / dismiss() / unfocus() on tap
   H->>F: the published callback runs
 ```
+
+</details>
 
 The *Started* row reads its time through `relationshipTimeLabel`, a pure
 function of the time that always emits the feature's 24h `HH:mm` — the
@@ -2400,8 +2493,14 @@ one and led straight to the unavailable screen.
 
 It has two hosts, and the layout decides which:
 
+![The person form, the import review and the chat](diagrams/relationships-13.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["ChatPage"]}
     [*] --> Page: /people/<id> on a phone
     [*] --> Pane: /people/<id> on desktop
     Page --> ChatPage: /people/<id>/chat — RelationshipChatPage stacks
@@ -2415,6 +2514,8 @@ stateDiagram-v2
       mounted; the sheet is kAgentChatSheetWidth wide.
     end note
 ```
+
+</details>
 
 On a phone the chat is a route: `RelationshipsLocation` pushes
 `RelationshipChatPage` for `/people/<id>/chat`, which offers *Back*
@@ -2454,8 +2555,14 @@ state machine, `CheckInSpeechPhase` in
 each phase drawn in place of the note; a finished recording leaves the
 machine as a take:
 
+![Voice check-ins (plan v2 phase 6)](diagrams/relationships-14.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Recording"]}
   [*] --> Idle
   Idle --> Preparing: Dictate / startSpeaking
   Preparing --> Recording: person read, default profile can transcribe — adopting this person's take if one is still running
@@ -2467,10 +2574,18 @@ stateDiagram-v2
   Failed --> Preparing: Dictate again
 ```
 
+</details>
+
 Each take then has its own words state, `CheckInTakeWords`:
+
+![Voice check-ins (plan v2 phase 6)](diagrams/relationships-15.svg)
+
+<details>
+<summary>Mermaid source</summary>
 
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["heard"]}
   [*] --> transcribing: Stop → CheckInTranscriptionService.transcribe
   transcribing --> heard: words landed
   transcribing --> missing: no words — timeout, a reported inference failure, or a run that never started
@@ -2479,6 +2594,8 @@ stateDiagram-v2
   heard --> [*]: Remove recording
   missing --> [*]: Remove recording
 ```
+
+</details>
 
 Saving does not look at that state. `_handleSave` creates the check-in with
 the note, then `RelationshipRepository.attachEntriesToCheckIn` links every
@@ -2556,6 +2673,11 @@ Dictation into the person's agent chat follows the same rule:
 chat message never reaches `AudioTranscriptionService.discoverTarget`, whose
 ranking used to pick the seeded Melious Whisper.
 
+![Voice check-ins (plan v2 phase 6)](diagrams/relationships-16.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant Sheet as CheckInCaptureForm
@@ -2580,6 +2702,8 @@ sequenceDiagram
   Svc-->>Sheet: corrected transcript or null
   Sheet->>Sheet: the take is heard, or missing
 ```
+
+</details>
 
 `transcriptionHandledByCaller` belongs to the recording, survives dismissal of
 its sheet, and resets on stop/cancel. It suppresses the recorder's automatic
@@ -2663,8 +2787,14 @@ An unmarked hour reads as the hours people keep: 1–7 in the afternoon or
 evening, 8–12 as said, unless the part of the day or a 24-hour form ("08:30",
 "15 Uhr") says otherwise.
 
+![Words that fill the facts](diagrams/relationships-17.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Dictated"]}
   [*] --> Free: composer opens
   [*] --> Held: opened on a call placed from this page
   Free --> Dictated: a take's words name the field
@@ -2672,6 +2802,8 @@ stateDiagram-v2
   Free --> Held: the user picks it
   Dictated --> Held: the user picks it
 ```
+
+</details>
 
 A fact is held once the user picks it through its picker. A composer opened
 on a call or message placed from the person's page starts with the values
@@ -2731,8 +2863,14 @@ banner's brief, if the user allows it — never arm or retract one
 ([ADR 0074](../../docs/adr/0074-agent-worded-alerts-restate-an-armed-episode.md),
 [the notifications concept](notifications.md#the-agent-may-re-word-an-armed-alert)).
 
+![Reaching a user who has not opened the app (plan v2 phase 8)](diagrams/relationships-18.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["ARM"]}
   A[RelationshipAgentPhaseA] --> E{eligible?}
   E -->|"no — unimportant, dormant,<br/>archived, deleted, unresolvable"| C["clearFor(relationshipId)<br/>retract every open reminder"]
   E -->|yes| TX["agent transaction:<br/>sweep · register · escalation"]
@@ -2747,6 +2885,8 @@ flowchart TD
   ROW --> OS["NotificationScheduler → zonedSchedule"]
   ROW --> RET["retract superseded episodes<br/>(the old due day means nothing now)"]
 ```
+
+</details>
 
 **The wake-manager nudge also waits for the commit.** `requestCheck` starts a
 scan pass that runs un-awaited across many agent-database queries. Drift routes
@@ -2922,8 +3062,14 @@ is a quiet *Not this time*, an answer to the question asked; it clears the
 marker for good. A composer opened speaking onto a recorder that will not
 start (busy with another take) holds nothing, and closes without asking.
 
+![Contacts, quick actions and the post-call loop](diagrams/relationships-19.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Capturing"]}
   [*] --> NoMarker
   NoMarker --> Pending: quick action launched
   Pending --> Pending: another action (replaces)
@@ -2934,6 +3080,8 @@ stateDiagram-v2
   Capturing --> NoMarker: saved
   Capturing --> Pending: closed without saving (released as it was)
 ```
+
+</details>
 
 Two traps this code exists around, both found by test rather than review:
 a provider written from `initState` (Riverpod rejects writes during build —
@@ -2959,8 +3107,14 @@ which, not a spinner. The capture is driven by a pure machine,
 [person_capture_flow.dart](../../lib/features/relationships/model/person_capture_flow.dart),
 table-tested like `CheckInSpeechPhase`:
 
+![Speak your mind](diagrams/relationships-20.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Review"]}
   [*] --> Recording: a long press on a People row, or a take the bar saved
   Recording --> Discarded: Discard (confirmed)
   Discarded --> [*]
@@ -2977,6 +3131,8 @@ stateDiagram-v2
   Filed --> [*]
   VoiceNote --> [*]
 ```
+
+</details>
 
 - **Saved means kept.** The moment the recorder stops, the audio is a voice
   note on the person's timeline (`addToTimeline`, a `RelationshipLink`), so a

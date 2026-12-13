@@ -45,6 +45,11 @@ saved analysis can refresh parent tasks and events with attribution off.
 
 The following sequence shows a run with attribution enabled.
 
+![The boundary](diagrams/attribution-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant Runner as SkillInferenceRunner
@@ -69,6 +74,8 @@ sequenceDiagram
     Runner->>Attr: finalize failed local projection
   end
 ```
+
+</details>
 
 `SkillInferenceRunner` begins an in-memory attribution session **before**
 transcription, audio summary, image analysis, prompt generation or image
@@ -111,8 +118,14 @@ A skill run — image analysis, transcription, audio summary — is not run by t
 agent itself but by the profile automation resolved for the entry. The trigger
 snapshot records that chain, so an output can say who produced it:
 
+![Who ran it](diagrams/attribution-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Trigger"]}
   Agent["Task agent<br/>(agentConfig.profileId)"] -->|chooses| Profile
   Inherited["Subject or category<br/>profileId"] -->|or falls back to| Profile
   Profile["ResolvedProfile<br/>profileId · profileName<br/>agentId · agentName"] --> Runner["SkillInferenceRunner<br/>_beginAttribution"]
@@ -120,6 +133,8 @@ flowchart LR
   Runner --> Trigger["AiTriggerSnapshot<br/>skill / profile / agent<br/>ids + names"]
   Trigger --> Sheet["Details sheet · Source<br/>agent → agent page<br/>profile → profile page<br/>task → task"]
 ```
+
+</details>
 
 - `ProfileResolver` stamps every profile-built `ResolvedProfile` with the
   profile's id and name; a bare legacy model route and the direct-transcription

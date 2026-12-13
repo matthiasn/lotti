@@ -160,8 +160,14 @@ default ([agents that follow their category](../ai/profile-resolution.md#agents-
   template profile, then the template's built-in model (the seeded templates
   carry `models/gemini-3-flash-preview`), then the device's Settings default.
 
+![Inference profile at creation](diagrams/project-and-event-agents-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Resolve"]}
   Create["createProjectAgent(profileId, setupOrigin)"] --> Origin{"setupOrigin categorySnapshot?"}
   Origin -->|yes| Follow["categoryFollowingSetup<br/>configured · follows the category"]
   Origin -->|no| Has{"profileId?"}
@@ -171,6 +177,8 @@ flowchart TD
   Typed --> Resolve
   Legacy --> Chain["template profile → template model → Settings default"]
 ```
+
+</details>
 
 Project deletion and synced scope reconciliation hold the same per-project
 coordinator as provisioning. Deletion lives in `ProjectLifecycleService`; its
@@ -232,8 +240,14 @@ Staleness is the agent state's two max-joined watermarks, `reportStaleAt` and
 Both sync, and a join never lowers either, so staleness converges on every
 device whichever order the writes arrive in.
 
+![Stale reports and update slots](diagrams/project-and-event-agents-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Stale"]}
   [*] --> Stale: created (no report yet)
   Fresh --> Stale: project-linked change
   Stale --> SlotPending: arm (automation on, no slot pending)
@@ -246,6 +260,8 @@ stateDiagram-v2
   Fresh --> FreshSlotPending: Update now ran ahead of a pending slot
   FreshSlotPending --> Fresh: slot fires, no inference, consumed
 ```
+
+</details>
 
 - **What marks a report stale.** `ProjectActivityMonitor` listens to the local
   update stream — direct project edits, task links, edits to linked tasks and
@@ -458,8 +474,14 @@ wake is skipped (`skipFingerprints`): the re-proposal has already been dropped
 as a duplicate, so applying the retraction would make a stable row vanish and
 reappear under the user's finger.
 
+![Proposals do not accumulate](diagrams/project-and-event-agents-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Confirmed"]}
   [*] --> Proposed: model calls a deferred tool
   Proposed --> Normalized: status alias resolved to its canonical value
   Normalized --> Refused: status the project already has
@@ -474,6 +496,8 @@ stateDiagram-v2
   Refused --> [*]
   Dropped --> [*]
 ```
+
+</details>
 
 The final `recommend_next_steps` call in a conversation replaces any earlier
 payloads in that run, then is published as
@@ -535,8 +559,14 @@ transaction: a run that wins while the task is being removed leaves the
 replaced step out of the snapshot instead of bringing it back to life. Steps
 replaced by a newer run cannot be restored.
 
+![Proposals do not accumulate](diagrams/project-and-event-agents-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["active"]}
   [*] --> active: successful analyst run
   active --> resolved: confirm or claim for task creation
   active --> dismissed: dismiss
@@ -546,6 +576,8 @@ stateDiagram-v2
   dismissed --> active: undo
   resolved --> superseded: failed creation after newer run or report
 ```
+
+</details>
 
 Legacy confirmed change-set decisions still use
 `recordConfirmedRecommendations`; newly generated next steps bypass that batch
@@ -586,14 +618,22 @@ per active slot: an `activeEventId` agent routes to `eventContentChecker`, with
 **no cross-slot fallback**. The checker treats an event as having content when it
 has note text **or** a linked photo/note — a bare title does not pass.
 
+![Creation and the content gate](diagrams/project-and-event-agents-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Narrating"]}
   [*] --> AwaitingContent: event agent created (auto-attach)
   AwaitingContent --> AwaitingContent: creation wake suppressed (bare title)
   AwaitingContent --> Narrating: photo/note added — gate clears
   Narrating --> Idle: recap published, awaitingContent cleared
   Idle --> Narrating: direct event edit / linked entry change
 ```
+
+</details>
 
 The gate clears in the router on detection and again in the workflow's success
 transaction.
@@ -667,8 +707,14 @@ it. The write goes through `JournalRepository.changeEventData`, conditional on
 the stored row, so a language the user picked between the agent's read and its
 write is kept.
 
+![Setting the language](diagrams/project-and-event-agents-6.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["UserSet"]}
   [*] --> Unset
   Unset --> Unset: set_event_language without a voice memo (refused)
   Unset --> AgentSet: set_event_language after the first voice memo
@@ -679,6 +725,8 @@ stateDiagram-v2
   AgentSet --> Unset: user clears it
   UserSet --> Unset: user clears it
 ```
+
+</details>
 
 The language reaches every AI-written word about the event, each through its
 own path: the recap and suggestions through the Event Context above; the
@@ -716,6 +764,11 @@ one line each with id, name and nickname, and where each stands for this
 event. **The agent does the matching**; the directory only says who exists.
 For each person the event shows was there it calls `suggest_person`.
 
+![Suggesting who was there](diagrams/project-and-event-agents-7.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
     participant M as Model
@@ -737,6 +790,8 @@ sequenceDiagram
         X->>X: ensureLink(person → event, RelationshipLink)
     end
 ```
+
+</details>
 
 The strategy checks every `suggest_person` against the directory before
 queuing it, so an id the model made up, or a person already with the event

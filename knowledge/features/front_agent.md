@@ -381,8 +381,14 @@ behind it are in the plans, not here.
 
 # One turn
 
+![One turn](diagrams/front_agent-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["X"]}
   U[FrontChatService.sendMessage] -->|AgentMessagePayload + AgentMessage kind user<br/>+ ScheduledWake recovery record, a grace later| D[(agent.sqlite)]
   U -->|enqueueManualWake reason userMessage<br/>token front-chat-message:id| W[WakeOrchestrator]
   W --> R[frontAgentWakeRunnersProvider]
@@ -405,6 +411,8 @@ flowchart TD
   E -->|yes| O[one transaction: dispatch, ask, reply records<br/>deterministic ids per agent and run]
   O --> D
 ```
+
+</details>
 
 **The turn path is the goal-chat pattern, with recovery.**
 `FrontChatService.sendMessage` is `appendMessage` then `retryMessage`.
@@ -615,8 +623,14 @@ done count still matches. Live eval scenarios `mentioned_task`,
 `mentioned_task_confirmed`, `clarification_after_reply`,
 `clarification_with_task` and `remark_after_answer`.
 
+![Talking back, and offering a task](diagrams/front_agent-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Q"]}
   M[pending user message] --> Q{meant for her?<br/>reply · correction · remark}
   Q -->|yes, rule 0| A[her answer alone<br/>no dispatch, no card]
   Q -->|no| T{asked for a task?<br/>rule 10}
@@ -626,6 +640,8 @@ flowchart TD
   O -->|the user's yes, next turn| D
   T -->|neither| R[routing as before:<br/>owner · day · journal · new goal or project]
 ```
+
+</details>
 
 ## What `validateFrontDispatch` enforces
 
@@ -841,8 +857,14 @@ the Insights page does, so it takes that page's trailing-edge
 `kInsightsWeeklyThresholdDays` (120) its bars are weeks, by the same
 `buildChartData`.
 
+![Her own answers: what is due, logged time, what was closed, and naming things](diagrams/front_agent-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Spec"]}
   Tool["summarize_logged_time"] --> Read["readFrontLoggedTime"]
   Read --> Text["FrontLoggedTime.render: text the model reads"]
   Tool --> Spec["FrontLoggedTimeChart: days + scope + named"]
@@ -852,6 +874,8 @@ flowchart LR
   Card --> Read
   Card --> Bars["Insights StackedBarChart + ChartLegend"]
 ```
+
+</details>
 
 **What was completed or rejected** — *what did I complete today?*, *what
 was closed in @Lotti this weekend?* — is hers as well. Rule 13 sends it to
@@ -879,13 +903,21 @@ set inside the window — from its first local midnight, included, to the
 midnight after its last day, excluded, compared as instants — and reports
 the latest such:
 
+![Her own answers: what is due, logged time, what was closed, and naming things](diagrams/front_agent-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Latest"]}
   Read["getTasksUpdatedSince(window start)"] --> Scope["drop hidden private categories + out-of-scope"]
   Scope --> Latest["latest DONE or REJECTED set inside the window"]
   Latest -->|"one exists"| Row["listed with that status and its day; 'reopened since' when open now"]
   Latest -->|"none"| Skip["not listed"]
 ```
+
+</details>
 
 So a task reopened and completed again reports its latest completion in the
 window; one completed and reopened since is still listed — the user did
@@ -949,8 +981,14 @@ the `PullRequestChart` component is bound to.
 the pull request, task, link and private-toggle notifications, and
 `frontPullRequestDays` sums them per local day.
 
+![Her own answers: what is due, logged time, what was closed, and naming things](diagrams/front_agent-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Spec"]}
   Tool["summarize_pull_requests"] --> Query["frontPullRequestQuery: one window"]
   Query --> Read["readFrontPullRequests over pullRequestStatRows"]
   Read --> Text["FrontPullRequests.render: text the model reads"]
@@ -962,6 +1000,8 @@ flowchart LR
   Card --> Days["frontPullRequestDays"]
   Days --> Bars["ImpactStackedBars / ImpactStackedArea"]
 ```
+
+</details>
 
 **Which task some work was in** — *what was the task where I worked on
 the A2UI notation in the past two weeks?* — is answered from pull requests
@@ -1011,6 +1051,11 @@ not, labelled with when it was observed. No diff, file list or reviewer
 names are stored, so she says what is: size, files, commits, the review
 decision, and that the card's menu opens it on GitHub.
 
+![Her own answers: what is due, logged time, what was closed, and naming things](diagrams/front_agent-6.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant Her as Her turn
@@ -1031,6 +1076,8 @@ sequenceDiagram
   Her->>Reply: prose and PullRequestCards(ids)
   Reply-->>Her: cards of known keys, found ones appended
 ```
+
+</details>
 
 ### Where a task stands: its report, quoted
 
@@ -1061,6 +1108,11 @@ summary's violet card: the task as its header, which opens it, *AI summary ·
 2 days ago* under it, then the same `AgentReportSectionsView` the task page
 draws, with the task page's *Add to checklist* beside each open to-do.
 
+![Where a task stands: its report, quoted](diagrams/front_agent-7.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant Her as Her turn
@@ -1074,6 +1126,8 @@ sequenceDiagram
   Her->>Reply: prose and ReportSections(task, numbers)
   Reply-->>Her: the picked sections stored as a quote of that report
 ```
+
+</details>
 
 Her own words name a task or a project as a Markdown link titled as listed:
 `[title](lotti://task/<id>)`, `lotti://project/<id>` (`frontReferenceUrl`).
@@ -1149,8 +1203,14 @@ ten-minute run cap is
 the only bound otherwise, and the Mistral repository sets no timeout of its
 own on a chat stream.
 
+![Latency and failures](diagrams/front_agent-8.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Streaming"]}
   [*] --> Waiting: send
   Waiting --> Streaming: first chunk
   Streaming --> Streaming: chunk within 15 s
@@ -1161,6 +1221,8 @@ stateDiagram-v2
   Streaming --> TimedOut: 15 s gap after a chunk
   TimedOut --> [*]: TimeoutException
 ```
+
+</details>
 
 **Why a turn failed crosses the wake as a code.** A wake reports an exception
 by type only (`WakeResult.failed`), so the chat could never tell a rate limit
@@ -1259,8 +1321,14 @@ answered, and every stop record, stay out of her recent turns
 thread shows it. A conversation's preview reads past a stop to her latest
 words, and past her answer to a turn an edit replaced.
 
+![Stopping a turn](diagrams/front_agent-9.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Durable"]}
   [*] --> Durable: appendMessage
   Durable --> Working: wake enqueued (sendingMessageId)
   Working --> Answered: wake completed
@@ -1271,6 +1339,8 @@ stateDiagram-v2
   Answered --> [*]
   Stopped --> [*]
 ```
+
+</details>
 
 On the surface each of the user's bubbles is wrapped by
 `FrontChatUserMessage` (`AgentChatView.userMessageDecorator`): a *Stopped*
@@ -1365,6 +1435,11 @@ turn and takes every segment through a door, one record per segment under
 `front_door`, the dispatch's run key and the turn's `operationId`, its
 payload a `FrontDoorRecord`.
 
+![The doors](diagrams/front_agent-10.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
   [*] --> claimed: claim written in a transaction
@@ -1373,6 +1448,8 @@ stateDiagram-v2
   claimed --> [*]: claim older than frontDoorClaimGrace — taken over
   done --> [*]
 ```
+
+</details>
 
 A claim is a lease: a second walker — a retry, a recovery wake, another
 device — skips a segment that is `done` or freshly `claimed`, and takes over
@@ -1427,14 +1504,22 @@ the model's but the words of the points. Without a surface — none was drawn,
 or the processor refused it — the card falls back to her Markdown, its
 `[n]` as `CitationBadge`s, and the sources under a *Sources* heading.
 
+![The doors](diagrams/front_agent-11.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["S"]}
   A["FrontDoorAnswer<br/>(text with [n], evidence)"] --> P["FrontCitedPoint.fromAnswer<br/>paragraph = point, [n] = its entries"]
   P --> S["FrontReplySurface.citedAnswer<br/>Reply → CitedPoints @ /answer"]
   S --> R["AgentReplySurfaces<br/>(the thread's processor)"]
   R --> C["FrontDoorCard: A2uiSurface<br/>while the answer is visible"]
   C --> O["onOpenSource → the entry's page"]
 ```
+
+</details>
 
 The walker never awaits a specialist's wake: the goal and person chat
 services' `sendMessage` awaits its own completion and at concurrency 1 that
@@ -1449,8 +1534,14 @@ status, priority and due day she read can be changed, and *Create task* —
 the confirmation, as for every write — makes it as set up, and started only
 when they said so.
 
+![A task from her words](diagrams/front_agent-12.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["M"]}
   W[spoken turn<br/>transcribed, clip deleted] --> R[routing: segment new / task<br/>+ task object]
   R -->|FrontTaskDraft.fromModel| V[draft on the segment,<br/>then on the door record]
   V --> I[inbox item, waiting]
@@ -1468,6 +1559,8 @@ flowchart LR
   A -->|creation wake: the title is content| G[the agent's first run]
   R -->|the dispatch's say| S[spoken on a spoken turn]
 ```
+
+</details>
 
 | Field | Who fills it | From |
 |-------|--------------|------|
@@ -1589,6 +1682,11 @@ category, or whose profile names no image model — generates on the Settings
 default instead, the profile she herself falls back to
 ([profile resolution](ai/profile-resolution.md)).
 
+![What is generated with a task](diagrams/front_agent-13.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant U as User
@@ -1608,6 +1706,8 @@ sequenceDiagram
   F-->>U: door settled — "Made into a task · … requested"
   T-->>T: generation, a minute or more later
 ```
+
+</details>
 
 Three properties are contract:
 
@@ -1725,8 +1825,14 @@ dispatch keeps its pointer to what was written and the inbox count follows
 from the records alone. The sync service pings nobody, so the service pings
 the front agent itself (`notifyUiOnly`), which re-projects the thread.
 
+![The tap: filing and the inbox](diagrams/front_agent-14.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Inbox"]}
   [*] --> Proposal: task or project statement walked
   Proposal --> Filed: File it — text entry, linked to the owner, in its category
   Proposal --> Inbox: Somewhere else — the words go to the inbox, the owner kept on the item
@@ -1748,6 +1854,8 @@ stateDiagram-v2
   Inbox --> ProjectCreated: New project… — the form, titled with the words, created one
   Inbox --> Inbox: Start a goal… — the wizard opens with the words, nothing written
 ```
+
+</details>
 
 The entry a tap writes goes through the persistence logic — a text entry
 with the owner's `categoryId` and `linkedId`, a task through
@@ -1849,8 +1957,14 @@ event) are never taken for a conversation. A deleted conversation leaves
 the index (`deletedIds`) and its turns leave every view, the inbox
 included; its messages are not erased.
 
+![Conversations](diagrams/front_agent-15.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Live"]}
   [*] --> Picked: new chat (an id, nothing written)
   Picked --> Live: first turn sent
   [*] --> Live: a turn naming it arrives through sync
@@ -1861,6 +1975,8 @@ stateDiagram-v2
   Archived --> Deleted: deleted
   Deleted --> [*]
 ```
+
+</details>
 
 Which one shows: `frontPickedConversationProvider` holds the one the user
 picked (keep-alive, like the composer), `frontActiveConversationProvider`
@@ -1907,8 +2023,14 @@ window the drawer sits beside the conversation instead, always open, on
 her header share `frontBandPadding` around a tap target, so their hairlines
 run across the sheet as one.
 
+![Conversations](diagrams/front_agent-16.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Open"]}
   [*] --> Closed
   Closed --> Opening: drawer toggle, its inbox dot too
   Opening --> Open: slid in (at once under reduced motion)
@@ -1917,6 +2039,8 @@ stateDiagram-v2
   Closing --> Closed: slid out, unmounted
   note right of Open: the thread stays mounted under it
 ```
+
+</details>
 
 `FrontConversationList` leads with *Inbox* while
 something waits; then one row of filter chips (`DesignSystemChip`, scrolling
@@ -2179,8 +2303,14 @@ await between, so the first index it sees settled was read after the turn
 was written. A failed turn keeps the scope it was typed under
 (`failedCategoryIds`) and its retry carries that, whatever is picked since.
 
+![The category scope](diagrams/front_agent-17.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Picked"]}
   [*] --> Stored: a conversation opens
   Stored --> Picked: a category or Everything chosen in the sheet
   Picked --> Picked: chosen again
@@ -2188,6 +2318,8 @@ stateDiagram-v2
   Picked --> Stored: another conversation, or a new chat, opened
   note right of Stored: the newest turn's scope, or Everything
 ```
+
+</details>
 
 `@` still names a category for one question: naming one in the words
 narrows that answer, as `list_due_tasks`' `categoryIds` and the journal
@@ -2239,8 +2371,14 @@ the dispatch record, and the walker copies them to the door's record
 (`FrontDoorRecord.ways`). An `InboxWays` block she writes into her message
 is dropped and logged like any component outside her catalog.
 
+![The category scope](diagrams/front_agent-18.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["R"]}
   M["dispatch call:<br/>segments[0].ways = [prompt]"] --> R[validateFrontDispatch]
   R --> S["dispatch record:<br/>segments[0].ways"]
   S --> W["walker:<br/>FrontDoorRecord.ways"]
@@ -2248,6 +2386,8 @@ flowchart LR
   T --> C["door card:<br/>A2uiSurface in FrontDoorWaysScope"]
   C --> L["InboxWays → FrontDoorWays"]
 ```
+
+</details>
 
 A waiting inbox item whose record keeps ways gets a surface of its own in
 `FrontChatThread.surfaces`, under `frontDoorWaysSurfaceId(doorId)`:
@@ -2359,8 +2499,14 @@ on the processor's `onAction`, and is sent as the user's next turn in its
 own words — only under her latest reply, not while a turn is in flight,
 and not in the inbox, which gathers every conversation. What the doors made follows the surface as preview cards.
 
+![The category scope](diagrams/front_agent-19.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["C"]}
   L[lookups this turn] -->|rows| V[visible: index + lookup rows]
   L -->|charts, closed cards, due window| D[data the app writes]
   M["her message: Express blocks, then prose"] --> X[parseFrontReplyStream]
@@ -2377,6 +2523,8 @@ flowchart LR
   S --> A["A2uiSurface in AgentReplyScope + FrontReplyScope (frontReplyCatalog)"]
   A -->|quick_reply action| U[user's next turn]
 ```
+
+</details>
 
 **Her answer is on screen while she writes it.** Most of a lookup
 answer's wait is not her writing: it is the lookup call, then the wait for
@@ -2411,8 +2559,14 @@ only when it turns out to be none: a remark beside a lookup that found
 nothing to draw, or a turn that failed. It is never in the inbox, which
 shows turns that wait on the user.
 
+![The category scope](diagrams/front_agent-20.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Stored"]}
   [*] --> Nothing: the turn starts
   Nothing --> Lookups: a lookup call returned with something to draw
   Nothing --> Writing: her message streams
@@ -2425,6 +2579,8 @@ stateDiagram-v2
   Writing --> Nothing: the turn failed
   Stored --> [*]: the stored reply, same id, takes its place
 ```
+
+</details>
 
 Her voice is unchanged by this: a spoken turn is still spoken once, from
 the stored reply.
@@ -2600,8 +2756,14 @@ the landing conversation and the moment, *before* the turn is written, since
 her reply can land before the send returns. A typed send, or a send that
 fails, clears it.
 
+![Her voice](diagrams/front_agent-21.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["AwaitingSpokenReply"]}
     [*] --> NoSpokenTurn
     NoSpokenTurn --> AwaitingSpokenReply: sendSpoken (marked before the write)
     AwaitingSpokenReply --> NoSpokenTurn: a typed send
@@ -2609,6 +2771,8 @@ stateDiagram-v2
     AwaitingSpokenReply --> NoSpokenTurn: her first reply after it lands on screen
     AwaitingSpokenReply --> AwaitingSpokenReply: another conversation on screen
 ```
+
+</details>
 
 `FrontVoice.listenForSpokenReply`, called from the pane's build, watches the
 thread: once the spoken turn's answer has landed in that conversation it
@@ -2672,8 +2836,14 @@ through sync — counts as no choice (`resolveFrontAgentModel`): she follows
 the Settings default rather than falling silent. A disabled setup still
 resolves to nothing.
 
+![Her voice](diagrams/front_agent-22.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Setup"]}
   Setup["resolveFrontAgentSetup"] --> Own{"A profile chosen for her that still exists?"}
   Own -->|yes| Chosen["That profile"]
   Own -->|no| Default{"A Settings default profile?"}
@@ -2685,6 +2855,8 @@ flowchart TD
   Slot -->|no| Device["On-device voice"]
   Builtin --> Device
 ```
+
+</details>
 
 She speaks only while her customization lets her
 (`CompanionCustomization.speaksReplies`, Settings › Preferences ›
@@ -2753,8 +2925,14 @@ cannot be read counts as shown, and a tap made while it is read wins over
 it. She shows only while the companion is on, a conversation is open and the
 inbox is off.
 
+![Her voice](diagrams/front_agent-23.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Reading"]}
   [*] --> Reading
   Reading --> Shown: nothing kept, shown kept, or unreadable
   Reading --> Hidden: hidden kept
@@ -2763,6 +2941,8 @@ stateDiagram-v2
   note right of Reading: hidden meanwhile, so she never flashes in
   note right of Shown: the header face steps aside, and no card in the inbox or with the character off
 ```
+
+</details>
 
 She stands head to toe in a `CompanionFloatingCard`
 (`companion/ui/companion_floating_card.dart`): a glass card
@@ -2814,8 +2994,14 @@ even the collapsed card floats her over the thread instead, as a narrower
 one does. Docked, the thread is always to her right, so
 she points at what she lists whenever she speaks it.
 
+![Her voice](diagrams/front_agent-24.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Expanded"]}
   [*] --> Collapsed: first run, reset
   Collapsed --> Expanded: Expand, double tap, Large
   Expanded --> Collapsed: Collapse, double tap, Small, reset
@@ -2823,8 +3009,16 @@ stateDiagram-v2
   note right of Expanded: all of her, leaving the drawer its kept height
 ```
 
+</details>
+
+![Her voice](diagrams/front_agent-25.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Saved"]}
   [*] --> Small: first run
   Small --> Large: double tap, menu
   Large --> Small: double tap, menu
@@ -2839,6 +3033,8 @@ stateDiagram-v2
   note right of Demo: fills the thread's area, never saved
   note right of Saved: back to the saved size and place
 ```
+
+</details>
 
 While her voice plays in the conversation and her latest reply lists tasks
 or charts logged time (`frontStagePointsProvider` over

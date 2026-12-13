@@ -35,8 +35,14 @@ dark launch behind its own flag.
 
 # The flow
 
+![The flow](diagrams/onboarding-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["KEY"]}
     L[First launch · no provider configured] -->|eligible| W[OnboardingWelcomeModal]
     L -->|budget spent / already completed| NONE[no auto-show · replay via Settings › Onboarding]
     W --> WL[welcome · the companion + her one-key promise + CTA]
@@ -55,6 +61,8 @@ flowchart TD
     KEY -->|close| SK
     AR -->|close| DONE[pop · the welcome is completed, the key is kept]
 ```
+
+</details>
 
 **Four panels, each asking for one thing — and then the app itself.** Nothing optional stands between
 the welcome and the key, and no panel exists only to be tapped away: a
@@ -260,6 +268,11 @@ be a capture panel of its own — a round voice button, starter suggestions, a
 "Rather type?" dialog and a preview card — is gone; the first task is made
 where every task is made.
 
+![The first task, on the real task page](diagrams/onboarding-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
     participant A as Areas step
@@ -280,6 +293,8 @@ sequenceDiagram
     P-->>U: recording → transcript → the agent's title and checklist
     U->>G: "Got it" or close · dismiss(taskId)
 ```
+
+</details>
 
 **The task is made the way the Tasks page's create button makes one**
 (`OnboardingFirstTaskService`, `services/onboarding_first_task_service.dart`):
@@ -330,8 +345,14 @@ so a late one never removes a successor.
 (`OnboardingTaskGuidePhase`, `onboardingTaskGuidePhaseProvider`) is read
 from what is really there:
 
+![The first task, on the real task page](diagrams/onboarding-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["created"]}
     [*] --> invite
     invite --> listening: a take starts on the task
     invite --> thinking: content without a take (typed, a checklist)
@@ -343,6 +364,8 @@ stateDiagram-v2
     created --> listening: another take starts
     listening --> created: the take ends on a titled task
 ```
+
+</details>
 
 A running take on this task outranks everything, then a title, then content.
 "Content" is what the task page itself counts: a checklist, body text, or a

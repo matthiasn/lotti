@@ -32,8 +32,14 @@ The evidence used here comes from:
 
 The main control loop is:
 
+![Executive View](diagrams/sync_current_architecture-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["B","H"]}
   A["Local state change"] --> B["OutboxService"]
   B --> C["MatrixMessageSender"]
   C --> D["Matrix room"]
@@ -50,6 +56,8 @@ flowchart TD
   D --> N["BackfillResponseHandler"]
   N --> L
 ```
+
+</details>
 
 The important property is that sync is not just "send message, apply message".
 It is a feedback system:
@@ -350,8 +358,14 @@ the inbound queue's unique `event_id`.
 
 ## 1. Send Path
 
+![1. Send Path](diagrams/sync_current_architecture-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["B"]}
   A["Local mutation"] --> B["OutboxService.enqueueMessage"]
   B --> C["Persist JSON under /entries or /agent_entities or /agent_links"]
   B --> D["Record sequence counter for local host"]
@@ -363,6 +377,8 @@ flowchart TD
   I --> J["Stamp exact attachment event id"]
   J --> K["Send text event with base64 JSON payload"]
 ```
+
+</details>
 
 ### Relevant code
 
@@ -388,8 +404,14 @@ their successful uploads.
 
 ## 2. Receive Path
 
+![2. Receive Path](diagrams/sync_current_architecture-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["H"]}
   A["Matrix room events"] --> B["QueuePipelineCoordinator"]
   B --> C{"Producer"}
   C -->|live| D["Ordered live subscription"]
@@ -403,6 +425,8 @@ flowchart TD
   J --> K["JournalDb / AgentRepository apply"]
   K --> L["SyncSequenceLogService.recordReceivedEntry"]
 ```
+
+</details>
 
 ### Relevant code
 
@@ -435,8 +459,14 @@ descriptor or the stable disk cache.
 
 ## 3. Gap Detection And Backfill
 
+![3. Gap Detection And Backfill](diagrams/sync_current_architecture-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["D"]}
   A["recordReceivedEntry(envelope VC, decoded payload VC)"] --> B["Keep only payload-proven covered clocks"]
   B --> C["Reject unproven announced counters"]
   C --> D["Detect gaps from proven counters"]
@@ -448,6 +478,8 @@ flowchart TD
   I --> J["SyncBackfillResponse"]
   J --> K["handleBackfillResponse + resolvePendingHints"]
 ```
+
+</details>
 
 ### Relevant code
 
@@ -502,8 +534,14 @@ split is exact for new traffic and settles the historical backlog only as the
 user resets and the system re-converges. `burned`(8) is therefore the
 "going-forward" bucket.
 
+![Terminal outcomes: burned vs unresolvable (Drift v24)](diagrams/sync_current_architecture-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Unresolvable"]}
   BurnPending --> Burned: own-counter burn marker enqueued
   Requested --> Burned: peer applies originator's unresolvable=true
   Requested --> Unresolvable: backfill retries exhausted
@@ -511,6 +549,8 @@ stateDiagram-v2
   Unresolvable --> Requested: later hint reopens
   Burned --> [*]: terminal non-event
 ```
+
+</details>
 
 ## Code-Backed Failure Surfaces
 
@@ -580,8 +620,14 @@ The wave sizes are also much larger than the processor's `5000`-event dedupe:
 This is important because it proves the receiver is not only revisiting a few
 old requests. It is replaying large slices of old room history.
 
+![What the logs show](diagrams/sync_current_architecture-6.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["C"]}
   A["Bridge starts from durable room state"] --> B{"Forward anchor safe?"}
   B -->|Yes| C["Anchored forward pagination"]
   B -->|No| D["Timestamp-bounded backward pagination"]
@@ -589,6 +635,8 @@ flowchart TD
   D --> E
   E --> F["Per-room worker applies events in order"]
 ```
+
+</details>
 
 **Historical note:** The removed snapshot collector first returned an entire
 snapshot when its marker was missing, then used a bounded-tail fallback. The
@@ -723,8 +771,14 @@ versions.
 
 This is the exact synthetic-gap mechanism:
 
+![Why this mattered](diagrams/sync_current_architecture-7.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["I"]}
   A["Older text event for agent entity"] --> B["Envelope says covered: 42300, 42302"]
   B --> C["Receiver resolves payload by jsonPath only"]
   C --> D["AttachmentIndex returns latest descriptor for same path"]
@@ -734,6 +788,8 @@ flowchart TD
   G --> H["Create missing counters 42303..42429"]
   H --> I["Backfill storm"]
 ```
+
+</details>
 
 This is not just a vague idea. The mechanism was explicitly permitted by the
 old path-only code shape.
@@ -873,14 +929,22 @@ receives are recording covered clocks for those same payload IDs:
 So there are rows in the sequence log that still map an old exact counter to a
 payload whose current VC is already somewhere else.
 
+![What the logs show](diagrams/sync_current_architecture-8.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["E"]}
   A["Sequence row says (host, 235080) -> payload 04b8"] --> B["Backfill request for 235080 arrives"]
   B --> C["Handler loads current payload VC"]
   C --> D["Current payload VC on same host is 235032"]
   D --> E["Payload is resent"]
   D --> F["Handler also sends unresolvable for 235080"]
 ```
+
+</details>
 
 ### Why this mattered
 

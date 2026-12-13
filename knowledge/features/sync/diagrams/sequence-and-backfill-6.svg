@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 444 744" width="444" height="744" role="img" aria-labelledby="sequence-and-backfill-6-title sequence-and-backfill-6-desc" data-source-hash="3811e8176ceabb95">
+<title id="sequence-and-backfill-6-title">Files behind image and audio entries</title>
+<desc id="sequence-and-backfill-6-desc">Flowchart covering inventory: id, clock, mediaSize, local size vs advertised, request, media: true, push with includeAttachments, nothing, answer with includeAttachments and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="444" height="744" rx="10"/>
+<path class="edge" d="M177,84 L177,128" marker-end="url(#ah)"/>
+<path class="edge" d="M120,172 L120,290" marker-end="url(#ah)"/>
+<path class="edge" d="M177,172 L177,198 Q177,206 185,206 L228,206 Q236,206 236,214 L236,358 Q236,366 244,366 L322,366 Q330,366 330,374 L330,398" marker-end="url(#ah)"/>
+<path class="edge" d="M234,172 L234,184 Q234,192 242,192 L293,192 Q301,192 301,200 L301,290" marker-end="url(#ah)"/>
+<path class="edge" d="M120,346 L120,390" marker-end="url(#ah)"/>
+<path class="edge" d="M120,466 L120,510" marker-end="url(#ah)"/>
+<path class="edge" d="M330,458 L330,478 Q330,486 322,486 L192,486 Q184,486 184,494 L184,510" marker-end="url(#ah)"/>
+<path class="edge" d="M120,570 L120,678" marker-end="url(#ah)"/>
+<path class="edge" d="M184,570 L184,646 Q184,654 192,654 L272,654 Q280,654 280,662 L280,678" marker-end="url(#ah)"/>
+<rect class="mask" x="58" y="226" width="56" height="20" rx="3"/><text class="label" x="86" y="239.2" text-anchor="middle">smaller</text>
+<rect class="mask" x="182" y="226" width="48" height="20" rx="3"/><text class="label" x="206" y="239.2" text-anchor="middle">larger</text>
+<rect class="mask" x="251" y="226" width="44" height="20" rx="3"/><text class="label" x="273" y="239.2" text-anchor="middle">equal</text>
+<rect class="mask" x="82" y="614" width="32" height="20" rx="3"/><text class="label" x="98" y="627.2" text-anchor="middle">yes</text>
+<rect class="mask" x="191" y="614" width="24" height="20" rx="3"/><text class="label" x="203" y="627.2" text-anchor="middle">no</text>
+<rect class="node" x="89" y="24" width="176" height="60" rx="6"/><text class="name" x="177" y="48.3" text-anchor="middle">inventory: id, clock,</text><text class="name" x="177" y="67.3" text-anchor="middle">mediaSize</text>
+<path class="node focal" d="M83,128 L271,128 L291,150 L271,172 L83,172 L63,150 z"/><text class="name" x="177" y="153.8" text-anchor="middle">local size vs advertised</text>
+<rect class="node" x="24" y="290" width="192" height="56" rx="6"/><text class="name" x="120" y="313.8" text-anchor="middle">request, media: true</text><text class="sub" x="120" y="330.7" text-anchor="middle">row records the size asked</text>
+<rect class="node" x="240" y="398" width="180" height="60" rx="6"/><text class="name" x="330" y="422.3" text-anchor="middle">push with</text><text class="name" x="330" y="441.3" text-anchor="middle">includeAttachments</text>
+<rect class="node" x="257" y="290" width="88" height="40" rx="6"/><text class="name" x="301" y="313.8" text-anchor="middle">nothing</text>
+<rect class="node" x="24" y="390" width="192" height="76" rx="6"/><text class="name" x="120" y="414.3" text-anchor="middle">answer with</text><text class="name" x="120" y="433.3" text-anchor="middle">includeAttachments</text><text class="sub" x="120" y="450.2" text-anchor="middle">(resend flag not consulted)</text>
+<path class="node" d="M76,510 L228,510 L248,540 L228,570 L76,570 L56,540 z"/><text class="name" x="152" y="535.8" text-anchor="middle">received file larger</text><text class="sub" x="152" y="552.7" text-anchor="middle">than local?</text>
+<rect class="node" x="56" y="678" width="128" height="40" rx="6"/><text class="name" x="120" y="701.8" text-anchor="middle">atomic write</text>
+<rect class="node" x="208" y="678" width="144" height="40" rx="6"/><text class="name" x="280" y="701.8" text-anchor="middle">keep local copy</text>
+</svg>

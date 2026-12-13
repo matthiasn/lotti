@@ -61,8 +61,14 @@ correction pulled back to the end, and the reader never got off the bottom.
 A conversation restored where it was left keeps its place until something
 new arrives.
 
+![Ownership and consumers](diagrams/chat-input-and-reasoning-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Following"]}
     [*] --> Following: opened (jump to the end)
     [*] --> Reading: restored conversation
     Following --> Gliding: thread grows (reading pace)
@@ -77,6 +83,8 @@ stateDiagram-v2
     Reading --> Gliding: own turn (catch-up)
     Following --> Gliding: own turn (catch-up)
 ```
+
+</details>
 
 While a reply is on its way the thread shows `AgentTypingIndicator`'s
 pulsing dots (unspaced inside the bubble), stopped under reduced motion; a
@@ -194,8 +202,14 @@ improvement conversations retain their own evolution workflow.
 
 # Recorder lifecycle
 
+![Recorder lifecycle](diagrams/chat-input-and-reasoning-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["recording"]}
   [*] --> idle
   idle --> recording: start succeeds
   recording --> processing: stopAndTranscribe
@@ -203,6 +217,8 @@ stateDiagram-v2
   processing --> idle: transcript completed
   processing --> idle: transcription failed or cancelled
 ```
+
+</details>
 
 Start checks microphone permission, records to an app-scoped temporary `.m4a`
 file, samples amplitude, and arms a maximum-duration stop. The injected clock

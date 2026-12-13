@@ -80,8 +80,14 @@ so its value has to stay stable regardless of who is looking.
 The rule is therefore: **persist the structured facts, and compose the sentence
 at render time.**
 
+![Text generated with no locale: rebuild it, do not translate it](diagrams/localization-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Rebuild"]}
   Wake["headless wake<br/>(no locale)"] --> Persist["ChangeItem<br/>toolName + args + humanSummary"]
   Persist --> Sync[["synced to every device"]]
   Sync --> Row["proposal row"]
@@ -89,6 +95,8 @@ flowchart LR
   Rebuild -->|"shape known"| Localized["sentence from the ARB catalog"]
   Rebuild -->|"null"| Fallback["persisted humanSummary<br/>(English, kind prefix stripped)"]
 ```
+
+</details>
 
 `localized_change_summary.dart` is the reference implementation. Three
 properties of it are contract rather than detail:

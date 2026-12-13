@@ -46,8 +46,14 @@ records no location at all.
 
 # Routing
 
+![Routing](diagrams/device-location-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["G"]}
     A[DeviceLocation.getCurrentGeoLocation] --> B{record_location flag on?}
     B -- no --> Z[null: nothing recorded]
     B -- yes --> C{platform}
@@ -65,6 +71,8 @@ flowchart TD
     IP -- found --> G
     IP -- "both services fail" --> Z
 ```
+
+</details>
 
 - The platform is read from the flags in
   [`utils/platform.dart`](../../lib/utils/platform.dart), not `Platform.*`, so
@@ -120,8 +128,14 @@ plugins, on the channel `com.matthiasn.lotti/location`. `AndroidLocationSource`
 calls `getCurrentLocation` with a `timeoutMs` argument and gets back a map of
 the fix, or null.
 
+![Android: LottiLocationPlugin](diagrams/device-location-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["AnsweredFix"]}
     [*] --> CheckPermission
     CheckPermission --> Requesting: fine or coarse already granted
     CheckPermission --> AwaitingDialog: undecided, activity attached
@@ -140,6 +154,8 @@ stateDiagram-v2
     AnsweredNull --> [*]
     AnsweredError --> [*]
 ```
+
+</details>
 
 - **Permission.** `ACCESS_FINE_LOCATION` and `ACCESS_COARSE_LOCATION` are
   declared in the app manifest and requested together, so Android 12+ can

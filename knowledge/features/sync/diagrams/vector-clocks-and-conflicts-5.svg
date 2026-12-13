@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 724 1300" width="724" height="1300" role="img" aria-labelledby="vector-clocks-and-conflicts-5-title vector-clocks-and-conflicts-5-desc" data-source-hash="e1d2a3211c8c9b56">
+<title id="vector-clocks-and-conflicts-5-title">A local write succeeds the row it replaces</title>
+<desc id="vector-clocks-and-conflicts-5-desc">Flowchart covering local write of a mutable register, or a removal, read the persisted row, tombstone included, in the transaction, persisted row?, stamp with the write's own clock, live row built afresh over a tombstone?, keep the write's fields and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="724" height="1300" rx="10"/>
+<path class="edge" d="M152,84 L152,128" marker-end="url(#ah)"/>
+<path class="edge" d="M152,208 L152,252" marker-end="url(#ah)"/>
+<path class="edge" d="M124,296 L124,578" marker-end="url(#ah)"/>
+<path class="edge" d="M180,296 L180,372 Q180,380 188,380 L404,380 Q412,380 412,388 L412,404" marker-end="url(#ah)"/>
+<path class="edge" d="M370,468 L370,732 Q370,740 362,740 L327,740 Q319,740 319,748 L319,770.7" marker-end="url(#ah)"/>
+<path class="edge" d="M454,468 L454,544 Q454,552 462,552 L539,552 Q547,552 547,560 L547,576" marker-end="url(#ah)"/>
+<path class="edge" d="M508,640 L508,652 Q508,660 500,660 L437,660 Q429,660 429,668 L429,732 Q429,740 421,740 L393,740 Q385,740 385,748 L385,770.7" marker-end="url(#ah)"/>
+<path class="edge" d="M586,640 L586,764" marker-end="url(#ah)"/>
+<path class="edge" d="M352,810.7 L352,836 Q352,844 360,844 L506,844 Q514,844 514,852 L514,868" marker-end="url(#ah)"/>
+<path class="edge" d="M586,824 L586,868" marker-end="url(#ah)"/>
+<path class="edge" d="M550,964 L550,1008" marker-end="url(#ah)"/>
+<path class="edge" d="M550,1068 L550,1112" marker-end="url(#ah)"/>
+<path class="edge" d="M550,1192 L550,1236" marker-end="url(#ah)"/>
+<path class="edge" d="M124,638 L124,652 Q124,660 132,660 L225,660 Q233,660 233,668 L233,1204 Q233,1212 241,1212 L492,1212 Q500,1212 500,1220 L500,1236" marker-end="url(#ah)"/>
+<rect class="mask" x="94" y="426" width="24" height="20" rx="3"/><text class="label" x="106" y="439.2" text-anchor="middle">no</text>
+<rect class="mask" x="187" y="340" width="32" height="20" rx="3"/><text class="label" x="203" y="353.2" text-anchor="middle">yes</text>
+<rect class="mask" x="248" y="598" width="116" height="20" rx="3"/><text class="label" x="306" y="611.2" text-anchor="middle">yes: a re-creation</text>
+<rect class="mask" x="461" y="512" width="24" height="20" rx="3"/><text class="label" x="473" y="525.2" text-anchor="middle">no</text>
+<rect class="mask" x="391" y="692" width="32" height="20" rx="3"/><text class="label" x="407" y="705.2" text-anchor="middle">yes</text>
+<rect class="mask" x="444" y="684" width="136" height="36" rx="3"/><text class="label" x="512" y="697.2" text-anchor="middle">no: stale snapshot or</text><text class="label" x="512" y="713.2" text-anchor="middle">vectorClock null</text>
+<rect class="node" x="50" y="24" width="204" height="60" rx="6"/><text class="name" x="152" y="48.3" text-anchor="middle">local write of a mutable</text><text class="name" x="152" y="67.3" text-anchor="middle">register, or a removal</text>
+<rect class="node" x="40" y="128" width="224" height="80" rx="6"/><text class="name" x="152" y="152.8" text-anchor="middle">read the persisted row,</text><text class="name" x="152" y="171.8" text-anchor="middle">tombstone included, in the</text><text class="name" x="152" y="190.8" text-anchor="middle">transaction</text>
+<path class="node" d="M88,252 L216,252 L236,274 L216,296 L88,296 L68,274 z"/><text class="name" x="152" y="277.8" text-anchor="middle">persisted row?</text>
+<rect class="node" x="24" y="578" width="200" height="60" rx="6"/><text class="name" x="124" y="602.3" text-anchor="middle">stamp with the write's</text><text class="name" x="124" y="621.3" text-anchor="middle">own clock</text>
+<path class="node" d="M306,404 L518,404 L538,436 L518,468 L306,468 L286,436 z"/><text class="name" x="412" y="430.3" text-anchor="middle">live row built afresh over a</text><text class="name" x="412" y="449.3" text-anchor="middle">tombstone?</text>
+<rect class="node" x="254" y="770.7" width="196" height="40" rx="6"/><text class="name" x="352" y="794.5" text-anchor="middle">keep the write's fields</text>
+<path class="node" d="M451,576 L643,576 L663,608 L643,640 L451,640 L431,608 z"/><text class="name" x="547" y="602.3" text-anchor="middle">write's clock covers the</text><text class="name" x="547" y="621.3" text-anchor="middle">row's?</text>
+<rect class="node focal" x="474" y="764" width="224" height="60" rx="6"/><text class="name" x="586" y="788.3" text-anchor="middle">resolve against the row as</text><text class="name" x="586" y="807.3" text-anchor="middle">if concurrent</text>
+<rect class="node" x="442" y="868" width="216" height="96" rx="6"/><text class="name" x="550" y="891.3" text-anchor="middle">join agent-state</text><text class="name" x="550" y="910.3" text-anchor="middle">G-counters and</text><text class="name" x="550" y="929.3" text-anchor="middle">watermarks, and identity</text><text class="name" x="550" y="948.3" text-anchor="middle">decisions, with the row</text>
+<rect class="node" x="438" y="1008" width="224" height="60" rx="6"/><text class="name" x="550" y="1032.3" text-anchor="middle">raise updatedAt to at least</text><text class="name" x="550" y="1051.3" text-anchor="middle">the row's</text>
+<rect class="node" x="446" y="1112" width="208" height="80" rx="6"/><text class="name" x="550" y="1136.8" text-anchor="middle">stamp with join(write</text><text class="name" x="550" y="1155.8" text-anchor="middle">clock, row clock) + own</text><text class="name" x="550" y="1174.8" text-anchor="middle">counter</text>
+<rect class="node" x="449" y="1236" width="152" height="40" rx="6"/><text class="name" x="525" y="1259.8" text-anchor="middle">persist and send</text>
+</svg>

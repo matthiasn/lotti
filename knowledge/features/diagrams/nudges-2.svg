@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 896 448" width="896" height="448" role="img" aria-labelledby="nudges-2-title nudges-2-desc" data-source-hash="96eceac1c71cdc91">
+<title id="nudges-2-title">The dock's rotation</title>
+<desc id="nudges-2-desc">State machine covering collapsed, single, rotating, paused.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="896" height="448" rx="10"/>
+<path class="edge" d="M366,414 L378,414 Q386,414 386,406 L386,376 Q386,368 394,368 L443.2,368" marker-end="url(#ah)"/>
+<path class="edge" d="M547.2,345 L752,345 Q760,345 760,337 L760,146 Q760,138 768,138 L794,138" marker-end="url(#ah)"/>
+<path class="edge" d="M443.2,340 L386.5,340 Q386,340 386,339.5 L386,339.5 Q386,339 385.5,339 L210,339 Q202,339 202,331 L202,275 Q202,267 194,267 L142,267" marker-end="url(#ah)"/>
+<path class="edge" d="M794,121 L763,121 Q760,121 760,118 L760,118 Q760,115 757,115 L196,115 Q188,115 188,123 L188,202 Q188,210 180,210 L142,210" marker-end="url(#ah)"/>
+<path class="edge" d="M142,225 L194,225 Q202,225 202,217 L202,138 Q202,130 210,130 L794,130" marker-end="url(#ah)"/>
+<path class="edge" d="M142,239 L392,239 Q400,239 400,247 L400,265 Q400,273 408,273 L448,273" marker-end="url(#ah)"/>
+<path class="edge" d="M448,287 L394,287 Q386,287 386,279 L386,262 Q386,254 378,254 L188.5,254 Q188,254 188,253.5 L188,253.5 Q188,253 187.5,253 L142,253" marker-end="url(#ah)"/>
+<path class="edge" d="M476,258 L476,248 Q476,240 484,240 L496,240 Q504,240 504,248 L504,258" marker-end="url(#ah)"/>
+<path class="edge focal" d="M89.4,196 L89.4,184.6 Q89.4,178 96,178 L96,178 Q102.6,178 102.6,184.6 L102.6,196" marker-end="url(#ahf)"/>
+<path class="edge focal" d="M76.3,196 L76.3,130 Q76.3,122 84.3,122 L107.7,122 Q115.7,122 115.7,130 L115.7,196" marker-end="url(#ahf)"/>
+<path class="edge focal" d="M63.1,196 L63.1,74 Q63.1,66 71.1,66 L120.9,66 Q128.9,66 128.9,74 L128.9,196" marker-end="url(#ahf)"/>
+<path class="edge" d="M794,147 L782,147 Q774,147 774,155 L774,355 Q774,363 766,363 L547.2,363" marker-end="url(#ah)"/>
+<path class="edge" d="M142,282 L180,282 Q188,282 188,290 L188,346 Q188,354 196,354 L443.2,354" marker-end="url(#ah)"/>
+<rect class="mask" x="612" y="318" width="128" height="20" rx="3"/><text class="label" x="676" y="331.2" text-anchor="middle">first tenant adopted</text>
+<rect class="mask" x="228" y="312" width="132" height="20" rx="3"/><text class="label" x="294" y="325.2" text-anchor="middle">two or more tenants</text>
+<rect class="mask" x="420" y="88" width="148" height="20" rx="3"/><text class="label" x="494" y="101.2" text-anchor="middle">another tenant appears</text>
+<rect class="mask" x="434" y="137" width="120" height="36" rx="3"/><text class="label" x="494" y="150.2" text-anchor="middle">falls to one tenant</text><text class="label" x="494" y="166.2" text-anchor="middle">(tenure stops)</text>
+<rect class="mask" x="222" y="164" width="144" height="68" rx="3"/><text class="label" x="294" y="177.2" text-anchor="middle">hover or touch</text><text class="label" x="294" y="193.2" text-anchor="middle">(countdown rewound),</text><text class="label" x="294" y="209.2" text-anchor="middle">or app backgrounded</text><text class="label" x="294" y="225.2" text-anchor="middle">(frozen)</text>
+<rect class="mask" x="222" y="261" width="144" height="36" rx="3"/><text class="label" x="294" y="274.2" text-anchor="middle">released (a whole new</text><text class="label" x="294" y="290.2" text-anchor="middle">tenure) or resumed</text>
+<rect class="mask" x="420" y="198" width="140" height="36" rx="3"/><text class="label" x="490" y="211.2" text-anchor="middle">dot or swipe → chosen</text><text class="label" x="490" y="227.2" text-anchor="middle">banner</text>
+<rect class="mask" x="26" y="136" width="140" height="36" rx="3"/><text class="label" x="96" y="149.2" text-anchor="middle">tenure elapsed →</text><text class="label" x="96" y="165.2" text-anchor="middle">advance to successor</text>
+<rect class="mask" x="26" y="80" width="140" height="36" rx="3"/><text class="label" x="96" y="93.2" text-anchor="middle">dot or swipe → chosen</text><text class="label" x="96" y="109.2" text-anchor="middle">banner, fresh tenure</text>
+<rect class="mask" x="24" y="24" width="144" height="36" rx="3"/><text class="label" x="96" y="37.2" text-anchor="middle">fresh activation jumps</text><text class="label" x="96" y="53.2" text-anchor="middle">the queue</text>
+<rect class="mask" x="618" y="370" width="116" height="20" rx="3"/><text class="label" x="676" y="383.2" text-anchor="middle">last tenant leaves</text>
+<rect class="mask" x="236" y="361" width="116" height="20" rx="3"/><text class="label" x="294" y="374.2" text-anchor="middle">last tenant leaves</text>
+<circle class="dot" cx="358" cy="414" r="7"/>
+<rect class="node" x="443.2" y="326" width="104" height="56" rx="6"/><text class="name" x="495.2" y="357.8" text-anchor="middle">collapsed</text>
+<rect class="node" x="794" y="112" width="76" height="44" rx="6"/><text class="name" x="832" y="137.8" text-anchor="middle">single</text>
+<rect class="node focal" x="50" y="196" width="92" height="100" rx="6"/><text class="name" x="96" y="249.8" text-anchor="middle">rotating</text>
+<rect class="node" x="448" y="258" width="84" height="44" rx="6"/><text class="name" x="490" y="283.8" text-anchor="middle">paused</text>
+</svg>

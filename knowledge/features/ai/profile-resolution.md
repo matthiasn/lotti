@@ -104,8 +104,14 @@ task, as a failed run does, so a surface that follows the task shows it. Skills 
 context, except `Summarize Recording`, and the provider declines them without a
 task except for transcription and audio-summary skills.
 
+![Entry points](diagrams/profile-resolution-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["ProfileResolve"]}
   Trigger["triggerSkillProvider"] --> LinkTask["Task id: caller, entry itself if a Task, else link graph"]
   LinkTask --> HasTask{"linkedTaskId != null?"}
 
@@ -149,6 +155,8 @@ flowchart TD
   Runnable{"Profile with the needed slot?"} -->|yes| Runner["SkillInferenceRunner"]
   Runnable -->|no| Decline
 ```
+
+</details>
 
 An `AgentConfig.inferenceSetup` is authoritative: `resolveSetup` honors a direct
 thinking-model override and its optional base profile, or returns disabled/broken.
@@ -215,8 +223,14 @@ writes) are handed back to their category at startup by
 `resumeTaskAgentsSwitchedOffForCategory`. A setup the user switched off
 (*Turn off AI*, `user` origin) stays off.
 
+![Agents that follow their category](diagrams/profile-resolution-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Follows"]}
   Run["Agent run: ProfileResolver.resolveSetup(setup)"] --> Disabled{"mode disabled?"}
   Disabled -->|yes| Off["disabled — no inference"]
   Disabled -->|no| Follows{"followsCategory<br/>(categorySnapshot, no thinking override)<br/>and a category lookup?"}
@@ -227,6 +241,8 @@ flowchart TD
   Def -->|resolves| Use
   Def -->|none| Broken["broken"]
 ```
+
+</details>
 
 `categoryProfileLookupProvider` (`categoryDefaultProfileLookup` over the
 journal database) is the one read of a category's profile: it wires
@@ -341,8 +357,14 @@ order. Each tier is a profile id resolved with `resolveByProfileId`; one that
 resolves without both a transcription model and provider is passed over, and
 an id reached through two tiers is resolved once.
 
+![The transcription profile](diagrams/profile-resolution-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["None"]}
   Start["resolveTranscriptionProfile(subjectId, categoryId)"] --> Agent["1. The subject's agent profile: assignedProfileId<br/>(a profile the user gave the agent; legacy profileId, else template)"]
   Agent --> AgentSlot{"Transcription model and provider?"}
   AgentSlot -->|yes| UseAgent["The agent's profile"]
@@ -357,6 +379,8 @@ flowchart TD
   DefSlot -->|yes| UseDef["The Settings default"]
   DefSlot -->|no| None["null: nothing can transcribe"]
 ```
+
+</details>
 
 Goal and person agents have no template: `GoalAgentService` and
 `RelationshipAgentService` store the profile in `AgentConfig.inferenceSetup`

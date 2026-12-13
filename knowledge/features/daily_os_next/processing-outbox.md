@@ -223,6 +223,11 @@ interleaving without assuming inference takes longer than local reads.
 
 # The job executor
 
+![The job executor](diagrams/processing-outbox-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant UI as RealDayAgent
@@ -241,6 +246,8 @@ sequenceDiagram
   Outbox-->>UI: changes stream fires
   UI->>UI: _awaitJobTerminal resolves, then projects plan/diff
 ```
+
+</details>
 
 `DayAgentJobExecutor`:
 
@@ -312,8 +319,14 @@ and a wake that commits its artifact before `recordRunKey` lands, followed by a
 crash, leaves a never-attempted refine without provenance, so its re-claim runs
 the refine again.
 
+![One inference per request](diagrams/processing-outbox-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Running"]}
   [*] --> Queued
   Queued --> Running: fenced claim
   Running --> Running: lease lapsed, another lane re-claims
@@ -337,6 +350,8 @@ stateDiagram-v2
     outcome is dropped.
   end note
 ```
+
+</details>
 
 ## Two independent drain lanes
 
@@ -409,8 +424,14 @@ for the same day re-enqueues, which coalesces onto (draft) or attaches to
 
 # Transcription job lifecycle
 
+![Transcription job lifecycle](diagrams/processing-outbox-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Running"]}
   [*] --> Queued
   Queued --> Running: fenced claim
   Running --> WaitingForNetwork: offline / socket failure
@@ -423,6 +444,8 @@ stateDiagram-v2
   Running --> Queued: lease expires / retryable failure / asset not synced yet
   Succeeded --> [*]
 ```
+
+</details>
 
 `DayProcessingRuntime` repairs journal/outbox gaps by rebuilding jobs from
 persisted `dayContext` provenance, reclaims expired leases, resumes network waits

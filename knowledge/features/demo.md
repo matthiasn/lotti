@@ -137,8 +137,14 @@ Manifest read failures always degrade in the safe direction: a corrupt
 manifest reseeds rather than resumes, over-offers on copy rather than losing
 user work, and suppresses the AI nudge rather than blocking a working setup.
 
+![The seed manifest is the boundary](diagrams/demo-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["DemoActive"]}
     [*] --> Absent: no demo profile in the registry
     Absent --> Seeding: enterDemo (create dir, WorldHandle seed run)
     Seeding --> DemoActive: manifest written, hot switch
@@ -152,6 +158,8 @@ stateDiagram-v2
     Resumable --> Absent: deleteDemo (only legal from the real world)
     DemoActive --> DemoActive: app restart (boot marker reopens the demo)
 ```
+
+</details>
 
 The seeder writes exclusively through the `WorldHandle` — never through
 getIt or `PersistenceLogic` — in dependency order: categories + labels +
@@ -217,8 +225,14 @@ new generation's startup hydration sees it.
 - **Worlds from before the record** have none, so they download nothing more
   until the user is asked; files already on disk stay.
 
+![Nothing downloads until the user chooses to](diagrams/demo-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["P"]}
     T[Entry tap] --> B{bytes awaiting choice > 0?}
     B -->|No| E[enterDemo]
     B -->|Yes| P[Prompt with size]
@@ -228,6 +242,8 @@ flowchart LR
     G --> S[Switch into the world]
     E --> S
 ```
+
+</details>
 
 ## Hydration
 
@@ -290,8 +306,14 @@ reaches the engine through
 however many tiles show it; its stream completer lets a frame that arrives
 after the tile has gone drop quietly instead of throwing.
 
+![The stand-in while it downloads](diagrams/demo-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["S"]}
     E[ImageData.thumbHash] --> P{parses?}
     P -->|no| N[empty slot, as before]
     P -->|yes| S[stand-in raster via ThumbHashImage]
@@ -299,6 +321,8 @@ flowchart LR
     W -->|no| S
     W -->|yes| F[picture fades in over the stand-in]
 ```
+
+</details>
 
 The map is filled by `make demo_media_thumb_hashes`
 ([`tool/demo_media/thumb_hashes.dart`](../../tool/demo_media/thumb_hashes.dart)
@@ -329,8 +353,14 @@ slot. A watch event of any kind re-checks the file itself rather than matching
 the event's path: `atomicWriteBytes` lands a file as a rename from a temporary
 sibling, which the watch reports under the sibling's name.
 
+![The stand-in while it downloads](diagrams/demo-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Q"]}
     B[Profile bootstrap] --> M{Guest with demo manifest?}
     M -->|No| S[Skip]
     M -->|Yes| C[Filter catalog to seeded image ids]
@@ -344,6 +374,8 @@ flowchart LR
     Q -->|Yes| A[Atomic rename into guest root]
     Q -->|No / network error| R[Log and retry next startup]
 ```
+
+</details>
 
 # Copy-over: closure semantics and the v1 line
 

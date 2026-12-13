@@ -64,6 +64,11 @@ existing `type = 'BasicLink'` consumer — recorded-time attribution, capture
 attachment, the generic linked-entries list — stays **structurally blind** to
 typed edges. Typed relationships were added without migrating a single consumer.
 
+![Ten variants, one shape](diagrams/entry-links-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 erDiagram
   JOURNAL_ENTITY ||--o{ LINKED_ENTRIES : "from_id"
@@ -80,6 +85,8 @@ erDiagram
     DATETIME updated_at
   }
 ```
+
+</details>
 
 `UNIQUE(from_id, to_id, type)` is what lets one pair hold several different
 relationships while keeping each one singular.
@@ -203,8 +210,14 @@ clock, so this device does not ask a peer for the id every round only to
 refuse the answer, and resends it to a peer that lacks it
 ([ADR 0133](../../docs/adr/0133-removals-and-repairs-reach-every-device.md)).
 
+![A link is its natural key](diagrams/entry-links-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Live"]}
   [*] --> Live: createLink / linkTaskToProject (derived id)
   [*] --> Hidden: createLink(hidden true)
   Live --> Hidden: updateLink(hidden true)
@@ -217,6 +230,8 @@ stateDiagram-v2
     excluded from every live-link read
   end note
 ```
+
+</details>
 
 # Related
 

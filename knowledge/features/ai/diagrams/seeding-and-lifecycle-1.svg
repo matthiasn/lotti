@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 972 604" width="972" height="604" role="img" aria-labelledby="seeding-and-lifecycle-1-title seeding-and-lifecycle-1-desc" data-source-hash="dfd5998d04c40a81">
+<title id="seeding-and-lifecycle-1-title">Deleted seeds stay deleted</title>
+<desc id="seeding-and-lifecycle-1-desc">State machine covering Absent, Active, Tombstoned, Deleted, The row IS the tombstone, so, Only the version stamp is left.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="972" height="604" rx="10"/>
+<path class="edge" d="M140,180 L188,180 Q196,180 196,188 L196,236 Q196,244 204,244 L470,244 Q478,244 478,252 L478,310 Q478,318 486,318 L536,318" marker-end="url(#ah)"/>
+<path class="edge" d="M536,329 L197.5,329 Q196,329 196,330.5 L196,330.5 Q196,332 194.5,332 L140,332" marker-end="url(#ah)"/>
+<path class="edge" d="M86.7,288 L86.7,278 Q86.7,270 94.7,270 L105.3,270 Q113.3,270 113.3,278 L113.3,288" marker-end="url(#ah)"/>
+<path class="edge" d="M140,299 L202,299 Q210,299 210,291 L210,46 Q210,38 218,38 L470,38 Q478,38 478,46 L478,90 Q478,98 486,98 L527,98" marker-end="url(#ah)"/>
+<path class="edge focal" d="M568.3,84 L568.3,74 Q568.3,66 576.3,66 L601.7,66 Q609.7,66 609.7,74 L609.7,84" marker-end="url(#ahf)"/>
+<path class="edge" d="M527,112 L232,112 Q224,112 224,120 L224,302 Q224,310 216,310 L140,310" marker-end="url(#ah)"/>
+<path class="edge" d="M140,321 L230,321 Q238,321 238,313 L238,194 Q238,186 246,186 L470,186 Q478,186 478,178 L478,134 Q478,126 486,126 L527,126" marker-end="url(#ah)"/>
+<path class="edge" d="M140,355 L216,355 Q224,355 224,363 L224,394 Q224,402 232,402 L470,402 Q478,402 478,410 L478,454 Q478,462 486,462 L536,462" marker-end="url(#ah)"/>
+<path class="edge" d="M140,366 L202,366 Q210,366 210,374 L210,468 Q210,476 218,476 L536,476" marker-end="url(#ah)"/>
+<path class="edge" d="M565.3,448 L565.3,438 Q565.3,430 573.3,430 L586.7,430 Q594.7,430 594.7,438 L594.7,448" marker-end="url(#ah)"/>
+<path class="edge" d="M536,490 L486,490 Q478,490 478,498 L478,510 Q478,518 470,518 L204,518 Q196,518 196,510 L196,385 Q196,377 188,377 L140,377" marker-end="url(#ah)"/>
+<path class="edge" d="M140,344 L476,344 Q478,344 478,342 L478,342 Q478,340 480,340 L536,340" marker-end="url(#ah)"/>
+<path class="edge link" d="M651,112 L702,112"/>
+<path class="edge link" d="M624,476 L702,476"/>
+<rect class="mask" x="306" y="251" width="104" height="20" rx="3"/><text class="label" x="358" y="264.2" text-anchor="middle">never seen here</text>
+<rect class="mask" x="292" y="286" width="132" height="36" rx="3"/><text class="label" x="358" y="299.2" text-anchor="middle">seedDefaults() or</text><text class="label" x="358" y="315.2" text-anchor="middle">backfillNewModels()</text>
+<rect class="mask" x="24" y="212" width="152" height="52" rx="3"/><text class="label" x="100" y="225.2" text-anchor="middle">upgradeExisting() heals</text><text class="label" x="100" y="241.2" text-anchor="middle">slots, never overwrites</text><text class="label" x="100" y="257.2" text-anchor="middle">choices</text>
+<rect class="mask" x="282" y="45" width="152" height="52" rx="3"/><text class="label" x="358" y="58.2" text-anchor="middle">deleteConfig() of a</text><text class="label" x="358" y="74.2" text-anchor="middle">model or profile stamps</text><text class="label" x="358" y="90.2" text-anchor="middle">deletedAt</text>
+<rect class="mask" x="523" y="24" width="132" height="36" rx="3"/><text class="label" x="589" y="37.2" text-anchor="middle">seeding reads it as</text><text class="label" x="589" y="53.2" text-anchor="middle">PRESENT and skips</text>
+<rect class="mask" x="290" y="119" width="136" height="52" rx="3"/><text class="label" x="358" y="132.2" text-anchor="middle">restoreConfig(), or a</text><text class="label" x="358" y="148.2" text-anchor="middle">newer live version by</text><text class="label" x="358" y="164.2" text-anchor="middle">sync</text>
+<rect class="mask" x="286" y="193" width="144" height="36" rx="3"/><text class="label" x="358" y="206.2" text-anchor="middle">a newer tombstone by</text><text class="label" x="358" y="222.2" text-anchor="middle">sync</text>
+<rect class="mask" x="278" y="409" width="160" height="52" rx="3"/><text class="label" x="358" y="422.2" text-anchor="middle">hardDeleteConfig() —</text><text class="label" x="358" y="438.2" text-anchor="middle">prompt or skill, provider</text><text class="label" x="358" y="454.2" text-anchor="middle">cascade, orphaned model</text>
+<rect class="mask" x="278" y="483" width="160" height="20" rx="3"/><text class="label" x="358" y="496.2" text-anchor="middle">a newer deletion by sync</text>
+<rect class="mask" x="502" y="388" width="156" height="36" rx="3"/><text class="label" x="580" y="401.2" text-anchor="middle">backfill reads the stamp</text><text class="label" x="580" y="417.2" text-anchor="middle">as PRESENT and skips</text>
+<rect class="mask" x="296" y="525" width="124" height="52" rx="3"/><text class="label" x="358" y="538.2" text-anchor="middle">a local re-save (the</text><text class="label" x="358" y="554.2" text-anchor="middle">undo), or a newer</text><text class="label" x="358" y="570.2" text-anchor="middle">version by sync</text>
+<rect class="mask" x="258" y="351" width="200" height="36" rx="3"/><text class="label" x="358" y="364.2" text-anchor="middle">removeOrphanedDefaultSeeds()</text><text class="label" x="358" y="380.2" text-anchor="middle">forgets row and stamp</text>
+<circle class="dot" cx="132" cy="180" r="7"/>
+<rect class="node" x="536" y="307" width="84" height="44" rx="6"/><text class="name" x="578" y="332.8" text-anchor="middle">Absent</text>
+<rect class="node" x="60" y="288" width="80" height="100" rx="6"/><text class="name" x="100" y="341.8" text-anchor="middle">Active</text>
+<rect class="node focal" x="527" y="84" width="124" height="56" rx="6"/><text class="name" x="589" y="115.8" text-anchor="middle">Tombstoned</text>
+<rect class="node" x="536" y="448" width="88" height="56" rx="6"/><text class="name" x="580" y="479.8" text-anchor="middle">Deleted</text>
+<rect class="node note" x="702" y="48" width="244" height="128" rx="4"/><text class="note-text serif" x="824" y="70.6" text-anchor="middle">The row IS the tombstone, so</text><text class="note-text serif" x="824" y="88.6" text-anchor="middle">&quot;deleted&quot; is distinguishable from</text><text class="note-text serif" x="824" y="106.6" text-anchor="middle">&quot;never seeded&quot; in the same</text><text class="note-text serif" x="824" y="124.6" text-anchor="middle">database</text><text class="note-text serif" x="824" y="142.6" text-anchor="middle">and replicates on the existing</text><text class="note-text serif" x="824" y="160.6" text-anchor="middle">sync path.</text>
+<rect class="node note" x="702" y="440" width="240" height="72" rx="4"/><text class="note-text serif" x="822" y="461.6" text-anchor="middle">Only the version stamp is left</text><text class="note-text serif" x="822" y="479.6" text-anchor="middle">(ai_config_versions), none of the</text><text class="note-text serif" x="822" y="497.6" text-anchor="middle">content.</text>
+</svg>

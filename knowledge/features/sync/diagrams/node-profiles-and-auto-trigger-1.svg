@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2108 1216" width="2108" height="1216" role="img" aria-labelledby="node-profiles-and-auto-trigger-1-title node-profiles-and-auto-trigger-1-desc" data-source-hash="3925569d77c802ed">
+<title id="node-profiles-and-auto-trigger-1-title">Receive flow</title>
+<desc id="node-profiles-and-auto-trigger-1-desc">Sequence diagram covering Mobile (recording), Matrix room, SyncEventProcessor._persistJournalEntity, UpdateNotifications.syncUpdateStream, SyncedAudioInferenceListener, SyncedAudioInferenceDispatcher and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="2108" height="1216" rx="10"/>
+<rect class="node frag l1" x="1168" y="664" width="760" height="504" rx="6"/><path class="tab" d="M1168,684 L1168,670 Q1168,664 1174,664 L1208,664 L1208,678 L1202,684 z"/><text class="guard mono" style="font-size:11px;font-weight:600" x="1176" y="678">alt</text><text class="guard" x="1218" y="679">transcripts grew</text><line class="life" x1="1168" y1="1076" x2="1928" y2="1076"/><text class="guard" x="1178" y="1094">no growth</text>
+<rect class="node frag l2" x="1176" y="824" width="744" height="232" rx="6"/><path class="tab" d="M1176,844 L1176,830 Q1176,824 1182,824 L1216,824 L1216,838 L1210,844 z"/><text class="guard mono" style="font-size:11px;font-weight:600" x="1184" y="838">alt</text><text class="guard" x="1226" y="839">enabled</text><line class="life" x1="1176" y1="916" x2="1920" y2="916"/><text class="guard" x="1186" y="934">disabled</text>
+<line class="life" x1="104" y1="84" x2="104" y2="1192"/>
+<line class="life" x1="308" y1="84" x2="308" y2="1192"/>
+<line class="life" x1="504" y1="84" x2="504" y2="1192"/>
+<line class="life" x1="740" y1="84" x2="740" y2="1192"/>
+<line class="life" x1="1008" y1="84" x2="1008" y2="1192"/>
+<line class="life" x1="1320" y1="84" x2="1320" y2="1192"/>
+<line class="life" x1="1600" y1="84" x2="1600" y2="1192"/>
+<line class="life" x1="1828" y1="84" x2="1828" y2="1192"/>
+<rect class="node" x="24" y="44" width="160" height="40" rx="6"/><text class="name" x="104" y="67.3" text-anchor="middle">Mobile (recording)</text>
+<rect class="node" x="250" y="44" width="116" height="40" rx="6"/><text class="name" x="308" y="67.3" text-anchor="middle">Matrix room</text>
+<rect class="node" x="400" y="24" width="208" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="504" y="47.3" text-anchor="middle">SyncEventProcessor.</text><text class="name mono" style="font-size:13px" x="504" y="66.3" text-anchor="middle">_persistJournalEntity</text>
+<rect class="node" x="640" y="24" width="200" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="740" y="47.3" text-anchor="middle">UpdateNotifications.</text><text class="name mono" style="font-size:13px" x="740" y="66.3" text-anchor="middle">syncUpdateStream</text>
+<rect class="node" x="874" y="44" width="268" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="1008" y="67.3" text-anchor="middle">SyncedAudioInferenceListener</text>
+<rect class="node" x="1176" y="44" width="288" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="1320" y="67.3" text-anchor="middle">SyncedAudioInferenceDispatcher</text>
+<rect class="node" x="1496" y="24" width="208" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="1600" y="47.3" text-anchor="middle">SkillInferenceRunner.</text><text class="name mono" style="font-size:13px" x="1600" y="66.3" text-anchor="middle">runTranscription</text>
+<rect class="node" x="1736" y="24" width="184" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="1828" y="47.3" text-anchor="middle">WakeOrchestrator.</text><text class="name mono" style="font-size:13px" x="1828" y="66.3" text-anchor="middle">requestContentWake</text>
+<rect class="mask" x="119.1" y="112" width="173.8" height="18" rx="3"/><text class="label" x="206" y="123.2" text-anchor="middle">JournalAudio (no transcript)</text><line class="edge" x1="109" y1="136" x2="302" y2="136" marker-end="url(#ah)"/>
+<rect class="mask" x="329.2" y="160" width="153.7" height="18" rx="3"/><text class="label" x="406" y="171.2" text-anchor="middle">SyncJournalEntity event</text><line class="edge dash" x1="313" y1="184" x2="498" y2="184" marker-end="url(#ah)"/>
+<path class="edge" d="M508,212 L538,212 Q544,212 544,218 L544,234 Q544,240 538,240 L510,240" marker-end="url(#ah)"/><text class="label" x="554" y="229.2" text-anchor="start">write to JournalDb</text>
+<rect class="mask" x="520.6" y="264" width="202.9" height="18" rx="3"/><text class="label" x="622" y="275.2" text-anchor="middle">notify({audioId}, fromSync: true)</text><line class="edge" x1="509" y1="288" x2="734" y2="288" marker-end="url(#ah)"/>
+<rect class="mask" x="809" y="312" width="129.9" height="18" rx="3"/><text class="label" x="874" y="323.2" text-anchor="middle">batched set after 1 s</text><line class="edge dash" x1="745" y1="336" x2="1002" y2="336" marker-end="url(#ah)"/>
+<rect class="mask" x="1079.5" y="360" width="169" height="18" rx="3"/><text class="label mono" style="font-size:11px" x="1164" y="371.2" text-anchor="middle">maybeDispatch(audioId)</text><line class="edge" x1="1013" y1="384" x2="1314" y2="384" marker-end="url(#ah)"/>
+<path class="edge" d="M1324,412 L1354,412 Q1360,412 1360,418 L1360,434 Q1360,440 1354,440 L1326,440" marker-end="url(#ah)"/><text class="label" x="1370" y="429.2" text-anchor="start">eligibility (see below)</text>
+<rect class="mask" x="1358.3" y="464" width="203.4" height="34" rx="3"/><text class="label" x="1460" y="475.2" text-anchor="middle">runTranscription(audioEntryId,</text><text class="label" x="1460" y="491.2" text-anchor="middle">automationResult, linkedTaskId)</text><line class="edge" x1="1325" y1="504" x2="1594" y2="504" marker-end="url(#ah)"/>
+<rect class="mask" x="1361" y="528" width="198.1" height="34" rx="3"/><text class="label" x="1460" y="539.2" text-anchor="middle">transcript appended to entity (or</text><text class="label" x="1460" y="555.2" text-anchor="middle">runner returns silently)</text><line class="edge dash" x1="1595" y1="568" x2="1326" y2="568" marker-end="url(#ah)"/>
+<path class="edge" d="M1324,596 L1354,596 Q1360,596 1360,602 L1360,634 Q1360,640 1354,640 L1326,640" marker-end="url(#ah)"/><text class="label" x="1370" y="613.2" text-anchor="start">reload entity, verify transcripts</text><text class="label" x="1370" y="629.2" text-anchor="start">grew</text>
+<rect class="mask l1" x="1478.8" y="704" width="190.4" height="34" rx="3"/><text class="label" x="1574" y="715.2" text-anchor="middle">requestContentWake(agentId,</text><text class="label" x="1574" y="731.2" text-anchor="middle">reason: transcriptionComplete)</text><line class="edge" x1="1325" y1="744" x2="1822" y2="744" marker-end="url(#ah)"/>
+<path class="edge" d="M1832,772 L1862,772 Q1868,772 1868,778 L1868,794 Q1868,800 1862,800 L1834,800" marker-end="url(#ah)"/><text class="label" x="1878" y="789.2" text-anchor="start">automatic updates enabled?</text>
+<rect class="mask l2" x="1506" y="864" width="135.9" height="18" rx="3"/><text class="label" x="1574" y="875.2" text-anchor="middle">true (wake enqueued)</text><line class="edge dash" x1="1823" y1="888" x2="1326" y2="888" marker-end="url(#ah)"/>
+<path class="edge" d="M1832,952 L1862,952 Q1868,952 1868,958 L1868,974 Q1868,980 1862,980 L1834,980" marker-end="url(#ah)"/><text class="label" x="1878" y="969.2" text-anchor="start">mark report stale, return false</text>
+<rect class="mask l2" x="1482.2" y="1004" width="183.7" height="18" rx="3"/><text class="label" x="1574" y="1015.2" text-anchor="middle">false (marked stale, no wake)</text><line class="edge dash" x1="1823" y1="1028" x2="1326" y2="1028" marker-end="url(#ah)"/>
+<path class="edge" d="M1324,1112 L1354,1112 Q1360,1112 1360,1118 L1360,1134 Q1360,1140 1354,1140 L1326,1140" marker-end="url(#ah)"/><text class="label" x="1370" y="1129.2" text-anchor="start">skip wake (log only)</text>
+</svg>

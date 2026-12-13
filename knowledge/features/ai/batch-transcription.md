@@ -32,6 +32,11 @@ the service through Riverpod.
 
 # Request flow
 
+![Request flow](diagrams/batch-transcription-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant Caller as Recorder or Daily OS
@@ -49,6 +54,8 @@ sequenceDiagram
   Provider-->>Service: text chunks or failure
   Service-->>Caller: transcript chunks or typed failure
 ```
+
+</details>
 
 An explicit model/provider target bypasses discovery. Scoped query dictation
 supplies one using its [category-default routing contract](../agents/query-chat.md);

@@ -1,0 +1,150 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1728 1392" width="1728" height="1392" role="img" aria-labelledby="receive-path-5-title receive-path-5-desc" data-source-hash="cd64a7b6916fb085">
+<title id="receive-path-5-title">Draining</title>
+<desc id="receive-path-5-desc">Flowchart covering Worker tick, activityGate.waitUntilIdle, queue.peekBatchReady(maxBatch = 1), batch empty?, wait for depthChanges or 5s tick, runWithDeferredMissingEntries → and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="1728" height="1392" rx="10"/>
+<path class="edge" d="M665,1158 L665,1170 Q665,1178 657,1178 L219,1178 Q211,1178 211,1186 L211,1202" marker-end="url(#ah)"/>
+<path class="edge" d="M211,1262 L211,1306" marker-end="url(#ah)"/>
+<path class="edge" d="M117,1306 L117,626 Q117,618 125,618 L155,618 Q163,618 163,610 L163,598" marker-end="url(#ah)"/>
+<path class="edge" d="M202,598 L202,940 Q202,948 210,948 L218,948 Q226,948 226,956 L226,988" marker-end="url(#ah)"/>
+<path class="edge" d="M226,1068 L226,1086 Q226,1094 234,1094 L638,1094 Q646,1094 646,1102 L646,1118" marker-end="url(#ah)"/>
+<path class="edge" d="M241,598 L241,610 Q241,618 249,618 L387,618 Q395,618 395,626 L395,764" marker-end="url(#ah)"/>
+<path class="edge" d="M395,824 L395,868" marker-end="url(#ah)"/>
+<path class="edge" d="M395,928 L395,982" marker-end="url(#ah)"/>
+<path class="edge" d="M452,982 L452,956 Q452,948 460,948 L537,948 Q545,948 545,940 L545,96 Q545,88 553,88 L1047,88 Q1055,88 1055,80 L1055,68" marker-end="url(#ah)"/>
+<path class="edge" d="M1070,68 L1070,94 Q1070,102 1062,102 L632,102 Q624,102 624,110 L624,318 Q624,326 632,326 L642,326 Q650,326 650,334 L650,350" marker-end="url(#ah)"/>
+<path class="edge" d="M1084,68 L1084,108 Q1084,116 1076,116 L817,116 Q809,116 809,124 L809,182 Q809,190 801,190 L795,190 Q787,190 787,198 L787,318 Q787,326 795,326 L836,326 Q844,326 844,334 L844,382" marker-end="url(#ah)"/>
+<path class="edge" d="M1099,68 L1099,122 Q1099,130 1091,130 L958,130 Q950,130 950,138 L950,528" marker-end="url(#ah)"/>
+<path class="edge" d="M1113,68 L1113,182 Q1113,190 1105,190 L1028,190 Q1020,190 1020,198 L1020,318 Q1020,326 1028,326 L1049,326 Q1057,326 1057,334 L1057,382" marker-end="url(#ah)"/>
+<path class="edge" d="M1127,68 L1127,122 Q1127,130 1135,130 L1155,130 Q1163,130 1163,138 L1163,518" marker-end="url(#ah)"/>
+<path class="edge" d="M1142,68 L1142,108 Q1142,116 1150,116 L1318,116 Q1326,116 1326,124 L1326,182 Q1326,190 1318,190 L1290,190 Q1282,190 1282,198 L1282,224.7" marker-end="url(#ah)"/>
+<path class="edge" d="M1251,300.7 L1251,486 Q1251,494 1243,494 L1217,494 Q1209,494 1209,502 L1209,518" marker-end="url(#ah)"/>
+<path class="edge" d="M1313,300.7 L1313,489 Q1313,494 1318,494 L1318,494 Q1323,494 1323,499 L1323,531.3" marker-end="url(#ah)"/>
+<path class="edge" d="M1156,68 L1156,94 Q1156,102 1164,102 L1506,102 Q1514,102 1514,110 L1514,486 Q1514,494 1506,494 L1373,494 Q1365,494 1365,502 L1365,531.3" marker-end="url(#ah)"/>
+<path class="edge" d="M1171,68 L1171,80 Q1171,88 1179,88 L1617,88 Q1625,88 1625,96 L1625,214" marker-end="url(#ah)"/>
+<path class="edge" d="M650,474 L650,486 Q650,494 658,494 L812,494 Q820,494 820,502 L820,680" marker-end="url(#ah)"/>
+<path class="edge" d="M844,442 L844,680" marker-end="url(#ah)"/>
+<path class="edge" d="M950,588 L950,610 Q950,618 942,618 L876,618 Q868,618 868,626 L868,680" marker-end="url(#ah)"/>
+<path class="edge" d="M1057,442 L1057,624 Q1057,632 1049,632 L900,632 Q892,632 892,640 L892,680" marker-end="url(#ah)"/>
+<path class="edge" d="M1186,598 L1186,638 Q1186,646 1178,646 L924,646 Q916,646 916,654 L916,680" marker-end="url(#ah)"/>
+<path class="edge" d="M1344,571.3 L1344,652 Q1344,660 1336,660 L948,660 Q940,660 940,668 L940,680" marker-end="url(#ah)"/>
+<path class="edge" d="M880,720 L880,732 Q880,740 872,740 L665,740 Q657,740 657,748 L657,774.7" marker-end="url(#ah)"/>
+<path class="edge" d="M630,818.7 L630,954 Q630,962 622,962 L517,962 Q509,962 509,970 L509,982" marker-end="url(#ah)"/>
+<path class="edge" d="M684,818.7 L684,982" marker-end="url(#ah)"/>
+<path class="edge" d="M684,1074 L684,1118" marker-end="url(#ah)"/>
+<rect class="mask" x="209" y="784" width="32" height="20" rx="3"/><text class="label" x="225" y="797.2" text-anchor="middle">yes</text>
+<rect class="mask" x="365" y="690" width="24" height="20" rx="3"/><text class="label" x="377" y="703.2" text-anchor="middle">no</text>
+<rect class="mask" x="566" y="150" width="52" height="20" rx="3"/><text class="label" x="592" y="163.2" text-anchor="middle">applied</text>
+<rect class="mask" x="639" y="150" width="164" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="721" y="163.2" text-anchor="middle">retriable/missingBase</text>
+<rect class="mask" x="808" y="250" width="136" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="876" y="263.2" text-anchor="middle">decryptionPending</text>
+<rect class="mask" x="971" y="150" width="136" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="1039" y="163.2" text-anchor="middle">pendingAttachment</text>
+<rect class="mask" x="1041" y="250" width="116" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="1099" y="263.2" text-anchor="middle">pendingBarrier</text>
+<rect class="mask" x="1184" y="150" width="136" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="1252" y="163.2" text-anchor="middle">pendingDescriptor</text>
+<rect class="mask" x="1221" y="402" width="24" height="20" rx="3"/><text class="label" x="1233" y="415.2" text-anchor="middle">no</text>
+<rect class="mask" x="1275" y="402" width="32" height="20" rx="3"/><text class="label" x="1291" y="415.2" text-anchor="middle">yes</text>
+<rect class="mask" x="1400" y="250" width="108" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="1454" y="263.2" text-anchor="middle">permanentSkip</text>
+<rect class="mask" x="1535" y="150" width="84" height="20" rx="3"/><text class="label" x="1577" y="163.2" text-anchor="middle">undecodable</text>
+<rect class="mask" x="600" y="888" width="24" height="20" rx="3"/><text class="label" x="612" y="901.2" text-anchor="middle">no</text>
+<rect class="mask" x="646" y="888" width="32" height="20" rx="3"/><text class="label" x="662" y="901.2" text-anchor="middle">yes</text>
+<rect class="node" x="607" y="1118" width="116" height="40" rx="6"/><text class="name" x="665" y="1141.8" text-anchor="middle">Worker tick</text>
+<rect class="node" x="139" y="1202" width="144" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="211" y="1226.3" text-anchor="middle">activityGate.</text><text class="name mono" style="font-size:13px" x="211" y="1245.3" text-anchor="middle">waitUntilIdle</text>
+<rect class="node" x="24" y="1306" width="280" height="60" rx="6"/><text class="name" x="164" y="1330.3" text-anchor="middle">queue.peekBatchReady(maxBatch</text><text class="name" x="164" y="1349.3" text-anchor="middle">= 1)</text>
+<path class="node" d="M144,554 L260,554 L280,576 L260,598 L144,598 L124,576 z"/><text class="name" x="202" y="579.8" text-anchor="middle">batch empty?</text>
+<rect class="node" x="138" y="988" width="176" height="80" rx="6"/><text class="name" x="226" y="1012.8" text-anchor="middle">wait for</text><text class="name" x="226" y="1031.8" text-anchor="middle">depthChanges or 5s</text><text class="name" x="226" y="1050.8" text-anchor="middle">tick</text>
+<rect class="node" x="265" y="764" width="260" height="60" rx="6"/><text class="name" x="395" y="788.3" text-anchor="middle">runWithDeferredMissingEntries</text><text class="name" x="395" y="807.3" text-anchor="middle">→</text>
+<rect class="node" x="301" y="868" width="188" height="60" rx="6"/><text class="name" x="395" y="892.3" text-anchor="middle">adapter.prepareBatch</text><text class="name" x="395" y="911.3" text-anchor="middle">(Future.wait)</text>
+<rect class="node focal" x="338" y="982" width="228" height="92" rx="6"/><text class="name" x="452" y="1006.3" text-anchor="middle">SyncEventProcessor.apply</text><text class="name" x="452" y="1025.3" text-anchor="middle">per entry</text><text class="sub" x="452" y="1042.2" text-anchor="middle">(cached prepared</text><text class="sub" x="452" y="1058.2" text-anchor="middle">payload)</text>
+<path class="node" d="M1061,24 L1165,24 L1185,46 L1165,68 L1061,68 L1041,46 z"/><text class="name" x="1113" y="49.8" text-anchor="middle">outcome</text>
+<rect class="node" x="566" y="350" width="168" height="124" rx="6"/><text class="name mono" style="font-size:13px" x="650" y="374.3" text-anchor="middle">queue.</text><text class="name mono" style="font-size:13px" x="650" y="393.3" text-anchor="middle">commitApplied</text><text class="sub" x="650" y="410.2" text-anchor="middle">(status→applied, ledger</text><text class="sub" x="650" y="426.2" text-anchor="middle">row retained;</text><text class="sub" x="650" y="442.2" text-anchor="middle">marker advance if</text><text class="sub" x="650" y="458.2" text-anchor="middle">monotonic)</text>
+<rect class="node" x="758" y="382" width="172" height="60" rx="6"/><text class="name" x="844" y="406.3" text-anchor="middle">scheduleRetry with</text><text class="name" x="844" y="425.3" text-anchor="middle">backoff</text>
+<rect class="node" x="880" y="528" width="140" height="60" rx="6"/><text class="name" x="950" y="552.3" text-anchor="middle">scheduleRetry</text><text class="name" x="950" y="571.3" text-anchor="middle">(short backoff)</text>
+<rect class="node" x="971" y="382" width="172" height="60" rx="6"/><text class="name" x="1057" y="406.3" text-anchor="middle">scheduleRetry until</text><text class="name" x="1057" y="425.3" text-anchor="middle">arrival deadline</text>
+<rect class="node" x="1116" y="518" width="140" height="80" rx="6"/><text class="name" x="1186" y="542.8" text-anchor="middle">scheduleRetry</text><text class="name" x="1186" y="561.8" text-anchor="middle">without age or</text><text class="name" x="1186" y="580.8" text-anchor="middle">attempt cap</text>
+<path class="node" d="M1208,224.7 L1356,224.7 L1376,262.7 L1356,300.7 L1208,300.7 L1188,262.7 z"/><text class="name" x="1282" y="250.5" text-anchor="middle">queued ≥ 24 h and</text><text class="sub" x="1282" y="267.4" text-anchor="middle">≥ 2880 descriptor</text><text class="sub" x="1282" y="283.4" text-anchor="middle">retries?</text>
+<rect class="node" x="1280" y="531.3" width="128" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="1344" y="555.1" text-anchor="middle">markSkipped</text>
+<rect class="node" x="1547" y="214" width="156" height="92" rx="6"/><text class="name mono" style="font-size:13px" x="1625" y="238.3" text-anchor="middle">markSkipped</text><text class="name mono" style="font-size:13px" x="1625" y="257.3" text-anchor="middle">(undecodable)</text><text class="sub" x="1625" y="274.2" text-anchor="middle">resurrected at queue</text><text class="sub" x="1625" y="290.2" text-anchor="middle">start</text>
+<rect class="node" x="796" y="680" width="168" height="40" rx="6"/><text class="name" x="880" y="703.8" text-anchor="middle">next entry in batch</text>
+<path class="node" d="M595,774.7 L719,774.7 L739,796.7 L719,818.7 L595,818.7 L575,796.7 z"/><text class="name" x="657" y="800.5" text-anchor="middle">batch drained?</text>
+<rect class="node" x="590" y="982" width="188" height="92" rx="6"/><text class="name" x="684" y="1006.3" text-anchor="middle">window closes → at</text><text class="name" x="684" y="1025.3" text-anchor="middle">most one</text><text class="sub" x="684" y="1042.2" text-anchor="middle">onMissingEntriesDetected</text><text class="sub" x="684" y="1058.2" text-anchor="middle">emission</text>
+</svg>

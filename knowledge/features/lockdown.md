@@ -30,8 +30,14 @@ Lockdown is one Riverpod notifier, `LockdownController`, holding a
 `LockdownState` whose only field is a **set** of category ids. Empty means
 inactive. Everything else is a consumer of that set.
 
+![lockdown](diagrams/lockdown-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Ctrl"]}
   Logo["Sidebar logo tap<br/>(LockdownLogoMenu)"] --> Ctrl["LockdownController<br/>LockdownState{categoryIds}"]
   Ctrl --> Cache["EntitiesCacheService<br/>.lockedCategoryIds"]
   Ctrl --> JPC["JournalPageController<br/>_effectiveCategoryIds"]
@@ -48,6 +54,8 @@ flowchart TD
   Shell --> Guard["NavService.allowedTabDelegates<br/>= the five allowed tabs"]
   Guard --> Refused["tapIndex / setIndex / beamToNamed<br/>into a hidden tab: refused"]
 ```
+
+</details>
 
 # The model is a set on purpose
 

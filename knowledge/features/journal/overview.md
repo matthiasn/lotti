@@ -32,8 +32,14 @@ facade, the linked-entry plumbing, or the list substrate.
 
 # Two controller centers
 
+![Two controller centers](diagrams/overview-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["EntryCtl"]}
   DB["JournalDb"] --> Repo["JournalRepository"]
   DB --> PageCtl["JournalPageController"]
   FTS["Fts5Db"] --> PageCtl
@@ -57,6 +63,8 @@ flowchart LR
   Detail --> Bar["EntryActionBar"]
   Bar --> Create
 ```
+
+</details>
 
 - **`EntryController`** for one entry detail surface.
 - **`JournalPageController`** for paged browse and search surfaces.
@@ -97,8 +105,14 @@ route on entry taps. On desktop it renders the same list beside a resizable deta
 pane, with pane width from its **own** persisted `PANE_WIDTH_JOURNAL_LIST` key,
 independent of the tasks and projects list widths.
 
+![Split layout and routing](diagrams/overview-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["SelectedPane"]}
     [*] --> ListOnly: /journal
     state "mobile (<960px)" as m {
         ListOnly --> PushedDetails: tap row → beam /journal/id
@@ -112,6 +126,8 @@ stateDiagram-v2
         SelectedPane --> EmptyPane: beam /journal → notifier = null
     }
 ```
+
+</details>
 
 **Selection is URL-driven.** Journal rows beam to `/journal/<id>`, while task and
 event rows route to their **home tabs** (`/tasks/<id>`, `/events/<id>`).

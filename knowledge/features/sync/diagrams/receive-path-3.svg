@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 956 844" width="956" height="844" role="img" aria-labelledby="receive-path-3-title receive-path-3-desc" data-source-hash="0e2534e3e3b91818">
+<title id="receive-path-3-title">Live ingestion</title>
+<desc id="receive-path-3-desc">Flowchart covering SDK timeline event, Event kind, Record descriptor and schedule download, Retain resume floor, Wait for its complete room response, SDK onSync room update and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="956" height="844" rx="10"/>
+<path class="edge" d="M328,64 L328,108" marker-end="url(#ah)"/>
+<path class="edge" d="M294,152 L294,164 Q294,172 286,172 L128,172 Q120,172 120,180 L120,300" marker-end="url(#ah)"/>
+<path class="edge" d="M328,152 L328,300" marker-end="url(#ah)"/>
+<path class="edge" d="M362,152 L362,164 Q362,172 370,172 L544,172 Q552,172 552,180 L552,300" marker-end="url(#ah)"/>
+<path class="edge" d="M780,64 L780,110" marker-end="url(#ah)"/>
+<path class="edge" d="M780,150 L780,196" marker-end="url(#ah)"/>
+<path class="edge" d="M780,256 L780,310.7" marker-end="url(#ah)"/>
+<path class="edge" d="M749,354.7 L749,468" marker-end="url(#ah)"/>
+<path class="edge" d="M811,354.7 L811,372 Q811,380 819,380 L873,380 Q881,380 881,388 L881,540 Q881,548 873,548 L831,548 Q823,548 823,556 L823,572" marker-end="url(#ah)"/>
+<path class="edge" d="M749,528 L749,572" marker-end="url(#ah)"/>
+<path class="edge" d="M749,632 L749,644 Q749,652 741,652 L725,652 Q717,652 717,660 L717,676" marker-end="url(#ah)"/>
+<path class="edge" d="M823,632 L823,760" marker-end="url(#ah)"/>
+<rect class="mask" x="42" y="216" width="72" height="20" rx="3"/><text class="label" x="78" y="229.2" text-anchor="middle">Descriptor</text>
+<rect class="mask" x="250" y="216" width="72" height="20" rx="3"/><text class="label" x="286" y="229.2" text-anchor="middle">Ciphertext</text>
+<rect class="mask" x="486" y="216" width="60" height="20" rx="3"/><text class="label" x="516" y="229.2" text-anchor="middle">Payload</text>
+<rect class="mask" x="707" y="404" width="36" height="20" rx="3"/><text class="label" x="725" y="417.2" text-anchor="middle">Yes</text>
+<rect class="mask" x="888" y="404" width="28" height="20" rx="3"/><text class="label" x="902" y="417.2" text-anchor="middle">No</text>
+<rect class="mask" x="830" y="686" width="52" height="20" rx="3"/><text class="label" x="856" y="699.2" text-anchor="middle">Failure</text>
+<rect class="node" x="242" y="24" width="172" height="40" rx="6"/><text class="name" x="328" y="47.8" text-anchor="middle">SDK timeline event</text>
+<path class="node" d="M280,108 L376,108 L396,130 L376,152 L280,152 L260,130 z"/><text class="name" x="328" y="133.8" text-anchor="middle">Event kind</text>
+<rect class="node" x="24" y="300" width="192" height="60" rx="6"/><text class="name" x="120" y="324.3" text-anchor="middle">Record descriptor and</text><text class="name" x="120" y="343.3" text-anchor="middle">schedule download</text>
+<rect class="node" x="240" y="300" width="176" height="40" rx="6"/><text class="name" x="328" y="323.8" text-anchor="middle">Retain resume floor</text>
+<rect class="node" x="440" y="300" width="224" height="60" rx="6"/><text class="name" x="552" y="324.3" text-anchor="middle">Wait for its complete room</text><text class="name" x="552" y="343.3" text-anchor="middle">response</text>
+<rect class="node" x="672" y="24" width="216" height="40" rx="6"/><text class="name" x="780" y="47.8" text-anchor="middle">SDK onSync room update</text>
+<rect class="node" x="668" y="110" width="224" height="40" rx="6"/><text class="name" x="780" y="133.8" text-anchor="middle">Snapshot response events</text>
+<rect class="node" x="692" y="196" width="176" height="60" rx="6"/><text class="name" x="780" y="220.3" text-anchor="middle">Serialized response</text><text class="name" x="780" y="239.3" text-anchor="middle">admission</text>
+<path class="node" d="M708,310.7 L852,310.7 L872,332.7 L852,354.7 L708,354.7 L688,332.7 z"/><text class="name" x="780" y="336.5" text-anchor="middle">Limited timeline?</text>
+<rect class="node" x="637" y="468" width="224" height="60" rx="6"/><text class="name" x="749" y="492.3" text-anchor="middle">Claim range above applied</text><text class="name" x="749" y="511.3" text-anchor="middle">marker</text>
+<rect class="node" x="676" y="572" width="220" height="60" rx="6"/><text class="name" x="786" y="596.3" text-anchor="middle">Resolve room and decrypt</text><text class="name" x="786" y="615.3" text-anchor="middle">events</text>
+<rect class="node focal" x="635" y="676" width="164" height="40" rx="6"/><text class="name" x="717" y="699.8" text-anchor="middle">Enqueue payloads</text>
+<rect class="node" x="717" y="760" width="212" height="60" rx="6"/><text class="name" x="823" y="784.3" text-anchor="middle">Retain entire response</text><text class="name" x="823" y="803.3" text-anchor="middle">range and request bridge</text>
+</svg>

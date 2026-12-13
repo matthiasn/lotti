@@ -1,0 +1,183 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 2080" width="1320" height="2080" role="img" aria-labelledby="overview-4-title overview-4-desc" data-source-hash="9c114d77664adc29">
+<title id="overview-4-title">Pairing a new device</title>
+<desc id="overview-4-desc">State machine covering Roster, AddDevice, ShowingCode, Unavailable, Joined, PollFailed and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="1320" height="2080" rx="10"/>
+<rect class="zone l1" x="683" y="24" width="612.2" height="836" rx="8"/><text class="name" x="697" y="48">Existing device</text>
+<rect class="zone l1" x="24" y="978" width="958" height="1076" rx="8"/><text class="name" x="38" y="1002">New device</text>
+<path class="edge" d="M809,80 L809,140" marker-end="url(#ah)"/>
+<path class="edge" d="M809,180 L809,240" marker-end="url(#ah)"/>
+<path class="edge" d="M837,280 L837,285 Q837,290 842,290 L1066,290 Q1074,290 1074,298 L1074,372" marker-end="url(#ah)"/>
+<path class="edge" d="M809,280 L809,372" marker-end="url(#ah)"/>
+<path class="edge" d="M770.3,372 L770.3,295.3 Q770.3,290 775.7,290 L776,290 Q781,290 781,285 L781,280" marker-end="url(#ah)"/>
+<path class="edge" d="M1061.2,412 L1061.2,507" marker-end="url(#ah)"/>
+<path class="edge" d="M1086.8,412 L1086.8,424 Q1086.8,432 1094.8,432 L1209.2,432 Q1217.2,432 1217.2,440 L1217.2,640 Q1217.2,648 1209.2,648 L1117.2,648 Q1109.2,648 1109.2,656 L1109.2,668" marker-end="url(#ah)"/>
+<path class="edge" d="M1082.2,547 L1082.2,558.5 Q1082.2,560 1083.7,560 L1083.7,560 Q1085.2,560 1085.2,561.5 L1085.2,668" marker-end="url(#ah)"/>
+<path class="edge" d="M1133.2,668 L1133.2,663 Q1133.2,658 1138.2,658 L1220.2,658 Q1228.2,658 1228.2,650 L1228.2,430 Q1228.2,422 1220.2,422 L1117.4,422 Q1112.4,422 1112.4,417 L1112.4,412" marker-end="url(#ah)"/>
+<path class="edge" d="M1061.2,668 L1061.2,547" marker-end="url(#ah)"/>
+<path class="edge" d="M1040.2,547 L1040.2,553.5 Q1040.2,560 1033.7,560 L956.2,560 Q948.2,560 948.2,568 L948.2,668" marker-end="url(#ah)"/>
+<path class="edge" d="M934.9,708 L934.9,800" marker-end="url(#ah)"/>
+<path class="edge" d="M961.5,708 L961.5,713 Q961.5,718 966.5,718 L1110.9,718 Q1118.9,718 1118.9,726 L1118.9,800" marker-end="url(#ah)"/>
+<path class="edge" d="M797,1034 L797,1142" marker-end="url(#ah)"/>
+<path class="edge" d="M793,1034 L793,1046 Q793,1054 785,1054 L476,1054 Q468,1054 468,1062 L468,1414 Q468,1422 476,1422 L526.7,1422 Q534.7,1422 534.7,1430 L534.7,1442" marker-end="url(#ah)"/>
+<path class="edge" d="M789,1034 L789,1039 Q789,1044 784,1044 L232,1044 Q224,1044 224,1052 L224,1550 Q224,1558 232,1558 L317.7,1558 Q325.7,1558 325.7,1566 L325.7,1578" marker-end="url(#ah)"/>
+<path class="edge" d="M797,1182 L797,1200 Q797,1208 789,1208 L561,1208 Q553,1208 553,1216 L553,1420.2 Q553,1422 551.2,1422 L551.2,1422 Q549.3,1422 549.3,1423.8 L549.3,1442" marker-end="url(#ah)"/>
+<path class="edge" d="M564,1442 L564,1226 Q564,1218 572,1218 L805.7,1218 Q813.7,1218 813.7,1210 L813.7,1182" marker-end="url(#ah)"/>
+<path class="edge" d="M780.3,1182 L780.3,1190 Q780.3,1198 772.3,1198 L353,1198 Q345,1198 345,1206 L345,1578" marker-end="url(#ah)"/>
+<path class="edge" d="M542,1482 L542,1487 Q542,1492 537,1492 L474,1492 Q466,1492 466,1500 L466,1550 Q466,1558 458,1558 L372.3,1558 Q364.3,1558 364.3,1566 L364.3,1578" marker-end="url(#ah)"/>
+<path class="edge" d="M383.7,1578 L383.7,1573 Q383.7,1568 388.7,1568 L469,1568 Q477,1568 477,1560 L477,1510 Q477,1502 485,1502 L556,1502 Q564,1502 564,1494 L564,1482" marker-end="url(#ah)"/>
+<path class="edge" d="M345,1618 L345,1676 Q345,1684 353,1684 L561.4,1684 Q569.4,1684 569.4,1692 L569.4,1714" marker-end="url(#ah)"/>
+<path class="edge" d="M830.3,1182 L830.3,1220 Q830.3,1228 822.3,1228 L797,1228 Q789,1228 789,1236 L789,1303" marker-end="url(#ah)"/>
+<path class="edge" d="M593.3,1442 L593.3,1437 Q593.3,1432 598.3,1432 L680,1432 Q688,1432 688,1424 L688,1374 Q688,1366 696,1366 L781,1366 Q789,1366 789,1358 L789,1343" marker-end="url(#ah)"/>
+<path class="edge" d="M847,1182 L847,1686 Q847,1694 839,1694 L627.1,1694 Q619.1,1694 619.1,1702 L619.1,1714" marker-end="url(#ah)"/>
+<path class="edge" d="M586,1482 L586,1714" marker-end="url(#ah)"/>
+<path class="edge" d="M763.7,1155.3 L758.7,1155.3 Q753.7,1155.3 753.7,1160.3 L753.7,1163.7 Q753.7,1168.7 758.7,1168.7 L763.7,1168.7" marker-end="url(#ah)"/>
+<path class="edge" d="M765,1343 L765,1349.5 Q765,1356 758.5,1356 L685,1356 Q677,1356 677,1364 L677,1414 Q677,1422 669,1422 L586.7,1422 Q578.7,1422 578.7,1430 L578.7,1442" marker-end="url(#ah)"/>
+<path class="edge" d="M813,1343 L813,1676 Q813,1684 805,1684 L610.6,1684 Q602.6,1684 602.6,1692 L602.6,1714" marker-end="url(#ah)"/>
+<path class="edge" d="M606.7,1754 L606.7,1862" marker-end="url(#ah)"/>
+<path class="edge" d="M577.7,1754 L577.7,1845.2 Q577.7,1852 570.9,1852 L569,1852 Q564,1852 564,1857 L564,1862" marker-end="url(#ah)"/>
+<path class="edge" d="M548.7,1754 L548.7,1759 Q548.7,1764 543.7,1764 L456.7,1764 Q448.7,1764 448.7,1772 L448.7,1862" marker-end="url(#ah)"/>
+<path class="edge" d="M552.9,1714 L552.9,1702 Q552.9,1694 544.9,1694 L109,1694 Q101,1694 101,1686 L101,1510 Q101,1502 109,1502 L166,1502 Q174,1502 174,1494 L174,1482" marker-end="url(#ah)"/>
+<path class="edge" d="M154,1482 L154,1487 Q154,1492 149,1492 L98,1492 Q90,1492 90,1500 L90,1696 Q90,1704 98,1704 L531.3,1704 Q536.3,1704 536.3,1709 L536.3,1714" marker-end="url(#ah)"/>
+<path class="edge" d="M194,1482 L194,1560 Q194,1568 202,1568 L301.3,1568 Q306.3,1568 306.3,1573 L306.3,1578" marker-end="url(#ah)"/>
+<path class="edge" d="M448.7,1902 L448.7,1994" marker-end="url(#ah)"/>
+<path class="edge" d="M1035.6,412 L1035.6,417 Q1035.6,422 1030.6,422 L837.9,422 Q829.9,422 829.9,430 L830,857 Q830,865 830,873 L830.3,965 Q830.3,973 830.3,981 L830.3,1142" marker-end="url(#ah)"/>
+<rect class="mask l1" x="703" y="100" width="104" height="20" rx="3"/><text class="label" x="755" y="113.2" text-anchor="middle">Settings → Sync</text>
+<rect class="mask l1" x="703" y="200" width="104" height="20" rx="3"/><text class="label" x="755" y="213.2" text-anchor="middle">taps Add device</text>
+<rect class="mask l1" x="932" y="300" width="140" height="52" rx="3"/><text class="label" x="1002" y="313.2" text-anchor="middle">regenerateHandover()</text><text class="label" x="1002" y="329.2" text-anchor="middle">reads persisted</text><text class="label" x="1002" y="345.2" text-anchor="middle">config</text>
+<rect class="mask l1" x="812" y="308" width="100" height="36" rx="3"/><text class="label" x="862" y="321.2" text-anchor="middle">no config or no</text><text class="label" x="862" y="337.2" text-anchor="middle">room id</text>
+<rect class="mask l1" x="724.3" y="316" width="44" height="20" rx="3"/><text class="label" x="746.3" y="329.2" text-anchor="middle">Retry</text>
+<rect class="mask l1" x="939.2" y="442" width="120" height="36" rx="3"/><text class="label" x="999.2" y="455.2" text-anchor="middle">a device id absent</text><text class="label" x="999.2" y="471.2" text-anchor="middle">at open appears</text>
+<rect class="mask l1" x="1123.2" y="498" width="92" height="52" rx="3"/><text class="label" x="1169.2" y="511.2" text-anchor="middle">3 consecutive</text><text class="label" x="1169.2" y="527.2" text-anchor="middle">roster fetch</text><text class="label" x="1169.2" y="543.2" text-anchor="middle">failures</text>
+<rect class="mask l1" x="1088.2" y="578" width="92" height="52" rx="3"/><text class="label" x="1134.2" y="591.2" text-anchor="middle">3 consecutive</text><text class="label" x="1134.2" y="607.2" text-anchor="middle">roster fetch</text><text class="label" x="1134.2" y="623.2" text-anchor="middle">failures</text>
+<rect class="mask l1" x="1231.2" y="514" width="44" height="20" rx="3"/><text class="label" x="1253.2" y="527.2" text-anchor="middle">Retry</text>
+<rect class="mask l1" x="959.2" y="586" width="100" height="36" rx="3"/><text class="label" x="1009.2" y="599.2" text-anchor="middle">Retry after the</text><text class="label" x="1009.2" y="615.2" text-anchor="middle">device joined</text>
+<rect class="mask l1" x="858.2" y="570" width="88" height="68" rx="3"/><text class="label" x="902.2" y="583.2" text-anchor="middle">exact Matrix</text><text class="label" x="902.2" y="599.2" text-anchor="middle">verification</text><text class="label" x="902.2" y="615.2" text-anchor="middle">ceremony</text><text class="label" x="902.2" y="631.2" text-anchor="middle">succeeds</text>
+<rect class="mask l1" x="840.9" y="728" width="92" height="52" rx="3"/><text class="label" x="886.9" y="741.2" text-anchor="middle">Send settings</text><text class="label" x="886.9" y="757.2" text-anchor="middle">(opens</text><text class="label" x="886.9" y="773.2" text-anchor="middle">SyncModal)</text>
+<rect class="mask l1" x="1020.9" y="728" width="96" height="52" rx="3"/><text class="label" x="1068.9" y="741.2" text-anchor="middle">Send message</text><text class="label" x="1068.9" y="757.2" text-anchor="middle">history (opens</text><text class="label" x="1068.9" y="773.2" text-anchor="middle">ReSyncModal)</text>
+<rect class="mask l1" x="679" y="1064" width="116" height="52" rx="3"/><text class="label" x="737" y="1077.2" text-anchor="middle">Android, iOS,</text><text class="label" x="737" y="1093.2" text-anchor="middle">macOS, or Linux</text><text class="label" x="737" y="1109.2" text-anchor="middle">opens the camera</text>
+<rect class="mask l1" x="362" y="1238" width="104" height="36" rx="3"/><text class="label" x="414" y="1251.2" text-anchor="middle">Windows opens</text><text class="label" x="414" y="1267.2" text-anchor="middle">manual entry</text>
+<rect class="mask l1" x="130" y="1294" width="92" height="52" rx="3"/><text class="label" x="176" y="1307.2" text-anchor="middle">Linux, Sign in</text><text class="label" x="176" y="1323.2" text-anchor="middle">with a Matrix</text><text class="label" x="176" y="1339.2" text-anchor="middle">account</text>
+<rect class="mask l1" x="479" y="1302" width="72" height="36" rx="3"/><text class="label" x="515" y="1315.2" text-anchor="middle">enter code</text><text class="label" x="515" y="1331.2" text-anchor="middle">manually</text>
+<rect class="mask l1" x="567" y="1310" width="116" height="20" rx="3"/><text class="label" x="625" y="1323.2" text-anchor="middle">scan with camera</text>
+<rect class="mask l1" x="235" y="1376" width="108" height="36" rx="3"/><text class="label" x="289" y="1389.2" text-anchor="middle">Linux,</text><text class="label" x="289" y="1405.2" text-anchor="middle">first-device card</text>
+<rect class="mask l1" x="356" y="1512" width="108" height="36" rx="3"/><text class="label" x="410" y="1525.2" text-anchor="middle">Linux,</text><text class="label" x="410" y="1541.2" text-anchor="middle">first-device card</text>
+<rect class="mask l1" x="480" y="1512" width="96" height="36" rx="3"/><text class="label" x="528" y="1525.2" text-anchor="middle">Have a pairing</text><text class="label" x="528" y="1541.2" text-anchor="middle">code</text>
+<rect class="mask l1" x="227" y="1638" width="116" height="36" rx="3"/><text class="label" x="285" y="1651.2" text-anchor="middle">Sign in and set up</text><text class="label" x="285" y="1667.2" text-anchor="middle">sync</text>
+<rect class="mask l1" x="671" y="1238" width="116" height="36" rx="3"/><text class="label" x="729" y="1251.2" text-anchor="middle">handover barcode</text><text class="label" x="729" y="1267.2" text-anchor="middle">decodes</text>
+<rect class="mask l1" x="691" y="1376" width="112" height="36" rx="3"/><text class="label" x="747" y="1389.2" text-anchor="middle">Import handover</text><text class="label" x="747" y="1405.2" text-anchor="middle">bundle</text>
+<rect class="mask l1" x="850" y="1444" width="112" height="36" rx="3"/><text class="label" x="906" y="1457.2" text-anchor="middle">provisioned</text><text class="label" x="906" y="1473.2" text-anchor="middle">barcode decodes</text>
+<rect class="mask l1" x="464" y="1580" width="120" height="36" rx="3"/><text class="label" x="524" y="1593.2" text-anchor="middle">Import</text><text class="label" x="524" y="1609.2" text-anchor="middle">provisioned bundle</text>
+<rect class="mask l1" x="635.7" y="1136" width="116" height="52" rx="3"/><text class="label" x="693.7" y="1149.2" text-anchor="middle">invalid code, error</text><text class="label" x="693.7" y="1165.2" text-anchor="middle">beside the</text><text class="label" x="693.7" y="1181.2" text-anchor="middle">viewfinder</text>
+<rect class="mask l1" x="575" y="1376" width="100" height="36" rx="3"/><text class="label" x="625" y="1389.2" text-anchor="middle">Use a different</text><text class="label" x="625" y="1405.2" text-anchor="middle">code</text>
+<rect class="mask l1" x="727" y="1512" width="84" height="36" rx="3"/><text class="label" x="769" y="1525.2" text-anchor="middle">Connect this</text><text class="label" x="769" y="1541.2" text-anchor="middle">device</text>
+<rect class="mask l1" x="609.7" y="1782" width="116" height="52" rx="3"/><text class="label" x="667.7" y="1795.2" text-anchor="middle">provisioned</text><text class="label" x="667.7" y="1811.2" text-anchor="middle">bundle, password</text><text class="label" x="667.7" y="1827.2" text-anchor="middle">rotated</text>
+<rect class="mask l1" x="459.7" y="1774" width="116" height="68" rx="3"/><text class="label" x="517.7" y="1787.2" text-anchor="middle">typed credentials,</text><text class="label" x="517.7" y="1803.2" text-anchor="middle">room created,</text><text class="label" x="517.7" y="1819.2" text-anchor="middle">password</text><text class="label" x="517.7" y="1835.2" text-anchor="middle">untouched</text>
+<rect class="mask l1" x="334.7" y="1782" width="112" height="52" rx="3"/><text class="label" x="390.7" y="1795.2" text-anchor="middle">handover bundle,</text><text class="label" x="390.7" y="1811.2" text-anchor="middle">joined a peer's</text><text class="label" x="390.7" y="1827.2" text-anchor="middle">account</text>
+<rect class="mask l1" x="104" y="1580" width="120" height="36" rx="3"/><text class="label" x="164" y="1593.2" text-anchor="middle">login or</text><text class="label" x="164" y="1609.2" text-anchor="middle">configuration error</text>
+<rect class="mask l1" x="44" y="1588" width="44" height="20" rx="3"/><text class="label" x="66" y="1601.2" text-anchor="middle">Retry</text>
+<rect class="mask l1" x="112" y="1512" width="80" height="36" rx="3"/><text class="label" x="152" y="1525.2" text-anchor="middle">Edit sign-in</text><text class="label" x="152" y="1541.2" text-anchor="middle">details</text>
+<rect class="mask l1" x="282.7" y="1922" width="164" height="52" rx="3"/><text class="label" x="364.7" y="1935.2" text-anchor="middle">AutoVerificationLauncher</text><text class="label" x="364.7" y="1951.2" text-anchor="middle">opens the SAS</text><text class="label" x="364.7" y="1967.2" text-anchor="middle">ceremony</text>
+<rect class="mask" x="728" y="909" width="96" height="20" rx="3"/><text class="label" x="776" y="922.2" text-anchor="middle">QR is scanned</text>
+<circle class="dot" cx="809" cy="72" r="7"/>
+<rect class="node" x="769" y="140" width="80" height="40" rx="6"/><text class="name" x="809" y="163.8" text-anchor="middle">Roster</text>
+<rect class="node" x="753" y="240" width="112" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="809" y="263.8" text-anchor="middle">AddDevice</text>
+<rect class="node" x="1010" y="372" width="128" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="1074" y="395.8" text-anchor="middle">ShowingCode</text>
+<rect class="node" x="731.7" y="372" width="116" height="40" rx="6"/><text class="name" x="789.7" y="395.8" text-anchor="middle">Unavailable</text>
+<rect class="node" x="1019.2" y="507" width="84" height="40" rx="6"/><text class="name" x="1061.2" y="530.8" text-anchor="middle">Joined</text>
+<rect class="node" x="1037.2" y="668" width="120" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="1097.2" y="691.8" text-anchor="middle">PollFailed</text>
+<rect class="node" x="908.2" y="668" width="80" height="40" rx="6"/><text class="name" x="948.2" y="691.8" text-anchor="middle">Ready</text>
+<rect class="node" x="852.9" y="800" width="164" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="934.9" y="823.8" text-anchor="middle">SendingSettings</text>
+<rect class="node" x="1036.9" y="800" width="164" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="1118.9" y="823.8" text-anchor="middle">SendingMessages</text>
+<circle class="dot" cx="793" cy="1026" r="7"/>
+<rect class="node" x="763.7" y="1142" width="100" height="40" rx="6"/><text class="name" x="813.7" y="1165.8" text-anchor="middle">Scanning</text>
+<rect class="node" x="520" y="1442" width="88" height="40" rx="6"/><text class="name" x="564" y="1465.8" text-anchor="middle">Manual</text>
+<rect class="node" x="287" y="1578" width="116" height="40" rx="6"/><text class="name" x="345" y="1601.8" text-anchor="middle">Credentials</text>
+<rect class="node" x="519.7" y="1714" width="116" height="40" rx="6"/><text class="name" x="577.7" y="1737.8" text-anchor="middle">Configuring</text>
+<rect class="node" x="741" y="1303" width="96" height="40" rx="6"/><text class="name" x="789" y="1326.8" text-anchor="middle">Decoded</text>
+<rect class="node" x="521.4" y="1862" width="128" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="585.4" y="1885.8" text-anchor="middle">FirstDevice</text>
+<rect class="node focal" x="408.7" y="1862" width="80" height="40" rx="6"/><text class="name" x="448.7" y="1885.8" text-anchor="middle">Paired</text>
+<rect class="node" x="134" y="1442" width="80" height="40" rx="6"/><text class="name" x="174" y="1465.8" text-anchor="middle">Failed</text>
+<rect class="node" x="398.7" y="1994" width="100" height="40" rx="6"/><text class="name" x="448.7" y="2017.8" text-anchor="middle">Verifying</text>
+</svg>

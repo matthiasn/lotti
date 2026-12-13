@@ -90,13 +90,21 @@ leave the device with the recording, and people that cannot be read add
 nothing rather than costing the dictionary. A name is never stored as an
 entry, so a correction to one is applied but not learned.
 
+![One entry per term](diagrams/dictionary-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Live"]}
   [*] --> Live: added, or migrated at the epoch stamp
   Live --> Live: categories or misheard spellings edited, a form learned
   Live --> Deleted: deleted (tombstone, kept)
   Deleted --> Live: the same term added again
 ```
+
+</details>
 
 ## Receiving an entry
 
@@ -150,8 +158,14 @@ not every engine honours. A multimodal model reads the dictionary and the
 recording's context in its own prompt and spells them as given. So the
 correction belongs to the first only.
 
+![Correcting a speech-to-text transcript](diagrams/dictionary-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["A"]}
   T["runTranscription"] --> F{"a summary follows?<br/>_audioSummaryFollowUp"}
   F -->|no| W["save transcript and text"]
   F -->|yes| S{"speech-to-text route?"}
@@ -161,6 +175,8 @@ flowchart TD
   A --> Fill["_writeTranscriptText:<br/>corrected text, unless edited since"]
   SumC -->|failed or skipped| Raw["raw text stays<br/>(an empty text gets it)"]
 ```
+
+</details>
 
 A summary follows every transcription on a speech-to-text engine — either
 transcription skill, whether the user asked for it or an automation ran it,

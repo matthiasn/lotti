@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1004 692" width="1004" height="692" role="img" aria-labelledby="backend-services-1-title backend-services-1-desc" data-source-hash="c0f5158f0788e26e">
+<title id="backend-services-1-title">What is here, and what is not</title>
+<desc id="backend-services-1-desc">Flowchart covering sync provisioning service, Synapse, tools/matrix_provisioner, Synapse, Lotti app, whisper_server and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="1004" height="692" rx="10"/>
+<rect class="zone l1" x="24" y="425" width="245" height="220" rx="8"/><text class="zone-label" x="38" y="449">Hosted service (private repository)</text>
+<rect class="zone l1" x="524" y="425" width="321" height="216" rx="8"/><text class="zone-label" x="538" y="449">Self-hosted homeserver</text>
+<rect class="zone l1" x="138" y="49" width="427" height="242" rx="8"/><text class="zone-label" x="152" y="73">User's device</text>
+<path class="edge" d="M310,129 L310,215" marker-end="url(#ah)"/>
+<path class="edge" d="M326.7,129 L326.7,141 Q326.7,149 334.7,149 L462,149 Q470,149 470,157 L470,215" marker-end="url(#ah)"/>
+<path class="edge" d="M665,505 L665,581" marker-end="url(#ah)"/>
+<path class="edge dash" d="M745,505 L745,658 Q745,666 753,666 L857,666 Q865,666 865,658 L865,32 Q865,24 857,24 L318,24 Q310,24 310,32 L310,89" marker-end="url(#ah)"/>
+<path class="edge" d="M276.7,129 L276.7,134 Q276.7,139 271.7,139 L166,139 Q158,139 158,147 L158,465" marker-end="url(#ah)"/>
+<path class="edge" d="M158,525 L158,585" marker-end="url(#ah)"/>
+<path class="edge" d="M343.3,129 L343.3,134 Q343.3,139 348.3,139 L536,139 Q544,139 544,147 L544,563 Q544,571 552,571 L628,571 Q633,571 633,576 L633,581" marker-end="url(#ah)"/>
+<path class="edge" d="M293.3,129 L293.3,141 Q293.3,149 285.3,149 L177,149 Q169,149 169,157 L169,308 Q169,316 177,316 L240,316 Q248,316 248,324 L248,567 Q248,575 240,575 L195,575 Q190,575 190,580 L190,585" marker-end="url(#ah)"/>
+<rect class="mask l1" x="180" y="159" width="128" height="36" rx="3"/><text class="label" x="244" y="172.2" text-anchor="middle">OpenAI-compatible</text><text class="label" x="244" y="188.2" text-anchor="middle">transcription</text>
+<rect class="mask l1" x="340" y="159" width="128" height="36" rx="3"/><text class="label" x="404" y="172.2" text-anchor="middle">OpenAI-compatible</text><text class="label" x="404" y="188.2" text-anchor="middle">transcription</text>
+<rect class="mask l1" x="555" y="525" width="108" height="36" rx="3"/><text class="label" x="609" y="538.2" text-anchor="middle">creates account</text><text class="label" x="609" y="554.2" text-anchor="middle">and room</text>
+<rect class="mask" x="872" y="340" width="108" height="36" rx="3"/><text class="label" x="926" y="353.2" text-anchor="middle">unsigned bundle,</text><text class="label" x="926" y="369.2" text-anchor="middle">out of band</text>
+<rect class="mask" x="48" y="340" width="104" height="36" rx="3"/><text class="label" x="100" y="353.2" text-anchor="middle">entitlement,</text><text class="label" x="100" y="369.2" text-anchor="middle">checkout, claim</text>
+<rect class="mask l1" x="44" y="545" width="112" height="20" rx="3"/><text class="label" x="100" y="558.2" text-anchor="middle">creates accounts</text>
+<rect class="mask" x="458" y="348" width="80" height="20" rx="3"/><text class="label" x="498" y="361.2" text-anchor="middle">Matrix sync</text>
+<rect class="mask" x="255" y="348" width="80" height="20" rx="3"/><text class="label" x="295" y="361.2" text-anchor="middle">Matrix sync</text>
+<rect class="node" x="78" y="465" width="160" height="60" rx="6"/><text class="name" x="158" y="489.3" text-anchor="middle">sync provisioning</text><text class="name" x="158" y="508.3" text-anchor="middle">service</text>
+<rect class="node" x="126" y="585" width="96" height="40" rx="6"/><text class="name" x="174" y="608.8" text-anchor="middle">Synapse</text>
+<rect class="node" x="585" y="465" width="240" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="705" y="488.8" text-anchor="middle">tools/matrix_provisioner</text>
+<rect class="node" x="601" y="581" width="96" height="40" rx="6"/><text class="name" x="649" y="604.8" text-anchor="middle">Synapse</text>
+<rect class="node focal" x="260" y="89" width="100" height="40" rx="6"/><text class="name" x="310" y="112.8" text-anchor="middle">Lotti app</text>
+<rect class="node" x="234" y="215" width="152" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="310" y="238.8" text-anchor="middle">whisper_server</text><text class="sub" x="310" y="255.7" text-anchor="middle">localhost:8084</text>
+<rect class="node" x="406" y="215" width="128" height="56" rx="6"/><text class="name" x="470" y="238.8" text-anchor="middle">voxtral-local</text><text class="sub" x="470" y="255.7" text-anchor="middle">localhost:11344</text>
+</svg>

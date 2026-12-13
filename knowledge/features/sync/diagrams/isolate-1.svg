@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 1024" width="1060" height="1024" role="img" aria-labelledby="isolate-1-title isolate-1-desc" data-source-hash="21be895a2763119e">
+<title id="isolate-1-title">How the hand-off works</title>
+<desc id="isolate-1-desc">Sequence diagram covering Sync worker, sync.sqlite, SyncIsolateHost (UI isolate), InboundWorker + apply (UI isolate), Drift streams, UpdateNotifications.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="1060" height="1024" rx="10"/>
+<line class="life" x1="84" y1="84" x2="84" y2="1000"/>
+<line class="life" x1="304" y1="84" x2="304" y2="1000"/>
+<line class="life" x1="492" y1="84" x2="492" y2="1000"/>
+<line class="life" x1="716" y1="84" x2="716" y2="1000"/>
+<line class="life" x1="948" y1="84" x2="948" y2="1000"/>
+<rect class="node" x="24" y="44" width="120" height="40" rx="6"/><text class="name" x="84" y="67.3" text-anchor="middle">Sync worker</text>
+<rect class="node" x="242" y="44" width="124" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="304" y="67.3" text-anchor="middle">sync.sqlite</text>
+<rect class="node" x="400" y="24" width="184" height="60" rx="6"/><text class="name" x="492" y="47.3" text-anchor="middle">SyncIsolateHost (UI</text><text class="name" x="492" y="66.3" text-anchor="middle">isolate)</text>
+<rect class="node" x="616" y="24" width="200" height="60" rx="6"/><text class="name" x="716" y="47.3" text-anchor="middle">InboundWorker + apply</text><text class="name" x="716" y="66.3" text-anchor="middle">(UI isolate)</text>
+<rect class="node" x="862" y="24" width="172" height="60" rx="6"/><text class="name" x="948" y="47.3" text-anchor="middle">Drift streams,</text><text class="name" x="948" y="66.3" text-anchor="middle">UpdateNotifications</text>
+<rect class="mask" x="99.2" y="112" width="189.7" height="34" rx="3"/><text class="label" x="194" y="123.2" text-anchor="middle">INSERT inbound_event_queue</text><text class="label" x="194" y="139.2" text-anchor="middle">(admission, in the worker)</text><line class="edge" x1="89" y1="152" x2="298" y2="152" marker-end="url(#ah)"/>
+<rect class="mask" x="519.4" y="176" width="169.3" height="18" rx="3"/><text class="label" x="604" y="187.2" text-anchor="middle">lease (activity gate allows)</text><line class="edge" x1="711" y1="200" x2="498" y2="200" marker-end="url(#ah)"/>
+<rect class="mask" x="199.8" y="224" width="176.4" height="18" rx="3"/><text class="label mono" style="font-size:11px" x="288" y="235.2" text-anchor="middle">SyncIsolateLeaseEntries</text><line class="edge" x1="487" y1="248" x2="90" y2="248" marker-end="url(#ah)"/>
+<rect class="mask" x="108.8" y="272" width="170.5" height="18" rx="3"/><text class="label" x="194" y="283.2" text-anchor="middle">status = leased, lease_until</text><line class="edge" x1="89" y1="296" x2="298" y2="296" marker-end="url(#ah)"/>
+<rect class="mask" x="196.2" y="320" width="183.7" height="18" rx="3"/><text class="label mono" style="font-size:11px" x="288" y="331.2" text-anchor="middle">SyncIsolateTablesChanged</text><line class="edge dash" x1="89" y1="344" x2="486" y2="344" marker-end="url(#ah)"/>
+<rect class="mask" x="272.1" y="368" width="31.8" height="18" rx="3"/><text class="label" x="288" y="379.2" text-anchor="middle">List</text><line class="edge dash" x1="89" y1="392" x2="486" y2="392" marker-end="url(#ah)"/>
+<rect class="mask" x="624.2" y="416" width="191.6" height="34" rx="3"/><text class="label" x="720" y="427.2" text-anchor="middle">notifyUpdates — queue streams</text><text class="label" x="720" y="443.2" text-anchor="middle">fire</text><line class="edge" x1="497" y1="456" x2="942" y2="456" marker-end="url(#ah)"/>
+<path class="edge" d="M720,484 L750,484 Q756,484 756,490 L756,522 Q756,528 750,528 L722,528" marker-end="url(#ah)"/><text class="label" x="766" y="501.2" text-anchor="start">prepare outside any writer</text><text class="label" x="766" y="517.2" text-anchor="start">transaction</text>
+<path class="edge" d="M720,556 L750,556 Q756,556 756,562 L756,594 Q756,600 750,600 L722,600" marker-end="url(#ah)"/><text class="label" x="766" y="573.2" text-anchor="start">apply under the per-family</text><text class="label" x="766" y="589.2" text-anchor="start">transaction policy</text>
+<rect class="mask" x="738" y="624" width="188" height="34" rx="3"/><text class="label" x="832" y="635.2" text-anchor="middle">UpdateNotifications.notify(ids,</text><text class="label" x="832" y="651.2" text-anchor="middle">fromSync: true)</text><line class="edge" x1="721" y1="664" x2="942" y2="664" marker-end="url(#ah)"/>
+<rect class="mask" x="556.1" y="688" width="95.8" height="18" rx="3"/><text class="label mono" style="font-size:11px" x="604" y="699.2" text-anchor="middle">settle(List)</text><line class="edge" x1="711" y1="712" x2="498" y2="712" marker-end="url(#ah)"/>
+<rect class="mask" x="196.2" y="736" width="183.7" height="18" rx="3"/><text class="label mono" style="font-size:11px" x="288" y="747.2" text-anchor="middle">SyncIsolateSettleEntries</text><line class="edge" x1="487" y1="760" x2="90" y2="760" marker-end="url(#ah)"/>
+<rect class="mask" x="101" y="784" width="186.1" height="34" rx="3"/><text class="label" x="194" y="795.2" text-anchor="middle">applied / retrying / abandoned,</text><text class="label" x="194" y="811.2" text-anchor="middle">marker, one transaction</text><line class="edge" x1="89" y1="824" x2="298" y2="824" marker-end="url(#ah)"/>
+<rect class="mask" x="196.2" y="848" width="183.7" height="18" rx="3"/><text class="label mono" style="font-size:11px" x="288" y="859.2" text-anchor="middle">SyncIsolateTablesChanged</text><line class="edge dash" x1="89" y1="872" x2="486" y2="872" marker-end="url(#ah)"/>
+<rect class="mask" x="244.9" y="896" width="86.2" height="18" rx="3"/><text class="label" x="288" y="907.2" text-anchor="middle">applied count</text><line class="edge dash" x1="89" y1="920" x2="486" y2="920" marker-end="url(#ah)"/>
+<rect class="mask" x="668.4" y="944" width="103.2" height="18" rx="3"/><text class="label mono" style="font-size:11px" x="720" y="955.2" text-anchor="middle">notifyUpdates</text><line class="edge" x1="497" y1="968" x2="942" y2="968" marker-end="url(#ah)"/>
+</svg>

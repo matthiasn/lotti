@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1032 776" width="1032" height="776" role="img" aria-labelledby="detail-and-saving-3-title detail-and-saving-3-desc" data-source-hash="514b7d52396d918a">
+<title id="detail-and-saving-3-title">The save path writes twice for a task</title>
+<desc id="detail-and-saving-3-desc">Sequence diagram covering Entry UI, EntryController, EditorStateService, PersistenceLogic, UpdateNotifications.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="1032" height="776" rx="10"/>
+<rect class="node frag l1" x="200" y="284" width="592" height="92" rx="6"/><path class="tab" d="M200,304 L200,290 Q200,284 206,284 L240,284 L240,298 L234,304 z"/><text class="guard mono" style="font-size:11px;font-weight:600" x="208" y="298">opt</text><text class="guard" x="250" y="299">entry is Task</text>
+<rect class="node frag l1" x="200" y="392" width="592" height="192" rx="6"/><path class="tab" d="M200,412 L200,398 Q200,392 206,392 L240,392 L240,406 L234,412 z"/><text class="guard mono" style="font-size:11px;font-weight:600" x="208" y="406">alt</text><text class="guard" x="250" y="407">entry is JournalEvent</text><line class="life" x1="200" y1="484" x2="792" y2="484"/><text class="guard" x="210" y="502">not a JournalEvent (includes Task and everything else)</text>
+<line class="life" x1="72" y1="64" x2="72" y2="752"/>
+<line class="life" x1="288" y1="64" x2="288" y2="752"/>
+<line class="life" x1="492" y1="64" x2="492" y2="752"/>
+<line class="life" x1="700" y1="64" x2="700" y2="752"/>
+<line class="life" x1="912" y1="64" x2="912" y2="752"/>
+<rect class="node" x="24" y="24" width="96" height="40" rx="6"/><text class="name" x="72" y="47.3" text-anchor="middle">Entry UI</text>
+<rect class="node" x="208" y="24" width="160" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="288" y="47.3" text-anchor="middle">EntryController</text>
+<rect class="node" x="400" y="24" width="184" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="492" y="47.3" text-anchor="middle">EditorStateService</text>
+<rect class="node" x="616" y="24" width="168" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="700" y="47.3" text-anchor="middle">PersistenceLogic</text>
+<rect class="node" x="816" y="24" width="192" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="912" y="47.3" text-anchor="middle">UpdateNotifications</text>
+<rect class="mask" x="107.1" y="92" width="145.8" height="18" rx="3"/><text class="label" x="180" y="103.2" text-anchor="middle">edit content / metadata</text><line class="edge" x1="77" y1="116" x2="282" y2="116" marker-end="url(#ah)"/>
+<rect class="mask" x="320.1" y="140" width="139.8" height="18" rx="3"/><text class="label mono" style="font-size:11px" x="390" y="151.2" text-anchor="middle">saveTempState(...)</text><line class="edge" x1="293" y1="164" x2="486" y2="164" marker-end="url(#ah)"/>
+<rect class="mask" x="315.8" y="188" width="148.4" height="18" rx="3"/><text class="label" x="390" y="199.2" text-anchor="middle">unsaved stream -&gt; dirty</text><line class="edge dash" x1="487" y1="212" x2="294" y2="212" marker-end="url(#ah)"/>
+<rect class="mask" x="143.1" y="236" width="73.9" height="18" rx="3"/><text class="label mono" style="font-size:11px" x="180" y="247.2" text-anchor="middle">save(...)</text><line class="edge" x1="77" y1="260" x2="282" y2="260" marker-end="url(#ah)"/>
+<rect class="mask l1" x="435.1" y="324" width="117.8" height="18" rx="3"/><text class="label mono" style="font-size:11px" x="494" y="335.2" text-anchor="middle">updateTask(...)</text><line class="edge" x1="293" y1="348" x2="694" y2="348" marker-end="url(#ah)"/>
+<rect class="mask l1" x="431.4" y="432" width="125.1" height="18" rx="3"/><text class="label mono" style="font-size:11px" x="494" y="443.2" text-anchor="middle">updateEvent(...)</text><line class="edge" x1="293" y1="456" x2="694" y2="456" marker-end="url(#ah)"/>
+<rect class="mask l1" x="391.2" y="516" width="205.6" height="34" rx="3"/><text class="label mono" style="font-size:11px" x="494" y="527.2" text-anchor="middle">updateJournalEntityText(...</text><text class="label mono" style="font-size:11px" x="494" y="543.2" text-anchor="middle">)</text><line class="edge" x1="293" y1="556" x2="694" y2="556" marker-end="url(#ah)"/>
+<rect class="mask" x="763.7" y="600" width="84.6" height="18" rx="3"/><text class="label" x="806" y="611.2" text-anchor="middle">affected IDs</text><line class="edge dash" x1="705" y1="624" x2="906" y2="624" marker-end="url(#ah)"/>
+<rect class="mask" x="320.1" y="648" width="139.8" height="18" rx="3"/><text class="label mono" style="font-size:11px" x="390" y="659.2" text-anchor="middle">entryWasSaved(...)</text><line class="edge" x1="293" y1="672" x2="486" y2="672" marker-end="url(#ah)"/>
+<rect class="mask" x="87.6" y="696" width="184.9" height="18" rx="3"/><text class="label" x="180" y="707.2" text-anchor="middle">saved state + haptic feedback</text><line class="edge dash" x1="283" y1="720" x2="78" y2="720" marker-end="url(#ah)"/>
+</svg>

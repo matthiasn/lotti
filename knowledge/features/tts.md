@@ -130,8 +130,14 @@ configures the `audio_session` once as spoken audio for playback
 other apps; Android speech, a transient focus that may duck) and activates
 it; on a desktop it is `NoTtsAudioFocus`, which does nothing.
 
+![Speaking in the background](diagrams/tts-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Held"]}
   [*] --> Free
   Free --> Held: play — after open and rate, before the player plays
   Held --> Free: stop
@@ -139,6 +145,8 @@ stateDiagram-v2
   Held --> Free: dispose
   Held --> Free: a stop while the focus was being taken (never plays)
 ```
+
+</details>
 
 The session is configured afresh on every claim, not once: it is shared, and
 the recorder (`record_ios`) sets it to play-and-record for each dictation,
@@ -206,8 +214,14 @@ installed — its 398 MB download needs the network that just failed, so it is
 never offered then. A provider that answered — a refusal, a used-up quota, a
 server error — is a failure the toast reports, not a fallback.
 
+![Which voice speaks](diagrams/tts-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Cloud"]}
   Surface["Read-aloud surface"] --> Profile{"Resolved profile names a read-aloud model?"}
   Profile -->|no, or it did not resolve| Local["On-device Supertonic voice"]
   Profile -->|yes| Client{"Provider has a speech client?"}
@@ -223,6 +237,8 @@ flowchart TD
   Reached -->|network or timeout, no installed model| Failed["error toast"]
   Local --> Play
 ```
+
+</details>
 
 A cloud route needs neither the on-device model nor platform support for it,
 so a surface shows its control when **either** the on-device engine is
@@ -472,8 +488,14 @@ arrive ahead of playback from the first byte on, so the two-second lead is
 now the larger part of the wait on v4 Turbo, whose first byte comes at
 130–200 ms; it is kept until a growing file has been heard on a device.
 
+![Preparation and cancellation](diagrams/tts-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Playing"]}
   [*] --> Synthesizing: speak, a voice that can stream
   Synthesizing --> Playing: the lead is written (or a short clip is whole)
   Synthesizing --> Synthesizing: the stream ended without audio — asked for whole
@@ -486,6 +508,8 @@ stateDiagram-v2
   Playing --> Error: the stream failed, once the player has played what there was
   Synthesizing --> Stopped: stop
 ```
+
+</details>
 
 - **Its header is filled in at the end.** A streamed WAV's two length
   fields say `0xFFFFFFFF`; once the stream has ended the real lengths are
@@ -581,8 +605,14 @@ A plain playback `stop` leaves this separate cache available for the query
 controller's stop-before-play handoff; the chat owner explicitly discards it on
 cancellation and navigation.
 
+![Preparation and cancellation](diagrams/tts-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["ready"]}
   [*] --> empty
   empty --> preparing: permitted published reply and opt-in
   preparing --> ready: synthesis and fresh access check succeed
@@ -595,12 +625,20 @@ stateDiagram-v2
   consumed --> ready: played to its end or stopped, kept for replay
 ```
 
+</details>
+
 The selected query chat owns scheduling and access checks; see its
 [audio lifecycle](agents/query-chat.md#audio-evidence-and-spoken-answers).
 Model weights remain installed when prepared answer audio is discarded.
 
+![Preparation and cancellation](diagrams/tts-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["playing"]}
   [*] --> idle
   idle --> synthesizing: Speak reserves preparation
   synthesizing --> downloadingModel: weights missing and user agreed
@@ -616,6 +654,8 @@ stateDiagram-v2
   stopped --> synthesizing: Speak
   error --> synthesizing: Retry
 ```
+
+</details>
 
 # A microphone stops the voice
 

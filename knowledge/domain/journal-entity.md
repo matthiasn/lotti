@@ -33,8 +33,14 @@ substrate rather than a note-taking screen: create, browse, search, link, focus
 and delete are implemented **once** over the union, and each variant contributes
 its own detail widget.
 
+![One union, twenty-two variants](diagrams/journal-entity-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 classDiagram
+  %% draw: {"focal":["JournalEntity"]}
   class JournalEntity {
     <<Freezed union — 20 variants>>
     Metadata meta
@@ -89,6 +95,8 @@ classDiagram
 
   note for Metadata "The envelope is uniform.\nOnly the payload differs per variant."
 ```
+
+</details>
 
 The diagram names the *shape*, not every payload class — `TaskData`, `EventData`,
 `AudioData`, `MeasurementData` and `DayPlanData` stand in for the full set listed

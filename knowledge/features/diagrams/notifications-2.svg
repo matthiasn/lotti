@@ -1,0 +1,118 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 884 1080" width="884" height="1080" role="img" aria-labelledby="notifications-2-title notifications-2-desc" data-source-hash="e7d872398336070f">
+<title id="notifications-2-title">Why monotonic state, not last-write-wins on the row</title>
+<desc id="notifications-2-desc">State machine covering Pending, Seen, ActedOn, Retracted, Only Pending is schedulable. Any of the, The marks are not exclusive — a row can.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="884" height="1080" rx="10"/>
+<path class="edge" d="M410,40 L410,164" marker-end="url(#ah)"/>
+<path class="edge" d="M382,204 L382,216 Q382,224 374,224 L182,224 Q174,224 174,232 L174,592 Q174,600 182,600 L290,600 Q298,600 298,608 L298,624" marker-end="url(#ah)"/>
+<path class="edge" d="M401,204 L401,466" marker-end="url(#ah)"/>
+<path class="edge" d="M419,204 L419,230 Q419,238 427,238 L590,238 Q598,238 598,246 L598,740 Q598,748 590,748 L465,748 Q457,748 457,756 L457,772" marker-end="url(#ah)"/>
+<path class="edge" d="M315,624 L315,601 Q315,600 316,600 L316,600 Q317,600 317,599 L317,534 Q317,526 325,526 L370,526 Q378,526 378,518 L378,506" marker-end="url(#ah)"/>
+<path class="edge" d="M401,506 L401,532 Q401,540 393,540 L340,540 Q332,540 332,548 L332,624" marker-end="url(#ah)"/>
+<path class="edge" d="M315,664 L315,740 Q315,748 323,748 L397,748 Q405,748 405,756 L405,772" marker-end="url(#ah)"/>
+<path class="edge" d="M424,506 L424,522.5 Q424,526 427.5,526 L427.5,526 Q431,526 431,529.5 L431,772" marker-end="url(#ah)"/>
+<path class="edge" d="M281,637.3 L269.7,637.3 Q263,637.3 263,644 L263,644 Q263,650.7 269.7,650.7 L281,650.7" marker-end="url(#ah)"/>
+<path class="edge focal" d="M355,479.3 L343.7,479.3 Q337,479.3 337,486 L337,486 Q337,492.7 343.7,492.7 L355,492.7" marker-end="url(#ahf)"/>
+<path class="edge" d="M379,785.3 L367.7,785.3 Q361,785.3 361,792 L361,792 Q361,798.7 367.7,798.7 L379,798.7" marker-end="url(#ah)"/>
+<path class="edge link" d="M438,204 L438,216 Q438,224 446,224 L731,224 Q739,224 739,232 L739,258"/>
+<path class="edge link" d="M431,812 L431,856"/>
+<rect class="mask" x="284" y="84" width="120" height="36" rx="3"/><text class="label" x="344" y="97.2" text-anchor="middle">created — all three</text><text class="label" x="344" y="113.2" text-anchor="middle">timestamps null</text>
+<rect class="mask" x="24" y="476" width="144" height="20" rx="3"/><text class="label" x="96" y="489.2" text-anchor="middle">markSeen sets seenAt</text>
+<rect class="mask" x="251" y="322" width="144" height="36" rx="3"/><text class="label" x="323" y="335.2" text-anchor="middle">suggestion action sets</text><text class="label" x="323" y="351.2" text-anchor="middle">actedOnAt</text>
+<rect class="mask" x="452" y="560" width="140" height="20" rx="3"/><text class="label" x="522" y="573.2" text-anchor="middle">retract sets deletedAt</text>
+<rect class="mask" x="195" y="560" width="116" height="20" rx="3"/><text class="label" x="253" y="573.2" text-anchor="middle">suggestion action</text>
+<rect class="mask" x="339" y="560" width="72" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="375" y="573.2" text-anchor="middle">markSeen</text>
+<rect class="mask" x="257" y="708" width="52" height="20" rx="3"/><text class="label" x="283" y="721.2" text-anchor="middle">retract</text>
+<rect class="mask" x="373" y="634" width="52" height="20" rx="3"/><text class="label" x="399" y="647.2" text-anchor="middle">retract</text>
+<rect class="mask" x="101" y="626" width="156" height="36" rx="3"/><text class="label" x="179" y="639.2" text-anchor="middle">markSeen again — no-op,</text><text class="label" x="179" y="655.2" text-anchor="middle">returns null</text>
+<rect class="mask" x="199" y="468" width="132" height="36" rx="3"/><text class="label" x="265" y="481.2" text-anchor="middle">repeated suggestion</text><text class="label" x="265" y="497.2" text-anchor="middle">action — no-op</text>
+<rect class="mask" x="219" y="782" width="136" height="20" rx="3"/><text class="label" x="287" y="795.2" text-anchor="middle">retract again — no-op</text>
+<circle class="dot" cx="410" cy="32" r="7"/>
+<rect class="node" x="364" y="164" width="92" height="40" rx="6"/><text class="name" x="410" y="187.8" text-anchor="middle">Pending</text>
+<rect class="node" x="281" y="624" width="68" height="40" rx="6"/><text class="name" x="315" y="647.8" text-anchor="middle">Seen</text>
+<rect class="node focal" x="355" y="466" width="92" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="401" y="489.8" text-anchor="middle">ActedOn</text>
+<rect class="node" x="379" y="772" width="104" height="40" rx="6"/><text class="name" x="431" y="795.8" text-anchor="middle">Retracted</text>
+<rect class="node note" x="619" y="258" width="240" height="164" rx="4"/><text class="note-text serif" x="739" y="280.6" text-anchor="middle">Only Pending is schedulable. Any</text><text class="note-text serif" x="739" y="298.6" text-anchor="middle">of the</text><text class="note-text serif" x="739" y="316.6" text-anchor="middle">three marks makes</text><text class="note-text serif" x="739" y="334.6" text-anchor="middle">NotificationScheduler</text><text class="note-text serif" x="739" y="352.6" text-anchor="middle">cancel the OS-level alert, so a</text><text class="note-text serif" x="739" y="370.6" text-anchor="middle">row seen</text><text class="note-text serif" x="739" y="388.6" text-anchor="middle">on the laptop stops buzzing the</text><text class="note-text serif" x="739" y="406.6" text-anchor="middle">phone.</text>
+<rect class="node note" x="309" y="856" width="244" height="200" rx="4"/><text class="note-text serif" x="431" y="878.6" text-anchor="middle">The marks are not exclusive — a</text><text class="note-text serif" x="431" y="896.6" text-anchor="middle">row can</text><text class="note-text serif" x="431" y="914.6" text-anchor="middle">carry all three. Each is guarded</text><text class="note-text serif" x="431" y="932.6" text-anchor="middle">only</text><text class="note-text serif" x="431" y="950.6" text-anchor="middle">against its own re-application, so</text><text class="note-text serif" x="431" y="968.6" text-anchor="middle">even</text><text class="note-text serif" x="431" y="986.6" text-anchor="middle">a retracted row still accepts a</text><text class="note-text serif" x="431" y="1004.6" text-anchor="middle">late</text><text class="note-text serif" x="431" y="1022.6" text-anchor="middle">seenAt arriving from another</text><text class="note-text serif" x="431" y="1040.6" text-anchor="middle">device.</text>
+</svg>

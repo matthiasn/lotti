@@ -28,8 +28,14 @@ sources:
 
 # Two roles, one kind
 
+![Two roles, one kind](diagrams/agent-identities-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Coordinator"]}
   Coordinator["daily_os_planner (coordinator)<br/>knowledge, weekly evolution"]
   DayA["day_agent:dayplan-2026-07-20"]
   DayB["day_agent:dayplan-2026-07-21"]
@@ -38,6 +44,8 @@ flowchart TD
   DayA -->|wake, single-flight per agentId| WorkflowA["DayAgentWorkflow"]
   DayB -->|wake, single-flight per agentId| WorkflowB["DayAgentWorkflow"]
 ```
+
+</details>
 
 ADR 0032 splits planning into a **coordinator** (`daily_os_planner`) that owns
 cross-day learning, durable knowledge and weekly evolution, and one **per-day

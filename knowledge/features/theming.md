@@ -47,8 +47,14 @@ to choose and commit a complete preference. A losing version changes nothing and
 emits no settings notification. A successful commit notifies with `fromSync`,
 which reloads the theme without enqueuing an echo.
 
+![The sync boundary](diagrams/theming-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Compare"]}
   Pick["Local mode pick"] --> Save["Commit local settings group"]
   Save -->|success| Debounce["Debounce 250 ms"]
   Debounce --> Enqueue["Enqueue committed snapshot"]
@@ -59,6 +65,8 @@ flowchart TD
   Compare -->|wins or identical| Commit["Commit names, mode and stamp"]
   Commit --> Notify["Notify fromSync and reload"]
 ```
+
+</details>
 
 The [sync message model](sync/message-model.md#settings-without-sequence-recovery)
 documents the delivery and retry boundary shared with other preference messages.

@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 964 1252" width="964" height="1252" role="img" aria-labelledby="relationships-18-title relationships-18-desc" data-source-hash="c3b1198b53a29129">
+<title id="relationships-18-title">Reaching a user who has not opened the app (plan v2 phase 8)</title>
+<desc id="relationships-18-desc">Flowchart covering RelationshipAgentPhaseA, eligible?, clearFor(relationshipId), agent transaction:, ScheduledWakeManager.requestCheck, arm(subject, derivation) and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="964" height="1252" rx="10"/>
+<path class="edge" d="M166,64 L166,108" marker-end="url(#ah)"/>
+<path class="edge" d="M146,152 L146,308" marker-end="url(#ah)"/>
+<path class="edge" d="M186,152 L186,276 Q186,284 194,284 L364,284 Q372,284 372,292 L372,321.3" marker-end="url(#ah)"/>
+<path class="edge" d="M337,377.3 L337,396 Q337,404 329,404 L181,404 Q173,404 173,412 L173,428" marker-end="url(#ah)"/>
+<path class="edge" d="M407,377.3 L407,438" marker-end="url(#ah)"/>
+<path class="edge" d="M407,494 L407,548" marker-end="url(#ah)"/>
+<path class="edge" d="M407,608 L407,652" marker-end="url(#ah)"/>
+<path class="edge" d="M373,712 L373,820" marker-end="url(#ah)"/>
+<path class="edge" d="M441,712 L441,788 Q441,796 449,796 L591,796 Q599,796 599,804 L599,852" marker-end="url(#ah)"/>
+<path class="edge" d="M566,896 L566,1136" marker-end="url(#ah)"/>
+<path class="edge" d="M632,896 L632,988 Q632,996 640,996 L683,996 Q691,996 691,1004 L691,1020" marker-end="url(#ah)"/>
+<path class="edge" d="M726,1092 L726,1104 Q726,1112 734,1112 L828,1112 Q836,1112 836,1120 L836,1136" marker-end="url(#ah)"/>
+<path class="edge" d="M656,1092 L656,1104 Q656,1112 648,1112 L646,1112 Q638,1112 638,1120 L638,1136" marker-end="url(#ah)"/>
+<rect class="mask" x="24" y="196" width="116" height="68" rx="3"/><text class="label" x="82" y="209.2" text-anchor="middle">no — unimportant,</text><text class="label" x="82" y="225.2" text-anchor="middle">dormant,</text><text class="label" x="82" y="241.2" text-anchor="middle">archived, deleted,</text><text class="label" x="82" y="257.2" text-anchor="middle">unresolvable</text>
+<rect class="mask" x="193" y="220" width="32" height="20" rx="3"/><text class="label" x="209" y="233.2" text-anchor="middle">yes</text>
+<rect class="mask" x="335" y="756" width="32" height="20" rx="3"/><text class="label" x="351" y="769.2" text-anchor="middle">yes</text>
+<rect class="mask" x="448" y="756" width="24" height="20" rx="3"/><text class="label" x="460" y="769.2" text-anchor="middle">no</text>
+<rect class="mask" x="436" y="956" width="124" height="20" rx="3"/><text class="label" x="498" y="969.2" text-anchor="middle">no — already lapsed</text>
+<rect class="mask" x="639" y="956" width="32" height="20" rx="3"/><text class="label" x="655" y="969.2" text-anchor="middle">yes</text>
+<rect class="node" x="50" y="24" width="232" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="166" y="47.8" text-anchor="middle">RelationshipAgentPhaseA</text>
+<path class="node" d="M126,108 L206,108 L226,130 L206,152 L126,152 L106,130 z"/><text class="name" x="166" y="133.8" text-anchor="middle">eligible?</text>
+<rect class="node" x="48" y="308" width="196" height="76" rx="6"/><text class="name mono" style="font-size:13px" x="146" y="332.3" text-anchor="middle">clearFor</text><text class="name mono" style="font-size:13px" x="146" y="351.3" text-anchor="middle">(relationshipId)</text><text class="sub" x="146" y="368.2" text-anchor="middle">retract every open reminder</text>
+<rect class="node" x="268" y="321.3" width="208" height="56" rx="6"/><text class="name" x="372" y="345.1" text-anchor="middle">agent transaction:</text><text class="sub" x="372" y="362" text-anchor="middle">sweep · register · escalation</text>
+<rect class="node" x="67" y="428" width="212" height="76" rx="6"/><text class="name mono" style="font-size:13px" x="173" y="452.3" text-anchor="middle">ScheduledWakeManager.</text><text class="name mono" style="font-size:13px" x="173" y="471.3" text-anchor="middle">requestCheck</text><text class="sub" x="173" y="488.2" text-anchor="middle">AFTER the commit</text>
+<rect class="node focal" x="303" y="438" width="208" height="56" rx="6"/><text class="name" x="407" y="461.8" text-anchor="middle">arm(subject, derivation)</text><text class="sub" x="407" y="478.7" text-anchor="middle">AFTER the commit</text>
+<rect class="node" x="291" y="548" width="232" height="60" rx="6"/><text class="name" x="407" y="572.3" text-anchor="middle">id = uuid5(kind,</text><text class="name" x="407" y="591.3" text-anchor="middle">relationshipId, dueDayKey)</text>
+<path class="node" d="M325,652 L489,652 L509,682 L489,712 L325,712 L305,682 z"/><text class="name" x="407" y="677.8" text-anchor="middle">row for this episode</text><text class="sub" x="407" y="694.7" text-anchor="middle">already exists?</text>
+<rect class="node" x="271" y="820" width="204" height="92" rx="6"/><text class="name" x="373" y="844.3" text-anchor="middle">no write — the daily tick</text><text class="name" x="373" y="863.3" text-anchor="middle">stays €0,</text><text class="sub" x="373" y="880.2" text-anchor="middle">and a dismissal is never</text><text class="sub" x="373" y="896.2" text-anchor="middle">resurrected</text>
+<path class="node" d="M519,852 L679,852 L699,874 L679,896 L519,896 L499,874 z"/><text class="name" x="599" y="877.8" text-anchor="middle">due day still ahead?</text>
+<rect class="node" x="494" y="1136" width="216" height="92" rx="6"/><text class="name" x="602" y="1160.3" text-anchor="middle">retract superseded</text><text class="name" x="602" y="1179.3" text-anchor="middle">episodes</text><text class="sub" x="602" y="1196.2" text-anchor="middle">(the old due day means nothing</text><text class="sub" x="602" y="1212.2" text-anchor="middle">now)</text>
+<rect class="node" x="587" y="1020" width="208" height="72" rx="6"/><text class="name" x="691" y="1043.8" text-anchor="middle">durable inbox row,</text><text class="sub" x="691" y="1060.7" text-anchor="middle">scheduledFor = due day 09:00</text><text class="sub" x="691" y="1076.7" text-anchor="middle">local</text>
+<rect class="node" x="734" y="1136" width="204" height="60" rx="6"/><text class="name" x="836" y="1160.3" text-anchor="middle">NotificationScheduler →</text><text class="name" x="836" y="1179.3" text-anchor="middle">zonedSchedule</text>
+</svg>

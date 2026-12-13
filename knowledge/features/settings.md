@@ -82,8 +82,14 @@ From those two, the desktop tree-nav and the mobile drill-down are both derived,
 so they cannot disagree about which settings exist, how they are grouped, or
 where a row goes.
 
+![Two declarations, two renderings](diagrams/settings-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Tree"]}
   Tree["buildSettingsTree<br/>what exists, flag-gated"] --> TreeView["Desktop: SettingsDesktopPage<br/>tree column + breadcrumb"]
   Tree --> Hubs["Mobile: root page and branch hubs<br/>(SettingsMobileTreePage)"]
   Registry["settingsRoutes<br/>URL · page · panel · sub-routes"] --> Location["SettingsLocation<br/>mobile page stack + pop targets"]
@@ -93,6 +99,8 @@ flowchart TD
   TreeView --> Host
   Hubs --> Location
 ```
+
+</details>
 
 **Desktop pushes exactly one page.** `SettingsLocation` keeps a single
 `SettingsRootPage` on the stack and publishes the URL — path, captured
@@ -138,13 +146,21 @@ the captured parameters.
    so a stray `…/create` under a node with no create flow falls back to the
    node instead of opening an editor for an entity called "create".
 
+![How a URL becomes a page stack](diagrams/settings-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Node"]}
   URL["/settings/sync/matrix/maintenance"] --> Node["longest node-URL prefix<br/>→ sync/matrix-maintenance"]
   Node --> Path["tree path<br/>[sync, sync/matrix-maintenance]"]
   Path --> Stack["stack<br/>root → Sync hub → Matrix maintenance"]
   Stack --> Pops["popToNamed<br/>hub: /settings<br/>leaf: /settings/sync"]
 ```
+
+</details>
 
 ## Every page names its pop target
 
@@ -185,6 +201,11 @@ A node id must stay one tree segment per level for the same reason:
 `sync/matrix/maintenance` would name a `sync/matrix` parent that does not exist.
 
 # The runtime topology
+
+![The runtime topology](diagrams/settings-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
 
 ```mermaid
 flowchart LR
@@ -242,6 +263,8 @@ flowchart LR
   Advanced --> About["About"]
 ```
 
+</details>
+
 In demo worlds, which have no Matrix stack, Sync collapses into a single inert
 explainer tile (`sync-unavailable`). A project opened from a category
 (`/settings/projects/:projectId`) belongs to no node and hangs off the root.
@@ -269,8 +292,14 @@ one of the node's sub-routes, that detail in the same slot. Detail surfaces are
 the same widgets on both platforms — a page stacked on mobile, the slot's
 content on desktop — so each is declared once.
 
+![The desktop detail pane](diagrams/settings-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Detail"]}
     [*] --> Body
     Body --> Detail: URL opens one of the node's sub-routes
     Detail --> Detail: URL opens a different sub-route or id
@@ -281,6 +310,8 @@ stateDiagram-v2
       mounts a fresh page
     end note
 ```
+
+</details>
 
 A panel body never draws its own title: the breadcrumb above the pane already
 names it. Where a feature page is also a phone page, its `*Body` turns the
@@ -333,8 +364,14 @@ yields its tab specs in, so the list reads top to bottom the way the navigation
 it produces does. Reordering the constant reorders the app's tabs; that is the
 point, not a side effect.
 
+![One flag set, two pages, one rule](diagrams/settings-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Store"]}
   Init["initConfigFlags<br/>(journal_db/config_flags.dart)"] --> Store[("config_flags table")]
   Store --> Sections["SectionsBody<br/>sectionFlags"]
   Store --> Nav["NavService<br/>sectionFlags"]
@@ -346,6 +383,8 @@ flowchart TD
   List --> Persist["PersistenceLogic.setConfigFlag"]
   Persist --> Store
 ```
+
+</details>
 
 Three things keep that honest:
 

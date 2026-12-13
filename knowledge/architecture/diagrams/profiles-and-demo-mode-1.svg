@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 652 664" width="652" height="664" role="img" aria-labelledby="profiles-and-demo-mode-1-title profiles-and-demo-mode-1-desc" data-source-hash="781c27fdb6cf3cf9">
+<title id="profiles-and-demo-mode-1-title">Switching worlds</title>
+<desc id="profiles-and-demo-mode-1-desc">State machine covering RealActive, Seeding, Switching, GuestActive, Switching2.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="652" height="664" rx="10"/>
+<path class="edge" d="M469,472 L469,489.5 Q469,492 466.5,492 L466.5,492 Q464,492 464,494.5 L464,600" marker-end="url(#ah)"/>
+<path class="edge" d="M416,600 L416,580.5 Q416,576 420.5,576 L420.5,576 Q425,576 425,571.5 L425,88 Q425,84 421,84 L421,84 Q417,84 417,80 L417,64" marker-end="url(#ah)"/>
+<path class="edge" d="M394,64 L394,76 Q394,84 386,84 L276,84 Q268,84 268,92 L268,204" marker-end="url(#ah)"/>
+<path class="edge" d="M440,64 L440,600" marker-end="url(#ah)"/>
+<path class="edge" d="M268,244 L268,368" marker-end="url(#ah)"/>
+<path class="edge" d="M268,408 L268,516" marker-end="url(#ah)"/>
+<path class="edge" d="M268,556 L268,568 Q268,576 276,576 L384,576 Q392,576 392,584 L392,600" marker-end="url(#ah)"/>
+<path class="edge focal" d="M204,381.3 L192.7,381.3 Q186,381.3 186,388 L186,388 Q186,394.7 192.7,394.7 L204,394.7" marker-end="url(#ahf)"/>
+<rect class="mask" x="471" y="526" width="156" height="20" rx="3"/><text class="label" x="549" y="539.2" text-anchor="middle">cold boot (marker = real)</text>
+<rect class="mask" x="283" y="288" width="136" height="36" rx="3"/><text class="label mono" style="font-size:11px" x="351" y="301.2" text-anchor="middle">DemoWorldCreator.</text><text class="label mono" style="font-size:11px" x="351" y="317.2" text-anchor="middle">createAndActivate</text>
+<rect class="mask" x="134" y="108" width="128" height="52" rx="3"/><text class="label" x="198" y="121.2" text-anchor="middle">world populated via</text><text class="label" x="198" y="137.2" text-anchor="middle">WorldHandle,</text><text class="label" x="198" y="153.2" text-anchor="middle">marker → guest</text>
+<rect class="mask" x="447" y="288" width="144" height="36" rx="3"/><text class="label" x="519" y="301.2" text-anchor="middle">seed failed → guest dir</text><text class="label" x="519" y="317.2" text-anchor="middle">removed</text>
+<rect class="mask" x="114" y="288" width="148" height="36" rx="3"/><text class="label" x="188" y="301.2" text-anchor="middle">teardown + bootstrap +</text><text class="label" x="188" y="317.2" text-anchor="middle">new scope generation</text>
+<rect class="mask" x="146" y="452" width="116" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="204" y="465.2" text-anchor="middle">switchTo(real)</text>
+<rect class="mask" x="24" y="370" width="156" height="36" rx="3"/><text class="label" x="102" y="383.2" text-anchor="middle">app restart (marker read</text><text class="label" x="102" y="399.2" text-anchor="middle">at boot)</text>
+<circle class="dot" cx="469" cy="464" r="7"/>
+<rect class="node" x="368" y="600" width="120" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="428" y="623.8" text-anchor="middle">RealActive</text>
+<rect class="node" x="371" y="24" width="92" height="40" rx="6"/><text class="name" x="417" y="47.8" text-anchor="middle">Seeding</text>
+<rect class="node" x="214" y="204" width="108" height="40" rx="6"/><text class="name" x="268" y="227.8" text-anchor="middle">Switching</text>
+<rect class="node focal" x="204" y="368" width="128" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="268" y="391.8" text-anchor="middle">GuestActive</text>
+<rect class="node" x="210" y="516" width="116" height="40" rx="6"/><text class="name" x="268" y="539.8" text-anchor="middle">Switching2</text>
+</svg>

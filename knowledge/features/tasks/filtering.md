@@ -40,8 +40,14 @@ sources:
 
 # The query stack is shared
 
+![The query stack is shared](diagrams/filtering-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["PageCtl"]}
   Route["/tasks"] --> Root["TasksRootPage"]
   Root --> Redesign["TasksTabPage"]
   Redesign --> PageCtl["JournalPageController(showTasks: true)"]
@@ -49,6 +55,8 @@ flowchart TD
   PageCtl --> Filters["Task filter model + persistence"]
   PageCtl --> Search["Search (words, then meaning) / sort"]
 ```
+
+</details>
 
 `TasksTabPage` owns **no** pagination, query execution or filter semantics — it
 transforms the already-loaded visible slice into section presentation metadata,
@@ -134,8 +142,14 @@ is `[start, end]` of today and Overdue ends one microsecond before it;
 `getOpenTaskIdsForDueFilter` picks one window of it for the list. **The two windows are
 disjoint**; an overdue task never appears in, or counts toward, Due today.
 
+![Due-date smart views](diagrams/filtering-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Ids"]}
   Ids["getOpenTaskIdsByDueWindow<br/>(both small id sets, one read)"]
   Ids --> Runner["JournalQueryRunner<br/>∩ full-text ids → ids restriction"]
   Ids --> Repo["SavedTaskFilterCountRepository<br/>one id list per filter ∩ both windows"]
@@ -146,6 +160,8 @@ flowchart LR
   Day --> Urgency
   Day -->|active view only| Refresh["TasksTabPage → refreshQuery"]
 ```
+
+</details>
 
 The due set rides the **same `ids` restriction full-text search uses**, so it
 composes with every other clause and both sort paths without new SQL; an empty
@@ -167,8 +183,14 @@ view is the live filter with that view's clause swapped in, **the pill counts
 exactly what tapping it lists**, and the other view stays countable while one is
 active.
 
+![Due-date smart views](diagrams/filtering-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Active"]}
   [*] --> Hidden
   Hidden --> Shown: count > 0
   Shown --> Hidden: count drops to 0
@@ -177,6 +199,8 @@ stateDiagram-v2
   Active --> Hidden: tap (clause lifted), count 0
   Active --> Active: count drops to 0 (stays, shows 0)
 ```
+
+</details>
 
 - **Absent when empty.** A view with nothing in it is not rendered; with
   neither, the strip takes no space. The exception is the **active** view, which
@@ -318,8 +342,14 @@ marked overdue).
 
 ## The save flow
 
+![The save flow](diagrams/filtering-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Choice"]}
   [*] --> Overview
   Overview --> Name: Save filter…<br/>(ad-hoc draft)
   Overview --> Choice: Save filter…<br/>(existing saved filter)
@@ -335,6 +365,8 @@ stateDiagram-v2
   Creating --> Name: persistence fails<br/>show inline retry
 ```
 
+</details>
+
 **Save is another page in the existing Wolt route** — never an anchored popup or
 second modal. An ad-hoc draft moves directly to a focused name page; a draft
 opened from an existing saved filter first presents two explicit operations:
@@ -346,8 +378,14 @@ Failures remain inline on the current page for retry.
 
 ## Surfaces
 
+![Surfaces](diagrams/filtering-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["State"]}
   State[SavedTaskFiltersController<br/>ordered saved filters]
   PinnedOnly[SavedTaskFiltersPinnedOnlyController<br/>per-device switch]
   Shown[shownSavedTaskFiltersProvider<br/>all, or pinned only]
@@ -369,6 +407,8 @@ flowchart LR
   Sheet -->|pin toggle| State
   Sheet -->|Pinned only switch| PinnedOnly
 ```
+
+</details>
 
 - **`SidebarSavedTaskFilters`** renders `All tasks` plus the first five saved
   filters in persisted order, each with a live trailing count and, when the
@@ -459,8 +499,14 @@ reflowing the rows being read — which is why they paint the page's own opaque
 plane. The sliver takes its extent from its child, which a `SliverAppBar`
 cannot: the lanes wrap and come and go with the filter state.
 
+![The header floats, the search waits behind its glyph on a phone](diagrams/filtering-6.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TB
+  %% draw: {"focal":["Lanes"]}
   Title["TabSectionTitleRow — static, above the scroll view"]
   subgraph Scroll[CustomScrollView]
     Lanes["SliverFloatingHeader — saved-filter rail, Filters chip + due views, clause chips"]
@@ -473,6 +519,8 @@ flowchart TB
   Title -- phone: search glyph focuses --> Search
   Scroll -. scrolls under .-> Search
 ```
+
+</details>
 
 The seat hairline is a `PinnedHeaderSliver` placed *after* the lanes. A pinned
 sliver paints at the overlap its predecessor leaves, so the line rides the
@@ -492,6 +540,11 @@ has focus the glass variant of `DesignSystemSearch` draws an accent edge
 (`interactive.enabled`) instead of its hairline — a translucent field has no
 fill step to show focus. On a phone it shows on one rule:
 
+![The header floats, the search waits behind its glyph on a phone](diagrams/filtering-7.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
     [*] --> Hidden
@@ -500,6 +553,8 @@ stateDiagram-v2
     Shown --> Shown: focus lost while a query is typed
     Hidden --> Shown: a query arrives without focus (restored state, Recents)
 ```
+
+</details>
 
 That is `searchFocusNode.hasFocus || state.match.isNotEmpty` (on desktop
 `isDesktopLayout` makes it constantly true), read in the page's build — no
@@ -534,8 +589,14 @@ header means *active narrowing*.
 
 The task-list page contributes commands **only while its pane owns focus**:
 
+![The header floats, the search waits behind its glyph on a phone](diagrams/filtering-8.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Scope"]}
   Focus[Task list focus] --> Scope[Tasks AppCommandScope]
   Scope --> Search[Primary+F]
   Scope --> Refresh[Primary+R]
@@ -546,6 +607,8 @@ flowchart LR
   Create --> Callback[TasksTabCreateTaskCallback]
   Expand --> Detail[ListDetailFocusTraversal detail region]
 ```
+
+</details>
 
 | Binding | Action |
 |---------|--------|

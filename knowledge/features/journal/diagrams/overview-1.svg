@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 868 812" width="868" height="812" role="img" aria-labelledby="overview-1-title overview-1-desc" data-source-hash="ebefdfef1c545660">
+<title id="overview-1-title">Two controller centers</title>
+<desc id="overview-1-desc">Flowchart covering JournalDb, JournalRepository, JournalPageController, Fts5Db, SettingsDb, PersistenceLogic and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="868" height="812" rx="10"/>
+<path class="edge" d="M244,309 L312,309 Q320,309 320,317 L320,401 Q320,409 328,409 L368,409" marker-end="url(#ah)"/>
+<path class="edge" d="M244,295 L256,295 Q264,295 264,287 L264,258 Q264,250 272,250 L368,250" marker-end="url(#ah)"/>
+<path class="edge" d="M244,44 L284,44 Q292,44 292,52 L292,186 Q292,194 300,194 L368,194" marker-end="url(#ah)"/>
+<path class="edge" d="M244,108 L270,108 Q278,108 278,116 L278,200 Q278,208 286,208 L368,208" marker-end="url(#ah)"/>
+<path class="edge" d="M244,431 L316,431 Q320,431 320,427 L320,427 Q320,423 324,423 L368,423" marker-end="url(#ah)"/>
+<path class="edge" d="M244,445 L256,445 Q264,445 264,453 L264,482 Q264,490 272,490 L368,490" marker-end="url(#ah)"/>
+<path class="edge" d="M244,377 L298,377 Q306,377 306,385 L306,468 Q306,476 314,476 L368,476" marker-end="url(#ah)"/>
+<path class="edge" d="M244,363 L270,363 Q278,363 278,355 L278,272 Q278,264 286,264 L368,264" marker-end="url(#ah)"/>
+<path class="edge" d="M244,504 L368,504" marker-end="url(#ah)"/>
+<path class="edge" d="M244,636 L298,636 Q306,636 306,628 L306,526 Q306,518 314,518 L368,518" marker-end="url(#ah)"/>
+<path class="edge" d="M244,172 L256,172 Q264,172 264,180 L264,214 Q264,222 272,222 L368,222" marker-end="url(#ah)"/>
+<path class="edge" d="M244,236 L368,236" marker-end="url(#ah)"/>
+<path class="edge" d="M244,694 L312,694 Q320,694 320,686 L320,540 Q320,532 328,532 L368,532" marker-end="url(#ah)"/>
+<path class="edge" d="M244,738 L256,738 Q264,738 264,746 L264,758 Q264,766 272,766 L370,766" marker-end="url(#ah)"/>
+<path class="edge" d="M590,766 L636,766" marker-end="url(#ah)"/>
+<path class="edge" d="M244,709 L326,709 Q334,709 334,701 L334,636 Q334,628 342,628 L368,628" marker-end="url(#ah)"/>
+<path class="edge" d="M244,563 L284,563 Q292,563 292,555 L292,286 Q292,278 300,278 L368,278" marker-end="url(#ah)"/>
+<path class="edge" d="M244,577 L636,577" marker-end="url(#ah)"/>
+<path class="edge" d="M244,723 L340,723 Q348,723 348,715 L348,710 Q348,702 356,702 L404,702" marker-end="url(#ah)"/>
+<path class="edge" d="M556,702 L604,702 Q612,702 612,694 L612,605 Q612,597 620,597 L636,597" marker-end="url(#ah)"/>
+<rect class="node" x="132" y="280" width="112" height="44" rx="6"/><text class="name mono" style="font-size:13px" x="188" y="305.8" text-anchor="middle">JournalDb</text>
+<rect class="node" x="368" y="394" width="180" height="44" rx="6"/><text class="name mono" style="font-size:13px" x="458" y="419.8" text-anchor="middle">JournalRepository</text>
+<rect class="node" x="368" y="180" width="212" height="112" rx="6"/><text class="name mono" style="font-size:13px" x="474" y="239.8" text-anchor="middle">JournalPageController</text>
+<rect class="node" x="156" y="24" width="88" height="40" rx="6"/><text class="name" x="200" y="47.8" text-anchor="middle">Fts5Db</text>
+<rect class="node" x="124" y="88" width="120" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="184" y="111.8" text-anchor="middle">SettingsDb</text>
+<rect class="node" x="72" y="416" width="172" height="44" rx="6"/><text class="name mono" style="font-size:13px" x="158" y="441.8" text-anchor="middle">PersistenceLogic</text>
+<rect class="node focal" x="368" y="462" width="164" height="84" rx="6"/><text class="name mono" style="font-size:13px" x="450" y="507.8" text-anchor="middle">EntryController</text>
+<rect class="node" x="48" y="348" width="196" height="44" rx="6"/><text class="name mono" style="font-size:13px" x="146" y="373.8" text-anchor="middle">UpdateNotifications</text>
+<rect class="node" x="56" y="484" width="188" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="150" y="507.8" text-anchor="middle">EditorStateService</text>
+<rect class="node" x="116" y="616" width="128" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="180" y="639.8" text-anchor="middle">TimeService</text>
+<rect class="node" x="40" y="152" width="204" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="142" y="175.8" text-anchor="middle">EntitiesCacheService</text>
+<rect class="node" x="24" y="216" width="220" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="134" y="239.8" text-anchor="middle">VectorSearchRepository</text>
+<rect class="node" x="72" y="680" width="172" height="72" rx="6"/><text class="name mono" style="font-size:13px" x="158" y="719.8" text-anchor="middle">EntryDetailsPage</text>
+<rect class="node" x="370" y="746" width="220" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="480" y="769.8" text-anchor="middle">JournalFocusController</text>
+<rect class="node" x="636" y="746" width="204" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="738" y="769.8" text-anchor="middle">HighlightScrollMixin</text>
+<rect class="node" x="368" y="598" width="224" height="60" rx="6"/><text class="name" x="480" y="622.3" text-anchor="middle">LinkedEntriesWidget /</text><text class="name" x="480" y="641.3" text-anchor="middle">LinkedFromEntriesWidget</text>
+<rect class="node" x="48" y="548" width="196" height="44" rx="6"/><text class="name mono" style="font-size:13px" x="146" y="573.8" text-anchor="middle">InfiniteJournalPage</text>
+<rect class="node" x="636" y="557" width="208" height="60" rx="6"/><text class="name" x="740" y="581.3" text-anchor="middle">CreateEntryModal / FAB</text><text class="name" x="740" y="600.3" text-anchor="middle">flows</text>
+<rect class="node" x="404" y="682" width="152" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="480" y="705.8" text-anchor="middle">EntryActionBar</text>
+</svg>

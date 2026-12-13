@@ -48,8 +48,14 @@ sources:
 
 # One pipeline, no UI in it
 
+![One pipeline, no UI in it](diagrams/system_health-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Digest"]}
   Page["SystemHealthBody"] --> Ctrl["SystemHealthController.run()"]
   Ctrl -->|"flags → domains, slow queries<br/>default profile → model"| Req["SystemHealthRequest"]
   Req --> Analyzer["SystemHealthAnalyzer.analyze()"]
@@ -62,6 +68,8 @@ flowchart LR
   Render --> Report["SystemHealthReport"]
   Report --> Page
 ```
+
+</details>
 
 `SystemHealthAnalyzer` takes a request and returns a report; it knows nothing
 about widgets, Riverpod or `getIt`. The controller is the only place the
@@ -197,8 +205,14 @@ and the full report — summary plus digest inside a `<details>` block. The page
 shows the summary and toggles the digest; the clipboard always gets the full
 text.
 
+![The report and its fallbacks](diagrams/system_health-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["model"]}
   [*] --> noModel: request.model == null
   [*] --> nothingToAnalyse: no issues and no slow queries
   [*] --> model: writer returned text
@@ -208,6 +222,8 @@ stateDiagram-v2
   inferenceFailed --> [*]
   nothingToAnalyse --> [*]
 ```
+
+</details>
 
 Every outcome still renders the digest. A failed model call is described in
 the report with the *redacted* error text, and the run itself is not a failure

@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1536 980" width="1536" height="980" role="img" aria-labelledby="navigation-1-title navigation-1-desc" data-source-hash="994a1e79dec3c84f">
+<title id="navigation-1-title">One stack per tab</title>
+<desc id="navigation-1-desc">Flowchart covering MyBeamerApp — root BeamerDelegate, AppScreen, IndexedStack (one child per enabled destination), Beamer(tasksDelegate), Beamer(calendarDelegate), Beamer(projectsDelegate) and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="1536" height="980" rx="10"/>
+<path class="edge" d="M208,424 L252,424" marker-end="url(#ah)"/>
+<path class="edge" d="M364,417 L408,417" marker-end="url(#ah)"/>
+<path class="edge" d="M620,353 L632,353 Q640,353 640,345 L640,52 Q640,44 648,44 L716,44" marker-end="url(#ah)"/>
+<path class="edge" d="M620,367 L646,367 Q654,367 654,359 L654,126 Q654,118 662,118 L716,118" marker-end="url(#ah)"/>
+<path class="edge" d="M620,382 L660,382 Q668,382 668,374 L668,210 Q668,202 676,202 L716,202" marker-end="url(#ah)"/>
+<path class="edge" d="M620,396 L674,396 Q682,396 682,388 L682,284 Q682,276 690,276 L716,276" marker-end="url(#ah)"/>
+<path class="edge" d="M620,410 L688,410 Q696,410 696,402 L696,358 Q696,350 704,350 L716,350" marker-end="url(#ah)"/>
+<path class="edge" d="M620,424 L716,424" marker-end="url(#ah)"/>
+<path class="edge" d="M620,438 L674,438 Q682,438 682,446 L682,490 Q682,498 690,498 L716,498" marker-end="url(#ah)"/>
+<path class="edge" d="M620,452 L660,452 Q668,452 668,460 L668,564 Q668,572 676,572 L716,572" marker-end="url(#ah)"/>
+<path class="edge" d="M620,467 L646,467 Q654,467 654,475 L654,628 Q654,636 662,636 L716,636" marker-end="url(#ah)"/>
+<path class="edge" d="M620,481 L632,481 Q640,481 640,489 L640,702 Q640,710 648,710 L716,710" marker-end="url(#ah)"/>
+<path class="edge" d="M364,431 L376,431 Q384,431 384,439 L384,798 Q384,806 392,806 L459,806" marker-end="url(#ah)"/>
+<path class="edge" d="M603,792 L632,792 Q640,792 640,784 L640,772 Q640,764 648,764 L960,764 Q968,764 968,756 L968,740 Q968,732 976,732 L992,732" marker-end="url(#ah)"/>
+<path class="edge" d="M603,806 L992,806" marker-end="url(#ah)"/>
+<path class="edge" d="M603,820 L632,820 Q640,820 640,828 L640,900 Q640,908 648,908 L992,908" marker-end="url(#ah)"/>
+<path class="edge" d="M1220,908 L1264,908" marker-end="url(#ah)"/>
+<rect class="mask" x="802" y="771" width="60" height="20" rx="3"/><text class="label" x="832" y="784.2" text-anchor="middle">desktop</text>
+<rect class="mask" x="802" y="813" width="60" height="20" rx="3"/><text class="label" x="832" y="826.2" text-anchor="middle">desktop</text>
+<rect class="mask" x="806" y="915" width="52" height="20" rx="3"/><text class="label" x="832" y="928.2" text-anchor="middle">mobile</text>
+<rect class="node" x="24" y="394" width="184" height="60" rx="6"/><text class="name" x="116" y="418.3" text-anchor="middle">MyBeamerApp — root</text><text class="name" x="116" y="437.3" text-anchor="middle">BeamerDelegate</text>
+<rect class="node" x="252" y="402" width="112" height="44" rx="6"/><text class="name mono" style="font-size:13px" x="308" y="427.8" text-anchor="middle">AppScreen</text>
+<rect class="node focal" x="408" y="339" width="212" height="156" rx="6"/><text class="name" x="514" y="411.3" text-anchor="middle">IndexedStack (one child</text><text class="name" x="514" y="430.3" text-anchor="middle">per enabled destination)</text>
+<rect class="node" x="716" y="24" width="212" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="822" y="47.8" text-anchor="middle">Beamer(tasksDelegate)</text>
+<rect class="node" x="716" y="88" width="188" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="810" y="112.3" text-anchor="middle">Beamer</text><text class="name mono" style="font-size:13px" x="810" y="131.3" text-anchor="middle">(calendarDelegate)</text>
+<rect class="node" x="716" y="172" width="188" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="810" y="196.3" text-anchor="middle">Beamer</text><text class="name mono" style="font-size:13px" x="810" y="215.3" text-anchor="middle">(projectsDelegate)</text>
+<rect class="node" x="716" y="256" width="220" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="826" y="279.8" text-anchor="middle">Beamer(habitsDelegate)</text>
+<rect class="node" x="716" y="320" width="204" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="818" y="344.3" text-anchor="middle">Beamer</text><text class="name mono" style="font-size:13px" x="818" y="363.3" text-anchor="middle">(dashboardsDelegate)</text>
+<rect class="node" x="716" y="404" width="212" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="822" y="427.8" text-anchor="middle">Beamer(goalsDelegate)</text>
+<rect class="node" x="716" y="468" width="232" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="832" y="492.3" text-anchor="middle">Beamer</text><text class="name mono" style="font-size:13px" x="832" y="511.3" text-anchor="middle">(relationshipsDelegate)</text>
+<rect class="node" x="716" y="552" width="232" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="832" y="575.8" text-anchor="middle">Beamer(journalDelegate)</text>
+<rect class="node" x="716" y="616" width="220" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="826" y="639.8" text-anchor="middle">Beamer(eventsDelegate)</text>
+<rect class="node" x="716" y="680" width="188" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="810" y="704.3" text-anchor="middle">Beamer</text><text class="name mono" style="font-size:13px" x="810" y="723.3" text-anchor="middle">(settingsDelegate)</text>
+<path class="node" d="M479,778 L583,778 L603,806 L583,834 L479,834 L459,806 z"/><text class="name" x="531" y="809.8" text-anchor="middle">Form factor</text>
+<rect class="node" x="992" y="712" width="152" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="1068" y="735.8" text-anchor="middle">DesktopSidebar</text>
+<rect class="node" x="992" y="776" width="204" height="60" rx="6"/><text class="name" x="1094" y="800.3" text-anchor="middle">DayViewSidePanel</text><text class="name" x="1094" y="819.3" text-anchor="middle">(right-docked day view)</text>
+<rect class="node" x="992" y="860" width="228" height="96" rx="6"/><text class="name" x="1106" y="883.3" text-anchor="middle">MobileNavigationLauncher:</text><text class="name" x="1106" y="902.3" text-anchor="middle">menu button</text><text class="name" x="1106" y="921.3" text-anchor="middle">bottom-leading (+ page</text><text class="name" x="1106" y="940.3" text-anchor="middle">action bottom-trailing)</text>
+<rect class="node" x="1264" y="868" width="248" height="80" rx="6"/><text class="name" x="1388" y="892.8" text-anchor="middle">MobileNavigationDrawerHost:</text><text class="name" x="1388" y="911.8" text-anchor="middle">DesktopSidebar in a</text><text class="name" x="1388" y="930.8" text-anchor="middle">slide-over, plus Recents</text>
+</svg>

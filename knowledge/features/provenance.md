@@ -88,8 +88,14 @@ the same way.
 
 # The envelope
 
+![The envelope](diagrams/provenance-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["SIG"]}
   E[Envelope, unsigned] -->|toSigningJson + canonical JSON| S[signing bytes]
   S -->|frame: envelope-signature tag| F[framed]
   F -->|Ed25519 sign, device key| SIG[signature]
@@ -99,6 +105,8 @@ flowchart LR
   B -->|SHA-256, envelope tag| H[envelope hash]
   H -.->|prev of the next envelope| E2[next envelope]
 ```
+
+</details>
 
 `Envelope` holds the v1 fields: `version`, `kind`, `device_id`, `seq`, `prev`,
 `causal_refs`, `vector_clock`, `author`, `claimed_time`, `content_commitment`,

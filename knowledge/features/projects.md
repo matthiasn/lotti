@@ -42,8 +42,14 @@ update-driven reports instead of just acting as a nicer folder.
 no top-level tab, no category projects section and no task project chip. Routes
 may still exist, but the normal ways in are hidden.
 
+![projects](diagrams/projects-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Repo"]}
   ProjectEntry["ProjectEntry"] --> Repo["ProjectRepository"]
   Repo --> Journal["JournalDb + PersistenceLogic"]
   Repo --> Links["EntryLink.project"]
@@ -55,6 +61,8 @@ flowchart TD
 
   Agent["Project agent"] --> Health["projectHealthMetricsProvider"]
 ```
+
+</details>
 
 # The data model
 
@@ -114,8 +122,14 @@ task appeared in the other project, filing it under that project did nothing,
 and a move lost to a link stamped later by a device whose clock ran ahead.
 `specs/tla/TaskLinkGraph.tla` (`TaskLinkGraphProjects`) found all three.
 
+![One project per task, across devices](diagrams/projects-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["TwoLive"]}
   [*] --> Unfiled
   Unfiled --> Filed: linkTaskToProject
   Filed --> Filed: move (retires every other live link)
@@ -128,6 +142,8 @@ stateDiagram-v2
     the later updatedAt, then the greater id
   end note
 ```
+
+</details>
 
 ## Membership is scoped to category and privacy
 
@@ -155,8 +171,14 @@ the category writes. A move the app died in before the unlink is finished at
 the next start (`EntryCategoryMove.replay`), so a crash does not leave the task
 in one category and its project in another (ADR 0122).
 
+![Membership is scoped to category and privacy](diagrams/projects-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Linked"]}
   [*] --> Unlinked
   Unlinked --> Linked: linkTaskToProject (same category and privacy)
   Linked --> Linked: task category re-picked unchanged
@@ -166,6 +188,8 @@ stateDiagram-v2
     Membership always resolves to one category
   end note
 ```
+
+</details>
 
 The comparison is against **the project's** category, not the task's previous
 one — re-picking the category the task is already in leaves the two in
@@ -230,6 +254,11 @@ autoDispose family, so a task list mounts one lookup per visible row. Instead of
 N single-task queries, concurrent callers in the same microtask merge into **one
 wave**:
 
+![Two hot reads are shaped for bursts](diagrams/projects-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant Rows as "N task rows (projectForTaskProvider)"
@@ -242,6 +271,8 @@ sequenceDiagram
   Wave->>DB: getJournalEntitiesForIdsUnordered({distinct project ids})
   Wave-->>Rows: each caller resolves its project from the map
 ```
+
+</details>
 
 **`watchProjectsOverview` debounces refetches.** `UpdateNotifications` already
 coalesces sync bursts (~1 s) and local edits (100 ms); the repository adds a
@@ -404,8 +435,14 @@ attempts every retired identity even if one restore fails, then restores active
 subscriptions. The detail keeps the last resolved identity during provider
 reloads; route disposal cannot interrupt the service operation.
 
+![The overview is grouped DTOs](diagrams/projects-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Deleted"]}
   [*] --> ResolvingAgents
   ResolvingAgents --> RetiringAgents: lookup succeeds
   ResolvingAgents --> Failed: lookup fails
@@ -418,19 +455,29 @@ stateDiagram-v2
   Failed --> [*]
 ```
 
+</details>
+
 Task creation and deletion
 each hold the shared detail mutation lock through completion, preventing
 overlapping edits, task creation, or deletion.
 
 # Health is agent-authored
 
+![Health is agent-authored](diagrams/projects-6.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Report"]}
   Report["Latest project-agent report"] --> Metrics["projectHealthMetricsFromReport"]
   Metrics --> HealthProv["projectHealthMetricsProvider"]
   Recos["projectNextStepsProvider"] --> UI
   HealthProv --> UI["Unified project-agent summary card"]
 ```
+
+</details>
 
 The detail pages pull project entity data, linked tasks, the latest project-agent
 report, parsed health metrics from it, scheduled wake state, active
@@ -560,8 +607,14 @@ cannot race the sweep. A creation the service reports as consumed
 the row with the service's message and no Retry. A refused Undo leaves the
 row, its undo window and its task link exactly as they were.
 
+![Health is agent-authored](diagrams/projects-7.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["added"]}
   [*] --> pending
   pending --> busy: Add task / Retry
   busy --> added: task created
@@ -574,6 +627,8 @@ stateDiagram-v2
   dismissed --> pending: Undo (from the history)
   done --> pending: Undo
 ```
+
+</details>
 
 The band collapses to `ProjectNextStepsSummary` — one line with the tally and
 when the agent last looked, over the same history disclosure — in two cases:
@@ -720,8 +775,14 @@ Project agents are stale and non-waking by default. They have no recurring
 daily schedule; meaningful project activity, agent-assigned work, or an
 explicit request creates one-shot work instead.
 
+![When the project agent actually wakes](diagrams/projects-8.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["FullRun"]}
   Activity["Meaningful project or linked-task activity"] --> Pending["Persist pending work"]
   Pending --> Deferred["Persist one-shot wake deadline"]
 
@@ -740,6 +801,8 @@ flowchart TD
   Persist --> Clear["Clear consumed work and deadlines"]
   Clear --> Stale["Stale / non-waking"]
 ```
+
+</details>
 
 The project detail read model exposes the active one-shot wake deadline beside
 the agent report. Legacy recurring rows are retired by the agent subsystem and

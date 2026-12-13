@@ -1,0 +1,175 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1344 2208" width="1344" height="2208" role="img" aria-labelledby="profile-resolution-1-title profile-resolution-1-desc" data-source-hash="9726537a0e0a7f17">
+<title id="profile-resolution-1-title">Entry points</title>
+<desc id="profile-resolution-1-desc">Flowchart covering triggerSkillProvider, Task id: caller, entry itself if a Task, else link graph, linkedTaskId != null?, resolveForSubject(taskId), ResolvedProfile or null, Generating skill on a task, with no profile that can run it? and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="1344" height="2208" rx="10"/>
+<path class="edge" d="M519,64 L519,108" marker-end="url(#ah)"/>
+<path class="edge" d="M519,168 L519,212" marker-end="url(#ah)"/>
+<path class="edge" d="M484,256 L484,364" marker-end="url(#ah)"/>
+<path class="edge" d="M644,1416 L644,1460" marker-end="url(#ah)"/>
+<path class="edge" d="M644,1544 L644,1856" marker-end="url(#ah)"/>
+<path class="edge" d="M644,1896 L644,1922 Q644,1930 652,1930 L985,1930 Q993,1930 993,1938 L993,1950" marker-end="url(#ah)"/>
+<path class="edge" d="M554,256 L554,268 Q554,276 562,276 L672,276 Q680,276 680,284 L680,800 Q680,808 688,808 L790,808 Q798,808 798,816 L798,832" marker-end="url(#ah)"/>
+<path class="edge" d="M771,876 L771,1136 Q771,1144 763,1144 L680,1144 Q672,1144 672,1152 L672,1221 Q672,1224 669,1224 L669,1224 Q666,1224 666,1227 L666,1322.5 Q666,1328 671.5,1328 L671.5,1328 Q677,1328 677,1333.5 L677,1376" marker-end="url(#ah)"/>
+<path class="edge" d="M825,876 L825,1012 Q825,1020 833,1020 L1060,1020 Q1068,1020 1068,1028 L1068,1072.8" marker-end="url(#ah)"/>
+<path class="edge" d="M1001,1116.8 L1001,1136 Q1001,1144 993,1144 L879,1144 Q871,1144 871,1152 L871,1248" marker-end="url(#ah)"/>
+<path class="edge" d="M1046,1116.8 L1046,1136 Q1046,1144 1054,1144 L1067,1144 Q1075,1144 1075,1152 L1075,1334 Q1075,1342 1067,1342 L734,1342 Q726,1342 726,1350 L726,1376" marker-end="url(#ah)"/>
+<path class="edge" d="M1090,1116.8 L1090,1348 Q1090,1356 1082,1356 L759,1356 Q751,1356 751,1364 L751,1376" marker-end="url(#ah)"/>
+<path class="edge" d="M1135,1116.8 L1135,1136 Q1135,1144 1143,1144 L1257,1144 Q1265,1144 1265,1152 L1265,2122" marker-end="url(#ah)"/>
+<path class="edge" d="M484,424 L484,468" marker-end="url(#ah)"/>
+<path class="edge" d="M421,532 L421,544 Q421,552 413,552 L332,552 Q324,552 324,560 L324,640" marker-end="url(#ah)"/>
+<path class="edge" d="M547,532 L547,544 Q547,552 555,552 L651,552 Q659,552 659,560 L659,1012 Q659,1020 651,1020 L615,1020 Q607,1020 607,1028 L607,1044" marker-end="url(#ah)"/>
+<path class="edge" d="M573,1124 L573,1248" marker-end="url(#ah)"/>
+<path class="edge" d="M641,1124 L641,1139 Q641,1144 646,1144 L646,1144 Q651,1144 651,1149 L651,1327 Q651,1328 652,1328 L652,1328 Q653,1328 653,1329 L653,1376" marker-end="url(#ah)"/>
+<path class="edge" d="M484,532 L484,1216 Q484,1224 492,1224 L507,1224 Q515,1224 515,1232 L515,1248" marker-end="url(#ah)"/>
+<path class="edge" d="M324,700 L324,744" marker-end="url(#ah)"/>
+<path class="edge" d="M288,788 L288,800 Q288,808 280,808 L136,808 Q128,808 128,816 L128,920" marker-end="url(#ah)"/>
+<path class="edge" d="M360,788 L360,920" marker-end="url(#ah)"/>
+<path class="edge" d="M128,1000 L128,1012 Q128,1020 136,1020 L263,1020 Q271,1020 271,1028 L271,1062" marker-end="url(#ah)"/>
+<path class="edge" d="M360,1000 L360,1014.5 Q360,1020 354.5,1020 L354.5,1020 Q349,1020 349,1025.5 L349,1062" marker-end="url(#ah)"/>
+<path class="edge" d="M349,1106 L349,1216 Q349,1224 357,1224 L449,1224 Q457,1224 457,1232 L457,1248" marker-end="url(#ah)"/>
+<path class="edge" d="M271,1106 L271,1248" marker-end="url(#ah)"/>
+<path class="edge" d="M271,1308 L271,1334 Q271,1342 279,1342 L596,1342 Q604,1342 604,1350 L604,1376" marker-end="url(#ah)"/>
+<path class="edge" d="M515,1308 L515,1320 Q515,1328 523,1328 L620,1328 Q628,1328 628,1336 L628,1376" marker-end="url(#ah)"/>
+<path class="edge" d="M871,1308 L871,1320 Q871,1328 863,1328 L710,1328 Q702,1328 702,1336 L702,1376" marker-end="url(#ah)"/>
+<path class="edge" d="M710,1416 L710,1428 Q710,1436 718,1436 L900,1436 Q908,1436 908,1444 L908,1473.3" marker-end="url(#ah)"/>
+<path class="edge" d="M870,1537.3 L870,1556 Q870,1564 862,1564 L831,1564 Q823,1564 823,1572 L823,1652" marker-end="url(#ah)"/>
+<path class="edge" d="M946,1537.3 L946,1620 Q946,1628 954,1628 L1115,1628 Q1123,1628 1123,1636 L1123,1673.3" marker-end="url(#ah)"/>
+<path class="edge" d="M1082,1737.3 L1082,1856" marker-end="url(#ah)"/>
+<path class="edge" d="M1164,1737.3 L1164,1760 Q1164,1768 1172,1768 L1210,1768 Q1218,1768 1218,1776 L1218,1908 Q1218,1916 1210,1916 L1135,1916 Q1127,1916 1127,1924 L1127,1950" marker-end="url(#ah)"/>
+<path class="edge" d="M823,1748 L823,1760 Q823,1768 831,1768 L937,1768 Q945,1768 945,1776 L945,1908 Q945,1916 953,1916 L1030,1916 Q1038,1916 1038,1924 L1038,1950" marker-end="url(#ah)"/>
+<path class="edge" d="M1082,1896 L1082,1950" marker-end="url(#ah)"/>
+<path class="edge" d="M1023,2014 L1023,2122" marker-end="url(#ah)"/>
+<path class="edge" d="M1097,2014 L1097,2090 Q1097,2098 1105,2098 L1203,2098 Q1211,2098 1211,2106 L1211,2122" marker-end="url(#ah)"/>
+<rect class="mask" x="446" y="300" width="32" height="20" rx="3"/><text class="label" x="462" y="313.2" text-anchor="middle">yes</text>
+<rect class="mask" x="502" y="1682" width="136" height="36" rx="3"/><text class="label" x="570" y="1695.2" text-anchor="middle">yes, and the Settings</text><text class="label" x="570" y="1711.2" text-anchor="middle">default can</text>
+<rect class="mask" x="687" y="490" width="24" height="20" rx="3"/><text class="label" x="699" y="503.2" text-anchor="middle">no</text>
+<rect class="mask" x="733" y="1074" width="32" height="20" rx="3"/><text class="label" x="749" y="1087.2" text-anchor="middle">yes</text>
+<rect class="mask" x="832" y="950" width="24" height="20" rx="3"/><text class="label" x="844" y="963.2" text-anchor="middle">no</text>
+<rect class="mask" x="833" y="1176" width="32" height="20" rx="3"/><text class="label" x="849" y="1189.2" text-anchor="middle">yes</text>
+<rect class="mask" x="981" y="1176" width="88" height="20" rx="3"/><text class="label" x="1025" y="1189.2" text-anchor="middle">no, summary</text>
+<rect class="mask" x="1097" y="1168" width="148" height="36" rx="3"/><text class="label" x="1171" y="1181.2" text-anchor="middle">no, image analysis on a</text><text class="label" x="1171" y="1197.2" text-anchor="middle">picked model</text>
+<rect class="mask" x="1167" y="1588" width="92" height="20" rx="3"/><text class="label" x="1213" y="1601.2" text-anchor="middle">no, other skill</text>
+<rect class="mask" x="286" y="576" width="32" height="20" rx="3"/><text class="label" x="302" y="589.2" text-anchor="middle">yes</text>
+<rect class="mask" x="505" y="748" width="148" height="36" rx="3"/><text class="label" x="579" y="761.2" text-anchor="middle">agent without a</text><text class="label" x="579" y="777.2" text-anchor="middle">template (goal, person)</text>
+<rect class="mask" x="511" y="1176" width="56" height="20" rx="3"/><text class="label" x="539" y="1189.2" text-anchor="middle">nothing</text>
+<rect class="mask" x="597" y="1176" width="48" height="20" rx="3"/><text class="label" x="621" y="1189.2" text-anchor="middle">profile</text>
+<rect class="mask" x="454" y="844" width="24" height="20" rx="3"/><text class="label" x="466" y="857.2" text-anchor="middle">no</text>
+<rect class="mask" x="90" y="844" width="32" height="20" rx="3"/><text class="label" x="106" y="857.2" text-anchor="middle">yes</text>
+<rect class="mask" x="330" y="844" width="24" height="20" rx="3"/><text class="label" x="342" y="857.2" text-anchor="middle">no</text>
+<rect class="mask" x="319" y="1176" width="24" height="20" rx="3"/><text class="label" x="331" y="1189.2" text-anchor="middle">no</text>
+<rect class="mask" x="233" y="1176" width="32" height="20" rx="3"/><text class="label" x="249" y="1189.2" text-anchor="middle">yes</text>
+<rect class="mask" x="785" y="1588" width="32" height="20" rx="3"/><text class="label" x="801" y="1601.2" text-anchor="middle">yes</text>
+<rect class="mask" x="916" y="1588" width="24" height="20" rx="3"/><text class="label" x="928" y="1601.2" text-anchor="middle">no</text>
+<rect class="mask" x="1044" y="1792" width="32" height="20" rx="3"/><text class="label" x="1060" y="1805.2" text-anchor="middle">yes</text>
+<rect class="mask" x="1188" y="1792" width="24" height="20" rx="3"/><text class="label" x="1200" y="1805.2" text-anchor="middle">no</text>
+<rect class="mask" x="985" y="2058" width="32" height="20" rx="3"/><text class="label" x="1001" y="2071.2" text-anchor="middle">yes</text>
+<rect class="mask" x="1067" y="2058" width="24" height="20" rx="3"/><text class="label" x="1079" y="2071.2" text-anchor="middle">no</text>
+<rect class="node" x="417" y="24" width="204" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="519" y="47.8" text-anchor="middle">triggerSkillProvider</text>
+<rect class="node" x="407" y="108" width="224" height="60" rx="6"/><text class="name" x="519" y="132.3" text-anchor="middle">Task id: caller, entry itself</text><text class="name" x="519" y="151.3" text-anchor="middle">if a Task, else link graph</text>
+<path class="node" d="M433,212 L605,212 L625,234 L605,256 L433,256 L413,234 z"/><text class="name" x="519" y="237.8" text-anchor="middle">linkedTaskId != null?</text>
+<rect class="node" x="394" y="364" width="180" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="484" y="388.3" text-anchor="middle">resolveForSubject</text><text class="name mono" style="font-size:13px" x="484" y="407.3" text-anchor="middle">(taskId)</text>
+<rect class="node" x="579" y="1376" width="196" height="40" rx="6"/><text class="name" x="677" y="1399.8" text-anchor="middle">ResolvedProfile or null</text>
+<path class="node" d="M538,1460 L750,1460 L770,1502 L750,1544 L538,1544 L518,1502 z"/><text class="name" x="644" y="1486.8" text-anchor="middle">Generating skill on a task,</text><text class="name" x="644" y="1505.8" text-anchor="middle">with no profile that can run</text><text class="name" x="644" y="1524.8" text-anchor="middle">it?</text>
+<rect class="node" x="538" y="1856" width="212" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="644" y="1879.8" text-anchor="middle">resolveDefaultProfile</text>
+<path class="node" d="M968,1950 L1152,1950 L1172,1982 L1152,2014 L968,2014 L948,1982 z"/><text class="name" x="1060" y="1976.3" text-anchor="middle">Profile with the needed</text><text class="name" x="1060" y="1995.3" text-anchor="middle">slot?</text>
+<path class="node" d="M736,832 L860,832 L880,854 L860,876 L736,876 L716,854 z"/><text class="name" x="798" y="857.8" text-anchor="middle">Transcription?</text>
+<path class="node" d="M976,1072.8 L1160,1072.8 L1180,1094.8 L1160,1116.8 L976,1116.8 L956,1094.8 z"/><text class="name" x="1068" y="1098.6" text-anchor="middle">Entry has categoryId?</text>
+<rect class="node" x="687" y="1248" width="368" height="60" rx="6"/><text class="name" x="871" y="1272.3" text-anchor="middle">resolveForCategory →</text><text class="name" x="871" y="1291.3" text-anchor="middle">resolveByProfileId(category.defaultProfileId)</text>
+<rect class="node" x="1156" y="2122" width="164" height="60" rx="6"/><text class="name" x="1238" y="2146.3" text-anchor="middle">Decline: no profile</text><text class="name" x="1238" y="2165.3" text-anchor="middle">configured</text>
+<path class="node" d="M378,468 L590,468 L610,500 L590,532 L378,532 L358,500 z"/><text class="name" x="484" y="494.3" text-anchor="middle">Agent, template and active</text><text class="name" x="484" y="513.3" text-anchor="middle">version found?</text>
+<rect class="node focal" x="208" y="640" width="232" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="324" y="664.3" text-anchor="middle">ProfileResolver.resolve</text><text class="name mono" style="font-size:13px" x="324" y="683.3" text-anchor="middle">()</text>
+<rect class="node" x="505" y="1044" width="204" height="80" rx="6"/><text class="name" x="607" y="1068.8" text-anchor="middle">Its typed setup</text><text class="name" x="607" y="1087.8" text-anchor="middle">(resolveSetup), else its</text><text class="name" x="607" y="1106.8" text-anchor="middle">own profileId</text>
+<rect class="node" x="399" y="1248" width="232" height="60" rx="6"/><text class="name" x="515" y="1272.3" text-anchor="middle">resolveByProfileId(subject</text><text class="name" x="515" y="1291.3" text-anchor="middle">profileId)</text>
+<path class="node" d="M236,744 L412,744 L432,766 L412,788 L236,788 L216,766 z"/><text class="name" x="324" y="769.8" text-anchor="middle">Typed setup present?</text>
+<rect class="node" x="24" y="920" width="208" height="80" rx="6"/><text class="name" x="128" y="944.8" text-anchor="middle">resolveSetup: direct</text><text class="name" x="128" y="963.8" text-anchor="middle">override, base profile, or</text><text class="name" x="128" y="982.8" text-anchor="middle">disabled/broken</text>
+<rect class="node" x="256" y="920" width="208" height="80" rx="6"/><text class="name" x="360" y="944.8" text-anchor="middle">first legacy profile id →</text><text class="name" x="360" y="963.8" text-anchor="middle">legacy model → Settings</text><text class="name" x="360" y="982.8" text-anchor="middle">default</text>
+<path class="node" d="M212,1062 L408,1062 L428,1084 L408,1106 L212,1106 L192,1084 z"/><text class="name" x="310" y="1087.8" text-anchor="middle">Thinking route resolved?</text>
+<rect class="node" x="167" y="1248" width="208" height="60" rx="6"/><text class="name" x="271" y="1272.3" text-anchor="middle">Resolve optional slots if</text><text class="name" x="271" y="1291.3" text-anchor="middle">configured</text>
+<path class="node" d="M814,1473.3 L1002,1473.3 L1022,1505.3 L1002,1537.3 L814,1537.3 L794,1505.3 z"/><text class="name" x="908" y="1499.6" text-anchor="middle">Transcription without a</text><text class="name" x="908" y="1518.6" text-anchor="middle">transcription slot?</text>
+<rect class="node" x="669" y="1652" width="308" height="96" rx="6"/><text class="name" x="823" y="1675.3" text-anchor="middle">resolveTranscriptionFallback(subject,</text><text class="name" x="823" y="1694.3" text-anchor="middle">category): the</text><text class="name" x="823" y="1713.3" text-anchor="middle">transcription profile rule,</text><text class="name" x="823" y="1732.3" text-anchor="middle">or nothing</text>
+<path class="node" d="M1021,1673.3 L1225,1673.3 L1245,1705.3 L1225,1737.3 L1021,1737.3 L1001,1705.3 z"/><text class="name" x="1123" y="1699.6" text-anchor="middle">Audio summary without a</text><text class="name" x="1123" y="1718.6" text-anchor="middle">profile?</text>
+<rect class="node" x="966" y="1856" width="232" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="1082" y="1879.8" text-anchor="middle">resolveDefaultProfile()</text>
+<rect class="node" x="921" y="2122" width="204" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="1023" y="2145.8" text-anchor="middle">SkillInferenceRunner</text>
+</svg>

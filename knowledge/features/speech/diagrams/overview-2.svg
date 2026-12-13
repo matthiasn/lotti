@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 656 432" width="656" height="432" role="img" aria-labelledby="overview-2-title overview-2-desc" data-source-hash="f3180a8a43836dd7">
+<title id="overview-2-title">record() is a toggle</title>
+<desc id="overview-2-desc">State machine covering Stopped, Recording, Paused.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="656" height="432" rx="10"/>
+<path class="edge" d="M517,312 L517,338 Q517,346 509,346 L501,346 Q493,346 493,354 L493,366" marker-end="url(#ah)"/>
+<path class="edge" d="M425,366 L425,354 Q425,346 417,346 L170,346 Q162,346 162,338 L162,250 Q162,242 170,242 L301,242 Q309,242 309,234 L309,222" marker-end="url(#ah)"/>
+<path class="edge" d="M318,182 L318,92 Q318,84 326,84 L329,84 Q337,84 337,76 L337,64" marker-end="url(#ah)"/>
+<path class="edge" d="M354,64 L354,83 Q354,84 353,84 L353,84 Q352,84 352,85 L352,182" marker-end="url(#ah)"/>
+<path class="edge" d="M335,222 L335,248 Q335,256 327,256 L303,256 Q295,256 295,264 L295,324 Q295,332 303,332 L430,332 Q438,332 438,340 L438,366" marker-end="url(#ah)"/>
+<path class="edge" d="M361,222 L361,234 Q361,242 369,242 L444,242 Q452,242 452,250 L452,366" marker-end="url(#ah)"/>
+<path class="edge" d="M372,64 L372,90 Q372,98 380,98 L465,98 Q473,98 473,106 L473,328.5 Q473,332 469.5,332 L469.5,332 Q466,332 466,335.5 L466,366" marker-end="url(#ah)"/>
+<path class="edge" d="M389,64 L389,76 Q389,84 397,84 L480,84 Q488,84 488,92 L488,328 Q488,332 484,332 L484,332 Q480,332 480,336 L480,366" marker-end="url(#ah)"/>
+<rect class="mask" x="24" y="276" width="132" height="36" rx="3"/><text class="label" x="90" y="289.2" text-anchor="middle">record() starts a file</text><text class="label" x="90" y="305.2" text-anchor="middle">recording</text>
+<rect class="mask" x="248" y="118" width="64" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="280" y="131.2" text-anchor="middle">pause()</text>
+<rect class="mask" x="359" y="118" width="72" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="395" y="131.2" text-anchor="middle">resume()</text>
+<rect class="mask" x="177" y="284" width="112" height="20" rx="3"/><text class="label" x="233" y="297.2" text-anchor="middle">record() or stop()</text>
+<rect class="mask" x="310" y="276" width="136" height="36" rx="3"/><text class="label" x="378" y="289.2" text-anchor="middle">cancel() discards (no</text><text class="label" x="378" y="305.2" text-anchor="middle">entry)</text>
+<rect class="mask" x="411" y="192" width="56" height="20" rx="3"/><text class="label mono" style="font-size:11px" x="439" y="205.2" text-anchor="middle">stop()</text>
+<rect class="mask" x="495" y="184" width="136" height="36" rx="3"/><text class="label" x="563" y="197.2" text-anchor="middle">cancel() discards (no</text><text class="label" x="563" y="213.2" text-anchor="middle">entry)</text>
+<circle class="dot" cx="517" cy="304" r="7"/>
+<rect class="node" x="411" y="366" width="96" height="40" rx="6"/><text class="name" x="459" y="389.8" text-anchor="middle">Stopped</text>
+<rect class="node focal" x="283" y="182" width="104" height="40" rx="6"/><text class="name" x="335" y="205.8" text-anchor="middle">Recording</text>
+<rect class="node" x="319" y="24" width="88" height="40" rx="6"/><text class="name" x="363" y="47.8" text-anchor="middle">Paused</text>
+</svg>

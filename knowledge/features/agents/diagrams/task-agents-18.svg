@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 896 1092" width="896" height="1092" role="img" aria-labelledby="task-agents-18-title task-agents-18-desc" data-source-hash="4f4b278d921cf41c">
+<title id="task-agents-18-title">Time-entry text proposals follow the entry, not the timer</title>
+<desc id="task-agents-18-desc">Flowchart covering User confirms update_time_entry, Arguments valid?, Fail, nonRetryable: retracted, Entry here and linked?, Fail, retryable: stays pending, Timer running on THIS device? and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="896" height="1092" rx="10"/>
+<path class="edge" d="M139,84 L139,128" marker-end="url(#ah)"/>
+<path class="edge" d="M108,172 L108,280" marker-end="url(#ah)"/>
+<path class="edge" d="M170,172 L170,248 Q170,256 178,256 L290,256 Q298,256 298,264 L298,280" marker-end="url(#ah)"/>
+<path class="edge" d="M271,344 L271,974 Q271,982 279,982 L595,982 Q603,982 603,990 L603,1006" marker-end="url(#ah)"/>
+<path class="edge" d="M325,344 L325,420 Q325,428 333,428 L451,428 Q459,428 459,436 L459,452" marker-end="url(#ah)"/>
+<path class="edge" d="M414,516 L414,618 Q414,626 406,626 L392,626 Q384,626 384,634 L384,650" marker-end="url(#ah)"/>
+<path class="edge" d="M459,516 L459,542 Q459,550 467,550 L568,550 Q576,550 576,558 L576,650" marker-end="url(#ah)"/>
+<path class="edge" d="M504,516 L504,528 Q504,536 512,536 L768,536 Q776,536 776,544 L776,684.7" marker-end="url(#ah)"/>
+<path class="edge" d="M744,728.7 L744,758 Q744,766 736,766 L706,766 Q698,766 698,774 L698,854" marker-end="url(#ah)"/>
+<path class="edge" d="M669,898 L669,910 Q669,918 661,918 L657,918 Q649,918 649,926 L649,1006" marker-end="url(#ah)"/>
+<path class="edge" d="M727,898 L727,974 Q727,982 735,982 L756,982 Q764,982 764,990 L764,1006" marker-end="url(#ah)"/>
+<path class="edge" d="M808,728.7 L808,1006" marker-end="url(#ah)"/>
+<rect class="mask" x="78" y="216" width="24" height="20" rx="3"/><text class="label" x="90" y="229.2" text-anchor="middle">no</text>
+<rect class="mask" x="177" y="216" width="32" height="20" rx="3"/><text class="label" x="193" y="229.2" text-anchor="middle">yes</text>
+<rect class="mask" x="145" y="688" width="120" height="20" rx="3"/><text class="label" x="205" y="701.2" text-anchor="middle">no: not synced yet</text>
+<rect class="mask" x="332" y="388" width="32" height="20" rx="3"/><text class="label" x="348" y="401.2" text-anchor="middle">yes</text>
+<rect class="mask" x="292" y="570" width="116" height="36" rx="3"/><text class="label" x="350" y="583.2" text-anchor="middle">yes, edits start or</text><text class="label" x="350" y="599.2" text-anchor="middle">end</text>
+<rect class="mask" x="478" y="578" width="92" height="20" rx="3"/><text class="label" x="524" y="591.2" text-anchor="middle">yes, text only</text>
+<rect class="mask" x="746" y="578" width="24" height="20" rx="3"/><text class="label" x="758" y="591.2" text-anchor="middle">no</text>
+<rect class="mask" x="660" y="790" width="32" height="20" rx="3"/><text class="label" x="676" y="803.2" text-anchor="middle">yes</text>
+<rect class="mask" x="619" y="942" width="24" height="20" rx="3"/><text class="label" x="631" y="955.2" text-anchor="middle">no</text>
+<rect class="mask" x="689" y="942" width="32" height="20" rx="3"/><text class="label" x="705" y="955.2" text-anchor="middle">yes</text>
+<rect class="mask" x="815" y="866" width="24" height="20" rx="3"/><text class="label" x="827" y="879.2" text-anchor="middle">no</text>
+<rect class="node" x="53" y="24" width="172" height="60" rx="6"/><text class="name" x="139" y="48.3" text-anchor="middle">User confirms</text><text class="name" x="139" y="67.3" text-anchor="middle">update_time_entry</text>
+<path class="node" d="M67,128 L211,128 L231,150 L211,172 L67,172 L47,150 z"/><text class="name" x="139" y="153.8" text-anchor="middle">Arguments valid?</text>
+<rect class="node" x="24" y="280" width="168" height="60" rx="6"/><text class="name" x="108" y="304.3" text-anchor="middle">Fail, nonRetryable:</text><text class="name" x="108" y="323.3" text-anchor="middle">retracted</text>
+<path class="node" d="M236,280 L360,280 L380,312 L360,344 L236,344 L216,312 z"/><text class="name" x="298" y="306.3" text-anchor="middle">Entry here and</text><text class="name" x="298" y="325.3" text-anchor="middle">linked?</text>
+<rect class="node" x="556" y="1006" width="140" height="60" rx="6"/><text class="name" x="626" y="1030.3" text-anchor="middle">Fail, retryable:</text><text class="name" x="626" y="1049.3" text-anchor="middle">stays pending</text>
+<path class="node focal" d="M389,452 L529,452 L549,484 L529,516 L389,516 L369,484 z"/><text class="name" x="459" y="478.3" text-anchor="middle">Timer running on</text><text class="name" x="459" y="497.3" text-anchor="middle">THIS device?</text>
+<rect class="node" x="296" y="650" width="176" height="60" rx="6"/><text class="name" x="384" y="674.3" text-anchor="middle">Fail, retryable: stop</text><text class="name" x="384" y="693.3" text-anchor="middle">the timer first</text>
+<rect class="node" x="496" y="650" width="160" height="96" rx="6"/><text class="name" x="576" y="673.3" text-anchor="middle">Write text, stamp</text><text class="name" x="576" y="692.3" text-anchor="middle">end now, refresh</text><text class="name" x="576" y="711.3" text-anchor="middle">TimeService</text><text class="name" x="576" y="730.3" text-anchor="middle">snapshot</text>
+<path class="node" d="M700,684.7 L852,684.7 L872,706.7 L852,728.7 L700,728.7 L680,706.7 z"/><text class="name" x="776" y="710.5" text-anchor="middle">Edits start or end?</text>
+<path class="node" d="M632,854 L764,854 L784,876 L764,898 L632,898 L612,876 z"/><text class="name" x="698" y="879.8" text-anchor="middle">End after start?</text>
+<rect class="node" x="720" y="1006" width="132" height="40" rx="6"/><text class="name" x="786" y="1029.8" text-anchor="middle">Write the edit</text>
+</svg>

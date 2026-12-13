@@ -196,8 +196,14 @@ widget parameters. Under reduced motion (`MediaQuery.disableAnimations`) the
 ticker does not run: she holds the pose she stands in, and moves again once
 the platform allows it.
 
+![The frame loop](diagrams/companion-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["A"]}
   T[Ticker tick] -->|dt ≤ 1/20 s| A[CompanionAnimator.step]
   P[playhead reader] -->|position| A
   M[MouthTrack] -->|mouthAt / loudnessAt| A
@@ -208,6 +214,8 @@ flowchart LR
   SS --> Out
   V[CompanionStageVignette] --> Out
 ```
+
+</details>
 
 **Only her edges are supersampled.** `SupersampledPainter` records the figure
 at `factor` × the device pixels and halves it back down with `toImageSync`.
@@ -233,6 +241,11 @@ the face and body attitude, a `hold`, and `then` — later phases by the
 seconds after the start at which they take over. `play` replaces whatever is
 in play.
 
+![The animator](diagrams/companion-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
   [*] --> Ready
@@ -242,15 +255,25 @@ stateDiagram-v2
   Phase --> Ready: hold elapsed
 ```
 
+</details>
+
 Speech drives a second machine, on whether the playhead is inside the track:
+
+![The animator](diagrams/companion-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
 
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Speaking"]}
   [*] --> Silent
   Silent --> Speaking: playhead enters the track (first talking gesture 0.4 s later)
   Speaking --> Speaking: autoGestures, none in play, every 2.2–4 s (picks a talking gesture)
   Speaking --> Silent: playhead leaves the track (she blinks)
 ```
+
+</details>
 
 While speaking, a rise of the voice's loudness through 0.55 — at most every
 0.75 s — kicks a nod and a hand beat. Blinks (0.2 s) and ear flicks (0.35 s)
@@ -335,8 +358,14 @@ clip: on a measured cloud voice the lips ran 0.3 s behind by the first comma.
 read once (`readPcm16`) into two per-window readings: loudness
 (`SpeechEnvelope`) and brightness (`SoundFeatures`).
 
+![Pinning the words to the voice](diagrams/companion-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["M"]}
   W[WAV] --> R[readPcm16]
   R --> E[SpeechEnvelope<br/>loudness per 1/60 s]
   R --> B[SoundFeatures<br/>brightness per 1/60 s]
@@ -355,6 +384,8 @@ flowchart LR
   E --> Gate[loudness gate]
   C --> Gate --> F[mouth]
 ```
+
+</details>
 
 **Pass one: the pauses** (`PauseAlignment`).
 
@@ -422,6 +453,11 @@ asks the voice to speak, exactly as it would without her
 `TtsPlaybackState`, whose `clip` carries the WAV and the words it was made
 from.
 
+![Speaking with the on-device voice](diagrams/companion-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant Host as Host (AI summary card)
@@ -440,6 +476,8 @@ sequenceDiagram
   Voice-->>Her: stopped (clip cleared)
   Her->>Her: track dropped, she falls silent
 ```
+
+</details>
 
 - **Only the start and end of an utterance pass through Riverpod.** She
   listens to one selected value — the clip while *her* source plays,
@@ -499,8 +537,14 @@ rebuild, a remount, or the stage opened from a card never changes her
 clothes: a host rebuilds on a voice starting or stopping, a sync, a setting,
 and she must stay as she was. It is three things together:
 
+![Speaking with the on-device voice](diagrams/companion-6.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["C"]}
   DB[(SettingsDb<br/>COMPANION_CUSTOMIZATION)] -->|loaded once| C[companionCustomizationProvider<br/>character · skin tone · hairstyle · hair colour · outfit? · sass]
   Settings[Settings › Preferences › Companion] -->|set| C
   Stage[stage palette button] -->|next| P[companionOutfitProvider<br/>the stage's pick, or none]
@@ -512,6 +556,8 @@ flowchart LR
   Roll -.->|"outfitFor(subject): next steps from"| P
   C -->|sass| Speaker[CompanionSpeaker]
 ```
+
+</details>
 
 - **The outfit** (`companionOutfitProvider`): the stage's pick for the
   session wins; with none, the outfit chosen in her customization; with
@@ -588,6 +634,11 @@ flowchart LR
   colours that do not fit one row break five and four, never eight and one.
 - **It syncs** as the Daily OS greeting name does, last write wins:
 
+  ![Speaking with the on-device voice](diagrams/companion-7.svg)
+
+  <details>
+  <summary>Mermaid source</summary>
+
   ```mermaid
   sequenceDiagram
     participant Page as Settings page
@@ -603,6 +654,8 @@ flowchart LR
     Peer->>Peer: saveSettingsItemsIfNewer (value, stamp, SYNCED_AT)
     Peer->>Peer: settingsNotification, controller reloads, never sends back
   ```
+
+  </details>
 
   A customization stored but never published — while the outbox failed — is
   published once on the next load. A reload that a `settingsNotification`
@@ -776,6 +829,11 @@ drops both when the utterance ends.
 `CompanionView` asks the tone for the approval at the playhead each frame,
 as it asks the mouth for its shape:
 
+![Her face on the words](diagrams/companion-8.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
   [*] --> HostMood
@@ -783,6 +841,8 @@ stateDiagram-v2
   Reaction --> Reaction: the tone changes (the new reaction's gesture cued once)
   Reaction --> HostMood: a sentence with no tone, or the playhead leaves the track
 ```
+
+</details>
 
 In a reaction her mood is `companionReaction(approval, sass:).mood`; the
 gesture is played once when the tone changes, not held, so her talking
@@ -806,6 +866,11 @@ gesture or a held reaction. The wink is the one that needs the pose:
 `CompanionPose.wink` shuts one eye on top of `blink`, and both head painters
 draw each eye at `blinkOf(side)`; it is applied unsprung, so it stays quick.
 
+![Flourishes and beats](diagrams/companion-9.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
   [*] --> None
@@ -813,6 +878,8 @@ stateDiagram-v2
   Showing --> Showing: flourish(another) replaces it
   Showing --> None: its duration runs out
 ```
+
+</details>
 
 **Beats** (`SassBeat`) are what a sentence turns on, read by `readTones`
 alongside its tone: a question, an exclamation, a turn ("but", "however",
@@ -839,8 +906,14 @@ spoken (the clip's end for a track built without one). A read cut short
 has no last word and keeps its place, so a resume does not pull the current
 beat's face again.
 
+![Flourishes and beats](diagrams/companion-10.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Reading"]}
   [*] --> Quiet
   Quiet --> Reading: playhead inside a tone
   Reading --> Reading: a new cue (its beat's face, if any)
@@ -850,13 +923,23 @@ stateDiagram-v2
   Reading --> Quiet: playhead gone at the words' end / companionSignOff
 ```
 
+</details>
+
+![Flourishes and beats](diagrams/companion-11.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["P"]}
   P[playhead] --> T[ToneTrack.indexAt]
   T -->|new cue with a beat| B[companionBeat] --> F[animator.flourish]
   T -->|tone changes| R[companionReaction] --> G[animator.play gesture]
   T -->|words heard out, then over| S[companionSignOff] --> F
 ```
+
+</details>
 
 # Gotchas
 

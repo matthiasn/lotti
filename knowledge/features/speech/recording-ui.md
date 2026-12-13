@@ -186,8 +186,14 @@ take — the layer draws neither the strip nor its held place
 shell puts it is in
 [navigation](../../architecture/navigation.md#the-recording-strip-shell).
 
+![What the strip's place shows](diagrams/recording-ui-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["strip"]}
     [*] --> none
     none --> strip: microphone — RecordingSession.start, the take starts at once
     none --> tray: start refused — tray on the failure card
@@ -218,6 +224,8 @@ stateDiagram-v2
       not even while it saves
     end note
 ```
+
+</details>
 
 ## The row
 
@@ -398,8 +406,14 @@ where another subject's take holds the recorder. The strip's tray and a
 person's check-in rest on it; in the check-in its own record button is the
 retry.
 
+![The inline recorder](diagrams/recording-ui-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["recording"]}
     [*] --> starting: mounted
     starting --> recording: record() landed
     starting --> [*]: onFailed(microphoneDenied | startFailed)
@@ -413,6 +427,8 @@ stateDiagram-v2
     recording --> [*]: Discard, confirmed — onDiscarded
     paused --> [*]: Discard, confirmed — onDiscarded
 ```
+
+</details>
 
 **It never takes a running take over.** Before starting it asks
 `decideRecordingStart`, the strip's rule: a take running for another subject
@@ -515,8 +531,14 @@ records why the People patterns became the standard.
   recordings watch their inference status and offer *Retry*
   (`PersonTimelineActions.retryTranscript`), as a goal's do.
 
+![The words under a recording](diagrams/recording-ui-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["heard"]}
     [*] --> transcribing: recording saved
     transcribing --> heard: words land
     transcribing --> failed: run fails (live error or durable failure)
@@ -526,3 +548,5 @@ stateDiagram-v2
     notTranscribed --> heard: words land late
     failed --> heard: words land late
 ```
+
+</details>

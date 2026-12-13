@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 748 804" width="748" height="804" role="img" aria-labelledby="front-agent-2-title front-agent-2-desc" data-source-hash="2b27057d52871b28">
+<title id="front-agent-2-title">Talking back, and offering a task</title>
+<desc id="front-agent-2-desc">Flowchart covering pending user message, meant for her?, her answer alone, asked for a task?, dispatch: new / task, inbox card led by and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="748" height="804" rx="10"/>
+<path class="edge" d="M195,64 L195,108" marker-end="url(#ah)"/>
+<path class="edge" d="M159,168 L159,276" marker-end="url(#ah)"/>
+<path class="edge" d="M231,168 L231,244 Q231,252 239,252 L345,252 Q353,252 353,260 L353,276" marker-end="url(#ah)"/>
+<path class="edge" d="M307,336 L307,348 Q307,356 299,356 L194,356 Q186,356 186,364 L186,592 Q186,600 194,600 L285,600 Q293,600 293,608 L293,624" marker-end="url(#ah)"/>
+<path class="edge" d="M323,680 L323,724" marker-end="url(#ah)"/>
+<path class="edge" d="M353,336 L353,444" marker-end="url(#ah)"/>
+<path class="edge" d="M353,516 L353,624" marker-end="url(#ah)"/>
+<path class="edge" d="M399,336 L399,348 Q399,356 407,356 L599,356 Q607,356 607,364 L607,444" marker-end="url(#ah)"/>
+<rect class="mask" x="81" y="212" width="72" height="20" rx="3"/><text class="label" x="117" y="225.2" text-anchor="middle">yes, rule 0</text>
+<rect class="mask" x="238" y="212" width="24" height="20" rx="3"/><text class="label" x="250" y="225.2" text-anchor="middle">no</text>
+<rect class="mask" x="24" y="470" width="156" height="20" rx="3"/><text class="label" x="102" y="483.2" text-anchor="middle">yes, or a yes to her offer</text>
+<rect class="mask" x="207" y="380" width="140" height="20" rx="3"/><text class="label" x="277" y="393.2" text-anchor="middle">only mentioned, rule 5</text>
+<rect class="mask" x="360" y="560" width="156" height="20" rx="3"/><text class="label" x="438" y="573.2" text-anchor="middle">the user's yes, next turn</text>
+<rect class="mask" x="549" y="380" width="52" height="20" rx="3"/><text class="label" x="575" y="393.2" text-anchor="middle">neither</text>
+<rect class="node" x="97" y="24" width="196" height="40" rx="6"/><text class="name" x="195" y="47.8" text-anchor="middle">pending user message</text>
+<path class="node focal" d="M107,108 L283,108 L303,138 L283,168 L107,168 L87,138 z"/><text class="name" x="195" y="133.8" text-anchor="middle">meant for her?</text><text class="sub" x="195" y="150.7" text-anchor="middle">reply · correction · remark</text>
+<rect class="node" x="81" y="276" width="156" height="56" rx="6"/><text class="name" x="159" y="299.8" text-anchor="middle">her answer alone</text><text class="sub" x="159" y="316.7" text-anchor="middle">no dispatch, no card</text>
+<path class="node" d="M281,276 L425,276 L445,306 L425,336 L281,336 L261,306 z"/><text class="name" x="353" y="301.8" text-anchor="middle">asked for a task?</text><text class="sub" x="353" y="318.7" text-anchor="middle">rule 10</text>
+<rect class="node" x="233" y="624" width="180" height="56" rx="6"/><text class="name" x="323" y="647.8" text-anchor="middle">dispatch: new / task</text><text class="sub" x="323" y="664.7" text-anchor="middle">with its task object</text>
+<rect class="node" x="245" y="724" width="156" height="56" rx="6"/><text class="name" x="323" y="747.8" text-anchor="middle">inbox card led by</text><text class="sub" x="323" y="764.7" text-anchor="middle">Make it a task</text>
+<rect class="node" x="237" y="444" width="232" height="72" rx="6"/><text class="name" x="353" y="467.8" text-anchor="middle">her answer asks:</text><text class="sub" x="353" y="484.7" text-anchor="middle">want it as a task?</text><text class="sub" x="353" y="500.7" text-anchor="middle">QuickReplies: Yes, make it a task</text>
+<rect class="node" x="493" y="444" width="228" height="72" rx="6"/><text class="name" x="607" y="467.8" text-anchor="middle">routing as before:</text><text class="sub" x="607" y="484.7" text-anchor="middle">owner · day · journal · new goal</text><text class="sub" x="607" y="500.7" text-anchor="middle">or project</text>
+</svg>

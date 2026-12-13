@@ -88,14 +88,22 @@ does not set the deprecated `UIRequiresFullScreen` compatibility key because
 that would restrict or rescale iPad multitasking. The viewer layout remains
 responsive when iPadOS chooses another orientation.
 
+![Image viewers temporarily widen the mobile orientation policy](diagrams/shared-widgets-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["ViewerOpen"]}
     [*] --> PortraitOnly: app starts on iOS or Android
     PortraitOnly --> ViewerOpen: first image viewer mounts
     ViewerOpen --> ViewerOpen: nested viewer mounts or closes
     ViewerOpen --> ViewerOpen: app resumes, policy reapplied
     ViewerOpen --> PortraitOnly: final image viewer disposes
 ```
+
+</details>
 
 # Every Wolt sheet opens through one entry point
 
@@ -149,8 +157,14 @@ category, label and project pickers filter a list already in memory, pass no
 (`TaskSearchPickerBody`) need a full-text lookup, supply the hook, and get this
 instead:
 
+![The entity picker shows one query's answer at a time](diagrams/shared-widgets-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Superseded"]}
     [*] --> Settled
     Settled --> Debouncing: keystroke
     Debouncing --> Debouncing: another keystroke (timer restarts)
@@ -165,6 +179,8 @@ stateDiagram-v2
         rows — no recompute, no resize.
     end note
 ```
+
+</details>
 
 Enter does not shortcut to `Settled`: it cancels the timer and resolves the
 typed query immediately, then acts only if the sheet settled on exactly that

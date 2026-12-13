@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1600" width="1200" height="1600" role="img" aria-labelledby="relationships-9-title relationships-9-desc" data-source-hash="fcbbb3a1a88d23fc">
+<title id="relationships-9-title">The agent follows the user's latest word</title>
+<desc id="relationships-9-desc">Flowchart covering daily cadence wake (07:00 local) / check-in saved / manual wake, RelationshipAgentPhaseA, agent link?, no-op, person still there?, nothing to the agent store — not even the tick; and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="1200" height="1600" rx="10"/>
+<path class="edge" d="M140,104 L140,148" marker-end="url(#ah)"/>
+<path class="edge" d="M140,188 L140,232" marker-end="url(#ah)"/>
+<path class="edge" d="M117,276 L117,424" marker-end="url(#ah)"/>
+<path class="edge" d="M163,276 L163,288 Q163,296 171,296 L354,296 Q362,296 362,304 L362,320" marker-end="url(#ah)"/>
+<path class="edge" d="M331,380 L331,524" marker-end="url(#ah)"/>
+<path class="edge" d="M393,380 L393,392 Q393,400 401,400 L579,400 Q587,400 587,408 L587,424" marker-end="url(#ah)"/>
+<path class="edge" d="M587,480 L587,553.3" marker-end="url(#ah)"/>
+<path class="edge" d="M546,617.3 L546,644 Q546,652 538,652 L382,652 Q374,652 374,660 L374,812" marker-end="url(#ah)"/>
+<path class="edge" d="M628,617.3 L628,676" marker-end="url(#ah)"/>
+<path class="edge" d="M628,768 L628,812" marker-end="url(#ah)"/>
+<path class="edge" d="M628,904 L628,948" marker-end="url(#ah)"/>
+<path class="edge" d="M628,1040 L628,1084" marker-end="url(#ah)"/>
+<path class="edge" d="M605,1128 L605,1236" marker-end="url(#ah)"/>
+<path class="edge" d="M651,1128 L651,1204 Q651,1212 659,1212 L839,1212 Q847,1212 847,1220 L847,1278.7" marker-end="url(#ah)"/>
+<path class="edge" d="M810,1338.7 L810,1468" marker-end="url(#ah)"/>
+<path class="edge" d="M884,1338.7 L884,1436 Q884,1444 892,1444 L1036,1444 Q1044,1444 1044,1452 L1044,1468" marker-end="url(#ah)"/>
+<rect class="mask" x="71" y="340" width="40" height="20" rx="3"/><text class="label" x="91" y="353.2" text-anchor="middle">none</text>
+<rect class="mask" x="177" y="442" width="148" height="20" rx="3"/><text class="label" x="251" y="455.2" text-anchor="middle">tombstone / not arrived</text>
+<rect class="mask" x="344" y="712" width="24" height="20" rx="3"/><text class="label" x="356" y="725.2" text-anchor="middle">no</text>
+<rect class="mask" x="567" y="1172" width="32" height="20" rx="3"/><text class="label" x="583" y="1185.2" text-anchor="middle">yes</text>
+<rect class="mask" x="658" y="1172" width="24" height="20" rx="3"/><text class="label" x="670" y="1185.2" text-anchor="middle">no</text>
+<rect class="mask" x="780" y="1404" width="24" height="20" rx="3"/><text class="label" x="792" y="1417.2" text-anchor="middle">no</text>
+<rect class="mask" x="891" y="1404" width="32" height="20" rx="3"/><text class="label" x="907" y="1417.2" text-anchor="middle">yes</text>
+<rect class="node" x="28" y="24" width="224" height="80" rx="6"/><text class="name" x="140" y="48.8" text-anchor="middle">daily cadence wake (07:00</text><text class="name" x="140" y="67.8" text-anchor="middle">local) / check-in saved /</text><text class="name" x="140" y="86.8" text-anchor="middle">manual wake</text>
+<rect class="node focal" x="24" y="148" width="232" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="140" y="171.8" text-anchor="middle">RelationshipAgentPhaseA</text>
+<path class="node" d="M92,232 L188,232 L208,254 L188,276 L92,276 L72,254 z"/><text class="name" x="140" y="257.8" text-anchor="middle">agent link?</text>
+<rect class="node" x="81" y="424" width="72" height="40" rx="6"/><text class="name" x="117" y="447.8" text-anchor="middle">no-op</text>
+<path class="node" d="M288,320 L436,320 L456,350 L436,380 L288,380 L268,350 z"/><text class="name" x="362" y="345.8" text-anchor="middle">person still there?</text><text class="sub" x="362" y="362.7" text-anchor="middle">(unfiltered read)</text>
+<rect class="node" x="221" y="524" width="220" height="108" rx="6"/><text class="name" x="331" y="548.3" text-anchor="middle">nothing to the agent store</text><text class="name" x="331" y="567.3" text-anchor="middle">— not even the tick;</text><text class="sub" x="331" y="584.2" text-anchor="middle">open OS reminders retracted.</text><text class="sub" x="331" y="600.2" text-anchor="middle">maintenance reaps only over a</text><text class="sub" x="331" y="616.2" text-anchor="middle">tombstone</text>
+<rect class="node" x="473" y="424" width="228" height="56" rx="6"/><text class="name" x="587" y="447.8" text-anchor="middle">re-arm daily cadence wake</text><text class="sub" x="587" y="464.7" text-anchor="middle">skip if unchanged</text>
+<path class="node" d="M485,553.3 L689,553.3 L709,585.3 L689,617.3 L485,617.3 L465,585.3 z"/><text class="name" x="587" y="579.6" text-anchor="middle">important AND the person</text><text class="name" x="587" y="598.6" text-anchor="middle">active?</text>
+<rect class="node" x="260" y="812" width="228" height="76" rx="6"/><text class="name" x="374" y="836.3" text-anchor="middle">retire active banners, clear</text><text class="name" x="374" y="855.3" text-anchor="middle">OS reminders —</text><text class="sub" x="374" y="872.2" text-anchor="middle">the tick keeps checking</text>
+<rect class="node" x="514" y="676" width="228" height="92" rx="6"/><text class="name" x="628" y="700.3" text-anchor="middle">derive: newest check-in</text><text class="name" x="628" y="719.3" text-anchor="middle">(unfiltered)</text><text class="sub" x="628" y="736.2" text-anchor="middle">?? tracking start, + cadenceDays</text><text class="sub" x="628" y="752.2" text-anchor="middle">(default 30) → ok | due</text>
+<rect class="node" x="512" y="812" width="232" height="92" rx="6"/><text class="name" x="628" y="836.3" text-anchor="middle">sweep nudges: expire past</text><text class="name" x="628" y="855.3" text-anchor="middle">staleAt,</text><text class="sub" x="628" y="872.2" text-anchor="middle">retire actives when cadence is ok</text><text class="sub" x="628" y="888.2" text-anchor="middle">(deterministic, skip-if-no-op)</text>
+<rect class="node" x="516" y="948" width="224" height="92" rx="6"/><text class="name" x="628" y="972.3" text-anchor="middle">recompute</text><text class="name" x="628" y="991.3" text-anchor="middle">relationshipHealth register</text><text class="sub" x="628" y="1008.2" text-anchor="middle">ONE row per agent,</text><text class="sub" x="628" y="1024.2" text-anchor="middle">skip-if-identical</text>
+<path class="node" d="M578,1084 L678,1084 L698,1106 L678,1128 L578,1128 L558,1106 z"/><text class="name" x="628" y="1109.8" text-anchor="middle">newly due?</text>
+<rect class="node" x="499" y="1236" width="212" height="124" rx="6"/><text class="name" x="605" y="1260.3" text-anchor="middle">arm</text><text class="name" x="605" y="1279.3" text-anchor="middle">relationship-escalation:</text><text class="sub" x="605" y="1296.2" text-anchor="middle">lease-elected, idempotent per</text><text class="sub" x="605" y="1312.2" text-anchor="middle">episode,</text><text class="sub" x="605" y="1328.2" text-anchor="middle">baseline token = pre-transition</text><text class="sub" x="605" y="1344.2" text-anchor="middle">status</text>
+<path class="node" d="M755,1278.7 L939,1278.7 L959,1308.7 L939,1338.7 L755,1338.7 L735,1308.7 z"/><text class="name" x="847" y="1304.5" text-anchor="middle">evidence changed after</text><text class="sub" x="847" y="1321.4" text-anchor="middle">current briefing?</text>
+<rect class="node" x="730" y="1468" width="160" height="40" rx="6"/><text class="name" x="810" y="1491.8" text-anchor="middle">€0 no-write no-op</text>
+<rect class="node" x="914" y="1468" width="260" height="108" rx="6"/><text class="name" x="1044" y="1492.3" text-anchor="middle">arm</text><text class="name" x="1044" y="1511.3" text-anchor="middle">relationship-escalation:refresh-</text><text class="sub" x="1044" y="1528.2" text-anchor="middle">deadline = evidence + 2 min</text><text class="sub" x="1044" y="1544.2" text-anchor="middle">settle,</text><text class="sub" x="1044" y="1560.2" text-anchor="middle">or a pending transcript's timeout</text>
+</svg>

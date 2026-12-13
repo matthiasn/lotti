@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 784 976" width="784" height="976" role="img" aria-labelledby="relationships-10-title relationships-10-desc" data-source-hash="258e64d7864e9da1">
+<title id="relationships-10-title">The relationship agent card</title>
+<desc id="relationships-10-desc">State machine covering NotEnrolled, NoBriefing, Running, Current, Failed, OutOfDate and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="784" height="976" rx="10"/>
+<path class="edge" d="M195,354 L195,366 Q195,374 203,374 L429,374 Q437,374 437,382 L437,408" marker-end="url(#ah)"/>
+<path class="edge" d="M469,448 L469,572" marker-end="url(#ah)"/>
+<path class="edge" d="M469,612 L469,730" marker-end="url(#ah)"/>
+<path class="edge" d="M487,730 L487,704 Q487,696 495,696 L647,696 Q655,696 655,688 L655,85.5 Q655,84 653.5,84 L653.5,84 Q652,84 652,82.5 L652,64" marker-end="url(#ah)"/>
+<path class="edge" d="M463,770 L463,910" marker-end="url(#ah)"/>
+<path class="edge" d="M489,910 L489,792 Q489,790 491,790 L491,790 Q493,790 493,788 L493,770" marker-end="url(#ah)"/>
+<path class="edge" d="M617,64 L617,76 Q617,84 609,84 L408,84 Q400,84 400,92 L400,188" marker-end="url(#ah)"/>
+<path class="edge" d="M372,228 L372,240 Q372,248 364,248 L174,248 Q166,248 166,256 L166,688 Q166,696 174,696 L442,696 Q450,696 450,704 L450,730" marker-end="url(#ah)"/>
+<path class="edge link" d="M400,228 L400,254 Q400,262 392,262 L339,262 Q331,262 331,270 L331,282"/>
+<path class="edge" d="M669,64 L669,83.5 Q669,84 669.5,84 L669.5,84 Q670,84 670,84.5 L670,702 Q670,710 662,710 L514,710 Q506,710 506,718 L506,730" marker-end="url(#ah)"/>
+<path class="edge" d="M634,64 L634,380 Q634,388 626,388 L509,388 Q501,388 501,396 L501,408" marker-end="url(#ah)"/>
+<path class="edge" d="M428,228 L428,240 Q428,248 436,248 L605,248 Q613,248 613,256 L613,366 Q613,374 605,374 L477,374 Q469,374 469,382 L469,408" marker-end="url(#ah)"/>
+<rect class="mask" x="315" y="492" width="148" height="36" rx="3"/><text class="label" x="389" y="505.2" text-anchor="middle">Remind me about</text><text class="label" x="389" y="521.2" text-anchor="middle">{name} (agent created)</text>
+<rect class="mask" x="339" y="656" width="124" height="20" rx="3"/><text class="label" x="401" y="669.2" text-anchor="middle">Update now / wake</text>
+<rect class="mask" x="557" y="418" width="92" height="20" rx="3"/><text class="label" x="603" y="431.2" text-anchor="middle">report written</text>
+<rect class="mask" x="377" y="830" width="80" height="20" rx="3"/><text class="label" x="417" y="843.2" text-anchor="middle">wake failed</text>
+<rect class="mask" x="496" y="814" width="140" height="52" rx="3"/><text class="label" x="566" y="827.2" text-anchor="middle">Update now / a model</text><text class="label" x="566" y="843.2" text-anchor="middle">chosen in the model</text><text class="label" x="566" y="859.2" text-anchor="middle">row, then wake</text>
+<rect class="mask" x="238" y="108" width="156" height="36" rx="3"/><text class="label" x="316" y="121.2" text-anchor="middle">check-in newer than the</text><text class="label" x="316" y="137.2" text-anchor="middle">report (reportStaleAt)</text>
+<rect class="mask" x="24" y="492" width="136" height="36" rx="3"/><text class="label" x="92" y="505.2" text-anchor="middle">Update now / refresh</text><text class="label" x="92" y="521.2" text-anchor="middle">wake</text>
+<rect class="mask" x="677" y="418" width="80" height="20" rx="3"/><text class="label" x="717" y="431.2" text-anchor="middle">Update now</text>
+<rect class="mask" x="480" y="190" width="148" height="36" rx="3"/><text class="label" x="554" y="203.2" text-anchor="middle">important off, dormant,</text><text class="label" x="554" y="219.2" text-anchor="middle">archived</text>
+<rect class="mask" x="459" y="300" width="148" height="36" rx="3"/><text class="label" x="533" y="313.2" text-anchor="middle">important off, dormant,</text><text class="label" x="533" y="329.2" text-anchor="middle">archived</text>
+<circle class="dot" cx="195" cy="346" r="7"/>
+<rect class="node" x="405" y="408" width="128" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="469" y="431.8" text-anchor="middle">NotEnrolled</text>
+<rect class="node" x="409" y="572" width="120" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="469" y="595.8" text-anchor="middle">NoBriefing</text>
+<rect class="node" x="432" y="730" width="92" height="40" rx="6"/><text class="name" x="478" y="753.8" text-anchor="middle">Running</text>
+<rect class="node focal" x="599" y="24" width="88" height="40" rx="6"/><text class="name" x="643" y="47.8" text-anchor="middle">Current</text>
+<rect class="node" x="436" y="910" width="80" height="40" rx="6"/><text class="name" x="476" y="933.8" text-anchor="middle">Failed</text>
+<rect class="node" x="344" y="188" width="112" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="400" y="211.8" text-anchor="middle">OutOfDate</text>
+<rect class="node note" x="227" y="282" width="208" height="72" rx="4"/><text class="note-text serif" x="331" y="303.6" text-anchor="middle">unreachable today — nothing</text><text class="note-text serif" x="331" y="321.6" text-anchor="middle">writes reportStaleAt for a</text><text class="note-text serif" x="331" y="339.6" text-anchor="middle">relationship agent</text>
+</svg>

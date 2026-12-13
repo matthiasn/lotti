@@ -131,6 +131,11 @@ it never synced.
 
 # Assignment UI
 
+![Assignment UI](diagrams/labels-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant UI as "Entry or task surface"
@@ -148,6 +153,8 @@ sequenceDiagram
   UI->>Repo: apply what was added and removed
   Repo->>Entry: updateLabels(added, removed), on the stored labels
 ```
+
+</details>
 
 The picker is the **shared** `EntityPickerSheet` — the same one categories use —
 opened as a Wolt sheet, scoped to the entry's category but **unioned with
@@ -181,14 +188,22 @@ labels with confidence:
 Legacy `labelIds` input is still accepted, but current parsing prefers the
 structured form.
 
+![AI label assignment](diagrams/labels-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Validator"]}
   Context["TaskLabelHandler.buildLabelContext"] --> Tool["assign_task_labels"]
   Tool --> Parse["parseLabelCallArgs(...)"]
   Parse --> RepoAI["UnifiedAiInferenceRepository"]
   RepoAI --> Processor["LabelAssignmentProcessor"]
   Processor --> Validator["LabelValidator.validateForTask(...)"]
 ```
+
+</details>
 
 Validation and suppression run **before** anything is written, so an AI
 suggestion cannot resurrect a label the user already rejected for that task.

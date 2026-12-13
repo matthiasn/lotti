@@ -28,8 +28,14 @@ CRUD.
 
 # Three read models, on purpose
 
+![Three read models, on purpose](diagrams/habits-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Ctrl"]}
   Defs["HabitDefinition stream"] --> Ctrl["HabitsController"]
   Range["Completion range fetch"] --> Ctrl
   Updates["UpdateNotifications"] --> Ctrl
@@ -50,6 +56,8 @@ flowchart LR
   Persist --> Notifications["NotificationService.scheduleHabitNotification"]
 ```
 
+</details>
+
 | Controller | Owns |
 |------------|------|
 | `HabitsController` | The whole tab-level query model — buckets, summary, chart, streaks |
@@ -65,13 +73,21 @@ completion hot path**.
 Completion is **append-style journal data, not a mutable field on the
 definition** — a user can record the same habit/day more than once.
 
+![One settled completion per habit/day](diagrams/habits-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Resolve"]}
   Raw["Completion rows<br/>same habit + same day"] --> Resolve["latestHabitCompletionsByDay"]
   Resolve --> Latest["One effective row<br/>per habit/day"]
   Latest --> TabState["HabitsController maps"]
   Latest --> CardStrip["HabitCompletionController strip"]
 ```
+
+</details>
 
 The durable contract settles each `(habitId, dateFrom.ymd)` to one row: **a
 person's own entry outranks an automatic one, and within each the newest
@@ -167,8 +183,14 @@ The update subscription starts before the first query so notifications during
 initial loading are retained. Disposal cancels the debounce timer and advances
 the generation; a late read cannot publish into a replacement computation.
 
+![Completion refresh lifecycle](diagrams/habits-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Reading"]}
   [*] --> Idle
   Idle --> Debouncing: completion notification
   Debouncing --> Debouncing: another notification resets timer
@@ -185,6 +207,8 @@ stateDiagram-v2
   ReadingAgain --> Disposed: discard late result
   Disposed --> [*]
 ```
+
+</details>
 
 The range query ranks IDs first, then joins the winning rows by primary key to
 project their five fields. Its local-day partition and write-recency tie-breakers
@@ -239,8 +263,14 @@ The definition itself stays in `HabitSettingsController` (`FormBuilder` for
 name, description and the three switches; setters for category, dates, the
 rule and `autoCompleteNotify`). The page owns only the signal card's form:
 
+![The editor lives on the habits page](diagrams/habits-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Rule"]}
   Rule["HabitDefinition.autoCompleteRule"] -- fromRule --> Form["HabitSignalsForm<br/>rows + composite"]
   Form -- every change: toRule --> Set["controller.setAutoCompleteRule"]
   Set --> Save["onSavePressed → PersistenceLogic"]
@@ -248,6 +278,8 @@ flowchart LR
   Picker["HabitSignalPicker<br/>measurables · health config · imported workout types"] --> Card
   Composite["HabitCompositePicker<br/>any / all / at least N"] --> Card
 ```
+
+</details>
 
 `HabitFormMapping` is the lossless bridge for the trees the card can show —
 a leaf, or one `and` / `or` / `multiple` over measurable, health and workout
@@ -318,8 +350,14 @@ platform-health type watched by an active habit. This matches the Goals
 surface: evaluation still reads journal rows, while the importer catches those
 rows up in the background and their normal notifications refresh the page.
 
+![Auto-completion: the engine only fills empty days](diagrams/habits-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Manual"]}
   [*] --> Empty: day has no completion
   Empty --> Auto: rule satisfied<br/>(engine writes success, source auto)
   Empty --> Manual: user records success / skip / missed
@@ -335,6 +373,8 @@ stateDiagram-v2
     "manual beats auto" hold everywhere.
   end note
 ```
+
+</details>
 
 Triggers, in order of what actually happens:
 
@@ -461,8 +501,14 @@ choice shape the chips, row and sheet pass around), reports today as *logged*
 rather than as a count, and in the editor its only rule is *any entry*: the
 threshold modes are numeric and are not shown for it.
 
+![The completion sheet shows the habit's own signals](diagrams/habits-6.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Eval"]}
   Open["row tap"] --> Sheet["HabitCompletionSheet"]
   Sheet --> Status["habitSignalStatusProvider(habitId)"]
   Status --> Reader["SignalReader.read(rule, now, 14 days)"]
@@ -473,6 +519,8 @@ flowchart LR
   Refresh --> Status
   Status -- satisfied & outcome untouched --> Flip["outcome → Success + banner"]
 ```
+
+</details>
 
 The status provider is the sheet's single source: it reads through the same
 `SignalReader` and `HabitRuleEvaluator` the engine uses, so the pill shows the

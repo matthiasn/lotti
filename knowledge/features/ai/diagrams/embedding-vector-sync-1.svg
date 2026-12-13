@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1192 660" width="1192" height="660" role="img" aria-labelledby="embedding-vector-sync-1-title embedding-vector-sync-1-desc" data-source-hash="3d6ac5dc0f081942">
+<title id="embedding-vector-sync-1-title">Sending</title>
+<desc id="embedding-vector-sync-1-desc">Sequence diagram covering EmbeddingProcessor, EmbeddingVectorsSync, Vector store, Outbox, Matrix sender.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="1192" height="660" rx="10"/>
+<line class="life" x1="116" y1="64" x2="116" y2="636"/>
+<line class="life" x1="340" y1="64" x2="340" y2="636"/>
+<line class="life" x1="588" y1="64" x2="588" y2="636"/>
+<line class="life" x1="724" y1="64" x2="724" y2="636"/>
+<line class="life" x1="896" y1="64" x2="896" y2="636"/>
+<rect class="node" x="24" y="24" width="184" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="116" y="47.3" text-anchor="middle">EmbeddingProcessor</text>
+<rect class="node" x="240" y="24" width="200" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="340" y="47.3" text-anchor="middle">EmbeddingVectorsSync</text>
+<rect class="node" x="528" y="24" width="120" height="40" rx="6"/><text class="name" x="588" y="47.3" text-anchor="middle">Vector store</text>
+<rect class="node" x="680" y="24" width="88" height="40" rx="6"/><text class="name" x="724" y="47.3" text-anchor="middle">Outbox</text>
+<rect class="node" x="832" y="24" width="128" height="40" rx="6"/><text class="name" x="896" y="47.3" text-anchor="middle">Matrix sender</text>
+<rect class="mask" x="140.1" y="92" width="175.8" height="34" rx="3"/><text class="label" x="228" y="103.2" text-anchor="middle">reserve(registerId, previous</text><text class="label" x="228" y="119.2" text-anchor="middle">clock)</text><line class="edge" x1="121" y1="132" x2="334" y2="132" marker-end="url(#ah)"/>
+<rect class="mask" x="144.8" y="156" width="166.4" height="18" rx="3"/><text class="label" x="228" y="167.2" text-anchor="middle">ticket (clock, host) or none</text><line class="edge dash" x1="335" y1="180" x2="122" y2="180" marker-end="url(#ah)"/>
+<rect class="mask" x="249" y="204" width="206" height="18" rx="3"/><text class="label" x="352" y="215.2" text-anchor="middle">chunks + version, one transaction</text><line class="edge" x1="121" y1="228" x2="582" y2="228" marker-end="url(#ah)"/>
+<rect class="mask" x="140.4" y="252" width="175.3" height="18" rx="3"/><text class="label" x="228" y="263.2" text-anchor="middle">ticket.send(version, chunks)</text><line class="edge" x1="121" y1="276" x2="334" y2="276" marker-end="url(#ah)"/>
+<path class="edge" d="M344,304 L374,304 Q380,304 380,310 L380,342 Q380,348 374,348 L346,348" marker-end="url(#ah)"/><text class="label" x="390" y="321.2" text-anchor="start">write</text><text class="label" x="390" y="337.2" text-anchor="start">/embedding_vectors///-.json</text>
+<rect class="mask" x="431.9" y="372" width="200.2" height="34" rx="3"/><text class="label" x="532" y="383.2" text-anchor="middle">enqueue SyncEmbeddingVectors</text><text class="label" x="532" y="399.2" text-anchor="middle">(binds the counter)</text><line class="edge" x1="345" y1="412" x2="718" y2="412" marker-end="url(#ah)"/>
+<rect class="mask" x="739" y="436" width="141.9" height="34" rx="3"/><text class="label" x="810" y="447.2" text-anchor="middle">claimed alone (subject</text><text class="label" x="810" y="463.2" text-anchor="middle">embeddingVectors:)</text><line class="edge" x1="729" y1="476" x2="890" y2="476" marker-end="url(#ah)"/>
+<path class="edge" d="M900,504 L930,504 Q936,504 936,510 L936,542 Q936,548 930,548 L902,548" marker-end="url(#ah)"/><text class="label" x="946" y="521.2" text-anchor="start">upload gzipped file, then the text</text><text class="label" x="946" y="537.2" text-anchor="start">event</text>
+<path class="edge" d="M900,576 L930,576 Q936,576 936,582 L936,598 Q936,604 930,604 L902,604" marker-end="url(#ah)"/><text class="label" x="946" y="593.2" text-anchor="start">delete the file</text>
+</svg>

@@ -44,8 +44,14 @@ sources:
 
 # The pipeline
 
+![The pipeline](diagrams/tokens-and-theming-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Generator"]}
   Figma["Figma / token export"] --> TokensJson["assets/design_system/tokens.json"]
   TokensJson --> Generator["tool/design_system/generate_tokens.dart"]
   Generator --> Generated["theme/generated/design_tokens.g.dart"]
@@ -56,6 +62,8 @@ flowchart LR
   AppTheme --> Features["production UI"]
   TokensApi --> Components["design-system components"]
 ```
+
+</details>
 
 `make design_system_import` runs the generator and formats its output. The
 generator reads `tokens.json`, converts it into nested typed classes, emits
@@ -180,14 +188,22 @@ theme (`withOverrides`) and need no carry-over. The bridge is an adapter for
 the component themes that legacy widgets still read, not a second source of
 visual tokens.
 
+![Standalone Material and legacy dependencies](diagrams/tokens-and-theming-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Bridge"]}
   App["Material UI MaterialApp and DsTokens"] --> Bridge["LegacyMaterialBridge"]
   Bridge --> Modern["App widgets read the Material UI theme"]
   Bridge --> Old["Unmigrated packages read the mapped Flutter theme"]
   Nested["Survey's local Material UI theme"] --> SurveyBridge["Scoped LegacyMaterialBridge"]
   SurveyBridge --> Survey["research_package"]
 ```
+
+</details>
 
 Wolt routes use `LegacyMaterialBridge.modalSurface` as their modal decorator
 (or `wrapModalDecorator` to retain a caller-provided decorator). Its transparent
@@ -224,6 +240,11 @@ theme dependency on whichever element the `context` is. Inside a widget's
 change. Inside `SliverPersistentHeaderDelegate.build` it is the sliver's
 render-object element, and there the dependency can be silently lost:
 
+![Read tokens in a widget, never in a sliver delegate's build](diagrams/tokens-and-theming-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant Theme as _InheritedTheme
@@ -237,6 +258,8 @@ sequenceDiagram
   Sliver->>Sliver: shouldRebuild(old)? geometry and content only → false
   Note over Sliver: rebuild() later: not dirty → no-op, delegate never rebuilt
 ```
+
+</details>
 
 The settings header hit exactly this: its surface colour was read in the
 delegate, the page above it reads tokens for its scaffold colour, and after a

@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1256 1084" width="1256" height="1084" role="img" aria-labelledby="task-agents-14-title task-agents-14-desc" data-source-hash="9e1ec7b87b425f2f">
+<title id="task-agents-14-title">Linked and related tasks are read on demand</title>
+<desc id="task-agents-14-desc">Sequence diagram covering TaskAgentExecute, LinkedTaskDirectory, Model, TaskAgentStrategy, RelatedTaskLookup, RelatedTaskFinder.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="1256" height="1084" rx="10"/>
+<rect class="node frag l1" x="436" y="300" width="804" height="316" rx="6"/><path class="tab" d="M436,320 L436,306 Q436,300 442,300 L476,300 L476,314 L470,320 z"/><text class="guard mono" style="font-size:11px;font-weight:600" x="444" y="314">opt</text><text class="guard" x="486" y="315">a note refers to other work</text>
+<rect class="node frag l1" x="436" y="848" width="592" height="188" rx="6"/><path class="tab" d="M436,868 L436,854 Q436,848 442,848 L476,848 L476,862 L470,868 z"/><text class="guard mono" style="font-size:11px;font-weight:600" x="444" y="862">opt</text><text class="guard" x="486" y="863">the TLDR is not enough</text>
+<line class="life" x1="108" y1="64" x2="108" y2="1060"/>
+<line class="life" x1="320" y1="64" x2="320" y2="1060"/>
+<line class="life" x1="492" y1="64" x2="492" y2="1060"/>
+<line class="life" x1="688" y1="64" x2="688" y2="1060"/>
+<line class="life" x1="932" y1="64" x2="932" y2="1060"/>
+<line class="life" x1="1144" y1="64" x2="1144" y2="1060"/>
+<rect class="node" x="24" y="24" width="168" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="108" y="47.3" text-anchor="middle">TaskAgentExecute</text>
+<rect class="node" x="224" y="24" width="192" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="320" y="47.3" text-anchor="middle">LinkedTaskDirectory</text>
+<rect class="node" x="448" y="24" width="88" height="40" rx="6"/><text class="name" x="492" y="47.3" text-anchor="middle">Model</text>
+<rect class="node" x="600" y="24" width="176" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="688" y="47.3" text-anchor="middle">TaskAgentStrategy</text>
+<rect class="node" x="844" y="24" width="176" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="932" y="47.3" text-anchor="middle">RelatedTaskLookup</text>
+<rect class="node" x="1056" y="24" width="176" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="1144" y="47.3" text-anchor="middle">RelatedTaskFinder</text>
+<rect class="mask" x="139.9" y="92" width="148.2" height="18" rx="3"/><text class="label" x="214" y="103.2" text-anchor="middle">linked rows (one-liners)</text><line class="edge" x1="113" y1="116" x2="314" y2="116" marker-end="url(#ah)"/>
+<rect class="mask" x="128.5" y="140" width="171" height="18" rx="3"/><text class="label" x="214" y="151.2" text-anchor="middle">budgeted section + taskIds</text><line class="edge dash" x1="315" y1="164" x2="114" y2="164" marker-end="url(#ah)"/>
+<rect class="mask" x="429.4" y="188" width="181.3" height="34" rx="3"/><text class="label" x="520" y="199.2" text-anchor="middle">linkedIds = taskIds, finder if</text><text class="label" x="520" y="215.2" text-anchor="middle">search can run</text><line class="edge" x1="113" y1="228" x2="926" y2="228" marker-end="url(#ah)"/>
+<rect class="mask" x="265" y="252" width="69.9" height="18" rx="3"/><text class="label" x="300" y="263.2" text-anchor="middle">wake with</text><line class="edge dash" x1="113" y1="276" x2="486" y2="276" marker-end="url(#ah)"/>
+<rect class="mask l1" x="507.6" y="340" width="164.7" height="18" rx="3"/><text class="label" x="590" y="351.2" text-anchor="middle">find_related_tasks {query}</text><line class="edge" x1="497" y1="364" x2="682" y2="364" marker-end="url(#ah)"/>
+<rect class="mask l1" x="749.6" y="388" width="120.8" height="18" rx="3"/><text class="label" x="810" y="399.2" text-anchor="middle">find(taskId, query)</text><line class="edge" x1="693" y1="412" x2="926" y2="412" marker-end="url(#ah)"/>
+<rect class="mask l1" x="956.2" y="436" width="163.5" height="18" rx="3"/><text class="label" x="1038" y="447.2" text-anchor="middle">search, agent's categories</text><line class="edge" x1="937" y1="460" x2="1138" y2="460" marker-end="url(#ah)"/>
+<rect class="mask l1" x="947" y="484" width="182" height="34" rx="3"/><text class="label" x="1038" y="495.2" text-anchor="middle">matches under the cutoff, not</text><text class="label" x="1038" y="511.2" text-anchor="middle">linked</text><line class="edge dash" x1="1139" y1="524" x2="938" y2="524" marker-end="url(#ah)"/>
+<rect class="mask l1" x="624.4" y="548" width="175.3" height="34" rx="3"/><text class="label" x="712" y="559.2" text-anchor="middle">id, title, status, one-liner (no</text><text class="label" x="712" y="575.2" text-anchor="middle">private tasks)</text><line class="edge dash" x1="927" y1="588" x2="498" y2="588" marker-end="url(#ah)"/>
+<rect class="mask" x="519.2" y="632" width="141.7" height="18" rx="3"/><text class="label" x="590" y="643.2" text-anchor="middle">get_task_tldr {taskId}</text><line class="edge" x1="497" y1="656" x2="682" y2="656" marker-end="url(#ah)"/>
+<path class="edge" d="M692,684 L722,684 Q728,684 728,690 L728,722 Q728,728 722,728 L694,728" marker-end="url(#ah)"/><text class="label" x="738" y="701.2" text-anchor="start">refuse ids neither linked nor</text><text class="label" x="738" y="717.2" text-anchor="start">found</text>
+<rect class="mask" x="762.1" y="752" width="95.8" height="18" rx="3"/><text class="label mono" style="font-size:11px" x="810" y="763.2" text-anchor="middle">tldr(taskId)</text><line class="edge" x1="693" y1="776" x2="926" y2="776" marker-end="url(#ah)"/>
+<rect class="mask" x="691.2" y="800" width="41.6" height="18" rx="3"/><text class="label" x="712" y="811.2" text-anchor="middle">TLDR</text><line class="edge dash" x1="927" y1="824" x2="498" y2="824" marker-end="url(#ah)"/>
+<rect class="mask l1" x="511.6" y="888" width="156.8" height="18" rx="3"/><text class="label" x="590" y="899.2" text-anchor="middle">get_task_report {taskId}</text><line class="edge" x1="497" y1="912" x2="682" y2="912" marker-end="url(#ah)"/>
+<rect class="mask l1" x="754.8" y="936" width="110.5" height="18" rx="3"/><text class="label mono" style="font-size:11px" x="810" y="947.2" text-anchor="middle">report(taskId)</text><line class="edge" x1="693" y1="960" x2="926" y2="960" marker-end="url(#ah)"/>
+<rect class="mask l1" x="649.1" y="984" width="125.8" height="18" rx="3"/><text class="label" x="712" y="995.2" text-anchor="middle">the full latest report</text><line class="edge dash" x1="927" y1="1008" x2="498" y2="1008" marker-end="url(#ah)"/>
+</svg>

@@ -38,7 +38,7 @@
 ## Commit & Pull Request Guidelines
 - Use Conventional Commits (e.g., `feat:`, `fix:`, `chore:`, `ci:`). Keep subjects concise and imperative.
 - PRs must pass `make analyze` and `make test`; include a clear description and linked issues.
-- **UI changes need a before/after screenshot pair per surface**, captured with the harness (see the `app-screenshots` skill). Capture `before/` from the base commit *first* — it cannot be reconstructed once the change is in. **Fixtures come from `test/test_data` and the penguin demo world only — never from a user's own habits, tasks, notes or bug screenshots**; a capture is published to a public bucket and a public PR. **Never commit images to any repo.** Publish the pair to the R2 bucket with `make pr_screenshots_publish` and link the printed public URLs from the PR body. The staging layout, the naming rules and the publish command are in [knowledge/conventions/screenshots.md](knowledge/conventions/screenshots.md).
+- **UI changes need a before/after screenshot pair per surface**, captured with the harness (see the `app-screenshots` skill). Capture `before/` from the base commit *first* — it cannot be reconstructed once the change is in. **Fixtures come from `test/test_data` and the penguin demo world only — never from a user's own habits, tasks, notes or bug screenshots**; a capture is published to a public bucket and a public PR. **Never commit screenshots to any repo.** Publish the pair to the R2 bucket with `make pr_screenshots_publish` and link the printed public URLs from the PR body. The staging layout, the naming rules and the publish command are in [knowledge/conventions/screenshots.md](knowledge/conventions/screenshots.md).
 - Update docs and localization as needed (run `make l10n`).
 
 ## Security & Configuration Tips
@@ -113,6 +113,7 @@ Rules for `knowledge/`:
 - Every path a concept references must exist. `make okf_check` fails the build
   on a dangling code pointer, which is the mechanism that keeps the map honest.
 - Run `make knowledge_check` after touching anything under `knowledge/`. It runs the Dart validator *and* parses every Mermaid diagram — `make okf_check` alone cannot see a diagram that fails to render.
+- Diagrams under `knowledge/` and `docs/architecture/` are drawn: each Mermaid block sits folded under an SVG in the [diagram-design](https://github.com/cathrynlavery/diagram-design) style. Edit the Mermaid, then run `make diagrams` — `make knowledge_check` fails while a drawing is older than its block. Never edit a drawing by hand. How hints such as the focal node work is in [knowledge/conventions/knowledge-bundle.md](knowledge/conventions/knowledge-bundle.md#drawn-diagrams).
 
 ## Misc
 - Whenever touching any function, consider its docstring and if it needs updating

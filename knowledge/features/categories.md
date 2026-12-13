@@ -24,8 +24,14 @@ categories; provide the reusable category-picking UI other features embed; and
 store the category-scoped defaults and vocabulary that downstream task, AI and
 speech code consumes.
 
+![categories](diagrams/categories-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Cache"]}
   UI["Settings pages and picker widgets"] --> Repo["CategoryRepository"]
   Repo --> Persist["PersistenceLogic"]
   Repo --> DB["JournalDb"]
@@ -41,6 +47,8 @@ flowchart TD
   Cache --> ProjectTools["ProjectToolDispatcher / FollowUpTaskHandler"]
   Cache --> Prompts["PromptBuilderHelper"]
 ```
+
+</details>
 
 **Two read paths, on purpose.** List and detail surfaces read
 `notificationDrivenStream()` so they stay live; hot paths — pickers, task
@@ -74,8 +82,14 @@ prompt for a task in the category **verbatim**. It is the manual answer to
 "the agent keeps rediscovering the same domain facts": written once by a
 person, corrected in seconds, at no inference cost.
 
+![The knowledge brief](diagrams/categories-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart LR
+  %% draw: {"focal":["Field"]}
   Field["CategoryKnowledgeBrief<br/>(details page)"] -->|"as typed"| Ctl["CategoryDetailsController.updateKnowledgeBrief()"]
   Ctl -->|"blank → null"| Def["CategoryDefinition.knowledgeBrief"]
   Def --> DB["JournalDb.getCategoryByIdForIntegrity()"]
@@ -83,6 +97,8 @@ flowchart LR
   Seam -->|"trimmed, or null"| Wake["Task-agent wake<br/>## Category Knowledge"]
   Seam -->|"trimmed, or null"| Coding["Coding prompt<br/>**Category Knowledge:**"]
 ```
+
+</details>
 
 Four rules keep it honest:
 

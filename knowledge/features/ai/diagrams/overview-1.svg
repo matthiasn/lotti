@@ -1,0 +1,110 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 856 732" width="856" height="732" role="img" aria-labelledby="overview-1-title overview-1-desc" data-source-hash="0f47d488b570884c">
+<title id="overview-1-title">Startup</title>
+<desc id="overview-1-desc">Flowchart covering App start, aiConfigInitialization, ModelPrepopulationService.backfillNewModels(), ProfileSeedingService.seedDefaults(), ProfileSeedingService.upgradeExisting(), ProfileSeedingService.removeOrphanedDefaultSeeds() and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="856" height="732" rx="10"/>
+<path class="edge" d="M256,426 L268,426 Q276,426 276,418 L276,239 Q276,231 284,231 L300,231" marker-end="url(#ah)"/>
+<path class="edge" d="M520,209 L532,209 Q540,209 540,201 L540,62 Q540,54 548,54 L574,54" marker-end="url(#ah)"/>
+<path class="edge" d="M520,224 L546,224 Q554,224 554,216 L554,154 Q554,146 562,146 L574,146" marker-end="url(#ah)"/>
+<path class="edge" d="M520,238 L574,238" marker-end="url(#ah)"/>
+<path class="edge" d="M520,253 L532,253 Q540,253 540,261 L540,324 Q540,332 548,332 L574,332" marker-end="url(#ah)"/>
+<path class="edge" d="M256,440 L318,440" marker-end="url(#ah)"/>
+<path class="edge" d="M514,426 L574,426" marker-end="url(#ah)"/>
+<path class="edge" d="M514,440 L546,440 Q554,440 554,448 L554,502 Q554,510 562,510 L574,510" marker-end="url(#ah)"/>
+<path class="edge" d="M514,454 L532,454 Q540,454 540,462 L540,586 Q540,594 548,594 L574,594" marker-end="url(#ah)"/>
+<path class="edge dash" d="M256,668 L574,668" marker-end="url(#ah)"/>
+<rect class="mask" x="392" y="675" width="36" height="20" rx="3"/><text class="label" x="410" y="688.2" text-anchor="middle">read</text>
+<rect class="node" x="156" y="411" width="100" height="44" rx="6"/><text class="name" x="206" y="436.8" text-anchor="middle">App start</text>
+<rect class="node" x="300" y="195" width="220" height="72" rx="6"/><text class="name mono" style="font-size:13px" x="410" y="234.8" text-anchor="middle">aiConfigInitialization</text>
+<rect class="node" x="574" y="24" width="256" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="702" y="48.3" text-anchor="middle">ModelPrepopulationService.</text><text class="name mono" style="font-size:13px" x="702" y="67.3" text-anchor="middle">backfillNewModels()</text>
+<rect class="node" x="574" y="108" width="220" height="76" rx="6"/><text class="name mono" style="font-size:13px" x="684" y="132.3" text-anchor="middle">ProfileSeedingService.</text><text class="name mono" style="font-size:13px" x="684" y="151.3" text-anchor="middle">seedDefaults()</text><text class="sub" x="684" y="168.2" text-anchor="middle">(gated on usable providers)</text>
+<rect class="node" x="574" y="208" width="220" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="684" y="232.3" text-anchor="middle">ProfileSeedingService.</text><text class="name mono" style="font-size:13px" x="684" y="251.3" text-anchor="middle">upgradeExisting()</text>
+<rect class="node" x="574" y="292" width="256" height="80" rx="6"/><text class="name mono" style="font-size:13px" x="702" y="316.8" text-anchor="middle">ProfileSeedingService.</text><text class="name mono" style="font-size:13px" x="702" y="335.8" text-anchor="middle">removeOrphanedDefaultSeeds</text><text class="name mono" style="font-size:13px" x="702" y="354.8" text-anchor="middle">()</text>
+<rect class="node" x="318" y="412" width="196" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="416" y="443.8" text-anchor="middle">agentInitialization</text>
+<rect class="node" x="574" y="396" width="212" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="680" y="420.3" text-anchor="middle">AgentTemplateService.</text><text class="name mono" style="font-size:13px" x="680" y="439.3" text-anchor="middle">seedDefaults()</text>
+<rect class="node" x="574" y="480" width="220" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="684" y="504.3" text-anchor="middle">ProfileSeedingService.</text><text class="name mono" style="font-size:13px" x="684" y="523.3" text-anchor="middle">seedDefaults()</text>
+<rect class="node" x="574" y="564" width="220" height="60" rx="6"/><text class="name mono" style="font-size:13px" x="684" y="588.3" text-anchor="middle">ProfileSeedingService.</text><text class="name mono" style="font-size:13px" x="684" y="607.3" text-anchor="middle">upgradeExisting()</text>
+<rect class="node" x="24" y="630" width="232" height="76" rx="6"/><text class="name mono" style="font-size:13px" x="140" y="654.3" text-anchor="middle">skills/built_in_skills.</text><text class="name mono" style="font-size:13px" x="140" y="673.3" text-anchor="middle">dart</text><text class="sub" x="140" y="690.2" text-anchor="middle">(code, not DB)</text>
+<rect class="node focal" x="574" y="648" width="212" height="40" rx="6"/><text class="name mono" style="font-size:13px" x="680" y="671.8" text-anchor="middle">skillRegistryProvider</text>
+</svg>

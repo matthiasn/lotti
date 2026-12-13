@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 408 776" width="408" height="776" role="img" aria-labelledby="signals-1-title signals-1-desc" data-source-hash="b3c5e7a6c40ea281">
+<title id="signals-1-title">What lives here</title>
+<desc id="signals-1-desc">Flowchart covering JournalDb, SignalReader.read(rule, reference, days), signal_day_buckets.dart, SignalWindow, HabitRuleEvaluator.evaluate(rule, window, day), HabitRuleVerdict and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="408" height="776" rx="10"/>
+<path class="edge" d="M61,64 L61,240 Q61,248 69,248 L120,248 Q128,248 128,256 L128,272" marker-end="url(#ah)"/>
+<path class="edge" d="M162,332 L162,344 Q162,352 170,352 L198,352 Q206,352 206,360 L206,376" marker-end="url(#ah)"/>
+<path class="edge" d="M245,432 L245,476" marker-end="url(#ah)"/>
+<path class="edge" d="M245,532 L245,576" marker-end="url(#ah)"/>
+<path class="edge" d="M245,636 L245,680" marker-end="url(#ah)"/>
+<path class="edge" d="M99,64 L99,76 Q99,84 107,84 L240,84 Q248,84 248,92 L248,108" marker-end="url(#ah)"/>
+<path class="edge dash" d="M212,148 L212,240 Q212,248 204,248 L204,248 Q196,248 196,256 L196,272" marker-end="url(#ah)"/>
+<path class="edge dash" d="M284,148 L284,376" marker-end="url(#ah)"/>
+<rect class="mask" x="82" y="192" width="124" height="36" rx="3"/><text class="label" x="144" y="205.2" text-anchor="middle">delegates loading +</text><text class="label" x="144" y="221.2" text-anchor="middle">bucketing</text>
+<rect class="mask" x="238" y="200" width="40" height="20" rx="3"/><text class="label" x="258" y="213.2" text-anchor="middle">uses</text>
+<rect class="node store" x="24" y="24" width="112" height="40" rx="6"/><line class="edge" x1="24" y1="30" x2="136" y2="30" style="stroke-width:1"/><text class="name mono" style="font-size:13px" x="80" y="47.8" text-anchor="middle">JournalDb</text>
+<rect class="node focal" x="60" y="272" width="204" height="60" rx="6"/><text class="name" x="162" y="296.3" text-anchor="middle">SignalReader.read(rule,</text><text class="name" x="162" y="315.3" text-anchor="middle">reference, days)</text>
+<rect class="node" x="129" y="376" width="232" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="245" y="399.8" text-anchor="middle">signal_day_buckets.dart</text><text class="sub" x="245" y="416.7" text-anchor="middle">pure per-series bucketing</text>
+<rect class="node" x="157" y="476" width="176" height="56" rx="6"/><text class="name mono" style="font-size:13px" x="245" y="499.8" text-anchor="middle">SignalWindow</text><text class="sub" x="245" y="516.7" text-anchor="middle">series → day key → value</text>
+<rect class="node" x="107" y="576" width="276" height="60" rx="6"/><text class="name" x="245" y="600.3" text-anchor="middle">HabitRuleEvaluator.evaluate(rule,</text><text class="name" x="245" y="619.3" text-anchor="middle">window, day)</text>
+<rect class="node" x="133" y="680" width="224" height="72" rx="6"/><text class="name mono" style="font-size:13px" x="245" y="703.8" text-anchor="middle">HabitRuleVerdict</text><text class="sub" x="245" y="720.7" text-anchor="middle">satisfied + one HabitLeafVerdict</text><text class="sub" x="245" y="736.7" text-anchor="middle">per leaf</text>
+<rect class="node" x="140" y="108" width="216" height="40" rx="6"/><text class="name" x="248" y="131.8" text-anchor="middle">GoalSignalReader (goals)</text>
+</svg>

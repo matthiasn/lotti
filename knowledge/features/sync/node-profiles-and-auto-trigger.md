@@ -89,6 +89,11 @@ here so it never fires on local edits or UI-only refreshes.
 
 # Receive flow
 
+![Receive flow](diagrams/node-profiles-and-auto-trigger-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 sequenceDiagram
   participant Mobile as Mobile (recording)
@@ -123,6 +128,8 @@ sequenceDiagram
     Disp->>Disp: skip wake (log only)
   end
 ```
+
+</details>
 
 # Eligibility, in order
 

@@ -142,8 +142,14 @@ the executor ([ADR 0112](../../../docs/adr/0112-a-daily-wake-budget-bounds-every
 
 # The path from change to wake
 
+![The path from change to wake](diagrams/wake-orchestration-1.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Queue"]}
   Update["localUpdateStream batch"] --> Match["Match AgentSubscription tokens"]
   Match --> Suppress{"Suppressed by vector-clock tracking?"}
   Suppress -->|yes| Drop["Drop wake"]
@@ -167,6 +173,8 @@ flowchart TD
   Persist --> Exec["Dispatch workflow by agent kind in a capacity slot"]
   Exec --> Capacity
 ```
+
+</details>
 
 Note the input: **`localUpdateStream`, not `updateStream`**. A synced change must
 not wake an agent on the receiving device for work the originating device
@@ -283,8 +291,14 @@ should not wait:
 Markers name the entity, so one arriving in a later batch than its write still
 reaches the agent watching it.
 
+![Task-agent wake cadence](diagrams/wake-orchestration-2.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Min"]}
   M["Subscription match for a task agent"] --> Off{"Automatic updates off?"}
   Off -->|yes| Stale["Mark report stale"]
   Off -->|no| C{"Cadence"}
@@ -295,6 +309,8 @@ flowchart TD
   I -->|yes| Min["Deadline = min(running deadline, now + 1 min, now + window)"]
   I -->|no| W["Deadline = running deadline, else now + window"]
 ```
+
+</details>
 
 A subscription can opt into daily-digest deferral for propagated-only matches;
 task-agent subscriptions opt out, so child-entry and task-context updates
@@ -385,8 +401,14 @@ soul version and model. Time spent is left out because a running timer moves
 it; finished entries still contribute their own durations through their
 sources, so stopping a timer is a change.
 
+![The unchanged-input gate](diagrams/wake-orchestration-3.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Same"]}
   Start["Task wake: template and model resolved"] --> FP["Fingerprint user-owned inputs"]
   FP -->|"failed"| Run["Run the wake"]
   FP --> Record["Record fingerprint on this wake_run_log row"]
@@ -398,6 +420,8 @@ flowchart TD
   Skip --> Done["Drain engine: completed, report marked fresh"]
   Run --> Done
 ```
+
+</details>
 
 - **Only subscription wakes skip.** Manual, creation, scheduled and transcript
   wakes always run, but record their fingerprint too, so a no-op edit right
@@ -525,8 +549,14 @@ decides and increments in one `updateAgentState` transaction — claim, then
 execute. That point is the one every wake path reaches, so the bound holds
 whatever queued the job.
 
+![The daily wake budget](diagrams/wake-orchestration-4.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 flowchart TD
+  %% draw: {"focal":["Claim"]}
   Job["dequeued wake"] --> Identity{"identity policy"}
   Identity -->|"paused / destroyed"| Inactive["refuse: agentInactive"]
   Identity -->|"inference disabled"| Disabled["refuse: inferenceDisabled"]
@@ -545,6 +575,8 @@ flowchart TD
   Claim -->|"write failed"| ClaimFailed["refuse: budgetClaimFailed"]
   Claim --> Run
 ```
+
+</details>
 
 - **Automatic** wakes stop at the limit. **Explicit** ones (`WakeInitiator.user`
   — "Update now", creation) run past it, and count, up to twice the limit.
@@ -680,8 +712,14 @@ ordinary restored wakes never merge into a queued job of either kind.
   error log: a wake that kills the process every time must not crash every
   future launch.
 
+![Wake intents survive a process death](diagrams/wake-orchestration-5.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["restored"]}
   [*] --> queued: enqueue (onEnqueued records)
   queued --> queued: tokens merged (onMerged)
   queued --> dispatched: drain dequeues
@@ -695,6 +733,8 @@ stateDiagram-v2
   restored --> settled: restored twice already, dropped
   settled --> [*]
 ```
+
+</details>
 
 The store reads the settings database once — a re-run initialization reuses
 that read — and every write waits for it, so an early write never replaces the
@@ -790,8 +830,14 @@ each one a property TLC broke without it (`specs/tla/ProjectWakeGovernor.tla`):
 | A claim made before a connection loss (an earlier `SyncLeaseGate.epoch`) is re-made, not confirmed | A claim written, then not uploaded before the drop, proves nothing about the election | `ConnectedClaims` |
 | Of an agent's pending slots, only the earliest fires, and firing consumes them all (`exclusiveGroupOf`) | Two devices that armed different slots for one change would each run one | `EarliestSlot` |
 
+![Update slots are leased and gated](diagrams/wake-orchestration-6.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Claimed"]}
   [*] --> Pending: armed (any device)
   Pending --> Claimed: due, gate open, earliest of its agent
   Claimed --> Claimed: connection lost, re-claim
@@ -801,6 +847,8 @@ stateDiagram-v2
   Pending --> Consumed: consumed with an earlier slot, or automation off
   Consumed --> [*]
 ```
+
+</details>
 
 The gate is `null` where sync is not wired; with sync disabled it is always
 open and its epoch never moves. It is seeded from
@@ -894,8 +942,14 @@ deferred or cancelled, but still claims.
 
 What a device holds about one peer's wakes of one agent:
 
+![One device per state: cross-device coordination](diagrams/wake-orchestration-7.svg)
+
+<details>
+<summary>Mermaid source</summary>
+
 ```mermaid
 stateDiagram-v2
+  %% draw: {"focal":["Claimed"]}
   [*] --> NoClaim
   NoClaim --> Claimed: claim(w) received
   Claimed --> Claimed: claim received (timer re-armed)
@@ -904,6 +958,8 @@ stateDiagram-v2
   Claimed --> NoClaim: two minutes without a message
   NoClaim --> NoClaim: done(w), w added to completed runs
 ```
+
+</details>
 
 The completed runs (the last eight) are kept apart from the claim, so a
 peer's next claim cannot erase them: TLC found that a device still at the

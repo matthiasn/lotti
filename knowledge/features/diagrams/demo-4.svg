@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 732 1112" width="732" height="1112" role="img" aria-labelledby="demo-4-title demo-4-desc" data-source-hash="fb3f42dce41b034d">
+<title id="demo-4-title">The stand-in while it downloads</title>
+<desc id="demo-4-desc">Flowchart covering Profile bootstrap, Guest with demo manifest?, Skip, Filter catalog to seeded image ids, User chose to download?, ThumbHash backfill only and more.</desc>
+<defs><style>
+text{font-family:-apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif}
+.mono{font-family:ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace}
+.serif{font-family:Georgia, "Times New Roman", serif;font-style:italic}
+.bg{fill:#f6f5f1}
+.mask{fill:#f6f5f1}
+.zone{stroke:rgba(31,35,40,.22);stroke-width:1}
+.l1,.node.l1{fill:#eeede9}
+.l2,.node.l2{fill:#e7e6e1}
+.l3,.node.l3{fill:#e0dfda}
+.zone-label{fill:#59636e;font-size:12px;font-weight:600}
+.node{fill:#ffffff;stroke:#2d333b;stroke-width:1.5}
+.node.focal{fill:#e3f1ec;stroke:#1f7963;stroke-width:2.25}
+.node.store{fill:#eceef1;stroke:#59636e}
+.node.note{fill:#fbfaf6;stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:4 3}
+.node.frag{stroke:rgba(31,35,40,.3);stroke-width:1}
+.node.band{stroke:none}
+.band-bar{fill:#1f7963}
+.tab{fill:#f6f5f1;stroke:rgba(31,35,40,.3);stroke-width:1}
+.name{fill:#1f2328;font-size:14px;font-weight:600}
+.sub{fill:#59636e;font-size:12px}
+.label{fill:#4d5660;font-size:12px}
+.note-text{fill:#4d5660;font-size:13px}
+.guard{fill:#59636e;font-size:12px}
+.edge{fill:none;stroke:#68717c;stroke-width:1.5}
+.edge.thick{stroke:#2d333b;stroke-width:2.5}
+.edge.dash{stroke-dasharray:6 4}
+.edge.focal{stroke:#1f7963;stroke-width:2}
+.edge.link{stroke:rgba(31,35,40,.35);stroke-width:1;stroke-dasharray:3 3}
+.life{stroke:rgba(31,35,40,.25);stroke-width:1;stroke-dasharray:4 4}
+.head{fill:#68717c}
+.head.focal{fill:#1f7963}
+.head-open{fill:none;stroke:#68717c;stroke-width:1.5}
+.dot{fill:#1f2328}
+.ring{fill:none;stroke:#1f2328;stroke-width:1.5}
+.bar{fill:#2d333b}
+.act{fill:#e3e6ea;stroke:#68717c;stroke-width:1}
+.num{fill:#1f7963}
+.num-text{fill:#ffffff;font-size:10px;font-weight:700}
+@media (prefers-color-scheme: dark){
+.bg,.mask,.tab{fill:#161b22}
+.zone{stroke:rgba(230,237,243,.22)}
+.l1,.node.l1{fill:#1d232b}
+.l2,.node.l2{fill:#242a33}
+.l3,.node.l3{fill:#2b323b}
+.zone-label{fill:#9198a1}
+.node{fill:#0d1117;stroke:#d1d7e0}
+.node.focal{fill:#10302a;stroke:#5ed4b7}
+.node.store{fill:#1f252d;stroke:#9198a1}
+.node.note{fill:#1b2028;stroke:rgba(230,237,243,.35)}
+.node.frag{stroke:rgba(230,237,243,.3)}
+.band-bar{fill:#5ed4b7}
+.tab{stroke:rgba(230,237,243,.3)}
+.name{fill:#e6edf3}
+.sub,.guard,.zone-label{fill:#9198a1}
+.label,.note-text{fill:#b1bac4}
+.edge{stroke:#8b949e}
+.edge.thick{stroke:#d1d7e0}
+.edge.focal{stroke:#5ed4b7}
+.edge.link{stroke:rgba(230,237,243,.35)}
+.life{stroke:rgba(230,237,243,.25)}
+.head{fill:#8b949e}
+.head.focal{fill:#5ed4b7}
+.head-open{stroke:#8b949e}
+.dot,.bar{fill:#e6edf3}
+.ring{stroke:#e6edf3}
+.act{fill:#262c36;stroke:#8b949e}
+.num{fill:#5ed4b7}
+.num-text{fill:#0d1117}
+}</style>
+<marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="ahf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head focal" d="M0,1 L10,5 L0,9 z"/></marker>
+<marker id="aho" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M1,1 L9,5 L1,9"/></marker>
+<marker id="ahx" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto"><path class="head-open" d="M1,1 L9,9 M9,1 L1,9"/></marker>
+<marker id="ahc" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><circle class="head" cx="5" cy="5" r="4"/></marker>
+<marker id="ahe" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="13" markerHeight="13" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,1 L11,6 L1,11 z"/></marker>
+<marker id="ahd" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head" d="M1,5 L7,1 L13,5 L7,9 z"/></marker>
+<marker id="er1" viewBox="0 0 20 16" refX="19" refY="8" markerWidth="20" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M13,2 V14"/></marker>
+<marker id="er01" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,2 V14"/></marker>
+<marker id="er1n" viewBox="0 0 24 16" refX="23" refY="8" markerWidth="24" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="head-open" d="M8,2 V14 M12,8 L23,2 M12,8 L23,14 M12,8 H23"/></marker>
+<marker id="er0n" viewBox="0 0 28 16" refX="27" refY="8" markerWidth="28" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><circle class="tab" cx="7" cy="8" r="4"/><path class="head-open" d="M16,8 L27,2 M16,8 L27,14 M16,8 H27"/></marker>
+<marker id="aho2" viewBox="0 0 14 10" refX="13" refY="5" markerWidth="15" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path class="tab" d="M1,5 L7,1 L13,5 L7,9 z"/></marker></defs>
+<rect class="bg" x="0" y="0" width="732" height="1112" rx="10"/>
+<path class="edge" d="M263,64 L263,108" marker-end="url(#ah)"/>
+<path class="edge" d="M220,152 L220,164 Q220,172 212,172 L156,172 Q148,172 148,180 L148,260" marker-end="url(#ah)"/>
+<path class="edge" d="M306,152 L306,260" marker-end="url(#ah)"/>
+<path class="edge" d="M306,320 L306,364" marker-end="url(#ah)"/>
+<path class="edge" d="M266,408 L266,420 Q266,428 258,428 L138,428 Q130,428 130,436 L130,516" marker-end="url(#ah)"/>
+<path class="edge" d="M346,408 L346,516" marker-end="url(#ah)"/>
+<path class="edge" d="M346,576 L346,620" marker-end="url(#ah)"/>
+<path class="edge" d="M306,664 L306,676 Q306,684 298,684 L224,684 Q216,684 216,692 L216,772" marker-end="url(#ah)"/>
+<path class="edge" d="M386,664 L386,772" marker-end="url(#ah)"/>
+<path class="edge" d="M386,832 L386,876" marker-end="url(#ah)"/>
+<path class="edge" d="M347,920 L347,1028" marker-end="url(#ah)"/>
+<path class="edge" d="M425,920 L425,996 Q425,1004 433,1004 L585,1004 Q593,1004 593,1012 L593,1028" marker-end="url(#ah)"/>
+<rect class="mask" x="114" y="196" width="28" height="20" rx="3"/><text class="label" x="128" y="209.2" text-anchor="middle">No</text>
+<rect class="mask" x="313" y="196" width="36" height="20" rx="3"/><text class="label" x="331" y="209.2" text-anchor="middle">Yes</text>
+<rect class="mask" x="96" y="452" width="28" height="20" rx="3"/><text class="label" x="110" y="465.2" text-anchor="middle">No</text>
+<rect class="mask" x="353" y="452" width="36" height="20" rx="3"/><text class="label" x="371" y="465.2" text-anchor="middle">Yes</text>
+<rect class="mask" x="174" y="708" width="36" height="20" rx="3"/><text class="label" x="192" y="721.2" text-anchor="middle">Yes</text>
+<rect class="mask" x="393" y="708" width="28" height="20" rx="3"/><text class="label" x="407" y="721.2" text-anchor="middle">No</text>
+<rect class="mask" x="305" y="964" width="36" height="20" rx="3"/><text class="label" x="323" y="977.2" text-anchor="middle">Yes</text>
+<rect class="mask" x="432" y="964" width="120" height="20" rx="3"/><text class="label" x="492" y="977.2" text-anchor="middle">No / network error</text>
+<rect class="node" x="185" y="24" width="156" height="40" rx="6"/><text class="name" x="263" y="47.8" text-anchor="middle">Profile bootstrap</text>
+<path class="node" d="M155,108 L371,108 L391,130 L371,152 L155,152 L135,130 z"/><text class="name" x="263" y="133.8" text-anchor="middle">Guest with demo manifest?</text>
+<rect class="node" x="116" y="260" width="64" height="40" rx="6"/><text class="name" x="148" y="283.8" text-anchor="middle">Skip</text>
+<rect class="node" x="204" y="260" width="204" height="60" rx="6"/><text class="name" x="306" y="284.3" text-anchor="middle">Filter catalog to seeded</text><text class="name" x="306" y="303.3" text-anchor="middle">image ids</text>
+<path class="node" d="M206,364 L406,364 L426,386 L406,408 L206,408 L186,386 z"/><text class="name" x="306" y="389.8" text-anchor="middle">User chose to download?</text>
+<rect class="node" x="24" y="516" width="212" height="40" rx="6"/><text class="name" x="130" y="539.8" text-anchor="middle">ThumbHash backfill only</text>
+<rect class="node" x="260" y="516" width="172" height="60" rx="6"/><text class="name" x="346" y="540.3" text-anchor="middle">Launch background</text><text class="name" x="346" y="559.3" text-anchor="middle">hydrator</text>
+<path class="node" d="M246,620 L446,620 L466,642 L446,664 L246,664 L226,642 z"/><text class="name" x="346" y="645.8" text-anchor="middle">Local SHA-256 matches?</text>
+<rect class="node" x="168" y="772" width="96" height="40" rx="6"/><text class="name" x="216" y="795.8" text-anchor="middle">Keep file</text>
+<rect class="node" x="288" y="772" width="196" height="60" rx="6"/><text class="name" x="386" y="796.3" text-anchor="middle">Download R2 object to</text><text class="name" x="386" y="815.3" text-anchor="middle">.part</text>
+<path class="node focal" d="M288,876 L484,876 L504,898 L484,920 L288,920 L268,898 z"/><text class="name" x="386" y="901.8" text-anchor="middle">Digest matches catalog?</text>
+<rect class="node" x="237" y="1028" width="220" height="60" rx="6"/><text class="name" x="347" y="1052.3" text-anchor="middle">Atomic rename into guest</text><text class="name" x="347" y="1071.3" text-anchor="middle">root</text>
+<rect class="node" x="481" y="1028" width="224" height="40" rx="6"/><text class="name" x="593" y="1051.8" text-anchor="middle">Log and retry next startup</text>
+</svg>
