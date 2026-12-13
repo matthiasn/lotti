@@ -159,7 +159,7 @@ GoalProgressView buildGoalProgressView({
   return GoalProgressView(
     today: today,
     compactWindowDays: historyDays,
-    rootOnTrack: evaluation.satisfied || evaluation.onTrackByTrend,
+    rootSatisfied: evaluation.satisfied,
     habits: [
       for (final habit in habits)
         _withCheckOffSuggestion(

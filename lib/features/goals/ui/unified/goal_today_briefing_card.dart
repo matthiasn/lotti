@@ -252,12 +252,7 @@ class _BriefingRowState extends ConsumerState<_BriefingRow> {
     final recorded = settled.isNotEmpty;
     final met =
         item.status == GoalTrackStatus.achieved ||
-        (current &&
-            ((view.rootOnTrack && spec?.criteria is! GoalCriterionHabit) ||
-                (view.metrics.isEmpty &&
-                    habits.isNotEmpty &&
-                    habits.length == view.habits.length &&
-                    habits.every((habit) => habit.deficit == 0))));
+        (current && view.rootSatisfied);
     final remaining = {
       if (!met)
         for (final habit in habits)

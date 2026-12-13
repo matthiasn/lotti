@@ -18,6 +18,7 @@ import 'package:lotti/features/design_system/components/buttons/design_system_fl
 import 'package:lotti/features/design_system/components/cards/ds_rows_card.dart';
 import 'package:lotti/features/design_system/components/headers/ds_page_header_band.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/evaluation/goal_signal_window.dart';
 import 'package:lotti/features/goals/service/goal_health_refresh_service.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_assessment_state.dart';
@@ -857,13 +858,19 @@ void main() {
   });
 
   testWidgets(
-    'a synced outcome retires older advice in the existing Today card',
+    'a synced skip retires old advice and clearing it reopens the habit',
     (tester) async {
       await withClock(Clock.fixed(_now), () async {
         const id = 'goal-1';
         final controller = await pump(
           tester,
           baseState(),
+          progressOverride: () => buildGoalProgressView(
+            criteria: spec(id).criteria,
+            signals: const GoalSignalWindow(),
+            reference: _now,
+            habitNames: {habitFlossing.id: habitFlossing.name},
+          ),
           extraOverrides: [
             agentReportProvider(id).overrideWith(
               (_) async => makeTestReport(
@@ -901,6 +908,26 @@ void main() {
         expect(tester.element(card), same(element));
         expect(find.text('Nothing logged yet.'), findsNothing);
         expect(find.text('Recorded today'), findsOneWidget);
+        expect(find.text('Mark done'), findsNothing);
+
+        // A clear wins the day with a null outcome. The legacy habits
+        // projection retains its row in allByDay.
+        controller.emit(
+          controller.state.copyWith(
+            habitCompletions: [
+              HabitCompletionRecord(habitId: habitFlossing.id, dateFrom: _now),
+            ],
+            skippedByDay: {},
+            allByDay: {
+              '2026-08-15': {habitFlossing.id},
+            },
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(tester.element(card), same(element));
+        expect(find.text('Recorded today'), findsNothing);
+        expect(find.text('Mark done'), findsOneWidget);
+        expect(find.text('Nothing logged yet.'), findsOneWidget);
       });
     },
   );

@@ -8,11 +8,13 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_criterion.dart';
 import 'package:lotti/classes/goal_enums.dart';
+import 'package:lotti/classes/goal_health_data_types.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/features/agents/state/agent_chat_projection.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/goals/evaluation/goal_signal_window.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
@@ -118,34 +120,55 @@ void main() {
         agentId: 'g',
         title: 'Evenings',
         createdAt: DateTime(2020),
-        criteria: criteria.length == 1
+        criteria: automatic
+            ? const GoalCriterion.metric(
+                criterionId: 'weight',
+                dataType: GoalHealthDataTypes.weight,
+                window: GoalWindow.rollingDays(count: 7),
+                aggregation: GoalAggregation.dailySumThenAverage,
+                target: 80,
+                direction: GoalDirection.atMost,
+                title: 'Weight',
+              )
+            : criteria.length == 1
             ? criteria.single
             : GoalCriterion.allOf(criterionId: 'all', criteria: criteria),
       );
-      final progress = GoalProgressView(
-        today: today,
-        habits: [
-          for (final id in ids)
-            GoalHabitProgressView(
-              habitId: id,
-              name: 'Habit $id',
-              targetCount: 3,
-              successfulWeeks: 0,
-              evaluatedSuccesses: met ? 3 : 0,
-              days: [
-                GoalProgressDay(
-                  day: today,
-                  value: 0,
-                  habitCompletionType: outcome,
-                ),
+      final progress = automatic
+          ? buildGoalProgressView(
+              criteria: spec.criteria,
+              reference: today,
+              signals: GoalSignalWindow(
+                quantitativeDailySums: {
+                  GoalHealthDataTypes.weight: {
+                    for (var i = 0; i < 7; i++)
+                      today.subtract(Duration(days: i)):
+                          (met ? 76 : 85) + i * 0.5,
+                  },
+                },
+              ),
+            )
+          : GoalProgressView(
+              today: today,
+              rootSatisfied: met,
+              habits: [
+                for (final id in ids)
+                  GoalHabitProgressView(
+                    habitId: id,
+                    name: 'Habit $id',
+                    targetCount: 3,
+                    successfulWeeks: 0,
+                    evaluatedSuccesses: met ? 3 : 0,
+                    days: [
+                      GoalProgressDay(
+                        day: today,
+                        value: 0,
+                        habitCompletionType: outcome,
+                      ),
+                    ],
+                  ),
               ],
-            ),
-        ],
-        metrics: [
-          if (automatic)
-            const GoalMetricProgressView(name: 'Steps', target: 100, days: []),
-        ],
-      );
+            );
       await withClock(fixedClock, () async {
         await tester.pumpWidget(
           makeTestableWidgetWithScaffold(
@@ -157,7 +180,12 @@ void main() {
             ),
             overrides: [
               goalAgentHealthProvider('g').overrideWith(
-                (_) async => health(GoalTrackStatus.offTrack, spec: spec),
+                (_) async => health(
+                  automatic
+                      ? GoalTrackStatus.onTrack
+                      : GoalTrackStatus.offTrack,
+                  spec: spec,
+                ),
               ),
               agentReportProvider('g').overrideWith(
                 (_) async => report(
@@ -330,21 +358,38 @@ void main() {
         },
       );
     }
-    for (final source in ['hidden', 'met', 'automatic']) {
+    testWidgets(
+      'a projected trend keeps the next step until the target is met',
+      (tester) async {
+        await show(tester, automatic: true);
+        expect(find.text('On track'), findsOneWidget);
+        expect(find.text('Next: Take a walk.'), findsOneWidget);
+        expect(find.text('Mark done'), findsNothing);
+
+        await tester.pumpWidget(const SizedBox.shrink());
+        await show(tester, automatic: true, met: true);
+        expect(find.text('On track'), findsOneWidget);
+        expect(find.text('Next: Take a walk.'), findsNothing);
+        expect(find.text('No walk yet.'), findsOneWidget);
+      },
+    );
+
+    for (final source in ['hidden', 'met']) {
       testWidgets('$source never turns prose into a habit write', (
         tester,
       ) async {
         await show(
           tester,
-          ids: source == 'automatic' ? [] : ['walk'],
           allowed: source == 'hidden' ? {} : {'walk'},
           met: source == 'met',
-          automatic: source == 'automatic',
         );
         expect(find.text('Evenings'), findsOneWidget);
         expect(find.text('Mark done'), findsNothing);
         expect(find.text('Log today'), findsNothing);
         expect(find.text('Habit walk'), findsNothing);
+        if (source == 'met') {
+          expect(find.text('Next: Take a walk.'), findsNothing);
+        }
       });
     }
   });

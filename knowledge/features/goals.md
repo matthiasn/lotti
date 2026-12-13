@@ -2544,14 +2544,18 @@ flowchart TD
   composite opens `GoalLogTodaySheet` filtered to those eligible habits.
   Report prose never selects a write target. Linked data and ambiguous
   suggestions retain navigation to the goal. The leading card carries
-  the primary action.
+  the primary action. A goal can be on track by trend while still needing
+  its next step. Today retires that advice on achievement or the evaluator's
+  actual `rootSatisfied` verdict for the current goal.
 - **Freshness.** A stale agent state suppresses the quote. A confirmed
   write, the overview's outcomes or today's projection can establish that
   a habit is recorded, including skips and misses. The row acknowledges
   the outcome immediately and withholds the report until its creation
   time is known to follow every relevant outcome. The overview's next
   recorded set takes over from the local acknowledgement so later
-  corrections can reopen the habit.
+  corrections can reopen the habit. Only successes, skips and misses count
+  here. A clear leaves a null row in the [habits](habits.md) heatmap's
+  `allByDay` map and reopens the action on Today.
 
 ## The briefing language
 

@@ -484,7 +484,7 @@ void main() {
       reference: today,
     );
 
-    expect(view.rootOnTrack, isTrue);
+    expect(view.rootSatisfied, isFalse);
     expect(view.metric?.projectedOnTrack, isTrue);
     expect(view.metric?.days.last.value, 85);
     expect(view.metric?.unitName, 'kg');
