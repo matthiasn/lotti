@@ -246,8 +246,8 @@ every candidate at once:
   with an agent attached — new or not — its media catch up under the new
   category's automation;
 - every app start: `agentInitialization` restores each active event agent's
-  subscription (`EventAgentService.restoreSubscriptions`) and then, unawaited
-  and one event at a time, catches up the events it restored — a photo or
+  subscription (`EventAgentService.restoreSubscriptions`) and then — awaiting only
+  each scan, one event at a time — catches up the events it restored — a photo or
   voice memo whose run the app closed before, or that synced in while it was
   closed, is picked up without the user doing anything. The consent gate and every run-time check above still
 apply, so a category with automatic inference off catches up on nothing, and

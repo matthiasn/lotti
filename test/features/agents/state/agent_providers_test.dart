@@ -624,8 +624,6 @@ void main() {
       ).thenAnswer((_) async => {'event-1', 'event-2'});
       final container = bench.createContainer();
       await bench.initAndSubscribe(container);
-      // The catch-up is not awaited by the start; let it run.
-      await pumpEventQueue();
 
       verify(bench.mockEventAgentService.restoreSubscriptions).called(1);
       expect(bench.backfillQueue.caughtUp, ['event-1', 'event-2']);
@@ -634,7 +632,6 @@ void main() {
     test('a start with no event agents catches up nothing', () async {
       final container = bench.createContainer();
       await bench.initAndSubscribe(container);
-      await pumpEventQueue();
 
       verify(bench.mockEventAgentService.restoreSubscriptions).called(1);
       expect(bench.backfillQueue.caughtUp, isEmpty);

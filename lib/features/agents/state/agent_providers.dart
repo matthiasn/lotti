@@ -771,14 +771,13 @@ Future<void> agentInitialization(Ref ref) async {
   //      analysis or transcript for — the app closed before they ran, or
   //      they synced in while it was closed — catch up, through the same
   //      backfill queue and automation gate as assigning the agent does.
-  //      Not awaited, and one event at a time: the queue runs the jobs one
-  //      by one anyway, and a scan per event must not crowd the start.
+  //      One event at a time, awaiting only each scan (a few reads): the
+  //      runs themselves queue behind the backfill queue's own tail, so the
+  //      start never waits on inference. `enqueueAllMissing` never throws.
   final backfill = ref.read(inferenceBackfillQueueProvider.notifier);
-  unawaited(() async {
-    for (final eventId in restoredEventIds) {
-      await backfill.enqueueAllMissing(eventId);
-    }
-  }());
+  for (final eventId in restoredEventIds) {
+    await backfill.enqueueAllMissing(eventId);
+  }
 
   // 6. Forget the derived rows past the retention policy. Last, and
   //    deliberately NOT awaited: housekeeping must never sit between the user
