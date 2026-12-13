@@ -84,7 +84,7 @@ void main() {
   });
 
   tearDown(() async {
-    notifier.dispose();
+    await notifier.dispose();
     await completions.close();
   });
 
@@ -273,12 +273,49 @@ void main() {
     expect(rows().expand((row) => row.habitIds).toSet(), {'walk', 'water'});
   });
 
-  test('nothing pending is written after dispose', () {
-    run((async) {
+  test(
+    'shutdown joins a notification write already started by the timer',
+    () async {
+      final write = Completer<void>();
+      final async = FakeAsync();
+      when(
+        () => notifications.createHabitAutoCompletion(
+          linkedHabitIds: any(named: 'linkedHabitIds'),
+          dayKey: any(named: 'dayKey'),
+          title: any(named: 'title'),
+          body: any(named: 'body'),
+        ),
+      ).thenAnswer((_) async {
+        await write.future;
+        return null;
+      });
+      async.run((_) {
+        notifier.start();
+        completions.add(completion(id: 'water', name: 'Drink water'));
+        async.elapse(notifier.groupingWindow);
+      });
+      expect(rows().single.habitIds, ['water']);
+      var stopped = false;
+      final stop = notifier.dispose().then((_) => stopped = true);
+      await pumpEventQueue();
+      expect(stopped, isFalse);
+      write.complete();
+      await pumpEventQueue();
+      async.flushMicrotasks();
+      await stop;
+      expect(stopped, isTrue);
+    },
+  );
+
+  test('nothing pending is written after dispose', () async {
+    final async = FakeAsync(initialTime: now);
+    async.run((_) {
+      notifier.start();
       completions.add(completion(id: 'walk', name: 'Walk'));
-      notifier.dispose();
-      async.elapse(const Duration(seconds: 4));
+      async.flushMicrotasks();
     });
+    await notifier.dispose();
+    async.elapse(const Duration(seconds: 4));
     verifyNever(
       () => notifications.createHabitAutoCompletion(
         linkedHabitIds: any(named: 'linkedHabitIds'),

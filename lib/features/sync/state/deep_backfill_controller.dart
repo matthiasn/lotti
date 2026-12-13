@@ -27,8 +27,7 @@ deepBackfillRecordCountsProvider =
         final poller = _RecordCountsPoller(getIt<DeepBackfillService>());
         ref
           ..onCancel(poller.pause)
-          ..onResume(poller.resume)
-          ..onDispose(poller.dispose);
+          ..onResume(poller.resume);
         return poller.counts;
       },
       name: 'deepBackfillRecordCountsProvider',
@@ -64,7 +63,7 @@ class _RecordCountsPoller {
       onHide: () => _setActive(appVisible: false),
     );
     _changes = _service.recordChanges.listen(_changed.add);
-    unawaited(_countAll());
+    _controller.onCancel = _dispose;
     _start();
   }
 
@@ -86,7 +85,9 @@ class _RecordCountsPoller {
   final _changed = <SyncSequencePayloadType>{};
   Map<SyncSequencePayloadType, int> _last = const {};
   Timer? _timer;
-  bool _inFlight = false;
+  Future<void>? _inFlight;
+  bool _refreshOnReturn = false;
+  bool _disposed = false;
 
   /// Every type needs counting: none has been yet, the last full count
   /// failed, or a full interval has passed since.
@@ -95,7 +96,7 @@ class _RecordCountsPoller {
   bool _listened = true;
   bool _appVisible = true;
 
-  bool get _active => _listened && _appVisible;
+  bool get _active => !_disposed && _listened && _appVisible;
 
   /// Stops counting once the page is off screen or the app hidden, and
   /// counts every type at once when both hold again.
@@ -105,7 +106,6 @@ class _RecordCountsPoller {
     _appVisible = appVisible ?? _appVisible;
     if (_active == wasActive) return;
     if (_active) {
-      unawaited(_countAll());
       _start();
     } else {
       _stop();
@@ -114,26 +114,36 @@ class _RecordCountsPoller {
 
   Stream<Map<SyncSequencePayloadType, int>> get counts => _controller.stream;
 
-  void _start() => _timer ??= Timer.periodic(
-    SyncTuning.recordCountsRefreshInterval,
-    (_) => unawaited(_tick()),
-  );
+  void _start() {
+    _timer ??= Timer.periodic(SyncTuning.recordCountsRefreshInterval, (_) {
+      if (++_ticksSinceFull >= _ticksPerFullCount) _fullDue = true;
+      if (_fullDue || _changed.isNotEmpty) _requestCount();
+    });
+    _fullDue = true;
+    if (_inFlight != null) {
+      // A scan started before the page went off screen. Refresh once as
+      // soon as it settles, even if the user switched tabs several times.
+      _refreshOnReturn = true;
+    } else {
+      _requestCount();
+    }
+  }
 
   void _stop() {
     _timer?.cancel();
     _timer = null;
+    _refreshOnReturn = false;
   }
 
-  Future<void> _tick() async {
-    if (++_ticksSinceFull >= _ticksPerFullCount) _fullDue = true;
-    if (_fullDue) return _countAll();
-    if (_changed.isEmpty) return;
-    await _count(only: {..._changed});
-  }
-
-  Future<void> _countAll() async {
-    _fullDue = true;
-    await _count();
+  void _requestCount() {
+    _inFlight ??= _count(only: _fullDue ? null : {..._changed})
+        .whenComplete(() {
+          _inFlight = null;
+          if (_refreshOnReturn && _active) {
+            _refreshOnReturn = false;
+            _requestCount();
+          }
+        });
   }
 
   /// Counts [only] those types (every type when null), publishes them over
@@ -141,8 +151,6 @@ class _RecordCountsPoller {
   /// change that lands while the count runs stays pending; what a failed
   /// count covered stays pending too, so the next tick retries it.
   Future<void> _count({Set<SyncSequencePayloadType>? only}) async {
-    if (_inFlight) return;
-    _inFlight = true;
     if (only == null) {
       _fullDue = false;
       _ticksSinceFull = 0;
@@ -153,24 +161,22 @@ class _RecordCountsPoller {
     try {
       final counts = await _service.recordCounts(only: only);
       _last = only == null ? counts : {..._last, ...counts};
-      if (!_controller.isClosed) _controller.add(_last);
+      if (!_disposed) _controller.add(_last);
     } catch (error, stackTrace) {
       if (only == null) {
         _fullDue = true;
       } else {
         _changed.addAll(only);
       }
-      if (!_controller.isClosed) _controller.addError(error, stackTrace);
-    } finally {
-      _inFlight = false;
+      if (!_disposed) _controller.addError(error, stackTrace);
     }
   }
 
-  void dispose() {
+  Future<void> _dispose() async {
+    _disposed = true;
     _stop();
     _lifecycle.dispose();
-    unawaited(_changes.cancel());
-    unawaited(_controller.close());
+    await Future.wait<void>([_changes.cancel(), ?_inFlight]);
   }
 }
 

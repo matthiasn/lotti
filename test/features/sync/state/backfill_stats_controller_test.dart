@@ -776,8 +776,31 @@ void main() {
     });
 
     group('auto-refresh timer silent refresh', () {
+      test('a slow tick cannot overwrite a newer manual refresh', () {
+        fakeAsync((async) {
+          final slow = Completer<BackfillStats>();
+          final latest = BackfillStats.fromHostStats([]);
+          var reads = 0;
+          when(mockSequenceService.getBackfillStats).thenAnswer((_) async {
+            return switch (++reads) {
+              1 => testStats,
+              2 => slow.future,
+              _ => latest,
+            };
+          });
+          createAndLoad(async);
+          async.elapse(const Duration(seconds: 30));
+          expect(reads, 2);
+          act(async, (controller) => controller.refresh());
+          expect(container.read(backfillStatsControllerProvider).stats, latest);
+          slow.complete(testStats);
+          async.flushMicrotasks();
+          expect(container.read(backfillStatsControllerProvider).stats, latest);
+        });
+      });
+
       test(
-        'timer tick calls _loadStatsSilent which updates stats without '
+        'timer tick updates stats without '
         'touching isLoading or error — the silent background path',
         () {
           fakeAsync((async) {
@@ -802,7 +825,7 @@ void main() {
             ) async {
               callCount++;
               // First call is from build/_loadStats; subsequent calls are from
-              // the timer-driven _loadStatsSilent.
+              // the timer.
               return callCount == 1 ? testStats : updatedStats;
             });
 
@@ -828,7 +851,7 @@ void main() {
       );
 
       test(
-        'timer tick skips _loadStatsSilent when isProcessing is true — '
+        'timer tick skips the silent refresh when isProcessing is true — '
         'manual operations own the refresh cycle while they run',
         () {
           fakeAsync((async) {
@@ -862,7 +885,7 @@ void main() {
       );
 
       test(
-        'timer tick skips _loadStatsSilent when isReRequesting is true',
+        'timer tick skips the silent refresh when isReRequesting is true',
         () {
           fakeAsync((async) {
             when(
@@ -891,7 +914,7 @@ void main() {
       );
 
       test(
-        'timer tick skips _loadStatsSilent when isResetting is true',
+        'timer tick skips the silent refresh when isResetting is true',
         () {
           fakeAsync((async) {
             when(
@@ -922,7 +945,7 @@ void main() {
       );
 
       test(
-        'timer tick skips _loadStatsSilent when isRetiringStuck is true',
+        'timer tick skips the silent refresh when isRetiringStuck is true',
         () {
           fakeAsync((async) {
             when(
@@ -953,7 +976,7 @@ void main() {
       );
 
       test(
-        'timer tick skips _loadStatsSilent when isResettingAllUnresolvable is true',
+        'timer tick skips the silent refresh when isResettingAllUnresolvable is true',
         () {
           fakeAsync((async) {
             when(
@@ -984,7 +1007,7 @@ void main() {
       );
 
       test(
-        '_loadStatsSilent swallows DB errors silently — an existing error '
+        'the timer handles DB errors silently — an existing error '
         'banner from a previous manual action is preserved rather than '
         'overwritten with a transient background failure',
         () {
@@ -1006,7 +1029,7 @@ void main() {
               isNull,
             );
 
-            // Timer fires and _loadStatsSilent throws; elapse flushes
+            // Timer fires and the read throws; elapse flushes
             // microtasks internally.
             async.elapse(const Duration(seconds: 30));
 
@@ -1023,7 +1046,7 @@ void main() {
       );
 
       test(
-        '_silentRefreshInFlight guard prevents overlapping timer ticks — '
+        'timer ticks do not overlap — '
         'a second tick while the first query is still running is a no-op',
         () {
           fakeAsync((async) {
@@ -1037,7 +1060,7 @@ void main() {
               callCount++;
               if (callCount == 1) return testStats;
               // Second call returns a stalled future, leaving
-              // _silentRefreshInFlight = true when the next tick fires.
+              // the read pending when the next tick fires.
               return slowQuery.future;
             });
 
@@ -1049,7 +1072,7 @@ void main() {
             expect(callCount, 2); // first silent call started
 
             // Second tick fires while the first query is still in-flight;
-            // _silentRefreshInFlight must gate it out.
+            // the pending read must gate it out.
             async.elapse(const Duration(seconds: 30));
             expect(callCount, 2); // no additional call
 
@@ -1061,8 +1084,7 @@ void main() {
       );
 
       test(
-        '_silentRefreshInFlight is reset to false in finally block even when '
-        'the query throws — subsequent timer ticks can fire again',
+        'a failed query releases the next timer tick',
         () {
           fakeAsync((async) {
             var callCount = 0;
@@ -1077,11 +1099,11 @@ void main() {
             createAndLoad(async);
             expect(callCount, 1); // sanity
 
-            // First tick: _loadStatsSilent throws, finally block resets flag.
+            // The first read on the timer throws.
             async.elapse(const Duration(seconds: 30));
             expect(callCount, 2);
 
-            // Second tick: flag was reset, so the second call fires.
+            // The next tick retries.
             async.elapse(const Duration(seconds: 30));
             expect(callCount, 3);
           });
@@ -1299,7 +1321,7 @@ void main() {
           // Positive counterpart to the cancel test above: with the app
           // visible (`_appVisible == true`) and the timer armed, an elapsed
           // interval drives the periodic callback past its guards into
-          // `_loadStatsSilent`, incrementing the call count. This is the
+          // a silent refresh, incrementing the call count. This is the
           // reachable path the in-callback guard *would* protect if a tick
           // could ever fire while hidden.
           fakeAsync((async) {

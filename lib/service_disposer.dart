@@ -21,6 +21,7 @@ import 'package:lotti/features/habits/service/habit_auto_completion_service.dart
 import 'package:lotti/features/sync/backfill/backfill_request_service.dart';
 import 'package:lotti/features/sync/backfill/sync_recovery_service.dart';
 import 'package:lotti/features/sync/isolate/isolate_apply_loop.dart';
+import 'package:lotti/features/sync/media/media_repair_service.dart';
 import 'package:lotti/features/sync/sync_service.dart';
 import 'package:lotti/services/outbox_service.dart';
 import 'package:lotti/services/service_disposal_failure.dart';
@@ -34,15 +35,15 @@ const _perOperationTimeout = Duration(seconds: 3);
 
 /// Disposes long-running services and databases in dependency-safe order.
 ///
-/// Cleanup failures are guarded independently. Sync recovery and automatic
-/// backfill first drain without deadlines so their dependencies remain open;
-/// subsequent cleanup steps have individual deadlines. Every failure is
+/// Cleanup failures are guarded independently. Services still using the
+/// databases or outbox drain without deadlines. Best-effort cleanup steps
+/// have individual deadlines. Every failure is
 /// logged and also returned, so a caller that must know the generation
 /// really closed (a backup) can refuse to proceed, while shutdown and profile
 /// switches simply carry on.
 ///
 /// Order matters:
-/// 1. Drain sync recovery and stop periodic timers (backfill, embeddings)
+/// 1. Drain active writes and stop periodic services
 /// 2. Stop the outbox (depends on MatrixService being alive)
 /// 3. Stop Matrix sync and close its FFI-backed database
 /// 4. Close the ObjectBox embedding store (no FFI-callback issue, safe on macOS)
@@ -90,19 +91,30 @@ class ServiceDisposer {
     );
 
     // 1. Stop periodic background services.
-    _disposeSyncSafely<HabitAutoCompletionNotifier>(
-      (s) => s.dispose(),
-      'HabitAutoCompletionNotifier',
-    );
-
-    _disposeSyncSafely<HabitAutoCompletionService>(
-      (s) => s.dispose(),
-      'HabitAutoCompletionService',
-    );
+    // Stop both producers before waiting for either. Already-started writes
+    // need the journal and the notification store until they settle.
+    await Future.wait<void>([
+      _disposeAsyncSafely<HabitAutoCompletionNotifier>(
+        (s) => s.dispose(),
+        'HabitAutoCompletionNotifier',
+        timeout: null,
+      ),
+      _disposeAsyncSafely<HabitAutoCompletionService>(
+        (s) => s.dispose(),
+        'HabitAutoCompletionService',
+        timeout: null,
+      ),
+    ]);
 
     await _disposeAsyncSafely<BackfillRequestService>(
       (s) => s.stopAndDrain(),
       'BackfillRequestService',
+      timeout: null,
+    );
+
+    await _disposeAsyncSafely<MediaRepairService>(
+      (s) => s.stopAndDrain(),
+      'MediaRepairService',
       timeout: null,
     );
 

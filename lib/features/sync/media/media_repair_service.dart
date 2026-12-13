@@ -111,7 +111,8 @@ class MediaRepairService {
   Future<void> flushPendingForTesting() {
     _timer?.cancel();
     _timer = null;
-    return _flush();
+    _queueFlush();
+    return _flushTail;
   }
 
   /// Records that [entryId]'s media file is missing locally and schedules a
@@ -135,7 +136,11 @@ class MediaRepairService {
       return;
     }
 
-    if (!_pending.add(entryId)) return; // already queued for the next request
+    if (!_pending.add(entryId)) {
+      // A host lookup may have left this id pending without a timer.
+      _scheduleFlush();
+      return;
+    }
 
     _logging.log(
       LogDomain.sync,
@@ -145,9 +150,13 @@ class MediaRepairService {
     );
 
     _evictIfOverCapacity();
+    _scheduleFlush();
+  }
+
+  void _scheduleFlush() {
     _timer ??= Timer(_debounce, () {
       _timer = null;
-      unawaited(_flush());
+      _queueFlush();
     });
   }
 
@@ -159,10 +168,17 @@ class MediaRepairService {
   /// Flushes run one at a time, each through its enqueue and save: an older
   /// flush finishing last would otherwise store its older snapshot over the
   /// counts a newer one saved.
-  Future<void> _flush() {
-    final run = _flushTail.then((_) => _flushOnce());
-    _flushTail = run.then((_) {}, onError: (Object _) {});
-    return run;
+  void _queueFlush() {
+    _flushTail = _flushTail.then((_) => _flushOnce()).catchError(
+      (Object error, StackTrace stackTrace) {
+        _logging.error(
+          LogDomain.sync,
+          error,
+          stackTrace: stackTrace,
+          subDomain: 'mediaRepair.flush',
+        );
+      },
+    );
   }
 
   Future<void> _flushTail = Future<void>.value();
@@ -256,12 +272,7 @@ class MediaRepairService {
       );
     }
 
-    if (_pending.isNotEmpty) {
-      _timer ??= Timer(_debounce, () {
-        _timer = null;
-        unawaited(_flush());
-      });
-    }
+    if (_pending.isNotEmpty) _scheduleFlush();
   }
 
   Future<void> _loadAttempts() async {
@@ -269,7 +280,7 @@ class MediaRepairService {
     if (settings == null) return;
     try {
       final stored = await settings.itemByKey(attemptsSettingsKey);
-      if (stored == null) return;
+      if (_disposed || stored == null) return;
       final decoded = jsonDecode(stored) as Map<String, dynamic>;
       for (final MapEntry(key: id, value: count) in decoded.entries) {
         if (count is int) _attempts.putIfAbsent(id, () => count);
@@ -313,8 +324,13 @@ class MediaRepairService {
     }
   }
 
-  /// Cancels the pending debounce. Called from `MatrixService.dispose` so a
-  /// test teardown or app shutdown leaves no timer behind.
+  /// Keep settings and the outbox open through a send and its attempt save.
+  Future<void> stopAndDrain() async {
+    dispose();
+    await Future.wait<void>([_loaded, _flushTail]);
+  }
+
+  /// Cancel the pending debounce and prevent further requests.
   void dispose() {
     _disposed = true;
     _timer?.cancel();

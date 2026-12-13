@@ -88,6 +88,70 @@ void main() {
   });
 
   group('ProjectActivityMonitor', () {
+    test('stop waits for local resolution and sync reconciliation', () async {
+      final local = Completer<Set<String>>();
+      final synced = Completer<void>();
+      final scopeUpdates = <String>[];
+      when(() => projectRepository.resolveAffectedProjectIds(any()))
+          .thenAnswer((_) => local.future);
+      when(() => projectRepository.getProjectById('project-live')).thenAnswer(
+        (_) async => projects.makeTestProject(id: 'project-live'),
+      );
+      final listener = ProjectActivityMonitor(
+        notifications: notifications,
+        agentRepository: repository,
+        projectRepository: projectRepository,
+        syncService: syncService,
+        domainLogger: MockDomainLogger(),
+        updateProjectAgentScopes: (id, _) {
+          scopeUpdates.add(id);
+          return synced.future;
+        },
+      )..start();
+      updateController.add({'item'});
+      syncUpdateController.add({'project-live', projectNotification});
+      await pumpEventQueue();
+      expect(scopeUpdates, ['project-live']);
+      verify(() => projectRepository.resolveAffectedProjectIds({'item'}))
+          .called(1);
+      var stopped = false;
+      final stop = listener.stop().then((_) => stopped = true);
+      await pumpEventQueue();
+      final stoppedEarly = stopped;
+      synced.complete();
+      await pumpEventQueue();
+      final stoppedBeforeLocal = stopped;
+      local.complete({});
+      await stop;
+      expect(stoppedEarly, isFalse);
+      expect(stoppedBeforeLocal, isFalse);
+      expect(stopped, isTrue);
+    });
+
+    test(
+      'a failed local lookup is logged and later batches still run',
+      () async {
+        final failure = StateError('lookup failed');
+        when(() => projectRepository.resolveAffectedProjectIds({'item'}))
+            .thenThrow(failure);
+        monitor.start();
+        updateController.add({'item'});
+        await pumpEventQueue();
+        verify(
+          () => monitor.domainLogger.error(
+            any(),
+            failure,
+            message: any(named: 'message'),
+            stackTrace: any(named: 'stackTrace'),
+          ),
+        ).called(1);
+        updateController.add({'another'});
+        await pumpEventQueue();
+        verify(() => projectRepository.resolveAffectedProjectIds({'another'}))
+            .called(1);
+      },
+    );
+
     test(
       'retires every linked agent when sync tombstones its project',
       () async {

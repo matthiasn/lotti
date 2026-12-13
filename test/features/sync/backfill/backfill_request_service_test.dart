@@ -380,6 +380,28 @@ void main() {
   });
 
   group('BackfillRequestService', () {
+    test('stopAndDrain joins depth cancellation even after dispose', () async {
+      final queue = MockInboundQueue();
+      final cancelled = Completer<void>();
+      final depths = StreamController<QueueDepthSignal>(
+        onCancel: () => cancelled.future,
+      );
+      addTearDown(depths.close);
+      when(() => queue.depthChanges).thenAnswer((_) => depths.stream);
+      final service = buildService(queue: queue)..start();
+      expect(depths.hasListener, isTrue);
+      service.dispose();
+
+      var stopped = false;
+      final stop = service.stopAndDrain().then((_) => stopped = true);
+      await pumpEventQueue();
+      expect(depths.hasListener, isFalse);
+      expect(stopped, isFalse);
+      cancelled.complete();
+      await stop;
+      expect(stopped, isTrue);
+    });
+
     test('stopAndDrain waits for an active automatic pass before closing', () {
       fakeAsync((async) {
         final pending = Completer<bool>();

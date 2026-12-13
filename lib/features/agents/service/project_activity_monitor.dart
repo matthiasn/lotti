@@ -57,6 +57,7 @@ class ProjectActivityMonitor with AgentErrorLogging {
   LogDomain get errorLogDomain => LogDomain.agentRuntime;
   final Clock _clock;
 
+  final _batches = <Future<void>>{};
   StreamSubscription<Set<String>>? _subscription;
   StreamSubscription<Set<String>>? _syncSubscription;
 
@@ -68,28 +69,45 @@ class ProjectActivityMonitor with AgentErrorLogging {
     );
   }
 
-  /// Start tracking local project activity.
+  /// Start tracking local project activity and synced changes once.
   void start() {
-    _subscription?.cancel();
-    _syncSubscription?.cancel();
-    _subscription = _notifications.localUpdateStream.listen((affectedIds) {
-      unawaited(_handleBatch(affectedIds, _clock.now()));
+    _subscription ??= _notifications.localUpdateStream.listen((affectedIds) {
+      _track(_handleBatch(affectedIds, _clock.now()));
     });
     if (retireProjectAgent != null || updateProjectAgentScopes != null) {
-      _syncSubscription = _notifications.syncUpdateStream.listen((affectedIds) {
-        unawaited(_reconcileSyncedProjects(affectedIds));
+      _syncSubscription ??= _notifications.syncUpdateStream.listen((
+        affectedIds,
+      ) {
+        _track(_reconcileSyncedProjects(affectedIds));
       });
     }
   }
 
-  /// Stop tracking project activity.
+  void _track(Future<void> work) {
+    late final Future<void> batch;
+    batch = work
+        .catchError((Object error, StackTrace stackTrace) {
+          logError(
+            'failed to process project updates',
+            error: error,
+            stackTrace: stackTrace,
+          );
+        })
+        .whenComplete(() => _batches.remove(batch));
+    _batches.add(batch);
+  }
+
+  /// Stop accepting changes and finish batches already delivered on either
+  /// stream, including work waiting on a project mutation.
   Future<void> stop() async {
-    await Future.wait([
-      if (_subscription != null) _subscription!.cancel(),
-      if (_syncSubscription != null) _syncSubscription!.cancel(),
-    ]);
+    final pending = [
+      ?_subscription?.cancel(),
+      ?_syncSubscription?.cancel(),
+      ..._batches,
+    ];
     _subscription = null;
     _syncSubscription = null;
+    await Future.wait(pending);
   }
 
   /// Reconciles project-agent lifecycle and scope after project sync updates.

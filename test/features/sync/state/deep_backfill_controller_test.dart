@@ -381,6 +381,39 @@ void main() {
       });
     });
 
+    test('resume during a slow count runs one full follow-up without waiting for a tick', () {
+      fakeAsync((async) {
+        final gate = Completer<void>();
+        when(
+          () => service.recordCounts(only: any(named: 'only')),
+        ).thenAnswer((invocation) async {
+          counted.add(
+            invocation.namedArguments[#only] as Set<SyncSequencePayloadType>?,
+          );
+          if (counted.length == 1) await gate.future;
+          return {journal: counted.length};
+        });
+        final subscription = container.listen(
+          deepBackfillRecordCountsProvider,
+          (_, _) {},
+        );
+        async.flushMicrotasks();
+        subscription
+          ..pause()
+          ..resume()
+          ..pause()
+          ..resume();
+        expect(counted, [null]);
+
+        gate.complete();
+        async.flushMicrotasks();
+        expect(counted, [null, null]);
+        expect(container.read(deepBackfillRecordCountsProvider).value, {
+          journal: 2,
+        });
+      });
+    });
+
     test('a hidden app stays quiet when the page resumes behind it', () {
       final binding = TestWidgetsFlutterBinding.instance
         ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);

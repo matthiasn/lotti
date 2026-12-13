@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -129,9 +131,9 @@ void main() {
     service.completions.listen(emitted.add);
   });
 
-  tearDown(() {
-    service.dispose();
-    updateNotifications.dispose();
+  tearDown(() async {
+    await service.dispose();
+    await updateNotifications.dispose();
   });
 
   /// Runs [body] under a fixed clock and fake time, flushing the service's
@@ -416,26 +418,65 @@ void main() {
       });
     });
 
-    test('disposing mid-evaluation aborts before the write', () {
+    test(
+      'shutdown waits for the active read and skips queued evaluations',
+      () async {
+        final read = Completer<List<HabitDefinition>>();
+        when(journalDb.getAllHabitDefinitions).thenAnswer((_) => read.future);
+        service.start();
+        final queued = service.evaluateAll();
+        var stopped = false;
+        final stop = service.dispose().then((_) => stopped = true);
+        await pumpEventQueue();
+        expect(stopped, isFalse);
+        read.complete([waterHabit]);
+        await Future.wait([stop, queued]);
+        verify(journalDb.getAllHabitDefinitions).called(1);
+        expect(written, isEmpty);
+      },
+    );
+
+    test(
+      'a late candidate read cannot rearm the debounce after disposal',
+      () async {
+        stubHabits([]);
+        final async = FakeAsync(initialTime: now);
+        late final Completer<List<HabitDefinition>> pending;
+        async.run((_) {
+          service.start();
+          async.flushMicrotasks();
+          pending = Completer<List<HabitDefinition>>();
+          when(journalDb.getAllHabitDefinitions)
+              .thenAnswer((_) => pending.future);
+          updateNotifications.notify({'water'});
+          async.elapse(const Duration(seconds: 1));
+        });
+        verify(journalDb.getAllHabitDefinitions).called(2);
+        final stop = service.dispose();
+        pending.complete([waterHabit]);
+        async.flushMicrotasks();
+        await stop;
+        expect(async.nonPeriodicTimerCount, 0);
+      },
+    );
+
+    test('disposing mid-evaluation aborts before the write', () async {
       stubHabits([waterHabit]);
       stubMeasurements([measurementEntity(DateTime(2026, 8, 8, 9), 750)]);
-      run((async) {
-        // start() kicks off the pass; dispose lands while its reads are
-        // still pending microtasks.
-        service
-          ..start()
-          ..dispose();
-      });
+      final async = FakeAsync(initialTime: now)..run((_) => service.start());
+      // Start the stop outside fake time, before the launch reads settle.
+      final stop = service.dispose();
+      async.flushMicrotasks();
+      await stop;
       expect(written, isEmpty);
       expect(emitted, isEmpty);
     });
 
-    test('nothing happens after dispose', () {
+    test('nothing happens after dispose', () async {
       stubHabits([waterHabit]);
+      run((async) => service.start());
+      await service.dispose();
       run((async) {
-        service.start();
-        async.flushMicrotasks();
-        service.dispose();
         stubMeasurements([measurementEntity(DateTime(2026, 8, 8, 12), 750)]);
         updateNotifications.notify({'water'});
         async.elapse(const Duration(seconds: 5));
