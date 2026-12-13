@@ -435,6 +435,11 @@ one. The existing-entry guard, not token filtering, is what prevents a loop.
 
 # Page composition
 
+When Goals reuses the summary, it supplies the visible ids, successful ids
+and an optional outcome caption for both text and screen readers. The
+[Goals overview](goals.md) defines the counting rules. The Habits tab
+keeps its own handled-today count and Done label.
+
 `HabitsTabPage` is a `CustomScrollView` of **three slivers**. Reading content —
 header, summary, single-column habit list, chart — sits in a centred column
 capped at **1100 px**: once the window exceeds that plus side padding, horizontal

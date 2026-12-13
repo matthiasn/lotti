@@ -41,7 +41,7 @@ import 'package:lotti/widgets/nav_bar/mobile_navigation_launcher.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The unified Goals tab (flag: `enable_unified_goals`; design handover
-/// "Goals, Unified" §4.2): the title and the filter tabs as a band that
+/// "Goals, Unified" §4.2): the title as a band that
 /// stays put ([DsPageHeaderBand]), and beneath it one calm centered column
 /// in the Habits page's visual language — the day's briefing, the Done-today
 /// summary card, the goals as one rows card of [UnifiedGoalRow]s, the
@@ -50,7 +50,7 @@ import 'package:material_ui/material_ui.dart';
 ///
 /// The habits controller and heatmap controller are read once here, so the
 /// daily loop (page-open → + → Record) costs exactly what it costs on the
-/// Habits tab. The Due/Later/Done/All tabs select the ungrouped habit rows;
+/// Habits tab. The Due/Later/Recorded/All tabs select the ungrouped habit rows;
 /// a goal row carries no habit rows, so the tabs never change what a goal
 /// row says.
 class UnifiedGoalsPage extends ConsumerStatefulWidget {
@@ -184,13 +184,23 @@ class _UnifiedGoalsPageState extends ConsumerState<UnifiedGoalsPage>
             ))
           habit.id,
     };
-    // Goal-card rows count only real successes as done: goal criteria credit
-    // `HabitCompletionType.success` alone, while `successfulToday` also
-    // contains skips (the Habits tab's broader "handled today"). A skipped
-    // habit must keep its one-tap success button on a goal card, or the card
-    // reads green while the goal's window reading still reports a deficit.
+    // A skip or miss settles today's decision without earning progress.
+    // The three maps resolve corrections to the last outcome for each id.
     final todayYmd = gatingNow.ymd;
-    final successToday = state.successfulByDay[todayYmd] ?? const <String>{};
+    Set<String> visibleToday(Map<String, Set<String>> outcomes) =>
+        outcomes[todayYmd]?.intersection(recordableIds) ?? const {};
+    final successToday = visibleToday(state.successfulByDay);
+    final skipped = visibleToday(state.skippedByDay).length;
+    final missed = visibleToday(state.failedByDay).length;
+    final open = recordableIds.length - successToday.length - skipped - missed;
+    final outcomeCaption = skipped + missed == 0
+        ? null
+        : [
+            messages.habitsToGoCount(open),
+            if (skipped > 0)
+              '${messages.habitCompletionStatusSkipped} $skipped',
+            if (missed > 0) '${messages.goalAssessmentMissed} $missed',
+          ].join(' · ');
 
     // Which habits any goal claims, from the resolved specs' criteria trees.
     // Orphan membership must not flicker while per-goal health is still on
@@ -221,17 +231,10 @@ class _UnifiedGoalsPageState extends ConsumerState<UnifiedGoalsPage>
       for (final health in healths) ?health.value?.spec?.criteria,
     ]);
 
-    // The summary's done set mirrors each group's OWN semantics: goal-owned
-    // habits count success-only (their rows stay due after a skip or fail),
-    // while ungrouped habits count the FULL legacy handled set —
-    // `completedToday`, which includes skips AND fails, exactly the records
-    // that file an orphan row under Done — otherwise a skipped or failed
-    // orphan reads "1 to go" above a row that already shows as handled.
-    final summaryDoneIds = {
-      ...successToday,
-      for (final id in state.completedToday)
-        if (!claimedHabitIds.contains(id)) id,
-    };
+    // Keep filters reachable when a selection has zero matches.
+    final hasUngrouped =
+        healthsResolved &&
+        recordableIds.any((id) => !claimedHabitIds.contains(id));
 
     final orphanSource = switch (state.displayFilter) {
       HabitDisplayFilter.openNow => state.openNowAll,
@@ -245,7 +248,7 @@ class _UnifiedGoalsPageState extends ConsumerState<UnifiedGoalsPage>
     };
     // Same lifecycle gate as the goal-owned rows: an orphan row's
     // quick-complete must not offer what the recording path would reject.
-    final orphanHabits = healthsResolved
+    final orphanHabits = hasUngrouped
         ? orphanSource
               .where(
                 (habit) =>
@@ -259,9 +262,7 @@ class _UnifiedGoalsPageState extends ConsumerState<UnifiedGoalsPage>
       return HabitActionRow(
         key: Key('unified-orphan-${habitDefinition.id}'),
         habitId: habitDefinition.id,
-        // Orphan rows keep the Habits tab's semantics (skip counts as
-        // handled) — they ARE the old habits list, just grouped.
-        completedToday: state.successfulToday.contains(habitDefinition.id),
+        completedToday: successToday.contains(habitDefinition.id),
         autoCompleted: state.autoCompletedToday.containsKey(habitDefinition.id),
         autoCompleteReason: state.autoCompletedToday[habitDefinition.id],
         autoCompletedAt: state.autoCompletedAt(habitDefinition.id),
@@ -296,16 +297,14 @@ class _UnifiedGoalsPageState extends ConsumerState<UnifiedGoalsPage>
       body: SafeArea(
         child: Column(
           children: [
-            // The header is not part of what scrolls: the title and the tabs
-            // that choose the rows stay in reach however far down the list
-            // is read, and its hairline is the edge the list passes under.
             DsPageHeaderBand(
               maxContentWidth: kUnifiedGoalsContentMaxWidth,
-              child: _GoalsHeader(
-                filter: state.displayFilter,
-                onFilterChanged: ref
-                    .read(habitsControllerProvider.notifier)
-                    .setDisplayFilter,
+              child: Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(
+                  messages.navTabTitleGoals,
+                  style: calmPageTitleStyle(tokens),
+                ),
               ),
             ),
             Expanded(
@@ -358,7 +357,8 @@ class _UnifiedGoalsPageState extends ConsumerState<UnifiedGoalsPage>
                               GoalTodayBriefingCard(identities: identities),
                               HabitsSummaryCard(
                                 visibleHabitIds: recordableIds,
-                                doneHabitIds: summaryDoneIds,
+                                doneHabitIds: successToday,
+                                outcomeCaption: outcomeCaption,
                                 // Scoped to the recordable set, from the SAME
                                 // per-habit streaks the visible row chains render —
                                 // a hidden out-of-window habit's streak must not be
@@ -446,22 +446,38 @@ class _UnifiedGoalsPageState extends ConsumerState<UnifiedGoalsPage>
                                   identities: archivedIdentities,
                                 ),
                               ],
-                              if (orphanHabits.isNotEmpty) ...[
+                              if (hasUngrouped) ...[
                                 HabitsSectionHeader(
                                   label: messages
                                       .unifiedGoalsUngroupedHabitsHeader,
                                   count: orphanHabits.length,
                                 ),
+                                SingleChildScrollView(
+                                  key: const ValueKey('ungrouped-habit-filter'),
+                                  scrollDirection: Axis.horizontal,
+                                  child: HabitStatusSegmentedControl(
+                                    filter: state.displayFilter,
+                                    completedLabel:
+                                        messages.goalAssessmentRecorded,
+                                    onValueChanged: ref
+                                        .read(habitsControllerProvider.notifier)
+                                        .setDisplayFilter,
+                                  ),
+                                ),
+                                SizedBox(height: tokens.spacing.step3),
                                 ...orphanHabits.map(buildOrphanRow),
                               ],
                               SizedBox(height: tokens.spacing.sectionGap),
                               // Unfiltered: the aggregate heatmap must not inherit
                               // the Habits tab's hidden category selection either.
                               const HabitHeatmapCard(
+                                key: ValueKey('goals-heatmap'),
                                 ignoreCategoryFilter: true,
                               ),
                               SizedBox(height: tokens.spacing.sectionGap),
-                              const HabitsChartCard(),
+                              const HabitsChartCard(
+                                key: ValueKey('goals-completion-chart'),
+                              ),
                             ]),
                           ),
                         ),
@@ -484,7 +500,13 @@ class _UnifiedGoalsPageState extends ConsumerState<UnifiedGoalsPage>
 /// column holds. Spacers stay bare; they paint nothing.
 List<Widget> _paintedApart(List<Widget> children) => [
   for (final child in children)
-    if (child is SizedBox) child else RepaintBoundary(child: child),
+    if (child is SizedBox)
+      child
+    else
+      RepaintBoundary(
+        key: child.key == null ? null : ValueKey(child.key),
+        child: child,
+      ),
 ];
 
 /// An invitation, not an apology (the check-in rail's own empty-state
@@ -557,55 +579,6 @@ class _ArchivedGoalsSection extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-/// Page header: the Goals title plus the reused due/later/done/all filter
-/// tabs. Folds to two lines on narrow widths, the Habits header's breakpoint.
-class _GoalsHeader extends StatelessWidget {
-  const new({required this.filter, required this.onFilterChanged});
-
-  final HabitDisplayFilter filter;
-  final ValueChanged<HabitDisplayFilter> onFilterChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = context.designTokens;
-    final title = Text(
-      context.messages.navTabTitleGoals,
-      style: calmPageTitleStyle(tokens),
-    );
-    final tabs = HabitStatusSegmentedControl(
-      filter: filter,
-      onValueChanged: onFilterChanged,
-    );
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        if (constraints.maxWidth >= kPageHeaderFoldWidth) {
-          return Row(
-            children: [
-              title,
-              const Spacer(),
-              tabs,
-            ],
-          );
-        }
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            title,
-            SizedBox(height: tokens.spacing.step3),
-            // Horizontally scrollable, the habits header's own narrow-width
-            // treatment: longer localized labels or large text scales must
-            // pan instead of overflowing the column.
-            SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: tabs,
-            ),
-          ],
-        );
-      },
     );
   }
 }

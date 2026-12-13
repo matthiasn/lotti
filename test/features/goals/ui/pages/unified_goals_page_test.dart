@@ -399,8 +399,10 @@ void main() {
     // stays (pill, strip, summary keep reflecting full state).
     expect(find.byType(HabitActionRow), findsNothing);
     expect(find.text('Fitness'), findsOneWidget);
-    // The orphan group has nothing to show and disappears entirely.
-    expect(find.text('Not in a goal'), findsNothing);
+    // An empty selection must leave the other filters reachable.
+    expect(find.text('Not in a goal'), findsOneWidget);
+    expect(find.text('Recorded'), findsWidgets);
+    expect(find.text('All'), findsWidgets);
   });
 
   testWidgets('the filter tabs drive the shared habits controller', (
@@ -408,9 +410,8 @@ void main() {
   ) async {
     final controller = await pump(tester, baseState());
 
-    // The segmented toggle renders a sizing/active text pair per segment —
-    // both share the same hit area, so tapping the first is unambiguous.
-    await tester.tap(find.text('Done').first);
+    // The sizing duplicate does not participate in hit testing.
+    await tester.tap(find.text('Recorded').hitTestable());
     await tester.pump();
 
     expect(
@@ -602,7 +603,7 @@ void main() {
     );
   });
 
-  testWidgets('a narrow window folds the filter tabs under the title', (
+  testWidgets('a narrow window places filters under the ungrouped heading', (
     tester,
   ) async {
     await pump(
@@ -616,8 +617,7 @@ void main() {
     // summary card's streak pill drops under the fraction.
     expect(tester.takeException(), isNull);
 
-    // Folded: the tabs sit BELOW the title instead of beside it.
-    final titleRect = tester.getRect(find.text('Goals'));
+    final titleRect = tester.getRect(find.text('Not in a goal'));
     final tabsRect = tester.getRect(find.text('Due').first);
     expect(tabsRect.top, greaterThan(titleRect.bottom - 1));
   });
@@ -633,9 +633,9 @@ void main() {
     final scrollView = find.byType(CustomScrollView);
     final rows = find.byType(DsRowsCard).first;
 
-    // The title and the tabs belong to the band, not to what scrolls.
+    // Only the title stays pinned.
     expect(find.descendant(of: band, matching: title), findsOneWidget);
-    expect(find.descendant(of: band, matching: tabs), findsOneWidget);
+    expect(find.descendant(of: band, matching: tabs), findsNothing);
     expect(find.descendant(of: scrollView, matching: title), findsNothing);
     // The list starts where the band's hairline ends.
     expect(tester.getRect(scrollView).top, tester.getRect(band).bottom);
@@ -650,7 +650,7 @@ void main() {
     // The list moved; the header did not.
     expect(tester.getRect(rows).top, lessThan(rowsTopBefore - 200));
     expect(tester.getRect(title), titleBefore);
-    expect(tester.getRect(tabs), tabsBefore);
+    expect(tester.getRect(tabs).top, lessThan(tabsBefore.top));
   });
 
   testWidgets('a FAILED first agent load says so instead of silently hiding '
@@ -806,30 +806,48 @@ void main() {
     expect(summaryCard.streakCounts, (short: 1, long: 0));
   });
 
-  testWidgets("the summary's done set mirrors each group's semantics: a "
-      'skipped or FAILED orphan counts as handled, a skipped goal habit '
-      'stays to-go', (tester) async {
-    // habitFlossing (goal-claimed) was skipped; habitFlossingDueLater
-    // (ungrouped) was FAILED — in completedToday but not successfulToday.
-    final state =
-        baseState(
-          successfulToday: {habitFlossing.id},
-        ).copyWith(
-          completedToday: {habitFlossing.id, habitFlossingDueLater.id},
-          completedAll: [habitFlossing, habitFlossingDueLater],
-        );
+  testWidgets('skips and misses close the day without counting as successes', (
+    tester,
+  ) async {
+    final state = baseState().copyWith(
+      completedToday: {habitFlossing.id, habitFlossingDueLater.id},
+      openNowAll: [],
+      completedAll: [habitFlossing, habitFlossingDueLater],
+      skippedByDay: {
+        '2026-08-15': {habitFlossing.id},
+      },
+      failedByDay: {
+        '2026-08-15': {habitFlossingDueLater.id},
+      },
+    );
     await pump(tester, state);
-
-    final summaryCard = tester.widget<HabitsSummaryCard>(
-      find.byType(HabitsSummaryCard),
-    );
-    // The failed orphan is handled (its row files under Done)…
-    expect(summaryCard.doneHabitIds, contains(habitFlossingDueLater.id));
-    // …while the skipped goal habit stays to-go (its row stays due).
     expect(
-      summaryCard.doneHabitIds,
-      isNot(contains(habitFlossing.id)),
+      tester
+          .widget<HabitsSummaryCard>(find.byType(HabitsSummaryCard))
+          .doneHabitIds,
+      isEmpty,
     );
+    expect(find.text('0 to go · Skipped 1 · Missed 1'), findsOneWidget);
+    expect(find.text('All done today'), findsNothing);
+    expect(
+      find.bySemanticsLabel('0 / 2. 0 to go · Skipped 1 · Missed 1'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('no filter when every visible habit belongs to a goal', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      baseState().copyWith(
+        habitDefinitions: [habitFlossing],
+        openNowAll: [habitFlossing],
+      ),
+    );
+    expect(find.text('Not in a goal'), findsNothing);
+    expect(find.text('Due'), findsNothing);
+    expect(find.text('Fitness'), findsOneWidget);
   });
 
   testWidgets('a completion refetch invalidates the mounted goal progress '

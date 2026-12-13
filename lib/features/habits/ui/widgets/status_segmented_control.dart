@@ -12,9 +12,12 @@ class HabitStatusSegmentedControl extends StatelessWidget {
   const new({
     required this.filter,
     required this.onValueChanged,
+    this.completedLabel,
     super.key,
   });
 
+  /// The Goals view calls this bucket Recorded because it includes misses.
+  final String? completedLabel;
   final HabitDisplayFilter filter;
   final void Function(HabitDisplayFilter) onValueChanged;
 
@@ -30,7 +33,10 @@ class HabitStatusSegmentedControl extends StatelessWidget {
           HabitDisplayFilter.pendingLater,
           messages.habitsFilterPendingLater,
         ),
-        DsSegment(HabitDisplayFilter.completed, messages.habitsFilterCompleted),
+        DsSegment(
+          HabitDisplayFilter.completed,
+          completedLabel ?? messages.habitsFilterCompleted,
+        ),
         DsSegment(HabitDisplayFilter.all, messages.habitsFilterAll),
       ],
     );
