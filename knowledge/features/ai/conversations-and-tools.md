@@ -5,12 +5,16 @@ description: The reusable multi-turn loop behind every agent workflow — its tu
 resource: ../../../lib/features/ai/conversation
 tags: [ai, conversation, tool-calling, streaming, tla]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-12-13T00:24:14Z }
+generated: { by: codex/gpt-6, at: 2026-12-13T19:47:55Z }
 stale_after: 2027-03-13
 sources:
   - id: conversation
     resource: ../../../lib/features/ai/conversation
     title: ConversationRepository and ConversationManager
+    last_modified: 2026-12-13
+  - id: cache-key
+    resource: ../../../lib/features/agents/workflow/agent_prompt_cache_key.dart
+    title: Mistral prompt cache key scope
     last_modified: 2026-12-13
   - id: gemini-replay
     resource: ../../../lib/features/ai/repository/gemini_utils.dart
@@ -85,6 +89,23 @@ Earlier pages remain in the conversation and count toward the next estimate.
 `CloudInferenceWrapper` adapts `CloudInferenceRepository` to
 `InferenceRepositoryInterface`, so cloud and local providers participate in the
 same loop without the loop knowing which is which.
+
+## Mistral prompt cache routing
+
+The Mistral message route forwards the wrapper's optional
+`prompt_cache_key`. Project, event, day, goal and relationship workflows
+compute it once per wake with
+[`agentPromptCacheKey`](../../../lib/features/agents/workflow/agent_prompt_cache_key.dart).
+The local profile's sync host ID keys an HMAC over the provider configuration
+ID, resolved inference profile ID (null on direct routes) and agent ID.
+Only the digest goes in the field. This separates even fixed planner IDs
+across local profiles. If the host is unavailable, the wake proceeds without
+a key. Other providers skip this lookup.
+
+Tool continuations and report retries reuse the wrapper. Changes to wake
+IDs, trigger tokens and prompt content leave the key stable, though reuse
+still depends on a matching prefix and the provider's cache. Task and front
+agents retain their existing agent ID keys.
 
 # One send, as a state machine
 

@@ -5,6 +5,29 @@ void main() {
 
   // Owns workflow preconditions, inference setup, and shell-level wake execution.
   group('DayAgentWorkflow', () {
+    test(
+      'passes the Mistral cache key through day inference wrappers',
+      () async {
+        when(() => aiConfigRepository.getConfigById('provider-day')).thenAnswer(
+          (_) async => testInferenceProvider(
+            id: 'provider-day',
+            inferenceProviderType: InferenceProviderType.mistral,
+          ),
+        );
+        await execute(workflow());
+        final trace =
+            conversationRepository.sendMessageCalls.first.inferenceRepo
+                as DayAgentTracingInferenceRepository;
+        final timeout = trace.delegate as DayAgentTimeoutInferenceRepository;
+        final budget =
+            timeout.delegate as DayAgentOutputBudgetInferenceRepository;
+        expect(
+          (budget.delegate as CloudInferenceWrapper).promptCacheKey,
+          matches(r'^[a-f0-9]{64}$'),
+        );
+      },
+    );
+
     test('fails the wake when no reconciled agent state exists', () async {
       when(
         () => syncService.reconciledAgentState(agentId),

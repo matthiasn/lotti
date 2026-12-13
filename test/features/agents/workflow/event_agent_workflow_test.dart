@@ -22,6 +22,7 @@ import 'package:lotti/features/agents/workflow/event_agent_workflow.dart';
 import 'package:lotti/features/agents/workflow/event_people_directory.dart';
 import 'package:lotti/features/ai/database/embedding_store.dart';
 import 'package:lotti/features/ai/model/inference_usage.dart';
+import 'package:lotti/features/ai/repository/cloud_inference_wrapper.dart';
 import 'package:lotti/features/ai/service/embedding_content_extractor.dart';
 import 'package:lotti/features/ai_consumption/service/ai_attribution_service.dart';
 import 'package:lotti/get_it.dart';
@@ -465,6 +466,25 @@ void main() {
       ).thenAnswer((_) async => eventEntity());
       stubProviderResolution();
     });
+
+    test(
+      'routes event inference through a stable opaque Mistral cache key',
+      () async {
+        stubReportPublishingRun();
+        when(() => mockAiConfigRepository.getConfigById(geminiProvider.id))
+            .thenAnswer(
+              (_) async => geminiProvider.copyWith(
+                inferenceProviderType: InferenceProviderType.mistral,
+              ),
+            );
+        await run();
+        final keys = mockConversationRepository.inferenceRepos
+            .cast<CloudInferenceWrapper>()
+            .map((repo) => repo.promptCacheKey)
+            .toSet();
+        expect(keys.single, matches(r'^[a-f0-9]{64}$'));
+      },
+    );
 
     test('the head move carries the head it replaces, so a head stamped by a '
         'clock running ahead still moves — ADR 0068 addendum', () async {

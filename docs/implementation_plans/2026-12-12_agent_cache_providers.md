@@ -16,26 +16,17 @@ or changing the user's selected route.
 
 ## 1. Extend provider-aware routing
 
-[`CloudInferenceWrapper`](../../lib/features/ai/repository/cloud_inference_wrapper.dart)
-already accepts a key. [`_routeWithMessages`](../../lib/features/ai/repository/cloud_inference_generate_more.dart)
-forwards it to [Mistral](../../lib/features/ai/repository/mistral_inference_repository.dart).
-The [task](../../lib/features/agents/workflow/task_agent_execute.dart) and
-[front](../../lib/features/front_agent/workflow/front_agent_workflow.dart) workflows provide
-it. Preserve those paths as controls for the first experiment.
-
+- [x] Add [profile-scoped Mistral routing](../../knowledge/features/ai/conversations-and-tools.md#mistral-prompt-cache-routing)
+  to five recurring workflows. Leave task and front routing unchanged.
+- [x] Compare keyed and unkeyed [project openings](../research/2026-12-13_mistral_project_cache_keys.md)
+  on DeepSeek V4.1 Flash. The sample found no overall advantage.
+- [ ] Measure complete project, day, goal, relationship and event wakes
+  separately at typical intervals. Include continuation turns and distinguish
+  cache hits from changes in the shared prefix.
 - [ ] Define capabilities per endpoint and model for routing keys, usage
   reporting, tool selection and explicit cache controls. Default unknown
   endpoints to their existing request shape. An OpenAI-compatible schema
   alone does not establish support for every option.
-- [ ] Start with the [project workflow](../../lib/features/agents/workflow/project_agent_execute.dart).
-  Compare an unkeyed request with a stable key on repeated Mistral wakes.
-  Evaluate day, goal, relationship and event workflows separately. Compare
-  short bursts and scheduled intervals before extending the policy.
-- [ ] Derive opaque identifiers locally, scoped to profile, provider, agent
-  and independent conversation where relevant. Keep stable across normal
-  appends. Exclude timestamps, run keys, titles, user text and credentials.
-  Avoid collisions for fixed agent IDs across profiles. Treat key rotation
-  as a cold start. A routing key does not grant authorization.
 - [ ] Validate other routes against their supported API and model versions.
   Follow [Mistral's key guidance](https://docs.mistral.ai/inference/conversations/advanced/prompt-caching)
   and [OpenAI's model-specific guidance](https://developers.openai.com/api/docs/guides/prompt-caching).
