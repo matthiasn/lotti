@@ -471,12 +471,14 @@ class AgentService {
   /// earlier one in the identity merge; a [decision] also records the
   /// user's stop or resume (ADR 0111). Each stamp lands after the one it
   /// supersedes even when a peer's clock ran ahead ([decisionStampAfter]).
+  /// A committed decision takes effect locally even if outbox enqueue fails.
   Future<bool> _updateLifecycle(
     String agentId,
     AgentLifecycle lifecycle, {
     _UserDecision? decision,
   }) async {
-    final updated = await syncService.runInTransaction(() async {
+    AgentIdentityEntity? written;
+    Future<void> persist() async {
       final identity = await getAgent(agentId);
       if (identity == null) {
         _domainLogger.log(
@@ -486,7 +488,7 @@ class AgentService {
           subDomain: 'AgentService',
           level: InsightLevel.warn,
         );
-        return false;
+        return;
       }
 
       final now = clock.now();
@@ -515,13 +517,41 @@ class AgentService {
             : identity.userResumedAt,
       );
       await syncService.upsertEntity(updated);
-      return true;
-    });
+      written = updated;
+    }
+
+    try {
+      await syncService.runInTransaction(persist);
+    } catch (error, stackTrace) {
+      // The outbox flush can throw after commit. A matching lifecycle
+      // alone could be an earlier pause, so verify this decision's stamps
+      // before notifying listeners and letting the caller act on it.
+      final expected = written;
+      if (expected == null) rethrow;
+      final stored = await getAgent(agentId);
+      if (stored == null ||
+          stored.lifecycle != expected.lifecycle ||
+          stored.lifecycleUpdatedAt != expected.lifecycleUpdatedAt ||
+          stored.userStoppedAt != expected.userStoppedAt ||
+          stored.userStopLifecycle != expected.userStopLifecycle ||
+          stored.userResumedAt != expected.userResumedAt) {
+        rethrow;
+      }
+      _domainLogger.error(
+        LogDomain.agentWorkflow,
+        DomainLogger.withoutSource(error),
+        errorType: error.runtimeType,
+        stackTrace: stackTrace,
+        subDomain: 'AgentService',
+        message: 'Agent lifecycle committed but sync failed',
+      );
+    }
+    if (written == null) return false;
     // Pause/resume/destroy must reach every agent surface: the goal
     // overview and banner providers watch the agent notification, and a
     // sync-service write alone emits nothing.
-    if (updated) onPersistedStateChanged?.call(agentId);
-    return updated;
+    onPersistedStateChanged?.call(agentId);
+    return true;
   }
 }
 

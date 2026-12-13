@@ -112,13 +112,10 @@ typedef _GoalCheckInCompactionState = ({
 
 /// Phase B of the goal-agent wake (ADR 0054): the lease-elected LLM tier.
 ///
-/// Runs only when an escalation wake fires (the router keys on the
-/// `goal-escalation:<periodKey>` trigger token). One execution: re-derive
-/// the deterministic facts via the SAME derivation Phase A used to arm
-/// the escalation → render the FACTS block → one bounded conversation
-/// against the graduated contract → persist every accumulated output in
-/// one transaction. A wake that produces no tool calls writes nothing but
-/// its thought — the €0-no-op discipline carried into the paid tier.
+/// Escalations, report refreshes and goal chat share Phase A's derivation.
+/// A non-chat wake checks the spec and saves its FACTS in one transaction
+/// before starting the conversation. Chat already has a durable user turn.
+/// The output transaction checks the spec again after inference.
 class GoalAgentWorkflow with AgentErrorLogging {
   new({
     required this._repository,
@@ -474,16 +471,6 @@ class GoalAgentWorkflow with AgentErrorLogging {
       userRequestedAd: userRequestedAd,
     );
 
-    if (pendingUserMessage == null) {
-      await _persistUserMessage(
-        agentId: agentId,
-        threadId: threadId,
-        runKey: runKey,
-        text: factsBlock,
-        now: now,
-      );
-    }
-
     final strategy = _goalStrategy(
       agentId: agentId,
       threadId: threadId,
@@ -522,18 +509,31 @@ class GoalAgentWorkflow with AgentErrorLogging {
     );
     final recordConsumption = canRecordAgentConsumption;
     var outputsCommitted = false;
-    // Created immediately before the guarded region so `finally` can always
-    // delete it — the repository's conversation map lives as long as the app.
-    final conversationId = _conversationRepository.createConversation(
-      systemMessage: composeAgentSystemPrompt(
-        scaffold: goalAgentSystemPrompt,
-        version: null,
-        soulVersion: null,
-      ),
-      maxTurns: agentIdentity.config.maxTurnsPerWake,
-    );
-
+    String? conversationId;
     try {
+      // The scheduler already consumed the escalation. A failed FACTS
+      // write or outbox flush must reach the same recovery as inference.
+      if (pendingUserMessage == null) {
+        final saved = await _persistFacts(
+          version: version,
+          agentId: agentId,
+          threadId: threadId,
+          runKey: runKey,
+          text: factsBlock,
+          now: now,
+        );
+        if (!saved) return const WakeResult(success: true);
+      }
+
+      conversationId = _conversationRepository.createConversation(
+        systemMessage: composeAgentSystemPrompt(
+          scaffold: goalAgentSystemPrompt,
+          version: null,
+          soulVersion: null,
+        ),
+        maxTurns: agentIdentity.config.maxTurnsPerWake,
+      );
+
       var usage = await _conversationRepository.sendMessage(
         conversationId: conversationId,
         message: factsBlock,
@@ -792,7 +792,9 @@ class GoalAgentWorkflow with AgentErrorLogging {
       return WakeResult.failed(kind: 'Goal Phase B', error: error);
     } finally {
       // A wake's transcript and FACTS block must not outlive it.
-      _conversationRepository.deleteConversation(conversationId);
+      if (conversationId != null) {
+        _conversationRepository.deleteConversation(conversationId);
+      }
     }
   }
 

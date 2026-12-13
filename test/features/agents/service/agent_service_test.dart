@@ -15,6 +15,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
+import '../agent_test_device.dart';
 import '../test_utils.dart';
 
 enum _GeneratedAgentKindSlot { task, project, improver, custom }
@@ -1335,6 +1336,119 @@ void main() {
         expect(identity.userStoppedAt, now);
         expect(calls, ['upsert', 'hardDelete']);
       });
+    });
+
+    group('lifecycle transaction failures', () {
+      const id = 'agent-1';
+      late AgentTestDevice device;
+      final now = DateTime(2026, 12);
+
+      setUp(() {
+        device = AgentTestDevice('host-a', background: false);
+        addTearDown(device.close);
+        service = AgentService(
+          repository: device.repository,
+          orchestrator: mockOrchestrator,
+          syncService: device.sync,
+          domainLogger: MockDomainLogger(),
+          onPersistedStateChanged: notifiedAgentIds.add,
+        );
+      });
+
+      for (final target in [
+        AgentLifecycle.dormant,
+        AgentLifecycle.active,
+        AgentLifecycle.destroyed,
+      ]) {
+        test('a committed change to ${target.name} takes effect once even '
+            'when the outbox fails', () async {
+          final resume = target == AgentLifecycle.active;
+          await device.repository.upsertEntity(
+            makeTestIdentity(
+              id: id,
+              agentId: id,
+              lifecycle: resume
+                  ? AgentLifecycle.dormant
+                  : AgentLifecycle.active,
+            ),
+          );
+          device.outboxFails = true;
+          final changed = await withClock(
+            Clock.fixed(now),
+            () => switch (target) {
+              AgentLifecycle.active => service.resumeAgent(id, byUser: true),
+              AgentLifecycle.dormant => service.pauseAgent(id, byUser: true),
+              AgentLifecycle.destroyed => service.destroyAgent(
+                id,
+                byUser: true,
+              ),
+              _ => throw StateError('Unexpected target'),
+            },
+          );
+
+          expect(changed, isTrue);
+          final stored = await service.getAgent(id);
+          expect(stored!.lifecycle, target);
+          expect(resume ? stored.userResumedAt : stored.userStoppedAt, now);
+          expect(notifiedAgentIds, [id]);
+          verify(() => device.outbox.enqueueMessage(any())).called(1);
+          if (resume) {
+            verifyNever(() => mockOrchestrator.haltAgent(id));
+          } else {
+            verify(() => mockOrchestrator.haltAgent(id)).called(1);
+          }
+        });
+      }
+
+      test('a failed clock reservation leaves the runtime alone', () async {
+        await device.repository.upsertEntity(
+          makeTestIdentity(
+            id: id,
+            agentId: id,
+            lifecycle: AgentLifecycle.dormant,
+          ),
+        );
+        device.failClockFor = id;
+        await expectLater(
+          withClock(
+            Clock.fixed(now),
+            () => service.pauseAgent(id, byUser: true),
+          ),
+          throwsStateError,
+        );
+        expect((await service.getAgent(id))!.userStoppedAt, isNull);
+        expect(notifiedAgentIds, isEmpty);
+        verifyNever(() => mockOrchestrator.haltAgent(id));
+      });
+
+      test(
+        'a newer pause during the flush cannot confirm our decision',
+        () async {
+          await device.repository.upsertEntity(
+            makeTestIdentity(id: id, agentId: id),
+          );
+          final failure = StateError('outbox unavailable');
+          final later = now.add(const Duration(seconds: 1));
+          when(() => device.outbox.enqueueMessage(any())).thenAnswer((_) async {
+            final committed = await service.getAgent(id);
+            await device.repository.upsertEntity(
+              committed!.copyWith(lifecycleUpdatedAt: later),
+            );
+            throw failure;
+          });
+
+          await expectLater(
+            withClock(
+              Clock.fixed(now),
+              () => service.pauseAgent(id, byUser: true),
+            ),
+            throwsA(same(failure)),
+          );
+          expect((await service.getAgent(id))!.lifecycleUpdatedAt, later);
+          expect(notifiedAgentIds, isEmpty);
+          verifyNever(() => mockOrchestrator.haltAgent(id));
+        },
+      );
     });
 
     // Consolidated: all three lifecycle methods return false for missing agents.

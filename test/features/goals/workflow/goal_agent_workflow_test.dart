@@ -593,6 +593,64 @@ void main() {
     expect(upserts, isEmpty);
   });
 
+  test('a FACTS outbox failure re-arms the consumed escalation before '
+      'inference', () async {
+    stubSpec();
+    stubGlmResolution();
+    syncService.transactionDelegate = commitThenThrowTransaction;
+
+    final result = await run();
+
+    expect(result.success, isFalse);
+    expect(upserts.whereType<AgentMessagePayloadEntity>(), hasLength(1));
+    expect(upserts.whereType<AgentMessageEntity>(), hasLength(1));
+    expect(conversationRepository.sendMessageDelegateCallCount, 0);
+    final retry = upserts.whereType<ScheduledWakeEntity>().singleWhere(
+      (wake) => isGoalEscalationWorkspace(wake.workspaceKey),
+    );
+    expect(retry.status, ScheduledWakeStatus.pending);
+    expect(retry.triggerTokens, contains('goal-escalation:2026-08-09'));
+  });
+
+  for (final deleted in [true, false]) {
+    test('a goal ${deleted ? 'deleted' : 'revised'} just as FACTS are saved '
+        'leaves no message or payload and skips inference', () async {
+      stubSpec();
+      stubGlmResolution();
+      var entered = false;
+      // The wake has already derived its facts. Race a peer's change
+      // immediately before the transaction that will write the prompt.
+      when(
+        () => aiConfigRepository.getConfigById('melious-provider'),
+      ).thenAnswer((_) async {
+        syncService.transactionDelegate = <T>(action) async {
+          entered = true;
+          when(() => repository.getEntity(goalSpecHeadId(agentId))).thenAnswer(
+            (_) async => deleted
+                ? null
+                : AgentDomainEntity.goalSpecHead(
+                    id: goalSpecHeadId(agentId),
+                    agentId: agentId,
+                    versionId: '$agentId:spec-v2',
+                    updatedAt: now,
+                    vectorClock: null,
+                  ),
+          );
+          return action();
+        };
+        return meliousProvider;
+      });
+
+      final result = await run();
+      expect(upserts.whereType<AgentMessagePayloadEntity>(), isEmpty);
+      expect(upserts.whereType<AgentMessageEntity>(), isEmpty);
+      expect(upserts.whereType<ScheduledWakeEntity>(), isEmpty);
+      expect(conversationRepository.sendMessageDelegateCallCount, 0);
+      expect(entered, isTrue);
+      expect(result.success, isTrue, reason: result.error);
+    });
+  }
+
   test('an interactive turn without a spec head fails for retry', () async {
     final result = await withClock(
       fixedClock,

@@ -5,8 +5,8 @@ description: Goal-driven agents — the deterministic Phase A tier evaluating cr
 resource: ../../lib/features/goals
 tags: [goals, agents, runtime, wake, evaluation]
 status: draft
-generated: { by: claude-code/fable-5.2, at: 2026-12-04T22:00:00Z }
-stale_after: 2027-02-22
+generated: { by: codex/gpt-6, at: 2026-12-13T01:04:00Z }
+stale_after: 2027-06-13
 sources:
   - id: goals-src
     resource: ../../lib/features/goals
@@ -123,7 +123,11 @@ sources:
   - id: workflow
     resource: ../../lib/features/goals/workflow/goal_agent_workflow.dart
     title: GoalAgentWorkflow — the Phase B LLM tier
-    last_modified: 2026-09-12
+    last_modified: 2026-12-13
+  - id: spec-revision
+    resource: ../../lib/features/goals/service/goal_spec_revision_service.dart
+    title: GoalSpecRevisionService — spec revisions and banner retirement
+    last_modified: 2026-12-13
   - id: contract
     resource: ../../lib/features/goals/workflow/goal_agent_contract.dart
     title: Goal-agent contract (eval-graduated prompt + tools)
@@ -339,13 +343,29 @@ flowchart TD
     CHECKIN -- "goal measures check-in time or its\ncheck-ins are its substance:\nits goal row is an immediate token;\na substance goal's Phase A refreshes\nthe report even when no number moved\n(ADRs 0143, 0151)" --> ORCH
     PB --> COMPACT[automatic report wake only:\ncompact pending check-ins\nminimal reasoning, ≤500 output tokens,\nkeyed by agentId+entryId]
     COMPACT --> FACTS[GoalFactsRenderer\nJSON fence: language, goal, charter, evaluation,\nreporting, ads, personaTone,\nrecent dialogue + userVoice, new\ncheck-ins marked sinceLastReport\ntarget ≤6k tokens, never transcripts]
-    FACTS --> CONV[one bounded conversation\nexplicit setup, Settings fallback,\ntemperature 0, 10-tool contract]
+    FACTS --> INPUT{Existing chat turn?}
+    INPUT -- yes --> CONV[one bounded conversation\nexplicit setup, Settings fallback,\ntemperature 0, 10-tool contract]
+    INPUT -- no --> INPUT_HEAD{Spec still valid inside\nthe input transaction?}
+    INPUT_HEAD -- no --> DONE
+    INPUT_HEAD -- yes --> SAVE[Save FACTS payload and system message together]
+    SAVE -- "write or outbox failure\non a consumed escalation" --> RETRY[Try to re-arm the escalation\nLog any scheduling failure]
+    SAVE -- success --> CONV
     CONV --> OUT[one transaction:\nreport+head, goalNudge writes,\nobservations, revision ChangeSet,\nvisible reply_to_user carrier]
     OUT --> REWORD[AgentAlertCopy.restate — after the txn,\nonly for a banner this wake created:\nthe armed alert in the banner's words,\nopt-in, ADR 0074]
     OUT --> FRESH{current report head advanced\nand no watched timer active?}
     FRESH -- yes --> REPORTDONE[clear report-stale watermark]
     FRESH -- no --> STAY[keep report stale]
 ```
+
+For non-chat wakes, `_persistFacts` reads the head inside the transaction
+that saves the prompt. The output transaction repeats the same check after
+inference. A missing head stops all writes in either transaction. An active
+version must still be the head. A delayed escalation can record history for
+the superseded version that armed it while the goal still exists. A rejected
+head check ends the wake successfully. If the FACTS transaction or deferred
+outbox flush fails, the wake stops before starting a conversation and tries
+to re-arm any consumed escalation. If the scheduling write also fails,
+`rearmConsumedEscalation` logs that error and the retry is not guaranteed.
 
 Goal workflow execution and model summaries share `ProfileResolver.resolveStandalone`:
 typed setup, legacy agent profile, then the device's Settings default. The
@@ -962,12 +982,12 @@ handler would retract it; that wiring is a follow-up.
   inactive details hide the approval card as well. After acceptance the
   signal subscription re-registers from the NEW criteria; on other
   devices the synced-in head triggers the same re-registration through
-  the sync processor's identity re-offer. A revision also retires the
-  superseded goal's whole ad surface and pending inference in the same
-  transaction: every non-terminal nudge (`draft`, `ready`, `active`,
-  `retired`) moves to `superseded` — `retired` rows are the reuse library
-  (`reusableTopRated`), so a top-rated ad written for the old target cannot
-  be re-activated beside the revised statement — and every pending
+  the sync processor's identity re-offer. In the same transaction, the
+  revision moves `draft`, `ready`, `active` and reusable `retired` banners
+  to `superseded` when their `specVersionId` belongs to a version this
+  revision supersedes. Untagged legacy banners follow the old head.
+  Other tagged banners survive because sync can deliver a banner before
+  its version arrives. Every pending
   `goal-escalation` wake is consumed, so a wake armed under the old spec
   cannot later spend inference on a transition the new goal never made.
   The immediate post-acceptance evaluation re-arms anything genuinely due.

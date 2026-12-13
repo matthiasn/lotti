@@ -2,6 +2,19 @@ part of 'goal_agent_workflow.dart';
 
 /// The transactional write behind GoalAgentWorkflow.persistOutputs: the revision fence, ad state, report head and reply rows, all in one transaction.
 extension _GoalOutputPersistence on GoalAgentWorkflow {
+  /// Check inside each write transaction, before recording FACTS and again
+  /// after inference. Deletion invalidates every wake. A delayed escalation
+  /// can still record history for the superseded version that armed it.
+  Future<bool> _canWriteForSpec(
+    String agentId,
+    GoalSpecVersionEntity version,
+  ) async {
+    final head = await _repository.getEntity(goalSpecHeadId(agentId));
+    return head is GoalSpecHeadEntity &&
+        (version.status == GoalSpecVersionStatus.superseded ||
+            head.versionId == version.id);
+  }
+
   Future<GoalOutputPersistenceResult> _persistOutputs({
     required String agentId,
     required String runKey,
@@ -32,24 +45,7 @@ extension _GoalOutputPersistence on GoalAgentWorkflow {
     NudgeBrief? alertBrief;
 
     await _syncService.runInTransaction(() async {
-      // A revision approved while the model was thinking moves the head
-      // on — and NOTHING from this wake may then publish beside the
-      // revised goal: its report and banner describe the superseded
-      // target. Checked INSIDE the output transaction so a revision
-      // committing between a pre-check and these writes cannot slip
-      // through. The fence keys on the derivation snapshot's ACTIVE
-      // status: a stale escalation deliberately evaluates the superseded
-      // version that armed its period and stays exempt.
-      final headNow = await _repository.getEntity(goalSpecHeadId(agentId));
-      if (headNow is! GoalSpecHeadEntity) {
-        // The goal was DELETED while the model ran: recreating messages,
-        // reports or banners here would resurrect rows for a hard-deleted
-        // agent and sync them out after the deletion.
-        fenced = true;
-        return;
-      }
-      if (derivation.version.status == GoalSpecVersionStatus.active &&
-          headNow.versionId != derivation.version.id) {
+      if (!await _canWriteForSpec(agentId, derivation.version)) {
         fenced = true;
         return;
       }
