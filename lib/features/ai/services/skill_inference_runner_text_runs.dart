@@ -428,16 +428,11 @@ extension _SkillTextRuns on SkillInferenceRunner {
   }
 }
 
-/// Whether [linkedTasksJson] names a linked task: an unlinked task's JSON
-/// still holds its two empty lists.
+/// Whether [linkedTasksJson] (`AiInputRepository.buildLinkedTasksJson`, always
+/// JSON) names a linked task: an unlinked task's still holds two empty lists.
 bool _holdsLinkedTask(String? linkedTasksJson) {
   if (linkedTasksJson == null) return false;
-  final Object? data;
-  try {
-    data = jsonDecode(linkedTasksJson);
-  } on FormatException {
-    return linkedTasksJson.trim().isNotEmpty;
-  }
+  final data = jsonDecode(linkedTasksJson);
   return data is Map &&
       [data['linked_from'], data['linked_to']].any(
         (tasks) => tasks is List && tasks.isNotEmpty,
