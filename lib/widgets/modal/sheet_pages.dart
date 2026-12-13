@@ -88,6 +88,12 @@ abstract final class SheetPages {
     );
   }
 
+  /// Whether [push] from [context] opens the next page of a sheet: the page
+  /// in front, [context] with it, is unmounted until the user comes back, so
+  /// its caller hands the answer on without checking `context.mounted`.
+  static bool opensPage(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_SheetPagesInherited>() != null;
+
   /// Opens [builder]'s page next in the sheet [context] is in, or in a sheet
   /// of its own outside one; completes with what the page passes to its
   /// `done`, or null when the user goes back or closes the sheet.

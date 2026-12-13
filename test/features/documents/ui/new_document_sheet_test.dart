@@ -249,6 +249,60 @@ void main() {
     },
   );
 
+  testWidgets(
+    'a model chosen on the picker page is the one Generate writes with',
+    (tester) async {
+      final lens = AiConfig.model(
+        id: 'm-lens',
+        name: 'Lens Pro',
+        providerModelId: 'm-lens',
+        inferenceProviderId: 'p1',
+        createdAt: DateTime(2026, 12, 13),
+        inputModalities: const [Modality.text],
+        outputModalities: const [Modality.text],
+        isReasoningModel: true,
+      );
+      when(() => repository.getConfigById('m-lens')).thenAnswer(
+        (_) async => lens,
+      );
+      when(
+        () => repository.watchConfigsByType(AiConfigType.model),
+      ).thenAnswer((_) => Stream.value([writer, lens]));
+      when(
+        () => repository.watchConfigsByType(AiConfigType.inferenceProvider),
+      ).thenAnswer((_) => Stream.value([cloud]));
+      await open(tester);
+      await fill(tester);
+
+      final modelField = find.text('Writer Pro · default');
+      await tester.ensureVisible(modelField);
+      await tester.pumpAndSettle();
+      await tester.tap(modelField);
+      await tester.pumpAndSettle();
+      // The form is gone while the picker page shows.
+      expect(find.byKey(NewDocumentSheetKeys.titleField), findsNothing);
+      await tester.tap(find.text('Lens Pro'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Lens Pro'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(NewDocumentSheetKeys.generate));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(NewDocumentSheetKeys.generate));
+      await tester.pumpAndSettle();
+      verify(
+        () => generator.generate(
+          taskId: 'task-1',
+          skillId: skillPromptGenId,
+          modelId: 'm-lens',
+          profileId: any(named: 'profileId'),
+          request: any(named: 'request'),
+          versionId: any(named: 'versionId'),
+          sources: any(named: 'sources'),
+        ),
+      ).called(1);
+    },
+  );
+
   group('written by hand, the last choice in the picker', () {
     DesignSystemButton save(WidgetTester tester) => tester
         .widget<DesignSystemButton>(find.byKey(NewDocumentSheetKeys.save));
