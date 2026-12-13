@@ -232,76 +232,61 @@ void main() {
   final projectTestDate = DateTime(2024, 3, 15, 10, 30);
 
   group('EntryLink.project', () {
+    final projectLink = EntryLink.project(
+      id: 'link-001',
+      fromId: 'project-001',
+      toId: 'task-001',
+      createdAt: projectTestDate,
+      updatedAt: DateTime(2024, 3, 16),
+      vectorClock: const VectorClock({'host-a': 3, 'host-b': 1}),
+      hidden: true,
+      collapsed: false,
+      deletedAt: DateTime(2024, 3, 17),
+    );
+
     test('round-trip JSON serialization', () {
-      final link = EntryLink.project(
-        id: 'link-001',
-        fromId: 'project-001',
-        toId: 'task-001',
-        createdAt: projectTestDate,
-        updatedAt: projectTestDate,
-        vectorClock: null,
-      );
-
-      final json = jsonDecode(jsonEncode(link)) as Map<String, dynamic>;
-      final restored = EntryLink.fromJson(json);
-
-      expect(restored, isA<ProjectLink>());
-      final restoredLink = restored as ProjectLink;
-      expect(restoredLink.id, 'link-001');
-      expect(restoredLink.fromId, 'project-001');
-      expect(restoredLink.toId, 'task-001');
+      final json = jsonDecode(jsonEncode(projectLink)) as Map<String, dynamic>;
+      expect(json['runtimeType'], 'project');
+      expect(EntryLink.fromJson(json), projectLink);
     });
 
-    test('linkedDbEntity produces correct type', () {
-      final link = EntryLink.project(
-        id: 'link-001',
-        fromId: 'project-001',
-        toId: 'task-001',
-        createdAt: projectTestDate,
-        updatedAt: projectTestDate,
-        vectorClock: null,
-      );
-
-      final dbLink = linkedDbEntity(link);
+    test('linkedDbEntity indexes project fields', () {
+      final dbLink = linkedDbEntity(projectLink);
       expect(dbLink.type, 'ProjectLink');
-      expect(dbLink.fromId, 'project-001');
-      expect(dbLink.toId, 'task-001');
+      expect(dbLink.id, projectLink.id);
+      expect(dbLink.fromId, projectLink.fromId);
+      expect(dbLink.toId, projectLink.toId);
+      expect(dbLink.hidden, isTrue);
+      expect(dbLink.createdAt, projectLink.createdAt);
+      expect(dbLink.updatedAt, projectLink.updatedAt);
     });
 
     test('entryLinkFromLinkedDbEntry round-trips ProjectLink', () {
-      final link = EntryLink.project(
-        id: 'link-001',
-        fromId: 'project-001',
-        toId: 'task-001',
-        createdAt: projectTestDate,
-        updatedAt: projectTestDate,
-        vectorClock: null,
-      );
-
-      final dbLink = linkedDbEntity(link);
-      final restored = entryLinkFromLinkedDbEntry(dbLink);
-
-      expect(restored, isA<ProjectLink>());
-      expect(restored.id, 'link-001');
+      final dbLink = linkedDbEntity(projectLink);
+      expect(entryLinkFromLinkedDbEntry(dbLink), projectLink);
     });
 
-    test('fallbackUnion deserializes unknown link types as BasicLink', () {
-      // Simulates an older app version encountering a ProjectLink
-      // by testing that the fallback works for truly unknown types
-      final json = <String, dynamic>{
+    test('a future link retains its tag and deletion through storage', () {
+      const envelope = <String, dynamic>{
         'runtimeType': 'totally_unknown',
         'id': 'link-999',
         'fromId': 'a',
         'toId': 'b',
-        'createdAt': projectTestDate.toIso8601String(),
-        'updatedAt': projectTestDate.toIso8601String(),
-        'vectorClock': null,
+        'createdAt': '2024-03-15T10:30:00.000Z',
+        'updatedAt': '2024-03-16T08:00:00.000Z',
+        'vectorClock': {'host-a': 5, 'host-b': 2},
+        'hidden': true,
+        'collapsed': false,
+        'deletedAt': '2024-03-17T14:00:00.000Z',
       };
 
-      // The @Freezed(fallbackUnion: 'basic') ensures unknown types
-      // deserialize as BasicLink
-      final restored = EntryLink.fromJson(json);
+      final restored = EntryLink.fromJson({...envelope, 'strength': 3});
       expect(restored, isA<BasicLink>());
+      final row = linkedDbEntity(restored);
+      expect(row.type, 'BasicLink');
+      expect(row.hidden, isTrue);
+      expect(jsonDecode(row.serialized), envelope);
+      expect(entryLinkFromLinkedDbEntry(row), restored);
     });
 
     glados.Glados(
@@ -674,6 +659,8 @@ void main() {
         final restored = EntryLink.fromJson(json);
 
         expect(restored, isA<BasicLink>());
+        expect(restored.hidden, isNull);
+        expect(linkedDbEntity(restored).hidden, isFalse);
         expect(restored.id, 'link-future');
         expect(restored.fromId, 'a');
         expect(restored.toId, 'b');
