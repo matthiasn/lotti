@@ -454,8 +454,13 @@ reservations inside agent and journal transactions wait on. Seeking
 
 # Conditional journal writes
 
-`PersistenceLogic.updateDbEntity` forwards an optional read-only `precondition`
-to `JournalDb.updateJournalEntity`. The callback runs inside the same journal
+`PersistenceLogic.updateDbEntity` and `createDbEntity` forward an optional
+read-only `precondition` to `JournalDb.updateJournalEntity`.
+`createHabitCompletionEntry` passes the condition through the creation path
+for [Goals quick actions](../features/goals.md). A refused conditional insert
+skips link creation, geolocation and reminder scheduling.
+
+For updates, the callback runs inside the same journal
 transaction as vector-clock comparison and the entity write. It may read this
 journal’s rows and links through direct queries, but must not perform external
 work or mutations. Shared/coalesced readers can join a wave outside the

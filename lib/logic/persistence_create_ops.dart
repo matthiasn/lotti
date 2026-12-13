@@ -236,6 +236,7 @@ class PersistenceCreateOps extends PersistenceCollaboratorBase {
     required HabitDefinition? habitDefinition,
     String? linkedId,
     String? comment,
+    Future<bool> Function()? precondition,
   }) async {
     try {
       final habitCompletionEntry = HabitCompletionEntry(
@@ -257,6 +258,7 @@ class PersistenceCreateOps extends PersistenceCollaboratorBase {
 
       final saved = await logic.createDbEntity(
         habitCompletionEntry,
+        precondition: precondition,
         linkedId: linkedId,
         shouldAddGeolocation: shouldAddGeolocation,
       );

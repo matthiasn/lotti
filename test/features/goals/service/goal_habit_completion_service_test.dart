@@ -82,12 +82,17 @@ void main() {
     when(() => journalDb.getHabitById('walk')).thenAnswer((_) async => habit);
     when(
       () => persistenceLogic.createHabitCompletionEntry(
+        precondition: any(named: 'precondition'),
         data: any(named: 'data'),
         habitDefinition: any(named: 'habitDefinition'),
         comment: any(named: 'comment'),
       ),
     ).thenAnswer(
       (invocation) async {
+        final guard =
+            invocation.namedArguments[#precondition]
+                as Future<bool> Function()?;
+        if (guard != null && !await guard()) return null;
         final data = invocation.namedArguments[#data]! as HabitCompletionData;
         return HabitCompletionEntry(
           meta: Metadata(
@@ -142,24 +147,26 @@ void main() {
         );
         final result = await withClock(
           Clock.fixed(now),
-          () => service.record(
+          () => service.markDoneIfOpen(
             agentId: 'goal-1',
             habitId: 'walk',
             day: DateTime.utc(2026, 8, 11),
-            outcome: HabitCompletionType.success,
-            onlyIfOpen: true,
           ),
         );
-        expect(result, outcome == null);
-        if (outcome != null) {
-          verifyNever(
-            () => persistenceLogic.createHabitCompletionEntry(
-              data: any(named: 'data'),
-              habitDefinition: habit,
-              comment: '',
-            ),
-          );
-        }
+        expect(
+          result,
+          outcome == null
+              ? GoalHabitWriteResult.saved
+              : GoalHabitWriteResult.alreadyRecorded,
+        );
+        verify(
+          () => persistenceLogic.createHabitCompletionEntry(
+            data: any(named: 'data'),
+            habitDefinition: habit,
+            comment: '',
+            precondition: any(named: 'precondition', that: isNotNull),
+          ),
+        ).called(1);
       },
     );
   }

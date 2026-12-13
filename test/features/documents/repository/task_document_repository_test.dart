@@ -52,6 +52,7 @@ class _RacingPersistenceLogic extends PersistenceLogic {
     bool enqueueSync = true,
     String? linkedId,
     bool linkCollapsed = false,
+    Future<bool> Function()? precondition,
   }) async {
     if (refuseVersions && journalEntity is TaskDocumentVersionEntry) {
       return false;
@@ -62,6 +63,7 @@ class _RacingPersistenceLogic extends PersistenceLogic {
       enqueueSync: enqueueSync,
       linkedId: linkedId,
       linkCollapsed: linkCollapsed,
+      precondition: precondition,
     );
     final hook = afterVersionCreated;
     if (journalEntity is TaskDocumentVersionEntry && hook != null) {

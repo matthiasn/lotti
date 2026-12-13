@@ -121,7 +121,9 @@ class PersistenceLogic implements PersistenceLogicContract {
     required HabitDefinition? habitDefinition,
     String? linkedId,
     String? comment,
+    Future<bool> Function()? precondition,
   }) => _entries.createHabitCompletionEntry(
+    precondition: precondition,
     data: data,
     habitDefinition: habitDefinition,
     linkedId: linkedId,
@@ -198,8 +200,10 @@ class PersistenceLogic implements PersistenceLogicContract {
     bool enqueueSync = true,
     String? linkedId,
     bool linkCollapsed = false,
+    Future<bool> Function()? precondition,
   }) => _entries.createDbEntity(
     journalEntity,
+    precondition: precondition,
     shouldAddGeolocation: shouldAddGeolocation,
     enqueueSync: enqueueSync,
     linkedId: linkedId,
@@ -242,7 +246,9 @@ class PersistenceLogic implements PersistenceLogicContract {
     required HabitDefinition? habitDefinition,
     String? linkedId,
     String? comment,
+    Future<bool> Function()? precondition,
   }) => _create.createHabitCompletionEntryImpl(
+    precondition: precondition,
     data: data,
     habitDefinition: habitDefinition,
     linkedId: linkedId,

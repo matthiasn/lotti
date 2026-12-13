@@ -11,6 +11,7 @@ import 'package:lotti/features/design_system/components/cards/design_system_sect
 import 'package:lotti/features/design_system/components/ds_quiet_ink.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/goals/logic/goal_today_briefing.dart';
+import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/state/goal_agent_providers.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
@@ -178,28 +179,30 @@ class _BriefingRowState extends ConsumerState<_BriefingRow> {
     }
   }
 
-  Future<bool> _record(String id) async {
+  Future<GoalHabitWriteResult> _record(String id) async {
     if (!mounted ||
         _observedDuringSave.containsKey(id) ||
         _confirmed.contains(id) ||
         widget.recorded.contains(id) ||
         !widget.recordable.contains(id) ||
         GoalWindow.dayUtc(clock.now()) != widget.today) {
-      return false;
+      return GoalHabitWriteResult.failed;
     }
     setState(() => _observedDuringSave[id] = false);
-    final saved = await markGoalHabitDoneToday(
+    final result = await markGoalHabitDoneToday(
       ref,
       agentId: widget.item.agentId,
       habitId: id,
     );
-    if (!mounted) return false;
+    if (!mounted) return GoalHabitWriteResult.failed;
     setState(() {
       final observed = _observedDuringSave.remove(id)!;
-      if (saved && !observed) _confirmed.add(id);
+      if (result != GoalHabitWriteResult.failed && !observed) {
+        _confirmed.add(id);
+      }
     });
     _sheetRecorded?.value = _currentOutcomes;
-    return saved;
+    return result;
   }
 
   Future<void> _choose(List<GoalHabitProgressView> habits) async {

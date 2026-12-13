@@ -2554,9 +2554,11 @@ flowchart TD
   time follows the winning edit's `writtenAt` for every relevant outcome.
   The overview also updates the open sheet. If it sees a newer edit while
   a save is pending, that edit takes precedence when the save returns.
-  Quick actions recheck the day's winning outcome before writing, including
-  hidden private entries. Explicit corrections in goal details can still
-  replace an outcome. Only successes, skips and misses count here. A clear
+  Quick actions recheck the day's winning outcome, including private
+  entries, inside the [journal insert transaction](../architecture/persistence.md#conditional-journal-writes).
+  A settled day refreshes progress and shows *Recorded today* without a
+  success check or retry error. Explicit corrections in goal details can
+  still replace an outcome. Only successes, skips and misses count here. A clear
   leaves a null row in the [habits](habits.md) heatmap's `allByDay` map
   and reopens the action on Today.
 

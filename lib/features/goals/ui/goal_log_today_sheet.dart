@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
-import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
@@ -17,28 +16,26 @@ import 'package:material_ui/material_ui.dart';
 /// Shared submission path for Today and the goal's logging sheet.
 /// Derive the date on tap and leave the current content on screen until
 /// the updated progress arrives.
-Future<bool> markGoalHabitDoneToday(
+Future<GoalHabitWriteResult> markGoalHabitDoneToday(
   WidgetRef ref, {
   required String agentId,
   required String habitId,
 }) async {
   final context = ref.context;
-  var saved = false;
+  GoalHabitWriteResult result;
   try {
-    saved = await ref
+    result = await ref
         .read(goalHabitCompletionServiceProvider)
-        .record(
+        .markDoneIfOpen(
           agentId: agentId,
           habitId: habitId,
           day: GoalWindow.dayUtc(clock.now()),
-          outcome: HabitCompletionType.success,
-          onlyIfOpen: true,
         );
   } on Object {
-    saved = false;
+    result = GoalHabitWriteResult.failed;
   }
-  if (!context.mounted) return saved;
-  if (saved) {
+  if (!context.mounted) return result;
+  if (result != GoalHabitWriteResult.failed) {
     ref
       ..invalidate(goalAgentProgressViewProvider(agentId))
       ..invalidate(goalAgentProgressViewForSpanProvider);
@@ -49,7 +46,7 @@ Future<bool> markGoalHabitDoneToday(
       replaceCurrent: true,
     );
   }
-  return saved;
+  return result;
 }
 
 /// The banner CTA's capture surface: one row per loggable dimension of the
@@ -73,7 +70,7 @@ class GoalLogTodaySheet extends ConsumerStatefulWidget {
   // The overview owns both live outcomes and pending saves when it
   // presents the sheet. Detail uses the local confirmation below.
   final Set<String> recordedHabitIds;
-  final Future<bool> Function(String)? onMarkDone;
+  final Future<GoalHabitWriteResult> Function(String)? onMarkDone;
 
   @override
   ConsumerState<GoalLogTodaySheet> createState() => _GoalLogTodaySheetState();
@@ -82,7 +79,11 @@ class GoalLogTodaySheet extends ConsumerStatefulWidget {
 class _GoalLogTodaySheetState extends ConsumerState<GoalLogTodaySheet> {
   final Set<String> _saving = {};
   final Set<String> _recorded = {};
+  final Set<String> _alreadyRecorded = {};
   Timer? _midnightTimer;
+
+  bool _settled(String id) =>
+      widget.recordedHabitIds.contains(id) || _alreadyRecorded.contains(id);
 
   @override
   void initState() {
@@ -114,13 +115,13 @@ class _GoalLogTodaySheetState extends ConsumerState<GoalLogTodaySheet> {
 
   Future<void> _markDone(GoalHabitProgressView habit) async {
     if (_saving.contains(habit.habitId) ||
-        widget.recordedHabitIds.contains(habit.habitId) ||
+        _settled(habit.habitId) ||
         _doneToday(habit)) {
       return;
     }
     setState(() => _saving.add(habit.habitId));
     final onMarkDone = widget.onMarkDone;
-    final saved = await (onMarkDone != null
+    final result = await (onMarkDone != null
         ? onMarkDone(habit.habitId)
         : markGoalHabitDoneToday(
             ref,
@@ -130,7 +131,12 @@ class _GoalLogTodaySheetState extends ConsumerState<GoalLogTodaySheet> {
     if (!mounted) return;
     setState(() {
       _saving.remove(habit.habitId);
-      if (saved && onMarkDone == null) _recorded.add(habit.habitId);
+      if (onMarkDone == null) {
+        if (result == GoalHabitWriteResult.saved) _recorded.add(habit.habitId);
+        if (result == GoalHabitWriteResult.alreadyRecorded) {
+          _alreadyRecorded.add(habit.habitId);
+        }
+      }
     });
   }
 
@@ -174,7 +180,7 @@ class _GoalLogTodaySheetState extends ConsumerState<GoalLogTodaySheet> {
                     ),
                   ),
                   SizedBox(width: tokens.spacing.step3),
-                  if (widget.recordedHabitIds.contains(habit.habitId))
+                  if (_settled(habit.habitId))
                     Flexible(
                       child: Semantics(
                         liveRegion: true,

@@ -1,6 +1,5 @@
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:lotti/classes/entity_definitions.dart';
 import 'package:lotti/features/goals/service/goal_habit_completion_service.dart';
 import 'package:lotti/features/goals/state/goal_progress_view.dart';
 import 'package:lotti/features/goals/ui/goal_log_today_sheet.dart';
@@ -111,14 +110,12 @@ void main() {
   testWidgets('Mark done records a success for TODAY through the shared '
       'completion path and flips the row to done', (tester) async {
     when(
-      () => completionService.record(
-        onlyIfOpen: true,
+      () => completionService.markDoneIfOpen(
         agentId: 'goal-1',
         habitId: 'measure',
         day: today,
-        outcome: HabitCompletionType.success,
       ),
-    ).thenAnswer((_) async => true);
+    ).thenAnswer((_) async => GoalHabitWriteResult.saved);
     await pumpSheet(tester);
 
     await withClock(Clock.fixed(DateTime.utc(2026, 8, 13, 14)), () async {
@@ -129,12 +126,10 @@ void main() {
     });
 
     verify(
-      () => completionService.record(
-        onlyIfOpen: true,
+      () => completionService.markDoneIfOpen(
         agentId: 'goal-1',
         habitId: 'measure',
         day: today,
-        outcome: HabitCompletionType.success,
       ),
     ).called(1);
     expect(
@@ -147,18 +142,42 @@ void main() {
     );
   });
 
+  testWidgets(
+    'a synced skip retires the action without claiming success or asking to retry',
+    (tester) async {
+      when(
+        () => completionService.markDoneIfOpen(
+          agentId: 'goal-1',
+          habitId: 'measure',
+          day: today,
+        ),
+      ).thenAnswer((_) async => GoalHabitWriteResult.alreadyRecorded);
+      await pumpSheet(tester);
+      final action = find.byKey(const ValueKey('goal-log-today-mark-measure'));
+      await withClock(Clock.fixed(today), () async {
+        await tester.tap(action);
+        await tester.pumpAndSettle();
+      });
+      expect(find.textContaining('try again'), findsNothing);
+      expect(action, findsNothing);
+      expect(
+        find.byKey(const ValueKey('goal-log-today-done-measure')),
+        findsNothing,
+      );
+      expect(find.text('Recorded today'), findsOneWidget);
+    },
+  );
+
   testWidgets('a failed save keeps the button and reports the failure', (
     tester,
   ) async {
     when(
-      () => completionService.record(
-        onlyIfOpen: true,
+      () => completionService.markDoneIfOpen(
         agentId: any(named: 'agentId'),
         habitId: any(named: 'habitId'),
         day: any(named: 'day'),
-        outcome: any(named: 'outcome'),
       ),
-    ).thenAnswer((_) async => false);
+    ).thenAnswer((_) async => GoalHabitWriteResult.failed);
     await pumpSheet(tester);
 
     await tester.tap(
@@ -177,14 +196,12 @@ void main() {
       'the stale constructor snapshot', (tester) async {
     final afterMidnight = DateTime.utc(2026, 8, 14, 0, 30);
     when(
-      () => completionService.record(
-        onlyIfOpen: true,
+      () => completionService.markDoneIfOpen(
         agentId: any(named: 'agentId'),
         habitId: any(named: 'habitId'),
         day: any(named: 'day'),
-        outcome: any(named: 'outcome'),
       ),
-    ).thenAnswer((_) async => true);
+    ).thenAnswer((_) async => GoalHabitWriteResult.saved);
     await pumpSheet(tester);
 
     await withClock(Clock.fixed(afterMidnight), () async {
@@ -195,12 +212,10 @@ void main() {
     });
 
     verify(
-      () => completionService.record(
-        onlyIfOpen: true,
+      () => completionService.markDoneIfOpen(
         agentId: 'goal-1',
         habitId: 'measure',
         day: DateTime.utc(2026, 8, 14),
-        outcome: HabitCompletionType.success,
       ),
     ).called(1);
   });
@@ -304,12 +319,10 @@ void main() {
       findsOneWidget,
     );
     verifyNever(
-      () => completionService.record(
-        onlyIfOpen: true,
+      () => completionService.markDoneIfOpen(
         agentId: any(named: 'agentId'),
         habitId: any(named: 'habitId'),
         day: any(named: 'day'),
-        outcome: any(named: 'outcome'),
       ),
     );
   });

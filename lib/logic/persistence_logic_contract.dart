@@ -41,12 +41,15 @@ abstract class PersistenceLogicContract {
     bool clearLabelIds = false,
   });
 
+  /// [precondition] may read the journal inside the insert transaction.
+  /// A refused conditional insert leaves links and notifications untouched.
   Future<bool?> createDbEntity(
     JournalEntity journalEntity, {
     bool shouldAddGeolocation = true,
     bool enqueueSync = true,
     String? linkedId,
     bool linkCollapsed = false,
+    Future<bool> Function()? precondition,
   });
 
   /// Updates an entity, optionally guarded by read-only journal queries in
@@ -94,6 +97,7 @@ abstract class PersistenceLogicContract {
     required HabitDefinition? habitDefinition,
     String? linkedId,
     String? comment,
+    Future<bool> Function()? precondition,
   });
 
   Future<Task?> createTaskEntryImpl({

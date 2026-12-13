@@ -14,6 +14,8 @@ import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
 
+enum GoalHabitWriteResult { saved, alreadyRecorded, failed }
+
 /// Records or clears the outcome of a habit watched by a goal agent.
 ///
 /// The service deliberately uses the established habit-completion persistence
@@ -59,10 +61,46 @@ class GoalHabitCompletionService {
             ));
   }
 
+  /// A quick action may only fill an open day. Read the winner inside
+  /// the insert transaction so a synced decision takes precedence.
+  Future<GoalHabitWriteResult> markDoneIfOpen({
+    required String agentId,
+    required String habitId,
+    required DateTime day,
+  }) async {
+    var alreadyRecorded = false;
+    Future<bool> stillOpen() async {
+      // The database range uses instants. Allow for the writer's time zone
+      // and then match the recorded calendar day, as the overview does.
+      final entries = await journalDb
+          .getHabitCompletionsByHabitIdIncludingPrivate(
+            habitId: habitId,
+            rangeStart: DateTime.utc(day.year, day.month, day.day - 1),
+            rangeEnd: DateTime.utc(day.year, day.month, day.day + 2),
+          );
+      alreadyRecorded = entries.whereType<HabitCompletionEntry>().any(
+        (entry) =>
+            GoalWindow.dayUtc(entry.meta.dateFrom) == GoalWindow.dayUtc(day) &&
+            entry.data.completionType != null &&
+            entry.data.completionType != HabitCompletionType.open,
+      );
+      return !alreadyRecorded;
+    }
+
+    final saved = await _record(
+      agentId: agentId,
+      habitId: habitId,
+      day: day,
+      outcome: HabitCompletionType.success,
+      precondition: stillOpen,
+    );
+    if (alreadyRecorded) return GoalHabitWriteResult.alreadyRecorded;
+    return saved ? GoalHabitWriteResult.saved : GoalHabitWriteResult.failed;
+  }
+
   /// Writes [outcome] for the selected local calendar [day].
   ///
-  /// Quick actions set [onlyIfOpen] to protect an outcome that synced
-  /// since the action was offered. Explicit corrections can replace it.
+  /// Unlike [markDoneIfOpen], explicit corrections can replace an outcome.
   ///
   /// [HabitCompletionType.open] is the goal-details clear command. It appends
   /// a completion whose nullable outcome is empty, preserving the day's older
@@ -79,7 +117,14 @@ class GoalHabitCompletionService {
     required String habitId,
     required DateTime day,
     required HabitCompletionType outcome,
-    bool onlyIfOpen = false,
+  }) => _record(agentId: agentId, habitId: habitId, day: day, outcome: outcome);
+
+  Future<bool> _record({
+    required String agentId,
+    required String habitId,
+    required DateTime day,
+    required HabitCompletionType outcome,
+    Future<bool> Function()? precondition,
   }) async {
     final identity = await agentRepository.getEntity(agentId);
     if (identity is! AgentIdentityEntity ||
@@ -93,24 +138,6 @@ class GoalHabitCompletionService {
     final now = clock.now();
     if (!isRecordableDay(habitDefinition, day: day, now: now)) {
       return false;
-    }
-    if (onlyIfOpen) {
-      // The database range uses instants. Allow for the writer's time zone
-      // and then match the recorded calendar day, as the overview does.
-      final entries = await journalDb
-          .getHabitCompletionsByHabitIdIncludingPrivate(
-            habitId: habitId,
-            rangeStart: DateTime.utc(day.year, day.month, day.day - 1),
-            rangeEnd: DateTime.utc(day.year, day.month, day.day + 2),
-          );
-      if (entries.whereType<HabitCompletionEntry>().any(
-        (entry) =>
-            GoalWindow.dayUtc(entry.meta.dateFrom) == GoalWindow.dayUtc(day) &&
-            entry.data.completionType != null &&
-            entry.data.completionType != HabitCompletionType.open,
-      )) {
-        return false;
-      }
     }
     final isToday =
         day.year == now.year && day.month == now.month && day.day == now.day;
@@ -134,10 +161,10 @@ class GoalHabitCompletionService {
         completionType: outcome == HabitCompletionType.open ? null : outcome,
       ),
       habitDefinition: habitDefinition,
+      precondition: precondition,
       comment: '',
     );
-    if (saved == null) return false;
-    return true;
+    return saved != null;
   }
 
   /// Requests an immediate fact-grounded standing-report refresh.

@@ -230,25 +230,23 @@ void main() {
       });
     }
 
-    Future<bool> record() => service.record(
-      onlyIfOpen: true,
+    Future<GoalHabitWriteResult> record() => service.markDoneIfOpen(
       agentId: 'g',
       habitId: 'walk',
       day: today,
-      outcome: HabitCompletionType.success,
     );
 
     testWidgets(
       'a single named habit records once and retires the old advice immediately',
       (tester) async {
-        final gate = Completer<bool>();
+        final gate = Completer<GoalHabitWriteResult>();
         when(record).thenAnswer((_) => gate.future);
         await show(tester);
         expect(find.text('Habit walk'), findsOneWidget);
         await withClock(fixedClock, () async {
           await tester.tap(find.text('Mark done'));
           await tester.tap(find.text('Mark done'));
-          gate.complete(true);
+          gate.complete(GoalHabitWriteResult.saved);
           await tester.pumpAndSettle();
         });
         verify(record).called(1);
@@ -264,7 +262,7 @@ void main() {
     ) async {
       final outcomes = ValueNotifier<Set<String>>({});
       addTearDown(outcomes.dispose);
-      final gate = Completer<bool>();
+      final gate = Completer<GoalHabitWriteResult>();
       when(record).thenAnswer((_) => gate.future);
       await show(tester, outcomes: outcomes);
       await withClock(fixedClock, () async {
@@ -274,7 +272,7 @@ void main() {
         expect(find.text('Recorded today'), findsOneWidget);
         outcomes.value = {};
         await tester.pump();
-        gate.complete(true);
+        gate.complete(GoalHabitWriteResult.saved);
         await tester.pumpAndSettle();
       });
       verify(record).called(1);
@@ -316,7 +314,7 @@ void main() {
     testWidgets('a failed submission keeps the action available', (
       tester,
     ) async {
-      when(record).thenAnswer((_) async => false);
+      when(record).thenAnswer((_) async => GoalHabitWriteResult.failed);
       await show(tester);
       await withClock(fixedClock, () async {
         await tester.tap(find.text('Mark done'));
@@ -340,7 +338,7 @@ void main() {
         expect(find.text('Habit read'), findsOneWidget);
         expect(find.text('Habit private'), findsNothing);
         verifyNever(record);
-        when(record).thenAnswer((_) async => true);
+        when(record).thenAnswer((_) async => GoalHabitWriteResult.saved);
         await withClock(fixedClock, () async {
           await tester.tap(
             find.byKey(const ValueKey('goal-log-today-mark-walk')),
