@@ -29,6 +29,18 @@ import 'package:openai_dart/openai_dart.dart' hide GeneratedImage;
 
 import '../../../mocks/mocks.dart';
 
+class _ClientHelpers extends CloudInferenceRequestHelpers {
+  const new(this.client);
+
+  final OpenAIClient client;
+
+  @override
+  OpenAIClient createClient({
+    required String baseUrl,
+    required String apiKey,
+  }) => client;
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -71,6 +83,7 @@ void main() {
   }
 
   CloudInferenceGenerateMore createGenerateMore({
+    CloudInferenceRequestHelpers helpers = const CloudInferenceRequestHelpers(),
     MeliousInferenceRepository? meliousRepository,
     MistralInferenceRepository? mistralRepository,
     OmlxTranscriptionRepository? omlxRepository,
@@ -89,7 +102,7 @@ void main() {
       voxtralRepository: voxtralRepo,
       openAiTranscriptionRepository:
           openAiTranscriptionRepository ?? openAiTranscriptionRepo,
-      helpers: const CloudInferenceRequestHelpers(),
+      helpers: helpers,
       domainLogger: domainLogger,
     );
   }
@@ -226,6 +239,33 @@ void main() {
         expect(request.prompt, contains('SPEECH DICTIONARY'));
         expect(request.prompt, contains('"Lotti"'));
         expect(request.prompt, contains('"Voxtral"'));
+      },
+    );
+
+    test(
+      'requests usage for OpenAI chat audio at the actual request URL',
+      () async {
+        final client = MockOpenAIClient();
+        when(() => client.chatCompletions.createStream(any())).thenAnswer(
+          (_) => const Stream.empty(),
+        );
+        await generateMore
+            .generateWithAudio(
+              prompt,
+              model: 'gpt-audio',
+              audioBase64: 'openai-audio',
+              baseUrl: 'https://api.openai.com/v1',
+              apiKey: 'key',
+              provider: providerOfType(InferenceProviderType.openAi),
+              overrideClient: client,
+            )
+            .drain<void>();
+        final request =
+            verify(() => client.chatCompletions.createStream(captureAny()))
+                    .captured
+                    .single
+                as ChatCompletionCreateRequest;
+        expect(request.toJson()['stream_options'], {'include_usage': true});
       },
     );
 
@@ -596,6 +636,46 @@ void main() {
         expect(request.prompt, isNot(contains('"Term100"')));
       },
     );
+  });
+
+  test('requests usage only on the official OpenAI chat endpoint', () async {
+    final client = MockOpenAIClient();
+    final router = createGenerateMore(helpers: _ClientHelpers(client));
+    when(() => client.chatCompletions.createStream(any())).thenAnswer(
+      (_) => Stream.value(
+        const ChatStreamEvent(
+          id: 'usage',
+          created: 1,
+          choices: [],
+          usage: Usage(promptTokens: 10, completionTokens: 3, totalTokens: 13),
+        ),
+      ),
+    );
+    Future<Map<String, dynamic>> send(String url) async {
+      final result = await router
+          .generateWithMessages(
+            messages: [ChatMessage.user('hello')],
+            model: model,
+            temperature: 0.3,
+            provider: providerOfType(InferenceProviderType.openAi)
+                .copyWith(baseUrl: url),
+          )
+          .toList();
+      expect(result.single.usage?.totalTokens, 13);
+      final request =
+          verify(() => client.chatCompletions.createStream(captureAny()))
+                  .captured
+                  .single
+              as ChatCompletionCreateRequest;
+      return request.toJson();
+    }
+
+    final custom = await send('https://api.openai.com.example/v1');
+    expect(custom, isNot(contains('stream_options')));
+    expect(await send('https://api.openai.com/v1/'), {
+      ...custom,
+      'stream_options': {'include_usage': true},
+    });
   });
 
   group('generateWithMessages routing', () {

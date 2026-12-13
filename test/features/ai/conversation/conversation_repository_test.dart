@@ -1096,6 +1096,58 @@ void main() {
         verifyNever(() => mockStrategy.getContinuationPrompt(any()));
       });
 
+      for (final reason in ['turn limit', 'aborted wake', 'unmeasured call']) {
+        test('retry accounting after $reason', () async {
+          final id = repository.createConversation(maxTurns: 2);
+          var requests = 0;
+          _stubGenerateText(mockOllamaRepo).thenAnswer((_) {
+            requests++;
+            return Stream.value(
+              ChatStreamEvent(
+                id: 'response-$requests',
+                created: 1,
+                choices: const [
+                  ChatStreamChoice(index: 0, delta: ChatDelta(content: 'Done')),
+                ],
+                usage: requests == 1
+                    ? const Usage(
+                        promptTokens: 100,
+                        completionTokens: 5,
+                        totalTokens: 105,
+                        promptTokensDetails: PromptTokensDetails(
+                          cachedTokens: 10,
+                        ),
+                      )
+                    : null,
+              ),
+            );
+          });
+          Future<InferenceUsage?> send({int? turnBudget}) =>
+              repository.sendMessage(
+                conversationId: id,
+                message: 'Report',
+                model: 'test-model',
+                provider: provider,
+                inferenceRepo: mockOllamaRepo,
+                turnBudget: turnBudget,
+              );
+
+          final first = await send();
+          final retry = await runZoned(
+            () => send(turnBudget: reason == 'turn limit' ? null : 1),
+            zoneValues: {
+              agentWakeAbortedZoneKey: () => reason == 'aborted wake',
+            },
+          );
+          final total = InferenceUsage.sumCalls([first, retry]);
+          final dispatched = reason == 'unmeasured call';
+          expect(requests, dispatched ? 2 : 1);
+          expect(total?.inputTokens, 100);
+          expect(total?.outputTokens, 5);
+          expect(total?.cachedInputTokens, dispatched ? null : 10);
+        });
+      }
+
       test('handles maximum turns limit', () async {
         // Create conversation with low turn limit
         conversationId = repository.createConversation(maxTurns: 2);
@@ -1984,6 +2036,7 @@ void main() {
                   created: 1700000000,
                   usage: Usage(
                     promptTokens: 80,
+                    promptTokensDetails: PromptTokensDetails(cachedTokens: 10),
                     completionTokens: 20,
                     totalTokens: 100,
                   ),
@@ -2004,6 +2057,7 @@ void main() {
                   created: 1700000000,
                   usage: Usage(
                     promptTokens: 120,
+                    promptTokensDetails: PromptTokensDetails(cachedTokens: 15),
                     completionTokens: 30,
                     totalTokens: 150,
                   ),
@@ -2061,6 +2115,7 @@ void main() {
           // 80 + 120 = 200 input, 20 + 30 = 50 output
           expect(usage!.inputTokens, 200);
           expect(usage.outputTokens, 50);
+          expect(usage.cachedInputTokens, 25);
         },
       );
 
@@ -2361,6 +2416,68 @@ void main() {
           );
         }
 
+        test('usage-only chunks keep the last known cache count once, without an assistant message', () async {
+          final bench = _registerInteractionCapture();
+          _stubGenerateText(mockOllamaRepo).thenAnswer(
+            (_) => Stream.fromIterable([
+              for (final cached in [10, null, 12, null])
+                ChatStreamEvent(
+                  id: 'usage',
+                  created: 1,
+                  choices: const [],
+                  usage: Usage(
+                    promptTokens: 100,
+                    completionTokens: 50,
+                    totalTokens: 150,
+                    promptTokensDetails: cached == null
+                        ? null
+                        : PromptTokensDetails(cachedTokens: cached),
+                  ),
+                ),
+            ]),
+          );
+          final usage = await sendWithConsumption(agentId: 'agent-1');
+          expect(usage?.cachedInputTokens, 12);
+          expect(usage?.totalTokens, 150);
+          final event = _capturedEvents(bench).single;
+          expect(event.cachedInputTokens, 12);
+          expect(event.inputTokens, 100);
+          expect(
+            repository
+                .getConversation(conversationId)!
+                .messages
+                .whereType<AssistantMessage>(),
+            isEmpty,
+          );
+        });
+
+        test(
+          'an interrupted stream records unknown usage and is never replayed',
+          () async {
+            final bench = _registerInteractionCapture();
+            var calls = 0;
+            _stubGenerateText(mockOllamaRepo).thenAnswer((_) async* {
+              calls++;
+              yield const ChatStreamEvent(
+                id: 'partial',
+                created: 1,
+                choices: [
+                  ChatStreamChoice(
+                    index: 0,
+                    delta: ChatDelta(content: 'in progress'),
+                  ),
+                ],
+              );
+              throw StateError('interrupted');
+            });
+            expect(await sendWithConsumption(agentId: 'agent-1'), isNull);
+            expect(calls, 1);
+            final event = _capturedEvents(bench).single;
+            expect(event.inputTokens, isNull);
+            expect(event.cachedInputTokens, isNull);
+          },
+        );
+
         test(
           'records an agentTurn event with owner ids, tokens, and impact',
           () async {
@@ -2541,6 +2658,9 @@ void main() {
                     created: 1710500000,
                     usage: Usage(
                       promptTokens: 80,
+                      promptTokensDetails: PromptTokensDetails(
+                        cachedTokens: 30,
+                      ),
                       completionTokens: 20,
                       totalTokens: 100,
                     ),
@@ -2579,7 +2699,7 @@ void main() {
               () => mockStrategy.getContinuationPrompt(any()),
             ).thenReturn('Continue');
 
-            await repository.sendMessage(
+            final aggregate = await repository.sendMessage(
               conversationId: conversationId,
               message: 'Multi-turn',
               model: 'test-model',
@@ -2602,6 +2722,8 @@ void main() {
               ],
             );
 
+            expect(aggregate?.inputTokens, 200);
+            expect(aggregate?.cachedInputTokens, isNull);
             final events = _capturedEvents(bench);
             expect(events, hasLength(2));
             // turnIndex mirrors ConversationManager.turnCount (user-message
@@ -2609,6 +2731,8 @@ void main() {
             // continuation prompt added a second user message.
             expect(events[0].turnIndex, 1);
             expect(events[0].inputTokens, 80);
+            expect(events[0].cachedInputTokens, 30);
+            expect(events[1].cachedInputTokens, isNull);
             expect(events[0].outputTokens, 20);
             expect(events[1].turnIndex, 2);
             expect(events[1].inputTokens, 120);

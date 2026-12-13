@@ -52,10 +52,13 @@ class _GeneratedInferenceUsageMergeScenario {
     inputTokens: _addNullable(left.inputTokens, right.inputTokens),
     outputTokens: _addNullable(left.outputTokens, right.outputTokens),
     thoughtsTokens: _addNullable(left.thoughtsTokens, right.thoughtsTokens),
-    cachedInputTokens: _addNullable(
+    cachedInputTokens: switch ((
       left.cachedInputTokens,
       right.cachedInputTokens,
-    ),
+    )) {
+      (final a?, final b?) => a + b,
+      _ => null,
+    },
   );
 
   int? _addNullable(int? a, int? b) {
@@ -198,6 +201,64 @@ void main() {
     });
 
     group('merge', () {
+      test(
+        'a partial report never presents a measured aggregate cache count',
+        () {
+          const reported = InferenceUsage(
+            inputTokens: 100,
+            cachedInputTokens: 10,
+          );
+          const unknown = InferenceUsage(inputTokens: 20);
+          final merged = reported.merge(unknown);
+          expect(merged.inputTokens, 120);
+          expect(merged.cachedInputTokens, isNull);
+          expect(merged.merge(reported).cachedInputTokens, isNull);
+          expect(
+            reported
+                .merge(
+                  const InferenceUsage(inputTokens: 20, cachedInputTokens: 0),
+                )
+                .cachedInputTokens,
+            10,
+          );
+        },
+      );
+
+      test('skipped sends are neutral even across multiple retries', () {
+        const skipped = InferenceUsage.skipped();
+        const measured = InferenceUsage(
+          inputTokens: 100,
+          cachedInputTokens: 10,
+        );
+        final retries = InferenceUsage.sumCalls([skipped, skipped]);
+        expect(retries, skipped);
+        expect(skipped, isNot(InferenceUsage.empty));
+        expect(skipped.hasData, isFalse);
+        expect(skipped.toString(), 'InferenceUsage.skipped()');
+        expect(InferenceUsage.sumCalls([retries, measured]), measured);
+        expect(InferenceUsage.sumCalls([measured, retries]), measured);
+        expect(
+          InferenceUsage.sumCalls([measured, null, skipped])?.cachedInputTokens,
+          isNull,
+        );
+      });
+
+      test('an unreported attempt makes only the cache aggregate unknown', () {
+        const reported = InferenceUsage(inputTokens: 100, cachedInputTokens: 0);
+        expect(InferenceUsage.sumCalls([]), isNull);
+        expect(InferenceUsage.sumCalls([null, null]), isNull);
+        expect(InferenceUsage.sumCalls([reported]), reported);
+        for (final calls in [
+          [null, reported],
+          [reported, null],
+        ]) {
+          expect(
+            InferenceUsage.sumCalls(calls),
+            const InferenceUsage(inputTokens: 100),
+          );
+        }
+      });
+
       test('sums all token counts', () {
         const usage1 = InferenceUsage(
           inputTokens: 100,

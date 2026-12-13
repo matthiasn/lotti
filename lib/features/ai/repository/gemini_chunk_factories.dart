@@ -1,4 +1,5 @@
 import 'package:lotti/features/ai/model/gemini_tool_call.dart';
+import 'package:lotti/features/ai/repository/completion_usage_parser.dart';
 import 'package:lotti/features/ai/repository/gemini_inference_payloads.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:openai_dart/openai_dart.dart';
@@ -115,30 +116,73 @@ ChatStreamEvent createToolCallChunk({
   );
 }
 
-/// Creates a response chunk containing usage statistics.
+/// One Gemini response. Counts on successive chunks are cumulative and a
+/// later chunk can omit metadata supplied earlier in the response.
+class GeminiUsage {
+  int? _prompt;
+  int? _completion;
+  int? _thoughts;
+  int? _cached;
+
+  void update(Object? metadata) {
+    if (metadata is! Map<String, dynamic>) return;
+    if (metadata['promptTokenCount'] case final int n) _prompt = n;
+    if (metadata['candidatesTokenCount'] case final int n) _completion = n;
+    if (metadata['thoughtsTokenCount'] case final int n) _thoughts = n;
+    if (metadata['cachedContentTokenCount'] case final int n) _cached = n;
+  }
+
+  /// The buffered fallback is a distinct request, unlike stream snapshots.
+  /// If the stream had no accounting at all, forward the fallback verbatim.
+  Usage? withFallback(Usage? fallback) {
+    final stream = value;
+    if (stream == null) return fallback;
+    final combined = combineCompletionUsage(stream, fallback)!;
+    if (stream.promptTokensDetails?.cachedTokens == null ||
+        fallback?.promptTokensDetails?.cachedTokens == null) {
+      // Gemini only puts cached tokens in prompt details. A partial count
+      // would be misleading alongside the combined prompt denominator.
+      return combined.copyWith(promptTokensDetails: null);
+    }
+    return combined;
+  }
+
+  /// Cached tokens are already part of the prompt. Missing cache metadata
+  /// remains unknown, even when the SDK requires a numeric prompt total.
+  Usage? get value {
+    if (_prompt == null &&
+        _completion == null &&
+        _cached == null &&
+        _thoughts == null) {
+      return null;
+    }
+    return Usage(
+      promptTokens: _prompt ?? 0,
+      completionTokens: _completion,
+      totalTokens: (_prompt ?? 0) + (_completion ?? 0),
+      promptTokensDetails: _cached == null
+          ? null
+          : PromptTokensDetails(cachedTokens: _cached),
+      completionTokensDetails: _thoughts == null
+          ? null
+          : CompletionTokensDetails(reasoningTokens: _thoughts),
+    );
+  }
+}
+
+/// Usage is a terminal event without an assistant delta.
 ChatStreamEvent createUsageChunk({
   required String id,
   required int created,
   required String model,
-  int? promptTokens,
-  int? completionTokens,
-  int? thoughtsTokens,
-}) {
-  return ChatStreamEvent(
-    id: id,
-    created: created,
-    model: model,
-    choices: const [],
-    usage: Usage(
-      promptTokens: promptTokens ?? 0,
-      completionTokens: completionTokens,
-      totalTokens: (promptTokens ?? 0) + (completionTokens ?? 0),
-      completionTokensDetails: thoughtsTokens != null
-          ? CompletionTokensDetails(reasoningTokens: thoughtsTokens)
-          : null,
-    ),
-  );
-}
+  required Usage usage,
+}) => ChatStreamEvent(
+  id: id,
+  created: created,
+  model: model,
+  choices: const [],
+  usage: usage,
+);
 
 /// Captures a thought signature from a Gemini response part if present.
 ///

@@ -267,6 +267,7 @@ class CloudInferenceGenerateMore {
     return client.chat.completions
         .createStream(
           _helpers.createBaseRequest(
+            streamingBaseUrl: baseUrl,
             messages: [
               if (systemMessage != null) ChatMessage.system(systemMessage),
               ChatMessage.user(
@@ -524,6 +525,7 @@ class CloudInferenceGenerateMore {
 
     final res = client.chat.completions.createStream(
       _helpers.createBaseRequest(
+        streamingBaseUrl: provider.baseUrl,
         messages: messages,
         model: model,
         temperature: temperature,

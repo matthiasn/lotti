@@ -5,13 +5,13 @@ description: The reusable multi-turn loop behind every agent workflow — its tu
 resource: ../../../lib/features/ai/conversation
 tags: [ai, conversation, tool-calling, streaming, tla]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-09-26T13:00:00Z }
-stale_after: 2026-12-26
+generated: { by: claude-code/opus-5.5, at: 2026-12-13T00:24:14Z }
+stale_after: 2027-03-13
 sources:
   - id: conversation
     resource: ../../../lib/features/ai/conversation
     title: ConversationRepository and ConversationManager
-    last_modified: 2026-09-26
+    last_modified: 2026-12-13
   - id: gemini-replay
     resource: ../../../lib/features/ai/repository/gemini_utils.dart
     title: Gemini request building and thought-signature replay
@@ -56,6 +56,17 @@ compare the estimate with reported input counts without logging content.
 Window and output reserve remain unknown at this boundary. Estimates do
 not trim messages or change routing.
 
+Each provider turn contributes one usage snapshot. `sendMessage` retains
+the latest reported values within the stream for both the per-call
+consumption event and the returned usage. A final accounting chunk can
+have empty choices. A response containing only usage adds no assistant
+message. [`InferenceUsage.sumCalls`](../../../lib/features/ai/model/inference_usage.dart)
+counts each dispatched request once. A send blocked by the turn limit or
+aborted before dispatch returns `InferenceUsage.skipped()` and leaves prior
+measurements intact. A dispatched request without any usage returns null.
+If any dispatched request lacks a cache count, the combined cache count
+is unknown. Other reported totals and individual events remain available.
+
 Task document and related report reads use `ToolResultPager` with 3,000
 estimated tokens per response. Task and project memory recall use 1,500
 and retain the three-call limit. Short results keep their original format.
@@ -74,9 +85,11 @@ same loop without the loop knowing which is which.
 stateDiagram-v2
   [*] --> Queued: sendMessage
   Queued --> [*]: turn added, canContinue() false (lastError set)
-  Queued --> Requesting: turn added, canContinue() true
+  Queued --> Done: wake aborted before dispatch
+  Queued --> Requesting: turn allowed and wake active
   Requesting --> [*]: stream error, rethrowInferenceErrors
   Requesting --> Done: stream error stored in lastError
+  Requesting --> Done: usage only, no assistant message
   Requesting --> Done: reply without tool calls, or no strategy
   Requesting --> RunningTools: reply with tool calls
   RunningTools --> Done: strategy throws, completes or waits

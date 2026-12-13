@@ -107,9 +107,18 @@ void main() {
             },
           ],
           'usageMetadata': {
-            'promptTokenCount': 11,
-            'candidatesTokenCount': 7,
+            'promptTokenCount': 100,
+            'cachedContentTokenCount': 10,
           },
+        }),
+        jsonEncode({
+          'usageMetadata': {'candidatesTokenCount': 7},
+        }),
+        jsonEncode({
+          'usageMetadata': {'cachedContentTokenCount': 12},
+        }),
+        jsonEncode({
+          'usageMetadata': {'thoughtsTokenCount': 3},
         }),
       ]);
       final sender = GeminiStreamSender(
@@ -127,8 +136,13 @@ void main() {
         provider: _provider(),
       ).toList();
 
-      final usage = events.firstWhere((e) => e.usage != null).usage!;
-      expect(usage.promptTokens, 11);
+      final event = events.singleWhere((e) => e.usage != null);
+      expect(event.choices, isEmpty);
+      final usage = event.usage!;
+      expect(usage.promptTokens, 100);
+      expect(usage.totalTokens, 107);
+      expect(usage.promptTokensDetails?.cachedTokens, 12);
+      expect(usage.completionTokensDetails?.reasoningTokens, 3);
       expect(usage.completionTokens, 7);
     });
 

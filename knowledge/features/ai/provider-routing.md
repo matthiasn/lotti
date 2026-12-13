@@ -5,8 +5,8 @@ description: The routing table behind CloudInferenceRepository, per-provider cat
 resource: ../../../lib/features/ai/repository/cloud_inference_repository.dart
 tags: [ai, providers, routing, audio, gemini, reasoning, thinking]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-11-04T12:00:00Z }
-stale_after: 2026-12-19
+generated: { by: claude-code/opus-5.5, at: 2026-12-13T00:24:14Z }
+stale_after: 2027-03-13
 sources:
   - id: ollama-client
     resource: ../../../lib/features/ai/repository/ollama_api_client.dart
@@ -139,6 +139,25 @@ Mistral OCR's `document.image_url` uses the same helper.
 
 # Usage normalization
 
+Gemini's single-turn and multi-turn streams and buffered fallback share
+[`GeminiUsage`](../../../lib/features/ai/repository/gemini_chunk_factories.dart).
+Within one response it retains the latest integer for each field in
+[`usageMetadata`](https://ai.google.dev/api/generate-content).
+`cachedContentTokenCount` maps to `prompt_tokens_details.cached_tokens`.
+An explicit zero survives. Omitted cache metadata leaves the detail absent.
+When a single-turn stream has usage but no content, Gemini publishes
+that measurement before starting the buffered fallback. Cancellation
+retains the stream's counts. On completion the cumulative snapshot replaces
+the first one in the same consumption record. A missing cache count on
+either measured request leaves the combined count unknown. If the stream
+reports no usage, the fallback supplies the only measurement.
+
+[`createBaseRequest`](../../../lib/features/ai/repository/cloud_inference_request_helpers.dart)
+sets [`stream_options.include_usage`](https://developers.openai.com/api/reference/resources/chat)
+for streaming chat completions at the configured default OpenAI URL, with
+or without its trailing slash. Other URLs keep their original request shape,
+even when configured as OpenAI. Missing metrics never trigger a replay.
+
 Audio transcription responses are normalized into chat-completion stream chunks,
 so downstream consumers collect text and `usage` identically for every provider.
 
@@ -159,10 +178,9 @@ the final chunk as `prompt_tokens`, `completion_tokens`, `total_tokens`,
 choices is kept rather than dropped. **Cached tokens are a subset of
 `prompt_tokens`, never added on top.** A live probe on 2026-11-03 with a
 repeated 9k-token system prompt reported 8,992 of 9,014 prompt tokens cached on
-`mistral-small-latest` and 8,832 of 9,002 on `mistral-large-latest`, so agent
-wakes, whose prompts are append-only, are expected to hit the cache heavily.
-The agent token usage table shows the cached count and its share of input as a
-cache hit rate.
+`mistral-small-latest` and 8,832 of 9,002 on `mistral-large-latest`. This measures
+a repeated prefix in the probe. Actual agent reuse depends on which parts of
+the request change between wakes.
 
 # Live catalogs
 

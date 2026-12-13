@@ -156,6 +156,7 @@ class CloudInferenceGenerate {
 
     final res = client.chat.completions.createStream(
       _helpers.createBaseRequest(
+        streamingBaseUrl: baseUrl,
         messages: [
           if (systemMessage != null) ChatMessage.system(systemMessage),
           ChatMessage.user(
@@ -289,6 +290,7 @@ class CloudInferenceGenerate {
         _helpers.createClient(baseUrl: baseUrl, apiKey: apiKey);
     final res = client.chat.completions.createStream(
       _helpers.createBaseRequest(
+        streamingBaseUrl: baseUrl,
         messages: [
           if (systemMessage != null) ChatMessage.system(systemMessage),
           ChatMessage.user(

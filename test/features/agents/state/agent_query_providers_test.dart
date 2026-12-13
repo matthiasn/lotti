@@ -148,6 +148,7 @@ void main() {
             vectorClock: null,
             inputTokens: input,
             outputTokens: output,
+            cachedInputTokens: input == 100 ? 25 : null,
             thoughtsTokens: 0,
           ) as WakeTokenUsageEntity;
 
@@ -160,6 +161,8 @@ void main() {
       expect(result.first.modelId, 'models/pro');
       expect(result.first.inputTokens, 300);
       expect(result.first.outputTokens, 125);
+      expect(result.first.cachedInputTokens, 25);
+      expect(result.first.cacheHitRate, 0.25);
       expect(result.first.wakeCount, 2);
       // totalTokens = 300 + 125 + 0 = 425
       expect(result.first.totalTokens, 425);
@@ -2059,7 +2062,7 @@ void main() {
         expect(result[0].inputTokens, 0);
         expect(result[0].outputTokens, 0);
         expect(result[0].thoughtsTokens, 0);
-        expect(result[0].cachedInputTokens, 0);
+        expect(result[0].cachedInputTokens, isNull);
         expect(result[0].wakeCount, 1);
       });
     });
@@ -2188,7 +2191,7 @@ void main() {
         expect(result!.inputTokens, 0);
         expect(result.outputTokens, 0);
         expect(result.thoughtsTokens, 0);
-        expect(result.cachedInputTokens, 0);
+        expect(result.cachedInputTokens, isNull);
         expect(result.wakeCount, 1);
       });
     });

@@ -355,6 +355,7 @@ void main() {
         expect(request.messages.first.role, 'system');
         expect(request.messages.last.role, 'user');
         expect(request.temperature, 0.7);
+        expect(request.toJson()['stream_options'], {'include_usage': true});
         expect(jsonEncode(request.toJson()), contains(prompt));
       },
     );
@@ -567,6 +568,7 @@ void main() {
                   ),
                 ).captured.single
                 as ChatCompletionCreateRequest;
+        expect(request.toJson()['stream_options'], {'include_usage': true});
         final parts =
             (((jsonDecode(jsonEncode(request)) as Map)['messages'] as List)
                         .single

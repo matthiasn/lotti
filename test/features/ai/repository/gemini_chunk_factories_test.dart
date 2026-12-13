@@ -93,14 +93,20 @@ void main() {
         id: 'id-4',
         created: 1,
         model: 'gemini-test',
-        promptTokens: 10,
-        completionTokens: 5,
-        thoughtsTokens: 7,
+        usage:
+            (GeminiUsage()..update({
+                  'promptTokenCount': 10,
+                  'candidatesTokenCount': 5,
+                  'thoughtsTokenCount': 7,
+                  'cachedContentTokenCount': 3,
+                }))
+                .value!,
       );
 
       expect(chunk.choices, isEmpty);
       expect(chunk.usage?.promptTokens, 10);
       expect(chunk.usage?.completionTokens, 5);
+      expect(chunk.usage?.promptTokensDetails?.cachedTokens, 3);
       expect(chunk.usage?.totalTokens, 15);
       expect(chunk.usage?.completionTokensDetails?.reasoningTokens, 7);
     });
@@ -110,9 +116,10 @@ void main() {
         id: 'id-5',
         created: 1,
         model: 'gemini-test',
-        promptTokens: 3,
+        usage: (GeminiUsage()..update({'promptTokenCount': 3})).value!,
       );
 
+      expect(chunk.usage?.promptTokensDetails, isNull);
       expect(chunk.usage?.totalTokens, 3);
       expect(chunk.usage?.completionTokensDetails, isNull);
     });

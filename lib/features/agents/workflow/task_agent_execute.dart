@@ -540,9 +540,7 @@ extension TaskAgentExecute on TaskAgentWorkflow {
           consumptionThreadId: recordConsumption ? threadId : null,
           temperature: inferenceTemperature,
         );
-        if (retryUsage != null) {
-          usage = usage == null ? retryUsage : usage.merge(retryUsage);
-        }
+        usage = InferenceUsage.sumCalls([usage, retryUsage]);
       }
 
       final (

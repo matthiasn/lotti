@@ -327,9 +327,7 @@ class EventAgentWorkflow with AgentErrorLogging {
           consumptionWakeRunKey: recordConsumption ? runKey : null,
           consumptionThreadId: recordConsumption ? threadId : null,
         );
-        if (retryUsage != null) {
-          usage = usage == null ? retryUsage : usage.merge(retryUsage);
-        }
+        usage = InferenceUsage.sumCalls([usage, retryUsage]);
       }
 
       await persistWakeTokenUsage(

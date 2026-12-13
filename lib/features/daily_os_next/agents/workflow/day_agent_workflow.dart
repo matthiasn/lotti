@@ -760,9 +760,7 @@ class DayAgentWorkflow with AgentErrorLogging {
           consumptionThreadId: recordConsumption ? threadId : null,
           turnBudget: turnBudget,
         );
-        if (retryUsage != null) {
-          usage = usage?.merge(retryUsage) ?? retryUsage;
-        }
+        usage = InferenceUsage.sumCalls([usage, retryUsage]);
       }
 
       if (requiresCaptureParse && !strategy.didPersistCaptureParse) {
