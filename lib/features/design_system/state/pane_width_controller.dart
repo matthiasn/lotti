@@ -377,8 +377,10 @@ class PaneWidthController extends Notifier<PaneWidths> {
     _userAdjusted = true;
     _dayViewPanelDebounce?.cancel();
     state = state.copyWith(dayViewPanelHidden: true);
-    _persistDayViewPanelWidth();
-    _persistDayViewPanelHiddenFlag();
+    _persist({
+      dayViewPanelWidthKey: state.dayViewPanelWidth.toStringAsFixed(1),
+      dayViewPanelHiddenKey: 'true',
+    });
   }
 
   /// Restores the docked day-view column at its previous width.
@@ -386,7 +388,7 @@ class PaneWidthController extends Notifier<PaneWidths> {
     if (!state.dayViewPanelHidden) return;
     _userAdjusted = true;
     state = state.copyWith(dayViewPanelHidden: false);
-    _persistDayViewPanelHiddenFlag();
+    _persist({dayViewPanelHiddenKey: 'false'});
   }
 
   /// Toggles the docked day-view column between visible and hidden.
@@ -404,17 +406,17 @@ class PaneWidthController extends Notifier<PaneWidths> {
   /// [expandSidebar] is called — this works because `updateSidebarWidth` is
   /// a no-op while collapsed.
   ///
-  /// Persistence is best-effort: the pending debounced width write is
-  /// flushed and the new flag is written immediately, but both writes are
-  /// fire-and-forget, so an app close within the write's I/O window may
-  /// still lose the just-toggled state.
+  /// Cancels the pending debounce and submits the restore width and flag in
+  /// one transaction. Closing the app before commit can still lose the change.
   void collapseSidebar() {
     if (state.sidebarCollapsed) return;
     _userAdjusted = true;
     _sidebarDebounce?.cancel();
     state = state.copyWith(sidebarCollapsed: true);
-    _persistSidebarWidth();
-    _persistCollapseFlag();
+    _persist({
+      sidebarWidthKey: state.sidebarWidth.toStringAsFixed(1),
+      sidebarCollapsedKey: 'true',
+    });
   }
 
   /// Restores the sidebar to the expanded layout driven by `sidebarWidth`.
@@ -426,7 +428,7 @@ class PaneWidthController extends Notifier<PaneWidths> {
     if (!state.sidebarCollapsed) return;
     _userAdjusted = true;
     state = state.copyWith(sidebarCollapsed: false);
-    _persistCollapseFlag();
+    _persist({sidebarCollapsedKey: 'false'});
   }
 
   /// Toggles between the collapsed and expanded sidebar layouts.
@@ -445,8 +447,10 @@ class PaneWidthController extends Notifier<PaneWidths> {
     _userAdjusted = true;
     _listPaneDebounce?.cancel();
     state = state.copyWith(listPaneCollapsed: true);
-    _persistListPaneWidth();
-    _persistListPaneCollapseFlag();
+    _persist({
+      listPaneWidthKey: state.listPaneWidth.toStringAsFixed(1),
+      listPaneCollapsedKey: 'true',
+    });
   }
 
   /// Restores the shared Tasks/Projects list pane at its previous width.
@@ -454,7 +458,7 @@ class PaneWidthController extends Notifier<PaneWidths> {
     if (!state.listPaneCollapsed) return;
     _userAdjusted = true;
     state = state.copyWith(listPaneCollapsed: false);
-    _persistListPaneCollapseFlag();
+    _persist({listPaneCollapsedKey: 'false'});
   }
 
   /// Toggles the shared Tasks/Projects list pane between browse and focus mode.
@@ -468,79 +472,57 @@ class PaneWidthController extends Notifier<PaneWidths> {
 
   void _debounceSidebarPersist() {
     _sidebarDebounce?.cancel();
-    _sidebarDebounce = Timer(persistDebounce, _persistSidebarWidth);
+    _sidebarDebounce = Timer(
+      persistDebounce,
+      () => _persist({sidebarWidthKey: state.sidebarWidth.toStringAsFixed(1)}),
+    );
   }
 
   void _debounceListPanePersist() {
     _listPaneDebounce?.cancel();
-    _listPaneDebounce = Timer(persistDebounce, _persistListPaneWidth);
+    _listPaneDebounce = Timer(
+      persistDebounce,
+      () =>
+          _persist({listPaneWidthKey: state.listPaneWidth.toStringAsFixed(1)}),
+    );
   }
 
   void _debounceJournalListPanePersist() {
     _journalListPaneDebounce?.cancel();
     _journalListPaneDebounce = Timer(
       persistDebounce,
-      _persistJournalListPaneWidth,
+      () => _persist({
+        journalListPaneWidthKey: state.journalListPaneWidth.toStringAsFixed(1),
+      }),
     );
   }
 
   void _debounceDayViewPanelPersist() {
     _dayViewPanelDebounce?.cancel();
-    _dayViewPanelDebounce = Timer(persistDebounce, _persistDayViewPanelWidth);
-  }
-
-  void _persistSidebarWidth() {
-    unawaited(_persistWidth(sidebarWidthKey, state.sidebarWidth));
-  }
-
-  void _persistListPaneWidth() {
-    unawaited(_persistWidth(listPaneWidthKey, state.listPaneWidth));
-  }
-
-  void _persistJournalListPaneWidth() {
-    unawaited(
-      _persistWidth(journalListPaneWidthKey, state.journalListPaneWidth),
+    _dayViewPanelDebounce = Timer(
+      persistDebounce,
+      () => _persist({
+        dayViewPanelWidthKey: state.dayViewPanelWidth.toStringAsFixed(1),
+      }),
     );
   }
 
-  void _persistCollapseFlag() {
-    unawaited(
-      _persistString(sidebarCollapsedKey, state.sidebarCollapsed.toString()),
-    );
-  }
+  // Gestures and debounce timers submit writes synchronously. SettingsDb
+  // serializes them, and a collapse commits both fields together.
+  void _persist(Map<String, String> values) => unawaited(_save(values));
 
-  void _persistListPaneCollapseFlag() {
-    unawaited(
-      _persistString(
-        listPaneCollapsedKey,
-        state.listPaneCollapsed.toString(),
-      ),
-    );
-  }
-
-  void _persistDayViewPanelWidth() {
-    unawaited(_persistWidth(dayViewPanelWidthKey, state.dayViewPanelWidth));
-  }
-
-  void _persistDayViewPanelHiddenFlag() {
-    unawaited(
-      _persistString(
-        dayViewPanelHiddenKey,
-        state.dayViewPanelHidden.toString(),
-      ),
-    );
-  }
-
-  Future<void> _persistWidth(String key, double width) async {
-    await _persistString(key, width.toStringAsFixed(1));
-  }
-
-  Future<void> _persistString(String key, String value) async {
+  Future<void> _save(Map<String, String> values) async {
     try {
-      await ref.read(settingsDbProvider).saveSettingsItem(key, value);
+      final db = ref.read(settingsDbProvider);
+      if (values.length == 1) {
+        final entry = values.entries.single;
+        await db.saveSettingsItem(entry.key, entry.value);
+      } else {
+        await db.saveSettingsItems(values);
+      }
     } catch (error, stackTrace) {
       debugPrint(
-        'PANE_WIDTH persistWidth:$key failed: $error\n$stackTrace',
+        'PANE_WIDTH persistWidth:${values.keys.join(',')} failed: $error\n$stackTrace',
       );
     }
   }

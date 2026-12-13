@@ -445,6 +445,29 @@ void main() {
     },
   );
 
+  test('cancellation during listen detaches even an idle stream', () {
+    fakeAsync((async) {
+      final token = QueryCancellation();
+      final source = StreamController<String>(
+        onListen: token.cancel,
+        onCancel: Future<void>.value,
+      );
+      Object? failure;
+      unawaited(
+        token
+            .collect(source.stream)
+            .then<void>(
+              (_) => fail('Unexpected response'),
+              onError: (Object error) => failure = error,
+            ),
+      );
+      async.flushMicrotasks();
+      expect(failure, isA<QueryCancelled>());
+      expect(source.hasListener, isFalse);
+      unawaited(source.close());
+    });
+  });
+
   test('cancellation before sending prevents the backend call', () async {
     var calls = 0;
     final inference = QueryTextInference(

@@ -48,6 +48,7 @@ class DayProcessingRuntime {
   StreamSubscription<void>? _outboxSubscription;
   StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
   Future<void>? _nudgeFuture;
+  final _networkChecks = <Future<void>>{};
   bool _followUpNudgeRequested = false;
   int _scheduleGeneration = 0;
   bool _started = false;
@@ -64,7 +65,7 @@ class DayProcessingRuntime {
     _connectivitySubscription = connectivity.listen(
       (results) {
         if (reachesNetwork(results)) {
-          unawaited(handleConnectivityRestored());
+          _requestNetworkCheck();
         }
       },
       // On Linux without NetworkManager the platform stream errors as soon as
@@ -72,7 +73,7 @@ class DayProcessingRuntime {
       // jobs, so the error only means this trigger is unavailable.
       onError: (Object _) {},
     );
-    unawaited(nudge());
+    _requestDrain();
   }
 
   void _subscribeToOutboxChanges() {
@@ -84,11 +85,21 @@ class DayProcessingRuntime {
         // and may have landed after its due-queue read.
         _followUpNudgeRequested = true;
       }
-      unawaited(nudge());
+      _requestDrain();
     });
   }
 
+  void _requestNetworkCheck() {
+    if (_disposed) return;
+    late final Future<void> check;
+    check = handleConnectivityRestored().whenComplete(() {
+      _networkChecks.remove(check);
+    });
+    _networkChecks.add(check);
+  }
+
   Future<void> handleConnectivityRestored() async {
+    if (_disposed) return;
     try {
       await repository.signalConnectivityRestored();
       await nudge();
@@ -97,19 +108,26 @@ class DayProcessingRuntime {
     }
   }
 
+  /// All callers join the same drain, including any follow-up requested
+  /// while the due-work query was running.
   Future<void> nudge() {
-    if (_disposed) return Future<void>.value();
-    final inFlight = _nudgeFuture;
-    if (inFlight != null) return inFlight;
-    final future = drainAndSchedule();
-    _nudgeFuture = future;
-    return future.whenComplete(() {
-      if (identical(_nudgeFuture, future)) _nudgeFuture = null;
-      if (_followUpNudgeRequested && !_disposed) {
+    _requestDrain();
+    return _nudgeFuture ?? Future<void>.value();
+  }
+
+  void _requestDrain() {
+    if (!_disposed) _nudgeFuture ??= _drainUntilIdle();
+  }
+
+  Future<void> _drainUntilIdle() async {
+    try {
+      do {
         _followUpNudgeRequested = false;
-        unawaited(nudge());
-      }
-    });
+        await drainAndSchedule();
+      } while (_followUpNudgeRequested && !_disposed);
+    } finally {
+      _nudgeFuture = null;
+    }
   }
 
   Future<void> drainAndSchedule() async {
@@ -121,8 +139,10 @@ class DayProcessingRuntime {
       // Pause only for the runtime-owned mutation phase, then resubscribe
       // before inspecting due work so external writes cannot be lost.
       if (wasListening) {
-        await _outboxSubscription?.cancel();
+        final subscription = _outboxSubscription;
         _outboxSubscription = null;
+        await subscription?.cancel();
+        if (_disposed) return;
       }
       if (!_pruneComplete) {
         try {
@@ -132,6 +152,7 @@ class DayProcessingRuntime {
           onRepairFailed?.call(error, stackTrace);
         }
       }
+      if (_disposed) return;
       if (!_repairComplete) {
         try {
           await repair?.call();
@@ -145,7 +166,9 @@ class DayProcessingRuntime {
           onRepairFailed?.call(error, stackTrace);
         }
       }
+      if (_disposed) return;
       await drain();
+      if (_disposed) return;
       if (wasListening) _subscribeToOutboxChanges();
       final now = _now();
       // Only rows that can still be scheduled, bounded by outstanding work
@@ -201,13 +224,14 @@ class DayProcessingRuntime {
   }
 
   void _scheduleNext(Duration delay, {bool probeNetwork = false}) {
+    if (_disposed) return;
     final generation = ++_scheduleGeneration;
     _schedule(delay, () {
       if (_disposed || generation != _scheduleGeneration) return;
       if (probeNetwork) {
-        unawaited(handleConnectivityRestored());
+        _requestNetworkCheck();
       } else {
-        unawaited(nudge());
+        _requestDrain();
       }
     });
   }
@@ -217,8 +241,12 @@ class DayProcessingRuntime {
     _started = false;
     _followUpNudgeRequested = false;
     _scheduleGeneration += 1;
-    await _outboxSubscription?.cancel();
-    await _connectivitySubscription?.cancel();
+    await Future.wait<void>([
+      ?_outboxSubscription?.cancel(),
+      ?_connectivitySubscription?.cancel(),
+      ?_nudgeFuture,
+      ..._networkChecks,
+    ]);
   }
 
   // Unit tests inject a deterministic scheduler; this is the platform timer

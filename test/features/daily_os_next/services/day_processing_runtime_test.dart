@@ -194,14 +194,33 @@ void main() {
       changes.add(null);
       releaseFirstQuery.complete();
       await firstNudge;
-      for (var i = 0; i < 3; i++) {
-        await Future<void>.value();
-      }
-
       expect(drains, 2);
       expect(queries, 2);
     },
   );
+
+  test('dispose waits for a drain already started by a notification', () async {
+    final started = Completer<void>();
+    final release = Completer<void>();
+    final runtime = DayProcessingRuntime(
+      repository: repository,
+      connectivityChanges: const Stream.empty(),
+      drain: () async {
+        started.complete();
+        await release.future;
+        return 0;
+      },
+      schedule: (_, _) {},
+    )..start();
+    await started.future;
+    var disposed = false;
+    final disposal = runtime.dispose().whenComplete(() => disposed = true);
+    await pumpEventQueue();
+    expect(disposed, isFalse);
+    release.complete();
+    await disposal;
+    expect(disposed, isTrue);
+  });
 
   test('failed drain restores the outbox change listener', () async {
     final changes = StreamController<void>.broadcast(sync: true);

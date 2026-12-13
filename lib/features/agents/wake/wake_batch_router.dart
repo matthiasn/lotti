@@ -377,7 +377,7 @@ extension WakeBatchRouter on WakeOrchestrator {
       }
       unawaited(_setThrottleDeadline(agentId, customDeadline: customDeadline));
     });
-    if (immediateDrainRequested) unawaited(processNext());
+    if (immediateDrainRequested) _requestDrain();
   }
 
   /// When a fast match for [agentId] at [now] asks to run: after the agent's

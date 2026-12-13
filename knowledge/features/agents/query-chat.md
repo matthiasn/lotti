@@ -5,7 +5,7 @@ description: Task, project and category conversations with isolated source check
 resource: ../../../lib/features/agents/query
 tags: [agents, chat, retrieval, evidence, privacy, sync]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-12-13T18:00:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-13T17:28:51Z }
 stale_after: 2027-03-13
 sources:
   - id: document-proposal-card
@@ -19,7 +19,7 @@ sources:
   - id: providers
     resource: ../../../lib/features/agents/query/query_chat_providers.dart
     title: Query profile resolution and runtime wiring
-    last_modified: 2026-10-31
+    last_modified: 2026-12-13
   - id: models
     resource: ../../../lib/classes/agents/query_chat_models.dart
     title: Query scope, evidence and chat events
@@ -47,7 +47,7 @@ sources:
   - id: inference
     resource: ../../../lib/features/agents/query/query_text_inference.dart
     title: Profile routing, fresh device clock context and lenient JSON escapes
-    last_modified: 2026-10-04
+    last_modified: 2026-12-13
   - id: access
     resource: ../../../lib/features/agents/query/query_source_access.dart
     title: Live visibility gate
@@ -79,7 +79,7 @@ sources:
   - id: audio-controller
     resource: ../../../lib/features/agents/query/query_audio_controller.dart
     title: Chat-owned audio and live authorization
-    last_modified: 2026-11-01
+    last_modified: 2026-12-13
   - id: audio-controls
     resource: ../../../lib/features/agents/ui/query/query_audio_controls.dart
     title: Playback, preparation and adjacent recovery actions
@@ -103,7 +103,7 @@ sources:
   - id: pane
     resource: ../../../lib/features/agents/ui/query/query_chat_pane.dart
     title: Conversation, navigation and deletion UI
-    last_modified: 2026-11-08
+    last_modified: 2026-12-13
   - id: companion
     resource: ../../../lib/features/agents/ui/query/query_companion.dart
     title: Retained task detail and adaptive chat companion
@@ -721,6 +721,11 @@ concurrently. Drafts and running operations survive navigation in the current
 app session; they are not synced or persisted across application restart.
 History is persisted. A restarted unanswered question can be retried.
 
+Pane actions share an error handler for asynchronous failures.
+`QueryCancellation.collect` stops delivery as soon as a draft is rejected
+or the request is cancelled, including cancellation during subscription setup.
+It waits for that same cancellation to finish before returning.
+
 The activity panel and conversation switcher describe the current phase:
 searching during planning, shortlisting and memory selection, checking other
 category entries only while inspecting an outside-home source, then preparing
@@ -1003,8 +1008,9 @@ preventing duplicate or late replies from resurrecting a deleted chat.
   a snapshot fetched before the setting changed. Hiding private entries or
   changing lockdown cancels active requests and dictation.
 - `queryChatDataProvider` observes both agent and journal table updates, including
-  category and visibility changes. Revision numbers discard older reads that
-  finish late. Established history survives background refresh/errors. Only an
+  category and visibility changes. The provider merges these signals with
+  lockdown changes. `switchMap` lets only the latest read publish data or an
+  error. Established history survives background refresh/errors. Only an
   initial load uses the full loading/error shell.
 - Controllers retain database subscriptions after leaving the pane only while
   requests are active. Keeping an unsent draft does not keep crawling history
@@ -1128,8 +1134,9 @@ message. It re-reads the chat and all of its privacy dependencies before upload,
 persistence and playback. Evidence must belong to a saved answer. Leaving the
 chat, switching chats, hiding private entries or changing lockdown cancels work
 and releases playback; a delayed provider/native completion cannot start it
-again. Disposal releases ownership before awaiting native cleanup and reports
-failures in the speech logging domain without exposing recording paths or
+again. Releasing a player clears ownership immediately. A subsequent stop or
+play waits for native cleanup even when a player event initiated it. Disposal
+reports failures in the speech logging domain without exposing recording paths or
 content. Existing journal audio and query playback stop each other from
 speaking simultaneously.
 

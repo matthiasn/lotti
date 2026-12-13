@@ -123,23 +123,15 @@ extension _ResurrectionCases on _QueueCoordinatorTestSetup {
       );
 
       test(
-        'coordinator.stop() awaits an in-flight resurrectByPaths flush '
-        'before disposing the queue — guards against the teardown race '
-        'where the debounce timer fires, kicks off a writer transaction, '
-        'and stop() then disposes the queue concurrently',
+        'stop waits for every attachment batch even when the last finishes first',
         () async {
           final attachmentIndex = AttachmentIndex(logging: logging);
           addTearDown(attachmentIndex.dispose);
-
-          // Hold the flush mid-transaction so stop() observes it
-          // in-flight. We release it inside the verify so the test
-          // settles, but the critical assertion is that stop()
-          // *awaited* the flush (the released future completes before
-          // stop() returns).
-          final flushCompleter = Completer<int>();
+          final first = Completer<int>();
+          var calls = 0;
           when(
             () => queue.resurrectByPaths(any<Iterable<String>>()),
-          ).thenAnswer((_) => flushCompleter.future);
+          ).thenAnswer((_) async => ++calls == 1 ? first.future : 1);
 
           final coordinator = QueuePipelineCoordinator(
             syncEventTrust: AdmittingSyncEventTrust(),
@@ -155,38 +147,32 @@ extension _ResurrectionCases on _QueueCoordinatorTestSetup {
           );
           await coordinator.start();
 
-          // Push a path through the debounced subscriber and let the
-          // accumulator drain into the bulk call. The mock now hangs
-          // on `flushCompleter.future` so the flush is genuinely
-          // in-flight when stop() runs.
-          final event = MockEvent();
-          when(() => event.attachmentMimetype).thenReturn('audio/m4a');
-          when(() => event.content).thenReturn({
-            'relativePath': 'audio/2026-04-21/foo.m4a.json',
-          });
-          when(() => event.eventId).thenReturn(const EventId(r'$ev'));
-          attachmentIndex.record(event);
-          await pumpEventQueue();
-          // Trigger the debounce window so the flush kicks off.
-          // We can't `await` the flush here — it's parked on the
-          // completer — but we can let the timer fire by relying on
-          // the visible-for-test entry point which schedules the
-          // flush right now.
-          unawaited(coordinator.flushPendingPathResurrectionsForTest());
-          await pumpEventQueue();
+          Future<void> record(String id) async {
+            final event = MockEvent();
+            when(() => event.attachmentMimetype).thenReturn('audio/m4a');
+            when(() => event.content).thenReturn({
+              'relativePath': 'audio/2026-04-21/$id.m4a.json',
+            });
+            when(() => event.eventId).thenReturn(EventId(id));
+            attachmentIndex.record(event);
+            await pumpEventQueue();
+          }
 
-          // Start stop() and release the flush after one microtask.
-          // If stop() does not await the in-flight flush, it returns
-          // before the flush completer resolves and the verify below
-          // would see called=0 at that moment.
-          final stopFuture = coordinator.stop();
+          await record(r'$first');
+          final earlier = coordinator.flushPendingPathResurrectionsForTest();
+          await record(r'$second');
+          final later = coordinator.flushPendingPathResurrectionsForTest();
           await pumpEventQueue();
-          flushCompleter.complete(1);
-          await stopFuture;
+          expect(calls, 2);
 
-          verify(
-            () => queue.resurrectByPaths(any<Iterable<String>>()),
-          ).called(1);
+          var stopped = false;
+          final stop = coordinator.stop().whenComplete(() => stopped = true);
+          await pumpEventQueue();
+          expect(stopped, isFalse);
+          verifyNever(queue.dispose);
+          first.complete(1);
+          await Future.wait([earlier, later, stop]);
+          verify(queue.dispose).called(1);
         },
       );
 

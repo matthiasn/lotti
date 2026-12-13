@@ -1019,14 +1019,10 @@ void main() {
 
     test(
       'clearThrottle does not clobber a deadline re-armed during the '
-      'persisted-clear getAgentState gap (second containsKey guard)',
+      'persisted-clear getAgentState gap',
       () {
-        // Drives the precise race the two `containsKey` guards in
-        // `_clearPersistedThrottle` defend against: a stale clear write must
-        // not null out `nextWakeAt` when a fresh `setDeadline` lands while the
-        // clear is still awaiting `getAgentState`. Guard 1 passes (the
-        // deadline was just removed by clearThrottle); the new deadline is
-        // injected during the await; guard 2 must catch it and skip the write.
+        // Re-arming a deadline while the clear awaits getAgentState removes
+        // this agent from the active batch. The stale clear must skip its write.
         final now = DateTime(2024, 3, 15, 10, 30);
         final getStateGate = Completer<AgentStateEntity?>();
         final upserts = <AgentStateEntity>[];
@@ -1066,9 +1062,7 @@ void main() {
               async.flushMicrotasks();
               upserts.clear();
 
-              // clearThrottle removes the in-memory deadline (guard 1 will
-              // pass) and starts _clearPersistedThrottle, which suspends inside
-              // the gated getAgentState. Gate only this read.
+              // Suspend only the clear's getAgentState call.
               gateClearRead = true;
               coordinator.clearThrottle('agent-1');
               async.flushMicrotasks();
@@ -1084,7 +1078,7 @@ void main() {
                 now.add(_generatedThrottleWindow),
               );
 
-              // Now let the stale clear resume — guard 2 must observe the
+              // Now let the stale clear resume. It must observe the
               // re-armed deadline and bail out without writing nextWakeAt=null.
               getStateGate.complete(
                 makeTestState(

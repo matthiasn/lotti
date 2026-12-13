@@ -96,9 +96,9 @@ class TestableOutboxService extends MatrixOutboxService {
   }
 
   @override
-  Future<void> enqueueNextSendRequest({
+  void enqueueNextSendRequest({
     Duration delay = const Duration(milliseconds: 1),
-  }) async {
+  }) {
     final adjustedDelay = computeEnqueueDelay(delay);
     enqueueCalls++;
     lastDelay = adjustedDelay;

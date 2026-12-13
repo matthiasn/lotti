@@ -40,6 +40,8 @@ import 'package:lotti/get_it.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/utils/consts.dart';
+import 'package:rxdart/rxdart.dart'
+    show Rx, StartWithExtension, SwitchMapExtension;
 
 /// Experimental scoped chat is hidden until explicitly enabled.
 final queryChatEnabledProvider = Provider<bool>(
@@ -319,63 +321,47 @@ class QueryChatData {
 typedef QueryChatKey = ({String agentId, QueryScope scope});
 
 /// Database changes refresh the snapshot without replacing established history
-/// with a loading shell. Generation checks discard an older, slower read.
+/// with a loading shell. Only the latest read may publish a result or error.
 final StreamProviderFamily<QueryChatData, QueryChatKey> queryChatDataProvider =
     StreamProvider.autoDispose.family<QueryChatData, QueryChatKey>((ref, key) {
       final store = ref.watch(queryChatStoreProvider);
       final agentDb = ref.watch(agentDatabaseProvider);
       final journal = ref.watch(journalDbProvider);
-      final controller = StreamController<QueryChatData>();
-      var generation = 0;
-      var disposed = false;
-      Future<void> refresh() async {
-        final revision = ++generation;
-        try {
-          final projection = await store.load(key.agentId);
-          final sources = <String>{
-            key.scope.id,
-            for (final chat in projection.chats) chat.scope.id,
-            for (final row in [
-              ...projection.chats.expand((c) => c.events),
-              ...projection.memories,
-            ])
-              ...queryEventDependencies(row.data).map((s) => s.id),
-          };
-          final access = await store.access.load(sources);
-          if (!disposed && revision == generation) {
-            controller.add(
-              QueryChatData(projection: projection, access: access),
-            );
-          }
-        } catch (error, stack) {
-          if (!disposed && revision == generation) {
-            controller.addError(error, stack);
-          }
-        }
+      Future<QueryChatData> load() async {
+        final projection = await store.load(key.agentId);
+        final sources = <String>{
+          key.scope.id,
+          for (final chat in projection.chats) chat.scope.id,
+          for (final row in [
+            ...projection.chats.expand((c) => c.events),
+            ...projection.memories,
+          ])
+            ...queryEventDependencies(row.data).map((s) => s.id),
+        };
+        final access = await store.access.load(sources);
+        return QueryChatData(projection: projection, access: access);
       }
 
-      final agentChanges = agentDb
-          .tableUpdates(TableUpdateQuery.onTable(agentDb.agentEntities))
-          .listen((_) => unawaited(refresh()));
-      final journalChanges = journal
-          .tableUpdates(
-            TableUpdateQuery.onAllTables([
-              journal.journal,
-              journal.categoryDefinitions,
-              journal.configFlags,
-            ]),
-          )
-          .listen((_) => unawaited(refresh()));
+      // Keep the existing snapshot visible during a reload. Switching the
+      // inner stream detaches both values and errors from a superseded read.
+      final lockdownChanges = StreamController<void>(sync: true);
       ref
-        ..listen(lockdownControllerProvider, (_, _) => unawaited(refresh()))
-        ..onDispose(() {
-          disposed = true;
-          unawaited(agentChanges.cancel());
-          unawaited(journalChanges.cancel());
-          unawaited(controller.close());
-        });
-      unawaited(refresh());
-      return controller.stream;
+        ..listen(
+          lockdownControllerProvider,
+          (_, _) => lockdownChanges.add(null),
+        )
+        ..onDispose(() => unawaited(lockdownChanges.close()));
+      return Rx.merge<void>([
+        agentDb.tableUpdates(TableUpdateQuery.onTable(agentDb.agentEntities)),
+        journal.tableUpdates(
+          TableUpdateQuery.onAllTables([
+            journal.journal,
+            journal.categoryDefinitions,
+            journal.configFlags,
+          ]),
+        ),
+        lockdownChanges.stream,
+      ]).startWith(null).switchMap((_) => Stream.fromFuture(load()));
     });
 
 /// Each scope owns its navigation toggle. Disabling the feature closes every

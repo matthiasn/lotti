@@ -5,8 +5,8 @@ description: Twenty-four opt-in logging domains, where their lines land, and why
 resource: ../../lib/services/logging_domains.dart
 tags: [architecture, logging, diagnostics, observability]
 status: stable
-generated: { by: claude-code/fable-5-1, at: 2026-09-12T16:00:00Z }
-stale_after: 2027-01-11
+generated: { by: codex/gpt-6, at: 2026-12-13T17:28:51Z }
+stale_after: 2027-03-13
 sources:
   - id: log-domains
     resource: ../../lib/services/logging_domains.dart
@@ -15,7 +15,7 @@ sources:
   - id: logging-service
     resource: ../../lib/services/logging_service.dart
     title: LoggingService
-    last_modified: 2026-09-05
+    last_modified: 2026-12-13
   - id: domain-logging
     resource: ../../lib/services/domain_logging.dart
     title: DomainLogger
@@ -219,8 +219,9 @@ reads that counter when its write starts, so prolonged disk stalls cannot
 accumulate a separate summary for every timer window. Drops arriving during
 that write produce at most one successor summary. The payload budget is
 released after each write completes or fails.
-Error records bypass this limit and the timer and request a durable flush;
-per-file drains serialize appends. `LoggingService.flush()` waits until every
+The logger admits records synchronously and tracks the per-file drains
+that serialize appends. Errors bypass the limit and timer and request a
+durable flush. `LoggingService.flush()` waits until every
 destination is stable and empty, including successor summaries created while
 an earlier write finishes during orderly shutdown.
 

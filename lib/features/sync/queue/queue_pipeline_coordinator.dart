@@ -144,13 +144,9 @@ class QueuePipelineCoordinator implements SyncQueueControl {
   final Set<String> _pendingPathResurrections = <String>{};
   Timer? _attachmentPathFlushTimer;
 
-  /// Tracks an in-flight [_flushPendingPathResurrections] call so
-  /// [stop] can await it before tearing the queue down. Without this,
-  /// a flush kicked off by the debounce timer right before the
-  /// listener cancels could still be running its
-  /// `_queue.resurrectByPaths` call when the queue is disposed,
-  /// producing a "used after close" error on shutdown.
-  Future<void>? _attachmentPathFlushInFlight;
+  /// Each debounce window can start a writer while an earlier batch is
+  /// still active. Shutdown must join all of them before closing the queue.
+  final _attachmentPathFlushes = <Future<void>>{};
 
   /// Debounce window for [_pendingPathResurrections]. Tuned wide
   /// enough to fold an attachment download burst together (the
@@ -206,13 +202,12 @@ class QueuePipelineCoordinator implements SyncQueueControl {
   /// load.
   final Set<String> _postLoadInFlightRoomIds = <String>{};
 
-  /// Attachment-aware sinks whose bootstrap page workers have not finished.
+  /// Outstanding drains of attachment-aware bootstrap workers.
   ///
   /// Pagination intentionally does not await these workers. Keeping the
-  /// active sinks observable lets integration tests establish that no
+  /// active drains observable lets integration tests establish that no
   /// historical attachment can still land before testing peer repair.
-  final Set<AttachmentAwareBootstrapSink> _activeBootstrapAttachmentSinks =
-      <AttachmentAwareBootstrapSink>{};
+  final _bootstrapDrains = <Future<void>>{};
 
   InboundQueue get queue => _queue;
 
@@ -234,10 +229,8 @@ class QueuePipelineCoordinator implements SyncQueueControl {
   /// fire-and-forget relative to attachment ingestion.
   @visibleForTesting
   Future<void> drainBootstrapAttachmentWorkForTesting() async {
-    while (_activeBootstrapAttachmentSinks.isNotEmpty) {
-      await Future.wait(
-        _activeBootstrapAttachmentSinks.map((sink) => sink.drain()).toList(),
-      );
+    while (_bootstrapDrains.isNotEmpty) {
+      await Future.wait(_bootstrapDrains);
     }
     await _attachmentIngestor?.whenIdle();
   }
@@ -245,13 +238,7 @@ class QueuePipelineCoordinator implements SyncQueueControl {
   void _trackBootstrapAttachmentSink(
     AttachmentAwareBootstrapSink? sink,
   ) {
-    if (sink == null) return;
-    _activeBootstrapAttachmentSinks.add(sink);
-    unawaited(
-      sink.drain().whenComplete(
-        () => _activeBootstrapAttachmentSinks.remove(sink),
-      ),
-    );
+    if (sink != null) _trackPending(_bootstrapDrains, sink.drain());
   }
 
   /// True while the bridge coordinator is mid-walk (forward-reading
@@ -283,7 +270,11 @@ class QueuePipelineCoordinator implements SyncQueueControl {
   set onBridgeStarted(void Function()? callback) =>
       _bridge.onBridgeStarted = callback;
 
-  Future<void> _safeStartupBridge() async {
+  // Startup and live admission must keep going during a catch-up walk.
+  // BridgeCoordinator.stop joins the walk before queue disposal.
+  void _requestBridge(String source) => unawaited(_safeBridge(source));
+
+  Future<void> _safeBridge(String source) async {
     try {
       await _bridge.bridgeNow();
     } catch (error, stackTrace) {
@@ -291,7 +282,7 @@ class QueuePipelineCoordinator implements SyncQueueControl {
         LogDomain.sync,
         error,
         stackTrace: stackTrace,
-        subDomain: '$_logSub.startupBridge',
+        subDomain: '$_logSub.$source',
       );
     }
   }
@@ -428,8 +419,11 @@ class QueuePipelineCoordinator implements SyncQueueControl {
       SyncCostSection.liveEvent,
       () => _handleLiveEvent(event),
     );
-    _trackEnqueue(future);
-    return future;
+    // Forward failures to the live stream's error handler.
+    _inFlightEnqueues.add(future);
+    return future.whenComplete(() {
+      _inFlightEnqueues.remove(future);
+    });
   }
 
   /// Fire-and-forget ingestor hook. No-op when either the ingestor
@@ -525,21 +519,8 @@ class QueuePipelineCoordinator implements SyncQueueControl {
     );
   }
 
-  /// Starts a flush and records the resulting future on
-  /// [_attachmentPathFlushInFlight] so [stop] can await it before
-  /// disposing the queue. Clears the field once the flush settles —
-  /// using `identical` to avoid clobbering a newer in-flight future
-  /// scheduled by a follow-up path event.
   void _kickPendingPathResurrectionFlush() {
-    final flush = _flushPendingPathResurrections();
-    _attachmentPathFlushInFlight = flush;
-    unawaited(
-      flush.whenComplete(() {
-        if (identical(_attachmentPathFlushInFlight, flush)) {
-          _attachmentPathFlushInFlight = null;
-        }
-      }),
-    );
+    _trackPending(_attachmentPathFlushes, _flushPendingPathResurrections());
   }
 
   /// Resolves the pending-path batch by passing the accumulated set
@@ -551,7 +532,7 @@ class QueuePipelineCoordinator implements SyncQueueControl {
     _attachmentPathFlushTimer?.cancel();
     _attachmentPathFlushTimer = null;
     _kickPendingPathResurrectionFlush();
-    return _attachmentPathFlushInFlight ?? Future<void>.value();
+    return Future.wait(_attachmentPathFlushes);
   }
 
   Future<void> _flushPendingPathResurrections() async {
@@ -586,7 +567,7 @@ class QueuePipelineCoordinator implements SyncQueueControl {
     // instead of our own dedupe set means a room that becomes
     // partial again (e.g. after a rejoin) still gets un-partialed.
     if (!room.partial || !_postLoadInFlightRoomIds.add(roomId)) return;
-    _trackEnqueue(_safePostLoad(room, roomId));
+    _trackPending(_inFlightEnqueues, _safePostLoad(room, roomId));
   }
 
   /// Enqueues a live event. The live stream never delivers an event twice,
@@ -622,7 +603,7 @@ class QueuePipelineCoordinator implements SyncQueueControl {
           subDomain: '$_logSub.enqueue.floor',
         );
       }
-      unawaited(_bridge.bridgeNow());
+      _requestBridge('enqueue.repair');
     }
   }
 
@@ -645,16 +626,14 @@ class QueuePipelineCoordinator implements SyncQueueControl {
     readAppliedTs: () => _readAppliedTs(roomId),
   );
 
-  void _trackEnqueue(Future<void> future) {
-    _inFlightEnqueues.add(future);
-    unawaited(
-      future.then<void>(
-        (_) => _inFlightEnqueues.remove(future),
-        onError: (Object _, StackTrace _) {
-          _inFlightEnqueues.remove(future);
-        },
-      ),
-    );
+  // These operations handle their own errors. Keep the completion that
+  // removes them from their group so shutdown can await the whole batch.
+  void _trackPending(Set<Future<void>> group, Future<void> work) {
+    late final Future<void> tracked;
+    tracked = work.whenComplete(() {
+      group.remove(tracked);
+    });
+    group.add(tracked);
   }
 
   Future<Room?> _resolveRoom() async {

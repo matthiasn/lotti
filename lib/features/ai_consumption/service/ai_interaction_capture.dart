@@ -101,36 +101,11 @@ class AiInteractionCapture {
     String? categoryId,
   }) {
     var cancelled = false;
-    StreamSubscription<T>? providerSubscription;
-    StreamController<T>? providerController;
+    // Cancelling the iterator releases a pending moveNext even when the
+    // provider never emits. The outer subscription joins both cleanups.
+    StreamIterator<T>? provider;
     StreamSubscription<T>? capturedSubscription;
     late final StreamController<T> output;
-
-    // Keep direct ownership of the provider subscription. Cancelling an
-    // async generator alone can wait for its pending await-for to emit.
-    Stream<T> providerStream() {
-      final stream = invoke();
-      late final StreamController<T> bridge;
-      bridge = StreamController<T>(
-        onListen: () {
-          try {
-            providerSubscription = stream.listen(
-              bridge.add,
-              onError: bridge.addError,
-              onDone: () => unawaited(bridge.close()),
-            );
-          } catch (error, stack) {
-            bridge.addError(error, stack);
-            unawaited(bridge.close());
-          }
-        },
-        onPause: () => providerSubscription?.pause(),
-        onResume: () => providerSubscription?.resume(),
-        onCancel: () => providerSubscription?.cancel(),
-      );
-      providerController = bridge;
-      return bridge.stream;
-    }
 
     Stream<T> captured() async* {
       final startedAt = clock.now().toUtc();
@@ -153,10 +128,17 @@ class AiInteractionCapture {
       var interactionRecorded = false;
       try {
         if (cancelled) return;
-        await for (final chunk in providerStream()) {
-          response.write(responseText(chunk));
-          usage = usageForChunk?.call(chunk) ?? usage;
-          yield chunk;
+        final iterator = provider = StreamIterator(invoke());
+        try {
+          while (await iterator.moveNext()) {
+            final chunk = iterator.current;
+            response.write(responseText(chunk));
+            usage = usageForChunk?.call(chunk) ?? usage;
+            yield chunk;
+          }
+        } finally {
+          if (!cancelled) await iterator.cancel();
+          provider = null;
         }
         if (cancelled) return;
         streamCompleted = true;
@@ -240,11 +222,12 @@ class AiInteractionCapture {
       },
       onPause: () => capturedSubscription?.pause(),
       onResume: () => capturedSubscription?.resume(),
-      onCancel: () {
+      onCancel: () async {
         cancelled = true;
-        unawaited(providerSubscription?.cancel());
-        unawaited(providerController?.close());
-        return capturedSubscription?.cancel();
+        await Future.wait<void>([
+          ?provider?.cancel(),
+          ?capturedSubscription?.cancel(),
+        ]);
       },
     );
     return output.stream;

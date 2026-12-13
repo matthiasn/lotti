@@ -208,8 +208,11 @@ extension _QueryChatPaneSections on _QueryChatPaneState {
                   label: messages.aiInferenceErrorRetryButton,
                   onPressed: running
                       ? null
-                      : () => unawaited(
-                          controller.send(chat.id, retryQuestionId: questionId),
+                      : () => _runAction(
+                          () => controller.send(
+                            chat.id,
+                            retryQuestionId: questionId,
+                          ),
                         ),
                   variant: DesignSystemButtonVariant.tertiary,
                   size: DesignSystemButtonSize.dense,
@@ -271,7 +274,7 @@ extension _QueryChatPaneSections on _QueryChatPaneState {
                     DesignSystemButton(
                       label: origin.title,
                       onPressed: () =>
-                          unawaited(_select(controller, origin.id)),
+                          _runAction(() => _select(controller, origin.id)),
                       variant: DesignSystemButtonVariant.tertiary,
                       size: DesignSystemButtonSize.dense,
                     ),
@@ -336,8 +339,8 @@ extension _QueryChatPaneSections on _QueryChatPaneState {
           if (chat != null && chat.archived)
             DesignSystemButton(
               label: messages.queryRestoreChat,
-              onPressed: () => unawaited(
-                _guard(() => controller.archive(chat.id, archived: false)),
+              onPressed: () => _runAction(
+                () => controller.archive(chat.id, archived: false),
               ),
               variant: DesignSystemButtonVariant.tertiary,
             ),
@@ -397,13 +400,11 @@ extension _QueryChatPaneSections on _QueryChatPaneState {
               variant: DesignSystemButtonVariant.tertiary,
               size: DesignSystemButtonSize.dense,
               tapTargetSize: MaterialTapTargetSize.padded,
-              onPressed: () => unawaited(
-                _guard(
-                  () => _openSource(
-                    owner.id,
-                    returnFocus: _ownerFocus[(answer.questionId, owner.id)],
-                    inspectSummary: true,
-                  ),
+              onPressed: () => _runAction(
+                () => _openSource(
+                  owner.id,
+                  returnFocus: _ownerFocus[(answer.questionId, owner.id)],
+                  inspectSummary: true,
                 ),
               ),
             ),
@@ -507,7 +508,7 @@ extension _QueryChatPaneSections on _QueryChatPaneState {
       subtitle: status,
       selected: chat.id == selectedId,
       activated: chat.id == selectedId,
-      onTap: () => unawaited(_select(controller, chat.id)),
+      onTap: () => _runAction(() => _select(controller, chat.id)),
       leading: local.status == QueryTurnStatus.running || chat.unread
           ? DesignSystemBadge.dot(
               tone: local.status == QueryTurnStatus.running
@@ -521,7 +522,7 @@ extension _QueryChatPaneSections on _QueryChatPaneState {
           DesignSystemContextMenuItem(
             label: messages.queryRenameChat,
             icon: LottiIcons.edit,
-            onTap: () => unawaited(_guard(() => _rename(controller, chat))),
+            onTap: () => _runAction(() => _rename(controller, chat)),
           ),
           DesignSystemContextMenuItem(
             label: chat.archived
@@ -530,13 +531,11 @@ extension _QueryChatPaneSections on _QueryChatPaneState {
             icon: chat.archived ? LottiIcons.unarchive : LottiIcons.archive,
             onTap: () {
               _closeMenu();
-              unawaited(
-                _guard(
-                  () => _archive(
-                    controller,
-                    chat.id,
-                    archived: !chat.archived,
-                  ),
+              _runAction(
+                () => _archive(
+                  controller,
+                  chat.id,
+                  archived: !chat.archived,
                 ),
               );
             },
@@ -545,7 +544,7 @@ extension _QueryChatPaneSections on _QueryChatPaneState {
             label: messages.queryDeleteChat,
             icon: LottiIcons.delete,
             isDestructive: true,
-            onTap: () => unawaited(_guard(() => _delete(controller, chat))),
+            onTap: () => _runAction(() => _delete(controller, chat)),
           ),
         ],
       ),

@@ -17,6 +17,33 @@ void main() {
   group('WakeOrchestrator', () {
     group('processNext', () {
       test(
+        'a background drain reports scheduler failures and keeps queued work',
+        () async {
+          final logger = MockDomainLogger();
+          final failure = StateError('settings unavailable');
+          final runtime = WakeOrchestrator(
+            domainLogger: logger,
+            repository: mockRepository,
+            queue: queue,
+            runner: runner,
+            maxConcurrentWakes: () => throw failure,
+          );
+          addTearDown(runtime.stop);
+          runtime.enqueueManualWake(agentId: 'agent-1', reason: 'retry');
+          await pumpEventQueue();
+          expect(queue.hasQueuedJobForAgent('agent-1'), isTrue);
+          verify(
+            () => logger.error(
+              LogDomain.agentRuntime,
+              failure,
+              stackTrace: any(named: 'stackTrace', that: isNotNull),
+              message: 'Background wake drain failed',
+            ),
+          ).called(1);
+        },
+      );
+
+      test(
         'automatic task-agent wake is dropped when updates are off',
         () async {
           when(() => mockRepository.getEntity('agent-1')).thenAnswer(

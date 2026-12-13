@@ -156,6 +156,7 @@ class BridgeCoordinator {
 
   StreamSubscription<SyncUpdate>? _sub;
   Future<void>? _inFlightBridge;
+  final _triggers = <Future<void>>{};
   bool _pendingRerun = false;
   String? _pendingRerunRoomId;
   bool _stopped = false;
@@ -209,18 +210,23 @@ class BridgeCoordinator {
     _incompleteRetryTimer?.cancel();
     _incompleteRetryTimer = null;
     _consecutiveIncomplete = 0;
-    await _sub?.cancel();
+    final cancellation = _sub?.cancel();
     _sub = null;
-    // Await the in-flight bridge so enqueue/capture calls cannot land
-    // on a disposed queue after the owner considers shutdown complete.
-    final current = _inFlightBridge;
-    if (current != null) {
-      try {
-        await current;
-      } catch (_) {
-        // Already logged inside `_bridge()`.
-      }
-    }
+    await Future.wait<void>([
+      ?cancellation,
+      ?_inFlightBridge,
+      ..._triggers,
+    ]);
+  }
+
+  // Gap claims and marker reads can overlap an active walk. Track them
+  // separately so stop() also joins work that has not reached _bridge yet.
+  void _trackTrigger(Future<void> work) {
+    late final Future<void> trigger;
+    trigger = work.whenComplete(() {
+      _triggers.remove(trigger);
+    });
+    _triggers.add(trigger);
   }
 
   /// Runs a bridge pass explicitly, bypassing the onSync listener, and waits
@@ -253,7 +259,7 @@ class BridgeCoordinator {
       // settings flip changes `_currentRoomId`) between the trigger and
       // `_runBridgeOnce` resolving a Room, we must not end up running a
       // catch-up against the wrong room.
-      unawaited(_claimGapThenBridge(roomId));
+      _trackTrigger(_claimGapThenBridge(roomId));
       return;
     }
     // The Matrix SDK processes to-device events before publishing onSync.
@@ -262,7 +268,7 @@ class BridgeCoordinator {
     // outer type is not a reliable room-key discriminator; while a durable
     // floor exists, any to-device traffic is a cheap and safe retry signal.
     if (sync.toDevice?.isNotEmpty ?? false) {
-      unawaited(_bridgeIfResumeFloor(roomId));
+      _trackTrigger(_bridgeIfResumeFloor(roomId));
     }
   }
 
@@ -313,8 +319,8 @@ class BridgeCoordinator {
     }
     final completer = Completer<void>();
     _inFlightBridge = completer.future;
-    onBridgeStarted?.call();
     try {
+      onBridgeStarted?.call();
       await _costMeter.measure(
         SyncCostSection.bridgeWalk,
         () => _runBridgeOnce(expectedRoomId),
@@ -333,7 +339,7 @@ class BridgeCoordinator {
         _pendingRerun = false;
         final rerunRoomId = _pendingRerunRoomId;
         _pendingRerunRoomId = null;
-        unawaited(_bridge(rerunRoomId));
+        await _bridge(rerunRoomId);
       } else {
         _pendingRerun = false;
         _pendingRerunRoomId = null;
@@ -493,7 +499,7 @@ class BridgeCoordinator {
         'attempt=$_consecutiveIncomplete',
         subDomain: _logSub,
       );
-      unawaited(_bridge(expectedRoomId));
+      _trackTrigger(_bridge(expectedRoomId));
     });
   }
 

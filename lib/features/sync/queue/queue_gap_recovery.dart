@@ -364,14 +364,9 @@ extension QueueGapRecovery on QueuePipelineCoordinator {
     // once and burning a second one immediately wastes the peer's
     // /messages quota without new information.
     _lastBarrenBridgeAt = null;
-    final completer = Completer<void>();
-    _gapRecoveryInFlight = completer.future;
-    unawaited(
-      _runGapRecovery().whenComplete(() {
-        _gapRecoveryInFlight = null;
-        completer.complete();
-      }),
-    );
+    _gapRecoveryInFlight = _runGapRecovery().whenComplete(() {
+      _gapRecoveryInFlight = null;
+    });
   }
 
   Future<void> _runGapRecovery() async {

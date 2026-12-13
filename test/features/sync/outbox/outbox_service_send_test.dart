@@ -57,6 +57,33 @@ void main() {
     await harness.tearDown();
   });
 
+  test('dispose cancels all pending send requests before their deadlines', () {
+    fakeAsync((async) {
+      final svc = MatrixOutboxService(
+        syncDatabase: syncDatabase,
+        loggingService: loggingService,
+        vectorClockService: vectorClockService,
+        journalDb: journalDb,
+        documentsDirectory: documentsDirectory,
+        userActivityService: userActivityService,
+        repository: repository,
+        messageSender: messageSender,
+        processor: processor,
+        activityGate: createGate(),
+        ownsActivityGate: false,
+      );
+      async.flushMicrotasks();
+      final initial = async.nonPeriodicTimerCount;
+      svc.enqueueNextSendRequest(delay: const Duration(seconds: 1));
+      svc.enqueueNextSendRequest(delay: const Duration(seconds: 5));
+      expect(async.nonPeriodicTimerCount, initial + 2);
+
+      unawaited(svc.dispose());
+      async.flushMicrotasks();
+      expect(async.nonPeriodicTimerCount, 0);
+    });
+  });
+
   group('orphaned claims (ADR 0085, Outbox.tla NewestLandsLast) -', () {
     // TLC's trace: the previous process claimed version 2 of an agent, sent
     // it and died before markSent; version 3 was enqueued as a fresh row
@@ -882,7 +909,7 @@ void main() {
 
         // Trigger the runner via the public enqueue API and drain the
         // event queue so the runner callback completes.
-        await svc.enqueueNextSendRequest(delay: Duration.zero);
+        svc.enqueueNextSendRequest(delay: Duration.zero);
         await pumpEventQueue();
 
         verify(
@@ -956,6 +983,51 @@ void main() {
       expect(svc.debugNextSendAllowedAt, first);
     });
   });
+
+  for (final pruneFirst in [true, false]) {
+    test(
+      'dispose waits for both watchdog and prune (prune finishes first: $pruneFirst)',
+      () async {
+        final async = FakeAsync();
+        final prune = Completer<int>();
+        final pending = Completer<List<OutboxItem>>();
+        when(
+          () => repository.pruneSentOutboxItemsChunked(
+            retention: any(named: 'retention'),
+            chunkSize: any(named: 'chunkSize'),
+            vacuumWhenDone: any(named: 'vacuumWhenDone'),
+            onProgress: any(named: 'onProgress'),
+          ),
+        ).thenAnswer((_) => prune.future);
+        when(() => repository.fetchPending(limit: 1))
+            .thenAnswer((_) => pending.future);
+        final svc = async.run((_) => buildService(activityGate: createGate()));
+        async.elapse(const Duration(seconds: 31));
+        // Await platform subscription cancellation outside the timer zone.
+        var disposed = false;
+        final disposing = svc.dispose().then((_) => disposed = true);
+        if (pruneFirst) {
+          prune.complete(0);
+        } else {
+          pending.complete([]);
+        }
+        await pumpEventQueue();
+        async.flushMicrotasks();
+        await pumpEventQueue();
+        expect(disposed, isFalse);
+        if (pruneFirst) {
+          pending.complete([]);
+        } else {
+          prune.complete(0);
+        }
+        await pumpEventQueue();
+        async.flushMicrotasks();
+        await disposing;
+        verify(() => repository.fetchPending(limit: 1)).called(1);
+        verifyNever(repository.oldestRequeueableFailure);
+      },
+    );
+  }
 
   group('watchdog', () {
     test('enqueues when pending + logged in + idle queue', () async {
@@ -1084,7 +1156,7 @@ void main() {
           matrixService: matrixService,
         );
         // Make the queue active
-        unawaited(svc.enqueueNextSendRequest(delay: Duration.zero));
+        svc.enqueueNextSendRequest(delay: Duration.zero);
         async
           ..flushMicrotasks()
           ..elapse(Duration.zero)

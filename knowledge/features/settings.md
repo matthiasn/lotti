@@ -5,13 +5,13 @@ description: One flag-gated tree says what settings exist; one route registry sa
 resource: ../../lib/features/settings
 tags: [settings, navigation, tree, routing, forms]
 status: stable
-generated: { by: claude-code/fable-5.2, at: 2026-11-23T18:00:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-13T17:28:51Z }
 stale_after: 2027-04-03
 sources:
   - id: settings
     resource: ../../lib/features/settings
     title: Settings feature source
-    last_modified: 2026-10-03
+    last_modified: 2026-12-13
   - id: tree
     resource: ../../lib/features/settings/domain/settings_tree_data.dart
     title: buildSettingsTree — what exists and which flags gate it
@@ -501,6 +501,10 @@ This is one of the more useful boundaries in the feature: Settings owns the
 editing shell but does not insist on owning every write path.
 
 # Localization boundary
+
+Advanced language settings apply a selection immediately. If saving the
+override fails, the page logs the failure under `manualLanguage` and keeps
+the selection active for the session.
 
 Settings-owned leaf pages use `context.messages` for user-visible labels,
 **including debug and QA-only actions**. New copy goes into every ARB source and is

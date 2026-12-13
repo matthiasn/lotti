@@ -1123,7 +1123,7 @@ void main() {
             bytes: imageBytes,
             sender: aliceOutbox,
           );
-          await aliceOutbox.service.enqueueNextSendRequest(
+          aliceOutbox.service.enqueueNextSendRequest(
             delay: Duration.zero,
           );
           await _waitForOutboxDrain(
@@ -2006,7 +2006,7 @@ void main() {
         );
         expect(bobRepair.pendingEntryIds, missingEntryIds);
         await bobRepair.flushPendingForTesting();
-        await bobOutbox.service.enqueueNextSendRequest(delay: Duration.zero);
+        bobOutbox.service.enqueueNextSendRequest(delay: Duration.zero);
         await waitUntilAsync(
           () async {
             final updatedImage = await bobDb.journalEntityById(imageId);
@@ -2017,10 +2017,10 @@ void main() {
                 bobImageFile.existsSync() &&
                 bobAudioFile.existsSync();
             if (!repaired) {
-              await aliceOutbox.service.enqueueNextSendRequest(
+              aliceOutbox.service.enqueueNextSendRequest(
                 delay: Duration.zero,
               );
-              await bobOutbox.service.enqueueNextSendRequest(
+              bobOutbox.service.enqueueNextSendRequest(
                 delay: Duration.zero,
               );
               await alice.forceRescan();
@@ -2050,13 +2050,13 @@ void main() {
                       missingEntryIds.contains(message.id),
                 )
                 .toList();
-        await waitUntilAsync(
-          () async {
+        await waitUntil(
+          () {
             final responseIds = repairResponses()
                 .map((message) => message.id)
                 .toSet();
             if (!responseIds.containsAll(missingEntryIds)) {
-              await aliceOutbox.service.enqueueNextSendRequest(
+              aliceOutbox.service.enqueueNextSendRequest(
                 delay: Duration.zero,
               );
             }
@@ -2195,7 +2195,7 @@ Future<JournalEntity> _sendMediaEntity({
   final sentEventsBefore = sender.sender.sentEvents;
   final sentEntriesBefore = sender.sender.sentEntries;
   final bundleCountBefore = sender.sender.bundleSizes.length;
-  await sender.service.enqueueNextSendRequest(delay: Duration.zero);
+  sender.service.enqueueNextSendRequest(delay: Duration.zero);
   await _waitForOutboxDrain(sender, timeout: timeout);
 
   expect(sender.sender.sentEvents - sentEventsBefore, 1);
@@ -2346,7 +2346,7 @@ Future<List<JournalEntity>> _sendMediaMetadataUpdates({
     await _setMatrixSyncEnabled(sender.journalDb, enabled: true);
   }
 
-  await sender.service.enqueueNextSendRequest(delay: Duration.zero);
+  sender.service.enqueueNextSendRequest(delay: Duration.zero);
   await _waitForOutboxDrain(sender, timeout: timeout);
   return updated;
 }
@@ -2420,7 +2420,7 @@ Future<void> _stageTestMessages(int n, {required _DeviceOutbox device}) async {
 
 Future<void> _startStagedMessages(_DeviceOutbox device) async {
   await _setMatrixSyncEnabled(device.journalDb, enabled: true);
-  await device.service.enqueueNextSendRequest(delay: Duration.zero);
+  device.service.enqueueNextSendRequest(delay: Duration.zero);
 }
 
 Future<void> _waitForOutboxDrain(

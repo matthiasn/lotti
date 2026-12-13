@@ -75,7 +75,7 @@ class WakeOrchestrator with AgentErrorLogging {
       repository: repository,
       throttleWindowFor: _coalescingWindowFor,
       onPersistedStateChanged: onPersistedStateChanged,
-      onDrainRequested: processNext,
+      onDrainRequested: _drainInBackground,
       domainLogger: domainLogger,
     );
   }
@@ -707,7 +707,7 @@ class WakeOrchestrator with AgentErrorLogging {
       setThrottleDeadline(agentId, dueAt);
     } else {
       clearThrottle(agentId);
-      unawaited(processNext());
+      _requestDrain();
     }
   }
 
@@ -841,7 +841,7 @@ class WakeOrchestrator with AgentErrorLogging {
     );
 
     queue.enqueue(job);
-    unawaited(processNext());
+    _requestDrain();
     return runKey;
   }
 
@@ -935,7 +935,7 @@ class WakeOrchestrator with AgentErrorLogging {
   void onPeerWakeStateChanged(String agentId) {
     if (queue.hasQueuedJobForAgent(agentId)) _peerCoverageChecks.add(agentId);
     unawaited(settleHandOver(agentId));
-    unawaited(processNext());
+    _requestDrain();
   }
 
   /// Stops the one wake [runKey] of [agentId], wherever it is: dropped from

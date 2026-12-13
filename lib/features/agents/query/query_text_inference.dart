@@ -52,28 +52,29 @@ class QueryCancellation {
     check();
     final result = Completer<String>();
     final buffer = StringBuffer();
-    late StreamSubscription<String> subscription;
-    void cancel() {
-      if (!result.isCompleted) result.completeError(const QueryCancelled());
-      unawaited(subscription.cancel());
+    late final StreamSubscription<String> subscription;
+    Future<void>? cancellation;
+
+    // Stop delivery immediately on a rejected draft. The finally block
+    // joins this cancellation or starts it for normal completion and timeout.
+    void fail(Object error, [StackTrace? stack]) {
+      if (result.isCompleted) return;
+      result.completeError(error, stack);
+      cancellation = subscription.cancel();
     }
 
     subscription = stream.listen(
       (text) {
         if (result.isCompleted || _cancelled) return;
         buffer.write(text);
-        if (buffer.length > 64000 && !result.isCompleted) {
-          result.completeError(
-            const FormatException('Query response too large'),
-          );
-          unawaited(subscription.cancel());
+        if (buffer.length > 64000) {
+          fail(const FormatException('Query response too large'));
           return;
         }
         try {
           onText?.call(buffer.toString());
         } catch (error, stack) {
-          if (!result.isCompleted) result.completeError(error, stack);
-          unawaited(subscription.cancel());
+          fail(error, stack);
         }
       },
       onError: (Object error, StackTrace stack) {
@@ -83,14 +84,15 @@ class QueryCancellation {
         if (!result.isCompleted) result.complete(buffer.toString());
       },
     );
-    _callbacks.add(cancel);
+    // A synchronous onListen may have cancelled this request.
+    final detach = onCancel(() => fail(const QueryCancelled()));
     try {
       final text = await result.future.timeout(const Duration(minutes: 2));
       check();
       return text;
     } finally {
-      _callbacks.remove(cancel);
-      await subscription.cancel();
+      detach();
+      await (cancellation ?? subscription.cancel());
     }
   }
 }

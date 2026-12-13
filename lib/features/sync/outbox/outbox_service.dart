@@ -159,18 +159,14 @@ class MatrixOutboxService extends _OutboxServiceBase
               subDomain: 'connectivity',
             );
             if (!_isDisposed) {
-              unawaited(enqueueNextSendRequest(delay: Duration.zero));
+              enqueueNextSendRequest(delay: Duration.zero);
             }
             // If not logged in yet, add bounded extra nudges.
             final notLoggedIn =
                 _matrixService != null && !_matrixService.isLoggedIn();
             if (notLoggedIn) {
-              unawaited(
-                enqueueNextSendRequest(delay: const Duration(seconds: 1)),
-              );
-              unawaited(
-                enqueueNextSendRequest(delay: const Duration(seconds: 5)),
-              );
+              enqueueNextSendRequest(delay: const Duration(seconds: 1));
+              enqueueNextSendRequest(delay: const Duration(seconds: 5));
             }
           }
         });
@@ -186,7 +182,7 @@ class MatrixOutboxService extends _OutboxServiceBase
             'login.loggedIn → enqueue',
             subDomain: 'login',
           );
-          unawaited(enqueueNextSendRequest(delay: Duration.zero));
+          enqueueNextSendRequest(delay: Duration.zero);
         }
       });
     }
@@ -195,9 +191,7 @@ class MatrixOutboxService extends _OutboxServiceBase
     _outboxCountSubscription = _syncDatabase.watchOutboxCount().listen((count) {
       if (_isDisposed || count <= 0) return;
       // Light debounce via a short delay
-      unawaited(
-        enqueueNextSendRequest(delay: SyncTuning.outboxDbNudgeDebounce),
-      );
+      enqueueNextSendRequest(delay: SyncTuning.outboxDbNudgeDebounce);
       // Coalesce: log only when the count crosses to a new magnitude bucket
       // or a quiet period has elapsed. The enqueue behavior is unchanged;
       // only the log cardinality drops from ~one-per-enqueue to a handful
@@ -579,7 +573,7 @@ class MatrixOutboxService extends _OutboxServiceBase
         subDomain: 'outbox.enqueue',
       );
 
-      unawaited(enqueueNextSendRequest(delay: const Duration(seconds: 1)));
+      enqueueNextSendRequest(delay: const Duration(seconds: 1));
     } catch (exception, stackTrace) {
       _loggingService.error(
         LogDomain.sync,
@@ -607,11 +601,12 @@ class MatrixOutboxService extends _OutboxServiceBase
 
   /// Tears the service down: marks it disposed (so in-flight callbacks
   /// short-circuit), closes the runner, cancels every subscription/timer,
-  /// waits for the drain in flight to finish its current pass, and disposes
+  /// waits for the current drain, prune and watchdog pass, and disposes
   /// the activity gate if this service owns it. Idempotent in effect.
   @override
   Future<void> dispose() async {
     _isDisposed = true;
+    _cancelSendRequests();
     _clientRunner.close();
     _watchdogTimer?.cancel();
     _startupPruneTimer?.cancel();
@@ -621,7 +616,7 @@ class MatrixOutboxService extends _OutboxServiceBase
     // running when the next one (the same profile, restarted) releases its
     // claims and resends them (ADR 0085). Nudges arriving meanwhile are
     // dropped: enqueueNextSendRequest and sendNext return once disposed.
-    await _quiesceActiveSend();
+    await _quiesceRunner();
     await _connectivitySubscription?.cancel();
     await _loginSubscription?.cancel();
     await _outboxCountSubscription?.cancel();

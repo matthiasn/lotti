@@ -102,6 +102,10 @@ class _QueryChatPaneState extends ConsumerState<QueryChatPane> {
   bool _showScope = false;
   VoidCallback? _toggleMenu;
 
+  // Flutter dispatches these callbacks synchronously. Guard every action,
+  // including retries and recorder cancellation, at that boundary.
+  void _runAction(Future<void> Function() action) => unawaited(_guard(action));
+
   void _closeMenu() {
     if (_menuOpen) _toggleMenu?.call();
   }
@@ -211,10 +215,10 @@ class _QueryChatPaneState extends ConsumerState<QueryChatPane> {
 
   @override
   Widget build(BuildContext context) {
+    void cancelRecording() =>
+        _runAction(ref.read(chatRecorderControllerProvider.notifier).cancel);
     ref.listen(queryChatEnabledProvider, (_, enabled) {
-      if (!enabled) {
-        unawaited(ref.read(chatRecorderControllerProvider.notifier).cancel());
-      }
+      if (!enabled) cancelRecording();
     });
     if (!ref.watch(queryChatEnabledProvider)) return const SizedBox.shrink();
     ref
@@ -223,12 +227,10 @@ class _QueryChatPaneState extends ConsumerState<QueryChatPane> {
           ref.invalidate(queryChatTargetProvider(widget.scope));
         }
         if (previous?.value == true && next.value != true) {
-          unawaited(ref.read(chatRecorderControllerProvider.notifier).cancel());
+          cancelRecording();
         }
       })
-      ..listen(lockdownControllerProvider, (_, _) {
-        unawaited(ref.read(chatRecorderControllerProvider.notifier).cancel());
-      });
+      ..listen(lockdownControllerProvider, (_, _) => cancelRecording());
     final targetAsync = ref.watch(queryChatTargetProvider(widget.scope));
     final target = targetAsync.value;
     final messages = context.messages;
@@ -334,7 +336,7 @@ class _QueryChatPaneState extends ConsumerState<QueryChatPane> {
       _readThrough = lastAnswer.id;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
-          unawaited(_guard(() => controller.markRead(chat.id, lastAnswer.id)));
+          _runAction(() => controller.markRead(chat.id, lastAnswer.id));
         }
       });
     }
@@ -391,7 +393,7 @@ class _QueryChatPaneState extends ConsumerState<QueryChatPane> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
-        if (!didPop) unawaited(_leave());
+        if (!didPop) _runAction(_leave);
       },
       child: Scaffold(
         body: SafeArea(
@@ -472,12 +474,11 @@ class _QueryChatPaneState extends ConsumerState<QueryChatPane> {
                       sendingLabel: _activityLabel(context, local),
                       onDraftChanged: (text) =>
                           controller.updateDraft(id, text),
-                      onSend: () => unawaited(
-                        _guard(() => _send(controller, chat, local)),
-                      ),
+                      onSend: () =>
+                          _runAction(() => _send(controller, chat, local)),
                       onRetry: () {},
-                      onLinkTap: (message, url, title) => unawaited(
-                        _guard(() => _openCitation(message, url, title, chat)),
+                      onLinkTap: (message, url, title) => _runAction(
+                        () => _openCitation(message, url, title, chat),
                       ),
                       scrollOnReplies: false,
                       groupAttachmentsWithReply: true,
@@ -616,11 +617,9 @@ class _QueryChatPaneState extends ConsumerState<QueryChatPane> {
                                       ? QueryEvidenceAudioControls(
                                           chatKey: audioKey,
                                           actionId: '${message.id}:$index',
-                                          onOpenEntry: () => unawaited(
-                                            _guard(
-                                              () => _openSource(
-                                                evidence.source.id,
-                                              ),
+                                          onOpenEntry: () => _runAction(
+                                            () => _openSource(
+                                              evidence.source.id,
                                             ),
                                           ),
                                           onOpenSettings: () => nav_service
@@ -717,10 +716,8 @@ class _QueryChatPaneState extends ConsumerState<QueryChatPane> {
                                             trailing: const Icon(
                                               LottiIcons.openExternal,
                                             ),
-                                            onTap: () => unawaited(
-                                              _guard(
-                                                () => _openSource(reference.id),
-                                              ),
+                                            onTap: () => _runAction(
+                                              () => _openSource(reference.id),
                                             ),
                                           ),
                                     if (answer.coverage.missingTranscripts > 0)
@@ -784,7 +781,9 @@ class _QueryChatPaneState extends ConsumerState<QueryChatPane> {
           tooltip: widget.companion
               ? messages.queryCloseChat
               : MaterialLocalizations.of(context).backButtonTooltip,
-          onPressed: widget.companion ? widget.onClose : _leave,
+          onPressed: widget.companion
+              ? widget.onClose
+              : () => _runAction(_leave),
         );
         return Padding(
           padding: EdgeInsets.symmetric(
@@ -802,7 +801,7 @@ class _QueryChatPaneState extends ConsumerState<QueryChatPane> {
                       tooltip: MaterialLocalizations.of(
                         context,
                       ).backButtonTooltip,
-                      onPressed: _leave,
+                      onPressed: () => _runAction(_leave),
                     ),
                   Expanded(
                     child: Tooltip(
@@ -957,7 +956,7 @@ class _QueryChatPaneState extends ConsumerState<QueryChatPane> {
                 leading: const Icon(LottiIcons.add, size: IconSizes.s),
                 onTap: _creating
                     ? null
-                    : () => unawaited(_guard(() => _newChat(controller))),
+                    : () => _runAction(() => _newChat(controller)),
               ),
               for (final chat in chats.where((c) => !c.archived))
                 _chatRow(

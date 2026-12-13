@@ -55,7 +55,6 @@ class LoggingService {
   Timer Function(Duration duration, void Function() callback) timerFactory =
       Timer.new;
   final Map<String, Future<void>> _fileDrains = <String, Future<void>>{};
-  final List<Future<void>> _pendingWrites = <Future<void>>[];
 
   StreamSubscription<bool>? _loggingFlagSubscription;
   StreamSubscription<bool>? _slowQueryFlagSubscription;
@@ -158,17 +157,8 @@ class LoggingService {
     String line, {
     bool forceFlush = false,
   }) {
-    final future = _appendToNamedFile(fileStem, line, forceFlush: forceFlush);
-    _pendingWrites.add(future);
-    unawaited(future.whenComplete(() => _pendingWrites.remove(future)));
-  }
-
-  // --- Text file sink -----------------------------------------------------
-  Future<void> _appendToNamedFile(
-    String fileStem,
-    String line, {
-    bool forceFlush = false,
-  }) async {
+    // Admission is synchronous. Only the per-file drain performs async
+    // work, so flush() can wait for it directly, even for timer-driven writes.
     // Bootstrap constructs logging before registering the profile directory.
     // Bind once it is available, at admission rather than delayed disk I/O,
     // so a timed-out old drain cannot follow GetIt into a new profile.
@@ -208,14 +198,14 @@ class LoggingService {
         _fileFlushInterval,
         () {
           _fileFlushTimers.remove(fileStem);
-          unawaited(_flushPendingLines(fileStem, forceFlush: forceFlush));
+          _queueDrain(fileStem, forceFlush: forceFlush);
         },
       );
       return;
     }
 
     _fileFlushTimers.remove(fileStem)?.cancel();
-    await _flushPendingLines(fileStem, forceFlush: forceFlush);
+    _queueDrain(fileStem, forceFlush: forceFlush);
   }
 
   void _appendToNamedFileSync(String fileStem, String line) {
@@ -234,10 +224,10 @@ class LoggingService {
     }
   }
 
-  Future<void> _flushPendingLines(
+  void _queueDrain(
     String fileStem, {
     bool forceFlush = false,
-  }) async {
+  }) {
     final pendingLines = _pendingFileLinesByStem[fileStem];
     final includeDropSummary =
         (_droppedFileLines[fileStem] ?? 0) > 0 &&
@@ -253,7 +243,7 @@ class LoggingService {
     );
     pendingLines?.clear();
     final currentDrain = _fileDrains[fileStem] ?? Future<void>.value();
-    final nextDrain = currentDrain.then((_) async {
+    _fileDrains[fileStem] = currentDrain.then((_) async {
       try {
         // Read the counter only when this drain reaches the disk, so repeated
         // overflow windows share one marker instead of retaining many strings.
@@ -292,14 +282,11 @@ class LoggingService {
           if ((_droppedFileLines[fileStem] ?? 0) > 0) {
             // Overflow can arrive while the summary itself is being written.
             // Queue one successor without awaiting our own drain chain.
-            unawaited(_flushPendingLines(fileStem, forceFlush: forceFlush));
+            _queueDrain(fileStem, forceFlush: forceFlush);
           }
         }
       }
     });
-    _fileDrains[fileStem] = nextDrain;
-
-    await nextDrain;
   }
 
   /// Awaits all pending writes and flushes all buffered log lines to disk.
@@ -311,18 +298,16 @@ class LoggingService {
     while (true) {
       // Callbacks can enqueue a final loss summary as a blocked write drains.
       // Keep taking snapshots until every destination is stable and empty.
-      await Future.wait(List<Future<void>>.of(_pendingWrites));
       for (final timer in _fileFlushTimers.values.toList()) {
         timer.cancel();
       }
       _fileFlushTimers.clear();
       for (final stem in _pendingFileLinesByStem.keys.toList()) {
-        await _flushPendingLines(stem, forceFlush: true);
+        _queueDrain(stem, forceFlush: true);
       }
       final drains = Map<String, Future<void>>.of(_fileDrains);
       await Future.wait(drains.values);
-      if (_pendingWrites.isEmpty &&
-          _pendingFileLinesByStem.values.every((lines) => lines.isEmpty) &&
+      if (_pendingFileLinesByStem.values.every((lines) => lines.isEmpty) &&
           _droppedFileLines.isEmpty &&
           _queuedDropSummaries.isEmpty &&
           _fileDrains.entries.every(
@@ -341,11 +326,6 @@ class LoggingService {
     return null;
   }
 
-  bool _shouldWriteToGeneral(String domain, {required bool isException}) {
-    if (isException) return true;
-    return !syncFileDomains.contains(domain);
-  }
-
   String _formatLine({
     required DateTime ts,
     required String level,
@@ -358,13 +338,14 @@ class LoggingService {
     return '$t [$level] $domain$sd: $message';
   }
 
-  Future<void> _captureEventAsync(
+  void captureEvent(
     dynamic event, {
     required String domain,
     String? subDomain,
     InsightLevel level = InsightLevel.info,
     InsightType type = InsightType.log,
-  }) async {
+  }) {
+    if (!_enableLogging) return;
     final now = DateTime.now();
     final line = _formatLine(
       ts: now,
@@ -375,74 +356,14 @@ class LoggingService {
     );
 
     final forceFlush = level == InsightLevel.error;
-    final writes = <Future<void>>[];
-    if (_shouldWriteToGeneral(domain, isException: false)) {
-      writes.add(
-        _appendToNamedFile(_generalLogStem, line, forceFlush: forceFlush),
-      );
-    }
-
-    final domainFileStem = _domainFileStem(domain);
-    if (domainFileStem != null) {
-      writes.add(
-        _appendToNamedFile(domainFileStem, line, forceFlush: forceFlush),
-      );
-    }
-    if (level == InsightLevel.error) {
-      writes.add(_appendToNamedFile(_errorLogStem, line, forceFlush: true));
-    }
-    await Future.wait(writes);
-  }
-
-  void captureEvent(
-    dynamic event, {
-    required String domain,
-    String? subDomain,
-    InsightLevel level = InsightLevel.info,
-    InsightType type = InsightType.log,
-  }) {
-    if (!_enableLogging) {
-      return;
-    }
-    final future = _captureEventAsync(
-      event,
-      domain: domain,
-      subDomain: subDomain,
-      level: level,
-      type: type,
+    captureFileLine(
+      _domainFileStem(domain) ?? _generalLogStem,
+      line,
+      forceFlush: forceFlush,
     );
-    _pendingWrites.add(future);
-    unawaited(future.whenComplete(() => _pendingWrites.remove(future)));
-  }
-
-  Future<void> _captureExceptionAsync(
-    dynamic exception, {
-    required String domain,
-    String? subDomain,
-    dynamic stackTrace,
-    InsightLevel level = InsightLevel.error,
-    InsightType type = InsightType.exception,
-  }) async {
-    final now = DateTime.now();
-    final line = _formatLine(
-      ts: now,
-      level: level.name.toUpperCase(),
-      domain: domain,
-      subDomain: subDomain,
-      message: '$exception ${stackTrace ?? ''}'.trim(),
-    );
-
-    final writes = <Future<void>>[
-      _appendToNamedFile(_generalLogStem, line, forceFlush: true),
-      _appendToNamedFile(_errorLogStem, line, forceFlush: true),
-    ];
-    final domainFileStem = _domainFileStem(domain);
-    if (domainFileStem != null) {
-      writes.add(
-        _appendToNamedFile(domainFileStem, line, forceFlush: true),
-      );
+    if (forceFlush) {
+      captureFileLine(_errorLogStem, line, forceFlush: true);
     }
-    await Future.wait(writes);
   }
 
   void captureException(
@@ -459,15 +380,20 @@ class LoggingService {
       error: exception,
       stackTrace: stackTrace is StackTrace ? stackTrace : null,
     );
-    final future = _captureExceptionAsync(
-      exception,
+    final now = DateTime.now();
+    final line = _formatLine(
+      ts: now,
+      level: level.name.toUpperCase(),
       domain: domain,
       subDomain: subDomain,
-      stackTrace: stackTrace,
-      level: level,
-      type: type,
+      message: '$exception ${stackTrace ?? ''}'.trim(),
     );
-    _pendingWrites.add(future);
-    unawaited(future.whenComplete(() => _pendingWrites.remove(future)));
+
+    captureFileLine(_generalLogStem, line, forceFlush: true);
+    captureFileLine(_errorLogStem, line, forceFlush: true);
+    final domainFileStem = _domainFileStem(domain);
+    if (domainFileStem != null) {
+      captureFileLine(domainFileStem, line, forceFlush: true);
+    }
   }
 }
