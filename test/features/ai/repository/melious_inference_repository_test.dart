@@ -28,6 +28,7 @@ import 'package:openai_dart/openai_dart.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
 import '../../ai_consumption/test_utils.dart';
+import 'chat_stream_test_helper.dart';
 
 class _ChatStreamProbe {
   new({required this.content});
@@ -999,21 +1000,35 @@ void main() {
       expect(requestString, contains('data:image/jpeg;base64,abc123'));
     });
 
-    test('generateText uses default OpenAI-compatible stream factory', () {
-      final repository = MeliousInferenceRepository(
-        domainLogger: MockDomainLogger(),
-      );
-      addTearDown(repository.close);
+    test(
+      'the default Melious client shares one authenticated chat stream',
+      () async {
+        final repository = MeliousInferenceRepository(
+          domainLogger: MockDomainLogger(),
+        );
+        addTearDown(repository.close);
 
-      final stream = repository.generateText(
-        prompt: 'Say hello',
-        model: 'minimax-m2.7',
-        baseUrl: baseUrl,
-        apiKey: apiKey,
-      );
-
-      expect(stream.isBroadcast, isTrue);
-    });
+        final body = await captureChatRequest(
+          () => repository.generateText(
+            prompt: 'Say hello',
+            model: 'minimax-m2.7',
+            baseUrl: baseUrl,
+            apiKey: apiKey,
+            systemMessage: 'Be concise.',
+            maxCompletionTokens: 128,
+          ),
+          baseUrl: baseUrl,
+          apiKey: apiKey,
+          model: 'minimax-m2.7',
+        );
+        expect(body['messages'], [
+          {'role': 'system', 'content': 'Be concise.'},
+          {'role': 'user', 'content': 'Say hello'},
+        ]);
+        expect(body['max_completion_tokens'], 128);
+        expect(body, isNot(contains('stream_options')));
+      },
+    );
 
     test('listModels surfaces provider error messages', () async {
       final repository = MeliousInferenceRepository(
