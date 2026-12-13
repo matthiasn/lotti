@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/observation.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/widgets/charts/time_series_utils.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../../../../../../helpers/chart_tooltip_text.dart';
 import 'time_series_line_chart_test_helpers.dart';
@@ -227,50 +226,36 @@ void main() {
   });
 
   group('TimeSeriesLineChart — tooltip callbacks', () {
-    testWidgets('getTooltipColor returns a Color', (tester) async {
-      await hPumpChart(
-        tester,
-        data: [Observation(DateTime(2024, 3, 10), 5)],
-        rangeStart: rangeStart,
-        rangeEnd: rangeEnd,
-      );
-
-      final lineChart = tester.widget<LineChart>(find.byType(LineChart));
-      final tooltipData = lineChart.data.lineTouchData.touchTooltipData;
-
-      // Build a minimal bar data to satisfy LineBarSpot constructor.
-      final barData = LineChartBarData(
-        spots: const [FlSpot(0, 5)],
-      );
-      final spot = LineBarSpot(barData, 0, const FlSpot(0, 5));
-      final color = tooltipData.getTooltipColor(spot);
-      expect(color, isA<Color>());
-    });
-
-    testWidgets('getTooltipItems returns one item per spot', (tester) async {
+    testWidgets('touching a plotted value keeps the tooltip inside the chart', (
+      tester,
+    ) async {
       await hPumpChart(
         tester,
         data: [
-          Observation(DateTime(2024, 3, 10), 12.5),
-          Observation(DateTime(2024, 3, 15), 25),
+          Observation(DateTime.utc(2024, 3, 10), 12.5),
+          Observation(DateTime.utc(2024, 3, 15), 25),
         ],
         rangeStart: rangeStart,
         rangeEnd: rangeEnd,
+        unit: 'kg',
+        dateOnly: true,
       );
-
-      final lineChart = tester.widget<LineChart>(find.byType(LineChart));
-      final tooltipData = lineChart.data.lineTouchData.touchTooltipData;
-
-      final barData = LineChartBarData(
-        spots: const [FlSpot(0, 12.5), FlSpot(1, 25)],
+      final tokens = tester.element(find.byType(LineChart)).designTokens;
+      final chart = tester.widget<LineChart>(find.byType(LineChart));
+      final tooltip = chart.data.lineTouchData.touchTooltipData;
+      final bar = chart.data.lineBarsData.single;
+      final spots = [for (final spot in bar.spots) LineBarSpot(bar, 0, spot)];
+      expect(
+        tooltip.getTooltipColor(spots.first),
+        tokens.colors.background.level03,
       );
-      final spots = [
-        LineBarSpot(barData, 0, const FlSpot(0, 12.5)),
-        LineBarSpot(barData, 0, const FlSpot(1, 25)),
-      ];
-      final items = tooltipData.getTooltipItems(spots);
-
-      expect(items, hasLength(2));
+      expect(tooltip.fitInsideHorizontally, isTrue);
+      expect(tooltip.fitInsideVertically, isTrue);
+      final items = tooltip.getTooltipItems(spots);
+      expect(items.map((item) => lineTooltipText(item!)), [
+        'Mar 10\n12.5 kg',
+        '25 kg',
+      ]);
     });
 
     testWidgets('getTooltipItems formats value with unit in first TextSpan', (

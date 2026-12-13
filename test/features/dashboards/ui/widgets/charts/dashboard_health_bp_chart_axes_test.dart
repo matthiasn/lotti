@@ -1,12 +1,12 @@
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/observation.dart';
-import 'package:lotti/features/design_system/theme/generated/design_tokens.g.dart';
+import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/health_import.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../../helpers/chart_tooltip_text.dart';
 import '../../../../../helpers/fallbacks.dart';
 import '../../../../../mocks/mocks.dart';
 import '../../../../../widget_test_utils.dart';
@@ -107,43 +107,36 @@ void main() {
   });
 
   group('DashboardHealthBpChart — tooltip callbacks', () {
-    testWidgets('getTooltipColor returns a non-null Color', (tester) async {
-      final lineChart = await hPumpBpChart(
-        tester,
-        rangeStart: rangeStart,
-        rangeEnd: rangeEnd,
-        systolicObservations: [Observation(DateTime(2024, 3, 5), 120)],
-      );
-
-      final tooltipData = lineChart.data.lineTouchData.touchTooltipData;
-      final barData = LineChartBarData(spots: const [FlSpot(0, 120)]);
-      final spot = LineBarSpot(barData, 0, const FlSpot(0, 120));
-      final color = tooltipData.getTooltipColor(spot);
-      expect(color, isA<Color>());
-    });
-
-    testWidgets('getTooltipItems returns one item per spot', (tester) async {
-      final lineChart = await hPumpBpChart(
-        tester,
-        rangeStart: rangeStart,
-        rangeEnd: rangeEnd,
-        systolicObservations: [
-          Observation(DateTime(2024, 3, 5), 120),
-          Observation(DateTime(2024, 3, 10), 118),
-        ],
-      );
-
-      final tooltipData = lineChart.data.lineTouchData.touchTooltipData;
-      final barData = LineChartBarData(
-        spots: const [FlSpot(0, 120), FlSpot(1, 118)],
-      );
-      final spots = [
-        LineBarSpot(barData, 0, const FlSpot(0, 120)),
-        LineBarSpot(barData, 0, const FlSpot(1, 118)),
-      ];
-      final items = tooltipData.getTooltipItems(spots);
-      expect(items, hasLength(2));
-    });
+    testWidgets(
+      'both pressure readings use the tooltip surface and show their own values',
+      (tester) async {
+        final time = DateTime(2024, 3, 5, 14, 30);
+        final chart = await hPumpBpChart(
+          tester,
+          rangeStart: rangeStart,
+          rangeEnd: rangeEnd,
+          systolicObservations: [Observation(time, 120)],
+          diastolicObservations: [Observation(time, 78)],
+        );
+        final tooltip = chart.data.lineTouchData.touchTooltipData;
+        final tokens = tester.element(find.byType(LineChart)).designTokens;
+        final spots = [
+          for (final (index, bar) in chart.data.lineBarsData.indexed)
+            LineBarSpot(bar, index, bar.spots.single),
+        ];
+        for (final spot in spots) {
+          expect(
+            tooltip.getTooltipColor(spot),
+            tokens.colors.background.level03,
+          );
+        }
+        final items = tooltip.getTooltipItems(spots);
+        expect(items.map((item) => lineTooltipText(item!)), [
+          startsWith('120 mmHg\nMar 5, 2:30'),
+          startsWith('78 mmHg\nMar 5, 2:30'),
+        ]);
+      },
+    );
 
     testWidgets(
       'getTooltipItems first TextSpan contains integer mmHg value',
