@@ -24,25 +24,22 @@ void main() {
       );
 
   group('unifiedGoalStatusOf', () {
-    test('collapses every runtime status into the four-pill vocabulary', () {
+    test('preserves every measured status', () {
       expect(
         unifiedGoalStatusOf(GoalTrackStatus.onTrack),
         UnifiedGoalStatus.onTrack,
       );
       expect(
         unifiedGoalStatusOf(GoalTrackStatus.achieved),
-        UnifiedGoalStatus.onTrack,
+        UnifiedGoalStatus.achieved,
       );
       expect(
         unifiedGoalStatusOf(GoalTrackStatus.atRisk),
         UnifiedGoalStatus.atRisk,
       );
-      // `recovering` deliberately reads as At risk everywhere; the recovery
-      // hint carries the fresh-start framing without inventing another
-      // dialect for chat or detail surfaces.
       expect(
         unifiedGoalStatusOf(GoalTrackStatus.recovering),
-        UnifiedGoalStatus.atRisk,
+        UnifiedGoalStatus.recovering,
       );
       expect(
         unifiedGoalStatusOf(GoalTrackStatus.offTrack),
@@ -84,7 +81,7 @@ void main() {
   });
 
   group('unifiedGoalStatusLabel', () {
-    test('uses the four unified pill words', () {
+    test('names each goal status', () {
       expect(
         unifiedGoalStatusLabel(messages, UnifiedGoalStatus.onTrack),
         'On track',
@@ -99,7 +96,7 @@ void main() {
       );
       expect(
         unifiedGoalStatusLabel(messages, UnifiedGoalStatus.noData),
-        'No data',
+        'Not enough data',
       );
     });
   });
@@ -371,6 +368,34 @@ void main() {
       return icons.evaluate().isEmpty ? null : tester.widget<Icon>(icons);
     }
 
+    testWidgets(
+      'a comeback keeps the remaining effort and a reached goal clears it',
+      (tester) async {
+        final success = resolveTestTheme()
+            .extension<DsTokens>()!
+            .colors
+            .alert
+            .success
+            .defaultColor;
+        await pumpMark(
+          tester,
+          unifiedGoalStatusOf(GoalTrackStatus.recovering),
+          hint: '2 days left',
+        );
+        expect(find.text('Getting back on pace · 2 days left'), findsOneWidget);
+        expect(glyphOf(tester)?.icon, LottiIcons.trendingUp);
+        expect(glyphOf(tester)?.color, success);
+        await pumpMark(
+          tester,
+          unifiedGoalStatusOf(GoalTrackStatus.achieved),
+          hint: '2 days left',
+        );
+        expect(find.text('Goal reached'), findsOneWidget);
+        expect(glyphOf(tester)?.icon, LottiIcons.flag);
+        expect(glyphOf(tester)?.color, success);
+      },
+    );
+
     testWidgets('Behind is the warning glyph and the words in the warning '
         'ink, semibold, the recovery hint folded in — no filled block', (
       tester,
@@ -415,20 +440,26 @@ void main() {
       expect(glyphOf(tester)?.color, tokens.colors.alert.warning.ink);
     });
 
-    testWidgets('On track wears the circled check; No data is the word alone '
-        'in the low ink', (tester) async {
-      final tokens = resolveTestTheme().extension<DsTokens>()!;
-      await pumpMark(tester, UnifiedGoalStatus.onTrack);
-      expect(glyphOf(tester)?.icon, LottiIcons.confirmCircled);
-      expect(glyphOf(tester)?.color, tokens.colors.alert.success.defaultColor);
+    testWidgets(
+      'On track wears the circled check; missing data is the word alone '
+      'in the low ink',
+      (tester) async {
+        final tokens = resolveTestTheme().extension<DsTokens>()!;
+        await pumpMark(tester, UnifiedGoalStatus.onTrack);
+        expect(glyphOf(tester)?.icon, LottiIcons.confirmCircled);
+        expect(
+          glyphOf(tester)?.color,
+          tokens.colors.alert.success.defaultColor,
+        );
 
-      await pumpMark(tester, UnifiedGoalStatus.noData);
-      expect(glyphOf(tester), isNull);
-      expect(
-        tester.widget<Text>(find.text('No data')).style?.color,
-        tokens.colors.text.lowEmphasis,
-      );
-    });
+        await pumpMark(tester, UnifiedGoalStatus.noData);
+        expect(glyphOf(tester), isNull);
+        expect(
+          tester.widget<Text>(find.text('Not enough data')).style?.color,
+          tokens.colors.text.lowEmphasis,
+        );
+      },
+    );
 
     testWidgets('a long hint wraps beside its glyph in a narrow column '
         'instead of overflowing', (tester) async {

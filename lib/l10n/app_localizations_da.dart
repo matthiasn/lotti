@@ -18556,10 +18556,13 @@ class AppLocalizationsDa extends AppLocalizations {
       'Opret et mål for at samle vaner, signaler og vejledning fra din agent her.';
 
   @override
+  String get unifiedGoalStatusAchieved => 'Mål nået';
+
+  @override
   String get unifiedGoalStatusAtRisk => 'I farezonen';
 
   @override
-  String get unifiedGoalStatusNoData => 'Ingen data';
+  String get unifiedGoalStatusRecovering => 'På vej tilbage i rytmen';
 
   @override
   String unifiedGoalSummaryAllOnTrack(int count) {

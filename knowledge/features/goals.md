@@ -1190,10 +1190,8 @@ handler would retract it; that wiring is a follow-up.
   `spacing.step2` above the fixed-height action header, preventing the rating
   and snooze tap targets from creating a visually double-padded top edge.
 - **The goal detail surface** (hosted by the unified Goals tab under
-  `/goals/details/:agentId`): per-goal health at a glance — the same four-state
-  status mark used by the Goals list and chat (`UnifiedGoalStatusMark`: On
-  track / At risk / Behind / No data as a glyph and a word under the title;
-  `recovering` reads At risk), the report one-liner, a pending-proposal badge and a trend
+  `/goals/details/:agentId`): per-goal health at a glance — the same status
+  mark used by the Goals list and chat (`UnifiedGoalStatusMark`), the report one-liner, a pending-proposal badge and a trend
   arrow (`GoalHealthDirection`, computed in `goalAgentHealthProvider` from the
   two most-recent non-deleted registers for the ACTIVE spec version with a
   0.02 deadband — withheld when either register is insufficient-data, and only
@@ -1205,7 +1203,7 @@ handler would retract it; that wiring is a follow-up.
   percentage; the one-liner is the agent's own prose, so keeping percentages
   out of it is a matter for the agent's instructions, not widget-level
   filtering. Below the one-liner a rolling-window habit goal shows a
-  deterministic hint — successful days needed to recover when At risk or Behind
+  deterministic hint — successful days needed to recover when At risk, Behind or Getting back on pace
   (`deficit`), explicitly phrased as effort rather than a countdown, or the buffer
   before the oldest success ages out when exactly at rate (`buffer`; surplus
   completions do not receive an aging warning) — lifted from the
@@ -1454,8 +1452,7 @@ handler would retract it; that wiring is a follow-up.
   full-strength inner dot — the non-color cue — for a partial success (the
   routine was kept while the window target was still building), and neutral
   otherwise. Day states never wear the interactive teal: data-that-happened
-  and things-you-tap are different greens, `recovering` uses the same warning
-  treatment as At risk everywhere, the ages-out ring is a quiet
+  and things-you-tap are different greens, recovery uses a success glyph, the ages-out ring is a quiet
   `text.lowEmphasis` outline (never warning orange on an on-track row), and
   the deterministic successful-days-needed-to-recover effort is neutral prose — the
   header's verdict caption alone carries warning ink. The habit squares carry
@@ -1854,24 +1851,14 @@ handler would retract it; that wiring is a follow-up.
   `enable_companion` on, the companion's bust stands in for the persona
   monogram on the same status wash, her held gesture and mood following
   the goal's `GoalTrackStatus` (`ui/unified/goal_companion.dart`; the
-  mapping is in [the companion concept](companion.md)). They
-  carry a four-status vocabulary
-  (`ui/unified/unified_goal_status.dart`: On track / At risk / Behind /
-  No data, collapsed from `GoalTrackStatus`; `recovering` reads as At
-  risk with the deterministic recovery hint folded into the words). The
-  status is never a pill on the title's line: Behind is the warning glyph
-  and its words in the warning ink, semibold — it used to be a solid amber
-  block, the loudest thing on the page — At risk the clock in the warning
-  ink, On track the circled check, No data the word alone (Goals V2,
-  2026-11-22). Then a
-  templated summary computed locally (never generated prose — it cannot
-  go stale). It carries NO habit rows: embedding one per dimension — glyph,
-  streak chain, flame count, window fraction, check circle — spent several
-  rows of a list card restating what the status says in two words, and a
-  habit's own record is read on the goal's page. The card therefore takes no
-  habits-side state at all, and the "not in a goal" group below is the only
-  place a `HabitActionRow` remains — which is exactly the Habits-tab daily
-  loop. The summary
+  mapping is in [the companion concept](companion.md)). The shared
+  [status mark](../../lib/features/goals/ui/unified/unified_goal_status.dart)
+  distinguishes a recent return to pace (upward arrow with remaining effort)
+  from At risk (clock), and Goal reached (flag) from On track (check).
+  Behind carries a warning glyph. Not enough data appears as text alone.
+  Habit-only rows summarize live progress. Other rows can show the standing
+  report's one-liner. The goal's detail page owns its habit records.
+  Only the "Not in a goal" group embeds `HabitActionRow`. The summary
   names the counted unit (for example, habits done today), the first-run state
   explains Goals and offers the sole creation CTA, and completed/dormant goals
   remain reachable through a collapsed archive section. Row

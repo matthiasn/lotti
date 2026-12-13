@@ -18619,10 +18619,13 @@ class AppLocalizationsNl extends AppLocalizations {
       'Maak een doel om je gewoonten, signalen en de begeleiding van je agent hier samen te brengen.';
 
   @override
+  String get unifiedGoalStatusAchieved => 'Doel bereikt';
+
+  @override
   String get unifiedGoalStatusAtRisk => 'In gevaar';
 
   @override
-  String get unifiedGoalStatusNoData => 'Geen gegevens';
+  String get unifiedGoalStatusRecovering => 'Weer op tempo';
 
   @override
   String unifiedGoalSummaryAllOnTrack(int count) {

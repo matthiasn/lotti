@@ -119,23 +119,25 @@ class _BriefingRow extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
+            SizedBox(
+              width: double.infinity,
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: tokens.spacing.step2,
+                runSpacing: tokens.spacing.step1,
+                children: [
+                  Text(
                     item.title,
-                    maxLines: 1,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: tokens.typography.styles.subtitle.subtitle2.copyWith(
                       color: tokens.colors.text.highEmphasis,
                     ),
                   ),
-                ),
-                if (status != null) ...[
-                  SizedBox(width: tokens.spacing.step2),
-                  UnifiedGoalStatusMark(status: status),
+                  if (status != null) UnifiedGoalStatusMark(status: status),
                 ],
-              ],
+              ),
             ),
             if (item.read.isNotEmpty) ...[
               SizedBox(height: tokens.spacing.step2),

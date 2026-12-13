@@ -30821,17 +30821,23 @@ abstract class AppLocalizations {
   /// **'Create a goal to bring habits, signals, and your agent\'s guidance together here.'**
   String get unifiedGoalsEmptyInvitation;
 
+  /// No description provided for @unifiedGoalStatusAchieved.
+  ///
+  /// In en, this message translates to:
+  /// **'Goal reached'**
+  String get unifiedGoalStatusAchieved;
+
   /// Unified goal status pill: the goal is at risk of falling behind.
   ///
   /// In en, this message translates to:
   /// **'At risk'**
   String get unifiedGoalStatusAtRisk;
 
-  /// Unified goal status pill: no data recorded yet, health cannot be judged.
+  /// No description provided for @unifiedGoalStatusRecovering.
   ///
   /// In en, this message translates to:
-  /// **'No data'**
-  String get unifiedGoalStatusNoData;
+  /// **'Getting back on pace'**
+  String get unifiedGoalStatusRecovering;
 
   /// Templated goal-card summary when every habit dimension is on track. Deterministic, computed locally — never generated prose.
   ///

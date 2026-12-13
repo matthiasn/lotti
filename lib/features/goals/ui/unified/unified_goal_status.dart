@@ -5,32 +5,24 @@ import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The unified Goals surface's four-pill status vocabulary (design handover
-/// "Goals, Unified" §Q2): the ONLY health words a goal card ever shows.
-///
-/// `recovering` reads as **atRisk** — the pill's folded recovery hint
-/// ("2 more by Thursday brings this back") carries the fresh-start framing
-/// instead of a dedicated label, keeping the vocabulary at four. This is the
-/// ONE health dialect every goal surface speaks: list rows, the detail
-/// header and the chat header all render these words, in these hues, so the
-/// app can never disagree with itself about the same goal in one viewport.
-enum UnifiedGoalStatus { onTrack, atRisk, behind, noData }
+/// One vocabulary for the goal list, briefing, detail and conversation.
+/// A comeback still has a deficit, but its recent pace deserves recognition.
+enum UnifiedGoalStatus { onTrack, recovering, achieved, atRisk, behind, noData }
 
-/// Collapses the runtime [GoalTrackStatus] (null = no register yet) into the
-/// unified four-pill vocabulary.
+/// A goal without an evaluation yet also has insufficient evidence.
 UnifiedGoalStatus unifiedGoalStatusOf(GoalTrackStatus? status) =>
     switch (status) {
-      GoalTrackStatus.onTrack ||
-      GoalTrackStatus.achieved => UnifiedGoalStatus.onTrack,
-      GoalTrackStatus.atRisk ||
-      GoalTrackStatus.recovering => UnifiedGoalStatus.atRisk,
+      GoalTrackStatus.onTrack => UnifiedGoalStatus.onTrack,
+      GoalTrackStatus.achieved => UnifiedGoalStatus.achieved,
+      GoalTrackStatus.atRisk => UnifiedGoalStatus.atRisk,
+      GoalTrackStatus.recovering => UnifiedGoalStatus.recovering,
       GoalTrackStatus.offTrack => UnifiedGoalStatus.behind,
       GoalTrackStatus.insufficientData || null => UnifiedGoalStatus.noData,
     };
 
 /// The status a surface should show, or null when it must show none.
 ///
-/// "No data" is a statement about the agent's ability to judge. Once it HAS
+/// "Not enough data" is a statement about the agent's ability to judge. Once it HAS
 /// judged — once a standing report on the same screen says what is above and
 /// below target — the label contradicts the very thing it sits beside, and
 /// the reader has to decide which of the two to believe. Coverage can still
@@ -55,7 +47,9 @@ String unifiedGoalStatusLabel(
   UnifiedGoalStatus.onTrack => messages.goalDimensionOnTrackStatus,
   UnifiedGoalStatus.atRisk => messages.unifiedGoalStatusAtRisk,
   UnifiedGoalStatus.behind => messages.goalCoarseHealthBehind,
-  UnifiedGoalStatus.noData => messages.unifiedGoalStatusNoData,
+  UnifiedGoalStatus.noData => messages.goalCoarseHealthNotEnoughData,
+  UnifiedGoalStatus.recovering => messages.unifiedGoalStatusRecovering,
+  UnifiedGoalStatus.achieved => messages.unifiedGoalStatusAchieved,
 };
 
 /// The hue a goal's face — its monogram or the companion — is washed in, per
@@ -64,6 +58,8 @@ String unifiedGoalStatusLabel(
 /// status mark tells the two apart by glyph and ink ([UnifiedGoalStatusMark]).
 Color unifiedGoalStatusColor(UnifiedGoalStatus status, DsColors colors) =>
     switch (status) {
+      UnifiedGoalStatus.recovering ||
+      UnifiedGoalStatus.achieved ||
       UnifiedGoalStatus.onTrack => colors.alert.success.defaultColor,
       UnifiedGoalStatus.atRisk ||
       UnifiedGoalStatus.behind => colors.alert.warning.defaultColor,
@@ -106,7 +102,7 @@ String? unifiedGoalSummary(
   return messages.unifiedGoalSummaryPartial(onTrackCount, habits.length);
 }
 
-/// The status in words, with the recovery hint folded in for the two states
+/// The status in words, with the recovery hint folded in for the states
 /// that have a way back ("Behind · 1 day to recover"). A hint on an
 /// on-track status would blow the glance budget for no decision value. The
 /// status mark shows it and a goal row's spoken label says it, so the two
@@ -119,7 +115,8 @@ String unifiedGoalStatusText(
   final hint =
       recoveryHint != null &&
           (status == UnifiedGoalStatus.behind ||
-              status == UnifiedGoalStatus.atRisk)
+              status == UnifiedGoalStatus.atRisk ||
+              status == UnifiedGoalStatus.recovering)
       ? recoveryHint
       : null;
   return [unifiedGoalStatusLabel(messages, status), ?hint].join(' · ');
@@ -134,7 +131,7 @@ String unifiedGoalStatusText(
 /// Behind leads with the warning glyph and is set in the warning ink and
 /// semibold — the strongest signal on the row without a block of colour.
 /// At risk wears the clock in the warning ink, On track the circled check in
-/// the success hue, both with the word in the medium ink. No data is the
+/// the success hue, both with the word in the medium ink. Not enough data is the
 /// word alone in the low ink: there is nothing to flag.
 ///
 /// The words wrap rather than clip, so a long recovery hint at large text
@@ -149,7 +146,7 @@ class UnifiedGoalStatusMark extends StatelessWidget {
   final UnifiedGoalStatus status;
 
   /// Deterministic recovery copy folded into the label after a separator.
-  /// Rendered only for the off-track states — a hint on an on-track status
+  /// Rendered while there is effort left — a hint on an on-track status
   /// would blow the glance budget for no decision value.
   final String? recoveryHint;
 
@@ -170,6 +167,14 @@ class UnifiedGoalStatusMark extends StatelessWidget {
       UnifiedGoalStatus.atRisk => (
         LottiIcons.schedule,
         colors.alert.warning.ink,
+      ),
+      UnifiedGoalStatus.recovering => (
+        LottiIcons.trendingUp,
+        colors.alert.success.defaultColor,
+      ),
+      UnifiedGoalStatus.achieved => (
+        LottiIcons.flag,
+        colors.alert.success.defaultColor,
       ),
       UnifiedGoalStatus.onTrack => (
         LottiIcons.confirmCircled,
