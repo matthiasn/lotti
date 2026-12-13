@@ -8332,6 +8332,19 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get goalCheckInDiscardDraft => 'Renunțați la ciornă';
+
+  @override
+  String get goalCheckInDraftLocal =>
+      'La închidere, ciorna rămâne pe acest dispozitiv.';
+
+  @override
+  String get goalCheckInDraftRestored => 'Ciornă restaurată';
+
+  @override
+  String get goalCheckInHideTimer => 'Ascundeți cronometrul';
+
+  @override
   String get goalCheckInKindNote => 'Notă';
 
   @override
@@ -8377,6 +8390,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String goalCheckInSessionRunning(String elapsed) {
     return 'Reflecție · $elapsed';
   }
+
+  @override
+  String get goalCheckInShowTimer => 'Afișați cronometrul';
 
   @override
   String get goalCheckInsLoadFailed =>

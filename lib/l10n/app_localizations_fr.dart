@@ -8309,6 +8309,19 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get goalCheckInDiscardDraft => 'Supprimer le brouillon';
+
+  @override
+  String get goalCheckInDraftLocal =>
+      'À la fermeture, le brouillon reste sur cet appareil.';
+
+  @override
+  String get goalCheckInDraftRestored => 'Brouillon restauré';
+
+  @override
+  String get goalCheckInHideTimer => 'Masquer le chrono';
+
+  @override
   String get goalCheckInKindNote => 'Note';
 
   @override
@@ -8354,6 +8367,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String goalCheckInSessionRunning(String elapsed) {
     return 'Réflexion en cours · $elapsed';
   }
+
+  @override
+  String get goalCheckInShowTimer => 'Afficher le chrono';
 
   @override
   String get goalCheckInsLoadFailed => 'Tes points n’ont pas pu être chargés.';

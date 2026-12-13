@@ -8204,6 +8204,19 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get goalCheckInDiscardDraft => 'Släng utkast';
+
+  @override
+  String get goalCheckInDraftLocal =>
+      'När du stänger sparas utkastet på den här enheten.';
+
+  @override
+  String get goalCheckInDraftRestored => 'Utkast återställt';
+
+  @override
+  String get goalCheckInHideTimer => 'Dölj timer';
+
+  @override
   String get goalCheckInKindNote => 'Anteckning';
 
   @override
@@ -8250,6 +8263,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String goalCheckInSessionRunning(String elapsed) {
     return 'Reflekterar · $elapsed';
   }
+
+  @override
+  String get goalCheckInShowTimer => 'Visa timer';
 
   @override
   String get goalCheckInsLoadFailed => 'Dina avstämningar kunde inte laddas.';

@@ -13853,6 +13853,30 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 dimension rated} other{{count} dimensions rated}}'**
   String goalCheckInDimensionsRated(int count);
 
+  /// No description provided for @goalCheckInDiscardDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard draft'**
+  String get goalCheckInDiscardDraft;
+
+  /// No description provided for @goalCheckInDraftLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Close keeps a draft on this device.'**
+  String get goalCheckInDraftLocal;
+
+  /// No description provided for @goalCheckInDraftRestored.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft restored'**
+  String get goalCheckInDraftRestored;
+
+  /// No description provided for @goalCheckInHideTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide timer'**
+  String get goalCheckInHideTimer;
+
   /// No description provided for @goalCheckInKindNote.
   ///
   /// In en, this message translates to:
@@ -13930,6 +13954,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Reflecting · {elapsed}'**
   String goalCheckInSessionRunning(String elapsed);
+
+  /// No description provided for @goalCheckInShowTimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Show timer'**
+  String get goalCheckInShowTimer;
 
   /// A goal's check-in history could not be read.
   ///

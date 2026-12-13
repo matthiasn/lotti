@@ -8288,6 +8288,19 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get goalCheckInDiscardDraft => 'Elimina bozza';
+
+  @override
+  String get goalCheckInDraftLocal =>
+      'Alla chiusura la bozza resta su questo dispositivo.';
+
+  @override
+  String get goalCheckInDraftRestored => 'Bozza ripristinata';
+
+  @override
+  String get goalCheckInHideTimer => 'Nascondi timer';
+
+  @override
   String get goalCheckInKindNote => 'Nota';
 
   @override
@@ -8334,6 +8347,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String goalCheckInSessionRunning(String elapsed) {
     return 'Stai riflettendo · $elapsed';
   }
+
+  @override
+  String get goalCheckInShowTimer => 'Mostra timer';
 
   @override
   String get goalCheckInsLoadFailed =>
