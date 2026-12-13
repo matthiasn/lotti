@@ -7466,6 +7466,7 @@
   "taskMetaDueDateLabel": "Förfallodatum",
   "taskMetaEstimateLabel": "Uppskattning",
   "taskMetaLabelsLabel": "Etiketter",
+  "taskMetaPeopleLabel": "Personer",
   "taskMetaPriorityLabel": "Prioritet",
   "taskMetaSheetTitle": "Uppgiftsdetaljer",
   "taskMetaValueNotSet": "Inte inställt",
@@ -7479,6 +7480,9 @@
       }
     }
   },
+  "taskPeopleCount": "{count, plural, =1{1 person} other{{count} personer}}",
+  "taskPeoplePickerTitle": "Personer i den här uppgiften",
+  "taskPeopleSaveFailed": "Kunde inte uppdatera personerna i den här uppgiften.",
   "taskPreviewNoSummary": "Ingen sammanfattning än.",
   "taskPreviewOpenTask": "Öppna uppgift",
   "taskPriorityHigh": "Högt",

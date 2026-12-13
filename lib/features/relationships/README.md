@@ -153,7 +153,11 @@ composer starts from how the two of you last connected. Desktop retains manual
 channel entry.
 
 Tasks can be linked or created from the person's task picker, and unlinked
-with a long press on their row. Deleting a person removes their check-ins,
+with a long press on their row. A task shows the people it is with in its
+header and changes them from its details' People row, with the same picker an
+event uses; either way it is the same link, so the task appears on, or leaves,
+each person's timeline. The task agent reads each linked person's name and
+their briefing's summary, never their contact channels. Deleting a person removes their check-ins,
 the notes, voice notes and photos on their timeline, and their agent; it does
 not delete tasks or meetings linked to them.
 

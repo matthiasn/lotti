@@ -11891,6 +11891,10 @@
   "taskMetaDueDateLabel": "Due date",
   "taskMetaEstimateLabel": "Estimate",
   "taskMetaLabelsLabel": "Labels",
+  "taskMetaPeopleLabel": "People",
+  "@taskMetaPeopleLabel": {
+    "description": "Label of the row in a task's details that shows, and changes, the people the task is with."
+  },
   "taskMetaPriorityLabel": "Priority",
   "taskMetaSheetTitle": "Task details",
   "taskMetaValueNotSet": "Not set",
@@ -11903,6 +11907,23 @@
         "type": "int"
       }
     }
+  },
+  "taskPeopleCount": "{count, plural, =1{1 person} other{{count} people}}",
+  "@taskPeopleCount": {
+    "description": "How many people a task is with, on the task header's compact metadata lane where their names do not fit.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "taskPeoplePickerTitle": "People on this task",
+  "@taskPeoplePickerTitle": {
+    "description": "Title of the sheet where the user picks the people a task is with."
+  },
+  "taskPeopleSaveFailed": "Could not update the people on this task.",
+  "@taskPeopleSaveFailed": {
+    "description": "Toast when changing the people a task is with could not be fully saved."
   },
   "taskPreviewNoSummary": "No summary yet.",
   "@taskPreviewNoSummary": {

@@ -961,6 +961,61 @@ void main() {
       );
     });
 
+    group('relationshipLinkSources -', () {
+      EntryLink link(
+        String id, {
+        required String fromId,
+        required String toId,
+        bool relationship = true,
+        bool hidden = false,
+        DateTime? deletedAt,
+      }) {
+        final at = DateTime(2024, 11, 1);
+        return relationship
+            ? EntryLink.relationship(
+                id: id,
+                fromId: fromId,
+                toId: toId,
+                createdAt: at,
+                updatedAt: at,
+                vectorClock: const VectorClock({'db': 1}),
+                hidden: hidden,
+                deletedAt: deletedAt,
+              )
+            : EntryLink.basic(
+                id: id,
+                fromId: fromId,
+                toId: toId,
+                createdAt: at,
+                updatedAt: at,
+                vectorClock: const VectorClock({'db': 1}),
+              );
+      }
+
+      test('answers the people whose live relationship link runs to the '
+          'entry, and nothing else', () async {
+        for (final entry in [
+          link('ada-task', fromId: 'ada', toId: 'task'),
+          link('ben-task', fromId: 'ben', toId: 'task'),
+          // The task's own outgoing relationship link is not a person on it.
+          link('task-cleo', fromId: 'task', toId: 'cleo'),
+          // A basic link from a person (an avatar, a take) is no timeline row.
+          link('dan-task', fromId: 'dan', toId: 'task', relationship: false),
+          link('eve-task', fromId: 'eve', toId: 'task', hidden: true),
+          link(
+            'fay-task',
+            fromId: 'fay',
+            toId: 'task',
+            deletedAt: DateTime(2024, 11, 2),
+          ),
+        ]) {
+          await db!.upsertEntryLink(entry);
+        }
+
+        expect(await db!.relationshipLinkSources('task'), {'ada', 'ben'});
+      });
+    });
+
     group('charterLinksToGoal -', () {
       final at = DateTime(2024, 10, 9);
 

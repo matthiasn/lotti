@@ -291,6 +291,28 @@ mixin _JournalDbLinksRatings
     return result;
   }
 
+  /// The people whose timeline holds [entryId]: the sources of the live
+  /// `RelationshipLink`s to it (ADR 0138).
+  ///
+  /// This is how an event knows who was there and a task who it is with. The
+  /// link is the person's timeline entry, so the same row answers both "what
+  /// did I do with this person" (from the person) and "who is this entry
+  /// with" (from the entry), and there is nothing for the two to disagree
+  /// about.
+  Future<Set<String>> relationshipLinkSources(String entryId) async {
+    final links = await typedLinksForTaskIds(
+      {entryId},
+      types: {entryLinkTypeDbName(EntryLinkType.relationship)},
+    );
+    return {
+      for (final link in links)
+        if (link.toId == entryId &&
+            link.deletedAt == null &&
+            link.hidden != true)
+          link.fromId,
+    };
+  }
+
   /// The live charter links into [goalId]: one per charter entry, each
   /// pointing from the entry to the goal (ADR 0140). Served by the
   /// `(to_id, type)` index. Hidden links are left out — a charter link is

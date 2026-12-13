@@ -29921,6 +29921,12 @@ abstract class AppLocalizations {
   /// **'Labels'**
   String get taskMetaLabelsLabel;
 
+  /// Label of the row in a task's details that shows, and changes, the people the task is with.
+  ///
+  /// In en, this message translates to:
+  /// **'People'**
+  String get taskMetaPeopleLabel;
+
   /// No description provided for @taskMetaPriorityLabel.
   ///
   /// In en, this message translates to:
@@ -29956,6 +29962,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Overdue by {days, plural, =1{1 day} other{{days} days}}'**
   String taskOverdueByDays(int days);
+
+  /// How many people a task is with, on the task header's compact metadata lane where their names do not fit.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 person} other{{count} people}}'**
+  String taskPeopleCount(int count);
+
+  /// Title of the sheet where the user picks the people a task is with.
+  ///
+  /// In en, this message translates to:
+  /// **'People on this task'**
+  String get taskPeoplePickerTitle;
+
+  /// Toast when changing the people a task is with could not be fully saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the people on this task.'**
+  String get taskPeopleSaveFailed;
 
   /// Task preview modal: shown in place of the TL;DR when the task has neither an agent report nor notes of its own.
   ///

@@ -1,5 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/journal_entities.dart';
+import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
+import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
+import 'package:lotti/features/relationships/repository/person_timeline_repository.dart';
 import 'package:lotti/features/relationships/repository/relationship_repository.dart';
 import 'package:lotti/features/relationships/state/relationships_providers.dart';
 import 'package:lotti/features/relationships/ui/model/people_list_model.dart';
@@ -36,6 +39,38 @@ Future<Set<String>?> showPersonPicker({
     );
   } finally {
     staged.dispose();
+  }
+}
+
+/// Picks the people on [entryId] — who was at an event, who a task is with —
+/// and writes only the difference: each person added gets the entry on
+/// their timeline, each one dropped has it taken off. A write that did not
+/// land raises [saveFailedMessage]; the caller's people provider re-reads
+/// the links either way, so the page shows what was actually stored.
+Future<void> editPeopleOnEntry({
+  required BuildContext context,
+  required PersonTimelineRepository timeline,
+  required String entryId,
+  required Set<String> currentIds,
+  required String title,
+  required String saveFailedMessage,
+}) async {
+  final picked = await showPersonPicker(
+    context: context,
+    title: title,
+    initialSelectedIds: currentIds,
+  );
+  if (picked == null) return;
+  final saved = await timeline.setPeopleOn(
+    entryId: entryId,
+    currentIds: currentIds,
+    personIds: picked,
+  );
+  if (!saved && context.mounted) {
+    context.showToast(
+      tone: DesignSystemToastTone.error,
+      title: saveFailedMessage,
+    );
   }
 }
 

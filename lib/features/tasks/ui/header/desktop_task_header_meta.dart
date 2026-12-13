@@ -27,10 +27,11 @@ import 'package:material_ui/material_ui.dart';
 const double kTaskChipGlyphSize = 14;
 
 /// The compact metadata summary under the title: a lane of quiet,
-/// **informational** read-outs (status, priority, due date, estimate, labels)
-/// followed by the one interactive element. Narrower than
+/// **informational** read-outs (status, priority, due date, estimate, labels,
+/// people) followed by the one interactive element. Narrower than
 /// [kActionListContentMaxWidth] it splits into two lines — the decision facts,
-/// then the rest with labels counted — instead of wrapping unevenly. The
+/// then the rest with labels and people counted — instead of wrapping
+/// unevenly. The
 /// interactive element is — the "Details" trigger that opens the
 /// metadata fly-out where every value is edited. A null [onOpenDetails] drops
 /// both the trigger and the tags' hit targets: that is the state where the
@@ -49,6 +50,7 @@ class TaskMetaSummaryLine extends StatelessWidget {
     required this.dueDate,
     required this.labels,
     required this.onOpenDetails,
+    this.people = const [],
     this.estimate,
     this.trackedTime = Duration.zero,
     this.aiCostSlot,
@@ -74,6 +76,10 @@ class TaskMetaSummaryLine extends StatelessWidget {
   /// an estimate.
   final Duration trackedTime;
   final List<LabelDefinition> labels;
+
+  /// The names of the people the task is with — the people whose timeline
+  /// holds it. Empty leaves no trace, as an empty label list does.
+  final List<String> people;
 
   /// Opens the metadata fly-out. Wired to the Details trigger and to every
   /// read-out tag, so a tap on the fact lands on its editor too.
@@ -162,7 +168,8 @@ class TaskMetaSummaryLine extends StatelessWidget {
       _DueSummaryTag(dueDate: dueDate, onTap: onOpenDetails),
   ];
 
-  /// Estimate, labels, AI cost, the category offer and the Details trigger.
+  /// Estimate, labels, people, AI cost, the category offer and the Details
+  /// trigger.
   List<Widget> _bookkeeping(
     BuildContext context, {
     required bool countLabels,
@@ -179,6 +186,12 @@ class TaskMetaSummaryLine extends StatelessWidget {
     if (labels.isNotEmpty)
       _LabelsSummaryTag(
         labels: labels,
+        countOnly: countLabels,
+        onTap: onOpenDetails,
+      ),
+    if (people.isNotEmpty)
+      _PeopleSummaryTag(
+        people: people,
         countOnly: countLabels,
         onTap: onOpenDetails,
       ),
@@ -485,6 +498,43 @@ class _LabelsSummaryTag extends StatelessWidget {
             SizedBox(width: tokens.spacing.step1),
           ],
         ],
+      ),
+      onTap: onTap,
+    );
+  }
+}
+
+/// The people read-out: the labels tag's naming rules — up to
+/// [TaskMetaSummaryLine.maxNamedLabels] names plus a "+N" suffix, or a count
+/// where the names do not fit — led by the people glyph where the labels lead
+/// with their colour dots.
+class _PeopleSummaryTag extends StatelessWidget {
+  const new({
+    required this.people,
+    this.countOnly = false,
+    this.onTap,
+  });
+
+  final List<String> people;
+  final bool countOnly;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final named = people.take(TaskMetaSummaryLine.maxNamedLabels);
+    final overflow = people.length - TaskMetaSummaryLine.maxNamedLabels;
+    final text = countOnly && people.length > 1
+        ? context.messages.taskPeopleCount(people.length)
+        : overflow > 0
+        ? '${named.join(', ')} '
+              '${context.messages.taskLabelsMoreCount(overflow)}'
+        : named.join(', ');
+    return _SummaryTag(
+      label: text,
+      leading: Icon(
+        LottiIcons.people,
+        size: kTaskChipGlyphSize,
+        color: TaskShowcasePalette.mediumText(context),
       ),
       onTap: onTap,
     );

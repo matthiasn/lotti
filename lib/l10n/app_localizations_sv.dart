@@ -18037,6 +18037,9 @@ class AppLocalizationsSv extends AppLocalizations {
   String get taskMetaLabelsLabel => 'Etiketter';
 
   @override
+  String get taskMetaPeopleLabel => 'Personer';
+
+  @override
   String get taskMetaPriorityLabel => 'Prioritet';
 
   @override
@@ -18061,6 +18064,24 @@ class AppLocalizationsSv extends AppLocalizations {
     );
     return 'försenad med $_temp0';
   }
+
+  @override
+  String taskPeopleCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count personer',
+      one: '1 person',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get taskPeoplePickerTitle => 'Personer i den här uppgiften';
+
+  @override
+  String get taskPeopleSaveFailed =>
+      'Kunde inte uppdatera personerna i den här uppgiften.';
 
   @override
   String get taskPreviewNoSummary => 'Ingen sammanfattning än.';

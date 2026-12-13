@@ -9,6 +9,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:lotti/beamer/ai_skill_wiring.dart';
 import 'package:lotti/beamer/journal_card_wiring.dart';
 import 'package:lotti/beamer/journal_detail_slots_wiring.dart';
+import 'package:lotti/beamer/task_people_wiring.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/database/agents/agent_database.dart';
 import 'package:lotti/database/database.dart';
@@ -75,6 +76,7 @@ import 'package:lotti/features/sync/state/agent_sync_attachment.dart';
 import 'package:lotti/features/sync/state/matrix_service_provider.dart';
 import 'package:lotti/features/sync/state/synced_audio_inference_providers.dart';
 import 'package:lotti/features/sync/sync_service.dart';
+import 'package:lotti/features/tasks/state/task_people_ports.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/relationship_cascade.dart';
@@ -419,6 +421,9 @@ List<Override> appFeatureWiringOverrides() => [
   journalRelationshipNameProvider.overrideWith(
     relationshipNameFromRelationships,
   ),
+  // A task shows, and changes, who it is with.
+  taskPeopleProvider.overrideWith(taskPeopleFromRelationships),
+  taskPeopleEditorProvider.overrideWith(taskPeopleEditorFromRelationships),
   // The AI skills menu reads its entity through journal's controller.
   skillEntityProvider.overrideWith(skillEntityFromJournal),
   // Daily OS and Goals plug their agent kinds into the shared runtime.

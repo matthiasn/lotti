@@ -549,6 +549,10 @@ TaskAgentWorkflowTestBench createTaskAgentWorkflowTestBench({
   final mockTemplateService = MockAgentTemplateService();
 
   when(() => mockSyncService.upsertEntity(any())).thenAnswer((_) async => {});
+  // A task with nobody on it: the wake's `## People` read finds no links.
+  when(
+    () => mockJournalDb.relationshipLinkSources(any()),
+  ).thenAnswer((_) async => const {});
   stubAppendMilestone(mockSyncService);
   stubReconciledAgentState(mockSyncService, mockAgentRepository);
   stubUpdateAgentState(mockSyncService, mockAgentRepository);

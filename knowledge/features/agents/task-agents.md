@@ -5,7 +5,7 @@ description: The primary agent workflow — inference setup resolution, the auto
 resource: ../../../lib/features/agents/workflow/task_agent_workflow.dart
 tags: [agents, task-agent, tools, proposals, inference]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-13T02:15:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-13T22:39:31Z }
 stale_after: 2027-03-13
 sources:
   - id: document-proposal
@@ -582,10 +582,21 @@ These context details are load-bearing:
   silently and is never something to restate or propose changes to. Blank or
   absent means no section at all — see
   [categories](../categories.md#the-knowledge-brief).
+- **The people a task is with sit in the volatile tail, after the linked
+  tasks.** `TaskAgentContextBuilder.buildPeopleContext` reads the
+  `RelationshipLink`s to the task (`JournalDb.relationshipLinkSources`), the
+  people private-filtered as the task header shows them, and writes a
+  `## People` line per person — name, the nickname where it differs, then
+  the TL;DR (else the one-liner) of their relationship agent's current
+  report, read by its deterministic id (`relationshipAgentIdFor`). Another
+  agent's report, so it changes out-of-band like the linked-task one-liners
+  and stays out of the cached prefix. Contact channels never enter it; a
+  task with nobody gets no section, and a failed read drops only the section.
 - **Linked pull requests are refreshed for the wake and sit in the
   volatile tail.** `TaskAgentWorkflow` asks `PullRequestContextService` for the
   task's pull requests, which refreshes each from GitHub (at most eight seconds
-  each) and renders a `## Pull Requests` section right after `## Linked Tasks`
+  each) and renders a `## Pull Requests` section after `## Linked Tasks` and
+  `## People`
   — GitHub changes it out-of-band, so it never enters the cached prefix. A pull
   request whose refresh failed appears by name only, with no state, so the
   agent cannot derive a checklist suggestion from stale data; the section's

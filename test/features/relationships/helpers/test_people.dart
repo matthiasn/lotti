@@ -1,5 +1,7 @@
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/relationship_data.dart';
+import 'package:lotti/features/relationships/repository/relationship_repository.dart';
+import 'package:lotti/features/relationships/state/relationships_providers.dart';
 
 final DateTime _kPersonDate = DateTime(2026, 7, 1, 9);
 
@@ -31,3 +33,14 @@ RelationshipEntry makeTestPerson({
     deletedAt: deletedAt,
   ),
 );
+
+/// Serves a fixed People list — what the person picker offers — in the order
+/// given, which the picker re-sorts by name.
+class FixedPeopleList extends RelationshipsListController {
+  new(this.items);
+
+  final List<RelationshipListItem> items;
+
+  @override
+  Future<List<RelationshipListItem>> build() async => items;
+}

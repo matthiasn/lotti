@@ -5,7 +5,7 @@ description: A first-class destination for meaningful moments — its own entity
 resource: ../../lib/features/events
 tags: [events, memories, view-models, localization]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-12-13T18:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-13T22:39:31Z }
 stale_after: 2027-04-13
 sources:
   - id: src
@@ -464,7 +464,7 @@ flowchart LR
   %% draw: {"focal":["E"]}
     P1[RelationshipEntry Pip] -- RelationshipLink --> E[JournalEvent]
     P2[RelationshipEntry Rocko] -- RelationshipLink --> E
-    E -->|personTimelineLinkSources| ROW[EventPeopleRow on the event page]
+    E -->|relationshipLinkSources| ROW[EventPeopleRow on the event page]
     P1 -->|personTimelineLinkTargets| TL[Pip's timeline]
     E -->|getTypedLinksForTaskIds| CTX[Event agent: ### People]
 ```
@@ -482,7 +482,8 @@ flowchart LR
   *Edit people* chip. With no one linked there is no section, only an *Add
   people* chip — people are an attribute of the event, like its category,
   not content the action bar adds.
-- **Change.** The chip opens `showPersonPicker`, the multi-select
+- **Change.** The chip opens `editPeopleOnEntry`, which a task's People
+  row shares: `showPersonPicker`, the multi-select
   `EntityPickerSheet` over the People list (search by name or nickname,
   staged until *Apply*). `PersonTimelineRepository.setPeopleOn` writes only
   the difference: `addToTimeline` for each person added, `removeFromTimeline`

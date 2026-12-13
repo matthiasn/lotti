@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/attention_negotiation.dart';
@@ -22,6 +23,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../mocks/mocks.dart';
 import '../../categories/test_utils.dart';
+import '../../relationships/helpers/test_people.dart';
 import '../test_utils.dart';
 
 void main() {
@@ -513,6 +515,83 @@ void main() {
     });
   });
 
+  group('buildPeopleContext', () {
+    void stubPeople(Set<String> ids, List<JournalEntity> people) {
+      when(
+        () => journalDb.relationshipLinkSources('task-001'),
+      ).thenAnswer((_) async => ids);
+      when(
+        () => journalDb.getLiveEntitiesOfTypesByIds(
+          ids,
+          types: const {'Relationship'},
+        ),
+      ).thenAnswer((_) async => people);
+    }
+
+    void stubReport(String personId, AgentReportEntity? report) {
+      when(
+        () => agentRepository.getLatestReport(
+          relationshipAgentIdFor(personId),
+          AgentReportScopes.current,
+        ),
+      ).thenAnswer((_) async => report);
+    }
+
+    test(
+      'lists the people by name, each with their briefing summary — the '
+      'TL;DR, else the one-liner — sorted, nickname where it differs',
+      () async {
+        stubPeople(
+          {'p-ben', 'p-ada', 'p-cleo'},
+          [
+            makeTestPerson(id: 'p-ben', title: 'Ben', nickname: 'Benny'),
+            makeTestPerson(id: 'p-cleo', title: 'Cleo', nickname: 'Cleo'),
+            makeTestPerson(id: 'p-ada', title: 'Ada'),
+          ],
+        );
+        stubReport(
+          'p-ada',
+          makeTestReport(tldr: ' Mentor, meets monthly. ', oneLiner: 'Mentor'),
+        );
+        stubReport('p-ben', makeTestReport(tldr: '  ', oneLiner: 'Old friend'));
+        stubReport('p-cleo', null);
+
+        final context = await builder.buildPeopleContext('task-001');
+
+        expect(
+          context,
+          '- Ada: Mentor, meets monthly.\n'
+          '- Ben ("Benny"): Old friend\n'
+          '- Cleo',
+        );
+        expect(loggedErrors, isEmpty);
+      },
+    );
+
+    test('is empty for a task with nobody, without reading people', () async {
+      when(
+        () => journalDb.relationshipLinkSources('task-001'),
+      ).thenAnswer((_) async => const {});
+
+      expect(await builder.buildPeopleContext('task-001'), isEmpty);
+      verifyNever(
+        () => journalDb.getLiveEntitiesOfTypesByIds(
+          any(),
+          types: any(named: 'types'),
+        ),
+      );
+    });
+
+    test('a failed read degrades to no section and is logged', () async {
+      when(
+        () => journalDb.relationshipLinkSources('task-001'),
+      ).thenThrow(StateError('db closed'));
+
+      expect(await builder.buildPeopleContext('task-001'), isEmpty);
+      expect(loggedErrors.single.message, 'failed to build people context');
+    });
+  });
+
   group('buildToolDefinitions', () {
     test('maps enabled task tools to function tools', () {
       final tools = builder.buildToolDefinitions();
@@ -578,6 +657,7 @@ void main() {
       String? categoryKnowledge,
       String? pullRequestsContext,
       String? documentsContext,
+      String? peopleContext,
       List<ReportFactDrift> reportFactDrifts = const [],
       List<TaskProjectOption> projectCandidates = const [],
       AgentStateEntity? agentState,
@@ -604,6 +684,7 @@ void main() {
           categoryKnowledge: categoryKnowledge,
           pullRequestsContext: pullRequestsContext,
           documentsContext: documentsContext,
+          peopleContext: peopleContext,
           reportFactDrifts: reportFactDrifts,
           projectCandidates: projectCandidates,
           agentState: agentState,
@@ -746,6 +827,36 @@ void main() {
         for (final empty in [null, '']) {
           final result = await build(documentsContext: empty);
           expect(result.text, isNot(contains('## Documents')));
+        }
+      },
+    );
+
+    test(
+      'puts the people after the linked tasks, in the volatile tail, and '
+      'omits them when the task is with nobody',
+      () async {
+        const log = 'event A\nevent B';
+        const people = '- Ada: Mentor, meets monthly.';
+        final withPeople = await build(
+          compactedTaskLog: log,
+          linkedTasksJson: '{"linked":[1]}',
+          peopleContext: people,
+        );
+        final without = await build(compactedTaskLog: log);
+
+        final text = withPeople.text;
+        expect(text, contains('## People\n$people\n'));
+        expect(
+          text.indexOf('## People'),
+          greaterThan(text.indexOf('## Linked Tasks')),
+        );
+        expect(
+          text.substring(0, withPeople.logEnd),
+          without.text.substring(0, without.logEnd),
+        );
+        for (final empty in [null, '']) {
+          final result = await build(peopleContext: empty);
+          expect(result.text, isNot(contains('## People')));
         }
       },
     );

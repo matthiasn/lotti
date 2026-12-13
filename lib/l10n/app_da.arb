@@ -7466,6 +7466,7 @@
   "taskMetaDueDateLabel": "Forfaldsdato",
   "taskMetaEstimateLabel": "Estimat",
   "taskMetaLabelsLabel": "Labels",
+  "taskMetaPeopleLabel": "Personer",
   "taskMetaPriorityLabel": "Prioritet",
   "taskMetaSheetTitle": "Opgavedetaljer",
   "taskMetaValueNotSet": "Ikke sat",
@@ -7479,6 +7480,9 @@
       }
     }
   },
+  "taskPeopleCount": "{count, plural, =1{1 person} other{{count} personer}}",
+  "taskPeoplePickerTitle": "Personer på denne opgave",
+  "taskPeopleSaveFailed": "Kunne ikke opdatere personerne på denne opgave.",
   "taskPreviewNoSummary": "Ingen opsummering endnu.",
   "taskPreviewOpenTask": "Åbn opgave",
   "taskPriorityHigh": "Høj",

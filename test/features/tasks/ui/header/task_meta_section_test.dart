@@ -14,6 +14,7 @@ import 'package:lotti/features/design_system/components/ds_quiet_ink.dart';
 import 'package:lotti/features/design_system/components/time_pickers/design_system_picker_wheels.dart';
 import 'package:lotti/features/design_system/theme/icon_tokens.dart';
 import 'package:lotti/features/labels/state/labels_list_controller.dart';
+import 'package:lotti/features/tasks/state/task_people_ports.dart';
 import 'package:lotti/features/tasks/ui/header/project_selection_modal_content.dart';
 import 'package:lotti/features/tasks/ui/header/task_meta_section.dart';
 import 'package:lotti/features/tasks/ui/widgets/task_showcase_palette.dart';
@@ -35,6 +36,7 @@ import '../../../../helpers/fake_entry_controller.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../ai_consumption/test_utils.dart';
+import '../../../relationships/helpers/test_people.dart';
 
 class _FakeTaskProgressController extends TaskProgressController {
   new(this._state);
@@ -766,6 +768,109 @@ void main() {
       await settle(tester);
 
       expect(find.text('Status'), findsNothing);
+    });
+  });
+
+  group('TaskMetaSection — people', () {
+    final ada = makeTestPerson(id: 'p-ada', title: 'Ada');
+    final ben = makeTestPerson(id: 'p-ben', title: 'Ben');
+    final cleo = makeTestPerson(id: 'p-cleo', title: 'Cleo');
+    final dan = makeTestPerson(id: 'p-dan', title: 'Dan');
+
+    List<Override> peopleOverrides(
+      Task task,
+      List<RelationshipEntry> people, {
+      required TaskPeopleEditor? editor,
+    }) => [
+      taskPeopleProvider(task.id).overrideWith((ref) async => people),
+      taskPeopleEditorProvider.overrideWithValue(editor),
+    ];
+
+    testWidgets('without a people editor the row is left out', (
+      tester,
+    ) async {
+      final task = buildTask();
+      await tester.pumpWidget(
+        pumpSection(
+          task: task,
+          extraOverrides: peopleOverrides(task, [ada], editor: null),
+        ),
+      );
+      await settle(tester);
+
+      expect(find.text('People'), findsNothing);
+      expect(find.text('Ada'), findsNothing);
+    });
+
+    testWidgets('names the people, the fourth and later as +N', (
+      tester,
+    ) async {
+      final task = buildTask();
+      await tester.pumpWidget(
+        pumpSection(
+          task: task,
+          extraOverrides: peopleOverrides(task, [
+            ada,
+            ben,
+            cleo,
+            dan,
+          ], editor: (_, {required taskId, required currentIds}) async {}),
+        ),
+      );
+      await settle(tester);
+
+      expect(find.text('People'), findsOneWidget);
+      expect(find.text('Ada, Ben, Cleo +1'), findsOneWidget);
+    });
+
+    testWidgets('says Not set for a task with nobody', (tester) async {
+      final task = buildTask();
+      await tester.pumpWidget(
+        pumpSection(
+          task: task,
+          extraOverrides: peopleOverrides(
+            task,
+            const [],
+            editor: (_, {required taskId, required currentIds}) async {},
+          ),
+        ),
+      );
+      await settle(tester);
+
+      final row = find.ancestor(
+        of: find.text('People'),
+        matching: find.byType(TaskMetaFieldRow),
+      );
+      expect(
+        find.descendant(of: row, matching: find.text('Not set')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a tap opens the editor on the task and who it is with', (
+      tester,
+    ) async {
+      final task = buildTask();
+      final calls = <(String, Set<String>)>[];
+      await tester.pumpWidget(
+        pumpSection(
+          task: task,
+          extraOverrides: peopleOverrides(
+            task,
+            [ada, ben],
+            editor: (_, {required taskId, required currentIds}) async =>
+                calls.add((taskId, currentIds)),
+          ),
+        ),
+      );
+      await settle(tester);
+
+      await tester.tap(find.text('People'));
+      await settle(tester);
+
+      expect(calls, hasLength(1));
+      expect(calls.single.$1, task.id);
+      expect(calls.single.$2, {'p-ada', 'p-ben'});
     });
   });
 }
