@@ -109,6 +109,13 @@ abstract interface class TaskDocumentSource {
   /// ids of what this creates, so applying the same write twice writes once
   /// ([TaskDocumentApplied] either way). [summary] and [skillId] are set on
   /// a version a writing skill drafted.
+  ///
+  /// [firstDraft] marks a proposed document's first draft (ADR 0187): it is
+  /// written over nothing, never over what another device stored meanwhile.
+  /// When that device's first draft of the same document is there already,
+  /// this one joins the document's history beside it, and the document
+  /// keeps showing what it shows. A document deleted since is not brought
+  /// back.
   Future<TaskDocumentApplyOutcome> apply({
     required String taskId,
     required String markdown,
@@ -121,5 +128,6 @@ abstract interface class TaskDocumentSource {
     String? changeEffectKey,
     String? summary,
     String? skillId,
+    bool firstDraft = false,
   });
 }

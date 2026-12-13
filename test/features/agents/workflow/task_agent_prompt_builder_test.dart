@@ -483,6 +483,9 @@ Use the task language and omit empty sections.
         rules,
         contains('do not write the document with `write_document_version`'),
       );
+      // An unclear choice, or no model, goes to the user's review card.
+      expect(rules, contains('it is unclear\nwhich'));
+      expect(rules, contains('call `propose_document`'));
 
       for (final modelId in ['models/gemini-flash', 'qwen3.5-122b-a10b']) {
         final prompt = TaskAgentPromptBuilder.buildSystemPrompt(

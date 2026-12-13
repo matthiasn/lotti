@@ -191,6 +191,7 @@ void main() {
           TaskAgentToolNames.readDocument,
           TaskAgentToolNames.writeDocumentVersion,
           TaskAgentToolNames.writeDocumentWithSkill,
+          TaskAgentToolNames.proposeDocument,
         },
       );
     });

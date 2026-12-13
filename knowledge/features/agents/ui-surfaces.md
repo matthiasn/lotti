@@ -5,7 +5,7 @@ description: The AI summary card and its proposal choreography, the internals pa
 resource: ../../../lib/features/agents/ui
 tags: [agents, ui, motion, accessibility]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-11-06T12:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-13T18:00:00Z }
 stale_after: 2027-02-01
 sources:
   - id: report-sections-view
@@ -193,6 +193,21 @@ Contents:
   same rule: `ChangeSetConfirmationService.confirmAll` leaves those items
   pending, so no bulk path — this card, the goal page's change-set card, or the
   query chat's *Accept all* — can apply one. Only `confirmItem` does.
+
+  **A proposed document is reviewed on a card of its own**
+  ([`DocumentProposalCard`](../../../lib/features/agents/ui/ai_summary_card/document_proposal_card.dart),
+  ADR 0187), between the rail and the status band. `propose_document` is an
+  individual-confirm tool too, but it is no status change: the card shows the
+  title and request, a writing-skill dropdown seeded with the agent's guess,
+  the writing model (`ModelSlotField`; its hint names the default — the
+  skill's own model, else the high-end model of the profile the proposal
+  recorded — and it asks for one when neither resolves), what the document is
+  written from, and Generate · Dismiss. Generate stays disabled until a skill
+  and a model are known, and calls `confirmItem` with the user's choices;
+  a failure leaves the card with a toast. When an earlier attempt died before
+  its text was saved (`proposedDocumentOutcomeUnknownProvider`), an inline
+  warning says generating again may cost again. There is no swipe. The
+  written document appears in the task's Documents card.
 
   A `link_task` row reads the target task's title in the reader's language:
   the agent's proposal names its target by id alone (its args are kept

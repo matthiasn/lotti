@@ -105,15 +105,21 @@ class ChangeSetConfirmationService {
   /// dispatched under — read from the persisted set, which may have moved on
   /// from [changeSet] (an Undo on another device rekeys it). An Undo that
   /// remembers this confirmation names it by that key (ADR 0097).
+  ///
+  /// [choices], what the user changed on the item's review card, are
+  /// claimed with the item, so a resumed dispatch runs what was approved
+  /// ([AgentToolRegistry.withChoices], ADR 0187).
   Future<ToolExecutionResult> confirmItem(
     ChangeSetEntity changeSet,
     int itemIndex, {
     void Function(String effectKey)? onClaimed,
+    Map<String, Object?>? choices,
   }) => _confirmItem(
     changeSet,
     itemIndex,
     ChecklistApprovalMode.individual,
     onClaimed: onClaimed,
+    choices: choices,
   );
 
   Future<ToolExecutionResult> _confirmItem(
@@ -121,6 +127,7 @@ class ChangeSetConfirmationService {
     int seenIndex,
     ChecklistApprovalMode approvalMode, {
     void Function(String effectKey)? onClaimed,
+    Map<String, Object?>? choices,
   }) async {
     // Re-read persisted state to guard against stale snapshots from the
     // caller (e.g. rapid repeated taps or concurrent clients), and find the
@@ -154,8 +161,8 @@ class ChangeSetConfirmationService {
 
     // For migration items, resolve the placeholder targetTaskId before
     // dispatch.
-    final resolvedArgs = _resolveArgsIfNeeded(item, current);
-    if (resolvedArgs == null) {
+    final migratedArgs = _resolveArgsIfNeeded(item, current);
+    if (migratedArgs == null) {
       // Resolution failed — target task not yet created.
       return const ToolExecutionResult(
         success: false,
@@ -165,6 +172,11 @@ class ChangeSetConfirmationService {
         errorMessage: 'Unresolved placeholder targetTaskId',
       );
     }
+    final resolvedArgs = AgentToolRegistry.withChoices(
+      item.toolName,
+      migratedArgs,
+      choices,
+    );
     // The claim below is local: another device that has not synced yet can
     // claim and dispatch the same item. The dispatch therefore names the
     // item's effect — the same on every device — so the tool applies it once
@@ -300,10 +312,12 @@ class ChangeSetConfirmationService {
           current: changeSet,
           confirmedSet: changeSet,
           itemIndex: dispatch.itemIndex,
+          // Not a gesture: a paid tool stores what it has, starts nothing.
           dispatchArgs: ChangeEffect(
             key: item.effectKeyIn(changeSet.id, dispatch.itemIndex),
             base: item.base,
             targetBase: item.targetBase,
+            resumed: true,
           ).addTo(item.args),
           decision: null,
           approval: null,

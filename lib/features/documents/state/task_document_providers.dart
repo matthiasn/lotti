@@ -2,8 +2,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/state/config_flag_provider.dart';
+import 'package:lotti/features/ai/repository/ai_config_repository.dart';
+import 'package:lotti/features/ai/services/skill_inference_runner.dart';
+import 'package:lotti/features/ai/state/document_skill_library.dart';
+import 'package:lotti/features/ai/util/profile_resolver.dart';
 import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/features/documents/service/task_document_agent_source.dart';
+import 'package:lotti/features/documents/service/task_document_skill_generator.dart';
 import 'package:lotti/features/journal/state/entry_controller.dart';
 import 'package:lotti/features/journal/state/linked_entries_controller.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
@@ -35,6 +40,26 @@ final taskDocumentRepositoryProvider = Provider<TaskDocumentRepository>(
 final taskDocumentAgentSourceProvider = Provider<TaskDocumentAgentSource>(
   (ref) => TaskDocumentAgentSource(ref.watch(taskDocumentRepositoryProvider)),
   name: 'taskDocumentAgentSourceProvider',
+);
+
+/// The documents feature's `TaskDocumentGenerator`, which writes a proposed
+/// document once the user starts it; the composition root wires it into
+/// `taskDocumentGeneratorProvider` (ADR 0187).
+final taskDocumentSkillGeneratorProvider = Provider<TaskDocumentSkillGenerator>(
+  (ref) {
+    final resolver = ProfileResolver(
+      aiConfigRepository: ref.watch(aiConfigRepositoryProvider),
+      domainLogger: ref.watch(domainLoggerProvider),
+    );
+    return TaskDocumentSkillGenerator(
+      runner: ref.watch(skillInferenceRunnerProvider),
+      skills: ref.watch(documentSkillLibraryProvider),
+      resolveProfile: (profileId) => profileId == null
+          ? resolver.resolveDefaultProfile()
+          : resolver.resolveByProfileId(profileId),
+    );
+  },
+  name: 'taskDocumentSkillGeneratorProvider',
 );
 
 /// The live documents linked from a task, oldest first, so a new one joins

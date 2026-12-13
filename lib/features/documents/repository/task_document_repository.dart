@@ -339,6 +339,60 @@ class TaskDocumentRepository {
   }
 
   /// The entity the id derived from [uuidV5Input] names, deleted or not.
+  /// Whether the document [uuidV5Input] derives the id of was created and
+  /// deleted since: a write meant to create it must not bring it back.
+  Future<bool> derivedDocumentDeleted(String uuidV5Input) async {
+    final found = await _byDerivedId(uuidV5Input);
+    return found is TaskDocumentEntry && found.isDeleted;
+  }
+
+  /// Stores [markdown] as a first version of document [documentId] beside
+  /// the first version already there, without changing what the document
+  /// shows (ADR 0187).
+  ///
+  /// Two devices that approve the same proposed document while apart each
+  /// write a first draft of one document. The one that syncs in first is
+  /// shown; this keeps the other — a different text, paid for — in the
+  /// document's history, under the version id [uuidV5Input] derives, so
+  /// storing it again stores nothing new. Null when the document is gone, or
+  /// the version could not be stored.
+  Future<TaskDocumentVersionEntry?> keepFirstDraftInHistory({
+    required String documentId,
+    required String markdown,
+    required String uuidV5Input,
+    String? changeEffectKey,
+    String? summary,
+    String? skillId,
+  }) async {
+    final found = await _byDerivedId(uuidV5Input);
+    if (found is TaskDocumentVersionEntry) {
+      return found.isDeleted ? null : found;
+    }
+    final stored = await document(documentId);
+    if (stored == null) return null;
+    final version = TaskDocumentVersionEntry(
+      meta: await _persistence.createMetadata(
+        categoryId: stored.meta.categoryId,
+        private: stored.meta.private,
+        uuidV5Input: uuidV5Input,
+      ),
+      data: TaskDocumentVersionData(
+        documentId: documentId,
+        number: 1,
+        markdown: markdown,
+        author: TaskDocumentAuthor.agent,
+        changeEffectKey: changeEffectKey,
+        summary: summary,
+        skillId: skillId,
+      ),
+    );
+    final created = await _persistence.createDbEntity(
+      version,
+      shouldAddGeolocation: false,
+    );
+    return (created ?? false) ? version : null;
+  }
+
   Future<JournalEntity?> _byDerivedId(String uuidV5Input) async {
     final id = MetadataService.deterministicId(uuidV5Input);
     return (await _db.journalEntityMapForIdsIncludingDeleted([id]))[id];

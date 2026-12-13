@@ -57,6 +57,12 @@ extension TaskAgentChangeHandlers on TaskAgentStrategy {
       return _queueLinkPullRequestProposal(csBuilder, args);
     }
 
+    // propose_document: a title and a request, and a skill the library holds
+    // when one is named.
+    if (toolName == TaskAgentToolNames.proposeDocument) {
+      return _queueProposeDocumentProposal(csBuilder, args);
+    }
+
     // Route create_follow_up_task to the dedicated builder method that
     // injects a placeholder ID and returns it for migrate_checklist_items.
     if (toolName == TaskAgentToolNames.createFollowUpTask) {
@@ -642,6 +648,8 @@ extension TaskAgentChangeHandlers on TaskAgentStrategy {
         'Move to project "${args['projectTitle'] ?? args['projectId'] ?? '?'}"',
       TaskAgentToolNames.createTaskProject =>
         'Create project "${args['title'] ?? '?'}" and move the task into it',
+      TaskAgentToolNames.proposeDocument =>
+        'Write document "${args['newTitle'] ?? ''}"',
       TaskAgentToolNames.linkPullRequest =>
         'Link pull request ${args['owner'] ?? '?'}/${args['repo'] ?? '?'}'
             '#${args['number'] ?? '?'} "${args['title'] ?? ''}"',

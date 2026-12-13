@@ -6668,6 +6668,52 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get documentProposalCaption => 'Document propus';
+
+  @override
+  String get documentProposalChooseModel => 'Alegeți un model';
+
+  @override
+  String get documentProposalChooseSkill => 'Alegeți o abilitate';
+
+  @override
+  String get documentProposalCostNote =>
+      'Generați pornește un apel de scriere cu acest model, care poate costa bani.';
+
+  @override
+  String documentProposalDefaultModel(String model) {
+    return '$model · implicit';
+  }
+
+  @override
+  String get documentProposalDismiss => 'Renunțați';
+
+  @override
+  String get documentProposalFailed =>
+      'Documentul nu a putut fi scris. Verificați abilitatea și modelul, apoi încercați din nou.';
+
+  @override
+  String get documentProposalGenerate => 'Generați';
+
+  @override
+  String get documentProposalOutcomeUnknown =>
+      'Ultima încercare s-a oprit înainte ca textul să fie salvat. O nouă generare poate costa din nou bani.';
+
+  @override
+  String get documentProposalSkillLabel => 'Abilitate de scriere';
+
+  @override
+  String get documentProposalSources =>
+      'Această sarcină cu jurnalul ei, sarcinile legate și cunoștințele categoriei';
+
+  @override
+  String get documentProposalSourcesLabel => 'Surse';
+
+  @override
+  String get documentProposalSourcesWithPullRequests =>
+      'Această sarcină cu jurnalul ei, sarcinile legate, cunoștințele categoriei și pull request-urile ei';
+
+  @override
   String get documentReviewAdded => 'Adăugat în această versiune';
 
   @override

@@ -1,7 +1,8 @@
 part of 'task_agent_strategy.dart';
 
 /// The document tools of [TaskAgentStrategy] (ADR 0167): reading a
-/// document's text, and validating and writing a version of one.
+/// document's text, validating and writing a version of one, and queueing a
+/// proposed document for the user to generate (ADR 0187).
 extension TaskAgentDocumentHandlers on TaskAgentStrategy {
   /// Answers `read_document` with the text of the version the document
   /// shows, as the user's data. A document the task does not hold, or a
@@ -292,19 +293,20 @@ extension TaskAgentDocumentHandlers on TaskAgentStrategy {
       );
     } on DocumentModelUnavailable catch (unavailable) {
       final name = jsonEncode(skill.skill.name);
-      return refuse(switch (unavailable.problem) {
+      final why = switch (unavailable.problem) {
         DocumentModelProblem.noHighEndModel =>
-          "ERROR: the writing skill $name names no model, and this task's "
-              'inference profile has no high-end thinking model to write it '
-              'with. Do not write the document yourself: tell the user, in '
-              'your report, to choose a model for the skill or a high-end '
-              'model in the profile. Nothing was written.',
+          "the writing skill $name names no model, and this task's inference "
+              'profile has no high-end thinking model to write it with',
         DocumentModelProblem.assignedModelUnavailable =>
-          'ERROR: the model the writing skill $name writes with is not '
-              'available on this device. Do not write the document yourself: '
-              'tell the user, in your report, to choose another model for '
-              'the skill in Settings. Nothing was written.',
-      });
+          'the model the writing skill $name writes with is not available on '
+              'this device',
+      };
+      return refuse(
+        'ERROR: $why. Do not write the document yourself: call '
+        '${TaskAgentToolNames.proposeDocument} with the same "skillId", '
+        '"newTitle" and "request", so the user can choose a model and start '
+        'the writing. Nothing was written.',
+      );
     } catch (error, stackTrace) {
       _domainLogger.error(
         LogDomain.agentWorkflow,
@@ -343,5 +345,77 @@ extension TaskAgentDocumentHandlers on TaskAgentStrategy {
         {...canonicalArgs}..remove('markdown'),
       );
     }
+  }
+
+  /// Queues a document for the user to review before a writing skill writes
+  /// it. A named skill must be one the library holds; none leaves the choice
+  /// to the user. The wake's profile is stamped on the proposal, so Generate
+  /// defaults to the model this task's profile names (ADR 0187).
+  Future<String> _queueProposeDocumentProposal(
+    ChangeSetBuilder csBuilder,
+    Map<String, dynamic> args,
+  ) async {
+    const tool = TaskAgentToolNames.proposeDocument;
+    String argument(String key) =>
+        args[key] is String ? (args[key] as String).trim() : '';
+    final newTitle = argument('newTitle');
+    final request = argument('request');
+    final skillId = argument('skillId');
+    if (newTitle.isEmpty || request.isEmpty) {
+      return 'ERROR: $tool requires "newTitle" and "request". No proposal '
+          'was queued.';
+    }
+    final library = documentSkills;
+    if (library == null) {
+      return 'ERROR: $tool is not configured. No proposal was queued.';
+    }
+    if (skillId.isNotEmpty) {
+      final DocumentSkill? skill;
+      try {
+        skill = await library.find(skillId);
+      } catch (error, stackTrace) {
+        _domainLogger.error(
+          LogDomain.agentWorkflow,
+          error,
+          stackTrace: stackTrace,
+          subDomain: 'TaskAgentStrategy',
+          message: 'Failed to read the writing skills',
+        );
+        return 'ERROR: the writing skills could not be read right now. Tell '
+            'the user in your report. No proposal was queued.';
+      }
+      if (skill == null) {
+        return 'ERROR: there is no writing skill `$skillId`. Use an id the '
+            'Documents section lists, or leave "skillId" out for the user to '
+            'choose. No proposal was queued.';
+      }
+    }
+
+    final canonicalArgs = <String, dynamic>{
+      'newTitle': newTitle,
+      'request': request,
+      if (skillId.isNotEmpty) 'skillId': skillId,
+      'profileId': ?profile?.profileId,
+    };
+    final addRedundancy = await csBuilder.addItem(
+      toolName: tool,
+      args: canonicalArgs,
+      humanSummary: TaskAgentChangeHandlers._generateHumanSummary(
+        tool,
+        canonicalArgs,
+      ),
+    );
+    if (addRedundancy != null) {
+      return 'Skipped: $addRedundancy';
+    }
+    _domainLogger.log(
+      LogDomain.agentWorkflow,
+      'Deferred tool $tool to change set '
+      '(${csBuilder.items.length} items total)',
+      subDomain: 'TaskAgentStrategy',
+    );
+    return 'OK — the document is proposed: the user reviews the skill and '
+        'model and starts the writing. Do NOT call $tool again, and do not '
+        'write the document yourself.${_remainingDeferredToolHint(tool)}';
   }
 }

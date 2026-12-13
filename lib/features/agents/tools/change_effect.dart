@@ -28,12 +28,21 @@ import 'package:lotti/logic/services/metadata_service.dart';
 ///   checklist item, a time entry, a project (`ChangeItem.targetBase`,
 ///   ADR 0097): the tool compares it with that entity ([changedIn]).
 ///
+/// - [resumed] marks a dispatch `resumeInterrupted` runs again at start,
+///   not one a user's gesture began: a tool whose effect costs money, such
+///   as a proposed document's writing call, never starts it then (ADR 0187).
+///
 /// The dispatch carries them as reserved arguments. Only
 /// `ChangeSetConfirmationService` writes them ([addTo]), replacing whatever a
 /// proposal's arguments carried under those names, and the dispatcher strips
 /// them before any handler reads the arguments ([takeFrom]).
 class ChangeEffect {
-  const new({required this.key, this.base, this.targetBase});
+  const new({
+    required this.key,
+    this.base,
+    this.targetBase,
+    this.resumed = false,
+  });
 
   /// The reserved argument carrying [key].
   static const keyArg = '_effectKey';
@@ -44,18 +53,29 @@ class ChangeEffect {
   /// The reserved argument carrying [targetBase].
   static const targetBaseArg = '_targetBase';
 
-  static const List<String> _reserved = [keyArg, baseArg, targetBaseArg];
+  /// The reserved argument carrying [resumed].
+  static const resumedArg = '_resumed';
+
+  static const List<String> _reserved = [
+    keyArg,
+    baseArg,
+    targetBaseArg,
+    resumedArg,
+  ];
 
   final String key;
   final Map<String, dynamic>? base;
   final Map<String, dynamic>? targetBase;
+  final bool resumed;
 
   /// [args] carrying this effect, and nothing else under the reserved names.
   Map<String, dynamic> addTo(Map<String, dynamic> args) {
     final withEffect = Map<String, dynamic>.of(args)
       ..remove(baseArg)
       ..remove(targetBaseArg)
+      ..remove(resumedArg)
       ..[keyArg] = key;
+    if (resumed) withEffect[resumedArg] = true;
     if (base case final base?) withEffect[baseArg] = base;
     if (targetBase case final targetBase?) {
       withEffect[targetBaseArg] = targetBase;
@@ -81,6 +101,7 @@ class ChangeEffect {
               key: key,
               base: asMap(args[baseArg]),
               targetBase: asMap(args[targetBaseArg]),
+              resumed: args[resumedArg] == true,
             )
           : null,
       args: Map<String, dynamic>.of(args)

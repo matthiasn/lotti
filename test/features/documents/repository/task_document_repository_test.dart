@@ -201,6 +201,67 @@ void main() {
     );
   });
 
+  group('keepFirstDraftInHistory (ADR 0187)', () {
+    Future<TaskDocumentVersionEntry?> keep(
+      String documentId, {
+      String draft = 'draft-local',
+    }) => repository.keepFirstDraftInHistory(
+      documentId: documentId,
+      markdown: 'Local text.',
+      uuidV5Input: 'change-effect:set:0:task-document-version:$draft',
+      summary: 'Local summary.',
+      skillId: 'skill-prompt-gen',
+    );
+
+    test(
+      "stores a first version beside the shown one, in the document's "
+      'category and privacy, without changing what it shows',
+      () async {
+        final document = await created();
+        final shown = await written(document, 'Peer text.');
+
+        final kept = await keep(document.id);
+
+        expect(kept!.data.number, 1);
+        expect(kept.data.baseVersionId, isNull);
+        expect(kept.data.author, TaskDocumentAuthor.agent);
+        expect(kept.meta.categoryId, 'colony');
+        expect(kept.meta.private, isTrue);
+        final stored = await repository.document(document.id);
+        expect(stored!.data.current!.id, shown.id);
+        expect(await repository.versions(document.id), hasLength(2));
+        expect((await keep(document.id))!.id, kept.id);
+      },
+    );
+
+    test('stores nothing for a document that is gone', () async {
+      expect(await keep('no-such-document'), isNull);
+    });
+
+    test('does not bring back a kept draft deleted since', () async {
+      final document = await created();
+      await written(document, 'Peer text.');
+      final kept = await keep(document.id);
+      await repository.delete(document.id);
+
+      expect(await keep(document.id), isNull);
+      expect(kept, isNotNull);
+    });
+
+    test('says whether the document a derived id names was deleted', () async {
+      const input = 'change-effect:set:0:task-document';
+      expect(await repository.derivedDocumentDeleted(input), isFalse);
+      final document = await repository.create(
+        taskId: taskId,
+        title: 'Brief',
+        uuidV5Input: input,
+      );
+      expect(await repository.derivedDocumentDeleted(input), isFalse);
+      await repository.delete(document!.id);
+      expect(await repository.derivedDocumentDeleted(input), isTrue);
+    });
+  });
+
   group('forTask', () {
     test(
       "lists the task's live documents oldest first, and nothing else it "

@@ -3621,6 +3621,134 @@ void main() {
         });
       });
 
+      group('propose_document', () {
+        late MockDocumentSkillLibrary library;
+        final coding = DocumentSkill(
+          skill: findBuiltInSkill(skillPromptGenId)!,
+        );
+        final profile = ResolvedProfile(
+          thinkingModelId: 'models/thinking',
+          thinkingProvider: testInferenceProvider(),
+          profileId: 'profile-penguin',
+        );
+
+        setUp(() {
+          library = MockDocumentSkillLibrary();
+          when(() => library.find(any())).thenAnswer((_) async => null);
+          when(
+            () => library.find(skillPromptGenId),
+          ).thenAnswer((_) async => coding);
+        });
+
+        Future<ChangeSetBuilder> propose(
+          Map<String, dynamic> args, {
+          bool withLibrary = true,
+        }) async {
+          final bench = _createStrategy(
+            executor: mockExecutor,
+            syncService: mockSyncService,
+            documentSkills: withLibrary ? library : null,
+            profile: profile,
+          );
+          await bench.strategy.processToolCalls(
+            toolCalls: [call('propose_document', args)],
+            manager: mockManager,
+          );
+          return bench.builder;
+        }
+
+        test(
+          "queues the proposal with the skill guess and the wake's profile, "
+          'writing nothing and running no call',
+          () async {
+            final builder = await propose({
+              'skillId': ' $skillPromptGenId ',
+              'newTitle': ' Sync fix prompt ',
+              'request': ' Describe the sync stall. ',
+            });
+
+            final item = builder.items.single;
+            expect(item.toolName, 'propose_document');
+            expect(item.args, {
+              'newTitle': 'Sync fix prompt',
+              'request': 'Describe the sync stall.',
+              'skillId': skillPromptGenId,
+              'profileId': 'profile-penguin',
+            });
+            expect(item.humanSummary, 'Write document "Sync fix prompt"');
+            expect(responseTo('call-1'), contains('the document is proposed'));
+            verifyNever(
+              () => mockExecutor.execute(
+                toolName: any(named: 'toolName'),
+                args: any(named: 'args'),
+                targetEntityId: any(named: 'targetEntityId'),
+                resolveCategoryId: any(named: 'resolveCategoryId'),
+                executeHandler: any(named: 'executeHandler'),
+                readVectorClock: any(named: 'readVectorClock'),
+              ),
+            );
+          },
+        );
+
+        test('without a skill leaves the choice to the user', () async {
+          final builder = await propose({
+            'newTitle': 'Notes',
+            'request': 'Notes from the huddle.',
+          });
+
+          expect(builder.items.single.args.containsKey('skillId'), isFalse);
+        });
+
+        for (final (name, args, withLibrary, refusal) in [
+          (
+            'no title',
+            {'request': 'Notes.'},
+            true,
+            'requires "newTitle" and "request"',
+          ),
+          (
+            'a skill the library does not hold',
+            {'skillId': 'made-up', 'newTitle': 'N', 'request': 'R'},
+            true,
+            'there is no writing skill `made-up`',
+          ),
+          (
+            'no skill library',
+            {'newTitle': 'N', 'request': 'R'},
+            false,
+            'is not configured',
+          ),
+        ]) {
+          test('refuses $name and queues nothing', () async {
+            final builder = await propose(args, withLibrary: withLibrary);
+
+            expect(builder.items, isEmpty);
+            expect(responseTo('call-1'), contains(refusal));
+          });
+        }
+
+        test(
+          'refuses, logged, when the skills cannot be read, queueing nothing',
+          () async {
+            when(
+              () => library.find(skillPromptGenId),
+            ).thenThrow(StateError('db closed'));
+
+            final builder = await propose({
+              'skillId': skillPromptGenId,
+              'newTitle': 'N',
+              'request': 'R',
+            });
+
+            expect(builder.items, isEmpty);
+            expect(
+              responseTo('call-1'),
+              contains('could not be read right now'),
+            );
+          },
+        );
+      });
+
       group('write_document_with_skill', () {
         late MockSkillInferenceRunner runner;
         late MockDocumentSkillLibrary library;
@@ -3801,15 +3929,15 @@ void main() {
         ).thenThrow(DocumentModelUnavailable(problem));
 
         test(
-          'when no model can write the skill, writes nothing and tells the '
-          'agent which choice the user has to make, without logging an error',
+          'when no model can write the skill, writes nothing and sends the '
+          'agent to propose the document instead, without logging an error',
           () async {
             final logger = MockDomainLogger();
             for (final (problem, choice) in [
-              (DocumentModelProblem.noHighEndModel, 'high-end model'),
+              (DocumentModelProblem.noHighEndModel, 'high-end thinking model'),
               (
                 DocumentModelProblem.assignedModelUnavailable,
-                'another model for the skill',
+                'not available on this device',
               ),
             ]) {
               unavailable(problem);
@@ -3821,6 +3949,7 @@ void main() {
               expect(response, contains(choice));
               expect(response, contains('"Penguin coding prompt"'));
               expect(response, contains('Do not write the document yourself'));
+              expect(response, contains('call propose_document'));
             }
             expect(written, isEmpty);
             verifyNever(

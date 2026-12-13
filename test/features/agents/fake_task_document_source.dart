@@ -13,6 +13,7 @@ typedef TaskDocumentApplyCall = ({
   String? changeEffectKey,
   String? summary,
   String? skillId,
+  bool firstDraft,
 });
 
 /// A [TaskDocumentSource] that answers what a test sets and records what
@@ -72,6 +73,7 @@ class FakeTaskDocumentSource implements TaskDocumentSource {
     String? changeEffectKey,
     String? summary,
     String? skillId,
+    bool firstDraft = false,
   }) async {
     applied.add((
       taskId: taskId,
@@ -85,6 +87,7 @@ class FakeTaskDocumentSource implements TaskDocumentSource {
       changeEffectKey: changeEffectKey,
       summary: summary,
       skillId: skillId,
+      firstDraft: firstDraft,
     ));
     return applyOutcome;
   }

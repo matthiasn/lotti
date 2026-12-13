@@ -9,6 +9,7 @@ import 'package:lotti/features/agents/service/change_set_confirmation_service.da
 import 'package:lotti/features/agents/service/change_set_notification_service.dart';
 import 'package:lotti/features/agents/service/project_proposal_service.dart';
 import 'package:lotti/features/agents/service/project_recommendation_service.dart';
+import 'package:lotti/features/agents/service/proposed_document_drafts.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/event_agent_providers.dart';
 import 'package:lotti/features/agents/state/project_agent_providers.dart';
@@ -344,7 +345,27 @@ TaskToolDispatcher taskToolDispatcher(Ref ref) => TaskToolDispatcher(
   syncService: ref.watch(agentSyncServiceProvider),
   pullRequestLinks: ref.watch(pullRequestLinkSourceProvider),
   taskDocuments: ref.watch(taskDocumentSourceProvider),
+  documentGenerator: ref.watch(taskDocumentGeneratorProvider),
+  proposedDocumentDrafts: ref.watch(proposedDocumentDraftsProvider),
 );
+
+/// The device-local drafts of proposed documents between their writing
+/// call and their storage (ADR 0187).
+final proposedDocumentDraftsProvider = Provider<ProposedDocumentDrafts>(
+  (ref) => ProposedDocumentDrafts(settingsDb: ref.watch(settingsDbProvider)),
+  name: 'proposedDocumentDraftsProvider',
+);
+
+/// Whether the writing call of the proposed document whose effect is
+/// `effectKey` was interrupted with no text saved — its card then warns
+/// that generating again may cost money again.
+final FutureProviderFamily<bool, String>
+proposedDocumentOutcomeUnknownProvider = FutureProvider.autoDispose
+    .family<bool, String>(
+      (ref, effectKey) =>
+          ref.watch(proposedDocumentDraftsProvider).outcomeUnknown(effectKey),
+      name: 'proposedDocumentOutcomeUnknownProvider',
+    );
 
 /// Project-scoped confirmation service for confirmed project-agent proposals.
 final projectChangeSetConfirmationServiceProvider =

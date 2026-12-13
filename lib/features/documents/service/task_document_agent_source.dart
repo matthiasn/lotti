@@ -52,6 +52,7 @@ class TaskDocumentAgentSource implements TaskDocumentSource {
     String? changeEffectKey,
     String? summary,
     String? skillId,
+    bool firstDraft = false,
   }) async {
     final String targetId;
     var base = baseVersionId;
@@ -64,6 +65,13 @@ class TaskDocumentAgentSource implements TaskDocumentSource {
       }
       targetId = documentId;
     } else if (newTitle != null && newTitle.trim().isNotEmpty) {
+      if (firstDraft &&
+          await _repository.derivedDocumentDeleted(documentUuidV5Input)) {
+        return const TaskDocumentApplyRefused(
+          reason: 'the document was deleted',
+          permanent: true,
+        );
+      }
       final created = await _repository.create(
         taskId: taskId,
         title: newTitle.trim(),
@@ -79,7 +87,9 @@ class TaskDocumentAgentSource implements TaskDocumentSource {
       // A new document is written over what it shows now: nothing, or — on a
       // second application — the version the first one wrote, which the
       // repository recognises by its derived id.
-      base = created.data.current?.id;
+      // A proposed document's first draft is written over nothing: what it
+      // shows now is another device's draft, never one to build on.
+      base = firstDraft ? null : created.data.current?.id;
     } else {
       return const TaskDocumentApplyRefused(
         reason: 'the write names neither a document nor a new title',
@@ -98,6 +108,22 @@ class TaskDocumentAgentSource implements TaskDocumentSource {
       skillId: skillId,
       uuidV5Input: versionUuidV5Input,
     );
+    if (firstDraft && result.status == TaskDocumentWriteStatus.stale) {
+      final kept = await _repository.keepFirstDraftInHistory(
+        documentId: targetId,
+        markdown: markdown,
+        uuidV5Input: versionUuidV5Input,
+        changeEffectKey: changeEffectKey,
+        summary: summary,
+        skillId: skillId,
+      );
+      return kept == null
+          ? const TaskDocumentApplyRefused(
+              reason: 'the version could not be stored',
+              permanent: false,
+            )
+          : TaskDocumentApplied(documentId: targetId, versionId: kept.id);
+    }
     return switch (result.status) {
       TaskDocumentWriteStatus.written => TaskDocumentApplied(
         documentId: targetId,

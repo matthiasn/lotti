@@ -106,4 +106,40 @@ const taskDocumentTools = <AgentToolDefinition>[
       'additionalProperties': false,
     },
   ),
+  AgentToolDefinition(
+    name: TaskAgentToolNames.proposeDocument,
+    description:
+        'Propose a new document for the user to review before it is written, '
+        'when the user asked for a document a writing skill may fit but it '
+        'is unclear which, or when ${TaskAgentToolNames.writeDocumentWithSkill} '
+        'refused because no model is available for the skill. The user sees '
+        'the skill, the model and the sources, can change them, and starts '
+        'the writing themselves; nothing is written or charged until then. '
+        'Do not write the document yourself.',
+    parameters: {
+      'type': 'object',
+      'properties': {
+        'skillId': {
+          'type': 'string',
+          'description':
+              'Your best guess at the writing skill, exactly as the '
+              'Documents section lists it. Leave it out when you cannot '
+              'tell; the user then chooses.',
+        },
+        'newTitle': {
+          'type': 'string',
+          'description': 'The title of the new document, in the task language.',
+        },
+        'request': {
+          'type': 'string',
+          'description':
+              'What the user asked the document to cover, in their words '
+              'where you can: its purpose, audience and anything they said '
+              'it must include.',
+        },
+      },
+      'required': ['newTitle', 'request'],
+      'additionalProperties': false,
+    },
+  ),
 ];

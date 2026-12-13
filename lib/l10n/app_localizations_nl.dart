@@ -6565,6 +6565,52 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get documentProposalCaption => 'Voorgesteld document';
+
+  @override
+  String get documentProposalChooseModel => 'Kies een model';
+
+  @override
+  String get documentProposalChooseSkill => 'Kies een vaardigheid';
+
+  @override
+  String get documentProposalCostNote =>
+      'Genereren doet één schrijfaanroep met dit model, die geld kan kosten.';
+
+  @override
+  String documentProposalDefaultModel(String model) {
+    return '$model · standaard';
+  }
+
+  @override
+  String get documentProposalDismiss => 'Negeren';
+
+  @override
+  String get documentProposalFailed =>
+      'Het document kon niet worden geschreven. Controleer de vaardigheid en het model en probeer het opnieuw.';
+
+  @override
+  String get documentProposalGenerate => 'Genereren';
+
+  @override
+  String get documentProposalOutcomeUnknown =>
+      'De laatste poging stopte voordat de tekst was opgeslagen. Opnieuw genereren kan opnieuw geld kosten.';
+
+  @override
+  String get documentProposalSkillLabel => 'Schrijfvaardigheid';
+
+  @override
+  String get documentProposalSources =>
+      'Deze taak met zijn logboek, de gekoppelde taken en de kennis van de categorie';
+
+  @override
+  String get documentProposalSourcesLabel => 'Bronnen';
+
+  @override
+  String get documentProposalSourcesWithPullRequests =>
+      'Deze taak met zijn logboek, de gekoppelde taken, de kennis van de categorie en zijn pull requests';
+
+  @override
   String get documentReviewAdded => 'Toegevoegd in deze versie';
 
   @override

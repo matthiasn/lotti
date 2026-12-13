@@ -156,3 +156,9 @@ AiConfigSkill _documentSkill({
       'Write the document the request asks for, from the request and the '
       'full task context.',
 );
+
+/// Whether [model] can write a document: text in, text out. The models a
+/// writing skill, or a proposed document, may be written with.
+bool writesDocuments(AiConfigModel model) =>
+    model.inputModalities.contains(Modality.text) &&
+    model.outputModalities.contains(Modality.text);

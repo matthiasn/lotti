@@ -110,7 +110,9 @@ class QueryTaskActionPlanner {
             (AgentToolRegistry.deferredTools.contains(tool.name) &&
                 tool.name != TaskAgentToolNames.setTaskProject &&
                 tool.name != TaskAgentToolNames.createTaskProject &&
-                tool.name != TaskAgentToolNames.linkPullRequest),
+                tool.name != TaskAgentToolNames.linkPullRequest &&
+                // A proposed document has its review card on the task only.
+                tool.name != TaskAgentToolNames.proposeDocument),
       )
       .toList(growable: false);
 

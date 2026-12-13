@@ -6581,6 +6581,52 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get documentProposalCaption => 'Vorgeschlagenes Dokument';
+
+  @override
+  String get documentProposalChooseModel => 'Wähle ein Modell';
+
+  @override
+  String get documentProposalChooseSkill => 'Wähle einen Skill';
+
+  @override
+  String get documentProposalCostNote =>
+      'Erstellen startet einen Schreibaufruf mit diesem Modell, der Geld kosten kann.';
+
+  @override
+  String documentProposalDefaultModel(String model) {
+    return '$model · Standard';
+  }
+
+  @override
+  String get documentProposalDismiss => 'Verwerfen';
+
+  @override
+  String get documentProposalFailed =>
+      'Das Dokument konnte nicht geschrieben werden. Prüfe Skill und Modell und versuche es noch einmal.';
+
+  @override
+  String get documentProposalGenerate => 'Erstellen';
+
+  @override
+  String get documentProposalOutcomeUnknown =>
+      'Der letzte Versuch brach ab, bevor sein Text gespeichert war. Erneutes Erstellen kann erneut Geld kosten.';
+
+  @override
+  String get documentProposalSkillLabel => 'Schreib-Skill';
+
+  @override
+  String get documentProposalSources =>
+      'Diese Aufgabe mit ihrem Verlauf, den verknüpften Aufgaben und dem Wissen der Kategorie';
+
+  @override
+  String get documentProposalSourcesLabel => 'Quellen';
+
+  @override
+  String get documentProposalSourcesWithPullRequests =>
+      'Diese Aufgabe mit ihrem Verlauf, den verknüpften Aufgaben, dem Wissen der Kategorie und ihren Pull Requests';
+
+  @override
   String get documentReviewAdded => 'In dieser Version hinzugefügt';
 
   @override

@@ -6640,6 +6640,52 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get documentProposalCaption => 'Navržený dokument';
+
+  @override
+  String get documentProposalChooseModel => 'Vyber model';
+
+  @override
+  String get documentProposalChooseSkill => 'Vyber dovednost';
+
+  @override
+  String get documentProposalCostNote =>
+      'Vytvořit spustí jedno volání psaní s tímto modelem, které může stát peníze.';
+
+  @override
+  String documentProposalDefaultModel(String model) {
+    return '$model · výchozí';
+  }
+
+  @override
+  String get documentProposalDismiss => 'Zahodit';
+
+  @override
+  String get documentProposalFailed =>
+      'Dokument se nepodařilo napsat. Zkontroluj dovednost a model a zkus to znovu.';
+
+  @override
+  String get documentProposalGenerate => 'Vytvořit';
+
+  @override
+  String get documentProposalOutcomeUnknown =>
+      'Poslední pokus skončil dřív, než se jeho text uložil. Nové vytvoření může znovu stát peníze.';
+
+  @override
+  String get documentProposalSkillLabel => 'Dovednost psaní';
+
+  @override
+  String get documentProposalSources =>
+      'Tento úkol s jeho záznamem, propojenými úkoly a znalostmi kategorie';
+
+  @override
+  String get documentProposalSourcesLabel => 'Zdroje';
+
+  @override
+  String get documentProposalSourcesWithPullRequests =>
+      'Tento úkol s jeho záznamem, propojenými úkoly, znalostmi kategorie a jeho pull requesty';
+
+  @override
   String get documentReviewAdded => 'Přidáno v této verzi';
 
   @override

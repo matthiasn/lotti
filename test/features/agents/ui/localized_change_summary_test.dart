@@ -468,6 +468,18 @@ void main() {
       );
     });
 
+    test('names a proposed document by its title, as a new one', () {
+      const args = {'newTitle': 'Roll-call notes', 'request': 'Sum it up.'};
+      expect(
+        summary(TaskAgentToolNames.proposeDocument, args),
+        'Create document "Roll-call notes"',
+      );
+      expect(
+        summary(TaskAgentToolNames.proposeDocument, args, messages: de),
+        'Dokument „Roll-call notes“ anlegen',
+      );
+    });
+
     test('names a revised document by the title the proposal recorded', () {
       const args = {'documentId': 'doc-1', 'title': 'Launch brief'};
       expect(

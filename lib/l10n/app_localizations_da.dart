@@ -6540,6 +6540,52 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String get documentProposalCaption => 'Foreslået dokument';
+
+  @override
+  String get documentProposalChooseModel => 'Vælg en model';
+
+  @override
+  String get documentProposalChooseSkill => 'Vælg en færdighed';
+
+  @override
+  String get documentProposalCostNote =>
+      'Generér kører ét skrivekald med denne model, som kan koste penge.';
+
+  @override
+  String documentProposalDefaultModel(String model) {
+    return '$model · standard';
+  }
+
+  @override
+  String get documentProposalDismiss => 'Afvis';
+
+  @override
+  String get documentProposalFailed =>
+      'Dokumentet kunne ikke skrives. Tjek færdigheden og modellen, og prøv igen.';
+
+  @override
+  String get documentProposalGenerate => 'Generér';
+
+  @override
+  String get documentProposalOutcomeUnknown =>
+      'Det sidste forsøg stoppede, før teksten blev gemt. At generere igen kan koste penge igen.';
+
+  @override
+  String get documentProposalSkillLabel => 'Skrivefærdighed';
+
+  @override
+  String get documentProposalSources =>
+      'Denne opgave med dens log, de linkede opgaver og kategoriens viden';
+
+  @override
+  String get documentProposalSourcesLabel => 'Kilder';
+
+  @override
+  String get documentProposalSourcesWithPullRequests =>
+      'Denne opgave med dens log, de linkede opgaver, kategoriens viden og dens pull requests';
+
+  @override
   String get documentReviewAdded => 'Tilføjet i denne version';
 
   @override

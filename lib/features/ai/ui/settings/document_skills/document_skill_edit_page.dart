@@ -1,5 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/features/ai/skills/document_skills.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/ai/ui/inference_profile_slot_field.dart';
 import 'package:lotti/features/ai/ui/settings/document_skills/document_skill_labels.dart';
@@ -229,7 +229,7 @@ class _DocumentSkillFormState extends ConsumerState<_DocumentSkillForm> {
                   label: messages.documentSkillModelLabel,
                   modelId: _modelId,
                   hintText: messages.documentSkillProfileModelBadge,
-                  filter: _writes,
+                  filter: writesDocuments,
                   onModelSelected: (id) => setState(() => _modelId = id),
                 ),
                 gap,
@@ -256,11 +256,6 @@ class _DocumentSkillFormState extends ConsumerState<_DocumentSkillForm> {
       ),
     );
   }
-
-  /// A model a document can be written with: text in, text out.
-  static bool _writes(AiConfigModel model) =>
-      model.inputModalities.contains(Modality.text) &&
-      model.outputModalities.contains(Modality.text);
 }
 
 class _BackButton extends StatelessWidget {

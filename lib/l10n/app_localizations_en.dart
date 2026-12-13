@@ -6514,6 +6514,52 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get documentProposalCaption => 'Proposed document';
+
+  @override
+  String get documentProposalChooseModel => 'Choose a model';
+
+  @override
+  String get documentProposalChooseSkill => 'Choose a skill';
+
+  @override
+  String get documentProposalCostNote =>
+      'Generate runs one writing call with this model, which may cost money.';
+
+  @override
+  String documentProposalDefaultModel(String model) {
+    return '$model · default';
+  }
+
+  @override
+  String get documentProposalDismiss => 'Dismiss';
+
+  @override
+  String get documentProposalFailed =>
+      'The document could not be written. Check the skill and the model, then try again.';
+
+  @override
+  String get documentProposalGenerate => 'Generate';
+
+  @override
+  String get documentProposalOutcomeUnknown =>
+      'The last attempt stopped before its text was saved. Generating again may cost money again.';
+
+  @override
+  String get documentProposalSkillLabel => 'Writing skill';
+
+  @override
+  String get documentProposalSources =>
+      'This task with its log, its linked tasks and the category\'s knowledge';
+
+  @override
+  String get documentProposalSourcesLabel => 'Sources';
+
+  @override
+  String get documentProposalSourcesWithPullRequests =>
+      'This task with its log, its linked tasks, the category\'s knowledge and its pull requests';
+
+  @override
   String get documentReviewAdded => 'Added in this version';
 
   @override
