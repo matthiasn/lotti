@@ -83,7 +83,7 @@ void main() {
   testWidgets('shows the one thing and opens its task', (tester) async {
     String? opened;
     beamToNamedOverride = (path) => opened = path;
-    await pump(tester, (item: _item, task: _task()));
+    await pump(tester, (item: _item, task: _task(), hidden: false));
     final messages = tester.element(find.byType(DayFocusCard)).messages;
 
     expect(find.text(messages.dailyOsNextAgendaFocus), findsOneWidget);
@@ -96,7 +96,7 @@ void main() {
   });
 
   testWidgets('a done one thing wears the check and says so', (tester) async {
-    await pump(tester, (item: _item, task: _task(done: true)));
+    await pump(tester, (item: _item, task: _task(done: true), hidden: false));
     final messages = tester.element(find.byType(DayFocusCard)).messages;
 
     expect(
@@ -113,14 +113,14 @@ void main() {
     String? opened;
     beamToNamedOverride = (path) => opened = path;
     const item = EveningPlanItem(id: 'i', title: 'Feed the penguins');
-    await pump(tester, (item: item, task: null));
+    await pump(tester, (item: item, task: null, hidden: false));
 
     await tester.tap(find.text('Feed the penguins'));
     expect(opened, isNull);
   });
 
   testWidgets('the close button clears it', (tester) async {
-    await pump(tester, (item: _item, task: _task()));
+    await pump(tester, (item: _item, task: _task(), hidden: false));
 
     await tester.tap(find.byKey(const ValueKey('daily_os_agenda_focus_clear')));
     await tester.pump();
@@ -155,6 +155,15 @@ void main() {
     verifyNever(() => sync.upsertEntity(any()));
   });
 
+  testWidgets('a hidden one thing shows nothing and offers no pick', (
+    tester,
+  ) async {
+    await pump(tester, (item: _item, task: _task(), hidden: true));
+
+    expect(find.byKey(const ValueKey('daily_os_agenda_focus')), findsNothing);
+    expect(find.text('Ship the sardine cargo'), findsNothing);
+  });
+
   testWidgets('a day gone by without one shows nothing', (tester) async {
     await pump(tester, null, now: DateTime(2026, 6, 9, 8));
 
@@ -164,7 +173,7 @@ void main() {
   testWidgets('a day gone by still shows the one it had', (tester) async {
     await pump(
       tester,
-      (item: _item, task: _task()),
+      (item: _item, task: _task(), hidden: false),
       now: DateTime(2026, 6, 9, 8),
     );
 

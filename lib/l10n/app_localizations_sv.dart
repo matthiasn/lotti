@@ -5165,8 +5165,8 @@ class AppLocalizationsSv extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: '$done av $total förfallna uppgifter klara.',
-      one: '$done av 1 förfallen uppgift klar.',
+      other: '$done av $total uppgifter med förfallodag klara.',
+      one: '$done av 1 uppgift med förfallodag klar.',
     );
     return '$_temp0';
   }

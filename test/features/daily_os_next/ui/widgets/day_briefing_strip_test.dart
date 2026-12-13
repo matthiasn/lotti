@@ -183,6 +183,7 @@ void main() {
             dayTallyProvider.overrideWith(
               (ref, date) => (
                 focusTitle: 'Ship the sardine cargo',
+                focusTaskId: 'task-sardine',
                 focusDone: false,
                 dueDone: 1,
                 dueTotal: 2,

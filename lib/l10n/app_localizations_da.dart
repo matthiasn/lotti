@@ -5150,8 +5150,8 @@ class AppLocalizationsDa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       total,
       locale: localeName,
-      other: '$done af $total forfaldne opgaver færdige.',
-      one: '$done af 1 forfalden opgave færdig.',
+      other: '$done af $total opgaver med forfaldsdato færdige.',
+      one: '$done af 1 opgave med forfaldsdato færdig.',
     );
     return '$_temp0';
   }

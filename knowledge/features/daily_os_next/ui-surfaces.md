@@ -549,7 +549,11 @@ keyed by item id.
   reads it as the must-do (first item) of the day's `evening_plan:<dayId>`
   register — the type the retired evening planning wrote, already synced and
   merged — with its task as it stands now; it reloads on the planner's id
-  (local writes announce it, synced ones carry it) and on task changes. Set,
+  (local writes announce it, synced ones carry it), on task changes, on the
+  private toggle and on lockdown. It is `hidden` while its task is private
+  and private entries are hidden, or while a lockdown does not allow its
+  category; a hidden one thing shows no card (and no pick that would replace
+  it) and stays out of the readout. Set,
   the row is the task's category dot (a success check once the task is done,
   with "Done" under it), its live title, a tap that opens it and a close
   glyph in the chevron's slot that clears it. Unset, today and the days
@@ -753,7 +757,8 @@ outline — inset as the rows below it are.
   ([day_tally_provider.dart](../../../lib/features/daily_os_next/state/day_tally_provider.dart)),
   built from the same three providers the agenda shows: the sentence leads
   with the one thing (or that it is done), says "the one thing" when the next
-  block is it rather than naming it twice, and ends with the due tasks done
+  block is linked to the same task (by id, never by title) rather than
+  naming it twice, and ends with the due tasks done
   and the goals met, each left out when the day has none. A tap after another block has become next reads
   that block's live title then (`readLiveTaskTitle`), rather than the one
   watched at the last build. The strip sets a timer for the next block's start

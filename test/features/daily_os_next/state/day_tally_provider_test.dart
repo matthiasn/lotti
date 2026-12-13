@@ -69,13 +69,26 @@ void main() {
 
   test("names the one thing by its task's live title, done or not", () async {
     const item = EveningPlanItem(id: 'i', title: 'Old name', taskId: 'c');
-    final done = await tally(focus: (item: item, task: _task('c', done: true)));
+    final done = await tally(
+      focus: (item: item, task: _task('c', done: true), hidden: false),
+    );
     expect(done.focusTitle, 'Task c');
     expect(done.focusDone, isTrue);
 
-    final gone = await tally(focus: (item: item, task: null));
+    final gone = await tally(focus: (item: item, task: null, hidden: false));
     expect(gone.focusTitle, 'Old name');
     expect(gone.focusDone, isFalse);
+    expect(gone.focusTaskId, 'c');
+  });
+
+  test('a hidden one thing is left out of the readout', () async {
+    const item = EveningPlanItem(id: 'i', title: 'Secret', taskId: 'c');
+    final hidden = await tally(
+      focus: (item: item, task: _task('c'), hidden: true),
+    );
+
+    expect(hidden.focusTitle, isNull);
+    expect(hidden.focusTaskId, isNull);
   });
 
   test('a part still loading counts as empty', () async {

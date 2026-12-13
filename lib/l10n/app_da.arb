@@ -2439,7 +2439,7 @@
       }
     }
   },
-  "dailyOsNextBriefingDueTasks": "{total, plural, =1{{done} af 1 forfalden opgave færdig.} other{{done} af {total} forfaldne opgaver færdige.}}",
+  "dailyOsNextBriefingDueTasks": "{total, plural, =1{{done} af 1 opgave med forfaldsdato færdig.} other{{done} af {total} opgaver med forfaldsdato færdige.}}",
   "dailyOsNextBriefingFocus": "Den ene ting: {title}.",
   "dailyOsNextBriefingFocusDone": "Den ene ting er færdig: {title}.",
   "dailyOsNextBriefingFree": "Du har stadig {duration} fri i din dag.",

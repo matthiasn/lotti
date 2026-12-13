@@ -223,7 +223,9 @@ String composeDayHeadline(
       messages.dailyOsNextBriefingBlockCount(briefing.blockCount),
       if (next != null)
         // The one thing is already named above: say it is next, once.
-        if ((nextTitle ?? next.title) == tally?.focusTitle)
+        if (next.taskId != null &&
+            tally?.focusTitle != null &&
+            next.taskId == tally?.focusTaskId)
           messages.dailyOsNextBriefingNextFocus(clockLabel(next.start))
         else
           _withoutDoubledStop(

@@ -16,7 +16,8 @@ import 'package:material_ui/material_ui.dart';
 /// on [date]. Set, it shows the task with its category dot, a check once it
 /// is done, opens the task on a tap and clears with its close button. Unset,
 /// today and the days ahead offer to pick it; a day gone by without one
-/// shows nothing.
+/// shows nothing. A hidden one thing (private, or outside a lockdown) shows
+/// nothing either, and offers no pick that would replace it.
 ///
 /// Renders nothing while it first loads, and keeps the shown row through a
 /// reload.
@@ -31,6 +32,7 @@ class DayFocusCard extends ConsumerWidget {
     final focus = ref.watch(dayFocusProvider(date));
     if (!focus.hasValue) return const SizedBox.shrink();
     final value = focus.value;
+    if (value?.hidden ?? false) return const SizedBox.shrink();
     final now = clock.now();
     final past = date.isBefore(DateTime(now.year, now.month, now.day));
     if (value == null && past) return const SizedBox.shrink();

@@ -9,29 +9,37 @@ import 'package:lotti/database/agents/agent_repository.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/daily_os_next/agents/domain/day_agent_slots.dart';
+import 'package:lotti/features/lockdown/state/lockdown_controller.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/db_notification.dart';
 
-/// The day's one thing: the task that must happen on it, and that task as
-/// it stands now (null when it no longer resolves).
-typedef DayFocus = ({EveningPlanItem item, Task? task});
+/// The day's one thing: the task that must happen on it, that task as it
+/// stands now (null when it no longer resolves), and whether it must stay
+/// out of sight: a private task while private entries are hidden, or one
+/// outside the categories a lockdown allows.
+typedef DayFocus = ({EveningPlanItem item, Task? task, bool hidden});
 
 /// The one thing for the local day `date`, or null when none is set.
 ///
 /// It is the must-do of the day's plan register `evening_plan:<dayId>` (the
 /// first of its items), so a must-do the evening planning set for a day
 /// reads the same way. Reloads when the planner's register changes, here or
-/// through sync, and when a task changes, since the task's title and status
-/// show with it.
+/// through sync, when a task changes, since the task's title and status
+/// show with it, and when the private toggle or the lockdown changes, which
+/// decide whether it is `hidden`.
 final FutureProviderFamily<DayFocus?, DateTime> dayFocusProvider =
     FutureProvider.autoDispose.family<DayFocus?, DateTime>((ref, date) async {
       ref.watch(agentUpdateStreamProvider(dailyOsPlannerAgentId));
+      final lockdown = ref.watch(lockdownControllerProvider);
       final sub = ref.read(updateNotificationsProvider).updateStream.listen((
         affectedIds,
       ) {
-        if (affectedIds.contains(taskNotification)) ref.invalidateSelf();
+        if (affectedIds.contains(taskNotification) ||
+            affectedIds.contains(privateToggleNotification)) {
+          ref.invalidateSelf();
+        }
       });
       ref.onDispose(sub.cancel);
 
@@ -41,11 +49,14 @@ final FutureProviderFamily<DayFocus?, DateTime> dayFocusProvider =
       if (stored is! EveningPlanEntity || stored.deletedAt != null) return null;
       final item = stored.data.mustDo;
       if (item == null) return null;
+      final db = ref.read(journalDbProvider);
       final taskId = item.taskId;
-      final task = taskId == null
-          ? null
-          : await ref.read(journalDbProvider).journalEntityById(taskId);
-      return (item: item, task: task is Task ? task : null);
+      final entity = taskId == null ? null : await db.journalEntityById(taskId);
+      final task = entity is Task ? entity : null;
+      final hidden =
+          (task?.meta.private == true && !await db.getConfigFlag('private')) ||
+          !lockdown.allows(task?.meta.categoryId);
+      return (item: item, task: task, hidden: hidden);
     });
 
 /// Makes [task] the one thing of the local day [date], or with null clears

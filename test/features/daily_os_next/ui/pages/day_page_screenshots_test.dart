@@ -1057,6 +1057,7 @@ Future<void> _pumpDayPage(
                   taskId: task.meta.id,
                 ),
                 task: task,
+                hidden: false,
               ),
               _ => null,
             },

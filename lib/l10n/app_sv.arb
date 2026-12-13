@@ -2439,7 +2439,7 @@
       }
     }
   },
-  "dailyOsNextBriefingDueTasks": "{total, plural, =1{{done} av 1 förfallen uppgift klar.} other{{done} av {total} förfallna uppgifter klara.}}",
+  "dailyOsNextBriefingDueTasks": "{total, plural, =1{{done} av 1 uppgift med förfallodag klar.} other{{done} av {total} uppgifter med förfallodag klara.}}",
   "dailyOsNextBriefingFocus": "Den enda saken: {title}.",
   "dailyOsNextBriefingFocusDone": "Den enda saken är klar: {title}.",
   "dailyOsNextBriefingFree": "Du har fortfarande {duration} ledigt under din dag.",

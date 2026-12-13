@@ -6,10 +6,11 @@ import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 
 /// Where one day stands, for its readout: its one thing (null when none is
-/// set) and whether that is done, and how many of its due tasks and goals
-/// are done.
+/// set, or when it is hidden), its task's id and whether that is done, and
+/// how many of its due tasks and goals are done.
 typedef DayTally = ({
   String? focusTitle,
+  String? focusTaskId,
   bool focusDone,
   int dueDone,
   int dueTotal,
@@ -22,7 +23,8 @@ typedef DayTally = ({
 /// agenda never disagree. A part still loading counts as empty.
 final ProviderFamily<DayTally, DateTime> dayTallyProvider = Provider.autoDispose
     .family<DayTally, DateTime>((ref, date) {
-      final focus = ref.watch(dayFocusProvider(date)).value;
+      final watched = ref.watch(dayFocusProvider(date)).value;
+      final focus = (watched?.hidden ?? true) ? null : watched;
       final due = ref.watch(dayDueTasksProvider(date)).value;
       final goals = ref.watch(dayGoalsProvider(date)).value;
       final dueDone = due?.done.length ?? 0;
@@ -31,6 +33,7 @@ final ProviderFamily<DayTally, DateTime> dayTallyProvider = Provider.autoDispose
         focusTitle: focus == null
             ? null
             : focus.task?.data.title ?? focus.item.title,
+        focusTaskId: focus?.item.taskId,
         focusDone: focus?.task?.data.status is TaskDone,
         dueDone: dueDone,
         dueTotal: dueDone + (due?.notDone.length ?? 0),

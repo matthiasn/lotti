@@ -223,6 +223,7 @@ void main() {
     group('with the day tally', () {
       DayTally tally({
         String? focus,
+        String? focusTaskId,
         bool focusDone = false,
         int dueDone = 0,
         int dueTotal = 0,
@@ -230,6 +231,7 @@ void main() {
         int goalsTotal = 0,
       }) => (
         focusTitle: focus,
+        focusTaskId: focusTaskId,
         focusDone: focusDone,
         dueDone: dueDone,
         dueTotal: dueTotal,
@@ -238,6 +240,11 @@ void main() {
       );
       final briefing = DayBriefing.of(
         draft: _plan([_block('Write', 13, 90)]),
+        hasPlan: true,
+        now: _day.add(const Duration(hours: 10)),
+      );
+      final linkedBriefing = DayBriefing.of(
+        draft: _plan([_block('Write', 13, 90).copyWith(taskId: 'task-write')]),
         hasPlan: true,
         now: _day.add(const Duration(hours: 10)),
       );
@@ -266,12 +273,35 @@ void main() {
         expect(
           composeDayHeadline(
             _en,
+            linkedBriefing,
+            _clock,
+            tally: tally(focus: 'Write', focusTaskId: 'task-write'),
+          ),
+          'The one thing: Write. You have one block planned. '
+          'Next up at 13:00: the one thing.',
+        );
+      });
+
+      test('another task with the same title is not the one thing', () {
+        expect(
+          composeDayHeadline(
+            _en,
+            linkedBriefing,
+            _clock,
+            tally: tally(focus: 'Write', focusTaskId: 'task-other'),
+          ),
+          'The one thing: Write. You have one block planned. '
+          'Next up at 13:00: Write.',
+        );
+        // Nor is a block linked to no task.
+        expect(
+          composeDayHeadline(
+            _en,
             briefing,
             _clock,
             tally: tally(focus: 'Write'),
           ),
-          'The one thing: Write. You have one block planned. '
-          'Next up at 13:00: the one thing.',
+          endsWith('Next up at 13:00: Write.'),
         );
       });
 
