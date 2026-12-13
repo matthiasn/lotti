@@ -15,6 +15,7 @@ import '../../../../helpers/fallbacks.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../agents/test_data/ai_config_factories.dart';
+import '../../../ai/benchmark/request_prefix.dart';
 import '../../../ai_consumption/test_utils.dart';
 import '../../integration/scripted_conversation_repository.dart';
 import 'eval_constraints.dart';
@@ -864,6 +865,16 @@ void main() {
         );
       }
 
+      final sends = recorder.wakes.single.submissions;
+      expect(sends, hasLength(2));
+      final pair = sends.last.snapshot.compare(
+        sends.first.snapshot,
+        RequestPhase.retry,
+      );
+      expect(pair.firstChanged, RequestSection.messages);
+      expect(pair.bytes, greaterThan(pair.previousBytes!));
+      final system = pair.sections[RequestSection.system]!;
+      expect(system.sharedBytes, system.bytes);
       expect(recorder.wakes.single.forcedRetry, isTrue);
       expect(recorder.wakes.single.userMessages, [
         'first ask',

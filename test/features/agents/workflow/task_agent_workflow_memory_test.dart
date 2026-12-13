@@ -10,9 +10,12 @@ import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/agents/workflow/task_agent_workflow.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:openai_dart/openai_dart.dart' show ChatMessage, Tool;
 
 import '../../../mocks/mocks.dart';
 import '../../../test_data/test_data.dart';
+import '../../ai/benchmark/offline_request.dart';
+import '../../ai/benchmark/request_prefix.dart';
 import 'task_agent_workflow_test_helpers.dart';
 
 void main() {
@@ -38,6 +41,82 @@ void main() {
   final testAgentState = taskAgentTestAgentState;
   final geminiProvider = taskAgentTestGeminiProvider;
   final geminiModel = taskAgentTestGeminiModel;
+
+  // The mock has no assistant history. Capture actual opening requests
+  // and verify the restricted tool set separately on forced retries.
+  List<({String text, OfflineRequest request})> recordOpenings() {
+    final openings = <({String text, OfflineRequest request})>[];
+    final retryTools = <List<String>>[];
+    addTearDown(() {
+      expect(retryTools, hasLength(openings.length));
+      expect(
+        retryTools,
+        everyElement(equals([TaskAgentToolNames.updateReport])),
+      );
+    });
+    String? system;
+    var opening = false;
+    mockConversationRepository =
+        MockConversationRepository(
+            mockConversationManager,
+            onSystemMessage: (value) {
+              system = value;
+              opening = true;
+            },
+          )
+          ..maxDelegateCalls = 6
+          ..sendMessageDelegate =
+              ({
+                required conversationId,
+                required message,
+                required model,
+                required provider,
+                required inferenceRepo,
+                tools,
+                toolChoice,
+                temperature = 0.7,
+                strategy,
+              }) async {
+                if (opening) {
+                  opening = false;
+                  openings.add((
+                    text: message,
+                    request: OfflineRequest(
+                      messages: [
+                        if (system != null) ChatMessage.system(system!),
+                        ChatMessage.user(message),
+                      ],
+                      tools: tools,
+                      choice: toolChoice,
+                      temperature: temperature,
+                    ),
+                  ));
+                } else {
+                  retryTools.add([
+                    for (final tool in tools ?? const <Tool>[])
+                      tool.function.name,
+                  ]);
+                }
+                return null;
+              };
+    return openings;
+  }
+
+  void compareOpenings(
+    OfflineRequest first,
+    OfflineRequest second,
+    PrefixScenario scenario,
+  ) {
+    expect(mockConversationRepository.sendMessageDelegateCallCount, 4);
+    final pair = second.gemini().compare(first.gemini(), RequestPhase.opening);
+    reportPrefix(scenario, pair);
+    expect(pair.firstChanged, RequestSection.messages);
+    for (final section in [RequestSection.system, RequestSection.tools]) {
+      final part = pair.sections[section]!;
+      expect(part.bytes, greaterThan(0));
+      expect(part.sharedBytes, part.bytes);
+    }
+  }
 
   setUpAll(setUpTaskAgentWorkflowTestGetIt);
   tearDownAll(tearDownTaskAgentWorkflowTestGetIt);
@@ -592,7 +671,14 @@ void main() {
           taskId: taskId,
         );
 
-        final workflow = createTestWorkflow(
+        when(
+          () => mockAiInputRepository.buildTaskStateMarkdown(taskId),
+        ).thenAnswer(
+          (_) async =>
+              (fingerprint: '- Title: Stable', prompt: () => '- Title: Stable'),
+        );
+        final openings = recordOpenings();
+        TaskAgentWorkflow build({required bool fail}) => createTestWorkflow(
           agentRepository: mockAgentRepository,
           conversationRepository: mockConversationRepository,
           aiInputRepository: mockAiInputRepository,
@@ -604,11 +690,13 @@ void main() {
           labelsRepository: mockLabelsRepository,
           syncService: mockSyncService,
           templateService: mockTemplateService,
-          inputCaptureService: ThrowingCaptureService(),
+          inputCaptureService: fail
+              ? ThrowingCaptureService()
+              : RecordingCaptureService(),
           logSummarizer: stubLogSummarizer(),
         );
 
-        final result = await workflow.execute(
+        final result = await build(fail: true).execute(
           agentIdentity: testAgentIdentity,
           runKey: runKey,
           triggerTokens: {},
@@ -629,6 +717,23 @@ void main() {
             .firstWhere((t) => t.contains('Current Task Context'));
         expect(userText, isNot(contains('stale captured content')));
         expect(userText, isNot(contains('## Task Log')));
+        expect(openings.single.text, isNot(contains('stale captured content')));
+
+        // The same frontier becomes eligible again on a successful capture.
+        final recovered = await build(fail: false).execute(
+          agentIdentity: testAgentIdentity,
+          runKey: 'recovered',
+          triggerTokens: {},
+          threadId: threadId,
+        );
+        expect(recovered.success, isTrue);
+        expect(openings.last.text, contains('## Task Log'));
+        final pair = openings.last.request.gemini().compare(
+          openings.first.request.gemini(),
+          RequestPhase.opening,
+        );
+        reportPrefix(PrefixScenario.incompleteCapture, pair);
+        expect(pair.firstChanged, RequestSection.messages);
       });
 
       test('a failing summarizer is non-fatal: the wake still read-flips to the '
@@ -1158,6 +1263,7 @@ void main() {
           taskId: taskId,
         );
 
+        final openings = recordOpenings();
         final workflow = createTestWorkflow(
           agentRepository: mockAgentRepository,
           conversationRepository: mockConversationRepository,
@@ -1174,26 +1280,6 @@ void main() {
           logSummarizer: stubLogSummarizer(),
         );
 
-        final sentMessages = <String>[];
-        // Each wake sends the prompt plus a forced-report retry.
-        mockConversationRepository
-          ..maxDelegateCalls = 4
-          ..sendMessageDelegate =
-              ({
-                required conversationId,
-                required message,
-                required model,
-                required provider,
-                required inferenceRepo,
-                tools,
-                toolChoice,
-                temperature = 0.7,
-                strategy,
-              }) async {
-                sentMessages.add(message);
-                return null;
-              };
-
         final firstResult = await workflow.execute(
           agentIdentity: testAgentIdentity,
           runKey: runKey,
@@ -1202,9 +1288,7 @@ void main() {
         );
         expect(firstResult.success, isTrue);
         // Filter out forced-report retry messages — only wake prompts.
-        String lastPrompt() =>
-            sentMessages.lastWhere((m) => m.contains('## Task Log'));
-        final firstPrompt = lastPrompt();
+        final firstPrompt = openings.single.text;
 
         // A new event lands between the wakes.
         links.add(
@@ -1227,7 +1311,13 @@ void main() {
           threadId: threadId,
         );
         expect(secondResult.success, isTrue);
-        final secondPrompt = lastPrompt();
+        expect(openings, hasLength(2));
+        final secondPrompt = openings.last.text;
+        compareOpenings(
+          openings.first.request,
+          openings.last.request,
+          PrefixScenario.taskAppend,
+        );
 
         // Everything before the task log is byte-identical across the wakes…
         String head(String s) => s.substring(0, s.indexOf('## Task Log'));
@@ -1242,6 +1332,24 @@ void main() {
             .trimRight();
         expect(logBlock(secondPrompt), startsWith(logBlock(firstPrompt)));
         expect(logBlock(secondPrompt), contains('second note'));
+
+        // Database row order cannot alter the chronological projection.
+        links.insert(0, links.removeLast());
+        final repeated = await workflow.execute(
+          agentIdentity: testAgentIdentity,
+          runKey: 'reordered',
+          triggerTokens: {},
+          threadId: threadId,
+        );
+        expect(repeated.success, isTrue);
+        expect(openings, hasLength(3));
+        final shuffled = openings.last.request.gemini().compare(
+          openings[1].request.gemini(),
+          RequestPhase.opening,
+        );
+        reportPrefix(PrefixScenario.shuffled, shuffled);
+        expect(shuffled.sharedBytes, shuffled.bytes);
+        expect(shuffled.previousBytes, shuffled.bytes);
       });
 
       test('a neighbor report change leaves the stable prefix byte-identical '
@@ -1330,6 +1438,7 @@ void main() {
           });
         });
 
+        final openings = recordOpenings();
         final workflow = createTestWorkflow(
           agentRepository: mockAgentRepository,
           conversationRepository: mockConversationRepository,
@@ -1346,25 +1455,6 @@ void main() {
           logSummarizer: stubLogSummarizer(),
         );
 
-        final sentMessages = <String>[];
-        mockConversationRepository
-          ..maxDelegateCalls = 4
-          ..sendMessageDelegate =
-              ({
-                required conversationId,
-                required message,
-                required model,
-                required provider,
-                required inferenceRepo,
-                tools,
-                toolChoice,
-                temperature = 0.7,
-                strategy,
-              }) async {
-                sentMessages.add(message);
-                return null;
-              };
-
         final firstResult = await workflow.execute(
           agentIdentity: testAgentIdentity,
           runKey: runKey,
@@ -1372,9 +1462,7 @@ void main() {
           threadId: threadId,
         );
         expect(firstResult.success, isTrue);
-        String lastPrompt() =>
-            sentMessages.lastWhere((m) => m.contains('## Task Log'));
-        final firstPrompt = lastPrompt();
+        final firstPrompt = openings.single.text;
 
         final secondResult = await workflow.execute(
           agentIdentity: testAgentIdentity,
@@ -1383,7 +1471,13 @@ void main() {
           threadId: threadId,
         );
         expect(secondResult.success, isTrue);
-        final secondPrompt = lastPrompt();
+        expect(openings, hasLength(2));
+        final secondPrompt = openings.last.text;
+        compareOpenings(
+          openings.first.request,
+          openings.last.request,
+          PrefixScenario.taskNeighbor,
+        );
 
         // The neighbor report changed, yet everything up to the task log is
         // byte-identical — the warm prefix cache survives.

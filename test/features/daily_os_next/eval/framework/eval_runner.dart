@@ -18,6 +18,7 @@ import 'package:lotti/features/daily_os_next/services/day_processing_outbox_repo
 import 'package:meta/meta.dart';
 import 'package:openai_dart/openai_dart.dart';
 
+import '../../../ai/benchmark/request_prefix.dart';
 import '../../../ai_consumption/test_utils.dart';
 import '../../integration/day_agent_pipeline_harness.dart';
 import 'eval_constraints.dart';
@@ -718,6 +719,7 @@ class EvalWakeTranscript {
     required this.conversationId,
     required this.systemPrompt,
     required this.userMessages,
+    this.submissions = const [],
     this.wakeRunKeys = const [],
   });
 
@@ -729,6 +731,9 @@ class EvalWakeTranscript {
   /// User messages sent into this conversation, in order.
   final List<String> userMessages;
 
+  /// Pre-adapter requests at sendMessage, before internal tool turns.
+  final List<EvalSubmission> submissions;
+
   /// Consumption owner for each user message, aligned with [userMessages].
   final List<String?> wakeRunKeys;
 
@@ -737,9 +742,17 @@ class EvalWakeTranscript {
   bool get forcedRetry => userMessages.length > 1;
 }
 
+typedef EvalSubmission = ({
+  String model,
+  String provider,
+  String? agent,
+  RequestSnapshot snapshot,
+});
+
 class _MutableWake {
   String? systemPrompt;
   final List<String> userMessages = [];
+  final List<EvalSubmission> submissions = [];
   final List<String?> wakeRunKeys = [];
 }
 
@@ -763,6 +776,7 @@ class EvalPromptRecorder extends ConversationRepository {
         conversationId: id,
         systemPrompt: _byConversation[id]!.systemPrompt,
         userMessages: List.unmodifiable(_byConversation[id]!.userMessages),
+        submissions: List.unmodifiable(_byConversation[id]!.submissions),
         wakeRunKeys: List.unmodifiable(_byConversation[id]!.wakeRunKeys),
       ),
   ]);
@@ -806,9 +820,34 @@ class EvalPromptRecorder extends ConversationRepository {
     bool rethrowInferenceErrors = false,
     int? turnBudget,
   }) {
-    _byConversation[conversationId]
-      ?..userMessages.add(message)
-      ..wakeRunKeys.add(consumptionWakeRunKey);
+    final wake = _byConversation[conversationId];
+    if (wake != null) {
+      final manager = _inner.getConversation(conversationId);
+      final history = manager?.getMessagesForRequest();
+      final signatures = manager?.thoughtSignatures;
+      wake.userMessages.add(message);
+      wake.wakeRunKeys.add(consumptionWakeRunKey);
+      wake.submissions.add((
+        model: model,
+        provider: provider.id,
+        agent: consumptionAgentId,
+        snapshot: RequestSnapshot.fromBody(RequestRoute.logical, {
+          'model': model,
+          'messages': [
+            if (history == null && wake.systemPrompt != null)
+              ChatMessage.system(wake.systemPrompt!).toJson(),
+            if (history != null)
+              for (final m in history) m.toJson(),
+            ChatMessage.user(message).toJson(),
+          ],
+          if (tools != null) 'tools': [for (final tool in tools) tool.toJson()],
+          'tool_choice': ?toolChoice?.toJson(),
+          if (signatures != null && signatures.isNotEmpty)
+            'signatures': signatures,
+          'temperature': temperature,
+        }),
+      ));
+    }
     return _inner.sendMessage(
       conversationId: conversationId,
       message: message,

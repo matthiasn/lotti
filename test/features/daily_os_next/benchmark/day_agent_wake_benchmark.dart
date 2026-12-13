@@ -18,6 +18,8 @@ import 'package:openai_dart/openai_dart.dart';
 
 import '../../../mocks/mocks.dart';
 import '../../agents/test_data/ai_config_factories.dart';
+import '../../ai/benchmark/offline_request.dart';
+import '../../ai/benchmark/request_prefix.dart';
 import '../integration/day_agent_pipeline_harness.dart';
 import '../integration/scripted_conversation_repository.dart';
 
@@ -64,7 +66,9 @@ class DayAgentWakeMetric {
 /// is elapsed execution time, measured with a monotonic [Stopwatch] exactly as
 /// in the storage benchmark. No wall-clock value enters prompts or entities.
 class DayAgentWakeBenchmark {
-  new({required this.days});
+  new({required this.days, this.emitSamples = false});
+
+  final bool emitSamples;
 
   final int days;
 
@@ -73,6 +77,16 @@ class DayAgentWakeBenchmark {
 
   final _metrics = <String, DayAgentWakeMetric>{};
   final _modelPrompts = <String, StringBuffer>{};
+  final _pending =
+      <
+        ({
+          String wake,
+          String conversation,
+          RequestPhase phase,
+          OfflineRequest request,
+        })
+      >[];
+  final comparisons = <String, List<RequestComparison>>{};
   String? _activeWake;
   late final ScriptedConversationRepository _conversationRepository;
   late final DayAgentPipelineHarness _harness;
@@ -130,8 +144,35 @@ class DayAgentWakeBenchmark {
       await _runDraft(dayAgent, dayId);
       await _runRefine(dayAgent, dayId);
 
+      // Adapter replay is deliberately outside the workflow timers.
+      final series = RequestSeries();
+      for (final item in _pending) {
+        final sample = series.record(
+          await item.request.mistral(),
+          model: 'mistral-small-latest',
+          fixture: days.toString(),
+          agent: item.wake == 'digest' ? 'coordinator' : 'day',
+          conversation: item.conversation,
+          phase: item.phase,
+        );
+        (comparisons[item.wake] ??= []).add(sample);
+        if (emitSamples) {
+          reportPrefix(
+            switch (item.wake) {
+              'parse' => PrefixScenario.dailyCapture,
+              'draft' => PrefixScenario.dailyDraft,
+              'refine' => PrefixScenario.dailyRefine,
+              'digest' => PrefixScenario.dailyDigest,
+              _ => throw StateError('Unknown wake kind'),
+            },
+            sample,
+            days: days,
+          );
+        }
+      }
       return Map.unmodifiable(_metrics);
     } finally {
+      _pending.clear();
       await _harness.dispose();
     }
   }
@@ -143,8 +184,13 @@ class DayAgentWakeBenchmark {
     String systemMessage,
     List<ChatMessage> requestMessages,
     ScriptedModelTurn turn,
-    List<Tool> tools,
-  ) {
+    List<Tool> tools, {
+    required String conversationId,
+    required ToolChoice? toolChoice,
+    required double temperature,
+    required bool continuation,
+    required bool retry,
+  }) {
     final wake = _activeWake;
     if (wake == null) {
       throw StateError('A scripted send occurred outside a measured wake.');
@@ -176,6 +222,22 @@ class DayAgentWakeBenchmark {
       'digest' => DayAgentWakeKind.digest,
       _ => throw StateError('Unknown wake kind $wake.'),
     };
+    _pending.add((
+      wake: wake,
+      conversation: conversationId,
+      phase: continuation
+          ? RequestPhase.continuation
+          : retry
+          ? RequestPhase.retry
+          : RequestPhase.opening,
+      request: OfflineRequest(
+        messages: List.of(requestMessages),
+        tools: List.of(tools),
+        choice: toolChoice,
+        temperature: temperature,
+        maxOutput: policy.forKind(kind),
+      ),
+    ));
     final previous = _metrics[wake];
     _metrics[wake] = DayAgentWakeMetric(
       promptBytes: (previous?.promptBytes ?? 0) + utf8.encode(prompt).length,

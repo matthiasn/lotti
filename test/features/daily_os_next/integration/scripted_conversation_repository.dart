@@ -25,8 +25,13 @@ typedef ScriptedSendObserver = InferenceUsage? Function(
   String systemMessage,
   List<ChatMessage> requestMessages,
   ScriptedModelTurn turn,
-  List<Tool> tools,
-);
+  List<Tool> tools, {
+  required String conversationId,
+  required ToolChoice? toolChoice,
+  required double temperature,
+  required bool continuation,
+  required bool retry,
+});
 
 /// Fake, in-process [ConversationRepository]: replays scripted tool calls
 /// through the *real* strategy/tool dispatch, so production tool handlers,
@@ -127,6 +132,8 @@ class ScriptedConversationRepository extends ConversationRepository {
   }) async {
     final manager = _managers[conversationId]!..addUserMessage(message);
     final offeredTools = tools ?? const <Tool>[];
+    final retry = manager.turnCount > 1;
+    var continuation = false;
     var currentMessage = message;
     InferenceUsage? accumulated;
     var shouldContinue = true;
@@ -144,7 +151,13 @@ class ScriptedConversationRepository extends ConversationRepository {
         requestMessages,
         turn,
         offeredTools,
+        conversationId: conversationId,
+        toolChoice: toolChoice,
+        temperature: temperature,
+        continuation: continuation,
+        retry: retry,
       );
+      continuation = true;
       if (turnUsage != null) {
         accumulated = accumulated == null
             ? turnUsage

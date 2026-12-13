@@ -2392,8 +2392,15 @@ void main() {
         () async {
           final fingerprint = await completeFirstWake();
 
-          expect(await wakeAndCountInferenceCalls(), 0);
+          final sends = await wakeAndCountInferenceCalls();
+          expect(sends, 0);
           expect(recordedFingerprints, [fingerprint, fingerprint]);
+          if (const String.fromEnvironment('LOTTI_BENCHMARK').isNotEmpty) {
+            // ignore: avoid_print
+            print(
+              'REQUEST_COUNTS ${jsonEncode({'scenario': 'unchangedSubscription', 'requests': sends, 'skippedWakes': sends == 0 ? 1 : 0})}',
+            );
+          }
         },
       );
 

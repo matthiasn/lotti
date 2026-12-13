@@ -20,9 +20,12 @@ import 'package:lotti/features/agents/sync/agent_log_compactor.dart';
 import 'package:lotti/features/agents/sync/agent_sync_service.dart';
 import 'package:lotti/features/ai/service/text_chunker.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:openai_dart/openai_dart.dart' show ChatMessage;
 
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
+import '../../ai/benchmark/offline_request.dart';
+import '../../ai/benchmark/request_prefix.dart';
 import '../test_data/entity_factories.dart';
 import 'in_memory_agent_repository.dart';
 
@@ -515,11 +518,28 @@ void main() {
       src('e2', 'beta', day: 2),
       src('e3', 'gamma', day: 3),
     ], 10);
-    await compact(budget: 0); // covers {e1,e2}, cutoff at day 10, tail [e3]
-    expect(
-      await compactor.assembleContext(_agentId),
-      contains('SUMMARY(2)'),
+    // Isolate only the production log projection in a fixed user message.
+    RequestSnapshot logRequest(String text) =>
+        OfflineRequest(messages: [ChatMessage.user(text)]).openAI();
+    final initial = logRequest(await compactor.assembleContext(_agentId));
+    await expectLater(
+      compactor.maybeCompact(
+        agentId: _agentId,
+        budget: 0,
+        at: DateTime.utc(2024, 3, 19),
+        summarize: ({required sources, priorSummary}) async =>
+            throw StateError('rejected'),
+      ),
+      throwsStateError,
     );
+    final preserved = logRequest(await compactor.assembleContext(_agentId))
+        .compare(initial, RequestPhase.opening);
+    reportPrefix(PrefixScenario.rejectedFold, preserved);
+    expect(preserved.sharedBytes, initial.bytes);
+
+    await compact(budget: 0); // covers {e1,e2}, cutoff at day 10, tail [e3]
+    final folded = await compactor.assembleContext(_agentId);
+    expect(folded, contains('SUMMARY(2)'));
 
     // Another device captured e-late BEFORE this device folded (capture time
     // day 8 < cutoff day 10) and it syncs in now: it is in neither the prose
@@ -529,6 +549,10 @@ void main() {
     final reExpanded = await compactor.assembleContext(_agentId);
     expect(reExpanded, isNot(contains('SUMMARY(2)')));
     expect(reExpanded, contains('late from other device'));
+    final expanded = logRequest(reExpanded)
+        .compare(logRequest(folded), RequestPhase.opening);
+    reportPrefix(PrefixScenario.lateSync, expanded);
+    expect(expanded.firstChanged, RequestSection.messages);
     expect(reExpanded, contains('alpha')); // full verbatim re-expansion
     expect(reExpanded, contains('gamma'));
 
@@ -538,6 +562,10 @@ void main() {
     final refolded = await compactor.assembleContext(_agentId);
     expect(refolded, contains('Summary of earlier activity'));
     expect(refolded, isNot(contains('late from other device')));
+    final recovered = logRequest(refolded)
+        .compare(logRequest(reExpanded), RequestPhase.opening);
+    reportPrefix(PrefixScenario.refold, recovered);
+    expect(recovered.bytes, lessThan(expanded.bytes));
     expect(refolded, contains('gamma')); // newest stays verbatim
 
     final view = await activeView();
