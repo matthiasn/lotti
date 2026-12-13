@@ -40,6 +40,19 @@
   <launchable type="desktop-id">com.matthiasn.lotti.desktop</launchable>
   <icon type="stock">com.matthiasn.lotti</icon>
   <releases>
+    <release version="1.1.130" date="2026-12-13">
+      <description>
+        <p>Added: the task agent writes each document with a skill made for it. Ask for a meeting summary, status report, follow-up email, one-pager, or a coding, image, design or research prompt in a note, a voice note or the task's chat. It appears among the task's documents with its summary on the document page, and revisions keep to the same skill.</p>
+        <p>Added: Settings &gt; AI &gt; Writing skills. Change what a skill writes and which model it writes with, duplicate one, reset it to its default, or add your own. Your skills sync with the rest of your AI settings.</p>
+        <p>Added: review a document before it is written. When the task agent is not sure which writing skill fits, or no model is set for writing, it proposes the document instead of giving up. A card on the task shows the title and what you asked for; choose the writing skill and model there, then press Generate - nothing is written or charged before that. If the app closes mid-way, the finished text is kept and saved at the next start without a second charge.</p>
+        <p>Added: choose what a proposed document is written from. The review card has a checkbox for each source the writing skill reads, such as linked tasks and the category's knowledge. Switch one off and it is left out. A line under the model says whether it runs on this device or the task is sent to the provider, and once the document is written you can copy it straight from the confirmation.</p>
+        <p>Added: documents say what they are. A document a writing skill wrote now shows a one-line description on the task's Documents card instead of only its age.</p>
+        <p>Fixed: new task agents could stay idle until you restarted the app. If sync failed just after the assignment was saved, the agent could be missing from the task and miss its first update. The app now shows the saved assignment and starts the agent when inference is enabled.</p>
+        <p>Fixed: agent controls now reflect changes saved on your device even when sync fails. Pausing, resuming or stopping an agent could show an error and leave the agent running under its previous settings.</p>
+        <p>Fixed: goal edits preserve reminders from other devices that are still syncing. If you delete or revise a goal while its agent prepares a report, the agent also stops before saving an outdated prompt or starting the conversation.</p>
+        <p>Fixed: agent token usage now distinguishes missing cache data from zero hits. Gemini and OpenAI calls report cached tokens when available. The hit rate uses only requests with cache data, so older gaps no longer lower it.</p>
+      </description>
+    </release>
     <release version="1.1.129" date="2026-12-12">
       <description>
         <p>Changed: recordings take up less space in task timelines. Open a recording to preview six lines of transcript. Use Show more to read or edit the rest. Each AI summary and coding prompt opens separately from a single row.</p>
