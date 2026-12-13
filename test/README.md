@@ -352,6 +352,12 @@ its own, and give a test's open controller an
 `onCancel: () => Future<void>.value()` so the cancel completes in the fake
 zone — see `test/features/front_agent/workflow/front_inference_stall_guard_test.dart`.
 
+A broadcast controller's `onCancel` returns void. To test a retry that must
+wait for subscription cleanup, stub the stream with `Stream.multi` and return
+a test-owned completer's future from each subscription's `onCancel`. Pump
+before and after completing it to check when the retry starts. See
+`test/features/agents/ui/query/query_audio_controls_test.dart`.
+
 Holding a `StreamController` open across `tester.runAsync(...)` and widget teardown causes a hard-to-debug hang that surfaces as:
 
 ```

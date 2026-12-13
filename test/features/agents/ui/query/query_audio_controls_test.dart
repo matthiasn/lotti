@@ -140,6 +140,7 @@ void main() {
     testWidgets('$failure has a specific recovery message', (tester) async {
       var label = 'Listen · 01:35–02:35';
       late String expected;
+      late final Completer<void> release;
       switch (failure) {
         case 'missing':
           when(bench.file.existsSync).thenReturn(false);
@@ -175,6 +176,14 @@ void main() {
           label = 'Prepare audio excerpt';
           expected = 'Preparing timestamps supports recordings up to 25 MB. Choose a smaller recording.';
         case 'native':
+          // Give cancellation a future owned by the widget test's fake clock.
+          // A broadcast subscription can return an SDK future outside it.
+          release = Completer<void>();
+          when(() => bench.playerStream.completed).thenAnswer(
+            (_) => Stream<bool>.multi((events) {
+              events.onCancel = () => release.future;
+            }),
+          );
           when(bench.player.play).thenThrow(StateError('failed'));
           expected = 'Audio could not be prepared or played. Try again.';
       }
@@ -218,6 +227,12 @@ void main() {
           when(bench.player.play).thenAnswer((_) async {});
           await tester.tap(find.text('Retry audio'));
           await tester.pump();
+          if (failure == 'native') {
+            expect(bench.playerCreations, 1);
+            release.complete();
+            await tester.pump();
+            expect(bench.playerCreations, 2);
+          }
           expect(find.text('Stop audio'), findsOneWidget);
           expect(find.text(expected), findsNothing);
         }
