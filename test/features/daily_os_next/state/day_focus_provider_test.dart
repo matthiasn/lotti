@@ -231,14 +231,16 @@ void main() {
       expect(written.data.items.map((i) => i.id), ['task-9', 'item-2']);
     });
 
-    test('clearing removes the must-do only', () async {
+    test('clearing promotes no other item and loses none', () async {
       when(
         () => repository.getEntity(_id),
       ).thenAnswer((_) async => _plan([_mustDo, _other]));
 
       final written = await write(null);
 
-      expect(written.data.items, [_other]);
+      expect(written.data.mustDo, isNull);
+      expect(written.data.items, isEmpty);
+      expect(written.data.candidates, [_other]);
     });
 
     test('a deleted register is started afresh', () async {

@@ -555,7 +555,9 @@ keyed by item id.
   glyph in the chevron's slot that clears it. Unset, today and the days
   ahead offer "Pick the one thing for this day" (the block task picker);
   `setDayFocus` puts the task at the head of the register, keeping any
-  further evening-plan items, and clearing drops the head only. A day gone by
+  further evening-plan items after it. Since the must-do is always the first
+  item, clearing moves those further items to the register's `candidates`,
+  so none is promoted to the one thing and none is lost. A day gone by
   without one shows nothing. The planner chat cannot set it yet.
 - **Finished items at the head of the day fold.** Two or more leading done
   items (`AgendaView.foldDoneFrom`) become one `DayDoneFoldRow`

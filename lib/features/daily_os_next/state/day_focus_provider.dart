@@ -50,8 +50,10 @@ final FutureProviderFamily<DayFocus?, DateTime> dayFocusProvider =
 
 /// Makes [task] the one thing of the local day [date], or with null clears
 /// it. The task takes the must-do's place at the head of the day's plan
-/// register; clearing removes the must-do. Any further items an evening plan
-/// left there are kept. The write is announced under the planner's id, as a
+/// register, after which any further items an evening plan left there stay.
+/// The must-do is always the first item, so clearing moves those further
+/// items to the register's candidates: kept, but none promoted to the one
+/// thing. The write is announced under the planner's id, as a
 /// synced one is, so [dayFocusProvider] reloads either way.
 Future<void> setDayFocus({
   required AgentRepository repository,
@@ -78,13 +80,18 @@ Future<void> setDayFocus({
       data: data.copyWith(
         confirmedAt: now,
         items: [
-          if (task != null)
+          if (task != null) ...[
             EveningPlanItem(
               id: task.meta.id,
               title: task.data.title,
               taskId: task.meta.id,
             ),
-          ...data.items.skip(1),
+            ...data.items.skip(1),
+          ],
+        ],
+        candidates: [
+          if (task == null) ...data.items.skip(1),
+          ...data.candidates,
         ],
       ),
       createdAt: previous?.createdAt ?? now,
