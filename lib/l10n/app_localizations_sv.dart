@@ -8723,7 +8723,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String goalFormHabitCadence(String habit, int count) {
-    return '$habit ($count×/vecka)';
+    return '$habit ($count av de senaste 7 dagarna)';
   }
 
   @override
@@ -8803,7 +8803,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get goalFormMappingIntro =>
-      'Jag kan bara coacha det jag ser. De här signalerna är mina ögon.';
+      'Kontrollera förslagen och anpassa dem efter ditt mål.';
 
   @override
   String get goalFormMappingTitle => 'Det här kan jag följa';
@@ -8842,24 +8842,19 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get goalFormRefusalBody =>
-      'Jag skulle behöva gissa, och jag coachar inte på gissningar. Välj en observerbar ersättning eller skriv om avsikten.';
+      'Lägg till en signal för att följa en vana, ett mätvärde eller tid för incheckningar.';
 
   @override
-  String get goalFormRefusalFooter =>
-      'En agent som inte kan se ditt mål säger det — den låtsas aldrig.';
-
-  @override
-  String get goalFormRefusalTitle =>
-      'Jag kan inte se den här avsikten — inget jag följer visar att den hände.';
+  String get goalFormRefusalTitle => 'Hur vill du följa upp det här?';
 
   @override
   String goalFormRestatement(String signals) {
-    return 'Jag följer $signals över en rullande vecka — och säger bara till när det hjälper.';
+    return 'Jag följer $signals.';
   }
 
   @override
   String get goalFormRollingNote =>
-      'Rullande vecka — alltid de senaste 7 dagarna. Antal gäller per signal; inga döda helger, inga förlorade veckor.';
+      'Veckomål räknar i dag och de 6 föregående dagarna.';
 
   @override
   String get goalFormSaveChanges => 'Spara ny version';
@@ -8872,7 +8867,7 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String goalFormStepsCadence(String target) {
-    return '$target steg om dagen';
+    return 'i snitt $target steg om dagen under 7 dagar';
   }
 
   @override

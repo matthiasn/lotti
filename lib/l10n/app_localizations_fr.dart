@@ -8836,7 +8836,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String goalFormHabitCadence(String habit, int count) {
-    return '$habit ($count×/semaine)';
+    return '$habit ($count des 7 derniers jours)';
   }
 
   @override
@@ -8918,7 +8918,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get goalFormMappingIntro =>
-      'Je ne peux coacher que ce que je vois. Ces signaux sont mes yeux.';
+      'Vérifie les valeurs proposées et adapte-les à ton objectif.';
 
   @override
   String get goalFormMappingTitle => 'Voici ce que je peux observer';
@@ -8958,24 +8958,19 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get goalFormRefusalBody =>
-      'Je devrais deviner, et je ne coache pas sur des suppositions. Choisis un indicateur observable ou reformule ton intention.';
+      'Ajoute un signal pour suivre une habitude, une mesure ou le temps passé à faire le point.';
 
   @override
-  String get goalFormRefusalFooter =>
-      'Un agent qui ne peut pas voir ton objectif te le dit — il ne fait jamais semblant.';
-
-  @override
-  String get goalFormRefusalTitle =>
-      'Je ne peux pas voir cette intention — rien de ce que j’observe ne me dit qu’elle a eu lieu.';
+  String get goalFormRefusalTitle => 'Comment veux-tu suivre tes progrès ?';
 
   @override
   String goalFormRestatement(String signals) {
-    return 'Je suivrai $signals sur une semaine glissante — et je n’interviendrai que si cela aide.';
+    return 'Je suivrai $signals.';
   }
 
   @override
   String get goalFormRollingNote =>
-      'Semaine glissante — toujours les 7 derniers jours. Les comptes sont propres à chaque signal ; pas de week-ends morts ni de semaines perdues.';
+      'Les objectifs hebdomadaires comptent aujourd’hui et les 6 jours précédents.';
 
   @override
   String get goalFormSaveChanges => 'Enregistrer la nouvelle version';
@@ -8988,7 +8983,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String goalFormStepsCadence(String target) {
-    return '$target pas par jour';
+    return '$target pas par jour en moyenne sur 7 jours';
   }
 
   @override

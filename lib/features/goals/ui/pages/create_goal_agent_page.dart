@@ -72,6 +72,13 @@ class _CreateGoalAgentPageState extends ConsumerState<CreateGoalAgentPage>
   late _GoalFormStep _step = _visibleSteps.first;
   var _mapping = const GoalFormMapping.empty();
   final _habitTargets = <String, int>{};
+  final _adjustedHabits = <String>{};
+
+  int? get _exampleDays =>
+      _intentionExamples(context)
+          .where((example) => example.text == _statement.text.trim())
+          .firstOrNull
+          ?.habitDays;
   final _measurableTargets = <String, num?>{};
   final _healthTargets = <String, num?>{};
   final _healthDirections = <String, GoalDirection>{};
@@ -245,7 +252,15 @@ class _CreateGoalAgentPageState extends ConsumerState<CreateGoalAgentPage>
         // bookkeeping twin: it stays visible as the unchecked sibling while
         // the readings signal carries the goal.
         if (!_overlapsMatchedHealthLabel(habit.name)) {
-          _habitTargets.putIfAbsent(habit.id, () => 3);
+          if (_rememberedHabitTargets.containsKey(habit.id) &&
+              !_habitTargets.containsKey(habit.id)) {
+            continue;
+          }
+          if (!_adjustedHabits.contains(habit.id)) {
+            _habitTargets[habit.id] = matchedHabits.length == 1
+                ? _exampleDays ?? 3
+                : 3;
+          }
         }
       }
       for (final measurable in _knownMeasurables) {
@@ -768,7 +783,10 @@ class _CreateGoalAgentPageState extends ConsumerState<CreateGoalAgentPage>
                     if (selected) {
                       _habitTargets.putIfAbsent(
                         habitId,
-                        () => _rememberedHabitTargets[habitId] ?? 3,
+                        () =>
+                            _rememberedHabitTargets[habitId] ??
+                            (_habitTargets.isEmpty ? _exampleDays : null) ??
+                            3,
                       );
                       _appendHabitDescriptor(habitId);
                     } else {
@@ -783,6 +801,7 @@ class _CreateGoalAgentPageState extends ConsumerState<CreateGoalAgentPage>
                     _validation = null;
                   }),
               onTargetChanged: (habitId, target) => setState(() {
+                _adjustedHabits.add(habitId);
                 _habitTargets[habitId] = target;
                 _validation = null;
               }),
@@ -931,6 +950,7 @@ class _CreateGoalAgentPageState extends ConsumerState<CreateGoalAgentPage>
             _GoalFormStep.confirmation => _ConfirmationStep(
               title: _title,
               persona: _persona,
+              intention: _statement.text.trim(),
               signalDescription: _signalDescription(habits),
               preservesCriteria: !_mapping.isEditable,
               validation: _validation,

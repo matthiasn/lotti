@@ -8870,7 +8870,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String goalFormHabitCadence(String habit, int count) {
-    return '$habit ($count×/săptămână)';
+    return '$habit ($count din ultimele 7 zile)';
   }
 
   @override
@@ -8953,7 +8953,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalFormMappingIntro =>
-      'Pot antrena doar ce văd. Aceste semnale sunt ochii mei.';
+      'Verificați valorile propuse și adaptați-le la obiectivul dvs.';
 
   @override
   String get goalFormMappingTitle => 'Iată ce pot urmări';
@@ -8992,24 +8992,19 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get goalFormRefusalBody =>
-      'Ar trebui să ghicesc, iar eu nu ofer coaching pe presupuneri. Alegeți un indicator observabil sau reformulați intenția.';
+      'Adăugați un semnal pentru a urmări un obicei, o măsurătoare sau timpul dedicat reflecțiilor.';
 
   @override
-  String get goalFormRefusalFooter =>
-      'Un agent care nu vă poate vedea obiectivul spune asta — nu se preface niciodată.';
-
-  @override
-  String get goalFormRefusalTitle =>
-      'Nu pot vedea această intenție — nimic din ce urmăresc nu îmi spune că s-a întâmplat.';
+  String get goalFormRefusalTitle => 'Cum doriți să urmăriți progresul?';
 
   @override
   String goalFormRestatement(String signals) {
-    return 'Voi urmări $signals într-o săptămână glisantă — și voi interveni doar când ajută.';
+    return 'Voi urmări $signals.';
   }
 
   @override
   String get goalFormRollingNote =>
-      'Săptămână glisantă — mereu ultimele 7 zile. Numărătoarea este separată pentru fiecare semnal; fără weekenduri moarte sau săptămâni pierdute.';
+      'Obiectivele săptămânale includ ziua de azi și cele 6 zile anterioare.';
 
   @override
   String get goalFormSaveChanges => 'Salvați versiunea nouă';
@@ -9022,7 +9017,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String goalFormStepsCadence(String target) {
-    return '$target pași pe zi';
+    return 'în medie $target pași pe zi în 7 zile';
   }
 
   @override

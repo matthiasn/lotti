@@ -8733,7 +8733,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String goalFormHabitCadence(String habit, int count) {
-    return '$habit ($count×/week)';
+    return '$habit ($count van de afgelopen 7 dagen)';
   }
 
   @override
@@ -8806,7 +8806,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get goalFormMappingIntro =>
-      'Ik kan alleen coachen wat ik zie. Deze signalen zijn mijn ogen.';
+      'Controleer de voorgestelde waarden en pas ze aan je doel aan.';
 
   @override
   String get goalFormMappingTitle => 'Dit kan ik volgen';
@@ -8846,24 +8846,19 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get goalFormRefusalBody =>
-      'Ik zou moeten gokken, en ik coach niet op aannames. Kies een waarneembaar alternatief of herschrijf je intentie.';
+      'Voeg een signaal toe om een gewoonte, meting of tijd voor check-ins bij te houden.';
 
   @override
-  String get goalFormRefusalFooter =>
-      'Een agent die je doel niet kan zien zegt dat — hij doet nooit alsof.';
-
-  @override
-  String get goalFormRefusalTitle =>
-      'Ik kan deze intentie niet zien — niets wat ik volg laat zien dat het gebeurd is.';
+  String get goalFormRefusalTitle => 'Hoe wil je dit bijhouden?';
 
   @override
   String goalFormRestatement(String signals) {
-    return 'Ik volg $signals over een voortschrijdende week — en spreek alleen als het helpt.';
+    return 'Ik volg $signals.';
   }
 
   @override
   String get goalFormRollingNote =>
-      'Voortschrijdende week — altijd de laatste 7 dagen. Aantallen gelden per signaal; geen dode weekenden, geen verloren weken.';
+      'Weekdoelen tellen vandaag en de 6 voorgaande dagen mee.';
 
   @override
   String get goalFormSaveChanges => 'Nieuwe versie opslaan';
@@ -8876,7 +8871,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String goalFormStepsCadence(String target) {
-    return '$target stappen per dag';
+    return 'gemiddeld $target stappen per dag over 7 dagen';
   }
 
   @override

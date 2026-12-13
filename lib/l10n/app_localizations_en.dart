@@ -8671,7 +8671,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String goalFormHabitCadence(String habit, int count) {
-    return '$habit ($count×/week)';
+    return '$habit ($count of the last 7 days)';
   }
 
   @override
@@ -8751,7 +8751,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goalFormMappingIntro =>
-      'I can only coach what I can see. These signals are my eyes.';
+      'Check the suggested targets and adjust them to fit your goal.';
 
   @override
   String get goalFormMappingTitle => 'Here’s what I can watch';
@@ -8790,24 +8790,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goalFormRefusalBody =>
-      'I’d be guessing, and I don’t coach on guesses. Pick an observable proxy or rewrite the intention.';
+      'Add a signal to track a habit, a measurement or time spent checking in.';
 
   @override
-  String get goalFormRefusalFooter =>
-      'An agent that can’t see your goal says so — it never pretends.';
-
-  @override
-  String get goalFormRefusalTitle =>
-      'I can’t see this intention — nothing I can watch tells me it happened.';
+  String get goalFormRefusalTitle => 'How would you like to track this?';
 
   @override
   String goalFormRestatement(String signals) {
-    return 'I’ll watch $signals over a rolling week — and speak up only when it helps.';
+    return 'I’ll watch $signals.';
   }
 
   @override
   String get goalFormRollingNote =>
-      'Rolling week — the trailing 7 days, always. Counts are per signal; no dead weekends, no lost weeks.';
+      'Weekly targets count today and the previous 6 days.';
 
   @override
   String get goalFormSaveChanges => 'Save new version';
@@ -8820,7 +8815,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String goalFormStepsCadence(String target) {
-    return '$target steps a day';
+    return '$target steps a day on average over 7 days';
   }
 
   @override

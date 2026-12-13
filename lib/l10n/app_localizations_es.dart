@@ -8819,7 +8819,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String goalFormHabitCadence(String habit, int count) {
-    return '$habit ($count×/semana)';
+    return '$habit ($count de los últimos 7 días)';
   }
 
   @override
@@ -8901,7 +8901,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get goalFormMappingIntro =>
-      'Solo puedo entrenar lo que veo. Estas señales son mis ojos.';
+      'Revisa los valores sugeridos y ajústalos a tu objetivo.';
 
   @override
   String get goalFormMappingTitle => 'Esto es lo que puedo observar';
@@ -8940,24 +8940,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get goalFormRefusalBody =>
-      'Tendría que adivinar, y no te acompaño con suposiciones. Elige una señal observable o reformula la intención.';
+      'Añade una señal para seguir un hábito, una medición o el tiempo dedicado a tus registros.';
 
   @override
-  String get goalFormRefusalFooter =>
-      'Un agente que no puede ver tu objetivo te lo dice — nunca finge.';
-
-  @override
-  String get goalFormRefusalTitle =>
-      'No puedo ver esta intención — nada de lo que observo me dice que haya ocurrido.';
+  String get goalFormRefusalTitle => '¿Cómo quieres hacer el seguimiento?';
 
   @override
   String goalFormRestatement(String signals) {
-    return 'Observaré $signals durante una semana móvil — y solo hablaré cuando ayude.';
+    return 'Seguiré $signals.';
   }
 
   @override
   String get goalFormRollingNote =>
-      'Semana móvil — siempre los últimos 7 días. Los recuentos son por señal; sin fines de semana muertos ni semanas perdidas.';
+      'Los objetivos semanales cuentan hoy y los 6 días anteriores.';
 
   @override
   String get goalFormSaveChanges => 'Guardar nueva versión';
@@ -8970,7 +8965,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String goalFormStepsCadence(String target) {
-    return '$target pasos al día';
+    return '$target pasos diarios de media en 7 días';
   }
 
   @override

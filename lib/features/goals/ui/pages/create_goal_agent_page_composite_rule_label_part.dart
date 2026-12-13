@@ -26,15 +26,17 @@ class CreateGoalAgentPage extends ConsumerStatefulWidget {
 
 enum _GoalFormStep { intention, mapping, confirmation }
 
-/// The canned example intentions, shared by the intention step and the
-/// consolidated edit page.
-List<String> _intentionExamples(BuildContext context) {
+/// Keep explicit frequencies with the localized examples. Never infer a
+/// number by parsing a translated sentence.
+typedef _IntentionExample = ({String text, int? habitDays});
+
+List<_IntentionExample> _intentionExamples(BuildContext context) {
   final messages = context.messages;
   return [
-    messages.goalFormExampleHealth,
-    messages.goalFormExampleGym,
-    messages.goalFormExampleWalk,
-    messages.goalFormExampleRead,
+    (text: messages.goalFormExampleHealth, habitDays: null),
+    (text: messages.goalFormExampleGym, habitDays: 2),
+    (text: messages.goalFormExampleWalk, habitDays: null),
+    (text: messages.goalFormExampleRead, habitDays: null),
   ];
 }
 

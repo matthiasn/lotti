@@ -8817,7 +8817,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String goalFormHabitCadence(String habit, int count) {
-    return '$habit ($count×/settimana)';
+    return '$habit ($count degli ultimi 7 giorni)';
   }
 
   @override
@@ -8899,7 +8899,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get goalFormMappingIntro =>
-      'Posso allenare solo ciò che vedo. Questi segnali sono i miei occhi.';
+      'Controlla i valori suggeriti e adattali al tuo obiettivo.';
 
   @override
   String get goalFormMappingTitle => 'Ecco cosa posso osservare';
@@ -8938,24 +8938,19 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get goalFormRefusalBody =>
-      'Dovrei indovinare, e non faccio coaching basato su supposizioni. Scegli un indicatore osservabile o riscrivi l’intenzione.';
+      'Aggiungi un segnale per seguire un’abitudine, una misura o il tempo dedicato ai check-in.';
 
   @override
-  String get goalFormRefusalFooter =>
-      'Un agente che non può vedere il tuo obiettivo lo dice — non finge mai.';
-
-  @override
-  String get goalFormRefusalTitle =>
-      'Non posso vedere questa intenzione — nulla di ciò che osservo mi dice che sia avvenuta.';
+  String get goalFormRefusalTitle => 'Come vuoi monitorare i progressi?';
 
   @override
   String goalFormRestatement(String signals) {
-    return 'Osserverò $signals su una settimana mobile — e interverrò solo quando serve.';
+    return 'Seguirò $signals.';
   }
 
   @override
   String get goalFormRollingNote =>
-      'Settimana mobile — sempre gli ultimi 7 giorni. I conteggi sono per segnale; niente fine settimana morti, niente settimane perse.';
+      'Gli obiettivi settimanali includono oggi e i 6 giorni precedenti.';
 
   @override
   String get goalFormSaveChanges => 'Salva la nuova versione';
@@ -8968,7 +8963,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String goalFormStepsCadence(String target) {
-    return '$target passi al giorno';
+    return '$target passi al giorno in media su 7 giorni';
   }
 
   @override

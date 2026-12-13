@@ -14653,7 +14653,7 @@ abstract class AppLocalizations {
   /// No description provided for @goalFormHabitCadence.
   ///
   /// In en, this message translates to:
-  /// **'{habit} ({count}×/week)'**
+  /// **'{habit} ({count} of the last 7 days)'**
   String goalFormHabitCadence(String habit, int count);
 
   /// No description provided for @goalFormHabitSignal.
@@ -14764,7 +14764,7 @@ abstract class AppLocalizations {
   /// No description provided for @goalFormMappingIntro.
   ///
   /// In en, this message translates to:
-  /// **'I can only coach what I can see. These signals are my eyes.'**
+  /// **'Check the suggested targets and adjust them to fit your goal.'**
   String get goalFormMappingIntro;
 
   /// No description provided for @goalFormMappingTitle.
@@ -14824,31 +14824,25 @@ abstract class AppLocalizations {
   /// No description provided for @goalFormRefusalBody.
   ///
   /// In en, this message translates to:
-  /// **'I’d be guessing, and I don’t coach on guesses. Pick an observable proxy or rewrite the intention.'**
+  /// **'Add a signal to track a habit, a measurement or time spent checking in.'**
   String get goalFormRefusalBody;
-
-  /// No description provided for @goalFormRefusalFooter.
-  ///
-  /// In en, this message translates to:
-  /// **'An agent that can’t see your goal says so — it never pretends.'**
-  String get goalFormRefusalFooter;
 
   /// No description provided for @goalFormRefusalTitle.
   ///
   /// In en, this message translates to:
-  /// **'I can’t see this intention — nothing I can watch tells me it happened.'**
+  /// **'How would you like to track this?'**
   String get goalFormRefusalTitle;
 
   /// No description provided for @goalFormRestatement.
   ///
   /// In en, this message translates to:
-  /// **'I’ll watch {signals} over a rolling week — and speak up only when it helps.'**
+  /// **'I’ll watch {signals}.'**
   String goalFormRestatement(String signals);
 
   /// No description provided for @goalFormRollingNote.
   ///
   /// In en, this message translates to:
-  /// **'Rolling week — the trailing 7 days, always. Counts are per signal; no dead weekends, no lost weeks.'**
+  /// **'Weekly targets count today and the previous 6 days.'**
   String get goalFormRollingNote;
 
   /// No description provided for @goalFormSaveChanges.
@@ -14872,7 +14866,7 @@ abstract class AppLocalizations {
   /// No description provided for @goalFormStepsCadence.
   ///
   /// In en, this message translates to:
-  /// **'{target} steps a day'**
+  /// **'{target} steps a day on average over 7 days'**
   String goalFormStepsCadence(String target);
 
   /// No description provided for @goalFormStepsDailyTarget.

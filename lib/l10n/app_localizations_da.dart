@@ -8704,7 +8704,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String goalFormHabitCadence(String habit, int count) {
-    return '$habit ($count×/uge)';
+    return '$habit ($count af de sidste 7 dage)';
   }
 
   @override
@@ -8784,7 +8784,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get goalFormMappingIntro =>
-      'Jeg kan kun coache det, jeg kan se. Disse signaler er mine øjne.';
+      'Tjek de foreslåede værdier, og tilpas dem til dit mål.';
 
   @override
   String get goalFormMappingTitle => 'Her er det, jeg kan følge';
@@ -8823,24 +8823,19 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get goalFormRefusalBody =>
-      'Jeg ville skulle gætte, og jeg coacher ikke på gæt. Vælg et observerbart alternativ, eller omskriv intentionen.';
+      'Tilføj et signal for at følge en vane, en måling eller tid brugt på check-in.';
 
   @override
-  String get goalFormRefusalFooter =>
-      'En agent, der ikke kan se dit mål, siger det — den lader aldrig som om.';
-
-  @override
-  String get goalFormRefusalTitle =>
-      'Jeg kan ikke se denne intention — intet, jeg følger, fortæller mig, at det skete.';
+  String get goalFormRefusalTitle => 'Hvordan vil du følge med?';
 
   @override
   String goalFormRestatement(String signals) {
-    return 'Jeg følger $signals over en rullende uge — og siger kun til, når det hjælper.';
+    return 'Jeg følger $signals.';
   }
 
   @override
   String get goalFormRollingNote =>
-      'Rullende uge — altid de seneste 7 dage. Antal gælder pr. signal; ingen døde weekender, ingen tabte uger.';
+      'Ugemål tæller i dag og de foregående 6 dage.';
 
   @override
   String get goalFormSaveChanges => 'Gem ny version';
@@ -8853,7 +8848,7 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String goalFormStepsCadence(String target) {
-    return '$target skridt om dagen';
+    return 'i gennemsnit $target skridt om dagen over 7 dage';
   }
 
   @override
