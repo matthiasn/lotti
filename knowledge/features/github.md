@@ -5,7 +5,7 @@ description: Pull requests linked to tasks as journal entries carrying a server-
 resource: ../../lib/features/github
 tags: [github, pull-requests, tasks, sync, agents, tla]
 status: draft
-generated: { by: claude-code/opus-5.5, at: 2026-10-03T18:00:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-13T18:45:42Z }
 stale_after: 2027-03-26
 sources:
   - id: spec
@@ -67,6 +67,7 @@ sources:
   - id: providers
     resource: ../../lib/features/github/state/github_providers.dart
     title: The token status, whether tracking is available, and whether a task shows its section
+    last_modified: 2026-12-13
   - id: track-item
     resource: ../../lib/features/github/ui/track_pull_requests_item.dart
     title: TrackPullRequestsItem — the "Pull request tracking" row of a task's Add sheet
@@ -948,7 +949,10 @@ toast when nothing was stored: no model for the task's agent, a failure, or
 one already being written. While there is no summary, the details say why
 (`automaticBlocker`, which asks no model): automatic summaries are off for
 the task's category, no model is set up for its agent, the last attempt
-failed, or one is written at the next refresh.
+failed, or one is written at the next refresh. The details listen for new
+attempts, relevant journal changes and the end of the cool-down. Only the
+latest read can publish a reason or schedule the next cool-down check.
+Cancelling the stream removes both listeners and the timer.
 
 Either way the call goes to that profile's thinking model, asked to write
 both tiers in the task's language (`TaskData.languageCode`, named through

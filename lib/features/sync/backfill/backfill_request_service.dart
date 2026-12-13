@@ -137,9 +137,9 @@ class BackfillRequestService {
   }
 
   Timer? _timer;
-  bool _isProcessing = false;
+  Future<int>? _activePass;
+  Future<void>? _depthCancellation;
   bool _headRepairsFirst = true;
-  Completer<void>? _processingDone;
   bool _pendingDrainNudge = false;
   bool _isDisposed = false;
 
@@ -179,11 +179,7 @@ class BackfillRequestService {
   void start() {
     if (_isDisposed) return;
 
-    _timer?.cancel();
-    _timer = Timer.periodic(
-      _requestInterval,
-      (_) => unawaited(processAutomaticBackfill()),
-    );
+    _timer ??= Timer.periodic(_requestInterval, (_) => _requestAutomatic());
 
     // Subscribe to the inbound queue's depth signal so the moment the
     // queue drains we can immediately ask peers for any rows still
@@ -193,10 +189,9 @@ class BackfillRequestService {
     // hold real post-catch-up gaps invisible to the periodic timer
     // for up to 10 minutes — exactly the symptom from the
     // 2026-04-25 phantom-gap audit.
-    _depthSubscription?.cancel();
     final queue = _queue;
     if (queue != null) {
-      _depthSubscription = queue.depthChanges.listen(_onQueueDepth);
+      _depthSubscription ??= queue.depthChanges.listen(_onQueueDepth);
     }
 
     _trace(
@@ -219,15 +214,38 @@ class BackfillRequestService {
   /// Process full historical backfill without age/per-host limits.
   /// This should be triggered manually from the UI.
   /// Note: This ignores the enabled flag since it's a manual trigger.
-  Future<int> processFullBackfill() async {
-    return _processBackfillRequests(useLimits: false, ignoreEnabledFlag: true);
-  }
+  Future<int> processFullBackfill() => _runIfIdle(
+    () => _processBackfillRequests(useLimits: false, ignoreEnabledFlag: true),
+  );
 
   /// Runs one automatic pass with the configured gates, quotas and cooldowns.
-  Future<int> processAutomaticBackfill() => _automaticPass();
+  Future<int> processAutomaticBackfill() => _runIfIdle(_automaticPass);
 
-  /// One bounded automatic pass, timed for the sync cost summary — the
-  /// periodic one and the one a queue drain triggers alike.
+  // Manual requests report zero when busy. Timer and queue signals only need
+  // to start a pass, whose completion is owned by stopAndDrain.
+  Future<int> _runIfIdle(Future<int> Function() work) {
+    if (_isDisposed || _activePass != null) return Future.syncValue(0);
+    _startPass(work);
+    return _activePass!;
+  }
+
+  void _requestAutomatic({bool bypassDebounce = false}) {
+    if (_isDisposed || _activePass != null) return;
+    _startPass(() => _automaticPass(bypassDebounce: bypassDebounce));
+  }
+
+  void _startPass(Future<int> Function() work) {
+    // Reserve the slot before preference reads or bridge checks can reenter.
+    _activePass = Future<int>.microtask(() => _isDisposed ? 0 : work())
+        .whenComplete(() {
+          _activePass = null;
+          if (_pendingDrainNudge) {
+            _pendingDrainNudge = false;
+            nudgeAfterDrain();
+          }
+        });
+  }
+
   Future<int> _automaticPass({bool bypassDebounce = false}) =>
       _costMeter.measure(
         SyncCostSection.backfillPass,
@@ -242,7 +260,7 @@ class BackfillRequestService {
   void nudge() {
     if (_isDisposed) return;
     _trace('nudge immediate automatic pass', subDomain: 'backfill.nudge');
-    unawaited(processAutomaticBackfill());
+    _requestAutomatic();
   }
 
   /// Like [nudge], but bypasses the [SyncTuning.backfillMissingDebounce]
@@ -255,7 +273,7 @@ class BackfillRequestService {
   /// pass, not a full historical backfill.
   void nudgeAfterDrain() {
     if (_isDisposed) return;
-    if (_isProcessing) {
+    if (_activePass != null) {
       _pendingDrainNudge = true;
       _trace(
         'nudge after queue drain queued behind active pass',
@@ -267,17 +285,15 @@ class BackfillRequestService {
       'nudge after queue drain (debounce bypassed)',
       subDomain: 'backfill.nudge',
     );
-    unawaited(_automaticPass(bypassDebounce: true));
+    _requestAutomatic(bypassDebounce: true);
   }
 
   /// Re-request entries that are in 'requested' status but haven't been received.
   /// This resets their request counts and sends new backfill requests.
   /// Uses pagination to process all requested entries, not just the batch size.
-  Future<int> processReRequest() async {
-    if (_isDisposed || _isProcessing) return 0;
+  Future<int> processReRequest() => _runIfIdle(_reRequest);
 
-    _isProcessing = true;
-    _processingDone = Completer<void>();
+  Future<int> _reRequest() async {
     var totalProcessed = 0;
 
     try {
@@ -373,8 +389,6 @@ class BackfillRequestService {
         subDomain: 'reRequest',
       );
       return totalProcessed;
-    } finally {
-      _finishProcessing();
     }
   }
 
@@ -391,14 +405,6 @@ class BackfillRequestService {
     bool ignoreEnabledFlag = false,
     bool bypassDebounce = false,
   }) async {
-    if (_isDisposed || _isProcessing) return 0;
-
-    // Claim the processing slot before any asynchronous preference or bridge
-    // checks. This closes the preflight race where two nudges could both pass
-    // the guard and then enter the request pipeline concurrently.
-    _isProcessing = true;
-    _processingDone = Completer<void>();
-
     try {
       // Check if backfill is enabled (skip check for manual triggers)
       if (!ignoreEnabledFlag) {
@@ -615,19 +621,7 @@ class BackfillRequestService {
         subDomain: 'process',
       );
       return 0;
-    } finally {
-      _finishProcessing();
     }
-  }
-
-  void _finishProcessing() {
-    _isProcessing = false;
-    _processingDone?.complete();
-    _processingDone = null;
-    if (_isDisposed || !_pendingDrainNudge) return;
-
-    _pendingDrainNudge = false;
-    nudgeAfterDrain();
   }
 
   Future<bool> _hasActiveInboundPreflight() async {
@@ -854,7 +848,7 @@ class BackfillRequestService {
     _pendingDrainNudge = false;
     _timer?.cancel();
     _timer = null;
-    unawaited(_depthSubscription?.cancel());
+    _depthCancellation ??= _depthSubscription?.cancel();
     _depthSubscription = null;
   }
 
@@ -862,6 +856,6 @@ class BackfillRequestService {
   /// This must finish before its dependencies are closed during teardown.
   Future<void> stopAndDrain() async {
     dispose();
-    await _processingDone?.future;
+    await Future.wait<void>([?_depthCancellation, ?_activePass]);
   }
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -20,6 +21,7 @@ import 'package:openai_dart/openai_dart.dart' hide GeneratedImage;
 
 import '../../../mocks/mocks.dart';
 import '../test_utils.dart';
+import 'chat_stream_test_helper.dart';
 
 // We need to register fallback values for complex types that will be used with 'any()' matcher
 class FakeGeminiThinkingConfig extends Fake implements GeminiThinkingConfig;
@@ -190,7 +192,7 @@ void main() {
         ).captured;
 
         final request = captured.first as ChatCompletionCreateRequest;
-        expect(request.model, contains(model));
+        expect(request.model, model);
         expect(request.temperature, temperature);
         expect(request.messages.length, 1);
         expect(request.messages.first.role, 'user');
@@ -289,7 +291,7 @@ void main() {
         ).captured;
 
         final request = captured.first as ChatCompletionCreateRequest;
-        expect(request.model, contains(model));
+        expect(request.model, model);
         expect(request.temperature, temperature);
         expect(request.messages.length, 1);
         expect(request.messages.first.role, 'user');
@@ -338,7 +340,7 @@ void main() {
         ).captured;
 
         final request = captured.first as ChatCompletionCreateRequest;
-        expect(request.model, contains(model));
+        expect(request.model, model);
         expect(request.messages.length, 1);
         expect(request.messages.first.role, 'user');
         expect(request.reasoningEffort, isNull);
@@ -593,10 +595,28 @@ void main() {
       },
     );
 
-    test('cloudInferenceRepository provider creates instance correctly', () {
-      final repository = container.read(cloudInferenceRepositoryProvider);
-      expect(repository, isA<CloudInferenceRepository>());
-    });
+    test(
+      'the Riverpod provider streams the prompt and requests usage',
+      () async {
+        final fromProvider = container.read(cloudInferenceRepositoryProvider);
+        final body = await captureChatRequest(
+          () => fromProvider.generate(
+            prompt,
+            model: model,
+            temperature: temperature,
+            baseUrl: baseUrl,
+            apiKey: apiKey,
+          ),
+          baseUrl: baseUrl,
+          apiKey: apiKey,
+          model: model,
+        );
+        expect(body['messages'], [
+          {'role': 'user', 'content': prompt},
+        ]);
+        expect(body['stream_options'], {'include_usage': true});
+      },
+    );
 
     test('generate with systemMessage includes system message in request', () {
       // Arrange
@@ -637,90 +657,38 @@ void main() {
       expect(jsonEncode(request.toJson()), contains(systemMessage));
     });
 
-    test('generate returns broadcast stream', () async {
-      // Arrange
-      when(
-        () => mockClient.chatCompletions.createStream(
-          any(),
-        ),
-      ).thenAnswer(
-        (_) => Stream.fromIterable([
-          minimalStreamResponse('Test'),
-        ]),
-      );
+    test('only the last listener cancels an active text request', () {
+      fakeAsync((async) {
+        final source = StreamController<ChatStreamEvent>();
+        when(() => mockClient.chatCompletions.createStream(any()))
+            .thenAnswer((_) => source.stream);
+        final stream = repository.generate(
+          prompt,
+          model: model,
+          temperature: temperature,
+          baseUrl: baseUrl,
+          apiKey: apiKey,
+          overrideClient: mockClient,
+        );
 
-      // Act
-      final stream = repository.generate(
-        prompt,
-        model: model,
-        temperature: temperature,
-        baseUrl: baseUrl,
-        apiKey: apiKey,
-        overrideClient: mockClient,
-      );
-
-      // Assert - broadcast streams can be listened to multiple times
-      expect(stream.isBroadcast, isTrue);
-      // Just verify it's a broadcast stream, don't test multiple listens
-      // as the mock stream is exhausted after first listen
-    });
-
-    test('generateWithImages returns broadcast stream', () async {
-      // Arrange
-      const images = ['image1'];
-
-      when(
-        () => mockClient.chatCompletions.createStream(
-          any(),
-        ),
-      ).thenAnswer(
-        (_) => Stream.fromIterable([
-          minimalStreamResponse('Test'),
-        ]),
-      );
-
-      // Act
-      final stream = repository.generateWithImages(
-        prompt,
-        model: model,
-        temperature: temperature,
-        baseUrl: baseUrl,
-        apiKey: apiKey,
-        images: images,
-        overrideClient: mockClient,
-      );
-
-      // Assert
-      expect(stream.isBroadcast, isTrue);
-    });
-
-    test('generateWithAudio returns broadcast stream', () async {
-      // Arrange
-      const audioBase64 = 'audio-data';
-
-      when(
-        () => mockClient.chatCompletions.createStream(
-          any(),
-        ),
-      ).thenAnswer(
-        (_) => Stream.fromIterable([
-          minimalStreamResponse('Test'),
-        ]),
-      );
-
-      // Act
-      final stream = repository.generateWithAudio(
-        prompt,
-        model: model,
-        baseUrl: baseUrl,
-        apiKey: apiKey,
-        audioBase64: audioBase64,
-        provider: testProvider,
-        overrideClient: mockClient,
-      );
-
-      // Assert
-      expect(stream.isBroadcast, isTrue);
+        expect(source.hasListener, isFalse);
+        final first = stream.listen((_) {});
+        final received = <String?>[];
+        final remaining = stream.listen(
+          (event) => received.add(event.textDelta),
+        );
+        unawaited(first.cancel());
+        async.flushMicrotasks();
+        expect(source.hasListener, isTrue);
+        source.add(minimalStreamResponse('still listening'));
+        async.flushMicrotasks();
+        expect(received, ['still listening']);
+        unawaited(remaining.cancel());
+        async.flushMicrotasks();
+        expect(source.hasListener, isFalse);
+        verifyNever(mockClient.close);
+        unawaited(source.close());
+      });
     });
 
     test('_filterAnthropicPings filters out Anthropic pings', () async {
@@ -872,123 +840,78 @@ void main() {
       },
     );
 
-    test('generate without overrideClient creates new OpenAIClient', () {
-      // Act - Don't provide overrideClient, so it creates its own
-      final stream = repository.generate(
-        prompt,
-        model: model,
-        temperature: temperature,
-        baseUrl: baseUrl,
-        apiKey: apiKey,
-      );
-
-      // Just verify the stream is created (it will fail to connect, but that tests the path)
-      expect(stream, isA<Stream<ChatStreamEvent>>());
-      expect(stream.isBroadcast, isTrue);
-    });
-
     test(
-      'generateWithImages without overrideClient creates new OpenAIClient',
-      () {
-        // Act - Don't provide overrideClient, so it creates its own
-        final stream = repository.generateWithImages(
-          prompt,
-          model: model,
-          temperature: temperature,
-          baseUrl: baseUrl,
-          apiKey: apiKey,
-          images: const ['base64image'],
-        );
-
-        // Just verify the stream is created (it will fail to connect, but that tests the path)
-        expect(stream, isA<Stream<ChatStreamEvent>>());
-        expect(stream.isBroadcast, isTrue);
-      },
-    );
-
-    test(
-      'generateWithAudio without overrideClient creates new OpenAIClient',
-      () {
-        // Act - Don't provide overrideClient for non-FastWhisper provider
-        final stream = repository.generateWithAudio(
-          prompt,
-          model: model,
-          baseUrl: baseUrl,
-          apiKey: apiKey,
-          audioBase64: 'audio-data',
-          provider: testProvider, // genericOpenAi type
-        );
-
-        // Just verify the stream is created (it will fail to connect, but that tests the path)
-        expect(stream, isA<Stream<ChatStreamEvent>>());
-        expect(stream.isBroadcast, isTrue);
-      },
-    );
-
-    test('generateWithImages does not use _filterAnthropicPings', () async {
-      // Arrange
-      const images = ['image1'];
-
-      when(
-        () => mockClient.chatCompletions.createStream(
-          any(),
-        ),
-      ).thenAnswer(
-        (_) => Stream.fromIterable([
-          minimalStreamResponse('Test'),
-        ]),
-      );
-
-      // Act
-      final stream = repository.generateWithImages(
-        prompt,
-        model: model,
-        temperature: temperature,
-        baseUrl: baseUrl,
-        apiKey: apiKey,
-        images: images,
-        overrideClient: mockClient,
-      );
-
-      // Assert - Should get the response directly without filtering
-      final responses = await stream.toList();
-      expect(responses.length, 1);
-      expect(responses[0].choices?[0].delta.content, 'Test');
-    });
-
-    test(
-      'generateWithAudio for non-FastWhisper does not use _filterAnthropicPings',
+      'image chat sends each image with its own MIME type in order',
       () async {
-        // Arrange
-        const audioBase64 = 'audio-data';
-
-        when(
-          () => mockClient.chatCompletions.createStream(
-            any(),
+        const png = 'iVBORw0KGgo=';
+        const jpeg = '/9j/4A==';
+        final body = await captureChatRequest(
+          () => repository.generateWithImages(
+            prompt,
+            model: model,
+            temperature: temperature,
+            baseUrl: baseUrl,
+            apiKey: apiKey,
+            images: const [png, jpeg],
           ),
-        ).thenAnswer(
-          (_) => Stream.fromIterable([
-            minimalStreamResponse('Test'),
-          ]),
-        );
-
-        // Act
-        final stream = repository.generateWithAudio(
-          prompt,
-          model: model,
           baseUrl: baseUrl,
           apiKey: apiKey,
-          audioBase64: audioBase64,
-          provider: testProvider, // genericOpenAi type
-          overrideClient: mockClient,
+          model: model,
         );
-
-        // Assert - Should get the response directly without filtering
-        final responses = await stream.toList();
-        expect(responses.length, 1);
-        expect(responses[0].choices?[0].delta.content, 'Test');
+        expect(body['messages'], [
+          {
+            'role': 'user',
+            'content': [
+              {'type': 'text', 'text': prompt},
+              {
+                'type': 'image_url',
+                'image_url': {'url': 'data:image/png;base64,$png'},
+              },
+              {
+                'type': 'image_url',
+                'image_url': {'url': 'data:image/jpeg;base64,$jpeg'},
+              },
+            ],
+          },
+        ]);
       },
     );
+
+    for (final route in ['images', 'audio']) {
+      test(
+        '$route chat passes through events without choices or usage',
+        () async {
+          final events = [
+            minimalStreamResponse('before'),
+            ChatStreamEvent.fromJson(const {'type': 'ping'}),
+            minimalStreamResponse('after'),
+          ];
+          when(() => mockClient.chatCompletions.createStream(any()))
+              .thenAnswer((_) => Stream.fromIterable(events));
+
+          final stream = route == 'images'
+              ? repository.generateWithImages(
+                  prompt,
+                  model: model,
+                  temperature: temperature,
+                  baseUrl: baseUrl,
+                  apiKey: apiKey,
+                  images: const ['image'],
+                  overrideClient: mockClient,
+                )
+              : repository.generateWithAudio(
+                  prompt,
+                  model: model,
+                  baseUrl: baseUrl,
+                  apiKey: apiKey,
+                  audioBase64: 'YXVkaW8=',
+                  provider: testProvider,
+                  overrideClient: mockClient,
+                );
+          expect(await stream.toList(), events);
+        },
+      );
+    }
 
     test('_filterAnthropicPings handles stream close correctly', () async {
       // Arrange - Create a stream that closes normally
@@ -1337,30 +1260,27 @@ void main() {
       expect(response.choices?[0].delta.content, transcribedText);
     });
 
-    test('constructor with custom httpClient parameter', () {
-      final customHttpClient = MockHttpClient();
-
-      // Create a container with required provider overrides
-      final mockOllamaRepo = MockOllamaInferenceRepository();
-      final mockGeminiRepo = MockGeminiInferenceRepository();
-
-      final testContainer = ProviderContainer(
-        overrides: [
-          ollamaInferenceRepositoryProvider.overrideWithValue(mockOllamaRepo),
-          geminiInferenceRepositoryProvider.overrideWithValue(mockGeminiRepo),
-        ],
+    test('invalidating the provider closes each owned HTTP client once', () {
+      // The shared providers outlive this repository. Resolve them before
+      // tracking the clients created by its private sub-repositories.
+      container.read(dashScopeInferenceRepositoryProvider);
+      final clients = <MockHttpClient>[];
+      http.runWithClient(
+        () => container.read(cloudInferenceRepositoryProvider),
+        () {
+          final client = MockHttpClient();
+          clients.add(client);
+          return client;
+        },
       );
-
-      final ref = testContainer.read(testRefProvider);
-
-      final customRepository = CloudInferenceRepository(
-        ref,
-        httpClient: customHttpClient,
-      );
-
-      expect(customRepository, isA<CloudInferenceRepository>());
-      expect(customRepository.ref, isA<Ref>());
-      testContainer.dispose();
+      expect(clients, isNotEmpty);
+      for (final client in clients) {
+        verifyNever(client.close);
+      }
+      container.invalidate(cloudInferenceRepositoryProvider);
+      for (final client in clients) {
+        verify(client.close).called(1);
+      }
     });
 
     test(
@@ -2885,10 +2805,6 @@ void main() {
     },
   );
 
-  // Note: OpenAI Transcription API test removed - the _transcribeWithOpenAiApi
-  // method uses http.MultipartRequest directly which can't be easily mocked.
-  // The functionality is tested via integration/manual testing.
-
   group('CloudInferenceRepository - Nullable Temperature', () {
     late MockOpenAIClient mockClient;
     late CloudInferenceRepository repository;
@@ -2964,46 +2880,9 @@ void main() {
       final request = captured.first as ChatCompletionCreateRequest;
       expect(request.temperature, isNull);
     });
-
-    test('generateWithMessages accepts null temperature parameter', () {
-      final provider = AiConfigInferenceProvider(
-        id: 'test-provider',
-        name: 'Test',
-        baseUrl: 'https://api.openai.com/v1',
-        apiKey: 'test-key',
-        createdAt: DateTime(2024),
-        inferenceProviderType: InferenceProviderType.genericOpenAi,
-      );
-
-      when(
-        () => mockClient.chatCompletions.createStream(
-          any(),
-        ),
-      ).thenAnswer(
-        (_) => Stream.fromIterable([
-          minimalStreamResponse('Test response'),
-        ]),
-      );
-
-      // Act - pass null temperature
-      // Note: generateWithMessages doesn't have overrideClient, so we test
-      // that null temperature is accepted by the method signature
-      final stream = repository.generateWithMessages(
-        messages: const [
-          UserMessage(content: UserTextContent('Hello')),
-        ],
-        model: 'gpt-5-nano',
-        temperature: null,
-        provider: provider,
-      );
-
-      // Verify stream is created (actual API call would fail without mock,
-      // but this tests the null temperature parameter is accepted)
-      expect(stream, isA<Stream<ChatStreamEvent>>());
-    });
   });
 
-  group('CloudInferenceRepository - Temperature handling by provider', () {
+  group('CloudInferenceRepository - chat and transcription routing', () {
     late CloudInferenceRepository repository;
     late _TestBench bench;
     late MockHttpClient mockHttpClient;
@@ -3016,79 +2895,120 @@ void main() {
 
     tearDown(() => bench.dispose());
 
-    test('generateWithMessages accepts temperature for OpenAI provider', () {
-      final openAiProvider = AiConfigInferenceProvider(
-        id: 'openai-provider',
-        name: 'OpenAI',
-        baseUrl: 'https://api.openai.com/v1',
-        apiKey: 'test-key',
-        createdAt: DateTime(2024),
-        inferenceProviderType: InferenceProviderType.openAi,
+    for (final (type, url, model, temperature, key) in [
+      (
+        InferenceProviderType.openAi,
+        'https://api.openai.com/v1',
+        'gpt-5.2',
+        1.0,
+        'test-key',
+      ),
+      (
+        InferenceProviderType.genericOpenAi,
+        'https://example.com/v1',
+        'custom-model',
+        0.7,
+        'proxy-key',
+      ),
+      (
+        InferenceProviderType.anthropic,
+        'https://api.anthropic.com/v1',
+        'claude-opus-4',
+        0.5,
+        'anthropic-key',
+      ),
+      (
+        InferenceProviderType.genericOpenAi,
+        'http://localhost:9000/v1',
+        'local',
+        null,
+        '',
+      ),
+    ]) {
+      test(
+        '${type.name} preserves history and temperature $temperature',
+        () async {
+          final provider = AiTestDataFactory.createTestProvider(
+            type: type,
+            baseUrl: url,
+            apiKey: key,
+          );
+          final body = await captureChatRequest(
+            () => repository.generateWithMessages(
+              messages: const [
+                SystemMessage(content: 'Be brief'),
+                UserMessage(content: UserTextContent('First question')),
+                AssistantMessage(content: 'First answer'),
+                UserMessage(content: UserTextContent('Follow up')),
+              ],
+              model: model,
+              temperature: temperature,
+              provider: provider,
+            ),
+            baseUrl: url,
+            apiKey: key,
+            model: model,
+          );
+          expect(body['messages'], [
+            {'role': 'system', 'content': 'Be brief'},
+            {'role': 'user', 'content': 'First question'},
+            {'role': 'assistant', 'content': 'First answer'},
+            {'role': 'user', 'content': 'Follow up'},
+          ]);
+          if (temperature == null) {
+            expect(body, isNot(contains('temperature')));
+          } else {
+            expect(body['temperature'], temperature);
+          }
+          if (type == InferenceProviderType.openAi) {
+            expect(body['stream_options'], {'include_usage': true});
+          } else {
+            expect(body, isNot(contains('stream_options')));
+          }
+        },
       );
+    }
 
-      // Temperature handling for OpenAI is done at the caller level
-      // (conversation_repository or unified_ai_inference_repository)
-      final stream = repository.generateWithMessages(
-        messages: const [
-          UserMessage(content: UserTextContent('Hello')),
-        ],
-        model: 'gpt-5.2',
-        temperature: 1, // OpenAI GPT-5 only accepts 1.0
-        provider: openAiProvider,
-      );
-
-      expect(stream, isA<Stream<ChatStreamEvent>>());
-      expect(stream.isBroadcast, isTrue);
-    });
-
-    test(
-      'generateWithMessages accepts temperature for genericOpenAi provider',
-      () {
-        final genericProvider = AiConfigInferenceProvider(
-          id: 'generic-provider',
-          name: 'Generic OpenAI Compatible',
+    for (final (type, model) in [
+      (InferenceProviderType.genericOpenAi, 'gpt-4o-mini-transcribe'),
+      (InferenceProviderType.genericOpenAi, 'voxtral-mini-transcribe-2602'),
+      (InferenceProviderType.mistral, 'mistral-large'),
+    ]) {
+      test('${type.name} sends $model audio to chat completions', () async {
+        final provider = AiTestDataFactory.createTestProvider(
+          type: type,
           baseUrl: 'https://example.com/v1',
-          apiKey: 'test-key',
-          createdAt: DateTime(2024),
-          inferenceProviderType: InferenceProviderType.genericOpenAi,
         );
-
-        final stream = repository.generateWithMessages(
-          messages: const [
-            UserMessage(content: UserTextContent('Hello')),
-          ],
-          model: 'custom-model',
-          temperature: 0.7,
-          provider: genericProvider,
+        const audio = 'dGVzdC1hdWRpby1kYXRh';
+        final body = await captureChatRequest(
+          () => repository.generateWithAudio(
+            'Transcribe',
+            model: model,
+            audioBase64: audio,
+            baseUrl: provider.baseUrl,
+            apiKey: provider.apiKey,
+            provider: provider,
+            audioFormat: AudioFormat.wav,
+          ),
+          baseUrl: provider.baseUrl,
+          apiKey: provider.apiKey,
+          model: model,
         );
-
-        expect(stream, isA<Stream<ChatStreamEvent>>());
-        expect(stream.isBroadcast, isTrue);
-      },
-    );
-
-    test('generateWithMessages accepts temperature for Anthropic provider', () {
-      final anthropicProvider = AiConfigInferenceProvider(
-        id: 'anthropic-provider',
-        name: 'Anthropic',
-        baseUrl: 'https://api.anthropic.com/v1',
-        apiKey: 'test-key',
-        createdAt: DateTime(2024),
-        inferenceProviderType: InferenceProviderType.anthropic,
-      );
-
-      final stream = repository.generateWithMessages(
-        messages: const [
-          UserMessage(content: UserTextContent('Hello')),
-        ],
-        model: 'claude-opus-4',
-        temperature: 0.5,
-        provider: anthropicProvider,
-      );
-
-      expect(stream, isA<Stream<ChatStreamEvent>>());
-      expect(stream.isBroadcast, isTrue);
-    });
+        expect(body['messages'], [
+          {
+            'role': 'user',
+            'content': [
+              {'type': 'text', 'text': 'Transcribe'},
+              {
+                'type': 'input_audio',
+                'input_audio': {'data': audio, 'format': 'wav'},
+              },
+            ],
+          },
+        ]);
+        verifyZeroInteractions(mockHttpClient);
+      });
+    }
 
     group('generateWithAudio with OpenAI transcription models', () {
       test(
@@ -3275,36 +3195,6 @@ void main() {
           );
         },
       );
-
-      test(
-        'does not route non-OpenAI provider to OpenAI transcription endpoint',
-        () async {
-          // Arrange - use genericOpenAi provider with same model name
-          final genericProvider = AiConfigInferenceProvider(
-            id: 'generic-provider',
-            name: 'Generic',
-            baseUrl: 'https://example.com/v1',
-            apiKey: 'test-key',
-            createdAt: DateTime(2024),
-            inferenceProviderType: InferenceProviderType.genericOpenAi,
-          );
-
-          // This should NOT go to OpenAI transcription endpoint
-          // because the provider type is genericOpenAi, not openAi
-          final stream = repository.generateWithAudio(
-            'Transcribe',
-            model: 'gpt-4o-mini-transcribe',
-            audioBase64: 'dGVzdC1hdWRpby1kYXRh',
-            baseUrl: 'https://example.com/v1',
-            apiKey: 'test-key',
-            provider: genericProvider,
-          );
-
-          // The stream should be created (even though it won't work in practice)
-          // It should NOT have sent to OpenAI's transcription endpoint
-          expect(stream, isA<Stream<ChatStreamEvent>>());
-        },
-      );
     });
 
     group('generateWithAudio with Mistral transcription models', () {
@@ -3405,32 +3295,6 @@ void main() {
       );
 
       test(
-        'does not route non-Mistral provider to Mistral transcription endpoint',
-        () {
-          final genericProvider = AiConfigInferenceProvider(
-            id: 'generic-provider',
-            name: 'Generic',
-            baseUrl: 'https://example.com/v1',
-            apiKey: 'test-key',
-            createdAt: DateTime(2024),
-            inferenceProviderType: InferenceProviderType.genericOpenAi,
-          );
-
-          final stream = repository.generateWithAudio(
-            'Transcribe',
-            model: 'voxtral-mini-transcribe-2602',
-            audioBase64: 'dGVzdC1hdWRpby1kYXRh',
-            baseUrl: 'https://example.com/v1',
-            apiKey: 'test-key',
-            provider: genericProvider,
-          );
-
-          // Should NOT route to Mistral transcription
-          expect(stream, isA<Stream<ChatStreamEvent>>());
-        },
-      );
-
-      test(
         'passes speechDictionaryTerms as context_bias to Mistral endpoint',
         () async {
           final mistralProvider = AiConfigInferenceProvider(
@@ -3482,32 +3346,6 @@ void main() {
             ),
             ['macOS', 'Flutter', 'Dart'],
           );
-        },
-      );
-
-      test(
-        'does not route non-voxtral Mistral model to transcription endpoint',
-        () {
-          final mistralProvider = AiConfigInferenceProvider(
-            id: 'mistral-provider',
-            name: 'Mistral',
-            baseUrl: 'https://api.mistral.ai/v1',
-            apiKey: 'test-key',
-            createdAt: DateTime(2024),
-            inferenceProviderType: InferenceProviderType.mistral,
-          );
-
-          final stream = repository.generateWithAudio(
-            'Test',
-            model: 'mistral-large',
-            audioBase64: 'dGVzdC1hdWRpby1kYXRh',
-            baseUrl: 'https://api.mistral.ai/v1',
-            apiKey: 'test-key',
-            provider: mistralProvider,
-          );
-
-          // Non-voxtral model should use chat completions fallback
-          expect(stream, isA<Stream<ChatStreamEvent>>());
         },
       );
     });
@@ -4015,7 +3853,6 @@ void main() {
   group('CloudInferenceRepository - tools and system message logging', () {
     late MockOpenAIClient mockClient;
     late MockGeminiInferenceRepository mockGeminiRepo;
-    late ProviderContainer container;
     late CloudInferenceRepository repository;
     late _TestBench bench;
 
@@ -4036,7 +3873,6 @@ void main() {
       mockClient = MockOpenAIClient();
       bench = _TestBench(withHttpClient: false);
       mockGeminiRepo = bench.geminiRepo;
-      container = bench.container;
       repository = bench.repository;
 
       when(
@@ -4060,9 +3896,7 @@ void main() {
       );
     });
 
-    tearDown(() {
-      container.dispose();
-    });
+    tearDown(() => bench.dispose());
 
     test(
       'generateWithImages includes system message and tools in request',
@@ -4192,31 +4026,31 @@ void main() {
     );
 
     test(
-      'generateWithMessages forwards tools on the OpenAI-compatible path',
-      () {
-        final provider = AiConfigInferenceProvider(
-          id: 'openai-provider',
-          name: 'OpenAI',
+      'multi-turn chat sends the tool definition and forced choice',
+      () async {
+        final provider = AiTestDataFactory.createTestProvider(
+          type: InferenceProviderType.openAi,
           baseUrl: baseUrl,
           apiKey: apiKey,
-          createdAt: DateTime(2024, 3, 15),
-          inferenceProviderType: InferenceProviderType.openAi,
         );
-
-        // The OpenAI-compatible branch builds its own client; we only assert
-        // that the synchronous tools-logging branch (lines 595-597) runs and a
-        // broadcast stream is returned without throwing.
-        final stream = repository.generateWithMessages(
-          messages: const [
-            UserMessage(content: UserTextContent('Hi')),
-          ],
+        final body = await captureChatRequest(
+          () => repository.generateWithMessages(
+            messages: const [UserMessage(content: UserTextContent('Hi'))],
+            model: 'gpt-4o',
+            temperature: 0.5,
+            provider: provider,
+            tools: tools,
+            toolChoice: const ToolChoiceFunction(name: 'lookup'),
+          ),
+          baseUrl: baseUrl,
+          apiKey: apiKey,
           model: 'gpt-4o',
-          temperature: 0.5,
-          provider: provider,
-          tools: tools,
         );
-
-        expect(stream.isBroadcast, isTrue);
+        expect(body['tools'], [tools.single.toJson()]);
+        expect(body['tool_choice'], {
+          'type': 'function',
+          'function': {'name': 'lookup'},
+        });
       },
     );
   });

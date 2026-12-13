@@ -14,6 +14,7 @@ import 'package:mocktail/mocktail.dart';
 import 'package:openai_dart/openai_dart.dart';
 
 import '../../../mocks/mocks.dart';
+import 'chat_stream_test_helper.dart';
 
 class _FakeChatCompletionCreateRequest extends Fake
     implements ChatCompletionCreateRequest;
@@ -710,9 +711,8 @@ void main() {
     );
 
     test(
-      'a generic provider with no injected client builds its own and hands '
-      'back a broadcast stream, touching no provider-specific repository',
-      () {
+      'custom vision endpoints receive the image, token limit and no OpenAI-only options',
+      () async {
         final fakeMistralRepo = _FakeMistralInferenceRepository();
         generate = CloudInferenceGenerate(
           ollamaRepository: ollamaRepo,
@@ -724,18 +724,39 @@ void main() {
           domainLogger: MockDomainLogger(),
         );
 
-        // Never listened to, so no request leaves the test.
-        final stream = generate.generateWithImages(
-          prompt,
-          baseUrl: 'https://api.openai.com/v1',
+        const url = 'https://vision.example/v1';
+        const image = 'iVBORw0KGgo=';
+        final body = await captureChatRequest(
+          () => generate.generateWithImages(
+            prompt,
+            baseUrl: url,
+            apiKey: apiKey,
+            model: 'gpt-5-mini',
+            maxCompletionTokens: 123,
+            temperature: null,
+            images: const [image],
+            provider: providerOfType(InferenceProviderType.openAi)
+                .copyWith(baseUrl: url),
+          ),
+          baseUrl: url,
           apiKey: apiKey,
           model: 'gpt-5-mini',
-          temperature: null,
-          images: const ['photo'],
-          provider: providerOfType(InferenceProviderType.openAi),
         );
-
-        expect(stream.isBroadcast, isTrue);
+        expect(body, isNot(contains('stream_options')));
+        expect(body, isNot(contains('temperature')));
+        expect(body['max_tokens'], 123);
+        expect(body['messages'], [
+          {
+            'role': 'user',
+            'content': [
+              {'type': 'text', 'text': prompt},
+              {
+                'type': 'image_url',
+                'image_url': {'url': 'data:image/png;base64,$image'},
+              },
+            ],
+          },
+        ]);
         expect(fakeMistralRepo.imageCalls, isEmpty);
         verifyZeroInteractions(ollamaRepo);
         verifyZeroInteractions(geminiRepo);

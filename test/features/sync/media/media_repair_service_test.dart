@@ -469,6 +469,30 @@ void main() {
     });
   });
 
+  test('a host lookup error is logged and a later miss can retry', () {
+    fakeAsync((async) {
+      final failure = StateError('host unavailable');
+      when(vectorClockService.getHost).thenThrow(failure);
+      final service = buildService();
+      addTearDown(service.dispose);
+      service.reportMissing(entryId: 'image', relativePath: '/images/1');
+      async.elapse(debounce);
+      verify(
+        () => loggingService.error(
+          LogDomain.sync,
+          failure,
+          stackTrace: any(named: 'stackTrace', that: isNotNull),
+          subDomain: 'mediaRepair.flush',
+        ),
+      ).called(1);
+      expect(service.debugAttemptedEntryCount, 0);
+      when(vectorClockService.getHost).thenAnswer((_) async => 'host');
+      service.reportMissing(entryId: 'image', relativePath: '/images/1');
+      async.elapse(debounce);
+      expect(requests.single.entryIds, ['image']);
+    });
+  });
+
   test('keeps ids pending when the host id is not resolvable yet', () {
     fakeAsync((async) {
       when(() => vectorClockService.getHost()).thenAnswer((_) async => null);

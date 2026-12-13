@@ -42,6 +42,8 @@ import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/services/notification_stream.dart';
 import 'package:lotti/services/secure_storage.dart';
 import 'package:openai_dart/openai_dart.dart' show ReasoningEffort;
+import 'package:rxdart/rxdart.dart'
+    show Rx, StartWithExtension, SwitchMapExtension;
 
 /// One client for the process: its ETag cache and its rate-limit block are
 /// per device, not per screen.
@@ -411,42 +413,39 @@ final StreamProviderFamily<PullRequestSummaryOutcome?, String>
 pullRequestAutomaticSummaryBlockerProvider = StreamProvider.autoDispose
     .family<PullRequestSummaryOutcome?, String>((ref, entryId) {
       final summarizer = ref.watch(pullRequestSummarizerProvider);
-      final blockers = StreamController<PullRequestSummaryOutcome?>();
       Timer? coolDownEnds;
+      final expiry = StreamController<void>(
+        onCancel: () => coolDownEnds?.cancel(),
+      );
+      final changes = ref.watch(updateNotificationsProvider).updateStream;
 
-      Future<void> read() async {
-        final blocker = await summarizer.automaticBlocker(entryId);
-        if (blockers.isClosed) return;
-        blockers.add(blocker);
-        coolDownEnds?.cancel();
-        final ends = summarizer.coolDownEnds(entryId);
-        if (ends != null) {
-          coolDownEnds = Timer(ends.difference(clock.now()), read);
-        }
-      }
-
-      final subscriptions = [
-        summarizer.attempts.where((id) => id == entryId).listen((_) => read()),
-        ref
-            .watch(updateNotificationsProvider)
-            .updateStream
-            .where(
+      // A slow read may finish after a category change or a new attempt.
+      // Only the latest result may publish a blocker or arm its expiry.
+      return Rx.merge<void>([
+            summarizer.attempts.where((id) => id == entryId),
+            changes.where(
               (ids) =>
                   ids.contains(entryId) ||
                   ids.contains(categoriesNotification) ||
                   ids.contains(agentNotification),
-            )
-            .listen((_) => read()),
-      ];
-      ref.onDispose(() {
-        coolDownEnds?.cancel();
-        for (final subscription in subscriptions) {
-          unawaited(subscription.cancel());
-        }
-        unawaited(blockers.close());
-      });
-      unawaited(read());
-      return blockers.stream;
+            ),
+            expiry.stream,
+          ])
+          .startWith(null)
+          .switchMap((_) {
+            coolDownEnds?.cancel();
+            return Stream.fromFuture(summarizer.automaticBlocker(entryId));
+          })
+          .map((blocker) {
+            final ends = summarizer.coolDownEnds(entryId);
+            if (ends != null) {
+              coolDownEnds = Timer(
+                ends.difference(clock.now()),
+                () => expiry.add(null),
+              );
+            }
+            return blocker;
+          });
     }, name: 'pullRequestAutomaticSummaryBlockerProvider');
 
 /// The tasks that hold pull request [PullRequestRef.key], kept current as
