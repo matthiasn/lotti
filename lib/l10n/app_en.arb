@@ -6343,6 +6343,10 @@
       }
     }
   },
+  "goalHabitHistory": "Habit history",
+  "@goalHabitHistory": {
+    "description": "Screen-reader name for the History link and the habit charts section on the Goals overview."
+  },
   "goalHealthTrendDown": "Trending down",
   "@goalHealthTrendDown": {
     "description": "Screen-reader label for the falling trend arrow on a goal-agent list row."

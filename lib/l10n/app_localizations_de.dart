@@ -9003,6 +9003,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get goalHabitHistory => 'Gewohnheitsverlauf';
+
+  @override
   String get goalHealthTrendDown => 'Fällt ab';
 
   @override

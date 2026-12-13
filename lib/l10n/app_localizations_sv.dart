@@ -8963,6 +8963,9 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get goalHabitHistory => 'Vanornas historik';
+
+  @override
   String get goalHealthTrendDown => 'Minskar';
 
   @override

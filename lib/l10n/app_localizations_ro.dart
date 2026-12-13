@@ -9114,6 +9114,9 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get goalHabitHistory => 'Istoricul obiceiurilor';
+
+  @override
   String get goalHealthTrendDown => 'În scădere';
 
   @override

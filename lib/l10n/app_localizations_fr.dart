@@ -9080,6 +9080,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get goalHabitHistory => 'Historique des habitudes';
+
+  @override
   String get goalHealthTrendDown => 'En baisse';
 
   @override

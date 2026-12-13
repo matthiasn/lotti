@@ -8968,6 +8968,9 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get goalHabitHistory => 'Gewoontegeschiedenis';
+
+  @override
   String get goalHealthTrendDown => 'Daalt';
 
   @override

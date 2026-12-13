@@ -8944,6 +8944,9 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
+  String get goalHabitHistory => 'Historik for vaner';
+
+  @override
   String get goalHealthTrendDown => 'Falder';
 
   @override

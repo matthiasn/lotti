@@ -9061,6 +9061,9 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get goalHabitHistory => 'Historie návyků';
+
+  @override
   String get goalHealthTrendDown => 'Klesá';
 
   @override

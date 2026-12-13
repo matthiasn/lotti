@@ -5,7 +5,7 @@ description: Goal-driven agents — the deterministic Phase A tier evaluating cr
 resource: ../../lib/features/goals
 tags: [goals, agents, runtime, wake, evaluation]
 status: draft
-generated: { by: codex/gpt-6, at: 2026-12-13T20:41:19Z }
+generated: { by: codex/gpt-6, at: 2026-12-13T22:34:11Z }
 stale_after: 2027-06-13
 sources:
   - id: goals-src
@@ -219,7 +219,7 @@ sources:
   - id: unified-goals-page
     resource: ../../lib/features/goals/ui/pages/unified_goals_page.dart
     title: UnifiedGoalsPage — flag-gated Goals + Habits merge (phase 1)
-    last_modified: 2026-12-04
+    last_modified: 2026-12-13
   - id: health-refresh
     resource: ../../lib/features/goals/service/goal_health_refresh_service.dart
     title: GoalHealthRefreshService — pulling health signals forward on entry
@@ -1836,9 +1836,16 @@ handler would retract it; that wiring is a follow-up.
 
 - **The unified Goals surface (phase 1, flag `enable_unified_goals`)**:
   `ui/pages/unified_goals_page.dart` merges the Habits and Goal Agents
-  tabs into one goal-centric list at `/goals`, in the Habits nav slot —
-  the title stays pinned in a `DsPageHeaderBand`. Due, Later, Recorded and
-  All filter only habits outside goals. Their controls stay with that group
+  tabs into one goal-centric list at `/goals`, in the Habits nav slot.
+  The pinned `DsPageHeaderBand` wraps three buttons as text grows. Each
+  targets a resident section via a `FocusNode` skipped during ordinary Tab
+  traversal. Today returns to offset zero even without a briefing. Goals
+  targets the rows, archive, invitation or retry and stays disabled while
+  none has resolved. History targets the aggregate habit charts. The latter
+  two use `ScrollPosition.ensureVisible` so variable briefing heights need
+  no offset calculation. Each jump requests keyboard focus and sends a
+  `FocusSemanticEvent` after layout if the destination still has focus.
+  Due, Later, Recorded and All filter only habits outside goals. Their controls stay with that group
   even if a filter matches zero rows. The list uses the Habits page's visual language
   (Done-today card, consistency heatmap, completion-rate chart)
   with the goals as one rows card (`DsRowsCard` on `dsCardSurface`, so it

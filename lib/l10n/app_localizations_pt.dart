@@ -9049,6 +9049,9 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get goalHabitHistory => 'Histórico de hábitos';
+
+  @override
   String get goalHealthTrendDown => 'Em queda';
 
   @override

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:clock/clock.dart';
+import 'package:flutter/services.dart' show LogicalKeyboardKey;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +15,7 @@ import 'package:lotti/classes/goal_enums.dart';
 import 'package:lotti/classes/goal_window.dart';
 import 'package:lotti/classes/habit_completion_record.dart';
 import 'package:lotti/features/agents/state/agent_query_providers.dart';
+import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_floating_action_button.dart';
 import 'package:lotti/features/design_system/components/cards/ds_rows_card.dart';
 import 'package:lotti/features/design_system/components/headers/ds_page_header_band.dart';
@@ -186,6 +188,8 @@ void main() {
     DateTime Function()? now,
     Map<String, int> streaks = const {},
     Size viewport = const Size(800, 2600),
+    TextScaler textScaler = TextScaler.noScaling,
+    Locale? locale,
     GoalCriterion? goalCriteria,
     List<AgentIdentityEntity>? activeAgents,
     List<AgentIdentityEntity> archivedAgents = const [],
@@ -202,7 +206,8 @@ void main() {
         const UnifiedGoalsPage(),
         // Mirror the real view size into MediaQuery: the page computes its
         // centered-column padding from MediaQuery.sizeOf.
-        mediaQueryData: MediaQueryData(size: viewport),
+        mediaQueryData: MediaQueryData(size: viewport, textScaler: textScaler),
+        locale: locale,
         overrides: [
           habitsControllerProvider.overrideWith(() => controller),
           habitsNowProvider.overrideWithValue(now ?? () => _now),
@@ -560,12 +565,120 @@ void main() {
   testWidgets('while the agent list is still loading, cached habits are NOT '
       'presented as ungrouped', (tester) async {
     await pump(tester, baseState(), agentsNeverResolve: true);
+    final links = tester.widgetList<DesignSystemButton>(
+      find.descendant(
+        of: find.byType(DsPageHeaderBand),
+        matching: find.byType(DesignSystemButton),
+      ),
+    );
+    expect(
+      links.where((link) => link.onPressed == null).map((link) => link.label),
+      ['Goals'],
+    );
 
     // No goal cards yet — and crucially no orphan group either: the habits
     // would jump into their goal cards the moment the agents resolve.
     expect(find.byType(UnifiedGoalRow), findsNothing);
     expect(find.text('Not in a goal'), findsNothing);
     expect(find.byType(HabitActionRow), findsNothing);
+  });
+
+  Finder jump(String label) => find.descendant(
+    of: find.byType(DsPageHeaderBand),
+    matching: find.text(label),
+  );
+
+  testWidgets(
+    'jumps move focus and scroll to the mounted sections without a briefing',
+    (tester) async {
+      await pump(tester, baseState(), viewport: const Size(402, 550));
+      final summary = find.byType(HabitsSummaryCard);
+      final rows = find.byType(DsRowsCard).first;
+      final history = find.byType(HabitHeatmapCard);
+      final list = find.byType(CustomScrollView);
+      final rowElement = tester.element(find.byType(UnifiedGoalRow));
+      final start = tester.getTopLeft(summary);
+      final header = tester.getRect(find.byType(DsPageHeaderBand));
+      expect(
+        tester.getTopLeft(history).dy,
+        greaterThan(tester.getRect(list).bottom),
+      );
+      expect(
+        find.descendant(
+          of: find.byType(DsPageHeaderBand),
+          matching: find.bySemanticsLabel('Habit history'),
+        ),
+        findsOneWidget,
+      );
+      for (final (label, target) in [
+        ('History', history),
+        ('Goals', rows),
+        ('Today', summary),
+      ]) {
+        await tester.tap(jump(label));
+        await tester.pumpAndSettle();
+        expect(tester.getRect(find.byType(DsPageHeaderBand)), header);
+        expect(tester.getRect(list).contains(tester.getCenter(target)), isTrue);
+        expect(Focus.of(tester.element(target)).hasPrimaryFocus, isTrue);
+        expect(tester.element(find.byType(UnifiedGoalRow)), same(rowElement));
+      }
+      expect(tester.getTopLeft(summary), start);
+      expect(_heatmapBuilds, 1);
+    },
+  );
+
+  testWidgets(
+    'German jumps stay reachable with enlarged text on a phone',
+    (tester) async {
+      await pump(
+        tester,
+        baseState(),
+        viewport: const Size(402, 812),
+        textScaler: const TextScaler.linear(2),
+        locale: const Locale('de'),
+      );
+      final messages = tester.element(find.byType(UnifiedGoalsPage)).messages;
+      for (final label in [
+        messages.goalTodayBriefingTitle,
+        messages.navTabTitleGoals,
+        messages.historyTitle,
+      ]) {
+        expect(jump(label).hitTestable(), findsOneWidget);
+      }
+      await tester.tap(jump(messages.historyTitle));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getTopLeft(find.byType(HabitHeatmapCard)).dy,
+        lessThan(812),
+      );
+    },
+  );
+
+  testWidgets('a jump to Goals finds the invitation when the list is empty', (
+    tester,
+  ) async {
+    final navigated = <String>[];
+    beamToNamedOverride = navigated.add;
+    addTearDown(() => beamToNamedOverride = null);
+    await pump(
+      tester,
+      baseState(),
+      activeAgents: [],
+      viewport: const Size(402, 520),
+    );
+    final invite = find.byKey(const ValueKey('unified-goals-empty-cta'));
+    await tester.tap(jump('History'));
+    await tester.pumpAndSettle();
+    expect(invite.hitTestable(), findsNothing);
+    await tester.tap(jump('Goals'));
+    await tester.pumpAndSettle();
+    expect(invite.hitTestable(), findsOneWidget);
+    await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+    await tester.pumpAndSettle();
+    expect(navigated, [goalCreatePath]);
+    expect(find.byType(UnifiedGoalRow), findsNothing);
   });
 
   testWidgets('a window wider than the reading measure centers the column', (
@@ -581,7 +694,9 @@ void main() {
 
     // The column is capped at the unified reading measure and centered:
     // the header starts well inside the left edge.
-    final headerRect = tester.getRect(find.text('Goals'));
+    final headerRect = tester.getRect(
+      find.byKey(const ValueKey('goals-section-links')),
+    );
     expect(headerRect.left, greaterThan(200));
   });
 
@@ -602,8 +717,11 @@ void main() {
         tokens.spacing.step5,
       ),
     );
-    // The title starts on that gutter, and a goals card ends on it.
-    expect(tester.getRect(find.text('Goals')).left, tokens.spacing.step5);
+    // The navigation starts on that gutter, and a goals card ends on it.
+    expect(
+      tester.getRect(find.byKey(const ValueKey('goals-section-links'))).left,
+      tokens.spacing.step5,
+    );
     expect(
       tester.getRect(find.byType(DsRowsCard).first).right,
       430 - tokens.spacing.step5,
@@ -635,12 +753,12 @@ void main() {
     await pump(tester, baseState(), viewport: const Size(430, 600));
 
     final band = find.byType(DsPageHeaderBand);
-    final title = find.text('Goals');
+    final title = jump('Goals');
     final tabs = find.text('Due').first;
     final scrollView = find.byType(CustomScrollView);
     final rows = find.byType(DsRowsCard).first;
 
-    // Only the title stays pinned.
+    // Only the section links stay pinned.
     expect(find.descendant(of: band, matching: title), findsOneWidget);
     expect(find.descendant(of: band, matching: tabs), findsNothing);
     expect(find.descendant(of: scrollView, matching: title), findsNothing);

@@ -15025,6 +15025,12 @@ abstract class AppLocalizations {
   /// **'{dimension} recorded today — check off this habit?'**
   String goalHabitCheckOffSuggestion(String dimension);
 
+  /// Screen-reader name for the History link and the habit charts section on the Goals overview.
+  ///
+  /// In en, this message translates to:
+  /// **'Habit history'**
+  String get goalHabitHistory;
+
   /// Screen-reader label for the falling trend arrow on a goal-agent list row.
   ///
   /// In en, this message translates to:
