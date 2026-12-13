@@ -12,6 +12,10 @@ sources:
     resource: ../../lib/widgets/modal/modal_utils.dart
     title: ModalUtils.showWoltModal, the one call to WoltModalSheet.show
     last_modified: 2026-10-31
+  - id: sheet-pages
+    resource: ../../lib/widgets/modal/sheet_pages.dart
+    title: SheetPages — a picker as the next page of the sheet it is opened from
+    last_modified: 2026-12-13
   - id: modal-escape-scope
     resource: ../../lib/widgets/modal/modal_escape_scope.dart
     title: ModalEscapeScope — Escape for a modal route whatever holds focus
@@ -76,6 +80,7 @@ button), or hold the user only for the length of the operation.
 | Need | Use | Escape |
 |---|---|---|
 | Any adaptive sheet — bottom sheet on a phone, dialog on a wide window | `ModalUtils.showSinglePageModal`, `showMultiPageModal`, `showSingleSliverPageModal`, or for a custom type, page flow or decorator `ModalUtils.showWoltModal` | built in (`ModalEscapeScope` on every page) |
+| A picker opened from a field inside a sheet — it slides in as the sheet's next page, not a second sheet on top | `SheetPages.show` for the sheet, `SheetPages.push` for the picker (outside such a sheet it opens a sheet of its own) | built in; steps back a page first |
 | A yes/no question — delete, roll back, discard | `showConfirmationModal` (`isDestructive: false` for one that loses nothing) | built in; answers `false` |
 | A confirm that then runs an operation with progress | `ConfirmationProgressModal.show` | built in |
 | A panel beside the page (agent chats, internals) | `showSideSheetPane` | built in |

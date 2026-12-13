@@ -1,7 +1,9 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
 import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/features/agents/model/task_document_generator.dart';
@@ -20,15 +22,18 @@ import 'package:lotti/features/design_system/components/buttons/design_system_bu
 import 'package:lotti/features/documents/repository/task_document_repository.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/documents/ui/new_document_sheet.dart';
+import 'package:lotti/get_it.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/task_focus_controller.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+import 'package:wolt_modal_sheet/wolt_modal_sheet.dart';
 
 import '../../../classes/task_document_fixtures.dart';
 import '../../../helpers/fallbacks.dart';
 import '../../../mocks/mocks.dart';
+import '../../../test_utils/material_ui_finders.dart';
 import '../../../widget_test_utils.dart';
 import '../../agents/fake_task_document_source.dart';
 import '../../ai/test_utils.dart';
@@ -82,6 +87,7 @@ void main() {
       request: any(named: 'request'),
       versionId: any(named: 'versionId'),
       sources: any(named: 'sources'),
+      imageIds: any(named: 'imageIds'),
     ),
   ).thenAnswer((_) => outcome());
 
@@ -136,6 +142,7 @@ void main() {
     WidgetTester tester, {
     String? profileId = 'profile-1',
     DomainLogger? logger,
+    List<JournalImage> images = const [],
   }) async {
     await tester.binding.setSurfaceSize(const Size(600, 1400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -144,14 +151,9 @@ void main() {
         Scaffold(
           body: Builder(
             builder: (context) => TextButton(
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => const Scaffold(
-                    body: SingleChildScrollView(
-                      child: NewDocumentSheet(taskId: 'task-1'),
-                    ),
-                  ),
-                ),
+              onPressed: () => showNewDocumentSheet(
+                context,
+                taskId: 'task-1',
               ),
               child: const Text('open'),
             ),
@@ -164,6 +166,9 @@ void main() {
             (ref, taskId) async => profileId,
           ),
           taskDocumentSourceProvider.overrideWithValue(documents),
+          taskDocumentImagesProvider.overrideWith(
+            (ref, taskId) async => images,
+          ),
           taskDocumentGeneratorProvider.overrideWithValue(generator),
           proposedDocumentDraftsProvider.overrideWithValue(
             ProposedDocumentDrafts(settingsDb: settingsDb),
@@ -217,6 +222,181 @@ void main() {
     );
     await tester.pump();
   }
+
+  testWidgets(
+    "the skill picker is the sheet's next page, not a second sheet, and "
+    'what was typed is still there when it slides back',
+    (tester) async {
+      await open(tester);
+      final sheets = find.byWidgetPredicate((w) => w is WoltModalSheet);
+      await tester.enterText(
+        find.byKey(NewDocumentSheetKeys.titleField),
+        'Roll-call fix prompt',
+      );
+      await tester.enterText(
+        find.byKey(NewDocumentSheetKeys.requestField),
+        'Fix the double count at the roll-call.',
+      );
+
+      await tester.tap(find.byKey(DocumentWritingControlsKeys.skillField));
+      await tester.pumpAndSettle();
+      expect(sheets, findsOneWidget);
+      expect(find.byKey(NewDocumentSheetKeys.titleField), findsNothing);
+
+      // Back keeps the choice and the text.
+      await tester.tap(findMaterialTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('Roll-call fix prompt'), findsOneWidget);
+      expect(find.text('Fix the double count at the roll-call.'), findsOne);
+      expect(find.text('General writing'), findsOneWidget);
+
+      await chooseSkill(tester, skillPromptGenId);
+      expect(sheets, findsOneWidget);
+      expect(find.text('Coding prompt'), findsOneWidget);
+      expect(find.text('Roll-call fix prompt'), findsOneWidget);
+      expect(find.text('Fix the double count at the roll-call.'), findsOne);
+    },
+  );
+
+  testWidgets(
+    'a model chosen on the picker page is the one Generate writes with',
+    (tester) async {
+      final lens = AiConfig.model(
+        id: 'm-lens',
+        name: 'Lens Pro',
+        providerModelId: 'm-lens',
+        inferenceProviderId: 'p1',
+        createdAt: DateTime(2026, 12, 13),
+        inputModalities: const [Modality.text],
+        outputModalities: const [Modality.text],
+        isReasoningModel: true,
+      );
+      when(() => repository.getConfigById('m-lens')).thenAnswer(
+        (_) async => lens,
+      );
+      when(
+        () => repository.watchConfigsByType(AiConfigType.model),
+      ).thenAnswer((_) => Stream.value([writer, lens]));
+      when(
+        () => repository.watchConfigsByType(AiConfigType.inferenceProvider),
+      ).thenAnswer((_) => Stream.value([cloud]));
+      await open(tester);
+      await fill(tester);
+
+      final modelField = find.text('Writer Pro · default');
+      await tester.ensureVisible(modelField);
+      await tester.pumpAndSettle();
+      await tester.tap(modelField);
+      await tester.pumpAndSettle();
+      // The form is gone while the picker page shows.
+      expect(find.byKey(NewDocumentSheetKeys.titleField), findsNothing);
+      await tester.tap(find.text('Lens Pro'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Lens Pro'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(NewDocumentSheetKeys.generate));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(NewDocumentSheetKeys.generate));
+      await tester.pumpAndSettle();
+      verify(
+        () => generator.generate(
+          taskId: 'task-1',
+          skillId: skillPromptGenId,
+          modelId: 'm-lens',
+          profileId: any(named: 'profileId'),
+          request: any(named: 'request'),
+          versionId: any(named: 'versionId'),
+          sources: any(named: 'sources'),
+        ),
+      ).called(1);
+    },
+  );
+
+  testWidgets(
+    'a model chosen on the picker page that takes images offers the '
+    "task's images, and the ones picked go to Generate",
+    (tester) async {
+      final documentsDir = Directory.systemTemp.createTempSync('sheet_images_');
+      await setUpTestGetIt(
+        additionalSetup: () => getIt.registerSingleton<Directory>(documentsDir),
+      );
+      addTearDown(() async {
+        await tearDownTestGetIt();
+        documentsDir.deleteSync(recursive: true);
+      });
+      final vision = AiConfig.model(
+        id: 'm-vision',
+        name: 'Vision Pro',
+        providerModelId: 'm-vision',
+        inferenceProviderId: 'p1',
+        createdAt: DateTime(2026, 12, 13),
+        inputModalities: const [Modality.text, Modality.image],
+        outputModalities: const [Modality.text],
+        isReasoningModel: true,
+      );
+      when(
+        () => repository.getConfigById('m-vision'),
+      ).thenAnswer((_) async => vision);
+      when(
+        () => repository.watchConfigsByType(AiConfigType.model),
+      ).thenAnswer((_) => Stream.value([writer, vision]));
+      when(
+        () => repository.watchConfigsByType(AiConfigType.inferenceProvider),
+      ).thenAnswer((_) => Stream.value([cloud]));
+      // No files behind them: the tiles show their placeholder.
+      final image = JournalImage(
+        meta: Metadata(
+          id: 'image-0',
+          createdAt: DateTime(2026, 12, 13),
+          updatedAt: DateTime(2026, 12, 13),
+          dateFrom: DateTime(2026, 12, 13),
+          dateTo: DateTime(2026, 12, 13),
+        ),
+        data: ImageData(
+          imageId: 'image-0',
+          imageFile: 'image-0.png',
+          imageDirectory: '/images/',
+          capturedAt: DateTime(2026, 12, 13),
+        ),
+      );
+      await open(tester, images: [image]);
+      await fill(tester);
+      expect(
+        find.byKey(DocumentWritingControlsKeys.image('image-0')),
+        findsNothing,
+      );
+
+      final modelField = find.text('Writer Pro · default');
+      await tester.ensureVisible(modelField);
+      await tester.pumpAndSettle();
+      await tester.tap(modelField);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Vision Pro'));
+      await tester.pumpAndSettle();
+
+      final tile = find.byKey(DocumentWritingControlsKeys.image('image-0'));
+      await tester.ensureVisible(tile);
+      await tester.pumpAndSettle();
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(NewDocumentSheetKeys.generate));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(NewDocumentSheetKeys.generate));
+      await tester.pumpAndSettle();
+      verify(
+        () => generator.generate(
+          taskId: 'task-1',
+          skillId: skillPromptGenId,
+          modelId: 'm-vision',
+          profileId: any(named: 'profileId'),
+          request: any(named: 'request'),
+          versionId: any(named: 'versionId'),
+          sources: any(named: 'sources'),
+          imageIds: ['image-0'],
+        ),
+      ).called(1);
+    },
+  );
 
   group('written by hand, the last choice in the picker', () {
     DesignSystemButton save(WidgetTester tester) => tester

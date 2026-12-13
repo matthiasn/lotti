@@ -7,6 +7,7 @@ import 'package:lotti/features/ai/state/settings/ai_config_by_type_controller.da
 import 'package:lotti/features/ai/ui/inference_profile_form.dart';
 import 'package:lotti/features/ai/ui/widgets/inference_provider_model_picker_modal.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
+import 'package:lotti/widgets/modal/sheet_pages.dart';
 import 'package:lotti/widgets/settings/settings_picker_field.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -103,6 +104,9 @@ class ModelSlotField extends ConsumerWidget {
     List<AiConfigInferenceProvider> providers,
     String? selectedModelId,
   ) async {
+    // As a sheet's next page the picker unmounts this field until it slides
+    // back; the choice still goes to the owner, who outlives the field.
+    final opensPage = SheetPages.opensPage(context);
     final selectedId = await InferenceProviderModelPickerModal.show(
       context: context,
       defaultModelId: null,
@@ -112,7 +116,7 @@ class ModelSlotField extends ConsumerWidget {
       title: context.messages.inferenceProfileChooseModelTitle,
       defaultBadgeLabel: context.messages.designSystemSelectedLabel,
     );
-    if (selectedId != null && context.mounted) {
+    if (selectedId != null && (opensPage || context.mounted)) {
       onModelSelected(selectedId);
     }
   }

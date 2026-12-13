@@ -69,6 +69,18 @@ final AiConfig _large = AiConfig.model(
   isReasoningModel: true,
 );
 
+/// A second model, so the model field opens a list to choose from.
+final AiConfig _medium = AiConfig.model(
+  id: 'm-medium',
+  name: 'Mistral Medium 3',
+  providerModelId: 'mistral-medium-latest',
+  inferenceProviderId: 'p-mistral',
+  createdAt: DateTime(2026, 12, 13),
+  inputModalities: const [Modality.text],
+  outputModalities: const [Modality.text],
+  isReasoningModel: true,
+);
+
 final _profile = AiConfig.inferenceProfile(
   id: 'profile-1',
   name: 'Penguin profile',
@@ -93,13 +105,14 @@ MockAiConfigRepository _repository() {
     (invocation) async => switch (invocation.positionalArguments.first) {
       'profile-1' => _profile,
       'm-large' => _large,
+      'm-medium' => _medium,
       'p-mistral' => _mistral,
       _ => null,
     },
   );
   when(
     () => repository.watchConfigsByType(AiConfigType.model),
-  ).thenAnswer((_) => Stream.value([_large]));
+  ).thenAnswer((_) => Stream.value([_large, _medium]));
   when(
     () => repository.watchConfigsByType(AiConfigType.inferenceProvider),
   ).thenAnswer((_) => Stream.value([_mistral]));
@@ -308,6 +321,18 @@ Future<void> _captureSheet(
   await captureScreenshot(
     tester,
     '${device.name}_new_document_sheet_${_themeName(brightness)}',
+    subdir: _subdir,
+  );
+
+  // The model field's own list of models.
+  final modelField = find.text('Mistral Large 4 · default');
+  await tester.ensureVisible(modelField);
+  await settleFrames(tester);
+  await tester.tap(modelField);
+  await settleFrames(tester);
+  await captureScreenshot(
+    tester,
+    '${device.name}_new_document_model_picker_${_themeName(brightness)}',
     subdir: _subdir,
   );
 }

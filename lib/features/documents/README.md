@@ -42,6 +42,7 @@ documents already written stay stored and keep syncing.
   with what it should cover, model, sources and, for a model that sees
   images, the task's images, whose Generate has the agent write it at once;
   "Write it yourself", the picker's last choice, takes the text and Save.
+  The skill and model pickers slide in as the sheet's next pages.
   Tapping a document opens its page.
 - **Shows a document on its own page**: one bar with Delete, Copy, History
   and Edit, then its title, which version is on show and who wrote it, and

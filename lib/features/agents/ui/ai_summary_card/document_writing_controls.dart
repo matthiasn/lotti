@@ -20,7 +20,7 @@ import 'package:lotti/features/design_system/components/toasts/toast_messenger.d
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
-import 'package:lotti/widgets/modal/modal_utils.dart';
+import 'package:lotti/widgets/modal/sheet_pages.dart';
 import 'package:lotti/widgets/settings/settings_picker_field.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -126,17 +126,17 @@ class DocumentSkillField extends ConsumerWidget {
   ) async {
     final messages = context.messages;
     // An empty id stands for writing it yourself: null is a dismissal.
-    final chosen = await ModalUtils.showSinglePageModal<String>(
+    // The next page of a sheet it is in, or a sheet of its own.
+    final chosen = await SheetPages.push<String>(
       context: context,
       title: messages.documentProposalSkillLabel,
       padding: EdgeInsets.zero,
-      builder: (modalContext) => SingleChildScrollView(
+      builder: (_, done) => SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            for (final option in skills)
-              _skillRow(modalContext, messages, option),
+            for (final option in skills) _skillRow(done, messages, option),
             // Last: the skills are how the agent writes; this one is not.
             if (writeYourself)
               DesignSystemSelectionRow(
@@ -145,7 +145,7 @@ class DocumentSkillField extends ConsumerWidget {
                 subtitle: messages.documentSkillWriteYourselfHint,
                 type: DesignSystemSelectionRowType.singleSelect,
                 selected: skillId == null,
-                onTap: () => Navigator.of(modalContext).pop(''),
+                onTap: () => done(''),
               ),
           ],
         ),
@@ -156,7 +156,7 @@ class DocumentSkillField extends ConsumerWidget {
   }
 
   Widget _skillRow(
-    BuildContext modalContext,
+    ValueChanged<String> done,
     AppLocalizations messages,
     DocumentSkill option,
   ) {
@@ -167,7 +167,7 @@ class DocumentSkillField extends ConsumerWidget {
       subtitle: labels.when.isEmpty ? null : labels.when,
       type: DesignSystemSelectionRowType.singleSelect,
       selected: option.id == skillId,
-      onTap: () => Navigator.of(modalContext).pop(option.id),
+      onTap: () => done(option.id),
     );
   }
 }
