@@ -549,11 +549,14 @@ keyed by item id.
   reads it as the must-do (first item) of the day's `evening_plan:<dayId>`
   register — the type the retired evening planning wrote, already synced and
   merged — with its task as it stands now; it reloads on the planner's id
-  (local writes announce it, synced ones carry it), on task changes, on the
-  private toggle and on lockdown. It is `hidden` while its task is private
-  and private entries are hidden, or while a lockdown does not allow its
-  category; a hidden one thing shows no card (and no pick that would replace
-  it) and stays out of the readout. Set,
+  (local writes announce it, synced ones carry it) and on task changes.
+  Whether it may be seen is `dayFocusVisible`, decided synchronously by each
+  consumer from the scope it watches now (the lockdown, and the `private`
+  config flag, hidden until loaded) — never carried in the provider's
+  value, which a reload keeps on screen after the scope changed. It is out
+  of sight while its task is private and private entries are hidden, or
+  while a lockdown does not allow its category; then the card shows nothing
+  (and no pick that would replace it) and the readout leaves it out. Set,
   the row is the task's category dot (a success check once the task is done,
   with "Done" under it), its live title, a tap that opens it and a close
   glyph in the chevron's slot that clears it. Unset, today and the days

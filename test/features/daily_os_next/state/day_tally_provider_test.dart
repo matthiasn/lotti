@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/evening_plan.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
+import 'package:lotti/database/state/config_flag_provider.dart';
 import 'package:lotti/features/daily_os_next/logic/day_goals.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
@@ -33,6 +34,7 @@ void main() {
     final container = ProviderContainer(
       overrides: [
         dayFocusProvider.overrideWith((ref, date) async => focus),
+        configFlagProvider.overrideWith((ref, name) => Stream.value(false)),
         dayDueTasksProvider.overrideWith(
           (ref, date) async => (
             notDone: [_task('a'), _task('b')],
@@ -54,6 +56,7 @@ void main() {
       await container.read(dayFocusProvider(_day).future);
       await container.read(dayDueTasksProvider(_day).future);
       await container.read(dayGoalsProvider(_day).future);
+      await pumpEventQueue();
     }
     return container.read(dayTallyProvider(_day));
   }
@@ -70,21 +73,25 @@ void main() {
   test("names the one thing by its task's live title, done or not", () async {
     const item = EveningPlanItem(id: 'i', title: 'Old name', taskId: 'c');
     final done = await tally(
-      focus: (item: item, task: _task('c', done: true), hidden: false),
+      focus: (item: item, task: _task('c', done: true)),
     );
     expect(done.focusTitle, 'Task c');
     expect(done.focusDone, isTrue);
 
-    final gone = await tally(focus: (item: item, task: null, hidden: false));
+    final gone = await tally(focus: (item: item, task: null));
     expect(gone.focusTitle, 'Old name');
     expect(gone.focusDone, isFalse);
     expect(gone.focusTaskId, 'c');
   });
 
-  test('a hidden one thing is left out of the readout', () async {
+  test('a one thing kept out of sight is left out of the readout', () async {
     const item = EveningPlanItem(id: 'i', title: 'Secret', taskId: 'c');
+    final task = _task('c');
     final hidden = await tally(
-      focus: (item: item, task: _task('c'), hidden: true),
+      focus: (
+        item: item,
+        task: task.copyWith(meta: task.meta.copyWith(private: true)),
+      ),
     );
 
     expect(hidden.focusTitle, isNull);

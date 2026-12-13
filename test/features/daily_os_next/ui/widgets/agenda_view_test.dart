@@ -832,7 +832,6 @@ void main() {
                     title: 'Ship the sardine cargo',
                   ),
                   task: null,
-                  hidden: false,
                 );
               }),
               dayDueTasksProvider.overrideWith(

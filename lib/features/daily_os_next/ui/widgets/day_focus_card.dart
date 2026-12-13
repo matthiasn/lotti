@@ -32,7 +32,9 @@ class DayFocusCard extends ConsumerWidget {
     final focus = ref.watch(dayFocusProvider(date));
     if (!focus.hasValue) return const SizedBox.shrink();
     final value = focus.value;
-    if (value?.hidden ?? false) return const SizedBox.shrink();
+    if (value != null && !watchDayFocusVisible(ref.watch, value)) {
+      return const SizedBox.shrink();
+    }
     final now = clock.now();
     final past = date.isBefore(DateTime(now.year, now.month, now.day));
     if (value == null && past) return const SizedBox.shrink();

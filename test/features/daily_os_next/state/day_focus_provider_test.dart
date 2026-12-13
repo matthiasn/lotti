@@ -9,7 +9,6 @@ import 'package:lotti/classes/evening_plan.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
 import 'package:lotti/features/lockdown/domain/lockdown_state.dart';
-import 'package:lotti/features/lockdown/state/lockdown_controller.dart';
 import 'package:lotti/providers/agent_repository_providers.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:mocktail/mocktail.dart';
@@ -44,15 +43,6 @@ const _mustDo = EveningPlanItem(
   taskId: 'task-1',
 );
 const _other = EveningPlanItem(id: 'item-2', title: 'Feed the penguins');
-
-class _Locked extends LockdownController {
-  new(this.categories);
-
-  final Set<String> categories;
-
-  @override
-  LockdownState build() => LockdownState(categoryIds: categories);
-}
 
 void main() {
   setUpAll(registerAllFallbackValues);
@@ -138,68 +128,6 @@ void main() {
       expect(focus?.task, isNull);
     });
 
-    test('hides a private task while private entries are hidden', () async {
-      final task = TestTaskFactory.create(id: 'task-1', title: 'Secret');
-      final private = task.copyWith(meta: task.meta.copyWith(private: true));
-      when(
-        () => repository.getEntity(_id),
-      ).thenAnswer((_) async => _plan([_mustDo]));
-      when(
-        () => mocks.journalDb.journalEntityById('task-1'),
-      ).thenAnswer((_) async => private);
-      final sub = container.listen(dayFocusProvider(_day), (_, _) {});
-      addTearDown(sub.close);
-
-      expect(
-        (await container.read(dayFocusProvider(_day).future))?.hidden,
-        isTrue,
-      );
-
-      // Showing private entries reveals it, on the toggle's notification.
-      when(
-        () => mocks.journalDb.getConfigFlag('private'),
-      ).thenAnswer((_) async => true);
-      updates.add({privateToggleNotification});
-      await pumpEventQueue();
-      expect(
-        (await container.read(dayFocusProvider(_day).future))?.hidden,
-        isFalse,
-      );
-    });
-
-    test('hides a task outside the locked categories', () async {
-      final task = TestTaskFactory.create(
-        id: 'task-1',
-        title: 'Elsewhere',
-        categoryId: 'cat-home',
-      );
-      when(
-        () => repository.getEntity(_id),
-      ).thenAnswer((_) async => _plan([_mustDo]));
-      when(
-        () => mocks.journalDb.journalEntityById('task-1'),
-      ).thenAnswer((_) async => task);
-      for (final (locked, hidden) in [
-        (const <String>{}, false),
-        ({'cat-work'}, true),
-        ({'cat-home'}, false),
-      ]) {
-        final scoped = ProviderContainer(
-          overrides: [
-            ...getItServiceOverrides(),
-            agentRepositoryProvider.overrideWithValue(repository),
-            lockdownControllerProvider.overrideWith(() => _Locked(locked)),
-          ],
-        );
-        addTearDown(scoped.dispose);
-        expect(
-          (await scoped.read(dayFocusProvider(_day).future))?.hidden,
-          hidden,
-          reason: '$locked',
-        );
-      }
-    });
-
     test("reloads on the planner's writes and on task changes", () async {
       when(() => repository.getEntity(_id)).thenAnswer((_) async => null);
       final sub = container.listen(dayFocusProvider(_day), (_, _) {});
@@ -236,6 +164,37 @@ void main() {
         (await container.read(dayFocusProvider(_day).future))?.item,
         _mustDo,
       );
+    });
+  });
+
+  group('dayFocusVisible', () {
+    final task = TestTaskFactory.create(
+      id: 'task-1',
+      title: 'Secret',
+      categoryId: 'cat-home',
+    );
+    final private = task.copyWith(meta: task.meta.copyWith(private: true));
+    bool visible(
+      Task? task, {
+      Set<String> locked = const {},
+      bool showPrivate = false,
+    }) => dayFocusVisible(
+      (item: _mustDo, task: task),
+      lockdown: LockdownState(categoryIds: locked),
+      showPrivate: showPrivate,
+    );
+
+    test('a private task only while private entries are shown', () {
+      expect(visible(task), isTrue);
+      expect(visible(private), isFalse);
+      expect(visible(private, showPrivate: true), isTrue);
+    });
+
+    test('a lockdown leaves out other categories and unresolved tasks', () {
+      expect(visible(task, locked: {'cat-home'}), isTrue);
+      expect(visible(task, locked: {'cat-work'}), isFalse);
+      expect(visible(null), isTrue);
+      expect(visible(null, locked: {'cat-home'}), isFalse);
     });
   });
 

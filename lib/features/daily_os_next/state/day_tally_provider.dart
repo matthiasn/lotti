@@ -6,7 +6,7 @@ import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 
 /// Where one day stands, for its readout: its one thing (null when none is
-/// set, or when it is hidden), its task's id and whether that is done, and
+/// set, or when [dayFocusVisible] keeps it out of sight), its task's id and whether that is done, and
 /// how many of its due tasks and goals are done.
 typedef DayTally = ({
   String? focusTitle,
@@ -24,7 +24,9 @@ typedef DayTally = ({
 final ProviderFamily<DayTally, DateTime> dayTallyProvider = Provider.autoDispose
     .family<DayTally, DateTime>((ref, date) {
       final watched = ref.watch(dayFocusProvider(date)).value;
-      final focus = (watched?.hidden ?? true) ? null : watched;
+      final focus = watched != null && watchDayFocusVisible(ref.watch, watched)
+          ? watched
+          : null;
       final due = ref.watch(dayDueTasksProvider(date)).value;
       final goals = ref.watch(dayGoalsProvider(date)).value;
       final dueDone = due?.done.length ?? 0;
