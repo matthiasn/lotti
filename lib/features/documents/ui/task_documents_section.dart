@@ -24,6 +24,7 @@ abstract final class TaskDocumentsSectionKeys {
   static const addWithSkill = Key('task-documents-add-with-skill');
   static Key row(String documentId) => Key('task-document-row-$documentId');
   static Key copy(String documentId) => Key('task-document-copy-$documentId');
+  static Key icon(String documentId) => Key('task-document-icon-$documentId');
 }
 
 /// The task's documents, in their own card below its linked tasks and pull
@@ -111,10 +112,12 @@ class TaskDocumentsSection extends ConsumerWidget {
   }
 }
 
-/// One document of a task: its title, then its version and how long ago it
-/// was written — or that it has no text yet. A version the agent wrote says
-/// so ("v3 · Written by the agent · 2 h ago"): the agent writes without
-/// asking (ADR 0167), and this line is where the task shows that it did.
+/// One document of a task: its title, then what its text is — a writing
+/// skill's one-liner, in the agent's violet — or else its version and how
+/// long ago it was written, or that it has no text yet. A version the agent
+/// wrote wears the agent's spark for an icon and says so ("v3 · Written by
+/// the agent · 2 h ago"): the agent writes without asking (ADR 0167), and
+/// this row is where the task shows that it did.
 /// Tapping the row opens the document page; the Copy action copies the
 /// current version's markdown, and is offered only once there is one.
 class TaskDocumentRow extends ConsumerWidget {
@@ -177,12 +180,21 @@ class TaskDocumentRow extends ConsumerWidget {
                       )
                     : '${messages.taskDocumentsVersion(current.number)} · '
                           '${relativeAgeOrDateLabel(messages, at: current.createdAt, now: clock.now())}'),
-      subtitleEmphasis: tokens.colors.text.mediumEmphasis,
+      // A skill's one-liner reads in the agent's violet, as AI-written
+      // one-liners do everywhere else.
+      subtitleEmphasis: oneLiner != null
+          ? tokens.colors.aiCard.accent
+          : tokens.colors.text.mediumEmphasis,
       size: DesignSystemListItemSize.small,
+      // The spark marks a version the agent wrote; a page, one written by
+      // hand.
       leading: Icon(
-        LottiIcons.description,
+        key: TaskDocumentsSectionKeys.icon(document.id),
+        byAgent ? LottiIcons.aiSpark : LottiIcons.description,
         size: IconSizes.m,
-        color: tokens.colors.text.mediumEmphasis,
+        color: byAgent
+            ? tokens.colors.aiCard.accent
+            : tokens.colors.text.mediumEmphasis,
       ),
       // Copy is a quiet shortcut beside the row; the chevron, last on every
       // row so they line up, says the row itself opens the document.

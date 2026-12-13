@@ -69,8 +69,6 @@ void main() {
           SkillType.imagePromptGeneration,
           [Modality.text],
         ),
-        skillDesignPromptId: (SkillType.promptGeneration, [Modality.text]),
-        skillResearchPromptId: (SkillType.promptGeneration, [Modality.text]),
         // Audio, not text: the modality selects the source ENTRY type, and
         // the summary reads a recording's transcript. Text would also match
         // notes, tasks and images.
@@ -97,49 +95,10 @@ void main() {
       expect(findBuiltInSkill(''), isNull);
     });
 
-    group('design prompt skill', () {
-      late AiConfigSkill skill;
-
-      setUp(() {
-        final found = findBuiltInSkill(skillDesignPromptId);
-        expect(found, isNotNull, reason: 'design prompt skill missing');
-        skill = found!;
-      });
-
-      test('is a promptGeneration skill on text modality', () {
-        expect(skill.skillType, SkillType.promptGeneration);
-        expect(skill.requiredInputModalities, [Modality.text]);
-      });
-
-      test('uses fullTask context and reasoning', () {
-        expect(skill.contextPolicy, ContextPolicy.fullTask);
-        expect(skill.useReasoning, isTrue);
-      });
-
-      // The substring checks below are intentional content contracts: these
-      // two skills ship curated prompt text, and the pinned phrases are the
-      // load-bearing parts of that contract (scope, output structure,
-      // clarifying-question behavior). Rewording them is a product decision
-      // that SHOULD touch these tests.
-      test('instructions reference the default 5-prototype scope', () {
-        expect(skill.systemInstructions, contains('5 functional prototypes'));
-        expect(skill.systemInstructions, contains('Override only if'));
-      });
-
-      test('instructions require clarifying questions', () {
-        expect(skill.systemInstructions.toLowerCase(), contains('clarifying'));
-        expect(
-          skill.userInstructions.toLowerCase(),
-          contains('clarifying questions'),
-        );
-      });
-
-      test('instructions handle design system alignment', () {
-        expect(
-          skill.systemInstructions.toLowerCase(),
-          contains('design system'),
-        );
-      });
+    test('ships no design or research prompt skill: those are skills a user '
+        'writes for themselves', () {
+      expect(findBuiltInSkill(retiredDesignPromptSkillId), isNull);
+      expect(findBuiltInSkill(retiredResearchPromptSkillId), isNull);
     });
 
     group('Flux cover art skill', () {
@@ -182,42 +141,6 @@ void main() {
         expect(instructions, contains('16:9'));
         expect(instructions, contains('central square-safe area'));
         expect(instructions, contains('1:1 thumbnail crop'));
-      });
-    });
-
-    group('research prompt skill', () {
-      late AiConfigSkill skill;
-
-      setUp(() {
-        final found = findBuiltInSkill(skillResearchPromptId);
-        expect(found, isNotNull, reason: 'research prompt skill missing');
-        skill = found!;
-      });
-
-      test('is a promptGeneration skill on text modality', () {
-        expect(skill.skillType, SkillType.promptGeneration);
-        expect(skill.requiredInputModalities, [Modality.text]);
-      });
-
-      test('uses fullTask context and reasoning', () {
-        expect(skill.contextPolicy, ContextPolicy.fullTask);
-        expect(skill.useReasoning, isTrue);
-      });
-
-      test('instructions specify Markdown output structure', () {
-        expect(skill.systemInstructions, contains('## Summary'));
-        expect(skill.systemInstructions, contains('## Research Brief'));
-        expect(skill.systemInstructions, contains('### Background'));
-        expect(skill.systemInstructions, contains('### Research Questions'));
-        expect(skill.systemInstructions, contains('### Scope and Constraints'));
-        expect(skill.systemInstructions, contains('### Required Deliverables'));
-        expect(skill.systemInstructions, contains('### Source Preferences'));
-      });
-
-      test('instructions name the deep-research target tools', () {
-        final lower = skill.systemInstructions.toLowerCase();
-        expect(lower, contains('claude'));
-        expect(lower, contains('chatgpt'));
       });
     });
 

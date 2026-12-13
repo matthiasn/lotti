@@ -117,21 +117,20 @@ flowchart LR
 
 # Built-in skills
 
-`skills/built_in_skills.dart` exposes **ten** built-in skills:
+`skills/built_in_skills.dart` exposes **nine** built-in skills:
 
 `Transcribe Audio`, `Transcribe (Task Context)`, `Analyze Image`,
-`Analyze Image (Task Context)`, `Generate Cover Art`,
-`Generate Cover Art (Flux)`, `Generate Coding Prompt`, `Generate Image Prompt`,
-`Generate Design Prompt`, `Generate Research Prompt`.
+`Analyze Image (Task Context)`, `Summarize Recording`, `Generate Cover Art`,
+`Generate Cover Art (Flux)`, `Generate Coding Prompt`, `Generate Image Prompt`.
 
-`Generate Design Prompt` produces a UI/UX design exploration prompt requesting
-five functional prototypes by default, aligned with any design system mentioned
-in task context, with clarifying questions up front — two-section Markdown ready
-to paste into Claude, Figma Make or v0.dev. `Generate Research Prompt` produces a
-structured Markdown research brief.
+The two prompt skills are never run from an entry: they are writing skills of
+the task's Documents (ADR 0190). The design and research prompt skills no
+longer ship — a user who wants one writes it in the skill library (ADR 0191) —
+and prompts they stored keep their cards under their own titles
+(`retiredDesignPromptSkillId`, `retiredResearchPromptSkillId`).
 
-Prompt-generation and image-generation skills accept any text-bearing entry —
-both `JournalAudio` (via its transcript) and `JournalEntry` — through the same
+Image-generation skills accept any text-bearing entry — both `JournalAudio`
+(via its transcript) and `JournalEntry` — through the same
 `_resolveEntryContent` resolver.
 
 # Configuration selection UI

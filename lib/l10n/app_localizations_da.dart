@@ -2225,9 +2225,6 @@ class AppLocalizationsDa extends AppLocalizations {
   String get aiProfileSlotModelMissing => 'Mangler';
 
   @override
-  String get aiPromptGenerationPickerTitle => 'Vælg en prompt-genereringsmodel';
-
-  @override
   String get aiProviderAlibabaName => 'Alibaba Cloud (Qwen)';
 
   @override
@@ -5948,6 +5945,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get demoTryButton => 'Prøv demoen';
 
   @override
+  String get designPromptGenerationCardTitle => 'Designprompt';
+
+  @override
   String get designSystemActionVariantTitle => 'Med handling';
 
   @override
@@ -6667,13 +6667,6 @@ class AppLocalizationsDa extends AppLocalizations {
       'Instruktioner til en AI-kodeassistent som Claude Code eller Codex.';
 
   @override
-  String get documentSkillDefaultDesignName => 'Designprompt';
-
-  @override
-  String get documentSkillDefaultDesignWhen =>
-      'En brief til et AI-designværktøj, der udforsker UI- og UX-retninger.';
-
-  @override
   String get documentSkillDefaultEmailName => 'Opfølgningsmail';
 
   @override
@@ -6707,13 +6700,6 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get documentSkillDefaultOnePagerWhen =>
       'En enkelt side, der forklarer opgaven for en, der er ny.';
-
-  @override
-  String get documentSkillDefaultResearchName => 'Researchprompt';
-
-  @override
-  String get documentSkillDefaultResearchWhen =>
-      'En researchbrief, for eksempel markedsanalyse eller konkurrentanalyse.';
 
   @override
   String get documentSkillDefaultStatusName => 'Statusrapport';
@@ -14684,6 +14670,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get reportTodoOnChecklist => 'Står på tjeklisten';
+
+  @override
+  String get researchPromptGenerationCardTitle => 'Researchprompt';
 
   @override
   String get saveButton => 'Gem';

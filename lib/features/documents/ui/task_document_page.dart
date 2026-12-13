@@ -32,6 +32,7 @@ abstract final class TaskDocumentPageKeys {
   static const delete = Key('task-document-page-delete');
   static const closeReview = Key('task-document-page-close-review');
   static const notice = Key('task-document-page-notice');
+  static const oneLiner = Key('task-document-page-one-liner');
   static const noticeSummary = Key('task-document-page-notice-summary');
   static const noticeCounts = Key('task-document-page-notice-counts');
   static const review = Key('task-document-page-review');
@@ -506,6 +507,18 @@ class _DocumentBody extends StatelessWidget {
                 if (version != null) ...[
                   SizedBox(height: tokens.spacing.step3),
                   TaskDocumentVersionLine(version: version),
+                ],
+                // What the writing skill said the text is, in the agent's
+                // violet, as every AI-written one-liner reads.
+                if (version?.data.oneLiner case final oneLiner?) ...[
+                  SizedBox(height: tokens.spacing.step3),
+                  Text(
+                    oneLiner,
+                    key: TaskDocumentPageKeys.oneLiner,
+                    style: tokens.typography.styles.body.bodyMedium.copyWith(
+                      color: tokens.colors.aiCard.accent,
+                    ),
+                  ),
                 ],
                 // The agent wrote this version without asking, so the way to
                 // see what it changed comes before the text.

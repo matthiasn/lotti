@@ -2241,10 +2241,6 @@ class AppLocalizationsCs extends AppLocalizations {
   String get aiProfileSlotModelMissing => 'chybí';
 
   @override
-  String get aiPromptGenerationPickerTitle =>
-      'Vyber model pro generování promptů';
-
-  @override
   String get aiProviderAlibabaName => 'Alibaba Cloud (Qwen)';
 
   @override
@@ -6041,6 +6037,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get demoTryButton => 'Vyzkoušet demo';
 
   @override
+  String get designPromptGenerationCardTitle => 'Prompt pro design';
+
+  @override
   String get designSystemActionVariantTitle => 'S akcí';
 
   @override
@@ -6767,13 +6766,6 @@ class AppLocalizationsCs extends AppLocalizations {
       'Pokyny pro AI asistenta programování, jako je Claude Code nebo Codex.';
 
   @override
-  String get documentSkillDefaultDesignName => 'Prompt pro design';
-
-  @override
-  String get documentSkillDefaultDesignWhen =>
-      'Zadání pro AI nástroj na design, který prozkoumá směry UI a UX.';
-
-  @override
   String get documentSkillDefaultEmailName => 'Navazující e-mail';
 
   @override
@@ -6807,13 +6799,6 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String get documentSkillDefaultOnePagerWhen =>
       'Jediná stránka, která úkol vysvětlí nováčkovi.';
-
-  @override
-  String get documentSkillDefaultResearchName => 'Prompt pro výzkum';
-
-  @override
-  String get documentSkillDefaultResearchWhen =>
-      'Zadání výzkumu, například průzkum trhu nebo analýza konkurence.';
 
   @override
   String get documentSkillDefaultStatusName => 'Zpráva o stavu';
@@ -14916,6 +14901,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get reportTodoOnChecklist => 'Je v kontrolním seznamu';
+
+  @override
+  String get researchPromptGenerationCardTitle => 'Prompt pro výzkum';
 
   @override
   String get saveButton => 'Uložit';

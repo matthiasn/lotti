@@ -19,20 +19,18 @@ const _maxThumbnailDecodeDimension = 4096;
 /// Widget for selecting task images as AI reference inputs.
 ///
 /// Displays a grid of images linked to a task and allows the user to
-/// select up to [maxImages] images as visual references.
+/// select up to [kMaxReferenceImages] images as visual references.
 class ReferenceImageSelectionWidget extends ConsumerStatefulWidget {
   const new({
     required this.taskId,
     required this.onContinue,
     required this.onSkip,
-    this.maxImages = kMaxReferenceImages,
     super.key,
   });
 
   final String taskId;
   final void Function(List<ProcessedReferenceImage> images) onContinue;
   final VoidCallback onSkip;
-  final int maxImages;
 
   @override
   ConsumerState<ReferenceImageSelectionWidget> createState() =>
@@ -137,7 +135,7 @@ class _ReferenceImageSelectionWidgetState
                     ),
                   ),
                   child: Text(
-                    '${state.selectionCount}/${widget.maxImages}',
+                    '${state.selectionCount}/$kMaxReferenceImages',
                     style: tokens.typography.styles.body.bodyMedium.copyWith(
                       color: colorScheme.onPrimaryContainer,
                       fontWeight: tokens.typography.weight.semiBold,
@@ -153,7 +151,7 @@ class _ReferenceImageSelectionWidgetState
             padding: EdgeInsets.symmetric(horizontal: spacing.step5),
             child: Text(
               context.messages.referenceImageSelectionSubtitle(
-                widget.maxImages,
+                kMaxReferenceImages,
               ),
               style: tokens.typography.styles.body.bodySmall.copyWith(
                 color: tokens.colors.text.mediumEmphasis,
@@ -181,7 +179,7 @@ class _ReferenceImageSelectionWidgetState
                   image.meta.id,
                 );
                 final canSelect =
-                    state.selectionCount < widget.maxImages || isSelected;
+                    state.selectionCount < kMaxReferenceImages || isSelected;
                 final isFromLinkedTask = state.linkedTaskImageIds.contains(
                   image.meta.id,
                 );
@@ -191,10 +189,7 @@ class _ReferenceImageSelectionWidgetState
                   isSelected: isSelected,
                   canSelect: canSelect,
                   isFromLinkedTask: isFromLinkedTask,
-                  onTap: () => controller.toggleImageSelection(
-                    image.meta.id,
-                    maxImages: widget.maxImages,
-                  ),
+                  onTap: () => controller.toggleImageSelection(image.meta.id),
                 );
               },
             ),

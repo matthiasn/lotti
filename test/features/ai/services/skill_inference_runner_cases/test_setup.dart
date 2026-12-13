@@ -1,8 +1,7 @@
 part of '../skill_inference_runner_test.dart';
 
 /// Stubs the [MockDomainLogger.error] sink so error-path code can log without
-/// throwing on an unstubbed call. Shared by the file-level tests and the
-/// [_GeneratedSkillRunnerBench] so the stub shape lives in one place.
+/// throwing on an unstubbed call, so the stub shape lives in one place.
 void _stubLoggingExceptionFor(MockDomainLogger logger) {
   when(
     () => logger.error(
@@ -23,8 +22,7 @@ List<AiConsumptionEvent> _capturedEvents(
   ),
 ).captured.cast<AiConsumptionEvent>();
 
-/// Stubs the [MockDomainLogger.log] sink for event-path code. Shared by the
-/// file-level tests and the [_GeneratedSkillRunnerBench].
+/// Stubs the [MockDomainLogger.log] sink for event-path code.
 void _stubLoggingEventFor(MockDomainLogger logger) {
   when(
     () => logger.log(

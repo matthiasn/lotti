@@ -540,9 +540,13 @@ A device on an older build skips both variants as undeserializable.
   first), so it never stands empty and needs no opt-in flag. Each row shows
   the title, then `v3 · 2 h ago` or "No text yet". A version the agent wrote
   says so — `v3 · Written by the agent · 2 h ago` — which is where the task
-  itself shows that the agent wrote without asking. A version a skill wrote
-  shows its one-liner instead, which says what the document is (ADR 0188);
-  who wrote it is then on the document page and in its History. The row reads the
+  itself shows that the agent wrote without asking, and its row's icon is
+  the agent's spark in `aiCard.accent` rather than the page a hand-written
+  version shows. A version a skill wrote shows its one-liner instead, which
+  says what the document is (ADR 0188), in `aiCard.accent` as AI-written
+  one-liners read everywhere; who wrote it is then on the document page and
+  in its History. The section card itself stays neutral: it lists the
+  user's documents beside the agent's. The row reads the
   version's author with `.value`, so the line stays while the next version
   loads. Copy puts the current
   version's markdown on the clipboard and is offered only once there is
@@ -602,7 +606,8 @@ A device on an older build skips both variants as undeserializable.
   · 2 h ago", or "Meeting summary by the agent" for the agent's version a
   default writing skill wrote (a skill of the user's own reads as the agent's)
   — the one way a version is named on the page, in History and
-  in the review), then the text rendered by `AgentMarkdownView`, with no
+  in the review), the version's one-liner where a skill left one, in
+  `aiCard.accent`, then the text rendered by `AgentMarkdownView`, with no
   rule between the header and it.
   Header and text share `kProseMeasureWidth`. A leading `# heading` that only
   repeats the title is not shown a second time (`withoutRepeatedTitle` in

@@ -183,15 +183,12 @@ class ReferenceImageSelectionController
     return coverArtImages;
   }
 
-  void toggleImageSelection(
-    String imageId, {
-    int maxImages = kMaxReferenceImages,
-  }) {
+  void toggleImageSelection(String imageId) {
     final current = Set<String>.from(state.selectedImageIds);
 
     if (current.contains(imageId)) {
       current.remove(imageId);
-    } else if (current.length < maxImages) {
+    } else if (current.length < kMaxReferenceImages) {
       current.add(imageId);
     }
 

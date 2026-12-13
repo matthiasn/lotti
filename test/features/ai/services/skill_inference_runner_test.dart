@@ -6,7 +6,6 @@ import 'dart:ui' as ui;
 import 'package:crypto/crypto.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:glados/glados.dart' as glados;
 import 'package:image/image.dart' as img;
 import 'package:lotti/classes/ai/ai_call_impact.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
@@ -72,12 +71,6 @@ part 'skill_inference_runner_cases/image_analysis_tiers.dart';
 part 'skill_inference_runner_cases/image_generation_errors.dart';
 part 'skill_inference_runner_cases/image_generation_inputs.dart';
 part 'skill_inference_runner_cases/image_generation_results.dart';
-part 'skill_inference_runner_cases/prompt_generation_inputs.dart';
-part 'skill_inference_runner_cases/prompt_generation_links.dart';
-part 'skill_inference_runner_cases/prompt_generation_persistence.dart';
-part 'skill_inference_runner_cases/prompt_generation_properties.dart';
-part 'skill_inference_runner_cases/prompt_generation_routing.dart';
-part 'skill_inference_runner_cases/prompt_generation_scenarios.dart';
 part 'skill_inference_runner_cases/task_document_generation.dart';
 part 'skill_inference_runner_cases/test_setup.dart';
 part 'skill_inference_runner_cases/transcription.dart';
@@ -107,22 +100,6 @@ void main() {
       ..registerTranscriptionSummary()
       ..registerTranscriptionComposite()
       ..registerAudioSummary();
-    group('runPromptGeneration', () {
-      setup
-        ..registerPromptGenerationGuards()
-        ..registerPromptGenerationImages()
-        ..registerPromptGenerationAttribution()
-        ..registerPromptGenerationNoteInputs()
-        ..registerPromptGenerationCategoryKnowledge()
-        ..registerPromptGenerationPullRequests()
-        ..registerPromptGenerationModelSelection()
-        ..registerPromptGenerationPersistence()
-        ..registerPromptGenerationTranscriptInputs()
-        ..registerPromptGenerationProperties()
-        ..registerPromptGenerationFailure()
-        ..registerPromptGenerationSkillIdentity()
-        ..registerPromptGenerationLinks();
-    });
     group('runImageGeneration', () {
       setup
         ..registerImageGenerationGuards()

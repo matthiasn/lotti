@@ -27,7 +27,8 @@ class DocumentSkill {
 }
 
 /// The defaults, each in its user version where one is stored, then the
-/// user's own skills by name. Stored skills of any other kind are ignored.
+/// user's own skills by name — a user version of a default that no longer
+/// ships among them. Stored skills of any other kind are ignored.
 List<DocumentSkill> mergeDocumentSkills(Iterable<AiConfig> stored) {
   final customizations = <String, AiConfigSkill>{};
   final own = <AiConfigSkill>[];
@@ -35,10 +36,11 @@ List<DocumentSkill> mergeDocumentSkills(Iterable<AiConfig> stored) {
     if (config is! AiConfigSkill || config.deletedAt != null) continue;
     if (!isStoredDocumentSkillId(config.id)) continue;
     final defaultId = documentSkillDefaultIdOf(config.id);
-    if (defaultId == null) {
-      own.add(config);
-    } else if (findDocumentSkillDefault(defaultId) != null) {
+    // A customized default that no longer ships stays as the user's own.
+    if (defaultId != null && findDocumentSkillDefault(defaultId) != null) {
       customizations[defaultId] = config;
+    } else {
+      own.add(config);
     }
   }
   own.sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));

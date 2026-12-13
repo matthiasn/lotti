@@ -189,24 +189,6 @@ extension _SkillInferenceRunnerInternals on SkillInferenceRunner {
     );
   }
 
-  /// Resolves the `(provider, modelId, model)` target used by prompt
-  /// generation. The profile fallback is the high-end thinking slot, falling
-  /// back to the regular thinking slot through [ResolvedProfile].
-  Future<_InferenceTarget> _resolvePromptGenerationTarget({
-    required ResolvedProfile profile,
-    required String? overrideModelId,
-  }) {
-    return _resolveOverrideTarget(
-      overrideModelId: overrideModelId,
-      slotKind: _OverrideSlotKind.promptGeneration,
-      fallback: () => (
-        provider: profile.effectiveHighEndProvider,
-        modelId: profile.effectiveHighEndModelId,
-        model: profile.effectiveHighEndModel,
-      ),
-    );
-  }
-
   /// Resolves the `(provider, modelId, model)` target used by audio
   /// summarization — the post-processing step that also corrects a
   /// transcript against the speech dictionary.

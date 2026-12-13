@@ -38,9 +38,9 @@ String? documentSkillDefaultIdOf(String customizationId) {
 }
 
 /// The writing skills that ship with the app, in the order the library lists
-/// them. The four prompt skills are the entry menu's own built-ins, so a
-/// document they wrote names the same skill; the rest exist only here, which
-/// keeps them out of the entry menu and out of automation.
+/// them. The coding and image prompt skills are built-ins too, so a document
+/// they wrote names the same skill as a prompt an older build stored; the
+/// rest exist only here, which keeps them out of automation.
 final List<AiConfigSkill> documentSkillDefaults =
     List<AiConfigSkill>.unmodifiable(<AiConfigSkill>[
       _documentSkill(
@@ -58,8 +58,6 @@ You are a careful writer. Write the document the request asks for, from the task
       ),
       findBuiltInSkill(skillPromptGenId)!,
       findBuiltInSkill(skillImagePromptGenId)!,
-      findBuiltInSkill(skillDesignPromptId)!,
-      findBuiltInSkill(skillResearchPromptId)!,
       _documentSkill(
         id: documentSkillMeetingSummaryId,
         name: 'Meeting Summary',

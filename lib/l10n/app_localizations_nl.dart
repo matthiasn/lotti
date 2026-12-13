@@ -2236,9 +2236,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get aiProfileSlotModelMissing => 'ontbrekend';
 
   @override
-  String get aiPromptGenerationPickerTitle => 'Kies een prompt generatie model';
-
-  @override
   String get aiProviderAlibabaName => 'Alibaba Cloud (Qwen)';
 
   @override
@@ -5968,6 +5965,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get demoTryButton => 'Demo uitproberen';
 
   @override
+  String get designPromptGenerationCardTitle => 'Ontwerpprompt';
+
+  @override
   String get designSystemActionVariantTitle => 'Met actie';
 
   @override
@@ -6695,13 +6695,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'Instructies voor een AI-codeerassistent zoals Claude Code of Codex.';
 
   @override
-  String get documentSkillDefaultDesignName => 'Ontwerpprompt';
-
-  @override
-  String get documentSkillDefaultDesignWhen =>
-      'Een briefing voor een AI-ontwerptool om UI- en UX-richtingen te verkennen.';
-
-  @override
   String get documentSkillDefaultEmailName => 'Follow-upmail';
 
   @override
@@ -6735,13 +6728,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get documentSkillDefaultOnePagerWhen =>
       'Eén pagina die de taak uitlegt aan iemand die nieuw is.';
-
-  @override
-  String get documentSkillDefaultResearchName => 'Onderzoeksprompt';
-
-  @override
-  String get documentSkillDefaultResearchWhen =>
-      'Een onderzoeksbriefing, zoals marktonderzoek of een concurrentieanalyse.';
 
   @override
   String get documentSkillDefaultStatusName => 'Statusrapport';
@@ -14727,6 +14713,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get reportTodoOnChecklist => 'Staat op de checklist';
+
+  @override
+  String get researchPromptGenerationCardTitle => 'Onderzoeksprompt';
 
   @override
   String get saveButton => 'Opslaan';

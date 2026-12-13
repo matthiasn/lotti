@@ -69,10 +69,17 @@ class _GeneratedPromptCardState extends State<GeneratedPromptCard>
   ///
   /// When the response carries a `skillId` for a known built-in skill, use
   /// the skill's own name so sibling skills that share an [AiResponseType]
-  /// (coding / design / research, all `promptGeneration`) get distinct
-  /// titles. Falls back to the legacy localized type label.
+  /// get distinct titles. The design and research prompt skills are gone,
+  /// but the prompts older builds stored with them keep their own titles.
+  /// Falls back to the legacy localized type label.
   String _cardTitle(BuildContext context) {
     final skillId = widget.aiResponse.data.skillId;
+    if (skillId == retiredDesignPromptSkillId) {
+      return context.messages.designPromptGenerationCardTitle;
+    }
+    if (skillId == retiredResearchPromptSkillId) {
+      return context.messages.researchPromptGenerationCardTitle;
+    }
     if (skillId != null) {
       final skill = findBuiltInSkill(skillId);
       if (skill != null) return skill.name;

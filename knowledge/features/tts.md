@@ -185,7 +185,7 @@ together with the text's language:
 | Surface | Profile | Language |
 |---|---|---|
 | Task summary card and its companion stage | the task agent's resolved setup | the task's `languageCode`, else the app's |
-| Generated coding prompt, expanded — a prompt stored as an AI response, by an older build or as a design or research prompt (`TaskPromptReadAloudButton`, under the prompt's own id) | the owning task's agent, as for its summary; on-device without a task | the task's `languageCode`, else the app's |
+| Generated coding prompt, expanded — a prompt an older build stored as an AI response, design and research prompts included (`TaskPromptReadAloudButton`, under the prompt's own id) | the owning task's agent, as for its summary; on-device without a task | the task's `languageCode`, else the app's |
 | Goal report | the goal agent's resolved setup | the app's |
 | Query answer | `queryProfileProvider` for the chat | the scope task's `languageCode`, else the app's |
 | Day briefing | the Daily OS planner's resolved setup | the app's |

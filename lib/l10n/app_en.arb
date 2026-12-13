@@ -1665,7 +1665,6 @@
   "aiProfileCardInUseBadge": "In use",
   "aiProfileModelPickerSearchHint": "Search models…",
   "aiProfileSlotModelMissing": "missing",
-  "aiPromptGenerationPickerTitle": "Pick a prompt generation model",
   "aiProviderAlibabaName": "Alibaba Cloud (Qwen)",
   "aiProviderAnthropicName": "Anthropic Claude",
   "aiProviderCardDraftBadge": "DRAFT",
@@ -4006,6 +4005,10 @@
   "demoSettingsTrySubtitle": "Explore Lotti with sample data — your journal stays untouched",
   "demoSettingsTryTitle": "Try the demo workspace",
   "demoTryButton": "Try the demo",
+  "designPromptGenerationCardTitle": "Design prompt",
+  "@designPromptGenerationCardTitle": {
+    "description": "Title of a design prompt an older build stored as an AI response."
+  },
   "designSystemActionVariantTitle": "With Action",
   "designSystemActivatedLabel": "Activated",
   "designSystemAvatarAwayLabel": "Away",
@@ -4423,14 +4426,6 @@
   "@documentSkillDefaultCodingWhen": {
     "description": "When to use the coding prompt skill."
   },
-  "documentSkillDefaultDesignName": "Design prompt",
-  "@documentSkillDefaultDesignName": {
-    "description": "Name of the default writing skill for design exploration briefs."
-  },
-  "documentSkillDefaultDesignWhen": "A brief for an AI design tool to explore UI and UX directions.",
-  "@documentSkillDefaultDesignWhen": {
-    "description": "When to use the design prompt skill."
-  },
   "documentSkillDefaultEmailName": "Follow-up email",
   "@documentSkillDefaultEmailName": {
     "description": "Name of the default writing skill for follow-up emails."
@@ -4470,14 +4465,6 @@
   "documentSkillDefaultOnePagerWhen": "A single page that explains the task to a newcomer.",
   "@documentSkillDefaultOnePagerWhen": {
     "description": "When to use the one-pager skill."
-  },
-  "documentSkillDefaultResearchName": "Research prompt",
-  "@documentSkillDefaultResearchName": {
-    "description": "Name of the default writing skill for research briefs."
-  },
-  "documentSkillDefaultResearchWhen": "A research brief, such as market research or a competitor analysis.",
-  "@documentSkillDefaultResearchWhen": {
-    "description": "When to use the research prompt skill."
   },
   "documentSkillDefaultStatusName": "Status report",
   "@documentSkillDefaultStatusName": {
@@ -10154,6 +10141,10 @@
   "reportTodoOnChecklist": "On the checklist",
   "@reportTodoOnChecklist": {
     "description": "Mark beside a to-do in a task agent report that the task's checklist already holds."
+  },
+  "researchPromptGenerationCardTitle": "Research prompt",
+  "@researchPromptGenerationCardTitle": {
+    "description": "Title of a research prompt an older build stored as an AI response."
   },
   "saveButton": "Save",
   "saveButtonLabel": "Save",

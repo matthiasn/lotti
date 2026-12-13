@@ -732,8 +732,7 @@ vanishing from the context.
 
 - **Coding prompt** (the Coding Prompt writing skill, which writes a task
   document through `SkillInferenceRunner.generateTaskDocument` since
-  ADR 0190, while the "Its pull requests" source is on; the design and
-  research prompts share its skill type but not its subject): a `**Pull Requests:**` block after `**Related Tasks:**` with
+  ADR 0190, while the "Its pull requests" source is on): a `**Pull Requests:**` block after `**Related Tasks:**` with
   each open pull request's state, branch, checks (failing ones by name),
   mergeability, reviews, size and description (cut at 4000 characters), and
   each merged or closed one in brief (below). A

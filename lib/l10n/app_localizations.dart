@@ -3798,12 +3798,6 @@ abstract class AppLocalizations {
   /// **'missing'**
   String get aiProfileSlotModelMissing;
 
-  /// No description provided for @aiPromptGenerationPickerTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'Pick a prompt generation model'**
-  String get aiPromptGenerationPickerTitle;
-
   /// No description provided for @aiProviderAlibabaName.
   ///
   /// In en, this message translates to:
@@ -9959,6 +9953,12 @@ abstract class AppLocalizations {
   /// **'Try the demo'**
   String get demoTryButton;
 
+  /// Title of a design prompt an older build stored as an AI response.
+  ///
+  /// In en, this message translates to:
+  /// **'Design prompt'**
+  String get designPromptGenerationCardTitle;
+
   /// No description provided for @designSystemActionVariantTitle.
   ///
   /// In en, this message translates to:
@@ -11309,18 +11309,6 @@ abstract class AppLocalizations {
   /// **'Instructions for an AI coding assistant such as Claude Code or Codex.'**
   String get documentSkillDefaultCodingWhen;
 
-  /// Name of the default writing skill for design exploration briefs.
-  ///
-  /// In en, this message translates to:
-  /// **'Design prompt'**
-  String get documentSkillDefaultDesignName;
-
-  /// When to use the design prompt skill.
-  ///
-  /// In en, this message translates to:
-  /// **'A brief for an AI design tool to explore UI and UX directions.'**
-  String get documentSkillDefaultDesignWhen;
-
   /// Name of the default writing skill for follow-up emails.
   ///
   /// In en, this message translates to:
@@ -11380,18 +11368,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A single page that explains the task to a newcomer.'**
   String get documentSkillDefaultOnePagerWhen;
-
-  /// Name of the default writing skill for research briefs.
-  ///
-  /// In en, this message translates to:
-  /// **'Research prompt'**
-  String get documentSkillDefaultResearchName;
-
-  /// When to use the research prompt skill.
-  ///
-  /// In en, this message translates to:
-  /// **'A research brief, such as market research or a competitor analysis.'**
-  String get documentSkillDefaultResearchWhen;
 
   /// Name of the default writing skill for status reports.
   ///
@@ -24274,6 +24250,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'On the checklist'**
   String get reportTodoOnChecklist;
+
+  /// Title of a research prompt an older build stored as an AI response.
+  ///
+  /// In en, this message translates to:
+  /// **'Research prompt'**
+  String get researchPromptGenerationCardTitle;
 
   /// No description provided for @saveButton.
   ///

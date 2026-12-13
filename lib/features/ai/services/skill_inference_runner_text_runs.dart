@@ -1,178 +1,8 @@
 part of 'skill_inference_runner.dart';
 
-/// The body of the prompt-generation run; the public method on SkillInferenceRunner forwards here.
+/// The writing call of a task document; the public method on
+/// SkillInferenceRunner forwards here.
 extension _SkillTextRuns on SkillInferenceRunner {
-  Future<void> _runPromptGeneration({
-    required String entryId,
-    required AutomationResult automationResult,
-    String? linkedTaskId,
-    List<ProcessedReferenceImage>? referenceImages,
-    String? overrideModelId,
-    GeminiThinkingMode? geminiThinkingMode,
-  }) async {
-    final skill = automationResult.skill;
-    final profile = automationResult.resolvedProfile;
-    if (skill == null || profile == null) {
-      throw StateError(
-        'AutomationResult missing skill or profile for $entryId: '
-        'skill=${skill != null}, profile=${profile != null}',
-      );
-    }
-    final target = await _resolvePromptGenerationTarget(
-      profile: profile,
-      overrideModelId: overrideModelId,
-    );
-    // Unlike the optional transcription/image slots, the prompt-generation
-    // fallback is the profile's required thinking slot, so the resolved
-    // target always carries a provider and model id.
-    final modelId = target.modelId!;
-    final effectiveThinkingMode = _thinkingModeForTarget(
-      target,
-      geminiThinkingMode,
-    );
-
-    await _withStatusTracking(
-      entityId: entryId,
-      responseType: skill.skillType.toResponseType,
-      subDomain: 'runPromptGeneration',
-      linkedTaskId: linkedTaskId,
-      body: () async {
-        // 1. Fetch the source entity.
-        final entity = await _aiInputRepository.getEntity(entryId);
-        if (entity == null) {
-          throw StateError('Entity $entryId not found for prompt generation');
-        }
-        if (entity is! JournalAudio && entity is! JournalEntry) {
-          throw StateError(
-            'Entity $entryId is not a JournalAudio or JournalEntry '
-            '(got ${entity.runtimeType}); prompt generation requires a '
-            'text-bearing entry',
-          );
-        }
-
-        // 2. Extract the entry content (transcript or typed text).
-        final entryContent = _resolveEntryContent(entity);
-
-        final responseId = uuid.v4();
-        final generated = await _generatePrompt(
-          skill: skill,
-          automationResult: automationResult,
-          target: target,
-          thinkingMode: effectiveThinkingMode,
-          source: entity,
-          entryContent: entryContent,
-          taskId: linkedTaskId,
-          output: AiArtifactReference(
-            type: AiArtifactType.journalAiResponse,
-            id: responseId,
-          ),
-          referenceImages: referenceImages,
-        );
-        final start = generated.start;
-        final attributionEnvelope = generated.attributionEnvelope;
-        final promptResult = generated.promptResult;
-
-        final response = generated.response;
-        if (response.isEmpty) {
-          throw StateError(
-            'Empty prompt generation response for $entryId',
-          );
-        }
-
-        // 7. Save result as AiResponseEntry. The response type is derived
-        // from the skill so the same runner can serve both
-        // `promptGeneration` and `imagePromptGeneration` skills without
-        // mislabelling persisted responses. The `skillId` lets the UI
-        // distinguish sibling prompt-generation skills (coding / design /
-        // research) that share the same response type.
-        final data = AiResponseData(
-          model: modelId,
-          systemMessage: promptResult.systemMessage,
-          prompt: promptResult.userMessage,
-          thoughts: '',
-          response: response,
-          skillId: skill.id,
-          type: skill.skillType.toResponseType,
-          aiAttribution: attributionEnvelope,
-        );
-
-        // Coding prompts attach to the parent task (like cover art) so each
-        // generated prompt becomes part of the task context and later prompts
-        // can build on earlier ones. Scoped to `SkillType.promptGeneration`
-        // (coding / design / research); image-prompt generation keeps its
-        // entry link. Falls back to the source entry when there is no parent
-        // task.
-        final linkedId =
-            skill.skillType == SkillType.promptGeneration &&
-                linkedTaskId != null
-            ? linkedTaskId
-            : entryId;
-
-        final aiResponse = attributionEnvelope == null
-            ? await _aiInputRepository.createAiResponseEntry(
-                data: data,
-                start: start,
-                linkedId: linkedId,
-                categoryId: entity.meta.categoryId,
-              )
-            : await _aiInputRepository.createAiResponseEntry(
-                id: responseId,
-                data: data,
-                start: start,
-                linkedId: linkedId,
-                categoryId: entity.meta.categoryId,
-              );
-        if (aiResponse == null) {
-          throw StateError('Failed to persist generated prompt for $entryId');
-        }
-        await _finalizeAttribution(attributionEnvelope);
-
-        // Additionally link the coding prompt back to the source entry so it
-        // shows in both the task's and the originating audio/text entry's
-        // linked-entries lists. Skipped when the primary link already IS the
-        // source entry (no parent task, or image-prompt generation), which
-        // would otherwise create a duplicate self-link.
-        //
-        // Isolated in its own try/catch: the prompt is already persisted and
-        // linked to the task, so a failed back-link must not propagate to
-        // `_withStatusTracking` and mark the whole run as `error` — that would
-        // risk a user-triggered retry creating a duplicate prompt. Log and
-        // move on instead.
-        if (linkedId != entryId) {
-          try {
-            final linked = await _aiInputRepository.createLink(
-              fromId: entryId,
-              toId: aiResponse.id,
-            );
-            if (!linked) {
-              _loggingService.log(
-                LogDomain.ai,
-                'Secondary link from $entryId to ${aiResponse.id} not created',
-                subDomain: 'runPromptGeneration',
-              );
-            }
-          } catch (error, stackTrace) {
-            _loggingService.error(
-              LogDomain.ai,
-              error,
-              stackTrace: stackTrace,
-              subDomain: 'runPromptGeneration',
-              message:
-                  'Secondary link from $entryId to ${aiResponse.id} failed',
-            );
-          }
-        }
-
-        _loggingService.log(
-          LogDomain.ai,
-          'Skill-based prompt generation completed for $entryId '
-          '(${response.length} chars)',
-          subDomain: 'runPromptGeneration',
-        );
-      },
-    );
-  }
-
   /// Writes [skill]'s text for task [taskId] on the profile's high-end
   /// thinking slot, and returns it unsaved: the caller stores it where
   /// [output] names — a task document version the task agent writes.
@@ -273,9 +103,7 @@ extension _SkillTextRuns on SkillInferenceRunner {
   ///
   /// The category brief rides along so the prompt is framed by the same
   /// knowledge a task-agent wake is, and a coding prompt also gets the task's
-  /// pull requests, refreshed from GitHub for it. [referenceImages] go along
-  /// only when the target accepts chat images; an empty selection is the
-  /// text-only request.
+  /// pull requests, refreshed from GitHub for it.
   Future<
     ({
       String response,
@@ -294,7 +122,6 @@ extension _SkillTextRuns on SkillInferenceRunner {
     required String entryContent,
     required String? taskId,
     required AiArtifactReference output,
-    List<ProcessedReferenceImage>? referenceImages,
     Set<DocumentSource>? sources,
   }) async {
     final provider = target.provider!;
@@ -349,54 +176,17 @@ extension _SkillTextRuns on SkillInferenceRunner {
       taskId: taskId,
     );
     final impactCollector = InferenceImpactCollector();
-    final requestedImageCount = referenceImages?.length ?? 0;
-    final resolvedModel = target.model;
-    final selectedImages =
-        resolvedModel != null &&
-            supportsChatImageInput(
-              model: resolvedModel,
-              provider: target.provider,
-            )
-        ? referenceImages ?? const []
-        : const <ProcessedReferenceImage>[];
-    if (requestedImageCount > 0 && selectedImages.isEmpty) {
-      _loggingService.log(
-        LogDomain.ai,
-        resolvedModel == null
-            ? 'Dropping $requestedImageCount selected image(s) for '
-                  '$entryId: model metadata is unavailable for $modelId'
-            : 'Dropping $requestedImageCount selected image(s) for '
-                  '$entryId: resolved model $modelId does not accept '
-                  'chat images',
-        subDomain: 'runPromptGeneration',
-      );
-    }
-    final responseStream = selectedImages.isEmpty
-        ? _cloudRepository.generate(
-            promptResult.userMessage,
-            model: modelId,
-            temperature: null,
-            baseUrl: provider.baseUrl,
-            apiKey: provider.apiKey,
-            provider: provider,
-            systemMessage: promptResult.systemMessage,
-            geminiThinkingMode: thinkingMode,
-            impactCollector: impactCollector,
-          )
-        : _cloudRepository.generateWithImages(
-            promptResult.userMessage,
-            model: modelId,
-            temperature: null,
-            baseUrl: provider.baseUrl,
-            apiKey: provider.apiKey,
-            provider: provider,
-            systemMessage: promptResult.systemMessage,
-            images: selectedImages
-                .map((image) => image.base64Data)
-                .toList(growable: false),
-            geminiThinkingMode: thinkingMode,
-            impactCollector: impactCollector,
-          );
+    final responseStream = _cloudRepository.generate(
+      promptResult.userMessage,
+      model: modelId,
+      temperature: null,
+      baseUrl: provider.baseUrl,
+      apiKey: provider.apiKey,
+      provider: provider,
+      systemMessage: promptResult.systemMessage,
+      geminiThinkingMode: thinkingMode,
+      impactCollector: impactCollector,
+    );
 
     // 6. Collect streaming response.
     final collected = await _collectStream(responseStream);

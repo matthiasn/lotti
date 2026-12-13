@@ -902,6 +902,39 @@ void main() {
       expect(find.byKey(TaskDocumentPageKeys.review), findsOneWidget);
     });
 
+    testWidgets("the version's one-liner says what the document is, under "
+        "its line and in the agent's violet", (tester) async {
+      await pump(
+        tester,
+        current: version.copyWith(
+          data: version.data.copyWith(oneLiner: 'Who answered the roll-call.'),
+        ),
+      );
+      await tester.pump();
+
+      final oneLiner = tester.widget<Text>(
+        find.byKey(TaskDocumentPageKeys.oneLiner),
+      );
+      expect(oneLiner.data, 'Who answered the roll-call.');
+      expect(
+        oneLiner.style?.color,
+        tester
+            .element(find.byType(TaskDocumentPage))
+            .designTokens
+            .colors
+            .aiCard
+            .accent,
+      );
+    });
+
+    testWidgets('a version without a one-liner shows none', (tester) async {
+      await pump(tester);
+      await tester.pump();
+
+      expect(find.byKey(TaskDocumentPageKeys.notice), findsOneWidget);
+      expect(find.byKey(TaskDocumentPageKeys.oneLiner), findsNothing);
+    });
+
     testWidgets('a version the agent left no summary for says the plain '
         'fact', (tester) async {
       await pump(tester);
