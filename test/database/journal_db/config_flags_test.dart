@@ -119,6 +119,14 @@ void main() {
 
     test('task documents seeded off by an older build are turned on once; '
         'a choice someone made stays (ADR 0190)', () async {
+      // A fresh install of its own: the shared one is already seeded on,
+      // which insertFlagIfNotExists below would leave as it is.
+      final db = JournalDb(
+        inMemoryDatabase: true,
+        background: false,
+        readPool: 0,
+      );
+      addTearDown(db.close);
       const seededOff = ConfigFlag(
         name: enableTaskDocumentsFlag,
         description: 'Enable task documents?',

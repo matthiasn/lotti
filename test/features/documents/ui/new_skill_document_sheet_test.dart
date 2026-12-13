@@ -15,6 +15,7 @@ import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/documents/ui/new_skill_document_sheet.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/services/domain_logging.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -112,6 +113,7 @@ void main() {
   Future<void> open(
     WidgetTester tester, {
     String? profileId = 'profile-1',
+    DomainLogger? logger,
   }) async {
     await tester.binding.setSurfaceSize(const Size(600, 1400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -145,7 +147,7 @@ void main() {
             ProposedDocumentDrafts(settingsDb: settingsDb),
           ),
           journalDbProvider.overrideWithValue(journalDb),
-          domainLoggerProvider.overrideWithValue(MockDomainLogger()),
+          domainLoggerProvider.overrideWithValue(logger ?? MockDomainLogger()),
         ],
       ),
     );
@@ -293,11 +295,64 @@ void main() {
   testWidgets(
     'without a profile model, Generate waits until the user picks one',
     (tester) async {
+      when(
+        () => repository.watchConfigsByType(AiConfigType.inferenceProvider),
+      ).thenAnswer((_) => Stream.value([cloud]));
       await open(tester, profileId: null);
       await fill(tester);
 
       expect(find.text('Choose a model'), findsOneWidget);
       expect(generate(tester).onPressed, isNull);
+
+      await tester.tap(find.text('Choose a model'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Writer Pro').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(NewSkillDocumentSheetKeys.generate));
+      await tester.pumpAndSettle();
+
+      verify(
+        () => generator.generate(
+          taskId: 'task-1',
+          skillId: any(named: 'skillId'),
+          modelId: 'm-writer',
+          profileId: any(named: 'profileId'),
+          request: any(named: 'request'),
+          versionId: any(named: 'versionId'),
+          sources: any(named: 'sources'),
+        ),
+      ).called(1);
+    },
+  );
+
+  testWidgets(
+    'a write that throws is logged, and the sheet stays open saying so',
+    (tester) async {
+      final logger = MockDomainLogger();
+      documents.applyError = Exception('disk full');
+      await open(tester, logger: logger);
+      await fill(tester);
+
+      await tester.tap(find.byKey(NewSkillDocumentSheetKeys.generate));
+      await tester.pumpAndSettle();
+
+      expect(find.byType(NewSkillDocumentSheet), findsOneWidget);
+      expect(
+        find.text(
+          'The document could not be written. Check the skill and the model, '
+          'then try again.',
+        ),
+        findsOneWidget,
+      );
+      verify(
+        () => logger.error(
+          LogDomain.agentWorkflow,
+          any<Object>(),
+          stackTrace: any(named: 'stackTrace'),
+          subDomain: 'NewSkillDocumentSheet',
+          message: any(named: 'message'),
+        ),
+      ).called(1);
     },
   );
 }

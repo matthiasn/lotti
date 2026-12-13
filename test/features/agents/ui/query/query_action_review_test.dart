@@ -812,85 +812,90 @@ void main() {
     );
   });
 
+  /// A chat answer proposing one document, with a model to pick.
+  Future<void> pumpProposal(WidgetTester tester) async {
+    final prompt = findDocumentSkillDefault(skillPromptGenId)!;
+    final writer = AiConfig.model(
+      id: 'm-writer',
+      name: 'Writer Pro',
+      providerModelId: 'm-writer',
+      inferenceProviderId: 'p1',
+      createdAt: DateTime(2026, 12, 13),
+      inputModalities: const [Modality.text],
+      outputModalities: const [Modality.text],
+      isReasoningModel: true,
+    );
+    final cloud = AiTestDataFactory.createTestProvider(
+      id: 'p1',
+      name: 'Penguin Cloud',
+    );
+    final repository = MockAiConfigRepository();
+    when(() => repository.getConfigById(any())).thenAnswer(
+      (invocation) async => switch (invocation.positionalArguments.first) {
+        'm-writer' => writer,
+        'p1' => cloud,
+        _ => null,
+      },
+    );
+    when(
+      () => repository.watchConfigsByType(AiConfigType.model),
+    ).thenAnswer((_) => Stream.value([writer]));
+    when(
+      () => repository.watchConfigsByType(AiConfigType.inferenceProvider),
+    ).thenAnswer((_) => Stream.value([cloud]));
+    when(
+      () => service.resolveItem(
+        agentId: 'agent',
+        chatId: 'chat',
+        questionId: 'question',
+        itemIndex: 0,
+        approved: any(named: 'approved'),
+        choices: any(named: 'choices'),
+      ),
+    ).thenAnswer(
+      (_) async => const ToolExecutionResult(success: true, output: 'ok'),
+    );
+
+    await pump(
+      tester,
+      response: answer.copyWith(
+        proposedActions: const [
+          ChangeItem(
+            toolName: 'propose_document',
+            args: {
+              'newTitle': 'Roll-call fix prompt',
+              'request': 'Fix the double count.',
+              'skillId': skillPromptGenId,
+            },
+            humanSummary: 'Write document "Roll-call fix prompt"',
+          ),
+        ],
+      ),
+      extraOverrides: [
+        documentSkillsProvider.overrideWith(
+          (ref) => Stream.value([
+            DocumentSkill(skill: prompt, defaultSkill: prompt),
+          ]),
+        ),
+        aiConfigRepositoryProvider.overrideWithValue(repository),
+        subjectProfileIdProvider.overrideWith((ref, id) async => null),
+        proposedDocumentDraftSavedProvider.overrideWith(
+          (ref, key) async => false,
+        ),
+        proposedDocumentOutcomeUnknownProvider.overrideWith(
+          (ref, key) async => false,
+        ),
+        domainLoggerProvider.overrideWithValue(MockDomainLogger()),
+      ],
+    );
+    await tester.pumpAndSettle();
+  }
+
   testWidgets(
     'a proposed document shows its review card, not an Accept, and its '
     "Generate decides that item with the user's choices",
     (tester) async {
-      final prompt = findDocumentSkillDefault(skillPromptGenId)!;
-      final writer = AiConfig.model(
-        id: 'm-writer',
-        name: 'Writer Pro',
-        providerModelId: 'm-writer',
-        inferenceProviderId: 'p1',
-        createdAt: DateTime(2026, 12, 13),
-        inputModalities: const [Modality.text],
-        outputModalities: const [Modality.text],
-        isReasoningModel: true,
-      );
-      final cloud = AiTestDataFactory.createTestProvider(
-        id: 'p1',
-        name: 'Penguin Cloud',
-      );
-      final repository = MockAiConfigRepository();
-      when(() => repository.getConfigById(any())).thenAnswer(
-        (invocation) async => switch (invocation.positionalArguments.first) {
-          'm-writer' => writer,
-          'p1' => cloud,
-          _ => null,
-        },
-      );
-      when(
-        () => repository.watchConfigsByType(AiConfigType.model),
-      ).thenAnswer((_) => Stream.value([writer]));
-      when(
-        () => repository.watchConfigsByType(AiConfigType.inferenceProvider),
-      ).thenAnswer((_) => Stream.value([cloud]));
-      when(
-        () => service.resolveItem(
-          agentId: 'agent',
-          chatId: 'chat',
-          questionId: 'question',
-          itemIndex: 0,
-          approved: true,
-          choices: any(named: 'choices'),
-        ),
-      ).thenAnswer(
-        (_) async => const ToolExecutionResult(success: true, output: 'ok'),
-      );
-
-      await pump(
-        tester,
-        response: answer.copyWith(
-          proposedActions: const [
-            ChangeItem(
-              toolName: 'propose_document',
-              args: {
-                'newTitle': 'Roll-call fix prompt',
-                'request': 'Fix the double count.',
-                'skillId': skillPromptGenId,
-              },
-              humanSummary: 'Write document "Roll-call fix prompt"',
-            ),
-          ],
-        ),
-        extraOverrides: [
-          documentSkillsProvider.overrideWith(
-            (ref) => Stream.value([
-              DocumentSkill(skill: prompt, defaultSkill: prompt),
-            ]),
-          ),
-          aiConfigRepositoryProvider.overrideWithValue(repository),
-          subjectProfileIdProvider.overrideWith((ref, id) async => null),
-          proposedDocumentDraftSavedProvider.overrideWith(
-            (ref, key) async => false,
-          ),
-          proposedDocumentOutcomeUnknownProvider.overrideWith(
-            (ref, key) async => false,
-          ),
-          domainLoggerProvider.overrideWithValue(MockDomainLogger()),
-        ],
-      );
-      await tester.pumpAndSettle();
+      await pumpProposal(tester);
 
       expect(find.byType(DocumentProposalCard), findsOneWidget);
       expect(find.text('Roll-call fix prompt'), findsOneWidget);
@@ -925,6 +930,37 @@ void main() {
           chatId: any(named: 'chatId'),
           questionId: any(named: 'questionId'),
           approved: any(named: 'approved'),
+        ),
+      );
+    },
+  );
+
+  testWidgets(
+    "a proposed document's Dismiss declines that item and writes nothing",
+    (tester) async {
+      await pumpProposal(tester);
+
+      await tester.tap(find.byKey(DocumentProposalCardKeys.dismiss));
+      await tester.pumpAndSettle();
+
+      verify(
+        () => service.resolveItem(
+          agentId: 'agent',
+          chatId: 'chat',
+          questionId: 'question',
+          itemIndex: 0,
+          approved: false,
+          choices: any(named: 'choices'),
+        ),
+      ).called(1);
+      verifyNever(
+        () => service.resolveItem(
+          agentId: any(named: 'agentId'),
+          chatId: any(named: 'chatId'),
+          questionId: any(named: 'questionId'),
+          itemIndex: any(named: 'itemIndex'),
+          approved: true,
+          choices: any(named: 'choices'),
         ),
       );
     },

@@ -20,6 +20,7 @@ import 'package:lotti/features/front_agent/service/front_filing_service.dart';
 import 'package:lotti/features/front_agent/state/front_coding_prompt.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
+import 'package:lotti/services/domain_logging.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../helpers/fallbacks.dart';
@@ -96,7 +97,7 @@ void main() {
     await settingsDb.close();
   });
 
-  ProviderContainer wired() {
+  ProviderContainer wired({DomainLogger? logger}) {
     final vc = MockVectorClockService();
     when(vc.getHost).thenAnswer((_) async => 'device');
     when(
@@ -125,7 +126,7 @@ void main() {
         proposedDocumentDraftsProvider.overrideWithValue(
           ProposedDocumentDrafts(settingsDb: settingsDb),
         ),
-        domainLoggerProvider.overrideWithValue(MockDomainLogger()),
+        domainLoggerProvider.overrideWithValue(logger ?? MockDomainLogger()),
       ],
     );
     addTearDown(container.dispose);
@@ -214,6 +215,30 @@ void main() {
         sources: any(named: 'sources'),
       ),
     );
+  });
+
+  test('a prompt the task refuses to store is logged, not thrown', () async {
+    when(
+      () => taskAgents.getTaskAgentForTask('task-1'),
+    ).thenAnswer((_) async => null);
+    documents.applyOutcome = const TaskDocumentApplyRefused(
+      reason: 'the task is busy',
+      permanent: true,
+    );
+    final logger = MockDomainLogger();
+
+    await start(wired(logger: logger));
+
+    final message =
+        verify(
+              () => logger.log(
+                LogDomain.agentWorkflow,
+                captureAny(),
+                subDomain: 'startFrontCodingPrompt',
+              ),
+            ).captured.single
+            as String;
+    expect(message, contains('task-1'));
   });
 
   test('words that are gone start nothing', () async {
