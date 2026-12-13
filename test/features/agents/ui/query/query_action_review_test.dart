@@ -1271,4 +1271,41 @@ void main() {
       expect(find.text('Change applied'), findsNothing);
     });
   });
+
+  testWidgets(
+    'a settings store that fails before the call releases the proposal, so '
+    'the next Generate is not refused as busy',
+    (tester) async {
+      final drafts = MockProposedDocumentDrafts();
+      final effectKey = proposed.effectKeyIn(
+        QueryChatStore.actionSetId('question'),
+        0,
+      );
+      when(() => drafts.read(effectKey)).thenAnswer((_) async => null);
+      when(
+        () => drafts.markOutcomeUnknown(effectKey),
+      ).thenThrow(Exception('settings store is locked'));
+      await pumpProposal(
+        tester,
+        more: [
+          proposedDocumentDraftsProvider.overrideWithValue(drafts),
+          proposedDocumentRecoveryProvider.overrideWith(
+            (ref, key) async => ProposedDocumentRecovery.none,
+          ),
+        ],
+      );
+      await tester.tap(find.text('Choose a model'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Writer Pro').last);
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
+      await tester.pumpAndSettle();
+
+      final writing = ProviderScope.containerOf(
+        tester.element(find.byType(QueryActionReview)),
+      ).read(proposedDocumentsWritingProvider);
+      expect(writing, isNot(contains(effectKey)));
+    },
+  );
 }

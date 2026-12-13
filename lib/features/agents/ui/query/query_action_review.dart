@@ -147,45 +147,50 @@ class _QueryActionReviewState extends ConsumerState<QueryActionReview> {
           if (!writing.begin(effectKey)) {
             return const ToolExecutionResult(success: false, output: 'busy');
           }
-          if (await drafts.read(effectKey) == null) {
-            await drafts.markOutcomeUnknown(effectKey);
-          }
+          // Released however the rest ends, a failing settings store
+          // included, so a later Generate is never refused as busy.
           try {
-            if (interrupted) {
-              // Claimed already: this finishes the write itself, as the
-              // "Write with a skill" sheet does.
-              return await applyProposedDocument(
-                source: ref.read(taskDocumentSourceProvider),
-                generator: ref.read(taskDocumentGeneratorProvider),
-                drafts: drafts,
-                journalDb: ref.read(journalDbProvider),
-                taskId: taskId,
-                args: choices == null
-                    ? item.args
-                    : AgentToolRegistry.withChoices(
-                        item.toolName,
-                        item.args,
-                        choices,
-                      ),
-                effect: ChangeEffect(key: effectKey),
-              );
+            if (await drafts.read(effectKey) == null) {
+              await drafts.markOutcomeUnknown(effectKey);
             }
-            return await service.resolveItem(
-                  agentId: widget.chatKey.agentId,
-                  chatId: widget.chatId,
-                  questionId: widget.answer.questionId,
-                  itemIndex: index,
-                  approved: true,
-                  choices: choices,
-                ) ??
-                const ToolExecutionResult(success: false, output: 'busy');
+            try {
+              if (interrupted) {
+                // Claimed already: this finishes the write itself, as the
+                // "Write with a skill" sheet does.
+                return await applyProposedDocument(
+                  source: ref.read(taskDocumentSourceProvider),
+                  generator: ref.read(taskDocumentGeneratorProvider),
+                  drafts: drafts,
+                  journalDb: ref.read(journalDbProvider),
+                  taskId: taskId,
+                  args: choices == null
+                      ? item.args
+                      : AgentToolRegistry.withChoices(
+                          item.toolName,
+                          item.args,
+                          choices,
+                        ),
+                  effect: ChangeEffect(key: effectKey),
+                );
+              }
+              return await service.resolveItem(
+                    agentId: widget.chatKey.agentId,
+                    chatId: widget.chatId,
+                    questionId: widget.answer.questionId,
+                    itemIndex: index,
+                    approved: true,
+                    choices: choices,
+                  ) ??
+                  const ToolExecutionResult(success: false, output: 'busy');
+            } finally {
+              // A first Generate that settled with no draft saved has nothing
+              // left to finish: a failure restored its item to pending. A
+              // recovered one keeps its record until it is written.
+              if (!interrupted && await drafts.read(effectKey) == null) {
+                await drafts.clear(effectKey);
+              }
+            }
           } finally {
-            // A first Generate that settled with no draft saved has nothing
-            // left to finish: a failure restored its item to pending. A
-            // recovered one keeps its record until it is written.
-            if (!interrupted && await drafts.read(effectKey) == null) {
-              await drafts.clear(effectKey);
-            }
             writing.end(effectKey);
             refresh();
           }
