@@ -3,6 +3,7 @@
 // ignore_for_file: avoid_redundant_argument_values
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:drift/drift.dart' hide isNotNull, isNull;
 import 'package:glados/glados.dart';
 import 'package:lotti/database/sync_db.dart';
@@ -920,40 +921,39 @@ void main() {
       expect(missing, hasLength(5));
     });
 
-    test('respects maxAge limit', () async {
-      final database = db!;
-      const hostId = 'host-1';
-      final now = DateTime(2024, 1, 3, 12);
+    test(
+      'excludes the maxAge boundary but includes the minAge boundary',
+      () async {
+        final database = db!;
+        final now = DateTime(2024, 1, 3, 12);
+        const minAge = Duration(minutes: 10);
+        const maxAge = Duration(days: 1);
+        const second = Duration(seconds: 1);
+        final ages = [
+          maxAge + second,
+          maxAge,
+          maxAge - second,
+          minAge,
+          minAge - second,
+        ];
+        for (final (index, age) in ages.indexed) {
+          await _insertSequenceRow(
+            database,
+            hostId: 'host-1',
+            counter: index + 1,
+            status: SyncSequenceStatus.missing,
+            createdAt: now.subtract(age),
+          );
+        }
 
-      // Entry from 2 hours ago (should be included with 1 day limit)
-      await database.recordSequenceEntry(
-        SyncSequenceLogCompanion(
-          hostId: const Value(hostId),
-          counter: const Value(1),
-          status: Value(SyncSequenceStatus.missing.index),
-          createdAt: Value(now.subtract(const Duration(hours: 2))),
-          updatedAt: Value(now.subtract(const Duration(hours: 2))),
-        ),
-      );
-
-      // Entry from 2 days ago (should be excluded with 1 day limit)
-      await database.recordSequenceEntry(
-        SyncSequenceLogCompanion(
-          hostId: const Value(hostId),
-          counter: const Value(2),
-          status: Value(SyncSequenceStatus.missing.index),
-          createdAt: Value(now.subtract(const Duration(days: 2))),
-          updatedAt: Value(now.subtract(const Duration(days: 2))),
-        ),
-      );
-
-      final missing = await database.getMissingEntriesWithLimits(
-        maxAge: const Duration(days: 1),
-        now: now,
-      );
-      expect(missing, hasLength(1));
-      expect(missing.first.counter, 1);
-    });
+        final missing = await database.getMissingEntriesWithLimits(
+          minAge: minAge,
+          maxAge: maxAge,
+          now: now,
+        );
+        expect(missing.map((row) => row.counter), [3, 4]);
+      },
+    );
 
     test('respects maxPerHost limit', () async {
       final database = db!;
@@ -1120,39 +1120,31 @@ void main() {
     );
 
     test(
-      'requested rows without a request timestamp retry from updatedAt age',
+      'without a request timestamp the cooldown ends exactly one hour after updatedAt',
       () async {
         final database = db!;
         final now = DateTime(2024, 3, 15, 12);
-
-        await database.recordSequenceEntry(
-          SyncSequenceLogCompanion(
-            hostId: const Value('host-1'),
-            counter: const Value(1),
-            status: Value(SyncSequenceStatus.requested.index),
-            requestCount: const Value(1),
-            createdAt: Value(now.subtract(const Duration(days: 1))),
-            updatedAt: Value(now.subtract(const Duration(days: 1))),
-          ),
-        );
-        await database.recordSequenceEntry(
-          SyncSequenceLogCompanion(
-            hostId: const Value('host-1'),
-            counter: const Value(2),
-            status: Value(SyncSequenceStatus.requested.index),
-            requestCount: const Value(1),
-            createdAt: Value(now.subtract(const Duration(days: 1))),
-            updatedAt: Value(now.subtract(const Duration(minutes: 59))),
-          ),
-        );
+        const cooldown = Duration(hours: 1);
+        final cutoff = now.subtract(cooldown);
+        await database.batchInsertSequenceEntries([
+          for (var i = 0; i < 3; i++)
+            SyncSequenceLogCompanion(
+              hostId: const Value('host-1'),
+              counter: Value(i + 1),
+              status: Value(SyncSequenceStatus.requested.index),
+              requestCount: const Value(1),
+              createdAt: Value(now.subtract(const Duration(days: 1))),
+              updatedAt: Value(cutoff.add(Duration(seconds: i - 1))),
+            ),
+        ]);
 
         final eligible = await database.getMissingEntriesWithLimits(
           minAge: Duration.zero,
-          requestedMinAge: const Duration(hours: 1),
+          requestedMinAge: cooldown,
           now: now,
         );
 
-        expect(eligible.map((row) => row.counter), [1]);
+        expect(eligible.map((row) => row.counter), [1, 2]);
       },
     );
 
@@ -1565,6 +1557,39 @@ void main() {
     });
   });
 
+  // Use the same non-empty log for both empty batches so even an accidental
+  // timestamp-only write is visible.
+  Future<void> expectEmptyBatchPreservesRows(
+    Future<void> Function() runBatch,
+  ) async {
+    final database = db!;
+    final created = DateTime(2024, 1, 1);
+    await database.batchInsertSequenceEntries([
+      for (final status in [
+        SyncSequenceStatus.missing,
+        SyncSequenceStatus.requested,
+      ])
+        SyncSequenceLogCompanion(
+          hostId: Value(status.name),
+          counter: const Value(1),
+          status: Value(status.index),
+          requestCount: Value(status == SyncSequenceStatus.missing ? 0 : 4),
+          lastRequestedAt: Value(
+            status == SyncSequenceStatus.missing ? null : created,
+          ),
+          createdAt: Value(created),
+          updatedAt: Value(created),
+        ),
+    ]);
+    final before = await database.select(database.syncSequenceLog).get();
+    expect(before, hasLength(2));
+    await runBatch();
+    expect(
+      await database.select(database.syncSequenceLog).get(),
+      unorderedEquals(before),
+    );
+  }
+
   group('resetRequestCounts Tests', () {
     setUpAll(() async {
       db = SyncDatabase(inMemoryDatabase: true);
@@ -1635,75 +1660,58 @@ void main() {
       }
     });
 
-    test('handles empty list gracefully', () async {
-      final database = db!;
-
-      // Should not throw
-      await database.resetRequestCounts([]);
+    test('an empty reset preserves every stored row', () async {
+      await expectEmptyBatchPreservesRows(() => db!.resetRequestCounts([]));
     });
 
-    test('updates updatedAt timestamp', () async {
-      final database = db!;
-      const hostId = 'host-1';
-      const counter = 1;
-      final originalDate = DateTime(2024, 1, 1);
+    test(
+      'resets only the selected host and counter, stamping the reset time',
+      () async {
+        final database = db!;
+        final created = DateTime(2024, 1, 1);
+        final resetAt = DateTime(2024, 1, 4, 12, 30, 45);
+        const target = (hostId: 'host-1', counter: 1);
+        await database.batchInsertSequenceEntries([
+          for (final key in [
+            target,
+            (hostId: 'host-1', counter: 2),
+            (hostId: 'host-2', counter: 1),
+          ])
+            SyncSequenceLogCompanion(
+              hostId: Value(key.hostId),
+              counter: Value(key.counter),
+              status: Value(SyncSequenceStatus.requested.index),
+              requestCount: const Value(5),
+              lastRequestedAt: Value(created),
+              createdAt: Value(created),
+              updatedAt: Value(created),
+            ),
+        ]);
+        final before = await database.select(database.syncSequenceLog).get();
+        expect(before, hasLength(3));
 
-      await database.recordSequenceEntry(
-        SyncSequenceLogCompanion(
-          hostId: const Value(hostId),
-          counter: const Value(counter),
-          status: Value(SyncSequenceStatus.requested.index),
-          requestCount: const Value(5),
-          createdAt: Value(originalDate),
-          updatedAt: Value(originalDate),
-        ),
-      );
+        await withClock(
+          Clock.fixed(resetAt),
+          () => database.resetRequestCounts([target]),
+        );
 
-      await database.resetRequestCounts([
-        (hostId: hostId, counter: counter),
-      ]);
-
-      final entry = await database.getEntryByHostAndCounter(hostId, counter);
-      expect(entry!.updatedAt.isAfter(originalDate), isTrue);
-    });
-
-    test('does not affect other entries', () async {
-      final database = db!;
-      const hostId = 'host-1';
-
-      // Add two entries
-      await database.recordSequenceEntry(
-        SyncSequenceLogCompanion(
-          hostId: const Value(hostId),
-          counter: const Value(1),
-          status: Value(SyncSequenceStatus.requested.index),
-          requestCount: const Value(10),
-          createdAt: Value(DateTime(2024, 1, 1)),
-          updatedAt: Value(DateTime(2024, 1, 1)),
-        ),
-      );
-      await database.recordSequenceEntry(
-        SyncSequenceLogCompanion(
-          hostId: const Value(hostId),
-          counter: const Value(2),
-          status: Value(SyncSequenceStatus.requested.index),
-          requestCount: const Value(20),
-          createdAt: Value(DateTime(2024, 1, 2)),
-          updatedAt: Value(DateTime(2024, 1, 2)),
-        ),
-      );
-
-      // Only reset counter 1
-      await database.resetRequestCounts([
-        (hostId: hostId, counter: 1),
-      ]);
-
-      final entry1 = await database.getEntryByHostAndCounter(hostId, 1);
-      final entry2 = await database.getEntryByHostAndCounter(hostId, 2);
-
-      expect(entry1!.requestCount, 0);
-      expect(entry2!.requestCount, 20); // Unchanged
-    });
+        final after = await database.select(database.syncSequenceLog).get();
+        expect(
+          after,
+          unorderedEquals([
+            for (final row in before)
+              if (row.hostId == target.hostId && row.counter == target.counter)
+                row.copyWith(
+                  requestCount: 0,
+                  lastRequestedAt: const Value(null),
+                  updatedAt: resetAt,
+                )
+              else
+                row,
+          ]),
+        );
+      },
+    );
   });
 
   group('batchIncrementRequestCounts Tests', () {
@@ -1894,11 +1902,10 @@ void main() {
       expect(entry2!.requestCount, 4); // 3 + 1
     });
 
-    test('handles empty list gracefully', () async {
-      final database = db!;
-
-      // Should not throw
-      await database.batchIncrementRequestCounts([]);
+    test('an empty increment preserves every stored row', () async {
+      await expectEmptyBatchPreservesRows(
+        () => db!.batchIncrementRequestCounts([]),
+      );
     });
 
     test('does not affect other entries', () async {
@@ -1940,31 +1947,31 @@ void main() {
       expect(entry2.status, SyncSequenceStatus.missing.index); // Unchanged
     });
 
-    test('updates updatedAt and lastRequestedAt timestamps', () async {
+    test('sets both retry timestamps to the exact request time', () async {
       final database = db!;
-      const hostId = 'host-1';
-      const counter = 1;
-      final originalDate = DateTime(2024, 1, 1);
-
-      await database.recordSequenceEntry(
-        SyncSequenceLogCompanion(
-          hostId: const Value(hostId),
-          counter: const Value(counter),
-          status: Value(SyncSequenceStatus.missing.index),
-          requestCount: const Value(0),
-          createdAt: Value(originalDate),
-          updatedAt: Value(originalDate),
-        ),
+      final created = DateTime(2024, 1, 1);
+      final requested = DateTime(2024, 1, 2, 9, 15, 42);
+      await _insertSequenceRow(
+        database,
+        hostId: 'host-1',
+        counter: 1,
+        status: SyncSequenceStatus.missing,
+        createdAt: created,
       );
 
-      await database.batchIncrementRequestCounts([
-        (hostId: hostId, counter: counter),
-      ]);
+      await withClock(
+        Clock.fixed(requested),
+        () => database.batchIncrementRequestCounts([
+          (hostId: 'host-1', counter: 1),
+        ]),
+      );
 
-      final entry = await database.getEntryByHostAndCounter(hostId, counter);
-      expect(entry!.updatedAt.isAfter(originalDate), isTrue);
-      expect(entry.lastRequestedAt, isNotNull);
-      expect(entry.lastRequestedAt!.isAfter(originalDate), isTrue);
+      final row = await database.select(database.syncSequenceLog).getSingle();
+      expect(row.createdAt, created);
+      expect(row.updatedAt, requested);
+      expect(row.lastRequestedAt, requested);
+      expect(row.status, SyncSequenceStatus.requested.index);
+      expect(row.requestCount, 1);
     });
   });
 

@@ -22,21 +22,20 @@ void main() {
   late Directory documentsDirectory;
   late TestableOutboxService service;
 
-  TestableOutboxService buildService({
-    UserActivityGate? activityGate,
-    bool? ownsActivityGate,
-    SyncSequenceLogService? sequenceLogService,
-    Future<void> Function(String path, String json)? saveJsonHandler,
-    Duration postDrainSettle = Duration.zero,
-  }) {
-    return harness.buildService(
-      activityGate: activityGate,
-      ownsActivityGate: ownsActivityGate,
-      sequenceLogService: sequenceLogService,
-      saveJsonHandler: saveJsonHandler,
-      postDrainSettle: postDrainSettle,
-    );
-  }
+  OutboxService withSequenceLog(SyncSequenceLogService? sequenceLog) =>
+      buildSequenceLogService(
+        syncDatabase: syncDatabase,
+        loggingService: loggingService,
+        vectorClockService: vectorClockService,
+        journalDb: journalDb,
+        documentsDirectory: documentsDirectory,
+        userActivityService: userActivityService,
+        repository: repository,
+        messageSender: messageSender,
+        processor: processor,
+        gate: createGate(),
+        sequenceLogService: sequenceLog,
+      );
 
   setUp(() async {
     await harness.setUp();
@@ -55,6 +54,16 @@ void main() {
   tearDown(() async {
     await harness.tearDown();
   });
+
+  OutboxCompanion queuedRow() =>
+      verify(
+            () => syncDatabase.addOutboxItem(captureAny<OutboxCompanion>()),
+          ).captured.single
+          as OutboxCompanion;
+
+  SyncMessage decodeRow(OutboxCompanion row) => SyncMessage.fromJson(
+    json.decode(row.message.value) as Map<String, dynamic>,
+  );
 
   group('Embedded Entry Links', () {
     test('embeds entry links when enqueueing journal entity', () async {
@@ -100,11 +109,6 @@ void main() {
         entryText: const EntryText(plainText: 'Test entry'),
       );
 
-      when(
-        () => journalDb.journalEntityById(entryId),
-      ).thenAnswer((_) async => journalEntity);
-
-      // Create the JSON file so it can be read
       const jsonPath = '/test/path.json';
       harness.stageRow(journalEntity);
 
@@ -151,10 +155,7 @@ void main() {
       ).called(1);
 
       // Verify the message was encoded with embedded links
-      final captured = verify(
-        () => syncDatabase.addOutboxItem(captureAny<OutboxCompanion>()),
-      ).captured;
-      final companion = captured.first as OutboxCompanion;
+      final companion = queuedRow();
       final encodedMessage =
           json.decode(companion.message.value) as Map<String, dynamic>;
       expect(encodedMessage['entryLinks'], hasLength(2));
@@ -174,12 +175,12 @@ void main() {
     test('continues without links when linksForEntryIds fails', () async {
       const entryId = 'entry-456';
 
-      // Mock journalDb.linksForEntryIdsBidirectionalIncludingRemoved to throw an error
+      final failure = Exception('Database error');
       when(
         () => journalDb.linksForEntryIdsBidirectionalIncludingRemoved(const {
           entryId,
         }),
-      ).thenThrow(Exception('Database error'));
+      ).thenAnswer((_) async => throw failure);
 
       final journalEntity = JournalEntity.journalEntry(
         meta: Metadata(
@@ -193,15 +194,10 @@ void main() {
         entryText: const EntryText(plainText: 'Test entry'),
       );
 
-      when(
-        () => journalDb.journalEntityById(entryId),
-      ).thenAnswer((_) async => journalEntity);
-
-      // Create the JSON file so it can be read
       const jsonPath = '/test/path2.json';
       harness.stageRow(journalEntity);
 
-      const message = SyncMessage.journalEntity(
+      const message = SyncJournalEntity(
         id: entryId,
         jsonPath: jsonPath,
         vectorClock: VectorClock({'host1': 1}),
@@ -215,20 +211,21 @@ void main() {
       verify(
         () => loggingService.error(
           LogDomain.sync,
-          any<Exception>(),
-          stackTrace: any<StackTrace>(named: 'stackTrace'),
+          failure,
+          stackTrace: any(named: 'stackTrace', that: isNotNull),
           subDomain: 'enqueueMessage.fetchLinks',
         ),
       ).called(1);
 
-      // Verify message was still enqueued (without links)
-      final captured = verify(
-        () => syncDatabase.addOutboxItem(captureAny<OutboxCompanion>()),
-      ).captured;
-      final companion = captured.first as OutboxCompanion;
-      final encodedMessage =
-          json.decode(companion.message.value) as Map<String, dynamic>;
-      expect(encodedMessage['entryLinks'], isNull);
+      expect(
+        decodeRow(queuedRow()),
+        message.copyWith(
+          originatingHostId: 'hostA',
+          coveredVectorClocks: const [
+            VectorClock({'host1': 1}),
+          ],
+        ),
+      );
     });
 
     test('does not log attachedLinks when no links found', () async {
@@ -253,11 +250,6 @@ void main() {
         entryText: const EntryText(plainText: 'Test entry'),
       );
 
-      when(
-        () => journalDb.journalEntityById(entryId),
-      ).thenAnswer((_) async => journalEntity);
-
-      // Create the JSON file so it can be read
       const jsonPath = '/test/path3.json';
       harness.stageRow(journalEntity);
 
@@ -317,7 +309,6 @@ void main() {
 
     setUp(() {
       sequenceLogService = MockSyncSequenceLogService();
-      registerFallbackValue(const VectorClock({'fallback': 1}));
     });
 
     tearDown(() async {
@@ -328,7 +319,7 @@ void main() {
       'records entry link in sequence log when vectorClock present',
       () async {
         const vc = VectorClock({'host-A': 10});
-        final link = SyncMessage.entryLink(
+        final link = SyncEntryLink(
           entryLink: EntryLink.basic(
             id: 'link-seq-1',
             fromId: 'A',
@@ -347,19 +338,7 @@ void main() {
           ),
         ).thenAnswer((_) async {});
 
-        serviceWithSequenceLog = buildSequenceLogService(
-          syncDatabase: syncDatabase,
-          loggingService: loggingService,
-          vectorClockService: vectorClockService,
-          journalDb: journalDb,
-          documentsDirectory: documentsDirectory,
-          userActivityService: userActivityService,
-          repository: repository,
-          messageSender: messageSender,
-          processor: processor,
-          gate: createGate(),
-          sequenceLogService: sequenceLogService,
-        );
+        serviceWithSequenceLog = withSequenceLog(sequenceLogService);
 
         await serviceWithSequenceLog.enqueueMessage(link);
 
@@ -373,7 +352,7 @@ void main() {
     );
 
     test('skips sequence log recording when vectorClock is null', () async {
-      final link = SyncMessage.entryLink(
+      final link = SyncEntryLink(
         entryLink: EntryLink.basic(
           id: 'link-no-vc',
           fromId: 'X',
@@ -385,23 +364,14 @@ void main() {
         status: SyncEntryStatus.initial,
       );
 
-      serviceWithSequenceLog = buildSequenceLogService(
-        syncDatabase: syncDatabase,
-        loggingService: loggingService,
-        vectorClockService: vectorClockService,
-        journalDb: journalDb,
-        documentsDirectory: documentsDirectory,
-        userActivityService: userActivityService,
-        repository: repository,
-        messageSender: messageSender,
-        processor: processor,
-        gate: createGate(),
-        sequenceLogService: sequenceLogService,
-      );
+      serviceWithSequenceLog = withSequenceLog(sequenceLogService);
 
       await serviceWithSequenceLog.enqueueMessage(link);
 
-      // Should NOT call recordSentEntryLink
+      expect(
+        decodeRow(queuedRow()),
+        link.copyWith(originatingHostId: 'hostA'),
+      );
       verifyNever(
         () => sequenceLogService.recordSentEntryLink(
           linkId: any(named: 'linkId'),
@@ -412,7 +382,7 @@ void main() {
 
     test('handles recordSentEntryLink errors gracefully', () async {
       const vc = VectorClock({'host-B': 5});
-      final link = SyncMessage.entryLink(
+      final link = SyncEntryLink(
         entryLink: EntryLink.basic(
           id: 'link-error',
           fromId: 'P',
@@ -424,36 +394,27 @@ void main() {
         status: SyncEntryStatus.initial,
       );
 
+      final failure = Exception('sequence log error');
       when(
         () => sequenceLogService.recordSentEntryLink(
           linkId: any(named: 'linkId'),
           vectorClock: any(named: 'vectorClock'),
         ),
-      ).thenThrow(Exception('sequence log error'));
+      ).thenAnswer((_) async => throw failure);
 
-      serviceWithSequenceLog = buildSequenceLogService(
-        syncDatabase: syncDatabase,
-        loggingService: loggingService,
-        vectorClockService: vectorClockService,
-        journalDb: journalDb,
-        documentsDirectory: documentsDirectory,
-        userActivityService: userActivityService,
-        repository: repository,
-        messageSender: messageSender,
-        processor: processor,
-        gate: createGate(),
-        sequenceLogService: sequenceLogService,
-      );
+      serviceWithSequenceLog = withSequenceLog(sequenceLogService);
 
-      // Should not throw
       await serviceWithSequenceLog.enqueueMessage(link);
 
-      // Verify exception was logged
+      expect(
+        decodeRow(queuedRow()),
+        link.copyWith(originatingHostId: 'hostA', coveredVectorClocks: [vc]),
+      );
       verify(
         () => loggingService.error(
           LogDomain.sync,
-          any<Object>(),
-          stackTrace: any<StackTrace>(named: 'stackTrace'),
+          failure,
+          stackTrace: any(named: 'stackTrace', that: isNotNull),
           subDomain: 'recordSent',
         ),
       ).called(1);
@@ -461,7 +422,7 @@ void main() {
 
     test('skips recording when sequenceLogService is null', () async {
       const vc = VectorClock({'host-C': 7});
-      final link = SyncMessage.entryLink(
+      final link = SyncEntryLink(
         entryLink: EntryLink.basic(
           id: 'link-no-service',
           fromId: 'M',
@@ -474,32 +435,13 @@ void main() {
       );
 
       // Service without sequenceLogService
-      serviceWithSequenceLog = buildSequenceLogService(
-        syncDatabase: syncDatabase,
-        loggingService: loggingService,
-        vectorClockService: vectorClockService,
-        journalDb: journalDb,
-        documentsDirectory: documentsDirectory,
-        userActivityService: userActivityService,
-        repository: repository,
-        messageSender: messageSender,
-        processor: processor,
-        gate: createGate(),
-        // No sequenceLogService
-      );
+      serviceWithSequenceLog = withSequenceLog(null);
 
-      // Should not throw and not attempt to record
       await serviceWithSequenceLog.enqueueMessage(link);
-
-      // sequenceLogService is null so this is effectively a no-op test
-      // Verify the message was still enqueued (logging event)
-      verify(
-        () => loggingService.log(
-          LogDomain.sync,
-          any<String>(that: contains('type=SyncEntryLink')),
-          subDomain: 'enqueueMessage',
-        ),
-      ).called(1);
+      expect(
+        decodeRow(queuedRow()),
+        link.copyWith(originatingHostId: 'hostA', coveredVectorClocks: [vc]),
+      );
     });
   });
 
@@ -509,8 +451,6 @@ void main() {
 
     setUp(() {
       sequenceLogService = MockSyncSequenceLogService();
-      registerFallbackValue(const VectorClock({'fallback': 1}));
-      registerFallbackValue(SyncSequencePayloadType.journalEntity);
     });
 
     tearDown(() async {
@@ -549,19 +489,7 @@ void main() {
           ),
         ).thenAnswer((_) async {});
 
-        serviceWithSequenceLog = buildSequenceLogService(
-          syncDatabase: syncDatabase,
-          loggingService: loggingService,
-          vectorClockService: vectorClockService,
-          journalDb: journalDb,
-          documentsDirectory: documentsDirectory,
-          userActivityService: userActivityService,
-          repository: repository,
-          messageSender: messageSender,
-          processor: processor,
-          gate: createGate(),
-          sequenceLogService: sequenceLogService,
-        );
+        serviceWithSequenceLog = withSequenceLog(sequenceLogService);
 
         await serviceWithSequenceLog.enqueueMessage(message);
 
@@ -601,19 +529,7 @@ void main() {
           ),
         ).thenAnswer((_) async {});
 
-        serviceWithSequenceLog = buildSequenceLogService(
-          syncDatabase: syncDatabase,
-          loggingService: loggingService,
-          vectorClockService: vectorClockService,
-          journalDb: journalDb,
-          documentsDirectory: documentsDirectory,
-          userActivityService: userActivityService,
-          repository: repository,
-          messageSender: messageSender,
-          processor: processor,
-          gate: createGate(),
-          sequenceLogService: sequenceLogService,
-        );
+        serviceWithSequenceLog = withSequenceLog(sequenceLogService);
 
         await serviceWithSequenceLog.enqueueMessage(message);
 
@@ -648,22 +564,11 @@ void main() {
         status: SyncEntryStatus.update,
       );
 
-      serviceWithSequenceLog = buildSequenceLogService(
-        syncDatabase: syncDatabase,
-        loggingService: loggingService,
-        vectorClockService: vectorClockService,
-        journalDb: journalDb,
-        documentsDirectory: documentsDirectory,
-        userActivityService: userActivityService,
-        repository: repository,
-        messageSender: messageSender,
-        processor: processor,
-        gate: createGate(),
-        sequenceLogService: sequenceLogService,
-      );
+      serviceWithSequenceLog = withSequenceLog(sequenceLogService);
 
       await serviceWithSequenceLog.enqueueMessage(message);
 
+      expect((decodeRow(queuedRow()) as SyncAgentEntity).agentEntity, entity);
       verifyNever(
         () => sequenceLogService.recordSentEntry(
           entryId: any(named: 'entryId'),
@@ -697,37 +602,25 @@ void main() {
           status: SyncEntryStatus.update,
         );
 
+        final failure = Exception('sequence log error');
         when(
           () => sequenceLogService.recordSentEntry(
             entryId: any(named: 'entryId'),
             vectorClock: any(named: 'vectorClock'),
             payloadType: any(named: 'payloadType'),
           ),
-        ).thenThrow(Exception('sequence log error'));
+        ).thenAnswer((_) async => throw failure);
 
-        serviceWithSequenceLog = buildSequenceLogService(
-          syncDatabase: syncDatabase,
-          loggingService: loggingService,
-          vectorClockService: vectorClockService,
-          journalDb: journalDb,
-          documentsDirectory: documentsDirectory,
-          userActivityService: userActivityService,
-          repository: repository,
-          messageSender: messageSender,
-          processor: processor,
-          gate: createGate(),
-          sequenceLogService: sequenceLogService,
-        );
+        serviceWithSequenceLog = withSequenceLog(sequenceLogService);
 
-        // Should not throw
         await serviceWithSequenceLog.enqueueMessage(message);
 
-        // Verify exception was logged
+        expect((decodeRow(queuedRow()) as SyncAgentEntity).agentEntity, entity);
         verify(
           () => loggingService.error(
             LogDomain.sync,
-            any<Object>(),
-            stackTrace: any<StackTrace>(named: 'stackTrace'),
+            failure,
+            stackTrace: any(named: 'stackTrace', that: isNotNull),
             subDomain: 'recordSent',
           ),
         ).called(1);
@@ -750,14 +643,8 @@ void main() {
         entryText: const EntryText(plainText: 'Test entry'),
       );
 
-      // Create JSON file on disk (required by readEntityFromJson)
       final jsonPath = relativeEntityPath(journalEntity);
       harness.stageRow(journalEntity);
-
-      // Mock journalEntityById to return the entity
-      when(
-        () => journalDb.journalEntityById(entryId),
-      ).thenAnswer((_) async => journalEntity);
 
       final message = SyncMessage.journalEntity(
         id: entryId,
@@ -770,15 +657,8 @@ void main() {
       await service.enqueueMessage(message);
 
       // Verify the message was enqueued with originatingHostId set
-      final captured = verify(
-        () => syncDatabase.addOutboxItem(captureAny<OutboxCompanion>()),
-      ).captured;
-      expect(captured.length, 1);
-
-      final companion = captured.first as OutboxCompanion;
-      final decodedMessage = SyncMessage.fromJson(
-        json.decode(companion.message.value) as Map<String, dynamic>,
-      );
+      final companion = queuedRow();
+      final decodedMessage = decodeRow(companion);
 
       expect(decodedMessage, isA<SyncJournalEntity>());
       final journalMsg = decodedMessage as SyncJournalEntity;
@@ -800,13 +680,8 @@ void main() {
         entryText: const EntryText(plainText: 'Test entry'),
       );
 
-      // Create JSON file on disk
       final jsonPath = relativeEntityPath(journalEntity);
       harness.stageRow(journalEntity);
-
-      when(
-        () => journalDb.journalEntityById(entryId),
-      ).thenAnswer((_) async => journalEntity);
 
       final message = SyncMessage.journalEntity(
         id: entryId,
@@ -818,14 +693,8 @@ void main() {
 
       await service.enqueueMessage(message);
 
-      final captured = verify(
-        () => syncDatabase.addOutboxItem(captureAny<OutboxCompanion>()),
-      ).captured;
-
-      final companion = captured.first as OutboxCompanion;
-      final decodedMessage = SyncMessage.fromJson(
-        json.decode(companion.message.value) as Map<String, dynamic>,
-      );
+      final companion = queuedRow();
+      final decodedMessage = decodeRow(companion);
 
       final journalMsg = decodedMessage as SyncJournalEntity;
       // Should preserve the original value, not overwrite
@@ -846,13 +715,8 @@ void main() {
         entryText: const EntryText(plainText: 'Test entry'),
       );
 
-      // Create JSON file on disk
       final jsonPath = relativeEntityPath(journalEntity);
       harness.stageRow(journalEntity);
-
-      when(
-        () => journalDb.journalEntityById(entryId),
-      ).thenAnswer((_) async => journalEntity);
 
       final message = SyncMessage.journalEntity(
         id: entryId,
@@ -862,24 +726,25 @@ void main() {
         coveredVectorClocks: const [
           VectorClock({'hostA': 1}),
           VectorClock({'hostA': 2}),
+          // Repeated versions must be covered exactly once.
+          VectorClock({'hostA': 2}),
         ],
       );
 
       await service.enqueueMessage(message);
 
-      final captured = verify(
-        () => syncDatabase.addOutboxItem(captureAny<OutboxCompanion>()),
-      ).captured;
-
-      final companion = captured.first as OutboxCompanion;
-      final decodedMessage = SyncMessage.fromJson(
-        json.decode(companion.message.value) as Map<String, dynamic>,
-      );
+      final companion = queuedRow();
+      final decodedMessage = decodeRow(companion);
 
       final journalMsg = decodedMessage as SyncJournalEntity;
-      // Should have all 3 VCs merged (1, 2, and the current 3)
-      expect(journalMsg.coveredVectorClocks, isNotNull);
-      expect(journalMsg.coveredVectorClocks!.length, 3);
+      expect(
+        journalMsg.coveredVectorClocks,
+        unorderedEquals(const [
+          VectorClock({'hostA': 1}),
+          VectorClock({'hostA': 2}),
+          VectorClock({'hostA': 3}),
+        ]),
+      );
     });
 
     test('prepareEntryLink adds originatingHostId when null', () async {
@@ -900,14 +765,8 @@ void main() {
 
       await service.enqueueMessage(message);
 
-      final captured = verify(
-        () => syncDatabase.addOutboxItem(captureAny<OutboxCompanion>()),
-      ).captured;
-
-      final companion = captured.first as OutboxCompanion;
-      final decodedMessage = SyncMessage.fromJson(
-        json.decode(companion.message.value) as Map<String, dynamic>,
-      );
+      final companion = queuedRow();
+      final decodedMessage = decodeRow(companion);
 
       final linkMsg = decodedMessage as SyncEntryLink;
       expect(linkMsg.originatingHostId, 'hostA');
@@ -929,51 +788,46 @@ void main() {
         coveredVectorClocks: const [
           VectorClock({'hostA': 1}),
           VectorClock({'hostA': 2}),
+          // Repeated versions must be covered exactly once.
+          VectorClock({'hostA': 2}),
         ],
       );
 
       await service.enqueueMessage(message);
 
-      final captured = verify(
-        () => syncDatabase.addOutboxItem(captureAny<OutboxCompanion>()),
-      ).captured;
-
-      final companion = captured.first as OutboxCompanion;
-      final decodedMessage = SyncMessage.fromJson(
-        json.decode(companion.message.value) as Map<String, dynamic>,
-      );
+      final companion = queuedRow();
+      final decodedMessage = decodeRow(companion);
 
       final linkMsg = decodedMessage as SyncEntryLink;
-      expect(linkMsg.coveredVectorClocks, isNotNull);
-      expect(linkMsg.coveredVectorClocks!.length, 3);
+      expect(
+        linkMsg.coveredVectorClocks,
+        unorderedEquals(const [
+          VectorClock({'hostA': 1}),
+          VectorClock({'hostA': 2}),
+          VectorClock({'hostA': 3}),
+        ]),
+      );
     });
 
-    test('prepareMessage passes through non-entity messages unchanged', () async {
-      final message = SyncMessage.themingSelection(
-        lightThemeName: 'Light',
-        darkThemeName: 'Dark',
-        themeMode: 'system',
-        updatedAt: DateTime(2025, 1, 1).millisecondsSinceEpoch,
-        status: SyncEntryStatus.update,
-      );
+    test(
+      'prepareMessage passes through non-entity messages unchanged',
+      () async {
+        final message = SyncMessage.themingSelection(
+          lightThemeName: 'Light',
+          darkThemeName: 'Dark',
+          themeMode: 'system',
+          updatedAt: DateTime(2025, 1, 1).millisecondsSinceEpoch,
+          status: SyncEntryStatus.update,
+        );
 
-      await service.enqueueMessage(message);
+        await service.enqueueMessage(message);
 
-      final captured = verify(
-        () => syncDatabase.addOutboxItem(captureAny<OutboxCompanion>()),
-      ).captured;
+        final companion = queuedRow();
+        final decodedMessage = decodeRow(companion);
 
-      final companion = captured.first as OutboxCompanion;
-      final decodedMessage = SyncMessage.fromJson(
-        json.decode(companion.message.value) as Map<String, dynamic>,
-      );
-
-      // Should be unchanged (no originatingHostId or coveredVectorClocks added)
-      expect(decodedMessage, isA<SyncThemingSelection>());
-      final themingMsg = decodedMessage as SyncThemingSelection;
-      expect(themingMsg.lightThemeName, 'Light');
-      expect(themingMsg.darkThemeName, 'Dark');
-    });
+        expect(decodedMessage, message);
+      },
+    );
 
     test(
       'SyncAgentEntity enqueues with correct subject and saves JSON',
@@ -982,7 +836,7 @@ void main() {
           id: 'agent-xyz',
           agentId: 'agent-xyz',
           kind: 'task_agent',
-          displayName: 'Test',
+          displayName: 'Café 🐧',
           lifecycle: AgentLifecycle.active,
           mode: AgentInteractionMode.autonomous,
           allowedCategoryIds: const {},
@@ -1000,25 +854,26 @@ void main() {
 
         await service.enqueueMessage(message);
 
-        final captured = verify(
-          () => syncDatabase.addOutboxItem(captureAny<OutboxCompanion>()),
-        ).captured;
-        expect(captured.length, 1);
-
-        final companion = captured.first as OutboxCompanion;
+        final companion = queuedRow();
         expect(companion.subject.value, 'agentEntity:agent-xyz');
         expect(companion.outboxEntryId.value, 'agent-xyz');
 
         // Verify JSON was saved to disk
         final expectedPath =
             '${documentsDirectory.path}/agent_entities/agent-xyz.json';
-        expect(File(expectedPath).existsSync(), isTrue);
+        final onDisk = json.decode(
+          await File(expectedPath).readAsString(),
+        ) as Map<String, dynamic>;
+        expect(AgentDomainEntity.fromJson(onDisk), entity);
 
         // Verify the enriched message has jsonPath set
-        final storedMessage = SyncMessage.fromJson(
-          json.decode(companion.message.value) as Map<String, dynamic>,
-        ) as SyncAgentEntity;
+        final storedMessage = decodeRow(companion) as SyncAgentEntity;
         expect(storedMessage.jsonPath, '/agent_entities/agent-xyz.json');
+        expect(storedMessage.agentEntity, entity);
+        expect(
+          companion.payloadSize.value,
+          utf8.encode(companion.message.value).length,
+        );
 
         verify(
           () => loggingService.log(
@@ -1054,25 +909,26 @@ void main() {
 
         await service.enqueueMessage(message);
 
-        final captured = verify(
-          () => syncDatabase.addOutboxItem(captureAny<OutboxCompanion>()),
-        ).captured;
-        expect(captured.length, 1);
-
-        final companion = captured.first as OutboxCompanion;
+        final companion = queuedRow();
         expect(companion.subject.value, 'agentLink:link-abc');
         expect(companion.outboxEntryId.value, 'link-abc');
 
         // Verify JSON was saved to disk
         final expectedPath =
             '${documentsDirectory.path}/agent_links/link-abc.json';
-        expect(File(expectedPath).existsSync(), isTrue);
+        final onDisk = json.decode(
+          await File(expectedPath).readAsString(),
+        ) as Map<String, dynamic>;
+        expect(AgentLink.fromJson(onDisk), link);
 
         // Verify the enriched message has jsonPath set
-        final storedMessage = SyncMessage.fromJson(
-          json.decode(companion.message.value) as Map<String, dynamic>,
-        ) as SyncAgentLink;
+        final storedMessage = decodeRow(companion) as SyncAgentLink;
         expect(storedMessage.jsonPath, '/agent_links/link-abc.json');
+        expect(storedMessage.agentLink, link);
+        expect(
+          companion.payloadSize.value,
+          utf8.encode(companion.message.value).length,
+        );
 
         verify(
           () => loggingService.log(
@@ -1120,10 +976,11 @@ void main() {
     });
 
     test('SyncAgentEntity enqueues fallback when saveJson fails', () async {
-      final failingService = buildService(
+      final failure = Exception('disk full');
+      final failingService = harness.buildService(
         activityGate: createGate(),
         ownsActivityGate: false,
-        saveJsonHandler: (_, _) => Future.error(Exception('disk full')),
+        saveJsonHandler: (_, _) async => throw failure,
       );
 
       final entity = AgentDomainEntity.agent(
@@ -1149,26 +1006,23 @@ void main() {
       await failingService.enqueueMessage(message);
 
       // Fallback item still enqueued
-      final captured = verify(
-        () => syncDatabase.addOutboxItem(captureAny<OutboxCompanion>()),
-      ).captured;
-      expect(captured.length, 1);
-
-      final companion = captured.first as OutboxCompanion;
+      final companion = queuedRow();
       expect(companion.subject.value, 'agentEntity:fail-agent');
       expect(companion.outboxEntryId.value, 'fail-agent');
 
-      // Error was logged
+      // A retry can only reconstruct the file from the inline entity.
+      final fallback = decodeRow(companion) as SyncAgentEntity;
+      expect(fallback.agentEntity, entity);
+      expect(fallback.jsonPath, isNull);
+      expect(fallback.status, SyncEntryStatus.update);
       verify(
         () => loggingService.error(
           LogDomain.sync,
-          any<Object>(),
-          stackTrace: any<StackTrace>(named: 'stackTrace'),
+          failure,
+          stackTrace: any(named: 'stackTrace', that: isNotNull),
           subDomain: 'enqueueMessage.saveAgentPayload',
         ),
       ).called(1);
-
-      await failingService.dispose();
     });
 
     test(
@@ -1221,8 +1075,9 @@ void main() {
     test('when more than maxEmbeddedEntryLinks links exist, '
         'only the last maxEmbeddedEntryLinks are embedded', () async {
       const entryId = 'entry-many-links';
+      const excess = 5;
       final tooManyLinks = [
-        for (var i = 0; i < SyncTuning.maxEmbeddedEntryLinks + 5; i++)
+        for (var i = 0; i < SyncTuning.maxEmbeddedEntryLinks + excess; i++)
           EntryLink.basic(
             id: 'link-$i',
             fromId: entryId,
@@ -1251,10 +1106,6 @@ void main() {
         entryText: const EntryText(plainText: 'many links'),
       );
 
-      when(
-        () => journalDb.journalEntityById(entryId),
-      ).thenAnswer((_) async => journalEntity);
-
       const jsonPath = '/test/many-links.json';
       harness.stageRow(journalEntity);
 
@@ -1267,23 +1118,16 @@ void main() {
 
       await service.enqueueMessage(message);
 
-      final captured = verify(
-        () => syncDatabase.addOutboxItem(captureAny<OutboxCompanion>()),
-      ).captured;
-      expect(captured, hasLength(1));
-      final companion = captured.single as OutboxCompanion;
-      final decoded =
-          json.decode(companion.message.value) as Map<String, dynamic>;
-      final entryLinks = decoded['entryLinks'] as List<dynamic>;
-      // Capped to maxEmbeddedEntryLinks
-      expect(entryLinks, hasLength(SyncTuning.maxEmbeddedEntryLinks));
+      final companion = queuedRow();
+      final journal = decodeRow(companion) as SyncJournalEntity;
+      expect(journal.entryLinks, orderedEquals(tooManyLinks.skip(excess)));
       // Verify the log message shows the total count and capped count.
       verify(
         () => loggingService.log(
           LogDomain.sync,
           any<String>(
             that: contains(
-              'count=${SyncTuning.maxEmbeddedEntryLinks + 5} '
+              'count=${SyncTuning.maxEmbeddedEntryLinks + excess} '
               'embedded=${SyncTuning.maxEmbeddedEntryLinks}',
             ),
           ),
@@ -1293,123 +1137,72 @@ void main() {
     });
   });
 
-  group('JournalAudio attachment for initial status -', () {
-    test(
-      'JournalAudio with status=initial sets attachment path from AudioUtils',
-      () async {
-        const entryId = 'audio-entry-1';
-        const audioDir = '/audio/recordings/';
-        const audioFile = 'recording.aac';
-        final meta = Metadata(
-          id: entryId,
-          createdAt: DateTime(2024, 3, 15, 10),
-          updatedAt: DateTime(2024, 3, 15, 10),
-          dateFrom: DateTime(2024, 3, 15, 10),
-          dateTo: DateTime(2024, 3, 15, 11),
-          vectorClock: const VectorClock({'hostA': 2}),
-        );
-        final journalAudio = JournalEntity.journalAudio(
-          meta: meta,
-          data: AudioData(
-            dateFrom: DateTime(2024, 3, 15, 10),
-            dateTo: DateTime(2024, 3, 15, 11),
-            audioFile: audioFile,
-            audioDirectory: audioDir,
-            duration: const Duration(hours: 1),
-          ),
-        );
+  group('JournalAudio attachments', () {
+    for (final (status, includeAttachments, resend, shouldAttach) in [
+      (SyncEntryStatus.initial, false, false, true),
+      (SyncEntryStatus.update, false, false, false),
+      (SyncEntryStatus.update, true, false, true),
+      (SyncEntryStatus.update, false, true, true),
+    ]) {
+      test(
+        '$status with includeAttachments=$includeAttachments and resend=$resend '
+        'records the correct path and byte count',
+        () async {
+          const entryId = 'audio-entry';
+          const audioDir = '/audio/recordings/';
+          const audioFile = 'recording.aac';
+          const bytes = [0, 1, 2, 3];
+          const version = VectorClock({'hostA': 2});
+          final start = DateTime(2024, 3, 15, 10);
+          final end = DateTime(2024, 3, 15, 11);
+          final audio = JournalEntity.journalAudio(
+            meta: Metadata(
+              id: entryId,
+              createdAt: start,
+              updatedAt: end,
+              dateFrom: start,
+              dateTo: end,
+              vectorClock: version,
+            ),
+            data: AudioData(
+              dateFrom: start,
+              dateTo: end,
+              audioFile: audioFile,
+              audioDirectory: audioDir,
+              duration: end.difference(start),
+            ),
+          );
+          harness.stageRow(audio);
+          when(() => journalDb.getConfigFlag(resendAttachments))
+              .thenAnswer((_) async => resend);
 
-        when(
-          () => journalDb.journalEntityById(entryId),
-        ).thenAnswer((_) async => journalAudio);
+          // A missing file would mask accidental resends on ordinary updates.
+          final file = File('${documentsDirectory.path}$audioDir$audioFile');
+          await file.parent.create(recursive: true);
+          await file.writeAsBytes(bytes);
 
-        // relativeEntityPath for JournalAudio = audioDir + audioFile + '.json'
-        final jsonPath = relativeEntityPath(journalAudio);
-        harness.stageRow(journalAudio);
+          await service.enqueueMessage(
+            SyncMessage.journalEntity(
+              id: entryId,
+              jsonPath: relativeEntityPath(audio),
+              vectorClock: version,
+              status: status,
+              includeAttachments: includeAttachments,
+            ),
+          );
 
-        // Create a dummy audio file so File.length() succeeds.
-        final audioFullPath = '${documentsDirectory.path}$audioDir$audioFile';
-        File(audioFullPath)
-          ..parent.createSync(recursive: true)
-          ..writeAsBytesSync([0, 1, 2, 3]);
-
-        // jsonPath must match the file on disk — use relativeEntityPath.
-        final message = SyncMessage.journalEntity(
-          id: entryId,
-          jsonPath: jsonPath,
-          vectorClock: const VectorClock({'hostA': 2}),
-          status: SyncEntryStatus.initial,
-        );
-
-        await service.enqueueMessage(message);
-
-        final captured = verify(
-          () => syncDatabase.addOutboxItem(captureAny<OutboxCompanion>()),
-        ).captured;
-        expect(captured, hasLength(1));
-        final companion = captured.single as OutboxCompanion;
-        // Attachment path should be the relative audio path (non-null)
-        expect(companion.filePath.present, isTrue);
-        expect(companion.filePath.value, isNotNull);
-        expect(companion.filePath.value, contains(audioDir));
-        // payloadSize should include the 4-byte audio file
-        expect(companion.payloadSize.value, greaterThan(0));
-      },
-    );
-
-    test(
-      'JournalAudio with status=update does NOT set attachment (no re-send)',
-      () async {
-        const entryId = 'audio-entry-update';
-        const audioDir = '/audio/updates/';
-        const audioFile = 'recording2.aac';
-        final meta = Metadata(
-          id: entryId,
-          createdAt: DateTime(2024, 3, 15, 10),
-          updatedAt: DateTime(2024, 3, 15, 10),
-          dateFrom: DateTime(2024, 3, 15, 10),
-          dateTo: DateTime(2024, 3, 15, 11),
-          vectorClock: const VectorClock({'hostA': 3}),
-        );
-        final journalAudio = JournalEntity.journalAudio(
-          meta: meta,
-          data: AudioData(
-            dateFrom: DateTime(2024, 3, 15, 10),
-            dateTo: DateTime(2024, 3, 15, 11),
-            audioFile: audioFile,
-            audioDirectory: audioDir,
-            duration: const Duration(hours: 1),
-          ),
-        );
-
-        when(
-          () => journalDb.journalEntityById(entryId),
-        ).thenAnswer((_) async => journalAudio);
-
-        final jsonPath = relativeEntityPath(journalAudio);
-        harness.stageRow(journalAudio);
-
-        // Use the correct json path matching the entity on disk.
-        final message = SyncMessage.journalEntity(
-          id: entryId,
-          jsonPath: jsonPath,
-          vectorClock: const VectorClock({'hostA': 3}),
-          status: SyncEntryStatus.update, // not initial → no attachment
-        );
-
-        await service.enqueueMessage(message);
-
-        final captured = verify(
-          () => syncDatabase.addOutboxItem(captureAny<OutboxCompanion>()),
-        ).captured;
-        expect(captured, hasLength(1));
-        final companion = captured.single as OutboxCompanion;
-        // Status=update → no attachment path
-        expect(
-          companion.filePath.present && companion.filePath.value != null,
-          isFalse,
-        );
-      },
-    );
+          final row = queuedRow();
+          expect(
+            row.filePath.value,
+            shouldAttach ? endsWith('$audioDir$audioFile') : isNull,
+          );
+          expect(
+            row.payloadSize.value,
+            utf8.encode(row.message.value).length +
+                (shouldAttach ? bytes.length : 0),
+          );
+        },
+      );
+    }
   });
 }

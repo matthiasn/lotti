@@ -815,6 +815,16 @@ We use [`package:glados`](https://pub.dev/packages/glados) for property-based ("
 
 Glados is a poor fit for UI/widget tests, code that touches real I/O, or anything whose correctness depends on a single concrete fixture.
 
+### Replaying an async property failure
+
+Glados 1.1.7 awaits the property during exploration and shrinking, but calls
+it synchronously for the final replay. A reproducible async failure can then
+report that the property behaved "undeterministically" with output
+`Instance of 'Future<void>'`. For work driven by microtasks or fake timers,
+use a synchronous property body with `fakeAsync` and assert after flushing
+the result. See the duplicate-pair property in
+[`correction_capture_service_test.dart`](features/checklist/services/correction_capture_service_test.dart).
+
 ### Tagging is mandatory
 
 Every Glados test **must** carry the `glados` tag so CI can run it on a separate runner from the standard suite:
