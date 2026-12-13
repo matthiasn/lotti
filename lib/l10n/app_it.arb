@@ -2357,6 +2357,8 @@
       }
     }
   },
+  "dailyOsNextAgendaDueDone": "In scadenza, fatto",
+  "dailyOsNextAgendaDueNotDone": "In scadenza, da fare",
   "dailyOsNextAgendaHideDone": "Nascondi gli elementi fatti",
   "dailyOsNextAgendaLeft": "{count} da fare · {duration}",
   "@dailyOsNextAgendaLeft": {
@@ -2382,6 +2384,7 @@
   "dailyOsNextAgendaStateInProgress": "In corso",
   "dailyOsNextAgendaStateOpen": "Aprire",
   "dailyOsNextAgendaStateOverdue": "Scaduto",
+  "dailyOsNextAgendaTaskTotals": "Tempo per attività",
   "dailyOsNextBlockCreateTask": "Crea un'attività",
   "dailyOsNextBlockEditCategoryLabel": "Categoria",
   "dailyOsNextBlockEditFailed": "Non è stato possibile aggiornare il blocco — riprovare.",

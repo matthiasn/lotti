@@ -1,3 +1,4 @@
+import 'package:lotti/features/daily_os_next/ui/category_color.dart';
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -293,5 +294,33 @@ class DayRowTrailing extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+/// The mark a row of work leads with: a `step2` dot in its category's
+/// colour, named by its tooltip, to a pointer and to a screen reader. Every
+/// list on the day page draws a category this way.
+class DayCategoryDot extends StatelessWidget {
+  const new({required this.colorHex, this.name, super.key});
+
+  /// The category's colour; a malformed or missing one draws grey.
+  final String colorHex;
+
+  /// The category's name, for the tooltip; none when null.
+  final String? name;
+
+  @override
+  Widget build(BuildContext context) {
+    final dot = SizedBox.square(
+      dimension: context.designTokens.spacing.step2,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: categoryColorFromHex(colorHex),
+          shape: BoxShape.circle,
+        ),
+      ),
+    );
+    final name = this.name;
+    return name == null ? dot : Tooltip(message: name, child: dot);
   }
 }

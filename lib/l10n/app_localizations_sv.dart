@@ -5012,6 +5012,12 @@ class AppLocalizationsSv extends AppLocalizations {
   }
 
   @override
+  String get dailyOsNextAgendaDueDone => 'Förfaller, klart';
+
+  @override
+  String get dailyOsNextAgendaDueNotDone => 'Förfaller, inte klart';
+
+  @override
   String get dailyOsNextAgendaHideDone => 'Dölj klara punkter';
 
   @override
@@ -5039,6 +5045,9 @@ class AppLocalizationsSv extends AppLocalizations {
 
   @override
   String get dailyOsNextAgendaStateOverdue => 'Försenad';
+
+  @override
+  String get dailyOsNextAgendaTaskTotals => 'Tid per uppgift';
 
   @override
   String get dailyOsNextBlockCreateTask => 'Skapa en uppgift';

@@ -8399,6 +8399,18 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 item done} other{{count} items done}}'**
   String dailyOsNextAgendaDoneRun(int count);
 
+  /// Daily OS agenda: heading over the tasks due on the shown day that are done.
+  ///
+  /// In en, this message translates to:
+  /// **'Due, done'**
+  String get dailyOsNextAgendaDueDone;
+
+  /// Daily OS agenda: heading over the tasks due on the shown day that are not done yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Due, not done'**
+  String get dailyOsNextAgendaDueNotDone;
+
   /// No description provided for @dailyOsNextAgendaHideDone.
   ///
   /// In en, this message translates to:
@@ -8452,6 +8464,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Overdue'**
   String get dailyOsNextAgendaStateOverdue;
+
+  /// Daily OS agenda: heading over the day's recorded time summed per task.
+  ///
+  /// In en, this message translates to:
+  /// **'Time per task'**
+  String get dailyOsNextAgendaTaskTotals;
 
   /// No description provided for @dailyOsNextBlockCreateTask.
   ///

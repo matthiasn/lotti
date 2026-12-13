@@ -2357,6 +2357,8 @@
       }
     }
   },
+  "dailyOsNextAgendaDueDone": "Forfalder, færdig",
+  "dailyOsNextAgendaDueNotDone": "Forfalder, ikke færdig",
   "dailyOsNextAgendaHideDone": "Skjul færdige punkter",
   "dailyOsNextAgendaLeft": "{count} tilbage · {duration}",
   "@dailyOsNextAgendaLeft": {
@@ -2382,6 +2384,7 @@
   "dailyOsNextAgendaStateInProgress": "Under udvikling",
   "dailyOsNextAgendaStateOpen": "Åben",
   "dailyOsNextAgendaStateOverdue": "Forsinket",
+  "dailyOsNextAgendaTaskTotals": "Tid pr. opgave",
   "dailyOsNextBlockCreateTask": "Opret en opgave",
   "dailyOsNextBlockEditCategoryLabel": "Kategori",
   "dailyOsNextBlockEditFailed": "Kunne ikke opdatere blokeringen — prøv igen.",

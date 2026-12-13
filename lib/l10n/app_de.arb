@@ -2119,6 +2119,8 @@
       }
     }
   },
+  "dailyOsNextAgendaDueDone": "Fällig, erledigt",
+  "dailyOsNextAgendaDueNotDone": "Fällig, offen",
   "dailyOsNextAgendaHideDone": "Erledigte Punkte ausblenden",
   "dailyOsNextAgendaLeft": "{count} offen · {duration}",
   "@dailyOsNextAgendaLeft": {
@@ -2144,6 +2146,7 @@
   "dailyOsNextAgendaStateInProgress": "In Arbeit",
   "dailyOsNextAgendaStateOpen": "Offen",
   "dailyOsNextAgendaStateOverdue": "Überfällig",
+  "dailyOsNextAgendaTaskTotals": "Zeit pro Aufgabe",
   "dailyOsNextBlockCreateTask": "Aufgabe erstellen",
   "dailyOsNextBlockEditCategoryLabel": "Kategorie",
   "dailyOsNextBlockEditFailed": "Der Block konnte nicht aktualisiert werden — versuch es nochmal.",

@@ -33,6 +33,41 @@ mixin _JournalDbTaskDueQueries on _$JournalDb, _JournalDbConfigFlags {
     );
   }
 
+  /// Returns every task due on [date]'s local day, whatever its status, from
+  /// every category — done ones included, rejected ones left out. Unlike
+  /// [getTasksDueOn] this is not limited to open tasks: the Daily OS agenda
+  /// shows what a day had due and which of it got done.
+  Future<List<Task>> getTasksDueOnAnyStatus(DateTime date) async {
+    final privateStatuses = await _visiblePrivateStatuses();
+    final variables = <Variable<Object>>[
+      Variable<DateTime>(DateTime(date.year, date.month, date.day)),
+      Variable<DateTime>(DateTime(date.year, date.month, date.day + 1)),
+    ];
+    final buffer = StringBuffer()
+      ..write('SELECT * FROM journal ')
+      ..write("WHERE type = 'Task' ")
+      ..write('AND task = 1 ')
+      ..write('AND deleted = FALSE ')
+      ..write("AND task_status != 'REJECTED' ")
+      ..write('AND due_at >= ?1 ')
+      ..write('AND due_at < ?2 ');
+    if (!_matchesAllPrivateStates(privateStatuses)) {
+      buffer.write('AND private IN (');
+      for (var i = 0; i < privateStatuses.length; i++) {
+        if (i > 0) buffer.write(', ');
+        variables.add(Variable<bool>(privateStatuses[i]));
+        buffer.write('?${variables.length}');
+      }
+      buffer.write(') ');
+    }
+    final rows = await customSelect(
+      buffer.toString(),
+      variables: variables,
+      readsFrom: {journal},
+    ).asyncMap(journal.mapFromRow).get();
+    return rows.map(fromDbEntity).whereType<Task>().toList(growable: false);
+  }
+
   /// Ids of the open tasks [filter] admits on [now]'s local day: due today
   /// for [TaskDueFilter.dueToday], due on an earlier day for
   /// [TaskDueFilter.overdue].

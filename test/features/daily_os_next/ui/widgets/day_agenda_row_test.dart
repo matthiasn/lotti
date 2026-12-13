@@ -362,7 +362,7 @@ void main() {
       await _pump(tester, _item());
 
       final tooltip = tester.widget<Tooltip>(
-        find.ancestor(
+        find.descendant(
           of: find.byKey(const Key('daily_os_agenda_row_dot')),
           matching: find.byType(Tooltip),
         ),

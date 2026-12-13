@@ -27,6 +27,35 @@ List<DayCategoryTotal> categoryTotalsFor(DraftPlan draft) {
   return totals.values.toList()..sort((a, b) => b.minutes.compareTo(a.minutes));
 }
 
+/// One task's recorded time on a day.
+typedef DayTaskTotal = ({
+  String taskId,
+  String title,
+  DayAgentCategory category,
+  int minutes,
+});
+
+/// Per-task recorded minutes for [blocks], largest first, ties by title.
+/// Blocks recorded against no task (an event, a workout) are left out. Keyed
+/// by task id; the last block's title and category are the ones reported.
+List<DayTaskTotal> recordedTaskTotalsFor(List<TimeBlock> blocks) {
+  final totals = <String, DayTaskTotal>{};
+  for (final block in blocks) {
+    final taskId = block.taskId?.trim();
+    if (taskId == null || taskId.isEmpty) continue;
+    totals[taskId] = (
+      taskId: taskId,
+      title: block.title,
+      category: block.category,
+      minutes: (totals[taskId]?.minutes ?? 0) + block.duration.inMinutes,
+    );
+  }
+  return totals.values.toList()..sort((a, b) {
+    final byMinutes = b.minutes.compareTo(a.minutes);
+    return byMinutes != 0 ? byMinutes : a.title.compareTo(b.title);
+  });
+}
+
 /// Per-category recorded minutes for [blocks], largest first — the recorded
 /// day in the same shape [categoryTotalsFor] gives the plan, so the two can
 /// be drawn alike. Keyed by category id; the last block's category is the

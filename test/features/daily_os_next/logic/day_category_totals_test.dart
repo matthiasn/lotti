@@ -123,4 +123,55 @@ void main() {
       expect(totals.single.category, renamed);
     });
   });
+
+  group('recordedTaskTotalsFor', () {
+    TimeBlock tracked(
+      String id,
+      String? taskId,
+      int minutes, {
+      String title = 'Task',
+      DayAgentCategory category = _work,
+    }) => TimeBlock(
+      id: id,
+      title: title,
+      start: _day,
+      end: _day.add(Duration(minutes: minutes)),
+      type: TimeBlockType.manual,
+      state: TimeBlockState.completed,
+      category: category,
+      taskId: taskId,
+    );
+
+    test('sums every session of a task, most time first', () {
+      final totals = recordedTaskTotalsFor([
+        tracked('a', 't1', 30, title: 'Write'),
+        tracked('b', 't2', 50, title: 'Call', category: _health),
+        tracked('c', 't1', 40, title: 'Write'),
+      ]);
+
+      expect(
+        totals.map((t) => (t.taskId, t.title, t.minutes, t.category)),
+        [('t1', 'Write', 70, _work), ('t2', 'Call', 50, _health)],
+      );
+    });
+
+    test('leaves out time recorded against no task', () {
+      expect(
+        recordedTaskTotalsFor([
+          tracked('workout', null, 45),
+          tracked('event', '  ', 30),
+        ]),
+        isEmpty,
+      );
+    });
+
+    test('equal totals read in title order', () {
+      final totals = recordedTaskTotalsFor([
+        tracked('a', 't-z', 30, title: 'Zebra'),
+        tracked('b', 't-a', 30, title: 'Aardvark'),
+      ]);
+
+      expect(totals.map((t) => t.title), ['Aardvark', 'Zebra']);
+    });
+  });
 }

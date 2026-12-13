@@ -5083,6 +5083,12 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String get dailyOsNextAgendaDueDone => 'Scadente, finalizate';
+
+  @override
+  String get dailyOsNextAgendaDueNotDone => 'Scadente, nefinalizate';
+
+  @override
   String get dailyOsNextAgendaHideDone => 'Ascundeți elementele finalizate';
 
   @override
@@ -5118,6 +5124,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get dailyOsNextAgendaStateOverdue => 'Întârziat';
+
+  @override
+  String get dailyOsNextAgendaTaskTotals => 'Timp pe sarcină';
 
   @override
   String get dailyOsNextBlockCreateTask => 'Creați o sarcină';

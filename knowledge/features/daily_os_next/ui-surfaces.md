@@ -20,6 +20,10 @@ sources:
     resource: ../../../lib/features/daily_os_next/state
     title: Onboarding session and trigger services
     last_modified: 2026-07-28
+  - id: due-tasks
+    resource: ../../../lib/features/daily_os_next/state/day_due_tasks_provider.dart
+    title: The tasks due on a day, done or not, for the Agenda
+    last_modified: 2026-12-13
   - id: plan-view-state
     resource: ../../../lib/features/daily_os_next/state/plan_view_provider.dart
     title: Selected plan-view projection, held across day changes
@@ -216,8 +220,9 @@ is bounded to 3 rows on desktop / 2 on mobile; earlier sessions fold into the
 card's first row, "N earlier sessions", which unfolds them in place and keeps
 the most recent sessions visible.
 
-The Activity tab sets it between its "Needs you" and "Handled" groups,
-and the Agenda shows it under the "No plan yet" row on a day without a plan.
+The Activity tab sets it between its "Needs you" and "Handled" groups; it is
+the one place the day's time is listed session by session. The Agenda sums
+the same sessions per task instead ("Time per task", below).
 
 The Day timeline's **Actual** lane is the same recorded time, one block per
 entry, projected by `dailyOsActualTimeBlocksProvider`. Imported workouts count as
@@ -479,7 +484,9 @@ alone, with the words as tooltip and semantics; "Done" keeps its word.
 Every list on the page — the agenda, its folded run of finished items, "Today
 so far" and the activity entries — sits on one grid, `DayRowScaffold`
 ([day_row_scaffold.dart](../../../lib/features/daily_os_next/ui/widgets/day_row_scaffold.dart)),
-so times, marks and words start on the same vertical lines on every tab.
+so times, marks and words start on the same vertical lines on every tab. A
+row of work marks its category with the one `DayCategoryDot` — a `step2`
+circle in the category's colour, named by its tooltip.
 
 - **First line**: the time column — as wide as the widest time the device's
   clock writes and the "Now" that sits under a running row's time
@@ -534,9 +541,29 @@ keyed by item id.
   item's linked blocks' minutes.
 - **States.** In progress: "Now" and the teal edge. Done: low-emphasis words
   struck through, the check as its mark, no reason.
-- **No plan is one row** under the same header: "No plan yet for today.", a
-  chevron that opens the day's planning chat, and the day's "Today so far"
-  beneath.
+- **No plan is one row** under the same header: "No plan yet for today." and
+  a chevron that opens the day's planning chat.
+- **What the day had due follows, on every day.** `DayDueTasksSection`
+  ([day_due_tasks_section.dart](../../../lib/features/daily_os_next/ui/widgets/day_due_tasks_section.dart))
+  reads `dayDueTasksProvider(day)`
+  ([day_due_tasks_provider.dart](../../../lib/features/daily_os_next/state/day_due_tasks_provider.dart)):
+  every task due on that local day, from every category and of every status
+  but rejected (`JournalDb.getTasksDueOnAnyStatus`). `groupDueTasks`
+  ([day_due_tasks.dart](../../../lib/features/daily_os_next/logic/day_due_tasks.dart))
+  splits them into "Due, not done" over "Due, done", each highest priority
+  first, ties by title. A row is the task's category dot, its live title, its
+  priority under it — with "Overdue" in error ink on a day gone by while it is
+  still not done — and a chevron that opens it. The time column stays empty:
+  a due date has no time of day. A future day shows what falls due on it. The
+  provider reloads on any task change or private flip and keeps the shown
+  rows meanwhile; with nothing due, the section is absent.
+- **Then where the time went, per task.** `DayTaskTotalsCard`
+  ([day_task_totals_card.dart](../../../lib/features/daily_os_next/ui/widgets/day_task_totals_card.dart))
+  sums the day's recorded sessions per task (`recordedTaskTotalsFor`), most
+  first, under "Time per task" and their total; each row is the task's dot,
+  its live title, its minutes and a chevron that opens it. Time recorded
+  against no task (an event, a workout) is left out; the Activity tab lists
+  every session.
 
 ## The Activity list
 

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:drift/drift.dart' as drift;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/journal_page_state.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/database/conversions.dart';
@@ -335,6 +336,79 @@ void main() {
           );
 
           expect(results, isEmpty);
+        },
+      );
+    });
+
+    group('getTasksDueOnAnyStatus -', () {
+      test(
+        "returns the day's due tasks of every status and category but "
+        'rejected, honouring the private gate',
+        () async {
+          final day = DateTime(2024, 8, 15);
+          final base = DateTime(2024, 8, 10);
+          var n = 0;
+          JournalEntity task(
+            String id,
+            DateTime? due,
+            TaskStatus Function(String id, DateTime at, int utcOffset) status, {
+            String? categoryId,
+            bool privateFlag = false,
+          }) => buildTaskEntry(
+            id: id,
+            timestamp: base,
+            status: status('status-${n++}', base, 0),
+            due: due,
+            categoryId: categoryId,
+            privateFlag: privateFlag,
+          );
+          TaskStatus open(String id, DateTime at, int off) =>
+              TaskStatus.open(id: id, createdAt: at, utcOffset: off);
+          TaskStatus done(String id, DateTime at, int off) =>
+              TaskStatus.done(id: id, createdAt: at, utcOffset: off);
+          TaskStatus rejected(String id, DateTime at, int off) =>
+              TaskStatus.rejected(id: id, createdAt: at, utcOffset: off);
+          final entries = [
+            task('open-midnight', day, open, categoryId: 'cat-a'),
+            task(
+              'done-late',
+              DateTime(2024, 8, 15, 23, 59),
+              done,
+              categoryId: 'cat-b',
+            ),
+            task('rejected', DateTime(2024, 8, 15, 12), rejected),
+            task('day-before', DateTime(2024, 8, 14, 23, 59), open),
+            task('next-midnight', DateTime(2024, 8, 16), open),
+            task('no-due', null, open),
+            task(
+              'private',
+              DateTime(2024, 8, 15, 9),
+              open,
+              privateFlag: true,
+            ),
+          ];
+          for (final entry in entries) {
+            await db!.upsertJournalDbEntity(toDbEntity(entry));
+          }
+
+          expect(
+            (await db!.getTasksDueOnAnyStatus(day)).map((t) => t.meta.id),
+            unorderedEquals(['open-midnight', 'done-late', 'private']),
+          );
+
+          await db!.upsertConfigFlag(
+            const ConfigFlag(
+              name: 'private',
+              description: 'Show private entries?',
+              status: false,
+            ),
+          );
+          expect(
+            (await db!.getTasksDueOnAnyStatus(
+              DateTime(2024, 8, 15, 18),
+            )).map((t) => t.meta.id),
+            unorderedEquals(['open-midnight', 'done-late']),
+          );
         },
       );
     });

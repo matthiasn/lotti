@@ -3,10 +3,11 @@ import 'package:lotti/features/daily_os_next/logic/day_agenda_order.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_agenda_row.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_due_tasks_section.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_section_header.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_task_totals_card.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/live_task_metadata.dart';
-import 'package:lotti/features/daily_os_next/ui/widgets/time_spent_card.dart';
 import 'package:lotti/features/design_system/components/cards/ds_rows_card.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
@@ -24,7 +25,12 @@ import 'package:material_ui/material_ui.dart';
 /// one are in view without scrolling. The fold is this view's state, so a
 /// reload of the plan keeps it as the user left it.
 ///
-/// With no plan ([hasPlan] false) the body is a dashed "No plan yet" card.
+/// With no plan ([hasPlan] false) the body is a "No plan yet" row.
+///
+/// Under the plan, on every day: the tasks due that day from every category,
+/// done or not ([DayDueTasksSection]), and the day's recorded time as a total
+/// per task ([DayTaskTotalsCard]) — the Activity tab lists it session by
+/// session.
 class AgendaView extends StatefulWidget {
   const new({
     required this.draft,
@@ -46,8 +52,7 @@ class AgendaView extends StatefulWidget {
   /// gives the screen back to the day as the list scrolls.
   final Widget? header;
 
-  /// The day's recorded sessions, shown under the check-in row on a day
-  /// without a plan.
+  /// The day's recorded sessions, summed per task under the agenda.
   final List<TimeBlock> actualBlocks;
 
   /// False when the day has no drafted plan (the [draft] is a
@@ -157,13 +162,12 @@ class _AgendaViewState extends State<AgendaView> {
                     label: context.messages.dailyOsNextTimelinePlanned,
                   ),
                   _AgendaEmptyState(onTap: widget.onStartCheckIn),
-                  // The day so far, so a day without a plan is not a blank
-                  // page.
-                  if (widget.actualBlocks.isNotEmpty) ...[
-                    SizedBox(height: tokens.spacing.sectionGap),
-                    TimeSpentCard(blocks: widget.actualBlocks),
-                  ],
                 ],
+                // What the day had due, from every category, done or not.
+                DayDueTasksSection(date: draft.dayDate),
+                // Where the day's time went, a total per task; the Activity
+                // tab keeps the session-by-session list.
+                DayTaskTotalsCard(blocks: widget.actualBlocks),
               ],
             ),
           ),

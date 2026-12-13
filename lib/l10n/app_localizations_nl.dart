@@ -5022,6 +5022,12 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get dailyOsNextAgendaDueDone => 'Deadline, klaar';
+
+  @override
+  String get dailyOsNextAgendaDueNotDone => 'Deadline, niet klaar';
+
+  @override
   String get dailyOsNextAgendaHideDone => 'Verberg afgeronde items';
 
   @override
@@ -5049,6 +5055,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get dailyOsNextAgendaStateOverdue => 'Te laat';
+
+  @override
+  String get dailyOsNextAgendaTaskTotals => 'Tijd per taak';
 
   @override
   String get dailyOsNextBlockCreateTask => 'Taak maken';

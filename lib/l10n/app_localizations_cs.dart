@@ -5069,6 +5069,12 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String get dailyOsNextAgendaDueDone => 'K termínu, hotové';
+
+  @override
+  String get dailyOsNextAgendaDueNotDone => 'K termínu, nehotové';
+
+  @override
   String get dailyOsNextAgendaHideDone => 'Skrýt hotové položky';
 
   @override
@@ -5103,6 +5109,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get dailyOsNextAgendaStateOverdue => 'Po termínu';
+
+  @override
+  String get dailyOsNextAgendaTaskTotals => 'Čas podle úkolů';
 
   @override
   String get dailyOsNextBlockCreateTask => 'Vytvořit úkol';
