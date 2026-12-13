@@ -171,25 +171,28 @@ Future<File> _writeMinimalWav(Directory dir) async {
 void main() {
   group('AudioMetadataExtractor', () {
     group('parseFilenameTimestamp', () {
-      test('parses valid Lotti audio filename format', () {
-        final result = AudioMetadataExtractor.parseFilenameTimestamp(
-          '2024-01-15_10-30-45-123',
+      for (final (name, utc) in [
+        ('2024-01-15_10-30-45-123', DateTime.utc(2024, 1, 15, 10, 30, 45, 123)),
+        ('2024-01-15_00-00-00-000', DateTime.utc(2024, 1, 15)),
+        ('2024-02-29_12-00-00-000', DateTime.utc(2024, 2, 29, 12)),
+        (
+          '2024-12-31_23-59-59-999',
+          DateTime.utc(2024, 12, 31, 23, 59, 59, 999),
+        ),
+      ]) {
+        test(
+          '$name keeps the exact UTC instant in local time with or without an extension',
+          () {
+            for (final filename in [name, '$name.m4a']) {
+              final parsed = AudioMetadataExtractor.parseFilenameTimestamp(
+                filename,
+              );
+              expect(parsed, utc.toLocal(), reason: filename);
+              expect(parsed!.isUtc, isFalse, reason: filename);
+            }
+          },
         );
-        expect(result, isNotNull);
-        expect(result!.year, 2024);
-        expect(result.month, 1);
-        expect(result.day, 15);
-      });
-
-      test('parses filename with extension', () {
-        final result = AudioMetadataExtractor.parseFilenameTimestamp(
-          '2024-01-15_10-30-45-123.m4a',
-        );
-        expect(result, isNotNull);
-        expect(result!.year, 2024);
-        expect(result.month, 1);
-        expect(result.day, 15);
-      });
+      }
 
       test('returns null for invalid filename format', () {
         expect(
@@ -215,32 +218,6 @@ void main() {
           AudioMetadataExtractor.parseFilenameTimestamp('2024-01-15'),
           isNull,
         );
-      });
-
-      test('handles leap year date', () {
-        final result = AudioMetadataExtractor.parseFilenameTimestamp(
-          '2024-02-29_12-00-00-000',
-        );
-        expect(result, isNotNull);
-        expect(result!.year, 2024);
-        expect(result.month, 2);
-        expect(result.day, 29);
-      });
-
-      test('handles end of day timestamp', () {
-        final result = AudioMetadataExtractor.parseFilenameTimestamp(
-          '2024-12-31_23-59-59-999',
-        );
-        expect(result, isNotNull);
-        // May roll over due to UTC to local conversion
-        expect(result!.year, greaterThanOrEqualTo(2024));
-      });
-
-      test('handles midnight timestamp', () {
-        final result = AudioMetadataExtractor.parseFilenameTimestamp(
-          '2024-01-15_00-00-00-000',
-        );
-        expect(result, isNotNull);
       });
 
       glados.Glados(
@@ -296,15 +273,6 @@ void main() {
               '2024-01-15_10-30-45-123 ',
             ),
             isNull,
-          );
-        });
-
-        test('still parses the exact recorder filename', () {
-          expect(
-            AudioMetadataExtractor.parseFilenameTimestamp(
-              '2024-01-15_10-30-45-123.m4a',
-            ),
-            isNotNull,
           );
         });
       });
