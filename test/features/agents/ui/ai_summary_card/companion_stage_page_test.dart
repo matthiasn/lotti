@@ -303,7 +303,7 @@ void main() {
   });
 
   group('on a wide window', () {
-    const desktop = Size(1440, 900);
+    const desktop = Size(1600, 1000);
     final summary = find.byKey(const ValueKey('companionStageSummary'));
 
     testWidgets('opens as a dialog no larger than its cap, her figure large '
@@ -314,7 +314,7 @@ void main() {
       final page = tester.getRect(find.byType(CompanionStagePage));
       expect(page.width, ControlSizes.companionStageDialogWidth);
       expect(page.height, ControlSizes.companionStageDialogHeight);
-      expect(page.center, const Offset(720, 450));
+      expect(page.center, const Offset(800, 500));
 
       // She takes the leading half, far taller than on the card, so her
       // mouth shapes read; the painter scales her uniformly into it.

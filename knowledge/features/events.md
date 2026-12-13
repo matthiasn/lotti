@@ -204,23 +204,24 @@ keeps the last line through a background reload. With no agent, or no
 one-liner yet, the hero is title and date alone — the user's own note never
 stands in for it.
 
-**On the page the recap is one quiet link.** With an agent attached,
-`EventAiSummaryCard` renders only `EventAiSummaryLabel` — a 12 px sparkle and
-"AI summary" in `bodySmall`, the whole row (glyph included) one `DsQuietInk`
-target at least `TapTargets.minimum` tall — and the agent's open proposals
-below it. The one-liner under the title already says what happened; the
-label opens the full recap in a `ModalUtils.showSinglePageModal` sheet. Both
-watch their providers, so a recap the agent finishes in the background lands
-in place.
-
-**The sheet is the task agent's card.** It builds on
+**The recap is the task agent's card, on the page.** With an agent attached,
+`EventAiSummaryCard` renders it in place — no link, no sheet — on
 `AgentSummaryCardSurface` — the shared `aiCardDecoration` fill, hairline and
 radius, with no shadow — in the task card's reading order: `TldrHeader` (the
-agent's name opens `AgentInternalsPanel`), `TldrBody` opened in full (its
-disclosure folds it to the TLDR), then the compact `AgentAutomationRow` whose
-*Update now* re-wakes the agent through `EventAgentService.triggerReanalysis`.
-The agent's open proposals follow inside the same surface — and on the page
-under the label, without their history: `EventSuggestionsBand` reads
+agent's name opens `AgentInternalsPanel`, the read-aloud disc
+`SummaryReadAloudButton` on its trailing edge, speaking in the event's
+language through `SummaryReadAloudButton.taskVoice`), `TldrBody` folded to
+the TLDR (its disclosure opens the full recap), then the compact
+`AgentAutomationRow` whose *Update now* re-wakes the agent through
+`EventAgentService.triggerReanalysis`. Header, body and strip sit in the
+shared `CompanionReportScaffold`, so while the companion's flag is on and the
+recap can be read aloud she wears the card exactly as on a task: her bust in
+the header's badge tile on a narrow card, her full figure beside the recap on
+a wide one, and a tap on her opens `openCompanionStage` speaking this event's
+utterance. The card watches its providers, so a recap the agent finishes in
+the background lands in place.
+The agent's open proposals follow inside the same surface, their history
+only with the full recap: `EventSuggestionsBand` reads
 `eventSuggestionListProvider` (pending items deduped, the proposal ledger as
 history) and renders the task card's `ProposalsSection` and `ProposalRow` —
 kind chip, sentence, the words it came from, ✕/✓ and *Confirm all* — through
@@ -240,11 +241,14 @@ default event agent can still be given one; it appears only once
 or after it fails.
 
 **Cover art becomes automatic then explicit**: while there is no linked photo,
-an "add cover photo" action opens the create-entry menu; the **newest** linked
-photo then stands in as the cover — a default that moves with every newer
-photo, on the overview card and the detail hero alike (`_resolveEventCovers`
-and `eventDetailDataFromEntities` pick it the same way, so the two never
-disagree). A cover becomes *chosen* only through `coverArtId`, and the view
+an "add cover photo" action opens the create-entry menu; the **first photo
+added** (`defaultEventCover`: earliest `createdAt`, the id breaking a tie) then
+stands in as the cover — a default a later photo, pasted or picked from the
+camera roll, never moves, on the overview card and the detail hero alike
+(`_resolveEventCovers` and `eventDetailDataFromEntities` both call it, so the
+two never disagree). It is not the earliest capture (`dateFrom`): a
+camera-roll photo can carry an older capture date than the cover already
+showing. A cover becomes *chosen* only through `coverArtId`, and the view
 model says which is which on the gallery's photos: `EventPhoto.isCover` (chosen only, never the default — so a `coverArtId`
 pointing at an unlinked or deleted photo counts as no choice). Three surfaces
 set it, all through `EntryController.updateEventCover`: the overflow menu's

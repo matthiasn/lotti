@@ -7,12 +7,14 @@ import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
 import 'package:lotti/features/agents/state/agent_runtime_registry.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
+import 'package:lotti/features/agents/state/event_agent_providers.dart';
 import 'package:lotti/features/agents/state/project_agent_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
 import 'package:lotti/features/agents/wake/wake_orchestrator.dart';
 import 'package:lotti/features/agents/wake/wake_queue.dart';
 import 'package:lotti/features/agents/wake/wake_runner.dart';
 import 'package:lotti/features/agents/workflow/task_agent_workflow.dart';
+import 'package:lotti/features/ai/backfill/inference_backfill_queue.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/daily_os_next/agents/state/daily_os_runtime_maintenance.dart';
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart';
@@ -36,6 +38,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../helpers/service_overrides.dart';
 import '../../../mocks/mocks.dart';
 import '../../../widget_test_utils.dart';
+import '../ui/ai_summary_card/test_bench.dart';
 
 // ── Agent initialization provider test bench ────────────────────────────────
 
@@ -75,6 +78,8 @@ class InitProviderBench {
     required this.mockTaskConfirmations,
     required this.mockProjectConfirmations,
     required this.mockEventConfirmations,
+    required this.mockEventAgentService,
+    required this.backfillQueue,
   });
 
   /// Creates a fully-stubbed bench.  Calls [setUpTestGetIt] internally, so
@@ -105,11 +110,19 @@ class InitProviderBench {
       mockTaskConfirmations: MockChangeSetConfirmationService(),
       mockProjectConfirmations: MockChangeSetConfirmationService(),
       mockEventConfirmations: MockChangeSetConfirmationService(),
+      mockEventAgentService: MockEventAgentService(),
+      backfillQueue: RecordingBackfillQueue(),
     ).._stubDefaults();
     return bench;
   }
 
   final MockAgentService mockService;
+
+  /// The event agents' restore pass; restores none by default.
+  final MockEventAgentService mockEventAgentService;
+
+  /// Records the events whose media the start catches up.
+  final RecordingBackfillQueue backfillQueue;
   final MockAgentRepository mockRepository;
   final MockWakeOrchestrator mockOrchestrator;
   final MockTaskAgentWorkflow mockWorkflow;
@@ -160,6 +173,9 @@ class InitProviderBench {
       () => mockTaskAgentRetirement.retireSuperseded(any()),
     ).thenAnswer((_) async => const <String>{});
     when(mockProjectAgentService.restoreSubscriptions).thenAnswer((_) async {});
+    when(
+      mockEventAgentService.restoreSubscriptions,
+    ).thenAnswer((_) async => const <String>{});
     when(mockDayAgentService.restoreSubscriptions).thenAnswer((_) async {});
     when(mockTemplateService.seedDefaults).thenAnswer((_) async {});
     when(mockSoulDocumentService.seedDefaults).thenAnswer((_) async {});
@@ -218,6 +234,8 @@ class InitProviderBench {
           mockProjectAgentService,
         ),
         dayAgentServiceProvider.overrideWithValue(mockDayAgentService),
+        eventAgentServiceProvider.overrideWithValue(mockEventAgentService),
+        inferenceBackfillQueueProvider.overrideWith(() => backfillQueue),
         // Mirror buildProviderOverrides: Daily OS plugs its agent kind into the
         // shared runtime through these registries rather than being imported by
         // it. Left un-overridden, the runtime would have no day kind at all and

@@ -3,7 +3,7 @@ import 'package:lotti/classes/agents/agent_config.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart'
-    show AgentTemplateKind, WakeReason;
+    show AgentLifecycle, AgentTemplateKind, WakeReason;
 import 'package:lotti/classes/agents/agent_link.dart';
 import 'package:lotti/database/agents/agent_repository.dart';
 import 'package:lotti/features/agents/service/agent_service.dart';
@@ -194,6 +194,64 @@ class EventAgentService {
 
     final agentId = links.selectPrimary().fromId;
     return agentService.getAgent(agentId);
+  }
+
+  /// Re-registers every active event agent's subscription to its event and
+  /// mirrors its persisted content gate and pending deadline, at app start —
+  /// the orchestrator holds subscriptions in memory only, so without this an
+  /// event agent sleeps through every photo and note added after a restart.
+  ///
+  /// Returns the ids of the events whose agents were restored, so the caller
+  /// can catch up the media those events hold. A bulk read failure
+  /// propagates; a failure for one agent is logged and the others go on.
+  Future<Set<String>> restoreSubscriptions() async {
+    final eventAgents = [
+      for (final agent in await agentService.listAgents(
+        lifecycle: AgentLifecycle.active,
+      ))
+        if (agent.kind == _agentKind) agent.agentId,
+    ];
+    if (eventAgents.isEmpty) return const {};
+    final statesByAgentId = await repository.getAgentStatesByAgentIds(
+      eventAgents,
+    );
+    final linksByAgentId = await repository.getLinksFromMultiple(
+      eventAgents,
+      type: AgentLinkTypes.agentEvent,
+    );
+
+    final eventIds = <String>{};
+    for (final agentId in eventAgents) {
+      try {
+        for (final link in linksByAgentId[agentId] ?? const <AgentLink>[]) {
+          _registerEventSubscription(agentId, link.toId);
+          eventIds.add(link.toId);
+        }
+        final state = statesByAgentId[agentId];
+        if (state?.nextWakeAt case final dueAt?) {
+          orchestrator.restorePendingWake(agentId: agentId, dueAt: dueAt);
+        }
+        orchestrator.setAwaitingContent(
+          agentId,
+          awaiting: state?.awaitingContent ?? false,
+        );
+      } catch (error, stackTrace) {
+        domainLogger?.error(
+          LogDomain.agentRuntime,
+          error,
+          message:
+              'failed to restore event agent '
+              '${DomainLogger.sanitizeId(agentId)}',
+          stackTrace: stackTrace,
+        );
+      }
+    }
+    domainLogger?.log(
+      LogDomain.agentRuntime,
+      'restored ${eventIds.length} event agent subscriptions',
+      subDomain: 'restore',
+    );
+    return eventIds;
   }
 
   /// Trigger a manual re-analysis wake for [agentId].

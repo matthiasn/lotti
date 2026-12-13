@@ -1,7 +1,7 @@
 ---
 type: Feature Module
 title: Inference backfill suggestions
-description: How the images and recordings of a task or event that never got their analysis, transcript or summary are found mechanically — offered as one suggestion each on a task, queued all at once when an event gets its agent.
+description: How the images and recordings of a task or event that never got their analysis, transcript or summary are found mechanically — offered as one suggestion each on a task, queued all at once when an event gets its agent or a category, and at every app start.
 resource: ../../../lib/features/ai/backfill
 tags: [ai, backfill, image-analysis, transcription, audio-summary, suggestions, agents]
 status: draft
@@ -231,14 +231,25 @@ accepted and makes a second accept of the same row a no-op.
    task, so for an event the recording runs get `null`, as
    `AutomaticPromptTrigger` does.
 
-# Events catch up when an agent is assigned
+# Events catch up when an agent is assigned, and at every start
 
 The detector and the queue take an **event** as their subject as well as a
-task. An event has no suggestion list for these rows; instead, assigning an
-agent to an existing event (`showAssignEventAgentPicker`) is itself the yes:
-once `createEventAgent` succeeds it calls
+task. An event has no suggestion list for these rows; instead three moments
+are themselves the yes, each calling
 `InferenceBackfillQueue.enqueueAllMissing`, which scans the event and queues
-every candidate at once. The consent gate and every run-time check above still
+every candidate at once:
+
+- assigning an agent to an existing event by hand
+  (`showAssignEventAgentPicker`), once `createEventAgent` succeeds;
+- giving an event a category (`EntryController.updateCategoryId`): the
+  category's default event agent is attached when the event has none, and
+  with an agent attached — new or not — its media catch up under the new
+  category's automation;
+- every app start: `agentInitialization` restores each active event agent's
+  subscription (`EventAgentService.restoreSubscriptions`) and then — awaiting only
+  each scan, one event at a time — catches up the events it restored — a photo or
+  voice memo whose run the app closed before, or that synced in while it was
+  closed, is picked up without the user doing anything. The consent gate and every run-time check above still
 apply, so a category with automatic inference off catches up on nothing, and
 the queue stays sequential. Text needs no backfill: the agent's creation wake
 reads the event's notes itself.
@@ -246,6 +257,9 @@ reads the event's notes itself.
 ```mermaid
 flowchart LR
   Assign["Assign Agent on an event"] --> Create["EventAgentService.createEventAgent"]
+  Category["category given to an event"] --> Create
+  Category -->|agent already attached| All
+  Start["app start: restoreSubscriptions"] --> All
   Create --> All["enqueueAllMissing(eventId)"]
   All --> Scan["detector.scan(eventId)<br/>gate per kind"]
   Scan --> Queue["InferenceBackfillQueue<br/>one job at a time"]
@@ -253,9 +267,10 @@ flowchart LR
   Runs --> Wake["event agent reads the results"]
 ```
 
-Media added *after* the agent exists never needs this: a photo runs
+Media added *after* the agent exists normally never needs this: a photo runs
 `AutomaticImageAnalysisTrigger` and a voice memo `AutomaticPromptTrigger`, both
-with the event as the subject.
+with the event as the subject. The start pass is for the runs those triggers
+never finished.
 
 A failing job is logged and the next one runs. The run reports through the
 entry's own inference status like any other run, and a failed one returns to the

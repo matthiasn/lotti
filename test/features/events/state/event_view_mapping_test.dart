@@ -664,17 +664,36 @@ void main() {
       expect(data.photos.map((p) => p.isCover), [true, false]);
     });
 
-    test('the newest-photo default is not a choice: nothing is badged', () {
-      final later = testImageEntry.copyWith(
-        meta: testImageEntry.meta.copyWith(
-          id: 'img-later',
-          dateFrom: DateTime(2026, 5, 12, 21),
-        ),
-      );
-      final data = detail(_event(), [testImageEntry, later]);
+    test('the default is the first photo added, and not a choice: nothing '
+        'is badged', () {
+      // Added later, whatever its capture date: pasted now, or picked from
+      // the camera roll with a capture older than the cover's.
+      for (final capture in [DateTime(2026, 5, 12, 21), DateTime(2020)]) {
+        final later = testImageEntry.copyWith(
+          meta: testImageEntry.meta.copyWith(
+            id: 'img-later',
+            dateFrom: capture,
+            createdAt: testImageEntry.meta.createdAt.add(
+              const Duration(days: 1),
+            ),
+          ),
+        );
+        final data = detail(_event(), [later, testImageEntry]);
 
-      expect((data.card.coverImage! as NetworkImage).url, 'img-later');
-      expect(data.photos.map((p) => p.isCover), [false, false]);
+        expect(
+          (data.card.coverImage! as NetworkImage).url,
+          testImageEntry.meta.id,
+        );
+        expect(data.photos.map((p) => p.isCover), [false, false]);
+      }
+    });
+
+    test('defaultEventCover breaks a tie in createdAt by id', () {
+      final twin = testImageEntry.copyWith(
+        meta: testImageEntry.meta.copyWith(id: '00-first-by-id'),
+      );
+      expect(defaultEventCover([testImageEntry, twin]), twin);
+      expect(defaultEventCover(const []), isNull);
     });
 
     test('a coverArtId that no longer resolves counts as no choice', () {

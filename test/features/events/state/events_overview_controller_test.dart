@@ -528,10 +528,13 @@ void main() {
     () async {
       final event = _event('e1');
       final firstPhoto = _image('photo-1', DateTime(2026, 5, 13));
-      final syncedPhoto = _image('photo-2', DateTime(2026, 5, 14));
+      // Added on another device before photo-1, and synced in after it.
+      final syncedPhoto = _image('photo-2', DateTime(2026, 5, 12));
+      final laterPhoto = _image('photo-3', DateTime(2026, 5, 14));
       final images = {
         firstPhoto.meta.id: firstPhoto,
         syncedPhoto.meta.id: syncedPhoto,
+        laterPhoto.meta.id: laterPhoto,
       };
       final links = <LinkedDbEntry>[];
       stubPaged([event]);
@@ -560,10 +563,21 @@ void main() {
         endsWith('photo-1.jpg'),
       );
 
-      // Sync uses the same merged UI stream and must replace the cover with
-      // the newer linked photo without an EVENT token or app restart.
+      // Sync uses the same merged UI stream: the photo added first, on
+      // another device, takes the default cover without an EVENT token or
+      // app restart.
       links.add(_link(event.meta.id, syncedPhoto.meta.id));
       updates.add({event.meta.id, syncedPhoto.meta.id, linkNotification});
+      await pumpEventQueue();
+      state = container.read(eventsOverviewControllerProvider).value!;
+      expect(
+        (state.events.single.coverImage! as FileImage).file.path,
+        endsWith('photo-2.jpg'),
+      );
+
+      // A photo added after it never replaces the cover the event shows.
+      links.add(_link(event.meta.id, laterPhoto.meta.id));
+      updates.add({event.meta.id, laterPhoto.meta.id, linkNotification});
       await pumpEventQueue();
       state = container.read(eventsOverviewControllerProvider).value!;
       expect(

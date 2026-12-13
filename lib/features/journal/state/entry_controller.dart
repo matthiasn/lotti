@@ -18,7 +18,9 @@ import 'package:lotti/classes/membership_list.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/database/database.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
+import 'package:lotti/features/agents/state/event_agent_providers.dart';
 import 'package:lotti/features/agents/state/task_agent_providers.dart';
+import 'package:lotti/features/ai/backfill/inference_backfill_queue.dart';
 import 'package:lotti/features/ai/state/ai_config_initialization.dart';
 import 'package:lotti/features/journal/create/create_entry.dart';
 import 'package:lotti/features/journal/model/entry_state.dart';
@@ -249,19 +251,58 @@ class EntryController extends AsyncNotifier<EntryState?> {
   /// recorded first, so one the app dies in is finished at the next start.
   /// A task given its first category gets that category's default task
   /// agent, as it would have had it been created there, unless it has an
-  /// agent already. Returns whether this entry's own write landed.
+  /// agent already. An event given a category gets that category's default
+  /// event agent the same way, and its media catch up
+  /// ([_assignCategoryEventAgent]). Returns whether this entry's own write
+  /// landed.
   Future<bool> updateCategoryId(String? categoryId) async {
     final before = state.value?.entry;
     final landed = await ref
         .read(entryCategoryMoveProvider)
         .move(id, categoryId);
-    if (landed &&
-        categoryId != null &&
-        before is Task &&
-        before.meta.categoryId == null) {
-      await _assignFirstCategoryAgent(categoryId);
+    if (landed && categoryId != null) {
+      if (before is Task && before.meta.categoryId == null) {
+        await _assignFirstCategoryAgent(categoryId);
+      } else if (before is JournalEvent) {
+        await _assignCategoryEventAgent(categoryId);
+      }
     }
     return landed;
+  }
+
+  /// [categoryId]'s default event agent for this event, now that it is in
+  /// that category, unless it has an agent already or a later move has taken
+  /// it elsewhere meanwhile. With an agent attached — new or not — the
+  /// photos and recordings the event gathered before are queued for what the
+  /// category's automation runs ([InferenceBackfillQueue.enqueueAllMissing]),
+  /// as assigning one by hand does. A failure is logged: the category itself
+  /// has landed.
+  Future<void> _assignCategoryEventAgent(String categoryId) async {
+    final service = ref.read(eventAgentServiceProvider);
+    final backfill = ref.read(inferenceBackfillQueueProvider.notifier);
+    final logger = ref.read(domainLoggerProvider);
+    try {
+      final event = await _fetch();
+      if (event is! JournalEvent || event.meta.categoryId != categoryId) {
+        return;
+      }
+      if (await service.getEventAgentForEvent(id) == null) {
+        await autoAssignCategoryEventAgentWith(
+          service,
+          event,
+          domainLogger: logger,
+        );
+        if (await service.getEventAgentForEvent(id) == null) return;
+      }
+      await backfill.enqueueAllMissing(id);
+    } catch (error, stackTrace) {
+      logger.error(
+        LogDomain.agentWorkflow,
+        error,
+        stackTrace: stackTrace,
+        message: 'Failed to assign the agent of an event given a category',
+      );
+    }
   }
 
   /// [categoryId]'s default agent for this task, now that it has its first
@@ -608,12 +649,12 @@ class EntryController extends AsyncNotifier<EntryState?> {
     ),
   );
 
-  /// Sets the event's cover photo to [imageId] (a linked [JournalImage]),
-  /// optionally repositioning the horizontal crop. Passing null clears the
-  /// explicit cover so it falls back to the newest linked photo.
-  /// Sets (or clears) the event's cover photo and its horizontal crop. The
-  /// result is the persistence layer's, see [_updateEventData]; the gallery
-  /// viewer takes its optimistic "Cover" state back on `false`.
+  /// Sets the event's cover photo to [imageId] (a linked [JournalImage]) —
+  /// the user's pick, the only thing that changes a cover — optionally
+  /// repositioning the horizontal crop. Passing null clears the explicit
+  /// cover so it falls back to the first photo added (`defaultEventCover`).
+  /// The result is the persistence layer's, see [_updateEventData]; the
+  /// gallery viewer takes its optimistic "Cover" state back on `false`.
   Future<bool> updateEventCover(String? imageId, {double? cropX}) =>
       _updateEventData(
         (data) => data.copyWith(

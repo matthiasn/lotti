@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/widgets.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/database/database.dart';
+import 'package:lotti/features/events/state/event_view_mapping.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/utils/color.dart';
@@ -101,7 +102,7 @@ bool eventMatchesQuery(JournalEvent event, String query) {
 }
 
 /// Resolves category styling and a cover [ImageProvider] for each of [events]:
-/// the explicit `coverArtId` image, else the newest linked photo, else none.
+/// the explicit `coverArtId` image, else [defaultEventCover], else none.
 /// Ids referenced for a cover whose rows are missing are reported as
 /// [ResolvedEvent.pendingCoverIds].
 Future<List<ResolvedEvent>> _resolveEventCovers(
@@ -126,9 +127,9 @@ Future<List<ResolvedEvent>> _resolveEventCovers(
     );
   }
 
-  // 2) Fall back to the event's newest linked photo when there's no resolvable
-  //    cover-art id — matching the detail page (which always shows that photo),
-  //    so the card and the detail never disagree about an event's cover.
+  // 2) Fall back to [defaultEventCover] — the first photo added — when
+  //    there's no resolvable cover-art id, as the detail page does, so the
+  //    card and the detail never disagree about an event's cover.
   final fallbackEventIds = events
       .where((e) {
         final id = e.data.coverArtId;
@@ -160,10 +161,9 @@ Future<List<ResolvedEvent>> _resolveEventCovers(
       final image = linkedImagesById[link.toId];
       if (image == null) continue;
       final current = fallbackCoverByEventId[link.fromId];
-      if (current == null ||
-          image.meta.dateFrom.isAfter(current.meta.dateFrom)) {
-        fallbackCoverByEventId[link.fromId] = image;
-      }
+      fallbackCoverByEventId[link.fromId] = current == null
+          ? image
+          : defaultEventCover([current, image])!;
     }
   }
 

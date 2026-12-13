@@ -617,6 +617,26 @@ void main() {
       },
     );
 
+    test('restores the event agents and catches up the media of their '
+        'events, one event after another', () async {
+      when(
+        bench.mockEventAgentService.restoreSubscriptions,
+      ).thenAnswer((_) async => {'event-1', 'event-2'});
+      final container = bench.createContainer();
+      await bench.initAndSubscribe(container);
+
+      verify(bench.mockEventAgentService.restoreSubscriptions).called(1);
+      expect(bench.backfillQueue.caughtUp, ['event-1', 'event-2']);
+    });
+
+    test('a start with no event agents catches up nothing', () async {
+      final container = bench.createContainer();
+      await bench.initAndSubscribe(container);
+
+      verify(bench.mockEventAgentService.restoreSubscriptions).called(1);
+      expect(bench.backfillQueue.caughtUp, isEmpty);
+    });
+
     test(
       'keeps maintenance listeners active between scheduled scans',
       () async {

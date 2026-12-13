@@ -52,8 +52,9 @@ Behind the **Enable Events** flag. With it off, events are hidden everywhere.
 - **Can be found by asking.** With on-device search on, an event and its
   recap are indexed, so the journal's questions can find it by what happened
   and who was there.
-- **Picks its own cover, until told otherwise.** The newest linked photo stands
-  in as the cover until the user chooses one — from the full-screen viewer with
+- **Picks its own cover, until told otherwise.** The first photo added stands
+  in as the cover until the user chooses one, and photos added later — pasted
+  or picked from the camera roll — never replace it — from the full-screen viewer with
   **Set cover** on the photo in view, or from the **Change cover** picker in
   the header's menu. The gallery badges the chosen cover, and the header says
   **Set cover** while the cover is only the default.
