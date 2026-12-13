@@ -8816,7 +8816,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String goalFormHabitCadence(String habit, int count) {
-    return '$habit ($count×/týden)';
+    return '$habit ($count z posledních 7 dní)';
   }
 
   @override
@@ -8899,7 +8899,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get goalFormMappingIntro =>
-      'Mohu koučovat jen to, co vidím. Tyto signály jsou moje oči.';
+      'Zkontroluj navržené hodnoty a uprav je podle svého cíle.';
 
   @override
   String get goalFormMappingTitle => 'Tohle můžu sledovat';
@@ -8939,24 +8939,19 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get goalFormRefusalBody =>
-      'Musel bych hádat a podle domněnek nekoučuji. Vyber pozorovatelnou náhradu nebo záměr přeformuluj.';
+      'Přidej signál pro sledování návyku, měření nebo času stráveného zápisy.';
 
   @override
-  String get goalFormRefusalFooter =>
-      'Agent, který tvůj cíl nevidí, to řekne — nikdy nic nepředstírá.';
-
-  @override
-  String get goalFormRefusalTitle =>
-      'Tento záměr nevidím — nic, co sleduji, mi neřekne, že se uskutečnil.';
+  String get goalFormRefusalTitle => 'Jak chceš sledovat pokrok?';
 
   @override
   String goalFormRestatement(String signals) {
-    return 'Budu sledovat $signals v průběžném týdnu — a ozvu se jen tehdy, když to pomůže.';
+    return 'Budu sledovat $signals.';
   }
 
   @override
   String get goalFormRollingNote =>
-      'Průběžný týden — vždy posledních 7 dní. Počty platí pro každý signál zvlášť; žádné mrtvé víkendy ani ztracené týdny.';
+      'Týdenní cíle zahrnují dnešek a předchozích 6 dní.';
 
   @override
   String get goalFormSaveChanges => 'Uložit novou verzi';
@@ -8969,7 +8964,7 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String goalFormStepsCadence(String target) {
-    return '$target kroků denně';
+    return 'průměrně $target kroků denně za 7 dní';
   }
 
   @override

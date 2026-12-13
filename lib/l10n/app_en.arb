@@ -6123,7 +6123,7 @@
     "description": "Label of the goal's editable name field on the mapping and confirmation steps."
   },
   "goalFormGoalSectionTitle": "Your goal",
-  "goalFormHabitCadence": "{habit} ({count}×/week)",
+  "goalFormHabitCadence": "{habit} ({count} of the last 7 days)",
   "@goalFormHabitCadence": {
     "placeholders": {
       "habit": {
@@ -6197,7 +6197,7 @@
   },
   "goalFormLabelTimeSource": "Tracked time with this label · hours per day",
   "goalFormLabelTimeTarget": "Hours per day",
-  "goalFormMappingIntro": "I can only coach what I can see. These signals are my eyes.",
+  "goalFormMappingIntro": "Check the suggested targets and adjust them to fit your goal.",
   "goalFormMappingTitle": "Here’s what I can watch",
   "goalFormMeasurableCadence": "{measurableName}: {target} per rolling week",
   "@goalFormMeasurableCadence": {
@@ -6234,10 +6234,9 @@
       }
     }
   },
-  "goalFormRefusalBody": "I’d be guessing, and I don’t coach on guesses. Pick an observable proxy or rewrite the intention.",
-  "goalFormRefusalFooter": "An agent that can’t see your goal says so — it never pretends.",
-  "goalFormRefusalTitle": "I can’t see this intention — nothing I can watch tells me it happened.",
-  "goalFormRestatement": "I’ll watch {signals} over a rolling week — and speak up only when it helps.",
+  "goalFormRefusalBody": "Add a signal to track a habit, a measurement or time spent checking in.",
+  "goalFormRefusalTitle": "How would you like to track this?",
+  "goalFormRestatement": "I’ll watch {signals}.",
   "@goalFormRestatement": {
     "placeholders": {
       "signals": {
@@ -6245,11 +6244,11 @@
       }
     }
   },
-  "goalFormRollingNote": "Rolling week — the trailing 7 days, always. Counts are per signal; no dead weekends, no lost weeks.",
+  "goalFormRollingNote": "Weekly targets count today and the previous 6 days.",
   "goalFormSaveChanges": "Save new version",
   "goalFormStatementInWordsLabel": "In your words",
   "goalFormStatementLabel": "Your goal, in your words",
-  "goalFormStepsCadence": "{target} steps a day",
+  "goalFormStepsCadence": "{target} steps a day on average over 7 days",
   "@goalFormStepsCadence": {
     "placeholders": {
       "target": {

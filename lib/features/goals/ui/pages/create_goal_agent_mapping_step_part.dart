@@ -828,28 +828,33 @@ class _MappingStep extends StatelessWidget {
             variant: DesignSystemButtonVariant.tertiary,
           ),
           SizedBox(height: tokens.spacing.step3),
-          // A footnote under the signals it explains, not a card: the
-          // explainer must not impersonate a
-          // second input under the goal-name field.
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(
-                LottiIcons.viewColumns,
-                size: IconSizes.s,
-                color: tokens.colors.text.mediumEmphasis,
-              ),
-              SizedBox(width: tokens.spacing.step3),
-              Expanded(
-                child: Text(
-                  messages.goalFormRollingNote,
-                  style: tokens.typography.styles.others.caption.copyWith(
-                    color: tokens.colors.text.mediumEmphasis,
+          if (habitTargets.isNotEmpty ||
+              watchesSteps ||
+              healthTargets.isNotEmpty ||
+              measurableTargets.isNotEmpty ||
+              categoryTimeTargets.isNotEmpty)
+            // A footnote under the signals it explains, not a card: the
+            // explainer must not impersonate a
+            // second input under the goal-name field.
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(
+                  LottiIcons.viewColumns,
+                  size: IconSizes.s,
+                  color: tokens.colors.text.mediumEmphasis,
+                ),
+                SizedBox(width: tokens.spacing.step3),
+                Expanded(
+                  child: Text(
+                    messages.goalFormRollingNote,
+                    style: tokens.typography.styles.others.caption.copyWith(
+                      color: tokens.colors.text.mediumEmphasis,
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
           if (dimensionCount > 1) ...[
             SizedBox(height: tokens.spacing.step4),
             // A picked value like any other: the editors' one picker field.
@@ -902,15 +907,6 @@ class _MappingStep extends StatelessWidget {
           if (statement == null) ...[
             SizedBox(height: tokens.spacing.sectionGap),
             nameField,
-          ],
-          if (noObservableMatch) ...[
-            SizedBox(height: tokens.spacing.step4),
-            Text(
-              messages.goalFormRefusalFooter,
-              style: tokens.typography.styles.others.caption.copyWith(
-                color: tokens.colors.text.lowEmphasis,
-              ),
-            ),
           ],
         ],
         if (agentSection case final agentSection?) ...[

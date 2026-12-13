@@ -8807,7 +8807,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String goalFormHabitCadence(String habit, int count) {
-    return '$habit ($count×/semana)';
+    return '$habit ($count dos últimos 7 dias)';
   }
 
   @override
@@ -8889,7 +8889,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get goalFormMappingIntro =>
-      'Só posso treinar o que vejo. Esses sinais são meus olhos.';
+      'Confere os valores sugeridos e adapta-os ao teu objetivo.';
 
   @override
   String get goalFormMappingTitle => 'Eis o que consigo observar';
@@ -8928,24 +8928,19 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get goalFormRefusalBody =>
-      'Teria de adivinhar, e não faço acompanhamento com suposições. Escolhe um indicador observável ou reformula a intenção.';
+      'Adiciona um sinal para acompanhar um hábito, uma medição ou o tempo dedicado aos registos.';
 
   @override
-  String get goalFormRefusalFooter =>
-      'Um agente que não consegue ver a tua meta diz isso — nunca finge.';
-
-  @override
-  String get goalFormRefusalTitle =>
-      'Não consigo ver esta intenção — nada do que observo me diz que aconteceu.';
+  String get goalFormRefusalTitle => 'Como queres acompanhar isto?';
 
   @override
   String goalFormRestatement(String signals) {
-    return 'Vou observar $signals ao longo de uma semana móvel — e só falar quando ajudar.';
+    return 'Vou acompanhar $signals.';
   }
 
   @override
   String get goalFormRollingNote =>
-      'Semana móvel — sempre os últimos 7 dias. As contagens são por sinal; sem fins de semana mortos nem semanas perdidas.';
+      'Os objetivos semanais incluem hoje e os 6 dias anteriores.';
 
   @override
   String get goalFormSaveChanges => 'Guardar nova versão';
@@ -8958,7 +8953,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String goalFormStepsCadence(String target) {
-    return '$target passos por dia';
+    return '$target passos por dia em média durante 7 dias';
   }
 
   @override

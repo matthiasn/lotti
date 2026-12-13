@@ -302,6 +302,71 @@ void main() {
     );
   });
 
+  for (final adjust in [false, true]) {
+    testWidgets(
+      'the Gym example and saved target agree after back navigation (adjusted: $adjust)',
+      (tester) async {
+        tester.view.physicalSize = const Size(900, 1800);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        when(
+          () => agentService.createGoalAgent(
+            title: any(named: 'title'),
+            displayName: any(named: 'displayName'),
+            statement: any(named: 'statement'),
+            criteria: any(named: 'criteria'),
+          ),
+        ).thenAnswer((_) async => _identity);
+        await tester.pumpWidget(
+          makeTestableWidgetNoScroll(
+            const CreateGoalAgentPage(),
+            overrides: withServiceOverrides(overrides()),
+          ),
+        );
+        await tester.pumpAndSettle();
+        Future<void> advance() async {
+          await tester.tap(find.text('Continue'));
+          await tester.pumpAndSettle();
+        }
+
+        await tester.tap(find.text('gym twice a week'));
+        await advance();
+        expect(find.text('2×/week'), findsOneWidget);
+        if (adjust) {
+          await tester.tap(
+            find.byKey(const ValueKey('goal-form-increase-gym')),
+          );
+          await tester.pump();
+        }
+        final count = adjust ? 3 : 2;
+        await tester.tap(find.byType(BackButton));
+        await tester.pumpAndSettle();
+        await advance();
+        expect(find.text('$count×/week'), findsOneWidget);
+        await advance();
+        expect(find.text('gym twice a week'), findsOneWidget);
+        expect(
+          find.textContaining('Gym ($count of the last 7 days)'),
+          findsOneWidget,
+        );
+        await tester.tap(find.text('Create agent'));
+        await tester.pump();
+        final saved =
+            verify(
+                  () => agentService.createGoalAgent(
+                    title: 'Gym',
+                    displayName: 'Juno',
+                    statement: 'gym twice a week',
+                    criteria: captureAny(named: 'criteria'),
+                  ),
+                ).captured.single
+                as GoalCriterionHabit;
+        expect(saved.targetCount, count);
+        expect(saved.window, const GoalWindow.rollingDays(count: 7));
+      },
+    );
+  }
+
   testWidgets('an example fills the intention and back returns one step', (
     tester,
   ) async {
@@ -472,7 +537,7 @@ void main() {
     // Stable order: the deselected steps row stays where it was — no
     // Suggested caption materialises mid-interaction.
     expect(find.text('Suggested'), findsNothing);
-    expect(find.textContaining('I can’t see this intention'), findsOneWidget);
+    expect(find.text('How would you like to track this?'), findsOneWidget);
 
     // With nothing mapped at all, Continue falls back to the generic
     // mapping message rather than a per-target error.
@@ -2038,7 +2103,9 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Meet your agent'), findsOneWidget);
     expect(
-      find.textContaining('Gym (2×/week) · Run (5×/week)'),
+      find.textContaining(
+        'Gym (2 of the last 7 days) · Run (5 of the last 7 days)',
+      ),
       findsOneWidget,
     );
     await tester.enterText(
@@ -2324,7 +2391,7 @@ void main() {
     );
   });
 
-  testWidgets('refuses an unobservable intention and offers real signals', (
+  testWidgets('offers concrete choices when no signal matches', (
     tester,
   ) async {
     tester.view.physicalSize = const Size(900, 1800);
@@ -2345,11 +2412,11 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.textContaining('I can’t see this intention'),
+      find.text('How would you like to track this?'),
       findsOneWidget,
     );
     expect(
-      find.textContaining('I’d be guessing'),
+      find.textContaining('time spent checking in'),
       findsOneWidget,
     );
     await tester.tap(find.byKey(const ValueKey('goal-form-add-signal')));
@@ -5623,7 +5690,7 @@ void main() {
         dsTokensLight.colors.text.mediumEmphasis,
       );
       final signalSpan = rootSpan.children!.whereType<TextSpan>().firstWhere(
-        (span) => span.text == 'Gym (3×/week)',
+        (span) => span.text == 'Gym (3 of the last 7 days)',
       );
       expect(signalSpan.style?.fontWeight, semiBold);
       expect(

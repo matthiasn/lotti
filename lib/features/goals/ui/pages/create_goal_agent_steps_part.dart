@@ -109,9 +109,9 @@ class _IntentionStep extends StatelessWidget {
             for (final example in examples)
               DsPill(
                 variant: DsPillVariant.filled,
-                label: example,
+                label: example.text,
                 bordered: true,
-                onTap: () => onExampleSelected(example),
+                onTap: () => onExampleSelected(example.text),
               ),
           ],
         ),
@@ -124,6 +124,7 @@ class _ConfirmationStep extends StatefulWidget {
   const new({
     required this.title,
     required this.persona,
+    required this.intention,
     required this.signalDescription,
     required this.preservesCriteria,
     required this.validation,
@@ -138,6 +139,7 @@ class _ConfirmationStep extends StatefulWidget {
 
   final TextEditingController title;
   final TextEditingController persona;
+  final String intention;
   final String signalDescription;
   final bool preservesCriteria;
   final String? validation;
@@ -208,6 +210,11 @@ class _ConfirmationStepState extends State<_ConfirmationStep> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Text(
+                widget.intention,
+                style: tokens.typography.styles.body.bodyMedium,
+              ),
+              SizedBox(height: tokens.spacing.step2),
               if (widget.preservesCriteria)
                 Text(
                   messages.goalFormPreservedCriteriaSummary,

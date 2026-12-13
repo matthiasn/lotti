@@ -8762,7 +8762,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String goalFormHabitCadence(String habit, int count) {
-    return '$habit ($count×/Woche)';
+    return '$habit ($count der letzten 7 Tage)';
   }
 
   @override
@@ -8842,7 +8842,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get goalFormMappingIntro =>
-      'Ich kann nur coachen, was ich sehe. Diese Signale sind meine Augen.';
+      'Prüfe die Vorschläge und passe sie an dein Ziel an.';
 
   @override
   String get goalFormMappingTitle => 'Das kann ich beobachten';
@@ -8881,24 +8881,19 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get goalFormRefusalBody =>
-      'Ich müsste raten, und ich coache nicht auf Vermutungen. Wähl ein beobachtbares Ersatzsignal oder formuliere dein Vorhaben neu.';
+      'Füge ein Signal hinzu, um eine Gewohnheit, einen Messwert oder die Zeit für Check-ins zu erfassen.';
 
   @override
-  String get goalFormRefusalFooter =>
-      'Ein Agent, der dein Ziel nicht sehen kann, sagt das — er tut nie so als ob.';
-
-  @override
-  String get goalFormRefusalTitle =>
-      'Ich kann dieses Vorhaben nicht sehen — nichts Beobachtbares zeigt mir, dass es passiert ist.';
+  String get goalFormRefusalTitle => 'Wie möchtest du das festhalten?';
 
   @override
   String goalFormRestatement(String signals) {
-    return 'Ich beobachte $signals über eine rollierende Woche — und melde mich nur, wenn es hilft.';
+    return 'Ich achte auf $signals.';
   }
 
   @override
   String get goalFormRollingNote =>
-      'Rollierende Woche — immer die letzten 7 Tage. Die Häufigkeit gilt je Signal; keine toten Wochenenden, keine verlorenen Wochen.';
+      'Für Wochenziele zählen heute und die letzten 6 Tage davor.';
 
   @override
   String get goalFormSaveChanges => 'Neue Version speichern';
@@ -8911,7 +8906,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String goalFormStepsCadence(String target) {
-    return '$target Schritte pro Tag';
+    return 'im 7-Tage-Schnitt $target Schritte am Tag';
   }
 
   @override

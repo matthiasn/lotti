@@ -1699,7 +1699,11 @@ handler would retract it; that wiring is a follow-up.
   count on its own full-width line without dismissing the sheet. An empty measurable library links to the
   existing measurable setup flow. Mapping waits for the active-habit snapshot before caching a
   match, uses whole-word matching that excludes generic cadence terms, and
-  explicitly refuses an intention for which no observable proxy exists.
+  offers habits, measurements and check-in time when nothing matches.
+  The Gym example carries a two-day target across translations. A manual
+  adjustment survives revisiting the intention. Confirmation pairs the
+  original words with each signal’s cadence, including mixed daily and
+  rolling targets.
   **Both word lists the matcher subtracts — the generic cadence terms and the
   bookkeeping verbs — come from the ARB catalogs
   (`goalFormGenericIntentionWords`, `goalFormMeasurementVerbs`), not from Dart
