@@ -5071,6 +5071,11 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String dailyOsNextAgendaDoneOf(int done, int total) {
+    return '$done din $total finalizate';
+  }
+
+  @override
   String dailyOsNextAgendaDoneRun(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -5083,10 +5088,20 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get dailyOsNextAgendaDueDone => 'Scadente, finalizate';
+  String get dailyOsNextAgendaDue => 'Scadente';
 
   @override
-  String get dailyOsNextAgendaDueNotDone => 'Scadente, nefinalizate';
+  String get dailyOsNextAgendaFocus => 'Lucrul esențial';
+
+  @override
+  String get dailyOsNextAgendaFocusClear => 'Eliminați lucrul esențial';
+
+  @override
+  String get dailyOsNextAgendaFocusDone => 'Finalizat';
+
+  @override
+  String get dailyOsNextAgendaFocusPick =>
+      'Alegeți lucrul esențial pentru această zi';
 
   @override
   String get dailyOsNextAgendaHideDone => 'Ascundeți elementele finalizate';
@@ -5227,6 +5242,27 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
+  String dailyOsNextBriefingDueTasks(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$done din $total sarcini scadente finalizate.',
+      one: '$done din 1 sarcină scadentă finalizată.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsNextBriefingFocus(String title) {
+    return 'Lucrul esențial: $title.';
+  }
+
+  @override
+  String dailyOsNextBriefingFocusDone(String title) {
+    return 'Lucrul esențial este finalizat: $title.';
+  }
+
+  @override
   String dailyOsNextBriefingFree(String duration) {
     return 'Mai aveți $duration la dispoziție.';
   }
@@ -5239,6 +5275,17 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String get dailyOsNextBriefingFullyBooked =>
       'Ziua dvs. este complet ocupată.';
+
+  @override
+  String dailyOsNextBriefingGoals(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$done din $total obiective atinse.',
+      one: '$done din 1 obiectiv atins.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String dailyOsNextBriefingHours(int count) {
@@ -5282,6 +5329,11 @@ class AppLocalizationsRo extends AppLocalizations {
   @override
   String dailyOsNextBriefingNext(String time, String title) {
     return 'Urmează la $time: $title.';
+  }
+
+  @override
+  String dailyOsNextBriefingNextFocus(String time) {
+    return 'Urmează la $time: lucrul esențial.';
   }
 
   @override

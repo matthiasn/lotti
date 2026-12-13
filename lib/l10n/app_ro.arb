@@ -2109,6 +2109,7 @@
       }
     }
   },
+  "dailyOsNextAgendaDoneOf": "{done} din {total} finalizate",
   "dailyOsNextAgendaDoneRun": "{count, plural, =1{1 element finalizat} few{{count} elemente finalizate} other{{count} de elemente finalizate}}",
   "@dailyOsNextAgendaDoneRun": {
     "description": "Agenda summary row standing in for the day's finished items, folded together.",
@@ -2119,8 +2120,11 @@
       }
     }
   },
-  "dailyOsNextAgendaDueDone": "Scadente, finalizate",
-  "dailyOsNextAgendaDueNotDone": "Scadente, nefinalizate",
+  "dailyOsNextAgendaDue": "Scadente",
+  "dailyOsNextAgendaFocus": "Lucrul esențial",
+  "dailyOsNextAgendaFocusClear": "Eliminați lucrul esențial",
+  "dailyOsNextAgendaFocusDone": "Finalizat",
+  "dailyOsNextAgendaFocusPick": "Alegeți lucrul esențial pentru această zi",
   "dailyOsNextAgendaHideDone": "Ascundeți elementele finalizate",
   "dailyOsNextAgendaLeft": "{count, plural, one{Rămâne {count} · {duration}} few{Rămân {count} · {duration}} other{Rămân {count} · {duration}}}",
   "@dailyOsNextAgendaLeft": {
@@ -2197,6 +2201,9 @@
       }
     }
   },
+  "dailyOsNextBriefingDueTasks": "{total, plural, =1{{done} din 1 sarcină scadentă finalizată.} other{{done} din {total} sarcini scadente finalizate.}}",
+  "dailyOsNextBriefingFocus": "Lucrul esențial: {title}.",
+  "dailyOsNextBriefingFocusDone": "Lucrul esențial este finalizat: {title}.",
   "dailyOsNextBriefingFree": "Mai aveți {duration} la dispoziție.",
   "@dailyOsNextBriefingFree": {
     "placeholders": {
@@ -2216,6 +2223,7 @@
     }
   },
   "dailyOsNextBriefingFullyBooked": "Ziua dvs. este complet ocupată.",
+  "dailyOsNextBriefingGoals": "{total, plural, =1{{done} din 1 obiectiv atins.} other{{done} din {total} obiective atinse.}}",
   "dailyOsNextBriefingHours": "{count, plural, one{1 oră} few{{count} ore} other{{count} de ore}}",
   "@dailyOsNextBriefingHours": {
     "placeholders": {
@@ -2275,6 +2283,7 @@
       }
     }
   },
+  "dailyOsNextBriefingNextFocus": "Urmează la {time}: lucrul esențial.",
   "dailyOsNextBriefingNoPlan": "Încă nu există un plan pentru această zi. Un scurt check‑in va crea unul.",
   "dailyOsNextBriefingNothingLeft": "Pentru astăzi nu mai este nimic planificat.",
   "dailyOsNextBriefingOverCaption": "{duration} peste",

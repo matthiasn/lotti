@@ -2347,6 +2347,7 @@
       }
     }
   },
+  "dailyOsNextAgendaDoneOf": "{done} av {total} klara",
   "dailyOsNextAgendaDoneRun": "{count, plural, =1{1 punkt klar} other{{count} punkter klara}}",
   "@dailyOsNextAgendaDoneRun": {
     "description": "Agenda summary row standing in for the day's finished items, folded together.",
@@ -2357,8 +2358,11 @@
       }
     }
   },
-  "dailyOsNextAgendaDueDone": "Förfaller, klart",
-  "dailyOsNextAgendaDueNotDone": "Förfaller, inte klart",
+  "dailyOsNextAgendaDue": "Förfaller",
+  "dailyOsNextAgendaFocus": "Den enda saken",
+  "dailyOsNextAgendaFocusClear": "Ta bort den enda saken",
+  "dailyOsNextAgendaFocusDone": "Klar",
+  "dailyOsNextAgendaFocusPick": "Välj den enda saken för den här dagen",
   "dailyOsNextAgendaHideDone": "Dölj klara punkter",
   "dailyOsNextAgendaLeft": "{count} kvar · {duration}",
   "@dailyOsNextAgendaLeft": {
@@ -2435,6 +2439,9 @@
       }
     }
   },
+  "dailyOsNextBriefingDueTasks": "{total, plural, =1{{done} av 1 förfallen uppgift klar.} other{{done} av {total} förfallna uppgifter klara.}}",
+  "dailyOsNextBriefingFocus": "Den enda saken: {title}.",
+  "dailyOsNextBriefingFocusDone": "Den enda saken är klar: {title}.",
   "dailyOsNextBriefingFree": "Du har fortfarande {duration} ledigt under din dag.",
   "@dailyOsNextBriefingFree": {
     "placeholders": {
@@ -2454,6 +2461,7 @@
     }
   },
   "dailyOsNextBriefingFullyBooked": "Din dag är fullbokad.",
+  "dailyOsNextBriefingGoals": "{total, plural, =1{{done} av 1 mål nått.} other{{done} av {total} mål nådda.}}",
   "dailyOsNextBriefingHours": "{count, plural, =1{1 timme} other{{count} timmar}}",
   "@dailyOsNextBriefingHours": {
     "placeholders": {
@@ -2513,6 +2521,7 @@
       }
     }
   },
+  "dailyOsNextBriefingNextFocus": "Härnäst klockan {time}: den enda saken.",
   "dailyOsNextBriefingNoPlan": "Det finns ingen plan för den här dagen än. En kort incheckning gör en.",
   "dailyOsNextBriefingNothingLeft": "Inget mer är planerat för i dag.",
   "dailyOsNextBriefingOverCaption": "{duration} för mycket",

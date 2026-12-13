@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_briefing.dart';
 import 'package:lotti/features/daily_os_next/logic/day_category_totals.dart';
+import 'package:lotti/features/daily_os_next/state/day_tally_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/category_color.dart';
 import 'package:lotti/features/daily_os_next/ui/time_format.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_companion.dart';
@@ -160,6 +161,7 @@ class _DayBriefingStripState extends ConsumerState<DayBriefingStrip> {
                     (moment) =>
                         formatClock(context, moment).replaceAll(' ', '\u00A0'),
                     nextTitle: nextTitle,
+                    tally: ref.watch(dayTallyProvider(widget.draft.dayDate)),
                   ),
                   style: tokens.typography.styles.body.bodySmall.copyWith(
                     color: tokens.colors.text.highEmphasis,

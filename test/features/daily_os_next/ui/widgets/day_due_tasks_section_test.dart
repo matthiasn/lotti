@@ -61,7 +61,7 @@ void main() {
   tearDown(() => beamToNamedOverride = null);
 
   group('DayDueTasksSection', () {
-    testWidgets('shows not done over done, each in the order given', (
+    testWidgets('leads with what is not done and folds what is done', (
       tester,
     ) async {
       await _pump(tester, (
@@ -74,31 +74,57 @@ void main() {
       final messages = tester.element(find.byType(DayDueTasksSection)).messages;
       double top(Finder f) => tester.getTopLeft(f).dy;
 
-      final notDone = find.text(messages.dailyOsNextAgendaDueNotDone);
-      final done = find.text(messages.dailyOsNextAgendaDueDone);
-      expect(notDone, findsOneWidget);
-      expect(done, findsOneWidget);
-      expect(top(notDone), lessThan(top(find.text('File taxes'))));
+      // One group, its tally beside its name.
+      final header = find.text(messages.dailyOsNextAgendaDue);
+      expect(header, findsOneWidget);
+      expect(find.text(messages.dailyOsNextAgendaDoneOf(1, 3)), findsOneWidget);
+      expect(top(header), lessThan(top(find.text('File taxes'))));
       expect(
         top(find.text('File taxes')),
         lessThan(top(find.text('Water plants'))),
       );
-      expect(top(find.text('Water plants')), lessThan(top(done)));
-      expect(top(done), lessThan(top(find.text('Book flights'))));
       // Each row says its priority.
       expect(find.text(messages.taskPriorityUrgent), findsOneWidget);
       expect(find.text(messages.taskPriorityLow), findsOneWidget);
+
+      // The done task is folded into one row until it is asked for.
+      final fold = find.text(messages.dailyOsNextAgendaDoneRun(1));
+      expect(fold, findsOneWidget);
+      expect(top(find.text('Water plants')), lessThan(top(fold)));
+      expect(find.text('Book flights'), findsNothing);
+
+      await tester.tap(fold);
+      await tester.pump();
+      expect(find.text('Book flights'), findsOneWidget);
+      expect(top(fold), lessThan(top(find.text('Book flights'))));
+
+      await tester.tap(fold);
+      await tester.pump();
+      expect(find.text('Book flights'), findsNothing);
     });
 
-    testWidgets('a group with nothing in it is left out', (tester) async {
+    testWidgets('with everything done, only the fold shows', (tester) async {
       await _pump(tester, (
         notDone: const <Task>[],
         done: [_task('c', 'Book flights', done: true)],
       ));
       final messages = tester.element(find.byType(DayDueTasksSection)).messages;
 
-      expect(find.text(messages.dailyOsNextAgendaDueNotDone), findsNothing);
-      expect(find.text(messages.dailyOsNextAgendaDueDone), findsOneWidget);
+      expect(find.text(messages.dailyOsNextAgendaDoneOf(1, 1)), findsOneWidget);
+      expect(find.text(messages.dailyOsNextAgendaDoneRun(1)), findsOneWidget);
+      expect(find.text('Book flights'), findsNothing);
+    });
+
+    testWidgets('with nothing done, there is no fold', (tester) async {
+      await _pump(tester, (
+        notDone: [_task('a', 'File taxes')],
+        done: const <Task>[],
+      ));
+
+      expect(
+        find.byKey(const ValueKey('daily_os_agenda_done_fold')),
+        findsNothing,
+      );
     });
 
     testWidgets('nothing due renders nothing', (tester) async {

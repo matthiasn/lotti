@@ -8393,23 +8393,47 @@ abstract class AppLocalizations {
   /// **'of {capacity}'**
   String dailyOsNextAgendaCapacityOf(String capacity);
 
+  /// Summary beside an agenda section header: how many of its items are done.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String dailyOsNextAgendaDoneOf(int done, int total);
+
   /// Agenda summary row standing in for the day's finished items, folded together.
   ///
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 item done} other{{count} items done}}'**
   String dailyOsNextAgendaDoneRun(int count);
 
-  /// Daily OS agenda: heading over the tasks due on the shown day that are done.
+  /// Agenda section header over the tasks due on the day, done or not.
   ///
   /// In en, this message translates to:
-  /// **'Due, done'**
-  String get dailyOsNextAgendaDueDone;
+  /// **'Due'**
+  String get dailyOsNextAgendaDue;
 
-  /// Daily OS agenda: heading over the tasks due on the shown day that are not done yet.
+  /// Agenda section header over the day's one task that must happen.
   ///
   /// In en, this message translates to:
-  /// **'Due, not done'**
-  String get dailyOsNextAgendaDueNotDone;
+  /// **'The one thing'**
+  String get dailyOsNextAgendaFocus;
+
+  /// Tooltip of the button that clears the day's one thing.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear the one thing'**
+  String get dailyOsNextAgendaFocusClear;
+
+  /// Caption under the day's one thing once its task is done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get dailyOsNextAgendaFocusDone;
+
+  /// Agenda row that opens a task picker to choose the day's one task that must happen.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick the one thing for this day'**
+  String get dailyOsNextAgendaFocusPick;
 
   /// No description provided for @dailyOsNextAgendaHideDone.
   ///
@@ -8621,6 +8645,24 @@ abstract class AppLocalizations {
   /// **'{count} done'**
   String dailyOsNextBriefingDoneCaption(int count);
 
+  /// Day readout sentence: how many of the day's due tasks are done.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{{done} of 1 due task done.} other{{done} of {total} due tasks done.}}'**
+  String dailyOsNextBriefingDueTasks(int done, int total);
+
+  /// Day readout sentence naming the day's one thing.
+  ///
+  /// In en, this message translates to:
+  /// **'The one thing: {title}.'**
+  String dailyOsNextBriefingFocus(String title);
+
+  /// Day readout sentence saying the day's one thing is done.
+  ///
+  /// In en, this message translates to:
+  /// **'The one thing is done: {title}.'**
+  String dailyOsNextBriefingFocusDone(String title);
+
   /// No description provided for @dailyOsNextBriefingFree.
   ///
   /// In en, this message translates to:
@@ -8638,6 +8680,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your day is fully booked.'**
   String get dailyOsNextBriefingFullyBooked;
+
+  /// Day readout sentence: how many of the active goals are met on the day.
+  ///
+  /// In en, this message translates to:
+  /// **'{total, plural, =1{{done} of 1 goal met.} other{{done} of {total} goals met.}}'**
+  String dailyOsNextBriefingGoals(int done, int total);
 
   /// No description provided for @dailyOsNextBriefingHours.
   ///
@@ -8674,6 +8722,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Next up at {time}: {title}.'**
   String dailyOsNextBriefingNext(String time, String title);
+
+  /// Day readout sentence when the next planned block is the day's one thing, already named before it.
+  ///
+  /// In en, this message translates to:
+  /// **'Next up at {time}: the one thing.'**
+  String dailyOsNextBriefingNextFocus(String time);
 
   /// No description provided for @dailyOsNextBriefingNoPlan.
   ///

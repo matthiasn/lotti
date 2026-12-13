@@ -2109,6 +2109,7 @@
       }
     }
   },
+  "dailyOsNextAgendaDoneOf": "{done} sur {total} faits",
   "dailyOsNextAgendaDoneRun": "{count, plural, =1{1 élément terminé} other{{count} éléments terminés}}",
   "@dailyOsNextAgendaDoneRun": {
     "description": "Agenda summary row standing in for the day's finished items, folded together.",
@@ -2119,8 +2120,11 @@
       }
     }
   },
-  "dailyOsNextAgendaDueDone": "À échéance, fait",
-  "dailyOsNextAgendaDueNotDone": "À échéance, pas fait",
+  "dailyOsNextAgendaDue": "À échéance",
+  "dailyOsNextAgendaFocus": "La chose essentielle",
+  "dailyOsNextAgendaFocusClear": "Retirer la chose essentielle",
+  "dailyOsNextAgendaFocusDone": "Fait",
+  "dailyOsNextAgendaFocusPick": "Choisis la chose essentielle de ce jour",
   "dailyOsNextAgendaHideDone": "Masquer les éléments terminés",
   "dailyOsNextAgendaLeft": "{count, plural, one{{count} restant · {duration}} other{{count} restants · {duration}}}",
   "@dailyOsNextAgendaLeft": {
@@ -2197,6 +2201,9 @@
       }
     }
   },
+  "dailyOsNextBriefingDueTasks": "{total, plural, =1{{done} tâche à échéance sur 1 faite.} other{{done} tâches à échéance sur {total} faites.}}",
+  "dailyOsNextBriefingFocus": "La chose essentielle : {title}.",
+  "dailyOsNextBriefingFocusDone": "La chose essentielle est faite : {title}.",
   "dailyOsNextBriefingFree": "Il te reste {duration} de libre dans ta journée.",
   "@dailyOsNextBriefingFree": {
     "placeholders": {
@@ -2216,6 +2223,7 @@
     }
   },
   "dailyOsNextBriefingFullyBooked": "Ta journée est complète.",
+  "dailyOsNextBriefingGoals": "{total, plural, =1{{done} objectif sur 1 atteint.} other{{done} objectifs sur {total} atteints.}}",
   "dailyOsNextBriefingHours": "{count, plural, =1{1 heure} other{{count} heures}}",
   "@dailyOsNextBriefingHours": {
     "placeholders": {
@@ -2275,6 +2283,7 @@
       }
     }
   },
+  "dailyOsNextBriefingNextFocus": "Ensuite, à {time} : la chose essentielle.",
   "dailyOsNextBriefingNoPlan": "Il n'y a pas encore de plan pour cette journée. Un petit point rapide en créera un.",
   "dailyOsNextBriefingNothingLeft": "Plus rien n'est prévu pour aujourd'hui.",
   "dailyOsNextBriefingOverCaption": "{duration} de trop",

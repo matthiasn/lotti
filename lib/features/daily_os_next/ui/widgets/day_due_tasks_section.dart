@@ -3,18 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/daily_os_next/state/day_due_tasks_provider.dart';
+import 'package:lotti/features/daily_os_next/ui/widgets/day_done_fold_row.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_row_scaffold.dart';
-import 'package:lotti/features/daily_os_next/ui/widgets/day_section_header.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/live_task_metadata.dart';
-import 'package:lotti/features/design_system/components/cards/ds_rows_card.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/services/nav_service.dart' show beamToNamed;
 import 'package:material_ui/material_ui.dart';
 
-/// The tasks due on [date], from every category, as two groups on the
-/// agenda: "Due, not done" and then "Due, done", each highest priority first.
-/// On a day gone by, a task still not done says it is overdue.
+/// The tasks due on [date], from every category, as one "Due" group on the
+/// agenda: what is not done, highest priority first, then what is done,
+/// folded ([DayOpenDoneGroup]). On a day gone by, a task still not done says
+/// it is overdue.
 ///
 /// Renders nothing while the day's tasks first load and when none are due,
 /// and keeps the shown rows through a reload.
@@ -30,43 +30,16 @@ class DayDueTasksSection extends ConsumerWidget {
     if (due == null) return const SizedBox.shrink();
     final now = clock.now();
     final past = date.isBefore(DateTime(now.year, now.month, now.day));
-    final messages = context.messages;
-    final gap = context.designTokens.spacing.sectionGap;
-    final groups = [
-      (
-        key: 'not_done',
-        label: messages.dailyOsNextAgendaDueNotDone,
-        tasks: due.notDone,
-        overdue: past,
-      ),
-      (
-        key: 'done',
-        label: messages.dailyOsNextAgendaDueDone,
-        tasks: due.done,
-        overdue: false,
-      ),
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (final group in groups)
-          if (group.tasks.isNotEmpty) ...[
-            SizedBox(height: gap),
-            DaySectionHeader(
-              key: ValueKey('daily_os_agenda_due_${group.key}'),
-              label: group.label,
-            ),
-            DsRowsCard(
-              rows: [
-                for (final task in group.tasks)
-                  _DueTaskRow(
-                    key: ValueKey(task.meta.id),
-                    task: task,
-                    overdue: group.overdue,
-                  ),
-              ],
-            ),
-          ],
+    return DayOpenDoneGroup(
+      key: const ValueKey('daily_os_agenda_due'),
+      label: context.messages.dailyOsNextAgendaDue,
+      open: [
+        for (final task in due.notDone)
+          _DueTaskRow(key: ValueKey(task.meta.id), task: task, overdue: past),
+      ],
+      done: [
+        for (final task in due.done)
+          _DueTaskRow(key: ValueKey(task.meta.id), task: task, overdue: false),
       ],
     );
   }

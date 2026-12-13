@@ -19,6 +19,7 @@ import 'package:lotti/features/daily_os_next/logic/day_agent_capture_models.dart
 import 'package:lotti/features/daily_os_next/logic/day_agent_plan_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_agent_timeline_models.dart';
 import 'package:lotti/features/daily_os_next/logic/day_briefing.dart';
+import 'package:lotti/features/daily_os_next/state/day_tally_provider.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/day_briefing_companion.dart';
 import 'package:lotti/features/daily_os_next/ui/widgets/live_task_metadata.dart';
 import 'package:lotti/features/design_system/theme/sizing_tokens.dart';
@@ -217,6 +218,113 @@ void main() {
           'You have one block planned. Next up at 13:00: Draft memo.',
         ),
       );
+    });
+
+    group('with the day tally', () {
+      DayTally tally({
+        String? focus,
+        bool focusDone = false,
+        int dueDone = 0,
+        int dueTotal = 0,
+        int goalsDone = 0,
+        int goalsTotal = 0,
+      }) => (
+        focusTitle: focus,
+        focusDone: focusDone,
+        dueDone: dueDone,
+        dueTotal: dueTotal,
+        goalsDone: goalsDone,
+        goalsTotal: goalsTotal,
+      );
+      final briefing = DayBriefing.of(
+        draft: _plan([_block('Write', 13, 90)]),
+        hasPlan: true,
+        now: _day.add(const Duration(hours: 10)),
+      );
+
+      test('leads with the one thing and ends with due tasks and goals', () {
+        expect(
+          composeDayHeadline(
+            _en,
+            briefing,
+            _clock,
+            tally: tally(
+              focus: 'Ship the sardine cargo',
+              dueDone: 1,
+              dueTotal: 3,
+
+              goalsTotal: 1,
+            ),
+          ),
+          'The one thing: Ship the sardine cargo. '
+          'You have one block planned. Next up at 13:00: Write. '
+          '1 of 3 due tasks done. 0 of 1 goal met.',
+        );
+      });
+
+      test('when the next block is the one thing, names it once', () {
+        expect(
+          composeDayHeadline(
+            _en,
+            briefing,
+            _clock,
+            tally: tally(focus: 'Write'),
+          ),
+          'The one thing: Write. You have one block planned. '
+          'Next up at 13:00: the one thing.',
+        );
+      });
+
+      test('says when the one thing is done', () {
+        expect(
+          composeDayHeadline(
+            _en,
+            briefing,
+            _clock,
+            tally: tally(focus: 'Count the penguins?', focusDone: true),
+          ),
+          startsWith('The one thing is done: Count the penguins? You have'),
+        );
+      });
+
+      test('leaves out the parts the day has none of', () {
+        expect(
+          composeDayHeadline(_en, briefing, _clock, tally: tally()),
+          composeDayHeadline(_en, briefing, _clock),
+        );
+      });
+
+      test('a day without a plan still gets its tally', () {
+        expect(
+          composeDayHeadline(
+            _en,
+            DayBriefing.of(
+              draft: DraftPlan.emptyForDay(_day),
+              hasPlan: false,
+              now: _day.add(const Duration(hours: 8)),
+            ),
+            _clock,
+            tally: tally(dueDone: 2, dueTotal: 2, goalsDone: 1, goalsTotal: 2),
+          ),
+          "There's no plan for this day yet. A short check\u2011in will make "
+          'one. 2 of 2 due tasks done. 1 of 2 goals met.',
+        );
+      });
+
+      test('the spoken briefing carries the tally too', () {
+        expect(
+          composeDayBriefing(
+            _en,
+            briefing,
+            _clock,
+            tally: tally(focus: 'Ship the sardine cargo', dueTotal: 1),
+          ),
+          allOf(
+            startsWith('The one thing: Ship the sardine cargo.'),
+            contains('0 of 1 due task done.'),
+          ),
+        );
+      });
     });
 
     test('says when nothing is left today', () {

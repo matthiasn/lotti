@@ -27,6 +27,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/day_agent_identity.dart';
+import 'package:lotti/classes/evening_plan.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/database/database.dart';
@@ -43,6 +44,8 @@ import 'package:lotti/features/daily_os_next/state/daily_os_inference_providers.
 import 'package:lotti/features/daily_os_next/state/daily_os_preferences_controller.dart';
 import 'package:lotti/features/daily_os_next/state/day_activity_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_focus_provider.dart';
+import 'package:lotti/features/daily_os_next/state/day_goals_provider.dart';
 import 'package:lotti/features/daily_os_next/state/day_planner_chat_controller.dart';
 import 'package:lotti/features/daily_os_next/ui/daily_os_dock_action.dart';
 import 'package:lotti/features/daily_os_next/ui/pages/daily_os_next_root.dart';
@@ -73,6 +76,7 @@ import 'package:lotti/services/nav_service.dart';
 import 'package:lotti/themes/legacy_material_bridge.dart';
 import 'package:lotti/utils/consts.dart';
 import 'package:lotti/utils/device_region.dart';
+import 'package:lotti/widgets/day_indicators/day_mark.dart';
 import 'package:lotti/widgets/misc/contact_support_row.dart';
 import 'package:lotti/widgets/nav_bar/mobile_navigation_launcher.dart';
 import 'package:lotti/widgets/settings/settings_picker_field.dart';
@@ -872,7 +876,7 @@ String get _refineRequest => _t(
 );
 
 /// The day page states the redesign is reviewed on.
-enum _RedesignSurface { agenda, agendaNoPlan, day, activity }
+enum _RedesignSurface { agenda, agendaNoPlan, agendaGoals, day, activity }
 
 Widget _app({
   required Widget home,
@@ -1041,6 +1045,43 @@ Future<void> _pumpDayPage(
             (ref, agentId) => Stream.value(false),
           ),
           capturesForDateProvider.overrideWith((ref, date) async => const []),
+          // The day's one thing: the penguin passenger task.
+          dayFocusProvider.overrideWith(
+            (ref, date) async => switch (_manualWorld.entityById(
+              manualPenguinPassengerTaskId,
+            )) {
+              final Task task => (
+                item: EveningPlanItem(
+                  id: task.meta.id,
+                  title: task.data.title,
+                  taskId: task.meta.id,
+                ),
+                task: task,
+              ),
+              _ => null,
+            },
+          ),
+          // Two goals, one met on the day.
+          dayGoalsProvider.overrideWith(
+            (ref, date) async => (
+              open: const [
+                (
+                  agentId: 'goal-stretch',
+                  title: 'Stretch three times a week',
+                  measured: DayMarkState.none,
+                  verdict: null,
+                ),
+              ],
+              achieved: const [
+                (
+                  agentId: 'goal-journal',
+                  title: 'Journal about the colony move',
+                  measured: DayMarkState.partial,
+                  verdict: null,
+                ),
+              ],
+            ),
+          ),
           dayActivityProvider.overrideWith(
             (ref, date) async => activityEntries,
           ),
@@ -1714,6 +1755,25 @@ void main() {
               );
               expect(
                 find.byKey(const Key('daily_os_task_totals_card')),
+                findsOneWidget,
+              );
+            case _RedesignSurface.agendaGoals:
+              // Scrolled to the goals, the achieved one unfolded.
+              await _switchToAgendaView(tester);
+              final goals = find.byKey(const ValueKey('daily_os_agenda_goals'));
+              await tester.ensureVisible(goals);
+              await tester.pump(const Duration(milliseconds: 300));
+              await tester.tap(
+                find.descendant(
+                  of: goals,
+                  matching: find.byKey(
+                    const ValueKey('daily_os_agenda_done_fold'),
+                  ),
+                ),
+              );
+              await tester.pump(const Duration(milliseconds: 300));
+              expect(
+                find.text('Journal about the colony move'),
                 findsOneWidget,
               );
             case _RedesignSurface.day:

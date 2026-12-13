@@ -4969,6 +4969,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String dailyOsNextAgendaDoneOf(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
   String dailyOsNextAgendaDoneRun(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -4980,10 +4985,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get dailyOsNextAgendaDueDone => 'Due, done';
+  String get dailyOsNextAgendaDue => 'Due';
 
   @override
-  String get dailyOsNextAgendaDueNotDone => 'Due, not done';
+  String get dailyOsNextAgendaFocus => 'The one thing';
+
+  @override
+  String get dailyOsNextAgendaFocusClear => 'Clear the one thing';
+
+  @override
+  String get dailyOsNextAgendaFocusDone => 'Done';
+
+  @override
+  String get dailyOsNextAgendaFocusPick => 'Pick the one thing for this day';
 
   @override
   String get dailyOsNextAgendaHideDone => 'Hide finished items';
@@ -5108,6 +5122,27 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String dailyOsNextBriefingDueTasks(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$done of $total due tasks done.',
+      one: '$done of 1 due task done.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsNextBriefingFocus(String title) {
+    return 'The one thing: $title.';
+  }
+
+  @override
+  String dailyOsNextBriefingFocusDone(String title) {
+    return 'The one thing is done: $title.';
+  }
+
+  @override
   String dailyOsNextBriefingFree(String duration) {
     return '$duration of your day is still free.';
   }
@@ -5119,6 +5154,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get dailyOsNextBriefingFullyBooked => 'Your day is fully booked.';
+
+  @override
+  String dailyOsNextBriefingGoals(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: '$done of $total goals met.',
+      one: '$done of 1 goal met.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String dailyOsNextBriefingHours(int count) {
@@ -5160,6 +5206,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String dailyOsNextBriefingNext(String time, String title) {
     return 'Next up at $time: $title.';
+  }
+
+  @override
+  String dailyOsNextBriefingNextFocus(String time) {
+    return 'Next up at $time: the one thing.';
   }
 
   @override

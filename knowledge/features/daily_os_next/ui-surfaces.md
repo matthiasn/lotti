@@ -24,6 +24,18 @@ sources:
     resource: ../../../lib/features/daily_os_next/state/day_due_tasks_provider.dart
     title: The tasks due on a day, done or not, for the Agenda
     last_modified: 2026-12-13
+  - id: day-focus
+    resource: ../../../lib/features/daily_os_next/state/day_focus_provider.dart
+    title: The day's one thing, the must-do of its evening-plan register
+    last_modified: 2026-12-13
+  - id: day-goals
+    resource: ../../../lib/features/daily_os_next/state/day_goals_provider.dart
+    title: The active goals as they stand on one day
+    last_modified: 2026-12-13
+  - id: day-tally
+    resource: ../../../lib/features/daily_os_next/state/day_tally_provider.dart
+    title: The day's readout tally
+    last_modified: 2026-12-13
   - id: plan-view-state
     resource: ../../../lib/features/daily_os_next/state/plan_view_provider.dart
     title: Selected plan-view projection, held across day changes
@@ -530,9 +542,26 @@ keyed by item id.
 - **The time column orders the list.** Each row leads with its item's first
   block start (dropped blocks hold no time); items are sorted by it, ties keep
   plan order, and items with no block sort last behind a dash.
+- **The day's one thing leads.** `DayFocusCard`
+  ([day_focus_card.dart](../../../lib/features/daily_os_next/ui/widgets/day_focus_card.dart))
+  sits over the plan under "The one thing". `dayFocusProvider`
+  ([day_focus_provider.dart](../../../lib/features/daily_os_next/state/day_focus_provider.dart))
+  reads it as the must-do (first item) of the day's `evening_plan:<dayId>`
+  register — the type the retired evening planning wrote, already synced and
+  merged — with its task as it stands now; it reloads on the planner's id
+  (local writes announce it, synced ones carry it) and on task changes. Set,
+  the row is the task's category dot (a success check once the task is done,
+  with "Done" under it), its live title, a tap that opens it and a close
+  glyph in the chevron's slot that clears it. Unset, today and the days
+  ahead offer "Pick the one thing for this day" (the block task picker);
+  `setDayFocus` puts the task at the head of the register, keeping any
+  further evening-plan items, and clearing drops the head only. A day gone by
+  without one shows nothing. The planner chat cannot set it yet.
 - **Finished items at the head of the day fold.** Two or more leading done
-  items (`AgendaView.foldDoneFrom`) become one row — the first one's time,
-  the check, "N items done", a fold arrow — that unfolds them in place.
+  items (`AgendaView.foldDoneFrom`) become one `DayDoneFoldRow`
+  ([day_done_fold_row.dart](../../../lib/features/daily_os_next/ui/widgets/day_done_fold_row.dart))
+  — the first one's time, the check, "N items done", a fold arrow — that
+  unfolds them in place.
 - **The task's own name leads.** A linked row's name is the task's live title;
   the agenda's wording joins the outcome on one meta line only when it says
   something the name does not (when every one of its words, short ones and
@@ -550,13 +579,34 @@ keyed by item id.
   every task due on that local day, from every category and of every status
   but rejected (`JournalDb.getTasksDueOnAnyStatus`). `groupDueTasks`
   ([day_due_tasks.dart](../../../lib/features/daily_os_next/logic/day_due_tasks.dart))
-  splits them into "Due, not done" over "Due, done", each highest priority
-  first, ties by title. A row is the task's category dot, its live title, its
+  splits them into not done and done, each highest priority first, ties by
+  title; `DayOpenDoneGroup` (in `day_done_fold_row.dart`) shows them under
+  one "Due" header summed "N of M done", the open rows first and the done
+  ones folded behind a `DayDoneFoldRow` until it is tapped (the fold is the
+  group's state, kept through reloads). A row is the task's category dot, its live title, its
   priority under it — with "Overdue" in error ink on a day gone by while it is
   still not done — and a chevron that opens it. The time column stays empty:
   a due date has no time of day. A future day shows what falls due on it. The
   provider reloads on any task change or private flip and keeps the shown
   rows meanwhile; with nothing due, the section is absent.
+- **The goals follow.** `DayGoalsSection`
+  ([day_goals_section.dart](../../../lib/features/daily_os_next/ui/widgets/day_goals_section.dart))
+  reads `dayGoalsProvider(day)`
+  ([day_goals_provider.dart](../../../lib/features/daily_os_next/state/day_goals_provider.dart)):
+  every active Goals-feature goal (lockdown hides those outside the locked
+  categories), titled by its spec. A day up to today takes the goal's
+  measured state from `goalAgentProgressViewForSpanProvider`, its span
+  stretched to reach the day (at least seven), and the verdict recorded for
+  it (`latestRatingsByDay`, keyed by UTC day); a day ahead has neither.
+  `dayGoalAchieved`
+  ([day_goals.dart](../../../lib/features/daily_os_next/logic/day_goals.dart))
+  counts a "met" verdict, or without one a full or partial day — partial
+  means the routine was kept while a window target is still building, so the
+  day's part is done. The same `DayOpenDoneGroup` shows them under "Goals":
+  open first, achieved folded, each by title. A row is the Goals tab's focus
+  glyph, the title, the verdict or "done · target not met yet" under it, and
+  a chevron to the goal's page. A habit completion invalidates the progress
+  views, which do not watch it themselves.
 - **Then where the time went, per task.** `DayTaskTotalsCard`
   ([day_task_totals_card.dart](../../../lib/features/daily_os_next/ui/widgets/day_task_totals_card.dart))
   sums the day's recorded sessions per task (`recordedTaskTotalsFor`), most
@@ -697,7 +747,12 @@ outline — inset as the rows below it are.
 - **One sentence, shared with her voice.** `composeDayHeadline` — the block
   count and what is next, named by its task's live title as its agenda row
   is — is how the spoken `composeDayBriefing` begins, so the strip and the
-  companion never disagree. A tap after another block has become next reads
+  companion never disagree. Both take the day's `DayTally`
+  ([day_tally_provider.dart](../../../lib/features/daily_os_next/state/day_tally_provider.dart)),
+  built from the same three providers the agenda shows: the sentence leads
+  with the one thing (or that it is done), says "the one thing" when the next
+  block is it rather than naming it twice, and ends with the due tasks done
+  and the goals met, each left out when the day has none. A tap after another block has become next reads
   that block's live title then (`readLiveTaskTitle`), rather than the one
   watched at the last build. The strip sets a timer for the next block's start
   and rewrites itself then. Without a plan the sentence is her invitation to

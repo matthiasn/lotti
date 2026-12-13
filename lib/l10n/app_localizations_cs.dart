@@ -5057,6 +5057,11 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String dailyOsNextAgendaDoneOf(int done, int total) {
+    return '$done z $total hotovo';
+  }
+
+  @override
   String dailyOsNextAgendaDoneRun(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -5069,10 +5074,19 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get dailyOsNextAgendaDueDone => 'K termínu, hotové';
+  String get dailyOsNextAgendaDue => 'Splatné';
 
   @override
-  String get dailyOsNextAgendaDueNotDone => 'K termínu, nehotové';
+  String get dailyOsNextAgendaFocus => 'Ta jedna věc';
+
+  @override
+  String get dailyOsNextAgendaFocusClear => 'Odebrat tu jednu věc';
+
+  @override
+  String get dailyOsNextAgendaFocusDone => 'Hotovo';
+
+  @override
+  String get dailyOsNextAgendaFocusPick => 'Vyber tu jednu věc pro tento den';
 
   @override
   String get dailyOsNextAgendaHideDone => 'Skrýt hotové položky';
@@ -5205,6 +5219,27 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
+  String dailyOsNextBriefingDueTasks(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'Hotovo $done z $total splatných úkolů.',
+      one: 'Hotovo $done z 1 splatného úkolu.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String dailyOsNextBriefingFocus(String title) {
+    return 'Ta jedna věc: $title.';
+  }
+
+  @override
+  String dailyOsNextBriefingFocusDone(String title) {
+    return 'Ta jedna věc je hotová: $title.';
+  }
+
+  @override
   String dailyOsNextBriefingFree(String duration) {
     return 'Ve tvém dni zbývá ještě $duration volného času.';
   }
@@ -5216,6 +5251,17 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get dailyOsNextBriefingFullyBooked => 'Tvůj den je plně obsazený.';
+
+  @override
+  String dailyOsNextBriefingGoals(int done, int total) {
+    String _temp0 = intl.Intl.pluralLogic(
+      total,
+      locale: localeName,
+      other: 'Splněno $done z $total cílů.',
+      one: 'Splněno $done z 1 cíle.',
+    );
+    return '$_temp0';
+  }
 
   @override
   String dailyOsNextBriefingHours(int count) {
@@ -5266,6 +5312,11 @@ class AppLocalizationsCs extends AppLocalizations {
   @override
   String dailyOsNextBriefingNext(String time, String title) {
     return 'Další v $time: $title.';
+  }
+
+  @override
+  String dailyOsNextBriefingNextFocus(String time) {
+    return 'Další v $time: ta jedna věc.';
   }
 
   @override

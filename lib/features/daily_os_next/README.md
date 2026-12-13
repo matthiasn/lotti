@@ -37,12 +37,19 @@ via the rail's calendar button and resized by its edge; both survive restarts.
   and a strip of the week's seven days under it picks another day; a swipe
   pages a week. Under them, on every tab, one sentence says what the day holds
   and what is next, over a thin line showing how full it is by category.
-- **Shows what each day had due.** The Agenda lists every task due on the
-  shown day, from every category — not done first, then done, each by
-  priority. On a day gone by the ones still open say they are overdue; a day
-  ahead shows what falls due on it. Under them, the day's recorded time adds
-  up per task, each row opening its task; Activity keeps the session-by-session
-  list.
+- **Leads with the day's one thing.** The Agenda opens with the one task
+  that must happen that day, picked from the tasks and stored as the must-do
+  of the day's `evening_plan:<dayId>` register; it shows a check once done.
+- **Shows what each day had due, and its goals.** The Agenda lists every task
+  due on the shown day, from every category, by priority — the done ones
+  folded into one row. On a day gone by the ones still open say they are
+  overdue; a day ahead shows what falls due on it. The active goals follow as
+  they stand on that day, those whose part is done folded the same way. Then
+  the day's recorded time adds up per task, each row opening its task;
+  Activity keeps the session-by-session list.
+- **Reads the day out.** The sentence over every tab, and the briefing the
+  companion speaks, name the one thing and count the due tasks done and the
+  goals met, for any day.
 - **Briefs the day aloud.** With the companion on, she sits in the Day header;
   tap her and she says how many blocks are planned, what is next, the longest
   block and the time still free — from the plan alone, with the on-device
