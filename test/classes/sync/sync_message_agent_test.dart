@@ -14,169 +14,138 @@ import 'sync_message_test_helpers.dart';
 
 void main() {
   group('SyncAgentLink serialization', () {
-    final testDate = DateTime(2024, 3, 15);
-    const testVectorClock = VectorClock({'host-a': 1, 'host-b': 2});
+    final created = DateTime.utc(2024, 3, 15, 8);
+    final updated = DateTime.utc(2024, 3, 16, 10, 15);
+    const clock = VectorClock({'host-a': 0, 'host-b': 2});
 
-    test('round-trips basic link', () {
-      final link = AgentLink.basic(
-        id: 'link-1',
-        fromId: 'agent-1',
-        toId: 'state-1',
-        createdAt: testDate,
-        updatedAt: testDate,
-        vectorClock: testVectorClock,
-      );
+    for (final (kind, create) in [
+      ('basic', AgentLink.basic),
+      ('agentState', AgentLink.agentState),
+      ('messagePrev', AgentLink.messagePrev),
+      ('messagePayload', AgentLink.messagePayload),
+      ('toolEffect', AgentLink.toolEffect),
+      ('agentTask', AgentLink.agentTask),
+      ('captureToParsedItem', AgentLink.captureToParsedItem),
+      ('parsedItemToTask', AgentLink.parsedItemToTask),
+      ('captureToPlan', AgentLink.captureToPlan),
+      ('attentionRequestEvidence', AgentLink.attentionRequestEvidence),
+      ('attentionAwardRequest', AgentLink.attentionAwardRequest),
+      ('attentionAwardPlan', AgentLink.attentionAwardPlan),
+      ('templateAssignment', AgentLink.templateAssignment),
+      ('improverTarget', AgentLink.improverTarget),
+      ('agentProject', AgentLink.agentProject),
+      ('agentEvent', AgentLink.agentEvent),
+      ('agentGoal', AgentLink.agentGoal),
+      ('agentDay', AgentLink.agentDay),
+      ('agentRelationship', AgentLink.agentRelationship),
+      ('goalFollows', AgentLink.goalFollows),
+      ('soulAssignment', AgentLink.soulAssignment),
+    ]) {
+      test('$kind keeps its wire tag, direction, clock and deletion', () {
+        final link = create(
+          id: 'link-1',
+          fromId: 'source',
+          toId: 'target',
+          createdAt: created,
+          updatedAt: updated,
+          vectorClock: clock,
+          deletedAt: updated,
+        );
+        final message = SyncMessage.agentLink(
+          agentLink: link,
+          status: SyncEntryStatus.update,
+        );
+        // A renamed tag can still round-trip locally but older peers would
+        // decode an unrecognised variant as a basic link.
+        expect(link.toJson()['runtimeType'], kind);
+        expect(
+          hRoundTripAgentLink(message, expectStatus: SyncEntryStatus.update),
+          link,
+        );
+      });
+    }
 
-      final msg = SyncMessage.agentLink(
-        agentLink: link,
-        status: SyncEntryStatus.update,
-      );
-
-      final decodedLink = hRoundTripAgentLink(
-        msg,
-        expectStatus: SyncEntryStatus.update,
-      );
-      expect(decodedLink, isA<BasicAgentLink>());
-      expect(decodedLink.id, 'link-1');
-      expect(decodedLink.fromId, 'agent-1');
-      expect(decodedLink.toId, 'state-1');
-      expect(decodedLink.vectorClock?.vclock, testVectorClock.vclock);
-    });
-
-    test('round-trips agentState link', () {
-      final link = AgentLink.agentState(
-        id: 'link-2',
-        fromId: 'agent-1',
-        toId: 'state-1',
-        createdAt: testDate,
-        updatedAt: testDate,
-        vectorClock: testVectorClock,
-      );
-
-      final msg = SyncMessage.agentLink(
-        agentLink: link,
-        status: SyncEntryStatus.update,
-      );
-
-      final decodedLink = hRoundTripAgentLink(
-        msg,
-        expectStatus: SyncEntryStatus.update,
-      );
-      expect(decodedLink, isA<AgentStateLink>());
-    });
-
-    test('round-trips messagePrev link', () {
-      final link = AgentLink.messagePrev(
-        id: 'link-3',
-        fromId: 'msg-2',
-        toId: 'msg-1',
-        createdAt: testDate,
-        updatedAt: testDate,
-        vectorClock: testVectorClock,
-      );
-
-      final msg = SyncMessage.agentLink(
-        agentLink: link,
-        status: SyncEntryStatus.update,
-      );
-
-      final decodedLink = hRoundTripAgentLink(
-        msg,
-        expectStatus: SyncEntryStatus.update,
-      );
-      expect(decodedLink, isA<MessagePrevLink>());
-    });
-
-    test('round-trips messagePayload link', () {
+    test('a payload reference keeps its source and original chronology', () {
       final link = AgentLink.messagePayload(
-        id: 'link-4',
-        fromId: 'msg-1',
-        toId: 'payload-1',
-        createdAt: testDate,
-        updatedAt: testDate,
-        vectorClock: testVectorClock,
+        id: 'reference',
+        fromId: 'message',
+        toId: 'digest',
+        contentEntryId: 'journal-entry',
+        sourceCreatedAt: DateTime.utc(2024, 1, 15),
+        createdAt: created,
+        updatedAt: updated,
+        vectorClock: clock,
       );
-
-      final msg = SyncMessage.agentLink(
+      final message = SyncMessage.agentLink(
         agentLink: link,
-        status: SyncEntryStatus.update,
+        status: SyncEntryStatus.initial,
       );
-
-      final decodedLink = hRoundTripAgentLink(
-        msg,
-        expectStatus: SyncEntryStatus.update,
+      expect(
+        hRoundTripAgentLink(message, expectStatus: SyncEntryStatus.initial),
+        link,
       );
-      expect(decodedLink, isA<MessagePayloadLink>());
     });
 
-    test('round-trips toolEffect link', () {
-      final link = AgentLink.toolEffect(
-        id: 'link-5',
-        fromId: 'msg-1',
-        toId: 'entry-1',
-        createdAt: testDate,
-        updatedAt: testDate,
-        vectorClock: testVectorClock,
+    test('legacy inline links decode without attachment or clock fields', () {
+      final decoded = SyncMessage.fromJson({
+        'runtimeType': 'agentLink',
+        'status': 'update',
+        'agentLink': {
+          'runtimeType': 'basic',
+          'id': 'link-1',
+          'fromId': 'agent-1',
+          'toId': 'state-1',
+          'createdAt': '2024-03-15T08:00:00.000Z',
+          'updatedAt': '2024-03-16T10:15:00.000Z',
+        },
+      });
+      expect(hRoundTripSyncMessage(decoded), decoded);
+      expect(
+        decoded,
+        SyncMessage.agentLink(
+          status: SyncEntryStatus.update,
+          agentLink: AgentLink.basic(
+            id: 'link-1',
+            fromId: 'agent-1',
+            toId: 'state-1',
+            createdAt: created,
+            updatedAt: updated,
+            vectorClock: null,
+          ),
+        ),
       );
-
-      final msg = SyncMessage.agentLink(
-        agentLink: link,
-        status: SyncEntryStatus.update,
-      );
-
-      final decodedLink = hRoundTripAgentLink(
-        msg,
-        expectStatus: SyncEntryStatus.update,
-      );
-      expect(decodedLink, isA<ToolEffectLink>());
-    });
-
-    test('round-trips agentTask link', () {
-      final link = AgentLink.agentTask(
-        id: 'link-6',
-        fromId: 'agent-1',
-        toId: 'task-1',
-        createdAt: testDate,
-        updatedAt: testDate,
-        vectorClock: testVectorClock,
-      );
-
-      final msg = SyncMessage.agentLink(
-        agentLink: link,
-        status: SyncEntryStatus.update,
-      );
-
-      final decodedLink = hRoundTripAgentLink(
-        msg,
-        expectStatus: SyncEntryStatus.update,
-      );
-      expect(decodedLink, isA<AgentTaskLink>());
-    });
-
-    test('round-trips with null vectorClock', () {
-      final link = AgentLink.basic(
-        id: 'link-1',
-        fromId: 'agent-1',
-        toId: 'state-1',
-        createdAt: testDate,
-        updatedAt: testDate,
-        vectorClock: null,
-      );
-
-      final msg = SyncMessage.agentLink(
-        agentLink: link,
-        status: SyncEntryStatus.update,
-      );
-
-      final decodedLink = hRoundTripAgentLink(
-        msg,
-        expectStatus: SyncEntryStatus.update,
-      );
-      expect(decodedLink.vectorClock, isNull);
     });
   });
 
-  group('SyncAgentEntity descriptor-only (jsonPath)', () {
+  test('legacy descriptors without an event ID retain their path', () {
+    for (final (kind, path, expected) in const [
+      (
+        'agentEntity',
+        '/agent_entities/a.json',
+        SyncMessage.agentEntity(
+          status: SyncEntryStatus.update,
+          jsonPath: '/agent_entities/a.json',
+        ),
+      ),
+      (
+        'agentLink',
+        '/agent_links/b.json',
+        SyncMessage.agentLink(
+          status: SyncEntryStatus.update,
+          jsonPath: '/agent_links/b.json',
+        ),
+      ),
+    ]) {
+      final decoded = SyncMessage.fromJson({
+        'runtimeType': kind,
+        'status': 'update',
+        'jsonPath': path,
+      });
+      expect(decoded, expected);
+    }
+  });
+
+  group('SyncAgentEntity serialization', () {
     test('materializes an inline entity as nested JSON', () {
       final entity = AgentDomainEntity.agent(
         id: 'agent-1',
@@ -206,23 +175,22 @@ void main() {
       );
     });
 
-    test('round-trips descriptor-only message with jsonPath', () {
-      const msg = SyncMessage.agentEntity(
-        status: SyncEntryStatus.update,
-        jsonPath: '/agent_entities/agent-1.json',
-      );
-
-      final encoded = jsonEncode(msg.toJson());
-      final decoded = SyncMessage.fromJson(
-        jsonDecode(encoded) as Map<String, dynamic>,
-      );
-
-      expect(decoded, isA<SyncAgentEntity>());
-      final decodedMsg = decoded as SyncAgentEntity;
-      expect(decodedMsg.agentEntity, isNull);
-      expect(decodedMsg.jsonPath, '/agent_entities/agent-1.json');
-      expect(decodedMsg.status, SyncEntryStatus.update);
-    });
+    test(
+      'entity descriptors keep the exact attachment and covered versions',
+      () {
+        const message = SyncMessage.agentEntity(
+          status: SyncEntryStatus.update,
+          jsonPath: '/agent_entities/agent-1.json',
+          attachmentEventId: r'$entity-version',
+          originatingHostId: 'host-a',
+          coveredVectorClocks: [
+            VectorClock({'host-a': 3}),
+            VectorClock({'host-a': 4, 'host-b': 0}),
+          ],
+        );
+        expect(hRoundTripSyncMessage(message), message);
+      },
+    );
 
     test('backward compat: inline entity with null jsonPath', () {
       final entity = AgentDomainEntity.agent(
@@ -245,60 +213,22 @@ void main() {
         status: SyncEntryStatus.update,
       );
 
-      final encoded = jsonEncode(msg.toJson());
-      final decoded = SyncMessage.fromJson(
-        jsonDecode(encoded) as Map<String, dynamic>,
-      );
-
-      final decodedMsg = decoded as SyncAgentEntity;
-      expect(decodedMsg.agentEntity, isNotNull);
-      expect(decodedMsg.jsonPath, isNull);
+      expect(hRoundTripSyncMessage(msg), msg);
     });
   });
 
-  group('SyncAgentLink descriptor-only (jsonPath)', () {
-    test('round-trips descriptor-only message with jsonPath', () {
-      const msg = SyncMessage.agentLink(
-        status: SyncEntryStatus.update,
-        jsonPath: '/agent_links/link-1.json',
-      );
-
-      final encoded = jsonEncode(msg.toJson());
-      final decoded = SyncMessage.fromJson(
-        jsonDecode(encoded) as Map<String, dynamic>,
-      );
-
-      expect(decoded, isA<SyncAgentLink>());
-      final decodedMsg = decoded as SyncAgentLink;
-      expect(decodedMsg.agentLink, isNull);
-      expect(decodedMsg.jsonPath, '/agent_links/link-1.json');
-      expect(decodedMsg.status, SyncEntryStatus.update);
-    });
-
-    test('backward compat: inline link with null jsonPath', () {
-      final link = AgentLink.basic(
-        id: 'link-1',
-        fromId: 'agent-1',
-        toId: 'state-1',
-        createdAt: DateTime(2024, 3, 15),
-        updatedAt: DateTime(2024, 3, 15),
-        vectorClock: null,
-      );
-
-      final msg = SyncMessage.agentLink(
-        agentLink: link,
-        status: SyncEntryStatus.update,
-      );
-
-      final encoded = jsonEncode(msg.toJson());
-      final decoded = SyncMessage.fromJson(
-        jsonDecode(encoded) as Map<String, dynamic>,
-      );
-
-      final decodedMsg = decoded as SyncAgentLink;
-      expect(decodedMsg.agentLink, isNotNull);
-      expect(decodedMsg.jsonPath, isNull);
-    });
+  test('link descriptors keep the exact attachment and covered versions', () {
+    const message = SyncMessage.agentLink(
+      status: SyncEntryStatus.update,
+      jsonPath: '/agent_links/link-1.json',
+      attachmentEventId: r'$link-version',
+      originatingHostId: 'host-b',
+      coveredVectorClocks: [
+        VectorClock({'host-b': 1}),
+        VectorClock({'host-b': 2, 'host-a': 7}),
+      ],
+    );
+    expect(hRoundTripSyncMessage(message), message);
   });
 
   group('SyncAgentBundle serialization', () {
@@ -341,18 +271,7 @@ void main() {
         ],
       );
 
-      final encoded = jsonEncode(msg.toJson());
-      final decoded = SyncMessage.fromJson(
-        jsonDecode(encoded) as Map<String, dynamic>,
-      );
-
-      expect(decoded, isA<SyncAgentBundle>());
-      final bundle = decoded as SyncAgentBundle;
-      expect(bundle.agentId, 'agent-1');
-      expect(bundle.wakeRunKey, 'run-1');
-      expect(bundle.originatingHostId, 'host-a');
-      expect(bundle.entities.single.agentEntity, entity);
-      expect(bundle.links.single.agentLink, link);
+      expect(hRoundTripSyncMessage(msg), msg);
     });
 
     test('round-trips descriptor-only bundle with jsonPath', () {
@@ -360,18 +279,11 @@ void main() {
         agentId: 'agent-1',
         wakeRunKey: 'run-1',
         jsonPath: '/agent_bundles/run-1.json',
+        originatingHostId: 'host-a',
+        attachmentEventId: r'$bundle-version',
       );
 
-      final encoded = jsonEncode(msg.toJson());
-      final decoded = SyncMessage.fromJson(
-        jsonDecode(encoded) as Map<String, dynamic>,
-      );
-
-      expect(decoded, isA<SyncAgentBundle>());
-      final bundle = decoded as SyncAgentBundle;
-      expect(bundle.entities, isEmpty);
-      expect(bundle.links, isEmpty);
-      expect(bundle.jsonPath, '/agent_bundles/run-1.json');
+      expect(hRoundTripSyncMessage(msg), msg);
     });
   });
 
