@@ -133,9 +133,8 @@ VectorClockService buildVectorClockService() => VectorClockService(
       getIt.isRegistered<DomainLogger>() ? getIt<DomainLogger>() : null,
 );
 
-/// The [Maintenance] wired from the locator. The search index is resolved on
-/// use because rebuilding it registers a fresh one, and the integrity check
-/// covers whichever databases this build registered.
+/// Maintenance owns this profile's current index across rebuilds. The
+/// integrity check covers whichever databases this build registered.
 Maintenance buildMaintenance() {
   MaintainedStore? store<T extends GeneratedDatabase>(String name) =>
       getIt.isRegistered<T>() ? (name: name, database: getIt<T>()) : null;
@@ -144,7 +143,7 @@ Maintenance buildMaintenance() {
     domainLogger: getIt<DomainLogger>(),
     editorDb: getIt.get<EditorDb>,
     syncDatabase: getIt.get<SyncDatabase>,
-    fts5Db: getIt.get<Fts5Db>,
+    fts5Db: getIt.isRegistered<Fts5Db>() ? getIt<Fts5Db>() : null,
     replaceFts5Db: () {
       getIt
         ..unregister<Fts5Db>()

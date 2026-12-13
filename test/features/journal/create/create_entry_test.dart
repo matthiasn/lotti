@@ -98,7 +98,7 @@ void main() {
             projectRepositoryProvider.overrideWithValue(
               MockProjectRepository(),
             ),
-            fts5DbProvider.overrideWithValue(index),
+            fts5DbProvider.overrideWithValue(() => index),
             domainLoggerProvider.overrideWithValue(MockDomainLogger()),
           ],
         );
@@ -232,6 +232,22 @@ void main() {
       await journalDb.close();
       await settingsDb.close();
     });
+
+    test(
+      'an existing creator indexes into the rebuilt search database',
+      () async {
+        final replacement = MockFts5Db();
+        stubFts5Db(replacement);
+        await getIt.unregister<Fts5Db>();
+        getIt.registerSingleton<Fts5Db>(replacement);
+
+        final task = await creator.createTask(title: 'After rebuild');
+
+        expect(task, isNotNull);
+        verify(() => replacement.indexEntities([task!])).called(1);
+        verifyNever(() => mockFts5Db.indexEntities(any()));
+      },
+    );
 
     test('createTextEntry creates and stores a text entry', () async {
       // Create text entry without linkedId

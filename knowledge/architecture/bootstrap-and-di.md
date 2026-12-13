@@ -15,7 +15,7 @@ sources:
   - id: app-bootstrap
     resource: ../../lib/app_bootstrap.dart
     title: Per-generation service registration
-    last_modified: 2026-09-05
+    last_modified: 2026-12-13
   - id: main
     resource: ../../lib/main.dart
     title: main() entry point
@@ -27,7 +27,7 @@ sources:
   - id: get-it-helpers
     resource: ../../lib/get_it_helpers.dart
     title: Late and optional service registration
-    last_modified: 2026-06-13
+    last_modified: 2026-12-13
   - id: getit-guard
     resource: ../../tool/di/getit_guard.dart
     title: Ratchet keeping getIt in the composition root
@@ -107,8 +107,8 @@ ProviderScope(
 ## Task creation across a profile switch
 
 `taskCreatorProvider` builds a `TaskCreator` for the current scope. It watches
-the journal database, persistence, category cache, project repository, optional
-full-text index and logger. The menu, journal, project, relationship and task
+the journal database, persistence, category cache, project repository,
+[search index resolver](../features/search/full-text-index.md#rebuild) and logger. The menu, journal, project, relationship and task
 actions obtain the creator before writing. A pending creation therefore keeps
 the same collaborators through project linking, cleanup and title indexing.
 The profile owns their disposal. A guest without an index skips indexing.

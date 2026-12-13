@@ -30,8 +30,8 @@ final _generated = Expando<bool>('getItServiceOverride');
 /// and an unregistered service fails the same way a getIt lookup did.
 List<Override> getItServiceOverrides() => [
   for (final override in <Override>[
-    fts5DbProvider.overrideWith(
-      (ref) => getIt.isRegistered<Fts5Db>() ? getIt<Fts5Db>() : null,
+    fts5DbProvider.overrideWithValue(
+      () => getIt.isRegistered<Fts5Db>() ? getIt<Fts5Db>() : null,
     ),
     journalDbProvider.overrideWith((ref) => _fromGetIt<JournalDb>()),
     onDeviceEmbeddingRepositoryProvider.overrideWith(

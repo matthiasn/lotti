@@ -95,7 +95,7 @@ class _ThrowingMaintenance extends Maintenance {
         domainLogger: getIt<DomainLogger>(),
         editorDb: getIt.get<EditorDb>,
         syncDatabase: getIt.get<SyncDatabase>,
-        fts5Db: getIt.get<Fts5Db>,
+        fts5Db: getIt<Fts5Db>(),
         replaceFts5Db: () {
           getIt
             ..unregister<Fts5Db>()
@@ -247,7 +247,7 @@ void main() {
           domainLogger: getIt<DomainLogger>(),
           editorDb: () => editorDb,
           syncDatabase: getIt.get<SyncDatabase>,
-          fts5Db: getIt.get<Fts5Db>,
+          fts5Db: getIt<Fts5Db>(),
           replaceFts5Db: getIt.get<Fts5Db>,
           integrityStores: () => const [],
         );
@@ -550,7 +550,13 @@ void main() {
         expect(ftsFile.existsSync(), isTrue);
 
         final progress = <double>[];
-        await maintenance.recreateFts5(onProgress: progress.add);
+        final readIndex = maintenance.currentFts5Db;
+        expect(readIndex(), same(initialFts5));
+        final rebuilding = maintenance.recreateFts5(onProgress: progress.add);
+        expect(readIndex(), isNull);
+        await expectLater(maintenance.recreateFts5(), throwsStateError);
+        await rebuilding;
+        expect(readIndex(), same(getIt<Fts5Db>()));
 
         final newFtsDb = getIt<Fts5Db>();
         expect(newFtsDb, isNot(same(initialFts5)));

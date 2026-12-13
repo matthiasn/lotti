@@ -166,7 +166,7 @@ void main() {
         domainLoggerProvider.overrideWithValue(MockDomainLogger()),
         persistenceLogicProvider.overrideWithValue(persistence),
         projectRepositoryProvider.overrideWithValue(MockProjectRepository()),
-        fts5DbProvider.overrideWithValue(null),
+        fts5DbProvider.overrideWithValue(() => null),
         entitiesCacheServiceProvider.overrideWithValue(cache),
         relationshipRepositoryProvider.overrideWithValue(relationships),
         personTimelineRepositoryProvider.overrideWithValue(timeline),

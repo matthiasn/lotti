@@ -7295,7 +7295,7 @@ void main() {
           navService: mockNavService,
           userActivityService: userActivityService,
         ),
-        extraOverrides: [fts5DbProvider.overrideWithValue(fts)],
+        extraOverrides: [fts5DbProvider.overrideWithValue(() => fts)],
       );
       final commandContext = tester.element(find.byType(ZoomWrapper));
       unawaited(

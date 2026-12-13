@@ -220,7 +220,7 @@ class _MyBeamerAppState extends ConsumerState<MyBeamerApp> {
             modalContext,
             invocation.snapshot,
             jumpSearch: paletteJumpSearch(
-              fts5Db: () => ref.read(fts5DbProvider),
+              fts5Db: ref.read(fts5DbProvider),
               journalDb: ref.read(journalDbProvider),
               categoryIds: () {
                 final lockdown = ref.read(lockdownControllerProvider);

@@ -12,7 +12,6 @@ import 'package:lotti/beamer/journal_detail_slots_wiring.dart';
 import 'package:lotti/classes/agents/agent_constants.dart';
 import 'package:lotti/database/agents/agent_database.dart';
 import 'package:lotti/database/database.dart';
-import 'package:lotti/database/fts5_db.dart';
 import 'package:lotti/database/history_db.dart';
 import 'package:lotti/database/maintenance.dart';
 import 'package:lotti/database/settings_db.dart';
@@ -300,6 +299,7 @@ Future<ProfileContext> bootstrapProfileServices(
 /// The feature wiring every profile shares comes from
 /// [appFeatureWiringOverrides].
 List<Override> buildProviderOverrides(ProfileContext context) {
+  final maintenance = getIt<Maintenance>();
   return [
     profileContextProvider.overrideWithValue(context),
     if (getIt.isRegistered<AiAttributionService>() &&
@@ -319,12 +319,9 @@ List<Override> buildProviderOverrides(ProfileContext context) {
       agentSyncAttachmentProvider.overrideWithValue(
         SyncEventProcessorAgentAttachment(getIt<SyncEventProcessor>()),
       ),
-    maintenanceProvider.overrideWithValue(getIt<Maintenance>()),
+    maintenanceProvider.overrideWithValue(maintenance),
     journalDbProvider.overrideWithValue(getIt<JournalDb>()),
-    // A guest profile registers no full-text index.
-    fts5DbProvider.overrideWithValue(
-      getIt.isRegistered<Fts5Db>() ? getIt<Fts5Db>() : null,
-    ),
+    fts5DbProvider.overrideWithValue(maintenance.currentFts5Db),
     // Absent when the embedding store failed to open.
     onDeviceEmbeddingRepositoryProvider.overrideWithValue(
       getIt.isRegistered<OnDeviceEmbeddingRepository>()

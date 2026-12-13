@@ -31,6 +31,7 @@ import 'package:lotti/l10n/app_localizations.dart';
 import 'package:lotti/logic/image_analysis_trigger.dart';
 import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/checklist_repository.dart';
+import 'package:lotti/logic/repositories/project_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/task_focus_controller.dart';
 import 'package:lotti/services/db_notification.dart';
@@ -1354,6 +1355,9 @@ void main() {
                 categoryId: 'test-category',
               ),
               overrides: [
+                projectRepositoryProvider.overrideWithValue(
+                  MockProjectRepository(),
+                ),
                 journalDbProvider.overrideWithValue(mockDb),
                 taskAgentServiceProvider.overrideWithValue(
                   MockTaskAgentService(),
@@ -1419,6 +1423,13 @@ void main() {
             navPath = invocation.positionalArguments[0] as String;
           });
 
+          final projects = MockProjectRepository();
+          when(
+            () => projects.inheritProjectFromTask(
+              sourceTaskId: any(named: 'sourceTaskId'),
+              newTaskId: any(named: 'newTaskId'),
+            ),
+          ).thenAnswer((_) async => false);
           await tester.pumpWidget(
             makeTestableWidgetWithScaffold(
               const CreateTaskItem(
@@ -1426,6 +1437,7 @@ void main() {
                 categoryId: 'test-category',
               ),
               overrides: [
+                projectRepositoryProvider.overrideWithValue(projects),
                 journalDbProvider.overrideWithValue(mockDb),
                 taskAgentServiceProvider.overrideWithValue(
                   MockTaskAgentService(),
@@ -1473,6 +1485,9 @@ void main() {
                 categoryId: 'test-category',
               ),
               overrides: [
+                projectRepositoryProvider.overrideWithValue(
+                  MockProjectRepository(),
+                ),
                 journalDbProvider.overrideWithValue(mockDb),
               ],
             ),
@@ -2031,6 +2046,9 @@ void main() {
           makeTestableWidgetWithScaffold(
             const CreateTaskItem(null, categoryId: 'cat-id'),
             overrides: [
+              projectRepositoryProvider.overrideWithValue(
+                MockProjectRepository(),
+              ),
               journalDbProvider.overrideWithValue(mockDb),
               taskAgentServiceProvider.overrideWithValue(
                 MockTaskAgentService(),

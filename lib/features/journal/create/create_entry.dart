@@ -84,7 +84,7 @@ class TaskCreator {
   final PersistenceLogic _persistenceLogic;
   final EntitiesCacheService? _cache;
   final ProjectRepository _projectRepository;
-  final Fts5Db? _index;
+  final Fts5Db? Function() _index;
   final DomainLogger _domainLogger;
 
   /// Creates a task with the supplied title and inherited context.
@@ -246,7 +246,7 @@ class TaskCreator {
     // "does not exist" and offers to create it again.
     if (task != null && title.isNotEmpty) {
       try {
-        await _index?.indexEntities([task]);
+        await _index()?.indexEntities([task]);
       } catch (error, stackTrace) {
         _domainLogger.error(
           LogDomain.persistence,

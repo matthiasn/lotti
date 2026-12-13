@@ -35,6 +35,7 @@ import 'package:lotti/features/speech/state/recorder_controller.dart';
 import 'package:lotti/features/speech/ui/widgets/recording/glass_record_button.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/persistence_logic.dart';
+import 'package:lotti/logic/repositories/project_repository.dart';
 import 'package:lotti/services/editor_state_service.dart';
 import 'package:lotti/services/entities_cache_service.dart';
 import 'package:lotti/services/nav_service.dart';
@@ -912,10 +913,18 @@ void main() {
           beamToNamedOverride = beamed.add;
           final taskAgentService = MockTaskAgentService();
 
+          final projects = MockProjectRepository();
+          when(
+            () => projects.inheritProjectFromTask(
+              sourceTaskId: any(named: 'sourceTaskId'),
+              newTaskId: any(named: 'newTaskId'),
+            ),
+          ).thenAnswer((_) async => false);
           await pumpResolved(
             tester,
             linked: const [],
             extraOverrides: [
+              projectRepositoryProvider.overrideWithValue(projects),
               taskAgentServiceProvider.overrideWithValue(taskAgentService),
             ],
           );

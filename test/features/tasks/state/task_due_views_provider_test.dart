@@ -65,7 +65,7 @@ void main() {
   }) async {
     final container = ProviderContainer(
       overrides: withServiceOverrides([
-        if (fts != null) fts5DbProvider.overrideWithValue(fts),
+        if (fts != null) fts5DbProvider.overrideWithValue(() => fts),
         journalPageControllerProvider(
           true,
         ).overrideWith(() => FakeJournalPageController(pageState)),

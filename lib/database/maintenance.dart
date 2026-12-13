@@ -41,11 +41,16 @@ class Maintenance {
   final DomainLogger _logger;
   final EditorDb Function() _editorDb;
   final SyncDatabase Function() _syncDatabase;
-  final Fts5Db Function() _fts5Db;
+  Fts5Db? _fts5Db;
+
   final Fts5Db Function() _replaceFts5Db;
   final List<MaintainedStore> Function() _integrityStores;
   final AgentDatabase? Function() _agentDatabase;
   final EditorStateService? Function() _editorStateService;
+
+  /// Bound to this profile, including when a rebuild replaces its database.
+  /// A guest or a profile between close and replacement has no index.
+  Fts5Db? currentFts5Db() => _fts5Db;
 
   /// Backs up `agent.sqlite`, closes the registered [AgentDatabase], and
   /// removes the file together with its WAL, shared-memory and rollback
@@ -229,7 +234,10 @@ class Maintenance {
   Future<void> recreateFts5({void Function(double)? onProgress}) async {
     // Close before unlinking: a file removed under an open connection keeps
     // being written by that connection until restart.
-    await _fts5Db().close();
+    final previous = _fts5Db;
+    if (previous == null) throw StateError('No search index to rebuild');
+    _fts5Db = null;
+    await previous.close();
     try {
       await deleteFts5Db();
     } catch (e, stackTrace) {
@@ -242,6 +250,7 @@ class Maintenance {
     }
 
     final fts5Db = _replaceFts5Db();
+    _fts5Db = fts5Db;
 
     // A fresh index starts its own rebuild (`Fts5Db.migration`); catching up
     // here reports its progress to the maintenance sheet. The batches walk

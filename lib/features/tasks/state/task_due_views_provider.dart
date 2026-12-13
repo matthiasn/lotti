@@ -76,7 +76,7 @@ Future<Set<String>?> _searchRestriction(
         .read(journalDbProvider)
         .taskIdsHoldingPullRequest(pullRequest.key);
   }
-  final fts = ref.read(fts5DbProvider);
+  final fts = ref.read(fts5DbProvider)();
   if (fts == null) return null;
   final hits = await taskFullTextHits(
     fts5Db: fts,

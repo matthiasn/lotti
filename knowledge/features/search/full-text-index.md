@@ -8,6 +8,10 @@ status: draft
 generated: { by: claude-code/opus-5.5, at: 2026-10-29T18:00:00Z }
 stale_after: 2027-04-29
 sources:
+  - id: maintenance
+    resource: ../../../lib/database/maintenance.dart
+    title: Profile search index replacement
+    last_modified: 2026-12-13
   - id: fts5-db
     resource: ../../../lib/database/fts5_db.dart
     title: Fts5Db — schema, catch-up, live indexing, matching
@@ -134,6 +138,12 @@ batches. Live changes are indexed meanwhile, through the same queue.
 
 The maintenance sheet's rebuild (`Maintenance.recreateFts5`) deletes the file,
 opens a fresh index and runs the same `catchUp`, reporting its progress.
+The profile binds `fts5DbProvider` to `Maintenance.currentFts5Db`. It returns
+null while the old database closes and the file is replaced, then returns the
+new index before catch-up starts. Task creation resolves it when indexing the
+title, command and due-date searches when querying, and the front agent when
+building a turn's corpus matcher. A reader stays bound to its original profile
+even if another profile becomes active.
 
 # From what was typed to a match
 
