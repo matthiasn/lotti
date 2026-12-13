@@ -538,8 +538,6 @@ extension _ImageAnalysisPersistenceCases on _SkillInferenceTestSetup {
         // normal deferred wake — deliberately NOT an immediate
         // throttle-bypassing content wake. The image marker only brings
         // that deferred wake to within a minute.
-        final notifications =
-            getIt<UpdateNotifications>() as MockUpdateNotifications;
         verify(
           () => notifications.notify({
             'task-1',
@@ -624,8 +622,6 @@ extension _ImageAnalysisPersistenceCases on _SkillInferenceTestSetup {
 
         // The analysis is already persisted, so a failed parent lookup
         // degrades to notifying just the resolved task, never to aborting.
-        final notifications =
-            getIt<UpdateNotifications>() as MockUpdateNotifications;
         verify(
           () => notifications.notify({
             'task-1',
@@ -685,8 +681,6 @@ extension _ImageAnalysisPersistenceCases on _SkillInferenceTestSetup {
           automationResult: makeImageAnalysisResult(),
         );
 
-        final notifications =
-            getIt<UpdateNotifications>() as MockUpdateNotifications;
         verifyNever(() => notifications.notify(any()));
       },
     );

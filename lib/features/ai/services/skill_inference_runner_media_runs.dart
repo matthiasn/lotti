@@ -503,10 +503,12 @@ extension _SkillMediaRuns on SkillInferenceRunner {
         // values are different. Setting `coverArtId` to `imageId` silently
         // pointed the task at an id nothing was ever stored under: the
         // cover art generated successfully but never rendered anywhere.
-        final didUpdate = await getIt<PersistenceLogic>().updateTask(
-          journalEntityId: linkedTaskId,
-          change: (stored) => stored.copyWith(coverArtId: importedImageId),
-        );
+        final didUpdate = await _ref
+            .read(persistenceLogicProvider)
+            .updateTask(
+              journalEntityId: linkedTaskId,
+              change: (stored) => stored.copyWith(coverArtId: importedImageId),
+            );
         if (didUpdate == null) {
           throw StateError(
             'Linked task $linkedTaskId disappeared before cover art update',

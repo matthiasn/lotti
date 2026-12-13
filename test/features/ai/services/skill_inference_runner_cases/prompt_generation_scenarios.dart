@@ -159,6 +159,8 @@ class _GeneratedSkillRunnerBench {
     container.read(refProvider);
 
     final runner = SkillInferenceRunner(
+      notifications: MockUpdateNotifications(),
+      attribution: null,
       ref: capturedRef,
       cloudRepository: cloudRepository,
       aiInputRepository: aiInputRepository,

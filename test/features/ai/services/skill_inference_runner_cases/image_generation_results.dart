@@ -359,6 +359,8 @@ extension _ImageGenerationResultCases on _SkillInferenceTestSetup {
         testContainer.read(refProvider);
 
         final testRunner = SkillInferenceRunner(
+          notifications: MockUpdateNotifications(),
+          attribution: null,
           ref: capturedRef,
           cloudRepository: mockCloudRepo,
           aiInputRepository: mockAiInputRepo,
@@ -550,6 +552,8 @@ extension _ImageGenerationResultCases on _SkillInferenceTestSetup {
         testContainer.read(refProvider);
 
         final testRunner = SkillInferenceRunner(
+          notifications: MockUpdateNotifications(),
+          attribution: null,
           ref: capturedRef,
           cloudRepository: mockCloudRepo,
           aiInputRepository: mockAiInputRepo,

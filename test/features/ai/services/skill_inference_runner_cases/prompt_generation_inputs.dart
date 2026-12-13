@@ -445,6 +445,8 @@ extension _PromptGenerationInputCases on _SkillInferenceTestSetup {
           late final Ref bareRef;
           bare.read(Provider<void>((ref) => bareRef = ref));
           final unwired = SkillInferenceRunner(
+            notifications: MockUpdateNotifications(),
+            attribution: null,
             ref: bareRef,
             cloudRepository: mockCloudRepo,
             aiInputRepository: mockAiInputRepo,

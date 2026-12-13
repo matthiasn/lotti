@@ -50,11 +50,10 @@ import 'package:lotti/features/ai/util/think_blocks.dart';
 import 'package:lotti/features/ai_consumption/service/ai_attribution_identity_resolver.dart';
 import 'package:lotti/features/ai_consumption/service/ai_attribution_service.dart';
 import 'package:lotti/features/speech_dictionary/repository/speech_dictionary_repository.dart';
-import 'package:lotti/get_it.dart';
 import 'package:lotti/logic/image_import.dart';
-import 'package:lotti/logic/persistence_logic.dart';
 import 'package:lotti/logic/repositories/journal_repository.dart';
 import 'package:lotti/providers/service_providers.dart';
+import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:lotti/services/db_notification.dart';
 import 'package:lotti/services/domain_logging.dart';
 import 'package:lotti/utils/audio_utils.dart';
@@ -139,14 +138,21 @@ final imageAnalysisRunsProvider = Provider<EntryRuns>(
   name: 'imageAnalysisRunsProvider',
 );
 
-/// Service that invokes inference using skill-built prompts and
-/// profile-resolved models, bypassing the legacy prompt system entirely.
-///
-/// Holds the four skill inference paths (transcription, image analysis,
-/// prompt generation, image generation) plus the shared model/slot
-/// resolution, status-tracking, and content-preparation helpers they depend
-/// on. The public `run*` methods are real, mockable class members so
-/// `MockSkillInferenceRunner` intercepts the public API.
+/// The ledger and its identity resolver must belong to the same profile.
+/// A host without attribution supplies neither.
+typedef SkillAttribution = ({
+  AiAttributionService service,
+  AiAttributionIdentityResolver identity,
+});
+
+/// Bound once per profile by the app bootstrap. A bare scope has no ledger.
+final skillAttributionProvider = Provider<SkillAttribution?>(
+  (ref) => null,
+  name: 'skillAttributionProvider',
+);
+
+/// Runs skills against the selected profile, tracks status and attributes
+/// each result to the same ledger that started the interaction.
 class SkillInferenceRunner {
   const new({
     required this._ref,
@@ -154,6 +160,8 @@ class SkillInferenceRunner {
     required this._aiInputRepository,
     required this._journalRepository,
     required this._loggingService,
+    required this._notifications,
+    required this._attribution,
     required this._promptBuilderHelper,
     required this._taskSummaryResolver,
     RecordingContextResolver? recordingContextResolver,
@@ -164,6 +172,8 @@ class SkillInferenceRunner {
   final AiInputRepository _aiInputRepository;
   final JournalRepository _journalRepository;
   final DomainLogger _loggingService;
+  final UpdateNotifications _notifications;
+  final SkillAttribution? _attribution;
   final PromptBuilderHelper _promptBuilderHelper;
   final TaskSummaryResolver _taskSummaryResolver;
   final RecordingContextResolver? _recordingContextResolverOverride;
@@ -567,7 +577,7 @@ class SkillInferenceRunner {
       );
     }
     if (staleIds.isNotEmpty) {
-      getIt<UpdateNotifications>().notify({
+      _notifications.notify({
         for (final id in staleIds) ...{
           id,
           propagatedNotification(id),
@@ -631,12 +641,9 @@ class SkillInferenceRunner {
     required AutomationResult automationResult,
     required String? taskId,
   }) async {
-    if (!getIt.isRegistered<AiAttributionService>() ||
-        !getIt.isRegistered<AiAttributionIdentityResolver>()) {
-      return null;
-    }
-    final identity = getIt<AiAttributionIdentityResolver>();
-    final human = await identity.humanInitiator();
+    final attribution = _attribution;
+    if (attribution == null) return null;
+    final human = await attribution.identity.humanInitiator();
     final automatic = automationResult.skillAssignment?.automate ?? false;
     final profile = automationResult.resolvedProfile;
     final actor = automatic
@@ -647,7 +654,7 @@ class SkillInferenceRunner {
             humanPrincipalId: human.humanPrincipalId,
           )
         : human;
-    return getIt<AiAttributionService>().begin(
+    return attribution.service.begin(
       AiAttributionStart(
         workType: workType,
         initiator: actor,
@@ -688,9 +695,8 @@ class SkillInferenceRunner {
     String? errorCode,
     String? errorSummary,
   }) async {
-    if (attribution == null) {
-      return null;
-    }
+    final service = _attribution?.service;
+    if (attribution == null || service == null) return null;
 
     final interactionId = uuid.v4();
     final completedAt = DateTime.now();
@@ -713,11 +719,11 @@ class SkillInferenceRunner {
       requestDigest: requestDigest,
       responseDigest: responseDigest,
     );
-    await getIt<AiAttributionService>().recordInteraction(
+    await service.recordInteraction(
       attributionId: attribution.id,
       event: event,
     );
-    return getIt<AiAttributionService>().prepareCompletion(
+    return service.prepareCompletion(
       attributionId: attribution.id,
       outputs: attribution.intendedOutputs,
       status: status,
@@ -729,10 +735,7 @@ class SkillInferenceRunner {
   Future<void> _finalizeAttribution(
     AiWorkAttribution? envelope,
   ) async {
-    if (envelope == null || !getIt.isRegistered<AiAttributionService>()) {
-      return;
-    }
-    await getIt<AiAttributionService>().finalize(envelope);
+    if (envelope != null) await _attribution?.service.finalize(envelope);
   }
 
   AiConsumptionEvent _consumptionEvent({
@@ -832,6 +835,8 @@ SkillInferenceRunner skillInferenceRunner(Ref ref) {
     aiInputRepository: ref.watch(aiInputRepositoryProvider),
     journalRepository: ref.watch(journalRepositoryProvider),
     loggingService: ref.watch(domainLoggerProvider),
+    notifications: ref.watch(updateNotificationsProvider),
+    attribution: ref.watch(skillAttributionProvider),
     taskSummaryResolver: taskSummaryResolver,
     recordingContextResolver: RecordingContextResolver(
       journalRepository: ref.watch(journalRepositoryProvider),

@@ -26,12 +26,15 @@ import 'package:lotti/features/agents/workflow/prompt_log_wrap.dart';
 import 'package:lotti/features/ai/on_device_embedding/on_device_embedding_repository.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
 import 'package:lotti/features/ai/repository/vector_search_repository.dart';
+import 'package:lotti/features/ai/services/skill_inference_runner.dart';
 import 'package:lotti/features/ai/speech/sherpa_installed_models_provider.dart';
 import 'package:lotti/features/ai/state/ai_action_interceptor.dart';
 import 'package:lotti/features/ai/state/paired_sync_nodes_provider.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/ai/state/pull_request_context_source_provider.dart';
 import 'package:lotti/features/ai/state/skill_entity_provider.dart';
+import 'package:lotti/features/ai_consumption/service/ai_attribution_identity_resolver.dart';
+import 'package:lotti/features/ai_consumption/service/ai_attribution_service.dart';
 import 'package:lotti/features/categories/state/category_scope_provider.dart';
 import 'package:lotti/features/daily_os_next/agents/prompt/day_prompt_log_wraps.dart';
 import 'package:lotti/features/daily_os_next/agents/state/daily_os_runtime_maintenance.dart';
@@ -299,6 +302,12 @@ Future<ProfileContext> bootstrapProfileServices(
 List<Override> buildProviderOverrides(ProfileContext context) {
   return [
     profileContextProvider.overrideWithValue(context),
+    if (getIt.isRegistered<AiAttributionService>() &&
+        getIt.isRegistered<AiAttributionIdentityResolver>())
+      skillAttributionProvider.overrideWithValue((
+        service: getIt<AiAttributionService>(),
+        identity: getIt<AiAttributionIdentityResolver>(),
+      )),
     if (context.capabilities.syncEnabled) ...[
       matrixServiceProvider.overrideWithValue(getIt<SyncService>()),
       // Sync gates leased project slots; the agent runtime declares the

@@ -141,6 +141,7 @@ extension _PromptGenerationPersistenceCases on _SkillInferenceTestSetup {
       ).captured;
 
       final data = captured[0] as AiResponseData;
+      expect(data.aiAttribution, isNull);
       expect(data.type, AiResponseType.promptGeneration);
       expect(data.response, contains('Fix login bug'));
       expect(data.model, 'models/gemini-flash');

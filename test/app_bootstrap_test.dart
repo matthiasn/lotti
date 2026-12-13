@@ -24,11 +24,13 @@ import 'package:lotti/features/agents/workflow/prompt_log_wrap.dart';
 import 'package:lotti/features/agents/workflow/prompt_record.dart';
 import 'package:lotti/features/ai/helpers/profile_automation_resolver.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart';
+import 'package:lotti/features/ai/services/skill_inference_runner.dart';
 import 'package:lotti/features/ai/speech/sherpa_installed_models_provider.dart';
 import 'package:lotti/features/ai/state/ai_action_interceptor.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/ai/state/pull_request_context_source_provider.dart';
 import 'package:lotti/features/ai_consumption/service/ai_attribution_identity_resolver.dart';
+import 'package:lotti/features/ai_consumption/service/ai_attribution_service.dart';
 import 'package:lotti/features/categories/state/category_scope_provider.dart';
 import 'package:lotti/features/daily_os_next/agents/state/daily_os_runtime_maintenance.dart';
 import 'package:lotti/features/daily_os_next/agents/state/day_agent_providers.dart';
@@ -256,6 +258,12 @@ void main() {
         expect(
           bridged.read(domainLoggerProvider),
           same(getIt<DomainLogger>()),
+        );
+        final attribution = bridged.read(skillAttributionProvider)!;
+        expect(attribution.service, same(getIt<AiAttributionService>()));
+        expect(
+          attribution.identity,
+          same(getIt<AiAttributionIdentityResolver>()),
         );
         // Category moves record themselves in this generation's settings.
         expect(bridged.read(settingsDbProvider), same(getIt<SettingsDb>()));

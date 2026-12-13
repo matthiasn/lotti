@@ -1099,8 +1099,6 @@ extension _AudioSummaryCases on _SkillInferenceTestSetup {
 
           // Exactly the child-changed pairs: an audio summary is not an
           // image analysis, so it carries no image marker.
-          final notifications =
-              getIt<UpdateNotifications>() as MockUpdateNotifications;
           verify(
             () => notifications.notify({
               'task-1',

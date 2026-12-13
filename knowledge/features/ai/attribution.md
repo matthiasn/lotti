@@ -5,7 +5,7 @@ description: How every inference call becomes an auditable, costed record attach
 resource: ../../../lib/features/ai_consumption
 tags: [ai, attribution, consumption, cost, provenance]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-12-13T12:00:00Z }
+generated: { by: codex/gpt-6, at: 2026-12-13T00:48:00Z }
 stale_after: 2027-03-04
 sources:
   - id: consumption
@@ -15,7 +15,7 @@ sources:
   - id: runner
     resource: ../../../lib/features/ai/services/skill_inference_runner.dart
     title: SkillInferenceRunner attribution sessions
-    last_modified: 2026-10-08
+    last_modified: 2026-12-13
   - id: runner-runs
     resource: ../../../lib/features/ai/services/skill_inference_runner_transcription.dart
     title: SkillInferenceRunner transcription attribution and failed-segment accounting
@@ -32,9 +32,18 @@ sources:
 
 # The boundary
 
-The `ai` feature **creates output carriers**; `features/ai_consumption` owns
-their **audit model and interaction ledger**. Neither reaches into the other's
-job.
+The `ai` feature creates outputs. `features/ai_consumption` owns the audit
+model and interaction ledger attached to those outputs.
+
+`buildProviderOverrides` binds `skillAttributionProvider` to a profile's
+attribution service and identity resolver as a pair. This includes guest
+profiles. With either dependency absent, a skill can still run and save
+its output without starting a session. The runner keeps the same pair
+from actor resolution through finalization, even across asynchronous work.
+It also receives the profile's notification service independently, so a
+saved analysis can refresh parent tasks and events with attribution off.
+
+The following sequence shows a run with attribution enabled.
 
 ```mermaid
 sequenceDiagram

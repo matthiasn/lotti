@@ -47,6 +47,8 @@ extension _PromptGenerationPropertyCases on _SkillInferenceTestSetup {
           localContainer.read(refProvider);
 
           final localRunner = SkillInferenceRunner(
+            notifications: MockUpdateNotifications(),
+            attribution: null,
             ref: localRef,
             cloudRepository: localCloudRepo,
             aiInputRepository: localAiInputRepo,
