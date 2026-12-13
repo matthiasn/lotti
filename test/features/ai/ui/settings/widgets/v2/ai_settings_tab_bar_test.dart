@@ -33,6 +33,7 @@ class _HostState extends State<_Host> with TickerProviderStateMixin {
       providerCount: 2,
       modelCount: 5,
       profileCount: 2,
+      skillCount: 9,
       onTabChanged: widget.onTabChanged,
     );
   }
@@ -48,12 +49,14 @@ void main() {
           makeTestableWidget(_Host(onTabChanged: (_) {})),
         );
         await tester.pump();
-        // Three tab labels, each followed by their count.
+        // Four tab labels, each followed by their count.
         expect(find.text('Providers'), findsOneWidget);
         expect(find.text('Models'), findsOneWidget);
         expect(find.text('Profiles'), findsOneWidget);
+        expect(find.text('Writing skills'), findsOneWidget);
         expect(find.text('2'), findsAtLeastNWidgets(1));
         expect(find.text('5'), findsOneWidget);
+        expect(find.text('9'), findsOneWidget);
       },
     );
 
@@ -72,6 +75,10 @@ void main() {
         await tester.tap(find.text('Profiles'));
         await tester.pumpAndSettle();
         expect(tapped.last, equals(AiSettingsTab.profiles));
+
+        await tester.tap(find.text('Writing skills'));
+        await tester.pumpAndSettle();
+        expect(tapped.last, equals(AiSettingsTab.skills));
       },
     );
   });

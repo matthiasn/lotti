@@ -310,10 +310,12 @@ extension _PromptGenerationInputCases on _SkillInferenceTestSetup {
         return captured.first as String;
       }
 
-      // The built-in coding prompt: only it carries pull requests.
-      AutomationResult codingPrompt() => makePromptGenerationResult(
-        skill: testPromptGenSkill.copyWith(id: skillPromptGenId),
-      );
+      // The coding prompt: only it carries pull requests, the user's own
+      // version of it included.
+      AutomationResult codingPrompt({String id = skillPromptGenId}) =>
+          makePromptGenerationResult(
+            skill: testPromptGenSkill.copyWith(id: id),
+          );
 
       void stubLinkedPrompt() {
         when(() => mockAiInputRepo.getEntity('text-pr')).thenAnswer(
@@ -356,40 +358,46 @@ extension _PromptGenerationInputCases on _SkillInferenceTestSetup {
         stubLoggingEvent();
       }
 
-      test(
-        "carries the task's pull requests, refreshed for this prompt, after "
-        'the related tasks',
-        () async {
-          stubLinkedPrompt();
-          when(
-            () => mockPullRequestContext.contextFor(
-              'task-pr',
-              audience: PullRequestContextAudience.codingPrompt,
-            ),
-          ).thenAnswer(
-            (_) async => '### penguin/colony#12 — Waddle faster\n- State: open',
-          );
+      for (final id in [
+        skillPromptGenId,
+        documentSkillCustomizationId(skillPromptGenId),
+      ]) {
+        test(
+          "carries the task's pull requests, refreshed for this prompt, after "
+          'the related tasks ($id)',
+          () async {
+            stubLinkedPrompt();
+            when(
+              () => mockPullRequestContext.contextFor(
+                'task-pr',
+                audience: PullRequestContextAudience.codingPrompt,
+              ),
+            ).thenAnswer(
+              (_) async =>
+                  '### penguin/colony#12 — Waddle faster\n- State: open',
+            );
 
-          await runner.runPromptGeneration(
-            entryId: 'text-pr',
-            automationResult: codingPrompt(),
-            linkedTaskId: 'task-pr',
-          );
+            await runner.runPromptGeneration(
+              entryId: 'text-pr',
+              automationResult: codingPrompt(id: id),
+              linkedTaskId: 'task-pr',
+            );
 
-          final userMessage = await capturedUserMessage();
-          expect(
-            userMessage,
-            contains(
-              '**Pull Requests:**\n### penguin/colony#12 — Waddle faster\n'
-              '- State: open',
-            ),
-          );
-          expect(
-            userMessage.indexOf('**Pull Requests:**'),
-            greaterThan(userMessage.indexOf('**Related Tasks:**')),
-          );
-        },
-      );
+            final userMessage = await capturedUserMessage();
+            expect(
+              userMessage,
+              contains(
+                '**Pull Requests:**\n### penguin/colony#12 — Waddle faster\n'
+                '- State: open',
+              ),
+            );
+            expect(
+              userMessage.indexOf('**Pull Requests:**'),
+              greaterThan(userMessage.indexOf('**Related Tasks:**')),
+            );
+          },
+        );
+      }
 
       test(
         'a pull request context that fails is logged, and the prompt goes '

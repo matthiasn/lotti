@@ -2934,11 +2934,23 @@ abstract class AppLocalizations {
   /// **'Delete'**
   String get aiCardMenuActionDelete;
 
+  /// Card menu action that copies a writing skill as a new one.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get aiCardMenuActionDuplicate;
+
   /// No description provided for @aiCardMenuActionEdit.
   ///
   /// In en, this message translates to:
   /// **'Edit'**
   String get aiCardMenuActionEdit;
+
+  /// Card menu action that undoes the user's changes to a default writing skill.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset to default'**
+  String get aiCardMenuActionReset;
 
   /// No description provided for @aiCardMenuTooltip.
   ///
@@ -4398,6 +4410,12 @@ abstract class AppLocalizations {
   /// **'Add provider'**
   String get aiSettingsAddProviderButton;
 
+  /// Accessibility label of the add button on the Writing skills tab.
+  ///
+  /// In en, this message translates to:
+  /// **'Add writing skill'**
+  String get aiSettingsAddSkillButton;
+
   /// No description provided for @aiSettingsAgentWakeConcurrencyDescription.
   ///
   /// In en, this message translates to:
@@ -4563,7 +4581,7 @@ abstract class AppLocalizations {
   /// No description provided for @aiSettingsSearchHint.
   ///
   /// In en, this message translates to:
-  /// **'Search providers, models, profiles...'**
+  /// **'Search AI settings'**
   String get aiSettingsSearchHint;
 
   /// No description provided for @aiSettingsSearchHintShort.
@@ -4589,6 +4607,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Providers'**
   String get aiSettingsTabProviders;
+
+  /// AI settings tab and sidebar entry listing the document writing skills.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing skills'**
+  String get aiSettingsTabSkills;
 
   /// No description provided for @aiSetupPreviewAcceptButton.
   ///
@@ -11140,6 +11164,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Restore v{number}'**
   String documentReviewUndo(int number);
+
+  /// Name of a duplicated writing skill.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (copy)'**
+  String documentSkillCopyName(String name);
+
+  /// Title of the page that creates a writing skill.
+  ///
+  /// In en, this message translates to:
+  /// **'New writing skill'**
+  String get documentSkillCreateTitle;
+
+  /// Badge on a default writing skill the user changed.
+  ///
+  /// In en, this message translates to:
+  /// **'Customized'**
+  String get documentSkillCustomizedBadge;
+
+  /// Name of the default writing skill for prompts to an AI coding assistant.
+  ///
+  /// In en, this message translates to:
+  /// **'Coding prompt'**
+  String get documentSkillDefaultCodingName;
+
+  /// When to use the coding prompt skill.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructions for an AI coding assistant such as Claude Code or Codex.'**
+  String get documentSkillDefaultCodingWhen;
+
+  /// Name of the default writing skill for design exploration briefs.
+  ///
+  /// In en, this message translates to:
+  /// **'Design prompt'**
+  String get documentSkillDefaultDesignName;
+
+  /// When to use the design prompt skill.
+  ///
+  /// In en, this message translates to:
+  /// **'A brief for an AI design tool to explore UI and UX directions.'**
+  String get documentSkillDefaultDesignWhen;
+
+  /// Name of the default writing skill for follow-up emails.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow-up email'**
+  String get documentSkillDefaultEmailName;
+
+  /// When to use the follow-up email skill.
+  ///
+  /// In en, this message translates to:
+  /// **'An email after a meeting, call or delivery, ready to send.'**
+  String get documentSkillDefaultEmailWhen;
+
+  /// Name of the default writing skill for any document.
+  ///
+  /// In en, this message translates to:
+  /// **'General writing'**
+  String get documentSkillDefaultGeneralName;
+
+  /// When to use the general writing skill.
+  ///
+  /// In en, this message translates to:
+  /// **'When you ask for it: notes, plans, explanations and drafts.'**
+  String get documentSkillDefaultGeneralWhen;
+
+  /// Name of the default writing skill for prompts to an image generator.
+  ///
+  /// In en, this message translates to:
+  /// **'Image prompt'**
+  String get documentSkillDefaultImageName;
+
+  /// When to use the image prompt skill.
+  ///
+  /// In en, this message translates to:
+  /// **'A prompt for an AI image generator, from the task and its notes.'**
+  String get documentSkillDefaultImageWhen;
+
+  /// Name of the default writing skill for meeting summaries.
+  ///
+  /// In en, this message translates to:
+  /// **'Meeting summary'**
+  String get documentSkillDefaultMeetingName;
+
+  /// When to use the meeting summary skill.
+  ///
+  /// In en, this message translates to:
+  /// **'A summary of a meeting or call: decisions, open questions and next steps.'**
+  String get documentSkillDefaultMeetingWhen;
+
+  /// Name of the default writing skill for one-page overviews.
+  ///
+  /// In en, this message translates to:
+  /// **'One-pager'**
+  String get documentSkillDefaultOnePagerName;
+
+  /// When to use the one-pager skill.
+  ///
+  /// In en, this message translates to:
+  /// **'A single page that explains the task to a newcomer.'**
+  String get documentSkillDefaultOnePagerWhen;
+
+  /// Name of the default writing skill for research briefs.
+  ///
+  /// In en, this message translates to:
+  /// **'Research prompt'**
+  String get documentSkillDefaultResearchName;
+
+  /// When to use the research prompt skill.
+  ///
+  /// In en, this message translates to:
+  /// **'A research brief, such as market research or a competitor analysis.'**
+  String get documentSkillDefaultResearchWhen;
+
+  /// Name of the default writing skill for status reports.
+  ///
+  /// In en, this message translates to:
+  /// **'Status report'**
+  String get documentSkillDefaultStatusName;
+
+  /// When to use the status report skill.
+  ///
+  /// In en, this message translates to:
+  /// **'Where the task stands for someone outside it: progress, risks and what comes next.'**
+  String get documentSkillDefaultStatusWhen;
+
+  /// Confirmation before deleting a writing skill.
+  ///
+  /// In en, this message translates to:
+  /// **'\"{name}\" is deleted. Documents written with it stay as they are.'**
+  String documentSkillDeleteMessage(String name);
+
+  /// Title of the page that edits a writing skill.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit writing skill'**
+  String get documentSkillEditTitle;
+
+  /// Heading above the built-in writing skills (changed or not), on the Writing skills tab
+  ///
+  /// In en, this message translates to:
+  /// **'Built in'**
+  String get documentSkillGroupBuiltIn;
+
+  /// Heading above the skills the user made, on the Writing skills tab
+  ///
+  /// In en, this message translates to:
+  /// **'Your skills'**
+  String get documentSkillGroupOwn;
+
+  /// Helper text under the writing instructions field.
+  ///
+  /// In en, this message translates to:
+  /// **'How the document is written. Its summary and layout are added for you.'**
+  String get documentSkillInstructionsHelper;
+
+  /// Label of a writing skill's instructions field.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing instructions'**
+  String get documentSkillInstructionsLabel;
+
+  /// Label of the model a writing skill writes with.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing model'**
+  String get documentSkillModelLabel;
+
+  /// Shown on a writing skill whose own model was removed: the skill cannot write until another model is chosen.
+  ///
+  /// In en, this message translates to:
+  /// **'Model unavailable'**
+  String get documentSkillModelUnavailableBadge;
+
+  /// Label of a writing skill's name field.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get documentSkillNameLabel;
+
+  /// Error when a writing skill is saved without a name.
+  ///
+  /// In en, this message translates to:
+  /// **'Give the skill a name.'**
+  String get documentSkillNameRequired;
+
+  /// Shown when the writing skill being opened was deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'This writing skill no longer exists.'**
+  String get documentSkillNotFound;
+
+  /// Shown for a writing skill without its own model: it writes with the task profile's high-end thinking model.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile\'s high-end model'**
+  String get documentSkillProfileModelBadge;
+
+  /// Confirm button for resetting a writing skill.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get documentSkillResetConfirm;
+
+  /// Confirmation before resetting a writing skill to its default.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes to \"{name}\" are lost. Documents written with it stay as they are.'**
+  String documentSkillResetMessage(String name);
+
+  /// Note on the writing skill edit page.
+  ///
+  /// In en, this message translates to:
+  /// **'Writing skills sync with your AI settings. Editing one runs no AI.'**
+  String get documentSkillSyncNote;
+
+  /// Helper text under the When to use it field.
+  ///
+  /// In en, this message translates to:
+  /// **'The agent reads this to choose a skill for a request.'**
+  String get documentSkillWhenHelper;
+
+  /// Label of the field describing when the agent should choose this writing skill.
+  ///
+  /// In en, this message translates to:
+  /// **'When to use it'**
+  String get documentSkillWhenLabel;
 
   /// No description provided for @doneButton.
   ///
@@ -24239,6 +24491,12 @@ abstract class AppLocalizations {
   /// **'Providers'**
   String get settingsAiProvidersTitle;
 
+  /// Subtitle of the Writing skills entry in the settings sidebar.
+  ///
+  /// In en, this message translates to:
+  /// **'How the agent writes documents'**
+  String get settingsAiSkillsSubtitle;
+
   /// No description provided for @settingsAiSubtitle.
   ///
   /// In en, this message translates to:
@@ -29015,12 +29273,6 @@ abstract class AppLocalizations {
   /// **'v{number}'**
   String taskDocumentsVersion(int number);
 
-  /// Who wrote a document version: the task agent, through the Coding Prompt writing skill.
-  ///
-  /// In en, this message translates to:
-  /// **'Coding prompt by the agent'**
-  String get taskDocumentsWrittenAsCodingPrompt;
-
   /// Who wrote a document version: the task agent.
   ///
   /// In en, this message translates to:
@@ -29032,6 +29284,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Written by you'**
   String get taskDocumentsWrittenByYou;
+
+  /// Who wrote a document version: the task agent, with the named writing skill.
+  ///
+  /// In en, this message translates to:
+  /// **'{skill} by the agent'**
+  String taskDocumentsWrittenWithSkill(String skill);
 
   /// No description provided for @taskDueDateLabel.
   ///

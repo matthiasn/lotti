@@ -1,7 +1,8 @@
-/// The `## Summary` section of a generated prompt, up to its `## Prompt`
-/// section or the end.
+/// The `## Summary` section of a generated prompt, up to its `## Prompt` (or,
+/// for a document skill, `## Document`) section or the end. Only a
+/// second-level heading counts: `### Document` is part of the text.
 final RegExp generatedPromptSummarySection = RegExp(
-  r'##\s*Summary\s*\n+([\s\S]*?)(?=##\s*Prompt|$)',
+  r'(?<!#)##\s*Summary\s*\n+([\s\S]*?)(?=(?<!#)##\s*(?:Prompt|Document)\s*\n|$)',
   caseSensitive: false,
 );
 
@@ -15,14 +16,14 @@ String generatedPromptSummary(String response) =>
     generatedPromptSummarySection.firstMatch(response)?.group(1)?.trim() ??
     response.split('\n').first.trim();
 
-/// The `## Prompt` section of a generated prompt, to its end.
+/// The `## Prompt` (or `## Document`) section of a generated text, to its end.
 final RegExp _generatedPromptBodySection = RegExp(
-  r'##\s*Prompt\s*\n+([\s\S]*)',
+  r'(?<!#)##\s*(?:Prompt|Document)\s*\n+([\s\S]*)',
   caseSensitive: false,
 );
 
 /// The text a generated prompt is for — what gets copied: its `## Prompt`
-/// section, else the whole response, so a response that did not follow the
+/// or `## Document` section, else the whole response, so a response that did not follow the
 /// format is still copied whole.
 String generatedPromptBody(String response) =>
     _generatedPromptBodySection.firstMatch(response)?.group(1)?.trim() ??

@@ -12,6 +12,7 @@ import 'package:glados/glados.dart'
 import 'package:lotti/features/agents/ui/agent_settings_page.dart';
 import 'package:lotti/features/ai/ui/inference_profile_page.dart';
 import 'package:lotti/features/ai/ui/settings/ai_settings_page.dart';
+import 'package:lotti/features/ai/ui/settings/document_skills/document_skill_edit_page.dart';
 import 'package:lotti/features/ai_consumption/ui/impact_analysis_body.dart';
 import 'package:lotti/features/categories/ui/pages/categories_list_page.dart';
 import 'package:lotti/features/companion/ui/settings/companion_settings_page.dart';
@@ -184,6 +185,7 @@ void main() {
       'ai/providers': (null, AiSettingsBody),
       'ai/models': (null, AiSettingsBody),
       'ai/profiles': (InferenceProfilePage, AiSettingsBody),
+      'ai/skills': (null, AiSettingsBody),
       'ai/usage': (null, ImpactAnalysisBody),
       'agents': (AgentSettingsPage, AgentSettingsBody),
       'agents/templates': (null, AgentSettingsBody),
@@ -319,6 +321,30 @@ void main() {
       );
       expect(panel, isA<HabitSettingsBody>());
       expect((panel! as HabitSettingsBody).initialSearchTerm, 'floss');
+    });
+
+    testWidgets('a writing skill URL opens that skill in its editor', (
+      tester,
+    ) async {
+      Widget? page;
+      await tester.pumpWidget(
+        makeTestableWidgetNoScroll(
+          Builder(
+            builder: (context) {
+              final match = settingsRoutes.resolve(
+                Uri.parse('/settings/ai/skill/skill-doc-meeting-summary-001'),
+              );
+              page = match.subRoute!.build(context, match);
+              return const SizedBox.shrink();
+            },
+          ),
+        ),
+      );
+      expect(page, isA<DocumentSkillEditPage>());
+      expect(
+        (page! as DocumentSkillEditPage).skillId,
+        'skill-doc-meeting-summary-001',
+      );
     });
   });
 

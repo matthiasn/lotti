@@ -1732,7 +1732,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get aiCardMenuActionDelete => 'Cancella';
 
   @override
+  String get aiCardMenuActionDuplicate => 'Duplica';
+
+  @override
   String get aiCardMenuActionEdit => 'Modifica';
+
+  @override
+  String get aiCardMenuActionReset => 'Ripristina predefinita';
 
   @override
   String get aiCardMenuTooltip => 'Altre azioni';
@@ -2631,6 +2637,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get aiSettingsAddProviderButton => 'Aggiungi il provider';
 
   @override
+  String get aiSettingsAddSkillButton => 'Aggiungi abilità di scrittura';
+
+  @override
   String get aiSettingsAgentWakeConcurrencyDescription =>
       'Scegli quanti agenti diversi possono eseguire l\'inferenza contemporaneamente. Valori più alti rispondono più velocemente ma usano più capacità del provider e del dispositivo.';
 
@@ -2726,8 +2735,7 @@ class AppLocalizationsIt extends AppLocalizations {
       'Rimuovi questo modello dal tuo fornitore';
 
   @override
-  String get aiSettingsSearchHint =>
-      'Fornitori di ricerca, modelli, profili...';
+  String get aiSettingsSearchHint => 'Cerca nelle impostazioni IA';
 
   @override
   String get aiSettingsSearchHintShort => 'Ricerca';
@@ -2740,6 +2748,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get aiSettingsTabProviders => 'Fornitori';
+
+  @override
+  String get aiSettingsTabSkills => 'Abilità di scrittura';
 
   @override
   String get aiSetupPreviewAcceptButton => 'Accettare e finire';
@@ -6663,6 +6674,139 @@ class AppLocalizationsIt extends AppLocalizations {
   String documentReviewUndo(int number) {
     return 'Ripristina v$number';
   }
+
+  @override
+  String documentSkillCopyName(String name) {
+    return '$name (copia)';
+  }
+
+  @override
+  String get documentSkillCreateTitle => 'Nuova abilità di scrittura';
+
+  @override
+  String get documentSkillCustomizedBadge => 'Personalizzata';
+
+  @override
+  String get documentSkillDefaultCodingName => 'Prompt di programmazione';
+
+  @override
+  String get documentSkillDefaultCodingWhen =>
+      'Istruzioni per un assistente di programmazione IA come Claude Code o Codex.';
+
+  @override
+  String get documentSkillDefaultDesignName => 'Prompt di design';
+
+  @override
+  String get documentSkillDefaultDesignWhen =>
+      'Un brief per uno strumento di design IA che esplori direzioni UI e UX.';
+
+  @override
+  String get documentSkillDefaultEmailName => 'Email di follow-up';
+
+  @override
+  String get documentSkillDefaultEmailWhen =>
+      'Un\'email dopo una riunione, una chiamata o una consegna, pronta da inviare.';
+
+  @override
+  String get documentSkillDefaultGeneralName => 'Scrittura generale';
+
+  @override
+  String get documentSkillDefaultGeneralWhen =>
+      'Quando lo chiedi: note, piani, spiegazioni e bozze.';
+
+  @override
+  String get documentSkillDefaultImageName => 'Prompt per immagini';
+
+  @override
+  String get documentSkillDefaultImageWhen =>
+      'Un prompt per un generatore di immagini IA, dall\'attività e dalle sue note.';
+
+  @override
+  String get documentSkillDefaultMeetingName => 'Riepilogo della riunione';
+
+  @override
+  String get documentSkillDefaultMeetingWhen =>
+      'Un riepilogo di una riunione o chiamata: decisioni, domande aperte e prossimi passi.';
+
+  @override
+  String get documentSkillDefaultOnePagerName => 'One-pager';
+
+  @override
+  String get documentSkillDefaultOnePagerWhen =>
+      'Una sola pagina che spiega l\'attività a chi è nuovo.';
+
+  @override
+  String get documentSkillDefaultResearchName => 'Prompt di ricerca';
+
+  @override
+  String get documentSkillDefaultResearchWhen =>
+      'Un brief di ricerca, come una ricerca di mercato o un\'analisi della concorrenza.';
+
+  @override
+  String get documentSkillDefaultStatusName => 'Rapporto sullo stato';
+
+  @override
+  String get documentSkillDefaultStatusWhen =>
+      'A che punto è l\'attività, per chi è esterno: progressi, rischi e prossimi passi.';
+
+  @override
+  String documentSkillDeleteMessage(String name) {
+    return '«$name» verrà eliminata. I documenti scritti con essa restano come sono.';
+  }
+
+  @override
+  String get documentSkillEditTitle => 'Modifica abilità di scrittura';
+
+  @override
+  String get documentSkillGroupBuiltIn => 'Integrate';
+
+  @override
+  String get documentSkillGroupOwn => 'Le tue abilità';
+
+  @override
+  String get documentSkillInstructionsHelper =>
+      'Come viene scritto il documento. Riepilogo e struttura vengono aggiunti per te.';
+
+  @override
+  String get documentSkillInstructionsLabel => 'Istruzioni di scrittura';
+
+  @override
+  String get documentSkillModelLabel => 'Modello di scrittura';
+
+  @override
+  String get documentSkillModelUnavailableBadge => 'Modello non disponibile';
+
+  @override
+  String get documentSkillNameLabel => 'Nome';
+
+  @override
+  String get documentSkillNameRequired => 'Dai un nome all\'abilità.';
+
+  @override
+  String get documentSkillNotFound =>
+      'Questa abilità di scrittura non esiste più.';
+
+  @override
+  String get documentSkillProfileModelBadge => 'Modello avanzato del profilo';
+
+  @override
+  String get documentSkillResetConfirm => 'Ripristina';
+
+  @override
+  String documentSkillResetMessage(String name) {
+    return 'Le tue modifiche a «$name» andranno perse. I documenti scritti con essa restano come sono.';
+  }
+
+  @override
+  String get documentSkillSyncNote =>
+      'Le abilità di scrittura si sincronizzano con le tue impostazioni IA. Modificarne una non avvia alcuna IA.';
+
+  @override
+  String get documentSkillWhenHelper =>
+      'L\'agente legge questo testo per scegliere un\'abilità per una richiesta.';
+
+  @override
+  String get documentSkillWhenLabel => 'Quando usarla';
 
   @override
   String get doneButton => 'Fatto';
@@ -14837,6 +14981,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settingsAiProvidersTitle => 'Fornitori';
 
   @override
+  String get settingsAiSkillsSubtitle => 'Come l\'agente scrive i documenti';
+
+  @override
   String get settingsAiSubtitle =>
       'Configurare i fornitori di AI, i modelli e le richieste';
 
@@ -17719,14 +17866,15 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get taskDocumentsWrittenAsCodingPrompt =>
-      'Prompt di programmazione dall\'agente';
-
-  @override
   String get taskDocumentsWrittenByAgent => 'Scritto dall\'agente';
 
   @override
   String get taskDocumentsWrittenByYou => 'Scritto da te';
+
+  @override
+  String taskDocumentsWrittenWithSkill(String skill) {
+    return '$skill dall\'agente';
+  }
 
   @override
   String get taskDueDateLabel => 'Data di scadenza';

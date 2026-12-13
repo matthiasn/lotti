@@ -1720,7 +1720,13 @@ class AppLocalizationsNl extends AppLocalizations {
   String get aiCardMenuActionDelete => 'Verwijderen';
 
   @override
+  String get aiCardMenuActionDuplicate => 'Dupliceren';
+
+  @override
   String get aiCardMenuActionEdit => 'Bewerken';
+
+  @override
+  String get aiCardMenuActionReset => 'Standaard herstellen';
 
   @override
   String get aiCardMenuTooltip => 'Meer acties';
@@ -2610,6 +2616,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get aiSettingsAddProviderButton => 'Leverancier toevoegen';
 
   @override
+  String get aiSettingsAddSkillButton => 'Schrijfvaardigheid toevoegen';
+
+  @override
   String get aiSettingsAgentWakeConcurrencyDescription =>
       'Kies hoeveel verschillende agenten in één keer gevolgtrekkingen kunnen uitvoeren. Hogere waarden reageren sneller maar gebruiken meer provider- en apparaatcapaciteit.';
 
@@ -2705,7 +2714,7 @@ class AppLocalizationsNl extends AppLocalizations {
       'Verwijder dit model van je provider';
 
   @override
-  String get aiSettingsSearchHint => 'Zoekproviders, modellen, profielen...';
+  String get aiSettingsSearchHint => 'Zoek in AI-instellingen';
 
   @override
   String get aiSettingsSearchHintShort => 'Zoeken';
@@ -2718,6 +2727,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get aiSettingsTabProviders => 'Aanbieders';
+
+  @override
+  String get aiSettingsTabSkills => 'Schrijfvaardigheden';
 
   @override
   String get aiSetupPreviewAcceptButton => 'Accepteren en afronden';
@@ -6594,6 +6606,139 @@ class AppLocalizationsNl extends AppLocalizations {
   String documentReviewUndo(int number) {
     return 'v$number herstellen';
   }
+
+  @override
+  String documentSkillCopyName(String name) {
+    return '$name (kopie)';
+  }
+
+  @override
+  String get documentSkillCreateTitle => 'Nieuwe schrijfvaardigheid';
+
+  @override
+  String get documentSkillCustomizedBadge => 'Aangepast';
+
+  @override
+  String get documentSkillDefaultCodingName => 'Codeerprompt';
+
+  @override
+  String get documentSkillDefaultCodingWhen =>
+      'Instructies voor een AI-codeerassistent zoals Claude Code of Codex.';
+
+  @override
+  String get documentSkillDefaultDesignName => 'Ontwerpprompt';
+
+  @override
+  String get documentSkillDefaultDesignWhen =>
+      'Een briefing voor een AI-ontwerptool om UI- en UX-richtingen te verkennen.';
+
+  @override
+  String get documentSkillDefaultEmailName => 'Follow-upmail';
+
+  @override
+  String get documentSkillDefaultEmailWhen =>
+      'Een e-mail na een vergadering, gesprek of levering, klaar om te versturen.';
+
+  @override
+  String get documentSkillDefaultGeneralName => 'Algemeen schrijven';
+
+  @override
+  String get documentSkillDefaultGeneralWhen =>
+      'Als je erom vraagt: notities, plannen, uitleg en concepten.';
+
+  @override
+  String get documentSkillDefaultImageName => 'Afbeeldingsprompt';
+
+  @override
+  String get documentSkillDefaultImageWhen =>
+      'Een prompt voor een AI-beeldgenerator, uit de taak en haar notities.';
+
+  @override
+  String get documentSkillDefaultMeetingName => 'Vergaderverslag';
+
+  @override
+  String get documentSkillDefaultMeetingWhen =>
+      'Een samenvatting van een vergadering of gesprek: besluiten, open vragen en volgende stappen.';
+
+  @override
+  String get documentSkillDefaultOnePagerName => 'One-pager';
+
+  @override
+  String get documentSkillDefaultOnePagerWhen =>
+      'Eén pagina die de taak uitlegt aan iemand die nieuw is.';
+
+  @override
+  String get documentSkillDefaultResearchName => 'Onderzoeksprompt';
+
+  @override
+  String get documentSkillDefaultResearchWhen =>
+      'Een onderzoeksbriefing, zoals marktonderzoek of een concurrentieanalyse.';
+
+  @override
+  String get documentSkillDefaultStatusName => 'Statusrapport';
+
+  @override
+  String get documentSkillDefaultStatusWhen =>
+      'Waar de taak staat, voor iemand van buiten: voortgang, risico\'s en wat er volgt.';
+
+  @override
+  String documentSkillDeleteMessage(String name) {
+    return '‘$name’ wordt verwijderd. Documenten die ermee geschreven zijn blijven zoals ze zijn.';
+  }
+
+  @override
+  String get documentSkillEditTitle => 'Schrijfvaardigheid bewerken';
+
+  @override
+  String get documentSkillGroupBuiltIn => 'Ingebouwd';
+
+  @override
+  String get documentSkillGroupOwn => 'Jouw vaardigheden';
+
+  @override
+  String get documentSkillInstructionsHelper =>
+      'Hoe het document geschreven wordt. Samenvatting en opmaak voegen we voor je toe.';
+
+  @override
+  String get documentSkillInstructionsLabel => 'Schrijfinstructies';
+
+  @override
+  String get documentSkillModelLabel => 'Schrijfmodel';
+
+  @override
+  String get documentSkillModelUnavailableBadge => 'Model niet beschikbaar';
+
+  @override
+  String get documentSkillNameLabel => 'Naam';
+
+  @override
+  String get documentSkillNameRequired => 'Geef de vaardigheid een naam.';
+
+  @override
+  String get documentSkillNotFound =>
+      'Deze schrijfvaardigheid bestaat niet meer.';
+
+  @override
+  String get documentSkillProfileModelBadge => 'Topmodel van het profiel';
+
+  @override
+  String get documentSkillResetConfirm => 'Herstellen';
+
+  @override
+  String documentSkillResetMessage(String name) {
+    return 'Je wijzigingen aan ‘$name’ gaan verloren. Documenten die ermee geschreven zijn blijven zoals ze zijn.';
+  }
+
+  @override
+  String get documentSkillSyncNote =>
+      'Schrijfvaardigheden synchroniseren met je AI-instellingen. Bewerken draait geen AI.';
+
+  @override
+  String get documentSkillWhenHelper =>
+      'De agent leest dit om voor een verzoek een vaardigheid te kiezen.';
+
+  @override
+  String get documentSkillWhenLabel => 'Wanneer gebruiken';
 
   @override
   String get doneButton => 'Klaar';
@@ -14691,6 +14836,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settingsAiProvidersTitle => 'Aanbieders';
 
   @override
+  String get settingsAiSkillsSubtitle => 'Hoe de agent documenten schrijft';
+
+  @override
   String get settingsAiSubtitle =>
       'AI providers, modellen en prompts configureren';
 
@@ -17550,13 +17698,15 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get taskDocumentsWrittenAsCodingPrompt => 'Codeerprompt van de agent';
-
-  @override
   String get taskDocumentsWrittenByAgent => 'Door de agent geschreven';
 
   @override
   String get taskDocumentsWrittenByYou => 'Door jou geschreven';
+
+  @override
+  String taskDocumentsWrittenWithSkill(String skill) {
+    return '$skill van de agent';
+  }
 
   @override
   String get taskDueDateLabel => 'Vervaldatum';

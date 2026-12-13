@@ -1712,7 +1712,13 @@ class AppLocalizationsDa extends AppLocalizations {
   String get aiCardMenuActionDelete => 'Slet';
 
   @override
+  String get aiCardMenuActionDuplicate => 'Dupliker';
+
+  @override
   String get aiCardMenuActionEdit => 'Redigér';
+
+  @override
+  String get aiCardMenuActionReset => 'Nulstil til standard';
 
   @override
   String get aiCardMenuTooltip => 'Flere aktioner';
@@ -2596,6 +2602,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get aiSettingsAddProviderButton => 'Tilføj udbyder';
 
   @override
+  String get aiSettingsAddSkillButton => 'Tilføj skrivefærdighed';
+
+  @override
   String get aiSettingsAgentWakeConcurrencyDescription =>
       'Vælg hvor mange forskellige agenter, der kan køre inferensen på én gang. Højere værdier reagerer hurtigere, men bruger mere kapacitet til udbyder og enhed.';
 
@@ -2690,7 +2699,7 @@ class AppLocalizationsDa extends AppLocalizations {
       'Fjern denne model fra din udbyder';
 
   @override
-  String get aiSettingsSearchHint => 'Søgeudbydere, modeller, profiler...';
+  String get aiSettingsSearchHint => 'Søg i AI-indstillinger';
 
   @override
   String get aiSettingsSearchHintShort => 'Søgning';
@@ -2703,6 +2712,9 @@ class AppLocalizationsDa extends AppLocalizations {
 
   @override
   String get aiSettingsTabProviders => 'Udbydere';
+
+  @override
+  String get aiSettingsTabSkills => 'Skrivefærdigheder';
 
   @override
   String get aiSetupPreviewAcceptButton => 'Accepter og afslut';
@@ -6568,6 +6580,140 @@ class AppLocalizationsDa extends AppLocalizations {
   String documentReviewUndo(int number) {
     return 'Gendan v$number';
   }
+
+  @override
+  String documentSkillCopyName(String name) {
+    return '$name (kopi)';
+  }
+
+  @override
+  String get documentSkillCreateTitle => 'Ny skrivefærdighed';
+
+  @override
+  String get documentSkillCustomizedBadge => 'Tilpasset';
+
+  @override
+  String get documentSkillDefaultCodingName => 'Kodningsprompt';
+
+  @override
+  String get documentSkillDefaultCodingWhen =>
+      'Instruktioner til en AI-kodeassistent som Claude Code eller Codex.';
+
+  @override
+  String get documentSkillDefaultDesignName => 'Designprompt';
+
+  @override
+  String get documentSkillDefaultDesignWhen =>
+      'En brief til et AI-designværktøj, der udforsker UI- og UX-retninger.';
+
+  @override
+  String get documentSkillDefaultEmailName => 'Opfølgningsmail';
+
+  @override
+  String get documentSkillDefaultEmailWhen =>
+      'En mail efter et møde, opkald eller en levering, klar til at sende.';
+
+  @override
+  String get documentSkillDefaultGeneralName => 'Generel skrivning';
+
+  @override
+  String get documentSkillDefaultGeneralWhen =>
+      'Når du beder om det: noter, planer, forklaringer og udkast.';
+
+  @override
+  String get documentSkillDefaultImageName => 'Billedprompt';
+
+  @override
+  String get documentSkillDefaultImageWhen =>
+      'En prompt til en AI-billedgenerator, ud fra opgaven og dens noter.';
+
+  @override
+  String get documentSkillDefaultMeetingName => 'Mødereferat';
+
+  @override
+  String get documentSkillDefaultMeetingWhen =>
+      'Et resumé af et møde eller opkald: beslutninger, åbne spørgsmål og næste skridt.';
+
+  @override
+  String get documentSkillDefaultOnePagerName => 'One-pager';
+
+  @override
+  String get documentSkillDefaultOnePagerWhen =>
+      'En enkelt side, der forklarer opgaven for en, der er ny.';
+
+  @override
+  String get documentSkillDefaultResearchName => 'Researchprompt';
+
+  @override
+  String get documentSkillDefaultResearchWhen =>
+      'En researchbrief, for eksempel markedsanalyse eller konkurrentanalyse.';
+
+  @override
+  String get documentSkillDefaultStatusName => 'Statusrapport';
+
+  @override
+  String get documentSkillDefaultStatusWhen =>
+      'Hvor opgaven står, for nogen udefra: fremskridt, risici og hvad der kommer nu.';
+
+  @override
+  String documentSkillDeleteMessage(String name) {
+    return '“$name” slettes. Dokumenter skrevet med den forbliver, som de er.';
+  }
+
+  @override
+  String get documentSkillEditTitle => 'Rediger skrivefærdighed';
+
+  @override
+  String get documentSkillGroupBuiltIn => 'Indbyggede';
+
+  @override
+  String get documentSkillGroupOwn => 'Dine færdigheder';
+
+  @override
+  String get documentSkillInstructionsHelper =>
+      'Hvordan dokumentet skrives. Resumé og opbygning tilføjes for dig.';
+
+  @override
+  String get documentSkillInstructionsLabel => 'Skriveinstruktioner';
+
+  @override
+  String get documentSkillModelLabel => 'Skrivemodel';
+
+  @override
+  String get documentSkillModelUnavailableBadge =>
+      'Modellen er ikke tilgængelig';
+
+  @override
+  String get documentSkillNameLabel => 'Navn';
+
+  @override
+  String get documentSkillNameRequired => 'Giv færdigheden et navn.';
+
+  @override
+  String get documentSkillNotFound =>
+      'Denne skrivefærdighed findes ikke længere.';
+
+  @override
+  String get documentSkillProfileModelBadge => 'Profilens topmodel';
+
+  @override
+  String get documentSkillResetConfirm => 'Nulstil';
+
+  @override
+  String documentSkillResetMessage(String name) {
+    return 'Dine ændringer i “$name” går tabt. Dokumenter skrevet med den forbliver, som de er.';
+  }
+
+  @override
+  String get documentSkillSyncNote =>
+      'Skrivefærdigheder synkroniseres med dine AI-indstillinger. At redigere en kører ingen AI.';
+
+  @override
+  String get documentSkillWhenHelper =>
+      'Agenten læser dette for at vælge en færdighed til en anmodning.';
+
+  @override
+  String get documentSkillWhenLabel => 'Hvornår den skal bruges';
 
   @override
   String get doneButton => 'Færdig';
@@ -14647,6 +14793,9 @@ class AppLocalizationsDa extends AppLocalizations {
   String get settingsAiProvidersTitle => 'Udbydere';
 
   @override
+  String get settingsAiSkillsSubtitle => 'Hvordan agenten skriver dokumenter';
+
+  @override
   String get settingsAiSubtitle =>
       'Konfigurer AI-udbydere, modeller og prompts';
 
@@ -17489,13 +17638,15 @@ class AppLocalizationsDa extends AppLocalizations {
   }
 
   @override
-  String get taskDocumentsWrittenAsCodingPrompt => 'Kodningsprompt fra agenten';
-
-  @override
   String get taskDocumentsWrittenByAgent => 'Skrevet af agenten';
 
   @override
   String get taskDocumentsWrittenByYou => 'Skrevet af dig';
+
+  @override
+  String taskDocumentsWrittenWithSkill(String skill) {
+    return '$skill fra agenten';
+  }
 
   @override
   String get taskDueDateLabel => 'Forfaldsdato';

@@ -9,12 +9,16 @@ import 'package:lotti/database/settings_db.dart';
 import 'package:lotti/features/ai/model/ai_runtime_settings.dart';
 import 'package:lotti/features/ai/repository/ai_config_repository.dart'
     show CascadeDeletionResult, aiConfigRepositoryProvider;
+import 'package:lotti/features/ai/skills/built_in_skills.dart';
+import 'package:lotti/features/ai/skills/document_skills.dart';
 import 'package:lotti/features/ai/speech/sherpa_installed_models_provider.dart';
 import 'package:lotti/features/ai/state/ai_runtime_settings_controller.dart';
+import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/ai/state/profile_usage_provider.dart';
 import 'package:lotti/features/ai/ui/inference_profile_form.dart';
 import 'package:lotti/features/ai/ui/settings/ai_settings_filter_state.dart';
 import 'package:lotti/features/ai/ui/settings/ai_settings_page.dart';
+import 'package:lotti/features/ai/ui/settings/document_skills/document_skill_edit_page.dart';
 import 'package:lotti/features/ai/ui/settings/inference_model_edit_page.dart';
 import 'package:lotti/features/ai/ui/settings/inference_provider_edit_page.dart';
 import 'package:lotti/features/ai/ui/settings/widgets/ai_settings_floating_action_button.dart';
@@ -23,6 +27,7 @@ import 'package:lotti/features/ai/ui/settings/widgets/ftue/ai_pick_provider_moda
 import 'package:lotti/features/ai/ui/settings/widgets/v2/ai_settings_cards.dart';
 import 'package:lotti/features/ai/ui/settings/widgets/v2/ai_settings_header_bar.dart';
 import 'package:lotti/features/ai/ui/settings/widgets/v2/ai_settings_tab_bar.dart';
+import 'package:lotti/features/ai/ui/settings/widgets/v2/document_skill_card.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/dropdowns/design_system_dropdown.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
@@ -34,6 +39,7 @@ import 'package:lotti/widgets/app_bar/settings_page_header.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/fallbacks.dart';
 import '../../../../helpers/service_overrides.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
@@ -147,6 +153,9 @@ void main() {
     when(
       () => mockRepository.watchConfigsByType(AiConfigType.inferenceProfile),
     ).thenAnswer((_) => profilesController.stream);
+    when(
+      () => mockRepository.watchConfigsByType(AiConfigType.skill),
+    ).thenAnswer((_) => Stream.value(const <AiConfig>[]));
     when(() => mockRepository.watchProfiles()).thenAnswer(
       (_) => profilesController.stream.map(
         (xs) => xs.whereType<AiConfigInferenceProfile>().toList(),
@@ -2109,7 +2118,7 @@ void main() {
       expect(find.textContaining('config db locked'), findsOneWidget);
       expect(subscriptions, 1);
 
-      await tester.tap(find.text('RETRY'));
+      await tester.tap(find.text('Retry'));
       await tester.pump();
       providersController.add([
         buildProvider(id: 'p1', type: InferenceProviderType.gemini),
@@ -2123,6 +2132,324 @@ void main() {
       await settleTimers(tester);
     },
   );
+
+  group('AiSettingsPage — writing skills', () {
+    late MockDocumentSkillLibrary library;
+
+    final coding = findDocumentSkillDefault(skillPromptGenId)!;
+    final meeting = findDocumentSkillDefault(documentSkillMeetingSummaryId)!;
+    final own = meeting.copyWith(
+      id: 'document-skill-own',
+      name: 'Release notes',
+      description: 'Notes for a release',
+      isPreconfigured: false,
+    );
+    // The coding prompt was changed and writes with its own model; the
+    // meeting summary is as shipped; the user wrote the release notes.
+    final skills = [
+      DocumentSkill(
+        skill: coding.copyWith(
+          id: documentSkillCustomizationId(coding.id),
+          description: 'My coding prompts',
+          preferredModelId: 'm1',
+        ),
+        defaultSkill: coding,
+      ),
+      DocumentSkill(skill: meeting, defaultSkill: meeting),
+      DocumentSkill(skill: own),
+    ];
+
+    setUp(() {
+      library = MockDocumentSkillLibrary();
+      when(() => library.watch()).thenAnswer((_) => Stream.value(skills));
+      when(
+        () => library.duplicate(any(), name: any(named: 'name')),
+      ).thenAnswer((_) async => own.id);
+      when(() => library.reset(any())).thenAnswer((_) async {});
+      when(() => library.delete(any())).thenAnswer((_) async {});
+    });
+
+    setUpAll(registerAllFallbackValues);
+
+    Future<void> pumpSkills(WidgetTester tester) async {
+      await tester.binding.setSurfaceSize(const Size(900, 1600));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+      await pumpWith(
+        tester: tester,
+        initialTab: AiSettingsTab.skills,
+        providers: [
+          buildProvider(id: 'p1', type: InferenceProviderType.gemini),
+        ],
+        models: [buildModel(id: 'm1', providerId: 'p1', name: 'Writer Pro')],
+        profiles: const <AiConfig>[],
+        additionalOverrides: [
+          documentSkillLibraryProvider.overrideWithValue(library),
+        ],
+      );
+      await settleTimers(tester);
+    }
+
+    Future<void> openMenu(WidgetTester tester, String skillId) async {
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(ValueKey(skillId)),
+          matching: find.byIcon(LottiIcons.more),
+        ),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets(
+      'lists every skill with its model, counts them in the tab bar, and '
+      'marks the changed default',
+      (tester) async {
+        await pumpSkills(tester);
+
+        expect(find.byType(DocumentSkillCard), findsNWidgets(3));
+        // A changed default shows the user's words; one as shipped reads in
+        // the reader's language.
+        expect(find.text('My coding prompts'), findsOneWidget);
+        expect(find.text('Meeting summary'), findsOneWidget);
+        expect(find.text('Release notes'), findsOneWidget);
+        expect(find.text('Writer Pro'), findsOneWidget);
+        expect(find.text("Profile's high-end model"), findsNothing);
+        expect(find.text('Customized'), findsOneWidget);
+        // The user's own skill heads the list, apart from the built-in ones.
+        final ownTop = tester.getTopLeft(find.text('Your skills')).dy;
+        final builtInTop = tester.getTopLeft(find.text('Built in')).dy;
+        expect(
+          tester.getTopLeft(find.text('Release notes')).dy,
+          inExclusiveRange(ownTop, builtInTop),
+        );
+        expect(
+          tester.getTopLeft(find.text('Meeting summary')).dy,
+          greaterThan(builtInTop),
+        );
+        expect(
+          tester
+              .widget<AiSettingsTabBar>(find.byType(AiSettingsTabBar))
+              .skillCount,
+          3,
+        );
+      },
+    );
+
+    testWidgets('a first load that fails shows the error with a retry', (
+      tester,
+    ) async {
+      when(
+        () => library.watch(),
+      ).thenAnswer((_) => Stream.error(StateError('db locked')));
+      await pumpSkills(tester);
+
+      expect(find.byType(DocumentSkillCard), findsNothing);
+      expect(find.byType(ConfigErrorState), findsOneWidget);
+
+      when(() => library.watch()).thenAnswer((_) => Stream.value(skills));
+      await tester.tap(find.text('Retry'));
+      await tester.pump();
+      await tester.pump();
+      await settleTimers(tester);
+
+      expect(find.byType(DocumentSkillCard), findsNWidgets(3));
+    });
+
+    // One column: two columns re-pair the rows on an insertion, and a card
+    // cannot keep its element across rows.
+    for (final (layout, width) in [('one column', 500.0)]) {
+      testWidgets(
+        'a skill added above keeps the cards below in place ($layout)',
+        (tester) async {
+          final updates = StreamController<List<DocumentSkill>>();
+          addTearDown(updates.close);
+          when(() => library.watch()).thenAnswer((_) => updates.stream);
+          await tester.binding.setSurfaceSize(Size(width, 3200));
+          addTearDown(() => tester.binding.setSurfaceSize(null));
+          await pumpWith(
+            tester: tester,
+            initialTab: AiSettingsTab.skills,
+            providers: [
+              buildProvider(id: 'p1', type: InferenceProviderType.gemini),
+            ],
+            models: [buildModel(id: 'm1', providerId: 'p1')],
+            profiles: const <AiConfig>[],
+            additionalOverrides: [
+              documentSkillLibraryProvider.overrideWithValue(library),
+            ],
+          );
+          updates.add(skills);
+          await tester.pump();
+          await settleTimers(tester);
+          final before = tester.element(find.byKey(ValueKey(own.id)).last);
+
+          final added = DocumentSkill(
+            skill: own.copyWith(id: 'document-skill-added', name: 'Added'),
+          );
+          updates.add([added, ...skills]);
+          await tester.pump();
+          await settleTimers(tester);
+
+          expect(find.text('Added'), findsOneWidget);
+          expect(
+            identical(
+              tester.element(find.byKey(ValueKey(own.id)).last),
+              before,
+            ),
+            isTrue,
+          );
+        },
+      );
+    }
+
+    testWidgets('search narrows the skills by name or when to use them', (
+      tester,
+    ) async {
+      await pumpSkills(tester);
+
+      await tester.enterText(find.byType(TextField).first, 'release');
+      await tester.pump();
+      await settleTimers(tester);
+
+      expect(find.byType(DocumentSkillCard), findsOneWidget);
+      expect(find.text('Release notes'), findsOneWidget);
+      // One kind of skill left: nothing to tell apart, so no headings.
+      expect(find.text('Your skills'), findsNothing);
+      expect(find.text('Built in'), findsNothing);
+    });
+
+    testWidgets('a search nothing matches says so', (tester) async {
+      await pumpSkills(tester);
+
+      await tester.enterText(find.byType(TextField).first, 'zzz');
+      await tester.pump();
+      await settleTimers(tester);
+
+      expect(find.byType(DocumentSkillCard), findsNothing);
+      expect(find.text('No items found'), findsOneWidget);
+    });
+
+    testWidgets('Edit in the menu opens the skill', (tester) async {
+      await pumpSkills(tester);
+      await openMenu(tester, own.id);
+
+      await tester.tap(find.text('Edit'));
+      await tester.pumpAndSettle();
+
+      verify(
+        () => mockNavService.beamToNamed('/settings/ai/skill/${own.id}'),
+      ).called(1);
+    });
+
+    testWidgets('tapping a card opens the skill by the id documents record', (
+      tester,
+    ) async {
+      await pumpSkills(tester);
+
+      await tester.tap(find.text('Meeting summary'));
+      await tester.pump();
+
+      verify(
+        () => mockNavService.beamToNamed(
+          '/settings/ai/skill/$documentSkillMeetingSummaryId',
+        ),
+      ).called(1);
+    });
+
+    testWidgets(
+      'a default as shipped offers Edit and Duplicate, neither Reset nor '
+      'Delete; Duplicate copies it under a localized name',
+      (tester) async {
+        await pumpSkills(tester);
+        await openMenu(tester, documentSkillMeetingSummaryId);
+
+        expect(find.text('Edit'), findsOneWidget);
+        expect(find.text('Reset to default'), findsNothing);
+        expect(find.text('Delete'), findsNothing);
+
+        await tester.tap(find.text('Duplicate'));
+        await tester.pumpAndSettle();
+
+        verify(
+          () => library.duplicate(
+            skills[1],
+            name: 'Meeting summary (copy)',
+          ),
+        ).called(1);
+      },
+    );
+
+    testWidgets('a duplicate that fails says so instead of losing the error', (
+      tester,
+    ) async {
+      when(
+        () => library.duplicate(any(), name: any(named: 'name')),
+      ).thenThrow(StateError('store unavailable'));
+      await pumpSkills(tester);
+      await openMenu(tester, documentSkillMeetingSummaryId);
+
+      await tester.tap(find.text('Duplicate'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Error'), findsOneWidget);
+    });
+
+    testWidgets('a changed default resets only once the user confirms', (
+      tester,
+    ) async {
+      await pumpSkills(tester);
+      await openMenu(tester, skillPromptGenId);
+      expect(find.text('Delete'), findsNothing);
+
+      await tester.tap(find.text('Reset to default'));
+      await tester.pumpAndSettle();
+      verifyNever(() => library.reset(any()));
+
+      await tester.tap(find.text('Reset'));
+      await tester.pumpAndSettle();
+
+      verify(() => library.reset(skills[0])).called(1);
+    });
+
+    testWidgets("the user's own skill deletes once confirmed, not before", (
+      tester,
+    ) async {
+      await pumpSkills(tester);
+      await openMenu(tester, own.id);
+      expect(find.text('Reset to default'), findsNothing);
+
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          '"Release notes" is deleted. Documents written with it stay as '
+          'they are.',
+        ),
+        findsOneWidget,
+      );
+      verifyNever(() => library.delete(any()));
+
+      await tester.tap(find.text('Delete').last);
+      await tester.pumpAndSettle();
+
+      verify(() => library.delete(skills[2])).called(1);
+    });
+
+    testWidgets('the add button on the skills tab opens a blank skill', (
+      tester,
+    ) async {
+      await pumpSkills(tester);
+
+      final fab = tester.widget<AiSettingsFloatingActionButton>(
+        find.byType(AiSettingsFloatingActionButton),
+      );
+      expect(fab.activeTab, AiSettingsTab.skills);
+      fab.onPressed();
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DocumentSkillEditPage), findsOneWidget);
+      expect(find.text('New writing skill'), findsOneWidget);
+    });
+  });
 }
 
 /// NavigatorObserver that captures every `push` so a test can assert

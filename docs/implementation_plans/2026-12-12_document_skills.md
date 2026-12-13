@@ -4,14 +4,23 @@
 
 ## Delivery order
 
-1. **First implementation PR — Coding Prompt on a task.** Behind the existing
-   Documents flag, take a request in a task note or recording from agent
-   proposal through model confirmation to a copyable document with metadata.
-   Include recovery and offline convergence tests. Use one built-in skill and
-   the existing model picker. Leave Settings, chat and the legacy menu alone.
+1. **First implementation PR — Coding Prompt written directly (#5345, ADR 0185).**
+   When the request for a coding prompt is explicit and the task's profile
+   names a high-end thinking model, the agent's `write_coding_prompt` has the
+   Coding Prompt skill write the document at once, with no card. The version
+   records the skill and its summary; revisions keep to the skill's
+   instructions. Without a high-end model the call is refused and the agent
+   says so in its report.
 2. **Library PR.** Add the other defaults, editable skills, saved model
-   assignments and settings sync. Let the user switch skills on the proposal.
-3. **Integration and cutover PR.** Extend review to chat, companion and manual
+   assignments and settings sync. The agent picks from the skill directory,
+   and the direct path writes with the skill's assigned model.
+3. **Review card PR — when the choice is not clear.** When the request names
+   no clear skill, or no model resolves for the chosen one, the agent proposes
+   the document instead of refusing: a card with the writing skill, model and
+   sources editable inline and **Generate** · Dismiss. Only Generate starts the
+   paid call. This PR carries the confirmation, crash recovery and offline
+   convergence below.
+4. **Integration and cutover PR.** Extend review to chat, companion and manual
    entry points, cover other agent writes, then retire the two old actions.
 
 ## What the user sees after rollout
@@ -59,8 +68,9 @@ in this revision live in the AI registry. The agent's
 [document instructions](../../lib/features/agents/workflow/task_agent_prompt_builder.dart)
 support general requests. The baseline has no separate document preset catalog.
 
-In the first PR, record the move from immediate creation to individual
-confirmation for skill-generated documents in a new ADR. Cite
+In the review card PR, record individual confirmation for skill-generated
+documents whose choice is not clear in a new ADR, next to ADR 0185's direct
+path. Cite
 [ADR 0167](../adr/0167-task-documents-are-journal-entries-the-agent-writes-directly.md)
 for the original behavior. Explain how [ADR 0075](../adr/0075-idempotent-change-set-tools.md)
 and [ADR 0097](../adr/0097-idempotent-effects-for-every-change-set-tool.md)
@@ -69,12 +79,86 @@ The writing call itself can cost money and produce different text on each run.
 Limit [ADR 0121](../adr/0121-a-confirmed-change-is-finished-after-a-crash.md)
 recovery for this tool to finishing storage of an existing result.
 
-## 1. First PR — agent-proposed Coding Prompt
+## 1. First PR — Coding Prompt written directly
+
+Built in #5345 and recorded in ADR 0185:
+
+- [x] `write_coding_prompt {newTitle, request}` on a task wake. The strategy
+  runs the Coding Prompt skill as one call on the profile's high-end thinking
+  model and writes the result as a new document through the existing
+  dispatcher and port. No high-end model refuses the call before it is paid.
+- [x] `summary` and `skillId` on `TaskDocumentVersionData`. A later version
+  keeps the skill and drops the summary.
+- [x] `read_document` returns the skill's instructions after a skill-written
+  version, so an agent revision keeps to them.
+- [x] The document page names the skill and shows its summary.
+
+## 2. Library PR — configurable skills and model assignments
+
+- [ ] Add localized Image Prompt, Design Prompt, Research
+  Prompt, Meeting Summary, Status Report, Follow-up Email and One-pager
+  defaults alongside Coding Prompt, each with a stable ID. Include a general
+  writing skill for unmatched requests. Keep **Write a blank document**
+  available without AI.
+- [ ] Add **Settings → AI → Document Skills** with create, edit, duplicate,
+  delete and reset. Editing a built-in creates a user customization with a
+  stable ID derived from the built-in ID. Reset removes the customization.
+  Independent copies get fresh UUIDs. Keep existing documents readable
+  after a skill is renamed, reset or deleted.
+- [ ] Represent a skill with ID, revision, optional base skill ID, name,
+  **when to use it**, writing instructions, audience, tone, language, allowed
+  context and preferred model. For example, a user can set a client report
+  to use plain language and reserve implementation details for an engineering
+  report. The selection description lets the agent tell the two apart.
+- [ ] Adapt [AiConfigSkill](../../lib/classes/ai/ai_config.dart) with optional
+  document settings. Keep the existing wire discriminator and use a distinct
+  ID namespace. Expose only marked records in the document library. Exclude
+  them from legacy execution, the entry AI menu and automation. Verify older
+  clients can decode and relay the settings before enabling mixed-version
+  sync. If an older serializer discards settings, gate those writes until
+  compatible peers can preserve them.
+- [ ] Keep bundled defaults in code. Persist custom records locally through
+  [AiConfigRepository](../../lib/features/ai/repository/ai_config_repository.dart)
+  and reuse encrypted AI settings sync when enabled, including version stamps,
+  hard deletes and backfill. Store model config IDs, never credentials. Explain
+  that custom instructions sync with AI settings. Editing a skill runs no AI.
+
+### Model resolution
+
+| Choice | Behavior |
+|---|---|
+| Use profile default | Resolve the task's effective profile, then its high-end thinking slot or regular thinking slot. Display the actual model and provider. |
+| Assigned model | Save a compatible `AiConfigModel.id` on the skill. A missing or unusable assignment requires a new selection. |
+| Ask every time | Show **Choose model** and enable Generate only after an explicit choice. |
+| Override on this proposal | Use the selected model for this run only. Saving a new default is a separate action. |
+
+Until the review card lands, a skill whose model does not resolve is refused
+as in PR 1, and the agent says which choice is missing. **Ask every time** and
+the per-proposal override arrive with the card.
+
+Apply the same device capability filters in Settings and on proposals.
+Switching skills recomputes the default and source policy. Retain a deliberate
+override only if compatible, and flag any change in provider or data scope.
+If the approved target changes or disappears, stop and ask again. Never
+silently switch a local request to a remote provider.
+
+### Agent selection
+
+- [ ] Supply the task agent with a bounded directory of enabled skill IDs,
+  names and selection descriptions. Reject IDs outside the permitted set.
+  Keep full instructions out of the routing prompt. Resolve an explicit user
+  choice first, then prefer the most specific applicable skill, including
+  custom skills. Resolve a customized default in place of its built-in.
+  If the intent is unclear, suggest General Writing or ask which outcome
+  the user wants. Do not force a trip through the library.
+
+## 3. Review card PR — when the choice is not clear
 
 ### From a request to one approved call
 
-- [ ] On a task wake, recognize an explicit request for a coding prompt.
-  Offer a deferred `propose_document` with the Coding Prompt skill. Keep
+- [ ] On a task wake, offer a deferred `propose_document` when a document
+  request names no clear skill, or when no model resolves for the chosen
+  skill. A clear request with a resolved model keeps PR 1's direct path. Keep
   unrelated document requests on their current path in this PR.
   Record the request identity, task, stable skill ID and revision, brief,
   suggested title and source references. Deduplicate repeated wakes and
@@ -168,8 +252,8 @@ It cannot reliably describe the whole document.
 | `markdown` | Complete, copy-ready text, free of metadata wrappers. Image Prompt produces text. |
 | `changeSummary` | Separate edit note for history and review. |
 
-- [ ] Add optional `oneLiner`, `summary`, skill ID, revision and source
-  references to `TaskDocumentVersionData`. Regenerate serializers. Require
+- [ ] PR 1 added `summary` and the skill ID. Add optional `oneLiner`,
+  skill revision and source references to `TaskDocumentVersionData`. Regenerate serializers. Require
   nonblank title, one-liner, summary and Markdown for every generated
   Coding Prompt. Keep older payloads readable.
 - [ ] Keep the output schema outside editable instructions. Prefer typed tool
@@ -179,7 +263,7 @@ It cannot reliably describe the whole document.
   stale summaries on manual body edits, and omit absent metadata gracefully.
   No automatic backfill of private documents.
 
-### First PR acceptance
+### Review card acceptance
 
 - [ ] Ask for a coding prompt from a recording. Confirm the preselected
   model and repeat with an override. Verify exactly one call per approval,
@@ -196,62 +280,7 @@ It cannot reliably describe the whole document.
   version on both devices and no third version on storage retry. Repeat with
   a concurrent manual edit and deletion to verify the guards.
 
-## 2. Library PR — configurable skills and model assignments
-
-- [ ] Add localized Image Prompt, Design Prompt, Research
-  Prompt, Meeting Summary, Status Report, Follow-up Email and One-pager
-  defaults alongside Coding Prompt, each with a stable ID. Include a general
-  writing skill for unmatched requests. Keep **Write a blank document**
-  available without AI.
-- [ ] Add **Settings → AI → Document Skills** with create, edit, duplicate,
-  delete and reset. Editing a built-in creates a user customization with a
-  stable ID derived from the built-in ID. Reset removes the customization.
-  Independent copies get fresh UUIDs. Keep existing documents readable
-  after a skill is renamed, reset or deleted.
-- [ ] Represent a skill with ID, revision, optional base skill ID, name,
-  **when to use it**, writing instructions, audience, tone, language, allowed
-  context and preferred model. For example, a user can set a client report
-  to use plain language and reserve implementation details for an engineering
-  report. The selection description lets the agent tell the two apart.
-- [ ] Adapt [AiConfigSkill](../../lib/classes/ai/ai_config.dart) with optional
-  document settings. Keep the existing wire discriminator and use a distinct
-  ID namespace. Expose only marked records in the document library. Exclude
-  them from legacy execution, the entry AI menu and automation. Verify older
-  clients can decode and relay the settings before enabling mixed-version
-  sync. If an older serializer discards settings, gate those writes until
-  compatible peers can preserve them.
-- [ ] Keep bundled defaults in code. Persist custom records locally through
-  [AiConfigRepository](../../lib/features/ai/repository/ai_config_repository.dart)
-  and reuse encrypted AI settings sync when enabled, including version stamps,
-  hard deletes and backfill. Store model config IDs, never credentials. Explain
-  that custom instructions sync with AI settings. Editing a skill runs no AI.
-
-### Model resolution
-
-| Choice | Behavior |
-|---|---|
-| Use profile default | Resolve the task's effective profile, then its high-end thinking slot or regular thinking slot. Display the actual model and provider. |
-| Assigned model | Save a compatible `AiConfigModel.id` on the skill. A missing or unusable assignment requires a new selection. |
-| Ask every time | Show **Choose model** and enable Generate only after an explicit choice. |
-| Override on this proposal | Use the selected model for this run only. Saving a new default is a separate action. |
-
-Apply the same device capability filters in Settings and on proposals.
-Switching skills recomputes the default and source policy. Retain a deliberate
-override only if compatible, and flag any change in provider or data scope.
-If the approved target changes or disappears, stop and ask again. Never
-silently switch a local request to a remote provider.
-
-### Agent selection
-
-- [ ] Supply the task agent with a bounded directory of enabled skill IDs,
-  names and selection descriptions. Reject IDs outside the permitted set.
-  Keep full instructions out of the routing prompt. Resolve an explicit user
-  choice first, then prefer the most specific applicable skill, including
-  custom skills. Resolve a customized default in place of its built-in.
-  If the intent is unclear, suggest General Writing or ask which outcome
-  the user wants. Do not force a trip through the library.
-
-## 3. Integration and cutover PR
+## 4. Integration and cutover PR
 
 - [ ] Offer the same proposal in task chat. Give it a dedicated review row
   and exclude it from [automatic chat writes](../../lib/features/agents/query/query_chat_action_service.dart)

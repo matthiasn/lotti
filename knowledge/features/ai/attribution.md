@@ -5,8 +5,8 @@ description: How every inference call becomes an auditable, costed record attach
 resource: ../../../lib/features/ai_consumption
 tags: [ai, attribution, consumption, cost, provenance]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-10-28T22:00:00Z }
-stale_after: 2026-12-26
+generated: { by: claude-code/opus-5.5, at: 2026-12-13T12:00:00Z }
+stale_after: 2027-03-04
 sources:
   - id: consumption
     resource: ../../../lib/features/ai_consumption
@@ -69,7 +69,7 @@ generation. The per-run code lives in the runner's part files
 logical call records usage, digests, and provider-reported cost/impact. The
 completed output embeds the authoritative attribution, and only then is the local
 query projection updated. A task document a skill writes for the task agent
-(`generateTaskDocument`, ADR 0185) is the exception: the attribution names the
+(`generateTaskDocument`, ADR 0185, ADR 0186) is the exception: the attribution names the
 version's id, derived before the call, as its intended output and is finalized
 before the version is written, so the version itself carries none.
 

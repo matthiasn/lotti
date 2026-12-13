@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/classes/ai/skill_type.dart';
 import 'package:lotti/classes/vector_clock.dart';
 import 'package:lotti/features/ai/database/ai_api_key_storage.dart';
 import 'package:lotti/features/ai/database/ai_config_db.dart';
@@ -132,6 +133,43 @@ void main() {
           (await db.getConfigById('profile-1'))!.name,
           (await other.getConfigById('profile-1'))!.name,
         );
+      },
+    );
+
+    test(
+      'a relayed copy that lost a field never beats the copy that has it, '
+      'whichever arrives first',
+      () async {
+        AiConfig skill({String? model}) => AiConfig.skill(
+          id: 'document-skill-custom-skill-doc-meeting-summary-001',
+          name: 'Huddle recap',
+          createdAt: DateTime(2026, 12, 12),
+          skillType: SkillType.promptGeneration,
+          requiredInputModalities: const [Modality.text],
+          systemInstructions: 'Recap the huddle.',
+          userInstructions: '{{task}}',
+          preferredModelId: model,
+        );
+        final other = AiConfigDb(
+          inMemoryDatabase: true,
+          apiKeyStorage: AiApiKeyStorage.inMemory(),
+        );
+        addTearDown(other.close);
+
+        // This device holds the assignment and then hears the relayed copy;
+        // the other hears the relayed copy first.
+        await db.applyConfigVersion(skill(model: 'writer'), stamp: 10);
+        expect(await db.applyConfigVersion(skill(), stamp: 10), isFalse);
+        await other.applyConfigVersion(skill(), stamp: 10);
+        expect(
+          await other.applyConfigVersion(skill(model: 'writer'), stamp: 10),
+          isTrue,
+        );
+
+        for (final device in [db, other]) {
+          final held = await device.getConfigById(skill().id);
+          expect((held! as AiConfigSkill).preferredModelId, 'writer');
+        }
       },
     );
 

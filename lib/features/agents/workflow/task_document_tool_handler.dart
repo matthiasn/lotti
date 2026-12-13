@@ -19,7 +19,7 @@ const taskDocumentVersionEffectRole = 'task-document-version';
 /// Without one — a task agent wake, which writes as it runs — the ids are
 /// derived from a key that is unique to this call.
 ///
-/// [generated] marks a `write_coding_prompt`, whose text a writing skill
+/// [generated] marks a `write_document_with_skill`, whose text a writing skill
 /// drafted: its args also carry the text's `summary`, the `skillId`, and the
 /// `effectKey` the version's id was derived from before the call, so the
 /// call's cost names the version it paid for.

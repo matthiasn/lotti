@@ -35,6 +35,7 @@ enum AiSettingsTab {
   providers,
   models,
   profiles,
+  skills,
 }
 
 /// Extension to add filtering capabilities to AiSettingsFilterState
@@ -50,6 +51,7 @@ extension AiSettingsFilterStateX on AiSettingsFilterState {
     switch (activeTab) {
       case AiSettingsTab.providers:
       case AiSettingsTab.profiles:
+      case AiSettingsTab.skills:
         return false;
       case AiSettingsTab.models:
         return hasModelFilters;
@@ -68,6 +70,7 @@ extension AiSettingsFilterStateX on AiSettingsFilterState {
     switch (activeTab) {
       case AiSettingsTab.providers:
       case AiSettingsTab.profiles:
+      case AiSettingsTab.skills:
         return this;
       case AiSettingsTab.models:
         return resetModelFilters();

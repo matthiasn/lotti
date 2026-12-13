@@ -19,6 +19,8 @@ import 'package:lotti/features/agents/model/task_document_source.dart';
 import 'package:lotti/features/agents/workflow/task_agent_context_builder.dart';
 import 'package:lotti/features/agents/workflow/task_agent_report_policy.dart';
 import 'package:lotti/features/agents/workflow/task_agent_workflow.dart';
+import 'package:lotti/features/ai/skills/built_in_skills.dart';
+import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/github/context/pull_request_context_renderer.dart';
 import 'package:lotti/get_it.dart';
 import 'package:lotti/services/time_service.dart';
@@ -56,9 +58,13 @@ void main() {
   tearDownAll(tearDownTaskAgentWorkflowTestGetIt);
 
   late FakeTaskDocumentSource taskDocuments;
+  late MockDocumentSkillLibrary documentSkills;
 
   setUp(() {
     taskDocuments = FakeTaskDocumentSource();
+    // Wired with no skills, which lists none; a test gives it some.
+    documentSkills = MockDocumentSkillLibrary();
+    when(documentSkills.list).thenAnswer((_) async => const []);
     // Wired, so the wake can tell whether a task needs a project; categories
     // have no projects unless a test gives them some.
     mockProjectRepository = MockProjectRepository();
@@ -71,6 +77,8 @@ void main() {
     final bench = createTaskAgentWorkflowTestBench(
       projectRepository: mockProjectRepository,
       taskDocuments: taskDocuments,
+      skillRunner: MockSkillInferenceRunner(),
+      documentSkills: documentSkills,
     );
     mockAgentRepository = bench.mockAgentRepository;
     mockSyncService = bench.mockSyncService;
@@ -470,6 +478,41 @@ void main() {
 
         expect(message, contains('- id `doc-1`, title "Launch brief"'));
         expect(message, isNot(contains('Documents the user deleted')));
+      });
+
+      group('writing skills', () {
+        test(
+          'are listed under Documents, after the documents, even on a task '
+          'that holds none yet',
+          () async {
+            when(documentSkills.list).thenAnswer(
+              (_) async => mergeDocumentSkills(const []),
+            );
+
+            final message = await executeAndCaptureMessage();
+
+            expect(
+              message,
+              contains(
+                '## Documents\nWriting skills for '
+                '`write_document_with_skill`',
+              ),
+            );
+            expect(
+              message,
+              contains('- id `$skillPromptGenId`, "Generate Coding Prompt"'),
+            );
+          },
+        );
+
+        test('a skill read that fails leaves them out of the wake', () async {
+          when(documentSkills.list).thenThrow(Exception('db'));
+
+          expect(
+            await executeAndCaptureMessage(),
+            isNot(contains('## Documents')),
+          );
+        });
       });
 
       test('a task without documents has no section', () async {

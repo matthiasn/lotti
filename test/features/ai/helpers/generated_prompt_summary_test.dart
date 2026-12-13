@@ -64,6 +64,35 @@ void main() {
       expect(generatedPromptBody('##  PROMPT\nBody'), 'Body');
     });
 
+    test(
+      "a document skill's Document section is the body, and ends its summary",
+      () {
+        const response =
+            '## Summary\nThe roll-call outcome.\n\n## Document\n# Roll-call\n'
+            '\n## Documentation\nAll 37 present.';
+
+        expect(
+          generatedPromptBody(response),
+          '# Roll-call\n\n## Documentation\nAll 37 present.',
+        );
+        expect(generatedPromptSummary(response), 'The roll-call outcome.');
+      },
+    );
+
+    test('a third-level Document or Prompt heading is part of the text', () {
+      for (final heading in ['### Document', '### Prompt']) {
+        final response = '# Brief\n\n$heading\nBody';
+        expect(generatedPromptBody(response), response, reason: heading);
+      }
+      // Nor does it end a summary early.
+      expect(
+        generatedPromptSummary(
+          '## Summary\nOutcome.\n### Document\nDetail\n\n## Document\nBody',
+        ),
+        'Outcome.\n### Document\nDetail',
+      );
+    });
+
     test('a response without a Prompt section is copied whole', () {
       expect(generatedPromptBody('No sections here.'), 'No sections here.');
     });

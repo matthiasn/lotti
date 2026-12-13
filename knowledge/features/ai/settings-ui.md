@@ -1,12 +1,12 @@
 ---
 type: Feature Module
 title: AI settings UI
-description: "One CustomScrollView with a pinned title strip, scrolling header controls and tab bar, three tabs over one filter model, and a first-run path when no provider exists."
+description: "One CustomScrollView with a pinned title strip, scrolling header controls and tab bar, four tabs over one filter model, and a first-run path when no provider exists."
 resource: ../../../lib/features/ai/ui/settings
 tags: [ai, settings, ui, slivers]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-10-20T12:00:00Z }
-stale_after: 2026-12-26
+generated: { by: claude-code/opus-5.5, at: 2026-12-13T12:00:00Z }
+stale_after: 2027-03-04
 sources:
   - id: runtime-settings
     resource: ../../../lib/features/ai/state/ai_runtime_settings_controller.dart
@@ -16,6 +16,10 @@ sources:
     resource: ../../../lib/features/ai/ui/settings
     title: AI settings UI source
     last_modified: 2026-10-07
+  - id: skill-library
+    resource: ../../../lib/features/ai/state/document_skill_library.dart
+    title: DocumentSkillLibrary — what the Writing skills tab lists and edits
+    last_modified: 2026-12-13
   - id: routes
     resource: ../../../lib/features/settings/routing/settings_routes.dart
     title: The AI settings leaves and their desktop panels
@@ -43,6 +47,7 @@ CustomScrollView(
     //   providers -> provider card list (two per row from 700 px)
     //   models    -> filter chips + model list
     //   profiles  -> profile card list (two per row from 700 px)
+    //   skills    -> writing skill card list (two per row from 700 px)
     SliverToBoxAdapter(                 // clears the bottom nav and the FAB
       child: SizedBox(height: occupiedHeight + step12),
     ),
@@ -58,20 +63,35 @@ screen.
 # Desktop panels
 
 On desktop each AI settings leaf mounts `AiSettingsBody` with `hideTabBar: true`
-and `hideHeader: true`, and the Providers, Models and Profiles leaves also set
+and `hideHeader: true`, and the Providers, Models, Profiles and Writing skills
+leaves also set
 `initialTab`: the sidebar names the tab and the panel breadcrumb replaces the
 title strip, so neither the tab bar nor the pinned header renders. The page
 re-applies `initialTab` when the sidebar switches leaves, because the
 master/detail surface reuses its state.
 
-# Three tabs, one filter model
+# Four tabs, one filter model
 
-Providers, models and profiles are tabs over the same header, so search and the
-runtime controls stay in one place rather than being repeated per tab. Only the
-models tab adds its own filter-chip strip. A per-tab floating add button creates
-a provider, model or profile; on the providers tab it opens the provider picker,
+Providers, models, profiles and writing skills are tabs over the same header, so
+search and the runtime controls stay in one place rather than being repeated per
+tab. Only the models tab adds its own filter-chip strip; search narrows the
+writing skills by name and when to use them. A per-tab floating add button
+creates a provider, model, profile or writing skill; on the providers tab it
+opens the provider picker,
 which drops its first-run chrome and lists every provider type once the user
 has chosen "Don't show again".
+
+# Writing skills
+
+The Writing skills tab lists `documentSkillsProvider` — the defaults from code,
+each replaced by the user's customization where one is stored, then the user's
+own skills (ADR 0186). A card shows the skill's name and when to use it — a
+default as shipped in the reader's language, the user's words as written — the
+model it writes with (its own, else "Profile's high-end model") and a Customized
+badge. Its menu offers Edit, Duplicate, and Reset for a changed default or
+Delete for the user's own, both behind a confirmation. Edit opens
+`DocumentSkillEditPage` at `/settings/ai/skill/:skillId`, keyed by the id
+documents record; a library reload keeps the form and its typing on screen.
 
 # Runtime controls
 

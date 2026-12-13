@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/ai/speech/sherpa_installed_models_provider.dart';
 import 'package:lotti/features/ai/state/ai_runtime_settings_controller.dart';
+import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/ai/state/inference_profile_controller.dart';
 import 'package:lotti/features/ai/state/profile_usage_provider.dart';
 import 'package:lotti/features/ai/state/settings/ai_config_by_type_controller.dart';
@@ -11,6 +12,7 @@ import 'package:lotti/features/ai/ui/settings/ai_settings_filter_service.dart';
 import 'package:lotti/features/ai/ui/settings/ai_settings_filter_state.dart';
 import 'package:lotti/features/ai/ui/settings/ai_settings_navigation_service.dart';
 import 'package:lotti/features/ai/ui/settings/breakpoints.dart';
+import 'package:lotti/features/ai/ui/settings/document_skills/document_skill_labels.dart';
 import 'package:lotti/features/ai/ui/settings/services/ai_config_delete_service.dart';
 import 'package:lotti/features/ai/ui/settings/util/profile_usage.dart';
 import 'package:lotti/features/ai/ui/settings/widgets/ai_settings_filter_chips.dart';
@@ -23,15 +25,18 @@ import 'package:lotti/features/ai/ui/settings/widgets/v2/ai_settings_cards.dart'
 import 'package:lotti/features/ai/ui/settings/widgets/v2/ai_settings_empty_view.dart';
 import 'package:lotti/features/ai/ui/settings/widgets/v2/ai_settings_header_bar.dart';
 import 'package:lotti/features/ai/ui/settings/widgets/v2/ai_settings_tab_bar.dart';
+import 'package:lotti/features/ai/ui/settings/widgets/v2/document_skill_card.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/l10n/app_localizations_context.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/widgets/app_bar/settings_page_header.dart';
+import 'package:lotti/widgets/modal/confirmation_modal.dart';
 import 'package:lotti/widgets/nav_bar/design_system_bottom_navigation_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
+part 'ai_settings_skill_builders.dart';
 part 'ai_settings_tab_builders.dart';
 
 /// `SettingsDb` key that suppresses the [AiPickProviderModal] FTUE
@@ -308,6 +313,8 @@ class _AiSettingsPageState extends ConsumerState<AiSettingsPage>
         return () => _navigationService.navigateToCreateModel(context);
       case AiSettingsTab.profiles:
         return () => _navigationService.navigateToCreateProfile(context);
+      case AiSettingsTab.skills:
+        return () => _navigationService.navigateToCreateDocumentSkill(context);
     }
   }
 
@@ -468,6 +475,7 @@ class _AiSettingsPageState extends ConsumerState<AiSettingsPage>
       aiConfigByTypeControllerProvider(AiConfigType.model),
     );
     final profilesAsync = ref.watch(inferenceProfileControllerProvider);
+    final skills = ref.watch(documentSkillsProvider).value;
     final models =
         modelsAsync.value?.whereType<AiConfigModel>().toList() ??
         const <AiConfigModel>[];
@@ -508,6 +516,7 @@ class _AiSettingsPageState extends ConsumerState<AiSettingsPage>
               providerCount: 0,
               modelCount: availableModels.length,
               profileCount: profiles.length,
+              skillCount: skills?.length ?? 0,
               onTabChanged: _handleTabChange,
             ),
           ),
@@ -533,10 +542,17 @@ class _AiSettingsPageState extends ConsumerState<AiSettingsPage>
             providerCount: providers!.length,
             modelCount: availableModels.length,
             profileCount: profiles.length,
+            skillCount: skills?.length ?? 0,
             onTabChanged: _handleTabChange,
           ),
         ),
-      ..._buildActiveTabBody(providers!, models, profiles, availableModels),
+      ..._buildActiveTabBody(
+        providers!,
+        models,
+        profiles,
+        availableModels,
+        skills,
+      ),
     ];
   }
 
@@ -545,6 +561,7 @@ class _AiSettingsPageState extends ConsumerState<AiSettingsPage>
     List<AiConfigModel> models,
     List<AiConfigInferenceProfile> profiles,
     List<AiConfigModel> availableModels,
+    List<DocumentSkill>? skills,
   ) {
     switch (_filterState.activeTab) {
       case AiSettingsTab.providers:
@@ -588,6 +605,8 @@ class _AiSettingsPageState extends ConsumerState<AiSettingsPage>
         ];
       case AiSettingsTab.profiles:
         return [_buildProfilesGrid(profiles, models, providers)];
+      case AiSettingsTab.skills:
+        return [_buildSkillsList(skills, models)];
     }
   }
 

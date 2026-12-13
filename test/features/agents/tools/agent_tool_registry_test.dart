@@ -68,13 +68,13 @@ void main() {
           containsAll(<String>[
             TaskAgentToolNames.readDocument,
             TaskAgentToolNames.writeDocumentVersion,
-            TaskAgentToolNames.writeCodingPrompt,
+            TaskAgentToolNames.writeDocumentWithSkill,
           ]),
         );
         for (final name in [
           TaskAgentToolNames.readDocument,
           TaskAgentToolNames.writeDocumentVersion,
-          TaskAgentToolNames.writeCodingPrompt,
+          TaskAgentToolNames.writeDocumentWithSkill,
         ]) {
           expect(AgentToolRegistry.deferredTools, isNot(contains(name)));
           expect(

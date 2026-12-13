@@ -1734,7 +1734,13 @@ class AppLocalizationsRo extends AppLocalizations {
   String get aiCardMenuActionDelete => 'Ștergere';
 
   @override
+  String get aiCardMenuActionDuplicate => 'Duplicați';
+
+  @override
   String get aiCardMenuActionEdit => 'Editare';
+
+  @override
+  String get aiCardMenuActionReset => 'Resetați la implicit';
 
   @override
   String get aiCardMenuTooltip => 'Mai multe acțiuni';
@@ -2634,6 +2640,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get aiSettingsAddProviderButton => 'Adăugați un furnizor';
 
   @override
+  String get aiSettingsAddSkillButton => 'Adăugați o abilitate de scriere';
+
+  @override
   String get aiSettingsAgentWakeConcurrencyDescription =>
       'Alegeți câți agenți diferiți pot rula inferențe simultan. Valorile mai mari oferă răspunsuri mai rapide, dar folosesc mai multă capacitate a furnizorului și a dispozitivului dvs.';
 
@@ -2728,7 +2737,7 @@ class AppLocalizationsRo extends AppLocalizations {
       'Eliminați acest model de la furnizorul dvs.';
 
   @override
-  String get aiSettingsSearchHint => 'Căutați furnizori, modele, profiluri...';
+  String get aiSettingsSearchHint => 'Căutați în setările AI';
 
   @override
   String get aiSettingsSearchHintShort => 'Căutați';
@@ -2741,6 +2750,9 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get aiSettingsTabProviders => 'Furnizori';
+
+  @override
+  String get aiSettingsTabSkills => 'Abilități de scriere';
 
   @override
   String get aiSetupPreviewAcceptButton => 'Acceptați și finalizați';
@@ -6696,6 +6708,139 @@ class AppLocalizationsRo extends AppLocalizations {
   String documentReviewUndo(int number) {
     return 'Restaurați v$number';
   }
+
+  @override
+  String documentSkillCopyName(String name) {
+    return '$name (copie)';
+  }
+
+  @override
+  String get documentSkillCreateTitle => 'Abilitate de scriere nouă';
+
+  @override
+  String get documentSkillCustomizedBadge => 'Personalizată';
+
+  @override
+  String get documentSkillDefaultCodingName => 'Prompt de programare';
+
+  @override
+  String get documentSkillDefaultCodingWhen =>
+      'Instrucțiuni pentru un asistent de programare AI, precum Claude Code sau Codex.';
+
+  @override
+  String get documentSkillDefaultDesignName => 'Prompt de design';
+
+  @override
+  String get documentSkillDefaultDesignWhen =>
+      'Un brief pentru un instrument de design AI care explorează direcții de UI și UX.';
+
+  @override
+  String get documentSkillDefaultEmailName => 'E-mail de follow-up';
+
+  @override
+  String get documentSkillDefaultEmailWhen =>
+      'Un e-mail după o ședință, un apel sau o livrare, gata de trimis.';
+
+  @override
+  String get documentSkillDefaultGeneralName => 'Scriere generală';
+
+  @override
+  String get documentSkillDefaultGeneralWhen =>
+      'Când o cereți: note, planuri, explicații și ciorne.';
+
+  @override
+  String get documentSkillDefaultImageName => 'Prompt pentru imagine';
+
+  @override
+  String get documentSkillDefaultImageWhen =>
+      'Un prompt pentru un generator de imagini AI, pornind de la sarcină și notele ei.';
+
+  @override
+  String get documentSkillDefaultMeetingName => 'Rezumatul ședinței';
+
+  @override
+  String get documentSkillDefaultMeetingWhen =>
+      'Un rezumat al unei ședințe sau al unui apel: decizii, întrebări deschise și pașii următori.';
+
+  @override
+  String get documentSkillDefaultOnePagerName => 'Prezentare pe o pagină';
+
+  @override
+  String get documentSkillDefaultOnePagerWhen =>
+      'O singură pagină care explică sarcina cuiva nou.';
+
+  @override
+  String get documentSkillDefaultResearchName => 'Prompt de cercetare';
+
+  @override
+  String get documentSkillDefaultResearchWhen =>
+      'Un brief de cercetare, de exemplu un studiu de piață sau o analiză a concurenței.';
+
+  @override
+  String get documentSkillDefaultStatusName => 'Raport de stare';
+
+  @override
+  String get documentSkillDefaultStatusWhen =>
+      'Unde se află sarcina, pentru cineva din afară: progres, riscuri și ce urmează.';
+
+  @override
+  String documentSkillDeleteMessage(String name) {
+    return '„$name” va fi ștearsă. Documentele scrise cu ea rămân așa cum sunt.';
+  }
+
+  @override
+  String get documentSkillEditTitle => 'Editați abilitatea de scriere';
+
+  @override
+  String get documentSkillGroupBuiltIn => 'Încorporate';
+
+  @override
+  String get documentSkillGroupOwn => 'Abilitățile dumneavoastră';
+
+  @override
+  String get documentSkillInstructionsHelper =>
+      'Cum este scris documentul. Rezumatul și structura sunt adăugate pentru dvs.';
+
+  @override
+  String get documentSkillInstructionsLabel => 'Instrucțiuni de scriere';
+
+  @override
+  String get documentSkillModelLabel => 'Model de scriere';
+
+  @override
+  String get documentSkillModelUnavailableBadge => 'Model indisponibil';
+
+  @override
+  String get documentSkillNameLabel => 'Nume';
+
+  @override
+  String get documentSkillNameRequired => 'Dați un nume abilității.';
+
+  @override
+  String get documentSkillNotFound =>
+      'Această abilitate de scriere nu mai există.';
+
+  @override
+  String get documentSkillProfileModelBadge => 'Modelul avansat al profilului';
+
+  @override
+  String get documentSkillResetConfirm => 'Resetați';
+
+  @override
+  String documentSkillResetMessage(String name) {
+    return 'Modificările dvs. la „$name” se pierd. Documentele scrise cu ea rămân așa cum sunt.';
+  }
+
+  @override
+  String get documentSkillSyncNote =>
+      'Abilitățile de scriere se sincronizează cu setările dvs. de AI. Editarea uneia nu rulează nicio AI.';
+
+  @override
+  String get documentSkillWhenHelper =>
+      'Agentul citește acest text pentru a alege o abilitate pentru o cerere.';
+
+  @override
+  String get documentSkillWhenLabel => 'Când se folosește';
 
   @override
   String get doneButton => 'Gata';
@@ -14948,6 +15093,9 @@ class AppLocalizationsRo extends AppLocalizations {
   String get settingsAiProvidersTitle => 'Furnizori';
 
   @override
+  String get settingsAiSkillsSubtitle => 'Cum scrie agentul documentele';
+
+  @override
   String get settingsAiSubtitle =>
       'Configurați furnizorii AI, modelele și prompturile';
 
@@ -17841,14 +17989,15 @@ class AppLocalizationsRo extends AppLocalizations {
   }
 
   @override
-  String get taskDocumentsWrittenAsCodingPrompt =>
-      'Prompt de programare de la agent';
-
-  @override
   String get taskDocumentsWrittenByAgent => 'Scris de agent';
 
   @override
   String get taskDocumentsWrittenByYou => 'Scris de dvs.';
+
+  @override
+  String taskDocumentsWrittenWithSkill(String skill) {
+    return '$skill de la agent';
+  }
 
   @override
   String get taskDueDateLabel => 'Data scadenței';

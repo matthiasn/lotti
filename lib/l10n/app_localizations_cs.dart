@@ -1724,7 +1724,13 @@ class AppLocalizationsCs extends AppLocalizations {
   String get aiCardMenuActionDelete => 'Smazat';
 
   @override
+  String get aiCardMenuActionDuplicate => 'Duplikovat';
+
+  @override
   String get aiCardMenuActionEdit => 'Upravit';
+
+  @override
+  String get aiCardMenuActionReset => 'Obnovit výchozí';
 
   @override
   String get aiCardMenuTooltip => 'Další akce';
@@ -2621,6 +2627,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get aiSettingsAddProviderButton => 'Přidat poskytovatele';
 
   @override
+  String get aiSettingsAddSkillButton => 'Přidat dovednost psaní';
+
+  @override
   String get aiSettingsAgentWakeConcurrencyDescription =>
       'Zvol, kolik různých agentů může současně spouštět inferenci. Vyšší hodnoty zrychlí odpovědi, ale více zatíží poskytovatele i zařízení.';
 
@@ -2717,7 +2726,7 @@ class AppLocalizationsCs extends AppLocalizations {
       'Odebrat tento model od svého poskytovatele';
 
   @override
-  String get aiSettingsSearchHint => 'Hledat poskytovatele, modely, profily...';
+  String get aiSettingsSearchHint => 'Hledat v nastavení AI';
 
   @override
   String get aiSettingsSearchHintShort => 'Hledat';
@@ -2730,6 +2739,9 @@ class AppLocalizationsCs extends AppLocalizations {
 
   @override
   String get aiSettingsTabProviders => 'Poskytovatelé';
+
+  @override
+  String get aiSettingsTabSkills => 'Dovednosti psaní';
 
   @override
   String get aiSetupPreviewAcceptButton => 'Přijmout a dokončit';
@@ -6668,6 +6680,138 @@ class AppLocalizationsCs extends AppLocalizations {
   String documentReviewUndo(int number) {
     return 'Obnovit v$number';
   }
+
+  @override
+  String documentSkillCopyName(String name) {
+    return '$name (kopie)';
+  }
+
+  @override
+  String get documentSkillCreateTitle => 'Nová dovednost psaní';
+
+  @override
+  String get documentSkillCustomizedBadge => 'Upraveno';
+
+  @override
+  String get documentSkillDefaultCodingName => 'Prompt pro programování';
+
+  @override
+  String get documentSkillDefaultCodingWhen =>
+      'Pokyny pro AI asistenta programování, jako je Claude Code nebo Codex.';
+
+  @override
+  String get documentSkillDefaultDesignName => 'Prompt pro design';
+
+  @override
+  String get documentSkillDefaultDesignWhen =>
+      'Zadání pro AI nástroj na design, který prozkoumá směry UI a UX.';
+
+  @override
+  String get documentSkillDefaultEmailName => 'Navazující e-mail';
+
+  @override
+  String get documentSkillDefaultEmailWhen =>
+      'E-mail po schůzce, hovoru nebo dodávce, připravený k odeslání.';
+
+  @override
+  String get documentSkillDefaultGeneralName => 'Obecné psaní';
+
+  @override
+  String get documentSkillDefaultGeneralWhen =>
+      'Když o to požádáš: poznámky, plány, vysvětlení a koncepty.';
+
+  @override
+  String get documentSkillDefaultImageName => 'Prompt pro obrázek';
+
+  @override
+  String get documentSkillDefaultImageWhen =>
+      'Prompt pro AI generátor obrázků z úkolu a jeho poznámek.';
+
+  @override
+  String get documentSkillDefaultMeetingName => 'Shrnutí schůzky';
+
+  @override
+  String get documentSkillDefaultMeetingWhen =>
+      'Shrnutí schůzky nebo hovoru: rozhodnutí, otevřené otázky a další kroky.';
+
+  @override
+  String get documentSkillDefaultOnePagerName => 'Jednostránkový přehled';
+
+  @override
+  String get documentSkillDefaultOnePagerWhen =>
+      'Jediná stránka, která úkol vysvětlí nováčkovi.';
+
+  @override
+  String get documentSkillDefaultResearchName => 'Prompt pro výzkum';
+
+  @override
+  String get documentSkillDefaultResearchWhen =>
+      'Zadání výzkumu, například průzkum trhu nebo analýza konkurence.';
+
+  @override
+  String get documentSkillDefaultStatusName => 'Zpráva o stavu';
+
+  @override
+  String get documentSkillDefaultStatusWhen =>
+      'Kde úkol stojí, pro někoho zvenku: pokrok, rizika a co přijde dál.';
+
+  @override
+  String documentSkillDeleteMessage(String name) {
+    return '„$name“ bude smazána. Dokumenty, které s ní vznikly, zůstanou, jak jsou.';
+  }
+
+  @override
+  String get documentSkillEditTitle => 'Upravit dovednost psaní';
+
+  @override
+  String get documentSkillGroupBuiltIn => 'Vestavěné';
+
+  @override
+  String get documentSkillGroupOwn => 'Tvoje dovednosti';
+
+  @override
+  String get documentSkillInstructionsHelper =>
+      'Jak se dokument píše. Shrnutí a strukturu doplníme za tebe.';
+
+  @override
+  String get documentSkillInstructionsLabel => 'Pokyny pro psaní';
+
+  @override
+  String get documentSkillModelLabel => 'Model pro psaní';
+
+  @override
+  String get documentSkillModelUnavailableBadge => 'Model není k dispozici';
+
+  @override
+  String get documentSkillNameLabel => 'Název';
+
+  @override
+  String get documentSkillNameRequired => 'Pojmenuj dovednost.';
+
+  @override
+  String get documentSkillNotFound => 'Tato dovednost psaní už neexistuje.';
+
+  @override
+  String get documentSkillProfileModelBadge => 'Špičkový model profilu';
+
+  @override
+  String get documentSkillResetConfirm => 'Obnovit';
+
+  @override
+  String documentSkillResetMessage(String name) {
+    return 'Tvé změny v „$name“ se ztratí. Dokumenty, které s ní vznikly, zůstanou, jak jsou.';
+  }
+
+  @override
+  String get documentSkillSyncNote =>
+      'Dovednosti psaní se synchronizují s tvým nastavením AI. Úprava nespouští žádnou AI.';
+
+  @override
+  String get documentSkillWhenHelper =>
+      'Agent podle toho vybírá dovednost pro požadavek.';
+
+  @override
+  String get documentSkillWhenLabel => 'Kdy ji použít';
 
   @override
   String get doneButton => 'Hotovo';
@@ -14881,6 +15025,9 @@ class AppLocalizationsCs extends AppLocalizations {
   String get settingsAiProvidersTitle => 'Poskytovatelé';
 
   @override
+  String get settingsAiSkillsSubtitle => 'Jak agent píše dokumenty';
+
+  @override
   String get settingsAiSubtitle =>
       'Konfigurace poskytovatelů AI, modelů a promptů';
 
@@ -17731,14 +17878,15 @@ class AppLocalizationsCs extends AppLocalizations {
   }
 
   @override
-  String get taskDocumentsWrittenAsCodingPrompt =>
-      'Prompt pro programování od agenta';
-
-  @override
   String get taskDocumentsWrittenByAgent => 'Napsáno agentem';
 
   @override
   String get taskDocumentsWrittenByYou => 'Napsáno tebou';
+
+  @override
+  String taskDocumentsWrittenWithSkill(String skill) {
+    return '$skill od agenta';
+  }
 
   @override
   String get taskDueDateLabel => 'Datum splnění';

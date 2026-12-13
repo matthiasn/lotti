@@ -298,6 +298,7 @@ AiConfigSkill _$AiConfigSkillFromJson(Map<String, dynamic> json) =>
           ? null
           : DateTime.parse(json['updatedAt'] as String),
       description: json['description'] as String?,
+      preferredModelId: json['preferredModelId'] as String?,
       deletedAt: json['deletedAt'] == null
           ? null
           : DateTime.parse(json['deletedAt'] as String),
@@ -320,6 +321,7 @@ Map<String, dynamic> _$AiConfigSkillToJson(AiConfigSkill instance) =>
       'useReasoning': instance.useReasoning,
       'updatedAt': instance.updatedAt?.toIso8601String(),
       'description': instance.description,
+      'preferredModelId': instance.preferredModelId,
       'deletedAt': instance.deletedAt?.toIso8601String(),
       'runtimeType': instance.$type,
     };

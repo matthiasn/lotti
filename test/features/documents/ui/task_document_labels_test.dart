@@ -47,6 +47,20 @@ void main() {
         ),
         'Coding prompt by the agent',
       );
+      // Every default skill is named; a skill of the user's own is not
+      // looked up here, and reads as the agent's.
+      for (final (skillId, expected) in [
+        ('skill-doc-meeting-summary-001', 'Meeting summary by the agent'),
+        ('document-skill-own', 'Written by the agent'),
+      ]) {
+        expect(
+          taskDocumentAuthorship(
+            messages,
+            prompt.copyWith(data: prompt.data.copyWith(skillId: skillId)),
+          ),
+          expected,
+        );
+      }
       final edited = taskDocumentVersionEntry(number: 2);
       expect(
         taskDocumentAuthorship(

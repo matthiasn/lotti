@@ -5,7 +5,7 @@ description: The primary agent workflow — inference setup resolution, the auto
 resource: ../../../lib/features/agents/workflow/task_agent_workflow.dart
 tags: [agents, task-agent, tools, proposals, inference]
 status: stable
-generated: { by: codex/gpt-6, at: 2026-12-12T22:11:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-13T12:00:00Z }
 stale_after: 2027-02-01
 sources:
   - id: task-agent-service
@@ -976,7 +976,7 @@ of the payload.
 | `resolve_attention_request` | this agent holds no active attention claim on the task |
 | `get_category_projects`, `set_task_project` | the task's category has no projects, or the workflow has no `ProjectRepository` |
 | `get_unlinked_pull_requests`, `link_pull_request` | the task's category names no GitHub repository, this device holds no token, or the workflow has no `PullRequestLinkSource` (`canListFor`, local reads only) |
-| `read_document`, `write_document_version`, `write_coding_prompt` | the workflow has no `TaskDocumentSource` — the documents feature is not wired (`hasDocumentSource`) |
+| `read_document`, `write_document_version`, `write_document_with_skill` | the workflow has no `TaskDocumentSource` — the documents feature is not wired (`hasDocumentSource`) |
 | `read_document` | the task holds no document (`hasDocuments`); the write stays offered, since it can create the first |
 | `refresh_pull_requests` | the task links no pull request, or the workflow has no `PullRequestContextSource`. A merged one keeps it offered: the wake's own refresh may have timed out and shown it as not refreshed, then stored it as merged in the background before the facts were read |
 | `find_related_tasks` | search by meaning cannot run on this device (`hasRelatedTaskSearch`) |
@@ -1050,10 +1050,11 @@ reads one when the summary states it too briefly to act on.
 
 Four run immediately but route through `AgentToolExecutor` → `TaskToolDispatcher`:
 
-- `write_coding_prompt` — has the Coding Prompt skill write a new document
-  from the user's request, as one call on the profile's high-end model, then
-  writes it like `write_document_version` ([Task documents](#task-documents),
-  ADR 0185).
+- `write_document_with_skill` — has the writing skill the agent chose from
+  the Documents section write a new document from the user's request, as one
+  call on the skill's own model or the profile's high-end model, then writes
+  it like `write_document_version` ([Task documents](#task-documents),
+  ADR 0185, ADR 0186).
 - `write_document_version` — writes a version of one of the task's documents,
   after the strategy's own checks ([Task documents](#task-documents)). It is
   the one immediate tool that changes what the user reads, which is why it is
@@ -1420,11 +1421,15 @@ themselves (ADR 0167).
   agent to read again, and the read is required again before another try.
   A successful write is recorded among the wake's mutations without its
   text.
-- **`write_coding_prompt {newTitle, request}`** never carries text: the
-  strategy (`_handleWriteCodingPrompt`) refuses it without both arguments,
-  for a title already created in this wake, without a skill runner, or when
-  the profile names no high-end thinking model — before anything is paid
-  for. Otherwise it derives the version's id from a key of its own,
+- **`write_document_with_skill {skillId, newTitle, request}`** never carries
+  text: the strategy (`_handleWriteDocumentWithSkill`) refuses it without all
+  three arguments, for a title already created in this wake, without a skill
+  runner, skill library or profile, for a `skillId` the library does not
+  hold, or when the skill's model does not resolve (`DocumentModelUnavailable`:
+  its assigned model is gone, or it has none and the profile names no
+  high-end thinking model) — before anything is paid for. The skills it may
+  name are listed in the wake's Documents section, only when runner and
+  library are both wired. Otherwise it derives the version's id from a key of its own,
   attributes the skill call to it (`SkillInferenceRunner.generateTaskDocument`),
   and runs the write with the skill's id and summary through the executor
   and dispatcher, which applies it with `applyDocumentVersion(generated:

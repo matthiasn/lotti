@@ -31,9 +31,14 @@ extension TaskAgentDocumentHandlers on TaskAgentStrategy {
               'Error: this task holds no document `$documentId`. Use an id '
               'the Documents section lists.';
         } else {
+          final skillId = text.skillId;
+          // The user's version of the skill, as it reads now.
+          final skill = skillId == null
+              ? null
+              : await documentSkills?.find(skillId);
           final page = _pages.read(
             scope: '$tool/$documentId/${text.summary.versionId}',
-            text: renderTaskDocumentText(text),
+            text: renderTaskDocumentText(text, skill: skill?.skill),
             cursor: args['cursor'],
           );
           // Only a complete read of the same version authorizes a write.
@@ -194,37 +199,40 @@ extension TaskAgentDocumentHandlers on TaskAgentStrategy {
     }
   }
 
-  /// Creates a coding prompt for `write_coding_prompt`: a dedicated call on
-  /// the profile's high-end model writes it with the built-in Coding Prompt
-  /// skill, from the agent's request and the full task context, and it is
-  /// stored at once as a new document of the task that carries the skill and
-  /// a summary of its text.
+  /// Creates a document for `write_document_with_skill`: a dedicated call
+  /// writes it with the writing skill the agent chose from the wake's list,
+  /// from the agent's request and the full task context, and it is stored at
+  /// once as a new document of the task that carries the skill and a summary
+  /// of its text (ADR 0185, ADR 0186).
   ///
-  /// Refused before anything is paid for when the title or request is
-  /// missing, a document of that title was created in this wake already, or
-  /// the profile has no high-end model — the agent tells the user then,
-  /// rather than writing the prompt itself. A failed model call is refused
-  /// too, and not retried: another attempt would be another charge.
-  Future<void> _handleWriteCodingPrompt(
+  /// Refused before anything is paid for when an argument is missing, the
+  /// skill is not in the library, a document of that title was created in
+  /// this wake already, or no model can write it — the skill's own model is
+  /// gone, or it names none and the profile has no high-end model. The agent
+  /// tells the user then, rather than writing the text itself. A failed
+  /// model call is refused too, and not retried: another attempt would be
+  /// another charge.
+  Future<void> _handleWriteDocumentWithSkill(
     Map<String, dynamic> args,
     String callId,
     ConversationManager manager,
   ) async {
-    const tool = TaskAgentToolNames.writeCodingPrompt;
+    const tool = TaskAgentToolNames.writeDocumentWithSkill;
     Future<void> refuse(String message) async {
       await _recordActionMessage(toolName: tool, args: args);
       manager.addToolResponse(toolCallId: callId, response: message);
       await _recordToolResultMessage(toolName: tool, errorMessage: message);
     }
 
-    final rawTitle = args['newTitle'];
-    final rawRequest = args['request'];
-    final newTitle = rawTitle is String ? rawTitle.trim() : '';
-    final request = rawRequest is String ? rawRequest.trim() : '';
-    if (newTitle.isEmpty || request.isEmpty) {
+    String argument(String key) =>
+        args[key] is String ? (args[key] as String).trim() : '';
+    final skillId = argument('skillId');
+    final newTitle = argument('newTitle');
+    final request = argument('request');
+    if (skillId.isEmpty || newTitle.isEmpty || request.isEmpty) {
       return refuse(
-        'ERROR: $tool requires "newTitle" and "request". Nothing was '
-        'written.',
+        'ERROR: $tool requires "skillId", "newTitle" and "request". Nothing '
+        'was written.',
       );
     }
     final writtenKey = 'title:${newTitle.toLowerCase()}';
@@ -235,19 +243,32 @@ extension TaskAgentDocumentHandlers on TaskAgentStrategy {
       );
     }
     final runner = skillRunner;
-    final skill = findBuiltInSkill(skillPromptGenId);
-    if (runner == null || skill == null) {
+    final library = documentSkills;
+    final resolved = profile;
+    if (runner == null || library == null || resolved == null) {
       return refuse('ERROR: $tool is not configured. Nothing was written.');
     }
-    final resolved = profile;
-    if (resolved == null ||
-        resolved.thinkingHighEndModelId == null ||
-        resolved.thinkingHighEndProvider == null) {
+    final DocumentSkill? skill;
+    try {
+      skill = await library.find(skillId);
+    } catch (error, stackTrace) {
+      _domainLogger.error(
+        LogDomain.agentWorkflow,
+        error,
+        stackTrace: stackTrace,
+        subDomain: 'TaskAgentStrategy',
+        message: 'Failed to read the writing skills',
+      );
       return refuse(
-        "ERROR: this task's inference profile has no high-end thinking "
-        'model, which writes coding prompts. Do not write the prompt '
-        'yourself: tell the user, in your report, to choose a high-end '
-        'model in the profile. Nothing was written.',
+        'ERROR: the writing skills could not be read right now. Do not write '
+        'the document yourself and do not try again in this wake; tell the '
+        'user in your report. Nothing was written.',
+      );
+    }
+    if (skill == null) {
+      return refuse(
+        'ERROR: there is no writing skill `$skillId`. Use an id from the '
+        'writing skills listed under Documents. Nothing was written.',
       );
     }
 
@@ -260,7 +281,7 @@ extension TaskAgentDocumentHandlers on TaskAgentStrategy {
     final SkillDocumentDraft draft;
     try {
       draft = await runner.generateTaskDocument(
-        skill: skill,
+        skill: skill.skill,
         profile: resolved,
         taskId: taskId,
         request: request,
@@ -269,18 +290,33 @@ extension TaskAgentDocumentHandlers on TaskAgentStrategy {
           id: versionId,
         ),
       );
+    } on DocumentModelUnavailable catch (unavailable) {
+      final name = jsonEncode(skill.skill.name);
+      return refuse(switch (unavailable.problem) {
+        DocumentModelProblem.noHighEndModel =>
+          "ERROR: the writing skill $name names no model, and this task's "
+              'inference profile has no high-end thinking model to write it '
+              'with. Do not write the document yourself: tell the user, in '
+              'your report, to choose a model for the skill or a high-end '
+              'model in the profile. Nothing was written.',
+        DocumentModelProblem.assignedModelUnavailable =>
+          'ERROR: the model the writing skill $name writes with is not '
+              'available on this device. Do not write the document yourself: '
+              'tell the user, in your report, to choose another model for '
+              'the skill in Settings. Nothing was written.',
+      });
     } catch (error, stackTrace) {
       _domainLogger.error(
         LogDomain.agentWorkflow,
         error,
         stackTrace: stackTrace,
         subDomain: 'TaskAgentStrategy',
-        message: 'Failed to write a coding prompt',
+        message: 'Failed to write a document with a skill',
       );
       return refuse(
-        'ERROR: the coding prompt could not be written: the call that '
-        'writes it failed. Do not try again in this wake; tell the user in '
-        'your report. Nothing was written.',
+        'ERROR: the document could not be written: the call that writes it '
+        'failed. Do not try again in this wake; tell the user in your '
+        'report. Nothing was written.',
       );
     }
 

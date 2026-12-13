@@ -9,6 +9,7 @@ import 'package:lotti/features/ai/ui/inference_profile_form.dart';
 import 'package:lotti/features/ai/ui/inference_profile_page.dart';
 import 'package:lotti/features/ai/ui/settings/ai_settings_filter_state.dart';
 import 'package:lotti/features/ai/ui/settings/ai_settings_page.dart';
+import 'package:lotti/features/ai/ui/settings/document_skills/document_skill_edit_page.dart';
 import 'package:lotti/features/ai/ui/settings/inference_model_edit_page.dart';
 import 'package:lotti/features/ai/ui/settings/provider/ai_provider_detail_page.dart';
 import 'package:lotti/features/ai_consumption/ui/impact_analysis_body.dart';
@@ -140,6 +141,11 @@ final SettingsRouteTable settingsRoutes = SettingsRouteTable(
             profileId: m.pathParameters['profileId']!,
           ),
         ),
+        SettingsSubRoute(
+          '/settings/ai/skill/:skillId',
+          build: (_, m) =>
+              DocumentSkillEditPage(skillId: m.pathParameters['skillId']),
+        ),
       ],
     ),
     'ai/providers': SettingsRoute(
@@ -165,6 +171,14 @@ final SettingsRouteTable settingsRoutes = SettingsRouteTable(
       page: (_, _) => const InferenceProfilePage(),
       panel: (_, _) => const AiSettingsBody(
         initialTab: AiSettingsTab.profiles,
+        hideTabBar: true,
+        hideHeader: true,
+      ),
+    ),
+    'ai/skills': SettingsRoute(
+      url: '/settings/ai/skills',
+      panel: (_, _) => const AiSettingsBody(
+        initialTab: AiSettingsTab.skills,
         hideTabBar: true,
         hideHeader: true,
       ),

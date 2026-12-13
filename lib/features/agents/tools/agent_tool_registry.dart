@@ -150,7 +150,7 @@ abstract final class TaskAgentToolNames {
   // Document tools (ADR 0167).
   static const readDocument = 'read_document';
   static const writeDocumentVersion = 'write_document_version';
-  static const writeCodingPrompt = 'write_coding_prompt';
+  static const writeDocumentWithSkill = 'write_document_with_skill';
 
   // Time tracking tools.
   static const createTimeEntry = 'create_time_entry';

@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/ai/ui/inference_profile_form.dart';
 import 'package:lotti/features/ai/ui/settings/ai_settings_navigation_service.dart';
+import 'package:lotti/features/ai/ui/settings/document_skills/document_skill_edit_page.dart';
 import 'package:lotti/features/ai/ui/settings/inference_model_edit_page.dart';
 import 'package:lotti/features/ai/ui/settings/inference_provider_edit_page.dart';
 import 'package:lotti/features/design_system/theme/generated/design_tokens.g.dart';
@@ -384,6 +385,33 @@ void main() {
           verify(
             () => mockNavService.beamToNamed('/settings/ai/profile/profile-x'),
           ).called(1);
+        },
+      );
+
+      testWidgets(
+        'navigateToDocumentSkill beams to the per-skill URL; creating one '
+        'pushes a blank skill page',
+        (tester) async {
+          await tester.pumpWidget(harness());
+          final ctx = tester.element(find.byType(Scaffold));
+
+          service.navigateToDocumentSkill('skill-doc-general-001');
+          verify(
+            () => mockNavService.beamToNamed(
+              '/settings/ai/skill/skill-doc-general-001',
+            ),
+          ).called(1);
+
+          unawaited(service.navigateToCreateDocumentSkill(ctx));
+          await tester.pumpAndSettle();
+          expect(
+            tester
+                .widget<DocumentSkillEditPage>(
+                  find.byType(DocumentSkillEditPage),
+                )
+                .skillId,
+            isNull,
+          );
         },
       );
 

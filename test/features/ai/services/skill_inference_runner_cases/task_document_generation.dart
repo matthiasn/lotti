@@ -120,6 +120,54 @@ extension _TaskDocumentGenerationCases on _SkillInferenceTestSetup {
       );
 
       test(
+        'counts a prompt skill as prompt work, and any other writing skill '
+        'as text',
+        () async {
+          final attribution = _registerInteractionCapture();
+          final meeting = findDocumentSkillDefault(
+            documentSkillMeetingSummaryId,
+          )!;
+          for (final (skill, expected) in [
+            (
+              testPromptGenSkill.copyWith(id: skillPromptGenId),
+              AiWorkType.codingPrompt,
+            ),
+            (
+              testPromptGenSkill.copyWith(
+                id: documentSkillCustomizationId(skillPromptGenId),
+              ),
+              AiWorkType.codingPrompt,
+            ),
+            (meeting, AiWorkType.textGeneration),
+            (
+              meeting.copyWith(id: 'document-skill-own'),
+              AiWorkType.textGeneration,
+            ),
+          ]) {
+            clearInteractions(attribution.service);
+            stubTaskContext();
+            stubResponse('## Summary\nS\n\n## Document\nD');
+            stubLoggingEvent();
+
+            await runner.generateTaskDocument(
+              skill: skill,
+              profile: profileWithHighEnd(),
+              taskId: 'task-doc',
+              request: 'Write it.',
+              output: output,
+            );
+
+            final start =
+                verify(
+                      () => attribution.service.begin(captureAny()),
+                    ).captured.single
+                    as AiAttributionStart;
+            expect(start.workType, expected, reason: skill.id);
+          }
+        },
+      );
+
+      test(
         'keeps a response without sections whole, with no summary',
         () async {
           stubTaskContext();
@@ -151,7 +199,115 @@ extension _TaskDocumentGenerationCases on _SkillInferenceTestSetup {
               request: 'A coding prompt.',
               output: output,
             ),
-            throwsStateError,
+            throwsA(
+              isA<DocumentModelUnavailable>().having(
+                (e) => e.problem,
+                'problem',
+                DocumentModelProblem.noHighEndModel,
+              ),
+            ),
+          );
+          verifyNever(
+            () => mockCloudRepo.generate(
+              any(),
+              model: any(named: 'model'),
+              temperature: any(named: 'temperature'),
+              baseUrl: any(named: 'baseUrl'),
+              apiKey: any(named: 'apiKey'),
+              provider: any(named: 'provider'),
+              systemMessage: any(named: 'systemMessage'),
+              impactCollector: any(named: 'impactCollector'),
+            ),
+          );
+        },
+      );
+
+      test(
+        "writes with the skill's own model over the profile's, its "
+        'instructions followed by the output format',
+        () async {
+          final ownProvider = testInferenceProvider(id: 'p-own');
+          final ownModel = AiConfig.model(
+            id: 'model-own',
+            name: 'Own model',
+            providerModelId: 'models/own',
+            inferenceProviderId: 'p-own',
+            createdAt: DateTime(2026),
+            inputModalities: const [Modality.text],
+            outputModalities: const [Modality.text],
+            isReasoningModel: true,
+          );
+          when(
+            () => mockAiConfigRepo.getConfigById('model-own'),
+          ).thenAnswer((_) async => ownModel);
+          when(
+            () => mockAiConfigRepo.getConfigById('p-own'),
+          ).thenAnswer((_) async => ownProvider);
+          stubTaskContext();
+          stubResponse('## Summary\nS\n\n## Document\nThe email.');
+          stubLoggingEvent();
+
+          final draft = await runner.generateTaskDocument(
+            skill: testPromptGenSkill.copyWith(
+              systemInstructions: 'Write a follow-up email.',
+              preferredModelId: 'model-own',
+            ),
+            profile: profileWithHighEnd(),
+            taskId: 'task-doc',
+            request: 'Email the colony.',
+            output: output,
+          );
+
+          expect(draft.markdown, 'The email.');
+          final captured = verify(
+            () => mockCloudRepo.generate(
+              any(),
+              model: captureAny(named: 'model'),
+              temperature: any(named: 'temperature'),
+              baseUrl: any(named: 'baseUrl'),
+              apiKey: any(named: 'apiKey'),
+              provider: captureAny(named: 'provider'),
+              systemMessage: captureAny(named: 'systemMessage'),
+              impactCollector: any(named: 'impactCollector'),
+            ),
+          ).captured;
+          expect(captured[0], 'models/own');
+          expect(captured[1], ownProvider);
+          final system = captured[2] as String;
+          expect(system, contains('Write a follow-up email.'));
+          expect(system, contains(documentSkillOutputFormat));
+          expect(
+            system.indexOf('Write a follow-up email.'),
+            lessThan(system.indexOf(documentSkillOutputFormat)),
+          );
+        },
+      );
+
+      test(
+        "refuses before any call when the skill's own model is gone, "
+        "rather than writing on the profile's",
+        () async {
+          when(
+            () => mockAiConfigRepo.getConfigById('model-gone'),
+          ).thenAnswer((_) async => null);
+
+          await expectLater(
+            runner.generateTaskDocument(
+              skill: testPromptGenSkill.copyWith(
+                preferredModelId: 'model-gone',
+              ),
+              profile: profileWithHighEnd(),
+              taskId: 'task-doc',
+              request: 'A coding prompt.',
+              output: output,
+            ),
+            throwsA(
+              isA<DocumentModelUnavailable>().having(
+                (e) => e.problem,
+                'problem',
+                DocumentModelProblem.assignedModelUnavailable,
+              ),
+            ),
           );
           verifyNever(
             () => mockCloudRepo.generate(

@@ -108,6 +108,7 @@ import 'package:lotti/features/ai/services/profile_automation_service.dart';
 import 'package:lotti/features/ai/services/skill_inference_runner.dart';
 import 'package:lotti/features/ai/speech/sherpa_model_repository.dart';
 import 'package:lotti/features/ai/speech/sherpa_transcription_repository.dart';
+import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/ai/state/inference_status_controller.dart';
 import 'package:lotti/features/ai/ui/settings/services/provider_prompt_setup_service.dart';
 import 'package:lotti/features/ai/util/known_models.dart';
@@ -1822,6 +1823,8 @@ class MockProfileAutomationService extends Mock
     implements ProfileAutomationService;
 
 class MockSkillInferenceRunner extends Mock implements SkillInferenceRunner;
+
+class MockDocumentSkillLibrary extends Mock implements DocumentSkillLibrary;
 
 class MockInferenceBackfillDetector extends Mock
     implements InferenceBackfillDetector;

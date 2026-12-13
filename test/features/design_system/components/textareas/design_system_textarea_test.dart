@@ -121,6 +121,26 @@ void main() {
       expect(find.text('Maximum 500 characters'), findsOneWidget);
     });
 
+    testWidgets('a long helper wraps instead of being cut off', (
+      tester,
+    ) async {
+      const helper =
+          'Write what the document should say and how. The task, its '
+          'linked tasks and the request are added for you; do not describe '
+          'a layout.';
+      await _pumpTextarea(
+        tester,
+        const SizedBox(
+          width: 240,
+          child: DesignSystemTextarea(label: 'Notes', helperText: helper),
+        ),
+      );
+
+      final text = find.text(helper);
+      final lineHeight = tester.widget<Text>(text).style!.fontSize!;
+      expect(tester.getSize(text).height, greaterThan(lineHeight * 2));
+    });
+
     testWidgets('associates the label and helper text with the field', (
       tester,
     ) async {

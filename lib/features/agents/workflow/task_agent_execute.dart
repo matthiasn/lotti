@@ -314,10 +314,7 @@ extension TaskAgentExecute on TaskAgentWorkflow {
       linkedTasksJson: linkedTasks.json,
       categoryKnowledge: categoryKnowledge,
       pullRequestsContext: pullRequestsContext,
-      documentsContext: renderTaskDocumentDirectory(
-        documents,
-        deleted: deletedDocuments,
-      ),
+      documentsContext: await _documentsContext(documents, deletedDocuments),
       triggerTokens: triggerTokens,
       taskId: taskId,
       ledger: ledger,
