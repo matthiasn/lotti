@@ -1837,9 +1837,9 @@ handler would retract it; that wiring is a follow-up.
 - **The unified Goals surface (phase 1, flag `enable_unified_goals`)**:
   `ui/pages/unified_goals_page.dart` merges the Habits and Goal Agents
   tabs into one goal-centric list at `/goals`, in the Habits nav slot —
-  the title and the Due/Later/Done/All filter tabs (sentence case) as a
-  `DsPageHeaderBand` that stays put above the list, closed by a hairline
-  across the pane, and under it the Habits page's visual language
+  the title stays pinned in a `DsPageHeaderBand`. Due, Later, Recorded and
+  All filter only habits outside goals. Their controls stay with that group
+  even if a filter matches zero rows. The list uses the Habits page's visual language
   (Done-today card, consistency heatmap, completion-rate chart)
   with the goals as one rows card (`DsRowsCard` on `dsCardSurface`, so it
   sits a step lighter than the page in both themes, no border, a divider
@@ -1865,12 +1865,11 @@ handler would retract it; that wiring is a follow-up.
   Only the "Not in a goal" group embeds `HabitActionRow`. The summary
   names the counted unit (for example, habits done today), the first-run state
   explains Goals and offers the sole creation CTA, and completed/dormant goals
-  remain reachable through a collapsed archive section. Row
-  done-state uses **success-only** completions (`successfulByDay[today]`,
-  not `successfulToday`, which also counts skips) because goal criteria
-  credit only real successes — a rule now enforced where it is computed
-  rather than shown, since the goal cards no longer render rows; the page
-  reads the category-UNFILTERED
+  remain reachable through a collapsed archive section.
+  The daily summary counts successes across all visible, recordable habits.
+  It subtracts skipped and missed days from the remaining count and lists
+  them separately. Only success fills the progress bar or ticks a row.
+  The page reads the category-unfiltered
   buckets (`openNowAll` etc.) so it cannot inherit the Habits tab's
   hidden category filter, and every filter branch intersects with
   `GoalHabitCompletionService.isRecordableDay` — the recording path's own

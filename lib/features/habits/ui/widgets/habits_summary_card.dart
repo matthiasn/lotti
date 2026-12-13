@@ -25,6 +25,7 @@ class HabitsSummaryCard extends ConsumerStatefulWidget {
   const new({
     this.visibleHabitIds,
     this.doneHabitIds,
+    this.outcomeCaption,
     this.streakCounts,
     super.key,
   });
@@ -39,9 +40,12 @@ class HabitsSummaryCard extends ConsumerStatefulWidget {
 
   /// When set, "done" counts these ids instead of the controller's
   /// `completedToday` — the unified Goals page passes its success-only set,
-  /// because on that surface a skipped habit is still due and must not read
-  /// as done. Null (the Habits tab) keeps the broader handled-today count.
+  /// so only successful days contribute to progress. Null (the Habits tab) keeps the broader handled-today count.
   final Set<String>? doneHabitIds;
+
+  /// Scoped breakdown when today's recorded outcomes include skips or misses.
+  /// The same text is used for the live announcement.
+  final String? outcomeCaption;
 
   /// When set, the streak badge shows these counts instead of the
   /// controller-wide ones — the unified Goals page derives them from the
@@ -175,7 +179,11 @@ class _HabitsSummaryCardState extends ConsumerState<HabitsSummaryCard>
                             .copyWith(color: tokens.colors.text.highEmphasis),
                       ),
                       SizedBox(height: tokens.spacing.step2),
-                      _DoneFraction(done: done, total: total),
+                      _DoneFraction(
+                        done: done,
+                        total: total,
+                        outcomeCaption: widget.outcomeCaption,
+                      ),
                     ],
                   ),
                   _StreakBadge(
@@ -232,7 +240,13 @@ class _HabitsSummaryCardState extends ConsumerState<HabitsSummaryCard>
 /// momentum, not failure. Caption on its own line so it never collides with the
 /// headline number's baseline.
 class _DoneFraction extends StatelessWidget {
-  const new({required this.done, required this.total});
+  const new({
+    required this.done,
+    required this.total,
+    required this.outcomeCaption,
+  });
+
+  final String? outcomeCaption;
 
   final int done;
   final int total;
@@ -244,9 +258,11 @@ class _DoneFraction extends StatelessWidget {
     final remaining = (total - done).clamp(0, total);
     final reduceMotion =
         MediaQuery.maybeOf(context)?.disableAnimations ?? false;
-    final caption = remaining == 0
-        ? messages.habitsAllDoneToday
-        : messages.habitsToGoCount(remaining);
+    final caption =
+        outcomeCaption ??
+        (remaining == 0
+            ? messages.habitsAllDoneToday
+            : messages.habitsToGoCount(remaining));
 
     // Screen readers get one stable, live-updating sentence ("3 of 3. All done
     // today") instead of the tweening per-frame digits, which are excluded.
