@@ -5,6 +5,7 @@ import { mkdtempSync, writeFileSync, readFileSync, rmSync, existsSync } from 'no
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
+  decode,
   processFiles,
   drawingPath,
   sourceHash,
@@ -159,4 +160,11 @@ test('a block indented into a list item is wrapped at its indent', async () => {
     assert.match(md, /\n {2}```\n\n {2}<\/details>\n/);
     assert.deepEqual(await processFiles([file]), []);
   });
+});
+
+test('decode unescapes once, and labelLines strips nested tags', () => {
+  assert.equal(decode('a &amp;lt; b'), 'a &lt; b');
+  assert.equal(decode('#quot;x#quot; #35;#35; &lt;y&gt; &#39;z&#39;'), '"x" ## <y> \'z\'');
+  assert.equal(decode('#lt; &amp;35;'), '#lt; &35;');
+  assert.deepEqual(labelLines('<<b>i>bold</i>'), ['bold']);
 });

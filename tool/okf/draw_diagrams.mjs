@@ -152,24 +152,33 @@ export function isCode(line) {
   return /[._()/]|[a-z][A-Z]|^[a-z]+_[a-z_]+$/.test(t);
 }
 
-function decode(text) {
-  return String(text ?? '')
-    .replace(/#quot;/g, '"')
-    .replace(/#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-    .replace(/&quot;/g, '"')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&#39;/g, "'");
+const ENTITIES = { quot: '"', amp: '&', lt: '<', gt: '>', '#39': "'" };
+
+/// Mermaid's `#name;` / `#123;` escapes and the HTML entities a label may
+/// carry, decoded in one pass so `&amp;lt;` stays the text `&lt;`.
+export function decode(text) {
+  return String(text ?? '').replace(/[#&](quot|amp|lt|gt|#39|\d+);/g, (m, name) => {
+    if (/^\d+$/.test(name)) return m[0] === '#' ? String.fromCodePoint(Number(name)) : m;
+    if (m[0] === '#' && name !== 'quot') return m;
+    return ENTITIES[name];
+  });
+}
+
+/// [text] without html tags, stripped until none is left, so removing one
+/// cannot join the pieces of another.
+function stripTags(text) {
+  let prev;
+  do {
+    prev = text;
+    text = text.replace(/<\/?[a-z][^>]*>/gi, '');
+  } while (text !== prev);
+  return text;
 }
 
 /// [raw] label as plain lines: html breaks and markdown newlines split it,
 /// markdown emphasis and backticks are dropped.
 export function labelLines(raw) {
-  return decode(raw)
-    .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/\\n/g, '\n')
-    .replace(/<\/?[a-z][^>]*>/gi, '')
+  return stripTags(decode(raw).replace(/<br\s*\/?>/gi, '\n').replace(/\\n/g, '\n'))
     .replace(/\*\*|__|`/g, '')
     .split('\n')
     .map((l) => l.trim())
