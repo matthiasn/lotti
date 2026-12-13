@@ -96,13 +96,12 @@ resolution.
    - **all replied** — every top-level review comment has a reply, with a real
      fix or a stated reason for declining
 
-   **Pushing requires authorization.** Commits, rebases and pushes need
-   explicit user or orchestrator approval (AGENTS.md, "Issue Tracking").
-   Being asked to *address review comments* authorizes the
-   code changes, not the push — confirm before the first push of a session,
-   and never force-push a branch you did not create in this session.
-   `--force-with-lease` guards against clobbering a concurrent update; it is
-   not a substitute for approval.
+   **Push the fixes to the PR branch.** Being asked to *address review
+   comments* authorizes committing and pushing them (AGENTS.md, "Deliver every
+   completed change as a pull request"), unless the user said to keep the work
+   local. Never merge, and never force-push a branch you did not create in
+   this session. `--force-with-lease` guards against clobbering a concurrent
+   update; it does not make force-pushing someone else's branch safe.
 
    Reviews arrive *after* pushes, so pushing fixes restarts the loop: the
    reviewer re-reviews the new commit and may file new findings. Bots also
