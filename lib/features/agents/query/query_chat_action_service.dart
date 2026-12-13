@@ -75,7 +75,8 @@ class QueryChatActionService {
   /// them as one `confirmAll` gesture, dismissal rejects them. Items already
   /// decided one by one keep their verdicts. A set of one item is that item's
   /// own decision, so a lone status change can be accepted here; in a larger
-  /// set it waits for [resolveItem].
+  /// set it waits for [resolveItem]. A proposed document is never written
+  /// here: only its own card's Generate starts that call (ADR 0190).
   Future<List<ToolExecutionResult>> resolve({
     required String agentId,
     required String chatId,
@@ -95,7 +96,8 @@ class QueryChatActionService {
     }
     final service = _confirmation(agentId, chatId, questionId);
     if (approved) {
-      return set.items.length == 1
+      return set.items.length == 1 &&
+              set.items.single.toolName != TaskAgentToolNames.proposeDocument
           ? [await service.confirmItem(set, 0)]
           : service.confirmAll(set);
     }
@@ -133,7 +135,8 @@ class QueryChatActionService {
 
   /// Confirms or rejects the single item at [itemIndex] — the per-item
   /// gesture, recorded as [ChecklistApprovalMode.individual]. The rest of the
-  /// set stays pending. Returns the dispatch result of a confirmation, or null
+  /// set stays pending. [choices] are what the user chose on a proposed
+  /// document's card. Returns the dispatch result of a confirmation, or null
   /// for a rejection or a decision already in flight.
   Future<ToolExecutionResult?> resolveItem({
     required String agentId,
@@ -141,12 +144,15 @@ class QueryChatActionService {
     required String questionId,
     required int itemIndex,
     required bool approved,
+    Map<String, dynamic>? choices,
   }) => _exclusive(agentId, chatId, questionId, null, () async {
     await _authorize(agentId, chatId, questionId);
     final set = await store.openActions(agentId, chatId, questionId);
     if (set == null) throw const QueryScopeUnavailable();
     final service = _confirmation(agentId, chatId, questionId);
-    if (approved) return service.confirmItem(set, itemIndex);
+    if (approved) {
+      return service.confirmItem(set, itemIndex, choices: choices);
+    }
     await service.rejectItem(set, itemIndex);
     return null;
   });

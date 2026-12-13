@@ -559,6 +559,7 @@ class _QueryChatPaneState extends ConsumerState<QueryChatPane> {
                               key: ValueKey('actions-${answer.questionId}'),
                               chatKey: audioKey.home,
                               chatId: chat.id,
+                              taskId: chat.scope.id,
                               answer: answer,
                               approved: decision?.approved,
                               access: access,

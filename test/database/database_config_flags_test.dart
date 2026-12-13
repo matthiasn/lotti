@@ -188,7 +188,7 @@ final expectedFlags = <ConfigFlag>{
   const ConfigFlag(
     name: enableTaskDocumentsFlag,
     description: 'Enable task documents?',
-    status: false,
+    status: true,
   ),
   const ConfigFlag(
     name: enableForkHealingFlag,

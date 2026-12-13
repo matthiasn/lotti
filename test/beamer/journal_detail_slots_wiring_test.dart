@@ -81,11 +81,12 @@ void main() {
   });
 
   test(
-    'the task create actions are a new document, then GitHub pull request '
-    'tracking',
+    'the task create actions are a new document, one written with a skill, '
+    'then GitHub pull request tracking',
     () {
       expect(appJournalDetailSlots.taskCreateActions, [
         same(newDocumentAction),
+        same(newSkillDocumentAction),
         same(pullRequestTrackingAction),
       ]);
     },

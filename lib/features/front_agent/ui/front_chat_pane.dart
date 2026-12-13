@@ -17,6 +17,7 @@ import 'package:lotti/features/design_system/components/chat_input/design_system
 import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
 import 'package:lotti/features/design_system/theme/breakpoints.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
+import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/front_agent/model/front_agent_identity.dart';
 import 'package:lotti/features/front_agent/model/front_chat_thread.dart';
 import 'package:lotti/features/front_agent/model/front_dispatch.dart';
@@ -626,15 +627,18 @@ class _FrontChatThreadViewState extends ConsumerState<FrontChatThreadView> {
         doorId,
         choices: choices,
       ),
-      // The task as she read it, and a coding prompt written from the words.
-      onMakePrompt: (doorId, choices) => FrontVoice.makeTask(
-        ref,
-        context,
-        conversationId,
-        doorId,
-        choices: choices,
-        codingPrompt: true,
-      ),
+      // The task as she read it, and a coding prompt proposed from the
+      // words; only where documents are on, where the prompt is one.
+      onMakePrompt: !ref.watch(taskDocumentsEnabledProvider)
+          ? null
+          : (doorId, choices) => FrontVoice.makeTask(
+              ref,
+              context,
+              conversationId,
+              doorId,
+              choices: choices,
+              codingPrompt: true,
+            ),
       // Only where events are on: one made where they are off would be an
       // event the user has no page to find it on.
       onMakeEvent: eventsEnabled ? controller.makeEvent : null,

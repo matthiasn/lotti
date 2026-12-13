@@ -7609,11 +7609,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get frontPreviewCoverFailed => 'Impossibile creare la copertina';
 
   @override
-  String get frontPreviewPromptFailed =>
-      'Impossibile scrivere il prompt di codice';
-
-  @override
-  String get frontPreviewPromptWriting => 'Scrittura del prompt di codice…';
+  String get frontPreviewPromptToReview =>
+      'Il prompt di codice aspetta la tua revisione nell\'attività';
 
   @override
   String get frontPullRequestsLinesAdded => 'Righe aggiunte';
@@ -17904,6 +17901,13 @@ class AppLocalizationsIt extends AppLocalizations {
   String get taskDocumentsNoText => 'Ancora nessun testo';
 
   @override
+  String get taskDocumentsRequestHint =>
+      'Lo scopo, a chi è rivolto e cosa deve assolutamente includere';
+
+  @override
+  String get taskDocumentsRequestLabel => 'Cosa deve trattare?';
+
+  @override
   String get taskDocumentsRestored => 'Versione ripristinata';
 
   @override
@@ -17912,6 +17916,13 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get taskDocumentsRestoreStale =>
       'Nel frattempo è arrivata una versione più recente. Guardala, poi ripristina di nuovo.';
+
+  @override
+  String get taskDocumentsSkillAction => 'Scrivi con un\'abilità';
+
+  @override
+  String get taskDocumentsSkillActionHint =>
+      'Un prompt di codice, un riassunto di riunione o un report dall\'attività';
 
   @override
   String get taskDocumentsStale =>

@@ -2,7 +2,8 @@ part of 'front_entity_preview_card.dart';
 
 /// A task's card content with what is generated for it: the cover's place
 /// marked while it is drawn, then a line per generation still running or
-/// failed, and the coding prompt's summary once there is one. Nothing is
+/// failed, a line while the coding prompt asked for waits on the task's card
+/// for review (ADR 0190), and its summary once there is one. Nothing is
 /// added for a task nothing was asked for.
 ///
 /// The runs report under the task's id as they do on its page
@@ -38,11 +39,11 @@ class _TaskWithGenerated extends ConsumerWidget {
         : InferenceStatus.idle;
     // `.value`: a reload keeps the summary shown until the new one lands.
     final prompt = ref.watch(frontTaskCodingPromptProvider(id)).value;
-    // Said only of a coding prompt asked for here: the design and research
-    // prompts report under the same type.
-    final writing = prompt == null && codingPromptRequested
-        ? statusOf(AiResponseType.promptGeneration)
-        : InferenceStatus.idle;
+    // Said only of a coding prompt asked for here.
+    final proposed =
+        prompt == null &&
+        codingPromptRequested &&
+        (ref.watch(frontTaskCodingPromptProposedProvider(id)).value ?? false);
 
     final caption = tokens.typography.styles.others.caption;
     Widget line(
@@ -116,18 +117,11 @@ class _TaskWithGenerated extends ConsumerWidget {
             ),
           ],
         )
-      else if (writing == InferenceStatus.running)
+      else if (proposed)
         line(
-          'prompt-writing',
+          'prompt-proposed',
           LottiIcons.code,
-          messages.frontPreviewPromptWriting,
-        )
-      else if (writing == InferenceStatus.error)
-        line(
-          'prompt-failed',
-          LottiIcons.code,
-          messages.frontPreviewPromptFailed,
-          failed: true,
+          messages.frontPreviewPromptToReview,
         ),
     ];
 

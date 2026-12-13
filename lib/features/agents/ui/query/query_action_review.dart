@@ -5,9 +5,12 @@ import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
+import 'package:lotti/features/agents/query/query_chat_store.dart';
 import 'package:lotti/features/agents/query/query_source_access.dart';
 import 'package:lotti/features/agents/time_entry_datetime.dart';
+import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/document_proposal_card.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/proposal_row_widgets_part.dart';
 import 'package:lotti/features/agents/ui/localized_change_summary.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
@@ -27,10 +30,14 @@ import 'package:material_ui/material_ui.dart';
 /// soon as the answer is saved, so its row normally arrives applied. While
 /// that write runs ([applying]) the buttons wait; one that failed stays
 /// pending and is applied from here like any other change.
+///
+/// A proposed document shows its review card instead of a row: only that
+/// card's Generate writes it, never a set-level Accept (ADR 0190).
 class QueryActionReview extends ConsumerStatefulWidget {
   const new({
     required this.chatKey,
     required this.chatId,
+    required this.taskId,
     required this.answer,
     this.approved,
     this.access,
@@ -41,6 +48,9 @@ class QueryActionReview extends ConsumerStatefulWidget {
 
   final QueryChatKey chatKey;
   final String chatId;
+
+  /// The task the chat is about, which a proposed document is written on.
+  final String taskId;
   final QueryChatAnswer answer;
   final bool? approved;
   final QueryAccessSnapshot? access;
@@ -94,6 +104,51 @@ class _QueryActionReviewState extends ConsumerState<QueryActionReview> {
             );
         return result != null && !result.success;
       });
+
+  /// The review card of the proposed document at [index], decided as its
+  /// own item through the chat's confirmation, with what the user chose.
+  Widget _proposalCard(ChangeItem item, int index) {
+    final service = ref.read(queryChatActionServiceProvider);
+    Future<ToolExecutionResult?> decide({
+      required bool approved,
+      Map<String, dynamic>? choices,
+    }) async {
+      final result = await service.resolveItem(
+        agentId: widget.chatKey.agentId,
+        chatId: widget.chatId,
+        questionId: widget.answer.questionId,
+        itemIndex: index,
+        approved: approved,
+        choices: choices,
+      );
+      if (mounted) {
+        ref.invalidate(
+          queryActionChangeSetProvider((
+            agentId: widget.chatKey.agentId,
+            questionId: widget.answer.questionId,
+          )),
+        );
+      }
+      return result;
+    }
+
+    return DocumentProposalCard.decidedBy(
+      key: ValueKey('chat-proposal-${widget.answer.questionId}-$index'),
+      item: item,
+      taskId: widget.taskId,
+      effectKey: item.effectKeyIn(
+        QueryChatStore.actionSetId(widget.answer.questionId),
+        index,
+      ),
+      onGenerate: (_, choices) async =>
+          await decide(approved: true, choices: choices) ??
+          const ToolExecutionResult(success: false, output: 'busy'),
+      onDismiss: (_) async {
+        await decide(approved: false);
+        return true;
+      },
+    );
+  }
 
   /// Runs one decision, reporting whether anything failed to apply, then
   /// refreshes the persisted set.
@@ -245,10 +300,13 @@ class _QueryActionReviewState extends ConsumerState<QueryActionReview> {
         items.every((item) => item.status != ChangeItemStatus.pending);
     final loading = decision == true && saved.value == null && !saved.hasError;
     final perItem = items.length > 1 && decision != false && widget.canApply;
+    bool proposal(ChangeItem item) =>
+        item.toolName == TaskAgentToolNames.proposeDocument;
     // Set-level buttons only while they can act: once the only pending
-    // changes are status changes, each row's own buttons decide them.
+    // changes are status changes or proposed documents, each row's own
+    // buttons, or its card, decide them.
     final setLevel =
-        items.length == 1 ||
+        (items.length == 1 && !proposal(items.single)) ||
         items.any(
           (item) =>
               item.status == ChangeItemStatus.pending &&
@@ -263,38 +321,49 @@ class _QueryActionReviewState extends ConsumerState<QueryActionReview> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (final (index, item) in items.indexed)
-            Padding(
-              padding: EdgeInsets.only(top: tokens.spacing.step3),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SelectableText(
-                          _descriptions(context, item).join('\n'),
-                          style: tokens.typography.styles.body.bodySmall,
-                        ),
-                        if (!_busy && item.status != ChangeItemStatus.pending)
-                          Text(
-                            item.status == ChangeItemStatus.confirmed
-                                ? messages.changeSetItemConfirmed
-                                : messages.changeSetItemRejected,
-                            style: tokens.typography.styles.others.caption,
+            if (proposal(item) &&
+                item.status == ChangeItemStatus.pending &&
+                decision != false &&
+                widget.canApply)
+              Padding(
+                padding: EdgeInsets.only(top: tokens.spacing.step3),
+                child: _proposalCard(item, index),
+              )
+            else
+              Padding(
+                padding: EdgeInsets.only(top: tokens.spacing.step3),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SelectableText(
+                            _descriptions(context, item).join('\n'),
+                            style: tokens.typography.styles.body.bodySmall,
                           ),
-                      ],
+                          if (!_busy && item.status != ChangeItemStatus.pending)
+                            Text(
+                              item.status == ChangeItemStatus.confirmed
+                                  ? messages.changeSetItemConfirmed
+                                  : messages.changeSetItemRejected,
+                              style: tokens.typography.styles.others.caption,
+                            ),
+                        ],
+                      ),
                     ),
-                  ),
-                  if (perItem && item.status == ChangeItemStatus.pending)
-                    RowActions(
-                      busy: false,
-                      enabled: !busy,
-                      onReject: () => _resolveItem(index, approved: false),
-                      onConfirm: () => _resolveItem(index, approved: true),
-                    ),
-                ],
+                    if (perItem &&
+                        item.status == ChangeItemStatus.pending &&
+                        !proposal(item))
+                      RowActions(
+                        busy: false,
+                        enabled: !busy,
+                        onReject: () => _resolveItem(index, approved: false),
+                        onConfirm: () => _resolveItem(index, approved: true),
+                      ),
+                  ],
+                ),
               ),
-            ),
           SizedBox(height: tokens.spacing.step3),
           if (decision == false)
             Text(

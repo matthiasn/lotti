@@ -4,11 +4,14 @@ import 'package:lotti/classes/ai_response_type.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task.dart';
 import 'package:lotti/features/agents/state/agent_providers.dart';
+import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
+import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/ai/helpers/generated_prompt_summary.dart';
 import 'package:lotti/features/ai/skills/built_in_skills.dart';
 
 import 'package:lotti/features/daily_os_next/logic/day_agent_timeline_models.dart';
 import 'package:lotti/features/daily_os_next/state/day_agent_provider.dart';
+import 'package:lotti/features/documents/state/task_document_providers.dart';
 import 'package:lotti/features/front_agent/model/front_entity_preview.dart';
 import 'package:lotti/features/journal/state/linked_ai_responses_controller.dart';
 import 'package:lotti/features/tasks/state/task_preview_provider.dart';
@@ -121,15 +124,29 @@ Future<FrontEntityPreview?> frontEntityPreview(
 /// What her chat shows of the coding prompt written for a task, before the
 /// task is opened: the prompt's own summary, or null when the task has none.
 ///
-/// The newest coding prompt linked under the task — the one the skill run
-/// from her chat or from the task page wrote — read through the task's
-/// linked AI responses, so it appears as the run lands it. A design or
-/// research prompt is another skill's and is not shown here. The summary is
-/// the prompt's `## Summary` section, else its first line, as the task page's
-/// own prompt card reads it.
+/// The newest of the task's documents a Coding Prompt skill wrote, read
+/// through its current version's one-liner, else its summary (ADR 0190):
+/// it appears as the version lands. A task with none falls back to the
+/// newest coding prompt an older build wrote as a linked AI response, read
+/// as the task page's own prompt card reads it: its `## Summary` section,
+/// else its first line. A design or research prompt is another skill's and
+/// is not shown here.
 final FutureProviderFamily<String?, String> frontTaskCodingPromptProvider =
     FutureProvider.autoDispose.family<String?, String>(
       (ref, taskId) async {
+        final documents = ref.watch(taskDocumentsProvider(taskId));
+        for (final document in documents.reversed) {
+          final version = await ref.watch(
+            taskDocumentCurrentVersionProvider((
+              taskId: taskId,
+              documentId: document.id,
+            )).future,
+          );
+          if (version?.data.skillId != skillPromptGenId) continue;
+          final line = (version!.data.oneLiner ?? version.data.summary ?? '')
+              .trim();
+          if (line.isNotEmpty) return line;
+        }
         final responses = await ref.watch(
           linkedAiResponsesControllerProvider(taskId).future,
         );
@@ -147,6 +164,22 @@ final FutureProviderFamily<String?, String> frontTaskCodingPromptProvider =
         return summary.isEmpty ? null : summary;
       },
       name: 'frontTaskCodingPromptProvider',
+    );
+
+/// Whether a Coding Prompt proposal waits on the task's card for the user
+/// to review and generate (ADR 0190).
+final FutureProviderFamily<bool, String> frontTaskCodingPromptProposedProvider =
+    FutureProvider.autoDispose.family<bool, String>(
+      (ref, taskId) async =>
+          (await ref.watch(
+            unifiedSuggestionListProvider(taskId).future,
+          )).open.any(
+            (suggestion) =>
+                suggestion.item.toolName ==
+                    TaskAgentToolNames.proposeDocument &&
+                suggestion.item.args['skillId'] == skillPromptGenId,
+          ),
+      name: 'frontTaskCodingPromptProposedProvider',
     );
 
 /// The glance-level fields of [preview], as a task's card draws them.

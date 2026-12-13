@@ -1,20 +1,25 @@
 # Documents
 
 Lets a task hold markdown documents, such as a client one-pager, a meeting
-summary or a follow-up email. The task's agent writes and revises them from
-what the task already holds, only when asked. Its version becomes the
-document's text at once, with no confirmation; every earlier version is
-kept, and going back is one action. The user can also edit by hand, restore
-an older version, and copy the markdown out.
+summary or a coding prompt. A writing skill writes a new one from what the
+task already holds: at once when the user asks for it from the task, and
+after the user checks its proposal card when the task's agent, its chat or
+the companion suggests it. The agent revises a document at once, with no
+confirmation; every earlier version is kept, and going back is one action.
+The user can also edit by hand, restore an older version, and copy the
+markdown out.
 
 The feature is being built in steps (ADR 0167). Today a user can write a
 document by hand, read it, edit it, look back through its versions, restore
 one, delete it and copy it out, and the task's agent writes and revises
-documents when a voice note, a note or the task's chat asks it to. A
-document one of the writing skills fits — a coding prompt, a meeting summary,
-a status report — is written by that skill, on its own model or the
-profile's high-end one, and the page says so (ADR 0185, ADR 0186); the user
-edits the skills in Settings → AI → Writing skills. A version
+documents when a voice note, a note or the task's chat asks it to. A new
+document is written by the writing skill that fits — a coding prompt, a
+meeting summary, a status report — on the model and from the sources the
+user confirms: on the agent's or the chat's proposal card (ADR 0187,
+ADR 0189, ADR 0190), or on the "Write with a skill" sheet the user opens
+from the task, which writes it at once. Coding and image prompts are such
+documents; the entry AI menu no longer makes them (ADR 0190). The user edits
+the skills in Settings → AI → Writing skills. A version
 can be laid beside the one before it, and the document page opens the task's
 chat beside the document. Still to come: a notification that the agent wrote
 a version.
@@ -22,16 +27,20 @@ a version.
 ## What it does
 
 All of it sits behind the `enable_task_documents` flag (Settings → Advanced →
-Config Flags, "Task documents"), which is off by default. Off, the section,
-the Add sheet row and the agent's document tools are all hidden; documents
-already written stay stored and keep syncing.
+Config Flags, "Task documents"), which is on by default: an install that
+seeded it off and never changed it is switched on once, and a value someone
+set is kept (ADR 0190). Off, the section, the Add sheet rows, the
+companion's coding prompt and the agent's document tools are all hidden;
+documents already written stay stored and keep syncing.
 
 - **Shows a Documents section on the task** while the task holds a
   document: each one's title, version and age — and that the agent wrote
   it, when it did — with a Copy action that puts
   the current markdown on the clipboard. The Add sheet's "Write a document"
-  row and the section's + open an editor for a new one; tapping a document
-  opens its page.
+  row and the section's + open an editor for a new one; its "Write with a
+  skill" row and the section's sparkle open the skill sheet (title, what it
+  should cover, skill, model, sources), whose Generate writes it at once.
+  Tapping a document opens its page.
 - **Shows a document on its own page**: one bar with Delete, Copy, History
   and Edit, then its title, which version is on show and who wrote it, and
   its text. History lists the versions and opens one in the same sheet,
@@ -66,7 +75,9 @@ It owns the document repository
 (`repository/task_document_repository.dart`): creating, writing versions,
 restoring, renaming and deleting. It owns the section
 (`ui/task_documents_section.dart`), the editor (`ui/task_document_editor.dart`),
-the Add sheet row (`ui/new_document_item.dart`), and the document page with
+the Add sheet rows (`ui/new_document_item.dart`), the skill sheet
+(`ui/new_skill_document_sheet.dart`, on the writing controls the proposal
+card shares), and the document page with
 its history (`ui/task_document_page.dart`, `ui/task_document_history.dart`).
 The tasks feature shows the page in its detail pane, and the app shell routes
 `/tasks/:taskId/documents/:documentId` to it. The tasks feature places

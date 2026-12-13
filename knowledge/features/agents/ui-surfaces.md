@@ -8,6 +8,10 @@ status: stable
 generated: { by: claude-code/opus-5.5, at: 2026-12-13T23:00:00Z }
 stale_after: 2027-02-01
 sources:
+  - id: document-writing-controls
+    resource: ../../../lib/features/agents/ui/ai_summary_card/document_writing_controls.dart
+    title: The skill, model and source controls of a proposed document
+    last_modified: 2026-12-13
   - id: report-sections-view
     resource: ../../../lib/features/agents/ui/ai_summary_card/agent_report_sections_view.dart
     title: AgentReportSectionsView — the task report drawn from its sections
@@ -219,6 +223,14 @@ Contents:
   Generate confirms without choices. Everything the card uses after the
   call is read before it, so leaving the task mid-call is safe. There is no swipe. The
   written document appears in the task's Documents card.
+
+  The skill, model and source fields are
+  [`DocumentWritingControls`](../../../lib/features/agents/ui/ai_summary_card/document_writing_controls.dart),
+  which the documents' "Write with a skill" sheet uses too. The same card
+  renders in a task chat answer (`DocumentProposalCard.decidedBy`): there its
+  Generate and Dismiss decide the chat's item through
+  `QueryChatActionService.resolveItem` instead of `confirmItem` (ADR 0190,
+  [Scoped query conversations](query-chat.md)).
 
   A `link_task` row reads the target task's title in the reader's language:
   the agent's proposal names its target by id alone (its args are kept

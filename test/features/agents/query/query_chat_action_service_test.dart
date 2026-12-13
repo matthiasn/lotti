@@ -35,6 +35,8 @@ void main() {
   var failTime = false;
   var hideAfterFirst = false;
   var deleteAfterFirst = false;
+  var documentsWired = false;
+  Map<String, dynamic>? lastArgs;
   Completer<void>? hold;
   const items = [
     ChangeItem(
@@ -68,6 +70,8 @@ void main() {
     failTime = false;
     hideAfterFirst = false;
     deleteAfterFirst = false;
+    documentsWired = false;
+    lastArgs = null;
     hold = null;
     const scope = QueryScope(kind: QueryScopeKind.task, id: 'task');
     chat = await bench.store.create('agent', scope, 'Feeder');
@@ -98,6 +102,7 @@ void main() {
         taskId: taskId,
         input: const {},
         dependencies: const [],
+        documents: documentsWired ? const {} : null,
       ),
       dispatch: (name, args, taskId, approval) async {
         expect(taskId, 'task');
@@ -106,6 +111,7 @@ void main() {
         expect(approval?.approvedBy, 'user');
         modes.add(approval?.approvalMode);
         calls.add(name);
+        lastArgs = args;
         if (hold != null) await hold!.future;
         if (deleteAfterFirst) {
           await bench.store.delete('agent', chat, forget: true);
@@ -207,6 +213,64 @@ void main() {
       expect(results.map((r) => r.success), [true]);
       expect(calls, ['set_task_status']);
       expect(modes, [ChecklistApprovalMode.individual]);
+    });
+  });
+
+  group('proposed documents', () {
+    const proposal = ChangeItem(
+      toolName: 'propose_document',
+      args: {'newTitle': 'Roll-call notes', 'request': 'Sum up the count.'},
+      humanSummary: 'Write document "Roll-call notes"',
+    );
+
+    Future<void> propose(List<ChangeItem> actions) async {
+      documentsWired = true;
+      final asked = await bench.store.ask('agent', chat, 'Write it up.');
+      question = asked.id;
+      await bench.store.publish(
+        'agent',
+        chat,
+        QueryBuiltAnswer(
+          answer: QueryChatAnswer(
+            questionId: question,
+            text: 'Review it.',
+            coverage: const QueryCoverage(),
+            proposedActions: actions,
+            dependencies: (asked.data as QueryChatQuestion).dependencies,
+          ),
+        ),
+      );
+    }
+
+    test('a lone proposal is never written by Accept: only its card starts '
+        'the writing call', () async {
+      await propose([proposal]);
+
+      await resolve();
+      expect(calls, isEmpty);
+    });
+
+    test("its card's Generate writes it with what the user chose", () async {
+      await propose([items.first, proposal]);
+
+      final applied = await service.resolveItem(
+        agentId: 'agent',
+        chatId: chat,
+        questionId: question,
+        itemIndex: 1,
+        approved: true,
+        choices: {
+          'skillId': 'document-skill-general',
+          'modelId': 'm-writer',
+          'sources': ['linkedTasks'],
+        },
+      );
+
+      expect(applied?.success, isTrue);
+      expect(calls, ['propose_document']);
+      expect(lastArgs, containsPair('modelId', 'm-writer'));
+      expect(lastArgs, containsPair('sources', ['linkedTasks']));
+      expect(lastArgs, containsPair('newTitle', 'Roll-call notes'));
     });
   });
 

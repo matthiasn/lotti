@@ -111,7 +111,8 @@ to `runner.runPromptGeneration()`, which derives the persisted response type fro
 `triggerSkillProvider` recovers one from the entry-link graph, preferring
 entry → task links and falling back to task → entry child links.
 
-For coding-prompt generation, the per-run model picker also inspects the chosen
+For prompt generation from the popup — the design and research prompts since
+the coding prompt became a document (ADR 0190) — the per-run model picker also inspects the chosen
 `AiConfigModel.inputModalities` and provider route. A chat-capable model carrying
 `Modality.image` opens the same task-image selector used by cover-art generation,
 with the coding-specific `kMaxCodingPromptImages` limit (currently 10). A
@@ -785,10 +786,16 @@ per entity; the popup uses it via `hasAvailableSkillsProvider`.
   caller passes `linkedFromId`, or when the link graph resolves **exactly one**
   parent task across both directions (`soleLinkedTask`). Other full-task skills
   are hidden only when **all three** checks fail. An entry in two tasks — a task
-  and its follow-up — opened from the logbook therefore gets no coding prompt
-  or cover art: no link says which task the result belongs in, and the popup,
+  and its follow-up — opened from the logbook therefore gets no design or
+  research prompt, or cover art: no link says which task the result belongs in, and the popup,
   the trigger and the availability filter all share that one rule rather than
   taking whichever task the database lists first.
+- **Document-only skills** — the coding prompt (`skillPromptGenId`) and the
+  image prompt (`skillImagePromptGenId`) are never offered
+  (`documentOnlySkillIds`): each is a task document now, written with its
+  writing skill from the task's Documents (ADR 0190). The design and
+  research prompts, which share the coding prompt's response type, stay.
+  Prompts those two stored as AI responses keep their cards.
 - **Audio-summary modality** — `SkillType.audioSummary` declares
   `Modality.audio` even though its input is the transcript's *text*. The field
   selects the source **entry** type, and `Modality.text` would also match

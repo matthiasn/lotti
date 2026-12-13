@@ -7561,11 +7561,8 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Titelbild konnte nicht gezeichnet werden';
 
   @override
-  String get frontPreviewPromptFailed =>
-      'Der Coding-Prompt konnte nicht geschrieben werden';
-
-  @override
-  String get frontPreviewPromptWriting => 'Coding-Prompt wird geschrieben…';
+  String get frontPreviewPromptToReview =>
+      'Coding-Prompt wartet in der Aufgabe auf deine Prüfung';
 
   @override
   String get frontPullRequestsLinesAdded => 'Hinzugefügte Zeilen';
@@ -17806,6 +17803,13 @@ class AppLocalizationsDe extends AppLocalizations {
   String get taskDocumentsNoText => 'Noch kein Text';
 
   @override
+  String get taskDocumentsRequestHint =>
+      'Wozu es dient, für wen es ist und was unbedingt drin sein muss';
+
+  @override
+  String get taskDocumentsRequestLabel => 'Was soll es abdecken?';
+
+  @override
   String get taskDocumentsRestored => 'Version wiederhergestellt';
 
   @override
@@ -17814,6 +17818,13 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get taskDocumentsRestoreStale =>
       'Inzwischen ist eine neuere Version da. Sieh sie dir an und stelle dann erneut wieder her.';
+
+  @override
+  String get taskDocumentsSkillAction => 'Mit einem Skill schreiben';
+
+  @override
+  String get taskDocumentsSkillActionHint =>
+      'Ein Coding-Prompt, eine Meeting-Zusammenfassung oder ein Bericht aus der Aufgabe';
 
   @override
   String get taskDocumentsStale =>

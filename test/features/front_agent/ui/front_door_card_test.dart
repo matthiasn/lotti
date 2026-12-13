@@ -1585,6 +1585,49 @@ void main() {
       expect(waysOf(tester).ways.any((way) => way.suggested), isFalse);
     });
 
+    testWidgets('without a way to propose a coding prompt — documents are '
+        'off — an item offers no task with one', (tester) async {
+      await tester.pumpWidget(
+        makeTestableWidget(
+          FrontDoorCard(
+            doors: [
+              entry(
+                record(
+                  index: 0,
+                  text: 'Hm.',
+                  kind: FrontDestinationKind.unrouted,
+                  ownerTitle: null,
+                  outcome: const FrontDoorInbox(),
+                ),
+              ),
+            ],
+            actions: FrontDoorActions(
+              onFile: (_) {},
+              onDecline: (_) {},
+              onUndoDecline: (_) {},
+              onTakeBack: (_) {},
+              onOpen: (_) {},
+              onMakeTask: (_, _) {},
+              onSaveNote: (_) {},
+              onStartGoal: (_) {},
+              onNewProject: (_) {},
+              onPlanDay: (_) {},
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      expect(await openMenu(tester, 0), [
+        'Make it a task',
+        'Start a goal…',
+        'Save as a note',
+        'Leave it, nothing is made',
+      ]);
+      // Nothing was guessed: no way is the suggested one.
+      expect(waysOf(tester).ways.any((way) => way.suggested), isFalse);
+    });
+
     testWidgets('a new project leads the choices with its own way; an '
         'unrouted one has no project way; one sent back from a proposal asks '
         'where instead', (tester) async {

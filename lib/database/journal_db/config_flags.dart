@@ -222,9 +222,10 @@ Future<void> initConfigFlags(
     const ConfigFlag(
       name: enableTaskDocumentsFlag,
       description: 'Enable task documents?',
-      status: false,
+      status: true,
     ),
   );
+  await _turnOnTaskDocuments(db);
 
   await db.insertFlagIfNotExists(
     const ConfigFlag(
@@ -239,6 +240,19 @@ Future<void> initConfigFlags(
   for (final flagName in retiredConfigFlags) {
     await db.deleteConfigFlag(flagName);
   }
+}
+
+/// Task documents are on by default (ADR 0190). An install that seeded the
+/// flag off still holds that `false`, which seeding never overwrites, so it
+/// is turned on here — but only while no version stamps it: a stamp means
+/// someone set it, here or on a synced device, and their choice stays. The
+/// write stamps it, so this runs once.
+Future<void> _turnOnTaskDocuments(JournalDb db) async {
+  final flag = await db.getConfigFlagByName(enableTaskDocumentsFlag);
+  if (flag == null || flag.status) return;
+  final stamped = await db.stampedConfigFlags();
+  if (stamped.any((row) => row.flag.name == enableTaskDocumentsFlag)) return;
+  await db.upsertConfigFlag(flag.copyWith(status: true));
 }
 
 /// Flags the app no longer defines, deleted from existing installs on start.

@@ -1183,6 +1183,42 @@ void main() {
       },
     );
 
+    test('never offers the coding or image prompt: each is a document now; '
+        'the design and research prompts stay (ADR 0190)', () async {
+      final recording = testAudioEntry.copyWith(
+        meta: testAudioEntry.meta.copyWith(id: 'recording-in-a-task'),
+      );
+      final testContainer = ProviderContainer(
+        overrides: withServiceOverrides([
+          skillRegistryProvider.overrideWithValue([
+            for (final id in [
+              skillPromptGenId,
+              skillImagePromptGenId,
+              skillDesignPromptId,
+              skillResearchPromptId,
+            ])
+              findBuiltInSkill(id)!,
+          ]),
+          skillEntityProvider.overrideWith(skillEntityFromJournal),
+          createEntryControllerOverride(recording),
+        ]),
+      );
+      containersToDispose.add(testContainer);
+      await testContainer.read(entryControllerProvider(recording.id).future);
+
+      final offered = await testContainer.read(
+        availableSkillsForEntityProvider((
+          entityId: recording.id,
+          linkedFromId: 'task-1',
+        )).future,
+      );
+
+      expect(offered.map((skill) => skill.id), [
+        skillDesignPromptId,
+        skillResearchPromptId,
+      ]);
+    });
+
     test('offers the coding prompt for a recording in a task and its '
         'follow-up only from inside one of them', () async {
       final recording = testAudioEntry.copyWith(

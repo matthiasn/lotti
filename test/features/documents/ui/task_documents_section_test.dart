@@ -3,11 +3,15 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/classes/task_document_data.dart';
+import 'package:lotti/features/ai/repository/ai_config_repository.dart';
+import 'package:lotti/features/ai/state/document_skill_library.dart';
+import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/design_system/components/cards/design_system_section_card.dart';
 import 'package:lotti/features/design_system/components/dividers/design_system_divider.dart';
 import 'package:lotti/features/design_system/components/lists/design_system_list_item.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/documents/state/task_document_providers.dart';
+import 'package:lotti/features/documents/ui/new_skill_document_sheet.dart';
 import 'package:lotti/features/documents/ui/task_document_editor.dart';
 import 'package:lotti/features/documents/ui/task_document_page.dart';
 import 'package:lotti/features/documents/ui/task_documents_section.dart';
@@ -23,6 +27,7 @@ void main() {
 
   const taskId = 'task-1';
   late MockTaskDocumentRepository repository;
+  late MockAiConfigRepository aiConfigRepository;
 
   final withVersion = taskDocumentEntry(
     clock: {'a': 1},
@@ -45,6 +50,10 @@ void main() {
   late TaskDocumentVersionEntry current;
 
   setUp(() {
+    aiConfigRepository = MockAiConfigRepository();
+    when(
+      () => aiConfigRepository.watchConfigsByType(any()),
+    ).thenAnswer((_) => Stream.value(const []));
     repository = MockTaskDocumentRepository();
     current = version3;
     when(() => repository.currentVersion(withVersion)).thenAnswer(
@@ -65,6 +74,10 @@ void main() {
           taskDocumentsProvider(taskId).overrideWith(
             (ref) => [withVersion, empty],
           ),
+          // What the writing-skill sheet reads when it opens.
+          documentSkillsProvider.overrideWith((ref) => Stream.value(const [])),
+          subjectProfileIdProvider.overrideWith((ref, id) async => null),
+          aiConfigRepositoryProvider.overrideWithValue(aiConfigRepository),
         ],
       ),
     );
@@ -254,5 +267,23 @@ void main() {
     );
     expect(editor.document, isNull);
     expect(editor.taskId, taskId);
+  });
+
+  testWidgets('the skill button opens the writing-skill sheet for the task', (
+    tester,
+  ) async {
+    await pump(tester);
+
+    await tester.tap(find.byKey(TaskDocumentsSectionKeys.addWithSkill));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('Write with a skill'), findsWidgets);
+    expect(
+      tester
+          .widget<NewSkillDocumentSheet>(find.byType(NewSkillDocumentSheet))
+          .taskId,
+      taskId,
+    );
   });
 }

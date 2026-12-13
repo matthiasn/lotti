@@ -7607,11 +7607,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get frontPreviewCoverFailed => 'Não foi possível desenhar a capa';
 
   @override
-  String get frontPreviewPromptFailed =>
-      'Não foi possível escrever o prompt de código';
-
-  @override
-  String get frontPreviewPromptWriting => 'A escrever o prompt de código…';
+  String get frontPreviewPromptToReview =>
+      'O prompt de código espera a tua revisão na tarefa';
 
   @override
   String get frontPullRequestsLinesAdded => 'Linhas adicionadas';
@@ -17857,6 +17854,13 @@ class AppLocalizationsPt extends AppLocalizations {
   String get taskDocumentsNoText => 'Ainda sem texto';
 
   @override
+  String get taskDocumentsRequestHint =>
+      'O objetivo, para quem é e o que tem de incluir';
+
+  @override
+  String get taskDocumentsRequestLabel => 'O que deve abranger?';
+
+  @override
   String get taskDocumentsRestored => 'Versão restaurada';
 
   @override
@@ -17865,6 +17869,13 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get taskDocumentsRestoreStale =>
       'Entretanto chegou uma versão mais recente. Vê-a e volta a restaurar.';
+
+  @override
+  String get taskDocumentsSkillAction => 'Escrever com uma habilidade';
+
+  @override
+  String get taskDocumentsSkillActionHint =>
+      'Um prompt de código, um resumo de reunião ou um relatório da tarefa';
 
   @override
   String get taskDocumentsStale =>

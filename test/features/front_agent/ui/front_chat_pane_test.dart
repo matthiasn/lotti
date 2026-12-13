@@ -3398,6 +3398,8 @@ void main() {
         tester,
         thread: () async => inbox(FrontNewKind.task),
         onClose: () => closed++,
+        // A coding prompt is a document: offered only where they are on.
+        flagsOn: {enableTaskDocumentsFlag},
       );
       await tester.tap(find.byKey(const ValueKey('front-door-prompt-0')));
       await tester.pump();

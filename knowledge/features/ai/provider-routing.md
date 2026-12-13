@@ -110,7 +110,9 @@ so they are offered in the Read aloud slot and never sent to
 branched explicitly for an operation falls through to the compatibility client or
 throws `UnsupportedError`.
 
-Vision-capable coding prompts reuse `generateWithImages()`. The skill runner
+Vision-capable prompts started from the AI popup — the design and research
+prompts since the coding prompt became a task document (ADR 0190), which sends
+no images — reuse `generateWithImages()`. The skill runner
 sends the system message normally and builds the user message as multipart text
 plus `data:` URI image parts; this is the OpenAI-compatible vision shape used by
 Melious (including Kimi K3) and the generic fallback.

@@ -7514,10 +7514,8 @@ class AppLocalizationsDa extends AppLocalizations {
   String get frontPreviewCoverFailed => 'Omslaget kunne ikke tegnes';
 
   @override
-  String get frontPreviewPromptFailed => 'Kodningsprompten kunne ikke skrives';
-
-  @override
-  String get frontPreviewPromptWriting => 'Skriver kodningsprompten…';
+  String get frontPreviewPromptToReview =>
+      'Kodningsprompten venter på din gennemgang i opgaven';
 
   @override
   String get frontPullRequestsLinesAdded => 'Tilføjede linjer';
@@ -17674,6 +17672,13 @@ class AppLocalizationsDa extends AppLocalizations {
   String get taskDocumentsNoText => 'Ingen tekst endnu';
 
   @override
+  String get taskDocumentsRequestHint =>
+      'Formålet, hvem det er til, og hvad det skal indeholde';
+
+  @override
+  String get taskDocumentsRequestLabel => 'Hvad skal det dække?';
+
+  @override
   String get taskDocumentsRestored => 'Version gendannet';
 
   @override
@@ -17682,6 +17687,13 @@ class AppLocalizationsDa extends AppLocalizations {
   @override
   String get taskDocumentsRestoreStale =>
       'Der er kommet en nyere version i mellemtiden. Se den, og gendan så igen.';
+
+  @override
+  String get taskDocumentsSkillAction => 'Skriv med en færdighed';
+
+  @override
+  String get taskDocumentsSkillActionHint =>
+      'En kodeprompt, et mødereferat eller en rapport ud fra opgaven';
 
   @override
   String get taskDocumentsStale =>

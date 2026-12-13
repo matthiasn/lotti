@@ -5,25 +5,36 @@ import 'package:lotti/classes/agents/agent_domain_entity.dart';
 import 'package:lotti/classes/agents/agent_enums.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/agents/query_chat_models.dart';
+import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/checklist_item_data.dart';
 import 'package:lotti/classes/journal_entities.dart';
 import 'package:lotti/features/agents/query/query_chat_providers.dart';
 import 'package:lotti/features/agents/query/query_source_access.dart';
+import 'package:lotti/features/agents/state/change_set_providers.dart';
 import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
+import 'package:lotti/features/agents/ui/ai_summary_card/document_proposal_card.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/proposal_row_widgets_part.dart';
 import 'package:lotti/features/agents/ui/query/query_action_review.dart';
+import 'package:lotti/features/ai/skills/built_in_skills.dart';
+import 'package:lotti/features/ai/skills/document_skills.dart';
+import 'package:lotti/features/ai/state/document_skill_library.dart';
+import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/theme/design_tokens.dart';
 import 'package:lotti/features/labels/state/labels_list_controller.dart';
+import 'package:lotti/providers/service_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../helpers/fallbacks.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../test_data/test_data.dart';
 import '../../../../test_utils/material_ui_finders.dart';
 import '../../../../widget_test_utils.dart';
+import '../../../ai/test_utils.dart';
 
 void main() {
+  setUpAll(registerAllFallbackValues);
   const key = (
     agentId: 'agent',
     scope: QueryScope(kind: QueryScopeKind.task, id: 'task'),
@@ -105,12 +116,14 @@ void main() {
     bool applying = false,
     Locale? locale,
     bool privateLabel = false,
+    List<Override> extraOverrides = const [],
   }) async {
     await tester.pumpWidget(
       makeTestableWidgetNoScroll(
         QueryActionReview(
           chatKey: key,
           chatId: 'chat',
+          taskId: 'task',
           answer: response,
           approved: approved,
           access: access,
@@ -129,6 +142,7 @@ void main() {
             agentId: 'agent',
             questionId: 'question',
           )).overrideWith((ref) => Stream.value(saved)),
+          ...extraOverrides,
         ],
       ),
     );
@@ -798,4 +812,122 @@ void main() {
       lessThan(tester.getTopLeft(find.text('Accept all')).dx),
     );
   });
+
+  testWidgets(
+    'a proposed document shows its review card, not an Accept, and its '
+    "Generate decides that item with the user's choices",
+    (tester) async {
+      final prompt = findDocumentSkillDefault(skillPromptGenId)!;
+      final writer = AiConfig.model(
+        id: 'm-writer',
+        name: 'Writer Pro',
+        providerModelId: 'm-writer',
+        inferenceProviderId: 'p1',
+        createdAt: DateTime(2026, 12, 13),
+        inputModalities: const [Modality.text],
+        outputModalities: const [Modality.text],
+        isReasoningModel: true,
+      );
+      final cloud = AiTestDataFactory.createTestProvider(
+        id: 'p1',
+        name: 'Penguin Cloud',
+      );
+      final repository = MockAiConfigRepository();
+      when(() => repository.getConfigById(any())).thenAnswer(
+        (invocation) async => switch (invocation.positionalArguments.first) {
+          'm-writer' => writer,
+          'p1' => cloud,
+          _ => null,
+        },
+      );
+      when(
+        () => repository.watchConfigsByType(AiConfigType.model),
+      ).thenAnswer((_) => Stream.value([writer]));
+      when(
+        () => repository.watchConfigsByType(AiConfigType.inferenceProvider),
+      ).thenAnswer((_) => Stream.value([cloud]));
+      when(
+        () => service.resolveItem(
+          agentId: 'agent',
+          chatId: 'chat',
+          questionId: 'question',
+          itemIndex: 0,
+          approved: true,
+          choices: any(named: 'choices'),
+        ),
+      ).thenAnswer(
+        (_) async => const ToolExecutionResult(success: true, output: 'ok'),
+      );
+
+      await pump(
+        tester,
+        response: answer.copyWith(
+          proposedActions: const [
+            ChangeItem(
+              toolName: 'propose_document',
+              args: {
+                'newTitle': 'Roll-call fix prompt',
+                'request': 'Fix the double count.',
+                'skillId': skillPromptGenId,
+              },
+              humanSummary: 'Write document "Roll-call fix prompt"',
+            ),
+          ],
+        ),
+        extraOverrides: [
+          documentSkillsProvider.overrideWith(
+            (ref) => Stream.value([
+              DocumentSkill(skill: prompt, defaultSkill: prompt),
+            ]),
+          ),
+          aiConfigRepositoryProvider.overrideWithValue(repository),
+          subjectProfileIdProvider.overrideWith((ref, id) async => null),
+          proposedDocumentDraftSavedProvider.overrideWith(
+            (ref, key) async => false,
+          ),
+          proposedDocumentOutcomeUnknownProvider.overrideWith(
+            (ref, key) async => false,
+          ),
+          domainLoggerProvider.overrideWithValue(MockDomainLogger()),
+        ],
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(DocumentProposalCard), findsOneWidget);
+      expect(find.text('Roll-call fix prompt'), findsOneWidget);
+      expect(find.text('Accept'), findsNothing);
+
+      // The skill names no model and the task resolves no profile: the user
+      // picks one first.
+      await tester.tap(find.text('Choose a model'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Writer Pro').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
+      await tester.pumpAndSettle();
+
+      final choices =
+          verify(
+                () => service.resolveItem(
+                  agentId: 'agent',
+                  chatId: 'chat',
+                  questionId: 'question',
+                  itemIndex: 0,
+                  approved: true,
+                  choices: captureAny(named: 'choices'),
+                ),
+              ).captured.single
+              as Map<String, dynamic>;
+      expect(choices['skillId'], skillPromptGenId);
+      expect(choices['modelId'], 'm-writer');
+      verifyNever(
+        () => service.resolve(
+          agentId: any(named: 'agentId'),
+          chatId: any(named: 'chatId'),
+          questionId: any(named: 'questionId'),
+          approved: any(named: 'approved'),
+        ),
+      );
+    },
+  );
 }

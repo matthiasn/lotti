@@ -12785,17 +12785,11 @@ abstract class AppLocalizations {
   /// **'The cover could not be drawn'**
   String get frontPreviewCoverFailed;
 
-  /// No description provided for @frontPreviewPromptFailed.
+  /// Line on a task card in the companion chat while the coding prompt asked for waits on the task's card for the user to review and generate
   ///
   /// In en, this message translates to:
-  /// **'The coding prompt could not be written'**
-  String get frontPreviewPromptFailed;
-
-  /// No description provided for @frontPreviewPromptWriting.
-  ///
-  /// In en, this message translates to:
-  /// **'Writing the coding prompt…'**
-  String get frontPreviewPromptWriting;
+  /// **'Coding prompt ready to review on the task'**
+  String get frontPreviewPromptToReview;
 
   /// Chart toggle and series name under the companion's answer about pull requests: lines the pull requests opened that day added.
   ///
@@ -29333,6 +29327,18 @@ abstract class AppLocalizations {
   /// **'No text yet'**
   String get taskDocumentsNoText;
 
+  /// Hint in the field saying what a new skill-written document should cover
+  ///
+  /// In en, this message translates to:
+  /// **'Its purpose, who it is for, and anything it must include'**
+  String get taskDocumentsRequestHint;
+
+  /// Label of the field saying what a new skill-written document should cover
+  ///
+  /// In en, this message translates to:
+  /// **'What should it cover?'**
+  String get taskDocumentsRequestLabel;
+
   /// Toast after an older version was restored.
   ///
   /// In en, this message translates to:
@@ -29350,6 +29356,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'A newer version arrived meanwhile. Look at it, then restore again.'**
   String get taskDocumentsRestoreStale;
+
+  /// Title of the Add-sheet row, Documents action and sheet that write a new task document with a writing skill
+  ///
+  /// In en, this message translates to:
+  /// **'Write with a skill'**
+  String get taskDocumentsSkillAction;
+
+  /// Subtitle of the Add-sheet row that writes a new task document with a writing skill
+  ///
+  /// In en, this message translates to:
+  /// **'A coding prompt, a meeting summary or a report, from the task'**
+  String get taskDocumentsSkillActionHint;
 
   /// Editor error: the document changed on this or another device while it was being edited, so the save was refused. Saving again writes over the newer version, which stays in the history.
   ///

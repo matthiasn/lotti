@@ -537,6 +537,8 @@ void main() {
       bool showsGenerated = true,
       // Whether a coding prompt was asked for where the task was made.
       bool promptRequested = true,
+      // Whether its proposal waits on the task's card.
+      bool proposed = false,
     }) async {
       promptReads = [];
       await pump(
@@ -549,6 +551,9 @@ void main() {
             promptReads.add(id);
             return prompt;
           }),
+          frontTaskCodingPromptProposedProvider.overrideWith(
+            (ref, id) async => proposed,
+          ),
         ],
       );
       final container = ProviderScope.containerOf(
@@ -592,8 +597,7 @@ void main() {
         'cover-drawing',
         'cover-failed',
         'prompt',
-        'prompt-writing',
-        'prompt-failed',
+        'prompt-proposed',
       ]) {
         expect(line(name), findsNothing, reason: name);
       }
@@ -696,14 +700,15 @@ void main() {
     });
 
     group('a coding prompt', () {
-      testWidgets('while it is written, the card says so', (tester) async {
-        await pumpMade(tester, running: {AiResponseType.promptGeneration});
+      testWidgets('while its proposal waits on the task, the card says '
+          'so', (tester) async {
+        await pumpMade(tester, proposed: true);
 
         expect(
           textIn(
             tester,
-            line('prompt-writing'),
-            'Writing the coding prompt…',
+            line('prompt-proposed'),
+            'Coding prompt ready to review on the task',
           ).style!.color,
           tokensOf(tester).colors.aiCard.accent,
         );
@@ -715,8 +720,8 @@ void main() {
         await pumpMade(
           tester,
           prompt: 'Confirm the crosswind stays under limits.',
-          // Still reported running for a moment after it is stored.
-          running: {AiResponseType.promptGeneration},
+          // Still read as proposed for a moment after it is written.
+          proposed: true,
         );
 
         expect(promptReads, ['ice-pad']);
@@ -734,7 +739,7 @@ void main() {
         );
         expect(summary.maxLines, 3);
         expect(summary.overflow, TextOverflow.ellipsis);
-        expect(line('prompt-writing'), findsNothing);
+        expect(line('prompt-proposed'), findsNothing);
         expect(
           tester
               .widget<Icon>(
@@ -748,39 +753,12 @@ void main() {
         );
       });
 
-      testWidgets('one that could not be written says so in the error ink', (
-        tester,
-      ) async {
-        await pumpMade(tester, failed: {AiResponseType.promptGeneration});
+      testWidgets('a task no coding prompt was asked for here says '
+          'nothing of a proposal', (tester) async {
+        await pumpMade(tester, proposed: true, promptRequested: false);
 
-        expect(
-          textIn(
-            tester,
-            line('prompt-failed'),
-            'The coding prompt could not be written',
-          ).style!.color,
-          tokensOf(tester).colors.alert.error.ink,
-        );
-      });
-
-      testWidgets('a task no coding prompt was asked for says nothing of '
-          'one being written or failing: a design or research prompt '
-          'started on its page reports the same way', (tester) async {
-        await pumpMade(
-          tester,
-          running: {AiResponseType.promptGeneration},
-          promptRequested: false,
-        );
-        expect(line('prompt-writing'), findsNothing);
+        expect(line('prompt-proposed'), findsNothing);
         expect(find.byType(DesignSystemDivider), findsNothing);
-
-        await tester.pumpWidget(const SizedBox());
-        await pumpMade(
-          tester,
-          failed: {AiResponseType.promptGeneration},
-          promptRequested: false,
-        );
-        expect(line('prompt-failed'), findsNothing);
       });
 
       testWidgets('a coding prompt that exists is shown whether or not one '

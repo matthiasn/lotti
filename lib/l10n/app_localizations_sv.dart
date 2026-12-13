@@ -7529,10 +7529,8 @@ class AppLocalizationsSv extends AppLocalizations {
   String get frontPreviewCoverFailed => 'Omslaget kunde inte ritas';
 
   @override
-  String get frontPreviewPromptFailed => 'Kodningsprompten kunde inte skrivas';
-
-  @override
-  String get frontPreviewPromptWriting => 'Skriver kodningsprompten…';
+  String get frontPreviewPromptToReview =>
+      'Kodningsprompten väntar på din granskning i uppgiften';
 
   @override
   String get frontPullRequestsLinesAdded => 'Tillagda rader';
@@ -17703,6 +17701,13 @@ class AppLocalizationsSv extends AppLocalizations {
   String get taskDocumentsNoText => 'Ingen text ännu';
 
   @override
+  String get taskDocumentsRequestHint =>
+      'Syftet, vem det är till och vad det måste innehålla';
+
+  @override
+  String get taskDocumentsRequestLabel => 'Vad ska det täcka?';
+
+  @override
   String get taskDocumentsRestored => 'Versionen återställd';
 
   @override
@@ -17711,6 +17716,13 @@ class AppLocalizationsSv extends AppLocalizations {
   @override
   String get taskDocumentsRestoreStale =>
       'En nyare version har kommit under tiden. Titta på den och återställ sedan igen.';
+
+  @override
+  String get taskDocumentsSkillAction => 'Skriv med en färdighet';
+
+  @override
+  String get taskDocumentsSkillActionHint =>
+      'En kodprompt, en mötessammanfattning eller en rapport utifrån uppgiften';
 
   @override
   String get taskDocumentsStale =>
