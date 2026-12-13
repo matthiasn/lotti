@@ -16,8 +16,8 @@ documents when a voice note, a note or the task's chat asks it to. A new
 document is written by the writing skill that fits — a coding prompt, a
 meeting summary, a status report — on the model and from the sources the
 user confirms: on the agent's or the chat's proposal card (ADR 0187,
-ADR 0189, ADR 0190), or on the "Write with a skill" sheet the user opens
-from the task, which writes it at once. Coding and image prompts are such
+ADR 0189, ADR 0190), or on the New document sheet the user opens from the
+task, which writes it at once — or lets the user write it by hand. Coding and image prompts are such
 documents; the entry AI menu no longer makes them (ADR 0190). The user edits
 the skills in Settings → AI → Writing skills. A version
 can be laid beside the one before it, and the document page opens the task's
@@ -29,7 +29,7 @@ a version.
 All of it sits behind the `enable_task_documents` flag (Settings → Advanced →
 Config Flags, "Task documents"), which is on by default: an install that
 seeded it off and never changed it is switched on once, and a value someone
-set is kept (ADR 0190). Off, the section, the Add sheet rows, the
+set is kept (ADR 0190). Off, the section, the Add sheet row, the
 companion's coding prompt and the agent's document tools are all hidden;
 documents already written stay stored and keep syncing.
 
@@ -37,9 +37,11 @@ documents already written stay stored and keep syncing.
   document: each one's title, version and age — and that the agent wrote
   it, when it did — with a Copy action that puts
   the current markdown on the clipboard. The Add sheet's "Write a document"
-  row and the section's + open an editor for a new one; its "Write with a
-  skill" row and the section's sparkle open the skill sheet (title, what it
-  should cover, skill, model, sources), whose Generate writes it at once.
+  row and the section's + are the one way in: the New document sheet takes
+  a title and a writing skill — general writing unless another is picked —
+  with what it should cover, model, sources and, for a model that sees
+  images, the task's images, whose Generate has the agent write it at once;
+  "Write it yourself", the picker's last choice, takes the text and Save.
   Tapping a document opens its page.
 - **Shows a document on its own page**: one bar with Delete, Copy, History
   and Edit, then its title, which version is on show and who wrote it, and
@@ -74,10 +76,10 @@ documents already written stay stored and keep syncing.
 It owns the document repository
 (`repository/task_document_repository.dart`): creating, writing versions,
 restoring, renaming and deleting. It owns the section
-(`ui/task_documents_section.dart`), the editor (`ui/task_document_editor.dart`),
-the Add sheet rows (`ui/new_document_item.dart`), the skill sheet
-(`ui/new_skill_document_sheet.dart`, on the writing controls the proposal
-card shares), and the document page with
+(`ui/task_documents_section.dart`), the editor for an existing document
+(`ui/task_document_editor.dart`), the Add sheet row (`ui/new_document_item.dart`),
+the New document sheet (`ui/new_document_sheet.dart`, on the writing
+controls the proposal card shares), and the document page with
 its history (`ui/task_document_page.dart`, `ui/task_document_history.dart`).
 The tasks feature shows the page in its detail pane, and the app shell routes
 `/tasks/:taskId/documents/:documentId` to it. The tasks feature places

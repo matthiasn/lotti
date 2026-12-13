@@ -13,10 +13,12 @@ library;
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/features/ai/ui/animation/ai_state_shader_animation.dart';
+import 'package:lotti/features/ai/ui/image_generation/reference_image_selection_widget.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:path/path.dart' as p;
 
@@ -194,4 +196,54 @@ void applyScreenshotDevice(WidgetTester tester, ScreenshotDevice device) {
     ..devicePixelRatio = device.devicePixelRatio;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
+}
+
+/// Seeds the image cache with a decoded bitmap under the exact key of every
+/// [CoverResizeImage] found by [images].
+///
+/// The reference-image grid sizes each tile's decode from its own layout, and
+/// the headless test engine leaves that resized decode pending indefinitely.
+/// Decoding the file with [ui.instantiateImageCodec] at the same
+/// [coverDecodeDimensions] and caching it under the production key lets the
+/// real widgets paint the same thumbnails the app shows.
+Future<void> seedCoverResizeImages(WidgetTester tester, Finder images) async {
+  final providers = [
+    for (final image in tester.widgetList<Image>(images))
+      image.image as CoverResizeImage,
+  ];
+  await tester.runAsync(() async {
+    final cache = PaintingBinding.instance.imageCache;
+    for (final provider in providers) {
+      final bytes = await (provider.imageProvider as FileImage).file
+          .readAsBytes();
+      final probeCodec = await ui.instantiateImageCodec(bytes);
+      final probe = await probeCodec.getNextFrame();
+      final dimensions = coverDecodeDimensions(
+        intrinsicWidth: probe.image.width,
+        intrinsicHeight: probe.image.height,
+        targetWidth: provider.width,
+        targetHeight: provider.height,
+      );
+      probe.image.dispose();
+      probeCodec.dispose();
+
+      final codec = await ui.instantiateImageCodec(
+        bytes,
+        targetWidth: dimensions.width,
+        targetHeight: dimensions.height,
+      );
+      final frame = await codec.getNextFrame();
+      final key = await provider.obtainKey(ImageConfiguration.empty);
+      cache
+        ..evict(key)
+        ..putIfAbsent(
+          key,
+          () => OneFrameImageStreamCompleter(
+            SynchronousFuture(ImageInfo(image: frame.image.clone())),
+          ),
+        );
+      frame.image.dispose();
+      codec.dispose();
+    }
+  });
 }

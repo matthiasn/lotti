@@ -6580,9 +6580,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get documentProposalCaption => 'Vorgeschlagenes Dokument';
-
-  @override
   String get documentProposalChooseModel => 'Wähle ein Modell';
 
   @override
@@ -6612,6 +6609,16 @@ class AppLocalizationsDe extends AppLocalizations {
   String get documentProposalGenerate => 'Erstellen';
 
   @override
+  String documentProposalImageLabel(int number) {
+    return 'Bild $number';
+  }
+
+  @override
+  String documentProposalImagesHint(int count) {
+    return 'Bilder für das Modell, bis zu $count';
+  }
+
+  @override
   String get documentProposalOutcomeUnknown =>
       'Der letzte Versuch brach ab, bevor sein Text gespeichert war. Erneutes Erstellen kann erneut Geld kosten.';
 
@@ -6639,10 +6646,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get documentProposalSourcePullRequests => 'Die Pull Requests';
 
   @override
-  String get documentProposalSourcesLabel => 'Quellen';
+  String get documentProposalSourcesAlways =>
+      'Liest immer diese Aufgabe und ihren Verlauf.';
 
   @override
-  String get documentProposalSourceTask => 'Diese Aufgabe mit ihrem Verlauf';
+  String get documentProposalSourcesLabel => 'Quellen';
 
   @override
   String get documentProposalWritten => 'Dokument geschrieben';
@@ -6808,6 +6816,13 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get documentSkillWhenLabel => 'Wann einsetzen';
+
+  @override
+  String get documentSkillWriteYourself => 'Selbst schreiben';
+
+  @override
+  String get documentSkillWriteYourselfHint =>
+      'Kein Schreibaufruf: Du schreibst den Text';
 
   @override
   String get doneButton => 'Fertig';
@@ -17827,13 +17842,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get taskDocumentsRestoreStale =>
       'Inzwischen ist eine neuere Version da. Sieh sie dir an und stelle dann erneut wieder her.';
-
-  @override
-  String get taskDocumentsSkillAction => 'Mit einem Skill schreiben';
-
-  @override
-  String get taskDocumentsSkillActionHint =>
-      'Ein Coding-Prompt, eine Meeting-Zusammenfassung oder ein Bericht aus der Aufgabe';
 
   @override
   String get taskDocumentsStale =>

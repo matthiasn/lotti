@@ -25,6 +25,8 @@ class ModelSlotField extends ConsumerWidget {
     required this.filter,
     this.required = false,
     this.hintText,
+    this.helperText,
+    this.fallbackValueText,
     super.key,
   });
 
@@ -34,6 +36,13 @@ class ModelSlotField extends ConsumerWidget {
   final bool Function(AiConfigModel) filter;
   final bool required;
   final String? hintText;
+
+  /// A caption under the field, such as where the chosen model runs.
+  final String? helperText;
+
+  /// Shown as the value while no model is chosen, for a slot that falls back
+  /// to another model; [hintText] shows only when nothing would be used.
+  final String? fallbackValueText;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -72,8 +81,9 @@ class ModelSlotField extends ConsumerWidget {
           selectedModel?.name ??
           (modelId != null
               ? context.messages.inferenceProfileModelUnavailable
-              : null),
+              : fallbackValueText),
       hintText: hintText ?? context.messages.inferenceProfileSelectModel,
+      helperText: helperText,
       enabled: filteredModels.isNotEmpty || modelId != null,
       onClear: modelId != null ? () => onModelSelected(null) : null,
       onTap: () => unawaited(

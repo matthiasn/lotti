@@ -55,3 +55,19 @@ String? _retiredSkillName(AppLocalizations messages, String id) => switch (id) {
   retiredResearchPromptSkillId => messages.researchPromptGenerationCardTitle,
   _ => null,
 };
+
+/// What a writing skill said [version]'s text is, for under [document]'s
+/// title — or null when it gave none, or gave the title back: a line that
+/// repeats the title says nothing.
+String? taskDocumentOneLiner(
+  TaskDocumentEntry document,
+  TaskDocumentVersionEntry? version,
+) {
+  final oneLiner = version?.data.oneLiner?.trim();
+  if (oneLiner == null || oneLiner.isEmpty) return null;
+  String words(String text) => text.toLowerCase().replaceAll(
+    RegExp(r'[^\p{L}\p{N}]+', unicode: true),
+    '',
+  );
+  return words(oneLiner) == words(document.data.title) ? null : oneLiner;
+}

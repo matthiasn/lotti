@@ -28,8 +28,9 @@ abstract final class DocumentProposalCardKeys {
 
 /// A document the task agent proposes, for the user to review before a
 /// writing skill writes it (ADR 0187): its title and request, the skill and
-/// model it will be written with, and what besides the task it is written
-/// from — all changeable here. The model's line says whether the task leaves
+/// model it will be written with, what besides the task it is written
+/// from, and — for a model that takes images — which of the task's images
+/// it is shown; all changeable here. The model's line says whether the task leaves
 /// the device. Only **Generate** starts the writing call, which can cost
 /// money; there is no swipe, and Confirm all never reaches it. Once the
 /// document is written, its toast offers to copy it.
@@ -117,6 +118,9 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
   /// The sources the user left on; null keeps every one.
   Set<DocumentSource>? _sources;
 
+  /// The task images the user chose to show a model that takes images.
+  Set<String> _imageIds = const {};
+
   bool _busy = false;
 
   ChangeItem get _item => widget.item;
@@ -160,6 +164,12 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
             _ => DocumentSource.values.toSet(),
           }
         : _sources ?? DocumentSource.values.toSet();
+    final imageIds = draftSaved
+        ? switch (_item.args['imageIds']) {
+            final List<dynamic> ids => ids.whereType<String>().toSet(),
+            _ => const <String>{},
+          }
+        : _imageIds;
     // Keep the card visible during a refresh, but never start a paid
     // retry on stale, missing or failed recovery reads.
     final reading = saved.isLoading || outcome.isLoading;
@@ -183,13 +193,6 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            messages.documentProposalCaption,
-            style: tokens.typography.styles.others.caption.copyWith(
-              color: ai.metaText,
-            ),
-          ),
-          SizedBox(height: tokens.spacing.step1),
-          Text(
             _arg('newTitle') ?? '',
             style: tokens.typography.styles.subtitle.subtitle2.copyWith(
               color: ai.titleText,
@@ -206,17 +209,25 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
               ),
             ),
           ],
+          SizedBox(height: tokens.spacing.step5),
+          DocumentSkillField(
+            skillId: skillId,
+            enabled: !_busy && !draftSaved,
+            onChanged: (id) => setState(() => _skillId = id),
+          ),
           SizedBox(height: tokens.spacing.step4),
           DocumentWritingControls(
+            taskId: widget.taskId,
             skillId: skillId,
             modelId: modelId,
             profileId: profileId,
             sources: sources,
+            imageIds: imageIds,
             enabled: !_busy,
             locked: draftSaved,
-            onSkillChanged: (id) => setState(() => _skillId = id),
             onModelChanged: (id) => setState(() => _modelId = id),
             onSourcesChanged: (next) => setState(() => _sources = next),
+            onImagesChanged: (next) => setState(() => _imageIds = next),
           ),
           if (draftSaved) ...[
             SizedBox(height: tokens.spacing.step3),
@@ -233,7 +244,7 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
               text: messages.documentProposalOutcomeUnknown,
             ),
           ],
-          SizedBox(height: tokens.spacing.step4),
+          SizedBox(height: tokens.spacing.step5),
           if (!draftSaved) ...[
             Text(
               messages.documentProposalCostNote,
@@ -275,6 +286,12 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
                                 'sources': _sources
                                     ?.map((source) => source.name)
                                     .toList(),
+                                // Only a model that takes images is sent any.
+                                'imageIds':
+                                    documentWritingTakesImages(writing) &&
+                                        _imageIds.isNotEmpty
+                                    ? _imageIds.toList()
+                                    : null,
                               },
                       )
                     : null,

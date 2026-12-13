@@ -11,6 +11,8 @@ abstract interface class TaskDocumentGenerator {
   /// [profileId] names. [versionId] is the version the text will be stored
   /// as, so the call's cost is attributed to it. [sources] narrows what the
   /// call reads besides the task; null reads everything the skill reads.
+  /// [imageIds] are task images the model is shown as well; null shows it
+  /// none.
   ///
   /// Every choice is checked again here: a skill or model gone since the
   /// user reviewed the proposal refuses, and the proposal goes back to them.
@@ -22,6 +24,7 @@ abstract interface class TaskDocumentGenerator {
     required String request,
     required String versionId,
     Set<DocumentSource>? sources,
+    List<String>? imageIds,
   });
 }
 

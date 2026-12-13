@@ -119,6 +119,11 @@ Future<ToolExecutionResult> applyProposedDocument({
           final List<dynamic> names => DocumentSource.fromNames(names),
           _ => null,
         },
+        imageIds: switch (args['imageIds']) {
+          final List<dynamic> ids when ids.isNotEmpty =>
+            ids.whereType<String>().toList(),
+          _ => null,
+        },
       );
     } on Object catch (error) {
       return ToolExecutionResult(

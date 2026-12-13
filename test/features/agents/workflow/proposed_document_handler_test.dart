@@ -78,6 +78,7 @@ void main() {
           request: any(named: 'request'),
           versionId: any(named: 'versionId'),
           sources: any(named: 'sources'),
+          imageIds: any(named: 'imageIds'),
         ),
       ).thenAnswer((invocation) async {
         generatedVersionIds.add(
@@ -152,6 +153,40 @@ void main() {
       ).captured;
       expect(sources, [
         {DocumentSource.linkedTasks},
+        null,
+      ]);
+    },
+  );
+
+  test(
+    'the images the user picked go to the writing call; none picked sends '
+    'none',
+    () async {
+      await apply(
+        withArgs: {
+          ...args,
+          'imageIds': ['image-1', 7, 'image-2'],
+        },
+      );
+      await apply(
+        withEffect: const ChangeEffect(key: 'set-1:1'),
+        withArgs: {...args, 'imageIds': <String>[]},
+      );
+
+      final imageIds = verify(
+        () => generator.generate(
+          taskId: any(named: 'taskId'),
+          skillId: any(named: 'skillId'),
+          modelId: any(named: 'modelId'),
+          profileId: any(named: 'profileId'),
+          request: any(named: 'request'),
+          versionId: any(named: 'versionId'),
+          sources: any(named: 'sources'),
+          imageIds: captureAny(named: 'imageIds'),
+        ),
+      ).captured;
+      expect(imageIds, [
+        ['image-1', 'image-2'],
         null,
       ]);
     },

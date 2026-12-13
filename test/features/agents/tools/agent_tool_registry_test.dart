@@ -379,12 +379,14 @@ void main() {
             'skillId': null,
             'modelId': 'm-writer',
             'sources': ['linkedTasks'],
+            'imageIds': ['image-1'],
           },
         ),
         {
           'newTitle': 'Notes',
           'modelId': 'm-writer',
           'sources': ['linkedTasks'],
+          'imageIds': ['image-1'],
         },
       );
     });

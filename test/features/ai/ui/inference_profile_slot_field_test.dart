@@ -97,4 +97,47 @@ void main() {
       );
     },
   );
+
+  testWidgets(
+    'with no model chosen, a fallback shows as the value and the hint only '
+    'without one; the helper caption shows under the field',
+    (tester) async {
+      final configs = MockAiConfigRepository();
+      for (final type in AiConfigType.values) {
+        when(
+          () => configs.watchConfigsByType(type),
+        ).thenAnswer((_) => Stream.value(const <AiConfig>[]));
+      }
+      Future<SettingsPickerField> pumpField({String? fallback}) async {
+        await tester.pumpWidget(
+          makeTestableWidget(
+            Material(
+              child: ModelSlotField(
+                label: 'Writing model',
+                modelId: null,
+                onModelSelected: (_) {},
+                filter: (_) => true,
+                hintText: 'Choose a model',
+                fallbackValueText: fallback,
+                helperText: 'Sent to Penguin Cloud to write',
+              ),
+            ),
+            overrides: [aiConfigRepositoryProvider.overrideWithValue(configs)],
+          ),
+        );
+        await tester.pump();
+        return tester.widget<SettingsPickerField>(
+          find.byType(SettingsPickerField),
+        );
+      }
+
+      final withFallback = await pumpField(fallback: 'Writer Pro · default');
+      expect(withFallback.valueText, 'Writer Pro · default');
+      expect(find.text('Sent to Penguin Cloud to write'), findsOneWidget);
+
+      final without = await pumpField();
+      expect(without.valueText, isNull);
+      expect(find.text('Choose a model'), findsOneWidget);
+    },
+  );
 }

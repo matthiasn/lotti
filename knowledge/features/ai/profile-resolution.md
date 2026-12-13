@@ -58,7 +58,7 @@ sources:
 | Entry point | Question it answers |
 |-------------|---------------------|
 | `resolveForSubject(subjectId)` | Subject-linked execution (a task, project or person). Tries the agent path, then the subject's own `profileId` |
-| `subjectProfileIdProvider(subjectId)` | The id of the profile `resolveForSubject` resolves, for a surface that names a profile rather than running one: the review card and the "Write with a skill" sheet seed their default model from it, and the companion's coding prompt for a task with no agent writes on it (ADR 0190) |
+| `subjectProfileIdProvider(subjectId)` | The id of the profile `resolveForSubject` resolves, for a surface that names a profile rather than running one: the review card and the New document sheet seed their default model from it, and the companion's coding prompt for a task with no agent writes on it (ADR 0190) |
 | `resolveForCategory(categoryId)` | Standalone entries with no parent task. Reads `CategoryDefinition.defaultProfileId` and resolves it directly |
 | `resolveAutomationFallbacks(subjectId)` | The ordered, de-duplicated profiles a subject *inherits*: its own `profileId`, then its category's current `defaultProfileId`. Used only by `ProfileAutomationService` — see [execution paths](execution-paths.md) |
 | `resolveDefaultProfile()` | The device's Settings default profile. Used for recording summaries no task or category reaches, and as the second step of the transcription profile |

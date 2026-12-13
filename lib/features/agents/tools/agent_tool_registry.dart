@@ -229,6 +229,7 @@ abstract final class AgentToolRegistry {
       'modelId',
       'profileId',
       'sources',
+      'imageIds',
     },
   };
 

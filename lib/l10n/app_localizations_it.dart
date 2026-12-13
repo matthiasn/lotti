@@ -6633,9 +6633,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get documentProposalCaption => 'Documento proposto';
-
-  @override
   String get documentProposalChooseModel => 'Scegli un modello';
 
   @override
@@ -6665,6 +6662,16 @@ class AppLocalizationsIt extends AppLocalizations {
   String get documentProposalGenerate => 'Genera';
 
   @override
+  String documentProposalImageLabel(int number) {
+    return 'Immagine $number';
+  }
+
+  @override
+  String documentProposalImagesHint(int count) {
+    return 'Immagini da mostrare al modello, fino a $count';
+  }
+
+  @override
   String get documentProposalOutcomeUnknown =>
       'L\'ultimo tentativo si è interrotto prima di salvare il testo. Generare di nuovo può costare di nuovo denaro.';
 
@@ -6692,11 +6699,11 @@ class AppLocalizationsIt extends AppLocalizations {
   String get documentProposalSourcePullRequests => 'Le sue pull request';
 
   @override
-  String get documentProposalSourcesLabel => 'Fonti';
+  String get documentProposalSourcesAlways =>
+      'Legge sempre questa attività e il suo registro.';
 
   @override
-  String get documentProposalSourceTask =>
-      'Questa attività con il suo registro';
+  String get documentProposalSourcesLabel => 'Fonti';
 
   @override
   String get documentProposalWritten => 'Documento scritto';
@@ -6861,6 +6868,13 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get documentSkillWhenLabel => 'Quando usarla';
+
+  @override
+  String get documentSkillWriteYourself => 'Scriverlo tu';
+
+  @override
+  String get documentSkillWriteYourselfHint =>
+      'Nessuna chiamata di scrittura: scrivi tu il testo';
 
   @override
   String get doneButton => 'Fatto';
@@ -17925,13 +17939,6 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get taskDocumentsRestoreStale =>
       'Nel frattempo è arrivata una versione più recente. Guardala, poi ripristina di nuovo.';
-
-  @override
-  String get taskDocumentsSkillAction => 'Scrivi con un\'abilità';
-
-  @override
-  String get taskDocumentsSkillActionHint =>
-      'Un prompt di codice, un riassunto di riunione o un report dall\'attività';
 
   @override
   String get taskDocumentsStale =>
