@@ -43,8 +43,10 @@ say whether the task leaves the device.
    argument, and the call reads everything, as before. A saved draft shows
    its sources locked, like its skill and model.
 6. **The card says where the model runs.** Under the model, a line names the
-   provider and whether it runs on this device (a provider that needs no API
-   key) or the task is sent to it.
+   provider and whether it runs on this device or the task is sent to it.
+   That is decided by the endpoint the call goes to: the embedded runtime or
+   a loopback address is this device. Whether the provider needs an API key
+   is not the test, since an Ollama can run on another machine.
 7. **Copy once written.** A successful Generate ends with a toast whose
    action copies the written document's text.
 

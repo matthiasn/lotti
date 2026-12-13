@@ -53,6 +53,13 @@ void main() {
   final writer = model('m-writer', 'Writer Pro');
   final poet = model('m-poet', 'Poet Max');
   final llama = model('m-local', 'Igloo Llama', provider: 'p-local');
+  final remote = model('m-remote', 'Floe Llama', provider: 'p-remote');
+  final remoteOllama = AiTestDataFactory.createTestProvider(
+    id: 'p-remote',
+    name: 'Floe Ollama',
+    type: InferenceProviderType.ollama,
+    baseUrl: 'http://floe.lan:11434',
+  );
   final cloud = AiTestDataFactory.createTestProvider(
     id: 'p1',
     name: 'Penguin Cloud',
@@ -91,6 +98,8 @@ void main() {
         'm-writer' => writer,
         'm-poet' => poet,
         'm-local' => llama,
+        'm-remote' => remote,
+        'p-remote' => remoteOllama,
         'p1' => cloud,
         'p-local' => local,
         _ => null,
@@ -570,6 +579,16 @@ void main() {
       expect(copied, ['# Roll-call\n\nEvery penguin answered.']);
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.text('Markdown copied'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'an Ollama on another machine is not said to run on this device',
+    (tester) async {
+      await pump(tester, proposal(modelId: 'm-remote'), draftSaved: true);
+
+      expect(find.text('Sent to Floe Ollama to write'), findsOneWidget);
+      expect(find.textContaining('Runs on this device'), findsNothing);
     },
   );
 }
