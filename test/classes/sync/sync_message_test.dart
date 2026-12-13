@@ -105,10 +105,6 @@ void main() {
   });
 
   group('deep backfill messages', () {
-    SyncMessage roundTrip(SyncMessage message) => SyncMessage.fromJson(
-      jsonDecode(jsonEncode(message.toJson())) as Map<String, dynamic>,
-    );
-
     test('an inventory batch round-trips its range, records and conflicts', () {
       const message = SyncMessage.deepBackfillInventory(
         roundId: 'round-1',
@@ -120,6 +116,8 @@ void main() {
         records: [
           DeepBackfillRecord(id: 'c', vectorClock: VectorClock({'a': 3})),
         ],
+        unclocked: ['photo-1', 'text-2'],
+        unclockedMediaSizes: {'photo-1': 1024},
         conflicts: [
           DeepBackfillRecord(
             id: 'c',
@@ -128,7 +126,7 @@ void main() {
         ],
       );
 
-      final decoded = roundTrip(message);
+      final decoded = hRoundTripSyncMessage(message);
 
       expect(decoded, message);
       expect(
@@ -152,6 +150,8 @@ void main() {
       expect(decoded.rangeEnd, isNull);
       expect(decoded.records, isEmpty);
       expect(decoded.conflicts, isEmpty);
+      expect(decoded.unclocked, isEmpty);
+      expect(decoded.unclockedMediaSizes, isEmpty);
     });
 
     test('a request round-trips its target and records, absent defaulting '
@@ -168,7 +168,7 @@ void main() {
         attachmentEventId: r'$u',
       );
 
-      expect(roundTrip(message), message);
+      expect(hRoundTripSyncMessage(message), message);
       expect(
         DeepBackfillRequestRecord.fromJson(const {'id': 'y'}).absent,
         isFalse,
@@ -527,10 +527,8 @@ void main() {
         leaseSeconds: 3600,
       );
 
-      final decoded = SyncMessage.fromJson(original.toJson());
-
-      expect(decoded, original);
       expect(original.toJson()['runtimeType'], 'onboardingSnapshotBegin');
+      expect(hRoundTripSyncMessage(original), original);
     });
 
     test('accepted round-trips the recipient host identity', () {
@@ -544,7 +542,8 @@ void main() {
         recipientDeviceId: 'PHONE',
       );
 
-      expect(SyncMessage.fromJson(original.toJson()), original);
+      expect(original.toJson()['runtimeType'], 'onboardingSnapshotAccepted');
+      expect(hRoundTripSyncMessage(original), original);
     });
 
     test('terminal coverage round-trips compact counter ranges', () {
@@ -560,125 +559,171 @@ void main() {
         ],
       );
 
-      expect(SyncMessage.fromJson(original.toJson()), original);
+      expect(original.toJson()['runtimeType'], 'onboardingTerminalCounters');
+      expect(hRoundTripSyncMessage(original), original);
     });
 
-    test('end distinguishes a completed round from an abort', () {
-      const original = SyncMessage.onboardingSnapshotEnd(
-        protocolVersion: 1,
-        roundId: 'round-1',
-        senderHostId: 'desktop-host',
-        recipientUserId: '@sync:example.org',
-        recipientDeviceId: 'PHONE',
-        reason: OnboardingSyncEndReason.aborted,
-      );
+    for (final (reason, name) in const [
+      (OnboardingSyncEndReason.complete, 'complete'),
+      (OnboardingSyncEndReason.aborted, 'aborted'),
+    ]) {
+      test('end encodes the $name reason', () {
+        final original = SyncMessage.onboardingSnapshotEnd(
+          protocolVersion: 1,
+          roundId: 'round-1',
+          senderHostId: 'desktop-host',
+          recipientUserId: '@sync:example.org',
+          recipientDeviceId: 'PHONE',
+          reason: reason,
+        );
 
-      final decoded =
-          SyncMessage.fromJson(original.toJson()) as SyncOnboardingSnapshotEnd;
-
-      expect(decoded.reason, OnboardingSyncEndReason.aborted);
-      expect(decoded, original);
-    });
+        final wire = original.toJson();
+        expect(wire['runtimeType'], 'onboardingSnapshotEnd');
+        expect(wire['reason'], name);
+        expect(hRoundTripSyncMessage(original), original);
+      });
+    }
   });
 
   group('file-backed attachment identity', () {
-    test(
-      'all file-backed variants use an additive optional attachment id for '
-      'mixed-version compatibility',
-      () {
-        String? attachmentEventId(SyncMessage message) {
-          if (message case SyncJournalEntity(:final attachmentEventId)) {
-            return attachmentEventId;
-          }
-          if (message case SyncNotification(:final attachmentEventId)) {
-            return attachmentEventId;
-          }
-          if (message case SyncAgentEntity(:final attachmentEventId)) {
-            return attachmentEventId;
-          }
-          if (message case SyncAgentLink(:final attachmentEventId)) {
-            return attachmentEventId;
-          }
-          if (message case SyncAgentBundle(:final attachmentEventId)) {
-            return attachmentEventId;
-          }
-          if (message case SyncOutboxBundle(:final attachmentEventId)) {
-            return attachmentEventId;
-          }
-          throw StateError('not a file-backed message: $message');
-        }
+    const path = '/sync/payload.json';
+    const eventId = r'$attachment-event';
+    const clock = VectorClock({'host-a': 7, 'host-b': 2});
+    const coverage = [
+      VectorClock({'host-a': 5}),
+      VectorClock({'host-a': 6, 'host-b': 1}),
+    ];
+    final messages = <String, SyncMessage Function(String?)>{
+      'journalEntity': (id) => SyncMessage.journalEntity(
+        id: 'journal-1',
+        jsonPath: path,
+        vectorClock: clock,
+        status: SyncEntryStatus.update,
+        originatingHostId: 'host-a',
+        coveredVectorClocks: coverage,
+        includeAttachments: true,
+        attachmentEventId: id,
+      ),
+      'notification': (id) => SyncMessage.notification(
+        id: 'notification-1',
+        jsonPath: path,
+        vectorClock: clock,
+        originatingHostId: 'host-a',
+        coveredVectorClocks: coverage,
+        attachmentEventId: id,
+      ),
+      'embeddingVectors': (id) => SyncMessage.embeddingVectors(
+        id: 'register-1',
+        entityId: 'journal-1',
+        entityType: 'journal',
+        modelId: 'model-1',
+        vectorClock: clock,
+        originatingHostId: 'host-a',
+        contentHash: 'sha256:content',
+        sourceVectorClock: const VectorClock({'host-b': 8}),
+        taskId: 'task-1',
+        subtype: 'text',
+        coveredVectorClocks: coverage,
+        jsonPath: path,
+        attachmentEventId: id,
+      ),
+      'deepBackfillInventory': (id) => SyncMessage.deepBackfillInventory(
+        roundId: 'round-1',
+        hostId: 'host-a',
+        payloadType: SyncSequencePayloadType.journalEntity,
+        batch: 3,
+        rangeStart: 'a',
+        rangeEnd: 'd',
+        jsonPath: path,
+        attachmentEventId: id,
+      ),
+      'deepBackfillRequest': (id) => SyncMessage.deepBackfillRequest(
+        requesterId: 'host-b',
+        targetHostId: 'host-a',
+        payloadType: SyncSequencePayloadType.agentLink,
+        jsonPath: path,
+        attachmentEventId: id,
+      ),
+      'agentEntity': (id) => SyncMessage.agentEntity(
+        status: SyncEntryStatus.update,
+        jsonPath: path,
+        originatingHostId: 'host-a',
+        coveredVectorClocks: coverage,
+        attachmentEventId: id,
+      ),
+      'agentLink': (id) => SyncMessage.agentLink(
+        status: SyncEntryStatus.update,
+        jsonPath: path,
+        originatingHostId: 'host-a',
+        coveredVectorClocks: coverage,
+        attachmentEventId: id,
+      ),
+      'agentBundle': (id) => SyncMessage.agentBundle(
+        agentId: 'agent-1',
+        wakeRunKey: 'wake-1',
+        jsonPath: path,
+        originatingHostId: 'host-a',
+        attachmentEventId: id,
+      ),
+      'outboxBundle': (id) => SyncMessage.outboxBundle(
+        children: const [],
+        jsonPath: path,
+        originatingHostId: 'host-a',
+        attachmentEventId: id,
+      ),
+    };
 
-        const eventId = r'$attachment-event';
-        const messages = <SyncMessage>[
-          SyncMessage.journalEntity(
-            id: 'journal-1',
-            jsonPath: '/entries/journal-1.json',
-            vectorClock: VectorClock({'host-a': 1}),
-            status: SyncEntryStatus.update,
-            attachmentEventId: eventId,
-          ),
-          SyncMessage.notification(
-            id: 'notification-1',
-            jsonPath: '/notifications/notification-1.json',
-            vectorClock: VectorClock({'host-a': 2}),
-            originatingHostId: 'host-a',
-            attachmentEventId: eventId,
-          ),
-          SyncMessage.agentEntity(
-            status: SyncEntryStatus.update,
-            jsonPath: '/agent_entities/agent-1.json',
-            attachmentEventId: eventId,
-          ),
-          SyncMessage.agentLink(
-            status: SyncEntryStatus.update,
-            jsonPath: '/agent_links/link-1.json',
-            attachmentEventId: eventId,
-          ),
-          SyncMessage.agentBundle(
-            agentId: 'agent-1',
-            wakeRunKey: 'wake-1',
-            jsonPath: '/agent_bundles/wake-1.json',
-            attachmentEventId: eventId,
-          ),
-          SyncMessage.outboxBundle(
-            children: [SyncMessage.aiConfigDelete(id: 'child-1')],
-            jsonPath: '/outbox_bundles/bundle-1.json',
-            attachmentEventId: eventId,
-          ),
-        ];
+    for (final MapEntry(key: type, value: build) in messages.entries) {
+      test('$type preserves the envelope across protocol versions', () {
+        final message = build(eventId);
+        final wire = jsonDecode(jsonEncode(message)) as Map<String, dynamic>;
+        expect(wire['runtimeType'], type);
+        expect(wire['jsonPath'], path);
+        expect(wire['attachmentEventId'], eventId);
+        expect(SyncMessage.fromJson(wire), message);
 
-        for (final message in messages) {
-          final exactJson =
-              jsonDecode(jsonEncode(message)) as Map<String, dynamic>;
-          expect(exactJson['attachmentEventId'], eventId);
-          expect(
-            attachmentEventId(SyncMessage.fromJson(exactJson)),
-            eventId,
-          );
+        // A path is still usable when an older sender omitted the event id.
+        final legacy = Map.of(wire)..remove('attachmentEventId');
+        expect(SyncMessage.fromJson(legacy), build(null));
 
-          // Old senders omit the field. New receivers retain the legacy
-          // path-based representation instead of rejecting the envelope.
-          final legacyJson = Map<String, dynamic>.from(exactJson)
-            ..remove('attachmentEventId');
-          final legacy = SyncMessage.fromJson(legacyJson);
-          expect(attachmentEventId(legacy), isNull);
-          expect(
-            legacy.toJson()['runtimeType'],
-            exactJson['runtimeType'],
-          );
+        expect(
+          SyncMessage.fromJson({...wire, 'futurePayloadDigest': 'sha256:test'}),
+          message,
+        );
+      });
+    }
 
-          // The protocol's decoder ignores additive unknown keys, which is
-          // the same compatibility rule older generated decoders apply to the
-          // new attachmentEventId field.
-          final futureJson = Map<String, dynamic>.from(exactJson)
-            ..['futurePayloadDigest'] = 'sha256:test';
-          expect(
-            attachmentEventId(SyncMessage.fromJson(futureJson)),
-            eventId,
-          );
-        }
-      },
-    );
+    test('an inline outbox bundle retains child order and attachment ids', () {
+      final message = SyncMessage.outboxBundle(
+        children: [
+          messages['notification']!(eventId),
+          const SyncMessage.aiConfigDelete(id: 'child-2'),
+        ],
+      );
+
+      expect(hRoundTripSyncMessage(message), message);
+    });
+
+    test('a fileless embedding receipt is distinct from a deletion', () {
+      const receipt = <String, dynamic>{
+        'runtimeType': 'embeddingVectors',
+        'id': 'register-1',
+        'entityId': 'journal-1',
+        'entityType': 'journal',
+        'modelId': 'model-1',
+        'vectorClock': {'host-a': 7, 'host-b': 2},
+        'originatingHostId': 'host-a',
+        'contentHash': 'sha256:content',
+      };
+      final live = SyncMessage.fromJson(receipt) as SyncEmbeddingVectors;
+      expect(live.deleted, isFalse);
+      expect(live.jsonPath, isNull);
+      expect(live.attachmentEventId, isNull);
+
+      final deleted = SyncMessage.fromJson({...receipt, 'deleted': true});
+      expect(deleted, live.copyWith(deleted: true));
+      expect(hRoundTripSyncMessage(deleted), deleted);
+    });
   });
 
   group('SyncAgentEntity serialization', () {

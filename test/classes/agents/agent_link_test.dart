@@ -503,29 +503,24 @@ void main() {
     });
 
     group('BasicAgentLink fallback for unknown runtimeType', () {
-      test('deserializes unknown runtimeType to BasicAgentLink', () {
-        // AgentLink uses fallbackUnion: 'basic', so unknown types map to BasicAgentLink.
-        final json = <String, dynamic>{
+      test('a future link keeps its tag, endpoints, clock and deletion', () {
+        final envelope = <String, dynamic>{
           'runtimeType': 'futureVariantNotYetKnown',
           'id': 'link-unknown-001',
           'fromId': 'from-unknown',
           'toId': 'to-unknown',
           'createdAt': createdAt.toIso8601String(),
           'updatedAt': updatedAt.toIso8601String(),
-          'vectorClock': null,
-          'deletedAt': null,
+          'vectorClock': {'host-a': 2, 'host-b': 5},
+          'deletedAt': '2026-02-22T11:30:00.000Z',
         };
 
-        final result = AgentLink.fromJson(json);
+        final result = AgentLink.fromJson({...envelope, 'strength': 3});
 
         expect(result, isA<BasicAgentLink>());
-        expect(result.id, equals('link-unknown-001'));
-        expect(result.fromId, equals('from-unknown'));
-        expect(result.toId, equals('to-unknown'));
-        expect(result.createdAt, equals(createdAt));
-        expect(result.updatedAt, equals(updatedAt));
-        expect(result.vectorClock, isNull);
-        expect(result.deletedAt, isNull);
+        expect(result.vectorClock, vectorClock);
+        expect(result.deletedAt, DateTime.utc(2026, 2, 22, 11, 30));
+        expect(jsonDecode(jsonEncode(result)), envelope);
       });
 
       test('deserializes missing runtimeType to BasicAgentLink', () {
@@ -542,7 +537,10 @@ void main() {
         final result = AgentLink.fromJson(json);
 
         expect(result, isA<BasicAgentLink>());
-        expect(result.id, equals('link-no-type-001'));
+        expect(jsonDecode(jsonEncode(result)), {
+          ...json,
+          'runtimeType': 'basic',
+        });
       });
     });
   });

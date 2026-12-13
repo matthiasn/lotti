@@ -1371,25 +1371,31 @@ void main() {
     });
 
     group('AgentUnknownEntity fallback (unknown variant)', () {
-      test('deserializes unknown runtimeType to AgentUnknownEntity', () {
-        final json = <String, dynamic>{
+      test('a future payload retains its envelope across an older peer', () {
+        final envelope = <String, dynamic>{
           'runtimeType': 'futureVariantNotYetKnown',
           'id': 'unknown-001',
           'agentId': 'agent-001',
           'createdAt': createdAt.toIso8601String(),
-          'vectorClock': null,
-          'deletedAt': null,
+          'vectorClock': {'host-a': 3, 'host-b': 1},
+          'deletedAt': '2026-02-22T11:30:00.000Z',
         };
 
-        final result = AgentDomainEntity.fromJson(json);
-
+        // The extra field takes the union fallback on the first read.
+        // On the next read only the fields retained by the old peer remain.
+        final result = AgentDomainEntity.fromJson({
+          ...envelope,
+          'futurePayload': {'score': 42},
+        });
         expect(result, isA<AgentUnknownEntity>());
-        final unknown = result as AgentUnknownEntity;
-        expect(unknown.id, equals('unknown-001'));
-        expect(unknown.agentId, equals('agent-001'));
-        expect(unknown.createdAt, equals(createdAt));
-        expect(unknown.vectorClock, isNull);
-        expect(unknown.deletedAt, isNull);
+        expect(result.vectorClock, vectorClock);
+        expect(result.deletedAt, DateTime.utc(2026, 2, 22, 11, 30));
+        final stored = jsonDecode(jsonEncode(result)) as Map<String, dynamic>;
+        expect(stored, envelope);
+
+        final reread = AgentDomainEntity.fromJson(stored);
+        expect(reread, result);
+        expect(jsonDecode(jsonEncode(reread)), envelope);
       });
 
       test('explicit unknown variant roundtrips', () {
@@ -1456,6 +1462,7 @@ void main() {
             expect(unknown.id, equals('truncated-001'));
             expect(unknown.agentId, equals('agent-003'));
             expect(unknown.createdAt, equals(createdAt));
+            expect(unknown.toJson()['runtimeType'], variant);
           },
         );
       }
@@ -1546,12 +1553,20 @@ void main() {
         expect(goalCriterionHasUnsupported(criteria), isTrue);
       });
 
-      test('a genuinely unknown runtimeType still decodes to unknown', () {
-        // The narrow test must not have broken the ordinary forward-compat
-        // path it sits in front of.
-        final future = oldPeerRoundTrip('someVariantFromTheFuture');
-
-        expect(AgentDomainEntity.fromJson(future), isA<AgentUnknownEntity>());
+      test('a future stub can omit the clock and deletion date', () {
+        final stub = <String, dynamic>{
+          'runtimeType': 'futureEntityType',
+          'id': 'x',
+          'agentId': 'y',
+          'createdAt': createdAt.toIso8601String(),
+        };
+        final decoded = AgentDomainEntity.fromJson(stub);
+        expect(decoded, isA<AgentUnknownEntity>());
+        expect(jsonDecode(jsonEncode(decoded)), {
+          ...stub,
+          'vectorClock': null,
+          'deletedAt': null,
+        });
       });
     });
 
@@ -1985,19 +2000,6 @@ void main() {
       final decoded = roundtrip(fresh) as RelationshipHealthEntity;
       expect(decoded.lastCheckInAt, isNull);
       expect(decoded.status, RelationshipCadenceStatus.ok);
-    });
-  });
-
-  group('unknown fallback', () {
-    test('unknown runtimeType deserializes to AgentUnknownEntity', () {
-      final json = <String, dynamic>{
-        'runtimeType': 'futureEntityType',
-        'id': 'x',
-        'agentId': 'y',
-        'createdAt': DateTime(2024, 3, 15).toIso8601String(),
-      };
-      final decoded = AgentDomainEntity.fromJson(json);
-      expect(decoded, isA<AgentUnknownEntity>());
     });
   });
 }
