@@ -211,6 +211,9 @@ void main() {
       uuidV5Input: 'change-effect:set:0:task-document-version:$draft',
       summary: 'Local summary.',
       skillId: 'skill-prompt-gen',
+      oneLiner: 'A local first draft.',
+      skillRevision: 'rev-local',
+      sources: const ['pullRequests'],
     );
 
     test(
@@ -227,6 +230,9 @@ void main() {
         expect(kept.data.author, TaskDocumentAuthor.agent);
         expect(kept.meta.categoryId, 'colony');
         expect(kept.meta.private, isTrue);
+        expect(kept.data.oneLiner, 'A local first draft.');
+        expect(kept.data.skillRevision, 'rev-local');
+        expect(kept.data.sources, ['pullRequests']);
         final stored = await repository.document(document.id);
         expect(stored!.data.current!.id, shown.id);
         expect(await repository.versions(document.id), hasLength(2));
@@ -303,7 +309,7 @@ void main() {
   group('writeVersion', () {
     test(
       "a hand edit of a skill's version keeps the skill but not its summary, "
-      'and an explicit skill wins',
+      'one-liner, revision or sources, and an explicit skill wins',
       () async {
         final document = (await repository.create(
           taskId: taskId,
@@ -316,8 +322,14 @@ void main() {
           baseVersionId: null,
           summary: 'What it is.',
           skillId: 'skill-a',
+          oneLiner: 'One prompt.',
+          skillRevision: 'rev-a',
+          sources: const ['linkedTasks'],
         )).version!;
         expect(first.data.summary, 'What it is.');
+        expect(first.data.oneLiner, 'One prompt.');
+        expect(first.data.skillRevision, 'rev-a');
+        expect(first.data.sources, ['linkedTasks']);
 
         final edited = (await repository.writeVersion(
           documentId: document.id,
@@ -327,6 +339,10 @@ void main() {
         )).version!;
         expect(edited.data.skillId, 'skill-a');
         expect(edited.data.summary, isNull);
+        // They described the skill's text, not this one.
+        expect(edited.data.oneLiner, isNull);
+        expect(edited.data.skillRevision, isNull);
+        expect(edited.data.sources, isNull);
 
         final restyled = (await repository.writeVersion(
           documentId: document.id,

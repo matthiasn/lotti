@@ -52,6 +52,35 @@ ChangeItem _legacyRunningTimer({
 
 void main() {
   group('deduplicateItems', () {
+    test(
+      'a document proposed again in a later wake, its request worded '
+      'anew, is dropped while the first is pending or was dismissed',
+      () {
+        ChangeItem proposal(String request) => _item(
+          TaskAgentToolNames.proposeDocument,
+          args: {'newTitle': 'Roll-call notes', 'request': request},
+          summary: 'Write document "Roll-call notes"',
+        );
+        final earlier = proposal('Sum up the roll-call.');
+        final again = proposal('Summarise the morning roll-call.');
+        final other = _item(
+          TaskAgentToolNames.proposeDocument,
+          args: const {'newTitle': 'Colony census', 'request': 'Count.'},
+          summary: 'Write document "Colony census"',
+        );
+
+        expect(deduplicateItems([again, other], [earlier]), [other]);
+        expect(
+          deduplicateItems(
+            [again],
+            const [],
+            rejectedDisplayKeys: {ChangeItem.displayDuplicateKey(earlier)!},
+          ),
+          isEmpty,
+        );
+      },
+    );
+
     test('returns proposed unchanged when no existing or rejections', () {
       final proposed = [
         _item('set_task_title', args: const {'title': 'A'}),

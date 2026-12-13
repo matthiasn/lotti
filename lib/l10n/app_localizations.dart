@@ -11153,17 +11153,41 @@ abstract class AppLocalizations {
   /// **'The last attempt stopped before its text was saved. Generating again may cost money again.'**
   String get documentProposalOutcomeUnknown;
 
+  /// Under the model on a proposed document's review card, when the task is sent to a cloud provider
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {provider} to write'**
+  String documentProposalRunsInCloud(String provider);
+
+  /// Under the model on a proposed document's review card, when the model's provider runs on this device
+  ///
+  /// In en, this message translates to:
+  /// **'Runs on this device with {provider}'**
+  String documentProposalRunsLocally(String provider);
+
   /// Label of the writing skill choice on a proposed document
   ///
   /// In en, this message translates to:
   /// **'Writing skill'**
   String get documentProposalSkillLabel;
 
-  /// What a proposed document is written from
+  /// A proposed document's review card: switch for reading the category's knowledge
   ///
   /// In en, this message translates to:
-  /// **'This task with its log, its linked tasks and the category\'s knowledge'**
-  String get documentProposalSources;
+  /// **'The category\'s knowledge'**
+  String get documentProposalSourceCategoryKnowledge;
+
+  /// A proposed document's review card: switch for reading the task's linked tasks
+  ///
+  /// In en, this message translates to:
+  /// **'Its linked tasks'**
+  String get documentProposalSourceLinkedTasks;
+
+  /// A proposed document's review card: switch for reading the task's pull requests (coding prompts)
+  ///
+  /// In en, this message translates to:
+  /// **'Its pull requests'**
+  String get documentProposalSourcePullRequests;
 
   /// Label over what a proposed document is written from
   ///
@@ -11171,11 +11195,17 @@ abstract class AppLocalizations {
   /// **'Sources'**
   String get documentProposalSourcesLabel;
 
-  /// What a proposed coding prompt is written from, pull requests included
+  /// A proposed document's review card: the source always read, above the ones the user can switch off
   ///
   /// In en, this message translates to:
-  /// **'This task with its log, its linked tasks, the category\'s knowledge and its pull requests'**
-  String get documentProposalSourcesWithPullRequests;
+  /// **'This task with its log'**
+  String get documentProposalSourceTask;
+
+  /// Toast after a proposed document was written; its action copies the text
+  ///
+  /// In en, this message translates to:
+  /// **'Document written'**
+  String get documentProposalWritten;
 
   /// Screen-reader label of a review row whose paragraph is new in the version under review.
   ///

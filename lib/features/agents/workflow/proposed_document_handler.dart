@@ -6,6 +6,7 @@ import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/agents/tools/change_effect.dart';
 import 'package:lotti/features/agents/workflow/task_document_tool_handler.dart';
+import 'package:lotti/features/ai/model/skill_document_draft.dart';
 import 'package:lotti/logic/services/metadata_service.dart';
 import 'package:uuid/uuid.dart';
 
@@ -96,6 +97,10 @@ Future<ToolExecutionResult> applyProposedDocument({
         versionId: MetadataService.deterministicId(
           proposedVersionInput(effect, draftId),
         ),
+        sources: switch (args['sources']) {
+          final List<dynamic> names => DocumentSource.fromNames(names),
+          _ => null,
+        },
       );
     } on Object catch (error) {
       return ToolExecutionResult(
@@ -114,13 +119,19 @@ Future<ToolExecutionResult> applyProposedDocument({
       case TaskDocumentGenerated(
         :final markdown,
         :final summary,
+        :final oneLiner,
         :final skillId,
+        :final skillRevision,
+        :final sources,
       ):
         draft = ProposedDocumentDraft(
           draftId: draftId,
           markdown: markdown,
           summary: summary,
+          oneLiner: oneLiner,
           skillId: skillId,
+          skillRevision: skillRevision,
+          sources: sources,
         );
         await drafts.save(key, draft);
     }
@@ -133,6 +144,9 @@ Future<ToolExecutionResult> applyProposedDocument({
     changeEffectKey: key,
     summary: draft.summary,
     skillId: draft.skillId,
+    oneLiner: draft.oneLiner,
+    skillRevision: draft.skillRevision,
+    sources: draft.sources,
     documentUuidV5Input: effect.entityInput(taskDocumentEffectRole),
     versionUuidV5Input: proposedVersionInput(effect, draft.draftId),
     firstDraft: true,

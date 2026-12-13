@@ -17,6 +17,9 @@ void main() {
     markdown: 'Count the penguins twice.',
     summary: 'A recount.',
     skillId: 'skill-prompt-gen',
+    oneLiner: 'Count once.',
+    skillRevision: 'rev-1',
+    sources: ['pullRequests'],
   );
 
   test('a saved draft reads back whole until it is cleared', () async {
@@ -49,6 +52,23 @@ void main() {
 
       await drafts.clear('set-1:0');
       expect(await drafts.outcomeUnknown('set-1:0'), isFalse);
+    },
+  );
+
+  test(
+    'a draft saved before the one-liner, revision and sources existed reads '
+    'without them',
+    () async {
+      await settingsDb.saveSettingsItem(
+        '${ProposedDocumentDrafts.draftPrefix}set-1:0',
+        '{"draftId":"d","markdown":"M","skillId":"s","summary":"S"}',
+      );
+
+      final read = await drafts.read('set-1:0');
+      expect(read?.summary, 'S');
+      expect(read?.oneLiner, isNull);
+      expect(read?.skillRevision, isNull);
+      expect(read?.sources, isEmpty);
     },
   );
 

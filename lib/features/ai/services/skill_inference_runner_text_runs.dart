@@ -187,6 +187,7 @@ extension _SkillTextRuns on SkillInferenceRunner {
     required String taskId,
     required String request,
     required AiArtifactReference output,
+    Set<DocumentSource>? sources,
   }) async {
     final target = await _documentTarget(skill, profile);
     final task = await _aiInputRepository.getEntity(taskId);
@@ -212,6 +213,7 @@ extension _SkillTextRuns on SkillInferenceRunner {
       entryContent: request,
       taskId: taskId,
       output: output,
+      sources: sources,
     );
     final response = generated.response;
     if (response.isEmpty) {
@@ -226,6 +228,8 @@ extension _SkillTextRuns on SkillInferenceRunner {
     return SkillDocumentDraft(
       markdown: generatedPromptBody(response),
       summary: summary == null || summary.isEmpty ? null : summary,
+      oneLiner: generatedDocumentOneLiner(response),
+      sources: generated.sources,
     );
   }
 
@@ -278,6 +282,7 @@ extension _SkillTextRuns on SkillInferenceRunner {
       DateTime start,
       AiWorkAttribution? attributionEnvelope,
       SkillPromptResult promptResult,
+      Set<DocumentSource> sources,
     })
   >
   _generatePrompt({
@@ -290,10 +295,13 @@ extension _SkillTextRuns on SkillInferenceRunner {
     required String? taskId,
     required AiArtifactReference output,
     List<ProcessedReferenceImage>? referenceImages,
+    Set<DocumentSource>? sources,
   }) async {
     final provider = target.provider!;
     final modelId = target.modelId!;
     final entryId = source.id;
+    // Null allows every source; a document's review card may narrow it.
+    bool allowed(DocumentSource kind) => sources?.contains(kind) ?? true;
     final (
       String? taskContext,
       String? linkedTasks,
@@ -302,13 +310,24 @@ extension _SkillTextRuns on SkillInferenceRunner {
     ) = taskId != null
         ? await (
             _aiInputRepository.buildTaskDetailsJson(id: taskId),
-            _aiInputRepository.buildLinkedTasksJson(taskId),
-            _aiInputRepository.buildCategoryKnowledge(taskId),
-            SkillInferenceRunner._carriesPullRequests(skill)
+            allowed(DocumentSource.linkedTasks)
+                ? _aiInputRepository.buildLinkedTasksJson(taskId)
+                : Future<String?>.value(),
+            allowed(DocumentSource.categoryKnowledge)
+                ? _aiInputRepository.buildCategoryKnowledge(taskId)
+                : Future<String?>.value(),
+            SkillInferenceRunner._carriesPullRequests(skill) &&
+                    allowed(DocumentSource.pullRequests)
                 ? _pullRequestContext(taskId)
                 : Future<String?>.value(),
           ).wait
         : (null, null, null, null);
+    bool held(String? context) => context != null && context.trim().isNotEmpty;
+    final read = {
+      if (_holdsLinkedTask(linkedTasks)) DocumentSource.linkedTasks,
+      if (held(categoryKnowledge)) DocumentSource.categoryKnowledge,
+      if (held(pullRequests)) DocumentSource.pullRequests,
+    };
 
     const promptBuilder = SkillPromptBuilder();
     final promptResult = promptBuilder.build(
@@ -404,6 +423,18 @@ extension _SkillTextRuns on SkillInferenceRunner {
       start: start,
       attributionEnvelope: attributionEnvelope,
       promptResult: promptResult,
+      sources: read,
     );
   }
+}
+
+/// Whether [linkedTasksJson] (`AiInputRepository.buildLinkedTasksJson`, always
+/// JSON) names a linked task: an unlinked task's still holds two empty lists.
+bool _holdsLinkedTask(String? linkedTasksJson) {
+  if (linkedTasksJson == null) return false;
+  final data = jsonDecode(linkedTasksJson);
+  return data is Map &&
+      [data['linked_from'], data['linked_to']].any(
+        (tasks) => tasks is List && tasks.isNotEmpty,
+      );
 }

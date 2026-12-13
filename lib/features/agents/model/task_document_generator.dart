@@ -1,3 +1,5 @@
+import 'package:lotti/features/ai/model/skill_document_draft.dart';
+
 /// What writes a proposed document once the user starts it: the writing
 /// skill's own call, outside the agent's wake (ADR 0187). The documents
 /// feature implements it; the confirmation of a `propose_document` item
@@ -7,7 +9,8 @@ abstract interface class TaskDocumentGenerator {
   /// [skillId] and, when [modelId] is given, that model for this run only —
   /// else the skill's own model or the high-end model of the profile
   /// [profileId] names. [versionId] is the version the text will be stored
-  /// as, so the call's cost is attributed to it.
+  /// as, so the call's cost is attributed to it. [sources] narrows what the
+  /// call reads besides the task; null reads everything the skill reads.
   ///
   /// Every choice is checked again here: a skill or model gone since the
   /// user reviewed the proposal refuses, and the proposal goes back to them.
@@ -18,6 +21,7 @@ abstract interface class TaskDocumentGenerator {
     required String? profileId,
     required String request,
     required String versionId,
+    Set<DocumentSource>? sources,
   });
 }
 
@@ -28,7 +32,14 @@ sealed class TaskDocumentGeneration {
 
 /// The writing call returned a document.
 final class TaskDocumentGenerated extends TaskDocumentGeneration {
-  const new({required this.markdown, required this.skillId, this.summary});
+  const new({
+    required this.markdown,
+    required this.skillId,
+    required this.skillRevision,
+    this.summary,
+    this.oneLiner,
+    this.sources = const [],
+  });
 
   /// The finished text, without the summary.
   final String markdown;
@@ -36,9 +47,18 @@ final class TaskDocumentGenerated extends TaskDocumentGeneration {
   /// The summary the skill's output format asks for, when it gave one.
   final String? summary;
 
+  /// The one sentence the output format asks for, when it gave one.
+  final String? oneLiner;
+
   /// The skill that wrote it, as the version records it: a customization
   /// recorded under its default's id.
   final String skillId;
+
+  /// Which text of that skill wrote it (`documentSkillRevision`).
+  final String skillRevision;
+
+  /// The names of the sources the call read besides the task.
+  final List<String> sources;
 }
 
 /// Nothing was written, for [reason] — a choice the user must make again,

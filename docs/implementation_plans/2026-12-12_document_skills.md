@@ -295,11 +295,13 @@ It cannot reliably describe the whole document.
 
 ## 4. Integration and cutover PR
 
-- [ ] Carried from PR 3: add `oneLiner`, the skill revision and source
+- [x] Carried from PR 3: add `oneLiner`, the skill revision and source
   references to `TaskDocumentVersionData` (see Version metadata), make the
   card's sources editable, show provider and locality beside the model,
   deduplicate repeated proposals across wakes, and offer **Copy** once the
-  document is written.
+  document is written. Done in the metadata-and-card PR (ADR 0188).
+  Proposals across wakes were already matched by their visible summary; a
+  test now pins it.
 
 - [ ] Offer the same proposal in task chat. Give it a dedicated review row
   and exclude it from [automatic chat writes](../../lib/features/agents/query/query_chat_action_service.dart)

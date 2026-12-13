@@ -5,7 +5,7 @@ description: The AI summary card and its proposal choreography, the internals pa
 resource: ../../../lib/features/agents/ui
 tags: [agents, ui, motion, accessibility]
 status: stable
-generated: { by: claude-code/opus-5.5, at: 2026-12-13T18:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-13T23:00:00Z }
 stale_after: 2027-02-01
 sources:
   - id: report-sections-view
@@ -201,14 +201,20 @@ Contents:
   title and request, a writing-skill dropdown seeded with the agent's guess,
   the writing model (`ModelSlotField`; its hint names the default — the
   skill's own model, else the high-end model of the profile the proposal
-  recorded — and it asks for one when neither resolves), what the document is
-  written from, and Generate · Dismiss. Generate stays disabled until a skill
-  and a model are known, and calls `confirmItem` with the user's choices;
-  a failure leaves the card with a toast. When an earlier attempt died before
+  recorded — and it asks for one when neither resolves), a line naming the
+  model's provider and whether it runs on this device or the task is sent to
+  it, what the document is written from — the task and its log, then a
+  checkbox for each source the skill reads (linked tasks, category
+  knowledge, and pull requests for a coding prompt), all on by default —
+  and Generate · Dismiss. Generate stays disabled until a skill and a model
+  are known, and calls `confirmItem` with the user's choices: the skill, the
+  model, and the sources left on once one was switched off (ADR 0188). A
+  failure leaves the card with a toast; a success ends with a toast whose
+  Copy puts the written text on the clipboard. When an earlier attempt died before
   its text was saved (`proposedDocumentOutcomeUnknownProvider`), an inline
   warning says generating again may cost again. When the text is written
   and saved but not yet stored (`proposedDocumentDraftSavedProvider`), the
-  skill and model are locked to what it was written with, the cost note
+  skill, model and sources are locked to what it was written with, the cost note
   gives way to a line saying Generate stores it with no new call, and
   Generate confirms without choices. Everything the card uses after the
   call is read before it, so leaving the task mid-call is safe. There is no swipe. The

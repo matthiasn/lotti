@@ -52,6 +52,11 @@ _TaskDocumentVersionData _$TaskDocumentVersionDataFromJson(
   restoredFromVersionId: json['restoredFromVersionId'] as String?,
   summary: json['summary'] as String?,
   skillId: json['skillId'] as String?,
+  oneLiner: json['oneLiner'] as String?,
+  skillRevision: json['skillRevision'] as String?,
+  sources: (json['sources'] as List<dynamic>?)
+      ?.map((e) => e as String)
+      .toList(),
 );
 
 Map<String, dynamic> _$TaskDocumentVersionDataToJson(
@@ -67,6 +72,9 @@ Map<String, dynamic> _$TaskDocumentVersionDataToJson(
   'restoredFromVersionId': instance.restoredFromVersionId,
   'summary': instance.summary,
   'skillId': instance.skillId,
+  'oneLiner': instance.oneLiner,
+  'skillRevision': instance.skillRevision,
+  'sources': instance.sources,
 };
 
 const _$TaskDocumentAuthorEnumMap = {

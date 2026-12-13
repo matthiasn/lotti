@@ -1,8 +1,12 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
+import 'package:lotti/features/agents/state/task_document_source_provider.dart';
 import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
+import 'package:lotti/features/ai/constants/provider_config.dart';
+import 'package:lotti/features/ai/model/skill_document_draft.dart';
 import 'package:lotti/features/ai/skills/built_in_skills.dart';
 import 'package:lotti/features/ai/skills/document_skills.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
@@ -11,6 +15,7 @@ import 'package:lotti/features/ai/ui/inference_profile_slot_field.dart';
 import 'package:lotti/features/ai/ui/settings/document_skills/document_skill_labels.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/callouts/design_system_inline_callout.dart';
+import 'package:lotti/features/design_system/components/checkboxes/design_system_checkbox.dart';
 import 'package:lotti/features/design_system/components/dropdowns/design_system_dropdown.dart';
 import 'package:lotti/features/design_system/components/toasts/design_system_toast.dart';
 import 'package:lotti/features/design_system/components/toasts/toast_messenger.dart';
@@ -25,13 +30,17 @@ import 'package:material_ui/material_ui.dart';
 abstract final class DocumentProposalCardKeys {
   static const generate = Key('documentProposalGenerate');
   static const dismiss = Key('documentProposalDismiss');
+  static Key source(DocumentSource source) =>
+      Key('documentProposalSource-${source.name}');
 }
 
 /// A document the task agent proposes, for the user to review before a
 /// writing skill writes it (ADR 0187): its title and request, the skill and
-/// model it will be written with — both changeable here — and what it is
-/// written from. Only **Generate** starts the writing call, which can cost
-/// money; there is no swipe, and Confirm all never reaches it.
+/// model it will be written with, and what besides the task it is written
+/// from — all changeable here. The model's line says whether the task leaves
+/// the device. Only **Generate** starts the writing call, which can cost
+/// money; there is no swipe, and Confirm all never reaches it. Once the
+/// document is written, its toast offers to copy it.
 class DocumentProposalCard extends ConsumerStatefulWidget {
   const new({required this.suggestion, super.key});
 
@@ -49,6 +58,9 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
   /// The model the user chose here, for this document only; null writes
   /// with the default.
   String? _modelId;
+
+  /// The sources the user left on; null keeps every one.
+  Set<DocumentSource>? _sources;
 
   bool _busy = false;
 
@@ -103,6 +115,26 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
     final modelName = chosenModel is AiConfigModel
         ? chosenModel.name
         : defaultName;
+    final model = chosenModel is AiConfigModel
+        ? chosenModel
+        : defaultModel is AiConfigModel
+        ? defaultModel
+        : null;
+    final provider = model == null
+        ? null
+        : ref.watch(aiConfigByIdProvider(model.inferenceProviderId)).value;
+    // A saved draft was read from what its call was allowed.
+    final sources = draftSaved
+        ? switch (_item.args['sources']) {
+            final List<dynamic> names => DocumentSource.fromNames(names),
+            _ => DocumentSource.values.toSet(),
+          }
+        : _sources ?? DocumentSource.values.toSet();
+    final offered = [
+      DocumentSource.linkedTasks,
+      DocumentSource.categoryKnowledge,
+      if (skillId == skillPromptGenId) DocumentSource.pullRequests,
+    ];
     final canGenerate =
         draftSaved ||
         (skill != null && (_modelId != null || defaultName != null));
@@ -182,6 +214,17 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
               required: defaultName == null,
               onModelSelected: (id) => setState(() => _modelId = id),
             ),
+          if (provider is AiConfigInferenceProvider) ...[
+            SizedBox(height: tokens.spacing.step1),
+            Text(
+              ProviderConfig.runsOnThisDevice(provider)
+                  ? messages.documentProposalRunsLocally(provider.name)
+                  : messages.documentProposalRunsInCloud(provider.name),
+              style: tokens.typography.styles.others.caption.copyWith(
+                color: ai.metaText,
+              ),
+            ),
+          ],
           SizedBox(height: tokens.spacing.step3),
           Text(
             messages.documentProposalSourcesLabel,
@@ -191,13 +234,33 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
           ),
           SizedBox(height: tokens.spacing.step1),
           Text(
-            skillId == skillPromptGenId
-                ? messages.documentProposalSourcesWithPullRequests
-                : messages.documentProposalSources,
+            messages.documentProposalSourceTask,
             style: tokens.typography.styles.body.bodySmall.copyWith(
               color: ai.bodyText,
             ),
           ),
+          for (final source in offered) ...[
+            SizedBox(height: tokens.spacing.step2),
+            DesignSystemCheckbox(
+              key: DocumentProposalCardKeys.source(source),
+              value: sources.contains(source),
+              label: switch (source) {
+                DocumentSource.linkedTasks =>
+                  messages.documentProposalSourceLinkedTasks,
+                DocumentSource.categoryKnowledge =>
+                  messages.documentProposalSourceCategoryKnowledge,
+                DocumentSource.pullRequests =>
+                  messages.documentProposalSourcePullRequests,
+              },
+              onChanged: _busy || draftSaved
+                  ? null
+                  : (on) => setState(
+                      () => _sources = on ?? false
+                          ? {...sources, source}
+                          : ({...sources}..remove(source)),
+                    ),
+            ),
+          ],
           if (draftSaved) ...[
             SizedBox(height: tokens.spacing.step3),
             DesignSystemInlineCallout(
@@ -261,11 +324,21 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
     final service = ref.read(changeSetConfirmationServiceProvider);
     final notifications = ref.read(updateNotificationsProvider);
     final logger = ref.read(domainLoggerProvider);
+    final documents = ref.read(taskDocumentSourceProvider);
+    final sources = _sources;
     final choices = draftSaved
         ? null
-        : {'skillId': _skillId ?? _arg('skillId'), 'modelId': _modelId};
+        : {
+            'skillId': _skillId ?? _arg('skillId'),
+            'modelId': _modelId,
+            // Left out while every source is on: the call reads them all.
+            'sources': sources == null
+                ? null
+                : [for (final source in sources) source.name],
+          };
     setState(() => _busy = true);
     var written = false;
+    String? documentId;
     try {
       final result = await service.confirmItem(
         suggestion.changeSet,
@@ -273,6 +346,7 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
         choices: choices,
       );
       written = result.success;
+      documentId = result.mutatedEntityId;
     } catch (error, stackTrace) {
       logger.error(
         LogDomain.agentWorkflow,
@@ -293,6 +367,31 @@ class _DocumentProposalCardState extends ConsumerState<DocumentProposalCard> {
         tone: DesignSystemToastTone.error,
         title: messages.documentProposalFailed,
         clearQueue: true,
+      );
+    } else if (documents != null && documentId != null) {
+      final taskId = suggestion.changeSet.taskId;
+      final writtenId = documentId;
+      messenger.showDesignSystemToast(
+        tone: DesignSystemToastTone.success,
+        title: messages.documentProposalWritten,
+        clearQueue: true,
+        action: ToastAction(
+          label: messages.taskDocumentsCopy,
+          onPressed: () async {
+            final text = await documents.read(
+              taskId: taskId,
+              documentId: writtenId,
+            );
+            if (text == null) return;
+            await Clipboard.setData(ClipboardData(text: text.markdown));
+            messenger.showDesignSystemToast(
+              tone: DesignSystemToastTone.success,
+              title: messages.taskDocumentsCopied,
+              duration: const Duration(seconds: 2),
+              replaceCurrent: true,
+            );
+          },
+        ),
       );
     }
     if (mounted) setState(() => _busy = false);

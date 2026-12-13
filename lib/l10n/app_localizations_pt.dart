@@ -6666,18 +6666,36 @@ class AppLocalizationsPt extends AppLocalizations {
       'A última tentativa parou antes de o texto ser guardado. Gerar de novo pode voltar a custar dinheiro.';
 
   @override
+  String documentProposalRunsInCloud(String provider) {
+    return 'Enviado para $provider para escrever';
+  }
+
+  @override
+  String documentProposalRunsLocally(String provider) {
+    return 'Corre neste dispositivo com $provider';
+  }
+
+  @override
   String get documentProposalSkillLabel => 'Habilidade de escrita';
 
   @override
-  String get documentProposalSources =>
-      'Esta tarefa com o seu registo, as tarefas ligadas e o conhecimento da categoria';
+  String get documentProposalSourceCategoryKnowledge =>
+      'O conhecimento da categoria';
+
+  @override
+  String get documentProposalSourceLinkedTasks => 'As tarefas ligadas';
+
+  @override
+  String get documentProposalSourcePullRequests => 'Os pull requests da tarefa';
 
   @override
   String get documentProposalSourcesLabel => 'Fontes';
 
   @override
-  String get documentProposalSourcesWithPullRequests =>
-      'Esta tarefa com o seu registo, as tarefas ligadas, o conhecimento da categoria e os seus pull requests';
+  String get documentProposalSourceTask => 'Esta tarefa com o seu registo';
+
+  @override
+  String get documentProposalWritten => 'Documento escrito';
 
   @override
   String get documentReviewAdded => 'Adicionado nesta versão';

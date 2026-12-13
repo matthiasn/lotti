@@ -6617,18 +6617,36 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der letzte Versuch brach ab, bevor sein Text gespeichert war. Erneutes Erstellen kann erneut Geld kosten.';
 
   @override
+  String documentProposalRunsInCloud(String provider) {
+    return 'Wird zum Schreiben an $provider gesendet';
+  }
+
+  @override
+  String documentProposalRunsLocally(String provider) {
+    return 'Läuft auf diesem Gerät mit $provider';
+  }
+
+  @override
   String get documentProposalSkillLabel => 'Schreib-Skill';
 
   @override
-  String get documentProposalSources =>
-      'Diese Aufgabe mit ihrem Verlauf, den verknüpften Aufgaben und dem Wissen der Kategorie';
+  String get documentProposalSourceCategoryKnowledge =>
+      'Das Wissen der Kategorie';
+
+  @override
+  String get documentProposalSourceLinkedTasks => 'Die verknüpften Aufgaben';
+
+  @override
+  String get documentProposalSourcePullRequests => 'Die Pull Requests';
 
   @override
   String get documentProposalSourcesLabel => 'Quellen';
 
   @override
-  String get documentProposalSourcesWithPullRequests =>
-      'Diese Aufgabe mit ihrem Verlauf, den verknüpften Aufgaben, dem Wissen der Kategorie und ihren Pull Requests';
+  String get documentProposalSourceTask => 'Diese Aufgabe mit ihrem Verlauf';
+
+  @override
+  String get documentProposalWritten => 'Dokument geschrieben';
 
   @override
   String get documentReviewAdded => 'In dieser Version hinzugefügt';

@@ -65,4 +65,31 @@ void main() {
     );
     expect(findDocumentSkillDefault(skillTranscribeId), isNull);
   });
+
+  test("a skill's revision changes with its instructions, and with nothing "
+      'else', () {
+    final skill = findDocumentSkillDefault(documentSkillMeetingSummaryId)!;
+    final revision = documentSkillRevision(skill);
+
+    expect(revision, hasLength(12));
+    expect(documentSkillRevision(skill.copyWith(name: 'Roll-call')), revision);
+    expect(
+      documentSkillRevision(
+        skill.copyWith(systemInstructions: '${skill.systemInstructions}!'),
+      ),
+      isNot(revision),
+    );
+    expect(
+      documentSkillRevision(
+        skill.copyWith(userInstructions: '${skill.userInstructions}!'),
+      ),
+      isNot(revision),
+    );
+  });
+
+  test('the output format asks for the one-liner first', () {
+    final oneLiner = documentSkillOutputFormat.indexOf('## One-liner');
+    expect(oneLiner, greaterThan(0));
+    expect(oneLiner, lessThan(documentSkillOutputFormat.indexOf('## Summary')));
+  });
 }

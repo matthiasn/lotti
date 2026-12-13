@@ -6590,18 +6590,35 @@ class AppLocalizationsSv extends AppLocalizations {
       'Det senaste försöket stannade innan texten sparades. Att generera igen kan kosta pengar igen.';
 
   @override
+  String documentProposalRunsInCloud(String provider) {
+    return 'Skickas till $provider för att skrivas';
+  }
+
+  @override
+  String documentProposalRunsLocally(String provider) {
+    return 'Körs på den här enheten med $provider';
+  }
+
+  @override
   String get documentProposalSkillLabel => 'Skrivfärdighet';
 
   @override
-  String get documentProposalSources =>
-      'Den här uppgiften med dess logg, de länkade uppgifterna och kategorins kunskap';
+  String get documentProposalSourceCategoryKnowledge => 'Kategorins kunskap';
+
+  @override
+  String get documentProposalSourceLinkedTasks => 'De länkade uppgifterna';
+
+  @override
+  String get documentProposalSourcePullRequests => 'Uppgiftens pull requests';
 
   @override
   String get documentProposalSourcesLabel => 'Källor';
 
   @override
-  String get documentProposalSourcesWithPullRequests =>
-      'Den här uppgiften med dess logg, de länkade uppgifterna, kategorins kunskap och dess pull requests';
+  String get documentProposalSourceTask => 'Den här uppgiften med dess logg';
+
+  @override
+  String get documentProposalWritten => 'Dokumentet är skrivet';
 
   @override
   String get documentReviewAdded => 'Tillagt i den här versionen';

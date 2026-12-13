@@ -14,7 +14,9 @@ extension _TaskDocumentGenerationCases on _SkillInferenceTestSetup {
       ).thenAnswer((_) async => '{"id":"task-doc"}');
       when(
         () => mockAiInputRepo.buildLinkedTasksJson('task-doc'),
-      ).thenAnswer((_) async => '{"linked":[]}');
+      ).thenAnswer(
+        (_) async => '{"linked_from":[{"id":"task-floe"}],"linked_to":[]}',
+      );
       when(
         () => mockAiInputRepo.getEntity('task-doc'),
       ).thenAnswer((_) async => makeTaskEntity('task-doc'));
@@ -41,6 +43,127 @@ extension _TaskDocumentGenerationCases on _SkillInferenceTestSetup {
     ).resolvedProfile!;
 
     group('generateTaskDocument', () {
+      test(
+        'reads only the sources it is allowed, names the ones that held '
+        'something, and returns the one-liner apart from the summary',
+        () async {
+          stubTaskContext();
+          when(
+            () => mockAiInputRepo.buildCategoryKnowledge('task-doc'),
+          ).thenAnswer((_) async => 'Penguins nest in colonies.');
+          stubResponse(
+            '## One-liner\nNotes from the roll-call.\n\n'
+            '## Summary\nWho answered.\n\n## Document\nEvery penguin.',
+          );
+          stubLoggingEvent();
+
+          final draft = await runner.generateTaskDocument(
+            skill: testPromptGenSkill,
+            profile: profileWithHighEnd(),
+            taskId: 'task-doc',
+            request: 'Notes from the roll-call.',
+            output: output,
+            sources: {DocumentSource.categoryKnowledge},
+          );
+
+          expect(draft.oneLiner, 'Notes from the roll-call.');
+          expect(draft.summary, 'Who answered.');
+          expect(draft.markdown, 'Every penguin.');
+          expect(draft.sources, {DocumentSource.categoryKnowledge});
+          verifyNever(() => mockAiInputRepo.buildLinkedTasksJson(any()));
+          final userMessage =
+              verify(
+                    () => mockCloudRepo.generate(
+                      captureAny(),
+                      model: any(named: 'model'),
+                      temperature: any(named: 'temperature'),
+                      baseUrl: any(named: 'baseUrl'),
+                      apiKey: any(named: 'apiKey'),
+                      provider: any(named: 'provider'),
+                      systemMessage: any(named: 'systemMessage'),
+                      impactCollector: any(named: 'impactCollector'),
+                    ),
+                  ).captured.single
+                  as String;
+          expect(userMessage, contains('Penguins nest in colonies.'));
+        },
+      );
+
+      test(
+        'with every source switched off reads the task alone',
+        () async {
+          stubTaskContext();
+          stubResponse('## Summary\nS\n\n## Document\nD');
+          stubLoggingEvent();
+
+          final draft = await runner.generateTaskDocument(
+            skill: testPromptGenSkill,
+            profile: profileWithHighEnd(),
+            taskId: 'task-doc',
+            request: 'Notes.',
+            output: output,
+            sources: const {},
+          );
+
+          expect(draft.sources, isEmpty);
+          verifyNever(() => mockAiInputRepo.buildLinkedTasksJson(any()));
+          verifyNever(() => mockAiInputRepo.buildCategoryKnowledge(any()));
+          verify(
+            () => mockAiInputRepo.buildTaskDetailsJson(id: 'task-doc'),
+          ).called(1);
+        },
+      );
+
+      test(
+        'an unlinked task does not name linked tasks among its sources',
+        () async {
+          stubTaskContext();
+          when(
+            () => mockAiInputRepo.buildLinkedTasksJson('task-doc'),
+          ).thenAnswer(
+            (_) async => '{"linked_from":[],"linked_to":[]}',
+          );
+          stubResponse('## Summary\nS\n\n## Document\nD');
+          stubLoggingEvent();
+
+          final draft = await runner.generateTaskDocument(
+            skill: testPromptGenSkill,
+            profile: profileWithHighEnd(),
+            taskId: 'task-doc',
+            request: 'Notes.',
+            output: output,
+          );
+
+          expect(draft.sources, isEmpty);
+        },
+      );
+
+      test(
+        'without a choice reads every source; one that held nothing is not '
+        'named, and a draft without a one-liner has none',
+        () async {
+          stubTaskContext();
+          stubResponse('## Summary\nS\n\n## Document\nD');
+          stubLoggingEvent();
+
+          final draft = await runner.generateTaskDocument(
+            skill: testPromptGenSkill,
+            profile: profileWithHighEnd(),
+            taskId: 'task-doc',
+            request: 'Notes.',
+            output: output,
+          );
+
+          // The setup's category knowledge and pull requests are empty.
+          expect(draft.sources, {DocumentSource.linkedTasks});
+          expect(draft.oneLiner, isNull);
+          verify(() => mockAiInputRepo.buildLinkedTasksJson('task-doc'))
+              .called(1);
+          verify(() => mockAiInputRepo.buildCategoryKnowledge('task-doc'))
+              .called(1);
+        },
+      );
+
       test(
         'writes on the high-end model from the request in the task context, '
         'returns the prompt and its summary, and saves nothing',

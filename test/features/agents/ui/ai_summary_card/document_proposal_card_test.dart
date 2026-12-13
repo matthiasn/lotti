@@ -1,17 +1,22 @@
 import 'dart:async';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
+import 'package:lotti/features/agents/model/task_document_source.dart';
 import 'package:lotti/features/agents/state/change_set_providers.dart';
+import 'package:lotti/features/agents/state/task_document_source_provider.dart';
 import 'package:lotti/features/agents/state/unified_suggestion_providers.dart';
 import 'package:lotti/features/agents/tools/agent_tool_executor.dart';
 import 'package:lotti/features/agents/tools/agent_tool_registry.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/document_proposal_card.dart';
+import 'package:lotti/features/ai/model/skill_document_draft.dart';
 import 'package:lotti/features/ai/skills/built_in_skills.dart';
 import 'package:lotti/features/ai/skills/document_skills.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
+import 'package:lotti/features/design_system/components/checkboxes/design_system_checkbox.dart';
 import 'package:lotti/features/design_system/components/dropdowns/design_system_dropdown.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
@@ -22,6 +27,7 @@ import '../../../../helpers/fallbacks.dart';
 import '../../../../mocks/mocks.dart';
 import '../../../../widget_test_utils.dart';
 import '../../../ai/test_utils.dart';
+import '../../fake_task_document_source.dart';
 import '../../test_data/change_set_factories.dart';
 
 void main() {
@@ -33,18 +39,37 @@ void main() {
     DocumentSkill(skill: meeting, defaultSkill: meeting),
     DocumentSkill(skill: prompt, defaultSkill: prompt),
   ];
-  AiConfig model(String id, String name) => AiConfig.model(
-    id: id,
-    name: name,
-    providerModelId: id,
-    inferenceProviderId: 'p1',
-    createdAt: DateTime(2026, 12, 13),
-    inputModalities: const [Modality.text],
-    outputModalities: const [Modality.text],
-    isReasoningModel: true,
-  );
+  AiConfig model(String id, String name, {String provider = 'p1'}) =>
+      AiConfig.model(
+        id: id,
+        name: name,
+        providerModelId: id,
+        inferenceProviderId: provider,
+        createdAt: DateTime(2026, 12, 13),
+        inputModalities: const [Modality.text],
+        outputModalities: const [Modality.text],
+        isReasoningModel: true,
+      );
   final writer = model('m-writer', 'Writer Pro');
   final poet = model('m-poet', 'Poet Max');
+  final llama = model('m-local', 'Igloo Llama', provider: 'p-local');
+  final remote = model('m-remote', 'Floe Llama', provider: 'p-remote');
+  final remoteOllama = AiTestDataFactory.createTestProvider(
+    id: 'p-remote',
+    name: 'Floe Ollama',
+    type: InferenceProviderType.ollama,
+    baseUrl: 'http://floe.lan:11434',
+  );
+  final cloud = AiTestDataFactory.createTestProvider(
+    id: 'p1',
+    name: 'Penguin Cloud',
+  );
+  final local = AiTestDataFactory.createTestProvider(
+    id: 'p-local',
+    name: 'Igloo Ollama',
+    type: InferenceProviderType.ollama,
+    baseUrl: 'http://localhost:11434',
+  );
   final profile = AiConfig.inferenceProfile(
     id: 'profile-1',
     name: 'Penguin profile',
@@ -72,6 +97,11 @@ void main() {
         'profile-1' => profile,
         'm-writer' => writer,
         'm-poet' => poet,
+        'm-local' => llama,
+        'm-remote' => remote,
+        'p-remote' => remoteOllama,
+        'p1' => cloud,
+        'p-local' => local,
         _ => null,
       },
     );
@@ -81,7 +111,7 @@ void main() {
     when(
       () => repository.watchConfigsByType(AiConfigType.inferenceProvider),
     ).thenAnswer(
-      (_) => Stream.value([AiTestDataFactory.createTestProvider(id: 'p1')]),
+      (_) => Stream.value([cloud]),
     );
   });
 
@@ -91,6 +121,7 @@ void main() {
     String? skillId = documentSkillMeetingSummaryId,
     String? profileId = 'profile-1',
     String? modelId,
+    List<String>? sources,
   }) {
     final item = ChangeItem(
       toolName: TaskAgentToolNames.proposeDocument,
@@ -100,6 +131,7 @@ void main() {
         'skillId': ?skillId,
         'profileId': ?profileId,
         'modelId': ?modelId,
+        'sources': ?sources,
       },
       humanSummary: 'Write document "Colony roll-call notes"',
     );
@@ -118,6 +150,7 @@ void main() {
     bool outcomeUnknown = false,
     bool draftSaved = false,
     MockUpdateNotifications? notifications,
+    TaskDocumentSource? documents,
   }) async {
     await tester.binding.setSurfaceSize(const Size(600, 1200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -142,11 +175,17 @@ void main() {
           proposedDocumentDraftSavedProvider.overrideWith(
             (ref, key) async => draftSaved,
           ),
+          taskDocumentSourceProvider.overrideWithValue(documents),
         ],
       ),
     );
     await tester.pumpAndSettle();
   }
+
+  DesignSystemCheckbox checkbox(WidgetTester tester, DocumentSource source) =>
+      tester.widget<DesignSystemCheckbox>(
+        find.byKey(DocumentProposalCardKeys.source(source)),
+      );
 
   DesignSystemButton generate(WidgetTester tester) =>
       tester.widget<DesignSystemButton>(
@@ -167,12 +206,16 @@ void main() {
       );
       expect(find.text('Meeting summary'), findsOneWidget);
       expect(find.text('Writer Pro · default'), findsOneWidget);
+      expect(find.text('Sent to Penguin Cloud to write'), findsOneWidget);
+      expect(find.text('This task with its log'), findsOneWidget);
+      expect(checkbox(tester, DocumentSource.linkedTasks).value, isTrue);
+      expect(checkbox(tester, DocumentSource.categoryKnowledge).value, isTrue);
+      // Only a coding prompt reads pull requests.
       expect(
-        find.text(
-          "This task with its log, its linked tasks and the category's "
-          'knowledge',
+        find.byKey(
+          DocumentProposalCardKeys.source(DocumentSource.pullRequests),
         ),
-        findsOneWidget,
+        findsNothing,
       );
       expect(find.textContaining('may cost money'), findsOneWidget);
 
@@ -191,6 +234,7 @@ void main() {
       expect(choices, {
         'skillId': documentSkillMeetingSummaryId,
         'modelId': null,
+        'sources': null,
       });
       expect(find.text('The document could not be written.'), findsNothing);
     },
@@ -211,7 +255,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(generate(tester).onPressed, isNotNull);
-      expect(find.textContaining('and its pull requests'), findsOneWidget);
+      expect(checkbox(tester, DocumentSource.pullRequests).value, isTrue);
       await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
       await tester.pumpAndSettle();
       final choices =
@@ -421,4 +465,130 @@ void main() {
       expect(find.byKey(DocumentProposalCardKeys.dismiss), findsOneWidget);
     });
   }
+
+  testWidgets(
+    'a source switched off is left out of the writing call',
+    (tester) async {
+      await pump(tester, proposal());
+
+      await tester.tap(
+        find.byKey(DocumentProposalCardKeys.source(DocumentSource.linkedTasks)),
+      );
+      await tester.pumpAndSettle();
+      expect(checkbox(tester, DocumentSource.linkedTasks).value, isFalse);
+      // Off and on again: back where it was.
+      for (var i = 0; i < 2; i++) {
+        await tester.tap(
+          find.byKey(
+            DocumentProposalCardKeys.source(DocumentSource.categoryKnowledge),
+          ),
+        );
+        await tester.pumpAndSettle();
+      }
+      expect(checkbox(tester, DocumentSource.categoryKnowledge).value, isTrue);
+
+      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
+      await tester.pumpAndSettle();
+      final choices =
+          verify(
+                () => service.confirmItem(
+                  any(),
+                  0,
+                  choices: captureAny(named: 'choices'),
+                ),
+              ).captured.single
+              as Map<String, Object?>;
+      expect(
+        choices['sources'],
+        unorderedEquals(['categoryKnowledge', 'pullRequests']),
+      );
+    },
+  );
+
+  testWidgets(
+    'with a draft saved, shows the sources it was read from, locked, and a '
+    "local model's line says the task stays on this device",
+    (tester) async {
+      await pump(
+        tester,
+        proposal(modelId: 'm-local', sources: const ['categoryKnowledge']),
+        draftSaved: true,
+      );
+
+      expect(
+        find.text('Runs on this device with Igloo Ollama'),
+        findsOneWidget,
+      );
+      expect(checkbox(tester, DocumentSource.linkedTasks).value, isFalse);
+      expect(checkbox(tester, DocumentSource.categoryKnowledge).value, isTrue);
+      expect(checkbox(tester, DocumentSource.linkedTasks).onChanged, isNull);
+    },
+  );
+
+  testWidgets(
+    "once written, the toast's Copy puts the document's text on the "
+    'clipboard',
+    (tester) async {
+      final copied = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied.add((call.arguments as Map)['text'] as String);
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      when(
+        () => service.confirmItem(any(), any(), choices: any(named: 'choices')),
+      ).thenAnswer(
+        (_) async => const ToolExecutionResult(
+          success: true,
+          output: 'ok',
+          mutatedEntityId: 'doc-1',
+        ),
+      );
+      final documents = FakeTaskDocumentSource()
+        ..texts = {
+          'doc-1': const TaskDocumentText(
+            summary: TaskDocumentSummary(
+              id: 'doc-1',
+              title: 'Colony roll-call notes',
+            ),
+            markdown: '# Roll-call\n\nEvery penguin answered.',
+          ),
+        };
+      await pump(tester, proposal(), documents: documents);
+
+      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text('Document written'), findsOneWidget);
+      // The toast's entrance, before its action takes a tap.
+      await tester.pump(const Duration(milliseconds: 500));
+
+      await tester.tap(find.text('Copy markdown'));
+      await tester.pump();
+      await tester.pump();
+      expect(copied, ['# Roll-call\n\nEvery penguin answered.']);
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Markdown copied'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'an Ollama on another machine is not said to run on this device',
+    (tester) async {
+      await pump(tester, proposal(modelId: 'm-remote'), draftSaved: true);
+
+      expect(find.text('Sent to Floe Ollama to write'), findsOneWidget);
+      expect(find.textContaining('Runs on this device'), findsNothing);
+    },
+  );
 }

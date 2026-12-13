@@ -5,7 +5,7 @@ description: Markdown documents a task holds, written and revised by its agent w
 resource: ../../lib/features/documents
 tags: [documents, tasks, agents, markdown, versions, review]
 status: draft
-generated: { by: claude-code/opus-5.5, at: 2026-12-13T18:00:00Z }
+generated: { by: claude-code/opus-5.5, at: 2026-12-13T23:00:00Z }
 stale_after: 2027-04-03
 sources:
   - id: tool-definitions
@@ -219,8 +219,11 @@ flowchart LR
   `changeSummary`, `changeEffectKey` (the change item's effect key) for an
   agent version written from task chat, `restoredFromVersionId` for a
   restore. A version a writing skill drafted also carries the skill's
-  `skillId` and its `summary` of the whole text; a version written over it
-  keeps the `skillId` and drops the `summary` (ADR 0185).
+  `skillId`, its `summary` of the whole text, a `oneLiner`, the
+  `skillRevision` (a digest of the skill's instructions as they were) and
+  the `sources` the call read besides the task (`DocumentSource` names). A
+  version written over it keeps the `skillId` and drops the rest
+  (ADR 0185, ADR 0188).
 - **A document's versions are an indexed lookup.**
   [`toDbEntity`](../../lib/database/conversions.dart) writes a version's
   `documentId` into the `subtype` column (the goal snapshot precedent), and
@@ -368,7 +371,8 @@ flowchart TD
 - **A document the agent proposes is generated on its card** (ADR 0187).
   When it is unclear which skill fits, or no model resolves, the agent calls
   `propose_document` instead; the user picks the skill and model on the
-  task's review card and presses Generate. The paid text is saved on the
+  task's review card and presses Generate; the sources left on there are
+  the only ones the call reads (ADR 0188). The paid text is saved on the
   device before it is stored, a restart stores a saved draft and never pays
   again on its own, and a first draft written while another device's first
   draft of the same document is already there joins its history
@@ -384,7 +388,8 @@ flowchart TD
   rows that sync with the AI settings, told apart by their ids; a version
   records the default's id. Settings → AI → Writing skills edits them
   ([`DocumentSkillEditPage`](../../lib/features/ai/ui/settings/document_skills/document_skill_edit_page.dart)).
-  The runner appends the summary-and-document output format to every skill.
+  The runner appends the output format (one-liner, summary, document) to
+  every skill ([`documentSkillOutputFormat`](../../lib/features/ai/skills/document_skills.dart)).
 - **Hand edits** are the user's own writes, through the same repository.
 
 ## Writing an agent version
@@ -503,7 +508,9 @@ A device on an older build skips both variants as undeserializable.
   first), so it never stands empty and needs no opt-in flag. Each row shows
   the title, then `v3 · 2 h ago` or "No text yet". A version the agent wrote
   says so — `v3 · Written by the agent · 2 h ago` — which is where the task
-  itself shows that the agent wrote without asking; the row reads the
+  itself shows that the agent wrote without asking. A version a skill wrote
+  shows its one-liner instead, which says what the document is (ADR 0188);
+  who wrote it is then on the document page and in its History. The row reads the
   version's author with `.value`, so the line stays while the next version
   loads. Copy puts the current
   version's markdown on the clipboard and is offered only once there is

@@ -11,6 +11,9 @@ class ProposedDocumentDraft {
     required this.markdown,
     required this.skillId,
     this.summary,
+    this.oneLiner,
+    this.skillRevision,
+    this.sources = const [],
   });
 
   /// This generation's id: each writing call is a fresh draft, and its
@@ -19,12 +22,18 @@ class ProposedDocumentDraft {
   final String markdown;
   final String? summary;
   final String skillId;
+  final String? oneLiner;
+  final String? skillRevision;
+  final List<String> sources;
 
   Map<String, Object?> toJson() => {
     'draftId': draftId,
     'markdown': markdown,
     'summary': summary,
     'skillId': skillId,
+    'oneLiner': oneLiner,
+    'skillRevision': skillRevision,
+    'sources': sources,
   };
 
   /// Null for a record this build cannot read.
@@ -34,12 +43,21 @@ class ProposedDocumentDraft {
       'markdown': final String markdown,
       'skillId': final String skillId,
     }) {
-      final summary = json['summary'];
+      String? text(String key) => switch (json[key]) {
+        final String value => value,
+        _ => null,
+      };
+      final sources = json['sources'];
       return ProposedDocumentDraft(
         draftId: draftId,
         markdown: markdown,
         skillId: skillId,
-        summary: summary is String ? summary : null,
+        summary: text('summary'),
+        oneLiner: text('oneLiner'),
+        skillRevision: text('skillRevision'),
+        sources: sources is List
+            ? sources.whereType<String>().toList()
+            : const [],
       );
     }
     return null;

@@ -77,6 +77,9 @@ void main() {
           changeEffectKey: effectKey,
           summary: 'Summary of $draftId.',
           skillId: 'skill-prompt-gen',
+          oneLiner: 'One line of $draftId.',
+          skillRevision: 'rev-$draftId',
+          sources: const ['pullRequests'],
           documentUuidV5Input: 'change-effect:$effectKey:task-document',
           versionUuidV5Input:
               'change-effect:$effectKey:task-document-version:$draftId',
@@ -106,6 +109,9 @@ void main() {
         expect(kept.data.markdown, 'Local text.');
         expect(kept.data.summary, 'Summary of draft-local.');
         expect(kept.data.skillId, 'skill-prompt-gen');
+        expect(kept.data.oneLiner, 'One line of draft-local.');
+        expect(kept.data.skillRevision, 'rev-draft-local');
+        expect(kept.data.sources, ['pullRequests']);
         expect(kept.data.baseVersionId, isNull);
       },
     );
@@ -209,6 +215,9 @@ void main() {
         newTitle: 'Sync fix prompt',
         summary: 'Fix the sync stall.',
         skillId: 'skill-prompt-gen-001',
+        oneLiner: 'A prompt for the sync fix.',
+        skillRevision: 'rev-1',
+        sources: const ['linkedTasks'],
         documentUuidV5Input: 'own:task-document',
         versionUuidV5Input: 'own:task-document-version',
       );
@@ -216,6 +225,9 @@ void main() {
       final version = await repository.version(first.versionId);
       expect(version!.data.summary, 'Fix the sync stall.');
       expect(version.data.skillId, 'skill-prompt-gen-001');
+      expect(version.data.oneLiner, 'A prompt for the sync fix.');
+      expect(version.data.skillRevision, 'rev-1');
+      expect(version.data.sources, ['linkedTasks']);
 
       final text = await source.read(
         taskId: taskId,
@@ -370,6 +382,9 @@ class _WritesWith extends TaskDocumentRepository {
     String? restoredFromVersionId,
     String? summary,
     String? skillId,
+    String? oneLiner,
+    String? skillRevision,
+    List<String>? sources,
     String? uuidV5Input,
   }) async => (status: status, version: null);
 }

@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:crypto/crypto.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
 import 'package:lotti/classes/ai/skill_type.dart';
 import 'package:lotti/features/ai/skills/built_in_skills.dart';
@@ -120,7 +123,10 @@ You write one-pagers: a single page a newcomer can read to understand the task.
 /// still answers with a summary apart from the text.
 const documentSkillOutputFormat = '''
 OUTPUT FORMAT (this takes precedence over any format named above):
-Answer with exactly two sections:
+Answer with exactly three sections, in this order:
+
+## One-liner
+The document in one plain sentence, for a list of documents.
 
 ## Summary
 One or two sentences on what the document says.
@@ -162,3 +168,13 @@ AiConfigSkill _documentSkill({
 bool writesDocuments(AiConfigModel model) =>
     model.inputModalities.contains(Modality.text) &&
     model.outputModalities.contains(Modality.text);
+
+/// Which text of [skill] wrote a version: a short digest of its
+/// instructions, so a version written before the user changed the skill can
+/// be told apart from one written after.
+String documentSkillRevision(AiConfigSkill skill) => sha256
+    .convert(
+      utf8.encode('${skill.systemInstructions}\n${skill.userInstructions}'),
+    )
+    .toString()
+    .substring(0, 12);

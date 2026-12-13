@@ -377,9 +377,17 @@ void main() {
         AgentToolRegistry.withChoices(
           TaskAgentToolNames.proposeDocument,
           args,
-          {'skillId': null, 'modelId': 'm-writer'},
+          {
+            'skillId': null,
+            'modelId': 'm-writer',
+            'sources': ['linkedTasks'],
+          },
         ),
-        {'newTitle': 'Notes', 'modelId': 'm-writer'},
+        {
+          'newTitle': 'Notes',
+          'modelId': 'm-writer',
+          'sources': ['linkedTasks'],
+        },
       );
     });
 
