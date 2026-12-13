@@ -7,9 +7,7 @@ import 'package:lotti/features/design_system/components/spinners/design_system_s
 import 'package:lotti/features/design_system/components/textareas/design_system_textarea.dart';
 import 'package:lotti/features/goals/state/goal_checkin_providers.dart';
 import 'package:lotti/features/goals/ui/checkins/goal_checkin_composer.dart';
-
 import 'package:material_ui/material_ui.dart';
-
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../widget_test_utils.dart';
@@ -25,6 +23,8 @@ void main() {
   /// The category every written save was filed under.
   late List<String?> filedUnder;
   var saveSucceeds = true;
+  var failStorage = false;
+  var throwOnSave = false;
 
   /// When set, a save waits for it before it answers.
   Completer<void>? saveGate;
@@ -34,9 +34,12 @@ void main() {
   setUp(() async {
     final db = (await setUpTestGetIt()).settingsDb;
     drafts.clear();
+    failStorage = false;
+    throwOnSave = false;
     when(() => db.itemByKey(any()))
         .thenAnswer((call) async => drafts[call.positionalArguments.first]);
     when(() => db.saveSettingsItem(any(), any())).thenAnswer((call) async {
+      if (failStorage) throw Exception('disk unavailable');
       drafts[call.positionalArguments.first as String] =
           call.positionalArguments.last as String;
       return 1;
@@ -83,6 +86,7 @@ void main() {
                   started: started,
                   timeSpent: timeSpent,
                 ));
+                if (throwOnSave) throw Exception('journal unavailable');
                 await saveGate?.future;
                 return saveSucceeds;
               },
@@ -337,6 +341,50 @@ void main() {
     // Closing on failure would discard what the user just wrote.
     expect(find.byType(GoalCheckInComposer), findsOneWidget);
     expect(find.text('Walked.'), findsOneWidget);
+  });
+
+  testWidgets('a damaged draft can be replaced by a new note', (tester) async {
+    drafts['goal.checkIn.draft.agent-1'] = '{';
+    await pumpOnRoute(tester);
+    await tester.enterText(find.byType(DesignSystemTextarea), 'New note');
+    await tester.tap(find.text('Close'));
+    await settle(tester);
+    expect(drafts.values.single, contains('New note'));
+    expect(saved, isEmpty);
+  });
+
+  testWidgets('a failed disk checkpoint still recovers words in this session', (
+    tester,
+  ) async {
+    failStorage = true;
+    await pumpOnRoute(tester);
+    await tester.enterText(find.byType(DesignSystemTextarea), 'Walked.');
+    await tester.tap(find.text('Close'));
+    await settle(tester);
+    expect(drafts, isEmpty);
+    await tester.tap(find.text('open'));
+    await settle(tester);
+    expect(find.text('Walked.'), findsOneWidget);
+    expect(find.text('Draft restored'), findsOneWidget);
+  });
+
+  testWidgets('a thrown save leaves the words editable for a retry', (
+    tester,
+  ) async {
+    throwOnSave = true;
+    await pump(tester);
+    await settle(tester);
+    await tester.enterText(find.byType(DesignSystemTextarea), 'Walked.');
+    await tester.tap(find.text('Save check-in'));
+    await settle(tester);
+    expect(find.textContaining('try again'), findsOneWidget);
+    expect(drafts.values.single, contains('Walked.'));
+    throwOnSave = false;
+    await tester.enterText(find.byType(DesignSystemTextarea), 'Walked again.');
+    await tester.tap(find.text('Save check-in'));
+    await settle(tester);
+    expect(saved.last.text, 'Walked again.');
+    expect(drafts, isEmpty);
   });
 
   testWidgets('Close is a plain way out, never a save', (tester) async {
