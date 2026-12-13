@@ -1,11 +1,12 @@
 ### Changed
 - **One way to start a document, and writing controls that look like the
   rest of the app.** A task's Documents card now has a single +, which opens
-  one New document sheet: "Write it yourself" is the first choice, and
-  picking a writing skill turns it into the request, model and sources a
-  skill needs. The proposed-document card and the sheet share one small set
-  of text sizes, the skill and model fields look alike, and sources are
-  toggle chips instead of loose checkboxes.
+  one New document sheet. The agent writes it with general writing unless
+  you pick another skill, from what you say it should cover; "Write it
+  yourself", the last choice, lets you type the text instead. The
+  proposed-document card and the sheet share one small set of text sizes,
+  the skill and model fields look alike, and sources are toggle chips
+  instead of loose checkboxes.
 
 ### Added
 - **Show the writing model the task's images.** When the chosen model can

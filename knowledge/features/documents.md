@@ -598,14 +598,16 @@ A device on an older build skips both variants as undeserializable.
   sheet and opens the New document sheet.
 - **New document sheet.**
   [`NewDocumentSheet`](../../lib/features/documents/ui/new_document_sheet.dart)
-  takes a title and a writing skill, "Write it yourself" first and chosen.
-  Written by hand, it takes the text and Save creates the document (a
+  takes a title and a writing skill: General Writing
+  (`documentSkillGeneralId`) unless the user picks another, so leaving the
+  skill alone still has the agent write; "Write it yourself" is the
+  picker's last row. Written by hand, it takes the text and Save creates the document (a
   version only when there is text), publishes `TaskFocusTarget.documents`
   so the page scrolls to the band, and a retry after a failed text write
   never creates it twice. A version that lands on the new document first
   makes the Save `stale`: the text stays, the sheet says so, and the next
-  Save is written over that version, as the editor does. With a skill, it takes what the document should
-  cover and the proposal card's own writing controls
+  Save is written over that version, as the editor does. With a skill, it
+  takes what the document should cover and the proposal card's own writing controls
   ([`DocumentWritingControls`](../../lib/features/agents/ui/ai_summary_card/document_writing_controls.dart):
   skill, model, sources, images). Generate needs a title, a request, a skill and a
   model, and writes at once through `applyProposedDocument`, the card's

@@ -38,9 +38,10 @@ documents already written stay stored and keep syncing.
   it, when it did — with a Copy action that puts
   the current markdown on the clipboard. The Add sheet's "Write a document"
   row and the section's + are the one way in: the New document sheet takes
-  a title and a writing skill, "Write it yourself" by default (text, Save),
-  or a skill (what it should cover, model, sources and, for a model that
-  sees images, the task's images), whose Generate writes it at once.
+  a title and a writing skill — general writing unless another is picked —
+  with what it should cover, model, sources and, for a model that sees
+  images, the task's images, whose Generate has the agent write it at once;
+  "Write it yourself", the picker's last choice, takes the text and Save.
   Tapping a document opens its page.
 - **Shows a document on its own page**: one bar with Delete, Copy, History
   and Edit, then its title, which version is on show and who wrote it, and

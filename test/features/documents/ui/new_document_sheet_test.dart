@@ -38,7 +38,9 @@ void main() {
 
   final prompt = findDocumentSkillDefault(skillPromptGenId)!;
   final meeting = findDocumentSkillDefault(documentSkillMeetingSummaryId)!;
+  final general = findDocumentSkillDefault(documentSkillGeneralId)!;
   final skills = [
+    DocumentSkill(skill: general, defaultSkill: general),
     DocumentSkill(skill: meeting, defaultSkill: meeting),
     DocumentSkill(skill: prompt, defaultSkill: prompt),
   ];
@@ -216,7 +218,7 @@ void main() {
     await tester.pump();
   }
 
-  group('written by hand, the default', () {
+  group('written by hand, the last choice in the picker', () {
     DesignSystemButton save(WidgetTester tester) => tester
         .widget<DesignSystemButton>(find.byKey(NewDocumentSheetKeys.save));
 
@@ -228,9 +230,9 @@ void main() {
     }
 
     testWidgets(
-      'opens on "Write it yourself" with no writing call offered; Save waits '
-      'for a title, then creates the document with its text as the first '
-      'version, scrolls the task to it and closes',
+      'offers no writing call; Save waits for a title, then creates the '
+      'document with its text as the first version, scrolls the task to it '
+      'and closes',
       (tester) async {
         final created = taskDocumentEntry(clock: {'a': 1}, id: 'doc-new');
         when(
@@ -240,8 +242,9 @@ void main() {
           ),
         ).thenAnswer((_) async => created);
         await open(tester);
+        await chooseSkill(tester, null);
+        await chooseSkill(tester, null);
 
-        expect(find.text('Write it yourself'), findsOneWidget);
         expect(find.byKey(NewDocumentSheetKeys.generate), findsNothing);
         expect(find.byType(DocumentWritingControls), findsNothing);
         expect(save(tester).onPressed, isNull);
@@ -290,6 +293,7 @@ void main() {
         (_) async => taskDocumentEntry(clock: {'a': 1}, id: 'doc-new'),
       );
       await open(tester);
+      await chooseSkill(tester, null);
       await tester.enterText(
         find.byKey(NewDocumentSheetKeys.titleField),
         'Notes',
@@ -329,6 +333,8 @@ void main() {
           (_) async => (status: TaskDocumentWriteStatus.failed, version: null),
         );
         await open(tester);
+        await chooseSkill(tester, null);
+        await chooseSkill(tester, null);
         await tester.enterText(
           find.byKey(NewDocumentSheetKeys.titleField),
           'Notes',
@@ -399,6 +405,8 @@ void main() {
           (_) async => (status: TaskDocumentWriteStatus.stale, version: null),
         );
         await open(tester);
+        await chooseSkill(tester, null);
+        await chooseSkill(tester, null);
         await tester.enterText(
           find.byKey(NewDocumentSheetKeys.titleField),
           'Notes',
@@ -443,6 +451,7 @@ void main() {
         () => documentRepository.create(taskId: 'task-1', title: 'Notes'),
       ).thenAnswer((_) async => null);
       await open(tester);
+      await chooseSkill(tester, null);
       await tester.enterText(
         find.byKey(NewDocumentSheetKeys.titleField),
         'Notes',
@@ -460,6 +469,8 @@ void main() {
       '"Write it yourself" again swaps it back',
       (tester) async {
         await open(tester);
+        await chooseSkill(tester, null);
+        await chooseSkill(tester, null);
 
         await chooseSkill(tester, skillPromptGenId);
         expect(find.byKey(NewDocumentSheetKeys.textField), findsNothing);
@@ -480,9 +491,9 @@ void main() {
     (tester) async {
       await open(tester);
 
-      // Nothing is written by a model until a skill is chosen.
-      expect(find.byKey(NewDocumentSheetKeys.generate), findsNothing);
-      await chooseSkill(tester, skillPromptGenId);
+      // Not choosing a skill is still the agent writing: general writing.
+      expect(find.text('General writing'), findsOneWidget);
+      expect(find.byKey(NewDocumentSheetKeys.textField), findsNothing);
       expect(generate(tester).onPressed, isNull);
       await fill(tester);
       expect(find.text('Writer Pro · default'), findsOneWidget);
@@ -510,6 +521,36 @@ void main() {
       expect(documents.applied.single.firstDraft, isTrue);
       expect(find.byType(NewDocumentSheet), findsNothing);
       expect(find.text('Document written'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'without a skill chosen, the agent writes it with General Writing',
+    (tester) async {
+      await open(tester);
+      await tester.enterText(
+        find.byKey(NewDocumentSheetKeys.titleField),
+        'Roll-call notes',
+      );
+      await tester.enterText(
+        find.byKey(NewDocumentSheetKeys.requestField),
+        'Who answered the roll-call.',
+      );
+      await tester.pump();
+      await tester.tap(find.byKey(NewDocumentSheetKeys.generate));
+      await tester.pumpAndSettle();
+
+      verify(
+        () => generator.generate(
+          taskId: 'task-1',
+          skillId: documentSkillGeneralId,
+          modelId: any(named: 'modelId'),
+          profileId: any(named: 'profileId'),
+          request: 'Who answered the roll-call.',
+          versionId: any(named: 'versionId'),
+          sources: any(named: 'sources'),
+        ),
+      ).called(1);
     },
   );
 

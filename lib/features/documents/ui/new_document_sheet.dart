@@ -7,6 +7,7 @@ import 'package:lotti/features/agents/tools/change_effect.dart';
 import 'package:lotti/features/agents/ui/ai_summary_card/document_writing_controls.dart';
 import 'package:lotti/features/agents/workflow/proposed_document_handler.dart';
 import 'package:lotti/features/ai/model/skill_document_draft.dart';
+import 'package:lotti/features/ai/skills/document_skills.dart';
 import 'package:lotti/features/ai/state/profile_automation_providers.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
 import 'package:lotti/features/design_system/components/callouts/design_system_inline_callout.dart';
@@ -46,12 +47,13 @@ Future<void> showNewDocumentSheet(
 );
 
 /// The one way to add a document to a task: its title, then how it is
-/// written. Written by hand (the first choice), it takes the text and Save
-/// creates it as the user's own version (ADR 0167). Written with a skill,
+/// written. With a skill — General Writing unless the user picks another —
 /// it takes what the document should cover and the model, sources and
 /// images it is written with — as on a proposal's review card — and
 /// Generate writes it at once with the same call ([applyProposedDocument],
-/// ADR 0190), on a task with an agent or without one.
+/// ADR 0190), on a task with an agent or without one. Written by hand (the
+/// picker's last choice), it takes the text and Save creates it as the
+/// user's own version (ADR 0167).
 ///
 /// The sheet holds one effect key while it is open: a Generate that fails
 /// after its text was saved stores that text on the next try, rather than
@@ -72,8 +74,9 @@ class _NewDocumentSheetState extends ConsumerState<NewDocumentSheet> {
   final _request = TextEditingController();
   final _effect = ChangeEffect(key: 'document-sheet:${const Uuid().v4()}');
 
-  /// The chosen writing skill; null writes the document by hand.
-  String? _skillId;
+  /// The chosen writing skill, General Writing unless the user picks
+  /// another; null writes the document by hand.
+  String? _skillId = documentSkillGeneralId;
   String? _modelId;
   Set<DocumentSource>? _sources;
   Set<String> _imageIds = const {};

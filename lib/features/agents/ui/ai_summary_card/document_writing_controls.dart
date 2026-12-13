@@ -81,7 +81,7 @@ bool documentWritingTakesImages(DocumentWriting writing) =>
     writing.model?.inputModalities.contains(Modality.image) ?? false;
 
 /// The writing skill a document is written with, as a field that opens the
-/// library's skills to choose from (ADR 0187). With [writeYourself] the first
+/// library's skills to choose from (ADR 0187). With [writeYourself] the last
 /// choice is to write the document by hand, which [skillId] null then shows;
 /// otherwise null shows that no skill is chosen yet.
 class DocumentSkillField extends ConsumerWidget {
@@ -135,6 +135,9 @@ class DocumentSkillField extends ConsumerWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            for (final option in skills)
+              _skillRow(modalContext, messages, option),
+            // Last: the skills are how the agent writes; this one is not.
             if (writeYourself)
               DesignSystemSelectionRow(
                 key: DocumentWritingControlsKeys.writeYourself,
@@ -144,8 +147,6 @@ class DocumentSkillField extends ConsumerWidget {
                 selected: skillId == null,
                 onTap: () => Navigator.of(modalContext).pop(''),
               ),
-            for (final option in skills)
-              _skillRow(modalContext, messages, option),
           ],
         ),
       ),

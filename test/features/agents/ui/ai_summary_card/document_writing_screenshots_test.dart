@@ -79,6 +79,7 @@ final _profile = AiConfig.inferenceProfile(
 
 List<DocumentSkill> _skills() => [
   for (final id in [
+    documentSkillGeneralId,
     skillPromptGenId,
     documentSkillMeetingSummaryId,
   ])
@@ -270,13 +271,14 @@ Future<void> _captureSheet(
     subdir: _subdir,
   );
 
-  // The one way in: the plus opens the sheet, written by hand at first.
+  // The one way in: the plus opens the sheet, the agent writing with
+  // general writing unless another skill is chosen.
   await tester.tap(find.byKey(TaskDocumentsSectionKeys.add));
   await settleFrames(tester);
-  expect(find.text('Write it yourself'), findsOneWidget);
+  expect(find.text('General writing'), findsOneWidget);
   await captureScreenshot(
     tester,
-    '${device.name}_new_document_sheet_by_hand_${_themeName(brightness)}',
+    '${device.name}_new_document_sheet_default_${_themeName(brightness)}',
     subdir: _subdir,
   );
 
@@ -287,6 +289,17 @@ Future<void> _captureSheet(
     '${device.name}_new_document_skill_picker_${_themeName(brightness)}',
     subdir: _subdir,
   );
+  // Writing it by hand is the picker's last choice.
+  await tester.tap(find.byKey(DocumentWritingControlsKeys.writeYourself));
+  await settleFrames(tester);
+  await captureScreenshot(
+    tester,
+    '${device.name}_new_document_sheet_by_hand_${_themeName(brightness)}',
+    subdir: _subdir,
+  );
+
+  await tester.tap(find.byKey(DocumentWritingControlsKeys.skillField));
+  await settleFrames(tester);
   await tester.tap(
     find.byKey(DocumentWritingControlsKeys.skill(skillPromptGenId)),
   );
