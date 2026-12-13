@@ -97,25 +97,33 @@ class ProposedDocumentDrafts {
   }
 
   /// Saves [draft] for [effectKey]; the writing call is no longer needed.
-  Future<void> save(String effectKey, ProposedDocumentDraft draft) =>
-      _settingsDb.saveSettingsItem(
-        '$draftPrefix$effectKey',
-        jsonEncode(draft.toJson()),
-      );
+  Future<void> save(String effectKey, ProposedDocumentDraft draft) async {
+    await _settingsDb.saveSettingsItem(
+      '$draftPrefix$effectKey',
+      jsonEncode(draft.toJson()),
+    );
+    // A crash between these writes leaves a draft and a warning. A saved
+    // draft always takes precedence, so a retry still only stores the text.
+    await clearOutcomeUnknown(effectKey);
+  }
 
   /// Forgets the draft for [effectKey] and any interrupted call: it is
   /// stored as a document.
   Future<void> clear(String effectKey) async {
     await _settingsDb.removeSettingsItem('$draftPrefix$effectKey');
-    await _settingsDb.removeSettingsItem('$unknownPrefix$effectKey');
+    await clearOutcomeUnknown(effectKey);
   }
 
-  /// Records that the writing call for [effectKey] was interrupted with no
-  /// text saved: it may have run, and cost money, without a result.
+  /// The call was refused before spending, or its text is safely on disk.
+  Future<void> clearOutcomeUnknown(String effectKey) =>
+      _settingsDb.removeSettingsItem('$unknownPrefix$effectKey');
+
+  /// Reserve a warning before a paid call or on recovery without a draft.
+  /// Until text is saved another attempt could cost money again.
   Future<void> markOutcomeUnknown(String effectKey) =>
       _settingsDb.saveSettingsItem('$unknownPrefix$effectKey', '');
 
-  /// Whether the writing call for [effectKey] was interrupted that way.
+  /// Whether another attempt could repeat a paid call.
   Future<bool> outcomeUnknown(String effectKey) async =>
       await _settingsDb.itemByKey('$unknownPrefix$effectKey') != null;
 

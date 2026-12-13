@@ -1,8 +1,17 @@
+// A section heading occupies its own line. Leave the line break before it
+// untouched so the same pattern can also end an empty summary.
+const _headingStart = r'(?<=^|\n)[ \t]*##[ \t]*';
+const _bodyHeading =
+    '$_headingStart'
+    r'(?:Prompt|Document)[ \t]*(?:\r?\n|$)';
+
 /// The `## Summary` section of a generated prompt, up to its `## Prompt` (or,
 /// for a document skill, `## Document`) section or the end. Only a
 /// second-level heading counts: `### Document` is part of the text.
 final RegExp generatedPromptSummarySection = RegExp(
-  r'(?<!#)##\s*Summary\s*\n+([\s\S]*?)(?=(?<!#)##\s*(?:Prompt|Document)\s*\n|$)',
+  '$_headingStart'
+  r'Summary[ \t]*\r?\n([\s\S]*?)'
+  '(?=$_bodyHeading|\$)',
   caseSensitive: false,
 );
 
@@ -34,14 +43,16 @@ String? generatedDocumentOneLiner(String response) {
 }
 
 /// The `## Prompt` (or `## Document`) section of a generated text, to its end.
+/// A trailing body heading still introduces a section after the model
+/// response has been trimmed. Its empty body must stay empty.
 final RegExp _generatedPromptBodySection = RegExp(
-  r'(?<!#)##\s*(?:Prompt|Document)\s*\n+([\s\S]*)',
+  '$_bodyHeading'
+  r'([\s\S]*)',
   caseSensitive: false,
 );
 
-/// The text a generated prompt is for — what gets copied: its `## Prompt`
-/// or `## Document` section, else the whole response, so a response that did not follow the
-/// format is still copied whole.
+/// Copies the `## Prompt` or `## Document` section. Without a standalone
+/// heading, the whole response is kept.
 String generatedPromptBody(String response) =>
     _generatedPromptBodySection.firstMatch(response)?.group(1)?.trim() ??
     response;

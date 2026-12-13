@@ -6678,7 +6678,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get documentProposalCostNote =>
-      'Generați pornește un apel de scriere cu acest model, care poate costa bani.';
+      'Butonul «Generați» pornește un apel de scriere cu acest model, care poate costa bani.';
 
   @override
   String documentProposalDefaultModel(String model) {
@@ -6690,7 +6690,7 @@ class AppLocalizationsRo extends AppLocalizations {
 
   @override
   String get documentProposalDraftSaved =>
-      'Textul este deja scris. Generați îl salvează la sarcină, fără un nou apel de scriere.';
+      'Textul este deja scris. Butonul «Generați» îl salvează la sarcină, fără un nou apel de scriere.';
 
   @override
   String get documentProposalFailed =>

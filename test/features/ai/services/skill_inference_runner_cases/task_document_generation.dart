@@ -482,22 +482,28 @@ extension _TaskDocumentGenerationCases on _SkillInferenceTestSetup {
         );
       });
 
-      test('fails on an empty response instead of returning no text', () async {
-        stubTaskContext();
-        stubResponse('   ');
-        stubLoggingEvent();
+      for (final response in [
+        '   ',
+        '## Summary\nPaid.\n\n## Document\n  ',
+        '## Prompt',
+      ]) {
+        test('rejects an empty document body in "$response"', () async {
+          stubTaskContext();
+          stubResponse(response);
+          stubLoggingEvent();
 
-        await expectLater(
-          runner.generateTaskDocument(
-            skill: testPromptGenSkill,
-            profile: profileWithHighEnd(),
-            taskId: 'task-doc',
-            request: 'A coding prompt.',
-            output: output,
-          ),
-          throwsStateError,
-        );
-      });
+          await expectLater(
+            runner.generateTaskDocument(
+              skill: testPromptGenSkill,
+              profile: profileWithHighEnd(),
+              taskId: 'task-doc',
+              request: 'A coding prompt.',
+              output: output,
+            ),
+            throwsStateError,
+          );
+        });
+      }
     });
   }
 }

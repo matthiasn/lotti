@@ -53,6 +53,29 @@ void main() {
   });
 
   group('generatedPromptBody', () {
+    test('keeps inline heading text in an unstructured response', () {
+      for (final heading in ['## Document', '## Prompt']) {
+        final sentence = 'The required heading is $heading';
+        expect(generatedPromptBody(sentence), sentence);
+        final paragraph = '$sentence\nFollow it with the text.';
+        expect(generatedPromptBody(paragraph), paragraph);
+      }
+    });
+
+    test('only standalone headings separate the summary and body', () {
+      const summary = 'Use ## Document\r\nfor the heading.';
+      const response = '## Summary\r\n$summary\r\n  ## Prompt  \r\nWrite it.';
+      expect(generatedPromptSummary(response), summary);
+      expect(generatedPromptBody(response), 'Write it.');
+    });
+
+    test('a trailing body heading without a newline contains no text', () {
+      expect(generatedPromptBody('## Summary\nShort.\n\n## Document'), isEmpty);
+      expect(generatedPromptBody('## Prompt'), isEmpty);
+      expect(generatedPromptBody('## Documentation'), '## Documentation');
+      expect(generatedPromptSummary('## Summary\nShort.\n## Prompt'), 'Short.');
+    });
+
     test('is the Prompt section, trimmed, to the end', () {
       expect(
         generatedPromptBody('## Summary\nShort.\n\n## Prompt\n\nDo it.\n'),
