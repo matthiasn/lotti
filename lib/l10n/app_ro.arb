@@ -2822,6 +2822,7 @@
   "documentProposalCostNote": "Generați pornește un apel de scriere cu acest model, care poate costa bani.",
   "documentProposalDefaultModel": "{model} · implicit",
   "documentProposalDismiss": "Renunțați",
+  "documentProposalDraftSaved": "Textul este deja scris. Generați îl salvează la sarcină, fără un nou apel de scriere.",
   "documentProposalFailed": "Documentul nu a putut fi scris. Verificați abilitatea și modelul, apoi încercați din nou.",
   "documentProposalGenerate": "Generați",
   "documentProposalOutcomeUnknown": "Ultima încercare s-a oprit înainte ca textul să fie salvat. O nouă generare poate costa din nou bani.",

@@ -6673,6 +6673,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get documentProposalDismiss => 'Ignorer';
 
   @override
+  String get documentProposalDraftSaved =>
+      'Le texte est déjà écrit. Générer l\'enregistre dans la tâche, sans nouvel appel d\'écriture.';
+
+  @override
   String get documentProposalFailed =>
       'Le document n\'a pas pu être écrit. Vérifie la compétence et le modèle, puis réessaie.';
 

@@ -2829,6 +2829,7 @@
   "documentProposalCostNote": "Vytvořit spustí jedno volání psaní s tímto modelem, které může stát peníze.",
   "documentProposalDefaultModel": "{model} · výchozí",
   "documentProposalDismiss": "Zahodit",
+  "documentProposalDraftSaved": "Text je už napsaný. Vytvořit ho uloží k úkolu bez nového volání psaní.",
   "documentProposalFailed": "Dokument se nepodařilo napsat. Zkontroluj dovednost a model a zkus to znovu.",
   "documentProposalGenerate": "Vytvořit",
   "documentProposalOutcomeUnknown": "Poslední pokus skončil dřív, než se jeho text uložil. Nové vytvoření může znovu stát peníze.",

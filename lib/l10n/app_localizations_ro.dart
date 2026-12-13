@@ -6689,6 +6689,10 @@ class AppLocalizationsRo extends AppLocalizations {
   String get documentProposalDismiss => 'Renunțați';
 
   @override
+  String get documentProposalDraftSaved =>
+      'Textul este deja scris. Generați îl salvează la sarcină, fără un nou apel de scriere.';
+
+  @override
   String get documentProposalFailed =>
       'Documentul nu a putut fi scris. Verificați abilitatea și modelul, apoi încercați din nou.';
 

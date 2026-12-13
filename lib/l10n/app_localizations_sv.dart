@@ -6575,6 +6575,10 @@ class AppLocalizationsSv extends AppLocalizations {
   String get documentProposalDismiss => 'Avfärda';
 
   @override
+  String get documentProposalDraftSaved =>
+      'Texten är redan skriven. Generera sparar den på uppgiften utan ett nytt skrivanrop.';
+
+  @override
   String get documentProposalFailed =>
       'Dokumentet kunde inte skrivas. Kontrollera färdigheten och modellen och försök igen.';
 

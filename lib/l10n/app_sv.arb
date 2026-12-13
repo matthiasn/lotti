@@ -3102,6 +3102,7 @@
   "documentProposalCostNote": "Generera gör ett skrivanrop med den här modellen, vilket kan kosta pengar.",
   "documentProposalDefaultModel": "{model} · standard",
   "documentProposalDismiss": "Avfärda",
+  "documentProposalDraftSaved": "Texten är redan skriven. Generera sparar den på uppgiften utan ett nytt skrivanrop.",
   "documentProposalFailed": "Dokumentet kunde inte skrivas. Kontrollera färdigheten och modellen och försök igen.",
   "documentProposalGenerate": "Generera",
   "documentProposalOutcomeUnknown": "Det senaste försöket stannade innan texten sparades. Att generera igen kan kosta pengar igen.",

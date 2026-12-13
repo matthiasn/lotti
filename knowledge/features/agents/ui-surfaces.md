@@ -206,7 +206,12 @@ Contents:
   and a model are known, and calls `confirmItem` with the user's choices;
   a failure leaves the card with a toast. When an earlier attempt died before
   its text was saved (`proposedDocumentOutcomeUnknownProvider`), an inline
-  warning says generating again may cost again. There is no swipe. The
+  warning says generating again may cost again. When the text is written
+  and saved but not yet stored (`proposedDocumentDraftSavedProvider`), the
+  skill and model are locked to what it was written with, the cost note
+  gives way to a line saying Generate stores it with no new call, and
+  Generate confirms without choices. Everything the card uses after the
+  call is read before it, so leaving the task mid-call is safe. There is no swipe. The
   written document appears in the task's Documents card.
 
   A `link_task` row reads the target task's title in the reader's language:

@@ -6535,6 +6535,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get documentProposalDismiss => 'Dismiss';
 
   @override
+  String get documentProposalDraftSaved =>
+      'The text is already written. Generate saves it to the task, with no new writing call.';
+
+  @override
   String get documentProposalFailed =>
       'The document could not be written. Check the skill and the model, then try again.';
 

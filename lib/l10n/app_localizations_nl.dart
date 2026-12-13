@@ -6586,6 +6586,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get documentProposalDismiss => 'Negeren';
 
   @override
+  String get documentProposalDraftSaved =>
+      'De tekst is al geschreven. Genereren slaat hem op bij de taak, zonder nieuwe schrijfaanroep.';
+
+  @override
   String get documentProposalFailed =>
       'Het document kon niet worden geschreven. Controleer de vaardigheid en het model en probeer het opnieuw.';
 

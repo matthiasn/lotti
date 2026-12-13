@@ -6661,6 +6661,10 @@ class AppLocalizationsCs extends AppLocalizations {
   String get documentProposalDismiss => 'Zahodit';
 
   @override
+  String get documentProposalDraftSaved =>
+      'Text je už napsaný. Vytvořit ho uloží k úkolu bez nového volání psaní.';
+
+  @override
   String get documentProposalFailed =>
       'Dokument se nepodařilo napsat. Zkontroluj dovednost a model a zkus to znovu.';
 

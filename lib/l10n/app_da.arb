@@ -3102,6 +3102,7 @@
   "documentProposalCostNote": "Generér kører ét skrivekald med denne model, som kan koste penge.",
   "documentProposalDefaultModel": "{model} · standard",
   "documentProposalDismiss": "Afvis",
+  "documentProposalDraftSaved": "Teksten er allerede skrevet. Generér gemmer den på opgaven uden et nyt skrivekald.",
   "documentProposalFailed": "Dokumentet kunne ikke skrives. Tjek færdigheden og modellen, og prøv igen.",
   "documentProposalGenerate": "Generér",
   "documentProposalOutcomeUnknown": "Det sidste forsøg stoppede, før teksten blev gemt. At generere igen kan koste penge igen.",

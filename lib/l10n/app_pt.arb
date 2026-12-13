@@ -3101,6 +3101,7 @@
   "documentProposalCostNote": "Gerar faz uma chamada de escrita com este modelo, que pode custar dinheiro.",
   "documentProposalDefaultModel": "{model} · predefinido",
   "documentProposalDismiss": "Descartar",
+  "documentProposalDraftSaved": "O texto já está escrito. Gerar guarda-o na tarefa, sem uma nova chamada de escrita.",
   "documentProposalFailed": "Não foi possível escrever o documento. Verifica a habilidade e o modelo e tenta de novo.",
   "documentProposalGenerate": "Gerar",
   "documentProposalOutcomeUnknown": "A última tentativa parou antes de o texto ser guardado. Gerar de novo pode voltar a custar dinheiro.",

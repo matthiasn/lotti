@@ -367,6 +367,18 @@ proposedDocumentOutcomeUnknownProvider = FutureProvider.autoDispose
       name: 'proposedDocumentOutcomeUnknownProvider',
     );
 
+/// Whether the text of the proposed document whose effect is `effectKey` is
+/// already written and saved on this device, waiting to be stored: its card
+/// then keeps the skill and model it was written with, and Generate stores
+/// it without a new writing call.
+final FutureProviderFamily<bool, String> proposedDocumentDraftSavedProvider =
+    FutureProvider.autoDispose.family<bool, String>(
+      (ref, effectKey) async =>
+          await ref.watch(proposedDocumentDraftsProvider).read(effectKey) !=
+          null,
+      name: 'proposedDocumentDraftSavedProvider',
+    );
+
 /// Project-scoped confirmation service for confirmed project-agent proposals.
 final projectChangeSetConfirmationServiceProvider =
     Provider<ChangeSetConfirmationService>((ref) {

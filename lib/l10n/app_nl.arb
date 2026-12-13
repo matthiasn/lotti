@@ -3101,6 +3101,7 @@
   "documentProposalCostNote": "Genereren doet één schrijfaanroep met dit model, die geld kan kosten.",
   "documentProposalDefaultModel": "{model} · standaard",
   "documentProposalDismiss": "Negeren",
+  "documentProposalDraftSaved": "De tekst is al geschreven. Genereren slaat hem op bij de taak, zonder nieuwe schrijfaanroep.",
   "documentProposalFailed": "Het document kon niet worden geschreven. Controleer de vaardigheid en het model en probeer het opnieuw.",
   "documentProposalGenerate": "Genereren",
   "documentProposalOutcomeUnknown": "De laatste poging stopte voordat de tekst was opgeslagen. Opnieuw genereren kan opnieuw geld kosten.",

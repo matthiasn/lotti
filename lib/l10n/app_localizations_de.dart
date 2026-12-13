@@ -6602,6 +6602,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get documentProposalDismiss => 'Verwerfen';
 
   @override
+  String get documentProposalDraftSaved =>
+      'Der Text ist schon geschrieben. Erstellen speichert ihn bei der Aufgabe, ohne neuen Schreibaufruf.';
+
+  @override
   String get documentProposalFailed =>
       'Das Dokument konnte nicht geschrieben werden. Prüfe Skill und Modell und versuche es noch einmal.';
 

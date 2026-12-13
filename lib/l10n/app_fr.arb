@@ -2822,6 +2822,7 @@
   "documentProposalCostNote": "Générer lance un appel d'écriture avec ce modèle, qui peut coûter de l'argent.",
   "documentProposalDefaultModel": "{model} · par défaut",
   "documentProposalDismiss": "Ignorer",
+  "documentProposalDraftSaved": "Le texte est déjà écrit. Générer l'enregistre dans la tâche, sans nouvel appel d'écriture.",
   "documentProposalFailed": "Le document n'a pas pu être écrit. Vérifie la compétence et le modèle, puis réessaie.",
   "documentProposalGenerate": "Générer",
   "documentProposalOutcomeUnknown": "La dernière tentative s'est arrêtée avant que son texte soit enregistré. Générer à nouveau peut de nouveau coûter de l'argent.",

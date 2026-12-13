@@ -11129,6 +11129,12 @@ abstract class AppLocalizations {
   /// **'Dismiss'**
   String get documentProposalDismiss;
 
+  /// Shown on a proposed document whose text was written and saved but not yet stored; Generate then stores it without paying again
+  ///
+  /// In en, this message translates to:
+  /// **'The text is already written. Generate saves it to the task, with no new writing call.'**
+  String get documentProposalDraftSaved;
+
   /// Error toast when generating a proposed document failed
   ///
   /// In en, this message translates to:

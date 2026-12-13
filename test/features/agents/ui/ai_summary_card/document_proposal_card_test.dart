@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lotti/classes/agents/change_set.dart';
 import 'package:lotti/classes/ai/ai_config.dart';
@@ -10,6 +12,7 @@ import 'package:lotti/features/ai/skills/built_in_skills.dart';
 import 'package:lotti/features/ai/skills/document_skills.dart';
 import 'package:lotti/features/ai/state/document_skill_library.dart';
 import 'package:lotti/features/design_system/components/buttons/design_system_button.dart';
+import 'package:lotti/features/design_system/components/dropdowns/design_system_dropdown.dart';
 import 'package:lotti/providers/service_providers.dart';
 import 'package:lotti/providers/update_notifications_providers.dart';
 import 'package:material_ui/material_ui.dart';
@@ -109,6 +112,8 @@ void main() {
     WidgetTester tester,
     PendingSuggestion suggestion, {
     bool outcomeUnknown = false,
+    bool draftSaved = false,
+    MockUpdateNotifications? notifications,
   }) async {
     await tester.binding.setSurfaceSize(const Size(600, 1200));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -124,11 +129,14 @@ void main() {
           aiConfigRepositoryProvider.overrideWithValue(repository),
           changeSetConfirmationServiceProvider.overrideWithValue(service),
           updateNotificationsProvider.overrideWithValue(
-            MockUpdateNotifications(),
+            notifications ?? MockUpdateNotifications(),
           ),
           domainLoggerProvider.overrideWithValue(MockDomainLogger()),
           proposedDocumentOutcomeUnknownProvider.overrideWith(
             (ref, key) async => outcomeUnknown,
+          ),
+          proposedDocumentDraftSavedProvider.overrideWith(
+            (ref, key) async => draftSaved,
           ),
         ],
       ),
@@ -280,4 +288,58 @@ void main() {
       () => service.confirmItem(any(), any(), choices: any(named: 'choices')),
     );
   });
+
+  testWidgets(
+    'with a draft saved, keeps the skill and model it was written with and '
+    'stores it without choices — nothing new to pay for',
+    (tester) async {
+      await pump(tester, proposal(), draftSaved: true);
+
+      expect(
+        find.textContaining('The text is already written'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('may cost money'), findsNothing);
+      final dropdowns = tester
+          .widgetList<DesignSystemDropdown>(find.byType(DesignSystemDropdown))
+          .toList();
+      expect(dropdowns, hasLength(2));
+      expect(dropdowns.every((d) => !d.enabled), isTrue);
+      expect(dropdowns.last.inputLabel, 'Writer Pro');
+
+      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
+      await tester.pumpAndSettle();
+
+      final choices = verify(
+        () => service.confirmItem(
+          any(),
+          0,
+          choices: captureAny(named: 'choices'),
+        ),
+      ).captured.single;
+      expect(choices, isNull);
+    },
+  );
+
+  testWidgets(
+    'leaving the task while the writing runs still tells the agent, '
+    'without touching the closed card',
+    (tester) async {
+      final writing = Completer<ToolExecutionResult>();
+      when(
+        () => service.confirmItem(any(), any(), choices: any(named: 'choices')),
+      ).thenAnswer((_) => writing.future);
+      final notifications = MockUpdateNotifications();
+      await pump(tester, proposal(), notifications: notifications);
+
+      await tester.tap(find.byKey(DocumentProposalCardKeys.generate));
+      await tester.pump();
+      await tester.pumpWidget(const SizedBox.shrink());
+      writing.complete(const ToolExecutionResult(success: true, output: 'ok'));
+      await tester.pump();
+
+      expect(tester.takeException(), isNull);
+      verify(() => notifications.notify({changeSet.agentId})).called(1);
+    },
+  );
 }

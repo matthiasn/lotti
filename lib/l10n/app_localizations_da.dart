@@ -6561,6 +6561,10 @@ class AppLocalizationsDa extends AppLocalizations {
   String get documentProposalDismiss => 'Afvis';
 
   @override
+  String get documentProposalDraftSaved =>
+      'Teksten er allerede skrevet. Generér gemmer den på opgaven uden et nyt skrivekald.';
+
+  @override
   String get documentProposalFailed =>
       'Dokumentet kunne ikke skrives. Tjek færdigheden og modellen, og prøv igen.';
 

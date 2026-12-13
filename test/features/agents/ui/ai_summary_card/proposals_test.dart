@@ -470,6 +470,9 @@ void main() {
             proposedDocumentOutcomeUnknownProvider.overrideWith(
               (ref, key) async => false,
             ),
+            proposedDocumentDraftSavedProvider.overrideWith(
+              (ref, key) async => false,
+            ),
           ],
         );
 

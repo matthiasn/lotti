@@ -6661,6 +6661,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get documentProposalDismiss => 'Descartar';
 
   @override
+  String get documentProposalDraftSaved =>
+      'El texto ya está escrito. Generar lo guarda en la tarea, sin una nueva llamada de escritura.';
+
+  @override
   String get documentProposalFailed =>
       'No se pudo escribir el documento. Revisa la habilidad y el modelo y vuelve a intentarlo.';
 

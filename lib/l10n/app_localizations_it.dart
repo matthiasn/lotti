@@ -6655,6 +6655,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get documentProposalDismiss => 'Ignora';
 
   @override
+  String get documentProposalDraftSaved =>
+      'Il testo è già scritto. Genera lo salva nell\'attività, senza una nuova chiamata di scrittura.';
+
+  @override
   String get documentProposalFailed =>
       'Non è stato possibile scrivere il documento. Controlla l\'abilità e il modello, poi riprova.';
 
