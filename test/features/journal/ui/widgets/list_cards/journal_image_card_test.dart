@@ -32,10 +32,10 @@ void main() {
     mockEntitiesCacheService = MockEntitiesCacheService();
     mockTimeService = MockTimeService();
 
-    // Create temp directory for tests
     final tempDir = Directory.systemTemp.createTempSync(
       'journal_image_card_test',
     );
+    addTearDown(() => tempDir.deleteSync(recursive: true));
 
     getIt
       ..registerSingleton<EntitiesCacheService>(mockEntitiesCacheService)
@@ -66,15 +66,6 @@ void main() {
     await getIt.reset();
   });
 
-  tearDownAll(() {
-    // Clean up temp directories
-    try {
-      Directory.systemTemp
-          .listSync()
-          .where((entity) => entity.path.contains('journal_image_card_test'))
-          .forEach((entity) => entity.deleteSync(recursive: true));
-    } catch (_) {}
-  });
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('ModernJournalImageCard', () {
@@ -90,7 +81,11 @@ void main() {
       expect(find.byType(ModernBaseCard), findsOneWidget);
       // The leading thumbnail is a CardImageWidget over a framed-image glyph
       // placeholder, so a missing file degrades gracefully.
-      expect(find.byType(CardImageWidget), findsOneWidget);
+      final thumbnail = tester.widget<CardImageWidget>(
+        find.byType(CardImageWidget),
+      );
+      expect(thumbnail.journalImage, imageEntry);
+      expect(thumbnail.fit, BoxFit.cover);
       expect(find.byIcon(LottiIcons.image), findsOneWidget);
     });
 
@@ -298,50 +293,42 @@ void main() {
       expect(short, greaterThanOrEqualTo(104));
     });
 
-    testWidgets('shows starred icon when entry is starred', (tester) async {
-      final starredEntry = testImageEntry.copyWith(
-        meta: testImageEntry.meta.copyWith(starred: true),
-      );
+    for (final (label, starred, isPrivate, flag) in [
+      ('unmarked', false, false, EntryFlag.none),
+      ('starred', true, false, EntryFlag.none),
+      ('private', false, true, EntryFlag.none),
+      ('imported', false, false, EntryFlag.import),
+      ('follow-up', false, false, EntryFlag.followUpNeeded),
+      ('all three', true, true, EntryFlag.import),
+    ]) {
+      testWidgets('image status indicators match the metadata ($label)', (
+        tester,
+      ) async {
+        final image = testImageEntry.copyWith(
+          meta: testImageEntry.meta.copyWith(
+            starred: starred,
+            private: isPrivate,
+            flag: flag,
+          ),
+        );
+        await tester.pumpWidget(
+          makeTestableWidget(ModernJournalImageCard(item: image)),
+        );
 
-      await tester.pumpWidget(
-        makeTestableWidget(
-          ModernJournalImageCard(item: starredEntry),
-        ),
-      );
-
-      expect(find.byIcon(LottiIcons.star), findsOneWidget);
-    });
-
-    testWidgets('shows private icon when entry is private', (tester) async {
-      final privateEntry = testImageEntry.copyWith(
-        meta: testImageEntry.meta.copyWith(private: true, starred: false),
-      );
-
-      await tester.pumpWidget(
-        makeTestableWidget(
-          ModernJournalImageCard(item: privateEntry),
-        ),
-      );
-
-      expect(find.byIcon(LottiIcons.shield), findsOneWidget);
-    });
-
-    testWidgets('shows flag icon for imported entries', (tester) async {
-      final importedEntry = testImageEntry.copyWith(
-        meta: testImageEntry.meta.copyWith(
-          flag: EntryFlag.import,
-          starred: false,
-        ),
-      );
-
-      await tester.pumpWidget(
-        makeTestableWidget(
-          ModernJournalImageCard(item: importedEntry),
-        ),
-      );
-
-      expect(find.byIcon(LottiIcons.flag), findsOneWidget);
-    });
+        expect(
+          find.byIcon(LottiIcons.star),
+          starred ? findsOneWidget : findsNothing,
+        );
+        expect(
+          find.byIcon(LottiIcons.shield),
+          isPrivate ? findsOneWidget : findsNothing,
+        );
+        expect(
+          find.byIcon(LottiIcons.flag),
+          flag == EntryFlag.import ? findsOneWidget : findsNothing,
+        );
+      });
+    }
 
     testWidgets('hides deleted entries', (tester) async {
       final deletedEntry = testImageEntry.copyWith(
@@ -375,7 +362,7 @@ void main() {
 
       expect(
         mockNavService.navigationHistory,
-        contains('/journal/${imageEntry.meta.id}'),
+        ['/journal/${imageEntry.meta.id}'],
       );
     });
 
